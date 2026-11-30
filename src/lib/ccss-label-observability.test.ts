@@ -5,6 +5,10 @@ import {
     spec as kindergarten
 } from '../spec/ccss/kindergarten.ts';
 import { spec as gradeOne } from '../spec/ccss/grade-01.ts';
+import { spec as gradeTwo } from '../spec/ccss/grade-02.ts';
+import { spec as gradeThree } from '../spec/ccss/grade-03.ts';
+import { spec as gradeFour } from '../spec/ccss/grade-04.ts';
+import { spec as gradeFive } from '../spec/ccss/grade-05.ts';
 
 const targets = (spec: typeof kindergarten, idPrefix: string) =>
     spec.filter(target => target.id.startsWith(idPrefix));
@@ -25,6 +29,45 @@ const expectNone = (specTargets: typeof kindergarten, labels: string[]) => {
 };
 
 describe('CCSS observable-label contracts', () => {
+    it('distinguishes finding arithmetic values from interpreting or constructing equations', () => {
+        const unknownResult = targets(gradeOne, '1.OA.D.8-unknown-number');
+        const unknownInputs = [
+            ...targets(gradeOne, '1.OA.D.8-unknown-operand'),
+            ...targets(gradeThree, '3.OA.A.4-unknown-multiplication-division')
+        ];
+        const equalityJudgment = targets(gradeOne, '1.OA.D.7-equal-sign');
+        const equationConstruction = [
+            ...targets(gradeTwo, '2.OA.C.3-even-equal-addends'),
+            ...targets(gradeTwo, '2.OA.C.4-number-array-equation')
+        ];
+
+        expectAll(unknownResult, [Scope.ExpressionOnOneSide, Ability.ProcedureExecution]);
+        expectAll(unknownInputs, [Scope.ExpressionOnOneSide, Ability.ProcedureInversion]);
+        expectNone([...unknownResult, ...unknownInputs], [Area.Equation]);
+        expectAll(equalityJudgment, [Area.Equation, Ability.CorrectnessEvaluation]);
+        expectAll(equationConstruction, [Area.Equation, Ability.Formalization]);
+    });
+
+    it('does not turn fraction calculation answers into equation-learning claims', () => {
+        const calculations = [
+            ...targets(gradeFour, '4.NF.B.3d-fraction-word-problems'),
+            ...targets(gradeFour, '4.NF.B.4c-fraction-multiplication-word-problems'),
+            ...targets(gradeFour, '4.NF.C.5-add-tenths-hundredths'),
+            ...targets(gradeFive, '5.NF.A.2-fraction-word-problems')
+        ];
+        const relationships = [
+            ...targets(gradeFour, '4.NF.B.3b-decompose-fractions'),
+            ...targets(gradeFour, '4.NF.B.4a-unit-fraction-multiples'),
+            ...targets(gradeFour, '4.NF.B.4b-whole-number-fraction-products')
+        ];
+        const equationStories = targets(gradeFive, '5.NF.B.6-fraction-product-problems');
+
+        expectAll(calculations, [Ability.ProcedureExecution]);
+        expectNone(calculations, [Area.Equation]);
+        expectAll(relationships, [Area.Equation]);
+        expectAll(equationStories, [Area.Equation, Ability.TextualReception]);
+    });
+
     it('separates physical group comparison from written-numeral comparison', () => {
         const countingGroups = targets(kindergarten, 'K.CC.C.6-compare-groups-by-counting');
         const matchingGroups = targets(kindergarten, 'K.CC.C.6-compare-groups-by-matching');

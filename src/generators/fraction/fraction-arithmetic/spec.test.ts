@@ -29,11 +29,10 @@ describe('FractionArithmeticGenerator spec integration', () => {
         Scope.NumbersSmaller100
     ];
 
-    it('declares exactly the invariant mathematical capabilities', () => {
+    it('declares invariant mathematics without claiming every projection teaches equations', () => {
         expect({generatorId: spec.generatorId, generalLabels: spec.generalLabels}).toEqual({
             generatorId: 'fraction-arithmetic',
             generalLabels: [
-                Area.Equation,
                 Scope.SingleFrameOfReference,
                 Scope.NumbersWithoutNegatives,
                 Scope.NumbersWithoutZero
@@ -119,7 +118,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
             '3d word addition',
             [
                 Area.Addition,
-                Area.Equation,
                 Scope.FractionNumbers,
                 Scope.CommonDenominator,
                 Scope.SingleFrameOfReference,
@@ -132,7 +130,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
             '3d word subtraction',
             [
                 Area.Subtraction,
-                Area.Equation,
                 Scope.FractionNumbers,
                 Scope.CommonDenominator,
                 Scope.SingleFrameOfReference,
@@ -185,7 +182,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
             [
                 Area.Multiplication,
                 Area.IteratedOperation,
-                Area.Equation,
                 Scope.IntegerNumbers,
                 Scope.SingleFrameOfReference,
                 Ability.ProcedureExecution,
@@ -199,7 +195,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
             [
                 Area.Multiplication,
                 Area.IteratedOperation,
-                Area.Equation,
                 Scope.IntegerNumbers,
                 Scope.SingleFrameOfReference,
                 Ability.ProcedureExecution,
@@ -213,7 +208,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
             [
                 Area.Addition,
                 Area.Multiplication,
-                Area.Equation,
                 Scope.CommonDenominator,
                 Scope.TenthFractions,
                 Scope.SingleFrameOfReference,
@@ -289,7 +283,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
         const tenthsHundredthsLabels = [
             Area.Addition,
             Area.Multiplication,
-            Area.Equation,
             Scope.CommonDenominator,
             Scope.TenthFractions,
             Scope.SingleFrameOfReference,
@@ -322,7 +315,7 @@ describe('FractionArithmeticGenerator spec integration', () => {
                     Scope.UnlikeDenominators,
                     Ability.ProcedureExecution,
                     ...(word
-                        ? [Area.Equation, Scope.SingleFrameOfReference, Ability.TextualReception]
+                        ? [Scope.SingleFrameOfReference, Ability.TextualReception]
                         : [Area.FractionEquivalence])
                 ];
                 const seed = `grade5-unlike-${kind}-${operation}-${word}`;
@@ -354,7 +347,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
             setSeed(`grade5-common-word-${kind}-${operation}`);
             const stub = generateWithLabels(generator, [
                 area,
-                Area.Equation,
                 Scope.SingleFrameOfReference,
                 Scope.CommonDenominator,
                 numberScope,

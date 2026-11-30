@@ -4,12 +4,11 @@ import {describe, expect, it} from 'vitest';
 import {spec} from './spec.ts';
 
 describe('operations-boxes-inversion view spec', () => {
-    it('owns invariant equation inversion', () => {
+    it('owns invariant arithmetic inversion', () => {
         expect(spec.generalLabels).toEqual([
             Scope.ArabicNumerals,
             Ability.ProcedureExecution,
-            Ability.ProcedureInversion,
-            Area.Equation
+            Ability.ProcedureInversion
         ]);
         expect(getTargetPolicyLabels(spec.compatibility, 'reject')?.toSorted()).toEqual([
             Area.CommutativeLaw,

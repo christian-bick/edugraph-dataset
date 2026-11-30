@@ -39,12 +39,14 @@ describe('module inventory', () => {
     });
 
     it('reports generator entry files that discovery cannot see without a spec', () => {
-        const module = leaf('generator');
-        writeFileSync(resolve(module.absolutePath, 'generator.ts'), 'export class Hidden {}');
+        const generatorRoot = leaf('generator').absolutePath;
+        const hiddenModule = resolve(generatorRoot, 'hidden');
+        mkdirSync(hiddenModule);
+        writeFileSync(resolve(hiddenModule, 'generator.ts'), 'export class Hidden {}');
         const issues = inspectModuleInventory({generators: [], views: [], viewTypes: {},
-            generatorRoot: resolve(module.absolutePath, '..')});
+            generatorRoot});
         expect(issues.some(issue => issue.rule === 'IMPL-2'
-            && issue.file === resolve(module.absolutePath, 'generator.ts'))).toBe(true);
+            && issue.file === resolve(hiddenModule, 'generator.ts'))).toBe(true);
     });
 
     it.each(['UndeclaredProblem', 'any', null])('rejects an unresolved output contract %s without an active target', type => {

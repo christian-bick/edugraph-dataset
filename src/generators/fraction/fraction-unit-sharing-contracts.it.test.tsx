@@ -41,12 +41,12 @@ const lineages = [
     ['5.NF.B.7c-unit-fraction-division-problems~b0ad41e5', 'fractions-division-word-problem', legacyId, 5],
     ['6.NS.A.1-fraction-division-execution~064ac4c6', 'fractions-division-execution', partitionId, 12],
     ['6.NS.A.1-fraction-division-execution~cda9b2f2', 'fractions-division-execution', legacyId, 15],
-    ['6.NS.A.1-fraction-division-interpretation~34d90295', 'fractions-division-interpretation', legacyId, 15],
-    ['6.NS.A.1-fraction-division-interpretation~4d864771', 'fractions-division-interpretation', partitionId, 12],
+    ['6.NS.A.1-fraction-division-interpretation~34d90295', 'fractions-division-interpretation', legacyId, 10],
+    ['6.NS.A.1-fraction-division-interpretation~4d864771', 'fractions-division-interpretation', partitionId, 8],
     ['6.NS.A.1-fraction-division-inverse-explanation~572c5cfa', 'fractions-division-inverse-explanation', sharingId, 2],
     ['6.NS.A.1-fraction-division-inverse-explanation~aa5b012e', 'fractions-division-inverse-explanation', legacyId, 5],
-    ['6.NS.A.1-fraction-division-story-creation~71f3fc19', 'fractions-division-story-creation', legacyId, 15],
-    ['6.NS.A.1-fraction-division-story-creation~ca219375', 'fractions-division-story-creation', sharingId, 6],
+    ['6.NS.A.1-fraction-division-story-creation~71f3fc19', 'fractions-division-story-creation', legacyId, 10],
+    ['6.NS.A.1-fraction-division-story-creation~ca219375', 'fractions-division-story-creation', sharingId, 4],
     ['6.NS.A.1-fraction-division-word-problems~56d46488', 'fractions-division-word-problem', legacyId, 5],
     ['6.NS.A.1-fraction-division-word-problems~f469853c', 'fractions-division-word-problem', sharingId, 2]
 ] as const;
@@ -183,14 +183,16 @@ describe('unit-fraction partition and sharing contract integration', () => {
         }
     });
 
-    it('preserves all22 source target/view lineages and accounts for all136 selections', () => {
+    it('preserves all22 source target/view lineages and accounts for all120 selections', () => {
         expect(tuples.map(tuple => `${tuple.target.id}#${tuple.viewId}#${tuple.generatorId}`).sort())
             .toEqual(lineages.map(([target, view, generator]) => `${target}#${view}#${generator}`).sort());
         const total = (family: string) => tuples.filter(tuple => tuple.generatorId === family)
             .reduce((count, tuple) => count + enumerateDependencyAuditSelections(tuple.plan).selections.length, 0);
-        expect(total(legacyId)).toBe(88);
-        expect(total(partitionId)).toBe(32);
-        expect(total(sharingId)).toBe(16);
+        // Only the two projections that ignore equationWitness lose that alternative.
+        // Every numeric range and zero profile retains its existing non-Equation route.
+        expect(total(legacyId)).toBe(78);
+        expect(total(partitionId)).toBe(28);
+        expect(total(sharingId)).toBe(14);
     });
 
     it('admits future fine-unit notation while preserving the existing whole-input notation target', () => {

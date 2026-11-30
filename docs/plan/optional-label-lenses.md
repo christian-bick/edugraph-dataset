@@ -16,6 +16,16 @@ This decision supersedes the applicability-state and domain-prohibition proposal
 still describes the current implementation. Historical acceptance records describe their original
 policy and remain unchanged.
 
+## Prerequisite Equation annotation review
+
+Before narrowing activation, correct incidental `Area.Equation` claims under
+[SPEC-11](../spec-general.md#spec-11--area-changes-task-nature-scope-changes-task-context).
+The [Equation audit](equation-annotation-audit.md) records the target/view corrections and a
+fresh coverage comparison. Keep genuinely required equation representation as a Scope, and
+retain Equation where equality interpretation, equation construction or relational reasoning
+is part of the competency. Assess the remaining mixed-domain cases after those corrections;
+no general formal-companion exception has been adopted.
+
 ## First stage reconstruct the current policy
 
 The first implementation stage preserves current behavior while expressing dependencies through

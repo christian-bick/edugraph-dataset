@@ -499,7 +499,6 @@ const unlikeDenominatorArithmeticBuilder = new DatasetPermutationBuilder()
 
 const grade5FractionArithmeticWordProblemsBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        Area.Equation,
         Scope.SingleFrameOfReference,
         Ability.TextualReception,
         Ability.ProcedureExecution

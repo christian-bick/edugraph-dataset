@@ -169,7 +169,7 @@ const equalSignBuilder = new DatasetPermutationBuilder()
 // --- 1.OA.D.8: Determine the unknown whole number in an equation ---
 const unknownNumberBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        Area.Equation,
+        Scope.ExpressionOnOneSide,
         Scope.TwoOperands,
         Scope.ArabicNumerals,
         Scope.Base10,
@@ -186,7 +186,7 @@ const unknownNumberBuilder = new DatasetPermutationBuilder()
 
 const unknownOperandBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        Area.Equation,
+        Scope.ExpressionOnOneSide,
         Scope.TwoOperands,
         Scope.ArabicNumerals,
         Scope.Base10,

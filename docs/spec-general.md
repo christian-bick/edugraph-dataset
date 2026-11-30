@@ -327,7 +327,11 @@ divide ownership by declaring equal or specialization-overlapping Areas, and a v
 specialize a generator-owned Area with a descendant Area. Presentation, representation, evidence
 source, or another contextual change within the same mathematical task is a Scope. A view may
 contribute an unrelated Area when its projection adds an independent mathematical task or body of
-knowledge—for example, an equation view can add `Area.Equation` to an arithmetic generator.
+knowledge—for example, a view that asks the learner to judge equality or construct an equation
+can add `Area.Equation` to an arithmetic generator. Printing an equals sign in a calculation such
+as `23 + 18 = □`, or asking for the unknown operand in `23 + □ = 41`, does not by itself establish
+that Area. Review whether the form or meaning of equality is part of the competency; ordinary
+arithmetic execution or inversion remains arithmetic even when displayed as an equation.
 
 If a contextual distinction has no suitable Scope, create an ontology gap instead of using Area
 specialization as polymorphism. If the distinction changes the nature of the mathematical task,

@@ -218,7 +218,6 @@ export const spec: GeneratorSpec = {
         return !!task && upper !== undefined && fractionArithmeticUpperBounds(task, operation).includes(upper);
     })],
     generalLabels: [
-        Area.Equation,
         Scope.SingleFrameOfReference,
         Scope.NumbersWithoutNegatives,
         Scope.NumbersWithoutZero

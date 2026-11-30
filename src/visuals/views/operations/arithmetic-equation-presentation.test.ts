@@ -5,7 +5,7 @@ import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
 import {extractConfig} from '../../../lib/utils.ts';
 import type {ArithmeticProblem} from '../../../types/problems.ts';
 import {
-    resolveBoxedEquationShape, resolveVerticalEquationPresentation,
+    boxedEquationShapeChoices, resolveBoxedEquationShape, resolveVerticalEquationPresentation,
     validateBoxedEquationShape, validateVerticalEquationPresentation
 } from './arithmetic-equation-presentation.ts';
 import {OperationsBoxesViewSchema, spec as boxes} from './operations-boxes/spec.ts';
@@ -50,10 +50,12 @@ describe('preselected equation presentation', () => {
                 expect(boxed[0].labels).toContain(law === 'distributive' ? both : one);
                 expect(boxed[0].labels).not.toContain(law === 'distributive' ? one : both);
                 if (law === undefined) {
+                    expect(boxed[0].labels).not.toContain(Area.Equation);
                     expect(stacked[0].labels).not.toContain(Area.Equation);
                     expect(stacked[0].labels).not.toContain(one);
                     expect(stacked[0].labels).not.toContain(both);
                 } else {
+                    expect(boxed[0].labels).toContain(Area.Equation);
                     expect(stacked[0].labels).toContain(Area.Equation);
                     expect(stacked[0].labels).toContain(law === 'distributive' ? both : one);
                     expect(stacked[0].labels).not.toContain(law === 'distributive' ? one : both);
@@ -65,14 +67,28 @@ describe('preselected equation presentation', () => {
         expect(selections([Area.DistributiveLaw], [one], 'boxes')).toEqual([]);
         expect(selections([Area.CommutativeLaw], [both], 'vertical')).toEqual([]);
         expect(selections([], [Area.Equation], 'vertical')).toEqual([]);
+        expect(selections([], [Area.Equation], 'boxes')).toEqual([]);
         expect(selections(laws, [], 'vertical')).toEqual([]);
         expect(selections([Area.CommutativeLaw], [one, both], 'boxes')).toEqual([]);
     });
 
+    it.each([Area.CommutativeLaw, Area.AssociativeLaw])(
+        'completes a one-sided request with the equation relation required by %s', law => {
+            const result = selections([law], [one], 'boxes');
+            expect(result).toHaveLength(1);
+            expect(result[0].labels).toContain(Area.Equation);
+            expect(result[0].labels).toContain(one);
+            expect(result[0].labels).not.toContain(both);
+        });
+
     it('has inspectable deterministic direct fallbacks and rejects unsupported label bundles', () => {
         expect(extractConfig(OperationsBoxesViewSchema, []).config).toEqual({equationShape: 'one-side'});
+        expect(extractConfig(OperationsBoxesViewSchema, []).resolvedLabels).not.toContain(Area.Equation);
         expect(extractConfig(OperationsBoxesViewSchema, [Area.DistributiveLaw]).config)
             .toEqual({equationShape: 'both-sides'});
+        for (const law of laws) {
+            expect(extractConfig(OperationsBoxesViewSchema, [law]).resolvedLabels).toContain(Area.Equation);
+        }
         expect(extractConfig(OperationsVerticalViewSchema, []).config).toEqual({presentation: 'vertical'});
         for (const law of laws) {
             expect(extractConfig(OperationsVerticalViewSchema, [law]).config)
@@ -85,6 +101,16 @@ describe('preselected equation presentation', () => {
         expect(resolveVerticalEquationPresentation([one, Area.CommutativeLaw])).toBeUndefined();
         expect(() => resolveVerticalEquationPresentation([Area.Equation, one, both, Area.DistributiveLaw]))
             .toThrow('Unsupported');
+    });
+
+    it('resolves every declared boxed fallback independently of its eventual law context', () => {
+        for (const labels of boxedEquationShapeChoices) {
+            expect(resolveBoxedEquationShape(labels)).toBe(labels.includes(both) ? 'both-sides' : 'one-side');
+        }
+        expect(resolveBoxedEquationShape([Area.Equation])).toBeUndefined();
+        expect(resolveBoxedEquationShape([Area.Equation, one, Area.DistributiveLaw])).toBeUndefined();
+        expect(resolveBoxedEquationShape([Area.Equation, both, Area.CommutativeLaw])).toBeUndefined();
+        expect(resolveBoxedEquationShape([one, Area.CommutativeLaw])).toBeUndefined();
     });
 
     it.each([undefined, 'commutative', 'associative', 'distributive'] as const)(

@@ -28,7 +28,7 @@ const multiplicationDivisionWordProblemsBuilder = new DatasetPermutationBuilder(
 
 const unknownMultiplicationDivisionBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        Area.Equation,
+        Scope.ExpressionOnOneSide,
         Scope.TwoOperands,
         Scope.ArabicNumerals,
         Scope.Base10,

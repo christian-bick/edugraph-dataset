@@ -1,0 +1,67 @@
+import {beforeAll, describe, expect, it} from 'vitest';
+import {fileURLToPath} from 'node:url';
+import {resolve} from 'node:path';
+import {Area} from 'edugraph-ts';
+import {FractionArithmeticGenerator} from '../../../generators/fraction/fraction-arithmetic/generator.ts';
+import {loadGeneratorModelCatalog, loadViewModelCatalog} from '../../../lib/model-catalog.ts';
+import {loadMatchingTargets} from '../../../lib/spec-validator.ts';
+import {matchTargets, type MatchTuple} from '../../../lib/matching.ts';
+import {createGenerationSelectionReceipt} from '../../../lib/compatibility.ts';
+import {enumerateDependencyAuditSelections} from '../../../lib/label-dependency-audit.ts';
+import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
+import {presentFractionArithmeticProblem} from './fraction-arithmetic-presentation.ts';
+
+const root = fileURLToPath(new URL('../../../../', import.meta.url));
+const views = [
+    {id: 'fractions-interpretation-model', presentation: 'interpretation', equation: true},
+    {id: 'fractions-understanding-model', presentation: 'understanding', equation: true},
+    {id: 'fractions-operation-model', presentation: 'execution-model', equation: false},
+    {id: 'fractions-word-problem', presentation: 'execution-word', equation: false}
+] as const;
+const generator = new FractionArithmeticGenerator();
+let tuples: MatchTuple[];
+let generatorModel: Awaited<ReturnType<typeof loadGeneratorModelCatalog>>[number];
+let viewModels: Awaited<ReturnType<typeof loadViewModelCatalog>>;
+
+beforeAll(async () => {
+    const [targets, generators, consumers] = await Promise.all([
+        loadMatchingTargets('ccss'),
+        loadGeneratorModelCatalog(undefined, undefined, new Map([
+            ['fraction-arithmetic', resolve(root, 'src/generators/fraction/fraction-arithmetic/spec.ts')]
+        ])),
+        loadViewModelCatalog(undefined, undefined, new Map(views.map(view =>
+            [view.id, resolve(root, `src/visuals/views/fractions/${view.id}/spec.ts`)])))
+    ]);
+    generatorModel = generators[0];
+    viewModels = consumers;
+    tuples = matchTargets(targets, generators, consumers).tuples;
+});
+
+describe('fraction equation ownership in real matched tasks', () => {
+    it.each(views)('$id owns Equation exactly when its projection interprets or constructs the relation', view => {
+        const selected = tuples.filter(tuple => tuple.viewId === view.id);
+        const consumer = viewModels.find(model => model.viewId === view.id)!;
+        expect(selected.length).toBeGreaterThan(0);
+        expect(generatorModel.spec.generalLabels).not.toContain(Area.Equation);
+        for (const tuple of selected) {
+            const enumeration = enumerateDependencyAuditSelections(tuple.plan);
+            expect(enumeration.status).toBe('complete');
+            for (const selection of enumeration.selections) {
+                const sampleKey = `${tuple.target.id}#fraction-arithmetic#${view.id}#train#question#inst:0`;
+                const draw = generatePlannedDraw({generator, generatorSpec: generatorModel.spec,
+                    viewSchema: consumer.schema, viewSpec: consumer.spec, plan: tuple.plan,
+                    sampleKey, attempt: 1, seed: 7, replay: {version: 1, sampleKey, attempt: 1, seed: 7,
+                        selection: createGenerationSelectionReceipt(tuple.plan, selection.choices)}});
+                expect(draw.stub).not.toBeNull();
+                const projected = presentFractionArithmeticProblem(draw.stub!.data, view.presentation);
+                expect(projected, `${view.id}/${tuple.target.id}`).not.toBeNull();
+                expect(draw.labels.includes(Area.Equation)).toBe(view.equation);
+                if (view.presentation === 'interpretation') {
+                    expect(['interpret-operation', 'unit-fraction-multiple']).toContain(projected!.task);
+                } else if (view.presentation === 'understanding') {
+                    expect(['decompose', 'whole-number-fraction-product']).toContain(projected!.task);
+                }
+            }
+        }
+    });
+});

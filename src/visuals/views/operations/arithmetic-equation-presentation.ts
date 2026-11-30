@@ -14,7 +14,8 @@ const both = Scope.ExpressionOnBothSides;
 const equation = Area.Equation;
 const lawDependencies = laws.map(label => ({scope: 'generator' as const, label}));
 
-export const boxedEquationShapeLabels = [one, both];
+export const boxedEquationShapeChoices = [[one], [equation, one], [equation, both]];
+export const boxedEquationShapeLabels = [...new Set(boxedEquationShapeChoices.flat())];
 const boxedShape = selectExactLabelMap([
     [one, 'one-side'], [both, 'both-sides']
 ] as const);
@@ -24,24 +25,28 @@ const lawShape = selectExactLabelMap([
 export const resolveBoxedEquationShape = withLabelChoices(exactResolver<BoxedEquationShape | undefined>(labels => {
     const selected = boxedShape(labels);
     const required = lawShape(labels);
-    if (required !== undefined && selected !== required) return undefined;
+    if (required !== undefined && (!labels.includes(equation) || selected !== required)) return undefined;
+    if (labels.includes(equation) && selected === undefined) return undefined;
     return selected ?? 'one-side';
 }), {
-    kind: 'alternatives', alternatives: [[one], [both]], contextLabels: laws,
+    kind: 'alternatives', alternatives: boxedEquationShapeChoices, contextLabels: laws,
+    equivalenceGroups: [[[one], [equation, one]]],
     defaults: [
-        {whenAll: [Area.DistributiveLaw], labels: [both]},
-        {whenAll: [Area.CommutativeLaw], labels: [one]},
-        {whenAll: [Area.AssociativeLaw], labels: [one]}
+        {whenAll: [Area.DistributiveLaw], labels: [equation, both]},
+        {whenAll: [Area.CommutativeLaw], labels: [equation, one]},
+        {whenAll: [Area.AssociativeLaw], labels: [equation, one]}
     ]
 });
 
 /** The distributive witness necessarily compares two composite expressions. */
 export const boxedEquationShapeRule: ViewCompatibilityRule = {
     id: 'boxed-equation-shape',
-    dependencies: [...lawDependencies, {scope: 'view', label: one}, {scope: 'view', label: both}],
-    predicate: labels => labels.has('generator', Area.DistributiveLaw)
-        ? labels.exact('view', both) && !labels.exact('view', one)
-        : labels.exact('view', one) && !labels.exact('view', both)
+    dependencies: [...lawDependencies, {scope: 'view', label: equation},
+        {scope: 'view', label: one}, {scope: 'view', label: both}],
+    predicate: labels => labels.exact('view', equation) === laws.some(law => labels.has('generator', law))
+        && (labels.has('generator', Area.DistributiveLaw)
+            ? labels.exact('view', both) && !labels.exact('view', one)
+            : labels.exact('view', one) && !labels.exact('view', both))
 };
 
 const presentations = [

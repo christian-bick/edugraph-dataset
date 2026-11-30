@@ -597,7 +597,6 @@ const mixedNumberArithmeticBuilder = new DatasetPermutationBuilder()
 
 const fractionArithmeticWordProblemsBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        Area.Equation,
         Scope.FractionNumbers,
         Scope.CommonDenominator,
         Scope.SingleFrameOfReference,
@@ -631,7 +630,6 @@ const fractionMultiplicationWordProblemsBuilder = new DatasetPermutationBuilder(
     .addLabels([
         Area.Multiplication,
         Area.IteratedOperation,
-        Area.Equation,
         Scope.IntegerNumbers,
         Scope.SingleFrameOfReference,
         Ability.ProcedureExecution,
@@ -653,7 +651,6 @@ const tenthsToHundredthsBuilder = new DatasetPermutationBuilder().addLabels([
 const addTenthsHundredthsBuilder = new DatasetPermutationBuilder().addLabels([
     Area.Addition,
     Area.Multiplication,
-    Area.Equation,
     Scope.CommonDenominator,
     Scope.TenthFractions,
     Scope.SingleFrameOfReference,
