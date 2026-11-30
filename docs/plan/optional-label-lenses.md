@@ -281,3 +281,11 @@ Confirm the dataset implementation above, including reuse of existing mathematic
 conversion of algebra prohibitions into coverage exemptions, shared final annotation assembly,
 and preservation of current coverage obligations during the first migration. Review remaining
 range coverage exceptions before making its missing-label gate strict.
+
+## Domain-boundary review before activation
+
+The [activation-domain review](activation-domain-review.md) records the repaired letter-equation
+construction task, proposed ArithmeticExpression and DecimalNotation placements, and the remaining
+difference between the all-Area rule and the rule allowing formal companions. The ontology edges,
+calculation-label follow-up and activation choice are still proposals. No optional-lens enforcement
+change is included in the view repair.

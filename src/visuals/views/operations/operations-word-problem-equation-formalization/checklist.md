@@ -1,2 +1,2 @@
-- **Identity:** The story explicitly asks the learner to represent the final unknown with a letter equation.
-- **Modes:** Question Mode withholds the value of the letter; Solution Mode reveals the solved equation while preserving both formalization steps.
+- **Identity:** The story asks the learner to write an equation with n for the final unknown, then solve it.
+- **Modes:** Question Mode provides separate blank equation and answer spaces without supplying the equation, calculation steps or intermediate result. Solution Mode reveals the equation, both calculations and the final value in the story's context.

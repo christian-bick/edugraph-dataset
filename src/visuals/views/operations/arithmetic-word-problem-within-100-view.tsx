@@ -503,35 +503,46 @@ function LetterEquationProblem({data, isSolutionView}: {
     const secondSymbol = operationSymbol(data.operations[1]);
     const stepEquations = [
         `${data.operands[0]} ${firstSymbol} ${data.operands[1]} = ${data.intermediate}`,
-        `${data.intermediate} ${secondSymbol} ${data.operands[2]} = n`
+        `${data.intermediate} ${secondSymbol} ${data.operands[2]} = ${data.answer}`
     ];
     const combinedEquation = `(${data.operands[0]} ${firstSymbol} ${data.operands[1]}) ${secondSymbol} ${data.operands[2]} = n`;
+    const finalQuantity = data.operations[1] === 'division'
+        ? 'number of items in each final group'
+        : 'number of items in the final collection';
     return (
         <>
-            <StoryHeader title="Write and solve an equation" instruction="Use the letter n for the unknown final value." />
+            <StoryHeader title="Write and solve an equation" instruction={`Use n for the ${finalQuantity}.`} />
             <StoryCard
                 story={buildMultiStepStory(data.operands, data.operations)}
-                question="What value of n represents the final number of items?"
+                question="Write an equation with n to represent the story. Then solve for n."
             />
-            <div className="mt-5 rounded-xl border-2 border-indigo-200 bg-indigo-50 px-5 py-4 text-center">
-                <div className="text-xs font-bold uppercase tracking-wide text-indigo-700">Combined equation</div>
-                <div className="mt-1 font-mono text-[1.65rem] font-extrabold text-indigo-950">{combinedEquation}</div>
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-4">
-                {stepEquations.map((equation, index) => (
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center" key={equation}>
-                        <div className="text-xs font-bold uppercase tracking-wide text-slate-500">Step {index + 1}</div>
-                        <div className="mt-1 font-mono text-lg font-bold text-slate-800">{equation}</div>
-                    </div>
-                ))}
-            </div>
             {isSolutionView ? (
-                <AnswerCard>
-                    <div className="font-mono text-xl">n = {data.answer}</div>
-                    <div className="mt-1">The value of n is {data.answer}.</div>
-                </AnswerCard>
+                <>
+                    <div className="mt-5 rounded-xl border-2 border-indigo-200 bg-indigo-50 px-5 py-4 text-center">
+                        <div className="text-xs font-bold uppercase tracking-wide text-indigo-700">Combined equation</div>
+                        <div className="mt-1 font-mono text-[1.65rem] font-extrabold text-indigo-950">{combinedEquation}</div>
+                    </div>
+                    <div className="mt-4 grid grid-cols-2 gap-4">
+                        {stepEquations.map((equation, index) => (
+                            <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center" key={equation}>
+                                <div className="text-xs font-bold uppercase tracking-wide text-slate-500">Step {index + 1}</div>
+                                <div className="mt-1 font-mono text-lg font-bold text-slate-800">{equation}</div>
+                            </div>
+                        ))}
+                    </div>
+                    <AnswerCard>
+                        <div className="font-mono text-xl">n = {data.answer}</div>
+                        <div className="mt-1">The {finalQuantity} is {data.answer}.</div>
+                    </AnswerCard>
+                </>
             ) : (
-                <AnswerCard><span className="font-mono text-emerald-700">n = ______</span></AnswerCard>
+                <>
+                    <div className="mt-5 rounded-xl border-2 border-indigo-200 bg-indigo-50 px-5 py-4">
+                        <div className="text-xs font-bold uppercase tracking-wide text-indigo-700">Your equation</div>
+                        <div aria-label="Equation response space" className="mt-3 h-16 rounded-lg border-2 border-dashed border-indigo-300 bg-white" />
+                    </div>
+                    <AnswerCard><span aria-label="Answer response space" className="font-mono text-emerald-700">n = ______</span></AnswerCard>
+                </>
             )}
         </>
     );

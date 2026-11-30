@@ -118,8 +118,11 @@ Reconciliation:
   under [TSPEC-5](../target-spec.md#tspec-5--target-ids-are-content-hashes-not-positions).
 
 The remaining **630** exclusions contain **453 Equation contexts** and **177 other Formal
-Mathematics contexts**. Equation cases include 238 selections that explicitly formalize arithmetic
-word problems as letter equations. Other formal companions include arithmetic expressions,
+Mathematics contexts**. Equation cases include 238 selections intended to formalize arithmetic
+word problems as letter equations. A subsequent view review found that Question Mode supplied the
+equation instead of eliciting its construction. That renderer defect is now repaired; see the
+[before/after example and domain review](activation-domain-review.md). Other formal companions
+include arithmetic expressions,
 operation order, grouping symbols, inequalities and decimal notation. Correcting incidental
 Equation claims therefore reduces the boundary problem but does not settle the treatment of
 mixed competencies. No formal-companion exception is adopted by this change.
