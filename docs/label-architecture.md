@@ -176,7 +176,16 @@ for the generator boundary and [SPEC-6](spec-general.md#spec-6--reuse-shared-res
 for resolved schema capabilities, including fallback choices.
 
 Annotation completeness is checked by the repo-local graph in
-`src/validation/label-dependencies.ts`. The same pure evaluator checks every finalized sample's
+`src/validation/label-dependencies.ts`. Its entity nodes are ontology IRIs. Relation inputs are
+conjunctive; separate relations with the same rule ID are alternatives. Each output selector is
+an obligation, and an explicit list within a selector accepts any of its members or specializations.
+Self-dependencies and cycles are valid because evaluation reads supplied annotations once, without
+turning requirements into inferred labels. The separate
+`src/validation/label-dependency-activation.ts` declaration owns domain activation, contextual
+exclusions, conflicts and advisory enforcement settings. Diagnostic aliases are kept separately
+in `src/validation/label-dependency-selections.ts`; they do not introduce ontology entities.
+
+The same pure evaluator checks every finalized sample's
 annotations, independently of its generator, view, or payload. Label-family
 triggers require at least one eligible member of each declared facet; explicitly declared
 incompatible claims produce separate conflicts. These checks establish annotation consistency,
@@ -206,7 +215,8 @@ on whether a variable is unassigned or a numerical answer is requested. Statisti
 variable Areas are separate ontology branches. Algebraic representation alone does not establish
 an algebra task: arithmetic ratio tables retain their numeric ranges.
 
-The graph declares this through `exclusions` containing a trigger and facet names. Activated
+The activation policy declares this through `exclusions` containing alternative conjunctive inputs
+and facet names. Activated
 exclusions suppress only those facets' completeness assessments and report every supplied family
 member as an annotation conflict, including contexts outside the outer completeness allowlist.
 Targets and module declarations must express this cutoff before generation; validation does not

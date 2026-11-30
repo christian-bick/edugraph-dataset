@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "context": {
+    "allAreasWithin": [
+      "http://edugraph.io/edu/Arithmetic",
+      "http://edugraph.io/edu/IntuitiveMathematics",
+      "http://edugraph.io/edu/FormalMathematics"
+    ],
+    "requireArea": true
+  },
+  "facets": {
+    "numeric": {
+      "root": "http://edugraph.io/edu/NumericAbstraction"
+    },
+    "numberKind": {
+      "root": "http://edugraph.io/edu/NumericSpace"
+    },
+    "numeralSystem": {
+      "root": "http://edugraph.io/edu/Numerals"
+    },
+    "positionalRepresentation": {
+      "labels": [
+        "http://edugraph.io/edu/RodNumerals",
+        "http://edugraph.io/edu/BaseTenBlocks",
+        "http://edugraph.io/edu/ScientificExponentNotation"
+      ]
+    },
+    "base": {
+      "root": "http://edugraph.io/edu/NumericBase"
+    },
+    "range": {
+      "root": "http://edugraph.io/edu/NumericRange",
+      "check": "presence-only"
+    },
+    "sign": {
+      "root": "http://edugraph.io/edu/NumericSign"
+    },
+    "zero": {
+      "root": "http://edugraph.io/edu/NumericZero"
+    },
+    "operandCount": {
+      "root": "http://edugraph.io/edu/OperandCardinality"
+    },
+    "operandDigits": {
+      "labels": [
+        "http://edugraph.io/edu/SingleDigitSmallestOperand",
+        "http://edugraph.io/edu/MultipleDigitSmallestOperand",
+        "http://edugraph.io/edu/SingleDigitLargestOperand",
+        "http://edugraph.io/edu/MultipleDigitLargestOperand",
+        "http://edugraph.io/edu/SingleDigitDividend",
+        "http://edugraph.io/edu/MultipleDigitDividend",
+        "http://edugraph.io/edu/SingleDigitDivisor",
+        "http://edugraph.io/edu/MultipleDigitDivisor"
+      ]
+    },
+    "fraction": {
+      "root": "http://edugraph.io/edu/FractionNumbers"
+    },
+    "fractionMagnitude": {
+      "labels": [
+        "http://edugraph.io/edu/ProperFractions",
+        "http://edugraph.io/edu/ImproperFractions"
+      ]
+    },
+    "decimal": {
+      "root": "http://edugraph.io/edu/DecimalNumbers"
+    },
+    "referenceFrames": {
+      "root": "http://edugraph.io/edu/ReferenceFrameComplexity"
+    }
+  },
+  "rules": [
+    {
+      "id": "LD-NUM-01",
+      "when": {
+        "any": [
+          {
+            "family": "numeric"
+          },
+          {
+            "family": "numeralSystem"
+          },
+          {
+            "family": "operandCount"
+          },
+          {
+            "family": "operandDigits"
+          }
+        ]
+      },
+      "assess": [
+        "numberKind",
+        "range",
+        "sign",
+        "zero"
+      ]
+    },
+    {
+      "id": "LD-POSITIONAL-01",
+      "when": {
+        "any": [
+          {
+            "family": "positionalRepresentation"
+          },
+          {
+            "areaWithin": "http://edugraph.io/edu/PlaceValue"
+          },
+          {
+            "areaWithin": "http://edugraph.io/edu/DecimalNotation"
+          }
+        ]
+      },
+      "assess": [
+        "base"
+      ]
+    },
+    {
+      "id": "LD-OPERANDS-01",
+      "when": {
+        "any": [
+          {
+            "family": "operandCount"
+          },
+          {
+            "family": "operandDigits"
+          }
+        ]
+      },
+      "assess": [
+        "operandCount"
+      ]
+    },
+    {
+      "id": "LD-OPERANDS-02",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "areaWithin": "http://edugraph.io/edu/ArithmeticOperations"
+              },
+              {
+                "areaWithin": "http://edugraph.io/edu/IntegerArithmetic"
+              }
+            ]
+          },
+          {
+            "familyWithin": {
+              "family": "numberKind",
+              "root": "http://edugraph.io/edu/IntegerNumbers",
+              "ignore": [
+                "http://edugraph.io/edu/DecimalNumbers"
+              ]
+            }
+          },
+          {
+            "any": [
+              {
+                "family": "operandCount"
+              },
+              {
+                "family": "operandDigits"
+              }
+            ]
+          }
+        ]
+      },
+      "assess": [
+        "operandDigits"
+      ]
+    },
+    {
+      "id": "LD-FRACTION-01",
+      "when": {
+        "family": "fraction"
+      },
+      "assess": [
+        "fractionMagnitude"
+      ]
+    },
+    {
+      "id": "LD-DECIMAL-01",
+      "when": {
+        "family": "decimal"
+      },
+      "assess": [
+        "base"
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "LD-ZERO-CONFLICT-01",
+      "facet": "zero",
+      "labels": [
+        "http://edugraph.io/edu/NumbersWithZero",
+        "http://edugraph.io/edu/NumbersWithoutZero"
+      ]
+    },
+    {
+      "id": "LD-SIGN-CONFLICT-01",
+      "facet": "sign",
+      "labels": [
+        "http://edugraph.io/edu/NumbersWithNegatives",
+        "http://edugraph.io/edu/NumbersWithoutNegatives"
+      ]
+    },
+    {
+      "id": "LD-FRAME-CONFLICT-01",
+      "facet": "referenceFrames",
+      "labels": [
+        "http://edugraph.io/edu/SingleFrameOfReference",
+        "http://edugraph.io/edu/MultipleFramesOfReference"
+      ]
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "LD-ALGEBRA-POLARITY-01",
+      "when": {
+        "any": [
+          {
+            "areaWithin": "http://edugraph.io/edu/AlgebraicExpression"
+          },
+          {
+            "areaWithin": {
+              "root": "http://edugraph.io/edu/Algebra",
+              "ignore": [
+                "http://edugraph.io/edu/Arithmetic"
+              ]
+            }
+          }
+        ]
+      },
+      "facets": [
+        "sign",
+        "zero"
+      ]
+    },
+    {
+      "id": "LD-ALGEBRA-RANGE-01",
+      "when": {
+        "any": [
+          {
+            "areaWithin": "http://edugraph.io/edu/AlgebraicExpression"
+          },
+          {
+            "areaWithin": {
+              "root": "http://edugraph.io/edu/Algebra",
+              "ignore": [
+                "http://edugraph.io/edu/Arithmetic"
+              ]
+            }
+          },
+          {
+            "areaWithin": "http://edugraph.io/edu/Variable"
+          }
+        ]
+      },
+      "facets": [
+        "range"
+      ]
+    }
+  ]
+}

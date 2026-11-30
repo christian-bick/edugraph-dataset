@@ -1,64 +1,57 @@
 import {Area, Scope} from 'edugraph-ts/generated';
-import type {DependencyTrigger, LabelDependencyGraph} from '../types/label-dependencies.ts';
+import type {
+    DependencyEntitySelector, DependencyRelationInput, LabelDependencyGraph, LabelDependencyRelation
+} from '../types/label-dependencies.ts';
 
-const algebraContext = {any: [
-    {areaWithin: Area.AlgebraicExpression},
-    {areaWithin: {root: Area.Algebra, ignore: [Area.Arithmetic]}}
-]} as const satisfies DependencyTrigger;
+const annotation = (selection: DependencyEntitySelector): DependencyRelationInput => ({selection, source: 'annotations'});
+const area = (root: string): DependencyRelationInput => ({selection: {root}, source: 'areas'});
+const alternatives = (ruleId: string, inputs: readonly (readonly DependencyRelationInput[])[],
+    outputs: readonly DependencyEntitySelector[]): LabelDependencyRelation[] => inputs.map((selection, index) => ({
+    id: `${ruleId}-${index + 1}`, ruleId, inputs: selection, outputs
+}));
 
-/** Repo-local assessment obligations. Grouping roots never become annotations. */
+// Explicit alternatives preserve the reviewed width candidates in the pinned ontology.
+// The four organizational role groups are deliberately not accepted width annotations.
+export const operandDigitSelection = {labels: [
+    Scope.SingleDigitSmallestOperand, Scope.MultipleDigitSmallestOperand,
+    Scope.SingleDigitLargestOperand, Scope.MultipleDigitLargestOperand,
+    Scope.SingleDigitDividend, Scope.MultipleDigitDividend,
+    Scope.SingleDigitDivisor, Scope.MultipleDigitDivisor
+]} as const;
+export const positionalRepresentationSelection = {labels: [
+    Scope.RodNumerals, Scope.BaseTenBlocks, Scope.ScientificExponentNotation
+]} as const;
+const operandInputs = [annotation({root: Scope.OperandCardinality}), annotation(operandDigitSelection)];
+const integerKinds: DependencyRelationInput = {
+    selection: {root: Scope.NumericSpace}, source: 'annotations',
+    within: {root: Scope.IntegerNumbers, ignore: [Scope.DecimalNumbers]}
+};
+
+const relations = [
+    ...alternatives('LD-NUM-01', [
+        [annotation({root: Scope.NumericAbstraction})], [annotation({root: Scope.Numerals})],
+        ...operandInputs.map(input => [input])
+    ], [{root: Scope.NumericSpace}, {root: Scope.NumericRange}, {root: Scope.NumericSign}, {root: Scope.NumericZero}]),
+    ...alternatives('LD-POSITIONAL-01', [[annotation(positionalRepresentationSelection)],
+        [area(Area.PlaceValue)], [area(Area.DecimalNotation)]], [{root: Scope.NumericBase}]),
+    ...alternatives('LD-OPERANDS-01', operandInputs.map(input => [input]), [{root: Scope.OperandCardinality}]),
+    ...alternatives('LD-OPERANDS-02', [Area.ArithmeticOperations, Area.IntegerArithmetic].flatMap(root =>
+        operandInputs.map(input => [area(root), integerKinds, input])), [operandDigitSelection]),
+    ...alternatives('LD-FRACTION-01', [[annotation({root: Scope.FractionNumbers})]],
+        [{labels: [Scope.ProperFractions, Scope.ImproperFractions]}]),
+    ...alternatives('LD-DECIMAL-01', [[annotation({root: Scope.DecimalNumbers})]], [{root: Scope.NumericBase}])
+];
+const entitiesOf = (selection: DependencyEntitySelector): readonly string[] =>
+    'root' in selection ? [selection.root] : selection.labels;
+
+/** Inputs are AND; relations sharing ruleId are OR. Each output selector requires any matching label. */
 export const labelDependencies = {
-    version: 1,
-    context: {
-        allAreasWithin: [Area.Arithmetic, Area.IntuitiveMathematics, Area.FormalMathematics],
-        requireArea: true
-    },
-    facets: {
-        numeric: {root: Scope.NumericAbstraction},
-        numberKind: {root: Scope.NumericSpace},
-        numeralSystem: {root: Scope.Numerals},
-        // These representations establish place values; a digit repertoire alone does not.
-        positionalRepresentation: {labels: [Scope.RodNumerals, Scope.BaseTenBlocks, Scope.ScientificExponentNotation]},
-        base: {root: Scope.NumericBase},
-        range: {root: Scope.NumericRange, check: 'presence-only'},
-        sign: {root: Scope.NumericSign},
-        zero: {root: Scope.NumericZero},
-        operandCount: {root: Scope.OperandCardinality},
-        // Role-group nodes are organizational; only actual width descriptors satisfy this facet.
-        operandDigits: {labels: [Scope.SingleDigitSmallestOperand, Scope.MultipleDigitSmallestOperand,
-            Scope.SingleDigitLargestOperand, Scope.MultipleDigitLargestOperand,
-            Scope.SingleDigitDividend, Scope.MultipleDigitDividend,
-            Scope.SingleDigitDivisor, Scope.MultipleDigitDivisor]},
-        fraction: {root: Scope.FractionNumbers},
-        fractionMagnitude: {labels: [Scope.ProperFractions, Scope.ImproperFractions]},
-        decimal: {root: Scope.DecimalNumbers},
-        referenceFrames: {root: Scope.ReferenceFrameComplexity}
-    },
-    rules: [
-        {id: 'LD-NUM-01', when: {any: [{family: 'numeric'}, {family: 'numeralSystem'},
-            {family: 'operandCount'}, {family: 'operandDigits'}]},
-            assess: ['numberKind', 'range', 'sign', 'zero']},
-        {id: 'LD-POSITIONAL-01', when: {any: [
-            {family: 'positionalRepresentation'}, {areaWithin: Area.PlaceValue}, {areaWithin: Area.DecimalNotation}
-        ]}, assess: ['base']},
-        {id: 'LD-OPERANDS-01', when: {any: [{family: 'operandCount'}, {family: 'operandDigits'}]},
-            assess: ['operandCount']},
-        {id: 'LD-OPERANDS-02', when: {all: [
-            {any: [{areaWithin: Area.ArithmeticOperations}, {areaWithin: Area.IntegerArithmetic}]},
-            {familyWithin: {family: 'numberKind', root: Scope.IntegerNumbers, ignore: [Scope.DecimalNumbers]}},
-            {any: [{family: 'operandCount'}, {family: 'operandDigits'}]}
-        ]}, assess: ['operandDigits']},
-        {id: 'LD-FRACTION-01', when: {family: 'fraction'}, assess: ['fractionMagnitude']},
-        {id: 'LD-DECIMAL-01', when: {family: 'decimal'}, assess: ['base']}
-    ],
-    conflicts: [
-        {id: 'LD-ZERO-CONFLICT-01', facet: 'zero', labels: [Scope.NumbersWithZero, Scope.NumbersWithoutZero]},
-        {id: 'LD-SIGN-CONFLICT-01', facet: 'sign', labels: [Scope.NumbersWithNegatives, Scope.NumbersWithoutNegatives]},
-        {id: 'LD-FRAME-CONFLICT-01', facet: 'referenceFrames',
-            labels: [Scope.SingleFrameOfReference, Scope.MultipleFramesOfReference]}
-    ],
-    exclusions: [
-        {id: 'LD-ALGEBRA-POLARITY-01', when: algebraContext, facets: ['sign', 'zero']},
-        {id: 'LD-ALGEBRA-RANGE-01', when: {any: [...algebraContext.any, {areaWithin: Area.Variable}]}, facets: ['range']}
-    ]
+    version: 2,
+    entities: [...new Set(relations.flatMap(relation => [
+        ...relation.outputs.flatMap(entitiesOf),
+        ...relation.inputs.flatMap(input => [
+            ...entitiesOf(input.selection), ...(input.within ? [input.within.root, ...input.within.ignore ?? []] : [])
+        ])
+    ]))].sort(),
+    relations
 } as const satisfies LabelDependencyGraph;

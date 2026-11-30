@@ -1,6 +1,7 @@
 # Optional label lenses and dataset consolidation
 
-Decision date: 2026-11-30. Status: decisions recorded; dataset implementation awaits confirmation.
+Decision date: 2026-11-30. Status: current graph and activation policy reconstructed and verified.
+The optional-lens behavior changes below remain a subsequent implementation stage.
 
 An annotated lens promises a complete, correct and maximally specific set of labels for that
 family. An absent lens supplies no supervision. Dataset coverage rules require particular lenses
@@ -14,6 +15,75 @@ This decision supersedes the applicability-state and domain-prohibition proposal
 [numeric resolution review](numeric-resolution-and-label-policy-review.html). That review's graph
 still describes the current implementation. Historical acceptance records describe their original
 policy and remain unchanged.
+
+## First stage reconstruct the current policy
+
+The first implementation stage preserves current behavior while expressing dependencies through
+ontology entity nodes and relation nodes. All inputs to one relation are required together.
+Alternative relations express OR, so `A -> R1 -> B` and `C, D -> R2 -> B` require B when
+`A OR (C AND D)` holds. Cycles and self-dependencies are allowed. Evaluation reads the supplied
+annotation snapshot; a missing requirement never becomes an invented annotation.
+
+Keep global activation, exclusions and enforcement settings in a separate reviewable declaration.
+Preserve the current Arithmetic, Intuitive Mathematics and Formal Mathematics boundary, the
+algebra prohibitions, conditional integer qualification, and advisory range/selection omissions.
+The illustrative `ArithmeticOperations -> OperandCardinality` rule is a possible later policy
+change and is not added during reconstruction.
+
+Graph endpoints refer to ontology entities. An output selector may accept alternatives, such as
+ProperFractions or ImproperFractions, without requiring both. Existing diagnostic names remain
+stable for audit comparisons. Generate the HTML graph and policy tables from the declarations so
+the review cannot silently diverge from enforcement.
+
+Prepare the focused ontology changes alongside this work: an additional Intuitive Mathematics
+placement for NumberNotation, and organizational operand-digit role groups. Preserve existing
+Formal Mathematics ancestry and concrete digit-count specializations. Package adoption is a
+separate step from preparing these source changes. The user chose a separate ontology branch,
+`codex/numeric-label-structure`, based on released 0.33.0 and excluding the unpublished progression
+work. The content migration retains its pinned ontology until a later package adoption.
+
+Dropping Formal Mathematics is not an equivalent rewrite. In ontology 0.33.0, adding the
+NumberNotation path recovers eleven Areas under a two-root policy but still excludes 54 currently
+eligible Area descriptors. Keep the three-root policy for this stage and review domain changes
+independently.
+
+Before changing the evaluator, capture the current source and stored annotation audit. Compare
+contexts, triggers, assessments, conflicts and their evidence after reconstruction. Track policy
+and source identity changes separately from behavior. The local stored snapshot may predate the
+accepted dataset and must be identified explicitly in that comparison.
+
+### Reconstruction verification
+
+The entity graph contains 15 relation alternatives under the six existing obligation IDs.
+The separate activation policy retains the three existing conflicts, two exclusions and current
+advisory gates. The compiler uses the existing evaluator and preserves its diagnostic output.
+
+The before/after CCSS audit matches in every field except the expected policy hash change.
+This covers 4,843 current source selections and 2,918 stored samples, or 7,761 subjects, including
+their labels, context, evidence, assessments, conflicts, findings and matching coverage. The stored
+snapshot is `b73ff2111380a3f86594a79b9b6087a6f9e7d288a2459721b9b5985502916cb2`; it predates the
+separately accepted 4,870-image snapshot. This comparison proves migration parity and does not
+constitute a new dataset release or acceptance. Detailed reports are under
+`temp/label-graph-parity/before/`, `after/` and `comparison.json`.
+
+The frozen prior policy also matches a 6,148-case captured evaluator corpus. Scoped tests cover
+the compiler, evaluator, enforcement and inspection with 100% line coverage. Review serialization,
+escaping and source-drift checks pass. Browser checks exercise all six rule views, fifteen
+relations, cycles, alternative selectors, local links, unclipped cards, three viewport widths and
+light/dark rendering. Type, generator/view, CCSS target and documentation checks pass.
+
+The isolated ontology branch passes its complete Docker build, including ontology/documentation
+checks, TypeScript and package-consumer tests, Python lint/type checks and 49 Python tests. Its
+root-based width selection contains exactly the 18 descriptors accepted by the current whitelist.
+The original progression checkout's files and Git state were restored to the captured baseline.
+No ontology package has been adopted by the dataset.
+
+The full dataset coverage suite passes 10,097 tests across 1,079 files, followed by every generator
+coverage threshold, in 497.34 seconds. The first sandboxed attempt encountered temporary-path and
+symlink restrictions in unrelated test fixtures and was stopped. All 23 tests in those affected
+files pass outside the Windows app sandbox, where the complete successful suite was then run.
+The complete log is `temp/label-graph-parity/test-coverage-unsandboxed.log`. No generator, view,
+target annotation, stored dataset or ontology dependency pin was changed by this reconstruction.
 
 ## Agreed behavior
 

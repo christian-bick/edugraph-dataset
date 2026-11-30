@@ -15,10 +15,53 @@ export type DependencyTrigger = {readonly family: string}
         readonly ignore?: readonly string[];
     }};
 
-export type DependencyFacet = ({readonly root: string} | {readonly labels: readonly string[]})
+/** A structural family, or any specialization of one of the explicit alternatives. */
+export type DependencyEntitySelector = {readonly root: string} | {readonly labels: readonly string[]};
+
+export type DependencyFacet = DependencyEntitySelector
     & {readonly check?: 'presence-only'};
 
+export interface DependencyRelationInput {
+    readonly selection: DependencyEntitySelector;
+    /** Areas include authoritative resolved context; annotations only include emitted labels. */
+    readonly source: 'annotations' | 'areas';
+    /** Requires a nonempty selection entirely within root after ignoring these branches. */
+    readonly within?: {readonly root: string; readonly ignore?: readonly string[]};
+    /** Per-Area structural branches ignored before testing an Area input. */
+    readonly ignore?: readonly string[];
+}
+
+/** Inputs are conjunctive. Relations sharing a ruleId are alternatives. Outputs are conjunctive selectors. */
+export interface LabelDependencyRelation {
+    readonly id: string;
+    readonly ruleId: string;
+    readonly inputs: readonly DependencyRelationInput[];
+    readonly outputs: readonly DependencyEntitySelector[];
+}
+
+/** Ontology IRIs are the entity nodes; relation nodes carry explicit selection semantics. */
 export interface LabelDependencyGraph {
+    readonly version: 2;
+    readonly entities: readonly string[];
+    readonly relations: readonly LabelDependencyRelation[];
+}
+
+/** Reviewable applicability and enforcement, separate from the dependency relations. */
+export interface LabelDependencyActivation {
+    readonly version: 1;
+    readonly context: {readonly allAreasWithin: readonly string[]; readonly requireArea: true};
+    readonly conflicts: readonly {readonly id: string; readonly facet: string; readonly labels: readonly string[]}[];
+    readonly exclusions: readonly {
+        readonly id: string;
+        readonly alternatives: readonly {readonly inputs: readonly DependencyRelationInput[]}[];
+        readonly facets: readonly string[];
+    }[];
+    readonly reportOnlyFacets: readonly string[];
+    readonly reportOnlyCompletenessKinds: readonly 'selection'[];
+}
+
+/** Compiled evaluator contract, retained for low-level tests and existing evaluator callers. */
+export interface CompiledLabelDependencyGraph {
     readonly version: 1;
     readonly context: {readonly allAreasWithin: readonly string[]; readonly requireArea: true};
     readonly facets: Readonly<Record<string, DependencyFacet>>;

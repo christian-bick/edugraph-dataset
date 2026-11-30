@@ -42,7 +42,7 @@ const facetKey = (ruleId: string, facet: string) => `${ruleId}/${facet}`;
 export function assessLabelDependencyCoverage(input: LabelDependencyCoverageInput): LabelDependencyCoverageResult {
     // Supplied audit objects cannot override policy scope or dependency completeness.
     const evaluation = evaluator.evaluate(input.labels, input.resolvedAreas);
-    const completenessEnforced = input.kind !== 'selection';
+    const completenessEnforced = !labelDependencyCoverage.reportOnlyCompletenessKinds.some(kind => kind === input.kind);
     const result: LabelDependencyCoverageResult = {version: 2, coverageHash: LABEL_DEPENDENCY_COVERAGE_HASH,
         status: 'checked', completenessEnforced, checkedFacets: [], reportOnlyFacets: [], failures: []};
     const fail = (code: LabelDependencyCoverageFailure['code'], message: string, extra: {ruleId?: string; facet?: string} = {}) =>

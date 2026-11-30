@@ -1,14 +1,153 @@
 import {beforeAll, describe, expect, it} from 'vitest';
+import {readFileSync} from 'node:fs';
 import {Ability, Area, Scope, bundledContext} from 'edugraph-ts/generated';
 import {createOntologyContext, RELATION_IRIS, type OntologyStatement} from 'edugraph-ts/core';
 import {labelDependencies} from '../validation/label-dependencies.ts';
-import type {LabelDependencyGraph} from '../types/label-dependencies.ts';
-import {createLabelDependencyEvaluator, validateLabelDependencyGraph} from './label-dependencies.ts';
+import {labelDependencyActivation} from '../validation/label-dependency-activation.ts';
+import {labelDependencyFacets} from '../validation/label-dependency-selections.ts';
+import type {CompiledLabelDependencyGraph as LabelDependencyGraph} from '../types/label-dependencies.ts';
+import {compileLabelDependencyGraph, createLabelDependencyEvaluator, validateLabelDependencyGraph} from './label-dependencies.ts';
 
 const evaluator = createLabelDependencyEvaluator();
-const graph = (): LabelDependencyGraph => structuredClone(labelDependencies);
+const graph = (): LabelDependencyGraph => compileLabelDependencyGraph();
+const triggerLeaves = (trigger: any): any[] => 'any' in trigger ? trigger.any.flatMap(triggerLeaves)
+    : 'all' in trigger ? trigger.all.flatMap(triggerLeaves) : [trigger];
+const reverseTrigger = (trigger: any): void => {
+    const children = trigger.any ?? trigger.all;
+    if (children) {children.reverse(); children.forEach(reverseTrigger);}
+};
 const core = (labels: readonly string[]) => evaluator.evaluate([Area.Addition, ...labels]);
 const assessment = (labels: readonly string[], facet: string) => core(labels).assessments.find(item => item.facet === facet)!;
+
+describe('ontology entity and relation authoring', () => {
+    it('preserves the frozen v1 contract across complete numeric combinations and mixed Area contexts', () => {
+        const previous = createLabelDependencyEvaluator(JSON.parse(readFileSync(
+            new URL('./fixtures/label-dependency-contract.v1.json', import.meta.url), 'utf8')));
+        const candidates = [Scope.IntegerNumbers, Scope.FractionNumbers, Scope.DecimalNumbers, Scope.ArabicNumerals,
+            Scope.TwoOperands, Scope.SingleDigitLargestOperand, Scope.ProperFractions, Scope.Base10,
+            Scope.NumbersWithoutZero, Scope.NumbersWithZero];
+        const contexts = [[Area.Addition], [Area.NumericOrder], [Area.DecimalNotation],
+            [Area.AlgebraicExpression, Area.Addition], [Area.UnknownVariable, Area.Addition],
+            [Area.EquationSolving, Area.Addition]];
+        for (let mask = 0; mask < 2 ** candidates.length; mask++) {
+            const labels = candidates.filter((_, index) => mask & (1 << index));
+            for (const areas of contexts) expect(evaluator.evaluate([...areas, ...labels]))
+                .toEqual(previous.evaluate([...areas, ...labels]));
+        }
+    });
+
+    it('keeps six diagnostic rules while using ontology entities and 15 flat alternatives', () => {
+        expect(labelDependencies.relations).toHaveLength(15);
+        expect(graph().rules).toHaveLength(6);
+        expect(labelDependencies.entities.every(iri => bundledContext.lookupDescriptor(iri))).toBe(true);
+        expect(labelDependencies.relations.filter(relation => relation.ruleId === 'LD-OPERANDS-02'))
+            .toHaveLength(4);
+        expect(labelDependencies.relations.filter(relation => relation.ruleId === 'LD-OPERANDS-02')
+            .every(relation => relation.inputs.length === 3)).toBe(true);
+    });
+
+    it('allows reciprocal and self dependencies without inferring missing labels', () => {
+        const cyclic = {...labelDependencies, relations: [
+            {id: 'kind-range', ruleId: 'kind-range', inputs: [{selection: {root: Scope.NumericSpace}, source: 'annotations' as const}],
+                outputs: [{root: Scope.NumericRange}]},
+            {id: 'range-kind', ruleId: 'range-kind', inputs: [{selection: {root: Scope.NumericRange}, source: 'annotations' as const}],
+                outputs: [{root: Scope.NumericSpace}]},
+            {id: 'kind-self', ruleId: 'kind-self', inputs: [{selection: {root: Scope.NumericSpace}, source: 'annotations' as const}],
+                outputs: [{root: Scope.NumericSpace}]}
+        ]};
+        const result = createLabelDependencyEvaluator(cyclic).evaluate([Area.Addition, Scope.IntegerNumbers]);
+        expect(result.triggers.find(trigger => trigger.ruleId === 'range-kind')?.status).toBe('absent');
+        expect(result.assessments.map(item => [item.ruleId, item.status])).toEqual([
+            ['kind-range', 'missing'], ['kind-self', 'satisfied']
+        ]);
+    });
+
+    it('normalizes node and relation order without changing policy identity', () => {
+        const reordered = structuredClone(labelDependencies);
+        reordered.entities.reverse();
+        reordered.relations.reverse();
+        for (const relation of reordered.relations) {
+            (relation.inputs as any[]).reverse();
+            (relation.outputs as any[]).reverse();
+        }
+        expect(createLabelDependencyEvaluator(reordered).policyHash).toBe(evaluator.policyHash);
+    });
+
+    it('keeps output alternatives as any matching specialization, never all output labels', () => {
+        const result = evaluator.evaluate([Area.Addition, Scope.ProperFractions]);
+        expect(result.assessments.find(item => item.facet === 'fractionMagnitude'))
+            .toMatchObject({status: 'satisfied', labels: [Scope.ProperFractions]});
+    });
+
+    it.each([
+        ['graph object', (_value: any) => null],
+        ['version', (value: any) => ({...value, version: 3})],
+        ['unknown field', (value: any) => ({...value, other: true})],
+        ['entities type', (value: any) => ({...value, entities: null})],
+        ['empty entities', (value: any) => ({...value, entities: []})],
+        ['unknown entity', (value: any) => ({...value, entities: [...value.entities, 'unknown']})],
+        ['duplicate entity', (value: any) => ({...value, entities: [...value.entities, value.entities[0]]})],
+        ['undeclared entity', (value: any) => ({...value, entities: value.entities.filter((iri: string) => iri !== Scope.NumericSpace)})],
+        ['relations type', (value: any) => ({...value, relations: null})],
+        ['relation object', (value: any) => ({...value, relations: [null]})],
+        ['relation ID', (value: any) => {value.relations[0].id = ''; return value;}],
+        ['rule ID', (value: any) => {delete value.relations[0].ruleId; return value;}],
+        ['duplicate relation', (value: any) => {value.relations.push(value.relations[0]); return value;}],
+        ['relation extra field', (value: any) => {value.relations[0].other = true; return value;}],
+        ['input list', (value: any) => {value.relations[0].inputs = []; return value;}],
+        ['input object', (value: any) => {value.relations[0].inputs = [null]; return value;}],
+        ['input extra field', (value: any) => {value.relations[0].inputs[0].other = true; return value;}],
+        ['unknown source', (value: any) => {value.relations[0].inputs[0].source = 'payload'; return value;}],
+        ['selection object', (value: any) => {value.relations[0].inputs[0].selection = null; return value;}],
+        ['selection choice', (value: any) => {value.relations[0].inputs[0].selection.labels = [Scope.IntegerNumbers]; return value;}],
+        ['selection extra field', (value: any) => {value.relations[0].inputs[0].selection.other = true; return value;}],
+        ['empty label selection', (value: any) => {value.relations[0].inputs[0].selection = {labels: []}; return value;}],
+        ['unknown label selection', (value: any) => {value.relations[0].inputs[0].selection = {labels: ['unknown']}; return value;}],
+        ['annotation ignore', (value: any) => {value.relations[0].inputs[0].ignore = [Scope.DecimalNumbers]; return value;}],
+        ['within object', (value: any) => {value.relations[0].inputs[0].within = null; return value;}],
+        ['within extra field', (value: any) => {value.relations[0].inputs[0].within = {root: Scope.IntegerNumbers, other: true}; return value;}],
+        ['within ignore', (value: any) => {value.relations[0].inputs[0].within = {root: Scope.IntegerNumbers, ignore: []}; return value;}],
+        ['unregistered diagnostic', (value: any) => {value.relations[0].inputs[0].selection = {root: Scope.IntegerNumbers}; return value;}],
+        ['Area alternatives', (value: any) => {value.relations[4].inputs[0].source = 'areas'; return value;}],
+        ['Area within', (value: any) => {value.relations[5].inputs[0].within = {root: Scope.IntegerNumbers}; return value;}],
+        ['Area empty ignore', (value: any) => {value.relations[5].inputs[0].ignore = []; return value;}],
+        ['Area unknown ignore', (value: any) => {value.relations[5].inputs[0].ignore = ['unknown']; return value;}],
+        ['outputs', (value: any) => {value.relations[0].outputs = []; return value;}],
+        ['different alternative outputs', (value: any) => {value.relations[0].outputs = [{root: Scope.NumericBase}]; return value;}]
+    ])('rejects malformed entity graph: %s', (_name, mutate) => {
+        expect(() => compileLabelDependencyGraph(mutate(structuredClone(labelDependencies)) as any)).toThrow('Label dependency graph:');
+    });
+
+    it.each([
+        ['object', (_value: any) => null],
+        ['version', (value: any) => ({...value, version: 2})],
+        ['unknown field', (value: any) => ({...value, other: true})],
+        ['advisory facets', (value: any) => ({...value, reportOnlyFacets: ['unknown']})],
+        ['advisory kinds', (value: any) => ({...value, reportOnlyCompletenessKinds: ['sample']})],
+        ['exclusions type', (value: any) => ({...value, exclusions: null})],
+        ['conflicts type', (value: any) => ({...value, conflicts: null})],
+        ['exclusion object', (value: any) => ({...value, exclusions: [null]})],
+        ['exclusion field', (value: any) => {value.exclusions[0].other = true; return value;}],
+        ['alternatives', (value: any) => {value.exclusions[0].alternatives = []; return value;}],
+        ['alternative object', (value: any) => {value.exclusions[0].alternatives = [null]; return value;}],
+        ['alternative field', (value: any) => {value.exclusions[0].alternatives[0].other = true; return value;}]
+    ])('rejects malformed activation: %s', (_name, mutate) => {
+        expect(() => compileLabelDependencyGraph(labelDependencies,
+            mutate(structuredClone(labelDependencyActivation)) as any)).toThrow('Label dependency graph:');
+    });
+
+    it('validates the diagnostic catalog and requires unambiguous selector names', () => {
+        for (const facets of [null, {invalid: null}, {...labelDependencyFacets, other: labelDependencyFacets.numeric}]) {
+            expect(() => compileLabelDependencyGraph(labelDependencies, labelDependencyActivation, bundledContext, facets as any))
+                .toThrow('Label dependency graph:');
+        }
+    });
+
+    it('continues to validate compiled caller contracts and rejects a missing contract', () => {
+        expect(() => validateLabelDependencyGraph(graph())).not.toThrow();
+        expect(() => validateLabelDependencyGraph(null as any)).toThrow('Label dependency graph: unsupported version.');
+    });
+});
 
 describe('label dependency context gate', () => {
     it.each([Area.Addition, Area.NumericOrder, Area.Equation])('admits descendants of each allowed root: %s', area => {
@@ -485,7 +624,7 @@ describe('integer-only operand-digit qualification', () => {
     it('leaves an unconfigured family qualifier strict about every selected member', () => {
         const value = graph();
         const when = (value.rules.find(item => item.id === 'LD-OPERANDS-02')! as any).when;
-        delete when.all.find((child: any) => 'familyWithin' in child).familyWithin.ignore;
+        for (const child of triggerLeaves(when)) if ('familyWithin' in child) delete child.familyWithin.ignore;
         const strict = createLabelDependencyEvaluator(value);
         expect(strict.evaluate([Area.Addition, Scope.IntegerNumbers, Scope.DecimalNumbers, Scope.TwoOperands])
             .assessments.some(item => item.facet === 'operandDigits')).toBe(false);
@@ -498,7 +637,7 @@ describe('integer-only operand-digit qualification', () => {
         const withIgnoredRoots = (ignore: readonly Scope[]) => {
             const value = graph();
             const when = (value.rules.find(item => item.id === 'LD-OPERANDS-02')! as any).when;
-            when.all.find((child: any) => 'familyWithin' in child).familyWithin.ignore = [...ignore];
+            for (const child of triggerLeaves(when)) if ('familyWithin' in child) child.familyWithin.ignore = [...ignore];
             return value;
         };
 
@@ -574,13 +713,12 @@ describe('integer-only operand-digit qualification', () => {
         const value = graph();
         const rule = value.rules.find(item => item.id === 'LD-OPERANDS-02')!;
         const when = (rule as any).when;
-        when.all.reverse();
-        for (const child of when.all) if ('any' in child) child.any.reverse();
+        reverseTrigger(when);
         const reordered = createLabelDependencyEvaluator(value);
         expect(reordered.policyHash).toBe(evaluator.policyHash);
         const labels = [Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands];
         expect(reordered.evaluate(labels)).toEqual(evaluator.evaluate(labels));
-        when.all.find((child: any) => 'familyWithin' in child).familyWithin.root = Scope.FractionNumbers;
+        for (const child of triggerLeaves(when)) if ('familyWithin' in child) child.familyWithin.root = Scope.FractionNumbers;
         expect(createLabelDependencyEvaluator(value).policyHash).not.toBe(evaluator.policyHash);
     });
 });

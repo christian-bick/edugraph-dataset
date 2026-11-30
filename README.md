@@ -41,6 +41,9 @@ The architecture is split into three main parts:
 Mathematical capabilities are declared before generation. Source readiness and generated-dataset
 acceptance are validated separately. Current work and module-specific verification records are
 indexed in [the project plans](docs/plan/README.md).
+The [annotation dependency review](docs/plan/numeric-resolution-and-label-policy-review.html)
+visualizes the current ontology-entity dependencies and their separate activation policy from
+the authored declarations.
 
 > **For a deep dive into the architecture, the dataset pipeline, and a step-by-step guide on how to add new generators and views, please read the [Technical Documentation (DOCS.md)](./DOCS.md).**
 

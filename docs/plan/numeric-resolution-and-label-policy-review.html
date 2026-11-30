@@ -64,7 +64,7 @@
   .graph-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
   select { font: inherit; color: var(--ink); background: var(--paper); padding: 8px 12px; border: 1px solid var(--line); border-radius: 5px; max-width: 100%; }
   .graph-scroll { overflow-x: auto; margin: 12px 0; }
-  #dependency-graph { display: block; width: 100%; min-width: 900px; height: auto; }
+  #dependency-graph { display: block; width: 100%; min-width: 1100px; height: auto; }
   .graph-heading { fill: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: 1px; }
   .graph-node rect { fill: var(--paper); stroke: var(--line); }
   .graph-node text { fill: var(--ink); font: 14px system-ui, sans-serif; }
@@ -79,6 +79,26 @@
   .legend span::before { content: ""; display: inline-block; width: 26px; vertical-align: middle; border-top: 2px solid var(--accent); margin-right: 8px; }
   .legend .advisory::before { border-top-style: dashed; border-color: var(--amber); }
   #rule-detail { min-height: 90px; padding: 15px 0; }
+  .rule-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+  .rule-choice { text-align: left; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 13px; font: inherit; cursor: pointer; }
+  .rule-choice[aria-pressed="true"] { border: 2px solid var(--accent); padding: 12px; background: var(--tint); }
+  .rule-choice strong, .rule-choice span { display: block; }
+  .rule-choice span { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+  .rule-choice:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .entity-card { height: 100%; padding: 13px 15px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); overflow: hidden; font: 14px/1.5 system-ui, sans-serif; }
+  .entity-card.output { background: var(--tint); border-color: var(--accent); }
+  .entity-card.advisory { background: var(--amber-tint); border-color: var(--amber); }
+  .entity-card .selector-label { color: var(--muted); font-size: 10px; letter-spacing: .06em; font-weight: 700; margin-bottom: 6px; }
+  .entity-card .entity-name { display: block; font: 13px/1.7 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  .entity-card .qualifier { font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 5px; margin-top: 6px; }
+  .cycle-edge { stroke: var(--blue); }
+  .legend .cycle::before { border-color: var(--blue); }
+  .policy-panel { margin: 24px 0; padding: 18px 22px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+  .policy-panel h3:first-child { margin-top: 0; }
+  .source-hash { font-size: .76rem; overflow-wrap: anywhere; }
+  .condition-list { margin: 0; padding-left: 17px; }
+  .condition-list li { margin: 3px 0; }
+  #graph-metadata { display: flex; flex-wrap: wrap; gap: 8px; }
   .conflicts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .conflict { padding: 12px 0; border-top: 2px solid var(--red); font-size: .9rem; }
   .conflict b { display: block; color: var(--red); font-size: .78rem; margin-bottom: 7px; }
@@ -90,7 +110,7 @@
   @media (max-width: 760px) {
     header, main, footer { padding-inline: 20px; }
     header { padding-top: 30px; }
-    .pair, .triple, .conflicts, .pipeline { grid-template-columns: 1fr; gap: 18px; }
+    .pair, .triple, .conflicts, .pipeline, .rule-overview { grid-template-columns: 1fr; gap: 18px; }
     section { padding-top: 24px; }
   }
   @media (prefers-color-scheme: dark) {
@@ -113,8 +133,8 @@
   <div class="eyebrow">EduGraph · Design review · 9 November 2026</div>
   <h1>Make each label decision<br>easy to follow.</h1>
   <p class="lead">Start with the graph we have. Choose a consistent boundary for each kind of task. Then put the repeated label decisions in one place.</p>
-  <div class="callout"><strong>Decision update · 30 November 2026</strong><p>The <a href="optional-label-lenses.md">optional label lenses plan</a> records the agreed direction: complete annotation whenever a family is present, required coverage in selected domains, and optional truthful annotations elsewhere. It supersedes the applicability-state and domain-prohibition proposals below. The graph still describes the current code; implementation awaits confirmation.</p></div>
-  <div class="meta"><span class="tag">Graph inspected at fae8abbd</span><span class="tag">Ontology 0.33.0</span><span class="tag proposed">Policy options for discussion</span></div>
+  <div class="callout"><strong>First reconstruction implemented · 30 November 2026</strong><p>The graph now uses ontology entities and relation nodes, with activation policy authored separately. Its behavior is preserved. The <a href="optional-label-lenses.md">optional label lenses plan</a> records the later direction of complete annotation whenever a family is present, required coverage in selected domains, and optional truthful annotations elsewhere. Optional-lens behavior remains future work.</p></div>
+  <div class="meta" id="graph-metadata"><span class="tag">Source-derived graph and activation policy</span><span class="tag proposed">Optional-lens behavior remains future work</span></div>
   <nav aria-label="Review sections"><a href="#graph">1 · Current graph</a><a href="#options">2 · Policy choices</a><a href="#consolidation">3 · Determine labels once</a><a href="#evidence">Evidence and next step</a></nav>
 </header>
 <main>
@@ -122,40 +142,41 @@
   <div class="kicker">1 / Current behavior</div>
   <h2>Which labels require other labels?</h2>
   <p class="intro">The dependency graph checks whether an annotation includes the required kinds of information. For example, numeric labels can require a number kind, sign status and zero status. The graph reports gaps and conflicts. Mathematical contracts determine which values are true.</p>
-  <div class="callout"><strong>Current scope</strong><p>Ordinary checks apply when there is at least one Area and <em>every</em> resolved Area belongs under Arithmetic, Intuitive Mathematics or Formal Mathematics. A mixed task with an Area outside these roots skips ordinary checks. Algebra exclusions still apply outside this boundary.</p></div>
-  <p class="small">All six obligation rules appear below. Each arrow means “when this condition holds, assess this facet.” A facet is a family of labels, such as numeric sign. The graph asks for an eligible member of the family.</p>
-  <div class="graph-toolbar"><label for="rule-focus">Follow a rule</label><select id="rule-focus"><option value="all">All six rules</option></select></div>
+  <div class="callout"><strong>Current activation</strong><p id="activation-summary"></p></div>
+  <p class="small">Ontology entities name the inputs and required information. Every input into a relation must hold. Alternative relations for the same rule are joined by OR. Within an explicit selector, any one listed descriptor or eligible specialization can satisfy the selector.</p>
+  <div id="rule-overview" class="rule-overview" aria-label="All dependency rules"></div>
+  <div class="graph-toolbar"><label for="rule-focus">Inspect a rule</label><select id="rule-focus"></select></div>
   <div class="graph-scroll" tabindex="0" role="region" aria-label="Dependency graph, scroll horizontally on small screens">
-    <svg id="dependency-graph" viewBox="0 0 1080 640" role="img" aria-labelledby="graph-title graph-description">
+    <svg id="dependency-graph" viewBox="0 0 1260 640" role="img" aria-labelledby="graph-title graph-description">
       <title id="graph-title">Current label dependency graph</title>
-      <desc id="graph-description">Six condition nodes connect through named rules to eight required facets. Range presence is advisory. Exact conditions are also available in the rule table below.</desc>
+      <desc id="graph-description">Ontology-entity selectors connect through relation nodes. Inputs within a relation mean AND. Alternative relations mean OR. A requirement can return to an input, preserving a logical cycle. Exact conditions are available in the tables below.</desc>
     </svg>
   </div>
   <noscript><p>The executable graph definition is linked below. Enable JavaScript to use the diagram and its rule table.</p></noscript>
-  <div class="legend"><span>Required on finalized samples within scope</span><span class="advisory">Missing range remains advisory</span></div>
+  <div class="legend"><span>Required on finalized samples within scope</span><span class="advisory">Missing range remains advisory</span><span class="cycle">Requirement returns to an input selector</span></div>
   <div id="rule-detail" aria-live="polite"></div>
-  <details id="rule-table"><summary>Exact conditions and all 14 facet selectors</summary>
-    <div class="table-scroll"><table class="wide"><thead><tr><th>Rule</th><th>Condition</th><th>Assess</th></tr></thead><tbody id="rule-rows"></tbody></table></div>
+  <p class="small">The pinned ontology <code>0.33.0</code> still requires an explicit list of eight operand-width descriptors. Its organizational role groups are excluded from that list. The prepared ontology changes are isolated on a separate branch. Once their package is adopted, the list can use the <code>OperandDigitCount</code> family selector.</p>
+  <details id="rule-table"><summary>Exact relation inputs, outputs and diagnostic selectors</summary>
+    <div class="table-scroll"><table class="wide"><thead><tr><th>Rule / alternative</th><th>Inputs · every condition must hold</th><th>Required selectors · every selector must be satisfied</th></tr></thead><tbody id="rule-rows"></tbody></table></div>
     <div class="table-scroll"><table><thead><tr><th>Facet</th><th>Current selector</th></tr></thead><tbody id="facet-rows"></tbody></table></div>
     <p class="small">Family roots and Area membership use structural ancestry. Explicit label lists include eligible specializations. Facets can overlap, so a fraction label can activate both numeric and fraction rules. The evaluator inspects the supplied labels once. It neither recursively fills gaps nor chooses a missing value. Numeral system has no global obligation; reference frames have a conflict check only.</p>
   </details>
-  <h3>Three pairs are declared incompatible</h3>
-  <div class="conflicts">
-    <div class="conflict"><b>LD-ZERO-CONFLICT-01</b>NumbersWithZero<br>↔ NumbersWithoutZero</div>
-    <div class="conflict"><b>LD-SIGN-CONFLICT-01</b>NumbersWithNegatives<br>↔ NumbersWithoutNegatives</div>
-    <div class="conflict"><b>LD-FRAME-CONFLICT-01</b>SingleFrameOfReference<br>↔ MultipleFramesOfReference</div>
-  </div>
-  <h3>Two exclusions take precedence</h3>
-  <div class="table-scroll"><table><thead><tr><th>Current condition</th><th>Excluded facets</th><th>Rule</th></tr></thead><tbody>
-    <tr><td>An AlgebraicExpression Area, or an Algebra Area outside the Arithmetic subtree</td><td>Sign and zero</td><td><code>LD-ALGEBRA-POLARITY-01</code></td></tr>
-    <tr><td>The same algebra condition, or a Variable Area</td><td>Numeric range</td><td><code>LD-ALGEBRA-RANGE-01</code></td></tr>
-  </tbody></table></div>
+  <div class="policy-panel">
+  <h3>Activation and enforcement</h3>
+  <p id="enforcement-summary"></p>
+  <p class="small">Ordinary obligations and declared contradiction checks skip contexts outside the activation scope. Exclusions still execute there. Graph inputs inspect supplied annotations once. A required entity does not become an annotation, and cycles do not trigger automatic completion.</p>
+  <h3>Declared incompatible pairs</h3>
+  <div class="conflicts" id="conflict-list"></div>
+  <h3>Exclusions take precedence</h3>
+  <div class="table-scroll"><table><thead><tr><th>Current condition · alternatives joined by OR</th><th>Excluded selectors</th><th>Rule</th></tr></thead><tbody id="exclusion-rows"></tbody></table></div>
   <p>An exclusion suppresses the obligation and rejects labels that are supplied. Variable context alone excludes range while leaving sign and zero obligations available. Missing range is advisory, but an explicitly forbidden range label is a conflict.</p>
+  <p class="small source-hash" id="source-hash"></p>
+  </div>
   <div class="pair">
     <div><h3>Example · Incomplete addition labels</h3><p><code>Addition + IntegerNumbers + TwoOperands</code> triggers findings for missing range, sign, zero and operand width. The graph can identify the omissions from these annotations. The arithmetic contract must supply the correct choices.</p></div>
     <div><h3>Example · An algebra range label</h3><p><code>EquationSolving + IntegerNumbers + NumbersSmaller100</code> falls outside ordinary completeness scope. Its range label is still rejected by the algebra exclusion.</p></div>
   </div>
-  <p class="sources">Selection-stage omissions are advisory. Finalized samples enforce missing non-range facets and declared conflicts. Range checks establish presence only. <a href="../../src/validation/label-dependencies.ts">Exact graph</a> · <a href="../../src/lib/label-dependencies.ts">Evaluator</a> · <a href="../../src/lib/label-dependency-coverage.ts">Shared enforcement</a></p>
+  <p class="sources">The embedded data is generated from the current source. Refresh with <code>npm run update:label-dependency-review</code>, and check drift with <code>npm run check:label-dependency-review</code>. <a href="../../src/validation/label-dependencies.ts">Entity graph</a> · <a href="../../src/validation/label-dependency-activation.ts">Activation policy</a> · <a href="../../src/lib/label-dependencies.ts">Evaluator</a> · <a href="../../src/lib/label-dependency-coverage.ts">Shared enforcement</a></p>
 </section>
 
 <section id="options">
@@ -280,109 +301,1297 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
   </ul></details>
 </section>
 </main>
-<footer>Practical review revised 9 November 2026. Current graph and established examples are distinguished from proposed policy and implementation choices.</footer>
+<footer>Graph review revised 30 November 2026. Embedded data comes from the authored graph and activation policy. Optional-lens behavior and the other proposed implementation changes remain future work.</footer>
+<!-- label-dependency-review:start -->
+<script id="label-dependency-data" type="application/json">
+{
+  "version": 1,
+  "ontologyVersion": "0.33.0",
+  "graph": {
+    "version": 2,
+    "entities": [
+      "http://edugraph.io/edu/ArithmeticOperations",
+      "http://edugraph.io/edu/BaseTenBlocks",
+      "http://edugraph.io/edu/DecimalNotation",
+      "http://edugraph.io/edu/DecimalNumbers",
+      "http://edugraph.io/edu/FractionNumbers",
+      "http://edugraph.io/edu/ImproperFractions",
+      "http://edugraph.io/edu/IntegerArithmetic",
+      "http://edugraph.io/edu/IntegerNumbers",
+      "http://edugraph.io/edu/MultipleDigitDividend",
+      "http://edugraph.io/edu/MultipleDigitDivisor",
+      "http://edugraph.io/edu/MultipleDigitLargestOperand",
+      "http://edugraph.io/edu/MultipleDigitSmallestOperand",
+      "http://edugraph.io/edu/Numerals",
+      "http://edugraph.io/edu/NumericAbstraction",
+      "http://edugraph.io/edu/NumericBase",
+      "http://edugraph.io/edu/NumericRange",
+      "http://edugraph.io/edu/NumericSign",
+      "http://edugraph.io/edu/NumericSpace",
+      "http://edugraph.io/edu/NumericZero",
+      "http://edugraph.io/edu/OperandCardinality",
+      "http://edugraph.io/edu/PlaceValue",
+      "http://edugraph.io/edu/ProperFractions",
+      "http://edugraph.io/edu/RodNumerals",
+      "http://edugraph.io/edu/ScientificExponentNotation",
+      "http://edugraph.io/edu/SingleDigitDividend",
+      "http://edugraph.io/edu/SingleDigitDivisor",
+      "http://edugraph.io/edu/SingleDigitLargestOperand",
+      "http://edugraph.io/edu/SingleDigitSmallestOperand"
+    ],
+    "relations": [
+      {
+        "id": "LD-NUM-01-1",
+        "ruleId": "LD-NUM-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/NumericAbstraction"
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/NumericSpace"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericRange"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericSign"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericZero"
+          }
+        ]
+      },
+      {
+        "id": "LD-NUM-01-2",
+        "ruleId": "LD-NUM-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/Numerals"
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/NumericSpace"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericRange"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericSign"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericZero"
+          }
+        ]
+      },
+      {
+        "id": "LD-NUM-01-3",
+        "ruleId": "LD-NUM-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/OperandCardinality"
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/NumericSpace"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericRange"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericSign"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericZero"
+          }
+        ]
+      },
+      {
+        "id": "LD-NUM-01-4",
+        "ruleId": "LD-NUM-01",
+        "inputs": [
+          {
+            "selection": {
+              "labels": [
+                "http://edugraph.io/edu/SingleDigitSmallestOperand",
+                "http://edugraph.io/edu/MultipleDigitSmallestOperand",
+                "http://edugraph.io/edu/SingleDigitLargestOperand",
+                "http://edugraph.io/edu/MultipleDigitLargestOperand",
+                "http://edugraph.io/edu/SingleDigitDividend",
+                "http://edugraph.io/edu/MultipleDigitDividend",
+                "http://edugraph.io/edu/SingleDigitDivisor",
+                "http://edugraph.io/edu/MultipleDigitDivisor"
+              ]
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/NumericSpace"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericRange"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericSign"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericZero"
+          }
+        ]
+      },
+      {
+        "id": "LD-POSITIONAL-01-1",
+        "ruleId": "LD-POSITIONAL-01",
+        "inputs": [
+          {
+            "selection": {
+              "labels": [
+                "http://edugraph.io/edu/RodNumerals",
+                "http://edugraph.io/edu/BaseTenBlocks",
+                "http://edugraph.io/edu/ScientificExponentNotation"
+              ]
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/NumericBase"
+          }
+        ]
+      },
+      {
+        "id": "LD-POSITIONAL-01-2",
+        "ruleId": "LD-POSITIONAL-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/PlaceValue"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/NumericBase"
+          }
+        ]
+      },
+      {
+        "id": "LD-POSITIONAL-01-3",
+        "ruleId": "LD-POSITIONAL-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/DecimalNotation"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/NumericBase"
+          }
+        ]
+      },
+      {
+        "id": "LD-OPERANDS-01-1",
+        "ruleId": "LD-OPERANDS-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/OperandCardinality"
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/OperandCardinality"
+          }
+        ]
+      },
+      {
+        "id": "LD-OPERANDS-01-2",
+        "ruleId": "LD-OPERANDS-01",
+        "inputs": [
+          {
+            "selection": {
+              "labels": [
+                "http://edugraph.io/edu/SingleDigitSmallestOperand",
+                "http://edugraph.io/edu/MultipleDigitSmallestOperand",
+                "http://edugraph.io/edu/SingleDigitLargestOperand",
+                "http://edugraph.io/edu/MultipleDigitLargestOperand",
+                "http://edugraph.io/edu/SingleDigitDividend",
+                "http://edugraph.io/edu/MultipleDigitDividend",
+                "http://edugraph.io/edu/SingleDigitDivisor",
+                "http://edugraph.io/edu/MultipleDigitDivisor"
+              ]
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/OperandCardinality"
+          }
+        ]
+      },
+      {
+        "id": "LD-OPERANDS-02-1",
+        "ruleId": "LD-OPERANDS-02",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/ArithmeticOperations"
+            },
+            "source": "areas"
+          },
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/NumericSpace"
+            },
+            "source": "annotations",
+            "within": {
+              "root": "http://edugraph.io/edu/IntegerNumbers",
+              "ignore": [
+                "http://edugraph.io/edu/DecimalNumbers"
+              ]
+            }
+          },
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/OperandCardinality"
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleDigitSmallestOperand",
+              "http://edugraph.io/edu/MultipleDigitSmallestOperand",
+              "http://edugraph.io/edu/SingleDigitLargestOperand",
+              "http://edugraph.io/edu/MultipleDigitLargestOperand",
+              "http://edugraph.io/edu/SingleDigitDividend",
+              "http://edugraph.io/edu/MultipleDigitDividend",
+              "http://edugraph.io/edu/SingleDigitDivisor",
+              "http://edugraph.io/edu/MultipleDigitDivisor"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-OPERANDS-02-2",
+        "ruleId": "LD-OPERANDS-02",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/ArithmeticOperations"
+            },
+            "source": "areas"
+          },
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/NumericSpace"
+            },
+            "source": "annotations",
+            "within": {
+              "root": "http://edugraph.io/edu/IntegerNumbers",
+              "ignore": [
+                "http://edugraph.io/edu/DecimalNumbers"
+              ]
+            }
+          },
+          {
+            "selection": {
+              "labels": [
+                "http://edugraph.io/edu/SingleDigitSmallestOperand",
+                "http://edugraph.io/edu/MultipleDigitSmallestOperand",
+                "http://edugraph.io/edu/SingleDigitLargestOperand",
+                "http://edugraph.io/edu/MultipleDigitLargestOperand",
+                "http://edugraph.io/edu/SingleDigitDividend",
+                "http://edugraph.io/edu/MultipleDigitDividend",
+                "http://edugraph.io/edu/SingleDigitDivisor",
+                "http://edugraph.io/edu/MultipleDigitDivisor"
+              ]
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleDigitSmallestOperand",
+              "http://edugraph.io/edu/MultipleDigitSmallestOperand",
+              "http://edugraph.io/edu/SingleDigitLargestOperand",
+              "http://edugraph.io/edu/MultipleDigitLargestOperand",
+              "http://edugraph.io/edu/SingleDigitDividend",
+              "http://edugraph.io/edu/MultipleDigitDividend",
+              "http://edugraph.io/edu/SingleDigitDivisor",
+              "http://edugraph.io/edu/MultipleDigitDivisor"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-OPERANDS-02-3",
+        "ruleId": "LD-OPERANDS-02",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/IntegerArithmetic"
+            },
+            "source": "areas"
+          },
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/NumericSpace"
+            },
+            "source": "annotations",
+            "within": {
+              "root": "http://edugraph.io/edu/IntegerNumbers",
+              "ignore": [
+                "http://edugraph.io/edu/DecimalNumbers"
+              ]
+            }
+          },
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/OperandCardinality"
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleDigitSmallestOperand",
+              "http://edugraph.io/edu/MultipleDigitSmallestOperand",
+              "http://edugraph.io/edu/SingleDigitLargestOperand",
+              "http://edugraph.io/edu/MultipleDigitLargestOperand",
+              "http://edugraph.io/edu/SingleDigitDividend",
+              "http://edugraph.io/edu/MultipleDigitDividend",
+              "http://edugraph.io/edu/SingleDigitDivisor",
+              "http://edugraph.io/edu/MultipleDigitDivisor"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-OPERANDS-02-4",
+        "ruleId": "LD-OPERANDS-02",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/IntegerArithmetic"
+            },
+            "source": "areas"
+          },
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/NumericSpace"
+            },
+            "source": "annotations",
+            "within": {
+              "root": "http://edugraph.io/edu/IntegerNumbers",
+              "ignore": [
+                "http://edugraph.io/edu/DecimalNumbers"
+              ]
+            }
+          },
+          {
+            "selection": {
+              "labels": [
+                "http://edugraph.io/edu/SingleDigitSmallestOperand",
+                "http://edugraph.io/edu/MultipleDigitSmallestOperand",
+                "http://edugraph.io/edu/SingleDigitLargestOperand",
+                "http://edugraph.io/edu/MultipleDigitLargestOperand",
+                "http://edugraph.io/edu/SingleDigitDividend",
+                "http://edugraph.io/edu/MultipleDigitDividend",
+                "http://edugraph.io/edu/SingleDigitDivisor",
+                "http://edugraph.io/edu/MultipleDigitDivisor"
+              ]
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleDigitSmallestOperand",
+              "http://edugraph.io/edu/MultipleDigitSmallestOperand",
+              "http://edugraph.io/edu/SingleDigitLargestOperand",
+              "http://edugraph.io/edu/MultipleDigitLargestOperand",
+              "http://edugraph.io/edu/SingleDigitDividend",
+              "http://edugraph.io/edu/MultipleDigitDividend",
+              "http://edugraph.io/edu/SingleDigitDivisor",
+              "http://edugraph.io/edu/MultipleDigitDivisor"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRACTION-01-1",
+        "ruleId": "LD-FRACTION-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/FractionNumbers"
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/ProperFractions",
+              "http://edugraph.io/edu/ImproperFractions"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-DECIMAL-01-1",
+        "ruleId": "LD-DECIMAL-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/DecimalNumbers"
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/NumericBase"
+          }
+        ]
+      }
+    ]
+  },
+  "activation": {
+    "version": 1,
+    "context": {
+      "allAreasWithin": [
+        "http://edugraph.io/edu/Arithmetic",
+        "http://edugraph.io/edu/IntuitiveMathematics",
+        "http://edugraph.io/edu/FormalMathematics"
+      ],
+      "requireArea": true
+    },
+    "conflicts": [
+      {
+        "id": "LD-ZERO-CONFLICT-01",
+        "facet": "zero",
+        "labels": [
+          "http://edugraph.io/edu/NumbersWithZero",
+          "http://edugraph.io/edu/NumbersWithoutZero"
+        ]
+      },
+      {
+        "id": "LD-SIGN-CONFLICT-01",
+        "facet": "sign",
+        "labels": [
+          "http://edugraph.io/edu/NumbersWithNegatives",
+          "http://edugraph.io/edu/NumbersWithoutNegatives"
+        ]
+      },
+      {
+        "id": "LD-FRAME-CONFLICT-01",
+        "facet": "referenceFrames",
+        "labels": [
+          "http://edugraph.io/edu/SingleFrameOfReference",
+          "http://edugraph.io/edu/MultipleFramesOfReference"
+        ]
+      }
+    ],
+    "exclusions": [
+      {
+        "id": "LD-ALGEBRA-POLARITY-01",
+        "alternatives": [
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/Algebra"
+                },
+                "source": "areas",
+                "ignore": [
+                  "http://edugraph.io/edu/Arithmetic"
+                ]
+              }
+            ]
+          }
+        ],
+        "facets": [
+          "sign",
+          "zero"
+        ]
+      },
+      {
+        "id": "LD-ALGEBRA-RANGE-01",
+        "alternatives": [
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/Algebra"
+                },
+                "source": "areas",
+                "ignore": [
+                  "http://edugraph.io/edu/Arithmetic"
+                ]
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/Variable"
+                },
+                "source": "areas"
+              }
+            ]
+          }
+        ],
+        "facets": [
+          "range"
+        ]
+      }
+    ],
+    "reportOnlyFacets": [
+      "range"
+    ],
+    "reportOnlyCompletenessKinds": [
+      "selection"
+    ]
+  },
+  "facets": {
+    "numeric": {
+      "root": "http://edugraph.io/edu/NumericAbstraction"
+    },
+    "numberKind": {
+      "root": "http://edugraph.io/edu/NumericSpace"
+    },
+    "numeralSystem": {
+      "root": "http://edugraph.io/edu/Numerals"
+    },
+    "positionalRepresentation": {
+      "labels": [
+        "http://edugraph.io/edu/RodNumerals",
+        "http://edugraph.io/edu/BaseTenBlocks",
+        "http://edugraph.io/edu/ScientificExponentNotation"
+      ]
+    },
+    "base": {
+      "root": "http://edugraph.io/edu/NumericBase"
+    },
+    "range": {
+      "root": "http://edugraph.io/edu/NumericRange",
+      "check": "presence-only"
+    },
+    "sign": {
+      "root": "http://edugraph.io/edu/NumericSign"
+    },
+    "zero": {
+      "root": "http://edugraph.io/edu/NumericZero"
+    },
+    "operandCount": {
+      "root": "http://edugraph.io/edu/OperandCardinality"
+    },
+    "operandDigits": {
+      "labels": [
+        "http://edugraph.io/edu/SingleDigitSmallestOperand",
+        "http://edugraph.io/edu/MultipleDigitSmallestOperand",
+        "http://edugraph.io/edu/SingleDigitLargestOperand",
+        "http://edugraph.io/edu/MultipleDigitLargestOperand",
+        "http://edugraph.io/edu/SingleDigitDividend",
+        "http://edugraph.io/edu/MultipleDigitDividend",
+        "http://edugraph.io/edu/SingleDigitDivisor",
+        "http://edugraph.io/edu/MultipleDigitDivisor"
+      ]
+    },
+    "fraction": {
+      "root": "http://edugraph.io/edu/FractionNumbers"
+    },
+    "fractionMagnitude": {
+      "labels": [
+        "http://edugraph.io/edu/ProperFractions",
+        "http://edugraph.io/edu/ImproperFractions"
+      ]
+    },
+    "decimal": {
+      "root": "http://edugraph.io/edu/DecimalNumbers"
+    },
+    "referenceFrames": {
+      "root": "http://edugraph.io/edu/ReferenceFrameComplexity"
+    }
+  },
+  "entities": [
+    {
+      "iri": "http://edugraph.io/edu/Algebra",
+      "name": "Algebra",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The study of symbolic quantities, expressions, constraints, and functions and relations through their structure, representations, and transformations. Limiting behavior and function regularity are organized in Analysis; differential and integral methods are organized in Calculus."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/AlgebraicExpression",
+      "name": "AlgebraicExpression",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The form and meaning of mathematical expressions containing variables, symbolic parameters, function applications beyond arithmetic operations, or conditional branches. Explicit limits, derivatives, integrals, and infinite sums or products are excluded."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/Arithmetic",
+      "name": "Arithmetic",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The study of numerical values and the operations and relationships used to calculate with them."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/ArithmeticOperations",
+      "name": "ArithmeticOperations",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Mathematical operations that combine or transform numerical values according to defined rules."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/BaseTenBlocks",
+      "name": "BaseTenBlocks",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Number representations using blocks whose sizes model successive base-ten place values."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/DecimalNotation",
+      "name": "DecimalNotation",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The symbols and conventions used to write numbers in base-ten positional notation, including the decimal separator and the place values on either side of it."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/DecimalNumbers",
+      "name": "DecimalNumbers",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Real numbers represented using base-ten positional notation."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/FormalMathematics",
+      "name": "FormalMathematics",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The syntax and meaning of symbolic representations of mathematical concepts, expressions, and statements."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/FractionNumbers",
+      "name": "FractionNumbers",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Real numbers represented as a numerator divided by a nonzero denominator."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/ImproperFractions",
+      "name": "ImproperFractions",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Fractions where the absolute value of the numerator is greater than or equal to the absolute value of the denominator."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/IntegerArithmetic",
+      "name": "IntegerArithmetic",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Understanding and operating on numbers with no fractional part, including positive integers, negative integers, and zero."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/IntegerNumbers",
+      "name": "IntegerNumbers",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Numbers with no fractional part, whether negative, zero, or positive."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/IntuitiveMathematics",
+      "name": "IntuitiveMathematics",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The branch of mathematics that focuses on understanding foundational math concepts through direct experience and visualization, gradually familiarizing students with increasingly formal and abstract representations of math concepts."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/MultipleDigitDividend",
+      "name": "MultipleDigitDividend",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A dividend with multiple digits."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/MultipleDigitDivisor",
+      "name": "MultipleDigitDivisor",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A divisor with multiple digits."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/MultipleDigitLargestOperand",
+      "name": "MultipleDigitLargestOperand",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A largest operand with multiple digits."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/MultipleDigitSmallestOperand",
+      "name": "MultipleDigitSmallestOperand",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A smallest operand with multiple digits."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/MultipleFramesOfReference",
+      "name": "MultipleFramesOfReference",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Interpreting or operating on quantities, relations, or representations across more than one frame of reference."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/NumbersWithNegatives",
+      "name": "NumbersWithNegatives",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Numeric contexts containing at least one negative number."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/NumbersWithZero",
+      "name": "NumbersWithZero",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Numeric contexts containing zero as an involved numerical value."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/NumbersWithoutNegatives",
+      "name": "NumbersWithoutNegatives",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Numeric contexts in which none of the involved numbers is negative."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/NumbersWithoutZero",
+      "name": "NumbersWithoutZero",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Numeric contexts in which zero does not occur as an involved numerical value."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/Numerals",
+      "name": "Numerals",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Numbers represented by conventional written symbols rather than by object quantities or spatial position alone."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/NumericAbstraction",
+      "name": "NumericAbstraction",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Numbers or number concepts."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/NumericBase",
+      "name": "NumericBase",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "The base that determines how places or symbols in a numeral system represent numerical values."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/NumericRange",
+      "name": "NumericRange",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Numbers within a certain range of absolute values, inclusive of its boundaries."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/NumericSign",
+      "name": "NumericSign",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "The sign (positive, negative, or neutral) of numbers."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/NumericSpace",
+      "name": "NumericSpace",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Numbers considered within an identified number system."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/NumericZero",
+      "name": "NumericZero",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "The inclusion or exclusion of zero."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/OperandCardinality",
+      "name": "OperandCardinality",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "The number of explicit operand occurrences in a mathematical expression, counted across all nested operations."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/PlaceValue",
+      "name": "PlaceValue",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The numerical value that a digit has by virtue of its position in a number."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/ProperFractions",
+      "name": "ProperFractions",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Fractions where the absolute value of the numerator is strictly less than the absolute value of the denominator."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/ReferenceFrameComplexity",
+      "name": "ReferenceFrameComplexity",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "The number and coordination of distinct frames of reference required to process a concept or operation, where complexity is determined by the requirement to operate within a single frame or to perform transformations between multiple, disparate frames."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/RodNumerals",
+      "name": "RodNumerals",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Numbers represented by conventional arrangements of counting rods whose positions and orientations encode digits and place values."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/ScientificExponentNotation",
+      "name": "ScientificExponentNotation",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Numerical values represented as a * 10^n or equivalent E notation, with integer n and 1 \u003c= abs(a) \u003c 10 for nonzero a. Zero uses coefficient zero with a stated exponent convention."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/SingleDigitDividend",
+      "name": "SingleDigitDividend",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A dividend with a single digit."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/SingleDigitDivisor",
+      "name": "SingleDigitDivisor",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A divisor with a single digit."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/SingleDigitLargestOperand",
+      "name": "SingleDigitLargestOperand",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A largest operand with a single digit."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/SingleDigitSmallestOperand",
+      "name": "SingleDigitSmallestOperand",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A smallest operand with a single digit."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/SingleFrameOfReference",
+      "name": "SingleFrameOfReference",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Interpreting or operating on quantities, relations, or representations within one consistent frame of reference."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/Variable",
+      "name": "Variable",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The role of a symbol standing for an unknown or unspecified value, or a quantity permitted to vary, within an identified mathematical context."
+      ]
+    }
+  ],
+  "sourceHash": "db0ae8aa1d253028ed3552dd275f87e3a002efc5c77fdd3329ee75a20ebbcb5f"
+}
+</script>
+<!-- label-dependency-review:end -->
 <script>
-  const rules = [
-    { id: 'LD-NUM-01', title: 'Numeric context', lines: ['Numeric OR numeral-system labels', 'OR operand-count OR operand-width labels'], condition: 'Any member of numeric, numeralSystem, operandCount or operandDigits.', assess: ['numberKind', 'range', 'sign', 'zero'], explanation: 'Requires a number kind, range, sign and zero status. Exclusions take precedence. Range is checked for presence only, and missing range remains advisory.' },
-    { id: 'LD-POSITIONAL-01', title: 'Positional meaning', lines: ['Positional representation OR', 'PlaceValue Area OR DecimalNotation Area'], condition: 'RodNumerals, BaseTenBlocks or ScientificExponentNotation, or an Area within PlaceValue or DecimalNotation.', assess: ['base'], explanation: 'Requires a base. A numeral repertoire alone does not trigger this rule. The trigger is one of the three positional representations or the two Area families.' },
-    { id: 'LD-OPERANDS-01', title: 'Operand structure', lines: ['Operand-count labels', 'OR operand-width labels'], condition: 'Any member of operandCount or operandDigits.', assess: ['operandCount'], explanation: 'Requires an operand-count label when operand structure is already claimed. A width label alone cannot supply the number of operands.' },
-    { id: 'LD-OPERANDS-02', title: 'Integer operands', lines: ['Arithmetic operations AND integer kind', 'AND operand-count or width labels'], condition: 'An Area within ArithmeticOperations or IntegerArithmetic; numberKind, after ignoring DecimalNumbers, is nonempty and entirely within IntegerNumbers; and operandCount or operandDigits is present.', assess: ['operandDigits'], explanation: 'All three conditions must hold. At least one eligible operand-width descriptor is then required. The mathematical contract determines the correct role-specific widths.' },
-    { id: 'LD-FRACTION-01', title: 'Fractions', lines: ['Fraction-number labels'], condition: 'Any eligible member of the fraction family rooted at FractionNumbers.', assess: ['fractionMagnitude'], explanation: 'Requires ProperFractions or ImproperFractions, including eligible specializations. The graph does not calculate values or model part counts.' },
-    { id: 'LD-DECIMAL-01', title: 'Decimals', lines: ['Decimal-number labels'], condition: 'Any eligible member of the decimal family rooted at DecimalNumbers.', assess: ['base'], explanation: 'Requires a numeric-base label in decimal-number context. This shares the base facet with the positional rule.' }
-  ];
-  const facets = [
-    ['numeric', 'NumericAbstraction'], ['numberKind', 'NumericSpace'], ['numeralSystem', 'Numerals'],
-    ['positionalRepresentation', 'RodNumerals, BaseTenBlocks, ScientificExponentNotation'], ['base', 'NumericBase'],
-    ['range', 'NumericRange · presence only'], ['sign', 'NumericSign'], ['zero', 'NumericZero'],
-    ['operandCount', 'OperandCardinality'],
-    ['operandDigits', 'SingleDigitSmallestOperand, MultipleDigitSmallestOperand, SingleDigitLargestOperand, MultipleDigitLargestOperand, SingleDigitDividend, MultipleDigitDividend, SingleDigitDivisor, MultipleDigitDivisor'],
-    ['fraction', 'FractionNumbers'], ['fractionMagnitude', 'ProperFractions, ImproperFractions'],
-    ['decimal', 'DecimalNumbers'], ['referenceFrames', 'ReferenceFrameComplexity']
-  ];
-  const outputs = [
-    ['numberKind', 'Number kind'], ['range', 'Range · advisory'], ['sign', 'Sign'], ['zero', 'Zero'],
-    ['base', 'Numeric base'], ['operandCount', 'Operand count'], ['operandDigits', 'Operand width'],
-    ['fractionMagnitude', 'Fraction magnitude']
-  ];
+  const data = JSON.parse(document.getElementById('label-dependency-data').textContent);
+  const {graph, activation, facets, entities} = data;
+  const entityNames = new Map(entities.map(entity => [entity.iri, entity.name]));
+  const entityDefinitions = new Map(entities.map(entity => [entity.iri, entity.definitions]));
+  const name = iri => entityNames.get(iri) || iri;
+  const members = selection => 'root' in selection ? [selection.root] : selection.labels;
+  const selectorKey = selection => 'root' in selection
+    ? JSON.stringify({root: selection.root}) : JSON.stringify({labels: [...selection.labels].sort()});
+  const selectorText = selection => 'root' in selection
+    ? `${name(selection.root)} and its eligible structural descendants`
+    : `Any one of ${selection.labels.map(name).join(', ')} or their eligible specializations`;
+  const shortSelector = selection => 'root' in selection ? name(selection.root)
+    : `any of ${selection.labels.length} descriptors`;
+  function inputDescription(input) {
+    const description = [`${input.source === 'areas' ? 'Resolved Area' : 'Annotation'} selection`, selectorText(input.selection)];
+    if (input.ignore?.length) description.push(`ignore Areas within ${input.ignore.map(name).join(', ')}`);
+    if (input.within) {
+      description.push(`after ignoring ${(input.within.ignore || []).map(name).join(', ') || 'no branches'}, the selection must be nonempty and every remaining member must be within ${name(input.within.root)}`);
+    }
+    return description.join(' · ');
+  }
+  const groups = new Map();
+  for (const relation of graph.relations) {
+    if (!groups.has(relation.ruleId)) groups.set(relation.ruleId, []);
+    groups.get(relation.ruleId).push(relation);
+  }
+  const advisoryKeys = new Set(activation.reportOnlyFacets.map(facet => selectorKey(facets[facet])));
+  const selector = document.getElementById('rule-focus');
+  const overview = document.getElementById('rule-overview');
   const svg = document.getElementById('dependency-graph');
   const ns = 'http://www.w3.org/2000/svg';
   function svgElement(tag, attributes, text) {
     const element = document.createElementNS(ns, tag);
-    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
     if (text !== undefined) element.textContent = text;
     return element;
   }
-  const defs = svgElement('defs', {});
-  for (const [id, color] of [['arrow', 'var(--accent)'], ['advisory-arrow', 'var(--amber)']]) {
-    const marker = svgElement('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' });
-    marker.append(svgElement('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: color }));
-    defs.append(marker);
+  function addText(parent, tag, text, className) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = text;
+    parent.append(element);
+    return element;
   }
-  svg.append(defs);
-  for (const [x, text] of [[16, 'CONDITION'], [421, 'RULE'], [836, 'REQUIRED FACET']]) {
-    svg.append(svgElement('text', { x, y: 24, class: 'graph-heading' }, text));
+  function addList(parent, values) {
+    const list = document.createElement('ul');
+    list.className = 'condition-list';
+    for (const value of values) addText(list, 'li', value);
+    parent.append(list);
   }
-  const edges = svgElement('g', { 'aria-hidden': 'true' });
-  svg.append(edges);
-  const positions = new Map(outputs.map(([key], index) => [key, 68 + index * 73]));
-  rules.forEach((rule, index) => {
-    const y = 88 + index * 96;
-    edges.append(svgElement('path', { d: `M 377 ${y} H 415`, class: 'edge', 'data-rule': rule.id, 'marker-end': 'url(#arrow)' }));
-    for (const facet of rule.assess) {
-      const target = positions.get(facet);
-      edges.append(svgElement('path', {
-        d: `M 610 ${y} C 704 ${y}, 735 ${target}, 828 ${target}`,
-        class: facet === 'range' ? 'edge range-edge' : 'edge', 'data-rule': rule.id,
-        'marker-end': facet === 'range' ? 'url(#advisory-arrow)' : 'url(#arrow)'
+  function renderRule(ruleId) {
+    const relations = groups.get(ruleId);
+    const nodes = new Map();
+    function register(selection, input) {
+      const key = JSON.stringify({selector: selectorKey(selection), source: input?.source || 'annotations',
+        within: input?.within, ignore: input?.ignore});
+      if (!nodes.has(key)) nodes.set(key, {key, selection, source: input?.source || 'annotations',
+        within: input?.within, ignore: input?.ignore, input: false, output: false});
+      const node = nodes.get(key);
+      if (input) node.input = true;
+      else node.output = true;
+      return node;
+    }
+    const connections = relations.map(relation => ({relation,
+      inputs: relation.inputs.map(input => register(input.selection, input)),
+      outputs: relation.outputs.map(output => register(output))}));
+    const left = [...nodes.values()].filter(node => node.input);
+    const right = [...nodes.values()].filter(node => !node.input);
+    function place(column, x) {
+      let top = 64;
+      for (const node of column) {
+        node.qualifiers = [];
+        if (node.ignore?.length) node.qualifiers.push(`Ignore Areas under ${node.ignore.map(name).join(', ')}`);
+        if (node.within) {
+          node.qualifiers.push(`Nonempty selection; all within ${name(node.within.root)}`);
+          if (node.within.ignore?.length) node.qualifiers.push(`Ignore ${node.within.ignore.map(name).join(', ')} for this test`);
+        }
+        node.height = 54 + members(node.selection).length * 24 + node.qualifiers.length * 36;
+        node.x = x;
+        node.top = top;
+        node.y = top + node.height / 2;
+        top += node.height + 20;
+      }
+      return top;
+    }
+    const height = Math.max(place(left, 16), place(right, 866), relations.length * 110 + 80, 360);
+    svg.setAttribute('viewBox', `0 0 1254 ${height}`);
+    svg.replaceChildren(
+      svgElement('title', {id: 'graph-title'}, `${ruleId} dependency relations`),
+      svgElement('desc', {id: 'graph-description'}, `${relations.length} alternative relations. Every input to one relation must hold. Each output selector is required. A selector listing several descriptors accepts any one. Blue return arrows preserve logical cycles.`)
+    );
+    const defs = svgElement('defs', {});
+    for (const [id, color] of [['arrow', 'var(--accent)'], ['advisory-arrow', 'var(--amber)'], ['cycle-arrow', 'var(--blue)']]) {
+      const marker = svgElement('marker', {id, viewBox: '0 0 10 10', refX: 9, refY: 5,
+        markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse'});
+      marker.append(svgElement('path', {d: 'M 0 0 L 10 5 L 0 10 z', fill: color}));
+      defs.append(marker);
+    }
+    svg.append(defs);
+    for (const [x, text] of [[16, 'SUPPLIED ENTITY SELECTORS'], [499, 'RELATION · ALL INPUTS'], [866, 'REQUIRED ENTITY SELECTORS']]) {
+      svg.append(svgElement('text', {x, y: 27, class: 'graph-heading'}, text));
+    }
+    const edges = svgElement('g', {'aria-hidden': 'true'});
+    svg.append(edges);
+    connections.forEach(({relation, inputs, outputs}, index) => {
+      const y = 80 + (height - 145) * (index + .5) / relations.length;
+      for (const node of inputs) edges.append(svgElement('path', {
+        d: `M 386 ${node.y - (node.output ? 12 : 0)} C 444 ${node.y}, 444 ${y}, 500 ${y}`,
+        class: 'edge', 'marker-end': 'url(#arrow)'
       }));
+      for (const node of outputs) {
+        const advisory = advisoryKeys.has(selectorKey(node.selection));
+        const path = node.input
+          ? `M 500 ${y + 14} C 426 ${y + 68}, 438 ${node.y + 20}, 386 ${node.y + 14}`
+          : `M 688 ${y} C 770 ${y}, 784 ${node.y}, 866 ${node.y}`;
+        const edge = svgElement('path', {d: path,
+          class: `edge${advisory ? ' range-edge' : ''}${node.input ? ' cycle-edge' : ''}`,
+          'marker-end': `url(#${node.input ? 'cycle-arrow' : advisory ? 'advisory-arrow' : 'arrow'})`});
+        edge.append(svgElement('title', {}, node.input ? 'Required selector also appears as an input. The cycle is preserved.' : selectorText(node.selection)));
+        edges.append(edge);
+      }
+      const junction = svgElement('g', {class: 'graph-node rule-node'});
+      junction.append(svgElement('title', {}, relation.id));
+      junction.append(svgElement('rect', {x: 500, y: y - 30, width: 188, height: 60, rx: 7}));
+      junction.append(svgElement('text', {x: 594, y: y - 6, 'text-anchor': 'middle'}, relation.id));
+      junction.append(svgElement('text', {x: 594, y: y + 15, 'text-anchor': 'middle'}, `R${index + 1} · ALL INPUTS`));
+      svg.append(junction);
+    });
+    for (const node of nodes.values()) {
+      const container = svgElement('foreignObject', {x: node.x, y: node.top, width: 370, height: node.height});
+      const card = document.createElement('div');
+      card.className = `entity-card${node.output ? ' output' : ''}${node.output && advisoryKeys.has(selectorKey(node.selection)) ? ' advisory' : ''}`;
+      const source = node.source === 'areas' ? 'AREA CONTEXT' : 'ANNOTATIONS';
+      const kind = 'root' in node.selection ? 'STRUCTURAL FAMILY' : 'ANY ONE · SPECIALIZATIONS INCLUDED';
+      addText(card, 'div', `${source} · ${kind}`, 'selector-label');
+      for (const iri of members(node.selection)) {
+        const label = addText(card, 'span', name(iri), 'entity-name');
+        label.title = [iri, ...entityDefinitions.get(iri) || []].join('\n');
+      }
+      for (const qualifier of node.qualifiers) addText(card, 'div', qualifier, 'qualifier');
+      if (node.output && node.input) card.title = 'This same selector is both an input and a requirement. Follow the blue return arrow.';
+      container.append(card);
+      svg.append(container);
     }
-    const condition = svgElement('g', { class: 'graph-node', 'data-rule': rule.id });
-    condition.append(svgElement('rect', { x: 10, y: y - 35, width: 367, height: 70, rx: 6 }));
-    rule.lines.forEach((line, lineIndex) => condition.append(svgElement('text', { x: 24, y: y - (rule.lines.length - 1) * 10 + lineIndex * 21 + 5 }, line)));
-    const node = svgElement('g', { class: 'graph-node rule-node', 'data-rule': rule.id });
-    node.append(svgElement('rect', { x: 420, y: y - 22, width: 190, height: 44, rx: 6 }));
-    node.append(svgElement('text', { x: 515, y: y + 5, 'text-anchor': 'middle' }, rule.id));
-    svg.append(condition, node);
-  });
-  for (const [key, name] of outputs) {
-    const y = positions.get(key);
-    const node = svgElement('g', { class: `graph-node facet-node ${key === 'range' ? 'range-node' : ''}`, 'data-facet': key });
-    node.append(svgElement('rect', { x: 832, y: y - 24, width: 238, height: 48, rx: 6 }));
-    node.append(svgElement('text', { x: 848, y: y + 5 }, name));
-    svg.append(node);
+    if (!right.length) {
+      const note = svgElement('foreignObject', {x: 866, y: 64, width: 370, height: 210});
+      const card = document.createElement('div');
+      card.className = 'entity-card output';
+      addText(card, 'div', 'REQUIRED SELECTOR ALREADY SHOWN', 'selector-label');
+      addText(card, 'p', 'Every required selector in this rule also appears among the inputs on the left. Follow the blue arrows back to the selector being required.');
+      addText(card, 'p', 'That shared selector represents the same ontology entities in both roles.');
+      note.append(card);
+      svg.append(note);
+    }
+    document.getElementById('rule-detail').textContent = `${ruleId} has ${relations.length} ${relations.length === 1 ? 'relation' : 'alternative relations'}. Every input within one relation must hold. Every output selector is required, with any one listed member satisfying a composite selector. Exact inputs and qualification rules are listed below.`;
+    overview.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.rule === ruleId)));
   }
-  const selector = document.getElementById('rule-focus');
-  const ruleRows = document.getElementById('rule-rows');
-  for (const rule of rules) {
-    selector.add(new Option(`${rule.id} · ${rule.title}`, rule.id));
+  for (const [ruleId, relations] of groups) {
+    selector.add(new Option(ruleId, ruleId));
+    const button = document.createElement('button');
+    button.className = 'rule-choice';
+    button.type = 'button';
+    button.dataset.rule = ruleId;
+    addText(button, 'strong', ruleId);
+    const outputSelectors = [...new Map(relations.flatMap(relation => relation.outputs).map(output => [selectorKey(output), output])).values()];
+    addText(button, 'span', `${relations.length} ${relations.length === 1 ? 'relation' : 'alternatives'} → ${outputSelectors.map(shortSelector).join(', ')}`);
+    button.addEventListener('click', () => {selector.value = ruleId; renderRule(ruleId);});
+    overview.append(button);
+    relations.forEach((relation, index) => {
+      const row = document.createElement('tr');
+      const id = document.createElement('td');
+      addText(id, 'strong', `${ruleId} / ${index + 1}`);
+      addText(id, 'div', relation.id, 'small');
+      const inputs = document.createElement('td');
+      addList(inputs, relation.inputs.map(inputDescription));
+      const outputs = document.createElement('td');
+      addList(outputs, relation.outputs.map(selectorText));
+      row.append(id, inputs, outputs);
+      document.getElementById('rule-rows').append(row);
+    });
+  }
+  for (const [facet, selection] of Object.entries(facets)) {
     const row = document.createElement('tr');
-    for (const value of [rule.id, rule.condition, rule.assess.join(', ')]) {
-      const cell = document.createElement('td');
-      cell.textContent = value;
-      row.append(cell);
-    }
-    ruleRows.append(row);
+    addText(row, 'td', facet);
+    addText(row, 'td', `${selectorText(selection)}${selection.check ? ' · presence only' : ''}`);
+    document.getElementById('facet-rows').append(row);
   }
-  const facetRows = document.getElementById('facet-rows');
-  for (const values of facets) {
+  document.getElementById('activation-summary').textContent = `At least one Area must be present, and every resolved Area must belong under ${activation.context.allAreasWithin.map(name).join(', ')}. A mixed task with an Area outside these roots skips ordinary checks. Algebra exclusions still apply outside this boundary.`;
+  document.getElementById('enforcement-summary').textContent = `Missing ${activation.reportOnlyFacets.map(facet => shortSelector(facets[facet])).join(', ')} annotations remain advisory. Missing annotations for ${activation.reportOnlyCompletenessKinds.join(', ')} subjects remain advisory. Other required annotation groups are enforced for finalized samples in scope. Excluded annotations are rejected even when their missing-family check would be advisory.`;
+  for (const conflict of activation.conflicts) {
+    const card = document.createElement('div');
+    card.className = 'conflict';
+    addText(card, 'b', conflict.id);
+    addText(card, 'span', conflict.labels.map(name).join(' ↔ '));
+    document.getElementById('conflict-list').append(card);
+  }
+  for (const exclusion of activation.exclusions) {
     const row = document.createElement('tr');
-    for (const value of values) {
-      const cell = document.createElement('td');
-      cell.textContent = value;
-      row.append(cell);
-    }
-    facetRows.append(row);
+    const conditions = document.createElement('td');
+    addList(conditions, exclusion.alternatives.map(alternative => alternative.inputs.map(inputDescription).join(' AND ')));
+    const outputs = document.createElement('td');
+    addList(outputs, exclusion.facets.map(facet => selectorText(facets[facet])));
+    row.append(conditions, outputs);
+    addText(row, 'td', exclusion.id);
+    document.getElementById('exclusion-rows').append(row);
   }
-  function focusRule() {
-    const rule = rules.find(item => item.id === selector.value);
-    svg.querySelectorAll('[data-rule]').forEach(element => element.classList.toggle('dim', Boolean(rule && element.dataset.rule !== rule.id)));
-    svg.querySelectorAll('[data-facet]').forEach(element => element.classList.toggle('dim', Boolean(rule && !rule.assess.includes(element.dataset.facet))));
-    document.getElementById('rule-detail').textContent = rule
-      ? `${rule.id} — ${rule.explanation}`
-      : 'All six obligation rules are shown. Follow one rule to see its conditions and required facets. Conflicts and exclusions are listed below.';
-  }
-  selector.addEventListener('change', focusRule);
-  focusRule();
+  addText(document.getElementById('graph-metadata'), 'span', `Ontology ${data.ontologyVersion}`, 'tag');
+  addText(document.getElementById('graph-metadata'), 'span', `${graph.entities.length} entities · ${graph.relations.length} relations`, 'tag');
+  document.getElementById('source-hash').textContent = `Embedded graph, activation and ontology definitions · ${data.sourceHash}`;
+  selector.addEventListener('change', () => renderRule(selector.value));
+  renderRule(selector.value);
+
 </script>
 </body>
 </html>

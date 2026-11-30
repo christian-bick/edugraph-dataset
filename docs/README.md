@@ -39,7 +39,8 @@ equivalence, content, regression, and maintenance work.
   before/after examples of shared label determination. Earlier label ablations remain as historical evidence.
 - [Optional label lenses and dataset consolidation](plan/optional-label-lenses.md) — agreed
   presence-based supervision, revalidated annotation guarantees, and the dataset implementation
-  proposed for confirmation. This supersedes the review's domain-prohibition proposals.
+  plan. The first stage reconstructs the current graph and activation policy with equivalent
+  behavior; the later lens policy supersedes the review's domain-prohibition proposals.
 
 ## Completed plans and verification records
 

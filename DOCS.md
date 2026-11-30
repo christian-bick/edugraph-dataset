@@ -56,6 +56,16 @@ claims outside that completeness scope. Labels come from matched declarations an
 choices. Generation does not append or replace labels based on sampled data. The contract is
 documented in [label architecture](docs/label-architecture.md).
 
+The authored annotation dependency graph lives in `src/validation/label-dependencies.ts` and uses
+ontology entity references connected through relation nodes. Its activation boundary, contextual
+exclusions and enforcement settings live in `src/validation/label-dependency-activation.ts`.
+They compile into the existing evaluator contract, preserving diagnostic IDs and annotation-only
+evaluation. The [review HTML](docs/plan/numeric-resolution-and-label-policy-review.html) embeds
+data generated from both declarations. Run `npm run update:label-dependency-review` after changing
+them, and `npm run check:label-dependency-review` to detect stale review data. The reconstruction
+and later optional-lens migration are separate stages in the
+[lens plan](docs/plan/optional-label-lenses.md#first-stage-reconstruct-the-current-policy).
+
 Optional `inferredLabels` on the common spec contract describes additional annotations from
 the complete owning configuration. It is a fallback with no matching capability: `produces`
 supports validation and semantic discovery, while only actual callback results become annotations.

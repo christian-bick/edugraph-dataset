@@ -6,9 +6,10 @@ These items are not newly scheduled by the archive move.
 
 - **Optional label lenses:** the [decision and implementation plan](optional-label-lenses.md)
   records complete supervision for every present family, required coverage in selected domains,
-  and dataset-first consolidation of rules and final annotation assembly. Existing resolver and
-  range guarantees are retained. Implementation awaits confirmation; the current policies below
-  still describe the code.
+  and dataset-first consolidation of rules and final annotation assembly. The first stage reconstructs
+  the current ontology-entity graph and separate activation policy, with exact parity across 7,761
+  audit subjects and a passing 10,097-test coverage suite.
+  Optional-lens behavior changes follow separately; existing resolver and range guarantees are retained.
 
 - **Local label dependencies:** the [dependency graph plan](label-dependency-graph.md)
   records the implemented graph, evaluator, strict annotation gate and report-only audit

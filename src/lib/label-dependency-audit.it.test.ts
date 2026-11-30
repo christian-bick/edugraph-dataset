@@ -8,13 +8,13 @@ import {createLabelDependencyEvaluator} from './label-dependencies.ts';
 import {summarizeLabelDependencyCoverage} from './label-dependency-coverage.ts';
 import {buildLabelDependencyAudit, enumerateDependencyAuditSelections} from './label-dependency-audit.ts';
 import {capabilitySatisfies} from './ontology.ts';
-import {labelDependencies} from '../validation/label-dependencies.ts';
+import {labelDependencySelections} from '../validation/label-dependency-selections.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 let tuple: MatchTuple;
 let decimalTuple: MatchTuple;
 const withoutOperandWidths = (labels: readonly string[]) => labels.filter(label =>
-    !labelDependencies.facets.operandDigits.labels.some(width => capabilitySatisfies(label, width)));
+    !labelDependencySelections.operandDigits.labels.some(width => capabilitySatisfies(label, width)));
 beforeAll(async () => {
     const generatorFiles = new Map([
         ['arithmetic-ops-pairs', resolve(root, 'src/generators/arithmetic/arithmetic-ops-pairs/spec.ts')],

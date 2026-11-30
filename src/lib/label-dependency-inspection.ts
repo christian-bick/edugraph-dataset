@@ -28,6 +28,7 @@ export async function inspectLabelDependencies(input: {
     const evaluator = createLabelDependencyEvaluator();
     const ontology = resolveOntologyProvenance(PROJECT_ROOT);
     const sources = ['src/types/label-dependencies.ts', 'src/validation/label-dependencies.ts',
+        'src/validation/label-dependency-activation.ts', 'src/validation/label-dependency-selections.ts',
         'src/lib/label-dependencies.ts', 'src/types/module-spec.ts', 'src/lib/inferred-labels.ts',
         'src/lib/static-resolvers.ts', 'src/lib/static-schema-resolution.ts',
         'src/lib/label-dependency-annotation-resolution.ts',

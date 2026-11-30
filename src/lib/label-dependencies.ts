@@ -1,14 +1,17 @@
 import {bundledContext} from 'edugraph-ts/generated';
 import {RELATION_IRIS, type OntologyContext} from 'edugraph-ts/core';
 import {labelDependencies} from '../validation/label-dependencies.ts';
+import {labelDependencyActivation} from '../validation/label-dependency-activation.ts';
+import {labelDependencyFacets} from '../validation/label-dependency-selections.ts';
 import type {
-    DependencyAssessment, DependencyFacet, DependencyTrigger, DependencyTriggerResult,
+    CompiledLabelDependencyGraph, DependencyAssessment, DependencyEntitySelector, DependencyFacet,
+    DependencyRelationInput, DependencyTrigger, DependencyTriggerResult, LabelDependencyActivation,
     LabelDependencyEvaluation, LabelDependencyGraph
 } from '../types/label-dependencies.ts';
 import {digestIdentity} from './content-identity.ts';
 
 const AREA_DIMENSION = 'http://edugraph.io/edu#Area';
-const EVALUATOR_VERSION = 6;
+const EVALUATOR_VERSION = 7;
 const ordered = (values: readonly string[]): string[] => [...new Set(values)].sort();
 const fail = (message: string): never => {throw new Error(`Label dependency graph: ${message}`);};
 const nonempty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
@@ -19,8 +22,140 @@ const knownKeys = (value: object, allowed: readonly string[], location: string):
     if (unknown.length) fail(`${location} has unknown fields: ${unknown.join(', ')}.`);
 };
 
-/** Reject malformed authored contracts before any sample is assessed. */
-export function validateLabelDependencyGraph(graph: LabelDependencyGraph, context: OntologyContext = bundledContext): void {
+/** Compile entity/relation nodes once; evaluation still reads the original annotations without graph traversal. */
+export function compileLabelDependencyGraph(
+    graph: LabelDependencyGraph = labelDependencies,
+    activation: LabelDependencyActivation = labelDependencyActivation,
+    context: OntologyContext = bundledContext,
+    facets: Readonly<Record<string, DependencyFacet>> = labelDependencyFacets
+): CompiledLabelDependencyGraph {
+    if (!object(graph) || graph.version !== 2) fail('unsupported entity graph version.');
+    knownKeys(graph, ['version', 'entities', 'relations'], 'entity graph');
+    if (!Array.isArray(graph.entities) || !graph.entities.length) fail('entities must be a nonempty array.');
+    const entities = new Set<string>();
+    const descriptor = (label: unknown, location: string, declared: boolean): void => {
+        if (!nonempty(label) || !context.lookupDescriptor(label)) fail(`${location} names unknown descriptor '${label}'.`);
+        if (declared && !entities.has(label as string)) fail(`${location} names undeclared entity '${label}'.`);
+    };
+    for (const entity of graph.entities) {
+        descriptor(entity, 'entity', false);
+        if (entities.has(entity)) fail(`duplicate entity '${entity}'.`);
+        entities.add(entity);
+    }
+    const selectorKey = (selection: DependencyEntitySelector, declared: boolean): string => {
+        if (!object(selection)) fail('selection must be an object.');
+        knownKeys(selection, ['root', 'labels'], 'selection');
+        if (('root' in selection) === ('labels' in selection)) fail('selection needs exactly one root or labels selector.');
+        if ('root' in selection) {
+            descriptor(selection.root, 'selection root', declared);
+            return JSON.stringify({root: selection.root});
+        }
+        if (!Array.isArray(selection.labels) || !selection.labels.length) fail('selection needs nonempty labels.');
+        for (const label of selection.labels) descriptor(label, 'selection label', declared);
+        return JSON.stringify({labels: ordered(selection.labels)});
+    };
+    const facetNames = new Map<string, string>();
+    if (!object(facets)) fail('facets must be an object.');
+    for (const [name, facet] of Object.entries(facets)) {
+        if (!object(facet)) fail(`facet '${name}' must be an object.`);
+        const {check: _check, ...selection} = facet;
+        const key = selectorKey(selection as DependencyEntitySelector, false);
+        if (facetNames.has(key)) fail(`ambiguous diagnostic selectors '${facetNames.get(key)}' and '${name}'.`);
+        facetNames.set(key, name);
+    }
+    const facetName = (selection: DependencyEntitySelector, declared: boolean): string => {
+        const name = facetNames.get(selectorKey(selection, declared));
+        if (!name) fail('selection has no diagnostic facet.');
+        return name!;
+    };
+    const inputTrigger = (input: DependencyRelationInput, declared: boolean): DependencyTrigger => {
+        if (!object(input)) fail('relation input must be an object.');
+        knownKeys(input, ['selection', 'source', 'within', 'ignore'], 'relation input');
+        selectorKey(input.selection, declared);
+        if (input.source === 'areas') {
+            const root = 'root' in input.selection ? input.selection.root : fail('Area inputs require a root selector.');
+            if (input.within !== undefined) fail('Area inputs cannot have a within qualifier.');
+            if (input.ignore !== undefined) {
+                if (!Array.isArray(input.ignore) || !input.ignore.length) fail('Area input ignore needs nonempty roots.');
+                for (const root of input.ignore) descriptor(root, 'Area input ignored root', declared);
+            }
+            return {areaWithin: input.ignore ? {root, ignore: input.ignore} : root};
+        }
+        if (input.source !== 'annotations') fail(`unknown input source '${input.source}'.`);
+        if (input.ignore !== undefined) fail('annotation inputs ignore branches only inside a within qualifier.');
+        const family = facetName(input.selection, declared);
+        if (input.within === undefined) return {family};
+        if (!object(input.within)) fail('within qualifier must be an object.');
+        knownKeys(input.within, ['root', 'ignore'], 'within qualifier');
+        descriptor(input.within.root, 'within root', declared);
+        if (input.within.ignore !== undefined) {
+            if (!Array.isArray(input.within.ignore) || !input.within.ignore.length) fail('within ignore needs nonempty roots.');
+            for (const root of input.within.ignore) descriptor(root, 'within ignored root', declared);
+        }
+        return {familyWithin: {family, ...input.within}};
+    };
+    const allInputs = (inputs: readonly DependencyRelationInput[], declared: boolean): DependencyTrigger => {
+        if (!Array.isArray(inputs) || !inputs.length) fail('relation needs nonempty inputs.');
+        const triggers = inputs.map(input => inputTrigger(input, declared));
+        return triggers.length === 1 ? triggers[0] : {all: triggers};
+    };
+    const anyAlternatives = (triggers: readonly DependencyTrigger[]): DependencyTrigger =>
+        triggers.length === 1 ? triggers[0] : {any: triggers};
+    if (!Array.isArray(graph.relations)) fail('relations must be an array.');
+    const ids = new Set<string>();
+    const rules = new Map<string, {id: string; alternatives: DependencyTrigger[]; assess: string[]}>();
+    for (const relation of graph.relations) {
+        if (!object(relation) || !nonempty(relation.id) || !nonempty(relation.ruleId)) fail('relations need nonempty IDs and ruleIds.');
+        knownKeys(relation, ['id', 'ruleId', 'inputs', 'outputs'], `relation '${relation.id}'`);
+        if (ids.has(relation.id)) fail(`duplicate relation '${relation.id}'.`);
+        ids.add(relation.id);
+        const when = allInputs(relation.inputs, true);
+        if (!Array.isArray(relation.outputs) || !relation.outputs.length) fail(`relation '${relation.id}' needs outputs.`);
+        const assess = ordered(relation.outputs.map(output => facetName(output, true)));
+        const previous = rules.get(relation.ruleId);
+        if (previous) {
+            if (JSON.stringify(previous.assess) !== JSON.stringify(assess)) fail(`alternatives of rule '${relation.ruleId}' need identical outputs.`);
+            previous.alternatives.push(when);
+        } else rules.set(relation.ruleId, {id: relation.ruleId, alternatives: [when], assess});
+    }
+    if (!object(activation) || activation.version !== 1) fail('unsupported activation version.');
+    knownKeys(activation, ['version', 'context', 'conflicts', 'exclusions', 'reportOnlyFacets', 'reportOnlyCompletenessKinds'], 'activation');
+    if (!Array.isArray(activation.reportOnlyFacets)
+        || activation.reportOnlyFacets.some(name => !Object.hasOwn(facets, name))) fail('activation names unknown report-only facet.');
+    if (!Array.isArray(activation.reportOnlyCompletenessKinds)
+        || activation.reportOnlyCompletenessKinds.some(kind => kind !== 'selection')) fail('activation names unknown report-only completeness kind.');
+    if (!Array.isArray(activation.exclusions)) fail('activation exclusions must be an array.');
+    if (!Array.isArray(activation.conflicts)) fail('activation conflicts must be an array.');
+    const compiled: CompiledLabelDependencyGraph = {
+        version: 1, context: activation.context, facets,
+        rules: [...rules.values()].map(({id, alternatives, assess}) => ({id, when: anyAlternatives(alternatives), assess})),
+        conflicts: activation.conflicts,
+        exclusions: activation.exclusions.map(exclusion => {
+            if (!object(exclusion)) fail('activation exclusion must be an object.');
+            knownKeys(exclusion, ['id', 'alternatives', 'facets'], 'activation exclusion');
+            if (!Array.isArray(exclusion.alternatives) || !exclusion.alternatives.length) fail('exclusion needs nonempty alternatives.');
+            return {id: exclusion.id, facets: exclusion.facets, when: anyAlternatives(exclusion.alternatives.map(alternative => {
+                if (!object(alternative)) fail('exclusion alternative must be an object.');
+                knownKeys(alternative, ['inputs'], 'exclusion alternative');
+                return allInputs(alternative.inputs, false);
+            }))};
+        })
+    };
+    validateCompiledLabelDependencyGraph(compiled, context);
+    return structuredClone(compiled);
+}
+
+/** Reject malformed authored contracts before any sample is assessed. Cyclic entity dependencies are valid. */
+export function validateLabelDependencyGraph(
+    graph: LabelDependencyGraph | CompiledLabelDependencyGraph,
+    context: OntologyContext = bundledContext,
+    activation: LabelDependencyActivation = labelDependencyActivation
+): void {
+    if (object(graph) && graph.version === 2) compileLabelDependencyGraph(graph, activation, context);
+    else validateCompiledLabelDependencyGraph(graph as CompiledLabelDependencyGraph, context);
+}
+
+function validateCompiledLabelDependencyGraph(graph: CompiledLabelDependencyGraph, context: OntologyContext): void {
     if (!object(graph) || graph.version !== 1) fail('unsupported version.');
     knownKeys(graph, ['version', 'context', 'facets', 'rules', 'conflicts', 'exclusions'], 'graph');
     if (!object(graph.context) || graph.context.requireArea !== true
@@ -148,11 +283,13 @@ export function validateLabelDependencyGraph(graph: LabelDependencyGraph, contex
 
 /** One indexed, ontology-bound evaluator. It neither executes generators nor alters labels. */
 export function createLabelDependencyEvaluator(
-    graph: LabelDependencyGraph = labelDependencies,
-    context: OntologyContext = bundledContext
+    authoredGraph: LabelDependencyGraph | CompiledLabelDependencyGraph = labelDependencies,
+    context: OntologyContext = bundledContext,
+    activation: LabelDependencyActivation = labelDependencyActivation
 ) {
-    validateLabelDependencyGraph(graph, context);
-    graph = structuredClone(graph);
+    const graph = authoredGraph.version === 2 ? compileLabelDependencyGraph(authoredGraph, activation, context)
+        : structuredClone(authoredGraph);
+    validateCompiledLabelDependencyGraph(graph, context);
     const descriptors = context.descriptors();
     const ancestry = new Map(descriptors.map(record => [record.iri,
         new Set([record.iri, ...context.traverse(record.iri, RELATION_IRIS.structures)])]));
