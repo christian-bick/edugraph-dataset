@@ -4,6 +4,12 @@ Completed consolidation and migration documents are preserved unchanged in
 [`docs/history/`](../history/). Their deferred sections remain available through the links below.
 These items are not newly scheduled by the archive move.
 
+- **Optional label lenses:** the [decision and implementation plan](optional-label-lenses.md)
+  records complete supervision for every present family, required coverage in selected domains,
+  and dataset-first consolidation of rules and final annotation assembly. Existing resolver and
+  range guarantees are retained. Implementation awaits confirmation; the current policies below
+  still describe the code.
+
 - **Local label dependencies:** the [dependency graph plan](label-dependency-graph.md)
   records the implemented graph, evaluator, strict annotation gate and report-only audit
   with the agreed Area allowlist. The

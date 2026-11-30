@@ -1,0 +1,199 @@
+# Optional label lenses and dataset consolidation
+
+Decision date: 2026-11-30. Status: decisions recorded; dataset implementation awaits confirmation.
+
+An annotated lens promises a complete, correct and maximally specific set of labels for that
+family. An absent lens supplies no supervision. Dataset coverage rules require particular lenses
+where they matter most, while allowing justified annotations in other domains.
+
+Implement this first in `edugraph-content`, reusing its existing label-driven generation,
+resolver profiles and mathematical guarantees. Follow with training and evaluation changes in
+`edugraph-classify`. The public dataset row format can remain unchanged.
+
+This decision supersedes the applicability-state and domain-prohibition proposals in the
+[numeric resolution review](numeric-resolution-and-label-policy-review.html). That review's graph
+still describes the current implementation. Historical acceptance records describe their original
+policy and remain unchanged.
+
+## Agreed behavior
+
+1. **Reference presence activates supervision.** Any annotation from a defined lens means its
+   entire canonical label set has been supplied. Activation comes from the reference annotation,
+   never from the model's predictions.
+2. **An active lens is judged completely.** Missing, extra, incorrect and unnecessarily broad
+   predictions are errors. A specialization ancestor alongside its more-specific label is extra.
+3. **An absent lens is unassessed.** It supplies neither positive nor negative feedback for that
+   family. Dataset validation can still reject that absence when a coverage rule requires it.
+4. **Precision follows the exercise.** Use the most specific justified descriptor. A broader
+   descriptor remains valid when no finer descriptor expresses the evidence. Organizational
+   nodes do not become labels. A lens may legitimately require several labels.
+5. **Coverage and validity have separate roles.** Domain rules say where annotation is mandatory.
+   They do not forbid a truthful lens elsewhere. Every supplied annotation must satisfy its
+   family's contract, regardless of domain.
+6. **Inference remains independently configurable.** The model can generally attempt labels from
+   all lenses. The application can filter its output to requested lenses without reproducing the
+   dataset's coverage policy or requiring a separate domain-classification pass.
+
+There is no new per-row `reviewed_lenses` field in this design. Presence is sufficient once the
+family definitions and annotation guarantees satisfy the contract. An incomplete annotation
+within a present family is a dataset defect, not a second meaning of presence.
+
+## Examples
+
+| Exercise and lens | Annotation or prediction before correction | Expected result |
+|---|---|---|
+| `4 + 5 + 6`, operand count | `MultipleOperands` | `ThreeOperands`. The exact count is known. |
+| The same exercise | `MultipleOperands` and `ThreeOperands` | Only `ThreeOperands`. The ancestor adds no independent claim. |
+| An exercise containing only proper fractions, fraction classification | `FractionNumbers` and `ProperFractions` | `ProperFractions` for that specialization chain. Preserve other independent claims. |
+| A task involving both proper and improper fractions | Both classifications | Preserve both when the task warrants them. Completeness does not mean exactly one label. |
+| A geometry example with no annotated range lens | The model emits a range label | No range feedback on this example. The inference filter can retain or hide that prediction. |
+| A reviewed algebra example with a justified complete range annotation | Current policy rejects it because of its Area | Accept the annotation and supervise the entire range lens. The quantity interpretation must be established first. |
+
+For range, a complete set can contain a canonical upper bound and a strongest applicable
+positive lower bound. The existing correlated profiles already express this. Retain the current
+quantity contracts and witness checks rather than deriving ranges from every printed number.
+Unknown variables, unbounded domains and infinities need worked examples before extending those
+contracts to new algebra or analysis tasks.
+
+## Revalidation of existing protection
+
+The dependency graph's presence check is only one layer. It is not evidence that the dataset
+lacks precision or completeness guarantees.
+
+| Existing mechanism | What it already guarantees | Planned treatment |
+|---|---|---|
+| [Canonical range profiles](../../src/lib/canonical-range-labels.ts) and [numeric witnesses](../../src/lib/canonical-numeric-range.ts) | Correlated bounds are selected before generation. Witnesses check tightness, including the strongest applicable lower bound. [Tests](../../src/lib/canonical-numeric-range.test.ts) reject loose bounds and missing lower claims. | Reuse these contracts and tests. No duplicate universal range validator. |
+| [Schema choices](../../src/lib/schema-choices.ts), [planned resolution](../../src/lib/planned-generation.ts) and [configuration inference](../../src/lib/inferred-labels.ts) | Admitted choices determine configuration and labels. Inference is constrained to declared outputs from the owning configuration. | Preserve selection, ownership and replay guarantees. |
+| [Static ownership checks](../../src/lib/spec-ownership.ts) | Reject redundant invariant labels, invariant/schema overlap and overlapping ownership across a pair. | Keep these checks. Address the narrower final-assembly gap below. |
+| [Finalized draw checks](../../src/lib/generation-orchestration.ts) | Enforce target coverage and the current dependency policy. | Reuse their shared entry points for the revised policy. |
+| [VQA policy](../../src/lib/vqa-policy.ts) and [global checklist](../../src/visuals/views/checklist.md) | Judge supplied labels against the visible exercise and required mathematics. | Retain as empirical evidence. Passing supplied-label checks does not prove that no finer label was omitted. |
+
+Semantic completeness remains grounded in the owning mathematical contract and its tests. A
+generic label-set evaluator cannot discover every fact about an arbitrary exercise. Add checks
+only for demonstrated gaps that the existing mechanisms do not cover.
+
+### Confirmed final assembly gap
+
+The current [fraction task bundles](../../src/generators/fraction/fraction-arithmetic/spec.ts)
+explicitly select `FractionNumbers` with `ProperFractions`. Rebuilding a compatibility plan from
+current source and resolving the cached selection reproduces both labels. The fresh plan hash
+matches the cached plan hash. Module eligibility, ownership, target coverage and dependency
+coverage checks all pass.
+
+This combination lives inside one schema field. The documented redundancy check in
+[SPEC-2](../spec-general.md#spec-2--declare-the-most-specific-label-that-is-still-true-and-never-its-ancestors)
+covers invariant `generalLabels`. Final assembly currently removes exact duplicates and sorts;
+it does not remove co-selected specialization ancestors.
+
+The broad label also participates in exact task routing. Removing it before resolution can
+select a different mathematical task. The proposed repair therefore consolidates final annotation
+assembly after configuration and inference resolution, preserving internal selections and replay
+receipts. This finding supports a focused output repair, not a general claim that the annotation
+strategy is unreliable.
+
+## Dataset implementation plan
+
+### 1 Define lenses and consolidate the rules
+
+Create one versioned family definition used by activation, audits and final annotation checks,
+with a reusable representation for the classifier. Review every supported member against pinned
+ontology `0.33.0` and record how canonical completeness is established by existing contracts.
+
+Do not equate every dependency-graph facet with a training lens. `numeric`,
+`positionalRepresentation`, `fraction` and `decimal` currently serve as trigger selectors.
+Operand-digit descriptors have distinct smallest/largest/dividend/divisor roles. Annotating one
+role must not imply that unrelated roles were annotated. Number-kind and representation labels
+can coexist, so their membership and completeness need an explicit mapping. Range is a composite
+lens with correlated upper/lower claims. Preserve legitimate mixed fraction and numeral claims.
+
+Consolidate the shared policy in a new rule in [spec-general.md](../spec-general.md), using the
+next unused stable rule ID and its Audit entry. Link existing specificity, resolver and inference
+rules to it. Keep task quantity semantics in the generator reference. Update
+[label architecture](../label-architecture.md), [DOCS.md](../../DOCS.md), documentation indexes and
+the HTML review to distinguish required coverage from optional annotation. Avoid parallel copies
+of the same rule in plans, architecture prose and validators.
+
+### 2 Separate required coverage from supplied annotation checks
+
+Refactor the existing [policy](../../src/validation/label-dependencies.ts),
+[evaluator](../../src/lib/label-dependencies.ts) and
+[coverage gate](../../src/lib/label-dependency-coverage.ts) around those two responsibilities.
+
+| Situation | Required behavior |
+|---|---|
+| Lens absent and no coverage obligation | Unassessed. Do not infer a negative label. |
+| Lens absent and coverage obligation applies | Report or fail according to that obligation's enforcement status. |
+| Lens present in any domain | Apply its canonical annotation contract and applicable contradiction checks. |
+| Existing algebra exclusion context | Range/sign/zero may be absent under their coverage exemptions. Their presence is no longer a policy violation. |
+| Variable-role context outside that algebra condition | Range may be absent. Other existing coverage obligations continue to apply. A supplied range is no longer a policy violation. |
+
+Convert `LD-ALGEBRA-POLARITY-01` and `LD-ALGEBRA-RANGE-01` from prohibitions into coverage
+exemptions. Simply deleting them would accidentally require these lenses in some algebra tasks
+that remain inside the ordinary Area allowlist.
+
+Preserve the existing six coverage obligations and their Area qualifications for the first
+implementation. Run explicit contradiction checks even outside that coverage scope. Retain
+selection omissions as advisory because inference can complete annotations later. Keep missing
+range coverage advisory during the transition, and inventory the remaining justified exceptions
+before promoting it to a mandatory gate. This transitional advisory status does not excuse an
+incorrect or incomplete range lens that is supplied.
+
+### 3 Consolidate final label determination
+
+Introduce one shared final-annotation operation after generator/view configuration and inference
+have resolved. It will combine labels, remove exact duplicates, omit a strict specialization
+ancestor when a supplied descendant already expresses its claim, and produce a stable order.
+Reuse existing ontology ancestry helpers. Structural ancestry alone must never remove a label.
+
+Keep raw resolver bindings and replay receipts intact. Do not add descendants, choose mathematical
+facts, resolve contradictions or invent missing annotations in this operation. The existing
+owning profiles and mathematical witnesses remain responsible for those decisions.
+
+Use the same finalized set in direct and planned generation, target-coverage checks, dependency
+checks, source audits, dataset rows, VQA identities and public export. Add a final-set assertion
+that catches bypasses and noncanonical stored annotations. Audit actual outputs before changing
+specific generators. Repair family contracts only where that audit demonstrates a gap.
+
+### 4 Verify source and accept the regenerated dataset
+
+Record a baseline for current source and identify the immutable stored dataset separately.
+Cached VQA records and stale local outputs must not be counted as a current dataset acceptance.
+
+Verification must demonstrate the following.
+
+- Three operands produce the exact descriptor. Redundant final ancestors disappear while
+  independent and legitimate multi-label claims remain.
+- The fraction example keeps its task, configuration, replay selection and mathematical output
+  after final annotation projection. Test direct and planned paths against the same contract.
+- Existing range witness tests continue to prove tightness. Role-specific digit activation does
+  not activate unrelated operand roles.
+- Absent optional lenses pass. Missing mandatory lenses fail under the applicable gate. Supplied
+  algebra and geometry lenses are permitted when justified. Contradictions fail in every domain.
+- Generation, static selection reports, audits, stored dataset validation and merge/export agree
+  on the same family membership and finalized labels. Policy identities invalidate stale checks.
+
+Run focused unit tests, `npm run test:coverage`, type checks, generator/view and standards checks,
+and documentation checks. Review old/new audit findings and matching coverage before canonical
+regeneration. Rebuild the dependency graph when its policy or annotation machinery changes.
+Run affected generation, VQA, strict dataset/image validation, split/churn review and union merge
+through the existing pipeline. Report source acceptance and dataset acceptance separately.
+Reduced report counts caused solely by changed coverage rules are policy changes, not repaired
+annotations.
+
+## Classifier follow-up
+
+After the dataset contract is established, use the shared family definition in
+`edugraph-classify` to derive supervision from reference presence, mask inactive families during
+training and evaluation, score complete active-family sets, and filter inference output by the
+requested lenses. Ordinary training on a shorter serialized label list does not itself establish
+the intended absence of negative feedback; the classifier implementation must verify this behavior.
+
+New geometry, algebra and analysis examples can then extend lens competence selectively, using
+the same complete-when-present rule. They do not require exhaustive annotation across those domains.
+
+## Next decision
+
+Confirm the dataset implementation above, including reuse of existing mathematical guarantees,
+conversion of algebra prohibitions into coverage exemptions, shared final annotation assembly,
+and preservation of current coverage obligations during the first migration. Review remaining
+range coverage exceptions before making its missing-label gate strict.

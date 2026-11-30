@@ -35,8 +35,11 @@ The [open-work index](plan/README.md) links the remaining ontology reviews and d
 equivalence, content, regression, and maintenance work.
 
 - [Numeric resolution and label-policy review](plan/numeric-resolution-and-label-policy-review.html)
-  — evidence-backed proposals for shared numeric domains and a compact training annotation profile;
-  includes target-label ablations and standards contrasts, separate from approved authoring rules.
+  — current dependency graph, policy options and task boundaries for fine-tuning, followed by
+  before/after examples of shared label determination. Earlier label ablations remain as historical evidence.
+- [Optional label lenses and dataset consolidation](plan/optional-label-lenses.md) — agreed
+  presence-based supervision, revalidated annotation guarantees, and the dataset implementation
+  proposed for confirmation. This supersedes the review's domain-prohibition proposals.
 
 ## Completed plans and verification records
 
