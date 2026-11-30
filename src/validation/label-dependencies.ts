@@ -10,14 +10,7 @@ const alternatives = (ruleId: string, inputs: readonly (readonly DependencyRelat
     id: `${ruleId}-${index + 1}`, ruleId, inputs: selection, outputs
 }));
 
-// Explicit alternatives preserve the reviewed width candidates in the pinned ontology.
-// The four organizational role groups are deliberately not accepted width annotations.
-export const operandDigitSelection = {labels: [
-    Scope.SingleDigitSmallestOperand, Scope.MultipleDigitSmallestOperand,
-    Scope.SingleDigitLargestOperand, Scope.MultipleDigitLargestOperand,
-    Scope.SingleDigitDividend, Scope.MultipleDigitDividend,
-    Scope.SingleDigitDivisor, Scope.MultipleDigitDivisor
-]} as const;
+export const operandDigitSelection = {root: Scope.OperandDigitCount} as const;
 export const positionalRepresentationSelection = {labels: [
     Scope.RodNumerals, Scope.BaseTenBlocks, Scope.ScientificExponentNotation
 ]} as const;

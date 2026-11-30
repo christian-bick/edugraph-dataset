@@ -4773,6 +4773,11 @@ and documentation checks also pass. The repository-check log is
 
 ### Required ontology corrections
 
+The operand-digit grouping correction was released and adopted in
+[ontology v0.34.0](../history/ontology-v034-adoption.md), replacing the local explicit width list
+with its structural family selector. The text below records the original checkpoint. Its
+separate arithmetic-Area placement discussion remains a distinct review topic.
+
 The pinned ontology currently treats these organizational role groups as eligible labels:
 `SmallestOperandDigitCount`, `LargestOperandDigitCount`, `DividendDigitCount` and
 `DivisorDigitCount`. Each organizes possible width values but supplies no width value itself.

@@ -9,12 +9,14 @@ These items are not newly scheduled by the archive move.
   and dataset-first consolidation of rules and final annotation assembly. The first stage reconstructs
   the current ontology-entity graph and separate activation policy, with exact parity across 7,761
   audit subjects and a passing 10,097-test coverage suite.
+  The [stable v0.34.0 adoption](../history/ontology-v034-adoption.md) integrates the focused
+  writing-number hierarchy and replaces the explicit operand-width list with its structural family.
   Optional-lens behavior changes follow separately; existing resolver and range guarantees are retained.
 
 - **Local label dependencies:** the [dependency graph plan](label-dependency-graph.md)
   records the implemented graph, evaluator, strict annotation gate and report-only audit
   with the agreed Area allowlist. The
-  [stable ontology acceptance](../history/ontology-v032-adoption.md#stable-v0330-adoption-2026-10-30)
+  [earlier stable ontology acceptance](../history/ontology-v032-adoption.md#stable-v0330-adoption-2026-10-30)
   verifies 1,013 targets, 1,222 matching routes and all 2,918 stored images with exact passing
   VQA coverage. Non-range dependency omissions and conflicts are closed. The
   [execution agreement](label-dependency-graph.md#autonomous-execution-agreement-2026-10-28)

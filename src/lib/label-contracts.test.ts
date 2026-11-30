@@ -15,6 +15,18 @@ const descriptors = (names: string[]) => [
 ];
 
 describe('label contracts', () => {
+    it.each([Scope.SmallestOperandDigitCount, Scope.LargestOperandDigitCount,
+        Scope.DividendDigitCount, Scope.DivisorDigitCount])('rejects adopted operand organizer %s in every annotation entry point', group => {
+        expect(validateModuleLabelContract({generalLabels: [group]}, 'module'))
+            .toEqual([`SPEC-3 module.generalLabels: '${group}' has constituent children and is ineligible.`]);
+        expect(validateInferredLabelDeclarations([{produces: [group], infer: () => [group]}], 'module'))
+            .toEqual([`SPEC-3 module.inferredLabels[0].produces: '${group}' has constituent children and is ineligible.`]);
+        expect(validateTargetLabelContract([Area.Addition, Ability.ProcedureExecution, group], 'target'))
+            .toEqual([`SPEC-3 target: '${group}' has constituent children and is ineligible.`]);
+        expect(() => assertResolvedTargetCoverage([Area.Addition, group], [], 'sample'))
+            .toThrow(`SPEC-3 sample.annotations: '${group}' has constituent children and is ineligible.`);
+    });
+
     it('rejects unknown and mixed/constituent parents, while allowing specialization families', () => {
         const index = createLabelContractIndex(createOntologyContext([
             ...descriptors(['parent', 'child', 'family', 'special', 'mixed']),

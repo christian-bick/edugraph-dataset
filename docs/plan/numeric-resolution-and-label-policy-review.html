@@ -155,7 +155,7 @@
   <noscript><p>The executable graph definition is linked below. Enable JavaScript to use the diagram and its rule table.</p></noscript>
   <div class="legend"><span>Required on finalized samples within scope</span><span class="advisory">Missing range remains advisory</span><span class="cycle">Requirement returns to an input selector</span></div>
   <div id="rule-detail" aria-live="polite"></div>
-  <p class="small">The pinned ontology <code>0.33.0</code> still requires an explicit list of eight operand-width descriptors. Its organizational role groups are excluded from that list. The prepared ontology changes are isolated on a separate branch. Once their package is adopted, the list can use the <code>OperandDigitCount</code> family selector.</p>
+  <p class="small">The pinned ontology <code>0.34.0</code> makes the operand-digit role groups organizational and ineligible as annotations. The graph now uses the <code>OperandDigitCount</code> structural family, covering the same 18 concrete width descriptors. <code>WritingNumbers</code> groups digit, integer and number-name notation under Intuitive Mathematics, while <code>NumberNotation</code> retains its broader formal role. The <a href="../history/ontology-v034-adoption.md">adoption record</a> records package provenance and verification.</p>
   <details id="rule-table"><summary>Exact relation inputs, outputs and diagnostic selectors</summary>
     <div class="table-scroll"><table class="wide"><thead><tr><th>Rule / alternative</th><th>Inputs · every condition must hold</th><th>Required selectors · every selector must be satisfied</th></tr></thead><tbody id="rule-rows"></tbody></table></div>
     <div class="table-scroll"><table><thead><tr><th>Facet</th><th>Current selector</th></tr></thead><tbody id="facet-rows"></tbody></table></div>
@@ -306,7 +306,7 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
 <script id="label-dependency-data" type="application/json">
 {
   "version": 1,
-  "ontologyVersion": "0.33.0",
+  "ontologyVersion": "0.34.0",
   "graph": {
     "version": 2,
     "entities": [
@@ -318,10 +318,6 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       "http://edugraph.io/edu/ImproperFractions",
       "http://edugraph.io/edu/IntegerArithmetic",
       "http://edugraph.io/edu/IntegerNumbers",
-      "http://edugraph.io/edu/MultipleDigitDividend",
-      "http://edugraph.io/edu/MultipleDigitDivisor",
-      "http://edugraph.io/edu/MultipleDigitLargestOperand",
-      "http://edugraph.io/edu/MultipleDigitSmallestOperand",
       "http://edugraph.io/edu/Numerals",
       "http://edugraph.io/edu/NumericAbstraction",
       "http://edugraph.io/edu/NumericBase",
@@ -330,14 +326,11 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       "http://edugraph.io/edu/NumericSpace",
       "http://edugraph.io/edu/NumericZero",
       "http://edugraph.io/edu/OperandCardinality",
+      "http://edugraph.io/edu/OperandDigitCount",
       "http://edugraph.io/edu/PlaceValue",
       "http://edugraph.io/edu/ProperFractions",
       "http://edugraph.io/edu/RodNumerals",
-      "http://edugraph.io/edu/ScientificExponentNotation",
-      "http://edugraph.io/edu/SingleDigitDividend",
-      "http://edugraph.io/edu/SingleDigitDivisor",
-      "http://edugraph.io/edu/SingleDigitLargestOperand",
-      "http://edugraph.io/edu/SingleDigitSmallestOperand"
+      "http://edugraph.io/edu/ScientificExponentNotation"
     ],
     "relations": [
       {
@@ -424,16 +417,7 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
         "inputs": [
           {
             "selection": {
-              "labels": [
-                "http://edugraph.io/edu/SingleDigitSmallestOperand",
-                "http://edugraph.io/edu/MultipleDigitSmallestOperand",
-                "http://edugraph.io/edu/SingleDigitLargestOperand",
-                "http://edugraph.io/edu/MultipleDigitLargestOperand",
-                "http://edugraph.io/edu/SingleDigitDividend",
-                "http://edugraph.io/edu/MultipleDigitDividend",
-                "http://edugraph.io/edu/SingleDigitDivisor",
-                "http://edugraph.io/edu/MultipleDigitDivisor"
-              ]
+              "root": "http://edugraph.io/edu/OperandDigitCount"
             },
             "source": "annotations"
           }
@@ -531,16 +515,7 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
         "inputs": [
           {
             "selection": {
-              "labels": [
-                "http://edugraph.io/edu/SingleDigitSmallestOperand",
-                "http://edugraph.io/edu/MultipleDigitSmallestOperand",
-                "http://edugraph.io/edu/SingleDigitLargestOperand",
-                "http://edugraph.io/edu/MultipleDigitLargestOperand",
-                "http://edugraph.io/edu/SingleDigitDividend",
-                "http://edugraph.io/edu/MultipleDigitDividend",
-                "http://edugraph.io/edu/SingleDigitDivisor",
-                "http://edugraph.io/edu/MultipleDigitDivisor"
-              ]
+              "root": "http://edugraph.io/edu/OperandDigitCount"
             },
             "source": "annotations"
           }
@@ -582,16 +557,7 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
         ],
         "outputs": [
           {
-            "labels": [
-              "http://edugraph.io/edu/SingleDigitSmallestOperand",
-              "http://edugraph.io/edu/MultipleDigitSmallestOperand",
-              "http://edugraph.io/edu/SingleDigitLargestOperand",
-              "http://edugraph.io/edu/MultipleDigitLargestOperand",
-              "http://edugraph.io/edu/SingleDigitDividend",
-              "http://edugraph.io/edu/MultipleDigitDividend",
-              "http://edugraph.io/edu/SingleDigitDivisor",
-              "http://edugraph.io/edu/MultipleDigitDivisor"
-            ]
+            "root": "http://edugraph.io/edu/OperandDigitCount"
           }
         ]
       },
@@ -619,32 +585,14 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
           },
           {
             "selection": {
-              "labels": [
-                "http://edugraph.io/edu/SingleDigitSmallestOperand",
-                "http://edugraph.io/edu/MultipleDigitSmallestOperand",
-                "http://edugraph.io/edu/SingleDigitLargestOperand",
-                "http://edugraph.io/edu/MultipleDigitLargestOperand",
-                "http://edugraph.io/edu/SingleDigitDividend",
-                "http://edugraph.io/edu/MultipleDigitDividend",
-                "http://edugraph.io/edu/SingleDigitDivisor",
-                "http://edugraph.io/edu/MultipleDigitDivisor"
-              ]
+              "root": "http://edugraph.io/edu/OperandDigitCount"
             },
             "source": "annotations"
           }
         ],
         "outputs": [
           {
-            "labels": [
-              "http://edugraph.io/edu/SingleDigitSmallestOperand",
-              "http://edugraph.io/edu/MultipleDigitSmallestOperand",
-              "http://edugraph.io/edu/SingleDigitLargestOperand",
-              "http://edugraph.io/edu/MultipleDigitLargestOperand",
-              "http://edugraph.io/edu/SingleDigitDividend",
-              "http://edugraph.io/edu/MultipleDigitDividend",
-              "http://edugraph.io/edu/SingleDigitDivisor",
-              "http://edugraph.io/edu/MultipleDigitDivisor"
-            ]
+            "root": "http://edugraph.io/edu/OperandDigitCount"
           }
         ]
       },
@@ -679,16 +627,7 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
         ],
         "outputs": [
           {
-            "labels": [
-              "http://edugraph.io/edu/SingleDigitSmallestOperand",
-              "http://edugraph.io/edu/MultipleDigitSmallestOperand",
-              "http://edugraph.io/edu/SingleDigitLargestOperand",
-              "http://edugraph.io/edu/MultipleDigitLargestOperand",
-              "http://edugraph.io/edu/SingleDigitDividend",
-              "http://edugraph.io/edu/MultipleDigitDividend",
-              "http://edugraph.io/edu/SingleDigitDivisor",
-              "http://edugraph.io/edu/MultipleDigitDivisor"
-            ]
+            "root": "http://edugraph.io/edu/OperandDigitCount"
           }
         ]
       },
@@ -716,32 +655,14 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
           },
           {
             "selection": {
-              "labels": [
-                "http://edugraph.io/edu/SingleDigitSmallestOperand",
-                "http://edugraph.io/edu/MultipleDigitSmallestOperand",
-                "http://edugraph.io/edu/SingleDigitLargestOperand",
-                "http://edugraph.io/edu/MultipleDigitLargestOperand",
-                "http://edugraph.io/edu/SingleDigitDividend",
-                "http://edugraph.io/edu/MultipleDigitDividend",
-                "http://edugraph.io/edu/SingleDigitDivisor",
-                "http://edugraph.io/edu/MultipleDigitDivisor"
-              ]
+              "root": "http://edugraph.io/edu/OperandDigitCount"
             },
             "source": "annotations"
           }
         ],
         "outputs": [
           {
-            "labels": [
-              "http://edugraph.io/edu/SingleDigitSmallestOperand",
-              "http://edugraph.io/edu/MultipleDigitSmallestOperand",
-              "http://edugraph.io/edu/SingleDigitLargestOperand",
-              "http://edugraph.io/edu/MultipleDigitLargestOperand",
-              "http://edugraph.io/edu/SingleDigitDividend",
-              "http://edugraph.io/edu/MultipleDigitDividend",
-              "http://edugraph.io/edu/SingleDigitDivisor",
-              "http://edugraph.io/edu/MultipleDigitDivisor"
-            ]
+            "root": "http://edugraph.io/edu/OperandDigitCount"
           }
         ]
       },
@@ -936,16 +857,7 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       "root": "http://edugraph.io/edu/OperandCardinality"
     },
     "operandDigits": {
-      "labels": [
-        "http://edugraph.io/edu/SingleDigitSmallestOperand",
-        "http://edugraph.io/edu/MultipleDigitSmallestOperand",
-        "http://edugraph.io/edu/SingleDigitLargestOperand",
-        "http://edugraph.io/edu/MultipleDigitLargestOperand",
-        "http://edugraph.io/edu/SingleDigitDividend",
-        "http://edugraph.io/edu/MultipleDigitDividend",
-        "http://edugraph.io/edu/SingleDigitDivisor",
-        "http://edugraph.io/edu/MultipleDigitDivisor"
-      ]
+      "root": "http://edugraph.io/edu/OperandDigitCount"
     },
     "fraction": {
       "root": "http://edugraph.io/edu/FractionNumbers"
@@ -1095,46 +1007,6 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       ]
     },
     {
-      "iri": "http://edugraph.io/edu/MultipleDigitDividend",
-      "name": "MultipleDigitDividend",
-      "dimensions": [
-        "http://edugraph.io/edu#Scope"
-      ],
-      "definitions": [
-        "A dividend with multiple digits."
-      ]
-    },
-    {
-      "iri": "http://edugraph.io/edu/MultipleDigitDivisor",
-      "name": "MultipleDigitDivisor",
-      "dimensions": [
-        "http://edugraph.io/edu#Scope"
-      ],
-      "definitions": [
-        "A divisor with multiple digits."
-      ]
-    },
-    {
-      "iri": "http://edugraph.io/edu/MultipleDigitLargestOperand",
-      "name": "MultipleDigitLargestOperand",
-      "dimensions": [
-        "http://edugraph.io/edu#Scope"
-      ],
-      "definitions": [
-        "A largest operand with multiple digits."
-      ]
-    },
-    {
-      "iri": "http://edugraph.io/edu/MultipleDigitSmallestOperand",
-      "name": "MultipleDigitSmallestOperand",
-      "dimensions": [
-        "http://edugraph.io/edu#Scope"
-      ],
-      "definitions": [
-        "A smallest operand with multiple digits."
-      ]
-    },
-    {
       "iri": "http://edugraph.io/edu/MultipleFramesOfReference",
       "name": "MultipleFramesOfReference",
       "dimensions": [
@@ -1265,6 +1137,16 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       ]
     },
     {
+      "iri": "http://edugraph.io/edu/OperandDigitCount",
+      "name": "OperandDigitCount",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Digit-count distinctions for operands in their roles within a mathematical operation."
+      ]
+    },
+    {
       "iri": "http://edugraph.io/edu/PlaceValue",
       "name": "PlaceValue",
       "dimensions": [
@@ -1315,46 +1197,6 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       ]
     },
     {
-      "iri": "http://edugraph.io/edu/SingleDigitDividend",
-      "name": "SingleDigitDividend",
-      "dimensions": [
-        "http://edugraph.io/edu#Scope"
-      ],
-      "definitions": [
-        "A dividend with a single digit."
-      ]
-    },
-    {
-      "iri": "http://edugraph.io/edu/SingleDigitDivisor",
-      "name": "SingleDigitDivisor",
-      "dimensions": [
-        "http://edugraph.io/edu#Scope"
-      ],
-      "definitions": [
-        "A divisor with a single digit."
-      ]
-    },
-    {
-      "iri": "http://edugraph.io/edu/SingleDigitLargestOperand",
-      "name": "SingleDigitLargestOperand",
-      "dimensions": [
-        "http://edugraph.io/edu#Scope"
-      ],
-      "definitions": [
-        "A largest operand with a single digit."
-      ]
-    },
-    {
-      "iri": "http://edugraph.io/edu/SingleDigitSmallestOperand",
-      "name": "SingleDigitSmallestOperand",
-      "dimensions": [
-        "http://edugraph.io/edu#Scope"
-      ],
-      "definitions": [
-        "A smallest operand with a single digit."
-      ]
-    },
-    {
       "iri": "http://edugraph.io/edu/SingleFrameOfReference",
       "name": "SingleFrameOfReference",
       "dimensions": [
@@ -1375,7 +1217,7 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       ]
     }
   ],
-  "sourceHash": "db0ae8aa1d253028ed3552dd275f87e3a002efc5c77fdd3329ee75a20ebbcb5f"
+  "sourceHash": "40287fe28ba9534abb7ceec7245055e3da653bfba18be0b518a1ebf98ec0e752"
 }
 </script>
 <!-- label-dependency-review:end -->

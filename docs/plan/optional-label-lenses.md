@@ -35,16 +35,19 @@ ProperFractions or ImproperFractions, without requiring both. Existing diagnosti
 stable for audit comparisons. Generate the HTML graph and policy tables from the declarations so
 the review cannot silently diverge from enforcement.
 
-Prepare the focused ontology changes alongside this work: an additional Intuitive Mathematics
-placement for NumberNotation, and organizational operand-digit role groups. Preserve existing
-Formal Mathematics ancestry and concrete digit-count specializations. Package adoption is a
-separate step from preparing these source changes. The user chose a separate ontology branch,
+The focused ontology source changes introduce `WritingNumbers` under Intuitive Mathematics,
+with `DigitNotation`, `IntegerNotation` and `NumberNameNotation` as constituents. Their existing
+specializations of `NumberNotation` retain Formal Mathematics ancestry. `NumberNotation` keeps
+its broader formal role. Operand-digit role groups become organizational while concrete
+digit-count specializations remain requestable. The user chose the separate ontology branch
 `codex/numeric-label-structure`, based on released 0.33.0 and excluding the unpublished progression
-work. The content migration retains its pinned ontology until a later package adoption.
+work. The [stable v0.34.0 adoption](../history/ontology-v034-adoption.md) now pins the released
+package and replaces the local width list with the `OperandDigitCount` structural selector.
 
-Dropping Formal Mathematics is not an equivalent rewrite. In ontology 0.33.0, adding the
-NumberNotation path recovers eleven Areas under a two-root policy but still excludes 54 currently
-eligible Area descriptors. Keep the three-root policy for this stage and review domain changes
+The earlier 0.33.0 counterfactual attached all of `NumberNotation` to Intuitive Mathematics.
+That broader alternative would recover eleven Areas under a two-root policy while still
+excluding 54 currently eligible Area descriptors. The final source change uses the narrower
+`WritingNumbers` group. Keep the three-root activation policy and review domain changes
 independently.
 
 Before changing the evaluator, capture the current source and stored annotation audit. Compare
@@ -74,9 +77,10 @@ light/dark rendering. Type, generator/view, CCSS target and documentation checks
 
 The isolated ontology branch passes its complete Docker build, including ontology/documentation
 checks, TypeScript and package-consumer tests, Python lint/type checks and 49 Python tests. Its
-root-based width selection contains exactly the 18 descriptors accepted by the current whitelist.
+root-based width selection contains exactly the 18 descriptors accepted by the reconstruction's
+explicit width list.
 The original progression checkout's files and Git state were restored to the captured baseline.
-No ontology package has been adopted by the dataset.
+At this reconstruction checkpoint, the dataset had not adopted the prepared ontology package.
 
 The full dataset coverage suite passes 10,097 tests across 1,079 files, followed by every generator
 coverage threshold, in 497.34 seconds. The first sandboxed attempt encountered temporary-path and
@@ -167,7 +171,7 @@ strategy is unreliable.
 
 Create one versioned family definition used by activation, audits and final annotation checks,
 with a reusable representation for the classifier. Review every supported member against pinned
-ontology `0.33.0` and record how canonical completeness is established by existing contracts.
+ontology `0.34.0` and record how canonical completeness is established by existing contracts.
 
 Do not equate every dependency-graph facet with a training lens. `numeric`,
 `positionalRepresentation`, `fraction` and `decimal` currently serve as trigger selectors.

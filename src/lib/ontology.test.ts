@@ -8,6 +8,7 @@ import {
     resolveRangeFromLabels
 } from './ontology.ts';
 import { Scope, Area, bundledContext } from 'edugraph-ts';
+import {RELATION_IRIS} from 'edugraph-ts/core';
 
 describe('Ontology Helper', () => {
     describe('capabilitySatisfies', () => {
@@ -53,6 +54,37 @@ describe('Ontology Helper', () => {
     });
 
     describe('adopted ontology boundaries', () => {
+        it('organizes only basic writing under Intuitive Mathematics while keeping broader notation formal', () => {
+            expect([...bundledContext.related(Area.WritingNumbers, RELATION_IRIS.hasPart)].sort())
+                .toEqual([Area.DigitNotation, Area.IntegerNotation, Area.NumberNameNotation].sort());
+            expect(getStructuralAncestors(Area.WritingNumbers).has(Area.IntuitiveMathematics)).toBe(true);
+            expect(bundledContext.isLabelEligible(Area.WritingNumbers)).toBe(false);
+            for (const notation of [Area.DigitNotation, Area.IntegerNotation, Area.NumberNameNotation]) {
+                expect(getStructuralAncestors(notation).has(Area.WritingNumbers)).toBe(true);
+                expect(capabilitySatisfies(notation, Area.NumberNotation)).toBe(true);
+                expect(capabilitySatisfies(notation, Area.WritingNumbers)).toBe(false);
+                expect(bundledContext.isLabelEligible(notation)).toBe(true);
+            }
+            for (const notation of [Area.NumberNotation, Area.DecimalNotation, Area.FractionNotation,
+                Area.ComplexExponentialNotation, Area.ComplexPolarNotation]) {
+                expect(getStructuralAncestors(notation).has(Area.IntuitiveMathematics)).toBe(false);
+                expect(getStructuralAncestors(notation).has(Area.FormalMathematics)).toBe(true);
+            }
+        });
+
+        it.each([
+            [Scope.SingleDigitSmallestOperand, Scope.SmallestOperandDigitCount],
+            [Scope.SingleDigitLargestOperand, Scope.LargestOperandDigitCount],
+            [Scope.SingleDigitDividend, Scope.DividendDigitCount],
+            [Scope.SingleDigitDivisor, Scope.DivisorDigitCount]
+        ])('uses structural role organization for %s without advertising an organizer capability', (width, role) => {
+            expect(getStructuralAncestors(width).has(role)).toBe(true);
+            expect(getStructuralAncestors(width).has(Scope.OperandDigitCount)).toBe(true);
+            expect(capabilitySatisfies(width, role)).toBe(false);
+            expect(bundledContext.isLabelEligible(width)).toBe(true);
+            expect(bundledContext.isLabelEligible(role)).toBe(false);
+        });
+
         it.each([Area.EvenDivisibility, Area.UnevenDivisibility])(
             'keeps collection parity %s separate from executed division', label => {
                 expect(capabilitySatisfies(label, Area.DivisibilityOfCollections)).toBe(true);

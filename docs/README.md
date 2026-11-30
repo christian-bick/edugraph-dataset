@@ -44,6 +44,8 @@ equivalence, content, regression, and maintenance work.
 
 ## Completed plans and verification records
 
+- [Ontology v0.34 adoption](history/ontology-v034-adoption.md) — released package provenance,
+  the focused writing-number hierarchy and operand-width selector integration.
 - [Ontology v0.32 candidate adoption](history/ontology-v032-adoption.md) — exact preview provenance,
   identifier and semantic migration, current branch integration, and historical dataset verification.
 - [Automated rule checks](history/automated-rule-checks.md) — completed dataset consolidation,

@@ -246,14 +246,14 @@ Missing number-kind annotations remain findings under the numeric rule. Operand-
 requirements remain independent of this qualification, and the global all-Area allowlist
 still applies to the complete annotation context.
 
-The digit facet accepts actual single/multiple-digit role descriptors and their
-specializations. The organizational `SmallestOperandDigitCount`, `LargestOperandDigitCount`,
-`DividendDigitCount` and `DivisorDigitCount` groups do not complete a width classification.
-The installed ontology still exposes these groups as eligible because of their current
-specialization edges; the graph's explicit descriptor selector prevents them from satisfying
-this facet while the [required upstream corrections](plan/label-dependency-graph.md#required-ontology-corrections)
-remain pending. This local selector does not change global ontology eligibility or mutate
-the dependency package.
+The digit facet selects eligible structural members of `OperandDigitCount`, including actual
+single/multiple-digit role descriptors and their exact-width specializations. In ontology
+`0.34.0`, the organizational `SmallestOperandDigitCount`, `LargestOperandDigitCount`,
+`DividendDigitCount` and `DivisorDigitCount` groups have constituent children and are ineligible
+as annotations. The same structural selector reaches all concrete widths while global ontology
+eligibility rejects the groups. Their genuine concrete `specializes` relations retain capability
+substitution. The [adoption record](history/ontology-v034-adoption.md) documents replacement of
+the earlier explicit width list.
 
 Configuration inference is a fallback when ordinary matching-capable declarations do not provide
 a good expression of an additional claim. Invariants, labels on existing choices, and explicit

@@ -116,11 +116,15 @@ describe('universal annotation dependency enforcement', () => {
             expect(annotations).toEqual(original);
         });
 
-    it('does not accept a broad operand role group as the missing width value', () => {
+    it('rejects an organizational operand role group through the shared ontology contract', () => {
         const annotations = labels.filter(label => label !== Scope.SingleDigitSmallestOperand
             && label !== Scope.SingleDigitLargestOperand).concat(Scope.LargestOperandDigitCount);
-        expect(assess({labels: annotations}).failures)
-            .toEqual([expect.objectContaining({ruleId: 'LD-OPERANDS-02', code: 'missing', facet: 'operandDigits'})]);
+        const result = assess({labels: annotations});
+        expect(result.status).toBe('invalid_context');
+        expect(result.failures).toEqual([
+            {code: 'contract', message: `Ineligible descriptor '${Scope.LargestOperandDigitCount}'.`},
+            {code: 'context', message: 'The complete resolved Area context is invalid.'}
+        ]);
     });
 
     it('enforces new producer/view combinations identically to existing reviewed projections', () => {

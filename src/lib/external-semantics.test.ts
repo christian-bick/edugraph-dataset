@@ -32,6 +32,31 @@ const ontologyProvenance = (version: string): OntologyProvenance => ({
 });
 
 describe('external semantic deltas', () => {
+    it('tracks adopted operand organizers and changed role relations without a cache exception', () => {
+        const roles = new Set<string>([Scope.SmallestOperandDigitCount, Scope.LargestOperandDigitCount,
+            Scope.DividendDigitCount, Scope.DivisorDigitCount]);
+        const previous = createOntologyContext(bundledContext.statements.map(statement => {
+            if (statement.predicate !== RELATION_IRIS.partOf || !roles.has(statement.object)) return statement;
+            // Rebuild the changed statement from flat terms so no RDF quad retains the current predicate.
+            const {rdf: _rdf, ...terms} = statement;
+            return {...terms, predicate: RELATION_IRIS.specializes};
+        }));
+        const prior = buildOntologySemanticSnapshot({context: previous, provenance: ontologyProvenance('before')});
+        const current = buildOntologySemanticSnapshot({provenance: ontologyProvenance('current')});
+        for (const role of roles) {
+            expect(previous.isLabelEligible(role)).toBe(true);
+            expect(bundledContext.isLabelEligible(role)).toBe(false);
+            expect(current.entities[role].identity_hash).not.toBe(prior.entities[role].identity_hash);
+        }
+        const width = Scope.SingleDigitSmallestOperand;
+        expect(current.relations[`partOf|${width}|${Scope.SmallestOperandDigitCount}`]).toBeDefined();
+        expect(current.relations[`specializes|${width}|${Scope.SmallestOperandDigitCount}`]).toBeUndefined();
+        expect(withOntologySemanticUsage(current, 'width', [width]).usages.width.input_sha256)
+            .not.toBe(withOntologySemanticUsage(prior, 'width', [width]).usages.width.input_sha256);
+        expect(current.entities[Area.Addition]).toEqual(prior.entities[Area.Addition]);
+        expect(current.entities[width].definition_hash).toBe(prior.entities[width].definition_hash);
+    });
+
     it('discovers inference output ontology records without running inference or advertising capabilities', async () => {
         const projectRoot = mkdtempSync(resolve(tmpdir(), 'edugraph-semantic-inference-'));
         const dependency = 'https://example.test/ontology-v1.tgz';

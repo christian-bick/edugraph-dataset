@@ -14,10 +14,9 @@ Explore its standards coverage and generated tasks:
 
 > **Version Alignment:** The dataset version is strictly tied to the version of the [EduGraph Ontology](https://github.com/christian-bick/edugraph-ontology) it was generated with. This ensures that the semantic labels stay consistent with the training data. For example v0.6.0-02 refers to the second dataset revision for ontology version 0.6.0. 
 
-Development pins stable ontology `0.33.0`. Its
-[adoption record](docs/history/ontology-v032-adoption.md#stable-v0330-adoption-2026-10-30)
-confirms semantic equivalence with the preceding preview and a graph-only refresh
-preserving all 2,918 images and their exact passing VQA coverage.
+Development pins stable ontology `0.34.0`. Its
+[adoption record](docs/history/ontology-v034-adoption.md) documents the writing-number hierarchy,
+organizational operand-digit groups and dataset integration checks.
 Published dataset versions remain independently versioned.
 
 ## General Concepts

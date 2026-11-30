@@ -46,6 +46,27 @@ describe('ontology entity and relation authoring', () => {
             .every(relation => relation.inputs.length === 3)).toBe(true);
     });
 
+    it('selects the same 18 eligible operand widths through their ontology root', () => {
+        const legacy: LabelDependencyGraph = JSON.parse(readFileSync(
+            new URL('./fixtures/label-dependency-contract.v1.json', import.meta.url), 'utf8'));
+        const legacyWidths = legacy.facets.operandDigits;
+        if (!('labels' in legacyWidths)) throw new Error('The frozen contract must retain its explicit width candidates.');
+        const descriptors = bundledContext.descriptors().filter(record => bundledContext.isLabelEligible(record.iri));
+        const prior = descriptors.filter(record => legacyWidths.labels.some(label =>
+            [record.iri, ...bundledContext.traverse(record.iri, RELATION_IRIS.specializes)].includes(label)))
+            .map(record => record.iri).sort();
+        const current = descriptors.filter(record =>
+            bundledContext.traverse(record.iri, RELATION_IRIS.structures).includes(Scope.OperandDigitCount))
+            .map(record => record.iri).sort();
+        expect(labelDependencyFacets.operandDigits).toEqual({root: Scope.OperandDigitCount});
+        expect(current).toHaveLength(18);
+        expect(current).toEqual(prior);
+        for (const width of current) {
+            expect(core([Scope.IntegerNumbers, Scope.TwoOperands, width]).assessments
+                .find(item => item.facet === 'operandDigits')).toMatchObject({status: 'satisfied', labels: [width]});
+        }
+    });
+
     it('allows reciprocal and self dependencies without inferring missing labels', () => {
         const cyclic = {...labelDependencies, relations: [
             {id: 'kind-range', ruleId: 'kind-range', inputs: [{selection: {root: Scope.NumericSpace}, source: 'annotations' as const}],
@@ -687,9 +708,11 @@ describe('integer-only operand-digit qualification', () => {
     });
 
     it.each([Scope.LargestOperandDigitCount, Scope.SmallestOperandDigitCount, Scope.DividendDigitCount, Scope.DivisorDigitCount])(
-        'does not treat organizational role group %s as a determined digit value', group => {
-            expect(digitAssessment([Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands, group]))
-                .toMatchObject({status: 'missing', labels: []});
+        'rejects organizational role group %s as an ineligible annotation', group => {
+            const result = evaluator.evaluate([Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands, group]);
+            expect(result.context.status).toBe('invalid_context');
+            expect(result.errors).toEqual([`Ineligible descriptor '${group}'.`]);
+            expect(result.assessments).toEqual([]);
         });
 
     it.each([Scope.SingleDigitSmallestOperand, Scope.TwoDigitLargestOperand, Scope.ThreeDigitDividend, Scope.TwoDigitDivisor])(
