@@ -5,7 +5,10 @@ import type {ConfigFromSchema} from '../../../types/schema.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'ratio-relations',
-    generalLabels: [Area.RatioAntecedentInterpretation, Area.RatioConsequentInterpretation]
+    // Both ordered quantities are positive integers; the language projection repeats
+    // them unchanged and does not normalize the pair to a fractional unit rate.
+    generalLabels: [Area.RatioAntecedentInterpretation, Area.RatioConsequentInterpretation,
+        Scope.IntegerNumbers, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]
 };
 
 export const RatioRelationsGeneratorSchema = {

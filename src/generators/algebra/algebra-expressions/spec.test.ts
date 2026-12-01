@@ -23,6 +23,7 @@ import {expressionRangeLabels} from './range-profile.ts';
 
 const viewEntries = [[write, writeSchema], [parts, partsSchema], [grouped, groupedSchema], [evaluate, evaluateSchema],
     [formula, formulaSchema], [model, modelSchema]] as const;
+const operandCountLabels = [Scope.TwoOperands, Scope.ThreeOperands] as const;
 const sourcePrefixes = ['6.EE.A.2a-write-letter-expressions~', '6.EE.A.2b-identify-expression-parts~',
     '6.EE.A.2b-interpret-subexpressions~', '6.EE.A.2c-evaluate-variable-expressions~', '6.EE.B.6-model-contextual-expression~'];
 const plan = (targetId: string, labels: readonly string[], entry: typeof viewEntries[number]) => planCompatibility({
@@ -82,7 +83,7 @@ describe('algebra expression capability ownership and composition', () => {
                     } else if ([parts.viewId, grouped.viewId].includes(intendedViewId)) {
                         supportedLabels.push(Scope.IntegerNumbers);
                     }
-                    expect(new Set(draw.labels.filter(label => !numericProfileLabels.includes(label as never) && !expressionRangeLabels.includes(label))))
+                    expect(new Set(draw.labels.filter(label => !numericProfileLabels.includes(label as never) && !expressionRangeLabels.includes(label) && !operandCountLabels.includes(label as never))))
                         .toEqual(new Set([...target.labels, ...supportedLabels]));
                     expect(draw.labels.filter(label => numericProfileLabels.includes(label as never)))
                         .toHaveLength(target.labels.includes(Area.ArithmeticExpression) ? 2 : 0);
@@ -94,6 +95,35 @@ describe('algebra expression capability ownership and composition', () => {
                 }
             }
         }
+    });
+
+    it('declares exact operand occurrences for every operation and numeric grouped relation', () => {
+        const leaves = (node: AlgebraicExpressionProblem['expression']): number => node.kind === 'binary'
+            ? leaves(node.left) + leaves(node.right) : node.kind === 'group' ? leaves(node.expression)
+                : node.kind === 'negation' ? leaves(node.operand) : node.kind === 'power' ? leaves(node.base) + 1 : 1;
+        let countSelections = 0;
+        for (const target of activeTargets.filter(target => sourcePrefixes.some(prefix => target.id.startsWith(prefix)))) {
+            for (const entry of viewEntries) {
+                const result = plan(target.id, target.labels, entry);
+                if (!result.supported) continue;
+                for (const selection of enumerateDependencyAuditSelections(result.plan).selections) {
+                    const counts = selection.labels.filter(label => operandCountLabels.includes(label as never));
+                    if (!counts.length) continue;
+                    expect(counts).toHaveLength(1);
+                    countSelections++;
+                    const config = extractConfig(AlgebraExpressionsGeneratorSchema, selection.labels).config;
+                    const expected = counts[0] === Scope.TwoOperands ? 2 : 3;
+                    for (let seed = 0; seed < 16; seed++) {
+                        setSeed(seed);
+                        const data = new AlgebraExpressionsGenerator().generate(config)!.data;
+                        expect(leaves(data.structuralExpression.expression)).toBe(expected);
+                    }
+                    const opposite = expected === 2 ? Scope.ThreeOperands : Scope.TwoOperands;
+                    expect(plan('incorrect-operand-count', [...target.labels, opposite], entry).supported).toBe(false);
+                }
+            }
+        }
+        expect(countSelections).toBe(33);
     });
 
     it('keeps every numeric target and its independent polarity capabilities without an unsupported negative-plus-zero conjunction', () => {
@@ -116,10 +146,17 @@ describe('algebra expression capability ownership and composition', () => {
     });
 
     it('annotates symbolic integer literals without exporting generic sign/zero classifications', () => {
-        const roles = [[Area.Term], [Area.Factor], [Area.Coefficient], [Area.Addition],
-            [Area.Multiplication], [Area.Division], [Area.GroupingSymbol, Area.Operand]];
+        const roles = [
+            {role: [Area.Term], status: 'outside_policy_scope'},
+            {role: [Area.Factor], status: 'outside_policy_scope'},
+            {role: [Area.Coefficient], status: 'outside_policy_scope'},
+            {role: [Area.Addition], status: 'eligible'},
+            {role: [Area.Multiplication], status: 'eligible'},
+            {role: [Area.Division], status: 'eligible'},
+            {role: [Area.GroupingSymbol, Area.Operand], status: 'outside_policy_scope'}
+        ] as const;
         const evaluator = createLabelDependencyEvaluator();
-        for (const role of roles) {
+        for (const {role, status} of roles) {
             const requested = [Area.AlgebraicExpression, ...role];
             const resolved = extractConfig(AlgebraExpressionsGeneratorSchema, requested);
             expect(resolved.resolvedLabels).toContain(Scope.IntegerNumbers);
@@ -127,8 +164,23 @@ describe('algebra expression capability ownership and composition', () => {
             expect(resolved.config.numericProfile).toBe(0);
             expect(resolved.resolvedLabels.filter(label => numericProfileLabels.includes(label as never))).toEqual([]);
             const evaluated = evaluator.evaluate([...resolved.resolvedLabels, Scope.ArabicNumerals, Scope.Base10]);
-            expect(evaluated.assessments.find(item => item.facet === 'numberKind')?.status).toBe('satisfied');
-            expect(evaluated.assessments.filter(item => ['operandCount', 'operandDigits'].includes(item.facet))).toEqual([]);
+            expect(evaluated.context.status).toBe(status);
+            if (status === 'eligible') {
+                expect(evaluated.assessments.find(item => item.facet === 'numberKind')?.status).toBe('satisfied');
+            } else {
+                expect(evaluated.assessments).toEqual([]);
+            }
+            expect(evaluated.assessments.filter(item => ['range', 'sign', 'zero'].includes(item.facet))).toEqual([]);
+            expect(evaluated.conflicts).toEqual([]);
+            const forbidden = evaluator.evaluate([...resolved.resolvedLabels, Scope.ArabicNumerals, Scope.Base10,
+                Scope.NumbersSmaller100, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]);
+            expect(forbidden.context.status).toBe(status);
+            expect(forbidden.conflicts.map(item => item.ruleId + '/' + item.facet).sort()).toEqual([
+                'LD-ALGEBRA-POLARITY-01/sign', 'LD-ALGEBRA-POLARITY-01/zero', 'LD-ALGEBRA-RANGE-01/range'
+            ]);
+            expect(evaluated.assessments.filter(item => item.facet === 'operandCount')).toEqual(status === 'eligible'
+                ? [expect.objectContaining({status: 'satisfied'})] : []);
+            expect(evaluated.assessments.filter(item => item.facet === 'operandDigits')).toEqual([]);
             const stub = new AlgebraExpressionsGenerator().generate(resolved.config)!;
             const literals = (node: AlgebraicExpressionProblem['expression']): number[] => node.kind === 'number'
                 ? node.value.denominator === 1 ? [node.value.numerator] : []

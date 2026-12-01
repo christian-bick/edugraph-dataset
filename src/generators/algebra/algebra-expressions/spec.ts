@@ -29,8 +29,12 @@ const relations = [
 ] as const;
 // These symbolic frames all display integral constants or coefficients. Integer
 // presence describes those values; it does not assert a domain for the unbound variable.
+// Count explicit occurrences across the entire written expression, including
+// nested groups: a + (x) and a / (x) have two; a * (x + b) has three.
+const countForRelation = (value: string): readonly string[] => value.endsWith('-sum') || value.endsWith('-quotient')
+    ? [Scope.TwoOperands] : value.endsWith('-product') || value === 'numeric-grouped' ? [Scope.ThreeOperands] : [];
 const canonicalRelations = relations.map(([labels, value]) => [
-    value.startsWith('symbolic-') ? [...labels, Scope.IntegerNumbers] : labels, value
+    [...labels, ...(value.startsWith('symbolic-') ? [Scope.IntegerNumbers] : []), ...countForRelation(value)], value
 ] as const);
 const exactRelation = selectExactLabelSetMap([
     ...canonicalRelations, ...relations.filter(([, value]) => value.startsWith('symbolic-'))

@@ -28,7 +28,8 @@ describe('ratio-relations capabilities', () => {
     );
 
     it('owns ordered ratio mathematics without selecting a learner action', () => {
-        expect(spec.generalLabels).toEqual([Area.RatioAntecedentInterpretation, Area.RatioConsequentInterpretation]);
+        expect(spec.generalLabels).toEqual([Area.RatioAntecedentInterpretation, Area.RatioConsequentInterpretation,
+            Scope.IntegerNumbers, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]);
         setSeed(18);
         const first = generateWithLabels(new RatioRelationsGenerator(), [Scope.NumbersSmaller20, Ability.Interpretation]);
         setSeed(18);
