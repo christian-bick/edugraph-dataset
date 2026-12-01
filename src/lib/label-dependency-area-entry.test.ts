@@ -43,7 +43,7 @@ describe('Area entries for numeric and operand coverage', () => {
         expect(count([Area.PlaceValue])).toBeUndefined();
     });
 
-    it('retains explicit mixed counts, symbolic width exemptions and algebra prohibitions', () => {
+    it('retains mixed counts and width exemptions while validating optional algebra claims', () => {
         const result = evaluator.evaluate([Area.Addition, Area.AlgebraicExpression, Scope.IntegerNumbers,
             Scope.TwoOperands, Scope.ThreeOperands]);
         expect(result.assessments.find(item => item.facet === 'operandCount'))
@@ -51,8 +51,14 @@ describe('Area entries for numeric and operand coverage', () => {
         expect(result.assessments.some(item => item.facet === 'operandDigits')).toBe(false);
         expect(result.assessments.map(item => item.facet)).toEqual(['numberKind', 'operandCount']);
         expect(result.conflicts).toEqual([]);
-        expect(evaluator.evaluate([Area.Addition, Area.AlgebraicExpression, Scope.NumbersWithoutZero]).conflicts)
-            .toEqual([expect.objectContaining({ruleId: 'LD-ALGEBRA-POLARITY-01', facet: 'zero'})]);
+        for (const areas of [[Area.Addition, Area.AlgebraicExpression], [Area.EquationSolving]]) {
+            const optional = evaluator.evaluate([...areas, Scope.NumbersWithoutZero]);
+            expect(optional.conflicts).toEqual([]);
+            expect(optional.assessments.some(item => item.facet === 'zero')).toBe(false);
+            expect(evaluator.evaluate([...areas, Scope.NumbersWithoutZero, Scope.NumbersWithZero]).conflicts)
+                .toEqual([expect.objectContaining({ruleId: 'LD-ZERO-CONFLICT-01', facet: 'zero',
+                    labels: [Scope.NumbersWithZero, Scope.NumbersWithoutZero].sort()})]);
+        }
     });
 
     it('keeps source omissions advisory and enforces non-range omissions on finalized annotations', () => {

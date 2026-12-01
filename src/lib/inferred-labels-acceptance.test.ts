@@ -53,13 +53,17 @@ describe('four expanded-form cases migrated to invariant zero-absence declaratio
             {generatorId: spec.generatorId, generalLabels: spec.generalLabels, schema: generator.schema, spec},
             {viewId: view.viewId, generalLabels: view.generalLabels, schema: {}, spec: view}).supported).toBe(true);
         for (const selection of selections.selections) {
+            const originalSelection = structuredClone(selection);
             expect(selection.labels).toContain(expected);
             expect(evaluator.evaluate(selection.labels).assessments).not.toContainEqual(expect.objectContaining({facet, status: 'missing'}));
             const resolved = resolveDependencyAuditAnnotation({id: 'same-selection', plan, selection,
                 generator: {schema: generator.schema, spec}, view: {schema: {}, spec: view}});
             expect(resolved.annotationResolution.status).toBe('not_required');
-            expect(resolved.declaredLabels).toBeUndefined();
+            // The finalization boundary now retains raw declarations even without inference.
+            // These profiles have no redundant specialization ancestor, so their final set is exact.
+            expect(resolved.declaredLabels).toEqual(selection.labels);
             expect(resolved.labels).toEqual(selection.labels);
+            expect(resolved.resolvedAreas).toEqual([Area.PlaceValue, Area.Sum]);
             expect(evaluator.evaluate(resolved.labels).assessments).not.toContainEqual(expect.objectContaining({facet, status: 'missing'}));
             expect(evaluator.evaluate(resolved.labels).conflicts).toEqual([]);
             // The invariant supplies the capability, without adding a schema field.
@@ -84,12 +88,15 @@ describe('four expanded-form cases migrated to invariant zero-absence declaratio
                 expect(getRandomState()).toBe(continuation);
                 expect(enriched.replay).toEqual(plain.replay);
                 expect(enriched.labels).toEqual(plain.labels);
+                expect(enriched.labels).toEqual(resolved.labels);
+                expect(enriched.resolvedAreas).toEqual([Area.PlaceValue, Area.Sum]);
                 expect(enriched.labels.filter(label => label === expected)).toHaveLength(1);
                 expect(enriched.labels).not.toContain(Scope.NumbersWithZero);
                 expect(enriched.stub!.data.number).toBeGreaterThan(0);
                 expect(enriched.stub!.data.terms.every((term: number) => term > 0)).toBe(true);
                 expect(generatePlannedDraw({...input, replay: enriched.replay})).toEqual(enriched);
             }
+            expect(selection).toEqual(originalSelection);
         }
         expect(plan).toEqual(originalPlan);
     });

@@ -6,6 +6,7 @@ import {matchTarget} from '../../lib/matching.ts';
 import {computeSampleKey, computeSampleSeed} from '../../lib/generation.ts';
 import {generatePlannedDraw} from '../../lib/planned-generation.ts';
 import {enumerateDependencyAuditSelections} from '../../lib/label-dependency-audit.ts';
+import {resolveDependencyAuditAnnotation} from '../../lib/label-dependency-annotation-resolution.ts';
 import {assessLabelDependencyCoverage} from '../../lib/label-dependency-coverage.ts';
 import type {MeasurementConversionStoryProblem, MeasurementNumberLineProblem} from '../../types/problems.ts';
 import {spec as grade4Targets} from '../../spec/ccss/grade-04.ts';
@@ -96,7 +97,15 @@ describe('measurement label declarations on existing competency targets', () => 
         const selections = enumerateDependencyAuditSelections(matched.plan);
         expect(selections.status).toBe('complete');
         for (const selection of selections.selections) {
-            expect(assessLabelDependencyCoverage({generatorId, viewId, labels: selection.labels}).failures).toEqual([]);
+            const before = structuredClone(selection);
+            const annotation = resolveDependencyAuditAnnotation({id: selection.variantHash, plan: matched.plan,
+                selection, generator, view});
+            // LiquidVolumes specializes VolumeMeasurement; preserve the complete selected bundle for routing.
+            const expected = selection.labels.includes(Scope.LiquidVolumes)
+                ? selection.labels.filter(label => label !== Scope.VolumeMeasurement) : selection.labels;
+            expect(annotation.labels).toEqual(expected);
+            expect(selection).toEqual(before);
+            expect(assessLabelDependencyCoverage({generatorId, viewId, ...annotation}).failures).toEqual([]);
         }
 
         const producer = generatorId === 'measurement-number-line'
@@ -107,7 +116,14 @@ describe('measurement label declarations on existing competency targets', () => 
                 sampleKey, attempt: 1, seed: computeSampleSeed(sampleKey, 1)});
             expect(draw.stub).not.toBeNull();
             const selected = selections.selections.find(item => item.variantHash === draw.replay.selection.variantHash)!;
-            expect(draw.labels).toEqual(selected.labels);
+            const expected = selected.labels.includes(Scope.LiquidVolumes)
+                ? selected.labels.filter(label => label !== Scope.VolumeMeasurement) : selected.labels;
+            expect(draw.labels).toEqual(expected);
+            expect([...new Set([...matched.plan.generatorLabels, ...draw.stub!.labels,
+                ...matched.plan.viewLabels, ...draw.view.labels])].sort()).toEqual(selected.labels);
+            if (selected.labels.includes(Scope.LiquidVolumes)) {
+                expect(draw.stub!.labels).toEqual(expect.arrayContaining([Scope.LiquidVolumes, Scope.VolumeMeasurement]));
+            }
             expect(assessLabelDependencyCoverage({generatorId, viewId, labels: draw.labels}).failures).toEqual([]);
             if (generatorId === 'measurement-number-line') {
                 const data = draw.stub!.data as unknown as MeasurementNumberLineProblem;

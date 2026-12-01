@@ -172,12 +172,13 @@ describe('algebra expression capability ownership and composition', () => {
             }
             expect(evaluated.assessments.filter(item => ['range', 'sign', 'zero'].includes(item.facet))).toEqual([]);
             expect(evaluated.conflicts).toEqual([]);
-            const forbidden = evaluator.evaluate([...resolved.resolvedLabels, Scope.ArabicNumerals, Scope.Base10,
+            // Optional policy claims are permitted; this producer still emits no such unbound claims.
+            const optional = evaluator.evaluate([...resolved.resolvedLabels, Scope.ArabicNumerals, Scope.Base10,
                 Scope.NumbersSmaller100, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]);
-            expect(forbidden.context.status).toBe(status);
-            expect(forbidden.conflicts.map(item => item.ruleId + '/' + item.facet).sort()).toEqual([
-                'LD-ALGEBRA-POLARITY-01/sign', 'LD-ALGEBRA-POLARITY-01/zero', 'LD-ALGEBRA-RANGE-01/range'
-            ]);
+            expect(optional.context.status).toBe(status);
+            expect(optional.errors).toEqual([]);
+            expect(optional.conflicts).toEqual([]);
+            expect(optional.assessments.filter(item => ['range', 'sign', 'zero'].includes(item.facet))).toEqual([]);
             expect(evaluated.assessments.filter(item => item.facet === 'operandCount')).toEqual(status === 'eligible'
                 ? [expect.objectContaining({status: 'satisfied'})] : []);
             expect(evaluated.assessments.filter(item => item.facet === 'operandDigits')).toEqual([]);

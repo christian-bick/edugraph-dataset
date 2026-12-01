@@ -89,7 +89,7 @@ describe('structural numeric range source and consumer contracts', () => {
         observedNumericSelections.set(target.id, checked);
     });
 
-    it('excludes numeric range from all eight unbound symbolic and writing selections', () => {
+    it('keeps all eight unbound symbolic and writing selections unranged without a domain prohibition', () => {
         const targets = gradeSix.filter(target => (target.id.startsWith('6.EE.A.2a-') || target.id.startsWith('6.EE.A.2b-'))
             && target.labels.includes(Area.AlgebraicExpression));
         expect(targets).toHaveLength(8);
@@ -106,11 +106,13 @@ describe('structural numeric range source and consumer contracts', () => {
             expect(evaluated.assessments.some(item => item.facet === 'range')).toBe(false);
             expect(evaluated.assessments.filter(item => item.status === 'missing')).toEqual([]);
             expect(evaluated.conflicts).toEqual([]);
-            const forbidden = numericExpressionRangeProfiles[0]!.labels;
-            expect(evaluator.evaluate([...selection[0]!.labels, ...forbidden]).conflicts).toEqual([
-                expect.objectContaining({ruleId: 'LD-ALGEBRA-RANGE-01', facet: 'range', labels: [...forbidden].sort()})
-            ]);
-            expect(plan('unsupported-symbolic-bound', [...target.labels, ...numericExpressionRangeProfiles[0]!.labels], view).supported).toBe(false);
+            const optionalRange = numericExpressionRangeProfiles[0]!.labels;
+            const supplied = evaluator.evaluate([...selection[0]!.labels, ...optionalRange]);
+            expect(supplied.errors).toEqual([]);
+            expect(supplied.conflicts).toEqual([]);
+            expect(supplied.assessments.some(item => item.facet === 'range')).toBe(false);
+            // Global permission does not add a range capability to this unbound producer.
+            expect(plan('unsupported-symbolic-bound', [...target.labels, ...optionalRange], view).supported).toBe(false);
         }
     });
 

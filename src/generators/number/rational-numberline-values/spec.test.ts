@@ -79,6 +79,7 @@ describe('numberline mathematical capabilities and complete correlated numeric f
         expect(targets.every(target => [Scope.NumbersWithNegatives, Scope.NumbersWithoutNegatives]
             .filter(label => target.labels.includes(label)).length === 1)).toBe(true);
         for (const target of targets) {
+            const originalLabels = [...target.labels];
             const positioning = target.labels.includes(Ability.VisualArticulation);
             const ability = positioning ? Ability.VisualArticulation : Ability.VisualReception;
             const viewId = positioning ? 'numbers-rational-line-positioning' : 'numbers-rational-line-reading';
@@ -93,10 +94,17 @@ describe('numberline mathematical capabilities and complete correlated numeric f
                 expect(draw.stub!.data.kind).toBe('rational-numberline-values');
                 const maximum = draw.stub!.data.axis.maximum;
                 const bound = maximum.numerator / maximum.denominator;
-                expect(new Set(draw.labels)).toEqual(new Set([...target.labels, Scope.NumbersWithZero,
+                if (target.labels.includes(Scope.FractionNumbers)) {
+                    expect(draw.stub!.labels).toEqual(expect.arrayContaining([Scope.FractionNumbers, Scope.ProperFractions]));
+                    expect(draw.labels).not.toContain(Scope.FractionNumbers);
+                }
+                expect(new Set(draw.labels)).toEqual(new Set([
+                    ...target.labels.filter(label => label !== Scope.FractionNumbers), Scope.NumbersWithZero,
                     bound <= 5 ? Scope.NumbersSmaller5 : bound <= 10 ? Scope.NumbersSmaller10 : Scope.NumbersSmaller20,
                     ...(target.labels.includes(Scope.FractionNumbers) ? [Scope.ProperFractions] : [])]));
             }
+            expect(target.labels).toEqual(originalLabels);
+            expect(result.plan.targetLabels).toEqual([...originalLabels].sort());
         }
     });
 

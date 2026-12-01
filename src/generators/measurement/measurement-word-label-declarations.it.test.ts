@@ -121,6 +121,42 @@ const expectPositiveQuantityPresentation = (data: MeasurementWordProblemGrade4, 
     }
 };
 
+/** These two reviewed redundant ancestors leave final annotations, never raw routing. */
+const expectFinalDeclaration = (
+    draw: ReturnType<typeof generatePlannedDraw>, selectedLabels: readonly string[], config: Record<string, unknown>
+) => {
+    const removed = [
+        ...(config.numberKind === 'fraction' ? [Scope.FractionNumbers] : []),
+        ...(config.measurementKind === 'liquid-volume' ? [Scope.VolumeMeasurement] : [])
+    ].sort();
+    if (config.numberKind === 'fraction') {
+        expect(selectedLabels).toEqual(expect.arrayContaining([Scope.FractionNumbers, Scope.ProperFractions]));
+        expect(draw.stub!.labels).toEqual(expect.arrayContaining([Scope.FractionNumbers, Scope.ProperFractions]));
+    }
+    if (config.measurementKind === 'liquid-volume') {
+        expect(selectedLabels).toEqual(expect.arrayContaining([Scope.VolumeMeasurement, Scope.LiquidVolumes]));
+        expect(draw.stub!.labels).toEqual(expect.arrayContaining([Scope.VolumeMeasurement, Scope.LiquidVolumes]));
+    }
+    expect(selectedLabels.filter(label => !draw.labels.includes(label)).sort()).toEqual(removed);
+    expect(draw.labels).toEqual(selectedLabels.filter(label => !removed.includes(label as Scope)));
+};
+
+/** Compare the same native resolver/generator draw before final annotation assembly. */
+const drawWithRawResolution = (input: Parameters<typeof generatePlannedDraw>[0]) => {
+    const receipt = input.replay!.selection;
+    const rawBindings = bindingsForSelection(input.plan, receipt);
+    randomSource.setSeed(input.seed);
+    const raw = resolveSchemaChoices(input.generator.schema, input.plan.targetLabels, rawBindings.generator);
+    const expected = input.generator.generate(raw.config);
+    const continuation = randomSource.getRandomState();
+    const draw = generatePlannedDraw(input);
+    expect(draw.stub?.data).toEqual(expected?.data);
+    expect(randomSource.getRandomState()).toBe(continuation);
+    expect(draw.stub?.labels).toEqual(raw.resolvedLabels);
+    expect(draw.replay.selection).toEqual(receipt);
+    return draw;
+};
+
 const partialTarget = (labels: readonly string[]) => ({
     ...targets[0],
     id: 'measurement-word-declaration-probe',
@@ -257,11 +293,11 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
             for (const mode of ['question', 'solution'] as const) {
                 const sampleKey = computeSampleKey({...current.plan.identity, split: 'train', mode, instanceIdx});
                 const seed = computeSampleSeed(sampleKey, 1);
-                const draw = generatePlannedDraw({generator: new MeasurementWordProblemsGenerator(), viewSchema: view.schema,
+                const draw = drawWithRawResolution({generator: new MeasurementWordProblemsGenerator(), viewSchema: view.schema,
                     plan: current.plan, sampleKey, attempt: 1, seed,
                     replay: {version: 1, sampleKey, attempt: 1, seed, selection: entry.receipt}});
                 expect(draw.stub).not.toBeNull();
-                expect(draw.labels).toEqual(entry.selection.labels);
+                expectFinalDeclaration(draw, entry.selection.labels, entry.config);
                 const data = draw.stub!.data as unknown as MeasurementWordProblemGrade4;
                 expect(data.numberKind).toBe(entry.config.numberKind);
                 expectIntegerAdditiveWidth(draw.labels, data);
@@ -368,11 +404,11 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
             const checkDraw = (mode: 'question' | 'solution', instanceIdx: number) => {
                 const sampleKey = computeSampleKey({...matched.plan.identity, split: 'train', mode, instanceIdx});
                 const seed = computeSampleSeed(sampleKey, 1);
-                const draw = generatePlannedDraw({generator: producer, viewSchema: view.schema, plan: matched.plan,
+                const draw = drawWithRawResolution({generator: producer, viewSchema: view.schema, plan: matched.plan,
                     sampleKey, attempt: 1, seed,
                     replay: {version: 1, sampleKey, attempt: 1, seed, selection: receipt}});
                 expect(draw.stub).not.toBeNull();
-                expect(draw.labels).toEqual(selection.labels);
+                expectFinalDeclaration(draw, selection.labels, config);
                 expect(draw.labels).toEqual(expect.arrayContaining([...quantityLabels, ...notationLabels]));
                 expect(draw.labels).not.toContain(Scope.NumbersWithZero);
                 expect(draw.labels.includes(Scope.ProperFractions)).toBe(target.labels.includes(Scope.FractionNumbers));
