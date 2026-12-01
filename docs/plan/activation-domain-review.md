@@ -1,7 +1,10 @@
 # Activation-domain review after the letter-equation repair
 
-Status: review only for ontology placement and activation policy. The letter-equation view repair
-is implemented in source. Neither proposed ontology edge nor either activation rule is adopted.
+Status: the letter-equation repair is implemented and ontology 0.36.0 is adopted. The original
+review and projections below are historical checkpoints; the current comparison and remaining
+examples are in the final section. Neither candidate activation rule is adopted. In particular,
+the earlier suggestion to add ArithmeticEvaluation as a label is superseded: it now organizes
+constituent Areas and is ineligible for direct annotation.
 
 This follows the [Equation annotation audit](equation-annotation-audit.md) and informs the
 [optional-lens plan](optional-label-lenses.md). Counts use the 4,833 source selections at
@@ -43,7 +46,7 @@ These are source and native-preview checks. Stored dataset images and VQA accept
 been refreshed. Ignored reproduction scripts, generated payloads and previews are in
 `temp/letter-equation-repair/`.
 
-## Review concepts before changing domain membership
+## Original placement review (ontology 0.34.0)
 
 Ontology references: ONT-D5 requires evidence of the concept, ONT-S1 distinguishes constituent
 membership from specialization, ONT-S4/S5 govern complete structural paths, and ONT-E7 governs
@@ -87,7 +90,7 @@ Adding ArithmeticEvaluation to the calculation task alone would bring its seven 
 Rule B below. It would not satisfy Rule A: the justified grouping and precedence Areas would
 still be outside its two-root boundary.
 
-## Consequences for the activation decision
+## Original activation projections
 
 - **Rule A:** at least one valid Area, and every Area has a structural path to Arithmetic or
   IntuitiveMathematics.
@@ -141,4 +144,74 @@ must cover the expanded family.
 This supersedes the earlier recommendation to keep WritingNumbers at three children. The table
 above records the original two-edge projection and does not include FractionNotation; it must not
 be treated as a projection of this revised change. Ontology implementation belongs on a separate
-branch. The dataset remains pinned to 0.34.0 and its activation policy is unchanged.
+branch. That work is released and adopted as 0.35.0 below; the activation policy is unchanged.
+
+## Verified ontology 0.35.0 adoption
+
+The [adoption record](../history/ontology-v035-adoption.md) verifies the released package and a
+fresh before/after audit. ArithmeticExpression now belongs to Arithmetic; DecimalNotation and
+FractionNotation reach IntuitiveMathematics through WritingNumbers, retaining their formal paths.
+
+| Membership gate | 0.34.0 covered | 0.35.0 covered | Excluded from the current 4,362 after adoption |
+| --- | ---: | ---: | ---: |
+| A: every Area within Arithmetic or IntuitiveMathematics | 3,732 | 3,789 | 573 |
+| B: at least one such Area, with formal companions allowed | 4,279 | 4,331 | 31 |
+| Current three-root policy | 4,362 | 4,362 | 0 |
+
+FractionNotation adds ten A admissions beyond the earlier two-link projection: six decimal
+conversion/equivalence selections and four quotient-interpretation selections. It adds no further
+B admissions because those tasks already have arithmetic companions.
+
+All 1,547 targets, 2,019 complete routes and 4,833 selections retain their labels and identities,
+including plan and variant hashes. All production audit evaluations and findings are identical.
+The 31 B exclusions and three included symbolic-operation edge cases still need a policy decision.
+No activation, prohibition or optional-lens enforcement change is part of this package adoption.
+
+## Verified ontology 0.36.0 adoption and remaining decision
+
+The [v0.36.0 adoption record](../history/ontology-v036-adoption.md) verifies the released package.
+ArithmeticEvaluation now organizes IteratedOperation, GroupingSymbol and OrderOfOperations.
+Grouping and precedence retain their general meanings and formal paths while gaining Arithmetic
+membership. IteratedOperation retains its label and arithmetic path, but no longer specializes
+the organizer. ArithmeticEvaluation itself is ineligible; no existing source or stored annotation
+uses it. This supersedes the earlier calculation-label proposal without changing task annotations.
+
+| Membership gate | 0.35.0 covered | 0.36.0 covered | Excluded from the current 4,362 |
+| --- | ---: | ---: | ---: |
+| A: every Area within Arithmetic or IntuitiveMathematics | 3,789 | 3,840 | 522 |
+| B: at least one such Area; every Area within those roots or FormalMathematics | 4,331 | 4,332 | 30 |
+| Current three-root policy | 4,362 | 4,362 | 0 |
+
+A gains 51 selections: 32 power-expression/precedence selections and 19 grouped-expression
+selections, including seven calculations and twelve writing/interpretation selections. B gains
+one symbolic subexpression selection because GroupingSymbol now has an arithmetic path. Shared
+structural membership alone does not establish that the whole task is numerical (ONT-S1).
+
+The examples below illustrate existing task families; displayed numbers are schematic, not newly
+rendered samples. Counts refer to source annotation selections, not images or individual labels.
+
+| Task and annotation context | A in 0.35 → 0.36 | B in 0.36 | What remains to decide |
+| --- | --- | --- | --- |
+| Evaluate `2 × (3 + 4)`; ArithmeticExpression + GroupingSymbol + OrderOfOperations (seven calculation selections). | Excluded → covered | Covered | The requested structural fix resolves grouped calculation. |
+| Evaluate an expression with powers and precedence; ArithmeticExpression + Exponentiation + OrderOfOperations (32 selections). | Excluded → covered | Covered | Precedence no longer disqualifies an arithmetic expression. |
+| Construct an equation from a story, then solve for `n` (238 letter-equation selections). | Excluded → excluded | Covered | Equation is an intended competency after the repair. Decide whether this genuine formal companion should make numeric coverage optional. |
+| Identify parts of a numerical expression; ArithmeticExpression with Operand, Factor or Term (23 selections, including eight with GroupingSymbol + Operand). | Excluded → excluded | Covered | Those general expression-part Areas remain formal. Review their placement and evidence before assuming a broader activation rule is needed. |
+| Interpret a grouped operand in a symbolic expression; AlgebraicExpression + GroupingSymbol + Operand (one selection). | Excluded → excluded | Newly covered | B treats shared grouping knowledge as an arithmetic anchor even in a symbolic task. Existing algebra range/sign/zero exclusions still apply. |
+
+Of A's 522 exclusions, 453 have Equation: 238 are the repaired letter task, with 215 across other
+equation competencies. The remaining 69 include the numerical expression-part cases above,
+inequality/sign contexts, number notation, symbolic expressions and variables. B's 30 exclusions
+are 18 inequality, six sign-notation, four symbolic-expression and two variable selections. B also
+retains its three earlier AlgebraicExpression + Addition/Multiplication/Division contexts.
+
+The ontology corrections settle grouping and precedence without changing the activation policy.
+The next decision concerns genuine mixed competencies, especially Equation and numerical expression
+parts, alongside B's symbolic admissions. Neither the number of admitted selections nor directory
+names determine the appropriate policy. Keep coverage decisions separate from complete, precise
+validation of any supplied lens.
+
+Fresh before/after audits preserve all 1,547 targets, 2,019 complete routes and 4,833 selections,
+including labels and plan/variant hashes. The entire production audit changes only ontology
+provenance and its derived policy hash. The current policy's findings and single source range
+advisory remain identical. Reproduction evidence is in `temp/activation-policy-v0.36-review/`.
+Stored samples retain their historical generation provenance; regeneration and VQA remain pending.

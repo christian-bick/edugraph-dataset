@@ -54,22 +54,56 @@ describe('Ontology Helper', () => {
     });
 
     describe('adopted ontology boundaries', () => {
-        it('organizes only basic writing under Intuitive Mathematics while keeping broader notation formal', () => {
+        it('organizes five writing topics under Intuitive Mathematics while retaining formal specialization', () => {
             expect([...bundledContext.related(Area.WritingNumbers, RELATION_IRIS.hasPart)].sort())
-                .toEqual([Area.DigitNotation, Area.IntegerNotation, Area.NumberNameNotation].sort());
+                .toEqual([Area.DigitNotation, Area.IntegerNotation, Area.NumberNameNotation, Area.DecimalNotation, Area.FractionNotation].sort());
             expect(getStructuralAncestors(Area.WritingNumbers).has(Area.IntuitiveMathematics)).toBe(true);
             expect(bundledContext.isLabelEligible(Area.WritingNumbers)).toBe(false);
-            for (const notation of [Area.DigitNotation, Area.IntegerNotation, Area.NumberNameNotation]) {
+            for (const notation of [Area.DigitNotation, Area.IntegerNotation, Area.NumberNameNotation, Area.DecimalNotation, Area.FractionNotation]) {
                 expect(getStructuralAncestors(notation).has(Area.WritingNumbers)).toBe(true);
+                expect(getStructuralAncestors(notation).has(Area.IntuitiveMathematics)).toBe(true);
+                expect(getStructuralAncestors(notation).has(Area.FormalMathematics)).toBe(true);
                 expect(capabilitySatisfies(notation, Area.NumberNotation)).toBe(true);
                 expect(capabilitySatisfies(notation, Area.WritingNumbers)).toBe(false);
                 expect(bundledContext.isLabelEligible(notation)).toBe(true);
             }
-            for (const notation of [Area.NumberNotation, Area.DecimalNotation, Area.FractionNotation,
+            for (const notation of [Area.NumberNotation, Area.PercentageNotation,
                 Area.ComplexExponentialNotation, Area.ComplexPolarNotation]) {
                 expect(getStructuralAncestors(notation).has(Area.IntuitiveMathematics)).toBe(false);
                 expect(getStructuralAncestors(notation).has(Area.FormalMathematics)).toBe(true);
             }
+        });
+
+        it('places arithmetic expressions in Arithmetic without moving their general or symbolic relatives', () => {
+            expect(getStructuralAncestors(Area.ArithmeticExpression).has(Area.Arithmetic)).toBe(true);
+            expect(getStructuralAncestors(Area.ArithmeticExpression).has(Area.FormalMathematics)).toBe(true);
+            expect(capabilitySatisfies(Area.ArithmeticExpression, Area.MathematicalExpression)).toBe(true);
+            expect(capabilitySatisfies(Area.ArithmeticExpression, Area.Arithmetic)).toBe(false);
+            for (const area of [Area.MathematicalExpression, Area.AlgebraicExpression, Area.PiecewiseExpression,
+                Area.ExpressionStructure]) {
+                expect(getStructuralAncestors(area).has(Area.Arithmetic)).toBe(false);
+            }
+        });
+
+        it('organizes arithmetic evaluation without inheriting an organizer capability', () => {
+            const constituents = [Area.GroupingSymbol, Area.IteratedOperation, Area.OrderOfOperations];
+            expect([...bundledContext.related(Area.ArithmeticEvaluation, RELATION_IRIS.hasPart)].sort())
+                .toEqual([...constituents].sort());
+            expect([...bundledContext.related(Area.ArithmeticEvaluation, RELATION_IRIS.specializedBy)])
+                .toEqual([]);
+            expect(bundledContext.isLabelEligible(Area.ArithmeticEvaluation)).toBe(false);
+            for (const area of constituents) {
+                expect(bundledContext.isLabelEligible(area)).toBe(true);
+                expect(getStructuralAncestors(area).has(Area.ArithmeticEvaluation)).toBe(true);
+                expect(getStructuralAncestors(area).has(Area.Arithmetic)).toBe(true);
+                expect(capabilitySatisfies(area, Area.ArithmeticEvaluation)).toBe(false);
+                expect(capabilitySatisfies(area, Area.Arithmetic)).toBe(false);
+            }
+            for (const area of [Area.GroupingSymbol, Area.OrderOfOperations]) {
+                expect(getStructuralAncestors(area).has(Area.ExpressionStructure)).toBe(true);
+                expect(getStructuralAncestors(area).has(Area.FormalMathematics)).toBe(true);
+            }
+            expect(getStructuralAncestors(Area.ArithmeticExpression).has(Area.ArithmeticEvaluation)).toBe(false);
         });
 
         it.each([

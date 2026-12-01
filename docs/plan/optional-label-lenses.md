@@ -51,7 +51,7 @@ specializations of `NumberNotation` retain Formal Mathematics ancestry. `NumberN
 its broader formal role. Operand-digit role groups become organizational while concrete
 digit-count specializations remain requestable. The user chose the separate ontology branch
 `codex/numeric-label-structure`, based on released 0.33.0 and excluding the unpublished progression
-work. The [stable v0.34.0 adoption](../history/ontology-v034-adoption.md) now pins the released
+work. The [stable v0.34.0 adoption](../history/ontology-v034-adoption.md) pinned the released
 package and replaces the local width list with the `OperandDigitCount` structural selector.
 
 The earlier 0.33.0 counterfactual attached all of `NumberNotation` to Intuitive Mathematics.
@@ -181,7 +181,7 @@ strategy is unreliable.
 
 Create one versioned family definition used by activation, audits and final annotation checks,
 with a reusable representation for the classifier. Review every supported member against pinned
-ontology `0.34.0` and record how canonical completeness is established by existing contracts.
+ontology `0.36.0` and record how canonical completeness is established by existing contracts.
 
 Do not equate every dependency-graph facet with a training lens. `numeric`,
 `positionalRepresentation`, `fraction` and `decimal` currently serve as trigger selectors.
@@ -285,7 +285,14 @@ range coverage exceptions before making its missing-label gate strict.
 ## Domain-boundary review before activation
 
 The [activation-domain review](activation-domain-review.md) records the repaired letter-equation
-construction task, proposed ArithmeticExpression and DecimalNotation placements, and the remaining
-difference between the all-Area rule and the rule allowing formal companions. The ontology edges,
-calculation-label follow-up and activation choice are still proposals. No optional-lens enforcement
-change is included in the view repair.
+construction task and the remaining difference between the all-Area rule and the rule allowing
+formal companions. The [v0.36.0 adoption](../history/ontology-v036-adoption.md) incorporates the
+ArithmeticExpression and expanded WritingNumbers placements from v0.35.0. GroupingSymbol and
+OrderOfOperations now also reach Arithmetic through ArithmeticEvaluation, alongside IteratedOperation.
+ArithmeticEvaluation is organizational and cannot be added as a calculation annotation.
+
+The fresh comparison covers 3,840 source selections with the all-Area rule and 4,332 with the
+formal-companion rule, versus 4,362 under the unchanged current policy. The 522 all-Area exclusions
+include 453 Equation selections and numerical expression-part tasks with Operand, Factor or Term.
+The formal-companion rule also admits symbolic tasks through shared syntax ancestry. Review these
+remaining boundaries before choosing activation; no optional-lens enforcement change is included.

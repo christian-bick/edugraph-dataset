@@ -44,6 +44,10 @@ equivalence, content, regression, and maintenance work.
 
 ## Completed plans and verification records
 
+- [Ontology v0.36 adoption](history/ontology-v036-adoption.md) — arithmetic-evaluation organization,
+  preserved matching and annotations, and the refreshed activation comparison.
+- [Ontology v0.35 adoption](history/ontology-v035-adoption.md) — arithmetic-expression membership
+  and the expanded writing-number hierarchy, with its intermediate verification record.
 - [Ontology v0.34 adoption](history/ontology-v034-adoption.md) — released package provenance,
   the focused writing-number hierarchy and operand-width selector integration.
 - [Ontology v0.32 candidate adoption](history/ontology-v032-adoption.md) — exact preview provenance,

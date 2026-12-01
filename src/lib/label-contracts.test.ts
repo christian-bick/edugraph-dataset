@@ -16,7 +16,7 @@ const descriptors = (names: string[]) => [
 
 describe('label contracts', () => {
     it.each([Scope.SmallestOperandDigitCount, Scope.LargestOperandDigitCount,
-        Scope.DividendDigitCount, Scope.DivisorDigitCount])('rejects adopted operand organizer %s in every annotation entry point', group => {
+        Scope.DividendDigitCount, Scope.DivisorDigitCount, Area.ArithmeticEvaluation])('rejects adopted organizer %s in every annotation entry point', group => {
         expect(validateModuleLabelContract({generalLabels: [group]}, 'module'))
             .toEqual([`SPEC-3 module.generalLabels: '${group}' has constituent children and is ineligible.`]);
         expect(validateInferredLabelDeclarations([{produces: [group], infer: () => [group]}], 'module'))
