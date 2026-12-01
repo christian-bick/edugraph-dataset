@@ -197,6 +197,25 @@ retention evidence in `fraction-route-proof.json`. Its audit JSON SHA-256 is
 `99f6c26af71c4a228b1476fd0033c1aef63e5fcd32515e0802ab3931f368a854`.
 The source guard confirmed the 1,704 audited files stayed unchanged throughout the run.
 
+### Final verification
+
+The complete suite passes: **1,087 files / 10,225 tests**. After a Windows process-start
+failure interrupted an unrestricted run, verification completed with
+`npx vitest run --coverage --maxWorkers=2`, followed by
+`npx vite-node src/scripts/check-generator-coverage.ts` (the two stages of
+`npm run test:coverage`). All generator-file thresholds pass: aggregate coverage is
+98.85% statements, 97.28% branches, 100% functions and 99.40% lines.
+
+Final type checks, generator/view contracts, CCSS standards validation, documentation and
+embedded-graph freshness checks pass. The HTML review also passes all six interactive rule
+views, 22 relations, local links and 390/768/1440px viewport checks, with no browser errors
+or page overflow. Documentation retains two pre-existing external-link warnings for retired
+ontology plan documents. `git diff --check` passes.
+
+The repository-wide check passed its first six stages; its annotation stage still reports
+538 strict findings in the historical dataset described below. That stored-artifact failure
+is separate from the passing repaired-source audit and is not waived by the test results.
+
 ### Dataset adoption still required
 
 The local stored dataset is the October 30 ontology-0.33 snapshot, containing 2,918 rows
