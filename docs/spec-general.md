@@ -156,6 +156,7 @@ examples include:
 | Module                 | Exports                                                                        |
 |------------------------|--------------------------------------------------------------------------------|
 | `src/lib/resolvers.ts` | `hasLabel`, `hasAllLabels`, `hasCapability`, `matchAllCapabilities`, `selectExactMatch`, `selectExactLabelMap`, `selectExactLabelSetMap`, `matchAllExactLabels`, `ontologyNeutral` |
+| `src/lib/weighted-profiles.ts` | `selectWeightedLabelSetMap` for complete mathematical profiles with explicit native-domain probability masses |
 | `src/lib/ontology.ts`  | label-derived helpers such as `resolveRangeFromLabels`, `capabilitySatisfies`, `getCapabilityAncestors`, `getStructuralAncestors` |
 | `src/types/schema.ts`  | `exactResolver`, `predicateResolver`, `aggregateResolver`, and `compositionalResolver` for explicit custom resolver semantics |
 
@@ -179,6 +180,20 @@ contract. Normalization must never execute value resolvers or consume randomness
 mean a declared no-label configuration, not an opportunity for later random capability selection.
 Field resolution receives only its admitted binding plus declared context; a value resolver must
 not recreate an unrestricted fallback after matching.
+
+Weighted profiles declare a positive finite mass for every alternative. Partition each original
+mathematical domain completely and preserve its candidate multiplicities and conditional law;
+assigning equal weight to differently sized partitions changes that law. Verify the resulting
+coarse configuration probabilities through the actual compatibility plan, including partial
+requests and existing defaults. More refinement labels must not by themselves increase a
+profile's completion priority. Missing weights retain uniform sampling.
+
+Use inspectable target-only `restrictions` when complete mixed-number claims could otherwise
+change a coarse target's existing domain, or when combining fields must preserve an earlier
+exact/default choice. Active restrictions intersect the legal alternatives and apply equally to
+direct and planned resolution. Conditions inspect the original target; previously resolved
+context is available only to value resolvers. The selected profile still supplies all truthful
+labels. Do not remove true claims merely to preserve old routing behavior.
 
 Alternative contracts use exact supported requests by default. Opt into `relation: 'capability'`
 when a supported broad descriptor must also be realizable through more-specific alternatives.

@@ -1,4 +1,5 @@
 import {digestIdentity} from './content-identity.ts';
+import {chooseWeightedIndex} from './weighted-choice.ts';
 import {getCapabilityAncestors} from './ontology.ts';
 import {Ability} from 'edugraph-ts/generated';
 import {CompatibilityContractError} from './compatibility-errors.ts';
@@ -77,13 +78,18 @@ function normalizeDomains(value: unknown): LabelChoiceDomain[] {
         const ids = new Set<string>();
         const alternatives = (item.alternatives as unknown[]).map(rawAlternative => {
             const alternative = record(rawAlternative, 'Choice alternative');
-            keys(alternative, ['id', 'labels', 'priority'], 'Choice alternative');
+            keys(alternative, ['id', 'labels', 'priority', 'weight'], 'Choice alternative');
             const id = text(alternative.id, 'Alternative ID');
             if (ids.has(id)) fail(`Duplicate alternative ${id} in ${fieldKey(field)}`);
             ids.add(id);
             const priority = alternative.priority ?? 0;
             if (typeof priority !== 'number' || !Number.isFinite(priority)) fail('Alternative priority must be finite');
-            return {id, labels: canonical(strings(alternative.labels, 'Alternative labels')), priority: priority as number};
+            if (alternative.weight !== undefined && (typeof alternative.weight !== 'number'
+                || !Number.isFinite(alternative.weight) || alternative.weight <= 0)) {
+                fail('Alternative weight must be positive and finite');
+            }
+            return {id, labels: canonical(strings(alternative.labels, 'Alternative labels')), priority: priority as number,
+                ...(alternative.weight === undefined ? {} : {weight: alternative.weight as number})};
         }).sort((left, right) => compare(left.id, right.id));
         return {...field, alternatives};
     }).sort((left, right) => compare(fieldKey(left), fieldKey(right)));
@@ -581,23 +587,30 @@ export function createGenerationSelectionReceipt(
     });
 }
 
-/** Uniform full-assignment selection within each independent retained factor. */
+/** Sample retained factors by declared masses; unweighted factors keep their exact uniform law. */
 export function sampleGenerationPlan(planValue: GenerationPlan, random: () => number): GenerationSelectionReceipt {
     const plan = validateGenerationPlan(planValue);
     if (typeof random !== 'function') fail('Plan sampling requires a random callback');
-    const choose = <T>(values: readonly T[]): T => {
-        if (values.length === 1) return values[0];
-        const draw = random();
-        if (!Number.isFinite(draw) || draw < 0 || draw >= 1) fail('Random callback must return a finite number in [0, 1)');
-        return values[Math.floor(draw * values.length)];
+    const choose = <T>(values: readonly T[], weights: readonly number[]): T => {
+        try { return values[chooseWeightedIndex(weights, random)]; }
+        catch (error) { return fail(error instanceof Error ? error.message : String(error)); }
     };
+    // A common scale within a field cannot change its conditional assignment law.
+    const masses = new Map(plan.domains.map(domain => {
+        const maximum = Math.max(...domain.alternatives.map(alternative => alternative.weight ?? 1));
+        return [fieldKey(domain), new Map(domain.alternatives.map(alternative =>
+            [alternative.id, (alternative.weight ?? 1) / maximum]))] as const;
+    }));
     const selected = new Map<string, string>();
     for (const group of plan.groups) {
-        const assignment = choose(group.assignments);
+        const weights = group.assignments.map(assignment => group.fields.reduce((mass, field, index) =>
+            mass * masses.get(fieldKey(field))!.get(assignment[index])!, 1));
+        const assignment = choose(group.assignments, weights);
         group.fields.forEach((field, index) => selected.set(fieldKey(field), assignment[index]));
     }
     for (const domain of plan.domains) {
-        if (!selected.has(fieldKey(domain))) selected.set(fieldKey(domain), choose(domain.alternatives).id);
+        if (!selected.has(fieldKey(domain))) selected.set(fieldKey(domain),
+            choose(domain.alternatives, domain.alternatives.map(alternative => alternative.weight ?? 1)).id);
     }
     const choices = plan.domains.map(({owner, field}) => ({owner, field, alternativeId: selected.get(fieldKey({owner, field}))!}));
     return {version: GENERATION_PLAN_VERSION, planHash: plan.hash, variantHash: variantHash(plan, choices), choices};

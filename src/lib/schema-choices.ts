@@ -68,9 +68,28 @@ function declaration(field: string, value: ConfigSchema[string]): Declaration | 
             throw new SchemaChoiceContractError(field, 'alternatives must not be empty.');
         }
         alternatives.forEach(labels => checkLabels(labels, true));
+        if (contract.weights !== undefined && (!Array.isArray(contract.weights)
+            || contract.weights.length !== alternatives.length
+            || contract.weights.some(weight => !Number.isFinite(weight) || weight <= 0))) {
+            throw new SchemaChoiceContractError(field, 'alternative weights must be positive finite masses, one per alternative.');
+        }
         const keys = new Set(alternatives.map(key));
         if (keys.size !== alternatives.length) {
             throw new SchemaChoiceContractError(field, 'duplicate alternatives.');
+        }
+        for (const restriction of contract.restrictions ?? []) {
+            if (restriction.relation !== undefined && restriction.relation !== 'exact' && restriction.relation !== 'capability') {
+                throw new SchemaChoiceContractError(field, 'unknown restriction target relation.');
+            }
+            if (restriction.whenAll) checkLabels(restriction.whenAll, false);
+            if (restriction.whenNone) checkLabels(restriction.whenNone, false);
+            if (!Array.isArray(restriction.alternatives)) {
+                throw new SchemaChoiceContractError(field, 'restriction alternatives must be an array.');
+            }
+            for (const labels of restriction.alternatives) {
+                checkLabels(labels, true);
+                if (!keys.has(key(labels))) throw new SchemaChoiceContractError(field, 'restriction is not a legal alternative.');
+            }
         }
         const grouped = new Set<string>();
         for (const group of contract.equivalenceGroups ?? []) {
@@ -178,11 +197,27 @@ export function normalizeSchemaChoices(
                 }
             }
         }
-        const score = (labels: readonly string[]): number => !fallback ? 0 : labels.reduce(
-            (total, label) => total + targetLabels.reduce((sum, target) =>
+        if (contract.kind === 'alternatives') for (const restriction of contract.restrictions ?? []) {
+            const requested = (boundary: string) => targetLabels.some(target => restriction.relation === 'capability'
+                ? capabilitySatisfies(target, boundary) : target === boundary);
+            if ((restriction.whenAll ?? []).every(requested) && (restriction.whenNone ?? []).every(label => !requested(label))) {
+                const allowed = new Set(restriction.alternatives.map(key));
+                selections = selections.filter(labels => allowed.has(key(labels)));
+            }
+        }
+        const weighted = contract.kind === 'alternatives' && contract.weights !== undefined;
+        // Profile precision must not bias sampling toward bundles with more descendants.
+        const score = (labels: readonly string[]): number => !fallback ? 0 : weighted
+            ? targetLabels.reduce((total, target) => total + Math.max(0, ...labels.map(label =>
+                label === target ? 1 : capabilitySatisfies(label, target) ? 2 : 0)), 0)
+            : labels.reduce((total, label) => total + targetLabels.reduce((sum, target) =>
                 sum + (label === target ? 1 : capabilitySatisfies(label, target) ? 2 : 0), 0), 0);
+        const masses = contract.kind === 'alternatives' && contract.weights
+            ? new Map((contract.alternatives ?? supported.map(label => [label]))
+                .map((labels, index) => [key(labels), contract.weights![index]])) : undefined;
         domains.push({owner, field, alternatives: selections.map(labels => ({
-            id: key(labels), labels: canonical(labels), priority: score(labels)
+            id: key(labels), labels: canonical(labels), priority: score(labels),
+            ...(masses ? {weight: masses.get(key(labels))!} : {})
         })).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)});
     }
     return domains;
@@ -195,7 +230,8 @@ export type SchemaChoiceSelection = Readonly<Record<string, readonly string[]>>;
  * boundaries, and selected labels never mutate or replace the original request.
  */
 export function resolveSchemaChoices<T extends ConfigSchema>(
-    schema: T, targetLabels: readonly string[], selection: SchemaChoiceSelection
+    schema: T, targetLabels: readonly string[], selection: SchemaChoiceSelection,
+    resolvedContext: readonly string[] = []
 ): ResolvedConfig<ConfigFromSchema<T>> {
     const domains = normalizeSchemaChoices(schema, targetLabels, 'generator');
     const byField = new Map(domains.map(domain => [domain.field, domain]));
@@ -212,7 +248,7 @@ export function resolveSchemaChoices<T extends ConfigSchema>(
     }
     const config: Record<string, unknown> = {};
     const emitted = new Set<string>();
-    const localContext = canonical([...targetLabels, ...Object.values(selection).flat()]);
+    const localContext = canonical([...targetLabels, ...Object.values(selection).flat(), ...resolvedContext]);
     for (const [field, value] of Object.entries(schema)) {
         if (typeof value === 'function') {
             config[field] = value();

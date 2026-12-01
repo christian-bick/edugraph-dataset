@@ -7,6 +7,14 @@ export interface LabelChoiceDefault {
   readonly labels: readonly string[];
 }
 
+/** Restrict profile completions for an explicit coarse target context. */
+export interface LabelChoiceRestriction {
+  readonly whenAll?: readonly string[];
+  readonly whenNone?: readonly string[];
+  readonly relation?: 'exact' | 'capability';
+  readonly alternatives: readonly (readonly string[])[];
+}
+
 /**
  * Inspectable label selection, separate from the function producing concrete values.
  * `target` preserves a conjunction; `alternatives` selects one declared bundle.
@@ -18,7 +26,10 @@ export type LabelChoiceContract = (
       readonly relation?: 'exact' | 'capability';
       /** Selections that resolve identically and may share explicit fallback completion. */
       readonly equivalenceGroups?: readonly (readonly (readonly string[])[])[];
-      readonly defaults?: readonly LabelChoiceDefault[]}
+      readonly defaults?: readonly LabelChoiceDefault[];
+      /** Positive finite relative masses, aligned with the declared alternatives. */
+      readonly weights?: readonly number[];
+      readonly restrictions?: readonly LabelChoiceRestriction[]}
   | {readonly kind: 'target'; readonly relation?: 'exact' | 'capability';
       /** Boolean semantics used to preserve a predicate's value during fallback completion. */
       readonly predicate?: {readonly all: readonly string[]; readonly relation?: 'exact' | 'capability'}}

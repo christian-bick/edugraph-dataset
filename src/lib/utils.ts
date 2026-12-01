@@ -4,7 +4,8 @@ import { random } from './random.ts';
 import { ProblemGenerator, ResolvedProblemStub } from '../types/ml-engine.ts';
 import type {ModuleSpec, AnyModuleSpec} from '../types/module-spec.ts';
 import {resolveInferredLabels} from './inferred-labels.ts';
-import {validateSchemaChoiceContracts} from './schema-choices.ts';
+import {normalizeSchemaChoices, resolveSchemaChoices, validateSchemaChoiceContracts} from './schema-choices.ts';
+import {chooseWeightedIndex} from './weighted-choice.ts';
 import {schemaResolutionKey} from './schema-resolution-key.ts';
 export {extractSchemaLabels} from '../types/schema.ts';
 export {schemaResolutionKey} from './schema-resolution-key.ts';
@@ -205,6 +206,22 @@ export function extractConfig<T extends ConfigSchema>(
         if (isTuple) {
             const resolver = schemaValue[1];
             const contract = resolver.labelChoices;
+            if (contract?.kind === 'alternatives' && contract.weights !== undefined) {
+                const fieldSchema = {[key]: schemaValue};
+                validateSchemaChoiceContracts(fieldSchema);
+                const contextLabels = contract.resolvedContext ? [...new Set([...competencyLabels,
+                    ...Array.from(resolvedLabels).filter(label => !supportedLabels.includes(label)
+                        && contract.contextLabels!.some(boundary => capabilitySatisfies(label, boundary)))])] : competencyLabels;
+                const choices = normalizeSchemaChoices(fieldSchema, competencyLabels, inference?.owner ?? 'generator')[0].alternatives;
+                if (!choices.length) throw new Error(`Schema field "${key}" cannot complete the requested label combination.`);
+                const priority = Math.max(...choices.map(choice => choice.priority ?? 0));
+                const retained = choices.filter(choice => (choice.priority ?? 0) === priority);
+                const chosen = retained[chooseWeightedIndex(retained.map(choice => choice.weight!), random)];
+                const resolved = resolveSchemaChoices(fieldSchema, competencyLabels, {[key]: chosen.labels}, contextLabels);
+                config[key] = resolved.config[key];
+                resolved.resolvedLabels.forEach(label => resolvedLabels.add(label));
+                continue;
+            }
             if (contract?.resolvedContext !== undefined) validateSchemaChoiceContracts({[key]: schemaValue});
             const resolverLabels = contract?.resolvedContext === true ? [...new Set([
                 ...competencyLabels,

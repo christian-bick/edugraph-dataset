@@ -36,6 +36,8 @@ export interface LabelChoiceAlternative {
     readonly labels: readonly string[];
     /** Higher preferences win only when a feasible assignment dominates another. */
     readonly priority?: number;
+    /** Relative sampling mass; omitted weights retain the original uniform law. */
+    readonly weight?: number;
 }
 
 export interface LabelChoiceDomain extends LabelChoiceField {

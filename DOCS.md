@@ -139,6 +139,17 @@ Versioned manifest, dependency-graph, planner, and pipeline identities prevent r
 artifacts. Existing artifacts remain published until the replacement transaction passes validation.
 Variant sampling uses a separate deterministic entropy stream, preserving structural sample keys.
 
+Schema alternatives may carry positive finite weights through `selectWeightedLabelSetMap` in
+`src/lib/weighted-profiles.ts`. Plans retain those masses in their content hashes. Sampling uses
+the product of field masses within each retained correlated assignment and conditions on the
+admitted assignments; independent domains sample their own masses. Common field scales are
+normalized before multiplication, and unrepresentable probability intervals fail explicitly.
+Unweighted plans retain their original serialized identity and exact uniform selection behavior.
+Target-only profile restrictions are normalized before either direct or planned resolution;
+see [SPEC-6](docs/spec-general.md#spec-6--reuse-shared-resolvers-pass-them-as-references) for
+preservation and authoring requirements. Changes to this shared planning/sampling machinery
+require an authoritative `--rebuild-graph` before accepting generated artifacts.
+
 ### Specs and the Union Dataset
 
 A **spec module** (`src/spec/<module>/`) contains one education standard's competency targets. Standards can overlap; the union dataset deduplicates their generated tasks.
