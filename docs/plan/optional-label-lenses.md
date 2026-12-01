@@ -9,7 +9,8 @@ six-image table-header repair `bc452675…`. The
 [scoped migration checkpoint](#scoped-artifact-migration--2026-12-01) and
 [header repair](#measurement-table-header-repair--2026-12-01) record the evidence and limitations. The approved broader quantity-contract and weighted-profile
 repairs are now implemented in source; [replacement artifact acceptance](#quantity-contract-source-checkpoint--2026-12-01)
-remains pending. The current dataset is still `bc452675…`. The
+remains pending. `bc452675…` is the last accepted baseline; the local `fe4086…` generation
+was rejected during image and task-admission checks. The
 [Area-entry decisions](area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01)
 record the implemented coverage entries and profile repairs. The initial two VQA failures prompted
 committed display and operand-ownership repairs; their acceptance remains recorded as a historical
@@ -473,11 +474,15 @@ hidden unit cubes add no proper-fraction claim. Quarter-step measurements with r
 `2 − 1¼ = ¾` require the non-unit result claim alongside mixed observations. Written `2/6`
 retains its sixth denominator, while measurement glyphs follow their own reduced notation.
 
-The production matching audit retains all **1,547 normalized target IDs and label posting sets**.
-Routes change **2,022 → 2,030**: two rectangle routes are rekeyed to their new producers, and
-there are eight added truthful measurement routes for already-covered targets. The old coarse
-configuration law is preserved for all **55 retained or rekeyed affected routes**, including
-post-matching restrictions/defaults/view choices, within absolute tolerance `1e-12`.
+The initial source audit reported 1,547 unchanged target sets and 2,022 → 2,030 routes, with
+55 retained affected coarse laws unchanged. Its description of all eight new routes as truthful
+was incorrect. Visual and native-domain review found six unsupported common-denominator
+routes: two pre-existing grade-four word-problem routes and four newly exposed routes. Four
+new unlike-denominator routes remain justified. The corrected source audit verifies **2,024
+routes**, all **1,547 unchanged target sets** still covered, and **53 retained/rekeyed affected
+coarse laws unchanged** within absolute tolerance `1e-12`. Relative to the accepted baseline,
+two unsupported old routes are removed and four valid routes added; rectangle rekeys preserve
+their route count. This supersedes the earlier source comparison, not the pending artifact checks.
 Unchanged unweighted plans also retain exact receipts and entropy behavior: all 4,884 baseline
 plans/receipts validate, with 9,945 selection comparisons over 1,989 unique plans.
 
@@ -486,16 +491,33 @@ multiplicity. They do not promise unchanged seeds, task instances or images for 
 Those profiles and the new producer identities intentionally require new plans, receipts and draws.
 The old immutable generation is retained as comparison evidence.
 
-Typechecking and focused source/helper tests pass. The strict annotation audit enumerates 5,497
-source selections with zero strict failures and the same 17 source/stored range advisories; its
-4,884 stored rows still belong to the old generation. Integrated full-suite acceptance is separate.
-**Current artifact remains `bc452675…`: no replacement generation, replay, VQA/cache or local
-export acceptance is claimed here.** Next, complete integrated gates, regenerate with an
-authoritative `--rebuild-graph`, then review artifact changes and validate those outputs.
+The first regeneration produced 4,902 images in `fe4086…`; it is **rejected provisional output**,
+even though the local pointer advanced and deterministic replay passed. Two acceptance findings
+require correction:
+
+- A byte-identical beaker histogram Question crossed train and validation because permutations
+  of indistinguishable observations had distinct raw fingerprints. Commit `736a4cc0`, now pushed,
+  canonicalizes only that owner's observation multiset for content/task identity. It preserves
+  native generation, rendering order, multiplicities and RNG behavior; a scoped identity version
+  invalidates the pair. Independent identity/manifest regressions pass.
+- Fixed-denominator labels inherited `CommonDenominator` and admitted operations such as
+  `1½ + 1¾` to a common-denominator target. Extrema tasks such as `1⅛ + 3` likewise do not
+  establish a relation between two fractional operands. Explicit target relation requests now
+  need an invariant assessed-operand witness, independently of truthful global number labels.
+  The repaired source rejects all six unsupported routes; the exact matching audit above
+  verifies their absence.
+
+The [acceptance findings](optional-lens-quantity-contract-review.md#acceptance-findings-and-corrections)
+record the concrete examples and scope. No activation, lens membership or ontology change is
+required. **`bc452675…` remains the last accepted baseline.** The next corrected generation must
+pass replay, source/stored annotations, independent image/split checks, VQA/cache and local
+exports. Earlier source consistency and sampling checks do not replace those acceptance gates.
 
 Local evidence: `temp/quantity-profile-repair/before.json`,
 `production-matching-coarse-law.md`, `production-matching-coarse-law.json`,
-`coordinate-prism-implementation.md`, and `weighted-foundation-review.json`.
+`initial-2030-production-matching-coarse-law.json`, `initial-fe4086-replay-acceptance.json`,
+`initial-fe4086-split-image-blocker.json`, `assessed-relation-admission-before.json`, `identity-independent-review.json`, and
+`visual-review/visual-review-report.json`.
 
 ## Classifier follow-up
 

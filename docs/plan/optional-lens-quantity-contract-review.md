@@ -6,7 +6,8 @@ This record follows the [optional-label-lens plan](optional-label-lenses.md) and
 The activation boundary, twelve lens definitions and ontology pin `0.37.0` remain unchanged.
 The earlier shared policy and 59 safe measurement additions are accepted in the
 [scoped migration checkpoint](optional-label-lenses.md#scoped-artifact-migration--2026-12-01).
-The broader source repair below does not yet have a regenerated, accepted dataset.
+The first regenerated output was rejected during acceptance. The source corrections and
+remaining replacement checks are recorded below; no new dataset acceptance is claimed.
 
 The original diagnostic review used source baseline `3e241dddd6ff8c28d692516cac210225b1f07916` and accepted generation
 `d81b96f629309e85eca70f998973dba0fe03283150c009a75a137ff6e0472bbf`.
@@ -19,10 +20,13 @@ establish complete number-kind annotation for those tasks.
 
 The full repair is implemented in source. It replaces the earlier measurement inference fallback
 with complete pre-generation profiles and separates the three rectangle evidence contracts.
-The current dataset is still
+The last accepted baseline is
 `bc452675d03bfe114ae72db3b92894a71f0d435207cd2f909cb4484ad534e485`,
 captured with source `6ffc75f96da246513d91b3a152f958ddc751a44a`. Its 4,884 rows, matching
-plans, images and cache are the comparison baseline, not outputs of this implementation.
+plans, images and cache remain the comparison baseline. The current local pointer moved to
+provisional generation `fe4086a3e34f16837e1524c6dec9974cddd479e40bcdda9c04b17b1b8266ed72`
+with 4,902 images, but acceptance rejected it for the two findings below. Pointer advancement
+and successful deterministic replay do not establish artifact acceptance.
 
 | Owner | Implemented contract and partition |
 | --- | --- |
@@ -68,34 +72,84 @@ integer request does not select mixed data merely because the latter contains an
 The whole-unit line-plot view now requires integer-only data; a newly true `IntegerNumbers`
 claim in a fractional dataset cannot authorize a whole-unit scale.
 
-The production matching comparison covers all **1,547 unchanged normalized target IDs and label
-posting sets**. Routes change from **2,022 to 2,030**: two existing rectangle routes move to their
-new mathematical producers, and eight truthful measurement routes are added. No other old route
-is removed. All **55 retained or rekeyed affected routes** preserve their original coarse
-configuration distributions within absolute tolerance `1e-12`, including actual post-matching
-view constraints, defaults and restrictions. Unaffected plan spaces are unchanged apart from
-source input identity.
-
-The eight new routes serve already-covered targets: two mixed-number addition/subtraction routes
-through measurement extrema, two common-denominator mixed-number routes through measurement
-line-plot problems, and four unlike-denominator addition/subtraction routes through that producer.
-They expose now-explicit truthful capabilities; they have no previous route distribution to preserve.
+The initial production comparison retained all 1,547 normalized target IDs and label posting
+sets and reported 2,022 → 2,030 routes, with 55 retained affected coarse laws unchanged. That
+comparison established the implemented matching behavior and probability preservation, but did
+not verify that every inherited capability fulfilled the requested task relation. The earlier
+wording “eight truthful measurement routes” was incorrect and is superseded by the acceptance
+findings below. The corrected production audit now verifies **2,024 routes**, retaining all
+**1,547 target IDs and label posting sets**. Relative to the 2,022-route baseline, two unsupported
+old word-problem routes are removed, four valid unlike-denominator routes are added, and the two
+rectangle routes are rekeyed without changing their count. All **53 retained or rekeyed affected
+routes** preserve their old coarse configuration distributions within absolute tolerance `1e-12`.
+Unchanged-owner plan spaces remain equal apart from source provenance. These are source
+matching/sampling results, not corrected artifact acceptance.
 
 Separately, the shared sampler validates all **4,884 historical plans and receipts** unchanged.
 Across **1,989 unique unweighted plans**, 9,945 old/new selection comparisons preserve receipts
 and entropy consumption exactly. This legacy guarantee does not apply to the deliberately refined
 profiles or new producer identities, whose new plans and fresh draws are intentional.
 
-Typechecking and focused owner/helper tests pass. The current strict annotation audit enumerates
-**5,497 source selections**, with zero strict failures and the existing 17 source/stored range
-advisories. Its stored half still reads the old 4,884-row generation. Neither that audit nor the
-matching comparison certifies replacement images, replay, VQA or exports. Full integrated
-verification and an authoritative `--rebuild-graph` regeneration remain acceptance steps.
+The initial source gates and focused tests passed, including a strict annotation audit of 5,497
+source selections with zero strict failures and the existing 17 source/stored range advisories.
+That audit's stored half still read the old 4,884-row generation. The following acceptance
+findings demonstrate why label-set consistency and deterministic replay are necessary but
+insufficient evidence for a replacement dataset.
+
+### Acceptance findings and corrections
+
+**Indistinguishable beakers crossed the train/validation boundary.** Generation `fe4086…`
+contained one byte-identical Question image across the two splits. The native beaker observations
+had the same values and multiplicities in different array orders. Those arrays produced distinct
+raw payload fingerprints even though the view plotted the same histogram and asked the same
+question. A raw-array permutation is not a new task for this owner.
+
+Commit `736a4cc0` repairs content/task identity by sorting a copy of the observation numerators
+for this payload family only. It retains multiplicities, denominator, unit, relation fields and
+resolved view configuration. Native payload order, shuffling, solution addend order and entropy
+consumption remain unchanged. A family-specific identity version invalidates the affected pair;
+unrelated family hash inputs remain unchanged. Independent regressions verify actual Question
+render equality, cross-split retry, no native mutation or extra entropy, and scoped graph
+invalidation. The identity repair is committed and pushed; regenerated artifact checks remain
+pending.
+
+**A true denominator label did not establish the target's operand relation.** A new
+`CommonDenominator` word-problem route rendered `1½ + 1¾ = 3¼`; another rendered
+`1¾ − 1⅛ = ⅝`. The annotations correctly included the actual unlike relation. However,
+`HalfFractions`, `QuarterFractions` and related fixed-denominator leaves inherit
+`CommonDenominator` in the pinned ontology, so ordinary capability matching admitted those
+profiles for a target requiring common denominators in the principal operation.
+
+The independent native-domain audit found six unsupported routes: two grade-four common-
+denominator word-problem routes already existed in the baseline, and four were newly exposed
+by complete measurement capabilities. Two of the new routes use extrema arithmetic such as
+`1⅛ + 3`; there are not two fractional operands establishing the requested denominator relation.
+The issue is target participation under
+[TSPEC-13](../target-spec.md#tspec-13--labels-require-observable-classification-evidence), not a reason to
+remove truthful measurement labels or alter the ontology.
+
+The source admission repair now requires explicitly requested common/unlike/common-numerator
+relations to hold for the required operand group throughout an admitted profile. The corrected
+production audit confirms that all six unsupported routes are absent. Four new unlike-denominator
+routes have valid native-domain witnesses and remain eligible. The 2,024-route result and 53
+unchanged retained coarse laws above use a stable 705-file source closure. Global activation,
+lens membership, ontology `0.37.0` and native sampling within retained coarse contexts remain
+unchanged. Regenerated artifacts have not yet been accepted.
+
+Visual review inspected 58 unique native images in 30 Question/Solution cases, including all
+eight initially added routes. It found no arithmetic or clipping/layout defect, but exposed the
+admission mismatch. This remains provisional evidence. The six unsupported routes must be
+removed from the replacement matching/artifacts, and the histogram identity repair must pass
+replay, split/image audits, VQA/cache and local export checks before acceptance.
 
 Evidence is in `temp/quantity-profile-repair/`: `before.json`,
 `production-matching-coarse-law.md`, `production-matching-coarse-law.json`,
-`coordinate-prism-implementation.md` and `weighted-foundation-review.json`.
-The committed record preserves their conclusions; the temporary reports are local audit evidence.
+`initial-2030-production-matching-coarse-law.json`,
+`coordinate-prism-implementation.md`, `weighted-foundation-review.json`,
+`initial-fe4086-replay-acceptance.json`, `initial-fe4086-split-image-blocker.json`,
+`assessed-relation-admission-before.json`, `identity-independent-review.json`, and
+`visual-review/visual-review-report.json`. The initial comparator's passing replay result is
+preserved as limited evidence; the independent image/target findings reject the artifact.
 
 ## Approved implementation — 2026-12-01
 
