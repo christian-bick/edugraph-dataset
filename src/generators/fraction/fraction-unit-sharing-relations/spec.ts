@@ -16,7 +16,7 @@ const resolveProfile = withLabelChoices(exactResolver((labels: string[]) => sele
 
 export const spec: GeneratorSpec = {generatorId: 'fraction-unit-sharing-relations',
     generalLabels: [Area.Division, Scope.FractionDividend, Scope.IntegerDivisor, Scope.UnitFractions,
-        Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero], compatibility: [{id: 'fraction-notation-original-wholes',
+        Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands], compatibility: [{id: 'fraction-notation-original-wholes',
         dependencies: [{scope: 'target', label: Scope.FractionNumbers}, {scope: 'target', label: Scope.UnitFractions}],
         predicate: labels => !labels.exact('target', Scope.FractionNumbers) || labels.exact('target', Scope.UnitFractions)}]};
 export const FractionUnitSharingRelationsGeneratorSchema = {

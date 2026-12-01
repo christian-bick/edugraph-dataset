@@ -69,8 +69,8 @@ describe('fraction-quotient-model schema integration', () => {
         expect(new Set(profiles).size).toBe(5);
     });
 
-    it('keeps only division invariant and all learner Abilities out of the producer', () => {
-        expect(spec.generalLabels).toEqual([Area.Division]);
+    it('keeps binary division invariant and all learner Abilities out of the producer', () => {
+        expect(spec.generalLabels).toEqual([Area.Division, Scope.TwoOperands]);
         expect(spec.generalLabels).not.toContain(Area.Equation);
         expect(spec.generalLabels).not.toContain(Area.Multiplication);
         expect(spec.generalLabels).not.toContain(Area.FractionNotation);
@@ -89,7 +89,7 @@ describe('fraction-quotient-model schema integration', () => {
                 ? [Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]
                 : relationProfile.startsWith('unit-dividend-') ? [Scope.NumbersWithoutZero]
                     : relationProfile === 'whole-sharing-equation'
-                        ? [Scope.IntegerNumbers, Scope.TwoOperands, Scope.SingleDigitLargestOperand] : []),
+                        ? [Scope.IntegerNumbers, Scope.SingleDigitLargestOperand] : []),
             ...(numeric === 'proper' ? [Scope.ProperFractions, Scope.NumbersWithoutZero]
                 : numeric === 'improper' ? [Scope.ImproperFractions, Scope.NumbersWithoutZero]
                     : [numeric === 'zero' ? Scope.NumbersWithZero : Scope.NumbersWithoutZero])];
@@ -108,13 +108,13 @@ describe('fraction-quotient-model schema integration', () => {
         const [domain] = normalizeSchemaChoices(relationSchema, labels, 'generator');
         expect(domain.alternatives).toHaveLength(1);
         expect(domain.alternatives[0].labels).toEqual(expect.arrayContaining([
-            Scope.IntegerNumbers, Scope.TwoOperands, Scope.SingleDigitLargestOperand, Scope.FractionQuotient
+            Scope.IntegerNumbers, Scope.SingleDigitLargestOperand, Scope.FractionQuotient
         ]));
         for (let seed = 0; seed < 64; seed++) {
             setSeed(seed);
             const problem = generateWithLabels(new FractionQuotientModelGenerator(), labels)!;
             expect(problem.labels).toEqual(expect.arrayContaining([
-                Scope.IntegerNumbers, Scope.TwoOperands, Scope.SingleDigitLargestOperand, Scope.FractionQuotient
+                Scope.IntegerNumbers, Scope.SingleDigitLargestOperand, Scope.FractionQuotient
             ]));
             for (const operand of [problem.data.dividend, problem.data.divisor]) {
                 expect(operand.denominator).toBe(1);
@@ -123,7 +123,7 @@ describe('fraction-quotient-model schema integration', () => {
             }
         }
         const evaluation = createLabelDependencyEvaluator().evaluate([
-            Area.Division, ...domain.alternatives[0].labels
+            ...spec.generalLabels, ...domain.alternatives[0].labels
         ]);
         expect(evaluation.assessments.filter(item => ['numberKind', 'operandCount', 'operandDigits']
             .includes(item.facet)).every(item => item.status === 'satisfied')).toBe(true);

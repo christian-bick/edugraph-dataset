@@ -15,7 +15,7 @@ const profiles = [
 
 describe('fraction scale relation capabilities', () => {
     it('owns scaling and multiplication while the comparison view owns the learner action', () => {
-        expect(spec.generalLabels).toEqual([Area.ProportionalScaling, Area.Multiplication]);
+        expect(spec.generalLabels).toEqual([Area.ProportionalScaling, Area.Multiplication, Scope.TwoOperands]);
         for (const ability of Object.values(Ability)) expect(spec.generalLabels).not.toContain(ability);
         expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
     });

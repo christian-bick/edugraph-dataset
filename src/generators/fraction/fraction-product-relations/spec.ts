@@ -60,7 +60,7 @@ const originalOperandForm: GeneratorCompatibilityRule = {
 
 export const spec: GeneratorSpec = {
     generatorId: 'fraction-product-relations',
-    generalLabels: [Area.Multiplication, Scope.NumbersWithoutNegatives],
+    generalLabels: [Area.Multiplication, Scope.NumbersWithoutNegatives, Scope.TwoOperands],
     compatibility: [originalOperandForm, generatorLabelRule('fraction-product-range-profile', [...profileLabels, ...rangeLabels], selected => {
         const profile = productProfiles.find(([labels]) => labels.every(selected))?.[1];
         const upper = ranges.find(([label]) => selected(label))?.[1];

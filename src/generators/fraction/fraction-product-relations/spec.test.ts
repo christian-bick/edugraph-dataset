@@ -33,7 +33,7 @@ const cases = [
 
 describe('fraction-product-relations schema integration', () => {
     it('owns invariant multiplication and leaves Abilities to the views', () => {
-        expect(spec.generalLabels).toEqual([Area.Multiplication, Scope.NumbersWithoutNegatives]);
+        expect(spec.generalLabels).toEqual([Area.Multiplication, Scope.NumbersWithoutNegatives, Scope.TwoOperands]);
         for (const ability of Object.values(Ability)) {
             expect(spec.generalLabels).not.toContain(ability);
         }

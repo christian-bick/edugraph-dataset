@@ -12,7 +12,7 @@ export const spec: GeneratorSpec = {
         Scope.EqualShares,
         Scope.ProperFractions,
         Scope.NumbersWithoutNegatives
-    ]
+    , Scope.TwoOperands]
 };
 
 export const FractionEquivalenceGeneratorSchema = {

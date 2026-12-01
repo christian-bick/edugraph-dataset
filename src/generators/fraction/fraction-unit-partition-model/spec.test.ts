@@ -10,7 +10,7 @@ import {FractionUnitPartitionModelGeneratorSchema as schema, spec} from './spec.
 describe('fraction-unit-partition-model schema contract', () => {
     it('owns invariant unit roles and only mathematical witness/range choices', () => {
         expect(spec.generalLabels).toEqual([Area.Division, Scope.FractionDividend, Scope.IntegerDivisor, Scope.UnitFractions,
-            Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]);
+            Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands]);
         expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
         const ranges = [5,10,20,100];
         for (const [labels, relationProfile] of [[[], 'unit-dividend-basic'], [[Area.Multiplication], 'unit-dividend-inverse'], [[Area.Equation], 'unit-dividend-equation']] as const) {

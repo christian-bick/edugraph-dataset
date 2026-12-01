@@ -26,7 +26,7 @@ const relationProfiles = [
 // Keep the original bundles as same-value aliases so unchanged requests remain exact.
 const canonicalProfiles = relationProfiles.map(([labels, value]) => [
     value === 'whole-sharing-equation'
-            ? [...labels, Scope.IntegerNumbers, Scope.TwoOperands, Scope.SingleDigitLargestOperand] : labels,
+            ? [...labels, Scope.IntegerNumbers, Scope.SingleDigitLargestOperand] : labels,
     value
 ] as const);
 // The numeric field can request absence independently. Preserve role aliases
@@ -74,7 +74,7 @@ const resolveRangeNumericProfile = withLabelChoices(exactResolver((labels: strin
 
 export const spec: GeneratorSpec = {
     generatorId: 'fraction-quotient-model',
-    generalLabels: [Area.Division],
+    generalLabels: [Area.Division, Scope.TwoOperands],
     compatibility: [fractionNotationRole, generatorLabelRule('fraction-quotient-numeric-profile',
         [Scope.FractionNumbers, Scope.FractionDividend, Scope.IntegerDividend, ...numericProfileLabels], selected => {
             const proper = selected(Scope.ProperFractions), improper = selected(Scope.ImproperFractions);
@@ -102,7 +102,6 @@ export const FractionQuotientModelGeneratorSchema = {
         Scope.FractionDivisor,
         Scope.FractionQuotient,
         Scope.IntegerNumbers,
-        Scope.TwoOperands,
         Scope.SingleDigitLargestOperand,
         Scope.UnitFractions,
         Scope.NumbersWithoutNegatives,

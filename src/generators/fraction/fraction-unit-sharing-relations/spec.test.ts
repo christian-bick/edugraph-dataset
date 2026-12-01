@@ -10,7 +10,7 @@ import {FractionUnitSharingRelationsGeneratorSchema as schema, spec} from './spe
 describe('fraction-unit-sharing-relations schema contract', () => {
     it('owns invariant unit roles and only mathematical witness/range choices', () => {
         expect(spec.generalLabels).toEqual([Area.Division, Scope.FractionDividend, Scope.IntegerDivisor, Scope.UnitFractions,
-            Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]);
+            Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands]);
         expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
         const ranges = [5,10];
         for (const [labels, relationProfile] of [[[], 'unit-dividend-basic'], [[Area.Multiplication], 'unit-dividend-inverse'], [[Area.Equation], 'unit-dividend-equation']] as const) {

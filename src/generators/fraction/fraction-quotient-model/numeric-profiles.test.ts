@@ -124,7 +124,7 @@ describe('fraction quotient finite numeric profiles', () => {
     it('keeps every admitted profile claim true for the original operands, quotient and witnesses', () => {
         const generator = new FractionQuotientModelGenerator(), evaluator = createLabelDependencyEvaluator();
         for (const request of requestCases) for (const resolved of planned(request[0])) {
-            const evaluation = evaluator.evaluate([Area.Division, ...resolved.resolvedLabels]);
+            const evaluation = evaluator.evaluate([...spec.generalLabels, ...resolved.resolvedLabels]);
             expect(evaluation.conflicts).toEqual([]);
             expect(evaluation.assessments.filter(item => ['numberKind', 'sign', 'zero', 'fractionMagnitude',
                 'operandCount', 'operandDigits'].includes(item.facet)).every(item => item.status === 'satisfied')).toBe(true);

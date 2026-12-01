@@ -9,6 +9,7 @@ import {FractionArithmeticGeneratorSchema, spec} from './spec.ts';
 describe('FractionArithmeticGenerator spec integration', () => {
     const generator = new FractionArithmeticGenerator();
     const schemaLabels: readonly string[] = [
+        Scope.ThreeOperands,
         Area.IteratedOperation,
         Scope.FractionNumbers,
         Scope.IntegerNumbers,
@@ -35,7 +36,7 @@ describe('FractionArithmeticGenerator spec integration', () => {
             generalLabels: [
                 Scope.SingleFrameOfReference,
                 Scope.NumbersWithoutNegatives,
-                Scope.NumbersWithoutZero
+                Scope.NumbersWithoutZero, Scope.TwoOperands
             ]
         });
         expect(spec.generalLabels).not.toContain(Scope.VisualNumbers);

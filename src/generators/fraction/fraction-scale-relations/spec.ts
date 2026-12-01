@@ -29,7 +29,7 @@ const resolveRange = withLabelChoices(exactResolver((labels: string[]) => {
 
 export const spec: GeneratorSpec = {
     generatorId: 'fraction-scale-relations',
-    generalLabels: [Area.ProportionalScaling, Area.Multiplication],
+    generalLabels: [Area.ProportionalScaling, Area.Multiplication, Scope.TwoOperands],
     compatibility: [generatorLabelRule('fraction-scale-relations-range-profile', [...profileLabels, ...rangeLabels], selected => {
         const profile = comparisonProfiles.find(([labels]) => labels.every(selected))?.[1];
         const upper = ranges.find(([label]) => selected(label))?.[1];

@@ -182,7 +182,7 @@ const originalFractionForm: GeneratorCompatibilityRule = {
         && !labels.exact('target', Scope.MixedNumbers) && labels.exact('generator', Scope.MixedNumbers))
 };
 
-export const spec: GeneratorSpec = {
+export const spec: GeneratorSpec<typeof FractionArithmeticGeneratorSchema> = {
     generatorId: 'fraction-arithmetic',
     compatibility: [originalFractionForm, generatorLabelRule('fraction-task-operation', [
         Area.Addition, Area.Subtraction, Area.Multiplication, Area.IteratedOperation,
@@ -220,8 +220,13 @@ export const spec: GeneratorSpec = {
     generalLabels: [
         Scope.SingleFrameOfReference,
         Scope.NumbersWithoutNegatives,
-        Scope.NumbersWithoutZero
-    ]
+        Scope.NumbersWithoutZero,
+        Scope.TwoOperands
+    ],
+    // Decomposition asks for independent two-term and three-term sums; other tasks are binary.
+    inferredLabels: [{produces: [Scope.ThreeOperands],
+        infer: config => config.task === 'decompose-proper' || config.task === 'decompose-mixed'
+            ? [Scope.ThreeOperands] : []}]
 };
 
 export const FractionArithmeticGeneratorSchema = {

@@ -19,7 +19,7 @@ import {
 } from '../../../types/problems.ts';
 import {
     FractionArithmeticGeneratorConfig,
-    FractionArithmeticGeneratorSchema
+    FractionArithmeticGeneratorSchema, spec
 } from './spec.ts';
 import {binaryFractionCases, fractionDecompositionCases, mixedFractionCases, unlikeArithmeticMaximum, validateFractionArithmeticRange, wholeFractionProductCases} from './numeric-domain.ts';
 import type {CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
@@ -460,6 +460,7 @@ export class FractionArithmeticGenerator implements ProblemGenerator<
     FractionArithmeticProblem,
     FractionArithmeticGeneratorConfig
 > {
+    readonly spec = spec;
     type: AbstractProblem['type'] = 'fraction';
     schema = FractionArithmeticGeneratorSchema;
 

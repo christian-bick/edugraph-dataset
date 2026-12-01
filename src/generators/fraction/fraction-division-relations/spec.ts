@@ -45,7 +45,7 @@ const resolveDivisionRange = withLabelChoices(exactResolver((labels: string[]) =
 
 export const spec: GeneratorSpec = {
     generatorId: 'fraction-division-relations',
-    generalLabels: [Area.Division, Scope.NumbersWithoutNegatives],
+    generalLabels: [Area.Division, Scope.NumbersWithoutNegatives, Scope.TwoOperands],
     compatibility: [generatorLabelRule('fraction-division-complete-group-profile',
         [Scope.FractionDividend, Scope.IntegerDivisor, Scope.ProperFractions, Scope.NumbersWithZero, Scope.NumbersWithoutZero], selected =>
             selected(Scope.NumbersWithZero) !== selected(Scope.NumbersWithoutZero)

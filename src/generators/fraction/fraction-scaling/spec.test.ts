@@ -7,7 +7,7 @@ import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {FractionScalingGenerator} from './generator.ts';
 import {FractionScalingGeneratorSchema, spec} from './spec.ts';
 
-const invariant = [Area.ProportionalScaling, Area.Multiplication];
+const invariant = [Area.ProportionalScaling, Area.Multiplication, Scope.TwoOperands];
 const cases = [
     ['5.NF.B.5a greater', [Area.NumericInequality, Scope.Greater, Scope.FractionNumbers],
         'greater', [Area.NumericInequality, Scope.Greater, Scope.ImproperFractions]],

@@ -18,7 +18,7 @@ export const spec: GeneratorSpec = {
         Scope.SingleFrameOfReference,
         Scope.NumbersWithoutNegatives,
         Scope.NumbersSmaller5
-    ]
+    , Scope.TwoOperands]
 };
 
 export const FractionBenchmarkArithmeticGeneratorSchema = {
