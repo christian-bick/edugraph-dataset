@@ -1,7 +1,21 @@
-import {describe, expect, it} from 'vitest';
-import {appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
+
+vi.mock('node:fs', async importOriginal => {
+    const actual = await importOriginal<typeof import('node:fs')>();
+    return {...actual, renameSync: vi.fn(actual.renameSync), rmSync: vi.fn(actual.rmSync)};
+});
+const actualFs = await vi.importActual<typeof import('node:fs')>('node:fs');
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(renameSync).mockImplementation(actualFs.renameSync);
+    vi.mocked(rmSync).mockImplementation(actualFs.rmSync);
+    vi.spyOn(Atomics, 'wait').mockReturnValue('timed-out');
+});
+afterEach(() => vi.restoreAllMocks());
 import {
     beginDatasetStoreTransaction,
     readDatasetSnapshot,
@@ -219,5 +233,174 @@ describe('dataset store', () => {
         } finally {
             rmSync(root, {recursive: true, force: true});
         }
+    });
+});
+
+
+describe('dataset store rename failures', () => {
+    const roots: string[] = [];
+    function fixture() {
+        const root = mkdtempSync(resolve(tmpdir(), 'edugraph-store-rename-'));
+        roots.push(root);
+        const datasetDir = resolve(root, 'out', 'dataset-test');
+        const initial = beginDatasetStoreTransaction(datasetDir, {fullDataset: true, generatorIds: ['one']}, 'before');
+        writeSelected(initial.stagingDir, 'one', 'view-a', 'sample-a', 'image-a');
+        initial.commit({version: 1});
+        const before = readFileSync(resolve(datasetDir, 'current.json'), 'utf8');
+        const next = beginDatasetStoreTransaction(datasetDir, {fullDataset: true, generatorIds: ['one']}, 'after');
+        writeSelected(next.stagingDir, 'one', 'view-a', 'sample-b', 'image-b');
+        return {root, datasetDir, before, next};
+    }
+    const failure = (code: string) => Object.assign(new Error(`simulated ${code}`), {code});
+    const isShard = (destination: string) => /[\\/]shards[\\/][a-f\d]{64}$/.test(destination);
+    afterEach(() => {
+        for (const root of roots.splice(0)) {
+            if (!root.startsWith(resolve(tmpdir(), 'edugraph-store-rename-'))) throw new Error('Unexpected fixture cleanup path');
+            rmSync(root, {recursive: true, force: true});
+        }
+    });
+
+    it.each(['EACCES', 'EPERM', 'EBUSY'])('retries transient %s without changing immutable admission', code => {
+        const {datasetDir, next} = fixture();
+        let attempts = 0;
+        vi.mocked(renameSync).mockImplementation((source, destination) => {
+            if (isShard(String(destination)) && ++attempts === 1) throw failure(code);
+            actualFs.renameSync(source, destination);
+        });
+        next.commit({version: 2});
+        expect(attempts).toBe(2);
+        expect(Atomics.wait).toHaveBeenCalledExactlyOnceWith(expect.any(Int32Array), 0, 0, 100);
+        const current = readDatasetSnapshot(datasetDir);
+        expect(current.rows('train').map(row => row.sample_key)).toEqual(['sample-b']);
+        expect(verifyDatasetSnapshotIntegrity(current).issues).toEqual([]);
+        expect(next.stats()).toMatchObject({shards_written: 1, shards_reused: 0});
+    });
+
+    it('bounds permanent shard denial and preserves the published pointer', () => {
+        const {root, datasetDir, before, next} = fixture();
+        const denied = failure('EACCES');
+        let attempts = 0;
+        vi.mocked(renameSync).mockImplementation((source, destination) => {
+            if (isShard(String(destination))) { attempts++; throw denied; }
+            actualFs.renameSync(source, destination);
+        });
+        expect(() => next.prepare()).toThrow(denied);
+        expect(attempts).toBe(5);
+        expect(vi.mocked(Atomics.wait).mock.calls.map(call => call[3])).toEqual([100, 200, 400, 800]);
+        expect(readFileSync(resolve(datasetDir, 'current.json'), 'utf8')).toBe(before);
+        expect(readdirSync(resolve(root, 'out', '.dataset-store', 'dataset-test', 'shards'))
+            .some(name => name.includes('.stage-'))).toBe(false);
+        next.rollback();
+        expect(existsSync(resolve(root, 'out', '.dataset-store', 'dataset-test', 'writer.lock'))).toBe(false);
+    });
+
+    it('does not retry unrelated filesystem errors', () => {
+        const {datasetDir, before, next} = fixture();
+        const denied = failure('EXDEV');
+        let attempts = 0;
+        vi.mocked(renameSync).mockImplementation((source, destination) => {
+            if (isShard(String(destination))) { attempts++; throw denied; }
+            actualFs.renameSync(source, destination);
+        });
+        expect(() => next.prepare()).toThrow(denied);
+        expect(attempts).toBe(1);
+        expect(Atomics.wait).not.toHaveBeenCalled();
+        expect(readFileSync(resolve(datasetDir, 'current.json'), 'utf8')).toBe(before);
+        next.rollback();
+    });
+
+    it('verifies a destination that appears during rename before reusing it', () => {
+        const {datasetDir, next} = fixture();
+        vi.mocked(renameSync).mockImplementation((source, destination) => {
+            actualFs.renameSync(source, destination);
+            if (isShard(String(destination))) throw failure('EACCES');
+        });
+        next.commit({version: 2});
+        expect(Atomics.wait).not.toHaveBeenCalled();
+        expect(next.stats()).toMatchObject({shards_written: 0, shards_reused: 1});
+        expect(verifyDatasetSnapshotIntegrity(readDatasetSnapshot(datasetDir)).issues).toEqual([]);
+    });
+
+    it('rejects a corrupt collision instead of treating its existence as admission', () => {
+        const {datasetDir, before, next} = fixture();
+        vi.mocked(renameSync).mockImplementation((source, destination) => {
+            actualFs.renameSync(source, destination);
+            if (isShard(String(destination))) {
+                writeFileSync(resolve(String(destination), 'sample-b.png'), 'corrupt');
+                throw failure('EACCES');
+            }
+        });
+        expect(() => next.prepare()).toThrow('has a corrupt file');
+        expect(Atomics.wait).not.toHaveBeenCalled();
+        expect(readFileSync(resolve(datasetDir, 'current.json'), 'utf8')).toBe(before);
+        expect(next.stats().shards_reused).toBe(0);
+        next.rollback();
+    });
+
+    it('retries a transient pointer rename while retaining transaction ordering', () => {
+        const {datasetDir, next} = fixture();
+        let pointerAttempts = 0;
+        vi.mocked(renameSync).mockImplementation((source, destination) => {
+            if (String(source).includes('.pointer-') && ++pointerAttempts === 1) throw failure('EBUSY');
+            actualFs.renameSync(source, destination);
+        });
+        next.commit({version: 2});
+        expect(pointerAttempts).toBe(2);
+        expect(Atomics.wait).toHaveBeenCalledExactlyOnceWith(expect.any(Int32Array), 0, 0, 100);
+        expect(readDatasetSnapshot(datasetDir).rows('train')[0].sample_key).toBe('sample-b');
+        expect(() => next.rollback()).not.toThrow();
+    });
+
+    it('restores the original pointer after permanent publication denial and allows caller rollback', () => {
+        const {root, datasetDir, before, next} = fixture();
+        const denied = failure('EPERM');
+        let restoreAttempts = 0;
+        vi.mocked(renameSync).mockImplementation((source, destination) => {
+            if (String(source).includes('.pointer-')) throw denied;
+            if (String(source).includes('.backup-') && ++restoreAttempts === 1) throw failure('EBUSY');
+            actualFs.renameSync(source, destination);
+        });
+        expect(() => next.commit({version: 2})).toThrow(denied);
+        expect(readFileSync(resolve(datasetDir, 'current.json'), 'utf8')).toBe(before);
+        expect(restoreAttempts).toBe(2);
+        expect(() => next.commit({version: 3})).toThrow('already finished');
+        expect(() => next.rollback()).not.toThrow();
+        expect(existsSync(resolve(root, 'out', '.dataset-store', 'dataset-test', 'writer.lock'))).toBe(false);
+    });
+
+    it.each(['pointer', 'render'])('releases the writer lock despite %s staging cleanup denial', stage => {
+        const {root, datasetDir, next} = fixture();
+        const deniedPath = stage === 'pointer'
+            ? resolve(root, 'out', '.dataset-test.pointer-after') : next.stagingDir;
+        const denied = failure('EACCES');
+        vi.mocked(rmSync).mockImplementation((path, options) => {
+            if (String(path) === deniedPath) throw denied;
+            actualFs.rmSync(path, options);
+        });
+        expect(() => next.commit({version: 2})).toThrow(denied);
+        // Publication already succeeded; housekeeping failure must not undo it or
+        // leave a lock that prevents the next legitimate writer from starting.
+        expect(readDatasetSnapshot(datasetDir).rows('train')[0].sample_key).toBe('sample-b');
+        expect(existsSync(resolve(root, 'out', '.dataset-store', 'dataset-test', 'writer.lock'))).toBe(false);
+        expect(() => next.rollback()).not.toThrow();
+        expect(() => next.commit({version: 3})).toThrow('already finished');
+        const later = beginDatasetStoreTransaction(datasetDir, {fullDataset: true, generatorIds: ['one']}, 'later');
+        later.rollback();
+    });
+
+    it('retains the old pointer backup if persistent denial also prevents restoration', () => {
+        const {root, datasetDir, before, next} = fixture();
+        vi.mocked(renameSync).mockImplementation((source, destination) => {
+            if (String(source).includes('.pointer-') || String(source).includes('.backup-')) throw failure('EACCES');
+            actualFs.renameSync(source, destination);
+        });
+        expect(() => next.commit({version: 2})).toThrow('simulated EACCES');
+        expect(existsSync(datasetDir)).toBe(false);
+        expect(() => next.commit({version: 3})).toThrow('already finished');
+        const backup = resolve(root, 'out', '.dataset-test.backup-after', 'current.json');
+        expect(readFileSync(backup, 'utf8')).toBe(before);
+        expect(() => next.rollback()).not.toThrow();
+        expect(readFileSync(backup, 'utf8')).toBe(before);
+        expect(existsSync(resolve(root, 'out', '.dataset-store', 'dataset-test', 'writer.lock'))).toBe(false);
     });
 });

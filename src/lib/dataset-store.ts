@@ -100,6 +100,24 @@ export interface DatasetStoreTransaction {
     stats(): Readonly<DatasetStoreStats>;
 }
 
+// Windows-backed mounts can briefly deny rename even inside the Linux renderer.
+// Keep publication atomic: retry the same rename, never copy into its final name.
+const renameRetryDelays = [100, 200, 400, 800] as const;
+const renameWaitState = new Int32Array(new SharedArrayBuffer(4));
+function renameWithRetry(source: string, destination: string): void {
+    for (let attempt = 0; ; attempt++) {
+        try {
+            renameSync(source, destination);
+            return;
+        } catch (error) {
+            const code = (error as NodeJS.ErrnoException).code;
+            if (!['EACCES', 'EPERM', 'EBUSY'].includes(code ?? '')
+                || attempt >= renameRetryDelays.length || existsSync(destination)) throw error;
+            Atomics.wait(renameWaitState, 0, 0, renameRetryDelays[attempt]);
+        }
+    }
+}
+
 const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
 const shardRefKey = (generator: string, view: string, split: SampleSplit): string =>
     `${generator}#${view}#${split}`;
@@ -356,10 +374,11 @@ function admitShard(options: {
         };
         writeFileSync(resolve(stage, 'manifest.json'), json(manifest), 'utf-8');
         try {
-            renameSync(stage, destination);
+            renameWithRetry(stage, destination);
             options.stats.shards_written++;
         } catch (error) {
             if (!existsSync(destination)) throw error;
+            verifyShardFiles(options.datasetDir, readShard(options.datasetDir, reference));
             options.stats.shards_reused++;
         }
     } finally {
@@ -480,7 +499,7 @@ export function beginDatasetStoreTransaction(
                 const generationStage = `${generationDestination}.stage-${process.pid}-${randomUUID()}`;
                 writeFileSync(generationStage, generationContent, 'utf-8');
                 try {
-                    renameSync(generationStage, generationDestination);
+                    renameWithRetry(generationStage, generationDestination);
                 } finally {
                     rmSync(generationStage, {force: true});
                 }
@@ -503,10 +522,10 @@ export function beginDatasetStoreTransaction(
             let movedExisting = false;
             try {
                 if (existsSync(datasetDir)) {
-                    renameSync(datasetDir, backup);
+                    renameWithRetry(datasetDir, backup);
                     movedExisting = true;
                 }
-                renameSync(pointerStage, datasetDir);
+                renameWithRetry(pointerStage, datasetDir);
                 finished = true;
                 try {
                     rmSync(backup, {recursive: true, force: true});
@@ -515,13 +534,23 @@ export function beginDatasetStoreTransaction(
                 }
             } catch (error) {
                 if (movedExisting && !existsSync(datasetDir) && existsSync(backup)) {
-                    renameSync(backup, datasetDir);
+                    renameWithRetry(backup, datasetDir);
                 }
                 throw error;
             } finally {
-                rmSync(pointerStage, {recursive: true, force: true});
-                rmSync(stagingDir, {recursive: true, force: true});
-                release();
+                // This path always disposes the transaction, even if publishing or
+                // restoring the pointer failed. A caller's rollback must not close
+                // the lock twice or remove an old pointer awaiting recovery.
+                finished = true;
+                try {
+                    rmSync(pointerStage, {recursive: true, force: true});
+                } finally {
+                    try {
+                        rmSync(stagingDir, {recursive: true, force: true});
+                    } finally {
+                        release();
+                    }
+                }
             }
         },
         rollback() {
