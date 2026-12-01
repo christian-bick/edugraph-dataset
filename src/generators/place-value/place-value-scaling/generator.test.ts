@@ -4,11 +4,15 @@ import {setSeed} from '../../../lib/random.ts';
 import * as rng from '../../../lib/random.ts';
 import {PlaceValueScalingProblem} from '../../../types/problems.ts';
 import {PlaceValueScalingGenerator} from './generator.ts';
+import {scalingProfiles} from './spec.ts';
 
 afterEach(() => vi.restoreAllMocks());
 
 const PLACE_NAMES = ['ones', 'tens', 'hundreds', 'thousands', 'ten-thousands', 'hundred-thousands'] as const;
-const profiles = [0, 5, 10].map(lower => ({range: createCanonicalNumericRange(1000000, lower)}));
+const profiles = scalingProfiles.map(([, profile]) => ({profile}));
+const configFor = (lower: number, left: number) => ({profile: scalingProfiles.find(([, profile]) =>
+    profile.range.min === lower && (left < 2 ? profile.largestDigits === 'five-or-more'
+        : profile.largestDigits === 6 - left))![1]});
 
 const expectValidScaling = (problem: PlaceValueScalingProblem): void => {
     expect(problem.task).toBe('adjacent-place-scaling');
@@ -32,7 +36,7 @@ const expectValidScaling = (problem: PlaceValueScalingProblem): void => {
 const drawsFor = (digits: readonly number[], left: number): number[] => {
     const repeated = digits[left]!, lower = left < 4 ? 10 : repeated >= 5 ? 5 : 0;
     const first = lower === 5 ? 5 : 1, repeatCount = lower === 0 ? 4 : lower === 5 ? 5 : 9;
-    const draws = [(repeated - first + 0.5) / repeatCount, lower < 10 ? 0.5 : (left + 0.5) / 4];
+    const draws = [(repeated - first + 0.5) / repeatCount, lower < 10 ? 0.5 : left < 2 ? (left + 0.5) / 2 : 0.5];
     for (let index = 0; index < 6; index++) {
         if (index === left || index === left + 1) continue;
         const minimum = index === 0 ? 1 : 0;
@@ -48,9 +52,10 @@ describe('PlaceValueScalingGenerator', () => {
 
     it('rejects missing, malformed and noncanonical configurations before drawing', () => {
         const draw = vi.spyOn(rng, 'random'), valid = profiles[0]!;
-        for (const config of [null, {}, {range: false}, {range: createCanonicalNumericRange(100000)},
-            {range: {...valid.range, min: 20}}, {range: {...valid.range, maximumAbove: 1000}},
-            {range: {...valid.range, minimumBelow: 10}}, {hasZeroCoefficient: false, coefficientMinimum: 1}]) {
+        for (const config of [null, {}, {range: false}, {range: createCanonicalNumericRange(1000000)},
+            {profile: {range: createCanonicalNumericRange(1000000), largestDigits: 3}}, {profile: {range: createCanonicalNumericRange(1000000)}}, {range: createCanonicalNumericRange(100000)},
+            {range: {...valid.profile.range, min: 20}}, {range: {...valid.profile.range, maximumAbove: 1000}},
+            {range: {...valid.profile.range, minimumBelow: 10}}, {hasZeroCoefficient: false, coefficientMinimum: 1}]) {
             expect(() => generator.generate(config as never)).toThrow();
         }
         expect(draw).not.toHaveBeenCalled();
@@ -63,18 +68,19 @@ describe('PlaceValueScalingGenerator', () => {
             const data = generator.generate(config).data;
             expectValidScaling(data);
             const quantities = [data.number, data.leftPlace.value, data.rightPlace.value, data.scaleFactor];
-            expect(Math.min(...quantities)).toBeGreaterThanOrEqual(config.range.min);
-            expect(Math.min(...quantities)).toBeLessThan(config.range.minimumBelow);
-            expect(Math.max(...quantities)).toBeGreaterThan(config.range.maximumAbove);
-            expect(Math.max(...quantities)).toBeLessThan(config.range.max);
+            expect(Math.min(...quantities)).toBeGreaterThanOrEqual(config.profile.range.min);
+            expect(Math.min(...quantities)).toBeLessThan(config.profile.range.minimumBelow);
+            expect(Math.max(...quantities)).toBeGreaterThan(config.profile.range.maximumAbove);
+            expect(Math.max(...quantities)).toBeLessThan(config.profile.range.max);
             expect(quantities.every(value => value > 0)).toBe(true);
             repeated.add(data.repeatedDigit);
             positions.add(data.leftPlace.digitIndex);
             zeroStates.add(data.digits.includes(0));
         }
-        expect(positions).toEqual(config.range.min < 10 ? new Set([4]) : new Set([0, 1, 2, 3]));
-        expect(repeated).toEqual(new Set(config.range.min === 0 ? [1, 2, 3, 4]
-            : config.range.min === 5 ? [5, 6, 7, 8, 9] : [1, 2, 3, 4, 5, 6, 7, 8, 9]));
+        expect(positions).toEqual(config.profile.largestDigits === 'five-or-more' ? new Set([0, 1])
+            : new Set([6 - config.profile.largestDigits]));
+        expect(repeated).toEqual(new Set(config.profile.range.min === 0 ? [1, 2, 3, 4]
+            : config.profile.range.min === 5 ? [5, 6, 7, 8, 9] : [1, 2, 3, 4, 5, 6, 7, 8, 9]));
         expect(zeroStates).toEqual(new Set([false, true]));
     });
 
@@ -100,7 +106,7 @@ describe('PlaceValueScalingGenerator', () => {
                     ? repeated : index > 0 && (mask & (1 << free.indexOf(index))) ? 0 : repeated === 9 ? 8 : 9);
                 const inputs = drawsFor(digits, left), lower = left < 4 ? 10 : repeated >= 5 ? 5 : 0;
                 random.mockReset().mockImplementation(() => inputs.shift()!);
-                const data = generator.generate({range: createCanonicalNumericRange(1000000, lower)}).data;
+                const data = generator.generate(configFor(lower, left)).data;
                 expectValidScaling(data);
                 expect(data.digits).toEqual(digits);
                 expect(inputs).toHaveLength(0);
@@ -114,13 +120,13 @@ describe('PlaceValueScalingGenerator', () => {
         for (const digits of [[5, 5, 6, 7, 8, 9], [5, 5, 0, 7, 8, 9], [5, 5, 1, 2, 3, 4]]) {
             const inputs = drawsFor(digits, 0);
             random.mockReset().mockImplementation(() => inputs.shift()!);
-            const data = generator.generate({range: createCanonicalNumericRange(1000000, 10)}).data;
+            const data = generator.generate(configFor(10, 0)).data;
             expect(data.digits).toEqual(digits);
             expect(Math.min(data.number, data.leftPlace.value, data.rightPlace.value, data.scaleFactor)).toBe(10);
         }
     });
 
-    it('partitions every original native vector and preserves its exact conditional proposal mass', () => {
+    it('accounts for every original native vector and its original proposal mass independently of the refined profile mix', () => {
         const cells = new Map<number, {count: number; weight: number}>();
         const expectedMass: Record<number, number> = {0: 209952, 5: 262440, 10: 1889568};
         let correctMass = true;
@@ -158,8 +164,8 @@ describe('PlaceValueScalingGenerator', () => {
             draw.mockReset().mockReturnValue(endpoint);
             const data = generator.generate(config).data;
             expectValidScaling(data);
-            expect(Math.min(data.rightPlace.value, 10)).toBeGreaterThanOrEqual(config.range.min);
-            expect(Math.min(data.rightPlace.value, 10)).toBeLessThan(config.range.minimumBelow);
+            expect(Math.min(data.rightPlace.value, 10)).toBeGreaterThanOrEqual(config.profile.range.min);
+            expect(Math.min(data.rightPlace.value, 10)).toBeLessThan(config.profile.range.minimumBelow);
             expect(draw).toHaveBeenCalledTimes(6);
         }
     });

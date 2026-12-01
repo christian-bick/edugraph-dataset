@@ -45,7 +45,7 @@ describe('fraction arithmetic range integration', () => {
             expect(plan.supported).toBe(true); combinations++;
             const direct = extractConfig(schema, labels);
             const planned = resolveSchemaChoices(schema, labels, {
-                task: request.filter(value => schema.task[0].includes(value as never)),
+                task: direct.resolvedLabels.filter(value => schema.task[0].includes(value as never)),
                 operation: request.filter(value => schema.operation[0].includes(value as never)),
                 usesCommonDenominator: request.includes(Scope.CommonDenominator) ? [Scope.CommonDenominator] : [], range: [label]
             });

@@ -11,10 +11,11 @@ import {measurementConversionPairSeeds} from '../helpers.ts';
 import {MeasurementUnitEquivalencesGenerator} from '../measurement-unit-equivalences/generator.ts';
 import {unitEquivalenceRanges} from '../unit-equivalence-domain.ts';
 import {MeasurementConversionProblemsGenerator} from './generator.ts';
-import {conversionStoryRangeProfiles, conversionStoryTuples} from './numeric-domain.ts';
+import {conversionStoryWidthTuples} from './numeric-domain.ts';
+import {storyNumericProfiles} from './range-profile.ts';
 
-const rangesFor = (unitPair: MeasurementConversionPairId, numberKind: 'integer' | 'decimal') =>
-    conversionStoryRangeProfiles.filter(profile => conversionStoryTuples(unitPair, numberKind, profile.range).length);
+const profilesFor = (unitPair: MeasurementConversionPairId, numberKind: 'integer' | 'decimal') =>
+    storyNumericProfiles.filter(profile => conversionStoryWidthTuples(unitPair, numberKind, profile.range, profile.largestDigits).length);
 
 const pairs = [
     ['kilometer-meter', 'length', 'magnitude', 'kilometer', 'meter', 1000],
@@ -75,7 +76,7 @@ describe('MeasurementConversionProblemsGenerator', () => {
             setSeed(`shared-pair-${unitPair}`);
             const sequence = sequenceGenerator.generate({unitPair, range: unitEquivalenceRanges('sequence', unitPair)[0]!}).data;
             setSeed(`shared-pair-${unitPair}`);
-            const story = generator.generate({unitPair, numberKind: 'integer', range: rangesFor(unitPair, 'integer')[0]!.range}).data;
+            const story = generator.generate({unitPair, numberKind: 'integer', numericProfile: profilesFor(unitPair, 'integer')[0]!}).data;
             expect(sequence.pair).toEqual(seedPair);
             expect(story.pair).toEqual(seedPair);
             expect(sequence.pair).not.toBe(seedPair);
@@ -87,6 +88,12 @@ describe('MeasurementConversionProblemsGenerator', () => {
     it('strictly validates both config fields', () => {
         expect(() => generator.generate({})).toThrow();
         expect(() => generator.generate({unitPair: 'kilometer-meter'})).toThrow();
+        expect(() => generator.generate({unitPair: 'kilometer-meter', numberKind: 'integer',
+            range: createCanonicalNumericRange(10000)} as never)).toThrow();
+        expect(() => generator.generate({unitPair: 'kilometer-meter', numberKind: 'integer',
+            numericProfile: {range: createCanonicalNumericRange(10000)} as never})).toThrow();
+        expect(() => generator.generate({unitPair: 'kilometer-meter', numberKind: 'integer',
+            numericProfile: {range: createCanonicalNumericRange(10000), largestDigits: false}})).toThrow();
         expect(() => generator.generate({unitPair: 'yard-foot', numberKind: 'integer'} as never))
             .toThrow('Unsupported unit pair "yard-foot".');
         expect(() => generator.generate({unitPair: 'kilometer-meter', numberKind: 'fraction'} as never))
@@ -96,15 +103,15 @@ describe('MeasurementConversionProblemsGenerator', () => {
     it.each(pairs)('builds exact two-step stories for %s', (unitPair, _kind, _scaling, _large, _small, factor) => {
         for (const numberKind of ['integer', 'decimal'] as const) {
             const directions = new Set<MeasurementConversionStoryProblem['sourceSide']>();
-            for (const {range} of rangesFor(unitPair, numberKind)) for (let seed = 0; seed < 100; seed++) {
+            for (const numericProfile of profilesFor(unitPair, numberKind)) for (let seed = 0; seed < 100; seed++) {
                 setSeed(`${unitPair}-${numberKind}-${seed}`);
-                const first = generator.generate({unitPair, numberKind, range});
+                const first = generator.generate({unitPair, numberKind, numericProfile});
                 expect(first.data.numberKind).toBe(numberKind);
                 expect(first.data.pair.factor).toBe(factor);
                 expectValidStory(first.data);
                 directions.add(first.data.sourceSide);
                 setSeed(`${unitPair}-${numberKind}-${seed}`);
-                expect(generator.generate({unitPair, numberKind, range})).toEqual(first);
+                expect(generator.generate({unitPair, numberKind, numericProfile})).toEqual(first);
             }
             expect(directions).toEqual(new Set(['larger', 'smaller']));
         }
@@ -116,7 +123,7 @@ describe('MeasurementConversionProblemsGenerator', () => {
         ] as const satisfies readonly MeasurementConversionPairId[]) {
             for (let seed = 0; seed < 100; seed++) {
                 setSeed(`reverse-decimal-${unitPair}-${seed}`);
-                const story = generator.generate({unitPair, numberKind: 'decimal', range: rangesFor(unitPair, 'decimal')[0]!.range}).data;
+                const story = generator.generate({unitPair, numberKind: 'decimal', numericProfile: profilesFor(unitPair, 'decimal')[0]!}).data;
                 if (story.sourceSide !== 'smaller') continue;
                 expect(story.conversion.smallerHundredths % 100).toBe(0);
                 expect(story.conversion.largerHundredths % 100).not.toBe(0);
@@ -140,11 +147,12 @@ describe('MeasurementConversionProblemsGenerator', () => {
                     }
                 }
                 const seen = new Set<string>();
-                for (const {range} of rangesFor(unitPair, numberKind)) {
-                    const tuples = conversionStoryTuples(unitPair, numberKind, range);
+                for (const numericProfile of profilesFor(unitPair, numberKind)) {
+                    const {range} = numericProfile;
+                    const tuples = conversionStoryWidthTuples(unitPair, numberKind, range, numericProfile.largestDigits);
                     for (let index = 0; index < tuples.length; index++) {
                         draw.mockClear().mockReturnValue((index + 0.5) / tuples.length);
-                        const {data} = generator.generate({unitPair, numberKind, range});
+                        const {data} = generator.generate({unitPair, numberKind, numericProfile});
                         const values = [1, factor, data.conversion.largerHundredths / 100,
                             data.conversion.smallerHundredths / 100, data.additionalTargetHundredths / 100,
                             data.totalTargetHundredths / 100];
@@ -164,7 +172,7 @@ describe('MeasurementConversionProblemsGenerator', () => {
         {...createCanonicalNumericRange(10000), maximumAbove: 0}])('rejects missing or infeasible story range %j before drawing', range => {
         const draw = vi.spyOn(rng, 'random');
         try {
-            expect(() => generator.generate({unitPair: 'kilometer-meter', numberKind: 'integer', range})).toThrow();
+            expect(() => generator.generate({unitPair: 'kilometer-meter', numberKind: 'integer', numericProfile: {range, largestDigits: 4}} as never)).toThrow();
             expect(draw).not.toHaveBeenCalled();
         } finally { draw.mockRestore(); }
     });

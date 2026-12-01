@@ -34,3 +34,18 @@ export function conversionStoryTuples(pairId: MeasurementConversionPairId, kind:
         .every(([key, value]) => range?.[key as keyof CanonicalNumericRange] === value))) return [];
     return domains.get(`${measurementConversionPairSeeds[pairId]?.factor}:${kind}`)?.get(range.max) ?? [];
 }
+
+/** The required combined story equation has source, conversion factor and extra addend. */
+export function conversionStoryOperands(pairId: MeasurementConversionPairId, tuple: StoryTuple): readonly number[] {
+    const factor = measurementConversionPairSeeds[pairId].factor;
+    return [(tuple.sourceSide === 'larger' ? tuple.largerHundredths : tuple.largerHundredths * factor) / 100,
+        factor, tuple.additionalTargetHundredths / 100];
+}
+
+/** Partition original tuples before drawing; no generated payload contributes an annotation. */
+export function conversionStoryWidthTuples(pairId: MeasurementConversionPairId, kind: NumberKind,
+    range: CanonicalNumericRange, largestDigits: false | 2 | 3 | 4): readonly StoryTuple[] {
+    if (kind === 'integer' ? largestDigits === false : largestDigits !== false) return [];
+    return conversionStoryTuples(pairId, kind, range).filter(tuple => largestDigits === false
+        || String(Math.max(...conversionStoryOperands(pairId, tuple))).length === largestDigits);
+}

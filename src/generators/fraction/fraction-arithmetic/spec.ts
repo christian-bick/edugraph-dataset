@@ -39,7 +39,7 @@ export type FractionArithmeticTaskConfig =
 const sameLabels = (actual: readonly string[], expected: readonly string[]): boolean =>
     actual.length === expected.length && expected.every(label => actual.includes(label));
 
-const resolveTask = exactResolver((labels: string[]): FractionArithmeticTaskConfig | null => {
+const resolveTaskValue = exactResolver((labels: string[]): FractionArithmeticTaskConfig | null => {
     const selectedTaskLabels = fractionArithmeticTaskLabels.filter(label => labels.includes(label));
     const unlikeFraction = selectedTaskLabels.includes(Scope.FractionNumbers)
         && selectedTaskLabels.includes(Scope.UnlikeDenominators);
@@ -110,13 +110,19 @@ const resolveTask = exactResolver((labels: string[]): FractionArithmeticTaskConf
     return taskLabels.length === 0 ? 'fraction-operation' : null;
 });
 
+const resolveTask = exactResolver((labels: string[]) => {
+    const task = resolveTaskValue(labels);
+    return !labels.includes(Scope.ThreeOperands) || task === 'decompose-proper' || task === 'decompose-mixed'
+        ? task : null;
+});
+
 // ONT-E1/E5: these are evidenced presence classes, not absence claims about other
 // involved fractions. Mixed-number inputs visibly contain proper fractional parts.
 const canonicalTaskBundles = [
     [Scope.TenthFractions, Scope.ProperFractions],
     [Scope.FractionNumbers, Scope.ProperFractions],
-    [Scope.ProperFractions],
-    [Scope.ImproperFractions, Scope.MixedNumbers],
+    [Scope.ProperFractions, Scope.ThreeOperands],
+    [Scope.ImproperFractions, Scope.MixedNumbers, Scope.ThreeOperands],
     [Scope.MixedNumbers, Scope.ProperFractions],
     [Area.IteratedOperation, Scope.IntegerNumbers, Scope.UnitFractions],
     [Area.IteratedOperation, Scope.IntegerNumbers, Scope.ProperFractions],
@@ -131,6 +137,8 @@ const canonicalTaskBundles = [
 withLabelChoices(resolveTask, {
     kind: 'alternatives',
     alternatives: [
+        [Scope.ProperFractions],
+        [Scope.ImproperFractions, Scope.MixedNumbers],
         [Scope.TenthFractions],
         [Scope.FractionNumbers],
         [Scope.MixedNumbers],
@@ -140,6 +148,8 @@ withLabelChoices(resolveTask, {
     ],
     defaults: [{whenNone: fractionArithmeticTaskLabels, labels: [Scope.FractionNumbers, Scope.ProperFractions]}],
     equivalenceGroups: [
+        [[Scope.ProperFractions], [Scope.ProperFractions, Scope.ThreeOperands]],
+        [[Scope.ImproperFractions, Scope.MixedNumbers], [Scope.ImproperFractions, Scope.MixedNumbers, Scope.ThreeOperands]],
         [[Scope.TenthFractions], [Scope.TenthFractions, Scope.ProperFractions]],
         [[Scope.FractionNumbers], [Scope.FractionNumbers, Scope.ProperFractions]],
         [[Scope.MixedNumbers], [Scope.MixedNumbers, Scope.ProperFractions]],
@@ -182,7 +192,7 @@ const originalFractionForm: GeneratorCompatibilityRule = {
         && !labels.exact('target', Scope.MixedNumbers) && labels.exact('generator', Scope.MixedNumbers))
 };
 
-export const spec: GeneratorSpec<typeof FractionArithmeticGeneratorSchema> = {
+export const spec: GeneratorSpec = {
     generatorId: 'fraction-arithmetic',
     compatibility: [originalFractionForm, generatorLabelRule('fraction-task-operation', [
         Area.Addition, Area.Subtraction, Area.Multiplication, Area.IteratedOperation,
@@ -222,15 +232,11 @@ export const spec: GeneratorSpec<typeof FractionArithmeticGeneratorSchema> = {
         Scope.NumbersWithoutNegatives,
         Scope.NumbersWithoutZero,
         Scope.TwoOperands
-    ],
-    // Decomposition asks for independent two-term and three-term sums; other tasks are binary.
-    inferredLabels: [{produces: [Scope.ThreeOperands],
-        infer: config => config.task === 'decompose-proper' || config.task === 'decompose-mixed'
-            ? [Scope.ThreeOperands] : []}]
+    ]
 };
 
 export const FractionArithmeticGeneratorSchema = {
-    task: [fractionArithmeticTaskLabels, resolveTask, canonicalTaskBundles],
+    task: [[...fractionArithmeticTaskLabels, Scope.ThreeOperands], resolveTask, canonicalTaskBundles],
     usesCommonDenominator: [
         [Scope.CommonDenominator],
         hasLabel(Scope.CommonDenominator)

@@ -7,7 +7,7 @@ import type {
 } from '../../../types/problems.ts';
 import {measurementConversionPairSeeds} from '../helpers.ts';
 import type {CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
-import {conversionStoryTuples} from './numeric-domain.ts';
+import {conversionStoryWidthTuples} from './numeric-domain.ts';
 import {
     MeasurementConversionProblemsGeneratorConfig,
     MeasurementConversionProblemsGeneratorSchema
@@ -16,9 +16,9 @@ import {
 const buildStory = (
     pair: MeasurementConversionPair,
     numberKind: MeasurementConversionStoryProblem['numberKind'],
-    range: CanonicalNumericRange
+    range: CanonicalNumericRange, largestDigits: false | 2 | 3 | 4
 ): MeasurementConversionStoryProblem => {
-    const tuples = conversionStoryTuples(pair.id, numberKind, range);
+    const tuples = conversionStoryWidthTuples(pair.id, numberKind, range, largestDigits);
     if (!tuples.length) throw new GeneratorValidationError('measurement-conversion-problems', 'Unsupported canonical range.');
     const {sourceSide, largerHundredths, additionalTargetHundredths} = tuples[Math.floor(random() * tuples.length)]!;
     const smallerHundredths = largerHundredths * pair.factor;
@@ -64,7 +64,8 @@ export class MeasurementConversionProblemsGenerator implements ProblemGenerator<
             );
         }
 
-        validateConfigFields('measurement-conversion-problems', config, ['range']);
-        return {data: buildStory(pair, config.numberKind, config.range!)};
+        validateConfigFields('measurement-conversion-problems', config, ['numericProfile']);
+        validateConfigFields('measurement-conversion-problems', config.numericProfile!, ['range', 'largestDigits']);
+        return {data: buildStory(pair, config.numberKind, config.numericProfile!.range, config.numericProfile!.largestDigits)};
     }
 }

@@ -48,10 +48,15 @@ export class PlaceValueScalingGenerator implements ProblemGenerator<
     schema = PlaceValueScalingGeneratorSchema;
 
     generate(config: PlaceValueScalingGeneratorConfig): ProblemStub<PlaceValueScalingProblem> {
-        validateConfigFields('place-value-scaling', config, ['range']);
-        const range = config.range!;
+        validateConfigFields('place-value-scaling', config, ['profile']);
+        validateConfigFields('place-value-scaling', config.profile!, ['range', 'largestDigits']);
+        const range = config.profile!.range;
         if (!range || range.max !== 1000000 || ![0, 5, 10].includes(range.min)) {
             throw new GeneratorValidationError('place-value-scaling', 'Choose a supported scaling-quantity range.');
+        }
+        if (!(range.min < 10 ? config.profile!.largestDigits === 2
+            : [3, 4, 'five-or-more'].includes(config.profile!.largestDigits))) {
+            throw new GeneratorValidationError('place-value-scaling', 'Operand width does not support this range.');
         }
         const expected = createCanonicalNumericRange(1000000, range.min);
         if (range.maximumAbove !== expected.maximumAbove || range.minimumBelow !== expected.minimumBelow) {
@@ -64,7 +69,8 @@ export class PlaceValueScalingGenerator implements ProblemGenerator<
             : range.min === 5 ? randomInteger(5, 9) : randomInteger(1, 9);
         // The original position proposal is uniform. Its range-conditioned domain
         // depends only on the repeated pair, never on the incidental free digits.
-        const leftDigitIndex = range.min < 10 ? randomInteger(4, 4) : randomInteger(0, 3);
+        const leftDigitIndex = config.profile!.largestDigits === 'five-or-more' ? randomInteger(0, 1)
+            : randomInteger(6 - config.profile!.largestDigits, 6 - config.profile!.largestDigits);
         const digitAt = (index: number): number =>
             index === leftDigitIndex || index === leftDigitIndex + 1
                 ? repeatedDigit
