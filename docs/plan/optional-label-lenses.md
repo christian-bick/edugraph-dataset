@@ -593,18 +593,51 @@ preservation evidence, but it blocks release acceptance of the committed cache.
 
 No destination was published: the workflow skipped Hugging Face and GitHub publication, and
 independent checks found neither the Hugging Face tag nor a GitHub Release for `v0.37.0-01`.
-The failed source tag is retained. The recovery candidate is the forward dataset revision
-`v0.37.0-02`; its validation and publication remain pending.
+The failed source tag is retained. Recovery uses the forward dataset revision `v0.37.0-02`.
+Its publication is established by the successful normal release workflow and matching GitHub
+Release, separately from the local acceptance evidence below.
 
-The recovery normalizes CRLF to LF in both checklist hashing and the checklist text submitted
-to VQA, covering direct file reads and prepared validation contexts. It preserves lone carriage
-returns, other whitespace and all wording; the system instruction and its policy hash are
-unchanged. Rebuild the authoritative dependency graph before obtaining fresh VQA for the
-**same 54 previously approved images** under their LF contexts. Existing verdicts and request
-hashes will not be relabeled as new evaluations. Then require the full strict cache audit,
-verify exact image/annotation/replay preservation and cache churn, and rerun the normal release
-gates before publishing the candidate. No successful recovery or publication is claimed at
-this checkpoint.
+Source fix `90018aee` normalizes CRLF to LF in both checklist hashing and the checklist text
+submitted to VQA, covering direct file reads and prepared validation contexts. It preserves
+lone carriage returns, other whitespace and all wording; the system instruction and its policy
+hash are unchanged. The full suite passes **10,528 tests in 1,114 files** with coverage, and all
+seven repository check stages pass.
+
+The rebuilt canonical generation
+`0cb63691166a3ebee89e31b5f2edaf39992143cdf7ef4e4af23bc9bf79b4d339` is **accepted locally**.
+Only 58 non-rendering graph nodes change: four checklist sources and 54 VQA identities. No
+images were rendered. An independent comparison reads all **4,884 physical images** and proves
+exact preservation of their bytes and every complete operational metadata row, including raw
+plans, replay receipts, prepared views, labels, seeds, attempts, mathematical fingerprints and
+target associations. There are no added or removed rows.
+
+Fresh VQA evaluates the same **54 previously approved images** against their LF contexts:
+**52 pass at LOW and two at HIGH**. Their 829 label judgments comprise **819 defendable and ten
+uncertain**, with no final rejected label. All ten uncertainties concern `ThreeOperands` in
+conversion Question images: the combined expression uses three operands, while its separate
+work steps are binary. Three of these judgments were previously defendable. The replaced
+records had 15 uncertain judgments across fourteen rows; the prism replacements have no final
+uncertainty. The unchanged passing policy accepts uncertainty without treating it as unanimous
+label endorsement. Across the complete dataset, **62 rows contain 65 uncertain judgments**:
+52 reused rows retain their 55 judgments unchanged, and the ten fresh rows contribute ten.
+
+The independent exact cache audit passes for all **4,884 rows**, represented by **4,882 unique
+records**, with zero missing, stale, malformed, duplicate or failing entries. Exactly **54 new
+keys replace 54 obsolete keys**; all **4,828 reused records** retain every field, including
+judgments, review histories, timestamps and representative provenance. Only the conversion and
+prism cache files change. Each new record preserves image, ontology-label-context and
+validation-policy identities, and its request hash matches the actual normalized prompt. No
+old verdict or request hash was relabeled as a new evaluation.
+
+The strict CLI release audit also passes **4,884/4,884 rows**, with no missing or stale keys.
+Split validation passes for 3,982 train and 902 validation rows; union merge and the candidate
+`v0.37.0-02` asset index pass with **1,547 label sets and 4,922 references**. The two cache files
+that represent shared image keys remain byte-identical to their baseline.
+
+The evidence is recorded in `temp/lens-release/line-ending-row-image-preservation.{md,json}`
+and `temp/lens-release/line-ending-final-cache-audit.{md,json}`. The normal release workflow
+repeats the release gates and owns publication; this local acceptance record does not substitute
+for its successful run or the matching published GitHub Release.
 
 ## Classifier follow-up
 
