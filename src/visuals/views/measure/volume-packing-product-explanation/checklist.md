@@ -1,2 +1,3 @@
 - **Identity:** A dimensioned prism, its small-cube edge and visible layers support an explanation of why cube count times cube volume agrees with both physical volume products.
 - **Modes:** Question Mode leaves the explanation and equations unfinished. Solution Mode connects the gap-free packing to both equal products and the volume in the original cubic unit.
+- **Fractional cube calculation:** For fractional cube edges, the task asks for face area followed by face-area-times-edge volume. Question Mode asks for both equations; Solution Mode shows them.

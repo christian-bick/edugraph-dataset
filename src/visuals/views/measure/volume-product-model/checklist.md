@@ -1,2 +1,3 @@
 - **Identity:** A dimensioned but unfilled prism and empty small-cube slots ask the learner to build a three-factor cube model; when two groupings appear, they partition the same cubes by base layers and column slices.
 - **Modes:** Question Mode leaves the cube model and product unfinished. Solution Mode fills every cube slot and shows the physical triple product in the original cubic unit; when two groupings appear, it shows their equal parenthesized products.
+- **Fractional cube calculation:** For fractional cube edges, the task asks for face area followed by face-area-times-edge volume. Question Mode asks for both equations; Solution Mode shows them.

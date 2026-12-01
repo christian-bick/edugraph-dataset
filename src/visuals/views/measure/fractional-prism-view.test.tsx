@@ -32,7 +32,7 @@ const render = (id: ViewId, data: RectangularPrismVolumeProblem, solution: boole
     return renderToStaticMarkup(<Component config={{}} payload={{viewId: id, problem: {type: 'measurement', data, labels: []},
         targetLabels: [], isSolutionView: solution, seed: 7}} />);
 };
-const text = (markup: string): string => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+const text = (markup: string): string => markup.replace(/<[^>]*>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
 const allIds: ViewId[] = ['volume-fractional-packing-count', 'volume-packing-product-explanation', 'volume-product-model',
     'volume-formula-execution', 'volume-formula-story'];
 const profiles: readonly FractionalPrismRelationProfile[] = ['packing-count', 'packing-equivalence', 'triple-product',
@@ -72,6 +72,28 @@ describe('fractional prism consumers', () => {
         expect(s).toContain('Counting disjoint small cubes');
     });
 
+    it.each([
+        ['volume-fractional-packing-count', 'packing-count'],
+        ['volume-packing-product-explanation', 'packing-equivalence'],
+        ['volume-product-model', 'triple-product']
+    ] as const)('makes the face-to-volume proof an explicit task in both modes of %s', (view, relationProfile) => {
+        const data = buildFractionalRectangularPrismVolumeProblem({
+            packingBounds: {columns: 4, rows: 3, layers: 2}, partitionDenominator: 3, relationProfile
+        });
+        for (const solution of [false, true]) {
+            const markup = render(view, data, solution), visible = text(markup);
+            expect(visible).toContain("First calculate one small cube's face area, then multiply that area by its edge length to find its volume. Show both equations.");
+            if (solution) {
+                expect(visible).toContain("One small cube's face area: (1/3) × (1/3) = 1/9 u²");
+                expect(visible).toContain("One small cube's volume: (1/9) × (1/3) = 1/27 u³");
+            } else {
+                expect(markup).not.toContain('cube-volume-work');
+                expect(visible).not.toContain('1/9');
+                expect(visible).not.toContain('1/27');
+            }
+        }
+    });
+
     it('builds the same cube model by layers and columns without revealing a completed Q', () => {
         const data = built('associative-triple-product');
         const q = render('volume-product-model', data, false), s = render('volume-product-model', data, true);
@@ -93,6 +115,8 @@ describe('fractional prism consumers', () => {
         expect(q).not.toContain('packed-prism');
         expect(q).not.toContain('layer-groups');
         expect(q).not.toContain('cube-scale-premise');
+        expect(text(q)).not.toContain("First calculate one small cube's face area");
+        expect(text(s)).not.toContain("First calculate one small cube's face area");
         expect(q).not.toContain('emerald');
         expect(text(q)).toContain('Height: 3/2 u');
         expect(text(s)).toContain('Prism volume: 3 u³');
@@ -109,7 +133,10 @@ describe('fractional prism consumers', () => {
             expect(q).not.toContain('cube-scale-premise');
             expect(q).not.toContain('packed-prism');
             expect(text(q)).not.toContain('V =');
-            expect(text(render('volume-formula-story', built(profile), true))).toContain('The crate holds 8/9 u³');
+            expect(text(q)).not.toContain("First calculate one small cube's face area");
+            const solution = text(render('volume-formula-story', built(profile), true));
+            expect(solution).not.toContain("First calculate one small cube's face area");
+            expect(solution).toContain('The crate holds 8/9 u³');
         }
     });
 
@@ -146,6 +173,8 @@ describe('fractional prism consumers', () => {
         const q = render('volume-fractional-packing-count', integerPrismLiteral, false);
         const s = text(render('volume-fractional-packing-count', integerPrismLiteral, true));
         expect(q.match(/data-prism-cell=/g)).toHaveLength(8);
+        expect(text(q)).not.toContain("First calculate one small cube's face area");
+        expect(s).not.toContain("First calculate one small cube's face area");
         expect(q).not.toContain('prism-volume-answer');
         expect(s).toContain('8 small cubes');
         expect(s).toContain('Prism volume: 8 u³');

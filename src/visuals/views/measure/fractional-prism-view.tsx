@@ -15,6 +15,7 @@ function CubeScale({data}: {data: FractionalRectangularPrismVolumeProblem}) {
     return <p data-role="cube-scale-premise" className="mt-3 text-sm leading-relaxed text-slate-700">
         The reference length unit is u. Every small cube has edge {prismScalar(data.unitCubeEdgeLength)} u.
         The layers fill the prism without gaps or overlaps.
+        First calculate one small cube's face area, then multiply that area by its edge length to find its volume. Show both equations.
     </p>;
 }
 
