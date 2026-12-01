@@ -6,8 +6,8 @@ import type {
 const annotation = (selection: DependencyEntitySelector): DependencyRelationInput => ({selection, source: 'annotations'});
 const area = (root: string): DependencyRelationInput => ({selection: {root}, source: 'areas'});
 const alternatives = (ruleId: string, inputs: readonly (readonly DependencyRelationInput[])[],
-    outputs: readonly DependencyEntitySelector[]): LabelDependencyRelation[] => inputs.map((selection, index) => ({
-    id: `${ruleId}-${index + 1}`, ruleId, inputs: selection, outputs
+    outputs: readonly DependencyEntitySelector[], idPrefix = ruleId): LabelDependencyRelation[] => inputs.map((selection, index) => ({
+    id: `${idPrefix}-${index + 1}`, ruleId, inputs: selection, outputs
 }));
 
 export const operandDigitSelection = {root: Scope.OperandDigitCount} as const;
@@ -32,7 +32,12 @@ const relations = [
         operandInputs.map(input => [area(root), integerKinds, input])), [operandDigitSelection]),
     ...alternatives('LD-FRACTION-01', [[annotation({root: Scope.FractionNumbers})]],
         [{labels: [Scope.ProperFractions, Scope.ImproperFractions]}]),
-    ...alternatives('LD-DECIMAL-01', [[annotation({root: Scope.DecimalNumbers})]], [{root: Scope.NumericBase}])
+    ...alternatives('LD-DECIMAL-01', [[annotation({root: Scope.DecimalNumbers})]], [{root: Scope.NumericBase}]),
+    ...alternatives('LD-NUM-01', [Area.Arithmetic, Area.NumberSense, Area.WritingNumbers, Area.ProportionSense]
+        .map(root => [area(root)]),
+    [{root: Scope.NumericSpace}, {root: Scope.NumericRange}, {root: Scope.NumericSign}, {root: Scope.NumericZero}], 'LD-NUM-01-area'),
+    ...alternatives('LD-OPERANDS-01', [[area(Area.ArithmeticOperations)], [area(Area.ArithmeticEvaluation)],
+        [area(Area.ArithmeticExpression), area(Area.Operand)]], [{root: Scope.OperandCardinality}], 'LD-OPERANDS-01-area')
 ];
 const entitiesOf = (selection: DependencyEntitySelector): readonly string[] =>
     'root' in selection ? [selection.root] : selection.labels;

@@ -1,7 +1,9 @@
 # Optional label lenses and dataset consolidation
 
-Decision date: 2026-11-30. Status: current graph and activation policy reconstructed and verified.
-The optional-lens behavior changes below remain a subsequent implementation stage.
+Decision date: 2026-11-30; activation decision updated 2026-12-01. The graph reconstruction is
+complete. Coverage now requires an arithmetic/intuitive Area and permits formal companions;
+complete-when-annotated optional-lens behavior remains a subsequent implementation stage. The
+[Area-entry decisions](area-lens-entry-review.md) record the implemented coverage entries and ongoing source repairs.
 
 An annotated lens promises a complete, correct and maximally specific set of labels for that
 family. An absent lens supplies no supervision. Dataset coverage rules require particular lenses
@@ -24,9 +26,9 @@ The [Equation audit](equation-annotation-audit.md) records the target/view corre
 fresh coverage comparison. Keep genuinely required equation representation as a Scope, and
 retain Equation where equality interpretation, equation construction or relational reasoning
 is part of the competency. Assess the remaining mixed-domain cases after those corrections;
-no general formal-companion exception has been adopted.
+the accepted formal-companion rule is recorded in the final section below.
 
-## First stage reconstruct the current policy
+## First stage: original policy reconstruction (completed)
 
 The first implementation stage preserves current behavior while expressing dependencies through
 ontology entity nodes and relation nodes. All inputs to one relation are required together.
@@ -181,7 +183,7 @@ strategy is unreliable.
 
 Create one versioned family definition used by activation, audits and final annotation checks,
 with a reusable representation for the classifier. Review every supported member against pinned
-ontology `0.36.0` and record how canonical completeness is established by existing contracts.
+ontology `0.37.0` and record how canonical completeness is established by existing contracts.
 
 Do not equate every dependency-graph facet with a training lens. `numeric`,
 `positionalRepresentation`, `fraction` and `decimal` currently serve as trigger selectors.
@@ -215,7 +217,8 @@ Convert `LD-ALGEBRA-POLARITY-01` and `LD-ALGEBRA-RANGE-01` from prohibitions int
 exemptions. Simply deleting them would accidentally require these lenses in some algebra tasks
 that remain inside the ordinary Area allowlist.
 
-Preserve the existing six coverage obligations and their Area qualifications for the first
+Review the proposed [Area entry alternatives](area-lens-entry-review.md) before expanding coverage.
+Until that review and source repair are complete, preserve the existing six coverage obligations and their Area qualifications for the first
 implementation. Run explicit contradiction checks even outside that coverage scope. Retain
 selection omissions as advisory because inference can complete annotations later. Keep missing
 range coverage advisory during the transition, and inventory the remaining justified exceptions
@@ -277,22 +280,27 @@ the same complete-when-present rule. They do not require exhaustive annotation a
 
 ## Next decision
 
-Confirm the dataset implementation above, including reuse of existing mathematical guarantees,
+Review N1/O1/O2 in the [Area-entry proposal](area-lens-entry-review.md), including the newly covered
+routes and the symbolic operand-width consequence, before changing enforcement. Then confirm
+the dataset implementation above, including reuse of existing mathematical guarantees,
 conversion of algebra prohibitions into coverage exemptions, shared final annotation assembly,
 and preservation of current coverage obligations during the first migration. Review remaining
 range coverage exceptions before making its missing-label gate strict.
 
-## Domain-boundary review before activation
+## Accepted domain boundary
 
-The [activation-domain review](activation-domain-review.md) records the repaired letter-equation
-construction task and the remaining difference between the all-Area rule and the rule allowing
-formal companions. The [v0.36.0 adoption](../history/ontology-v036-adoption.md) incorporates the
-ArithmeticExpression and expanded WritingNumbers placements from v0.35.0. GroupingSymbol and
-OrderOfOperations now also reach Arithmetic through ArithmeticEvaluation, alongside IteratedOperation.
-ArithmeticEvaluation is organizational and cannot be added as a calculation annotation.
+The [activation-domain review](activation-domain-review.md#accepted-activation-rule-and-v0370-rollback)
+records the decision to require at least one arithmetic/intuitive Area while allowing formal
+companions. Every Area must remain within Arithmetic, IntuitiveMathematics or FormalMathematics.
+A formal-only context is outside mandatory coverage; numeric Scope labels alone cannot activate it.
 
-The fresh comparison covers 3,840 source selections with the all-Area rule and 4,332 with the
-formal-companion rule, versus 4,362 under the unchanged current policy. The 522 all-Area exclusions
-include 453 Equation selections and numerical expression-part tasks with Operand, Factor or Term.
-The formal-companion rule also admits symbolic tasks through shared syntax ancestry. Review these
-remaining boundaries before choosing activation; no optional-lens enforcement change is included.
+Ontology v0.37.0 restores v0.35.0 structure. ArithmeticExpression remains in Arithmetic and decimal/
+fraction notation remains under WritingNumbers. The v0.36.0 grouping/precedence links are reversed;
+the proposed Operand/Factor/Term additions are declined. ArithmeticEvaluation is eligible again,
+and IteratedOperation specializes it.
+
+The activation implementation preserves current obligations, algebra prohibitions, advisory
+range handling and selection enforcement. The subsequent work above separates coverage from
+complete/precise validation of any supplied lens and converts those prohibitions into appropriate
+coverage exemptions. The three existing AlgebraicExpression + arithmetic-operation contexts still
+meet the outer gate; the shared grouping symbol alone no longer provides an arithmetic anchor.

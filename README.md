@@ -14,9 +14,9 @@ Explore its standards coverage and generated tasks:
 
 > **Version Alignment:** The dataset version is strictly tied to the version of the [EduGraph Ontology](https://github.com/christian-bick/edugraph-ontology) it was generated with. This ensures that the semantic labels stay consistent with the training data. For example v0.6.0-02 refers to the second dataset revision for ontology version 0.6.0. 
 
-Development pins stable ontology `0.36.0`. Its
-[adoption record](docs/history/ontology-v036-adoption.md) documents the arithmetic-evaluation
-structure, earlier expression/writing changes, and dataset integration checks.
+Development pins stable ontology `0.37.0`. Its
+[adoption record](docs/history/ontology-v037-adoption.md) documents the restored arithmetic structure,
+retained expression/writing placements, formal-companion activation and integration checks.
 Published dataset versions remain independently versioned.
 
 ## General Concepts

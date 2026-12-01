@@ -19,6 +19,16 @@ describe('source-derived dependency review', () => {
         expect(buildLabelDependencyReview().sourceHash).toBe(data.sourceHash);
     });
 
+    it('includes required witness roots even when they are not other graph endpoints', () => {
+        const activation = structuredClone(labelDependencyActivation);
+        const data = buildLabelDependencyReview({activation: {...activation,
+            context: {...activation.context, anyAreasWithin: [Area.Inequality]}}});
+        expect(data.activation.context.anyAreasWithin).toEqual([Area.Inequality]);
+        expect(data.entities.map(entity => entity.iri)).toContain(Area.Inequality);
+        expect(data.sourceHash).not.toBe(buildLabelDependencyReview().sourceHash);
+        expect(activation.context.anyAreasWithin).toEqual([Area.Arithmetic, Area.IntuitiveMathematics]);
+    });
+
     it('records output alternatives without turning them into conjunctive requirements', () => {
         const data = buildLabelDependencyReview();
         const outputs = data.graph.relations.filter(relation => relation.ruleId === 'LD-FRACTION-01')

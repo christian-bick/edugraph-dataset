@@ -29,6 +29,19 @@ describe('universal annotation dependency enforcement', () => {
         expect(labelDependencyCoverage.scope).toBe('all-eligible-annotations');
     });
 
+    it('does not enforce pure Formal completeness until an arithmetic/intuitive Area is present', () => {
+        const annotations = Object.freeze([Area.Equation, Scope.IntegerNumbers]);
+        const outside = assertLabelDependencyCoverage(input({labels: annotations}));
+        expect(outside.status).toBe('outside_policy_scope');
+        expect(outside.checkedFacets).toEqual([]);
+        expect(outside.failures).toEqual([]);
+        const active = assess({labels: annotations, resolvedAreas: [Area.Addition]});
+        expect(active.status).toBe('checked');
+        expect(active.failures.map(item => item.facet)).toEqual(['sign', 'zero', 'operandCount']);
+        expect(active.reportOnlyFacets).toEqual(['LD-NUM-01/range']);
+        expect(annotations).toEqual([Area.Equation, Scope.IntegerNumbers]);
+    });
+
     it.each([
         [Scope.IntegerNumbers, 'numberKind'], [Scope.Base10, 'base'],
         [Scope.NumbersWithoutNegatives, 'sign'], [Scope.NumbersWithoutZero, 'zero'],
@@ -46,7 +59,7 @@ describe('universal annotation dependency enforcement', () => {
         ['Arabic digit repertoire', [Scope.ArabicNumerals]],
         ['mixed objects and digits', [Scope.PhysicalNumbers, Scope.ArabicNumerals]]
     ])('does not invent notation completeness for %s', (_name, representation) => {
-        const annotations = [Area.Addition, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives,
+        const annotations = [Area.NumericOrder, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives,
             Scope.NumbersWithoutZero, ...representation];
         const original = [...annotations];
         const result = assertLabelDependencyCoverage(input({labels: annotations}));
@@ -58,7 +71,7 @@ describe('universal annotation dependency enforcement', () => {
 
     it.each([Scope.RodNumerals, Scope.BaseTenBlocks, Scope.ScientificExponentNotation])(
         'enforces positional base evidence from %s without requiring numeral labels', representation => {
-            const annotations = [Area.Addition, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives,
+            const annotations = [Area.NumericOrder, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives,
                 Scope.NumbersWithoutZero, representation];
             const original = [...annotations];
             const result = assess({labels: annotations});
@@ -142,7 +155,7 @@ describe('universal annotation dependency enforcement', () => {
     });
 
     it('checks frame conflicts without any numeric trigger', () => {
-        expect(assess({labels: [Area.Addition, Scope.SingleFrameOfReference, Scope.MultipleFramesOfReference]}).failures)
+        expect(assess({labels: [Area.SpatialPosition, Scope.SingleFrameOfReference, Scope.MultipleFramesOfReference]}).failures)
             .toEqual([expect.objectContaining({code: 'contradiction', facet: 'referenceFrames'})]);
     });
 
@@ -180,7 +193,7 @@ describe('universal annotation dependency enforcement', () => {
     });
 
     it.each([
-        {name: 'symbolic structure', areas: [Area.AlgebraicExpression], status: 'checked'},
+        {name: 'symbolic structure', areas: [Area.AlgebraicExpression], status: 'outside_policy_scope'},
         {name: 'bound substitution with arithmetic', areas: [Area.NumericSubstitution, Area.Addition], status: 'outside_policy_scope'},
         {name: 'equation solving with arithmetic', areas: [Area.EquationSolving, Area.Addition], status: 'outside_policy_scope'}
     ])('strictly rejects range claims for $name in stored and admitted annotations', ({areas, status}) => {
@@ -220,7 +233,7 @@ describe('universal annotation dependency enforcement', () => {
         [Area.CommutativeLaw, Area.Addition]
     ])('keeps missing ranges advisory for the arithmetic context %s + %s', (first, second) => {
         const annotations = Object.freeze([first, second, Scope.IntegerNumbers, Scope.ArabicNumerals,
-            Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]);
+            Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands, Scope.SingleDigitLargestOperand]);
         const result = assertLabelDependencyCoverage(input({labels: annotations}));
         expect(result.status).toBe('checked');
         expect(result.reportOnlyFacets).toEqual(['LD-NUM-01/range']);
@@ -228,7 +241,7 @@ describe('universal annotation dependency enforcement', () => {
     });
 
     it('keeps decimal base completeness and the independent algebra polarity exclusions intact', () => {
-        const annotations = [Area.AlgebraicExpression, Scope.ArabicNumerals, Scope.DecimalNumbers];
+        const annotations = [Area.AlgebraicExpression, Area.Addition, Scope.ArabicNumerals, Scope.DecimalNumbers, Scope.TwoOperands];
         expect(assess({labels: annotations}).failures).toEqual([
             expect.objectContaining({code: 'missing', ruleId: 'LD-DECIMAL-01', facet: 'base'})
         ]);
@@ -246,7 +259,7 @@ describe('universal annotation dependency enforcement', () => {
         'excludes ranges for %s without inventing a polarity exclusion or changing annotations', role => {
             const actual = Object.freeze([role, Ability.Interpretation]);
             expect(assertLabelDependencyCoverage(input({labels: actual})).checkedFacets).toEqual([]);
-            const numeric = Object.freeze([...actual, Scope.RationalNumbers, Scope.ArabicNumerals]);
+            const numeric = Object.freeze([...actual, Area.Addition, Scope.RationalNumbers, Scope.ArabicNumerals, Scope.TwoOperands]);
             const incomplete = assess({labels: numeric});
             expect(incomplete.failures.map(failure => [failure.code, failure.facet])).toEqual([
                 ['missing', 'sign'], ['missing', 'zero']
@@ -306,7 +319,7 @@ describe('universal annotation dependency enforcement', () => {
         expect(result.status).toBe('checked');
         expect(result.completenessEnforced).toBe(false);
         expect(result.checkedFacets).toEqual([]);
-        expect(result.reportOnlyFacets).toHaveLength(4);
+        expect(result.reportOnlyFacets).toHaveLength(5);
         expect(result.failures).toEqual([]);
         expect(assess({kind: 'selection', labels: [...labels, Scope.NumbersWithZero]}).failures)
             .toEqual([expect.objectContaining({code: 'contradiction'})]);
@@ -348,7 +361,7 @@ describe('strict annotation report summary', () => {
             subject('new-producer', {generatorId: 'new'}), subject('selection', {kind: 'selection', labels: [Area.Addition, Scope.IntegerNumbers]})];
         const result = summarizeLabelDependencyCoverage({dataset, subjects, selection_coverage: []});
         expect(result.counts).toMatchObject({checked: 3, samples_checked: 2, selections_checked: 1,
-            outside_policy_scope: 1, invalid_context: 1, checked_facets: 12, report_only_facets: 6});
+            outside_policy_scope: 1, invalid_context: 1, checked_facets: 12, report_only_facets: 7});
         expect(result.failures).toContainEqual(expect.objectContaining({subject: 'invalid', code: 'context'}));
         expect(result.coverage_hash).toBe(LABEL_DEPENDENCY_COVERAGE_HASH);
         expect(result.report_only_facets).toEqual(['range']);
@@ -366,7 +379,7 @@ describe('strict annotation report summary', () => {
             expect.objectContaining({subject: 'future-algebra', code: 'contradiction', ruleId: 'LD-ALGEBRA-RANGE-01', facet: 'range'}),
             expect.objectContaining({subject: 'stored-algebra', code: 'contradiction', ruleId: 'LD-ALGEBRA-RANGE-01', facet: 'range'})
         ]);
-        expect(result.counts).toMatchObject({checked: 2, outside_policy_scope: 1, failures: 2, report_only_facets: 1});
+        expect(result.counts).toMatchObject({checked: 1, outside_policy_scope: 2, failures: 2, report_only_facets: 1});
         expect(result.subjects.find(value => value.id === 'arithmetic')?.reportOnlyFacets).toEqual(['LD-NUM-01/range']);
         expect(algebra).toEqual([Area.AlgebraicExpression, Scope.RationalNumbers, Scope.NumbersSmaller10]);
     });

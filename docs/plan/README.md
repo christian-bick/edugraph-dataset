@@ -13,6 +13,11 @@ These items are not newly scheduled by the archive move.
   writing-number hierarchy and replaces the explicit operand-width list with its structural family.
   Optional-lens behavior changes follow separately; existing resolver and range guarantees are retained.
 
+- **Area-based lens entry:** the [review proposal](area-lens-entry-review.md) defines N1 numeric
+  coverage and O1/O2 operand-count coverage, audited against ontology 0.37.0. The proposed graph
+  exposes 1,237 newly deficient source selections; it is not active enforcement. Review the
+  affected quantity contracts and symbolic operand-width consequence before rollout.
+
 - **Local label dependencies:** the [dependency graph plan](label-dependency-graph.md)
   records the implemented graph, evaluator, strict annotation gate and report-only audit
   with the agreed Area allowlist. The

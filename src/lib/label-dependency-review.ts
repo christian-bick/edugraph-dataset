@@ -36,10 +36,10 @@ export function buildLabelDependencyReview(input: {
         ...graph.relations.flatMap(relation => [
             ...relation.inputs.flatMap(inputEntities), ...relation.outputs.flatMap(selectedEntities)
         ]),
-        ...activation.context.allAreasWithin,
+        ...activation.context.allAreasWithin, ...activation.context.anyAreasWithin ?? [],
         ...Object.values(facets).flatMap(selectedEntities),
         ...activation.conflicts.flatMap(conflict => conflict.labels),
-        ...activation.exclusions.flatMap(exclusion => exclusion.alternatives.flatMap(alternative =>
+        ...[...activation.exclusions, ...activation.exemptions ?? []].flatMap(exclusion => exclusion.alternatives.flatMap(alternative =>
             alternative.inputs.flatMap(inputEntities)))
     ])].sort();
     const entities = iris.map(iri => {

@@ -130,12 +130,12 @@
 </head>
 <body>
 <header>
-  <div class="eyebrow">EduGraph · Design review · 9 November 2026</div>
+  <div class="eyebrow">EduGraph · Design review · 1 December 2026</div>
   <h1>Make each label decision<br>easy to follow.</h1>
   <p class="lead">Start with the graph we have. Choose a consistent boundary for each kind of task. Then put the repeated label decisions in one place.</p>
-  <div class="callout"><strong>First reconstruction implemented · 30 November 2026</strong><p>The graph now uses ontology entities and relation nodes, with activation policy authored separately. Its behavior is preserved. The <a href="optional-label-lenses.md">optional label lenses plan</a> records the later direction of complete annotation whenever a family is present, required coverage in selected domains, and optional truthful annotations elsewhere. Optional-lens behavior remains future work.</p></div>
+  <div class="callout"><strong>Current implementation and next review · 1 December 2026</strong><p>The graph now uses ontology entities and relation nodes, with activation policy authored separately. Ontology 0.37.0 and the accepted formal-companion activation rule are adopted. The approved <a href="#area-entry-proposal">Area entries</a> are implemented; annotation and profile repairs are in progress. The <a href="optional-label-lenses.md">optional label lenses plan</a> records the later direction of complete annotation whenever a family is present, required coverage in selected domains, and optional truthful annotations elsewhere. Optional-lens behavior remains future work.</p></div>
   <div class="meta" id="graph-metadata"><span class="tag">Source-derived graph and activation policy</span><span class="tag proposed">Optional-lens behavior remains future work</span></div>
-  <nav aria-label="Review sections"><a href="#graph">1 · Current graph</a><a href="#options">2 · Policy choices</a><a href="#consolidation">3 · Determine labels once</a><a href="#evidence">Evidence and next step</a></nav>
+  <nav aria-label="Review sections"><a href="#graph">1 · Current graph</a><a href="#area-entry-proposal">2 · Area entries</a><a href="#options">Earlier policy options</a><a href="#consolidation">3 · Determine labels once</a><a href="#evidence">Evidence and next step</a></nav>
 </header>
 <main>
 <section id="graph">
@@ -155,8 +155,8 @@
   <noscript><p>The executable graph definition is linked below. Enable JavaScript to use the diagram and its rule table.</p></noscript>
   <div class="legend"><span>Required on finalized samples within scope</span><span class="advisory">Missing range remains advisory</span><span class="cycle">Requirement returns to an input selector</span></div>
   <div id="rule-detail" aria-live="polite"></div>
-  <p class="small">The pinned ontology <code>0.36.0</code> places <code>ArithmeticExpression</code> within Arithmetic and groups digit, integer, number-name, decimal and fraction notation under <code>WritingNumbers</code> in Intuitive Mathematics. <code>ArithmeticEvaluation</code> now organizes <code>IteratedOperation</code>, <code>GroupingSymbol</code> and <code>OrderOfOperations</code>; grouping and precedence retain their formal paths while gaining Arithmetic ancestry. The organizer is ineligible as a label, and its children do not inherit an organizer capability. The graph retains the <code>OperandDigitCount</code> selector and its 18 concrete width descriptors. The <a href="../history/ontology-v036-adoption.md">adoption record</a> records package provenance and verification. The activation policy is unchanged.</p>
-  <p class="small">The fresh <a href="activation-domain-review.md">coverage comparison</a> admits 3,840 selections when every Area must belong to Arithmetic or Intuitive Mathematics, and 4,332 when one such Area suffices alongside formal companions; the current three-root policy admits 4,362. Grouping and precedence now qualify, but 453 Equation selections remain outside the all-Area rule. The broader rule also admits a symbolic grouped-operand task through shared grouping ancestry. These are policy comparisons, not proof of complete optional-lens enforcement.</p>
+  <p class="small">The pinned ontology <code>0.37.0</code> restores the v0.35.0 structure. <code>ArithmeticExpression</code> remains within Arithmetic, and <code>WritingNumbers</code> retains digit, integer, number-name, decimal and fraction notation. General grouping, precedence, operand, factor and term roles retain their formal placement. <code>ArithmeticEvaluation</code> is eligible again, with <code>IteratedOperation</code> as a specialization. The <a href="../history/ontology-v037-adoption.md">adoption record</a> records package provenance and verification; the v0.36.0 release remains available as history.</p>
+  <p class="small">The accepted activation rule allows formal companions when at least one Area belongs to Arithmetic or Intuitive Mathematics. Thus <code>Addition + Equation</code> and <code>ArithmeticExpression + Operand</code> qualify; <code>Equation</code> alone and <code>AlgebraicExpression + GroupingSymbol + Operand</code> do not. The verified membership is 4,331 source selections versus 4,362 under the previous three-root gate. See the <a href="activation-domain-review.md#accepted-activation-rule-and-v0370-rollback">decision and examples</a>. Complete, precise validation whenever an optional lens is annotated remains future work; current algebra exclusions and advisory range handling are retained.</p>
   <details id="rule-table"><summary>Exact relation inputs, outputs and diagnostic selectors</summary>
     <div class="table-scroll"><table class="wide"><thead><tr><th>Rule / alternative</th><th>Inputs · every condition must hold</th><th>Required selectors · every selector must be satisfied</th></tr></thead><tbody id="rule-rows"></tbody></table></div>
     <div class="table-scroll"><table><thead><tr><th>Facet</th><th>Current selector</th></tr></thead><tbody id="facet-rows"></tbody></table></div>
@@ -171,6 +171,9 @@
   <h3>Exclusions take precedence</h3>
   <div class="table-scroll"><table><thead><tr><th>Current condition · alternatives joined by OR</th><th>Excluded selectors</th><th>Rule</th></tr></thead><tbody id="exclusion-rows"></tbody></table></div>
   <p>An exclusion suppresses the obligation and rejects labels that are supplied. Variable context alone excludes range while leaving sign and zero obligations available. Missing range is advisory, but an explicitly forbidden range label is a conflict.</p>
+  <h3>Completeness exemptions</h3>
+  <div class="table-scroll"><table><thead><tr><th>Current condition · alternatives joined by OR</th><th>Exempt selectors</th><th>Rule</th></tr></thead><tbody id="exemption-rows"></tbody></table></div>
+  <p>An exemption suppresses completeness only. Supplied labels remain allowed and unchanged; other obligations and explicit conflicts still apply.</p>
   <p class="small source-hash" id="source-hash"></p>
   </div>
   <div class="pair">
@@ -180,9 +183,37 @@
   <p class="sources">The embedded data is generated from the current source. Refresh with <code>npm run update:label-dependency-review</code>, and check drift with <code>npm run check:label-dependency-review</code>. <a href="../../src/validation/label-dependencies.ts">Entity graph</a> · <a href="../../src/validation/label-dependency-activation.ts">Activation policy</a> · <a href="../../src/lib/label-dependencies.ts">Evaluator</a> · <a href="../../src/lib/label-dependency-coverage.ts">Shared enforcement</a></p>
 </section>
 
+<section id="area-entry-proposal">
+  <div class="kicker">Accepted / Area-based entry rules</div>
+  <h2>Start coverage from the mathematical Area.</h2>
+  <p class="intro">An arithmetic task can currently pass the graph with no operand annotations. These proposed entries make the required lens explicit before any label from it is present. The live graph above is unchanged.</p>
+  <div class="callout"><strong>Implemented · source repairs in progress</strong><p>Keep the accepted outer activation boundary, existing annotation triggers, algebra exclusions and advisory range/selection settings. The relations below now extend the existing rules. No labels are inferred or appended. The <a href="area-lens-entry-review.md">entry decisions and original audit</a> records the conditions, exceptions and rollout decisions.</p></div>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Proposed Area entry rules"><table class="wide">
+    <thead><tr><th>Entry</th><th>Area precondition</th><th>Required families</th><th>Newly deficient source selections</th></tr></thead>
+    <tbody>
+      <tr><td><strong>N1</strong></td><td><code>Arithmetic</code> OR <code>NumberSense</code> OR <code>WritingNumbers</code> OR <code>ProportionSense</code></td><td><code>NumericSpace</code>, <code>NumericRange</code>, <code>NumericSign</code>, <code>NumericZero</code></td><td>5: four length-estimation tasks and one ratio-language task.</td></tr>
+      <tr><td><strong>O1</strong></td><td><code>ArithmeticOperations</code> OR <code>ArithmeticEvaluation</code></td><td><code>OperandCardinality</code></td><td>1,224 across 61 generator/view pairs.</td></tr>
+      <tr><td><strong>O2</strong></td><td><code>ArithmeticExpression</code> AND <code>Operand</code></td><td><code>OperandCardinality</code></td><td>8 grouped-subexpression selections.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Each OR branch is a separate relation node; O2 has both inputs on one AND relation. N1 adds alternatives to <code>LD-NUM-01</code>; O1/O2 add alternatives to <code>LD-OPERANDS-01</code>. All Area membership uses structural ancestry in ontology 0.37.0. Directly require all four N1 families: this evaluator does not propagate an unsatisfied requirement into another rule.</p>
+  <div class="pair">
+    <article class="example"><h3>Before → after · Fraction division</h3><div class="prompt">Calculate a quotient involving fractions.</div><p><strong>Before:</strong> 38 execution selections cover fraction/integer, fraction/fraction and integer/fraction division. They have numeric annotations but no operand count, so operand coverage never starts.</p><p><strong>Required:</strong> the Division Area activates O1. These binary tasks must supply <code>TwoOperands</code> through their owning mathematical contract.</p></article>
+    <article class="example"><h3>Before → after · Numerical estimation</h3><div class="prompt">Estimate how many unit copies span a pencil.</div><p><strong>Before:</strong> four selections have no numeric trigger.</p><p><strong>Required:</strong> Estimation belongs under NumberSense, so N1 requires kind, range, sign and zero. Existing configuration and quantity contracts must determine the actual labels.</p></article>
+  </div>
+  <h3>Keep the entry conditions narrow enough to mean what they say.</h3>
+  <ul>
+    <li>Ordering unnumbered ribbons remains outside N1. Do not activate every numeric lens for all IntuitiveMathematics or Measurement tasks.</li>
+    <li>Place value does not imply an operand expression. A bare ArithmeticExpression can be the literal <code>5</code>; O2 additionally requires an Operand claim.</li>
+    <li>Smallest, largest, dividend and divisor widths stay separate. Symbolic AlgebraicExpression contexts are exempt from width completeness; supplied widths remain allowed.</li>
+    <li>Three symbolic operation selections need a width-coverage decision before their count annotations are repaired: IntegerNumbers describes literal constants, while a variable remains unbound.</li>
+  </ul>
+  <p><strong>Audit:</strong> 1,237 unique source selections across 299 targets and 64 generator/view pairs gain missing-family findings. This is the population to review under the proposed policy, not a count of failures under the current rules. Thirty-two selections still have no numeric trigger; some are qualitative, while numerical jug-reading and shape-count tasks need separate task-condition review.</p>
+  <p class="small">The counterfactual preserves all 4,833 source selections and the 4,331 eligible contexts. No annotations, matching plans, generated images or VQA results changed. Missing range stays advisory; unbounded-number interpretation remains separate. Only after the entry rules and affected quantity contracts are reviewed should enforcement change.</p>
+</section>
 <section id="options">
   <div class="kicker">2 / Choose a consistent policy</div>
-  <h2>Use the mathematical task to set the boundary.</h2>
+  <h2>Earlier policy alternatives</h2><p class="small">Historical design exploration: the <a href="optional-label-lenses.md">accepted optional-lens decisions</a> and the <a href="#area-entry-proposal">Area-entry proposal</a> guide the implementation. The alternatives below preserve the earlier discussion.</p>
   <p class="intro">A model should be able to infer the rule from the exercise. “Range applies below Grade 6” depends on hidden provenance. “Range describes the quantities required by this calculation” gives an observable rule that can be taught with examples.</p>
   <div class="triple">
     <article class="option"><span class="label">A · Extend the current graph</span><h3>Keep global Area and facet rules</h3><p>Add obligations and explicit exceptions to today’s graph.</p><p><strong>Example</strong><br>An algebra Area switches off range. A new task distinction needs another condition.</p><p><strong>Tradeoff</strong><br>Small migration. Exceptions grow when one Area supports several different mathematical demands.</p></article>
@@ -307,10 +338,13 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
 <script id="label-dependency-data" type="application/json">
 {
   "version": 1,
-  "ontologyVersion": "0.36.0",
+  "ontologyVersion": "0.37.0",
   "graph": {
     "version": 2,
     "entities": [
+      "http://edugraph.io/edu/Arithmetic",
+      "http://edugraph.io/edu/ArithmeticEvaluation",
+      "http://edugraph.io/edu/ArithmeticExpression",
       "http://edugraph.io/edu/ArithmeticOperations",
       "http://edugraph.io/edu/BaseTenBlocks",
       "http://edugraph.io/edu/DecimalNotation",
@@ -319,6 +353,7 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       "http://edugraph.io/edu/ImproperFractions",
       "http://edugraph.io/edu/IntegerArithmetic",
       "http://edugraph.io/edu/IntegerNumbers",
+      "http://edugraph.io/edu/NumberSense",
       "http://edugraph.io/edu/Numerals",
       "http://edugraph.io/edu/NumericAbstraction",
       "http://edugraph.io/edu/NumericBase",
@@ -326,12 +361,15 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       "http://edugraph.io/edu/NumericSign",
       "http://edugraph.io/edu/NumericSpace",
       "http://edugraph.io/edu/NumericZero",
+      "http://edugraph.io/edu/Operand",
       "http://edugraph.io/edu/OperandCardinality",
       "http://edugraph.io/edu/OperandDigitCount",
       "http://edugraph.io/edu/PlaceValue",
       "http://edugraph.io/edu/ProperFractions",
+      "http://edugraph.io/edu/ProportionSense",
       "http://edugraph.io/edu/RodNumerals",
-      "http://edugraph.io/edu/ScientificExponentNotation"
+      "http://edugraph.io/edu/ScientificExponentNotation",
+      "http://edugraph.io/edu/WritingNumbers"
     ],
     "relations": [
       {
@@ -703,6 +741,167 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
             "root": "http://edugraph.io/edu/NumericBase"
           }
         ]
+      },
+      {
+        "id": "LD-NUM-01-area-1",
+        "ruleId": "LD-NUM-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/Arithmetic"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/NumericSpace"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericRange"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericSign"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericZero"
+          }
+        ]
+      },
+      {
+        "id": "LD-NUM-01-area-2",
+        "ruleId": "LD-NUM-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/NumberSense"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/NumericSpace"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericRange"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericSign"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericZero"
+          }
+        ]
+      },
+      {
+        "id": "LD-NUM-01-area-3",
+        "ruleId": "LD-NUM-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/WritingNumbers"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/NumericSpace"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericRange"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericSign"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericZero"
+          }
+        ]
+      },
+      {
+        "id": "LD-NUM-01-area-4",
+        "ruleId": "LD-NUM-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/ProportionSense"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/NumericSpace"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericRange"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericSign"
+          },
+          {
+            "root": "http://edugraph.io/edu/NumericZero"
+          }
+        ]
+      },
+      {
+        "id": "LD-OPERANDS-01-area-1",
+        "ruleId": "LD-OPERANDS-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/ArithmeticOperations"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/OperandCardinality"
+          }
+        ]
+      },
+      {
+        "id": "LD-OPERANDS-01-area-2",
+        "ruleId": "LD-OPERANDS-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/ArithmeticEvaluation"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/OperandCardinality"
+          }
+        ]
+      },
+      {
+        "id": "LD-OPERANDS-01-area-3",
+        "ruleId": "LD-OPERANDS-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/ArithmeticExpression"
+            },
+            "source": "areas"
+          },
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/Operand"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/OperandCardinality"
+          }
+        ]
       }
     ]
   },
@@ -713,6 +912,10 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
         "http://edugraph.io/edu/Arithmetic",
         "http://edugraph.io/edu/IntuitiveMathematics",
         "http://edugraph.io/edu/FormalMathematics"
+      ],
+      "anyAreasWithin": [
+        "http://edugraph.io/edu/Arithmetic",
+        "http://edugraph.io/edu/IntuitiveMathematics"
       ],
       "requireArea": true
     },
@@ -817,6 +1020,26 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
         ]
       }
     ],
+    "exemptions": [
+      {
+        "id": "LD-SYMBOLIC-WIDTH-01",
+        "alternatives": [
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              }
+            ]
+          }
+        ],
+        "facets": [
+          "operandDigits"
+        ]
+      }
+    ],
     "reportOnlyFacets": [
       "range"
     ],
@@ -905,6 +1128,26 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       ],
       "definitions": [
         "The study of numerical values and the operations and relationships used to calculate with them."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/ArithmeticEvaluation",
+      "name": "ArithmeticEvaluation",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The structured formulation and evaluation of numerical statements through the combination of values and operations."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/ArithmeticExpression",
+      "name": "ArithmeticExpression",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The form and meaning of mathematical expressions composed solely of numbers and arithmetic operations, with grouping as needed."
       ]
     },
     {
@@ -1018,6 +1261,16 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       ]
     },
     {
+      "iri": "http://edugraph.io/edu/NumberSense",
+      "name": "NumberSense",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Intuitive understanding of numbers, their magnitudes, and their relationships."
+      ]
+    },
+    {
       "iri": "http://edugraph.io/edu/NumbersWithNegatives",
       "name": "NumbersWithNegatives",
       "dimensions": [
@@ -1128,6 +1381,16 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       ]
     },
     {
+      "iri": "http://edugraph.io/edu/Operand",
+      "name": "Operand",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The explicit input role of a value or subexpression in an operation or function application, as determined by written structure and grouping."
+      ]
+    },
+    {
       "iri": "http://edugraph.io/edu/OperandCardinality",
       "name": "OperandCardinality",
       "dimensions": [
@@ -1165,6 +1428,16 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       ],
       "definitions": [
         "Fractions where the absolute value of the numerator is strictly less than the absolute value of the denominator."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/ProportionSense",
+      "name": "ProportionSense",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Understanding and reasoning about relative quantities through ratios and proportional relationships."
       ]
     },
     {
@@ -1216,9 +1489,19 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       "definitions": [
         "The role of a symbol standing for an unknown or unspecified value, or a quantity permitted to vary, within an identified mathematical context."
       ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/WritingNumbers",
+      "name": "WritingNumbers",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The knowledge and conventions involved in writing numbers using digit symbols, integer numerals, decimal notation, fraction notation, and written number names."
+      ]
     }
   ],
-  "sourceHash": "738bff1618f39476c653f894f4cdf71bdb19790f94773b1d9988b7af9a2aeb7e"
+  "sourceHash": "c587780dbe555fc78543d1dcfe570f3225934b6291dc806567dee1941c764823"
 }
 </script>
 <!-- label-dependency-review:end -->
@@ -1410,7 +1693,10 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
     addText(row, 'td', `${selectorText(selection)}${selection.check ? ' · presence only' : ''}`);
     document.getElementById('facet-rows').append(row);
   }
-  document.getElementById('activation-summary').textContent = `At least one Area must be present, and every resolved Area must belong under ${activation.context.allAreasWithin.map(name).join(', ')}. A mixed task with an Area outside these roots skips ordinary checks. Algebra exclusions still apply outside this boundary.`;
+  const requiredArea = activation.context.anyAreasWithin?.length
+    ? `At least one resolved Area must belong under ${activation.context.anyAreasWithin.map(name).join(' or ')}`
+    : 'At least one Area must be present';
+  document.getElementById('activation-summary').textContent = `${requiredArea}, and every resolved Area must belong under ${activation.context.allAreasWithin.map(name).join(', ')}. A task without that qualifying Area or with an Area outside the allowed roots skips ordinary completeness checks. Algebra exclusions still apply outside this boundary.`;
   document.getElementById('enforcement-summary').textContent = `Missing ${activation.reportOnlyFacets.map(facet => shortSelector(facets[facet])).join(', ')} annotations remain advisory. Missing annotations for ${activation.reportOnlyCompletenessKinds.join(', ')} subjects remain advisory. Other required annotation groups are enforced for finalized samples in scope. Excluded annotations are rejected even when their missing-family check would be advisory.`;
   for (const conflict of activation.conflicts) {
     const card = document.createElement('div');
@@ -1428,6 +1714,16 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
     row.append(conditions, outputs);
     addText(row, 'td', exclusion.id);
     document.getElementById('exclusion-rows').append(row);
+  }
+  for (const exemption of activation.exemptions ?? []) {
+    const row = document.createElement('tr');
+    const conditions = document.createElement('td');
+    addList(conditions, exemption.alternatives.map(alternative => alternative.inputs.map(inputDescription).join(' AND ')));
+    const outputs = document.createElement('td');
+    addList(outputs, exemption.facets.map(facet => selectorText(facets[facet])));
+    row.append(conditions, outputs);
+    addText(row, 'td', exemption.id);
+    document.getElementById('exemption-rows').append(row);
   }
   addText(document.getElementById('graph-metadata'), 'span', `Ontology ${data.ontologyVersion}`, 'tag');
   addText(document.getElementById('graph-metadata'), 'span', `${graph.entities.length} entities · ${graph.relations.length} relations`, 'tag');

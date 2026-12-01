@@ -46,12 +46,26 @@ export interface LabelDependencyGraph {
     readonly relations: readonly LabelDependencyRelation[];
 }
 
+/** Outer completeness scope; roots use structural ancestry and never add annotations. */
+export interface LabelDependencyContext {
+    readonly allAreasWithin: readonly string[];
+    /** When supplied, at least one resolved Area must be within one of these roots. */
+    readonly anyAreasWithin?: readonly string[];
+    readonly requireArea: true;
+}
+
 /** Reviewable applicability and enforcement, separate from the dependency relations. */
 export interface LabelDependencyActivation {
     readonly version: 1;
-    readonly context: {readonly allAreasWithin: readonly string[]; readonly requireArea: true};
+    readonly context: LabelDependencyContext;
     readonly conflicts: readonly {readonly id: string; readonly facet: string; readonly labels: readonly string[]}[];
     readonly exclusions: readonly {
+        readonly id: string;
+        readonly alternatives: readonly {readonly inputs: readonly DependencyRelationInput[]}[];
+        readonly facets: readonly string[];
+    }[];
+    /** Suppress completeness obligations only; supplied annotations remain allowed and unchanged. */
+    readonly exemptions?: readonly {
         readonly id: string;
         readonly alternatives: readonly {readonly inputs: readonly DependencyRelationInput[]}[];
         readonly facets: readonly string[];
@@ -63,7 +77,7 @@ export interface LabelDependencyActivation {
 /** Compiled evaluator contract, retained for low-level tests and existing evaluator callers. */
 export interface CompiledLabelDependencyGraph {
     readonly version: 1;
-    readonly context: {readonly allAreasWithin: readonly string[]; readonly requireArea: true};
+    readonly context: LabelDependencyContext;
     readonly facets: Readonly<Record<string, DependencyFacet>>;
     readonly rules: readonly {
         readonly id: string;
@@ -78,6 +92,12 @@ export interface CompiledLabelDependencyGraph {
     }[];
     /** These families are unassessed and forbidden in the selected Area context, even outside completeness scope. */
     readonly exclusions?: readonly {
+        readonly id: string;
+        readonly when: DependencyTrigger;
+        readonly facets: readonly string[];
+    }[];
+    /** These families are exempt from completeness, without prohibiting supplied claims. */
+    readonly exemptions?: readonly {
         readonly id: string;
         readonly when: DependencyTrigger;
         readonly facets: readonly string[];

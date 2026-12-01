@@ -42,8 +42,13 @@ equivalence, content, regression, and maintenance work.
   plan. The first stage reconstructs the current graph and activation policy with equivalent
   behavior; the later lens policy supersedes the review's domain-prohibition proposals.
 
+- [Area-based lens entry review](plan/area-lens-entry-review.md) — proposed numeric and operand
+  entry conditions, concrete before/after examples, and counterfactual coverage impact before enforcement.
+
 ## Completed plans and verification records
 
+- [Ontology v0.37 adoption](history/ontology-v037-adoption.md) — forward rollback of v0.36's
+  arithmetic-evaluation structure, retaining v0.35 placements, with formal-companion activation.
 - [Ontology v0.36 adoption](history/ontology-v036-adoption.md) — arithmetic-evaluation organization,
   preserved matching and annotations, and the refreshed activation comparison.
 - [Ontology v0.35 adoption](history/ontology-v035-adoption.md) — arithmetic-expression membership

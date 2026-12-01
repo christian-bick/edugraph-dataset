@@ -21,6 +21,9 @@ const assessment = (labels: readonly string[], facet: string) => core(labels).as
 
 describe('ontology entity and relation authoring', () => {
     it('preserves the frozen v1 contract across complete numeric combinations and mixed Area contexts', () => {
+        const reconstructed = createLabelDependencyEvaluator({...labelDependencies,
+            relations: labelDependencies.relations.filter(relation => !relation.id.includes('-area-'))}, bundledContext,
+            {...labelDependencyActivation, exemptions: []});
         const previous = createLabelDependencyEvaluator(JSON.parse(readFileSync(
             new URL('./fixtures/label-dependency-contract.v1.json', import.meta.url), 'utf8')));
         const candidates = [Scope.IntegerNumbers, Scope.FractionNumbers, Scope.DecimalNumbers, Scope.ArabicNumerals,
@@ -31,13 +34,13 @@ describe('ontology entity and relation authoring', () => {
             [Area.EquationSolving, Area.Addition]];
         for (let mask = 0; mask < 2 ** candidates.length; mask++) {
             const labels = candidates.filter((_, index) => mask & (1 << index));
-            for (const areas of contexts) expect(evaluator.evaluate([...areas, ...labels]))
+            for (const areas of contexts) expect(reconstructed.evaluate([...areas, ...labels]))
                 .toEqual(previous.evaluate([...areas, ...labels]));
         }
     });
 
-    it('keeps six diagnostic rules while using ontology entities and 15 flat alternatives', () => {
-        expect(labelDependencies.relations).toHaveLength(15);
+    it('keeps six diagnostic rules while using ontology entities and 22 flat alternatives', () => {
+        expect(labelDependencies.relations).toHaveLength(22);
         expect(graph().rules).toHaveLength(6);
         expect(labelDependencies.entities.every(iri => bundledContext.lookupDescriptor(iri))).toBe(true);
         expect(labelDependencies.relations.filter(relation => relation.ruleId === 'LD-OPERANDS-02'))
@@ -171,8 +174,55 @@ describe('ontology entity and relation authoring', () => {
 });
 
 describe('label dependency context gate', () => {
-    it.each([Area.Addition, Area.NumericOrder, Area.Equation])('admits descendants of each allowed root: %s', area => {
+    it.each([Area.Addition, Area.NumericOrder, Area.DecimalNotation, Area.ArithmeticExpression])('admits arithmetic/intuitive descendants including shared formal ancestry: %s', area => {
         expect(evaluator.evaluate([area]).context.status).toBe('eligible');
+    });
+
+    it.each([Area.Equation, Area.Inequality, Area.SignNotation, Area.AlgebraicExpression])(
+        'leaves pure Formal context %s outside coverage even with numeric annotations', area => {
+            const result = evaluator.evaluate([area, Scope.IntegerNumbers]);
+            expect(result.context).toEqual({status: 'outside_policy_scope', areas: [area], outsideAreas: []});
+            expect(result.errors).toEqual([]);
+            expect(result.triggers).toEqual([]);
+            expect(result.assessments).toEqual([]);
+        });
+
+    it('uses the authoritative Area context for the required arithmetic/intuitive witness', () => {
+        const labels = [Area.Equation, Scope.IntegerNumbers];
+        const original = [...labels];
+        const result = evaluator.evaluate(labels, [Area.Addition]);
+        expect(result.context).toEqual({status: 'eligible', areas: [Area.Addition, Area.Equation], outsideAreas: []});
+        expect(result.assessments.find(item => item.facet === 'numberKind')?.status).toBe('satisfied');
+        expect(labels).toEqual(original);
+    });
+
+    it('retains algebra prohibitions outside the new completeness gate', () => {
+        const result = evaluator.evaluate([Area.AlgebraicExpression, Scope.IntegerNumbers,
+            Scope.NumbersSmaller100, Scope.NumbersWithZero]);
+        expect(result.context.status).toBe('outside_policy_scope');
+        expect(result.assessments).toEqual([]);
+        expect(result.conflicts.map(item => [item.ruleId, item.facet])).toEqual([
+            ['LD-ALGEBRA-POLARITY-01', 'zero'], ['LD-ALGEBRA-RANGE-01', 'range']
+        ]);
+    });
+
+    it('preserves low-level all-Area-only contracts when the additional witness is omitted', () => {
+        const value = graph();
+        delete (value.context as any).anyAreasWithin;
+        const legacy = createLabelDependencyEvaluator(value);
+        expect(legacy.evaluate([Area.Equation, Scope.IntegerNumbers]).context.status).toBe('eligible');
+        expect(legacy.policyHash).not.toBe(evaluator.policyHash);
+    });
+
+    it('normalizes witness roots and binds their meaning to policy identity', () => {
+        const value = graph();
+        (value.context as any).anyAreasWithin = [Area.IntuitiveMathematics, Area.Arithmetic, Area.Arithmetic];
+        expect(createLabelDependencyEvaluator(value).policyHash).toBe(evaluator.policyHash);
+        (value.context as any).anyAreasWithin = [Area.FormalMathematics];
+        const formal = createLabelDependencyEvaluator(value);
+        expect(formal.policyHash).not.toBe(evaluator.policyHash);
+        expect(formal.evaluate([Area.Equation]).context.status).toBe('eligible');
+        expect(formal.evaluate([Area.Addition]).context.status).toBe('outside_policy_scope');
     });
 
     it('uses every resolved Area and accepts the intended algebraic-expression arithmetic context', () => {
@@ -207,11 +257,13 @@ describe('label dependency context gate', () => {
         expect(labels).toEqual([Area.Addition, Scope.IntegerNumbers]);
     });
 
-    it('does not infer numeric, operand, frame or explanation obligations merely from allowed Areas', () => {
-        const result = evaluator.evaluate([Area.Equation, Ability.TextualArticulation]);
+    it('requires numeric and operand families from addition without inventing frame or explanation obligations', () => {
+        const result = evaluator.evaluate([Area.Addition, Area.Equation, Ability.TextualArticulation]);
         expect(result.context.status).toBe('eligible');
-        expect(result.assessments).toEqual([]);
-        expect(result.triggers.every(trigger => trigger.status === 'absent')).toBe(true);
+        expect(result.assessments.map(item => item.facet)).toEqual(['numberKind', 'range', 'sign', 'zero', 'operandCount']);
+        expect(result.assessments.every(item => item.status === 'missing')).toBe(true);
+        expect(result.triggers.filter(trigger => trigger.status === 'present').map(trigger => trigger.ruleId))
+            .toEqual(['LD-NUM-01', 'LD-OPERANDS-01']);
     });
 });
 
@@ -221,9 +273,9 @@ describe('annotation dependency assessment', () => {
         const before = [...labels];
         const result = core(labels);
         expect(result.triggers.find(trigger => trigger.ruleId === 'LD-NUM-01')).toEqual({
-            ruleId: 'LD-NUM-01', status: 'present', labels: [Scope.IntegerNumbers]
+            ruleId: 'LD-NUM-01', status: 'present', labels: [Area.Addition, Scope.IntegerNumbers]
         });
-        expect(result.assessments).toHaveLength(4);
+        expect(result.assessments).toHaveLength(5);
         expect(assessment(labels, 'zero')).toEqual({ruleId: 'LD-NUM-01', facet: 'zero', status: 'missing', labels: [],
             reason: 'No label from the required annotation family is present.'});
         expect(assessment(labels, 'numberKind').status).toBe('satisfied');
@@ -441,7 +493,7 @@ describe('algebra annotation cutoff', () => {
     it('uses the full authoritative Area context and preserves other numeric facets', () => {
         const result = evaluator.evaluate([Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands], [Area.AlgebraicExpression]);
         expect(result.assessments.map(item => item.facet).sort())
-            .toEqual(['numberKind', 'operandCount', 'operandDigits']);
+            .toEqual(['numberKind', 'operandCount']);
         const forbidden = evaluator.evaluate([Area.Addition, Scope.NumbersWithoutZero], [Area.EquationSolving]);
         expect(forbidden.context.status).toBe('outside_policy_scope');
         expect(forbidden.conflicts).toEqual([expect.objectContaining({ruleId: 'LD-ALGEBRA-POLARITY-01', facet: 'zero'})]);
@@ -473,7 +525,7 @@ describe('algebra annotation cutoff', () => {
         const value = graph();
         (value as any).exclusions = value.exclusions!.filter(rule => rule.id !== 'LD-ALGEBRA-RANGE-01');
         const withoutRangeExclusion = createLabelDependencyEvaluator(value);
-        const result = withoutRangeExclusion.evaluate([Area.AlgebraicExpression, Scope.IntegerNumbers,
+        const result = withoutRangeExclusion.evaluate([Area.AlgebraicExpression, Area.Addition, Scope.IntegerNumbers,
             Scope.NumbersSmaller100, Scope.NumbersWithoutZero]);
         expect(result.assessments.find(item => item.facet === 'range')?.status).toBe('satisfied');
         expect(result.assessments.some(item => item.facet === 'sign' || item.facet === 'zero')).toBe(false);
@@ -493,7 +545,7 @@ describe('algebra annotation cutoff', () => {
         (value as any).exclusions = [];
         const withoutExclusions = createLabelDependencyEvaluator(value);
         expect(withoutExclusions.policyHash).not.toBe(evaluator.policyHash);
-        expect(withoutExclusions.evaluate([Area.AlgebraicExpression, Scope.IntegerNumbers])
+        expect(withoutExclusions.evaluate([Area.AlgebraicExpression, Area.Addition, Scope.IntegerNumbers])
             .assessments.some(item => item.facet === 'zero')).toBe(true);
     });
 });
@@ -546,7 +598,8 @@ describe('conditional notation dependencies', () => {
         expect(result.context.status).toBe('eligible');
         expect(result.triggers.find(item => item.ruleId === 'LD-POSITIONAL-01'))
             .toEqual({ruleId: 'LD-POSITIONAL-01', status: 'present', labels: [area]});
-        expect(result.assessments).toEqual([expect.objectContaining({facet: 'base', status: 'missing'})]);
+        expect(result.assessments.filter(item => item.facet === 'base'))
+            .toEqual([expect.objectContaining({facet: 'base', status: 'missing'})]);
         expect(baseAssessments([Area.NumericOrder], [area]))
             .toEqual([expect.objectContaining({ruleId: 'LD-POSITIONAL-01', status: 'missing'})]);
     });
@@ -692,7 +745,7 @@ describe('integer-only operand-digit qualification', () => {
         expect(result.assessments.find(item => item.facet === 'operandCount')!.status).toBe('satisfied');
         expect(digitAssessment([Area.Addition, Scope.IntegerNumbers])).toBeUndefined();
         expect(digitAssessment([Area.AlgebraicExpression, Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands]))
-            .toMatchObject({status: 'missing'});
+            .toBeUndefined();
         expect(digitAssessment([Area.EquationSolving, Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands])).toBeUndefined();
     });
 
@@ -756,6 +809,11 @@ describe('graph integrity', () => {
         ['unknown graph fields', (value: any) => {value.other = true;}],
         ['missing context', (value: any) => {delete value.context;}],
         ['empty roots', (value: any) => {value.context.allAreasWithin = [];}],
+        ['empty witness roots', (value: any) => {value.context.anyAreasWithin = [];}],
+        ['null witness roots', (value: any) => {value.context.anyAreasWithin = null;}],
+        ['non-array witness roots', (value: any) => {value.context.anyAreasWithin = Area.Arithmetic;}],
+        ['unknown witness root', (value: any) => {value.context.anyAreasWithin = ['unknown'];}],
+        ['non-Area witness root', (value: any) => {value.context.anyAreasWithin = [Scope.NumericSpace];}],
         ['requireArea false', (value: any) => {value.context.requireArea = false;}],
         ['unknown context fields', (value: any) => {value.context.primary = true;}],
         ['unknown roots', (value: any) => {value.context.allAreasWithin = ['unknown'];}],

@@ -194,8 +194,12 @@ when the correct addition requires content review. Absence of a label never prov
 
 The strict annotation gate rejects non-range omissions and conflicts in every eligible
 finalized annotation set. It uses the complete resolved Area conjunction: at least one Area
-must be present, and every involved Area must be a structural descendant of Arithmetic,
-Intuitive Mathematics, or Formal Mathematics. Admitted-selection omissions remain advisory
+must be structurally within Arithmetic or Intuitive Mathematics, and every involved Area must
+be structurally within Arithmetic, Intuitive Mathematics, or Formal Mathematics. The activation
+declaration expresses these conditions through `anyAreasWithin` and `allAreasWithin`; shared
+formal ancestry does not disqualify an Area with an arithmetic/intuitive path. Purely formal
+contexts remain outside mandatory completeness, even when numeric Scope labels are supplied.
+Admitted-selection omissions remain advisory
 in static reports; strict completeness applies to actual artifact annotations. Selection conflicts
 and invalid contexts still fail. Targets remain partial requests, and matching never evaluates a payload.
 Missing-range findings remain report-only; contextual range exclusions produce conflicts.

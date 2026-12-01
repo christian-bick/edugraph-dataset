@@ -8,14 +8,17 @@ import {CompatibilityContractError} from './compatibility.ts';
 import {LabelDependencyCoverageError} from './label-dependency-coverage.ts';
 import {InferredLabelContractError} from './inferred-labels.ts';
 
+const fixtureLabels = [Area.Addition, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives,
+    Scope.NumbersWithoutZero, Scope.TwoOperands, Scope.SingleDigitLargestOperand];
+
 function fixture(targets: readonly {id: string; labels: string[]}[],
     generate: () => {data: {value: number}}) {
     const generator = {
         type: 'arithmetic', schema: {}, generate
     } as GeneratorCatalogEntry['generator'];
-    const entry = {generatorId: 'demo', generator, schema: {}, generalLabels: [Area.Addition], labels: [Area.Addition],
+    const entry = {generatorId: 'demo', generator, schema: {}, generalLabels: fixtureLabels, labels: fixtureLabels,
         module: {id: 'demo', relativePath: 'demo', absolutePath: '', category: null},
-        problemType: 'ArithmeticPairProblem', spec: {generatorId: 'demo', generalLabels: [Area.Addition]}} as GeneratorCatalogEntry;
+        problemType: 'ArithmeticPairProblem', spec: {generatorId: 'demo', generalLabels: fixtureLabels}} as GeneratorCatalogEntry;
     const view = {viewId: 'demo-view', generalLabels: [Ability.ProcedureExecution], schema: {},
         module: {id: 'demo-view', relativePath: 'demo-view', absolutePath: '', category: null},
         supportedLabels: [Ability.ProcedureExecution], problemType: 'ArithmeticPairProblem',
@@ -82,6 +85,17 @@ describe('module sample orchestration', () => {
         expect(generate).toHaveBeenCalledTimes(1);
     });
 
+    it('rejects an arithmetic producer with no numeric or operand annotations before retrying', () => {
+        const generate = vi.fn(() => ({data: {value: 1}}));
+        const base = fixture([], generate);
+        const entry = {...base.entry, generalLabels: [Area.Addition], labels: [Area.Addition],
+            spec: {generatorId: 'demo', generalLabels: [Area.Addition]}};
+        const tuples = matchTargets([{id: 'missing-all', labels: [Area.Addition]}], [entry], [base.view]).tuples;
+        expect(() => generateModuleSamples(entry, new Map([[base.view.viewId, base.view]]), tuples,
+            'train', new Map(), new Map())).toThrow('LD-OPERANDS-01/operandCount');
+        expect(generate).toHaveBeenCalledOnce();
+    });
+
     it('rejects stale matched capabilities before invoking generation', () => {
         const generate = vi.fn(() => ({data: {value: 1}}));
         const {entry, run} = fixture([{id: 'question', labels: [Area.Addition]}], generate);
@@ -110,7 +124,7 @@ describe('module sample orchestration', () => {
             const samples = run();
             expect(samples).toHaveLength(2);
             expect(samples[0].associatedTargetIds.has('second')).toBe(true);
-            expect(samples[0].problem.labels).toEqual([Area.Addition, Ability.ProcedureExecution].sort());
+            expect(samples[0].problem.labels).toEqual([...fixtureLabels, Ability.ProcedureExecution].sort());
             expect(samples[0].associatedSelections.get('second')?.planHash)
                 .toBe(samples[0].associatedPlans.get('second')?.hash);
             expect(samples[1].replay.sampleKey).toBe(samples[0].sampleKey);

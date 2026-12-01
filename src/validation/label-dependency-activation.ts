@@ -11,6 +11,7 @@ export const labelDependencyActivation = {
     version: 1,
     context: {
         allAreasWithin: [Area.Arithmetic, Area.IntuitiveMathematics, Area.FormalMathematics],
+        anyAreasWithin: [Area.Arithmetic, Area.IntuitiveMathematics],
         requireArea: true
     },
     conflicts: [
@@ -23,6 +24,11 @@ export const labelDependencyActivation = {
         {id: 'LD-ALGEBRA-POLARITY-01', alternatives: algebraAlternatives, facets: ['sign', 'zero']},
         {id: 'LD-ALGEBRA-RANGE-01', alternatives: [...algebraAlternatives,
             {inputs: [{selection: {root: Area.Variable}, source: 'areas'}]}], facets: ['range']}
+    ],
+    exemptions: [
+        {id: 'LD-SYMBOLIC-WIDTH-01', alternatives: [
+            {inputs: [{selection: {root: Area.AlgebraicExpression}, source: 'areas'}]}
+        ], facets: ['operandDigits']}
     ],
     reportOnlyFacets: ['range'],
     // Static selection omissions are advisory; finalized samples enforce completeness.

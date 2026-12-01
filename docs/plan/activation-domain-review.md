@@ -1,10 +1,9 @@
 # Activation-domain review after the letter-equation repair
 
-Status: the letter-equation repair is implemented and ontology 0.36.0 is adopted. The original
-review and projections below are historical checkpoints; the current comparison and remaining
-examples are in the final section. Neither candidate activation rule is adopted. In particular,
-the earlier suggestion to add ArithmeticEvaluation as a label is superseded: it now organizes
-constituent Areas and is ineligible for direct annotation.
+Status: Rule B (arithmetic/intuitive anchor with formal companions) is accepted. Ontology v0.37.0
+restores v0.35.0 structure while retaining v0.36.0 history. Earlier reviews and projections below
+are historical checkpoints; the accepted rule and rollback are recorded in the final section.
+The proposed Operand/Factor/Term parent links are declined.
 
 This follows the [Equation annotation audit](equation-annotation-audit.md) and informs the
 [optional-lens plan](optional-label-lenses.md). Counts use the 4,833 source selections at
@@ -215,3 +214,44 @@ including labels and plan/variant hashes. The entire production audit changes on
 provenance and its derived policy hash. The current policy's findings and single source range
 advisory remain identical. Reproduction evidence is in `temp/activation-policy-v0.36-review/`.
 Stored samples retain their historical generation provenance; regeneration and VQA remain pending.
+
+## Focused expression-part follow-up
+
+The [Operand, Factor and Term review](expression-part-domain-review.md) supports adding these three
+shared role families to ArithmeticEvaluation while retaining their general expression membership.
+Their current numeric annotations are evidenced; no annotation repair is indicated. The proposal
+would recover all 23 numerical role selections under A, bringing its coverage to 3,863 and leaving
+499 exclusions, including 453 Equation selections. B would reach 4,335 by also admitting three
+symbolic role selections. The review documents all 15 Areas whose ancestry would change, including
+specialization descendants. These are projections only; ontology 0.36 and activation remain unchanged.
+
+## Accepted activation rule and v0.37.0 rollback
+
+The user chose application activation with formal companions rather than further broadening the
+ontology. v0.37.0 reverses v0.36.0's restructuring: GroupingSymbol and OrderOfOperations retain only
+their general ExpressionStructure parent; IteratedOperation again specializes ArithmeticEvaluation;
+ArithmeticEvaluation regains eligibility. The v0.35.0 ArithmeticExpression and five-topic
+WritingNumbers placements remain. Published v0.36.0 artifacts remain available.
+
+The dataset coverage gate now requires both:
+
+1. At least one resolved Area structurally within Arithmetic or IntuitiveMathematics.
+2. Every resolved Area structurally within Arithmetic, IntuitiveMathematics or FormalMathematics.
+
+`anyAreasWithin` declares the first condition alongside `allAreasWithin`. Shared ancestry qualifies;
+no label is inferred or added. The graph's obligations, conflicts, algebra exclusions and advisory
+range/selection settings remain unchanged. Complete-when-annotated optional-lens enforcement is
+still subsequent work.
+
+Examples: Addition + Equation and ArithmeticExpression + Operand qualify. Equation alone does not.
+AlgebraicExpression + GroupingSymbol + Operand loses the arithmetic anchor introduced in v0.36.0
+and does not qualify. AlgebraicExpression paired with Addition, Multiplication or Division still
+qualifies through the operation Area; existing algebra exclusions continue to apply.
+
+The verified v0.35-equivalent membership is 4,331 of 4,833 source selections, compared with 4,362
+under the former all-three-roots gate. The 31 newly optional selections comprise 18 inequality,
+six sign-notation, five symbolic-expression and two variable selections. This is a coverage-policy
+change, not an annotation repair. The [v0.37.0 adoption record](../history/ontology-v037-adoption.md)
+verifies the released package, source identities and audit effects. Exactly 31 source selections
+and 42 historical stored samples leave completeness scope; all retained eligible evaluations and
+all target/selection/plan/variant identities are unchanged.

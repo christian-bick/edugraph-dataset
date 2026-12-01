@@ -120,7 +120,8 @@ describe('deterministic annotation reports', () => {
     });
     it('reports conflicts independently of missing groups', () => {
         const labels = [Area.Addition, Scope.IntegerNumbers, Scope.ArabicNumerals, Scope.Base10,
-            Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.NumbersWithZero, Scope.NumbersSmaller10];
+            Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.NumbersWithZero, Scope.NumbersSmaller10,
+            Scope.TwoOperands, Scope.SingleDigitLargestOperand];
         const report = build([{...subject('conflict'), labels}]);
         expect(report.summary).toMatchObject({conflicts: 1, assessments: {missing: 0}, samples_with_missing_dependencies: 0});
         expect(report.findings).toEqual([]);
@@ -149,10 +150,8 @@ describe('deterministic annotation reports', () => {
         const originalAnnotations = subjects.map(value => [...value.labels]);
         const report = build(subjects);
         const symbolic = report.subjects.find(value => value.id === 'symbolic')!;
-        expect(symbolic.evaluation.context.status).toBe('eligible');
-        expect(symbolic.evaluation.assessments).toEqual([
-            expect.objectContaining({ruleId: 'LD-NUM-01', facet: 'numberKind', status: 'satisfied'})
-        ]);
+        expect(symbolic.evaluation.context.status).toBe('outside_policy_scope');
+        expect(symbolic.evaluation.assessments).toEqual([]);
         expect(symbolic.evaluation.conflicts).toEqual([]);
         expect(report.findings.map(finding => finding.facet).sort()).toEqual(['range', 'sign', 'zero']);
         expect(report.findings.every(finding => finding.subjects.length === 1 && finding.subjects[0] === 'numeric')).toBe(true);
@@ -167,12 +166,12 @@ describe('deterministic annotation reports', () => {
             {...subject('symbolic'), labels: [Area.AlgebraicExpression, Scope.IntegerNumbers, Scope.NumbersSmaller20]},
             {...subject('bound-equation'), labels: [Area.EquationSolving, Area.Addition, Scope.RationalNumbers, Scope.NumbersSmaller20]},
             {...subject('arithmetic'), labels: [Area.Addition, Scope.IntegerNumbers,
-                Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]}
+                Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands, Scope.SingleDigitLargestOperand]}
         ];
         const original = JSON.stringify(subjects);
         const report = build(subjects);
         expect(report.summary).toMatchObject({samples: 3, conflicts: 2,
-            contexts: {eligible: 2, outside_policy_scope: 1, invalid_context: 0},
+            contexts: {eligible: 1, outside_policy_scope: 2, invalid_context: 0},
             assessments: {missing: 1}, samples_with_missing_dependencies: 0});
         expect(report.findings).toEqual([
             expect.objectContaining({ruleId: 'LD-NUM-01', facet: 'range', subjects: ['arithmetic']})
@@ -203,7 +202,7 @@ describe('deterministic annotation reports', () => {
             const original = JSON.stringify([actual, ranged]);
             const report = build([actual, ranged]);
             expect(report.summary).toMatchObject({selections: 1, samples: 1, conflicts: 1,
-                assessments: {missing: 0}, contexts: {eligible: 2, outside_policy_scope: 0}});
+                assessments: {missing: 0}, contexts: {eligible: 0, outside_policy_scope: 2}});
             expect(report.findings).toEqual([]);
             const actualResult = report.subjects.find(value => value.id === actual.id)!;
             expect(actualResult.labels).toEqual([...actual.labels].sort());
@@ -211,9 +210,7 @@ describe('deterministic annotation reports', () => {
             expect(actualResult.evaluation.conflicts).toEqual([]);
             const rangedResult = report.subjects.find(value => value.id === ranged.id)!;
             expect(rangedResult.labels).toEqual([...ranged.labels].sort());
-            expect(rangedResult.evaluation.assessments.map(value => [value.facet, value.status])).toEqual([
-                ['numberKind', 'satisfied'], ['sign', 'satisfied'], ['zero', 'satisfied']
-            ]);
+            expect(rangedResult.evaluation.assessments).toEqual([]);
             expect(rangedResult.evaluation.conflicts).toEqual([
                 expect.objectContaining({ruleId: 'LD-ALGEBRA-RANGE-01', facet: 'range', labels: [Scope.NumbersSmaller10]})
             ]);
