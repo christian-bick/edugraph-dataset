@@ -102,6 +102,27 @@ qualifies because the missing operand is 10; `34 + 20` and `10 + [] = 21` do not
 A divisible result, a zero digit or a derived place-value component does not establish this
 operand claim. Keep any narrower native operand pool separate from the semantic condition.
 
+Operand counts describe primitive operand occurrences in the principal required expression.
+For example, `a + b * c` has three operands and `a * (b + c)` also has three. A power
+`a^n` has two operands, including its exponent. A fraction used as one quantity in a
+quotient or product is one operand; its numerator and denominator are not additional
+operands of that outer expression. Do not count results or repeated solution workings.
+When the task independently assesses several expressions, annotate their distinct counts:
+a distributive comparison can require both three and four operands.
+
+Use the most precise available eligible count. Under ontology 0.37.0, two, three and four
+have exact leaves. Five or six require the eligible `OperandCardinality` family label;
+that vocabulary limit does not permit the family label for a known count of three.
+
+Width annotations describe their named operand role in those expressions, excluding results
+and incidental proposed answers. Smallest, largest, dividend and divisor widths are separate
+claims; one does not assert completeness of the others. If count or width varies within the
+supported mathematics, select a feasible profile before generation and prove that every draw
+matches it. An unconditioned domain helper may support partition proofs; production generation
+must require its complete selected profile. See [IMPL-G2](implementation-generator.md#impl-g2--validate-configuration-strictly),
+[IMPL-G3](implementation-generator.md#impl-g3--ontology-labels-are-resolved-outside-the-generator),
+and the [Area-entry implementation record](plan/area-lens-entry-review.md).
+
 Generator specs contain no `Ability` labels. Abilities depend on the final observable task,
 so they are exclusively owned by views ([SPEC-V5](spec-view.md#spec-v5--abilities-are-exclusively-view-owned)).
 When an apparent Ability choice changes operands, unknowns, wording, hints, or requested
@@ -122,5 +143,6 @@ assertions of the declared contract, with tests that every admitted variant sati
 - [ ] **SPEC-G1** — `spec`, `GeneratorSchema` and `Config` are all exported, with `Config` extracted from the schema.
 - [ ] **SPEC-G2** — every schema parameter is a mathematical property; no `isReverse`, `layoutStyle`, `themeColor`, `useColor`, `showTenFrame`, or comparable presentation flag.
 - [ ] **SPEC-G3** — declared Area/Scope labels are the most specific true claims about the math produced; a binary `MultiplesOf10` claim holds for both primary operands, including a necessary unknown operand.
+- [ ] **SPEC-G3** — counts use primitive operands of required expressions; widths use their named roles; varying claims are selected before generation and proven for every supported profile.
 - [ ] **SPEC-G3** — neither `generalLabels` nor any generator schema parameter contains an Ability.
 - [ ] All general rules in [spec-general.md](spec-general.md#audit) pass.

@@ -204,6 +204,14 @@ in static reports; strict completeness applies to actual artifact annotations. S
 and invalid contexts still fail. Targets remain partial requests, and matching never evaluates a payload.
 Missing-range findings remain report-only; contextual range exclusions produce conflicts.
 
+The graph also enters from Areas when an entire lens is absent. Within that outer gate,
+`Arithmetic`, `NumberSense`, `WritingNumbers` or `ProportionSense` ancestry directly requires
+number kind, range, sign and zero. `ArithmeticOperations` or `ArithmeticEvaluation` ancestry
+requires operand count; so does the conjunction of `ArithmeticExpression` and `Operand`.
+These are alternatives of the existing numeric and operand rules, not synthetic annotations.
+The [entry review](plan/area-lens-entry-review.md) records the exact relations and rollout evidence.
+The evaluator reads one annotation snapshot; a missing requirement does not cascade into another rule.
+
 Generic sign/zero classification has a contextual algebra cutoff. If any resolved Area is
 structurally within `AlgebraicExpression`, or within `Algebra` without also being within
 `Arithmetic`, the `NumericSign` and `NumericZero` families are neither assessed for completeness
@@ -249,6 +257,11 @@ remove annotations or affect other facets. The remaining family must still be no
 Missing number-kind annotations remain findings under the numeric rule. Operand-count
 requirements remain independent of this qualification, and the global all-Area allowlist
 still applies to the complete annotation context.
+
+`LD-SYMBOLIC-WIDTH-01` suppresses operand-width completeness when a resolved Area is within
+`AlgebraicExpression`. Integer constants do not establish widths for symbolic operands.
+This separate `exemptions` policy leaves operand-count obligations and supplied width labels
+intact. It does not create an annotation prohibition or relax other applicable conflicts.
 
 The digit facet selects eligible structural members of `OperandDigitCount`, including actual
 single/multiple-digit role descriptors and their exact-width specializations. In ontology

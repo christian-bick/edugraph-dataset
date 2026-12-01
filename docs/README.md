@@ -42,8 +42,9 @@ equivalence, content, regression, and maintenance work.
   plan. The first stage reconstructs the current graph and activation policy with equivalent
   behavior; the later lens policy supersedes the review's domain-prohibition proposals.
 
-- [Area-based lens entry review](plan/area-lens-entry-review.md) — proposed numeric and operand
-  entry conditions, concrete before/after examples, and counterfactual coverage impact before enforcement.
+- [Area-based lens entry review](plan/area-lens-entry-review.md) — implemented numeric and operand
+  entries, symbolic-width exemption, before/after profile repairs and source verification.
+  Regenerated dataset acceptance remains pending.
 
 ## Completed plans and verification records
 

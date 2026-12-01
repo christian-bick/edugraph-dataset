@@ -1,6 +1,6 @@
 # Area-based entry rules for mandatory lens coverage
 
-Date: 2026-12-01. Status: **entry rules implemented; annotation/profile repairs and acceptance audit in progress**.
+Date: 2026-12-01. Status: **entry rules and profile repairs implemented; source audit passed; regenerated dataset acceptance pending**.
 Ontology: pinned `0.37.0`. This follows the [optional-lens decisions](optional-label-lenses.md)
 and the [accepted outer activation boundary](activation-domain-review.md#accepted-activation-rule-and-v0370-rollback).
 The user approved defining explicit Area entries before implementing optional-lens enforcement.
@@ -43,12 +43,13 @@ resolved annotation containing the count is evaluated afresh.
 - Missing range and static-selection completeness remain advisory. NumberSense includes
   unbounded intervals; this proposal does not claim that every future descendant admits a finite
   range label. Quantity semantics and the known representation gap remain separate work.
-- The current `LD-OPERANDS-02` width rule remains unchanged for this review. Smallest, largest,
-  dividend and divisor widths remain separate roles; an annotated role does not activate all others.
+- `LD-OPERANDS-02` retains its role-specific obligations. The implementation adds the symbolic
+  completeness exemption described below. Smallest, largest, dividend and divisor widths remain
+  separate roles; an annotated role does not activate all others.
 
 ## Before and after examples
 
-| Task | Current graph | Proposed entry |
+| Task | Before entry rules (historical) | Accepted entry |
 | --- | --- | --- |
 | Estimate how many unit copies span a pencil | Four source selections contain no numeric trigger. | N1 activates through Estimation's NumberSense ancestry and requires kind, range, sign and zero. The owning configuration must establish the correct labels. |
 | Explain a numerical ratio using “for every” | One ratio-language selection has no numeric trigger. | N1 activates through RatioInterpretation's ProportionSense ancestry. The actual quantities determine its numeric profile. |
@@ -83,7 +84,7 @@ The five N1 selections each lack all four families: 20 new missing assessments. 
 1,232 missing-count assessments. These populations do not overlap; target populations can overlap.
 The original single source range advisory remains, giving six missing-range selections overall.
 No new width finding is inferred by cascading through missing count. The 1,237 selections are a
-review/repair population under the proposed policy, not failures of the currently enforced contract.
+historical repair population identified before these entries became active, not the current source findings.
 
 Of the 37 source selections with no numeric trigger, N1 catches five and leaves 32. Do not call
 all 32 nonnumeric. A calibrated liquid-jug task and two shape-count construction selections are
@@ -100,7 +101,7 @@ reproduction scripts. The source snapshot is
 Historical stored rows are also analyzed separately; they are the local October 30 snapshot and
 are not evidence of regenerated v0.37 dataset acceptance.
 
-## Decisions needed before enforcement
+## Decisions at the original review checkpoint
 
 1. **Approve or refine N1/O1/O2 as coverage obligations.** Adopt them as alternatives in the
    existing graph, not as synthetic labels or an inference engine. Targets remain partial requests.
@@ -123,9 +124,9 @@ are not evidence of regenerated v0.37 dataset acceptance.
    proposed. Only after source repairs and checks should strict enforcement and generated-dataset
    acceptance change. Optional supplied-lens validity remains its own implementation step.
 
-No production annotation, enforcement declaration, ontology, image or VQA record changes in this review.
+That original review changed documentation only. The implementation checkpoint below records the subsequently authorized source changes.
 
-## Review verification
+## Original review verification
 
 The counterfactual compiles with the existing graph compiler and verifies all 7,751 captured
 source/stored identities and annotation arrays unchanged. No new conflict or width assessment is
@@ -143,5 +144,66 @@ still applies and supplied widths are neither removed nor prohibited. This resol
 the three symbolic-width cases without treating unknown quantities as fixed-width integers.
 
 The shared dependency and orchestration checks pass (445 tests; evaluator, enforcement
-and review serialization have 100% line coverage). Generator/profile repairs and the
-fresh source audit are tracked separately; this checkpoint is not a dataset acceptance claim.
+and review serialization have 100% line coverage). The completed profile repairs and source audit
+are recorded below; source verification is not a generated-dataset acceptance claim.
+
+## Source repairs and profile migration
+
+The approved repair includes profiles where runtime choices previously changed counts or
+widths after label selection. The supported mathematics is preserved as the union of the
+new profiles; generation-plan alternatives, seeded draws and cache identities may change.
+Old images and VQA rows are not relabeled in place.
+
+| Task | Before | After |
+| --- | --- | --- |
+| Three rows of four objects, written as `4 + 4 + 4` | Repeated-addend count chosen inside generation. | Select the three-operand profile first; emit `ThreeOperands`, with the exact selected widths. Four- and five-row cases remain available in separate profiles. |
+| `(a + b) * c` word problem | No operand count or width declaration. | `ThreeOperands`; select one- or two-digit smallest-operand profile before drawing. Intermediate and final results do not determine this width. |
+| `12 + 13`, with a rounded estimate | Original operands mixed across widths. | `TwoOperands` and `TwoDigitSmallestOperand` for this profile; proposed answers still participate in the existing range contract. |
+| `a + b * c^n` | Mixed expressions with four, five or six primitive operands shared one configuration. | Four-operand expressions have `FourOperands`; the separate five/six profile uses the eligible family label because v0.37 has no exact leaf for those counts. |
+| Fraction division | Numeric labels but no count. | Declare `TwoOperands`; each fraction is one operand of the quotient. |
+| Algebraic expression `a + x` | Integer constants could indirectly require fixed operand widths. | Preserve `TwoOperands`; the symbolic context exempts width completeness without prohibiting supplied width evidence. |
+
+For the three word-problem families, the width-only source-plan projection preserves every
+previous mathematical route: letter-equation selections grow from 238 to 256, two-step from
+88 to 108, and rounding from 134 to 150. Those 54 extra selections distinguish widths. The
+final two-step inventory has 112 selections after three valid Grade 1 routes become available
+through the precise count annotation. The direct
+`100 / 100 * 100` two-step corner remains supported, but no public operation bundle
+advertises its otherwise unreachable three-digit-smallest profile.
+
+Count and width semantics are documented in [SPEC-G3](../spec-generator.md#spec-g3--declare-the-area-and-scope-capabilities-the-math-produces).
+The broader optional-lens rollout remains separate: this work does not remove existing
+algebra prohibitions or claim semantic validation of every annotated lens in every domain.
+
+## Final source audit — 2026-12-01
+
+The repaired source has **4,963 selections: 4,461 eligible and 502 outside the activation gate**.
+There are no strict missing facets, conflicts, row issues, incomplete tuples or pending/invalid
+inference selections. All 48 pattern selections resolve exhaustively from their configurations;
+the other 4,915 require no inference expansion. Six missing-range advisories remain: one approved
+multiplication-overflow case, one ratio-language selection and four length-estimation selections.
+These findings are retained explicitly; the range gate has not been made strict.
+
+All 2,019 previous target/generator/view routes remain after mapping eight changed Grade 3 target
+IDs. The final inventory has 2,022 routes: the only additions are three valid Grade 1 three-addend
+word-problem routes. Grade 3 fact-computation targets now explicitly request `IntegerNumbers`.
+The fraction-operation view requires an original target request for `FractionNumbers` or
+`MixedNumbers`; an integer operand inside a fraction task does not establish an integer-only
+fact task. This prevents 40 unintended fractional routes while retaining all seven existing
+fraction-operation routes, their 27 selections and all four mixed-number routes.
+
+The audit is recorded in `temp/area-entry-repairs/final-audit/source-review.json`, with route
+retention evidence in `fraction-route-proof.json`. Its audit JSON SHA-256 is
+`99f6c26af71c4a228b1476fd0033c1aef63e5fcd32515e0802ab3931f368a854`.
+The source guard confirmed the 1,704 audited files stayed unchanged throughout the run.
+
+### Dataset adoption still required
+
+The local stored dataset is the October 30 ontology-0.33 snapshot, containing 2,918 rows
+(generation `b73ff2111380a3f86594a79b9b6087a6f9e7d288a2459721b9b5985502916cb2`).
+Under the new policy, 486 of those historical rows produce 538 strict missing-facet findings.
+They are not generated from the repaired source. Images and cached VQA records have not been
+regenerated or relabeled in place. Regenerate affected content, review changed generation plans
+and sampling, then run replay, VQA, strict dataset/image validation and split/churn acceptance
+before claiming dataset readiness. The complete-when-present optional-lens rollout remains a
+subsequent implementation step.

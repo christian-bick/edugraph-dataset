@@ -217,8 +217,8 @@ Convert `LD-ALGEBRA-POLARITY-01` and `LD-ALGEBRA-RANGE-01` from prohibitions int
 exemptions. Simply deleting them would accidentally require these lenses in some algebra tasks
 that remain inside the ordinary Area allowlist.
 
-Review the proposed [Area entry alternatives](area-lens-entry-review.md) before expanding coverage.
-Until that review and source repair are complete, preserve the existing six coverage obligations and their Area qualifications for the first
+The approved [Area entry alternatives](area-lens-entry-review.md) now extend the existing six
+coverage obligations. Preserve those entries and their Area qualifications during the optional-lens
 implementation. Run explicit contradiction checks even outside that coverage scope. Retain
 selection omissions as advisory because inference can complete annotations later. Keep missing
 range coverage advisory during the transition, and inventory the remaining justified exceptions
@@ -280,8 +280,8 @@ the same complete-when-present rule. They do not require exhaustive annotation a
 
 ## Next decision
 
-Review N1/O1/O2 in the [Area-entry proposal](area-lens-entry-review.md), including the newly covered
-routes and the symbolic operand-width consequence, before changing enforcement. Then confirm
+N1/O1/O2 and the symbolic operand-width exemption are implemented; the
+[entry record](area-lens-entry-review.md) tracks source verification and dataset adoption. Next confirm
 the dataset implementation above, including reuse of existing mathematical guarantees,
 conversion of algebra prohibitions into coverage exemptions, shared final annotation assembly,
 and preservation of current coverage obligations during the first migration. Review remaining
