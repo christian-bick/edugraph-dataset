@@ -16,7 +16,7 @@ const descriptors = (names: string[]) => [
 
 describe('label contracts', () => {
     it.each([Scope.SmallestOperandDigitCount, Scope.LargestOperandDigitCount,
-        Scope.DividendDigitCount, Scope.DivisorDigitCount, Area.ArithmeticEvaluation])('rejects adopted organizer %s in every annotation entry point', group => {
+        Scope.DividendDigitCount, Scope.DivisorDigitCount])('rejects adopted organizer %s in every annotation entry point', group => {
         expect(validateModuleLabelContract({generalLabels: [group]}, 'module'))
             .toEqual([`SPEC-3 module.generalLabels: '${group}' has constituent children and is ineligible.`]);
         expect(validateInferredLabelDeclarations([{produces: [group], infer: () => [group]}], 'module'))
@@ -25,6 +25,15 @@ describe('label contracts', () => {
             .toEqual([`SPEC-3 target: '${group}' has constituent children and is ineligible.`]);
         expect(() => assertResolvedTargetCoverage([Area.Addition, group], [], 'sample'))
             .toThrow(`SPEC-3 sample.annotations: '${group}' has constituent children and is ineligible.`);
+    });
+
+    it('accepts restored arithmetic evaluation eligibility and iterated-operation substitution', () => {
+        expect(validateModuleLabelContract({generalLabels: [Area.ArithmeticEvaluation]}, 'module')).toEqual([]);
+        expect(validateInferredLabelDeclarations([{produces: [Area.ArithmeticEvaluation],
+            infer: () => [Area.ArithmeticEvaluation]}], 'module')).toEqual([]);
+        expect(validateTargetLabelContract([Area.ArithmeticEvaluation, Ability.ProcedureExecution], 'target')).toEqual([]);
+        expect(() => assertResolvedTargetCoverage([Area.IteratedOperation, Ability.ProcedureExecution],
+            [Area.ArithmeticEvaluation, Ability.ProcedureExecution], 'sample')).not.toThrow();
     });
 
     it('rejects unknown and mixed/constituent parents, while allowing specialization families', () => {

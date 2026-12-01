@@ -80,28 +80,27 @@ describe('Ontology Helper', () => {
             expect(capabilitySatisfies(Area.ArithmeticExpression, Area.MathematicalExpression)).toBe(true);
             expect(capabilitySatisfies(Area.ArithmeticExpression, Area.Arithmetic)).toBe(false);
             for (const area of [Area.MathematicalExpression, Area.AlgebraicExpression, Area.PiecewiseExpression,
-                Area.ExpressionStructure]) {
+                Area.ExpressionStructure, Area.GroupingSymbol, Area.OrderOfOperations]) {
                 expect(getStructuralAncestors(area).has(Area.Arithmetic)).toBe(false);
             }
         });
 
-        it('organizes arithmetic evaluation without inheriting an organizer capability', () => {
-            const constituents = [Area.GroupingSymbol, Area.IteratedOperation, Area.OrderOfOperations];
-            expect([...bundledContext.related(Area.ArithmeticEvaluation, RELATION_IRIS.hasPart)].sort())
-                .toEqual([...constituents].sort());
+        it('restores arithmetic evaluation as an eligible capability specialized by iterated operations', () => {
+            expect([...bundledContext.related(Area.ArithmeticEvaluation, RELATION_IRIS.hasPart)]).toEqual([]);
             expect([...bundledContext.related(Area.ArithmeticEvaluation, RELATION_IRIS.specializedBy)])
-                .toEqual([]);
-            expect(bundledContext.isLabelEligible(Area.ArithmeticEvaluation)).toBe(false);
-            for (const area of constituents) {
-                expect(bundledContext.isLabelEligible(area)).toBe(true);
-                expect(getStructuralAncestors(area).has(Area.ArithmeticEvaluation)).toBe(true);
-                expect(getStructuralAncestors(area).has(Area.Arithmetic)).toBe(true);
-                expect(capabilitySatisfies(area, Area.ArithmeticEvaluation)).toBe(false);
-                expect(capabilitySatisfies(area, Area.Arithmetic)).toBe(false);
-            }
-            for (const area of [Area.GroupingSymbol, Area.OrderOfOperations]) {
+                .toEqual([Area.IteratedOperation]);
+            expect(bundledContext.isLabelEligible(Area.ArithmeticEvaluation)).toBe(true);
+            expect(bundledContext.isLabelEligible(Area.IteratedOperation)).toBe(true);
+            expect(getStructuralAncestors(Area.IteratedOperation).has(Area.ArithmeticEvaluation)).toBe(true);
+            expect(getStructuralAncestors(Area.IteratedOperation).has(Area.Arithmetic)).toBe(true);
+            expect(capabilitySatisfies(Area.IteratedOperation, Area.ArithmeticEvaluation)).toBe(true);
+            expect(capabilitySatisfies(Area.IteratedOperation, Area.Arithmetic)).toBe(false);
+            for (const area of [Area.GroupingSymbol, Area.OrderOfOperations, Area.Operand, Area.Factor, Area.Term]) {
                 expect(getStructuralAncestors(area).has(Area.ExpressionStructure)).toBe(true);
                 expect(getStructuralAncestors(area).has(Area.FormalMathematics)).toBe(true);
+                expect(getStructuralAncestors(area).has(Area.ArithmeticEvaluation)).toBe(false);
+                expect(getStructuralAncestors(area).has(Area.Arithmetic)).toBe(false);
+                expect(bundledContext.isLabelEligible(area)).toBe(true);
             }
             expect(getStructuralAncestors(Area.ArithmeticExpression).has(Area.ArithmeticEvaluation)).toBe(false);
         });
