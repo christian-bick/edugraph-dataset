@@ -54,8 +54,10 @@ Shared annotation validation separates required coverage from supplied-annotatio
 The existing Area boundary governs missing coverage. Final-set canonicality and explicit conflicts
 apply in every domain, while algebra coverage exemptions permit justified optional annotations.
 The versioned `src/validation/label-lenses.ts` catalog and `src/lib/label-lenses.ts` registry provide
-disjoint family membership, active reference-lens IDs and a portable snapshot for audits and the
-later classifier integration. Semantic completeness remains with the existing mathematical and
+disjoint family membership, active reference-lens IDs and the portable `label-lenses.json` release
+artifact. The export resolves members once against the pinned ontology, so downstream training
+does not reconstruct families from an independently installed ontology. Semantic completeness
+remains with the existing mathematical and
 presentation contracts; see [SPEC-13](docs/spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
 
 The authored annotation dependency graph lives in `src/validation/label-dependencies.ts` and uses
@@ -297,8 +299,9 @@ jobs or workflows through `actions/cache`; validation, deployment, and release e
 own authoritative reconstruction from the checked-out sources. The `setup-node` npm cache only
 accelerates dependency installation. A version tag repeats those gates, generates CCSS in the pinned
 canonical container, runs the strict read-only cache audit, merges the release dataset,
-generates and validates the released asset index and release coverage snapshot, publishes the dataset to Hugging
-Face, creates or updates the matching GitHub Release with that snapshot, explicitly marks
+generates and validates the released asset index, label-lens catalog and release coverage snapshot,
+publishes the dataset to Hugging Face, creates or updates the matching GitHub Release with those
+artifacts, explicitly marks
 it Latest, and only then dispatches the explorer deployment workflow on `main`. A
 successful main validation also calls that reusable workflow with the validated commit
 SHA. Keeping deployment in a branch-context run satisfies the Google Workload Identity
@@ -310,6 +313,13 @@ before publication. This is the publication gate behind the explorer's `Ready` t
 `Released` transition. Earlier standards-spec validation proves every active target has a
 compatible generator/view path, while the asset index additionally proves that the exact
 target survived generation, deduplication, splitting, and merge.
+After merge, the workflow writes `out/dataset/label-lenses.json` with the release tag as
+`dataset.revision` and the checked-out commit as `source.sha`. The publication action requires
+and validates that file before uploading the Hugging Face dataset root; the GitHub Release
+attaches the same file bytes. Both copies therefore describe the same immutable dataset revision.
+A clean checkout is required by catalog generation and validation; ignored build outputs are
+allowed. After publication, verify the catalog asset on GitHub and the same-tag Hugging Face
+root, including equal bytes and matching revision/source/policy provenance.
 The release workflow's manual trigger accepts an existing `release_tag` and repeats the
 same full gate and publication path; use it to retry or backfill a tag rather than
 constructing Release assets by hand.
@@ -408,6 +418,47 @@ Playwright image, so changing the host runtime does not change the renderer iden
   requires exact asset evidence for every normalized production target permutation. Defaults
   to the local public index and `out/dataset`; release passes its temporary index with
   `--spec=<spec_module>` so a target cannot remain `Ready` after publication.
+
+### `src/scripts/generate-label-lenses.ts`
+
+* **Execution**: `npm run generate:label-lenses -- --output=<path> --revision=<release-tag-or-40hex> [--repository=<owner/dataset>] [--source-sha=<40hex>]`
+* **Function**: Writes deterministic, timestamp-free JSON for the resolved annotation lens catalog.
+  The default repository is `christian-bick/edugraph-exercises`. The source SHA defaults to Git
+  `HEAD`; an explicit `--source-sha` must equal it. A release tag must match the locked ontology
+  version; mutable branches such as `main` are rejected. Both commands require a clean worktree,
+  allowing ignored generated output. They do not generate images, alter annotations or call VQA.
+* **Artifact**: `schema_version: 1`; `dataset` contains repository and immutable revision; `source`
+  contains the exact SHA; `ontology` records package, version, dependency, resolved URL and package
+  integrity; `lens_policy_hash` binds the resolved policy. `catalog` contains its own version,
+  twelve disjoint lenses and explicit conflicts. Each lens has `id`, `root`,
+  `completeness: "owner-contract"`, and sorted resolved `members`. Roots, members and conflict
+  labels use full ontology IRIs. The current pinned catalog has 101 eligible members.
+
+### `src/scripts/validate-label-lenses.ts`
+
+* **Execution**: `npm run validate:label-lenses -- --catalog=<path> --revision=<release-tag-or-40hex> [--repository=<owner/dataset>] [--source-sha=<40hex>]`
+* **Function**: Reconstructs the expected export from the current registry, locked ontology and
+  supplied dataset revision. It rejects stale or mutated membership, duplicate members, unknown fields,
+  mismatched policy hashes, and incorrect ontology/source/dataset provenance. Passing JSON syntax
+  alone is insufficient. Run from the same clean source commit used to produce the release.
+
+After merging the release dataset, prepare its catalog using the same candidate revision as the
+asset index. A candidate tag may be supplied before tag publication:
+
+```bash
+npm run generate:label-lenses -- --output=out/dataset/label-lenses.json --revision=<candidate-tag>
+npm run validate:label-lenses -- --catalog=out/dataset/label-lenses.json --revision=<candidate-tag>
+```
+
+Downstream consumers normalize short annotation names to the exported full IRIs and derive active
+lens IDs only from **gold/reference presence**. For each active lens, compare the predicted member
+set with the complete gold member set; missing, extra or less-specific substitutions are errors.
+An absent family is masked for that example, including predictions within it. Keep labels outside
+the catalog under the classifier's ordinary supervision. The four operand-width roles are separate
+families. Do not expand ontology ancestors during this exact-set comparison or use predicted
+presence to activate supervision. The dataset-side authoring contract is
+[SPEC-13](docs/spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence);
+its coverage activation graph is not a classifier loss mask. No public metadata field is added.
 
 #### `src/scripts/generate-dataset.ts`
 The container-internal pipeline orchestrator.
@@ -708,9 +759,9 @@ a failure. The operational gates then run from static contracts to the released 
    whether individual images look correct.
 5. **Complete gate:** before publishing, run full canonical generation and any required live
    validation, then require `audit:dataset`, `report:splits`, and `check` to pass. Build the
-   union with `merge:dataset`, generate the release asset index using the candidate tag, and
-   run `validate:asset-index` against `out/dataset`. Tag creation comes only after this exact
-   target-to-released-sample proof passes.
+   union with `merge:dataset`, generate the release asset index and `label-lenses.json` using
+   the candidate tag, and run their validators against the same source revision. Tag creation
+   comes only after exact target-to-released-sample coverage and catalog provenance pass.
 
 ## 6. Efficient Development & Debugging Iteration
 

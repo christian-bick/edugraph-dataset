@@ -49,6 +49,28 @@ three Solution images changed and all task annotations preserved.
 
 > **For a deep dive into the architecture, the dataset pipeline, and a step-by-step guide on how to add new generators and views, please read the [Technical Documentation (DOCS.md)](./DOCS.md).**
 
+## Label lenses for classifiers
+
+Dataset releases include `label-lenses.json` at the Hugging Face repository root and as a
+GitHub Release asset. Load it from the **same immutable dataset revision** as the images and
+metadata. It resolves the twelve reviewed lens families to their exact members and records the
+policy hash, ontology package provenance, source commit and dataset revision. Older releases
+without this file do not implicitly acquire the new supervision policy.
+
+For each gold annotation, a nonempty intersection with a lens's members activates that lens.
+Training and evaluation then assess its complete exact label set; an absent optional lens
+contributes neither positive nor negative feedback. Operand-width roles are separate lenses,
+so a largest-operand label does not activate smallest, dividend or divisor widths. Labels outside
+the catalog keep their ordinary treatment. The file uses full ontology IRIs; normalize the public
+metadata's short names to the same identifiers before comparing them. Public rows remain
+`file_name`, `labels`, and `solution`, with no additional per-row lens field.
+
+The dataset authoring guarantee is [SPEC-13](docs/spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
+The [classifier handoff](docs/plan/optional-label-lenses.md#classifier-follow-up) describes the
+remaining training work; the [export commands](DOCS.md#srcscriptsgenerate-label-lensests)
+produce and validate the release file from a clean checkout. The locally accepted quantity repair
+is recorded separately from the [release handoff](docs/plan/optional-label-lenses.md#release-handoff).
+
 ## First Steps
 
 ### Prerequisites

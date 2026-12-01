@@ -32,7 +32,7 @@ Every image in this dataset is programmatically generated using the [EduGraph On
 
 ## Quick Links
 
-- **Generation Engine:** [GitHub Repository](https://github.com/christian-bick/edugraph-content) (Contribute new generators or views!)
+- **Generation Engine:** [GitHub Repository](https://github.com/christian-bick/edugraph-dataset) (Contribute new generators or views!)
 - **Ontology:** [EduGraph Ontology](https://github.com/christian-bick/edugraph-ontology) (Semantic definitions for all labels)
 - **Coverage Explorer:** [coverage.edugraph.io](https://coverage.edugraph.io) (Explore standards coverage and generated tasks)
 
@@ -50,6 +50,9 @@ The dataset currently contains exercises for:
 ## Structure & Metadata
 
 ### File Layout
+The repository root contains `label-lenses.json`, the versioned annotation-family catalog for
+this dataset revision. The same file is attached to the matching GitHub Release.
+
 The dataset is split into `train` and `validation` folders. Each split contains:
 - `metadata.jsonl`: The primary entry point containing labels and image references.
 - `[module]/`: Subdirectories containing the actual PNG images.
@@ -60,9 +63,41 @@ Each entry in `metadata.jsonl` contains:
 - `labels`: List of semantic labels from the EduGraph Ontology.
 - `solution`: Boolean indicating whether the image shows a solved state.
 
+## Optional label lenses
+
+Load `label-lenses.json` from the same pinned revision as the images and metadata. It contains
+twelve disjoint annotation families with their resolved member lists, the lens policy hash,
+ontology package provenance, source commit and dataset revision. Members use full IRIs, such as
+`http://edugraph.io/edu/ThreeOperands`; metadata uses short names such as `ThreeOperands`, so
+normalize these identifiers before comparing them.
+
+Gold-label presence activates a family for supervision. Compare the complete predicted set
+within an active family to the complete gold set; missing and extra labels both matter. If no
+gold member is present, give neither positive nor negative feedback for that family. Labels
+outside the catalog retain their ordinary training and evaluation behavior. Derive activation
+from gold annotations, never from the model's predictions. No per-row lens field is needed.
+
+| Gold annotation fragment | Supervision |
+| --- | --- |
+| `ThreeOperands` | Activate `operandCount`; require the exact gold member set, including any independently justified additional counts. |
+| `SingleDigitLargestOperand` | Activate `largestOperandDigits`; this alone does not activate smallest-operand, dividend or divisor widths. |
+| No member of `range` | Mask range-family feedback for this example, even if the model predicts a range label. |
+
+These are fragments, not complete example annotations. The dataset-side completeness and
+specificity guarantee follows [SPEC-13](https://github.com/christian-bick/edugraph-dataset/blob/main/docs/spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
+Its domain coverage rules decide which lenses the dataset must annotate; they are separate from
+per-example supervision. Use the exported members directly instead of rebuilding families from
+a different ontology version. Inference may filter output to requested lenses, but training on a
+shorter serialized list alone does not guarantee that inactive families receive no feedback.
+
 ## Versioning & Integrity
 
 The dataset version (e.g., `v0.6.0-02`) is strictly tied to the version of the **EduGraph Ontology** it was generated with. This ensures that labels like `http://edugraph.io/edu/ArabicNumerals` have stable, mathematically consistent meanings across all training samples.
+
+The catalog's `schema_version`, `catalog.version`, `lens_policy_hash`, `dataset`, `source` and
+`ontology` fields make this supervision contract inspectable. Pin the dataset revision and retain
+its catalog with training/evaluation artifacts. Older dataset revisions without a catalog do not
+implicitly share this policy. The public row schema above remains unchanged.
 
 ## License
 

@@ -17,12 +17,15 @@ These items are not newly scheduled by the archive move.
   270 annotation changes with all 4,884 images and mathematical tasks unchanged, passing VQA/cache
   coverage and local exports. The subsequent six-image table-heading repair preserves all labels
   and mathematics and passes the same artifact gates. The [quantity-contract review](optional-lens-quantity-contract-review.md)
-  records the 59 measurement repairs and the pending geometry scope/profile decision; complete
-  semantic annotation of every active lens is not yet established.
+  records the completed geometry/measurement quantity profiles and accepted `2cc4bbf7…` generation:
+  all 4,884 rows pass replay, VQA, exact cache coverage and local exports, retaining 1,547 targets
+  across 2,024 routes. The [release handoff](optional-label-lenses.md#release-handoff) packages the
+  twelve-lens catalog for classifier adoption; publication is verified separately by the release workflow. Complete semantic
+  annotation of every active lens outside the repaired contracts is not yet established.
 
 - **Area-based lens entry:** the [implementation record](area-lens-entry-review.md) documents
   active N1 numeric and O1/O2 operand-count coverage, the symbolic-width exemption and repaired
-  count/width profiles under ontology 0.37.0. The current source audit has 4,970 selections with
+  count/width profiles under ontology 0.37.0. Its historical source audit has 4,970 selections with
   no strict missing facets and six range advisories. Canonical regeneration covers all 1,547
   targets and 2,022 routes in 4,884 rows. Replay, VQA, exact cache coverage and local union/index checks pass. The record
   retains advisory ranges and held-out gaps. The [zero-bound repair](area-lens-entry-review.md#zero-bound-repair-and-generation-order-recovery)

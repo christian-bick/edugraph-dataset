@@ -24,6 +24,15 @@ runs:
         test -d "${{ inputs.dataset-directory }}"
         test -f LICENSE
         test -f HF_README.md
+        test -f "${{ inputs.dataset-directory }}/label-lenses.json"
+
+    - name: Validate release lens catalog
+      shell: bash
+      run: >-
+        npm run validate:label-lenses --
+        --catalog="${{ inputs.dataset-directory }}/label-lenses.json"
+        --revision="${{ inputs.release-tag }}"
+        --repository="${{ inputs.repository }}"
 
     - name: Prepare dataset repository files
       shell: bash

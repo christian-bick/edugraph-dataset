@@ -66,6 +66,13 @@ jobs:
       - name: Merge release dataset
         run: npm run merge:dataset
 
+      - name: Generate released lens catalog
+        run: >-
+          npm run generate:label-lenses --
+          --output=out/dataset/label-lenses.json
+          --revision="${{ steps.release_source.outputs.tag }}"
+          --source-sha="${{ steps.release_source.outputs.sha }}"
+
       - name: Generate released dataset asset index
         run: >-
           npm run generate:asset-index --
@@ -107,12 +114,14 @@ jobs:
           release_tag="${{ steps.release_source.outputs.tag }}"
           release_dir="temp/coverage-release"
           asset_index="temp/release-assets/asset-index.json"
+          lens_catalog="out/dataset/label-lenses.json"
           if gh release view "$release_tag" >/dev/null 2>&1; then
             gh release upload "$release_tag" \
               "$release_dir/ccss-tree.json" \
               "$release_dir/ccss-coverage.json" \
               "$release_dir/coverage-manifest.json" \
               "$asset_index" \
+              "$lens_catalog" \
               --clobber
             gh release edit "$release_tag" --latest
           else
@@ -121,6 +130,7 @@ jobs:
               "$release_dir/ccss-coverage.json" \
               "$release_dir/coverage-manifest.json" \
               "$asset_index" \
+              "$lens_catalog" \
               --verify-tag \
               --latest \
               --notes-from-tag \

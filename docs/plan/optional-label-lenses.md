@@ -556,13 +556,45 @@ existing passing policy. These checks do not establish complete semantic correct
 active lens outside the repaired contracts or eliminate held-out coverage gaps: 129 of the current
 412 labels have no validation samples.
 
+## Release handoff
+
+The dataset implementation and final `2cc4bbf7…` artifact are accepted locally as recorded above.
+Publication uses the normal release workflow to publish and verify its tag, Hugging Face dataset,
+GitHub Release assets and explorer deployment. This local acceptance record, local index markers
+and passing catalog validation do not themselves establish publication; the matching GitHub Release
+and its workflow record the published state.
+
+The downstream handoff is one `label-lenses.json` file, generated and validated from the clean
+release checkout after union merge. It is published at the Hugging Face dataset root and attached
+with identical bytes to the matching GitHub Release. Its immutable `dataset.revision` identifies
+the dataset; `source.sha` identifies the implementation; exact locked ontology provenance and
+`lens_policy_hash` bind the resolved family semantics. Schema version 1 wraps catalog version 1,
+with twelve disjoint lenses, full-IRI roots/members and explicit conflicts. This adds no public
+per-row field and does not change generator selection, annotations, replay or image identities.
+The [export and validation commands](../../DOCS.md#srcscriptsgenerate-label-lensests) document
+CLI flags, clean-checkout requirements and fail-closed provenance checks.
+
+Before publication, validate the exported catalog using the candidate tag and exact source SHA.
+After publication, verify both copies at that tag and pin the same artifact in the classifier.
+The release state must be recorded separately from the completed dataset acceptance; do not
+silently give older releases the new policy.
+
 ## Classifier follow-up
 
-After the dataset contract is established, use the shared family definition in
-`edugraph-classify` to derive supervision from reference presence, mask inactive families during
-training and evaluation, score complete active-family sets, and filter inference output by the
-requested lenses. Ordinary training on a shorter serialized label list does not itself establish
-the intended absence of negative feedback; the classifier implementation must verify this behavior.
+The dataset contract is established. `edugraph-classify` should consume the exported catalog
+from the selected dataset revision and normalize public short label names to its full IRIs. For
+each reference annotation, derive active lens IDs from nonempty member intersections. Within
+each active family, score the exact complete gold set; do not expand ancestors or accept a broad
+substitute for a precise label. Mask absent families during training and evaluation, including
+correct-looking predictions in those families. Keep labels outside the catalog under their
+ordinary supervision; the optional-lens mask must not silently disable Areas, Abilities or other
+unlensed labels. Smallest, largest, dividend and divisor widths remain separate lenses.
+
+The dataset-side guarantee remains [SPEC-13](../spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
+Classifier tests must verify inactive-family masking, complete-set errors, separate role
+activation and unchanged unlensed supervision. Inference may filter labels to the requested
+lenses. Ordinary training on a shorter serialized label list does not itself establish the
+intended absence of negative feedback; the classifier implementation must verify that behavior.
 
 New geometry, algebra and analysis examples can then extend lens competence selectively, using
 the same complete-when-present rule. They do not require exhaustive annotation across those domains.

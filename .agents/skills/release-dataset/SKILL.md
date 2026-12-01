@@ -91,11 +91,20 @@ Prevent a release tag from becoming the first full canonical test:
    least one associated released sample. Successful matching and generation alone are not
    substitutes for it.
 
-6. Confirm that the worktree remains clean. Generated files in `out/` and `temp/` are build
+6. Generate and validate the portable lens catalog after merging. The exporter requires a
+   clean worktree and binds the catalog to the actual checked-out commit, locked ontology,
+   and candidate dataset revision. Keep it outside per-row metadata:
+
+   ```bash
+   npm run generate:label-lenses -- --revision=<candidate-tag> --output=out/dataset/label-lenses.json
+   npm run validate:label-lenses -- --revision=<candidate-tag> --catalog=out/dataset/label-lenses.json
+   ```
+
+7. Confirm that the worktree remains clean. Generated files in `out/` and `temp/` are build
    output and must not be committed.
 
 Do not create or push the release tag unless the strict label-architecture gate, canonical
-generation, strict VQA audit, split audit, merged asset-index validation, and the exact-HEAD
+generation, strict VQA audit, split audit, merged asset-index and lens-catalog validation, and the exact-HEAD
 `Validate Main` workflow all pass.
 
 ### Repairing VQA Cache Findings
@@ -147,7 +156,7 @@ Immediately before publication, present a compact release checkpoint containing:
 - exact-HEAD `Validate Main` result;
 - canonical sample and VQA audit totals;
 - split/churn findings;
-- merged asset-index totals and exact-target coverage result;
+- merged asset-index totals, exact-target coverage result, and validated lens catalog identity;
 - expected destinations: Hugging Face, GitHub Release, and Firebase explorer.
 
 Ask for explicit confirmation to create and push the tag. A remote tag starts an external,
@@ -183,7 +192,9 @@ After success, verify:
 
 - the GitHub Release is public, non-draft, and non-prerelease;
 - `asset-index.json`, `ccss-coverage.json`, `ccss-tree.json`, and
-  `coverage-manifest.json` are attached;
+  `coverage-manifest.json`, and `label-lenses.json` are attached;
+- the tag-pinned Hugging Face `label-lenses.json` matches the GitHub asset byte-for-byte,
+  with the intended dataset revision, source SHA, and ontology version;
 - the local and remote annotated tag dereference to the intended SHA;
 - the triggered `Deploy Coverage Explorer to Firebase Hosting` workflow succeeds;
 - `main` is still clean and synchronized.

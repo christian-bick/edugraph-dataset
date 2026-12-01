@@ -31,6 +31,8 @@
     "generate:dataset:internal": "vite-node src/scripts/generate-dataset.ts",
     "merge:dataset": "vite-node src/scripts/merge-dataset.ts",
     "generate:asset-index": "vite-node src/scripts/generate-asset-index.ts",
+    "generate:label-lenses": "vite-node src/scripts/generate-label-lenses.ts",
+    "validate:label-lenses": "vite-node src/scripts/validate-label-lenses.ts",
     "validate:asset-index": "vite-node src/scripts/validate-asset-index.ts",
     "validate:dataset": "vite-node src/scripts/validate-dataset.ts",
     "audit:dataset": "vite-node src/scripts/validate-dataset.ts --audit",
