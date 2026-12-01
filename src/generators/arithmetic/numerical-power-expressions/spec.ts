@@ -1,12 +1,21 @@
 import {Area, Scope} from 'edugraph-ts';
 import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
-import type {ConfigFromSchema} from '../../../types/schema.ts';
+import {type ConfigFromSchema, exactResolver, withLabelChoices} from '../../../types/schema.ts';
 import {numericProfileBundles, numericProfileLabels, resolveNumericProfile} from './numeric-profiles.ts';
 import {generatorLabelRule} from '../../compatibility-rules.ts';
 import {powerRangeLabels, powerRanges, resolvePowerRange, singlePowerRangeCandidates} from './range-profile.ts';
 
-const structures = [[[], 'single-power'], [[Area.OrderOfOperations], 'mixed-precedence']] as const;
+// Four has an exact leaf; five/six retain the eligible family label until the ontology
+// provides finer terms. Exact alternatives keep the >4 support selectable.
+const structures = [[[Scope.TwoOperands], 'single-power'],
+    [[Area.OrderOfOperations, Scope.FourOperands], 'mixed-four-operands'],
+    [[Area.OrderOfOperations, Scope.OperandCardinality], 'mixed-many-operands']] as const;
+const structureLabels = [Area.OrderOfOperations, Scope.TwoOperands, Scope.FourOperands, Scope.OperandCardinality];
+const resolveStructure = withLabelChoices(exactResolver((labels: string[]) => {
+    const present = structureLabels.filter(label => labels.includes(label));
+    return structures.find(([bundle]) => bundle.length === present.length && bundle.every(label => present.includes(label)))?.[1];
+}), {kind: 'alternatives', alternatives: structures.map(([labels]) => labels)});
 const exponents = [[[], 'allow-zero'], [[Scope.PositiveExponent], 'positive']] as const;
 
 export const spec: GeneratorSpec = {
@@ -31,7 +40,7 @@ export const spec: GeneratorSpec = {
 };
 
 export const NumericalPowerExpressionsGeneratorSchema = {
-    structure: [[Area.OrderOfOperations], selectExactLabelSetMap(structures), structures.map(([labels]) => labels)],
+    structure: [structureLabels, resolveStructure, structures.map(([labels]) => labels)],
     exponents: [[Scope.PositiveExponent], selectExactLabelSetMap(exponents), exponents.map(([labels]) => labels)],
     numericProfile: [numericProfileLabels, resolveNumericProfile, numericProfileBundles],
     range: [powerRangeLabels, resolvePowerRange, powerRangeLabels.map(label => [label])]

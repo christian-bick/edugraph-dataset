@@ -17,10 +17,10 @@ describe('exact expression structure/exponent capability bundles', () => {
         expect(spec.generalLabels).toEqual([Area.ArithmeticExpression, Area.Exponentiation,
             Scope.IntegerExponent, Scope.RationalNumbers]);
         expect(Object.keys(NumericalPowerExpressionsGeneratorSchema)).toEqual(['structure', 'exponents', 'numericProfile', 'range']);
-        expect(NumericalPowerExpressionsGeneratorSchema.structure[2]).toEqual([[], [Area.OrderOfOperations]]);
+        expect(NumericalPowerExpressionsGeneratorSchema.structure[2]).toEqual([[Scope.TwoOperands], [Area.OrderOfOperations, Scope.FourOperands], [Area.OrderOfOperations, Scope.OperandCardinality]]);
         expect(NumericalPowerExpressionsGeneratorSchema.exponents[2]).toEqual([[], [Scope.PositiveExponent]]);
         expect(findSchemaFallbackContractIssues(NumericalPowerExpressionsGeneratorSchema)).toEqual([]);
-        for (const [structureLabels, structure] of [[[], 'single-power'], [[Area.OrderOfOperations], 'mixed-precedence']] as const) {
+        for (const [structureLabels, structure] of [[[Scope.TwoOperands], 'single-power'], [[Area.OrderOfOperations, Scope.FourOperands], 'mixed-four-operands'], [[Area.OrderOfOperations, Scope.OperandCardinality], 'mixed-many-operands']] as const) {
             for (const [exponentLabels, exponents] of [[[], 'allow-zero'], [[Scope.PositiveExponent], 'positive']] as const) {
                 const labels = [...structureLabels, ...exponentLabels];
                 const resolved = extractConfig(NumericalPowerExpressionsGeneratorSchema, labels);
@@ -53,7 +53,7 @@ describe('exact expression structure/exponent capability bundles', () => {
                 const numeric = [Scope.NumbersWithNegatives, Scope.NumbersWithoutNegatives,
                     Scope.NumbersWithZero, Scope.NumbersWithoutZero];
                 const ranges = [Scope.NumbersSmaller5, Scope.NumbersSmaller10, Scope.NumbersSmaller20, Scope.NumbersSmaller100];
-                expect(new Set(draw.labels.filter(label => !numeric.includes(label as never) && !ranges.includes(label as never))))
+                expect(new Set(draw.labels.filter(label => !numeric.includes(label as never) && !ranges.includes(label as never) && ![Scope.TwoOperands, Scope.FourOperands, Scope.OperandCardinality].includes(label as never))))
                     .toEqual(new Set([...target.labels, Scope.RationalNumbers, Scope.Base10,
                         ...(writing ? [Scope.NumbersSmaller5] : [])]));
                 expect(draw.labels.filter(label => numeric.includes(label as never))).toHaveLength(2);

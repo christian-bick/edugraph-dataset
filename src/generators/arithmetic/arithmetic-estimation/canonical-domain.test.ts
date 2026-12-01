@@ -57,6 +57,15 @@ describe.sequential('canonical estimation construction-context union', () => {
             expect(domain.weight).toBeCloseTo(mass, 9);
             expect(hasCanonicalEstimationProfile(operation, zero, range)).toBe(mass > 0);
             if (domain.weight) cells++;
+            const partitions = [1, 2, 3].map(digits => canonicalEstimationDomain(operation, zero, range, digits));
+            expect(partitions.reduce((sum, part) => sum + part.weight, 0)).toBeCloseTo(domain.weight, 9);
+            const paths = (rows: typeof domain.rows) => rows.flatMap(row => row.seconds.map((second, index) =>
+                `${row.source.minimum}:${row.source.maximum}:${row.first}:${second}:${row.masses[index]}`)).sort();
+            expect(paths(partitions.flatMap(part => part.rows))).toEqual(paths(domain.rows));
+            for (const [index, partition] of partitions.entries()) for (const row of partition.rows) for (const second of row.seconds) {
+                const data = estimationRelation(row.source, row.first, second)!;
+                if (String(Math.min(data.num1, data.num2)).length !== index + 1) throw new Error('Operand width profile is false');
+            }
             const seen = new Set<string>();
             for (const row of domain.rows) {
                 const key = `${row.source.minimum}:${row.source.maximum}:${row.first}`;
@@ -103,6 +112,7 @@ describe.sequential('canonical estimation construction-context union', () => {
 
     it('rejects invalid canonical contracts and returns known-empty cells directly', () => {
         expect(() => canonicalEstimationDomain('addition', true, {min: 0, max: 1000} as never)).toThrow();
+        expect(() => canonicalEstimationDomain('addition', false, createCanonicalNumericRange(1000), 0)).toThrow();
         expect(() => canonicalEstimationDomain('addition', true, {...createCanonicalNumericRange(1000), maximumAbove: 10})).toThrow();
         expect(() => canonicalEstimationDomain('unsupported' as never, true, createCanonicalNumericRange(1000))).toThrow();
         expect(sampleCanonicalEstimation('multiplication', false, createCanonicalNumericRange(120))).toBeNull();

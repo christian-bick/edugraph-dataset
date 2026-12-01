@@ -10,7 +10,7 @@ const exponents = [[[], 'allow-zero'], [[Scope.PositiveExponent], 'positive']] a
 export const spec: GeneratorSpec = {
     generatorId: 'numerical-power-expression-syntax',
     generalLabels: [Area.ArithmeticExpression, Area.Exponentiation, Scope.IntegerExponent,
-        Scope.RationalNumbers, Scope.NumbersSmaller5],
+        Scope.RationalNumbers, Scope.NumbersSmaller5, Scope.TwoOperands],
     compatibility: [generatorLabelRule('literal-power-numeric-profile', [Scope.PositiveExponent, ...numericProfileLabels], selected => {
         const labels = numericProfileLabels.filter(selected);
         return numericProfileBundles.some((bundle, index) => labels.length === bundle.length && bundle.every(selected)

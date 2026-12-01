@@ -34,12 +34,16 @@ export const estimationQuantities = (data: ArithmeticEstimationProblem | Estimat
     ...('proposal' in data ? [data.proposal.proposedAnswer, data.proposal.roundedProposedAnswer] : [])
 ];
 
-function validate(operation: ArithmeticOperation, zero: boolean, range: CanonicalNumericRange): string {
+const hasSmallestWidth = (data: EstimationRelation, digits?: number) => digits === undefined
+    || String(Math.min(data.num1, data.num2)).length === digits;
+
+function validate(operation: ArithmeticOperation, zero: boolean, range: CanonicalNumericRange, digits?: number): string {
+    if (digits !== undefined && ![1, 2, 3].includes(digits)) throw invalid('Expected one, two or three smallest-operand digits.');
     if (!['addition', 'subtraction', 'multiplication', 'division'].includes(operation) || typeof zero !== 'boolean'
         || !range || ![5, ...uppers].includes(range.max) || !lowers.includes(range.min) || range.min >= range.max) throw invalid('Expected a reviewed operation, zero profile and canonical range.');
     const expected = createCanonicalNumericRange(range.max, range.min);
     if (range.maximumAbove !== expected.maximumAbove || range.minimumBelow !== expected.minimumBelow) throw invalid('Canonical range witnesses are missing or inconsistent.');
-    return `${operation}:${zero}:${range.min}:${range.max}`;
+    return `${operation}:${zero}:${range.min}:${range.max}:${digits ?? "all"}`;
 }
 
 /** A wider construction context may have different legitimate seeded proposals. Keep those paths. */
@@ -84,24 +88,24 @@ function* sourceRows(operation: ArithmeticOperation, range: CanonicalNumericRang
     }
 }
 
-export function hasCanonicalEstimationProfile(operation: ArithmeticOperation, zero: boolean, range: CanonicalNumericRange): boolean {
-    const key = validate(operation, zero, range);
+export function hasCanonicalEstimationProfile(operation: ArithmeticOperation, zero: boolean, range: CanonicalNumericRange, digits?: number): boolean {
+    const key = validate(operation, zero, range, digits);
     if (feasibility.has(key)) return feasibility.get(key)!;
     if (zero && range.min > 0 || range.min > 49 && ['multiplication', 'division'].includes(operation)) {
         feasibility.set(key, false); return false;
     }
     for (const row of sourceRows(operation, range)) for (let second = row.firstSecond; second <= row.lastSecond; second++) {
         const data = estimationRelation(row.source, row.first, second);
-        if (data && canonicalEstimationCases(data, zero, range).length) {feasibility.set(key, true); return true;}
+        if (data && hasSmallestWidth(data, digits) && canonicalEstimationCases(data, zero, range).length) {feasibility.set(key, true); return true;}
     }
     feasibility.set(key, false); return false;
 }
 
 /** Conditions the finite union of old pair/proposal paths, without balancing new semantic classes. */
-export function canonicalEstimationDomain(operation: ArithmeticOperation, zero: boolean, range: CanonicalNumericRange): CanonicalEstimationDomain {
-    const key = validate(operation, zero, range);
+export function canonicalEstimationDomain(operation: ArithmeticOperation, zero: boolean, range: CanonicalNumericRange, digits?: number): CanonicalEstimationDomain {
+    const key = validate(operation, zero, range, digits);
     if (!cache.has(key)) {
-        if (!hasCanonicalEstimationProfile(operation, zero, range)) {
+        if (!hasCanonicalEstimationProfile(operation, zero, range, digits)) {
             const empty = {rows: [], weight: 0}; cache.set(key, empty); return empty;
         }
         const rows: Row[] = [];
@@ -112,7 +116,7 @@ export function canonicalEstimationDomain(operation: ArithmeticOperation, zero: 
             let rowWeight = 0;
             for (let second = row.firstSecond; second <= row.lastSecond; second++) {
                 const data = estimationRelation(row.source, row.first, second);
-                if (!data) continue;
+                if (!data || !hasSmallestWidth(data, digits)) continue;
                 const mass = admission(data, zero, range, context).mass;
                 if (!mass) continue;
                 seconds.push(second); masses.push(mass); rowWeight += row.pairWeight * mass;
@@ -130,8 +134,8 @@ function weightedIndex(weights: readonly number[]): number {
     return weights.findLastIndex(weight => weight > 0);
 }
 
-export function sampleCanonicalEstimation(operation: ArithmeticOperation, zero: boolean, range: CanonicalNumericRange): ArithmeticEstimationProblem | null {
-    const domain = canonicalEstimationDomain(operation, zero, range);
+export function sampleCanonicalEstimation(operation: ArithmeticOperation, zero: boolean, range: CanonicalNumericRange, digits?: number): ArithmeticEstimationProblem | null {
+    const domain = canonicalEstimationDomain(operation, zero, range, digits);
     if (!domain.weight) return null;
     const row = domain.rows[weightedIndex(domain.rows.map(row => row.weight))]!;
     const second = row.seconds[weightedIndex(row.masses)]!;

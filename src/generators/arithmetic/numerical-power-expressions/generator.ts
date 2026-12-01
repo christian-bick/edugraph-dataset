@@ -26,9 +26,10 @@ function power(id: string, exponent: number, maximum = 3): ExactNumericalExpress
     return {id, kind: 'power', base: literal(`${id}-base`, smallValue(maximum, exponent === 0)), exponent};
 }
 
-function mixedExpression(positive: boolean): ExactNumericalExpressionNode {
+function mixedExpression(positive: boolean, operandCount: 4 | 'more-than-four'): ExactNumericalExpressionNode {
     const exponent = integer(positive ? 1 : 0, 3);
-    const scenario = integer(0, 5);
+    const scenarios = operandCount === 4 ? [0, 2, 3] : [1, 4, 5];
+    const scenario = scenarios[integer(0, scenarios.length - 1)]!;
     if (scenario === 0) return binary('sum', 'addition', literal('a', smallValue()),
         binary('product', 'multiplication', literal('b', smallValue()), power('power', exponent)));
     if (scenario === 1) return binary('sum', 'addition',
@@ -61,8 +62,9 @@ export class NumericalPowerExpressionsGenerator implements ProblemGenerator<Nume
 
     generate(config: NumericalPowerExpressionsGeneratorConfig): ProblemStub<NumericalPowerExpressionProblem> | null {
         validateConfigFields(generatorId, config, ['structure', 'exponents', 'numericProfile', 'range']);
-        if ((config.structure !== 'single-power' && config.structure !== 'mixed-precedence')
+        if ((config.structure !== 'single-power' && config.structure !== 'mixed-four-operands' && config.structure !== 'mixed-many-operands')
             || (config.exponents !== 'allow-zero' && config.exponents !== 'positive')
+
             || ![1, 2, 3, 4].includes(config.numericProfile!) || !isPowerRange(config.range)) {
             throw new GeneratorValidationError(generatorId, 'Choose a supported mathematical expression structure and exponent domain.');
         }
@@ -77,7 +79,7 @@ export class NumericalPowerExpressionsGenerator implements ProblemGenerator<Nume
             // already selected by configuration. No labels are read from a candidate.
             // Canonical bands condition the same mathematical support; retries remain pipeline-owned.
             for (let attempt = 0; attempt < 32768; attempt++) {
-                const data = buildNumericalPowerExpressionProblem(mixedExpression(positive), constraints);
+                const data = buildNumericalPowerExpressionProblem(mixedExpression(positive, config.structure === 'mixed-four-operands' ? 4 : 'more-than-four'), constraints);
                 if (permitsNumericValues([...data.nodeValues.map(item => item.value.numerator),
                     ...data.powerFacts.map(fact => fact.exponent)], config.numericProfile!)
                     && powerExpressionFitsRange(data, config.range)) return {data};

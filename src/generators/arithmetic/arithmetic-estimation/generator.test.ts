@@ -18,21 +18,25 @@ describe('ArithmeticEstimationGenerator canonical evidence', () => {
             for (const {range} of canonicalRangeProfiles.filter(({range}) => range.max <= 1000)) {
                 if (!hasCanonicalEstimationProfile(operationNames[operation], zeroPresence, range)) continue;
                 cells++;
-                for (const seed of [0, 17]) {
-                    setSeed(seed);
-                    const result = generator.generate({operation, range, zeroPresence})!;
-                    const state = getRandomState(), data = result.data;
-                    setSeed(seed);
-                    expect(generator.generate({operation, range, zeroPresence})).toEqual(result);
-                    expect(getRandomState()).toBe(state);
-                    expect(data.exactAnswer).toBe(apply(data.num1, data.num2, data.operation));
-                    expect(data.roundedNum1).toBe(Math.round(data.num1 / 10) * 10);
-                    expect(data.roundedNum2).toBe(Math.round(data.num2 / 10) * 10);
-                    expect(data.estimatedAnswer).toBe(apply(data.roundedNum1, data.roundedNum2, data.operation));
-                    expect(data.roundingPlace).toBe(10);
-                    expect(hasCanonicalRangeWitness(estimationQuantities(data), range)).toBe(true);
-                    expect(estimationQuantities(data).includes(0)).toBe(zeroPresence);
-                    expect(estimationQuantities(data).every(value => value >= data.numberDomain.min && value <= data.numberDomain.max)).toBe(true);
+                for (const smallestOperandDigits of [1, 2, 3]) {
+                    if (!hasCanonicalEstimationProfile(operationNames[operation], zeroPresence, range, smallestOperandDigits)) continue;
+                    for (const seed of [0, 17]) {
+                        setSeed(seed);
+                        const result = generator.generate({operation, range, zeroPresence, smallestOperandDigits})!;
+                        const state = getRandomState(), data = result.data;
+                        setSeed(seed);
+                        expect(generator.generate({operation, range, zeroPresence, smallestOperandDigits})).toEqual(result);
+                        expect(getRandomState()).toBe(state);
+                        expect(String(Math.min(data.num1, data.num2)).length).toBe(smallestOperandDigits);
+                        expect(data.exactAnswer).toBe(apply(data.num1, data.num2, data.operation));
+                        expect(data.roundedNum1).toBe(Math.round(data.num1 / 10) * 10);
+                        expect(data.roundedNum2).toBe(Math.round(data.num2 / 10) * 10);
+                        expect(data.estimatedAnswer).toBe(apply(data.roundedNum1, data.roundedNum2, data.operation));
+                        expect(data.roundingPlace).toBe(10);
+                        expect(hasCanonicalRangeWitness(estimationQuantities(data), range)).toBe(true);
+                        expect(estimationQuantities(data).includes(0)).toBe(zeroPresence);
+                        expect(estimationQuantities(data).every(value => value >= data.numberDomain.min && value <= data.numberDomain.max)).toBe(true);
+                    }
                 }
             }
         }
@@ -41,9 +45,9 @@ describe('ArithmeticEstimationGenerator canonical evidence', () => {
     it('rejects incomplete or noncanonical configurations and terminates empty mathematical profiles', () => {
         expect(() => generator.generate({})).toThrow();
         expect(() => generator.generate({operation: Area.Addition})).toThrow();
-        expect(() => generator.generate({operation: Area.Addition, range: {min: 0, max: 1000}, zeroPresence: false} as never)).toThrow();
-        expect(() => generator.generate({operation: Area.Addition, range: createCanonicalNumericRange(1000), zeroPresence: 'zero'} as never)).toThrow();
-        expect(generator.generate({operation: Area.Multiplication, range: createCanonicalNumericRange(100), zeroPresence: false})).toBeNull();
-        expect(() => generator.generate({operation: 'unsupported', range: createCanonicalNumericRange(1000), zeroPresence: false} as never)).toThrow();
+        expect(() => generator.generate({operation: Area.Addition, range: {min: 0, max: 1000}, zeroPresence: false, smallestOperandDigits: 2} as never)).toThrow();
+        expect(() => generator.generate({operation: Area.Addition, range: createCanonicalNumericRange(1000), zeroPresence: 'zero', smallestOperandDigits: 2} as never)).toThrow();
+        expect(generator.generate({operation: Area.Multiplication, range: createCanonicalNumericRange(100), zeroPresence: false, smallestOperandDigits: 2})).toBeNull();
+        expect(() => generator.generate({operation: 'unsupported', range: createCanonicalNumericRange(1000), zeroPresence: false, smallestOperandDigits: 2} as never)).toThrow();
     });
 });

@@ -65,10 +65,10 @@ describe('power evaluation canonical bands', () => {
     it('resolves every admitted direct configuration and proves all mixed band/profile cells', () => {
         expect(findSchemaFallbackContractIssues(NumericalPowerExpressionsGeneratorSchema)).toEqual([]);
         const generator = new NumericalPowerExpressionsGenerator();
-        for (const mixed of [false, true]) for (const positive of [false, true]) {
+        for (const mixed of [false, true]) for (const positive of [false, true]) for (const count of mixed ? [Scope.FourOperands, Scope.OperandCardinality] : [Scope.TwoOperands]) {
             for (const [profileIndex, numeric] of numericProfileBundles.entries()) for (const [rangeIndex, range] of powerRanges.entries()) {
                 const numericProfile = (profileIndex + 1) as NumericProfile;
-                const labels = [...numeric, powerRangeLabels[rangeIndex]!, ...(mixed ? [Area.OrderOfOperations] : []), ...(positive ? [Scope.PositiveExponent] : [])];
+                const labels = [count, ...numeric, powerRangeLabels[rangeIndex]!, ...(mixed ? [Area.OrderOfOperations] : []), ...(positive ? [Scope.PositiveExponent] : [])];
                 const feasible = mixed || singlePowerRangeCandidates(positive, numericProfile, range).length > 0;
                 const targetId = `power-cell-${mixed}-${positive}-${numericProfile}-${range.max}`;
                 const targetLabels = [Area.ArithmeticExpression, Area.Exponentiation, Scope.IntegerExponent, Scope.RationalNumbers,
@@ -84,7 +84,7 @@ describe('power evaluation canonical bands', () => {
                     continue;
                 }
                 const resolved = extractConfig(NumericalPowerExpressionsGeneratorSchema, labels).config;
-                expect(resolved).toEqual({structure: mixed ? 'mixed-precedence' : 'single-power', exponents: positive ? 'positive' : 'allow-zero', numericProfile, range});
+                expect(resolved).toEqual({structure: mixed ? count === Scope.FourOperands ? 'mixed-four-operands' : 'mixed-many-operands' : 'single-power', exponents: positive ? 'positive' : 'allow-zero', numericProfile, range});
                 const seed = range.max + profileIndex * 101 + (mixed ? 1000 : 0) + (positive ? 2000 : 0);
                 rng.setSeed(seed);
                 const data = generator.generate(resolved)!.data;

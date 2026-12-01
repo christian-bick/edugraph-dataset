@@ -168,7 +168,7 @@ describe('answer reasonableness projection', () => {
                 setSeed(seed);
                 const zeroPresence = canonicalEstimationDomain(operationNames[operation], true, range).weight > 0;
                 if (!zeroPresence && canonicalEstimationDomain(operationNames[operation], false, range).weight === 0) continue;
-                const generated = generator.generate({operation, range, zeroPresence});
+                const generated = generator.generate({operation, range, zeroPresence, smallestOperandDigits: [1, 2, 3].find(digits => canonicalEstimationDomain(operationNames[operation], zeroPresence, range, digits).weight > 0)!});
                 expect(generated).not.toBeNull();
                 for (const claimSeed of [2 * seed, 2 * seed + 1]) {
                     const claim = resolveEstimationClaim(generated!.data, claimSeed);
