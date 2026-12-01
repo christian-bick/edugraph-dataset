@@ -8,6 +8,16 @@ const fixtureFile = fileURLToPath(new URL('./spec-source-contracts.fixture.ts', 
 const policiesFile = fileURLToPath(new URL('./target-policies.ts', import.meta.url));
 
 describe('findGeneralLabelDeductionIssues', () => {
+    it('accepts weighted profile factories as declarations rather than executed value resolvers', () => {
+        const source = `
+            import {selectWeightedLabelSetMap as profiles} from './weighted-profiles.ts';
+            export const DemoGeneratorSchema = {
+                profile: [['a', 'b'], profiles([[['a'], 1, 0.25], [['b'], 2, 0.75]])]
+            };
+        `;
+        expect(inspectSpecSource(source, fixtureFile)).toEqual([]);
+    });
+
     it('rejects deductCompatible inside generalLabels', () => {
         const source = `
             import {deductCompatible, Scope} from 'edugraph-ts';

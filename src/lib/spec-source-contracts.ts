@@ -18,7 +18,7 @@ const nameOf = (name: ts.PropertyName): string | undefined =>
 
 const trustedFactoryNames = new Set([
     'hasLabel', 'hasAllLabels', 'hasCapability', 'matchAllCapabilities', 'selectExactLabelMap',
-    'selectExactLabelSetMap', 'matchAllExactLabels', 'ontologyNeutral',
+    'selectExactLabelSetMap', 'selectWeightedLabelSetMap', 'matchAllExactLabels', 'ontologyNeutral',
     'exactResolver', 'predicateResolver', 'aggregateResolver', 'compositionalResolver', 'withLabelChoices'
 ]);
 
