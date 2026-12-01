@@ -1,12 +1,15 @@
 import {describe, expect, it, vi} from 'vitest';
+import {Scope} from 'edugraph-ts';
 import * as rng from '../../../lib/random.ts';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {ArithmeticDecomposeGenerator} from './generator.ts';
+import {spec} from './spec.ts';
 
 const generator = new ArithmeticDecomposeGenerator();
 describe('canonical collection decomposition', () => {
     it.each([5, 10])('retains every supported pair/orientation for upper%s', upper => {
         const range = createCanonicalNumericRange(upper), minimum = upper === 5 ? 3 : 6;
+        expect(spec.generalLabels).toEqual(expect.arrayContaining([Scope.TwoOperands, Scope.SingleDigitLargestOperand]));
         const draw = vi.spyOn(rng, 'random'), targets = new Set<number>();
         try {
             for (let total = minimum; total <= upper; total++) {
@@ -26,6 +29,10 @@ describe('canonical collection decomposition', () => {
                     expect(data.pair1).not.toEqual(data.pair2);
                     expect(data.pair1[0] + data.pair1[1]).toBe(total);
                     expect(data.pair2[0] + data.pair2[1]).toBe(total);
+                    for (const pair of [data.pair1, data.pair2]) {
+                        expect(pair).toHaveLength(2);
+                        expect(Math.max(...pair)).toBeLessThan(10);
+                    }
                     expect(hasCanonicalRangeWitness([total, ...data.pair1, ...data.pair2], range)).toBe(true);
                 }
             }

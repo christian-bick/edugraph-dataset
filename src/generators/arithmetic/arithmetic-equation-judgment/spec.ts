@@ -10,7 +10,7 @@ export const spec: GeneratorSpec<typeof ArithmeticEquationJudgmentGeneratorSchem
     generalLabels: [
         Scope.IntegerNumbers,
         Scope.Base10,
-        Scope.NumbersWithoutNegatives
+        Scope.NumbersWithoutNegatives, Scope.TwoOperands
     ]
 };
 
@@ -25,7 +25,10 @@ export const ArithmeticEquationJudgmentGeneratorSchema = {
     profile: (() => {
         const profiles = relations.flatMap(([relationLabels, relation]) => canonicalRangeProfiles
             .filter(({range}) => range.max <= 20)
-            .map(({labels, range}) => [[...relationLabels, ...labels], {relation, range}] as const)
+            .flatMap(({labels, range}) => ([
+                [Scope.SingleDigitLargestOperand, 1], [Scope.TwoDigitLargestOperand, 2]
+            ] as const).map(([widthLabel, largestOperandDigits]) =>
+                [[...relationLabels, ...labels, widthLabel], {relation, range, largestOperandDigits}] as const))
             .filter(([, profile]) => judgmentDomain(profile).length > 0));
         return [[...new Set(profiles.flatMap(([labels]) => labels))], selectExactLabelSetMap(profiles),
             profiles.map(([labels]) => labels)] as const;

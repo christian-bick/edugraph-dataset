@@ -1,7 +1,7 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
-import {setSeed} from '../../../lib/random.ts';
+import {getRandomState, setSeed} from '../../../lib/random.ts';
 import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {extractConfig, findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
@@ -61,7 +61,8 @@ describe('ArithmeticPatternsGenerator spec integration', () => {
         expect(spec.generalLabels).toEqual([
             Scope.IntegerNumbers,
             Scope.Base10,
-            Scope.NumbersWithoutNegatives
+            Scope.NumbersWithoutNegatives,
+            Scope.TwoOperands, Scope.SingleDigitSmallestOperand
         ]);
     });
 
@@ -112,6 +113,33 @@ describe('ArithmeticPatternsGenerator spec integration', () => {
         ]));
         expect(stub.labels).not.toContain(Ability.ProcedureUnderstanding);
         expect(stub.labels).not.toContain(Ability.TextualArticulation);
+    });
+
+    it('labels every assessed recurrence and law expression without consuming entropy', () => {
+        for (const [operation, law, expected] of [
+            [Area.Addition, undefined, []], [Area.Addition, Area.CommutativeLaw, []],
+            [Area.Addition, Area.AssociativeLaw, [Scope.ThreeOperands]],
+            [Area.Multiplication, Area.AssociativeLaw, [Scope.ThreeOperands]],
+            [Area.Multiplication, Area.DistributiveLaw, [Scope.ThreeOperands, Scope.FourOperands]]
+        ] as const) {
+            const labels = [operation, ...(law ? [law] : [])];
+            setSeed(84); const original = extractConfig(generator.schema, labels);
+            const state = getRandomState();
+            setSeed(84); const annotated = extractConfig(generator.schema, labels, {spec, owner: 'generator'});
+            expect(annotated.config).toEqual(original.config);
+            expect(getRandomState()).toBe(state);
+            expect(annotated.resolvedLabels.filter(label => [Scope.ThreeOperands, Scope.FourOperands].includes(label as never))).toEqual(expected);
+            setSeed(84);
+            expect(generateWithLabels(generator, labels)!.labels).toEqual(annotated.resolvedLabels);
+            const data = generator.generate(annotated.config)!.data;
+            const constant = data.recurrence.kind === 'position-multiple' ? data.recurrence.factor : data.recurrence.operand;
+            expect(constant).toBeLessThan(10);
+            if (data.lawWitness?.law === 'associative') expect(data.lawWitness.operands).toHaveLength(3);
+            if (data.lawWitness?.law === 'distributive') {
+                expect([data.lawWitness.multiplier, ...data.lawWitness.addends]).toHaveLength(3);
+                expect(data.lawWitness.addends.flatMap(addend => [data.lawWitness!.law === 'distributive' ? data.lawWitness!.multiplier : 0, addend])).toHaveLength(4);
+            }
+        }
     });
 
     it('rejects zero absence on the zero-bearing distributive profile', () => {

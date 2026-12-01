@@ -8,6 +8,7 @@ export type JudgmentRelation = 'addition-positive' | 'addition-zero' | 'subtract
 export interface JudgmentProfile {
     readonly relation: JudgmentRelation;
     readonly range: CanonicalNumericRange;
+    readonly largestOperandDigits: 1 | 2;
 }
 
 /** The stated proposal is an input, including when it is false. */
@@ -33,10 +34,10 @@ for (let first = 1; first <= 20; first++) {
 const domains = new Map<string, readonly EquationJudgmentProblem[]>();
 
 /** A configuration selects a mathematical pool before generation; it never derives labels from a payload. */
-export function judgmentDomain({relation, range}: JudgmentProfile): readonly EquationJudgmentProblem[] {
+export function judgmentDomain({relation, range, largestOperandDigits}: JudgmentProfile): readonly EquationJudgmentProblem[] {
     if (!['addition-positive', 'addition-zero', 'subtraction-positive', 'subtraction-zero'].includes(relation)
-        || !range || ![5, 10, 20].includes(range.max)) {
-        throw new GeneratorValidationError('arithmetic-equation-judgment', 'Unsupported relation or canonical source band.');
+        || !range || ![5, 10, 20].includes(range.max) || ![1, 2].includes(largestOperandDigits)) {
+        throw new GeneratorValidationError('arithmetic-equation-judgment', 'Unsupported relation, operand width, or canonical source band.');
     }
     let expected: CanonicalNumericRange;
     try {
@@ -47,12 +48,13 @@ export function judgmentDomain({relation, range}: JudgmentProfile): readonly Equ
     if (range.maximumAbove !== expected.maximumAbove || range.minimumBelow !== expected.minimumBelow) {
         throw new GeneratorValidationError('arithmetic-equation-judgment', 'Canonical range witnesses are missing or inconsistent.');
     }
-    const key = `${relation}:${range.min}:${range.max}`;
+    const key = `${relation}:${range.min}:${range.max}:${largestOperandDigits}`;
     if (!domains.has(key)) {
         const operation = relation.startsWith('addition-') ? 'addition' : 'subtraction';
         const zero = relation.endsWith('-zero');
         domains.set(key, originalDomain.filter(data => data.operation === operation
             && judgmentQuantities(data).includes(0) === zero
+            && (Math.max(data.num1, data.num2) < 10 ? 1 : 2) === largestOperandDigits
             && hasCanonicalRangeWitness(judgmentQuantities(data), range)));
     }
     return domains.get(key)!;

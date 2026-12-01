@@ -3,9 +3,10 @@ import {random} from '../../../lib/random.ts';
 import {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import {ArithmeticRecurrencePatternProblem} from '../../../types/problems.ts';
 import {patternDomain, patternProperty} from './domain.ts';
-import {ArithmeticPatternsGeneratorConfig, ArithmeticPatternsGeneratorSchema} from './spec.ts';
+import {ArithmeticPatternsGeneratorConfig, ArithmeticPatternsGeneratorSchema, spec} from './spec.ts';
 
 export class ArithmeticPatternsGenerator implements ProblemGenerator<ArithmeticRecurrencePatternProblem, ArithmeticPatternsGeneratorConfig> {
+    readonly spec = spec;
     type: AbstractProblem['type'] = 'arithmetic';
     schema = ArithmeticPatternsGeneratorSchema;
 

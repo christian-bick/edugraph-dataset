@@ -15,7 +15,7 @@ import {judgmentQuantities} from './domain.ts';
 describe('ArithmeticEquationJudgmentGenerator spec integration', () => {
     const generator = new ArithmeticEquationJudgmentGenerator();
 
-    it('resolves all 18 correlated mathematical choices identically through direct and planned paths', () => {
+    it('resolves every correlated range and operand-width choice identically through direct and planned paths', () => {
         for (const labels of ArithmeticEquationJudgmentGeneratorSchema.profile[2]) {
             const direct = extractConfig(generator.schema, [...labels]);
             const planned = resolveSchemaChoices(generator.schema, labels, {profile: labels});
@@ -23,7 +23,18 @@ describe('ArithmeticEquationJudgmentGenerator spec integration', () => {
             expect(new Set(planned.resolvedLabels)).toEqual(new Set(direct.resolvedLabels));
             const draw = generator.generate(direct.config);
             expect(hasCanonicalRangeWitness(judgmentQuantities(draw.data), direct.config.profile!.range)).toBe(true);
+            expect(String(Math.max(draw.data.num1, draw.data.num2)).length).toBe(direct.config.profile!.largestOperandDigits);
         }
+    });
+
+    it('honors explicit width requests and rejects an impossible two-digit upper-five profile', () => {
+        for (const width of [Scope.SingleDigitLargestOperand, Scope.TwoDigitLargestOperand]) {
+            const labels = [Area.Addition, Scope.NumbersSmaller20, width];
+            const resolved = extractConfig(generator.schema, labels);
+            expect(resolved.resolvedLabels).toContain(width);
+            expect(resolved.config.profile!.largestOperandDigits).toBe(width === Scope.SingleDigitLargestOperand ? 1 : 2);
+        }
+        expect(() => extractConfig(generator.schema, [Area.Addition, Scope.NumbersSmaller5, Scope.TwoDigitLargestOperand])).toThrow();
     });
 
     it('resolves both supported operations and range labels', () => {

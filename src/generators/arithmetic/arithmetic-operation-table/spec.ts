@@ -27,7 +27,8 @@ export const spec: GeneratorSpec = {
     generatorId: 'arithmetic-operation-table',
     compatibility: [generatorLabelRule('operation-row-canonical-range', [...operations, ...rangeLabels], selected =>
         permitsRange([...operations, ...rangeLabels].filter(selected)))],
-    generalLabels: [Scope.IntegerNumbers, Scope.Base10, Scope.NumbersWithoutNegatives, Scope.NumbersWithZero]
+    generalLabels: [Scope.IntegerNumbers, Scope.Base10, Scope.NumbersWithoutNegatives, Scope.NumbersWithZero,
+        Scope.TwoOperands, Scope.SingleDigitLargestOperand]
 };
 
 export const ArithmeticOperationTableGeneratorSchema = {

@@ -1,8 +1,10 @@
 import {describe, expect, it} from 'vitest';
+import {Scope} from 'edugraph-ts';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {random, setSeed} from '../../../lib/random.ts';
 import {operationTableProblem, operationTableQuantities, operationTableRows} from './domain.ts';
 import {ArithmeticOperationTableGenerator} from './generator.ts';
+import {spec} from './spec.ts';
 
 describe('ArithmeticOperationTableGenerator', () => {
     const generator = new ArithmeticOperationTableGenerator();
@@ -28,10 +30,15 @@ describe('ArithmeticOperationTableGenerator', () => {
     });
 
     it('partitions every original table/row into exactly one of four canonical cells', () => {
+        expect(spec.generalLabels).toEqual(expect.arrayContaining([Scope.TwoOperands, Scope.SingleDigitLargestOperand]));
         const expected = {addition: [10, 10, 10, 20], multiplication: [20, 20, 100, 100]};
         for (const operation of ['addition', 'multiplication'] as const) {
             for (const [index, row] of [2, 3, 4, 5].entries()) {
                 const data = operationTableProblem(operation, row);
+                for (const operand of data.rowRelation.inputs) {
+                    expect([data.rowRelation.fixedOperand, operand]).toHaveLength(2);
+                    expect(Math.max(data.rowRelation.fixedOperand, operand)).toBeLessThan(10);
+                }
                 expect(data.rowRelation).toEqual({fixedOperand: row, inputs: [0, 1, 2, 3, 4, 5, 6],
                     outputs: Array.from({length: 7}, (_, column) => operation === 'addition' ? row + column : row * column),
                     difference: operation === 'addition' ? 1 : row});
