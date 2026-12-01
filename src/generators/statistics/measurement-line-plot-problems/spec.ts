@@ -3,8 +3,12 @@ import {selectExactLabelMap} from '../../../lib/resolvers.ts';
 import {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {ConfigFromSchema} from '../../../types/schema.ts';
 
-export const spec: GeneratorSpec = {
+export const spec: GeneratorSpec<typeof MeasurementLinePlotProblemsGeneratorSchema> = {
     generatorId: 'measurement-line-plot-problems',
+    // SPEC-12: preserve denominator choices, matching and replay identities. Every operation
+    // guarantees a noninteger observation above one, displayed in mixed form by all admitted
+    // projections. MixedNumbers supplements the independently true denominator descriptor.
+    inferredLabels: [{produces: [Scope.MixedNumbers], infer: () => [Scope.MixedNumbers]}],
     generalLabels: [Area.StatisticalVariable, Scope.SingleFrameOfReference]
 };
 
