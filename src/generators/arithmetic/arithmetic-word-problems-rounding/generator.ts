@@ -12,12 +12,12 @@ export class ArithmeticWordProblemsRoundingGenerator implements ProblemGenerator
     schema = ArithmeticWordProblemsRoundingGeneratorSchema;
 
     generate(config: ArithmeticWordProblemsRoundingGeneratorConfig): ProblemStub<ArithmeticWordProblemRounding> | null {
-        validateConfigFields('arithmetic-word-problems-rounding', config, ['operations', 'range']);
+        validateConfigFields('arithmetic-word-problems-rounding', config, ['operations', 'range', 'smallestOperandDigits']);
         const operations = config.operations!;
         if (operations === 'unsupported') return null;
         const namedOperations = [operationNames[operations[0]], operationNames[operations[1]]] as const;
         if (!namedOperations.every(Boolean)) throw new GeneratorValidationError('arithmetic-word-problems-rounding', 'Select two supported operations.');
-        const range = config.range!, domain = roundingDomain(namedOperations, range);
+        const range = config.range!, domain = roundingDomain(namedOperations, range, config.smallestOperandDigits!);
         const row = selectRoundingCore(domain, random());
         const data = {...buildRounding({num1: row.a, num2: row.b, num3: row.c, intermediate: row.intermediate, answer: row.answer}, namedOperations),
             numberDomain: {min: Math.max(1, range.min), max: range.max}};

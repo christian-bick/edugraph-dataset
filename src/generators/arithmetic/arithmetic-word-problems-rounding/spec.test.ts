@@ -8,6 +8,19 @@ import {ArithmeticWordProblemsRoundingGeneratorSchema} from './spec.ts';
 import {TwoStepExtendedGeneratorSchema} from '../two-step-capabilities.ts';
 
 describe('arithmetic-word-problems-rounding spec', () => {
+    it.each([[Scope.SingleDigitSmallestOperand, 1], [Scope.TwoDigitSmallestOperand, 2]] as const)(
+        'resolves %s from the three primitive operands, independently of calculated values', (label, digits) => {
+            expect(spec.generalLabels).toContain(Scope.ThreeOperands);
+            for (let seed = 0; seed < 16; seed++) {
+                setSeed(seed);
+                const problem = generateWithLabels(new ArithmeticWordProblemsRoundingGenerator(), [Area.Addition, Scope.NumbersSmaller100, label])!;
+                const data = problem.data;
+                expect(problem.labels).toContain(label);
+                expect(String(Math.min(...data.operands)).length).toBe(digits);
+            }
+        }
+    );
+
     it('declares its fixed mathematical family as an invariant', () => {
         expect(spec.generalLabels).toEqual(expect.arrayContaining([Area.IntegerRounding]));
         expect(new ArithmeticWordProblemsRoundingGenerator().schema).not.toHaveProperty('task');
@@ -26,7 +39,7 @@ describe('arithmetic-word-problems-rounding spec', () => {
         }
     });
 
-    it('keeps matching capabilities unchanged and constrains every added numeric quantity by the resolved range', () => {
+    it('retains operation capabilities and constrains every added numeric quantity by the resolved range', () => {
         expect(ArithmeticWordProblemsRoundingGeneratorSchema).not.toBe(TwoStepExtendedGeneratorSchema);
         expect(ArithmeticWordProblemsRoundingGeneratorSchema.operations).toBe(TwoStepExtendedGeneratorSchema.operations);
         for (const [rangeLabel, maximum] of [[Scope.NumbersSmaller100, 100], [Scope.NumbersSmaller1000, 1000],

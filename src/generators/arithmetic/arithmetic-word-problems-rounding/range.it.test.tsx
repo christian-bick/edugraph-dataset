@@ -47,7 +47,8 @@ describe('canonical rounding-story integration', () => {
             }
             expect(match.supported).toBe(true);
             const direct = extractConfig(schema, labels), planned = resolveSchemaChoices(schema, labels,
-                {operations: operations.labels, range: rangeLabels});
+                {operations: operations.labels, range: rangeLabels,
+                    smallestOperandDigits: direct.resolvedLabels.filter(label => schema.smallestOperandDigits[0].includes(label as never))});
             expect(planned.config).toEqual(direct.config);
             expect([...planned.resolvedLabels].sort()).toEqual([...direct.resolvedLabels].sort());
             const data = generator.generate(direct.config)!.data;
@@ -86,7 +87,7 @@ describe('canonical rounding-story integration', () => {
         expect(draws).toBe(2320);
     });
 
-    it('retains all eight old high-band source identities and validates every one of the134 actual source bindings', () => {
+    it('retains all eight old high-band source identities and validates every one of the150 width-partitioned actual source bindings', () => {
         const targets = [...gradeThree, ...gradeFour].filter(t => t.id.startsWith('3.OA.D.8-answer-reasonableness~') || t.id.startsWith('4.OA.A.3-answer-reasonableness~'));
         expect(targets).toHaveLength(51);
         const generator = new ArithmeticWordProblemsRoundingGenerator();
@@ -115,7 +116,7 @@ describe('canonical rounding-story integration', () => {
             }
         }
         expect(routes).toBe(50);
-        expect(bindings).toBe(134);
+        expect(bindings).toBe(150);
         for (const id of ['3.OA.D.8-answer-reasonableness~e8634c8d', '3.OA.D.8-answer-reasonableness~f6de319b',
             '3.OA.D.8-answer-reasonableness~68d068eb', '3.OA.D.8-answer-reasonableness~4ec714b8',
             '4.OA.A.3-answer-reasonableness~16741a5d', '4.OA.A.3-answer-reasonableness~ca2db62b',

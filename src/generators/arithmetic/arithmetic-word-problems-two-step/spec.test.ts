@@ -6,6 +6,7 @@ import {ArithmeticWordProblemsLetterEquationGenerator} from '../arithmetic-word-
 import {spec as equationGeneratorSpec} from '../arithmetic-word-problems-letter-equation/spec.ts';
 import {Ability, Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
+import {setSeed} from '../../../lib/random.ts';
 import {extractConfig, findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
 import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
@@ -46,6 +47,7 @@ describe('ArithmeticWordProblemsTwoStepGenerator spec integration', () => {
             const bindings = Object.fromEntries(normalizeSchemaChoices(schema, target, 'generator')
                 .map(field => [field.field, field.alternatives[0]!.labels]));
             bindings.range = labels;
+            bindings.smallestOperandDigits = direct.resolvedLabels.filter(label => schema.smallestOperandDigits[0].includes(label as never));
             const planned = resolveSchemaChoices(schema, target, bindings);
             expect(planned.config).toEqual(direct.config);
             expect(new Set(planned.resolvedLabels)).toEqual(new Set(direct.resolvedLabels));
@@ -53,6 +55,19 @@ describe('ArithmeticWordProblemsTwoStepGenerator spec integration', () => {
         }
         expect(feasible).toBe(62);
     });
+
+    it.each([[Scope.SingleDigitSmallestOperand, 1], [Scope.TwoDigitSmallestOperand, 2]] as const)(
+        'resolves %s from the three primitive operands, independently of calculated values', (label, digits) => {
+            expect(spec.generalLabels).toContain(Scope.ThreeOperands);
+            for (let seed = 0; seed < 16; seed++) {
+                setSeed(seed);
+                const problem = generateWithLabels(new ArithmeticWordProblemsTwoStepGenerator(), [Area.Addition, Scope.NumbersSmaller100, label])!;
+                const data = problem.data;
+                expect(problem.labels).toContain(label);
+                expect(String(Math.min(...[data.num1, data.num2, data.num3])).length).toBe(digits);
+            }
+        }
+    );
 
     it('declares invariant multi-step and sign constraints', () => {
         expect(spec.generalLabels).toEqual(expect.arrayContaining([

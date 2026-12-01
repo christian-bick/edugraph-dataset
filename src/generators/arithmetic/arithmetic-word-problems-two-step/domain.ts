@@ -62,7 +62,9 @@ function thirdIntervals(operation: ArithmeticOperation, intermediate: number, fi
 const domains = new Map<string, TwoStepDomain>();
 
 /** Compact intervals cover every positive integral two-step relation within the reviewed ceiling. */
-export function twoStepDomain(operations: Operations, range: CanonicalNumericRange): TwoStepDomain {
+export function twoStepDomain(operations: Operations, range: CanonicalNumericRange, smallestOperandDigits?: 1 | 2 | 3): TwoStepDomain {
+    if (smallestOperandDigits !== undefined && ![1, 2, 3].includes(smallestOperandDigits))
+        throw new GeneratorValidationError('arithmetic-word-problems-two-step', 'Select one, two or three digits for the smallest primitive operand.');
     const supported = ['addition', 'subtraction', 'multiplication', 'division'];
     if (!operations || operations.length !== 2 || operations.some(operation => !supported.includes(operation))
         || !range || ![5, 10, 20, 100].includes(range.max) || ![0, 5, 10, 20].includes(range.min) || range.min >= range.max) {
@@ -72,7 +74,7 @@ export function twoStepDomain(operations: Operations, range: CanonicalNumericRan
     if (range.maximumAbove !== expected.maximumAbove || range.minimumBelow !== expected.minimumBelow) {
         throw new GeneratorValidationError('arithmetic-word-problems-two-step', 'Canonical range witnesses are missing or inconsistent.');
     }
-    const key = `${operations.join(':')}:${range.min}:${range.max}`;
+    const key = `${operations.join(':')}:${range.min}:${range.max}:${smallestOperandDigits ?? "all"}`;
     if (!domains.has(key)) {
         const rows: TwoStepRow[] = [];
         let count = 0;
@@ -80,8 +82,14 @@ export function twoStepDomain(operations: Operations, range: CanonicalNumericRan
         for (let num1 = minimum; num1 <= range.max; num1++) for (let num2 = minimum; num2 <= range.max; num2++) {
             const intermediate = apply(num1, num2, operations[0]);
             if (!Number.isInteger(intermediate) || intermediate < minimum || intermediate > range.max) continue;
-            const thirds = thirdIntervals(operations[1], intermediate, Math.min(num1, num2, intermediate),
+            let thirds = thirdIntervals(operations[1], intermediate, Math.min(num1, num2, intermediate),
                 Math.max(num1, num2, intermediate), range);
+            if (smallestOperandDigits !== undefined) {
+                const low = 10 ** (smallestOperandDigits - 1), high = 10 ** smallestOperandDigits - 1;
+                const fixedMinimum = Math.min(num1, num2);
+                thirds = fixedMinimum < low ? [] : thirds.flatMap(([first, last]) =>
+                    interval(Math.max(first, low), Math.min(last, fixedMinimum > high ? high : last)));
+            }
             const rowCount = thirds.reduce((sum, [low, high]) => sum + high - low + 1, 0);
             if (rowCount) rows.push({num1, num2, intermediate, thirds, count: rowCount, end: count += rowCount});
         }

@@ -60,7 +60,7 @@ export const letterEquationQuantities = (data: ArithmeticWordProblemLetterEquati
     [...data.operands, data.intermediate, data.answer];
 
 /** All required quantities are affine in one scalar. Intersect inequalities before drawing it. */
-function interval(terms: Terms, range: CanonicalNumericRange, formula: Formula, scalarMinimum?: number): readonly [number, number] | undefined {
+function interval(terms: Terms, range: CanonicalNumericRange, formula: Formula, scalarMinimum?: number, smallestOperandDigits?: 1 | 2): readonly [number, number] | undefined {
     let first = scalarMinimum ?? formula.scalarMinimum ?? 2, last = ceiling;
     const minimum = Math.max(1, range.min), maximum = Math.min(ceiling, range.max);
     for (const [coefficient, constant] of terms) {
@@ -78,10 +78,24 @@ function interval(terms: Terms, range: CanonicalNumericRange, formula: Formula, 
         Math.min(...moving.map(([coefficient, constant]) => Math.floor((range.maximumAbove - constant) / coefficient) + 1)));
     if (!fixed.some(value => value < range.minimumBelow)) last = Math.min(last,
         Math.max(...moving.map(([coefficient, constant]) => Math.floor((range.minimumBelow - 1 - constant) / coefficient))));
+    if (smallestOperandDigits !== undefined) {
+        const minimumOperand = 10 ** (smallestOperandDigits - 1), maximumOperand = 10 ** smallestOperandDigits - 1;
+        const operands = terms.slice(0, 3);
+        for (const [coefficient, constant] of operands) {
+            if (coefficient === 0 && constant < minimumOperand) return undefined;
+            if (coefficient > 0) first = Math.max(first, Math.ceil((minimumOperand - constant) / coefficient));
+        }
+        // At least one primitive, rather than an intermediate/result, must lie in this digit band.
+        if (!operands.some(([coefficient, constant]) => coefficient === 0 && constant <= maximumOperand))
+            last = Math.min(last, Math.max(...operands.filter(([coefficient]) => coefficient > 0)
+                .map(([coefficient, constant]) => Math.floor((maximumOperand - constant) / coefficient))));
+    }
     return first <= last ? [first, last] : undefined;
 }
 
-export function letterEquationDomain(operations: Operations, range: CanonicalNumericRange): LetterEquationDomain {
+export function letterEquationDomain(operations: Operations, range: CanonicalNumericRange, smallestOperandDigits?: 1 | 2): LetterEquationDomain {
+    if (smallestOperandDigits !== undefined && ![1, 2].includes(smallestOperandDigits))
+        throw new GeneratorValidationError('arithmetic-word-problems-letter-equation', 'Select one or two digits for the smallest primitive operand.');
     const formula = letterEquationFormulas.find(formula => formula.operations.join() === operations?.join());
     if (!formula || !range || ![5, 10, 20, 100, 120, 1000, 10000, 100000, 1000000].includes(range.max)
         || ![0, 5, 10, 20].includes(range.min) || range.min >= range.max) {
@@ -91,7 +105,7 @@ export function letterEquationDomain(operations: Operations, range: CanonicalNum
     if (range.maximumAbove !== expected.maximumAbove || range.minimumBelow !== expected.minimumBelow) {
         throw new GeneratorValidationError('arithmetic-word-problems-letter-equation', 'Canonical range witnesses are missing or inconsistent.');
     }
-    const key = `${operations.join()}:${range.min}:${range.max}`;
+    const key = `${operations.join()}:${range.min}:${range.max}:${smallestOperandDigits ?? "all"}`;
     if (!domains.has(key)) {
         const rows: LetterEquationRow[] = [];
         let count = 0;
@@ -101,7 +115,7 @@ export function letterEquationDomain(operations: Operations, range: CanonicalNum
             // these exact additional pairs at scalar>=20, rather than silently losing them.
             .concat((formula.higherFloorPairs ?? []).map(([second, third]) => ({second, third, minimum: 20})));
         for (const {second, third, minimum} of parameters) {
-            const admitted = interval(formula.terms(second, third), range, formula, minimum);
+            const admitted = interval(formula.terms(second, third), range, formula, minimum, smallestOperandDigits);
             if (!admitted) continue;
             count += admitted[1] - admitted[0] + 1;
             rows.push({second, third, first: admitted[0], last: admitted[1], end: count});

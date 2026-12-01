@@ -105,7 +105,8 @@ describe('rounding-story direct-only operation support', () => {
         let cells = 0;
         for (const operations of directPairs) for (const {range} of roundingRangeProfiles) {
             if (!roundingDomain(operations, range).weight) continue;
-            const config = {operations: operations.map(op => operationLabels[op]) as unknown as TwoStepOperationLabels, range};
+            const smallestOperandDigits = ([1, 2] as const).find(digits => roundingDomain(operations, range, digits).weight > 0)!;
+            const config = {operations: operations.map(op => operationLabels[op]) as unknown as TwoStepOperationLabels, range, smallestOperandDigits};
             const draw = vi.spyOn(rng, 'random');
             for (const boundary of [0, (2 ** 32 - 1) / 2 ** 32]) {
                 draw.mockReset().mockReturnValue(boundary);

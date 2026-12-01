@@ -101,6 +101,21 @@ describe('rounding-story finite cores and monotone proposal intervals', () => {
         expect(errors).toBe(0);
     });
 
+    it.each(roundingOperationProfiles)('partitions original core/proposal mass by primitive widths for $operations', ({operations}) => {
+        for (const {range} of roundingRangeProfiles) {
+            const original = roundingDomain(operations, range);
+            const one = roundingDomain(operations, range, 1), two = roundingDomain(operations, range, 2);
+            expect(one.weight + two.weight).toBeCloseTo(original.weight, 5);
+            for (let index = 0; index < original.rows.length; index++) {
+                const row = original.rows[index]!, digits = String(Math.min(row.a, row.b, row.c)).length;
+                const increment = (domain: typeof original) => domain.cumulative[index]! - (domain.cumulative[index - 1] ?? 0);
+                if (Math.abs(increment(one) + increment(two) - increment(original)) > 1e-8
+                    || (digits === 1 ? increment(two) : increment(one)) !== 0)
+                    throw new Error('Width partition lost or reassigned conditional proposal mass');
+            }
+        }
+    });
+
     it('retains the original native floor20 constructors without introducing intermediate small-factor pools', () => {
         const draw = vi.spyOn(rng, 'random');
         let native = 0;
@@ -134,7 +149,8 @@ describe('rounding-story finite cores and monotone proposal intervals', () => {
             const operations = [profile.operations[0], profile.operations[1]].map(op => ({addition: Area.Addition, subtraction: Area.Subtraction, multiplication: Area.Multiplication, division: Area.Division})[op]) as unknown as TwoStepOperationLabels;
             for (const value of [0, (2 ** 32 - 1) / 2 ** 32]) {
                 draw.mockReset().mockReturnValue(value);
-                const data = generator.generate({operations, range})!.data;
+                const smallestOperandDigits = ([1, 2] as const).find(digits => roundingDomain(profile.operations, range, digits).weight > 0)!;
+                const data = generator.generate({operations, range, smallestOperandDigits})!.data;
                 expect(hasCanonicalRangeWitness([...data.operands, data.intermediate, data.answer, data.roundedAnswer,
                     data.proposal.proposedAnswer, data.proposal.roundedProposedAnswer], range)).toBe(true);
                 expect(data.operands.every(n => n > 0) && data.intermediate > 0 && data.answer > 0

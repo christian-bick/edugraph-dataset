@@ -71,6 +71,22 @@ describe('constructive positive two-step domains', () => {
         expect(cells).toBeGreaterThan(16);
     });
 
+    it('partitions the full domain by primitive widths, retaining the three-digit direct division/product corner', () => {
+        for (const first of operations) for (const second of operations) for (const {range} of profiles) {
+            const original = twoStepDomain([first, second], range);
+            const parts = [1, 2, 3].map(digits => twoStepDomain([first, second], range, digits as 1 | 2 | 3));
+            expect(parts.reduce((sum, domain) => sum + domain.count, 0)).toBe(original.count);
+            for (const [offset, domain] of parts.entries()) for (const row of domain.rows) for (const [low, high] of row.thirds) {
+                for (const third of [low, high]) if (String(Math.min(row.num1, row.num2, third)).length !== offset + 1)
+                    throw new Error('Smallest primitive width differs from selected profile');
+            }
+        }
+        const domain = twoStepDomain(['division', 'multiplication'], createCanonicalNumericRange(100), 3);
+        expect(domain.count).toBe(1);
+        expect(twoStepFrame(domain, ['division', 'multiplication'], 0)).toMatchObject({num1: 100, num2: 100, num3: 100, intermediate: 1, answer: 100});
+        expect(() => twoStepDomain(['addition', 'addition'], createCanonicalNumericRange(100), 4 as never)).toThrow('digits');
+    });
+
     it('rejects forged range witnesses and impossible indexed draws', () => {
         expect(() => twoStepDomain(['addition', 'addition'], {...createCanonicalNumericRange(100), minimumBelow: 0})).toThrow('witnesses');
         expect(() => twoStepDomain(['addition', 'addition'], createCanonicalNumericRange(1000))).toThrow('reviewed');

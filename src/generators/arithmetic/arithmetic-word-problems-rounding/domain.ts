@@ -101,17 +101,22 @@ export function canonicalProposalInterval(row: RoundingCore, range: CanonicalNum
 }
 export interface RoundingDomain {readonly rows: readonly RoundingCore[]; readonly cumulative: Float64Array; readonly weight: number}
 const domains = new Map<string, RoundingDomain>();
-export function roundingDomain(operations: Operations, range: CanonicalNumericRange): RoundingDomain {
+export function roundingDomain(operations: Operations, range: CanonicalNumericRange, smallestOperandDigits?: 1 | 2): RoundingDomain {
+    if (smallestOperandDigits !== undefined && ![1, 2].includes(smallestOperandDigits))
+        throw new GeneratorValidationError('arithmetic-word-problems-rounding', 'Select one or two digits for the smallest primitive operand.');
     const profile = roundingRangeProfiles.find(p => p.range.max === range.max && p.range.min === range.min);
     if (!profile || profile.range.maximumAbove !== range.maximumAbove || profile.range.minimumBelow !== range.minimumBelow)
         throw new GeneratorValidationError('arithmetic-word-problems-rounding', 'Select a supported canonical rounding-judgement range.');
-    const id = `${operations.join('-')}:${range.max}:${range.min}`, previous = domains.get(id);
+    const id = `${operations.join('-')}:${range.max}:${range.min}:${smallestOperandDigits ?? "all"}`, previous = domains.get(id);
     if (previous) return previous;
     const rows = roundingCores(operations), cumulative = new Float64Array(rows.length);
     let weight = 0;
     for (let i = 0; i < rows.length; i++) {
         const row = rows[i]!, interval = canonicalProposalInterval(row, range);
-        if (interval) weight += (interval.upper - interval.lower + 1
+        const smallest = Math.min(row.a, row.b, row.c);
+        const widthMatches = smallestOperandDigits === undefined
+            || smallest >= 10 ** (smallestOperandDigits - 1) && smallest < 10 ** smallestOperandDigits;
+        if (interval && widthMatches) weight += (interval.upper - interval.lower + 1
             - Number(row.answer >= interval.lower && row.answer <= interval.upper)) / row.proposalCount;
         cumulative[i] = weight;
     }

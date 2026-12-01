@@ -48,6 +48,7 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
     it('strictly validates its configuration', () => {
         expect(() => generator.generate({} as never)).toThrow();
         expect(() => generator.generate({
+            smallestOperandDigits: 1,
             operations: [Area.Addition, Area.Addition]
         } as never)).toThrow();
     });
@@ -57,6 +58,7 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
             for (let seed = 0; seed < 40; seed++) {
                 setSeed(seed);
                 const stub = generator.generate({
+                    smallestOperandDigits: 1,
                     operations,
                     range: createCanonicalNumericRange(100)
                 });
@@ -75,10 +77,19 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
         }
     });
 
+    it('retains the direct-only three-digit division/product corner without advertising a public profile', () => {
+        expect(generator.schema.smallestOperandDigits[0]).toHaveLength(2);
+        const data = generator.generate({operations: [Area.Division, Area.Multiplication],
+            range: createCanonicalNumericRange(100), smallestOperandDigits: 3})!.data;
+        expect(data).toMatchObject({num1: 100, num2: 100, num3: 100, intermediate: 1, answer: 100});
+        expect(() => generator.generate({operations: [Area.Addition, Area.Addition], range: createCanonicalNumericRange(100)})).toThrow('smallestOperandDigits');
+    });
+
     it('keeps legacy values within the existing view capacity', () => {
         for (const operations of operationSequences) {
             setSeed(9);
             const stub = generator.generate({
+                smallestOperandDigits: 1,
                 operations,
                 range: createCanonicalNumericRange(100)
             });
@@ -123,6 +134,7 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
             for (let seed = 0; seed < 20; seed++) {
                 setSeed(seed);
                 const stub = equationGenerator.generate({
+                    smallestOperandDigits: 1,
                     operations,
                     range: createCanonicalNumericRange(1000000)
                 });
@@ -141,6 +153,7 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
     it('supports a direct addition-then-division sequence through the abstract operation contract', () => {
         setSeed(12);
         const stub = equationGenerator.generate({
+            smallestOperandDigits: 1,
             operations: [Area.Addition, Area.Division],
             range: createCanonicalNumericRange(1000000)
         });
@@ -165,6 +178,7 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
             for (let seed = 0; seed < 30; seed++) {
                 setSeed(seed);
                 const stub = roundingGenerator.generate({
+                    smallestOperandDigits: 1,
                     operations,
                     range: createCanonicalNumericRange(1000000)
                 });
@@ -197,15 +211,16 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
                 ? [Area.Division, Area.Division] as const
                 : [Area.Multiplication, Area.Addition] as const;
             setSeed(`grade4-${task}`);
-            const first = generators[task].generate({operations, range: createCanonicalNumericRange(1000000)});
+            const first = generators[task].generate({smallestOperandDigits: 1, operations, range: createCanonicalNumericRange(1000000)});
             setSeed(`grade4-${task}`);
-            const second = generators[task].generate({operations, range: createCanonicalNumericRange(1000000)});
+            const second = generators[task].generate({smallestOperandDigits: 1, operations, range: createCanonicalNumericRange(1000000)});
             expect(second).toEqual(first);
         }
     });
 
     it('returns null for unsupported operations, incompatible tasks, and infeasible ranges', () => {
         expect(generator.generate({
+            smallestOperandDigits: 1,
             operations: 'unsupported',
             range: createCanonicalNumericRange(100)
         })).toBeNull();
@@ -213,11 +228,13 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
             range: {min: 5, max: 5}
         })).toBeNull();
         expect(() => equationGenerator.generate({
+            smallestOperandDigits: 1,
             operations: [Area.Addition, Area.Addition],
             range: {min: 50, max: 51}
         } as never)).toThrow();
         for (const operations of operationSequences) {
             expect(() => generator.generate({
+                smallestOperandDigits: 1,
                 operations,
                 range: {min: 5, max: 5}
             } as never)).toThrow();

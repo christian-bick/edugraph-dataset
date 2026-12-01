@@ -10,11 +10,11 @@ export class ArithmeticWordProblemsLetterEquationGenerator implements ProblemGen
     schema = ArithmeticWordProblemsLetterEquationGeneratorSchema;
 
     generate(config: ArithmeticWordProblemsLetterEquationGeneratorConfig): ProblemStub<ArithmeticWordProblemLetterEquation> | null {
-        validateConfigFields('arithmetic-word-problems-letter-equation', config, ['operations', 'range']);
+        validateConfigFields('arithmetic-word-problems-letter-equation', config, ['operations', 'range', 'smallestOperandDigits']);
         const operations = config.operations!;
         if (operations === 'unsupported') return null;
         const namedOperations = [operationNames[operations[0]], operationNames[operations[1]]] as const;
-        const domain = letterEquationDomain(namedOperations, config.range!);
+        const domain = letterEquationDomain(namedOperations, config.range!, config.smallestOperandDigits!);
         return domain.count ? {data: letterEquationFrame(domain, namedOperations, Math.floor(random() * domain.count))} : null;
     }
 }

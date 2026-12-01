@@ -33,6 +33,28 @@ describe('letter-equation scalar interval mathematics', () => {
         }
     });
 
+    it('partitions every scalar frame by the smallest primitive width without counting intermediates or answers', () => {
+        for (const formula of letterEquationFormulas) for (const {range} of profiles) {
+            const original = letterEquationDomain(formula.operations, range);
+            const parts = [1, 2].map(digits => letterEquationDomain(formula.operations, range, digits as 1 | 2));
+            expect(parts.reduce((sum, domain) => sum + domain.count, 0)).toBe(original.count);
+            for (const [offset, domain] of parts.entries()) for (const row of domain.rows) {
+                for (const index of [row.end - (row.last - row.first + 1), row.end - 1]) {
+                    const data = letterEquationFrame(domain, formula.operations, index);
+                    if (String(Math.min(...data.operands)).length !== offset + 1)
+                        throw new Error('Smallest primitive width differs from selected profile');
+                }
+            }
+        }
+        const operations = ['subtraction', 'subtraction'] as const;
+        const domain = letterEquationDomain(operations, createCanonicalNumericRange(100), 2);
+        const row = domain.rows.find(row => row.second === 10 && row.third === 10)!;
+        const data = letterEquationFrame(domain, operations, row.end - (row.last - row.first + 1));
+        expect(Math.min(...data.operands)).toBe(10);
+        expect(data.answer).toBe(2);
+        expect(() => letterEquationDomain(operations, createCanonicalNumericRange(100), 3 as never)).toThrow('digits');
+    });
+
     it('retains all original native cell and frame totals independently of endpoint-case order', () => {
         let nativeCells = 0, nativeFrames = 0, allMatchingCells = 0;
         for (const formula of letterEquationFormulas.slice(0, 10)) for (const {range} of profiles) {
