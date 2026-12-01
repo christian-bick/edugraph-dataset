@@ -12,12 +12,11 @@ export class NumberArrayGenerator implements ProblemGenerator<NumberArrayProblem
     generate(config: NumberArrayGeneratorConfig): ProblemStub<NumberArrayProblem> | null {
         validateConfigFields('number-array', config, [
             'operation',
-            'requireTwoOperands',
             'profile'
         ]);
-        validateConfigFields('number-array', config.profile!, ['range', 'smallestDigits', 'largestDigits', 'iterated']);
+        validateConfigFields('number-array', config.profile!, ['range', 'operandCount', 'smallestDigits', 'largestDigits', 'iterated']);
 
-        const candidates = arrayCandidates(config.operation!, config.requireTwoOperands!, config.profile!);
+        const candidates = arrayCandidates(config.operation!, config.profile!);
         if (!candidates.length) return null;
         return {data: candidates[Math.floor(random() * candidates.length)]!};
     }

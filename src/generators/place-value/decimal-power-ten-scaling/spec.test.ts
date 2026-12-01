@@ -19,8 +19,7 @@ describe('DecimalPowerTenScalingGenerator spec', () => {
         Scope.Base10,
         Scope.DecimalNumbers,
         Scope.NumbersWithZero,
-        Scope.NumbersSmaller100
-    ]);
+        Scope.NumbersSmaller100, Scope.TwoOperands]);
         expect(Object.keys(DecimalPowerTenScalingGeneratorSchema)).toEqual(['operation']);
     });
 

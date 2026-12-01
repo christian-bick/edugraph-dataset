@@ -11,7 +11,7 @@ import {spec as viewSpec} from '../../../visuals/views/measure/measure-unit-comp
 
 describe('unit-dimension-relations capabilities', () => {
     it('keeps dimensional composition and rational mathematics in the generator and positive claims in the view', () => {
-        expect(spec.generalLabels).toEqual([Area.UnitDimensionality, Scope.RationalNumbers]);
+        expect(spec.generalLabels).toEqual([Area.UnitDimensionality, Scope.RationalNumbers, Scope.TwoOperands]);
         expect(viewSpec.generalLabels).toEqual(expect.arrayContaining([Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]));
     });
 

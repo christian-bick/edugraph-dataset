@@ -14,7 +14,7 @@ export const spec: GeneratorSpec = {
         Scope.DecimalNumbers,
         Scope.NumbersWithoutNegatives,
         Scope.NumbersWithoutZero
-    ]
+    , Scope.TwoOperands]
 };
 
 export const DecimalPlaceValueScalingGeneratorSchema = {

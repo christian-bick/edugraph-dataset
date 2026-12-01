@@ -9,7 +9,7 @@ export const spec: GeneratorSpec = {
     generalLabels: [
         Area.RatioAntecedentInterpretation, Area.RatioConsequentInterpretation,
         Area.RatioEquivalence, Area.Division, Area.ProportionalScaling,
-        Scope.RationalNumbers, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero
+        Scope.RationalNumbers, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands
     ]
 };
 const rangeChoices = unitRateRangeProfiles.map(profile => profile.labels);

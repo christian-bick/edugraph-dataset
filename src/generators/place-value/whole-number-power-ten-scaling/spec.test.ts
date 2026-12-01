@@ -17,8 +17,7 @@ describe('WholeNumberPowerTenScalingGenerator spec', () => {
             Scope.Base10,
             Scope.IntegerNumbers,
             Scope.NumbersWithZero,
-            Scope.NumbersSmaller10000
-        ]);
+            Scope.NumbersSmaller10000, Scope.TwoOperands, Scope.ThreeDigitLargestOperand]);
         expect(WholeNumberPowerTenScalingGeneratorSchema).toEqual({});
     });
 

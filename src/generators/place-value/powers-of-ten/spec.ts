@@ -6,7 +6,7 @@ import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 export const spec: GeneratorSpec = {
     generatorId: 'powers-of-ten',
     generalLabels: [Area.Exponentiation, Scope.PowersOf10, Scope.IntegerExponent,
-        Scope.NumbersWithoutNegatives, Scope.Base10, Scope.IntegerNumbers]
+        Scope.NumbersWithoutNegatives, Scope.Base10, Scope.IntegerNumbers, Scope.TwoOperands, Scope.TwoDigitLargestOperand]
 };
 
 const profiles = [

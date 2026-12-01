@@ -17,7 +17,7 @@ export const spec: GeneratorSpec = {
         Scope.DecimalNumbers,
         Scope.NumbersWithZero,
         Scope.NumbersSmaller100
-    ]
+    , Scope.TwoOperands]
 };
 
 export const DecimalPowerTenScalingGeneratorSchema = {

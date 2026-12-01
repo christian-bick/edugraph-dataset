@@ -4,17 +4,17 @@ import {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {ConfigFromSchema} from '../../../types/schema.ts';
 import {generatorLabelRule} from '../../compatibility-rules.ts';
 import {arrayCandidates, arrayOperations, arrayProfileChoices, arrayProfileFromSelection,
-    arrayProfileLabels, resolveArrayArity, resolveArrayProfile} from './profiles.ts';
+    arrayProfileLabels, resolveArrayProfile} from './profiles.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'number-array',
     compatibility: [generatorLabelRule('canonical-array-domain', [
-        ...arrayOperations.map(([label]) => label), Scope.TwoOperands, ...arrayProfileLabels
+        ...arrayOperations.map(([label]) => label), ...arrayProfileLabels
     ], selected => {
         const operation = arrayOperations.find(([label]) => selected(label))?.[1];
         const profile = arrayProfileFromSelection(selected);
         return operation !== undefined && profile !== undefined
-            && arrayCandidates(operation, selected(Scope.TwoOperands), profile).length > 0;
+            && arrayCandidates(operation, profile).length > 0;
     })],
     generalLabels: [
         Scope.Base10,
@@ -33,11 +33,6 @@ export const NumberArrayGeneratorSchema = {
             [Area.PartitiveDivision, 'partitive-division'],
             [Area.QuotativeDivision, 'quotative-division']
         ])
-    ],
-    requireTwoOperands: [
-        [Scope.TwoOperands],
-        resolveArrayArity,
-        [[], [Scope.TwoOperands]]
     ],
     profile: [arrayProfileLabels, resolveArrayProfile, arrayProfileChoices]
 } as const;

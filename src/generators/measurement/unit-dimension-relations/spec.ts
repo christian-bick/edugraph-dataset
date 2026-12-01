@@ -25,7 +25,7 @@ const resolveRange = withLabelChoices(exactResolver((labels: string[]) => {
 
 export const spec: GeneratorSpec = {
     generatorId: 'unit-dimension-relations',
-    generalLabels: [Area.UnitDimensionality, Scope.RationalNumbers],
+    generalLabels: [Area.UnitDimensionality, Scope.RationalNumbers, Scope.TwoOperands],
     compatibility: [generatorLabelRule('dimension-canonical-range', [...operationLabels, ...rangeLabels], selected => {
         const labels = [...operationLabels, ...rangeLabels].filter(selected);
         const range = resolveCanonicalRangeFromLabels(labels);
