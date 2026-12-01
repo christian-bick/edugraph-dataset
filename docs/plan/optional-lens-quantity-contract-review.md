@@ -1,18 +1,101 @@
-# Optional-lens quantity contracts: decision proposal
+# Optional-lens quantity contracts: implementation checkpoint
 
-Date: 2026-12-01. Status: **full quantity-contract and profile repair approved; implementation in progress**.
-This proposal follows the [optional-label-lens plan](optional-label-lenses.md) and
+Date: 2026-12-01. Status: **approved quantity contracts and weighted profiles implemented; replacement dataset acceptance pending**.
+This record follows the [optional-label-lens plan](optional-label-lenses.md) and
 [SPEC-13](../spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
-This proposal does not itself change the activation boundary, ontology or broader quantity
-contracts. The shared policy and 59 safe measurement additions described below have now landed;
-see the [scoped migration checkpoint](optional-label-lenses.md#scoped-artifact-migration--2026-12-01).
+The activation boundary, twelve lens definitions and ontology pin `0.37.0` remain unchanged.
+The earlier shared policy and 59 safe measurement additions are accepted in the
+[scoped migration checkpoint](optional-label-lenses.md#scoped-artifact-migration--2026-12-01).
+The broader source repair below does not yet have a regenerated, accepted dataset.
 
-The review uses source baseline `3e241dddd6ff8c28d692516cac210225b1f07916` and accepted generation
+The original diagnostic review used source baseline `3e241dddd6ff8c28d692516cac210225b1f07916` and accepted generation
 `d81b96f629309e85eca70f998973dba0fe03283150c009a75a137ff6e0472bbf`.
 The 94 relevant rows replayed with their original content and task fingerprints. Of these,
-59 support a safe additional `MixedNumbers` claim; the remaining 35 geometry rows need
-explicit quantity contracts and mathematical profiles. Adding the 59 claims does **not**
+59 supported a safe additional `MixedNumbers` claim; the remaining 35 geometry rows exposed the
+need for explicit quantity contracts and mathematical profiles. Adding the 59 claims did **not**
 establish complete number-kind annotation for those tasks.
+
+## Source implementation checkpoint — 2026-12-01
+
+The full repair is implemented in source. It replaces the earlier measurement inference fallback
+with complete pre-generation profiles and separates the three rectangle evidence contracts.
+The current dataset is still
+`bc452675d03bfe114ae72db3b92894a71f0d435207cd2f909cb4484ad534e485`,
+captured with source `6ffc75f96da246513d91b3a152f958ddc751a44a`. Its 4,884 rows, matching
+plans, images and cache are the comparison baseline, not outputs of this implementation.
+
+| Owner | Implemented contract and partition |
+| --- | --- |
+| Shared required-number helper | Classifies explicitly supplied integer, written fraction, mixed-number and decimal quantities; only explicit assessed operand groups supply denominator/numerator relations. It does not recursively classify payloads. |
+| Coordinate points | 85 profiles partition 25,135 native sampling paths across nine coarse contexts. Required point components and interpreted scale increments count; unused extreme ticks do not. |
+| Rectangles | `fraction-rectangle-area` supplies sides and product; `fraction-rectangle-lattice-product` additionally supplies the required step; `fraction-rectangle-tiling` supplies the complete tile/count proof. Their 56, 44 and 30 profiles each partition the same 318 ordered native candidates. Views accept their corresponding named payloads. |
+| Prisms | 66 profiles partition 215 candidate occurrences across eleven existing relation/number contexts. Formula tasks exclude hidden cube work; packing and product-proof tasks include their required evidence. |
+| Measurement data | Quarter-based data splits by presence of whole measurements. Conditional mask sampling preserves every original tail; half/eighth and integer invariants remain explicit. |
+| Measurement extrema | The existing finite domain establishes complete invariant number claims, including measured values, scale increment and required result. |
+| Measurement arithmetic | Profiles partition all native addition, subtraction, multiplication and division candidates by required observations, increment, result and arithmetic relationships. |
+
+Written `2/6` remains a non-unit sixth fraction; no helper silently reduces it to `1/3`.
+Measurement owners do reduce fractions because their glyph renderers do so. A mixed number
+contributes `MixedNumbers` and its written fractional denominator, not an unseen improper
+quotient or separate integer/proper claims for its components. Integer-valued required quantities
+supply `IntegerNumbers`; abstract domain claims such as `RationalNumbers` remain owner-authored.
+The helper covers the applicable members of the existing number-kind lens without inventing
+new ontology structure or splitting that lens.
+
+### Before and after in the implemented source
+
+| Required mathematics | Earlier annotation limitation | Complete claims under the implemented contract |
+| --- | --- | --- |
+| Construct `4/3 × 2/6 = 8/18` using step `1/6` | Broad `FractionNumbers` did not distinguish written forms or the construction step. | `ImproperFractions`, `NonUnitFractions`, `UnitFractions`, `ThirdFractions`, `SixthFractions`, `UnlikeDenominators`. The side operands establish the unlike-denominator relation; hidden or duplicate workings add nothing. |
+| Prism base area `9/4`, height `1`, required volume `9/4` | Broad `FractionNumbers`; inspecting hidden unit cubes would add unsupported proper claims. | `ImproperFractions`, `QuarterFractions`, `IntegerNumbers`. Hidden cube edge `1/2`, face `1/4` and volume `1/8` remain outside this formula contract. |
+| A quarter-step line plot with observations `1, 1¼, 1½, 1½, 2`; required difference `2 − 1¼ = ¾` | The earlier `MixedNumbers` addition described the observations but omitted the proper result and other independent claims. | `IntegerNumbers`, `MixedNumbers`, `UnitFractions`, `NonUnitFractions`, `HalfFractions`, `QuarterFractions`. The required step supplies the unit-fraction claim; the answer supplies the non-unit claim. |
+
+These are source-contract examples, not claims about newly accepted rendered rows. Raw schema
+bundles retain the routing context they need; shared final projection removes supplied strict
+specialization ancestors only after configuration resolves.
+
+### Sampling and matching evidence
+
+Weighted alternatives carry the native mass of each partition. Selection conditions those masses
+on the complete admitted assignment, then the generator samples within the selected partition.
+The quarter-data whole-measurement probability is `1 − (18/25)^4`; conditional masks recover
+all `25^4` original ordered tails. Coordinate weights preserve the old axes-then-remaining-point
+law. Rectangle and prism weights retain ordered-candidate multiplicity. Measurement arithmetic
+weights retain the old sequential choice law, followed by its independent observation shuffle.
+
+Original target restrictions and defaults remain separate from newly completed labels, so an
+integer request does not select mixed data merely because the latter contains an integer value.
+The whole-unit line-plot view now requires integer-only data; a newly true `IntegerNumbers`
+claim in a fractional dataset cannot authorize a whole-unit scale.
+
+The production matching comparison covers all **1,547 unchanged normalized target IDs and label
+posting sets**. Routes change from **2,022 to 2,030**: two existing rectangle routes move to their
+new mathematical producers, and eight truthful measurement routes are added. No other old route
+is removed. All **55 retained or rekeyed affected routes** preserve their original coarse
+configuration distributions within absolute tolerance `1e-12`, including actual post-matching
+view constraints, defaults and restrictions. Unaffected plan spaces are unchanged apart from
+source input identity.
+
+The eight new routes serve already-covered targets: two mixed-number addition/subtraction routes
+through measurement extrema, two common-denominator mixed-number routes through measurement
+line-plot problems, and four unlike-denominator addition/subtraction routes through that producer.
+They expose now-explicit truthful capabilities; they have no previous route distribution to preserve.
+
+Separately, the shared sampler validates all **4,884 historical plans and receipts** unchanged.
+Across **1,989 unique unweighted plans**, 9,945 old/new selection comparisons preserve receipts
+and entropy consumption exactly. This legacy guarantee does not apply to the deliberately refined
+profiles or new producer identities, whose new plans and fresh draws are intentional.
+
+Typechecking and focused owner/helper tests pass. The current strict annotation audit enumerates
+**5,497 source selections**, with zero strict failures and the existing 17 source/stored range
+advisories. Its stored half still reads the old 4,884-row generation. Neither that audit nor the
+matching comparison certifies replacement images, replay, VQA or exports. Full integrated
+verification and an authoritative `--rebuild-graph` regeneration remain acceptance steps.
+
+Evidence is in `temp/quantity-profile-repair/`: `before.json`,
+`production-matching-coarse-law.md`, `production-matching-coarse-law.json`,
+`coordinate-prism-implementation.md` and `weighted-foundation-review.json`.
+The committed record preserves their conclusions; the temporary reports are local audit evidence.
 
 ## Approved implementation — 2026-12-01
 
@@ -63,16 +146,16 @@ Implementation sequence:
 1. **Implemented:** the shared final-annotation and optional-lens enforcement foundation, together
    with the 59 universally true `MixedNumbers` additions. Remaining semantic gaps are explicit;
    a passing label-set check is not a completeness certificate.
-2. **Approved and in progress:** implement the quantity boundaries below and introduce the necessary mathematical
-   relation/profile distinctions, and separate payload types or modules where the evidence
-   contract materially differs. Review sampling and replay changes before regeneration.
+2. **Implemented in source; artifact acceptance pending:** the approved quantity boundaries now
+   determine profiles and separate rectangle payloads. Native support, sampling and matching
+   comparisons are recorded above; regeneration, replay and image/VQA/export checks remain.
 
 The scope decision now includes the broader producer/projection changes. Their implementation
 and preservation evidence will be reviewed against the approved boundaries. The current ontology and
 activation policy remain sufficient: no ontology additions are needed to distinguish a
 required mathematical relation from incidental display context.
 
-## Proposed quantity boundaries
+## Accepted quantity boundaries
 
 Include quantities the learner must interpret, construct or calculate, including required
 answers hidden in Question mode. Do not automatically include unrelated axis ticks, hidden
@@ -89,14 +172,13 @@ Repeated solution workings do not create new mathematical claims.
 | Prism base-area formula | Given base area, height and volume | Hidden individual base edges and cube computations |
 | Prism packing/model | Given physical measurements and the cube/proof quantities required by that relation profile | Other payload work that the selected relation does not assess |
 
-These are proposed boundaries, not a new global rule that all fractions share one quantity
+These are owner-specific boundaries, not a new global rule that all fractions share one quantity
 scope. Preserve current notation: coordinates explicitly print `n/1`, prism values with
 denominator one print as integers, and rectangle products can retain unreduced `n/d` notation.
-An improper fraction includes equality in the pinned definition. Before claiming complete
-number-kind precision, settle independent denominator and unit/non-unit claims as well; for
-example, `2/6` needs an explicit distinction between written numerator and represented value.
+An improper fraction includes equality in the pinned definition. The implementation includes independent denominator and unit/non-unit claims;
+for example, written `2/6` supplies `NonUnitFractions` and `SixthFractions`.
 
-## Before and after: two accepted examples
+## Original diagnosis: two previously accepted examples
 
 **Rectangle product construction.** The accepted Question
 `5.NF.B.4b-represent-fraction-product~92df5607#fraction-rectangle-area#fractions-area-product-construction#train#question#inst:0`
@@ -104,24 +186,24 @@ has sides `4/3` and `2/6`, required product `8/18`, and lattice step `1/6`.
 Its generator configuration is `areaJustification: fraction-side-product`.
 
 Before: `FractionNumbers` supplies no precise claim about the concrete fraction forms.
-After an approved owner contract: include the justified proper-fraction refinements and
-`ImproperFractions`; remove `FractionNumbers` only from the final annotation set. Keep the
-original raw selection for routing. Which proper leaves apply must follow the agreed unit/value
-interpretation, rather than a blanket recursive scan.
+The implemented construction contract supplies the exact set in the table above; remove
+`FractionNumbers` only from the final annotation set. Keep the raw selection for routing.
+Written notation and required evidence determine the claims, not a recursive payload scan.
 
 The projection problem also occurs inside this same native configuration. An admitted
 `7/6 × 8/6 = 56/36` candidate uses only improper fractions in area execution. Construction
 also asks the learner to use lattice step `1/6`, so its complete set additionally includes a
 proper unit-fraction claim. This is a supported-domain counterexample, not an accepted row.
-The current generator configuration alone cannot distinguish these assessed quantity sets.
+The old shared generator configuration could not distinguish these assessed quantity sets;
+the separate product and lattice contracts now do.
 
 **Prism formula execution.** The accepted Question
 `6.G.A.2-fractional-prism-formulas~82442d98#volume-rectangular-prism#volume-formula-execution#train#question#inst:0`
 has given base area `9/4`, height `1`, and required volume `9/4`.
 Its configuration is `numberDomain: fractional, relationProfile: base-area-formula`.
 
-Before: `FractionNumbers`. After the proposed formula quantity contract: `ImproperFractions`
-is the precise magnitude claim. The hidden payload also contains cube edge `1/2`, face area
+Before: `FractionNumbers`. The implemented formula contract supplies `ImproperFractions`, `QuarterFractions`
+and `IntegerNumbers`. The hidden payload also contains cube edge `1/2`, face area
 `1/4` and cube volume `1/8`; these do not justify adding a proper-fraction claim to this task.
 The accepted Solution draw for the same route and configuration instead has base area `3/8`,
 height `1/2` and volume `3/16`, requiring proper-fraction claims. Question and Solution use
@@ -132,8 +214,9 @@ separate draws here; the difference is mathematical, not caused by hiding an ans
 Under [SPEC-G2](../spec-generator.md#spec-g2--the-schema-maps-to-abstract-mathematical-configuration-only)
 and [SPEC-G3](../spec-generator.md#spec-g3--declare-the-area-and-scope-capabilities-the-math-produces),
 a selected mathematical profile must establish its claims for every admitted draw and
-compatible projection. Current coordinate radii/positions, rectangle side candidates and prism
-packing candidates are sampled after the existing broad fraction configuration resolves.
+compatible projection. Previously, coordinate radii/positions, rectangle side candidates and prism packing candidates
+were sampled after the broad fraction configuration resolved. The new partitions establish the
+complete claim set before that draw.
 
 For coordinates and prisms, partition the native domains by the exact claim set under the
 approved quantity contract, retaining all currently supported mathematical cases. Prism already
@@ -152,7 +235,7 @@ Configuration-only inference cannot return a complete precise set while the rele
 still varies after configuration. Post-generation inference and an `ontologyNeutral` field
 hiding a label-bearing choice would bypass the existing authoring guarantees.
 
-## Quantified sampling and replay effects
+## Original sampling analysis and migration constraints
 
 Exact enumeration of the native domains gives the following magnitude partitions. P means
 proper-only, I improper-only, and B both among the specified fraction quantities. These are
@@ -189,20 +272,19 @@ The 35 detector rows touch 13 current target/generator/view routes. The three ge
 whole contribute **76 accepted rows across 29 routes**, including integer and already-refined
 branches. Schema and source changes can invalidate identities beyond the 35 detected rows.
 
-The plan sampler currently chooses retained assignments uniformly. Adding profiles changes
+The original plan sampler chose retained assignments uniformly. Adding profiles changes
 plans, variant receipts, possible matching capabilities and conditional candidate selection.
 Choice entropy is separate from generator entropy, but keeping a seed does not preserve the
 candidate selected from a newly filtered pool. Verify the complete matching diff before
 promising unchanged route counts.
 
-Preserving native unconditional probabilities requires weighted profile selection with
-conditional sampling; the current generic sampler has no weights. Preserving accepted exact
-tasks additionally requires an explicit migration of old selected candidates into valid new
-profiles and receipts. Existing replay validates plan hashes and domains, so simply adding a
-profile field does not migrate historical receipts. These are reviewable implementation choices,
-not consequences that annotation-only inference can avoid.
+The implemented weighted profile selection and conditional sampling preserve native
+probabilities. The approved migration uses fresh draws and new valid receipts for changed
+profiles/producers; it does not migrate historical selected candidates. Existing replay validates
+plan hashes and domains, so the old immutable generation remains the comparison baseline.
+Keeping a numeric seed does not promise identical examples after a profile change.
 
-## What the 59 measurement repairs establish
+## Historical scope of the 59 measurement repairs
 
 Every supported noninteger `measurement-data` configuration guarantees an observation above
 one with a fractional part; integer configurations must not gain `MixedNumbers`.
@@ -211,8 +293,8 @@ one with a fractional part; integer configurations must not gain `MixedNumbers`.
 2/4/8 and every operation. This follows from the native construction, not only sampled rows.
 
 All current compatible views use whole-plus-fraction rendering or require those measured
-answers. The generator already owns the fraction/denominator family, so typed generator
-inference is the consistent owner. [SPEC-12](../spec-general.md#spec-12--inferred-annotations-are-a-fallback-without-matching-capabilities)
+answers. At that checkpoint, the generator already owned the fraction/denominator family, so typed
+generator inference supplied the bounded addition. [SPEC-12](../spec-general.md#spec-12--inferred-annotations-are-a-fallback-without-matching-capabilities)
 allows this bounded fallback to preserve raw routing labels, capabilities, schema alternatives,
 configuration, plan/receipt identities and entropy. The finalizer removes the broad ancestor
 without changing selection.
@@ -223,15 +305,14 @@ the accepted line-plot subtraction `2 - 1 1/4 = 3/4` requires a proper result al
 inputs; other draws under the same denominator/operation configuration have mixed results.
 Adding `MixedNumbers` is true in both cases but does not close that varying result claim.
 
-## Acceptance criteria after the decision
+## Remaining artifact acceptance
 
-- Approve the quantities and notation interpretation for each relation/projection; explicitly
-  track remaining independent number-kind refinements.
-- Prove each profile’s complete claims across the finite native domain and all compatible views.
-  Verify that partitions retain the old support and multiplicities.
-- Review target/route/configuration diffs and the chosen sampling law before generation.
-- For any claimed migration, compare accepted data, task and pixel fingerprints, parameters,
-  seeds and random continuation, with explicit valid new replay receipts.
+- Complete integrated source/tests/coverage gates for the implemented contracts. Preserve the
+  recorded exhaustive domain proofs and production matching/sampling comparison.
+- Regenerate canonically with `--rebuild-graph`; compare rows, target/routes, labels, quantities,
+  images and fresh replay receipts against the frozen baseline.
+- Report changed mathematical draws, structural identities, images and sampling explicitly.
+  Verify replay, stored annotations, image evidence, exact VQA/cache coverage and local exports.
 - Keep the staged milestone honest: structural validation and the 59 additions do not establish
   complete semantic correctness of every annotated lens in the dataset.
 

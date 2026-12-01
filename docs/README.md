@@ -43,9 +43,11 @@ equivalence, content, regression, and maintenance work.
   behavior. The shared optional-lens source implementation now supersedes the review's
   domain-prohibition proposals. The scoped migration verifies 270 annotation repairs with all
   4,884 images and mathematical tasks unchanged. A subsequent six-image table-heading repair
-  also passes verification; broader quantity-contract completeness remains open.
-- [Optional-lens quantity contracts](plan/optional-lens-quantity-contract-review.md) — proposed
-  required-quantity boundaries, measurement repairs and geometry profile/sampling decisions.
+  also passes verification. Broader geometry and measurement quantity profiles are implemented
+  in source; replacement artifact acceptance is pending and `bc452675…` remains current.
+- [Optional-lens quantity contracts](plan/optional-lens-quantity-contract-review.md) — approved
+  quantity boundaries, implemented weighted profiles and before/after examples; production
+  matching/sampling evidence is separate from pending regeneration, replay and VQA acceptance.
 
 - [Area-based lens entry review](plan/area-lens-entry-review.md) — implemented numeric and operand
   entries, symbolic-width exemption, before/after profile repairs and canonical regeneration.

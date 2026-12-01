@@ -7,8 +7,9 @@ regeneration, replay, source/stored annotation checks, exact passing VQA cache c
 union/index verification pass for the annotation migration `f2082559…` and the subsequent
 six-image table-header repair `bc452675…`. The
 [scoped migration checkpoint](#scoped-artifact-migration--2026-12-01) and
-[header repair](#measurement-table-header-repair--2026-12-01) record the evidence and limitations. Broader domain quantity-contract repairs
-remain subject to the scope decision below. The
+[header repair](#measurement-table-header-repair--2026-12-01) record the evidence and limitations. The approved broader quantity-contract and weighted-profile
+repairs are now implemented in source; [replacement artifact acceptance](#quantity-contract-source-checkpoint--2026-12-01)
+remains pending. The current dataset is still `bc452675…`. The
 [Area-entry decisions](area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01)
 record the implemented coverage entries and profile repairs. The initial two VQA failures prompted
 committed display and operand-ownership repairs; their acceptance remains recorded as a historical
@@ -318,8 +319,9 @@ construction can share mathematical data but require different fraction subtype 
 Unknown variables do not explain these cases. The
 [quantity-contract decision review](optional-lens-quantity-contract-review.md) records concrete
 examples, finite candidate pools and the distinction between required evidence and hidden helper
-values. Domain contracts must be settled before a broader profile or producer/projection change;
-simply running the coverage graph globally would impose the wrong obligations.
+values. That decision is now approved and the source repair is recorded below. The historical
+35-row finding identifies the original gap; it is not the final regeneration blast radius.
+Simply running the coverage graph globally would impose the wrong obligations.
 
 Focused source tests cover canonicalization, exact routing and replay, independent operand roles,
 optional absence, algebra exemptions, global conflicts and publication bypasses. Full-suite and
@@ -330,7 +332,8 @@ Existing range coverage advisories remain; they do not excuse an incorrect suppl
 
 The shared optional-lens foundation and 59 independently justified measurement repairs are
 implemented. This checkpoint verifies that scoped migration; it does not certify complete
-semantic annotation of every active lens. The quantity/profile decision below remains open.
+semantic annotation of every active lens. At this checkpoint the quantity/profile decision
+was still open; the subsequent approved implementation is recorded below.
 
 Source slices are `c7894b7b` (catalog), `7c2f3419` (enforcement and final assembly),
 `ee278ba8` (measurement claims), `5666c430` (integration regressions), and `e7953d84`
@@ -400,7 +403,7 @@ example: in `2 × 1.3`, the largest operand is `2`. The conversion task retains 
 interpretation uncertainty. VQA is evidence about supplied labels, not a proof of semantic
 completeness.
 
-The unresolved quantity-contract review covers 35 geometry examples, with a broader possible
+At this historical checkpoint the unresolved quantity-contract review covered 35 geometry examples, with a broader possible
 impact of 76 rows/29 routes. The 59 measurement additions are universally true, but do not close
 all varying proper/improper or denominator/result claims. These remaining decisions are not
 waived by structural checks or by VQA judging only the labels it is supplied.
@@ -449,7 +452,50 @@ Evidence is under `temp/measurement-table-headings/`: `before.json`,
 `after-generation-comparison.json`, `after-cache-comparison.json`, `vqa-report.md`,
 `production-check.log`, `cache-audit.log`, and `asset-index-validation.log`.
 The canonical generation log is `temp/measurement-table-headings-generation.log`.
-Broader quantity/profile decisions remain open.
+The broader quantity/profile repair was approved afterward; its source checkpoint follows.
+
+## Quantity-contract source checkpoint — 2026-12-01
+
+The user approved the full original repair, including producer/payload changes and mathematical
+profiles. No geometry exemption or lens split was introduced. The accepted activation policy,
+twelve lens definitions and ontology pin `0.37.0` remain unchanged.
+
+The [implementation record](optional-lens-quantity-contract-review.md#source-implementation-checkpoint--2026-12-01)
+contains the before/after quantity examples and detailed preservation evidence. Shared explicit
+number quantities determine complete claims before generation. Coordinates and prisms partition
+their native domains; rectangles now have separate side-product, lattice-product and tiling-proof
+producers and payload contracts. Measurement data and arithmetic receive complete profiles, and
+extrema receive complete invariant claims. This supersedes the earlier bounded `MixedNumbers`
+fallback rather than treating those 59 additions as full number-kind closure.
+
+For example, the prism formula `9/4 × 1 = 9/4` now declares improper quarters and an integer;
+hidden unit cubes add no proper-fraction claim. Quarter-step measurements with required result
+`2 − 1¼ = ¾` require the non-unit result claim alongside mixed observations. Written `2/6`
+retains its sixth denominator, while measurement glyphs follow their own reduced notation.
+
+The production matching audit retains all **1,547 normalized target IDs and label posting sets**.
+Routes change **2,022 → 2,030**: two rectangle routes are rekeyed to their new producers, and
+there are eight added truthful measurement routes for already-covered targets. The old coarse
+configuration law is preserved for all **55 retained or rekeyed affected routes**, including
+post-matching restrictions/defaults/view choices, within absolute tolerance `1e-12`.
+Unchanged unweighted plans also retain exact receipts and entropy behavior: all 4,884 baseline
+plans/receipts validate, with 9,945 selection comparisons over 1,989 unique plans.
+
+Weighted partition masses preserve native support and probabilities, including equivalent-value
+multiplicity. They do not promise unchanged seeds, task instances or images for changed profiles.
+Those profiles and the new producer identities intentionally require new plans, receipts and draws.
+The old immutable generation is retained as comparison evidence.
+
+Typechecking and focused source/helper tests pass. The strict annotation audit enumerates 5,497
+source selections with zero strict failures and the same 17 source/stored range advisories; its
+4,884 stored rows still belong to the old generation. Integrated full-suite acceptance is separate.
+**Current artifact remains `bc452675…`: no replacement generation, replay, VQA/cache or local
+export acceptance is claimed here.** Next, complete integrated gates, regenerate with an
+authoritative `--rebuild-graph`, then review artifact changes and validate those outputs.
+
+Local evidence: `temp/quantity-profile-repair/before.json`,
+`production-matching-coarse-law.md`, `production-matching-coarse-law.json`,
+`coordinate-prism-implementation.md`, and `weighted-foundation-review.json`.
 
 ## Classifier follow-up
 
@@ -462,7 +508,7 @@ the intended absence of negative feedback; the classifier implementation must ve
 New geometry, algebra and analysis examples can then extend lens competence selectively, using
 the same complete-when-present rule. They do not require exhaustive annotation across those domains.
 
-## Next quantity-contract decision
+## Historical prerequisites and remaining acceptance
 
 N1/O1/O2 and the symbolic operand-width exemption are implemented. The
 [canonical regeneration checkpoint](area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01)
@@ -476,11 +522,12 @@ retain all 4,884 rows and change only three Solution images. Final generation `d
 canonical acceptance and the full 10,271-test suite. Its 68 images with 72 uncertain judgments
 retain the existing passing policy; these checks do not establish exhaustive semantic correctness.
 The shared optional-lens implementation and 59 independently justified measurement repairs
-are committed and pushed. The pending decision is whether to continue into the broader geometry
-quantity-contract and profile changes now. The
-[quantity-contract review](optional-lens-quantity-contract-review.md) records the affected
-29 routes, examples and sampling tradeoffs. Review remaining range coverage exceptions before
-making its missing-label gate strict.
+are committed and pushed. The broader geometry and measurement repair is now approved and
+implemented in source, as recorded in the [checkpoint above](#quantity-contract-source-checkpoint--2026-12-01).
+The [quantity-contract review](optional-lens-quantity-contract-review.md) preserves the original
+29-route geometry inventory and the current matching/probability comparison. Replacement
+artifact acceptance remains pending. Review remaining range coverage exceptions independently
+before making its missing-label gate strict.
 
 ## Accepted domain boundary
 
