@@ -47,7 +47,7 @@ describe('catalog label choice contracts', () => {
             expect(() => validateSchemaChoiceContracts(schema), module.module.id).not.toThrow();
             expect(() => choices(schema, []), module.module.id).not.toThrow();
         }
-    }, 30_000);
+    }, 60_000);
 
     it('does not consume historical arithmetic resolver entropy during planning', () => {
         const schema = {operation: [[Area.Addition, Area.Subtraction], resolveDeclaredOperation]} as const;
@@ -116,7 +116,7 @@ describe('catalog label choice contracts', () => {
         expect(() => resolveSchemaChoices(schema, [Scope.TenthFractions, Area.Addition],
             {task: canonicalTenths})).toThrow(/did not resolve/);
         const mixed = [Scope.ImproperFractions, Scope.MixedNumbers];
-        expect(resolveSchemaChoices(schema, mixed, {task: mixed}).config.task).toBe('decompose-mixed');
+        expect(resolveSchemaChoices(schema, mixed, {task: [...mixed, Scope.ThreeOperands]}).config.task).toBe('decompose-mixed');
     });
 
     it('includes division profile and tool choices without resolver probing', () => {

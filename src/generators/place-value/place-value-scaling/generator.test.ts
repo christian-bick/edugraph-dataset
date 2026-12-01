@@ -52,10 +52,16 @@ describe('PlaceValueScalingGenerator', () => {
 
     it('rejects missing, malformed and noncanonical configurations before drawing', () => {
         const draw = vi.spyOn(rng, 'random'), valid = profiles[0]!;
-        for (const config of [null, {}, {range: false}, {range: createCanonicalNumericRange(1000000)},
-            {profile: {range: createCanonicalNumericRange(1000000), largestDigits: 3}}, {profile: {range: createCanonicalNumericRange(1000000)}}, {range: createCanonicalNumericRange(100000)},
-            {range: {...valid.profile.range, min: 20}}, {range: {...valid.profile.range, maximumAbove: 1000}},
-            {range: {...valid.profile.range, minimumBelow: 10}}, {hasZeroCoefficient: false, coefficientMinimum: 1}]) {
+        for (const config of [null, {}, {range: createCanonicalNumericRange(1000000)},
+            {profile: {}}, {profile: {range: false, largestDigits: 2}},
+            {profile: {range: createCanonicalNumericRange(1000000), largestDigits: 3}},
+            {profile: {range: createCanonicalNumericRange(1000000)}},
+            {profile: {range: createCanonicalNumericRange(100000), largestDigits: 2}},
+            {profile: {range: {...valid.profile.range, min: 20}, largestDigits: 2}},
+            {profile: {range: {...valid.profile.range, maximumAbove: 1000}, largestDigits: 2}},
+            {profile: {range: {...valid.profile.range, minimumBelow: 10}, largestDigits: 2}},
+            {profile: {range: createCanonicalNumericRange(1000000, 10), largestDigits: 2}},
+            {hasZeroCoefficient: false, coefficientMinimum: 1}]) {
             expect(() => generator.generate(config as never)).toThrow();
         }
         expect(draw).not.toHaveBeenCalled();

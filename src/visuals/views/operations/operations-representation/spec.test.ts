@@ -113,7 +113,7 @@ describe('object operation representation compatibility', () => {
         expect(enumeration.selections).toHaveLength(count);
     });
 
-    it.each(['5fb5243b', '8cd921f2', 'a9e73bf2', 'b09c1d41'])(
+    it.each(['f554dddd', '9e855884', '56bebfc0', '11b29337'])(
         'retires the unsupported Grade3 object route%s while retaining its numeric execution route', suffix => {
             const target = gradeThree.find(target => target.id === `3.OA.C.7-compute-within-100~${suffix}`)!;
             expect(target).toBeDefined();

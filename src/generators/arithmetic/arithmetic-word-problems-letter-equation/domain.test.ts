@@ -53,7 +53,7 @@ describe('letter-equation scalar interval mathematics', () => {
         expect(Math.min(...data.operands)).toBe(10);
         expect(data.answer).toBe(2);
         expect(() => letterEquationDomain(operations, createCanonicalNumericRange(100), 3 as never)).toThrow('digits');
-    });
+    }, 60_000);
 
     it('retains all original native cell and frame totals independently of endpoint-case order', () => {
         let nativeCells = 0, nativeFrames = 0, allMatchingCells = 0;

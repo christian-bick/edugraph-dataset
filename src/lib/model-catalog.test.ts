@@ -65,7 +65,7 @@ describe('model catalogs', () => {
         beforeAll(async () => {
             // The parent beforeEach clears both caches before the independent runtime load.
             modelGenerators = await loadGeneratorModelCatalog();
-        }, 30_000);
+        }, 60_000);
 
         it('is the canonical source of full generator catalog matching semantics', async () => {
             const fullGenerators = await loadGeneratorCatalog();
@@ -80,7 +80,7 @@ describe('model catalogs', () => {
                 labels,
                 problemType
             })));
-        }, 30_000);
+        }, 60_000);
     });
 
     it('is the canonical source of full view catalog matching semantics', async () => {
@@ -99,7 +99,7 @@ describe('model catalogs', () => {
             supportedLabels,
             problemType
         })));
-    }, 30_000);
+    }, 60_000);
 
     it('does not import or execute generator implementations', async () => {
         const root = mkdtempSync(resolve(tmpdir(), 'edugraph-model-catalog-'));

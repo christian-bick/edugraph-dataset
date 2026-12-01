@@ -64,7 +64,6 @@ export class NumericalPowerExpressionsGenerator implements ProblemGenerator<Nume
         validateConfigFields(generatorId, config, ['structure', 'exponents', 'numericProfile', 'range']);
         if ((config.structure !== 'single-power' && config.structure !== 'mixed-four-operands' && config.structure !== 'mixed-many-operands')
             || (config.exponents !== 'allow-zero' && config.exponents !== 'positive')
-
             || ![1, 2, 3, 4].includes(config.numericProfile!) || !isPowerRange(config.range)) {
             throw new GeneratorValidationError(generatorId, 'Choose a supported mathematical expression structure and exponent domain.');
         }
