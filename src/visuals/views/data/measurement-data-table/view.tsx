@@ -98,6 +98,11 @@ export const MeasurementDataTableCore = ({payload}: CoreProps) => {
                     : `Measure each object to the nearest ${precision}${unitName}.`}
             </div>
             <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-5">
+                <div className="grid grid-cols-[90px_1fr_92px] gap-4 py-3 text-sm font-bold text-slate-700">
+                    <div>Object</div>
+                    <div>Ruler</div>
+                    <div className="text-center">Length ({data.unit})</div>
+                </div>
                 {data.observations.map(observation => (
                     <MeasurementRow key={observation.object} observation={observation} data={data} reveal={isSolutionView} />
                 ))}

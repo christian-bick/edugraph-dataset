@@ -1,2 +1,2 @@
-- **Identity:** Six objects appear against rulers with whole, half, quarter, or eighth subdivisions in one named unit, and a measurement field for each object.
+- **Identity:** A table headed Object, Ruler, and Length pairs six objects with rulers using whole, half, quarter, or eighth subdivisions and a measurement field in the named unit.
 - **Modes:** Question Mode leaves every measurement field unresolved while the ruler ticks and object endpoints remain visible; Solution Mode records exact values at those endpoints.
