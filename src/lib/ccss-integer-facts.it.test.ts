@@ -23,7 +23,8 @@ const fractionalPairs = [
     ['fraction-product-relations', 'fractions-product-word-problem'],
     ['fraction-quotient-model', 'fractions-division-execution'],
     ['unit-dimension-relations', 'measure-unit-composition'],
-    ['unit-rate-relations', 'unit-rate-problem']
+    ['unit-rate-relations', 'unit-rate-problem'],
+    ['fraction-arithmetic', 'fractions-operation-model']
 ] as const;
 let generators: Map<string, GeneratorModelDescriptor>, views: Map<string, ViewModelDescriptor>;
 beforeAll(async () => {
@@ -55,7 +56,7 @@ describe('Grade 3 multiplication and division fact domain', () => {
             .toEqual(new Set(['31bb489d', '5fb5243b', '8cd921f2', '9fc81fc1', 'a9e73bf2', 'b09c1d41', 'c4a22dc8', 'f7f6264e']));
     });
 
-    it('preserves all 36 original integer routes under the new hashes and excludes the 36 newly exposed fractional routes', () => {
+    it('preserves all 36 original integer routes under the new hashes and excludes the 40 newly exposed fractional routes', () => {
         let integerRoutes = 0, newlyExposedFractionalRoutes = 0;
         for (const target of targets) {
             const labels = target.labels.filter(label => label !== Scope.IntegerNumbers);
@@ -69,11 +70,17 @@ describe('Grade 3 multiplication and division fact domain', () => {
             }
             for (const [generatorId, viewId] of fractionalPairs) {
                 const generator = generators.get(generatorId)!, view = views.get(viewId)!;
-                if (matchTarget(original, generator, view).matched) newlyExposedFractionalRoutes++;
+                // This view previously had no participation boundary. Mixed integer/fraction
+                // profiles can satisfy IntegerNumbers through the whole-number operand alone.
+                const previousView = viewId === 'fractions-operation-model'
+                    ? {...view, matchingSourceHash: undefined, spec: {...view.spec, compatibility: []}}
+                    : view;
+                const previousTarget = viewId === 'fractions-operation-model' ? target : original;
+                if (matchTarget(previousTarget, generator, previousView).matched) newlyExposedFractionalRoutes++;
                 expect(matchTarget(target, generator, view).matched, `${target.id} at ${generatorId}/${viewId}`).toBe(false);
             }
         }
         expect(integerRoutes).toBe(36);
-        expect(newlyExposedFractionalRoutes).toBe(36);
+        expect(newlyExposedFractionalRoutes).toBe(40);
     });
 });

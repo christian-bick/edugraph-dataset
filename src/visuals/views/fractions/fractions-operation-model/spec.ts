@@ -9,7 +9,13 @@ export const spec: ViewSpec = {
         Ability.ProcedureExecution,
         Scope.ArabicNumerals,
         Scope.Base10
-    ]
+    ],
+    compatibility: [{
+        id: 'fraction-operation-model-target-context',
+        description: 'The fraction model participates only when the target requests fraction or mixed-number arithmetic.',
+        dependencies: [Scope.FractionNumbers, Scope.MixedNumbers].map(label => ({scope: 'target' as const, label})),
+        predicate: context => context.has('target', Scope.FractionNumbers) || context.has('target', Scope.MixedNumbers)
+    }]
 };
 
 export const FractionsOperationModelViewSchema = {} as const;
