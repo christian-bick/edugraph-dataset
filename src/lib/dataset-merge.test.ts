@@ -252,6 +252,7 @@ describe('target associations', () => {
 describe('toPublishedMetadataRow', () => {
     it('keeps only the public training fields and derives the solution flag', () => {
         expect(toPublishedMetadataRow(row({
+            resolved_areas: ['http://edugraph.io/edu/NumberNotation'],
             mode: 'solution',
             labels: ['Addition', 'ArabicNumerals'],
             parameters: { answer: 4 },
@@ -260,6 +261,17 @@ describe('toPublishedMetadataRow', () => {
             labels: ['Addition', 'ArabicNumerals'],
             solution: true,
         });
+    });
+
+    it.each([
+        ['FractionNumbers', 'ProperFractions'],
+        ['ProperFractions', 'ProperFractions'],
+        ['ThreeOperands', 'Addition'],
+        ['http://edugraph.io/edu/FractionNumbers', 'http://edugraph.io/edu/ProperFractions'],
+    ])('rejects a noncanonical stored set without repairing it: %s', (...labels) => {
+        const before = [...labels];
+        expect(() => toPublishedMetadataRow(row({labels}))).toThrow(/noncanonical annotations/);
+        expect(labels).toEqual(before);
     });
 
     it('rejects operational rows that cannot form valid public metadata', () => {

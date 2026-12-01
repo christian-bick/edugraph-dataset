@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {Ability, Area, Scope} from 'edugraph-ts/generated';
+import {Ability, Area, Scope, bundledContext} from 'edugraph-ts/generated';
 import type {GenerationPlan, LabelChoiceDomain} from '../types/compatibility.ts';
 import {createGenerationSelectionReceipt, planCompatibility} from './compatibility.ts';
 import {computeSampleKey, computeSampleSeed} from './generation.ts';
@@ -63,6 +63,40 @@ describe('admitted annotation selections', () => {
 });
 
 describe('annotation provenance without mathematical replay', () => {
+    it('retains explicit persisted inference Areas and every final Area without adding implicit ancestors', () => {
+        const stored = {...row(), labels: ['Addition', 'Subtraction'],
+            resolved_areas: [Area.Addition, Area.Subtraction].sort()};
+        expect(dependencyAuditResolvedAreas(stored)).toEqual({areas: stored.resolved_areas, issues: []});
+        expect(dependencyAuditResolvedAreas({...row(), resolved_areas: [Area.Addition]}))
+            .toEqual({areas: [Area.Addition], issues: []});
+        expect(dependencyAuditResolvedAreas({...stored, resolved_areas: [Area.Addition]}))
+            .toEqual({areas: stored.resolved_areas,
+                issues: [`Stored resolved_areas omit an explicit Area: ${Area.Subtraction}.`]});
+    });
+    it('requires a raw planned ancestor even when a final descendant covers its annotation', () => {
+        const result = planCompatibility({identity: {targetId: 'fixture', generatorId: 'g', viewId: 'v'},
+            targetLabels: [Area.NumberNotation], generatorLabels: [Area.NumberNotation], viewLabels: [], fields: []});
+        if (!result.supported) throw new Error(result.reason);
+        const stored = {...row(result.plan), labels: ['DigitNotation'], resolved_areas: [Area.DigitNotation]};
+        expect(dependencyAuditResolvedAreas(stored)).toEqual({areas: [Area.DigitNotation, Area.NumberNotation].sort(),
+            issues: [`Stored resolved_areas omit an explicit Area: ${Area.NumberNotation}.`]});
+        expect(dependencyAuditResolvedAreas({...stored, resolved_areas: [Area.DigitNotation, Area.NumberNotation].sort()}).issues)
+            .toEqual([]);
+    });
+    it.each([undefined, null, 'Addition', [], ['Addition'], ['urn:unknown'], [Scope.IntegerNumbers],
+        [Area.Addition, Area.Addition], [Area.Subtraction, Area.Addition]])(
+        'rejects malformed or incomplete persisted Area context without erasing planned claims: %j', resolved_areas => {
+            const recovered = dependencyAuditResolvedAreas({...row(), resolved_areas});
+            expect(recovered.issues.length).toBeGreaterThan(0);
+            expect(recovered.areas).toContain(Area.Addition);
+        });
+    it('rejects known but ineligible Area descriptors in operational annotations', () => {
+        const ineligible = Object.values(Area).find(area => !bundledContext.isLabelEligible(area));
+        expect(ineligible).toBeDefined();
+        expect(dependencyAuditResolvedAreas({...row(), resolved_areas: [Area.Addition, ineligible!].sort()}).issues)
+            .toContain('Stored resolved_areas must be a sorted unique list of known eligible full-IRI Areas.');
+    });
+
     it('checks sample identity and split without any generator implementation', () => {
         const stored = row();
         expect(dependencyAuditRowIssues(stored, 'train')).toEqual([]);
@@ -101,7 +135,7 @@ describe('deterministic annotation reports', () => {
         expect(report.subjects[1].targetAssociations).toEqual(second.targetAssociations);
         expect(first.labels).toEqual(subject('sample:a').labels);
         const markdown = formatLabelDependencyAudit(report);
-        expect(markdown).toContain('Range presence remains report-only; contextual range exclusions are enforced.');
+        expect(markdown).toContain('Range presence remains report-only. Algebra exemptions waive missing coverage and permit supplied claims.');
         expect(markdown).not.toContain('range-policy work is excluded');
         expect(markdown).toContain('limit_exceeded');
         expect(markdown).not.toMatch(/adapter|supplementary|replay|evidence/i);
@@ -161,7 +195,7 @@ describe('deterministic annotation reports', () => {
         expect(JSON.stringify(result.plan)).toBe(originalPlan);
     });
 
-    it('reports forbidden algebra ranges as conflicts without erasing them or arithmetic range omissions', () => {
+    it('retains supplied algebra ranges and reports only arithmetic range omissions', () => {
         const subjects = [
             {...subject('symbolic'), labels: [Area.AlgebraicExpression, Scope.IntegerNumbers, Scope.NumbersSmaller20]},
             {...subject('bound-equation'), labels: [Area.EquationSolving, Area.Addition, Scope.RationalNumbers, Scope.NumbersSmaller20]},
@@ -170,7 +204,7 @@ describe('deterministic annotation reports', () => {
         ];
         const original = JSON.stringify(subjects);
         const report = build(subjects);
-        expect(report.summary).toMatchObject({samples: 3, conflicts: 2,
+        expect(report.summary).toMatchObject({samples: 3, conflicts: 0,
             contexts: {eligible: 1, outside_policy_scope: 2, invalid_context: 0},
             assessments: {missing: 1}, samples_with_missing_dependencies: 0});
         expect(report.findings).toEqual([
@@ -179,19 +213,17 @@ describe('deterministic annotation reports', () => {
         for (const id of ['symbolic', 'bound-equation']) {
             const value = report.subjects.find(value => value.id === id)!;
             expect(value.labels).toContain(Scope.NumbersSmaller20);
-            expect(value.evaluation.conflicts).toEqual([
-                expect.objectContaining({ruleId: 'LD-ALGEBRA-RANGE-01', facet: 'range', labels: [Scope.NumbersSmaller20]})
-            ]);
+            expect(value.evaluation.conflicts).toEqual([]);
         }
         const markdown = formatLabelDependencyAudit(report);
-        expect(markdown).toContain('LD-ALGEBRA-RANGE-01/range');
-        expect(markdown).toContain('Range presence remains report-only; contextual range exclusions are enforced.');
+        expect(markdown).not.toContain('LD-ALGEBRA-RANGE-01/range');
+        expect(markdown).toContain('Range presence remains report-only. Algebra exemptions waive missing coverage and permit supplied claims.');
         expect(markdown).not.toContain('range-policy work is excluded');
         expect(JSON.stringify(subjects)).toBe(original);
     });
 
     it.each([Area.UnknownVariable, Area.GeneralizedVariable])(
-        'preserves actual %s annotations and rejects only the future range claim', role => {
+        'preserves actual %s annotations and permits an optional supplied range claim', role => {
             const actual: DependencyAuditSubject = {id: 'actual-role', kind: 'selection', targetId: 'variable-role',
                 generatorId: 'algebra-variable-models', viewId: 'algebra-variable-interpretation',
                 labels: [role, Ability.Interpretation]};
@@ -201,7 +233,7 @@ describe('deterministic annotation reports', () => {
             ]};
             const original = JSON.stringify([actual, ranged]);
             const report = build([actual, ranged]);
-            expect(report.summary).toMatchObject({selections: 1, samples: 1, conflicts: 1,
+            expect(report.summary).toMatchObject({selections: 1, samples: 1, conflicts: 0,
                 assessments: {missing: 0}, contexts: {eligible: 0, outside_policy_scope: 2}});
             expect(report.findings).toEqual([]);
             const actualResult = report.subjects.find(value => value.id === actual.id)!;
@@ -211,9 +243,7 @@ describe('deterministic annotation reports', () => {
             const rangedResult = report.subjects.find(value => value.id === ranged.id)!;
             expect(rangedResult.labels).toEqual([...ranged.labels].sort());
             expect(rangedResult.evaluation.assessments).toEqual([]);
-            expect(rangedResult.evaluation.conflicts).toEqual([
-                expect.objectContaining({ruleId: 'LD-ALGEBRA-RANGE-01', facet: 'range', labels: [Scope.NumbersSmaller10]})
-            ]);
+            expect(rangedResult.evaluation.conflicts).toEqual([]);
             expect(JSON.stringify([actual, ranged])).toBe(original);
         });
     it('orders tuple coverage independently and renders incomplete-plan reasons', () => {

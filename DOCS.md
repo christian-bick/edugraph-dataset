@@ -50,17 +50,19 @@ creates the canonical mathematical payload, and the view projects it into an obs
 the architecture document's review order whenever a match, payload, or rendered artifact appears
 wrong; do not reconstruct these contracts from historical plans or workflow prose.
 
-Shared annotation validation reports missing label groups and conflicting claims within the
-label-dependency Area allowlist. The contextual algebra exclusions for range, sign and zero also reject forbidden
-claims outside that completeness scope. Labels come from matched declarations and resolved schema
-choices. Generation does not append or replace labels based on sampled data. The contract is
-documented in [label architecture](docs/label-architecture.md).
+Shared annotation validation separates required coverage from supplied-annotation consistency.
+The existing Area boundary governs missing coverage. Final-set canonicality and explicit conflicts
+apply in every domain, while algebra coverage exemptions permit justified optional annotations.
+The versioned `src/validation/label-lenses.ts` catalog and `src/lib/label-lenses.ts` registry provide
+disjoint family membership, active reference-lens IDs and a portable snapshot for audits and the
+later classifier integration. Semantic completeness remains with the existing mathematical and
+presentation contracts; see [SPEC-13](docs/spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
 
 The authored annotation dependency graph lives in `src/validation/label-dependencies.ts` and uses
 ontology entity references connected through relation nodes. Its activation boundary, contextual
-exclusions and enforcement settings live in `src/validation/label-dependency-activation.ts`.
-They compile into the existing evaluator contract, preserving diagnostic IDs and annotation-only
-evaluation. The [review HTML](docs/plan/numeric-resolution-and-label-policy-review.html) embeds
+coverage exemptions and enforcement settings live in `src/validation/label-dependency-activation.ts`.
+They compile into the evaluator contract, preserving diagnostic IDs and annotation-only
+evaluation. Explicit conflicts are shared with the lens catalog and apply outside coverage too. The [review HTML](docs/plan/numeric-resolution-and-label-policy-review.html) embeds
 data generated from both declarations. Run `npm run update:label-dependency-review` after changing
 them, and `npm run check:label-dependency-review` to detect stale review data. The reconstruction
 and later optional-lens migration are separate stages in the
@@ -117,6 +119,13 @@ Browser-loaded shared resolvers use the pure `schema-resolution-key.ts` value he
 The server utility module re-exports that helper for compatibility; its inference, ownership and
 content-identity dependencies stay outside the browser resolver import closure. Canonical
 renderer preflight checks this boundary at runtime before publishing a dataset.
+
+`finalizeAnnotationLabels` assembles artifact labels after resolution and inference. It removes
+exact duplicates and strict specialization ancestors and establishes stable ordering. Internal
+bindings, owner labels and replay receipts remain unprojected. The final-set assertion is shared
+by generation, source/stored audits and export; stored rows are rejected rather than repaired.
+`canonical-final-annotations-v1` changes generation identity so an authoritative `--rebuild-graph`
+regenerates annotations instead of reusing pre-consolidation rows. Matching plans keep their epoch.
 
 After type and positive-capability matching, the planner admits only valid joint schema-label
 selections. Every tuple carries a versioned plan. Generation selects from it without increasing
@@ -527,14 +536,14 @@ rebuild each dataset graph with `generate:dataset -- --spec=<module> --rebuild-g
   one resolved Area belongs to Arithmetic or Intuitive Mathematics and every resolved Area belongs
   to those roots or Formal Mathematics. `anyAreasWithin` and `allAreasWithin` declare the two
   conditions; shared ancestry qualifies and purely formal contexts do not activate completeness.
-  Label-family triggers then check required annotation groups, and declared incompatible claims
-  produce conflicts. Missing groups and conflicts use annotations and ontology membership only.
+  Label-family triggers then check required annotation groups. Explicit incompatible claims and
+  final-set defects are checked in every domain. These checks use annotations and ontology membership only.
 * **Subjects**: Fresh matching supplies authoritative generation plans. The audit enumerates
   complete assignments from retained correlated groups and independent domains, bounded per
   tuple; an oversized space is explicitly uninspected. Stored rows are read through the logical
   dataset snapshot in both splits. Every eligible stored annotation set is checked. Targets remain partial requests.
   Range completeness checks assess label presence only and never calculate replacement bounds.
-  Contextual algebra exclusions reject range annotations even outside the completeness allowlist.
+  Algebra exemptions suppress required range/sign/zero coverage without rejecting supplied claims.
 * **Configuration inference**: Report schema version 4 retains `declaredLabels` and records
   `annotationResolution` separately from label-assignment enumeration. Reviewed singleton
   resolver contracts allow exhaustive evaluation of actual inferred outputs. Unknown complete
@@ -551,11 +560,13 @@ rebuild each dataset graph with `generate:dataset -- --spec=<module> --rebuild-g
   fractions and the currently cataloged decimal precisions, are outside the graph's requirements.
 * **Enforcement**: The default command remains report-only. `--strict` uses the versioned
   annotation policy and adds an enforcement summary to both reports. Missing non-range
-  dependencies and declared annotation conflicts fail for every eligible finalized sample,
+  dependencies fail for eligible finalized samples. Supplied contradictions and noncanonical sets fail in every domain,
   as do invalid contexts, structural row/contract failures, missing snapshots, and incomplete
   selection enumeration. Admitted-selection omissions remain advisory in the static report;
   strict completeness applies to actual artifact annotations. Selection conflicts and invalid
-  contexts fail. Range is always report-only.
+  contexts fail. Missing range coverage remains report-only; invalid supplied range claims are not exempt.
+  Enforcement schema version 3 reports `activeLensIds` per subject and `lens_policy_hash`.
+* **Area provenance**: Operational rows record `resolved_areas` as the sorted unique full IRIs of explicit resolved Area claims, before final projection. Stored inspection validates this context against the recorded plan and final annotations. Legacy rows fall back to plan selections and final Areas; their old format cannot recover a removed inferred Area. The accepted migration baseline contains no such case. Published training rows and replay receipts are unchanged.
 * **Shared gates**: Generation checks resolved annotations before retries, fallback, or
   deduplicated reuse can hide a contract failure. Shared standards checks enumerate selections
   without inspecting payloads. Repository checks audit generated snapshots. Dataset validation

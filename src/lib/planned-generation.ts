@@ -8,12 +8,15 @@ import {CompatibilityContractError, createGenerationSelectionReceipt, sampleGene
 import {resolveSchemaChoices, type SchemaChoiceSelection} from './schema-choices.ts';
 import {getRandomState, random, setRandomState, setSeed} from './random.ts';
 import {assertInferredPairOwnership, resolveInferredLabels} from './inferred-labels.ts';
+import {finalizeAnnotationLabels, resolvedAnnotationAreas} from './final-annotations.ts';
 
 export interface PlannedGenerationDraw {
     stub: ResolvedProblemStub | null;
     view: PreparedViewConfiguration;
     replay: GenerationReplay;
     labels: string[];
+    /** Raw explicit Area claims retained across final annotation projection. */
+    resolvedAreas: string[];
 }
 
 /** Converts a checked joint receipt to private, owner-local field bindings. */
@@ -80,13 +83,14 @@ export function resolvePlannedConfigurations(input: {
         version: 1, viewId: plan.identity.viewId, planHash: plan.hash, variantHash: selection.variantHash,
         config: viewConfig.config, labels: viewLabels, randomState: viewRandomState
     };
+    const rawLabels = [...plan.generatorLabels, ...generatorLabels, ...plan.viewLabels, ...viewLabels];
     return {
         generatorConfig: generatorConfig.config,
         generatorLabels,
         generatorRandomState,
         view,
-        labels: [...new Set([...plan.generatorLabels, ...generatorLabels,
-            ...plan.viewLabels, ...viewLabels])].sort(),
+        labels: finalizeAnnotationLabels(rawLabels),
+        resolvedAreas: resolvedAnnotationAreas(rawLabels),
         replay: {version: 1 as const, sampleKey, attempt, seed, selection}
     };
 }
@@ -107,7 +111,7 @@ export function generatePlannedDraw(input: {
     setRandomState(resolved.generatorRandomState);
     const stub = input.generator.generate(resolved.generatorConfig);
     return {stub: stub ? {...stub, labels: resolved.generatorLabels} : null,
-        view: resolved.view, labels: resolved.labels, replay: resolved.replay};
+        view: resolved.view, labels: resolved.labels, resolvedAreas: resolved.resolvedAreas, replay: resolved.replay};
 }
 
 /** A deduplicated artifact may represent another target only with the same realized bindings. */

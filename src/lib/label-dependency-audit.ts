@@ -1,7 +1,7 @@
 import type {GenerationPlan, SelectedLabelChoice} from '../types/compatibility.ts';
 import type {LabelDependencyEvaluation} from '../types/label-dependencies.ts';
 import type {StoredDatasetRow} from './dataset-store.ts';
-import {Area} from 'edugraph-ts/generated';
+import {Area, bundledContext} from 'edugraph-ts/generated';
 import {createGenerationSelectionReceipt, validateGenerationPlan} from './compatibility.ts';
 import {digestIdentity} from './content-identity.ts';
 import {parseSampleKey} from './generation.ts';
@@ -57,14 +57,34 @@ export function enumerateDependencyAuditSelections(planValue: GenerationPlan, li
     return {status: 'complete' as const, total: count.toString(), selections};
 }
 
-/** Recover the whole recorded Area conjunction independently of potentially incomplete row labels. */
+/** Recover explicit Area provenance; legacy rows cannot recover removed inferred ancestors. */
 export function dependencyAuditResolvedAreas(row: StoredDatasetRow): {areas: string[]; issues: string[]} {
     try {
         const {recordedPlan: plan, replay} = readSampleReplayRecord(row.sample_key, row);
         const domains = new Map(plan.domains.map(domain => [fieldKey(domain), domain]));
         const labels = [...plan.generatorLabels, ...plan.viewLabels, ...replay.selection.choices.flatMap(choice =>
             domains.get(fieldKey(choice))!.alternatives.find(alternative => alternative.id === choice.alternativeId)!.labels)];
-        return {areas: ordered(labels.filter(label => areaLabels.has(label))), issues: []};
+        const plannedAreas = labels.filter(label => areaLabels.has(label));
+        const finalAreas = Array.isArray(row.labels) ? row.labels.filter((label): label is string => typeof label === 'string')
+            .map(label => label.includes('://') ? label : `http://edugraph.io/edu/${label}`)
+            .filter(label => areaLabels.has(label)) : [];
+        const requiredAreas = ordered([...plannedAreas, ...finalAreas]);
+        if (!Object.hasOwn(row, 'resolved_areas')) return {areas: requiredAreas, issues: []};
+        const recorded = row.resolved_areas;
+        const validAreas = Array.isArray(recorded)
+            ? recorded.filter((label): label is string => typeof label === 'string' && areaLabels.has(label)) : [];
+        const canonical = ordered(validAreas);
+        const issues: string[] = [];
+        if (!Array.isArray(recorded) || recorded.length !== canonical.length
+            || recorded.some((label, index) => label !== canonical[index])
+            || validAreas.some(label => !bundledContext.isLabelEligible(label))) {
+            issues.push('Stored resolved_areas must be a sorted unique list of known eligible full-IRI Areas.');
+        }
+        for (const area of requiredAreas) {
+            if (!validAreas.includes(area)) issues.push(`Stored resolved_areas omit an explicit Area: ${area}.`);
+        }
+        // Invalid metadata remains a finding; it never erases known plan or final context.
+        return {areas: ordered([...requiredAreas, ...validAreas]), issues};
     } catch (error) {
         return {areas: [], issues: [message(error)]};
     }
@@ -190,7 +210,7 @@ export function formatLabelDependencyAudit(report: ReturnType<typeof buildLabelD
         `- Stored samples with missing non-range dependencies: ${summary.samples_with_missing_dependencies}`,
         `- Row issues: ${summary.row_issues}; label contract errors: ${summary.contract_errors}; incomplete tuples: ${summary.incomplete_tuples}`,
         `- Inference resolution: ${summary.exhaustive_inference_selections} exhaustive, ${summary.pending_inference_selections} pending, ${summary.invalid_inference_selections} invalid selections`, '',
-        'Every eligible annotation set is checked directly. Contextual exclusions also reject forbidden claims outside the completeness allowlist. Strict mode enforces finalized samples; missing facets in pre-draw selections remain advisory. Range presence remains report-only; contextual range exclusions are enforced.', '',
+        'Mandatory coverage uses the Area activation policy. Explicit incompatible claims are checked in every domain. Strict mode enforces finalized samples; missing facets in pre-draw selections remain advisory. Range presence remains report-only. Algebra exemptions waive missing coverage and permit supplied claims.', '',
         '## Missing annotation dependencies', '',
         '| Source | Generator / view | Rule / facet | Present | Subjects | Reason |',
         '|---|---|---|---|---:|---|'];

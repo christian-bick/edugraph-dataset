@@ -1,3 +1,5 @@
+import {finalAnnotationIssues} from './final-annotations.ts';
+import {capabilitySatisfies} from './ontology.ts';
 import {resolve} from 'node:path';
 import {digestFile, digestIdentity} from './content-identity.ts';
 import {resolveOntologyProvenance} from './coverage-identity.ts';
@@ -31,7 +33,10 @@ export async function inspectLabelDependencies(input: {
         'src/validation/label-dependency-activation.ts', 'src/validation/label-dependency-selections.ts',
         'src/lib/label-dependencies.ts', 'src/types/module-spec.ts', 'src/lib/inferred-labels.ts',
         'src/lib/static-resolvers.ts', 'src/lib/static-schema-resolution.ts',
-        'src/lib/label-dependency-annotation-resolution.ts',
+        'src/lib/label-dependency-annotation-resolution.ts', 'src/lib/final-annotations.ts',
+        'src/lib/generation.ts', 'src/lib/planned-generation.ts', 'src/lib/generation-orchestration.ts',
+        'src/lib/dataset-metadata.ts', 'src/scripts/generate-dataset.ts',
+        'src/types/label-lenses.ts', 'src/validation/label-lenses.ts', 'src/lib/label-lenses.ts',
         'src/lib/resolvers.ts', 'src/lib/ontology.ts', 'src/lib/schema-choices.ts', 'src/lib/random.ts',
         'src/lib/label-contracts.ts', 'src/lib/spec-ownership.ts',
         'src/lib/label-dependency-audit.ts', 'src/lib/label-dependency-inspection.ts',
@@ -77,12 +82,14 @@ export async function inspectLabelDependencies(input: {
     for (const {row, split} of samples) {
         const labels = Array.isArray(row.labels) && row.labels.every(label => typeof label === 'string')
             ? (row.labels as string[]).map(label => label.includes('://') ? label : `http://edugraph.io/edu/${label}`) : [];
-        const issues = [...dependencyAuditRowIssues(row, split),
+        const issues = [...dependencyAuditRowIssues(row, split), ...finalAnnotationIssues(labels),
             ...(labels.length ? [] : ['Stored row has no valid annotation label list.'])];
         const resolved = dependencyAuditResolvedAreas(row);
         issues.push(...resolved.issues);
         for (const area of resolved.areas) {
-            if (!labels.includes(area)) issues.push(`Stored annotations omit a resolved Area: ${area}.`);
+            if (!labels.some(label => capabilitySatisfies(label, area))) {
+                issues.push(`Stored annotations omit a resolved Area: ${area}.`);
+            }
         }
         if (row.spec !== spec) issues.push('Stored row belongs to a different spec.');
         const current = tuplesByKey.get(tupleKey(String(row.target_id), row.generator, row.view));

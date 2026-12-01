@@ -23,7 +23,7 @@ vi.mock('./label-dependency-audit.ts', async original => ({
 const projectRoot = resolve('temp/label-dependency-inspection-fixture');
 const generatorId = 'arithmetic-ops-pairs', viewId = 'operations-boxes';
 const labels = [Area.Addition, Ability.ProcedureExecution, Scope.IntegerNumbers, Scope.ArabicNumerals,
-    Scope.Base10, Scope.NumbersWithoutZero, Scope.NumbersWithoutNegatives, Scope.TwoOperands];
+    Scope.Base10, Scope.NumbersWithoutZero, Scope.NumbersWithoutNegatives, Scope.TwoOperands].sort();
 const plan = {hash: 'current-plan', identity: {targetId: 'target', generatorId, viewId}};
 const tuple = {target: {id: 'target', labels: [Area.Addition]}, generatorId, viewId, plan};
 const models = [{generatorId, module: {absolutePath: resolve(projectRoot, 'src/generators/arithmetic/arithmetic-ops-pairs')}}];
@@ -70,7 +70,7 @@ describe('immutable annotation inspection', () => {
         expect(sample).not.toHaveProperty('evidence'); expect(sample).not.toHaveProperty('replay');
     });
     it('checks every producer/view and both splits without a runtime generator', async () => {
-        const positionalLabels = [...labels.filter(label => label !== Scope.Base10), Scope.BaseTenBlocks];
+        const positionalLabels = [...labels.filter(label => label !== Scope.Base10), Scope.BaseTenBlocks].sort();
         const supplied = snapshot([stored(), stored({generator: 'new-generator', view: 'new-view', sample_key: 'new', labels: positionalLabels})],
             [stored({mode: 'solution', sample_key: 'solution'})]);
         const report = await inspectLabelDependencies({projectRoot, spec: 'fixture', snapshot: supplied});
@@ -92,6 +92,16 @@ describe('immutable annotation inspection', () => {
 });
 
 describe('complete admitted selections', () => {
+    it('retains raw explicit selection Areas after canonical annotation projection', async () => {
+        mocks.selections.mockReturnValue({status: 'complete', total: '1', selections: [{
+            variantHash: 'raw-areas', labels: [Area.NumberNotation, Area.DigitNotation], choices: []
+        }]});
+        const report = await inspectLabelDependencies({projectRoot, spec: 'fixture'});
+        const selection = report.subjects.find(subject => subject.kind === 'selection')!;
+        expect(selection.labels).toEqual([Area.DigitNotation]);
+        expect(selection.resolvedAreas).toEqual([Area.DigitNotation, Area.NumberNotation].sort());
+        expect(selection.evaluation.context.areas).toEqual(selection.resolvedAreas);
+    });
     it('passes complete catalogs/index into matching and retains each selected conjunction', async () => {
         mocks.selections.mockReturnValue({status: 'complete', total: '2', selections: [
             {variantHash: 'first', labels, choices: []}, {variantHash: 'second', labels: [...labels, Scope.NumbersSmaller20], choices: []}
@@ -129,6 +139,37 @@ describe('complete admitted selections', () => {
 });
 
 describe('stored annotation integrity and policy identity', () => {
+    it('retains raw stored canonicality failures before report normalization', async () => {
+        const raw = [Area.Addition, Scope.ProperFractions, Scope.FractionNumbers, Scope.ProperFractions];
+        const row = stored({labels: raw});
+        const report = await inspectLabelDependencies({projectRoot, spec: 'fixture', snapshot: snapshot([row])});
+        const sample = report.subjects.find(subject => subject.kind === 'sample')!;
+        expect(sample.issues).toEqual(expect.arrayContaining([
+            'Final annotations contain duplicate labels.',
+            `Final annotations contain redundant specialization ancestors: ${Scope.FractionNumbers}.`,
+            'Final annotations are not in canonical order.'
+        ]));
+        expect(row.labels).toBe(raw);
+        expect(raw).toHaveLength(4);
+    });
+
+    it('accepts a more-specific stored Area while retaining the complete recorded Area context', async () => {
+        mocks.resolvedAreas.mockReturnValue({areas: [Area.NumberNotation], issues: []});
+        const row = stored({labels: [Area.DigitNotation, Ability.ProcedureExecution]});
+        const report = await inspectLabelDependencies({projectRoot, spec: 'fixture', snapshot: snapshot([row])});
+        const sample = report.subjects.find(subject => subject.kind === 'sample')!;
+        expect(sample.issues).toEqual([]);
+        expect(sample.resolvedAreas).toEqual([Area.DigitNotation, Area.NumberNotation].sort());
+        expect(row.labels).toEqual([Area.DigitNotation, Ability.ProcedureExecution]);
+    });
+    it('never substitutes structural membership for a missing recorded Area', async () => {
+        mocks.resolvedAreas.mockReturnValue({areas: [Area.WritingNumbers], issues: []});
+        const report = await inspectLabelDependencies({projectRoot, spec: 'fixture', snapshot: snapshot([
+            stored({labels: [Area.DigitNotation, Ability.ProcedureExecution]})])});
+        expect(report.subjects.find(subject => subject.kind === 'sample')!.issues)
+            .toContain(`Stored annotations omit a resolved Area: ${Area.WritingNumbers}.`);
+    });
+
     it.each([undefined, [], 'Addition', [Area.Addition, 42]])('retains invalid annotation and metadata diagnostics: %j', async invalidLabels => {
         mocks.rowIssues.mockReturnValue(['Stored mode disagrees.']);
         mocks.resolvedAreas.mockReturnValue({areas: [Area.Addition], issues: ['Recorded selection invalid.']});
@@ -141,12 +182,12 @@ describe('stored annotation integrity and policy identity', () => {
         expect(report.summary.row_issues).toBe(5);
     });
     it('normalizes short labels without changing source rows', async () => {
-        const row = stored({labels: ['Addition', Ability.ProcedureExecution, 'IntegerNumbers'], target_associations: undefined});
+        const row = stored({labels: ['Addition', 'IntegerNumbers', Ability.ProcedureExecution], target_associations: undefined});
         const report = await inspectLabelDependencies({projectRoot, spec: 'fixture', snapshot: snapshot([row])});
         const sample = report.subjects.find(subject => subject.kind === 'sample')!;
         expect(sample.labels).toEqual([Area.Addition, Ability.ProcedureExecution, Scope.IntegerNumbers].sort());
         expect(sample.issues).toEqual([]); expect(sample.targetAssociations).toEqual([]);
-        expect(row.labels).toEqual(['Addition', Ability.ProcedureExecution, 'IntegerNumbers']);
+        expect(row.labels).toEqual(['Addition', 'IntegerNumbers', Ability.ProcedureExecution]);
     });
     it('uses authoritative recorded Areas so omitting an outside Area cannot widen scope', async () => {
         mocks.resolvedAreas.mockReturnValue({areas: [Area.Addition, Area.EquationSolving], issues: []});
@@ -156,16 +197,16 @@ describe('stored annotation integrity and policy identity', () => {
         expect(sample.issues).toEqual([`Stored annotations omit a resolved Area: ${Area.EquationSolving}.`]);
     });
     it('includes an actual inferred outside Area in the complete context without requiring it in the matching plan', async () => {
-        const row = stored({labels: [...labels, Area.EquationSolving]});
+        const row = stored({labels: [...labels, Area.EquationSolving].sort()});
         const report = await inspectLabelDependencies({projectRoot, spec: 'fixture', snapshot: snapshot([row])});
         const sample = report.subjects.find(subject => subject.kind === 'sample')!;
         expect(sample.resolvedAreas).toEqual([Area.Addition, Area.EquationSolving].sort());
         expect(sample.evaluation.context.status).toBe('outside_policy_scope');
         expect(sample.issues).toEqual([]);
-        expect(row.labels).toEqual([...labels, Area.EquationSolving]);
+        expect(row.labels).toEqual([...labels, Area.EquationSolving].sort());
     });
     it('retains missing planned Area errors when another actual inferred Area is present', async () => {
-        const actual = labels.filter(label => label !== Area.Addition).concat(Area.Subtraction);
+        const actual = labels.filter(label => label !== Area.Addition).concat(Area.Subtraction).sort();
         const report = await inspectLabelDependencies({projectRoot, spec: 'fixture', snapshot: snapshot([stored({labels: actual})])});
         const sample = report.subjects.find(subject => subject.kind === 'sample')!;
         expect(sample.resolvedAreas).toEqual([Area.Addition, Area.Subtraction].sort());

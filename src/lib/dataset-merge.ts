@@ -15,6 +15,7 @@
  */
 
 import {CompatibilityContractError} from './compatibility.ts';
+import {finalAnnotationIssues} from './final-annotations.ts';
 import {selectionAdmittedByPlan} from './planned-generation.ts';
 import type {MetadataRow, TargetAssociation} from './dataset-metadata.ts';
 export {rowTargetAssociations, type MetadataRow, type TargetAssociation} from './dataset-metadata.ts';
@@ -64,6 +65,9 @@ export function toPublishedMetadataRow(row: MetadataRow): PublishedMetadataRow {
     if (row.mode !== 'question' && row.mode !== 'solution') {
         throw new Error(`Cannot publish metadata with unknown mode "${row.mode}": ${row.sample_key}.`);
     }
+    const issues = finalAnnotationIssues(row.labels.map(label =>
+        label.includes('://') ? label : `http://edugraph.io/edu/${label}`));
+    if (issues.length) throw new Error(`Cannot publish noncanonical annotations for ${row.sample_key}: ${issues.join(' ')}`);
     return {
         file_name: row.file_name,
         labels: [...row.labels],

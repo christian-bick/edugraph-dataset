@@ -281,6 +281,7 @@ async function renderSamples(
                         content_fingerprint: sample.contentFingerprint,
                         task_fingerprint: sample.taskFingerprint,
                         labels: radixSortUtf8(sample.problem.labels.map(shortenLabel)),
+                        resolved_areas: [...sample.resolvedAreas],
                         target_associations: radixSortUtf8([...sample.associatedTargetIds])
                             .map(targetId => ({spec: specName, target_id: targetId,
                                 generation_plan_hash: sample.associatedSelections.get(targetId)!.planHash,

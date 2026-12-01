@@ -1,3 +1,4 @@
+import {finalizeAnnotationLabels, resolvedAnnotationAreas} from './final-annotations.ts';
 import type {GenerationPlan} from '../types/compatibility.ts';
 import type {AnyModuleSpec} from '../types/module-spec.ts';
 import type {ConfigSchema} from '../types/schema.ts';
@@ -26,7 +27,7 @@ export type DependencyAuditAnnotationResolution =
 export function resolveDependencyAuditAnnotation(input: {
     id: string; plan: GenerationPlan; selection: DependencyAuditSelection;
     generator?: Model; view?: Model;
-}): {labels: string[]; declaredLabels?: string[]; annotationResolution: DependencyAuditAnnotationResolution; issues?: string[]} {
+}): {labels: string[]; resolvedAreas: string[]; declaredLabels?: string[]; annotationResolution: DependencyAuditAnnotationResolution; issues?: string[]} {
     const declaredLabels = ordered(input.selection.labels);
     try {
         for (const owner of ['generator', 'view'] as const) {
@@ -34,7 +35,8 @@ export function resolveDependencyAuditAnnotation(input: {
             if (errors.length) throw new Error(errors.join('\n'));
         }
         const active = (['generator', 'view'] as const).filter(owner => input[owner]?.spec?.inferredLabels?.length);
-        if (!active.length) return {labels: declaredLabels, annotationResolution: {status: 'not_required'}};
+        if (!active.length) return {labels: finalizeAnnotationLabels(declaredLabels), resolvedAreas: resolvedAnnotationAreas(declaredLabels), declaredLabels,
+            annotationResolution: {status: 'not_required'}};
         assertInferredPairOwnership({generatorSpec: input.generator?.spec, viewSpec: input.view?.spec,
             generatorSchema: input.generator?.schema ?? {}, viewSchema: input.view?.schema ?? {}});
         const resolutions = active.map(owner => {
@@ -47,7 +49,7 @@ export function resolveDependencyAuditAnnotation(input: {
         });
         const pending = resolutions.flatMap(({owner, resolved}) => resolved.status === 'pending'
             ? [{owner, fields: resolved.fields, reason: resolved.reason}] : []);
-        if (pending.length) return {labels: declaredLabels, declaredLabels,
+        if (pending.length) return {labels: finalizeAnnotationLabels(declaredLabels), resolvedAreas: resolvedAnnotationAreas(declaredLabels), declaredLabels,
             annotationResolution: {status: 'pending', owners: pending}};
         const configurations: Partial<Record<Owner, Record<string, unknown>>> = {};
         const additions: string[] = [];
@@ -59,13 +61,14 @@ export function resolveDependencyAuditAnnotation(input: {
             additions.push(...resolveInferredLabels({spec: input[owner]!.spec, schema, config: resolved.config,
                 labels: ownerLabels, owner}));
         }
-        const labels = ordered([...declaredLabels, ...additions]);
-        return {labels, declaredLabels, annotationResolution: {status: 'exhaustive', outcome: {
+        const resolvedLabels = ordered([...declaredLabels, ...additions]);
+        const labels = finalizeAnnotationLabels(resolvedLabels);
+        return {labels, resolvedAreas: resolvedAnnotationAreas(resolvedLabels), declaredLabels, annotationResolution: {status: 'exhaustive', outcome: {
             parentSelectionId: input.id, configurations, labels,
-            inferredLabels: labels.filter(label => !declaredLabels.includes(label))
+            inferredLabels: resolvedLabels.filter(label => !declaredLabels.includes(label))
         }}};
     } catch (error) {
         const reason = message(error);
-        return {labels: declaredLabels, declaredLabels, annotationResolution: {status: 'invalid', reason}, issues: [reason]};
+        return {labels: finalizeAnnotationLabels(declaredLabels), resolvedAreas: resolvedAnnotationAreas(declaredLabels), declaredLabels, annotationResolution: {status: 'invalid', reason}, issues: [reason]};
     }
 }

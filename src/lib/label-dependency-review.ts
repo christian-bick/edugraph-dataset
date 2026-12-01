@@ -1,3 +1,4 @@
+import {labelLensRegistry} from './label-lenses.ts';
 import {createRequire} from 'node:module';
 import {bundledContext} from 'edugraph-ts/generated';
 import type {OntologyContext} from 'edugraph-ts/core';
@@ -48,7 +49,7 @@ export function buildLabelDependencyReview(input: {
         return {iri, name: iri.slice(iri.lastIndexOf('/') + 1),
             dimensions: [...descriptor.dimensions], definitions: [...descriptor.definitions]};
     });
-    const data = {version: 1 as const, ontologyVersion, graph, activation, facets, entities};
+    const data = {version: 1 as const, ontologyVersion, graph, activation, facets, entities, lenses: structuredClone(labelLensRegistry.snapshot), lensPolicyHash: labelLensRegistry.policyHash};
     return {...data, sourceHash: digestIdentity(data)};
 }
 

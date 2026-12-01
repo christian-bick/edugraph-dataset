@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {Area, Scope, bundledContext} from 'edugraph-ts/generated';
+import {labelLensRegistry} from './label-lenses.ts';
 import {labelDependencies} from '../validation/label-dependencies.ts';
 import {labelDependencyActivation} from '../validation/label-dependency-activation.ts';
 import {buildLabelDependencyReview, embedLabelDependencyReview} from './label-dependency-review.ts';
@@ -11,6 +12,9 @@ describe('source-derived dependency review', () => {
         const data = buildLabelDependencyReview();
         expect(data.graph).toEqual(labelDependencies);
         expect(data.activation).toEqual(labelDependencyActivation);
+        expect(data.lenses).toEqual(labelLensRegistry.snapshot);
+        expect(data.lenses).not.toBe(labelLensRegistry.snapshot);
+        expect(data.lensPolicyHash).toBe(labelLensRegistry.policyHash);
         expect(data.graph.relations.some(relation => relation.inputs.some(input => input.within))).toBe(true);
         expect(data.entities.find(entity => entity.iri === Scope.IntegerNumbers)?.definitions)
             .toEqual(bundledContext.lookupDescriptor(Scope.IntegerNumbers)!.definitions);

@@ -1,13 +1,14 @@
 # Optional label lenses and dataset consolidation
 
-Decision date: 2026-11-30; activation decision updated 2026-12-01. The graph reconstruction is
-complete. Coverage now requires an arithmetic/intuitive Area and permits formal companions;
-complete-when-annotated optional-lens behavior remains a subsequent implementation stage. The
+Decision date: 2026-11-30; implementation checkpoint: 2026-12-01. The graph reconstruction and
+formal-companion coverage boundary are complete. Shared optional-lens enforcement and final
+annotation projection are implemented in source; domain quantity-contract repairs and acceptance
+of a regenerated dataset remain in progress. The
 [Area-entry decisions](area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01)
 record the implemented coverage entries and profile repairs. The initial two VQA failures prompted
 committed display and operand-ownership repairs; their acceptance remains recorded as a historical
 checkpoint. The subsequent [zero-bound repair and generation-order correction](area-lens-entry-review.md#zero-bound-repair-and-generation-order-recovery)
-pass final canonical acceptance for generation `d81b96f6…`: all 4,884 images, the full 10,271-test
+passed final canonical acceptance under the previous policy for generation `d81b96f6…`: all 4,884 images, the full 10,271-test
 suite, replay, exact cache coverage and local union/asset validation. Only three Solution images
 change, preserving the authored task and all annotations. The recorded range, uncertainty and
 held-out coverage limitations remain; this is not a publication or an exhaustive semantic audit.
@@ -135,8 +136,8 @@ within a present family is a dataset defect, not a second meaning of presence.
 
 | Exercise and lens | Annotation or prediction before correction | Expected result |
 |---|---|---|
-| `4 + 5 + 6`, operand count | `MultipleOperands` | `ThreeOperands`. The exact count is known. |
-| The same exercise | `MultipleOperands` and `ThreeOperands` | Only `ThreeOperands`. The ancestor adds no independent claim. |
+| `4 + 5 + 6`, operand count | `OperandCardinality` | `ThreeOperands`. The exact count is known. |
+| The same exercise | `OperandCardinality` and `ThreeOperands` | Only `ThreeOperands`. The ancestor adds no independent claim. |
 | An exercise containing only proper fractions, fraction classification | `FractionNumbers` and `ProperFractions` | `ProperFractions` for that specialization chain. Preserve other independent claims. |
 | A task involving both proper and improper fractions | Both classifications | Preserve both when the task warrants them. Completeness does not mean exactly one label. |
 | A geometry example with no annotated range lens | The model emits a range label | No range feedback on this example. The inference filter can retain or hide that prediction. |
@@ -274,6 +275,52 @@ through the existing pipeline. Report source acceptance and dataset acceptance s
 Reduced report counts caused solely by changed coverage rules are policy changes, not repaired
 annotations.
 
+## Optional-lens source implementation checkpoint
+
+Baseline source is `3e241ddd`; the separately accepted stored generation is
+`d81b96f629309e85eca70f998973dba0fe03283150c009a75a137ff6e0472bbf`. Immutable rows, images,
+matching plans and the 4,970-selection source audit are captured under
+`temp/optional-lens-consolidation/`. That dataset has not yet been accepted under the new policy.
+
+The shared source implementation now provides:
+
+- A versioned catalog of twelve disjoint lenses and 101 eligible ontology-0.37.0 members,
+  with portable membership, policy identity and presence-derived active lens IDs.
+- The existing mandatory-coverage boundary and Area entries, with the two algebra prohibitions
+  converted into coverage exemptions. Explicit contradictions are checked in every domain.
+- One final annotation projection after configuration and inference, plus assertions at stored,
+  audit and export boundaries. Raw routing selections, configurations and replay remain separate.
+  Operational `resolved_areas` provenance preserves explicitly resolved Areas for activation; it
+  does not add fields to public training rows or replay receipts. The baseline has no inferred
+  Area outputs or removed raw Area ancestors, so legacy recovery loses no current Area claims.
+- [SPEC-13](../spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence)
+  as the common authoring contract, with the current graph and lens membership shown in the
+  [HTML review](numeric-resolution-and-label-policy-review.html).
+
+The baseline projection removes 221 redundant ancestor occurrences in 211 of 4,884 rows.
+Examples include `VolumeMeasurement + LiquidVolumes` and `FractionNumbers + ProperFractions`.
+Their expected repair is annotation-only; equality of pixels, mathematics, seeds, choices and
+routes must still be verified through canonical regeneration. The pipeline identity changes so
+an authoritative rebuild cannot silently retain pre-consolidation annotations.
+
+The semantic audit also found missing `MixedNumbers` claims in 59 measurement examples.
+Existing invariant quantity and rendering contracts justify configuration inference without
+changing task selection or mathematical draws. These repairs are a separate source slice.
+They do not establish exhaustive closure of every number-kind refinement.
+
+Thirty-five geometry examples expose a further quantity-ownership issue: a formula and a unit-grid
+construction can share mathematical data but require different fraction subtype annotations.
+Unknown variables do not explain these cases. The
+[quantity-contract decision review](optional-lens-quantity-contract-review.md) records concrete
+examples, finite candidate pools and the distinction between required evidence and hidden helper
+values. Domain contracts must be settled before a broader profile or producer/projection change;
+simply running the coverage graph globally would impose the wrong obligations.
+
+Focused source tests cover canonicalization, exact routing and replay, independent operand roles,
+optional absence, algebra exemptions, global conflicts and publication bypasses. Full-suite and
+regenerated-dataset acceptance will be recorded after the scoped repairs and quantity decision.
+Existing range coverage advisories remain; they do not excuse an incorrect supplied annotation.
+
 ## Classifier follow-up
 
 After the dataset contract is established, use the shared family definition in
@@ -285,7 +332,7 @@ the intended absence of negative feedback; the classifier implementation must ve
 New geometry, algebra and analysis examples can then extend lens competence selectively, using
 the same complete-when-present rule. They do not require exhaustive annotation across those domains.
 
-## Next decision
+## Next quantity-contract decision
 
 N1/O1/O2 and the symbolic operand-width exemption are implemented. The
 [canonical regeneration checkpoint](area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01)
@@ -298,11 +345,12 @@ uncertain label verdicts. The [subsequent zero-bound repair and ordering recover
 retain all 4,884 rows and change only three Solution images. Final generation `d81b96f6…` passes
 canonical acceptance and the full 10,271-test suite. Its 68 images with 72 uncertain judgments
 retain the existing passing policy; these checks do not establish exhaustive semantic correctness.
-The next policy decision remains to confirm
-the dataset implementation above, including reuse of existing mathematical guarantees,
-conversion of algebra prohibitions into coverage exemptions, shared final annotation assembly,
-and preservation of current coverage obligations during the first migration. Review remaining
-range coverage exceptions before making its missing-label gate strict.
+The shared optional-lens implementation above is authorized and in progress. The pending
+decision is whether to include the broader geometry quantity-contract and profile changes now
+or land the shared policy and 59 independently justified measurement repairs first. The
+[quantity-contract review](optional-lens-quantity-contract-review.md) records the affected
+29 routes, examples and sampling tradeoffs. Review remaining range coverage exceptions before
+making its missing-label gate strict.
 
 ## Accepted domain boundary
 

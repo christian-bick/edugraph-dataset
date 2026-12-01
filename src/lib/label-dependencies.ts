@@ -11,7 +11,7 @@ import type {
 import {digestIdentity} from './content-identity.ts';
 
 const AREA_DIMENSION = 'http://edugraph.io/edu#Area';
-const EVALUATOR_VERSION = 9;
+const EVALUATOR_VERSION = 10;
 const ordered = (values: readonly string[]): string[] => [...new Set(values)].sort();
 const fail = (message: string): never => {throw new Error(`Label dependency graph: ${message}`);};
 const nonempty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
@@ -427,7 +427,13 @@ export function createLabelDependencyEvaluator(
             return current.length ? [{ruleId: rule.id, facet, labels: current,
                 reason: 'This annotation family is excluded in the resolved Area context.'}] : [];
         }));
-        if (status === 'outside_policy_scope') return {context: resultContext, errors: [], triggers: [], assessments: [], conflicts: exclusionConflicts};
+        const conflicts = conflictRules.flatMap(rule => {
+            const choices = rule.labels.filter(candidate => selected.get(rule.facet)!.some(label => capabilityAncestors.get(label)!.has(candidate)));
+            return choices.length < 2 ? [] : [{ruleId: rule.id, facet: rule.facet,
+                labels: selected.get(rule.facet)!.filter(label => choices.some(candidate => capabilityAncestors.get(label)!.has(candidate))),
+                reason: 'Mutually exclusive annotation claims are present together.'}];
+        });
+        if (status === 'outside_policy_scope') return {context: resultContext, errors: [], triggers: [], assessments: [], conflicts: [...conflicts, ...exclusionConflicts]};
 
         const assessAnnotation = (ruleId: string, facet: string): DependencyAssessment => {
             const current = selected.get(facet)!;
@@ -443,12 +449,6 @@ export function createLabelDependencyEvaluator(
         const assessments = triggers.flatMap((trigger, index) => trigger.status === 'present'
             ? ordered(rules[index].assess).filter(facet => !exemptFacets.has(facet))
                 .map(facet => assessAnnotation(trigger.ruleId, facet)) : []);
-        const conflicts = conflictRules.flatMap(rule => {
-            const choices = rule.labels.filter(candidate => selected.get(rule.facet)!.some(label => capabilityAncestors.get(label)!.has(candidate)));
-            return choices.length < 2 ? [] : [{ruleId: rule.id, facet: rule.facet,
-                labels: selected.get(rule.facet)!.filter(label => choices.some(candidate => capabilityAncestors.get(label)!.has(candidate))),
-                reason: 'Mutually exclusive annotation claims are present together.'}];
-        });
         return {context: resultContext, errors: ordered(errors), triggers, assessments, conflicts: [...conflicts, ...exclusionConflicts]};
     };
     return {policyHash, evaluate};

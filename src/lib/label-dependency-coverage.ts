@@ -1,3 +1,5 @@
+import {finalAnnotationIssues} from './final-annotations.ts';
+import {labelLensRegistry} from './label-lenses.ts';
 import type {LabelDependencyEvaluation} from '../types/label-dependencies.ts';
 import {labelDependencyCoverage} from '../validation/label-dependency-coverage.ts';
 import {digestIdentity} from './content-identity.ts';
@@ -7,7 +9,7 @@ import type {DependencyAuditCoverage, DependencyAuditSubject} from './label-depe
 
 const ordered = (values: readonly string[]) => [...new Set(values)].sort();
 const evaluator = createLabelDependencyEvaluator();
-export const LABEL_DEPENDENCY_COVERAGE_HASH = digestIdentity({coverage: labelDependencyCoverage, dependencyPolicy: evaluator.policyHash});
+export const LABEL_DEPENDENCY_COVERAGE_HASH = digestIdentity({coverage: labelDependencyCoverage, dependencyPolicy: evaluator.policyHash, lenses: labelLensRegistry.policyHash});
 
 export interface LabelDependencyCoverageFailure {
     code: 'context' | 'contract' | 'missing' | 'contradiction' | 'annotation' | 'enumeration' | 'dataset';
@@ -27,7 +29,8 @@ export interface LabelDependencyCoverageInput {
 }
 
 export interface LabelDependencyCoverageResult {
-    version: 2;
+    version: 3;
+    activeLensIds: string[];
     coverageHash: string;
     status: 'checked' | 'outside_policy_scope' | 'invalid_context';
     completenessEnforced: boolean;
@@ -38,16 +41,16 @@ export interface LabelDependencyCoverageResult {
 
 const facetKey = (ruleId: string, facet: string) => `${ruleId}/${facet}`;
 
-/** Checks annotation contracts without payloads; contextual exclusions also apply outside completeness scope. */
+/** Validates supplied annotations in every domain; missing coverage remains domain-scoped. */
 export function assessLabelDependencyCoverage(input: LabelDependencyCoverageInput): LabelDependencyCoverageResult {
     // Supplied audit objects cannot override policy scope or dependency completeness.
     const evaluation = evaluator.evaluate(input.labels, input.resolvedAreas);
     const completenessEnforced = !labelDependencyCoverage.reportOnlyCompletenessKinds.some(kind => kind === input.kind);
-    const result: LabelDependencyCoverageResult = {version: 2, coverageHash: LABEL_DEPENDENCY_COVERAGE_HASH,
+    const result: LabelDependencyCoverageResult = {version: 3, activeLensIds: labelLensRegistry.activeLensIds(input.labels), coverageHash: LABEL_DEPENDENCY_COVERAGE_HASH,
         status: 'checked', completenessEnforced, checkedFacets: [], reportOnlyFacets: [], failures: []};
     const fail = (code: LabelDependencyCoverageFailure['code'], message: string, extra: {ruleId?: string; facet?: string} = {}) =>
         result.failures.push({code, message, ...extra});
-    for (const issue of ordered(input.issues ?? [])) fail('annotation', issue);
+    for (const issue of ordered([...(input.issues ?? []), ...finalAnnotationIssues(input.labels)])) fail('annotation', issue);
     for (const error of evaluation.errors) fail('contract', error);
     if (evaluation.context.status === 'invalid_context') {
         result.status = 'invalid_context';
@@ -106,7 +109,7 @@ export function summarizeLabelDependencyCoverage(input: {
         counts.checked_facets += subject.checkedFacets.length;
         counts.report_only_facets += subject.reportOnlyFacets.length;
     }
-    return {version: 2, coverage_hash: LABEL_DEPENDENCY_COVERAGE_HASH, scope: labelDependencyCoverage.scope,
+    return {version: 3, lens_policy_hash: labelLensRegistry.policyHash, coverage_hash: LABEL_DEPENDENCY_COVERAGE_HASH, scope: labelDependencyCoverage.scope,
         report_only_facets: [...labelDependencyCoverage.reportOnlyFacets],
         report_only_completeness_kinds: [...labelDependencyCoverage.reportOnlyCompletenessKinds], counts, failures, subjects};
 }

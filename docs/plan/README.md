@@ -11,7 +11,10 @@ These items are not newly scheduled by the archive move.
   audit subjects and a passing 10,097-test coverage suite.
   The [stable v0.34.0 adoption](../history/ontology-v034-adoption.md) integrates the focused
   writing-number hierarchy and replaces the explicit operand-width list with its structural family.
-  Optional-lens behavior changes follow separately; existing resolver and range guarantees are retained.
+  Shared optional-lens source changes are implemented: twelve disjoint families, global supplied-claim
+  checks, algebra coverage exemptions and final annotation projection. Migration acceptance remains
+  pending. The [quantity-contract review](optional-lens-quantity-contract-review.md) records the
+  59 measurement repairs and the pending geometry scope/profile decision.
 
 - **Area-based lens entry:** the [implementation record](area-lens-entry-review.md) documents
   active N1 numeric and O1/O2 operand-count coverage, the symbolic-width exemption and repaired
@@ -21,8 +24,8 @@ These items are not newly scheduled by the archive move.
   retains advisory ranges and held-out gaps. The [zero-bound repair](area-lens-entry-review.md#zero-bound-repair-and-generation-order-recovery)
   removes the supplemental check without changing the product task or annotations. The final
   `d81b96f6…` generation changes three Solution images and passes canonical acceptance, including
-  the generation-order correction and the full 10,271-test suite. Optional-lens consolidation
-  remains subsequent work.
+  the generation-order correction and the full 10,271-test suite. This is the previous-policy
+  baseline; the later optional-lens migration has a separate acceptance checkpoint.
 
 - **Local label dependencies:** the [dependency graph plan](label-dependency-graph.md)
   records the implemented graph, evaluator, strict annotation gate and report-only audit
@@ -37,8 +40,9 @@ These items are not newly scheduled by the archive move.
   is implemented: narrowing numeral/base obligations retires 38 source requirements without
   claiming annotation repairs. Representation completeness remains a separate, unestimated
   design question.
-  Range was excluded from that initiative. Missing-range findings remain report-only;
-  the approved algebra exclusions are enforced.
+  Range was excluded from that initiative. Missing-range findings remain report-only. The
+  subsequent optional-lens policy replaces algebra prohibitions with coverage exemptions;
+  it still checks supplied claims in algebra.
 
 - **Canonical numeric ranges:** the [range-labeling plan](canonical-range-labeling.md) starts
   the separately agreed review of tightest bounds, relevant target-band expansion and generator

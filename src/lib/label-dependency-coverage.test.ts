@@ -1,3 +1,4 @@
+import {finalizeAnnotationLabels} from './final-annotations.ts';
 import {describe, expect, it} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts/generated';
 import {labelDependencyCoverage} from '../validation/label-dependency-coverage.ts';
@@ -12,7 +13,7 @@ const labels: string[] = [Area.Addition, Scope.IntegerNumbers, Scope.ArabicNumer
     Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands,
     Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand];
 const input = (extra: Partial<LabelDependencyCoverageInput> = {}): LabelDependencyCoverageInput => ({
-    generatorId: 'unreviewed-producer', viewId: 'unreviewed-projection', labels, ...extra
+    generatorId: 'unreviewed-producer', viewId: 'unreviewed-projection', ...extra, labels: finalizeAnnotationLabels(extra.labels ?? labels)
 });
 const assess = (extra: Partial<LabelDependencyCoverageInput> = {}) => assessLabelDependencyCoverage(input(extra));
 
@@ -26,7 +27,7 @@ describe('universal annotation dependency enforcement', () => {
         expect(result.failures).toEqual([]);
         expect(result.coverageHash).toBe(LABEL_DEPENDENCY_COVERAGE_HASH);
         expect(result.coverageHash).toMatch(/^[a-f\d]{64}$/);
-        expect(labelDependencyCoverage.scope).toBe('all-eligible-annotations');
+        expect(labelDependencyCoverage.scope).toBe('required-coverage-and-supplied-lenses');
     });
 
     it('does not enforce pure Formal completeness until an arithmetic/intuitive Area is present', () => {
@@ -98,7 +99,7 @@ describe('universal annotation dependency enforcement', () => {
         ['fraction', [Scope.FractionNumbers, Scope.ProperFractions]],
         ['decimal', [Scope.DecimalNumbers]],
         ['mixed integer/decimal/fraction', [Scope.IntegerNumbers, Scope.DecimalNumbers, Scope.FractionNumbers, Scope.ProperFractions]],
-        ['mixed integer/decimal/rational', [Scope.IntegerNumbers, Scope.DecimalNumbers, Scope.RationalNumbers]]
+        ['mixed integer/decimal/irrational', [Scope.IntegerNumbers, Scope.DecimalNumbers, Scope.IrrationalNumbers]]
     ])('does not enforce operand digits on finalized %s annotations', (_name, kinds) => {
         const annotations = [...labels.filter(label => label !== Scope.IntegerNumbers
             && label !== Scope.SingleDigitSmallestOperand && label !== Scope.SingleDigitLargestOperand), ...kinds];
@@ -173,119 +174,60 @@ describe('universal annotation dependency enforcement', () => {
             .toEqual(expect.arrayContaining([expect.objectContaining({code: 'missing', facet: 'base'})]));
     });
 
-    it('preserves the complete positive Area allowlist and enforces algebra exclusions outside it', () => {
-        expect(assess({labels: [...labels, Area.AlgebraicExpression]}).status).toBe('checked');
+    it.each(['sample', 'selection'] as const)('permits optional algebra lenses in %s annotations', kind => {
+        const annotations = [Area.AlgebraicExpression, Scope.RationalNumbers, Scope.NumbersSmaller100,
+            Scope.NumbersLarger10, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero];
+        const result = assertLabelDependencyCoverage(input({kind, labels: annotations}));
+        expect(result.status).toBe('outside_policy_scope');
+        expect(result.checkedFacets).toEqual([]);
+        expect(result.activeLensIds).toEqual(['numberKind', 'range', 'sign', 'zero']);
+        expect(result.failures).toEqual([]);
+        expect(assertLabelDependencyCoverage(input({kind, labels: [Area.EquationSolving]})).activeLensIds).toEqual([]);
+    });
+
+    it('retains the arithmetic allowlist and uses authoritative Areas for exemptions', () => {
+        const result = assess({labels: [Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands], resolvedAreas: [Area.AlgebraicExpression]});
+        expect(result.status).toBe('checked');
+        expect(result.failures).toEqual([]);
+        expect(result.checkedFacets).toEqual(['LD-NUM-01/numberKind', 'LD-OPERANDS-01/operandCount']);
         const outside = assess({labels: [...labels, Area.EquationSolving, Scope.NumbersWithZero]});
         expect(outside.status).toBe('outside_policy_scope');
-        expect(outside.failures.map(item => [item.ruleId, item.facet])).toEqual([
-            ['LD-ALGEBRA-POLARITY-01', 'sign'], ['LD-ALGEBRA-POLARITY-01', 'zero']
-        ]);
-        expect(assess({resolvedAreas: [Area.EquationSolving]}).status).toBe('outside_policy_scope');
+        expect(outside.failures).toEqual([expect.objectContaining({ruleId: 'LD-ZERO-CONFLICT-01', facet: 'zero'})]);
     });
 
-    it.each(['sample', 'selection'] as const)('rejects algebra polarity claims in %s annotations', kind => {
-        const annotations = [Area.AlgebraicExpression, Scope.RationalNumbers];
-        expect(assess({kind, labels: annotations}).failures).toEqual([]);
-        expect(assess({kind, labels: [...annotations, Scope.NumbersWithoutZero]}).failures)
-            .toEqual([expect.objectContaining({code: 'contradiction', ruleId: 'LD-ALGEBRA-POLARITY-01', facet: 'zero'})]);
-        expect(() => assertLabelDependencyCoverage(input({kind, labels: [Area.EquationSolving, Scope.NumbersWithoutNegatives]})))
-            .toThrow('LD-ALGEBRA-POLARITY-01/sign');
+    it.each([Area.UnknownVariable, Area.GeneralizedVariable])('exempts only range coverage for %s', role => {
+        const numeric = [role, Area.Addition, Scope.RationalNumbers, Scope.ArabicNumerals, Scope.TwoOperands];
+        expect(assess({labels: numeric}).failures.map(failure => failure.facet)).toEqual(['sign', 'zero']);
+        const complete = [...numeric, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero];
+        expect(assertLabelDependencyCoverage(input({labels: [...complete, Scope.NumbersSmaller10]})).failures).toEqual([]);
+        expect(assess({labels: complete}).reportOnlyFacets).toEqual([]);
     });
 
-    it.each([
-        {name: 'symbolic structure', areas: [Area.AlgebraicExpression], status: 'outside_policy_scope'},
-        {name: 'bound substitution with arithmetic', areas: [Area.NumericSubstitution, Area.Addition], status: 'outside_policy_scope'},
-        {name: 'equation solving with arithmetic', areas: [Area.EquationSolving, Area.Addition], status: 'outside_policy_scope'}
-    ])('strictly rejects range claims for $name in stored and admitted annotations', ({areas, status}) => {
-        const annotations = Object.freeze([...areas, Scope.RationalNumbers, Scope.ArabicNumerals]);
-        const forbidden = Object.freeze([...annotations, Scope.NumbersLarger20, Scope.NumbersSmaller100]);
-        for (const kind of ['sample', 'selection'] as const) {
-            const clean = assertLabelDependencyCoverage(input({kind, labels: annotations}));
-            expect(clean.status).toBe(status);
-            expect([...clean.checkedFacets, ...clean.reportOnlyFacets]
-                .some(facet => /\/(range|sign|zero)$/.test(facet))).toBe(false);
-            const result = assess({kind, labels: forbidden});
-            expect(result.status).toBe(status);
-            expect(result.failures).toEqual([
-                expect.objectContaining({code: 'contradiction', ruleId: 'LD-ALGEBRA-RANGE-01', facet: 'range'})
-            ]);
-            expect(() => assertLabelDependencyCoverage(input({kind, labels: forbidden})))
-                .toThrow('LD-ALGEBRA-RANGE-01/range');
+    it('keeps missing range advisory and decimal base coverage strict in eligible contexts', () => {
+        const numeric = [Area.ArithmeticExpression, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero];
+        expect(assertLabelDependencyCoverage(input({labels: numeric})).reportOnlyFacets).toEqual(['LD-NUM-01/range']);
+        const decimal = [Area.AlgebraicExpression, Area.Addition, Scope.DecimalNumbers, Scope.TwoOperands];
+        expect(assess({labels: decimal}).failures).toEqual([expect.objectContaining({ruleId: 'LD-DECIMAL-01', facet: 'base'})]);
+        expect(assertLabelDependencyCoverage(input({labels: [...decimal, Scope.Base10]})).failures).toEqual([]);
+    });
+
+    it('keeps missing optional lenses unassessed and digit roles independent outside coverage', () => {
+        const result = assertLabelDependencyCoverage(input({labels: [Area.EquationSolving, Scope.SingleDigitLargestOperand]}));
+        expect(result.activeLensIds).toEqual(['largestOperandDigits']);
+        expect(result.checkedFacets).toEqual([]);
+        expect(result.failures).toEqual([]);
+    });
+
+    it('rejects noncanonical final sets in every domain and deduplicates stored issues', () => {
+        for (const area of [Area.Addition, Area.EquationSolving]) {
+            const raw = [Scope.ProperFractions, area, Scope.FractionNumbers, Scope.ProperFractions];
+            const initial = assessLabelDependencyCoverage({...input(), labels: raw});
+            expect(initial.failures.filter(failure => failure.code === 'annotation').length).toBeGreaterThan(0);
+            const repeated = assessLabelDependencyCoverage({...input(), labels: raw,
+                issues: initial.failures.filter(failure => failure.code === 'annotation').map(failure => failure.message)});
+            expect(repeated.failures).toEqual(initial.failures);
         }
-        expect(forbidden).toEqual([...annotations, Scope.NumbersLarger20, Scope.NumbersSmaller100]);
     });
-
-    it('enforces algebra range exclusions from resolved Areas when stored Area annotations are incomplete', () => {
-        const annotations = Object.freeze([Area.Addition, Scope.IntegerNumbers, Scope.NumbersSmaller10]);
-        const result = assess({labels: annotations, resolvedAreas: [Area.Addition, Area.EquationSolving]});
-        expect(result.status).toBe('outside_policy_scope');
-        expect(result.failures).toEqual([
-            expect.objectContaining({code: 'contradiction', ruleId: 'LD-ALGEBRA-RANGE-01', facet: 'range'})
-        ]);
-        expect(() => assertLabelDependencyCoverage(input({labels: annotations,
-            resolvedAreas: [Area.Addition, Area.EquationSolving]}))).toThrow(LabelDependencyCoverageError);
-        expect(annotations).toEqual([Area.Addition, Scope.IntegerNumbers, Scope.NumbersSmaller10]);
-    });
-
-    it.each([
-        [Area.ArithmeticExpression, Area.Term],
-        [Area.Equation, Area.Addition],
-        [Area.CommutativeLaw, Area.Addition]
-    ])('keeps missing ranges advisory for the arithmetic context %s + %s', (first, second) => {
-        const annotations = Object.freeze([first, second, Scope.IntegerNumbers, Scope.ArabicNumerals,
-            Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands, Scope.SingleDigitLargestOperand]);
-        const result = assertLabelDependencyCoverage(input({labels: annotations}));
-        expect(result.status).toBe('checked');
-        expect(result.reportOnlyFacets).toEqual(['LD-NUM-01/range']);
-        expect(assertLabelDependencyCoverage(input({labels: [...annotations, Scope.NumbersSmaller10]})).failures).toEqual([]);
-    });
-
-    it('keeps decimal base completeness and the independent algebra polarity exclusions intact', () => {
-        const annotations = [Area.AlgebraicExpression, Area.Addition, Scope.ArabicNumerals, Scope.DecimalNumbers, Scope.TwoOperands];
-        expect(assess({labels: annotations}).failures).toEqual([
-            expect.objectContaining({code: 'missing', ruleId: 'LD-DECIMAL-01', facet: 'base'})
-        ]);
-        const complete = [...annotations, Scope.Base10];
-        expect(assertLabelDependencyCoverage(input({labels: complete})).reportOnlyFacets).toEqual([]);
-        const result = assess({labels: [...complete, Scope.NumbersSmaller5,
-            Scope.NumbersWithoutNegatives, Scope.NumbersWithZero]});
-        expect(result.failures.map(failure => [failure.ruleId, failure.facet]).sort()).toEqual([
-            ['LD-ALGEBRA-POLARITY-01', 'sign'], ['LD-ALGEBRA-POLARITY-01', 'zero'],
-            ['LD-ALGEBRA-RANGE-01', 'range']
-        ]);
-    });
-
-    it.each([Area.UnknownVariable, Area.GeneralizedVariable])(
-        'excludes ranges for %s without inventing a polarity exclusion or changing annotations', role => {
-            const actual = Object.freeze([role, Ability.Interpretation]);
-            expect(assertLabelDependencyCoverage(input({labels: actual})).checkedFacets).toEqual([]);
-            const numeric = Object.freeze([...actual, Area.Addition, Scope.RationalNumbers, Scope.ArabicNumerals, Scope.TwoOperands]);
-            const incomplete = assess({labels: numeric});
-            expect(incomplete.failures.map(failure => [failure.code, failure.facet])).toEqual([
-                ['missing', 'sign'], ['missing', 'zero']
-            ]);
-            expect(incomplete.reportOnlyFacets).toEqual([]);
-            const complete = Object.freeze([...numeric, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]);
-            expect(assertLabelDependencyCoverage(input({labels: complete})).failures).toEqual([]);
-            const forbidden = Object.freeze([...complete, Scope.NumbersSmaller10]);
-            expect(assess({labels: forbidden}).failures).toEqual([
-                expect.objectContaining({code: 'contradiction', ruleId: 'LD-ALGEBRA-RANGE-01', facet: 'range'})
-            ]);
-            expect(() => assertLabelDependencyCoverage(input({labels: forbidden})))
-                .toThrow('LD-ALGEBRA-RANGE-01/range');
-            expect(actual).toEqual([role, Ability.Interpretation]);
-            expect(forbidden).toEqual([...complete, Scope.NumbersSmaller10]);
-        });
-
-    it.each([Area.StatisticalVariable, Area.RandomVariable])(
-        'keeps %s outside the symbolic variable-role range exclusion', role => {
-            const annotations = Object.freeze([role, Area.Addition, Scope.RationalNumbers,
-                Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.NumbersSmaller20]);
-            const result = assertLabelDependencyCoverage(input({labels: annotations}));
-            expect(result.status).toBe('outside_policy_scope');
-            expect(result.failures).toEqual([]);
-            expect(annotations).toContain(Scope.NumbersSmaller20);
-        });
 
     it('keeps numeric ratio tables in range classification despite their algebraic representation Scope', () => {
         const annotations = Object.freeze([Area.RatioAntecedentInterpretation, Area.RatioConsequentInterpretation,
@@ -369,17 +311,15 @@ describe('strict annotation report summary', () => {
         expect(summarizeLabelDependencyCoverage({dataset, subjects: [...subjects].reverse(), selection_coverage: []})).toEqual(result);
     });
 
-    it('keeps forbidden algebra ranges blocking while arithmetic range omissions remain report-only', () => {
+    it('allows supplied algebra ranges while arithmetic range omissions remain report-only', () => {
         const algebra = [Area.AlgebraicExpression, Scope.RationalNumbers, Scope.NumbersSmaller10];
         const subjects = [subject('stored-algebra', {labels: algebra}),
             subject('future-algebra', {kind: 'selection', labels: [Area.EquationSolving, Area.Addition, Scope.NumbersSmaller10]}),
             subject('arithmetic', {labels})];
         const result = summarizeLabelDependencyCoverage({dataset, subjects, selection_coverage: []});
-        expect(result.failures).toEqual([
-            expect.objectContaining({subject: 'future-algebra', code: 'contradiction', ruleId: 'LD-ALGEBRA-RANGE-01', facet: 'range'}),
-            expect.objectContaining({subject: 'stored-algebra', code: 'contradiction', ruleId: 'LD-ALGEBRA-RANGE-01', facet: 'range'})
-        ]);
-        expect(result.counts).toMatchObject({checked: 1, outside_policy_scope: 2, failures: 2, report_only_facets: 1});
+        expect(result.failures).toEqual([]);
+        expect(result.counts).toMatchObject({checked: 1, outside_policy_scope: 2, failures: 0, report_only_facets: 1});
+        expect(result.subjects.find(value => value.id === 'stored-algebra')?.activeLensIds).toEqual(['numberKind', 'range']);
         expect(result.subjects.find(value => value.id === 'arithmetic')?.reportOnlyFacets).toEqual(['LD-NUM-01/range']);
         expect(algebra).toEqual([Area.AlgebraicExpression, Scope.RationalNumbers, Scope.NumbersSmaller10]);
     });

@@ -628,6 +628,7 @@ describe('resolved pair capabilities', () => {
 
         expect(result).toEqual({
             labels: ['GeneratorChoice', 'GeneratorGeneral', 'ViewChoice', 'ViewGeneral'],
+            resolvedAreas: [],
             viewConfig: {choice: 'ViewChoice'},
             viewResolvedLabels: ['ViewChoice']
         });

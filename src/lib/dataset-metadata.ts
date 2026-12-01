@@ -27,6 +27,8 @@ export interface MetadataRow {
     target_associations?: TargetAssociation[];
     /** Shortened ontology labels, as written by the pipeline. */
     labels?: string[];
+    /** Sorted full-IRI explicit Area context before final projection; operational provenance only. */
+    resolved_areas?: string[];
     generation_plan_hash?: string;
     generation_plan?: GenerationPlan;
     generation_replay?: GenerationReplay;

@@ -132,16 +132,16 @@
 <header>
   <div class="eyebrow">EduGraph · Design review · 1 December 2026</div>
   <h1>Make each label decision<br>easy to follow.</h1>
-  <p class="lead">Start with the graph we have. Choose a consistent boundary for each kind of task. Then put the repeated label decisions in one place.</p>
-  <div class="callout"><strong>Current implementation and next review · 1 December 2026</strong><p>The graph now uses ontology entities and relation nodes, with activation policy authored separately. Ontology 0.37.0 and the accepted formal-companion activation rule are adopted. The approved <a href="#area-entry-proposal">Area entries</a> are implemented; annotation and profile repairs pass the source audit. The regenerated dataset has 4,884 images covering every target; replay, VQA, exact cache coverage and local union/index checks pass. The <a href="area-lens-entry-review.md#historical-zero-bound-follow-up">historical zero-bound finding</a> now has a <a href="area-lens-entry-review.md#zero-bound-repair-and-generation-order-recovery">verified repair</a>: remove the unrequested whole-number check while preserving the product task, models, equation, units and labels. Exactly three Solution images change; 4,881 remain byte-identical. Final canonical acceptance includes the accompanying generation-order fix and all 10,271 tests. Coverage limits remain explicit. The <a href="optional-label-lenses.md">optional label lenses plan</a> records the later direction of complete annotation whenever a family is present, required coverage in selected domains, and optional truthful annotations elsewhere. Optional-lens behavior remains future work.</p></div>
-  <div class="meta" id="graph-metadata"><span class="tag">Source-derived graph and activation policy</span><span class="tag proposed">Optional-lens behavior remains future work</span></div>
-  <nav aria-label="Review sections"><a href="#graph">1 · Current graph</a><a href="#area-entry-proposal">2 · Area entries</a><a href="#options">Earlier policy options</a><a href="#consolidation">3 · Determine labels once</a><a href="#evidence">Evidence and next step</a></nav>
+  <p class="lead">Use the graph to decide where coverage is required. Use optional lenses to identify which label families are annotated. Keep mathematical decisions with the owners that can justify them.</p>
+  <div class="callout"><strong>Source updated · dataset migration in progress</strong><p>The optional-lens policy is implemented in source: one versioned family catalog, canonical final annotations, global conflict checks and algebra coverage exemptions. The accepted Arithmetic / Intuitive Mathematics boundary, formal companions and advisory ranges are unchanged.</p><p>The latest accepted dataset remains <code>d81b96f6…</code>, produced under the previous policy: 4,884 images with replay, VQA and cache checks complete. That acceptance does not validate this migration. Annotation repairs, regeneration and checks against the new policy remain pending. See the <a href="optional-label-lenses.md">implementation plan</a> and <a href="area-lens-entry-review.md#zero-bound-repair-and-generation-order-recovery">previous acceptance record</a>.</p></div>
+  <div class="meta" id="graph-metadata"><span class="tag">Source-derived graph and activation policy</span><span class="tag proposed">Source updated · dataset migration pending</span></div>
+  <nav aria-label="Review sections"><a href="#graph">1 · Coverage graph</a><a href="#lenses">2 · Optional lenses</a><a href="#area-entry-proposal">Area entries</a><a href="#options">Earlier policy options</a><a href="#consolidation">3 · Determine labels once</a><a href="#evidence">Evidence and next step</a></nav>
 </header>
 <main>
 <section id="graph">
-  <div class="kicker">1 / Current behavior</div>
+  <div class="kicker">1 / Mandatory coverage</div>
   <h2>Which labels require other labels?</h2>
-  <p class="intro">The dependency graph checks whether an annotation includes the required kinds of information. For example, numeric labels can require a number kind, sign status and zero status. The graph reports gaps and conflicts. Mathematical contracts determine which values are true.</p>
+  <p class="intro">The dependency graph checks required coverage inside the accepted Area boundary. An arithmetic Area can require a number kind, sign and zero labels even when none is supplied yet. Mathematical owner contracts determine the correct values. The separate lens catalog below describes supplied annotations in every domain.</p>
   <div class="callout"><strong>Current activation</strong><p id="activation-summary"></p></div>
   <p class="small">Ontology entities name the inputs and required information. Every input into a relation must hold. Alternative relations for the same rule are joined by OR. Within an explicit selector, any one listed descriptor or eligible specialization can satisfy the selector.</p>
   <div id="rule-overview" class="rule-overview" aria-label="All dependency rules"></div>
@@ -156,38 +156,70 @@
   <div class="legend"><span>Required on finalized samples within scope</span><span class="advisory">Missing range remains advisory</span><span class="cycle">Requirement returns to an input selector</span></div>
   <div id="rule-detail" aria-live="polite"></div>
   <p class="small">The pinned ontology <code>0.37.0</code> restores the v0.35.0 structure. <code>ArithmeticExpression</code> remains within Arithmetic, and <code>WritingNumbers</code> retains digit, integer, number-name, decimal and fraction notation. General grouping, precedence, operand, factor and term roles retain their formal placement. <code>ArithmeticEvaluation</code> is eligible again, with <code>IteratedOperation</code> as a specialization. The <a href="../history/ontology-v037-adoption.md">adoption record</a> records package provenance and verification; the v0.36.0 release remains available as history.</p>
-  <p class="small">The accepted activation rule allows formal companions when at least one Area belongs to Arithmetic or Intuitive Mathematics. Thus <code>Addition + Equation</code> and <code>ArithmeticExpression + Operand</code> qualify; <code>Equation</code> alone and <code>AlgebraicExpression + GroupingSymbol + Operand</code> do not. At the activation-only checkpoint, membership was 4,331 source selections versus 4,362 under the previous three-root gate. After the profile and target-evidence repairs, 4,468 of 4,970 source selections qualify. See the <a href="activation-domain-review.md#accepted-activation-rule-and-v0370-rollback">decision and examples</a>. Complete, precise validation whenever an optional lens is annotated remains future work; current algebra exclusions and advisory range handling are retained.</p>
+  <p class="small">The accepted activation rule allows formal companions when at least one Area belongs to Arithmetic or Intuitive Mathematics. Thus <code>Addition + Equation</code> and <code>ArithmeticExpression + Operand</code> qualify; <code>Equation</code> alone and <code>AlgebraicExpression + GroupingSymbol + Operand</code> do not. At the previous accepted Area-entry checkpoint, 4,468 of 4,970 source selections qualified. These are historical counts; the optional-lens migration is being checked separately. See the <a href="activation-domain-review.md#accepted-activation-rule-and-v0370-rollback">decision and examples</a>. Optional annotations are now permitted in every domain. Algebra rules waive missing coverage instead of forbidding supplied labels; advisory range handling is retained.</p>
   <details id="rule-table"><summary>Exact relation inputs, outputs and diagnostic selectors</summary>
     <div class="table-scroll"><table class="wide"><thead><tr><th>Rule / alternative</th><th>Inputs · every condition must hold</th><th>Required selectors · every selector must be satisfied</th></tr></thead><tbody id="rule-rows"></tbody></table></div>
     <div class="table-scroll"><table><thead><tr><th>Facet</th><th>Current selector</th></tr></thead><tbody id="facet-rows"></tbody></table></div>
-    <p class="small">Family roots and Area membership use structural ancestry. Explicit label lists include eligible specializations. Facets can overlap, so a fraction label can activate both numeric and fraction rules. The evaluator inspects the supplied labels once. It neither recursively fills gaps nor chooses a missing value. Numeral system has no global obligation; reference frames have a conflict check only.</p>
+    <p class="small">Family roots and Area membership use structural ancestry. Explicit label lists include eligible specializations. Graph selectors can overlap, so a fraction label can trigger both numeric and fraction coverage rules inside the Area boundary. Optional supervision lenses are disjoint; coverage selectors are not training masks. The evaluator inspects the supplied labels once. It neither recursively fills gaps nor chooses a missing value. Numeral system has no global obligation; reference frames have a conflict check only.</p>
   </details>
   <div class="policy-panel">
   <h3>Activation and enforcement</h3>
   <p id="enforcement-summary"></p>
-  <p class="small">Ordinary obligations and declared contradiction checks skip contexts outside the activation scope. Exclusions still execute there. Graph inputs inspect supplied annotations once. A required entity does not become an annotation, and cycles do not trigger automatic completion.</p>
+  <p class="small">Missing-coverage obligations skip contexts outside the activation scope. Canonical annotation checks and declared incompatible pairs apply in every domain. Graph inputs inspect supplied annotations once. A required entity does not become an annotation, and cycles do not trigger automatic completion.</p>
   <h3>Declared incompatible pairs</h3>
   <div class="conflicts" id="conflict-list"></div>
-  <h3>Exclusions take precedence</h3>
+  <h3>No domain prohibitions remain</h3>
   <div class="table-scroll"><table><thead><tr><th>Current condition · alternatives joined by OR</th><th>Excluded selectors</th><th>Rule</th></tr></thead><tbody id="exclusion-rows"></tbody></table></div>
-  <p>An exclusion suppresses the obligation and rejects labels that are supplied. Variable context alone excludes range while leaving sign and zero obligations available. Missing range is advisory, but an explicitly forbidden range label is a conflict.</p>
+  <p>There are no active exclusion rules. Algebra may supply reviewed range, sign and zero annotations. An absent optional family is unassessed; absence does not assert that a mathematical property is false.</p>
   <h3>Completeness exemptions</h3>
   <div class="table-scroll"><table><thead><tr><th>Current condition · alternatives joined by OR</th><th>Exempt selectors</th><th>Rule</th></tr></thead><tbody id="exemption-rows"></tbody></table></div>
-  <p>An exemption suppresses completeness only. Supplied labels remain allowed and unchanged; other obligations and explicit conflicts still apply.</p>
+  <p>An exemption waives missing coverage only. Both algebra rules retain their exact Area conditions, and the symbolic operand-width exemption remains. Variable context alone waives range coverage, leaving sign and zero obligations available when the outer gate applies. Supplied claims must still be correct; other obligations and explicit conflicts remain in force.</p>
   <p class="small source-hash" id="source-hash"></p>
   </div>
   <div class="pair">
     <div><h3>Example · Incomplete addition labels</h3><p><code>Addition + IntegerNumbers + TwoOperands</code> triggers findings for missing range, sign, zero and operand width. The graph can identify the omissions from these annotations. The arithmetic contract must supply the correct choices.</p></div>
-    <div><h3>Example · An algebra range label</h3><p><code>EquationSolving + IntegerNumbers + NumbersSmaller100</code> falls outside ordinary completeness scope. Its range label is still rejected by the algebra exclusion.</p></div>
+    <div><h3>Example · An algebra range label</h3><p><code>EquationSolving + IntegerNumbers + NumbersSmaller20</code> falls outside mandatory coverage. The supplied range is permitted when a reviewed mathematical contract supports that bound. Presence activates the range lens; it does not activate unrelated lenses or waive precision.</p></div>
   </div>
-  <p class="sources">The embedded data is generated from the current source. Refresh with <code>npm run update:label-dependency-review</code>, and check drift with <code>npm run check:label-dependency-review</code>. <a href="../../src/validation/label-dependencies.ts">Entity graph</a> · <a href="../../src/validation/label-dependency-activation.ts">Activation policy</a> · <a href="../../src/lib/label-dependencies.ts">Evaluator</a> · <a href="../../src/lib/label-dependency-coverage.ts">Shared enforcement</a></p>
+  <p class="sources">The embedded data is generated from the current source. Refresh with <code>npm run update:label-dependency-review</code>, and check drift with <code>npm run check:label-dependency-review</code>. <a href="../../src/validation/label-dependencies.ts">Entity graph</a> · <a href="../../src/validation/label-dependency-activation.ts">Activation policy</a> · <a href="../../src/lib/label-dependencies.ts">Evaluator</a> · <a href="../../src/lib/label-dependency-coverage.ts">Shared enforcement</a> · <a href="../../src/validation/label-lenses.ts">Lens catalog</a></p>
+</section>
+
+<section id="lenses">
+  <div class="kicker">2 / Optional supervision</div>
+  <h2>Presence activates one lens.</h2>
+  <p class="intro">Any ground-truth label from a family activates that lens for the annotation. Its claims must then be complete, correct and as precise as the task supports. An absent lens is unassessed unless the coverage graph requires it. Presence does not activate another lens merely because two families are related.</p>
+  <div class="triple">
+    <div class="option"><h3>Coverage</h3><p>The Area boundary and dependency graph decide which missing families are errors. Existing range and pre-draw selection omissions remain advisory.</p></div>
+    <div class="option"><h3>Supplied claims</h3><p>Final annotations are sorted, deduplicated and stripped of redundant specialization ancestors. Stored violations and the three explicit incompatible pairs fail in every domain.</p></div>
+    <div class="option"><h3>Mathematical truth</h3><p>Existing generator/view contracts justify completeness and precision. The catalog cannot infer missing labels from a picture or prove an isolated broad label too vague. It does not impose one label per family.</p></div>
+  </div>
+  <p class="callout">For training, derive active lenses from ground-truth annotations, never from predicted labels. Loss masking and inference filtering belong in the classification repository; this dataset slice supplies the shared membership contract.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Optional lens catalog, scroll horizontally on small screens">
+    <table class="wide"><caption id="lens-summary"></caption><thead><tr><th>Lens / ontology family</th><th>Eligible labels</th><th>How to read this family</th></tr></thead><tbody id="lens-rows"></tbody></table>
+  </div>
+  <p class="small source-hash" id="lens-policy-hash"></p>
+  <p class="small">Fraction and decimal refinements belong to the number-kind lens. Each operand-width role is separate. Other scopes retain their existing owner rules; this catalog does not partition every ontology label.</p>
+  <h3>Before / after, using annotation fragments</h3>
+  <p class="small">These fragments illustrate individual decisions, rather than complete exercise annotations.</p>
+  <article class="example"><h3>A · Exactly three operands</h3><div class="prompt">Work out 4 + 4 + 4.</div>
+    <div class="pair"><div class="before"><span class="label">Before · insufficient precision</span><p><code>OperandCardinality</code></p><p>The broad claim leaves a known count unspecified.</p></div><div class="after"><span class="label">After · owner supplies the exact count</span><p><code>ThreeOperands</code></p><p>The selected profile and mathematical witness establish three operands. Canonical projection does not guess this replacement. <code>OperandCardinality</code> remains valid where the ontology has no finer supported choice, such as five operands.</p></div></div>
+  </article>
+  <article class="example"><h3>B · One precise fraction claim</h3><div class="prompt">A task using only proper fractions.</div>
+    <div class="pair"><div class="before"><span class="label">Before · redundant ancestor</span><p><code>FractionNumbers + ProperFractions</code></p></div><div class="after"><span class="label">After · canonical final annotation</span><p><code>ProperFractions</code></p><p>The specialization carries the broader meaning. The finalizer removes the redundant ancestor while retaining raw owner decisions for replay. Legitimate mixed claims remain when neither specializes the other.</p></div></div>
+  </article>
+  <article class="example"><h3>C · A reviewed range in algebra</h3><div class="prompt">An equation task with a reviewed contract for its numerical quantities.</div>
+    <div class="pair"><div class="before"><span class="label">Before · previous prohibition</span><p>An algebra Area rejected a supplied range label, even when the owner could justify it.</p></div><div class="after"><span class="label">After · optional, then strict</span><p>An omitted range lens receives no assessment. A supplied <code>NumbersSmaller20</code> is allowed when the task contract supports it; all required range claims must be complete and maximally precise. The exemption grants permission, not mathematical proof.</p></div></div>
+  </article>
+  <article class="example"><h3>D · Operand widths have distinct roles</h3>
+    <div class="pair"><div class="before"><span class="label">Before · ambiguous family boundary</span><p>One broad operand-width lens could make a largest-width label appear to promise smallest, dividend and divisor widths as well.</p></div><div class="after"><span class="label">After · explicit roles</span><p><code>TwoDigitLargestOperand</code> activates <code>largestOperandDigits</code> only. Missing smallest, dividend or divisor widths are not errors merely because this lens is present. Their owner contracts and any independently activated coverage obligations still apply.</p></div></div>
+  </article>
+  <p class="sources"><a href="../spec-general.md">SPEC-13</a> · <a href="../../src/validation/label-lenses.ts">Versioned declarations</a> · <a href="../../src/lib/label-lenses.ts">Resolved membership and policy identity</a> · <a href="../../src/lib/final-annotations.ts">Canonical final projection</a></p>
 </section>
 
 <section id="area-entry-proposal">
   <div class="kicker">Accepted / Area-based entry rules</div>
   <h2>Start coverage from the mathematical Area.</h2>
   <p class="intro">Previously, an arithmetic task could pass the graph with no operand annotations. The accepted entries make the required lens explicit before any label from it is present. They are included in the live graph above.</p>
-  <div class="callout"><strong>Implemented · source audit passed</strong><p>Keep the accepted outer activation boundary, existing annotation triggers, algebra exclusions and advisory range/selection settings. The relations below now extend the existing rules. No labels are inferred or appended. The <a href="area-lens-entry-review.md">entry decisions and verification record</a> documents the conditions, exceptions and rollout decisions.</p></div>
+  <div class="callout"><strong>Accepted Area-entry checkpoint</strong><p>The entries retain the outer activation boundary, annotation triggers and advisory range/selection settings. Current source changes algebra prohibitions to coverage exemptions. The relations below now extend the existing rules. No labels are inferred or appended. The <a href="area-lens-entry-review.md">entry decisions and verification record</a> documents the conditions, exceptions and rollout decisions.</p></div>
   <div class="table-scroll" tabindex="0" role="region" aria-label="Accepted Area entry rules"><table class="wide">
     <thead><tr><th>Entry</th><th>Area precondition</th><th>Required families</th><th>Original pre-repair findings</th></tr></thead>
     <tbody>
@@ -209,12 +241,12 @@
     <li>The three symbolic operation selections now retain count annotations under the width exemption: IntegerNumbers describes literal constants, while a variable remains unbound.</li>
   </ul>
   <p><strong>Original counterfactual audit:</strong> 1,237 unique source selections across 299 targets and 64 generator/view pairs gain missing-family findings. These were the affected pre-repair selections, not current failure counts. Thirty-two selections still have no numeric trigger; some are qualitative, while numerical jug-reading and shape-count tasks need separate task-condition review.</p>
-  <p class="small">The counterfactual preserves all 4,833 source selections and the 4,331 eligible contexts. That counterfactual changed no annotations or matching plans. The current source audit covers 4,970 selections, with no strict missing facets and six range advisories. All 2,019 previous routes remain after mapping eight revised Grade 3 target IDs; three valid Grade 1 routes are added. Profiles change selected labels and plan alternatives while retaining their mathematical support. All 4,884 regenerated images pass replay, VQA, exact cache coverage and local union/index checks. See the <a href="area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01">regeneration record</a> for sampling changes and coverage limits.</p>
+  <p class="small">The counterfactual preserves all 4,833 source selections and the 4,331 eligible contexts. That counterfactual changed no annotations or matching plans. The previous accepted source audit covered 4,970 selections, with no strict missing facets and six range advisories. All 2,019 previous routes remain after mapping eight revised Grade 3 target IDs; three valid Grade 1 routes are added. Profiles change selected labels and plan alternatives while retaining their mathematical support. All 4,884 images at that previous checkpoint passed replay, VQA, exact cache coverage and local union/index checks. See the <a href="area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01">regeneration record</a> for sampling changes and coverage limits.</p>
 </section>
 <section id="options">
   <div class="kicker">2 / Choose a consistent policy</div>
   <div class="callout"><strong>Profile repairs now included</strong><p>Counts and widths are selected before values are drawn. For example, an array written as <code>4 + 4 + 4</code> now selects <code>ThreeOperands</code>; its four- and five-row variants remain separate available profiles. For a three-operand word problem, the width describes the operands of the required expression, excluding its result and any proposed answer. The <a href="area-lens-entry-review.md#source-repairs-and-profile-migration">before/after record</a> documents the supported mathematics and changed generation plans. Acceptance also made the full conversion calculation visible: two separate binary steps now lead to <code>600 ÷ 1,000 + 2.25 = 2.85</code>. Recognizing equivalent fractions no longer claims <code>TwoOperands</code>; explaining their multiplication-based renaming does.</p></div>
-  <h2>Earlier policy alternatives</h2><p class="small">Historical design exploration: the <a href="optional-label-lenses.md">accepted optional-lens decisions</a> and the <a href="#area-entry-proposal">Area-entry proposal</a> guide the implementation. The alternatives below preserve the earlier discussion.</p>
+  <h2>Earlier policy alternatives</h2><p class="small">Historical design exploration — these alternatives describe the earlier policy, including its algebra prohibitions. The <a href="optional-label-lenses.md">accepted optional-lens decisions</a> and the <a href="#area-entry-proposal">Area-entry proposal</a> guide the implementation. The alternatives below preserve the earlier discussion.</p>
   <p class="intro">A model should be able to infer the rule from the exercise. “Range applies below Grade 6” depends on hidden provenance. “Range describes the quantities required by this calculation” gives an observable rule that can be taught with examples.</p>
   <div class="triple">
     <article class="option"><span class="label">A · Extend the current graph</span><h3>Keep global Area and facet rules</h3><p>Add obligations and explicit exceptions to today’s graph.</p><p><strong>Example</strong><br>An algebra Area switches off range. A new task distinction needs another condition.</p><p><strong>Tradeoff</strong><br>Small migration. Exceptions grow when one Area supports several different mathematical demands.</p></article>
@@ -227,11 +259,11 @@
     <tr><td><strong>Numerical calculation</strong></td><td>8 + 7 = ?</td><td>Use operands, required result and any prescribed intermediate quantities. Determine width from operand roles.</td><td>Established interpretation</td></tr>
     <tr><td><strong>Syntax and representation</strong></td><td>Write 3³<br>Read 321</td><td>Use represented mathematical quantities. Include an evaluated result when calculation belongs to the task.</td><td>Established distinctions</td></tr>
     <tr><td><strong>Fraction models and measurement</strong></td><td>Show 1/2 = 4/8 with models<br>Add $3 and $2</td><td>Declare independently assessed counts and displayed units for the specific task.</td><td>Established family contracts</td></tr>
-    <tr><td><strong>Algebra</strong></td><td>Solve 3x = 12</td><td>Apply current exclusions. Keep justified equation form, learner action and context.</td><td>Current graph policy</td></tr>
+    <tr><td><strong>Algebra</strong></td><td>Solve 3x = 12</td><td>Earlier proposal: apply algebra exclusions while retaining equation form, learner action and context.</td><td>Historical policy, superseded above</td></tr>
     <tr><td><strong>Functions, analysis and mixed tasks</strong></td><td>Locate extrema<br>Differentiate, then evaluate at x = 2</td><td>Review symbolic structure, numerical subtask and precision separately. Flag conflicting applicability for review.</td><td>Proposed extension</td></tr>
   </tbody></table></div>
   <p>A numerical approximation can depend on tolerance and method in advanced mathematics. A symbolic task can contain large coefficients without needing an elementary magnitude label. <code>Ability.AnalyticalCapability</code> also occurs in elementary work, so it cannot define an Analysis cutoff.</p>
-  <p class="sources">New domain profiles need reviewed examples and composition rules. <a href="canonical-range-labeling.md">Accepted numerical interpretations</a> · <a href="../../src/validation/label-dependencies.ts">Current exclusions</a></p>
+  <p class="sources">New domain profiles need reviewed examples and composition rules. <a href="canonical-range-labeling.md">Accepted numerical interpretations</a> · <a href="../../src/validation/label-dependency-activation.ts">Current exemptions superseding that proposal</a></p>
   <h3>What this means for fine-tuning</h3>
   <p class="small">These are design risks to test for when choosing a training policy.</p>
   <div class="table-scroll"><table class="wide"><thead><tr><th>Risk to avoid</th><th>Proposed convention</th><th>Check with examples</th></tr></thead><tbody>
@@ -247,7 +279,7 @@
 <section id="consolidation">
   <div class="kicker">3 / Consolidate label determination</div>
   <h2>One decision record, reused from planning to validation.</h2>
-  <p class="intro">The repository already resolves labels before generation and shares range helpers. The repeated work is connecting task meaning to quantity roles, feasible choices and validation. Consolidate that connection.</p>
+  <p class="intro">Source now shares one canonical final projection across generation and audits. Existing owners still select and verify mathematical claims. A broader task-decision record, illustrated below, remains a proposal for making those decisions easier to inspect.</p>
   <div class="pair">
     <div class="before"><span class="label">Before · current organization</span><p>The graph defines obligations. Family schemas and profiles describe choices. Mathematical domains supply feasible values. Generators verify witnesses, and views expose the evidence. Reviewing one decision often requires several files.</p></div>
     <div class="after"><span class="label">After · proposed organization</span><p>A reusable task contract records applicability and quantity roles. A shared resolver exposes its feasible choices to the existing planner and reuses that definition for generation. Selected labels have reasons that validation and review can inspect.</p></div>
@@ -276,8 +308,8 @@
     <div><div class="prompt">Recognize 1/2 = 4/8 using partitioned models.</div><p><strong>Before</strong> The fraction family owns the rule for independently assessed part counts.</p><p><strong>After</strong> Name those counts, including 4 and 8, alongside the fraction values. Upper 10 captures the largest assessed count. Looking only at fraction values misses that demand.</p></div>
     </div><p class="sources"><a href="../../src/generators/currency/currency-arithmetic/numeric-domain.ts">Currency roles</a> · <a href="canonical-range-labeling.md#q8-fraction-equivalence-part-counts">Fraction part-count decision</a></p>
   </article>
-  <article class="example"><h3>E · Give an omission a reason</h3><div class="prompt">Solve 3x = 12.</div>
-    <div class="pair"><div class="before"><span class="label">Before · absence needs interpretation</span><p>The label list omits range, sign and zero. Understanding why requires consulting the algebra exclusion rules.</p></div><div class="after"><span class="label">After · explicit applicability</span><p><strong>Range</strong> excluded by <code>LD-ALGEBRA-RANGE-01</code>.<br><strong>Sign and zero</strong> excluded by <code>LD-ALGEBRA-POLARITY-01</code>.<br><strong>Generation facts</strong> coefficients and solution still constrain the instance.</p><p>The omission reason becomes reusable in authoring checks, dataset review and a future training exporter.</p></div></div>
+  <article class="example"><h3>E · Distinguish missing coverage from a supplied claim</h3><div class="prompt">Solve 3x = 12.</div>
+    <div class="pair"><div class="before"><span class="label">Before · prohibition</span><p><code>LD-ALGEBRA-RANGE-01</code> and <code>LD-ALGEBRA-POLARITY-01</code> rejected range, sign and zero annotations in algebra contexts.</p></div><div class="after"><span class="label">After · coverage exemptions</span><p>The same rules waive missing coverage. A reviewed owner may supply these lenses, which must then be complete and precise. Without them, the training annotation says “unassessed,” not “false.”</p><p>Coefficients and solution remain generation facts; a future decision record can explain which quantities a supplied lens covers.</p></div></div>
   </article>
   <h3>A small proposed record for example A</h3>
   <pre><code>Task contract       numerical addition
@@ -294,15 +326,15 @@ View contribution   requested action and representation</code></pre>
 </section>
 
 <section id="evidence">
-  <div class="kicker">Evidence / Next decision</div>
-  <h2>Test the proposal on these contrasting tasks.</h2>
+  <div class="kicker">Evidence / Migration in progress</div>
+  <h2>Verify the new annotations before dataset acceptance.</h2>
   <ol>
-    <li><strong>Agree the contract table.</strong> Review quantities, applicable facets and exclusions for the examples above. Include a nearby example where each decision changes.</li>
-    <li><strong>Consolidate one family.</strong> Compare supported configurations, conditional sampling probabilities, fixed-seed outputs, final random state, matching routes and annotation sets.</li>
+    <li><strong>Complete this migration.</strong> Repair affected owner annotations, regenerate, compare mathematical tasks and images, and rerun replay, annotation, cache and visible-evidence checks. The old accepted dataset does not establish that the new final annotations have passed.</li>
+    <li><strong>Preserve generation behavior.</strong> Compare supported configurations, conditional sampling probabilities, fixed-seed outputs, final random state, matching routes and annotation sets.</li>
     <li><strong>Check visible evidence.</strong> Verify each claim against the intended model input, reviewing question and solution modes separately.</li>
     <li><strong>Measure training outcomes.</strong> Compare the existing annotations and candidate convention with a fixed model and held-out evaluation. Include facet accuracy, boundary errors and graph consistency.</li>
   </ol>
-  <p class="small">The current graph was inspected for this revision. Reusable task contracts are the recommended design option. Their effect on fine-tuning remains to be measured.</p>
+  <p class="small">The family catalog and source enforcement are implemented. Dataset acceptance is pending. Reusable task-decision records and classifier loss masking remain separate work; their effect on fine-tuning has not been measured.</p>
   <details id="historical-evidence"><summary>Earlier deletion study · historical evidence</summary>
     <p>The previous review projected label deletions over 1,595 authored definitions, 1,547 normalized target sets and 4,870 dataset rows. The figures below are retained from that report and were not rerun for this rewrite.</p>
     <p>Global range removal collapsed 569 target signatures. Removing base and numeral labels caused zero target collisions but removed 7,524 output annotations. Collision counts alone therefore cannot establish whether a smaller training output preserves useful information.</p>
@@ -326,15 +358,15 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
     <p class="small">The earlier report cited probe files under <code>temp/label-policy-review/</code>. Those files are absent from this checkout. The table and snapshot identifiers preserve the reported results.</p>
   </details>
   <details><summary>Source map and status</summary><ul>
-    <li>The graph uses six obligations, three conflicts, two exclusions and 14 selectors from <a href="../../src/validation/label-dependencies.ts">label-dependencies.ts</a>, inspected at <code>fae8abbd9ff69daf576791c8890d6bc89b9da80d</code>.</li>
-    <li><a href="../../src/lib/label-dependencies.ts">The evaluator</a> defines ontology traversal and exclusion precedence. <a href="../../src/lib/label-dependency-coverage.ts">The shared gate</a> defines enforcement.</li>
-    <li><a href="../label-architecture.md">Label architecture</a> defines ownership. <a href="../spec-general.md">SPEC-1, SPEC-3 and SPEC-12</a> cover matching, eligibility and inference. <a href="../spec-view.md">SPEC-V5</a> assigns Abilities to views.</li>
+    <li>The current graph has six diagnostic rules, 22 relation alternatives and 14 selectors. The shared lens catalog declares three global conflicts; activation has zero prohibitions and three coverage exemptions. Embedded source hashes identify this snapshot.</li>
+    <li><a href="../../src/lib/label-dependencies.ts">The evaluator</a> defines ontology traversal, coverage exemptions and global explicit conflicts. <a href="../../src/lib/label-dependency-coverage.ts">The shared gate</a> defines enforcement.</li>
+    <li><a href="../label-architecture.md">Label architecture</a> defines ownership. <a href="../spec-general.md">SPEC-1, SPEC-3, SPEC-12 and SPEC-13</a> cover matching, eligibility, owner inference and optional-lens integrity. <a href="../spec-view.md">SPEC-V5</a> assigns Abilities to views.</li>
     <li><a href="../target-spec.md">TSPEC-13 and TSPEC-14</a> require observable evidence and justified conjunctions. <a href="canonical-range-labeling.md">Accepted range decisions</a> ground the numerical examples.</li>
     <li><a href="deterministic-labeling-overview.html">The deterministic labeling overview</a> describes established rules. Task-contract records and training conventions in this review are proposals.</li>
   </ul></details>
 </section>
 </main>
-<footer>Graph review revised 1 December 2026. Embedded data comes from the authored graph and activation policy. Area entries and profile repairs pass source review, replay and dataset VQA/cache checks. Complete-when-present optional-lens behavior and the documented semantic follow-ups remain future work.</footer>
+<footer>Revised 1 December 2026. Graph, activation and the lens catalog are rendered from source. Optional-lens source implementation is complete; dataset migration and acceptance are pending. The latest accepted generation remains <code>d81b96f6…</code> under the previous policy. Historical checkpoints and proposed task-decision records are marked separately.</footer>
 <!-- label-dependency-review:start -->
 <script id="label-dependency-data" type="application/json">
 {
@@ -923,30 +955,31 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
     "conflicts": [
       {
         "id": "LD-ZERO-CONFLICT-01",
-        "facet": "zero",
         "labels": [
           "http://edugraph.io/edu/NumbersWithZero",
           "http://edugraph.io/edu/NumbersWithoutZero"
-        ]
+        ],
+        "facet": "zero"
       },
       {
         "id": "LD-SIGN-CONFLICT-01",
-        "facet": "sign",
         "labels": [
           "http://edugraph.io/edu/NumbersWithNegatives",
           "http://edugraph.io/edu/NumbersWithoutNegatives"
-        ]
+        ],
+        "facet": "sign"
       },
       {
         "id": "LD-FRAME-CONFLICT-01",
-        "facet": "referenceFrames",
         "labels": [
           "http://edugraph.io/edu/SingleFrameOfReference",
           "http://edugraph.io/edu/MultipleFramesOfReference"
-        ]
+        ],
+        "facet": "referenceFrames"
       }
     ],
-    "exclusions": [
+    "exclusions": [],
+    "exemptions": [
       {
         "id": "LD-ALGEBRA-POLARITY-01",
         "alternatives": [
@@ -1019,9 +1052,7 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
         "facets": [
           "range"
         ]
-      }
-    ],
-    "exemptions": [
+      },
       {
         "id": "LD-SYMBOLIC-WIDTH-01",
         "alternatives": [
@@ -1502,7 +1533,224 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
       ]
     }
   ],
-  "sourceHash": "c587780dbe555fc78543d1dcfe570f3225934b6291dc806567dee1941c764823"
+  "lenses": {
+    "version": 1,
+    "lenses": [
+      {
+        "id": "base",
+        "root": "http://edugraph.io/edu/NumericBase",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/Base10",
+          "http://edugraph.io/edu/Base16",
+          "http://edugraph.io/edu/Base2",
+          "http://edugraph.io/edu/Base8",
+          "http://edugraph.io/edu/NumericBase"
+        ]
+      },
+      {
+        "id": "dividendDigits",
+        "root": "http://edugraph.io/edu/DividendDigitCount",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/FourDigitDividend",
+          "http://edugraph.io/edu/MultipleDigitDividend",
+          "http://edugraph.io/edu/SingleDigitDividend",
+          "http://edugraph.io/edu/ThreeDigitDividend",
+          "http://edugraph.io/edu/TwoDigitDividend"
+        ]
+      },
+      {
+        "id": "divisorDigits",
+        "root": "http://edugraph.io/edu/DivisorDigitCount",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/MultipleDigitDivisor",
+          "http://edugraph.io/edu/SingleDigitDivisor",
+          "http://edugraph.io/edu/ThreeDigitDivisor",
+          "http://edugraph.io/edu/TwoDigitDivisor"
+        ]
+      },
+      {
+        "id": "largestOperandDigits",
+        "root": "http://edugraph.io/edu/LargestOperandDigitCount",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/FourDigitLargestOperand",
+          "http://edugraph.io/edu/MultipleDigitLargestOperand",
+          "http://edugraph.io/edu/SingleDigitLargestOperand",
+          "http://edugraph.io/edu/ThreeDigitLargestOperand",
+          "http://edugraph.io/edu/TwoDigitLargestOperand"
+        ]
+      },
+      {
+        "id": "numberKind",
+        "root": "http://edugraph.io/edu/NumericSpace",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/CommonDenominator",
+          "http://edugraph.io/edu/CommonNumerator",
+          "http://edugraph.io/edu/ComplexNumbers",
+          "http://edugraph.io/edu/DecimalNumbers",
+          "http://edugraph.io/edu/EighthFractions",
+          "http://edugraph.io/edu/FractionNumbers",
+          "http://edugraph.io/edu/HalfFractions",
+          "http://edugraph.io/edu/HundredthDecimals",
+          "http://edugraph.io/edu/ImproperFractions",
+          "http://edugraph.io/edu/IntegerNumbers",
+          "http://edugraph.io/edu/IrrationalNumbers",
+          "http://edugraph.io/edu/MixedNumbers",
+          "http://edugraph.io/edu/NonUnitFractions",
+          "http://edugraph.io/edu/NumericSpace",
+          "http://edugraph.io/edu/ProperFractions",
+          "http://edugraph.io/edu/QuarterFractions",
+          "http://edugraph.io/edu/RationalNumbers",
+          "http://edugraph.io/edu/RealNumbers",
+          "http://edugraph.io/edu/RelatedFractions",
+          "http://edugraph.io/edu/SixthFractions",
+          "http://edugraph.io/edu/TenthDecimals",
+          "http://edugraph.io/edu/TenthFractions",
+          "http://edugraph.io/edu/ThirdFractions",
+          "http://edugraph.io/edu/ThousandthDecimals",
+          "http://edugraph.io/edu/UnitFractions",
+          "http://edugraph.io/edu/UnlikeDenominators"
+        ]
+      },
+      {
+        "id": "numberRepresentation",
+        "root": "http://edugraph.io/edu/NumberRepresentation",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/Abacus",
+          "http://edugraph.io/edu/ArabicNumerals",
+          "http://edugraph.io/edu/AreaModel",
+          "http://edugraph.io/edu/BarModel",
+          "http://edugraph.io/edu/BaseTenBlocks",
+          "http://edugraph.io/edu/CountingSymbols",
+          "http://edugraph.io/edu/LinkingCubes",
+          "http://edugraph.io/edu/NumberArray",
+          "http://edugraph.io/edu/NumberRepresentation",
+          "http://edugraph.io/edu/NumberTiles",
+          "http://edugraph.io/edu/Numberline",
+          "http://edugraph.io/edu/Numerals",
+          "http://edugraph.io/edu/PhysicalNumbers",
+          "http://edugraph.io/edu/RodNumerals",
+          "http://edugraph.io/edu/RomanNumerals",
+          "http://edugraph.io/edu/ScientificExponentNotation",
+          "http://edugraph.io/edu/SpatialNumbers",
+          "http://edugraph.io/edu/TenFrame",
+          "http://edugraph.io/edu/VisualNumbers"
+        ]
+      },
+      {
+        "id": "operandCount",
+        "root": "http://edugraph.io/edu/OperandCardinality",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/FourOperands",
+          "http://edugraph.io/edu/OperandCardinality",
+          "http://edugraph.io/edu/ThreeOperands",
+          "http://edugraph.io/edu/TwoOperands"
+        ]
+      },
+      {
+        "id": "range",
+        "root": "http://edugraph.io/edu/NumericRange",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/NumbersLarger10",
+          "http://edugraph.io/edu/NumbersLarger100",
+          "http://edugraph.io/edu/NumbersLarger1000",
+          "http://edugraph.io/edu/NumbersLarger10000",
+          "http://edugraph.io/edu/NumbersLarger100000",
+          "http://edugraph.io/edu/NumbersLarger1000000",
+          "http://edugraph.io/edu/NumbersLarger120",
+          "http://edugraph.io/edu/NumbersLarger20",
+          "http://edugraph.io/edu/NumbersLarger5",
+          "http://edugraph.io/edu/NumbersLargerZero",
+          "http://edugraph.io/edu/NumbersSmaller10",
+          "http://edugraph.io/edu/NumbersSmaller100",
+          "http://edugraph.io/edu/NumbersSmaller1000",
+          "http://edugraph.io/edu/NumbersSmaller10000",
+          "http://edugraph.io/edu/NumbersSmaller100000",
+          "http://edugraph.io/edu/NumbersSmaller1000000",
+          "http://edugraph.io/edu/NumbersSmaller120",
+          "http://edugraph.io/edu/NumbersSmaller20",
+          "http://edugraph.io/edu/NumbersSmaller5",
+          "http://edugraph.io/edu/NumericRange"
+        ]
+      },
+      {
+        "id": "referenceFrames",
+        "root": "http://edugraph.io/edu/ReferenceFrameComplexity",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/MultipleFramesOfReference",
+          "http://edugraph.io/edu/ReferenceFrameComplexity",
+          "http://edugraph.io/edu/SingleFrameOfReference"
+        ]
+      },
+      {
+        "id": "sign",
+        "root": "http://edugraph.io/edu/NumericSign",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/NumbersWithNegatives",
+          "http://edugraph.io/edu/NumbersWithoutNegatives",
+          "http://edugraph.io/edu/NumericSign"
+        ]
+      },
+      {
+        "id": "smallestOperandDigits",
+        "root": "http://edugraph.io/edu/SmallestOperandDigitCount",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/MultipleDigitSmallestOperand",
+          "http://edugraph.io/edu/SingleDigitSmallestOperand",
+          "http://edugraph.io/edu/ThreeDigitSmallestOperand",
+          "http://edugraph.io/edu/TwoDigitSmallestOperand"
+        ]
+      },
+      {
+        "id": "zero",
+        "root": "http://edugraph.io/edu/NumericZero",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/NumbersWithZero",
+          "http://edugraph.io/edu/NumbersWithoutZero",
+          "http://edugraph.io/edu/NumericZero"
+        ]
+      }
+    ],
+    "conflicts": [
+      {
+        "id": "LD-FRAME-CONFLICT-01",
+        "lensId": "referenceFrames",
+        "labels": [
+          "http://edugraph.io/edu/MultipleFramesOfReference",
+          "http://edugraph.io/edu/SingleFrameOfReference"
+        ]
+      },
+      {
+        "id": "LD-SIGN-CONFLICT-01",
+        "lensId": "sign",
+        "labels": [
+          "http://edugraph.io/edu/NumbersWithNegatives",
+          "http://edugraph.io/edu/NumbersWithoutNegatives"
+        ]
+      },
+      {
+        "id": "LD-ZERO-CONFLICT-01",
+        "lensId": "zero",
+        "labels": [
+          "http://edugraph.io/edu/NumbersWithZero",
+          "http://edugraph.io/edu/NumbersWithoutZero"
+        ]
+      }
+    ]
+  },
+  "lensPolicyHash": "c0365efc1ac19049892b9b11cd327cd350b694c1b0fb509575c3d8b72f648913",
+  "sourceHash": "e42cf330362d5ceffe32efba84dcfa73646340980c2336ebcba85b98a517117e"
 }
 </script>
 <!-- label-dependency-review:end -->
@@ -1511,7 +1759,7 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
   const {graph, activation, facets, entities} = data;
   const entityNames = new Map(entities.map(entity => [entity.iri, entity.name]));
   const entityDefinitions = new Map(entities.map(entity => [entity.iri, entity.definitions]));
-  const name = iri => entityNames.get(iri) || iri;
+  const name = iri => entityNames.get(iri) || iri.slice(iri.lastIndexOf('/') + 1);
   const members = selection => 'root' in selection ? [selection.root] : selection.labels;
   const selectorKey = selection => 'root' in selection
     ? JSON.stringify({root: selection.root}) : JSON.stringify({labels: [...selection.labels].sort()});
@@ -1697,8 +1945,8 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
   const requiredArea = activation.context.anyAreasWithin?.length
     ? `At least one resolved Area must belong under ${activation.context.anyAreasWithin.map(name).join(' or ')}`
     : 'At least one Area must be present';
-  document.getElementById('activation-summary').textContent = `${requiredArea}, and every resolved Area must belong under ${activation.context.allAreasWithin.map(name).join(', ')}. A task without that qualifying Area or with an Area outside the allowed roots skips ordinary completeness checks. Algebra exclusions still apply outside this boundary.`;
-  document.getElementById('enforcement-summary').textContent = `Missing ${activation.reportOnlyFacets.map(facet => shortSelector(facets[facet])).join(', ')} annotations remain advisory. Missing annotations for ${activation.reportOnlyCompletenessKinds.join(', ')} subjects remain advisory. Other required annotation groups are enforced for finalized samples in scope. Excluded annotations are rejected even when their missing-family check would be advisory.`;
+  document.getElementById('activation-summary').textContent = `${requiredArea}, and every resolved Area must belong under ${activation.context.allAreasWithin.map(name).join(', ')}. A task without that qualifying Area or with an Area outside the allowed roots skips ordinary completeness checks. Supplied-claim integrity and explicit conflicts are checked in every domain.`;
+  document.getElementById('enforcement-summary').textContent = `Missing ${activation.reportOnlyFacets.map(facet => shortSelector(facets[facet])).join(', ')} annotations remain advisory. Missing annotations for ${activation.reportOnlyCompletenessKinds.join(', ')} subjects remain advisory. Other required annotation groups are enforced for finalized samples in scope. Canonical final sets and declared incompatible pairs are checked even outside mandatory coverage; mathematical truth remains an owner contract.`;
   for (const conflict of activation.conflicts) {
     const card = document.createElement('div');
     card.className = 'conflict';
@@ -1706,6 +1954,7 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
     addText(card, 'span', conflict.labels.map(name).join(' ↔ '));
     document.getElementById('conflict-list').append(card);
   }
+  document.getElementById('exclusion-rows').closest('.table-scroll').hidden = activation.exclusions.length === 0;
   for (const exclusion of activation.exclusions) {
     const row = document.createElement('tr');
     const conditions = document.createElement('td');
@@ -1726,9 +1975,41 @@ Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461
     addText(row, 'td', exemption.id);
     document.getElementById('exemption-rows').append(row);
   }
+  const lensNotes = {
+    numberKind: 'Number kinds plus fraction and decimal refinements. Legitimate mixed kinds remain possible.',
+    numberRepresentation: 'Numeral systems and physical or visual number representations.',
+    base: 'The numeric base justified by the representation.',
+    range: 'Reviewed magnitude bounds; the owner determines the relevant quantities and tightest supported choices.',
+    sign: 'Whether negative values are included in the reviewed quantities.',
+    zero: 'Whether zero is included in the reviewed quantities.',
+    operandCount: 'Exact available cardinalities; a supported broad claim remains possible when no finer choice exists.',
+    smallestOperandDigits: 'The smallest operand width only.',
+    largestOperandDigits: 'The largest operand width only.',
+    dividendDigits: 'The dividend width only.',
+    divisorDigits: 'The divisor width only.',
+    referenceFrames: 'The number of frames of reference required by the task.'
+  };
+  const memberCount = data.lenses.lenses.reduce((total, lens) => total + lens.members.length, 0);
+  document.getElementById('lens-summary').textContent = `Catalog v${data.lenses.version} · ${data.lenses.lenses.length} disjoint lenses · ${memberCount} eligible ontology labels. Membership is derived from the pinned ontology.`;
+  for (const lens of data.lenses.lenses) {
+    const row = document.createElement('tr');
+    row.dataset.lens = lens.id;
+    const family = document.createElement('td');
+    addText(family, 'strong', lens.id);
+    addText(family, 'div', name(lens.root), 'small');
+    const labels = document.createElement('td');
+    const details = document.createElement('details');
+    addText(details, 'summary', `${lens.members.length} labels · inspect membership`);
+    addText(details, 'p', lens.members.map(name).join(' · '), 'small');
+    labels.append(details);
+    row.append(family, labels);
+    addText(row, 'td', lensNotes[lens.id] || lens.completeness);
+    document.getElementById('lens-rows').append(row);
+  }
+  document.getElementById('lens-policy-hash').textContent = `Resolved family membership, semantic definitions and conflicts · ${data.lensPolicyHash}`;
   addText(document.getElementById('graph-metadata'), 'span', `Ontology ${data.ontologyVersion}`, 'tag');
   addText(document.getElementById('graph-metadata'), 'span', `${graph.entities.length} entities · ${graph.relations.length} relations`, 'tag');
-  document.getElementById('source-hash').textContent = `Embedded graph, activation and ontology definitions · ${data.sourceHash}`;
+  document.getElementById('source-hash').textContent = `Embedded graph, activation, lens catalog and ontology definitions · ${data.sourceHash}`;
   selector.addEventListener('change', () => renderRule(selector.value));
   renderRule(selector.value);
 

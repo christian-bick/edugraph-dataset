@@ -72,6 +72,22 @@ describe('buildAssetIndex', () => {
         expect(buildAssetIndex(input)).toEqual(buildAssetIndex({ ...input, rows: [...input.rows].reverse() }));
     });
 
+    it.each([
+        ['FractionNumbers', 'ProperFractions'],
+        ['ProperFractions', 'ProperFractions'],
+        ['ThreeOperands', 'Addition'],
+    ])('rejects indexing a noncanonical stored set: %s', (...labels) => {
+        expect(() => buildAssetIndex({rows: [{split: 'train', row: row({labels})}],
+            targetLabels, repository: 'owner/dataset', revision: 'v1'}))
+            .toThrow(/noncanonical annotations/);
+    });
+
+    it('rejects indexing a row without an annotation list', () => {
+        expect(() => buildAssetIndex({rows: [{split: 'train', row: row({labels: undefined})}],
+            targetLabels, repository: 'owner/dataset', revision: 'v1'}))
+            .toThrow(/without string labels/);
+    });
+
     it('rejects mutable revisions, unknown targets, modes, and duplicate paths', () => {
         const base = {
             rows: [{ split: 'train' as const, row: row() }],

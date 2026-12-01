@@ -180,7 +180,7 @@ describe('planned generation handover', () => {
         expect(draw.stub?.data).toBe(data);
         expect(draw.labels).not.toContain(Scope.SingleDigitSmallestOperand);
         expect(draw.labels).not.toContain(Scope.NumbersWithoutZero);
-        expect(Object.keys(draw).sort()).toEqual(['labels', 'replay', 'stub', 'view']);
+        expect(Object.keys(draw).sort()).toEqual(['labels', 'replay', 'resolvedAreas', 'stub', 'view']);
     });
 
     it('associates only an actually realized assignment accepted by the second plan', () => {

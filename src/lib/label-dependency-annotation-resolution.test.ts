@@ -21,6 +21,17 @@ function fixture(schema: ConfigSchema) {
 }
 
 describe('configuration inference in the source dependency audit', () => {
+    it('projects declared annotations while preserving the original correlated selection', () => {
+        const input = fixture({});
+        input.selection.labels.push(Scope.FractionNumbers, Scope.ProperFractions);
+        const before = structuredClone(input);
+        const resolved = resolveDependencyAuditAnnotation({id: 'finalized-selection', ...input});
+        expect(resolved.labels).toEqual([...labels, Scope.ProperFractions].sort());
+        expect(resolved.declaredLabels).toEqual([...labels, Scope.FractionNumbers, Scope.ProperFractions].sort());
+        expect(resolved.annotationResolution).toEqual({status: 'not_required'});
+        expect(input).toEqual(before);
+    });
+
     it('uses actual singleton output, retains lineage, and never unions advertised alternatives', () => {
         const schema = {cardinality: [[Scope.TwoOperands], selectExactMatch]} as const;
         const spec: ModuleSpec<typeof schema> = {generalLabels: labels, inferredLabels: [{

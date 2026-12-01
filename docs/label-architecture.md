@@ -175,34 +175,48 @@ pair produced. See [IMPL-G3](implementation-generator.md#impl-g3--ontology-label
 for the generator boundary and [SPEC-6](spec-general.md#spec-6--reuse-shared-resolvers-pass-them-as-references)
 for resolved schema capabilities, including fallback choices.
 
-Annotation completeness is checked by the repo-local graph in
+Mandatory annotation coverage is checked by the repo-local graph in
 `src/validation/label-dependencies.ts`. Its entity nodes are ontology IRIs. Relation inputs are
 conjunctive; separate relations with the same rule ID are alternatives. Each output selector is
 an obligation, and an explicit list within a selector accepts any of its members or specializations.
 Self-dependencies and cycles are valid because evaluation reads supplied annotations once, without
 turning requirements into inferred labels. The separate
 `src/validation/label-dependency-activation.ts` declaration owns domain activation, contextual
-exclusions, conflicts and advisory enforcement settings. Diagnostic aliases are kept separately
+coverage exemptions and advisory enforcement settings. Explicit conflicts come from the shared
+`src/validation/label-lenses.ts` catalog. Diagnostic aliases are kept separately
 in `src/validation/label-dependency-selections.ts`; they do not introduce ontology entities.
 
-The same pure evaluator checks every finalized sample's
-annotations, independently of its generator, view, or payload. Label-family
-triggers require at least one eligible member of each declared facet; explicitly declared
-incompatible claims produce separate conflicts. These checks establish annotation consistency,
-not whether the exercise supports a particular label value. Missing labels are findings even
-when the correct addition requires content review. Absence of a label never proves its opposite.
+The [lens catalog](../src/validation/label-lenses.ts) defines twelve disjoint families against the
+pinned ontology: number kind, number representation, base, range, sign, zero, operand count,
+reference-frame complexity, and four separate operand-width roles. Fraction and decimal refinements
+belong to number kind; graph trigger selectors are not extra supervision lenses. The registry exports
+eligible members and a policy identity as a JSON-compatible snapshot, and derives active lens IDs
+from reference presence. The complete-when-present contract and its owner-level guarantees are in
+[SPEC-13](spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
 
-The strict annotation gate rejects non-range omissions and conflicts in every eligible
-finalized annotation set. It uses the complete resolved Area conjunction: at least one Area
-must be structurally within Arithmetic or Intuitive Mathematics, and every involved Area must
-be structurally within Arithmetic, Intuitive Mathematics, or Formal Mathematics. The activation
-declaration expresses these conditions through `anyAreasWithin` and `allAreasWithin`; shared
-formal ancestry does not disqualify an Area with an arithmetic/intuitive path. Purely formal
-contexts remain outside mandatory completeness, even when numeric Scope labels are supplied.
-Admitted-selection omissions remain advisory
-in static reports; strict completeness applies to actual artifact annotations. Selection conflicts
-and invalid contexts still fail. Targets remain partial requests, and matching never evaluates a payload.
-Missing-range findings remain report-only; contextual range exclusions produce conflicts.
+Final annotation assembly runs after configuration and inference in both generation paths.
+`src/lib/final-annotations.ts` projects the resolved claims through specialization ancestry;
+raw selected capabilities and replay receipts retain their task-routing meaning. Target coverage,
+dependency checks, stored validation, VQA identities and export use the projected annotation set.
+Stored inspection validates the original array before report sorting can conceal a duplicate or
+ordering defect. Its Area check accepts specialization coverage. New operational rows preserve
+the complete explicit raw Area conjunction in `resolved_areas`, including inferred Areas removed
+by projection; public training rows and replay receipts retain their formats. Legacy rows recover
+recorded plan Areas plus final Area labels. They cannot recover a removed inferred Area from
+that older provenance, but the migration audit found no such case in the accepted baseline.
+
+The shared gate checks final-set canonicality and explicit incompatible claims in every domain.
+Only missing-coverage assessments use the Area boundary: at least one resolved Area must be within
+Arithmetic or Intuitive Mathematics, and every resolved Area must be within those roots or Formal
+Mathematics. `anyAreasWithin` and `allAreasWithin` express these conditions. Shared formal ancestry
+does not disqualify an arithmetic/intuitive path. Purely formal and other-domain contexts skip
+mandatory coverage; their supplied labels still reach the global checks. Those checks establish
+structural consistency, while semantic completeness remains with the owning contracts and tests.
+
+Admitted-selection omissions and missing range coverage remain advisory during the transition.
+Invalid contexts and supplied contradictions fail independently of those advisory settings. Targets
+remain partial requests, and matching never evaluates a payload. A policy exemption suppresses an
+absence obligation; it does not remove a supplied annotation or treat it as a negative claim.
 
 The graph also enters from Areas when an entire lens is absent. Within that outer gate,
 `Arithmetic`, `NumberSense`, `WritingNumbers` or `ProportionSense` ancestry directly requires
@@ -212,29 +226,19 @@ These are alternatives of the existing numeric and operand rules, not synthetic 
 The [entry review](plan/area-lens-entry-review.md) records the exact relations and rollout evidence.
 The evaluator reads one annotation snapshot; a missing requirement does not cascade into another rule.
 
-Generic sign/zero classification has a contextual algebra cutoff. If any resolved Area is
-structurally within `AlgebraicExpression`, or within `Algebra` without also being within
-`Arithmetic`, the `NumericSign` and `NumericZero` families are neither assessed for completeness
-nor allowed as annotations. Evaluate the exception per Area: an additional `Addition` label must
-not mask an algebraic modeling or equation-solving claim. Shared elementary arithmetic laws retain
-their arithmetic classification. `ArithmeticExpression` alone does not trigger the cutoff.
+`LD-ALGEBRA-POLARITY-01` exempts sign and zero from required coverage when any resolved Area
+is within `AlgebraicExpression`, or within `Algebra` without also being within `Arithmetic`.
+The condition is evaluated per Area, so an additional Addition label cannot hide an algebraic
+modeling or equation-solving context. Shared elementary arithmetic laws retain their coverage;
+`ArithmeticExpression` alone does not activate this exemption.
 
-Numeric range classification uses the same cutoff and additionally excludes Areas structurally
-within `Variable`, including unknown, generalized, independent and dependent variable roles.
-The `NumericRange` family is neither assessed for completeness nor allowed in these contexts.
-This includes bound substitution, evaluation, modeling and equation solving; it does not depend
-on whether a variable is unassigned or a numerical answer is requested. Statistical and random
-variable Areas are separate ontology branches. Algebraic representation alone does not establish
-an algebra task: arithmetic ratio tables retain their numeric ranges.
-
-The activation policy declares this through `exclusions` containing alternative conjunctive inputs
-and facet names. Activated
-exclusions suppress only those facets' completeness assessments and report every supplied family
-member as an annotation conflict, including contexts outside the outer completeness allowlist.
-Targets and module declarations must express this cutoff before generation; validation does not
-filter labels or classify payloads. Positive/negative exponent scopes remain separate from
-these excluded families and retain their semantics. The optional `areaWithin` object selector's
-`ignore` branches filter individual Areas for qualification only; they never remove Area labels.
+`LD-ALGEBRA-RANGE-01` uses the same condition and additionally exempts Areas within `Variable`.
+Variable context alone leaves the other coverage obligations available. Statistical and random
+variables are separate ontology branches. Both rules now live in `exemptions` and allow justified
+supplied annotations. New algebra/analysis quantity interpretations still need reviewed owner
+contracts; relaxing a prohibition does not establish those interpretations. Positive/negative
+exponent labels remain separate families. The `areaWithin.ignore` selector affects qualification
+only and never filters Area annotations.
 
 Numeric contexts do not universally require a numeral system or base. Base completeness
 applies when annotations establish positional representation: `RodNumerals`, `BaseTenBlocks`,

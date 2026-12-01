@@ -1,3 +1,4 @@
+import {finalizeAnnotationLabels, resolvedAnnotationAreas} from './final-annotations.ts';
 import { createHash } from 'crypto';
 import { resolve, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -523,6 +524,7 @@ export interface ResolvePairCapabilitiesInput<T extends ConfigSchema> {
 
 export interface ResolvedPairCapabilities<T extends ConfigSchema> {
     labels: string[];
+    resolvedAreas: string[];
     viewConfig: ConfigFromSchema<T>;
     viewResolvedLabels: string[];
 }
@@ -549,13 +551,11 @@ export function resolvePairCapabilities<T extends ConfigSchema>({
         generatorSpec: generatorSpec ?? {generalLabels: [...generatorGeneralLabels, ...generatorResolvedLabels]},
         viewSpec: viewSpec ?? {generalLabels: viewGeneralLabels}});
     const viewResolution = resolveViewConfigWithLabels(viewSchema, [...targetLabels], seed, viewSpec);
+    const rawLabels = [...generatorGeneralLabels, ...generatorResolvedLabels,
+        ...viewGeneralLabels, ...viewResolution.resolvedLabels];
     return {
-        labels: radixSortUtf8([...new Set([
-            ...generatorGeneralLabels,
-            ...generatorResolvedLabels,
-            ...viewGeneralLabels,
-            ...viewResolution.resolvedLabels
-        ])]),
+        labels: finalizeAnnotationLabels(rawLabels),
+        resolvedAreas: resolvedAnnotationAreas(rawLabels),
         viewConfig: viewResolution.config,
         viewResolvedLabels: viewResolution.resolvedLabels
     };
@@ -609,7 +609,7 @@ export function buildProblem({ stub, type, labels }: BuildProblemInput): Abstrac
     return {
         type,
         data: stub.data,
-        labels: radixSortUtf8([...new Set(labels)])
+        labels: finalizeAnnotationLabels(labels)
     };
 }
 

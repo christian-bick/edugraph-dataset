@@ -98,6 +98,7 @@ flags it as a redundant declaration.
 The automatic redundancy check applies to invariant `generalLabels`. Related supported schema
 alternatives are not an invariant conjunction and are not redundant merely because one specializes
 another; the resolver contract decides which configuration and labels are selected.
+Final artifact projection follows [SPEC-13](#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence) after resolution.
 
 ### SPEC-3 — "Most specific" does not mean "leaf"
 
@@ -403,6 +404,43 @@ inference source/output semantics into artifact/cache identity and replay verifi
 **Verified by:** `npm run check:generator-view-specs`, inference contract tests and resolved
 annotation/audit checks. Purity and the universal mathematical claim also require source review.
 
+### SPEC-13 — An annotated lens is complete and precise; coverage only requires its presence
+
+A lens is a reviewed family of annotations in the versioned
+[label-lens catalog](../src/validation/label-lenses.ts). Supplying any member commits the
+artifact to all the most-specific justified claims in that family. Missing, incorrect,
+redundant and unnecessarily broad claims are defects. An absent optional lens makes no
+positive or negative claim about that family. Coverage rules separately require lenses
+in their declared contexts; a coverage exemption never forbids a truthful annotation.
+
+Completeness follows the owning mathematical or presentation contract and its assessed
+quantities, not every incidental numeral on the page. Preserve the existing resolver,
+profile, inference and witness guarantees under [SPEC-6](#spec-6--reuse-shared-resolvers-pass-them-as-references),
+[SPEC-12](#spec-12--inferred-annotations-are-a-fallback-without-matching-capabilities) and
+[SPEC-G2](spec-generator.md#spec-g2--the-schema-maps-to-abstract-mathematical-configuration-only).
+Tests and source review must establish the strongest supported claims for every admitted
+configuration. A label-set consistency check cannot prove semantic completeness from
+labels alone.
+
+A lens can contain several independent claims: separate assessed expressions may require
+both `ThreeOperands` and `FourOperands`, and a task may involve proper and improper
+fractions. Operand widths have independent smallest, largest, dividend and divisor lenses;
+annotating one role does not activate the others. Range annotations retain their owner's
+quantity and correlated-bound contract. Do not invent a finite upper bound, a narrower
+number kind or a missing role from family presence alone. A broader descriptor remains
+valid when no narrower descriptor expresses the supported evidence under
+[SPEC-3](#spec-3--most-specific-does-not-mean-leaf).
+
+Assemble final artifact annotations after configuration and inference have resolved.
+Remove exact duplicates and supplied strict specialization ancestors, then order labels
+stably. Structural `partOf` ancestry never removes an independent claim. This projection
+must preserve raw selected capabilities, configuration, mathematical data, random
+continuation and replay receipts; those internal labels can participate in exact task
+routing. It must not choose descendants, resolve contradictions or fill coverage gaps.
+Stored annotations must already satisfy this final-set contract: validation and export
+reject violations rather than silently repairing persisted rows. Explicit incompatible
+claims are rejected in every domain, including contexts outside required coverage.
+
 ## Audit
 
 - [ ] **SPEC-1** — every target label is satisfied by the combined generator/view capabilities in the correct ontology direction, with every label-bearing construct interpreted dimension-neutrally and every Ability owned by a view.
@@ -418,3 +456,5 @@ annotation/audit checks. Purity and the universal mathematical claim also requir
 - [ ] **SPEC-11** — each Area changes the mathematical task or independently required body of knowledge; each Scope changes only the context, constraints, representation, range, or challenge within that task; notation Areas are not passive representation indicators; and no compatible generator/view pair shares equal or specialization-overlapping positive capabilities in any dimension or invariant/schema combination.
 - [ ] `npm run check:generator-view-specs` passes.
 - [ ] **SPEC-12** — inference is justified as a fallback, typed from its owning schema, pure and pre-generation; declared outputs satisfy eligibility/ownership while providing no matching capability; actual outputs, preservation and exhaustive-versus-pending audit accounting are validated.
+
+- [ ] **SPEC-13** — every present lens supplies its complete, most-specific justified claim set; coverage and exemptions govern absence only; final projection preserves raw resolution and replay, and stored sets and explicit contradictions are validated in every domain.

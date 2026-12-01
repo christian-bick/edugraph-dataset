@@ -1,4 +1,5 @@
-import {Area, Scope} from 'edugraph-ts/generated';
+import {Area} from 'edugraph-ts/generated';
+import {labelLenses} from './label-lenses.ts';
 import type {DependencyRelationInput, LabelDependencyActivation} from '../types/label-dependencies.ts';
 
 const algebraAlternatives: readonly {inputs: readonly DependencyRelationInput[]}[] = [
@@ -14,18 +15,12 @@ export const labelDependencyActivation = {
         anyAreasWithin: [Area.Arithmetic, Area.IntuitiveMathematics],
         requireArea: true
     },
-    conflicts: [
-        {id: 'LD-ZERO-CONFLICT-01', facet: 'zero', labels: [Scope.NumbersWithZero, Scope.NumbersWithoutZero]},
-        {id: 'LD-SIGN-CONFLICT-01', facet: 'sign', labels: [Scope.NumbersWithNegatives, Scope.NumbersWithoutNegatives]},
-        {id: 'LD-FRAME-CONFLICT-01', facet: 'referenceFrames',
-            labels: [Scope.SingleFrameOfReference, Scope.MultipleFramesOfReference]}
-    ],
-    exclusions: [
+    conflicts: labelLenses.conflicts.map(({lensId, ...rule}) => ({...rule, facet: lensId})),
+    exclusions: [],
+    exemptions: [
         {id: 'LD-ALGEBRA-POLARITY-01', alternatives: algebraAlternatives, facets: ['sign', 'zero']},
         {id: 'LD-ALGEBRA-RANGE-01', alternatives: [...algebraAlternatives,
-            {inputs: [{selection: {root: Area.Variable}, source: 'areas'}]}], facets: ['range']}
-    ],
-    exemptions: [
+            {inputs: [{selection: {root: Area.Variable}, source: 'areas'}]}], facets: ['range']},
         {id: 'LD-SYMBOLIC-WIDTH-01', alternatives: [
             {inputs: [{selection: {root: Area.AlgebraicExpression}, source: 'areas'}]}
         ], facets: ['operandDigits']}

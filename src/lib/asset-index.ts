@@ -1,5 +1,6 @@
 import { labelSetKey } from './utils.ts';
 import { capabilitySatisfies } from './ontology.ts';
+import {finalAnnotationIssues} from './final-annotations.ts';
 import { rowTargetAssociations, type MetadataRow } from './dataset-metadata.ts';
 import type { CompetencyTarget } from '../types/ml-engine.ts';
 
@@ -89,6 +90,11 @@ export function buildAssetIndex({
     const samplePaths = new Set<string>();
 
     for (const { split, row } of rows) {
+        if (!Array.isArray(row.labels) || !row.labels.every(label => typeof label === 'string')) {
+            throw new Error(`Cannot index metadata without string labels: ${row.sample_key}.`);
+        }
+        const issues = finalAnnotationIssues(row.labels.map(ontologyLabel));
+        if (issues.length) throw new Error(`Cannot index noncanonical annotations for ${row.sample_key}: ${issues.join(' ')}`);
         if (row.mode !== 'question' && row.mode !== 'solution') {
             throw new Error(`Unsupported asset mode "${row.mode}" for ${row.sample_key}.`);
         }

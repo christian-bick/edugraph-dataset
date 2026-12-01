@@ -37,6 +37,8 @@ export interface RenderSample {
     plan: GenerationPlan;
     replay: GenerationReplay;
     preparedView: PreparedViewConfiguration;
+    /** Internal context only; public annotations and replay receipts keep their existing shape. */
+    resolvedAreas: string[];
 }
 
 export type SampleFingerprintIndex = Map<string, Map<string, RenderSample[]>>;
@@ -104,7 +106,7 @@ export function generateModuleSamples(
 
         const fingerprintDraw = (draw: PlannedGenerationDraw) => {
             assertLabelDependencyCoverage({generatorId: moduleName, viewId: tuple.viewId,
-                labels: draw.labels}, draw.replay.sampleKey);
+                labels: draw.labels, resolvedAreas: draw.resolvedAreas}, draw.replay.sampleKey);
             assertResolvedTargetCoverage(draw.labels, targetLabels, `${target.id}/${moduleName}/${tuple.viewId}`);
             const problem = buildProblem({
                 stub: draw.stub!,
@@ -161,7 +163,8 @@ export function generateModuleSamples(
             const representedBy = representingSamples[0];
             if (representedBy) {
                 assertLabelDependencyCoverage({generatorId: representedBy.identity.generatorId,
-                    viewId: representedBy.identity.viewId, labels: representedBy.problem.labels}, representedBy.sampleKey);
+                    viewId: representedBy.identity.viewId, labels: representedBy.problem.labels,
+                    resolvedAreas: representedBy.resolvedAreas}, representedBy.sampleKey);
                 assertResolvedTargetCoverage(representedBy.problem.labels, targetLabels, representedBy.sampleKey);
                 representedBy.associatedTargetIds.add(target.id);
                 representedBy.associatedSelections.set(target.id, associationReceipts.get(representedBy)!);
@@ -189,7 +192,8 @@ export function generateModuleSamples(
             associatedPlans: new Map(),
             plan: tuple.plan,
             replay: question.replay,
-            preparedView: question.view
+            preparedView: question.view,
+            resolvedAreas: question.resolvedAreas
         };
         samples.push(questionSample);
         claimSample(taskFingerprintsByView, questionSample, questionSample.taskFingerprint);
@@ -227,7 +231,8 @@ export function generateModuleSamples(
             associatedPlans: new Map(),
             plan: tuple.plan,
             replay: solutionDraw.replay,
-            preparedView: solutionDraw.view
+            preparedView: solutionDraw.view,
+            resolvedAreas: solutionDraw.resolvedAreas
         };
         samples.push(solutionSample);
         claimSample(taskFingerprintsByView, solutionSample, solutionSample.taskFingerprint);

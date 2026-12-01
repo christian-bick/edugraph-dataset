@@ -71,7 +71,7 @@ import {
 import {ModelSourceIndex} from './model-source-index.ts';
 
 export const DATASET_MANIFEST_SCHEMA_VERSION = 9;
-const GENERATION_PIPELINE_VERSION = 'owner-config-inferred-labels-v2';
+const GENERATION_PIPELINE_VERSION = 'canonical-final-annotations-v1';
 
 export interface DatasetManifestEntry {
     generator: string;

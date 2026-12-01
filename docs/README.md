@@ -40,11 +40,15 @@ equivalence, content, regression, and maintenance work.
 - [Optional label lenses and dataset consolidation](plan/optional-label-lenses.md) — agreed
   presence-based supervision, revalidated annotation guarantees, and the dataset implementation
   plan. The first stage reconstructs the current graph and activation policy with equivalent
-  behavior; the later lens policy supersedes the review's domain-prohibition proposals.
+  behavior. The shared optional-lens source implementation now supersedes the review's
+  domain-prohibition proposals; new dataset acceptance remains pending.
+- [Optional-lens quantity contracts](plan/optional-lens-quantity-contract-review.md) — proposed
+  required-quantity boundaries, measurement repairs and geometry profile/sampling decisions.
 
 - [Area-based lens entry review](plan/area-lens-entry-review.md) — implemented numeric and operand
   entries, symbolic-width exemption, before/after profile repairs and canonical regeneration.
-  All 4,884 rows pass replay, VQA, exact cache coverage and local union/index checks.
+  The previous-policy accepted baseline passes replay, VQA, exact cache coverage and local
+  union/index checks for all 4,884 rows; this is not acceptance of the later optional-lens migration.
   Remaining semantic and held-out coverage limitations are recorded explicitly.
 
 ## Completed plans and verification records
