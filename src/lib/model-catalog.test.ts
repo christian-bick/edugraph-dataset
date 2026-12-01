@@ -101,6 +101,31 @@ describe('model catalogs', () => {
         })));
     }, 60_000);
 
+    it.each(['generator', 'view'] as const)('loads selected %s modules in full relative-path order', async role => {
+        const root = mkdtempSync(resolve(tmpdir(), 'edugraph-catalog-order-'));
+        temporaryRoots.push(root);
+        const entryFiles = new Map<string, string>();
+        for (const [category, id] of [['z-category', 'alpha'], ['a-category', 'zeta']]) {
+            const moduleRoot = resolve(root, category, id);
+            mkdirSync(moduleRoot, {recursive: true});
+            writeFileSync(resolve(moduleRoot, 'spec.ts'),
+                `export const spec = {viewId: '${id}', generalLabels: ['Capability']};`);
+            const entry = resolve(moduleRoot, role === 'generator' ? 'generator.ts' : 'view.tsx');
+            writeFileSync(entry, role === 'generator'
+                ? 'export class FixtureGenerator implements ProblemGenerator<DemoProblem> {}'
+                : 'throw new Error("must not import the renderer");');
+            entryFiles.set(id, entry);
+        }
+        const loader = role === 'generator' ? loadGeneratorModelCatalog : loadViewModelCatalog;
+        const full = await loader(root);
+        const selected = await loader(root, undefined, entryFiles);
+        expect(full.map(entry => entry.module.id)).toEqual(['zeta', 'alpha']);
+        expect(selected).toEqual(full);
+        const subset = await loader(root, undefined, new Map([['alpha', entryFiles.get('alpha')!]]));
+        expect(subset).toEqual(full.filter(entry => entry.module.id === 'alpha'));
+        expect(await loader(root, undefined, new Map())).toEqual([]);
+    });
+
     it('does not import or execute generator implementations', async () => {
         const root = mkdtempSync(resolve(tmpdir(), 'edugraph-model-catalog-'));
         temporaryRoots.push(root);

@@ -11,6 +11,8 @@ import {
     diagnoseTargetMatches,
     findTargetsWithoutMatch,
     restorePersistedMatchTuple,
+    restorePersistedMatchTuples,
+    subsetCompatibleModulePairIndex,
     generatorMatchingOntologyLabels,
     viewMatchingOntologyLabels,
     matchesTarget,
@@ -589,5 +591,59 @@ describe('authoritative label plans in matching', () => {
         expect(matchesTarget([Area.Addition, Area.Subtraction], generator, view)).toEqual({matched: false, reason: 'empty-label-domain'});
         const predicateGenerator = {...generator, schema: {addition: [[Area.Addition], hasLabel(Area.Addition)] as const}, labels: [Area.Addition]};
         expect(matchTargets([{id: 'absence', labels: []}], [predicateGenerator], [view]).tuples[0].plan.domains[0].alternatives[0].labels).toEqual([]);
+    });
+});
+
+
+describe('persisted matching restoration', () => {
+    const currentTargets = [
+        {id: 'z-first', labels: [Area.Addition]},
+        {id: 'a-second', labels: [Area.Addition]},
+        {id: 'retired', labels: [Area.Addition]}
+    ];
+    const currentGenerators = generators();
+    const currentViews = views().reverse();
+    const pairIndex = buildCompatibleModulePairIndex(currentGenerators, currentViews);
+    const fresh = matchTargets(currentTargets, currentGenerators, currentViews).tuples;
+    const persisted = () => JSON.parse(JSON.stringify(matchingGraph({
+        targets: currentTargets, generators: currentGenerators, views: currentViews
+    }))).matching_index;
+
+    it('restores authored target and catalog pair order without changing persisted plans', () => {
+        const index = persisted();
+        expect(Object.keys(index.matched_pair_keys_by_target)).toEqual(['a-second', 'retired', 'z-first']);
+        expect(index.matched_pair_keys_by_target['z-first']).toEqual([
+            'addition#execution-view', 'addition#formalization-view'
+        ]);
+        const before = JSON.stringify(index);
+        const restored = restorePersistedMatchTuples(currentTargets, pairIndex, index);
+        expect(restored).toEqual(fresh);
+        expect(JSON.stringify(index)).toBe(before);
+        expect(restored.map(tuple => tuple.plan)).toEqual(fresh.map(tuple => tuple.plan));
+    });
+
+    it('retains authored order when restoring only current targets and selected pairs', () => {
+        const selectedTargets = currentTargets.slice(0, 2);
+        const selectedPairs = subsetCompatibleModulePairIndex(pairIndex,
+            pair => pair.view.viewId === 'formalization-view');
+        expect(restorePersistedMatchTuples(selectedTargets, selectedPairs, persisted()))
+            .toEqual(fresh.filter(tuple => tuple.target.id !== 'retired' && tuple.viewId === 'formalization-view'));
+    });
+
+    it('restores empty target, pair and matching selections', () => {
+        expect(restorePersistedMatchTuples([], pairIndex, persisted())).toEqual([]);
+        expect(restorePersistedMatchTuples(currentTargets,
+            subsetCompatibleModulePairIndex(pairIndex, () => false), persisted())).toEqual([]);
+        expect(restorePersistedMatchTuples(currentTargets, pairIndex, buildDependencyMatchingIndex([]))).toEqual([]);
+    });
+
+    it('still rejects missing or stale plans instead of silently rematching', () => {
+        const index = persisted();
+        delete index.generation_plans_by_target['z-first']['addition#formalization-view'];
+        expect(() => restorePersistedMatchTuples(currentTargets, pairIndex, index))
+            .toThrow('Persisted generation plan missing');
+        expect(() => restorePersistedMatchTuples([
+            {...currentTargets[0], labels: [Area.Subtraction]}, ...currentTargets.slice(1)
+        ], pairIndex, persisted())).toThrow('Persisted generation plan inputs changed');
     });
 });

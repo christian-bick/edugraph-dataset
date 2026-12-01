@@ -608,6 +608,54 @@ export function restorePersistedMatchTuple(
     return {target, generatorId: generator.generatorId, viewId: view.viewId, plan};
 }
 
+/** Restores a persisted subset in the same authored target/pair order as fresh matching. */
+export function restorePersistedMatchTuples(
+    targets: readonly CompetencyTarget[],
+    pairIndex: CompatibleModulePairIndex,
+    matchingIndex: DependencyMatchingIndex
+): MatchTuple[] {
+    const targetsById = new Map(targets.map(target => [target.id, target]));
+    const pairsByKey = new Map(pairIndex.orderedPairs.map(pair => [
+        modulePairKey(pair.generator.generatorId, pair.view.viewId), pair
+    ]));
+    const tuples: MatchTuple[] = [];
+    for (const [targetId, pairKeys] of Object.entries(matchingIndex.matched_pair_keys_by_target)) {
+        const target = targetsById.get(targetId);
+        if (!target) continue;
+        for (const key of pairKeys) {
+            const pair = pairsByKey.get(key);
+            if (!pair) continue;
+            tuples.push(restorePersistedMatchTuple(target, pair.generator, pair.view,
+                matchingIndex.generation_plans_by_target?.[targetId]?.[key]));
+        }
+    }
+    return orderMatchTuples(tuples, targets, pairIndex);
+}
+
+// Persisted index keys are canonicalized for storage, not generation priority.
+// Collision retries and target associations must retain fresh matching's order.
+function orderMatchTuples(
+    tuples: Iterable<MatchTuple>,
+    targets: readonly CompetencyTarget[],
+    pairIndex: CompatibleModulePairIndex
+): MatchTuple[] {
+    const targetOrder = new Map(targets.map((target, index) => [target.id, index]));
+    const pairOrder = new Map(pairIndex.orderedPairs.map((pair, index) => [
+        modulePairKey(pair.generator.generatorId, pair.view.viewId),
+        index
+    ]));
+    const byOrder = new Map<string, MatchTuple>();
+    for (const tuple of tuples) {
+        const targetIndex = targetOrder.get(tuple.target.id)!;
+        const pairIndexValue = pairOrder.get(modulePairKey(tuple.generatorId, tuple.viewId))!;
+        byOrder.set(
+            `${targetIndex.toString().padStart(12, '0')}:${pairIndexValue.toString().padStart(12, '0')}`,
+            tuple
+        );
+    }
+    return radixSortUtf8([...byOrder.keys()]).map(key => byOrder.get(key)!);
+}
+
 export interface DeltaMatchResult extends MatchResult {
     pairIndex: CompatibleModulePairIndex;
     reusedTuples: number;
@@ -752,21 +800,7 @@ export function matchTargetsDelta(options: {
         ).tuples) tuples.set(tupleIdentity(tuple), tuple);
     }
 
-    const targetOrder = new Map(options.targets.map((target, index) => [target.id, index]));
-    const pairOrder = new Map(pairIndex.orderedPairs.map((pair, index) => [
-        modulePairKey(pair.generator.generatorId, pair.view.viewId),
-        index
-    ]));
-    const byOrder = new Map<string, MatchTuple>();
-    for (const tuple of tuples.values()) {
-        const targetIndex = targetOrder.get(tuple.target.id)!;
-        const pairIndexValue = pairOrder.get(modulePairKey(tuple.generatorId, tuple.viewId))!;
-        byOrder.set(
-            `${targetIndex.toString().padStart(12, '0')}:${pairIndexValue.toString().padStart(12, '0')}`,
-            tuple
-        );
-    }
-    const ordered = radixSortUtf8([...byOrder.keys()]).map(key => byOrder.get(key)!);
+    const ordered = orderMatchTuples(tuples.values(), options.targets, pairIndex);
     options.counters?.add('match.delta_reused_tuples', reusedTuples);
     options.counters?.add('match.delta_changed_targets', changedTargets.size);
     options.counters?.add('match.delta_changed_pairs', changedPairs.size);

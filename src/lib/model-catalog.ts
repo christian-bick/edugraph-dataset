@@ -87,8 +87,8 @@ function selectedLeafModules(
     entryFiles: ReadonlyMap<string, string> | undefined
 ): LeafModule[] {
     if (!entryFiles) return findLeafModules(root);
-    return radixSortUtf8([...entryFiles.keys()]).map(id => {
-        const absolutePath = dirname(resolve(entryFiles.get(id)!));
+    const modules = [...entryFiles].map(([id, entryFile]) => {
+        const absolutePath = dirname(resolve(entryFile));
         const relativePath = relative(root, absolutePath).replaceAll('\\', '/');
         const segments = relativePath.split('/');
         return {
@@ -98,6 +98,9 @@ function selectedLeafModules(
             category: segments.length > 1 ? segments[0] : null
         };
     });
+    // Selected loads must retain full discovery's path order, even when IDs differ.
+    const byPath = new Map(modules.map(module => [module.relativePath, module]));
+    return radixSortUtf8([...byPath.keys()]).map(path => byPath.get(path)!);
 }
 
 /** Loads generator matching and source metadata without importing implementations. */

@@ -21,7 +21,7 @@ import {
     generatorCapabilityNodeId,
     matchingPolicyInputHash,
     matchTargetsDelta,
-    restorePersistedMatchTuple,
+    restorePersistedMatchTuples,
     modulePairKey,
     subsetCompatibleModulePairIndex,
     viewCapabilityInputHash,
@@ -609,29 +609,13 @@ async function main() {
                     viewCapabilityNodeId(view.viewId)
                 ]?.input_hash === viewCapabilityInputHash(view));
         if (capabilitiesUnchanged) {
-            const tuples: MatchTuple[] = [];
-            const selectedGeneratorsById = new Map(selectedGenerators.map(entry => [entry.generatorId, entry]));
-            const selectedViewsById = new Map(selectedViews.map(entry => [entry.viewId, entry]));
-            for (const [targetId, pairKeys] of Object.entries(
-                trustedPreviousManifest.dependency_graph.matching_index.matched_pair_keys_by_target
-            )) {
-                const target = allTargetsById.get(targetId);
-                if (!target) continue;
-                for (const key of pairKeys) {
-                    if (!selectedPairs.has(key)) continue;
-                    const [generatorId, viewId] = key.split('#');
-                    const generator = selectedGeneratorsById.get(generatorId)!;
-                    const view = selectedViewsById.get(viewId)!;
-                    tuples.push(restorePersistedMatchTuple(target, generator, view,
-                        trustedPreviousManifest.dependency_graph.matching_index.generation_plans_by_target?.[targetId]?.[key]));
-                }
-            }
             const compatible = buildCompatibleModulePairIndex(selectedGenerators, selectedViews, counters);
             pairIndex = subsetCompatibleModulePairIndex(compatible, pair =>
                 selectedPairs.has(modulePairKey(pair.generator.generatorId, pair.view.viewId)));
             generatorCatalog = selectedGenerators;
             fullViewCatalog = selectedViews;
-            allMatchedTuples = tuples;
+            allMatchedTuples = restorePersistedMatchTuples(allTargets, pairIndex,
+                trustedPreviousManifest.dependency_graph.matching_index);
             incrementalSourcePairs = observedSourcePlan.pairKeys;
             incrementalGraphPairs = observedGraphPairs;
             console.log(

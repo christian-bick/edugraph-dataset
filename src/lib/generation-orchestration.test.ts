@@ -3,7 +3,8 @@ import {Ability, Area, Scope} from 'edugraph-ts';
 import {generateModuleSamples} from './generation-orchestration.ts';
 import {ResolvedLabelContractError} from './label-contracts.ts';
 import type {GeneratorCatalogEntry, ViewCatalogEntry} from './generation.ts';
-import {matchTargets} from './matching.ts';
+import {buildCompatibleModulePairIndex, buildDependencyMatchingIndex, matchTargets, restorePersistedMatchTuples} from './matching.ts';
+import {createDependencyGraphSnapshot} from './dependency-planner.ts';
 import {CompatibilityContractError} from './compatibility.ts';
 import {LabelDependencyCoverageError} from './label-dependency-coverage.ts';
 import {InferredLabelContractError} from './inferred-labels.ts';
@@ -129,6 +130,34 @@ describe('module sample orchestration', () => {
                 .toBe(samples[0].associatedPlans.get('second')?.hash);
             expect(samples[1].replay.sampleKey).toBe(samples[0].sampleKey);
             expect(samples[1].preparedView).toEqual(samples[0].preparedView);
+        } finally {
+            warning.mockRestore();
+        }
+    });
+
+    it('preserves primary samples, fallback replay and duplicate associations after persisted restoration', () => {
+        const targets = [
+            {id: 'z-primary', labels: [Area.Addition, Ability.ProcedureExecution]},
+            {id: 'a-associated', labels: [Area.Addition, Ability.ProcedureExecution]}
+        ];
+        const {entry, view} = fixture(targets, () => ({data: {value: 1}}));
+        const tuples = matchTargets(targets, [entry], [view]).tuples;
+        const index = JSON.parse(JSON.stringify(createDependencyGraphSnapshot([], undefined,
+            buildDependencyMatchingIndex(targets, tuples)))).matching_index;
+        const restored = restorePersistedMatchTuples(targets,
+            buildCompatibleModulePairIndex([entry], [view]), index);
+        const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        try {
+            const generate = (input: typeof tuples) => generateModuleSamples(entry,
+                new Map([[view.viewId, view]]), input, 'train', new Map(), new Map());
+            const fresh = generate(tuples);
+            expect(fresh).toHaveLength(2);
+            expect(fresh[0].identity.targetId).toBe('z-primary');
+            expect(fresh[0].associatedTargetIds).toEqual(new Set(['a-associated']));
+            expect(fresh[0].associatedPlans.size).toBe(1);
+            expect(fresh[0].associatedSelections.size).toBe(1);
+            expect(fresh[1].replay.sampleKey).toBe(fresh[0].sampleKey);
+            expect(generate(restored)).toEqual(fresh);
         } finally {
             warning.mockRestore();
         }
