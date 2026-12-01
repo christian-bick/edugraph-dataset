@@ -518,10 +518,11 @@ describe('authoritative label plans in matching', () => {
         expect(indexed.map(tuple => tuple.target.id)).toEqual(['unit-steps', 'single-frame']);
         expect(findTargetsWithoutMatch(requests, [generator], [view]).map(target => target.id)).toEqual(['fraction-steps', 'single-frame-steps']);
         expect(diagnostic.rejections.map(rejection => rejection.verdict.reason)).toEqual(['incompatible-label-variants', 'incompatible-label-variants']);
-        expect(indexed[0].plan.domains.find(domain => domain.field === 'numberKind')?.alternatives.map(alternative => alternative.labels))
+        expect(indexed[0].plan.domains.find(domain => domain.field === 'numberProfile')?.alternatives.map(alternative => alternative.labels))
             .toEqual([[Scope.IntegerNumbers]]);
-        expect(indexed[1].plan.domains.find(domain => domain.field === 'numberKind')?.alternatives.map(alternative => alternative.labels))
-            .toEqual([[Scope.FractionNumbers]]);
+        expect(indexed[1].plan.domains.find(domain => domain.field === 'numberProfile')?.alternatives.map(alternative => alternative.labels))
+            .toEqual([[Scope.FractionNumbers, Scope.IntegerNumbers, Scope.MixedNumbers, Scope.UnitFractions,
+                Scope.HalfFractions, Scope.QuarterFractions, Scope.EighthFractions].sort()]);
     });
 
     it('restores byte-equivalent plans on the unchanged delta path', () => {

@@ -42,9 +42,9 @@ function plan(generatorId: string, labels: readonly string[], view = neutralView
     return planModelCompatibility({id: 'configuration-contract', labels: [...labels]}, generators.get(generatorId)!, view);
 }
 
-const cases: readonly [string, string, readonly string[], readonly string[]][] = [
+const cases: readonly [string, string, readonly string[], readonly string[], ('incompatible-rules' | 'empty-domain')?][] = [
     ['measurement-data', 'single-frame fractions',
-        [Scope.SingleFrameOfReference, Scope.FractionNumbers], [Scope.SingleFrameOfReference, Scope.IntegerNumbers]],
+        [Scope.SingleFrameOfReference, Scope.FractionNumbers], [Scope.SingleFrameOfReference, Scope.IntegerNumbers], 'empty-domain'],
     ['statistical-graphs', 'total scale',
         [Area.Addition, Scope.ThreeOperands], [Area.Addition, Scope.ThreeOperands, Scope.MultiplesOf5]],
     ['statistical-graphs', 'arithmetic step complexity',
@@ -148,11 +148,11 @@ const cases: readonly [string, string, readonly string[], readonly string[]][] =
 ];
 
 describe('generator configuration compatibility', () => {
-    it.each(cases)('%s: %s', (generator, _description, accepted, rejected) => {
+    it.each(cases)('%s: %s', (generator, _description, accepted, rejected, rejectionReason = 'incompatible-rules') => {
         expect(plan(generator, accepted).supported, 'valid semantic configuration').toBe(true);
         const result = plan(generator, rejected);
         expect(result.supported, 'unsupported semantic configuration').toBe(false);
-        if (!result.supported) expect(result.reason).toBe('incompatible-rules');
+        if (!result.supported) expect(result.reason).toBe(rejectionReason);
     });
 
     it.each([
@@ -281,7 +281,7 @@ describe('measurement line plot configuration compatibility', () => {
         if (!result.supported) return;
         const receipt = sampleGenerationPlan(result.plan, () => 0);
         const selection = bindingsForSelection(result.plan, receipt);
-        expect(selection.generator.numberKind).toEqual([Scope.IntegerNumbers]);
+        expect(selection.generator.numberProfile).toEqual([Scope.IntegerNumbers]);
         expect(result.plan.targetLabels).toEqual([Scope.StepsOf1]);
     });
 

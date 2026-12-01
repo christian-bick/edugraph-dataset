@@ -39,7 +39,7 @@ describe('proper-fraction capability', () => {
                 expect(generated.data.second.denominator).toBeGreaterThan(upper === 5 ? -1 : 5);
             }
         }
-    });
+    }, 30_000); // Exhaustive claim combinations and seeded replay remain bounded under coverage instrumentation.
     it('guarantees proper equivalent fractions independently of requested labels', () => {
         expect(spec.generalLabels).toEqual(expect.arrayContaining([Area.FractionEquivalence, Scope.ProperFractions, Scope.EqualShares]));
         const cases: string[][] = [
