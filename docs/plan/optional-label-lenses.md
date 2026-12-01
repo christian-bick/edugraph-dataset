@@ -579,6 +579,33 @@ After publication, verify both copies at that tag and pin the same artifact in t
 The release state must be recorded separately from the completed dataset acceptance; do not
 silently give older releases the new policy.
 
+### Failed first release and recovery — 2026-12-01
+
+The `v0.37.0-01` release stopped at the strict committed-cache audit in
+[workflow run 46744492678](https://github.com/christian-bick/edugraph-dataset/actions/runs/46744492678).
+The Linux checkout found **54 missing keys and 54 stale keys**: 42 measurement-conversion
+contexts and twelve contexts across the three prism packing/model views. Local validation had
+hashed those four leaf checklists with CRLF line endings; Git's committed versions use LF.
+Reconstructing the CRLF hashes reproduces all 54 old identities exactly, and converting those
+files to LF leaves their wording unchanged. Renderer identity, dataset structure and annotation
+dependency checks passed. This failure does not invalidate the earlier image or mathematical
+preservation evidence, but it blocks release acceptance of the committed cache.
+
+No destination was published: the workflow skipped Hugging Face and GitHub publication, and
+independent checks found neither the Hugging Face tag nor a GitHub Release for `v0.37.0-01`.
+The failed source tag is retained. The recovery candidate is the forward dataset revision
+`v0.37.0-02`; its validation and publication remain pending.
+
+The recovery normalizes CRLF to LF in both checklist hashing and the checklist text submitted
+to VQA, covering direct file reads and prepared validation contexts. It preserves lone carriage
+returns, other whitespace and all wording; the system instruction and its policy hash are
+unchanged. Rebuild the authoritative dependency graph before obtaining fresh VQA for the
+**same 54 previously approved images** under their LF contexts. Existing verdicts and request
+hashes will not be relabeled as new evaluations. Then require the full strict cache audit,
+verify exact image/annotation/replay preservation and cache churn, and rerun the normal release
+gates before publishing the candidate. No successful recovery or publication is claimed at
+this checkpoint.
+
 ## Classifier follow-up
 
 The dataset contract is established. `edugraph-classify` should consume the exported catalog

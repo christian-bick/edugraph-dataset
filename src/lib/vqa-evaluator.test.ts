@@ -7,7 +7,7 @@ import { findLeafModules } from './module-resolver.ts';
 import {planCompatibility, sampleGenerationPlan} from './compatibility.ts';
 import {computeSampleSeed} from './generation.ts';
 import {readSampleReplayRecord} from './sample-replay.ts';
-import {isPendingVqaReview, vqaReviewIssue} from './vqa-review.ts';
+import {isPendingVqaReview, vqaReviewIssue, vqaReviewRequestHash} from './vqa-review.ts';
 
 function preparedInput(input: Omit<EvaluateSampleVqaInput, 'generationPlan' | 'generationReplay'>): EvaluateSampleVqaInput {
     const parts = input.sampleKey.split('#');
@@ -100,6 +100,28 @@ describe('vqa-evaluator', () => {
         expect(prompt.userPrompt).not.toContain('View:');
         expect(prompt.userPrompt).not.toContain('Part 1');
         expect(prompt.userPrompt).not.toContain('<global-checklist>');
+    });
+
+    it('sends identical prompts and request identities for LF and CRLF checklists', () => {
+        const input = {
+            modeName: 'question',
+            labelDefinitions: [],
+            globalChecklist: '## Global rules\n\n- Global criterion.  \n- More work.\n',
+            viewChecklist: '- **Identity:** Required task.\n- **Modes:** Mode criterion.\n'
+        };
+        const canonical = buildVqaPromptParts(input);
+        const crlf = buildVqaPromptParts({
+            ...input,
+            globalChecklist: input.globalChecklist.replace(/\n/g, '\r\n'),
+            viewChecklist: input.viewChecklist.replace(/\n/g, '\r\n')
+        });
+        expect(crlf).toEqual(canonical);
+        expect(crlf.userPrompt).not.toContain('\r');
+        expect(crlf.userPrompt).toContain('- Global criterion.  \n- More work.');
+        expect(vqaReviewRequestHash('same-image', crlf)).toBe(vqaReviewRequestHash('same-image', canonical));
+        const changed = buildVqaPromptParts({...input,
+            viewChecklist: input.viewChecklist.replace('Required task.', 'Different task.')});
+        expect(vqaReviewRequestHash('same-image', changed)).not.toBe(vqaReviewRequestHash('same-image', canonical));
     });
 
     it('rejects a missing global view checklist', () => {

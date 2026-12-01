@@ -8,6 +8,7 @@ import {currentValidationPolicyInputHash} from './vqa-policy.ts';
 import type {GenerationPlan} from '../types/compatibility.ts';
 import type {GenerationReplay} from '../types/generation-plan.ts';
 import type {VqaReview} from './vqa-review.ts';
+import {normalizeVqaChecklistText} from './vqa-checklist.ts';
 
 const EDUGRAPH_NAMESPACE = 'http://edugraph.io/edu/';
 
@@ -79,7 +80,7 @@ export interface VqaCacheEntry {
 const computeChecklistContentHash = (contents: readonly string[]): string => {
     const hash = createHash('sha256');
     for (const content of contents) {
-        hash.update(content);
+        hash.update(normalizeVqaChecklistText(content));
         hash.update('\n---\n');
     }
     return hash.digest('hex').slice(0, 16);

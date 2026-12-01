@@ -93,6 +93,36 @@ describe('VQA Cache Module', () => {
         }]);
     });
 
+    it('keeps canonical LF identities across file and supplied-content CRLF contexts', () => {
+        const paths = [resolve(TEST_CACHE_DIR, 'global.md'), resolve(TEST_CACHE_DIR, 'view.md')];
+        const contents = ['## Global rules\n\n- Work.  \n', '- **Identity:** Required task.\n- **Modes:** Shown work.\n'];
+        const labels = ['NumbersWithZero'];
+        paths.forEach((path, index) => writeFileSync(path, contents[index]));
+        const canonical = buildVqaValidationContext('same-image', paths, labels);
+        const legacyLfHash = createHash('sha256');
+        contents.forEach(content => legacyLfHash.update(content).update('\n---\n'));
+        expect(canonical.checklistHash).toBe(legacyLfHash.digest('hex').slice(0, 16));
+        expect(createVqaValidationContextResolver().resolve('same-image', paths, labels)).toEqual(canonical);
+
+        const crlfContents = contents.map(content => content.replace(/\n/g, '\r\n'));
+        paths.forEach((path, index) => writeFileSync(path, crlfContents[index]));
+        expect(buildVqaValidationContext('same-image', paths, labels)).toEqual(canonical);
+        expect(createVqaValidationContextResolver().resolve('same-image', paths, labels)).toEqual(canonical);
+        // Preloaded checklists take a separate resolver path and must obey the same contract.
+        expect(createVqaValidationContextResolver().resolve('same-image', paths, labels, crlfContents))
+            .toEqual(canonical);
+
+        writeFileSync(paths[1], crlfContents[1].replace('Required task.', 'Different task.'));
+        expect(buildVqaValidationContext('same-image', paths, labels).validationCacheKey)
+            .not.toBe(canonical.validationCacheKey);
+        const changedContents = [contents[0], contents[1].replace('Required task.', 'Different task.')];
+        expect(createVqaValidationContextResolver().resolve('same-image', paths, labels, changedContents)
+            .validationCacheKey).not.toBe(canonical.validationCacheKey);
+        writeFileSync(paths[1], contents[1].replace('Required task.', 'Required  task.'));
+        expect(buildVqaValidationContext('same-image', paths, labels).validationCacheKey)
+            .not.toBe(canonical.validationCacheKey);
+    });
+
     it('should normalize, deduplicate, and sort label definitions', () => {
         const definitions = resolveVqaLabelDefinitions([
             'NumbersWithoutZero',

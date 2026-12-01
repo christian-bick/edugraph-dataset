@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { findLeafModules } from './module-resolver.ts';
+import {normalizeVqaChecklistText} from './vqa-checklist.ts';
 import {
     buildVqaValidationContext,
     computeImageSha256,
@@ -160,9 +161,9 @@ ${formatLabelDefinitions(labelDefinitions)}
 
 ## View-specific checklist
 
-${viewChecklist.trim()}
+${normalizeVqaChecklistText(viewChecklist).trim()}
 
-${globalChecklist.trim()}`;
+${normalizeVqaChecklistText(globalChecklist).trim()}`;
 
     return {systemInstruction: readVqaSystemInstruction(), userPrompt};
 }
