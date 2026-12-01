@@ -1,4 +1,5 @@
-import type {FractionRectangleAreaProblem, FractionRectangleAreaRational} from '../../../types/problems.ts';
+import type {FractionRectangleAreaProblem, FractionRectangleAreaRational, FractionRectangleContent, FractionRectangleProduct,
+    FractionRectangleLatticeProductProblem, FractionRectangleTilingProblem} from '../../../types/problems.ts';
 
 const record = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -33,13 +34,39 @@ const gcd = (left: number, right: number): number => {
 export const formatRectangleRational = ({numerator, denominator}: FractionRectangleAreaRational): string =>
     denominator === 1 ? String(numerator) : `${numerator}/${denominator}`;
 
-/** Check the producer's exact grid, covering cells, and optional equality proof. */
-export function isValidFractionRectangleArea(value: unknown): value is FractionRectangleAreaProblem {
-    if (!record(value) || value.kind !== 'fraction-rectangle-area' ||
+/** Side-product evidence is complete without hidden lattice or tiling quantities. */
+const validProduct = (value: unknown): value is FractionRectangleProduct => {
+    if (!record(value) || value.linearUnit !== 'unit' || value.squareUnit !== 'square-unit' ||
+        !record(value.outerRectangle) || !rational(value.outerRectangle.length) ||
+        !rational(value.outerRectangle.width) || !rational(value.areaSquareUnits)) return false;
+    const {length, width} = value.outerRectangle;
+    return length.numerator % length.denominator !== 0 && width.numerator % width.denominator !== 0
+        && !equalRationals(length, width) && equalProduct(length, width, value.areaSquareUnits);
+};
+
+export const isValidFractionRectangleArea = (value: unknown): value is FractionRectangleAreaProblem =>
+    record(value) && value.kind === 'fraction-rectangle-area' && validProduct(value);
+
+export function isValidFractionRectangleLattice(value: unknown): value is FractionRectangleLatticeProductProblem {
+    if (!record(value) || value.kind !== 'fraction-rectangle-lattice-product' || !validProduct(value)) return false;
+    const lattice: unknown = (value as Record<string, unknown>).lattice;
+    if (!record(lattice) || !rational(lattice.step) || !positiveInteger(lattice.partitionDenominator)
+        || !positiveInteger(lattice.rows) || !positiveInteger(lattice.columns)) return false;
+    const {length, width} = value.outerRectangle;
+    const L = BigInt(lattice.partitionDenominator);
+    return lattice.step.numerator === 1 && BigInt(lattice.step.denominator) === L
+        && L === BigInt(length.denominator / gcd(length.denominator, width.denominator)) * BigInt(width.denominator)
+        && BigInt(lattice.columns) * BigInt(length.denominator) === BigInt(length.numerator) * L
+        && BigInt(lattice.rows) * BigInt(width.denominator) === BigInt(width.numerator) * L;
+}
+
+/** Validate every witness in the required square-tile equality chain. */
+export function isValidFractionRectangleTiling(value: unknown): value is FractionRectangleTilingProblem {
+    if (!record(value) || value.kind !== 'fraction-rectangle-tiling' ||
         value.linearUnit !== 'unit' || value.squareUnit !== 'square-unit' ||
         !record(value.outerRectangle) || !record(value.tileGrid) ||
         !rational(value.outerRectangle.length) || !rational(value.outerRectangle.width) ||
-        !rational(value.areaSquareUnits)) return false;
+        !rational(value.areaSquareUnits) || !record(value.tileProof)) return false;
 
     const {length, width} = value.outerRectangle;
     const area = value.areaSquareUnits;
@@ -78,7 +105,7 @@ export function isValidFractionRectangleArea(value: unknown): value is FractionR
             cell.row !== Math.floor(index / grid.columns) || cell.column !== index % grid.columns) return false;
     }
 
-    if (value.tileProof !== undefined) {
+    {
         const proof = value.tileProof;
         if (!record(proof) || proof.tileCount !== grid.tileCount ||
             !rational(proof.tileAreaSquareUnits) ||
@@ -101,6 +128,8 @@ export interface RectangleGridGeometry {
     tilePixels: number;
     gridRows: number;
     gridColumns: number;
+    rectangleRows: number;
+    rectangleColumns: number;
     plotX: number;
     plotY: number;
     viewWidth: number;
@@ -108,18 +137,23 @@ export interface RectangleGridGeometry {
 }
 
 /** One pixel scale applies to both directions, so a unit-fraction tile remains square. */
-export function rectangleGridGeometry(data: FractionRectangleAreaProblem,
+export function rectangleGridGeometry(data: FractionRectangleContent,
     blankConstruction: boolean): RectangleGridGeometry {
-    const {rows, columns, partitionDenominator} = data.tileGrid;
+    const grid = data.kind === 'fraction-rectangle-tiling' ? data.tileGrid
+        : data.kind === 'fraction-rectangle-lattice-product' ? data.lattice : null;
+    // Ratios here determine pixel geometry only; no new mathematical answer is derived.
+    const rows = grid ? grid.rows : data.outerRectangle.width.numerator / data.outerRectangle.width.denominator;
+    const columns = grid ? grid.columns : data.outerRectangle.length.numerator / data.outerRectangle.length.denominator;
+    const partitionDenominator = grid ? grid.partitionDenominator : 1;
     const margin = Math.min(partitionDenominator, 4);
     const gridRows = blankConstruction ? rows + margin : rows;
     const gridColumns = blankConstruction ? columns + margin : columns;
-    const tilePixels = Math.min(blankConstruction ? 29 : 34,
+    const tilePixels = Math.min(blankConstruction ? 29 : grid ? 34 : 170,
         320 / Math.max(gridRows, gridColumns));
     const plotX = 70;
     const plotY = 28;
     return {
-        tilePixels, gridRows, gridColumns, plotX, plotY,
+        tilePixels, gridRows, gridColumns, rectangleRows: rows, rectangleColumns: columns, plotX, plotY,
         viewWidth: plotX + gridColumns * tilePixels + 38,
         viewHeight: plotY + gridRows * tilePixels + 82
     };

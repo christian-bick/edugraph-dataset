@@ -1,79 +1,58 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
-import {setSeed} from '../../../lib/random.ts';
-import {FractionRectangleAreaGenerator} from '../../../generators/fraction/fraction-rectangle-area/generator.ts';
+import {fractionRectangleCandidates, rectangleAreaProblem, rectangleLatticeProblem, rectangleTilingProblem} from '../../../generators/fraction/rectangle-area-domain.ts';
 import {formatRectangleRational} from './fraction-rectangle-area-helpers.ts';
 import {FractionRectangleAreaBody} from './fraction-rectangle-area-view.tsx';
-import type {FractionRectangleTask} from './fraction-rectangle-area-view.tsx';
-import {spec as tilingSpec} from './fractions-area-tiling-understanding/spec.ts';
-import {spec as areaSpec} from './fractions-rectangle-area/spec.ts';
-import {Scope} from 'edugraph-ts';
+const visible = (markup: string) => markup.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
+const builders = [
+    ['area-execution', rectangleAreaProblem], ['product-construction', rectangleLatticeProblem],
+    ['tiling-understanding', rectangleTilingProblem]
+] as const;
 
-const generator = new FractionRectangleAreaGenerator();
-const profiles = ['fraction-side-product', 'square-tile-proof'] as const;
-const tasks: FractionRectangleTask[] = ['tiling-understanding', 'area-execution', 'product-construction'];
-const visible = (markup: string): string => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-
-describe('fraction rectangle task projections', () => {
-    it.each(profiles)('%s renders all three fixed tasks in Q and S', areaJustification => {
-        setSeed(`fraction-rectangle-render-${areaJustification}`);
-        const data = generator.generate({areaJustification}).data;
-        const area = formatRectangleRational(data.areaSquareUnits);
-        for (const task of tasks) {
+describe('rectangle relation-specific task projections', () => {
+    it.each(builders)('%s preserves each required witness and hides the answer only in Question mode', (task,builder) => {
+        // Every native candidate is checked, including single row/column and unreduced products.
+        for (const candidate of fractionRectangleCandidates) {
+            const data = builder(candidate), total = formatRectangleRational(data.areaSquareUnits);
             const question = renderToStaticMarkup(<FractionRectangleAreaBody data={data} task={task} isSolutionView={false} />);
             const solution = renderToStaticMarkup(<FractionRectangleAreaBody data={data} task={task} isSolutionView />);
             expect(visible(question)).toContain(formatRectangleRational(data.outerRectangle.length));
             expect(visible(question)).toContain(formatRectangleRational(data.outerRectangle.width));
             expect(visible(question)).not.toContain('Side product:');
             expect(visible(question)).not.toContain('Tile count:');
-            expect(visible(solution)).toContain(`${area} square units`);
-            if (task !== 'product-construction') {
-                expect((task === 'tiling-understanding' ? tilingSpec : areaSpec).generalLabels).toContain(Scope.AreaModel);
-                const {length, width} = data.outerRectangle;
-                const sideRatio = length.numerator * width.denominator / (length.denominator * width.numerator);
-                for (const markup of [question, solution]) {
-                    const outer = markup.match(/<rect data-outer-rectangle="true"[^>]* width="([^"]+)" height="([^"]+)"/);
-                    expect(outer).not.toBeNull();
-                    expect(Number(outer![1]) / Number(outer![2])).toBeCloseTo(sideRatio, 12);
-                    if (task === 'tiling-understanding') {
-                        const tiles = [...markup.matchAll(/<rect data-square-tile="true"[^>]* width="([^"]+)" height="([^"]+)"/g)];
-                        expect(tiles).toHaveLength(data.tileGrid.tileCount);
-                        for (const tile of tiles) expect(Number(tile[1])).toBe(Number(tile[2]));
-                        expect(visible(markup)).toContain(`area ${formatRectangleRational(data.tileGrid.squareTile.areaSquareUnits)} square unit`);
-                    }
-                }
-                expect(visible(solution)).toContain(`${formatRectangleRational(length)} × ${formatRectangleRational(width)}`);
-            }
-            if (task === 'tiling-understanding') {
-                expect(question).toContain('data-square-tile="true"');
-                expect(question).toContain('data-outer-rectangle="true"');
-                expect(visible(question)).toContain(`area ${formatRectangleRational(data.tileGrid.squareTile.areaSquareUnits)} square unit`);
-                expect(visible(question)).toContain('Explain why counting');
-                expect(visible(solution)).toContain(`${data.tileGrid.tileCount} ×`);
-                expect(visible(solution)).toContain('without gaps or overlaps');
-            } else if (task === 'area-execution') {
-                expect(question).toContain('data-outer-rectangle="true"');
-                expect(question).not.toContain('data-square-tile="true"');
-                expect(visible(question)).toContain('Area = ______ square units');
-                expect(visible(solution)).toContain('Length × width =');
-                expect(visible(solution)).not.toContain('Tile count:');
-            } else {
+            expect(visible(solution)).toContain(`${total} square units`);
+            if (data.kind==='fraction-rectangle-lattice-product') {
                 expect(question).toContain('data-blank-lattice="true"');
                 expect(question).not.toContain('data-outer-rectangle="true"');
-                expect(question).not.toContain('data-square-tile="true"');
-                expect(visible(question)).toContain('Product: ____________________');
+                expect(visible(question)).toContain(`Each lattice step is ${formatRectangleRational(data.lattice.step)} unit.`);
                 expect(solution).toContain('data-outer-rectangle="true"');
                 expect(visible(solution)).toContain('Completed rectangle and product');
+            } else {
+                for (const markup of [question,solution]) {
+                    const outer=markup.match(/<rect data-outer-rectangle="true"[^>]* width="([^"]+)" height="([^"]+)"/)!;
+                    expect(outer).not.toBeNull();
+                    const {length,width}=data.outerRectangle;
+                    expect(Number(outer[1])/Number(outer[2])).toBeCloseTo(length.numerator*width.denominator/(length.denominator*width.numerator),12);
+                }
+            }
+            if (data.kind==='fraction-rectangle-tiling') {
+                const tiles=[...question.matchAll(/<rect data-square-tile="true"[^>]* width="([^"]+)" height="([^"]+)"/g)];
+                expect(tiles).toHaveLength(data.tileGrid.tileCount);
+                for(const tile of tiles)expect(Number(tile[1])).toBe(Number(tile[2]));
+                expect(visible(question)).toContain(`area ${formatRectangleRational(data.tileGrid.squareTile.areaSquareUnits)} square unit`);
+                expect(visible(solution)).toContain(`One row: ${data.tileGrid.columns} ×`);
+                expect(visible(solution)).toContain(formatRectangleRational(data.tileProof.oneRowAreaSquareUnits));
+                expect(visible(solution)).toContain(`${data.tileGrid.tileCount} ×`);
+                expect(visible(solution)).toContain('without gaps or overlaps');
+            } else {
+                expect(question).not.toContain('data-square-tile="true"');
+                expect(visible(solution)).not.toContain('Tile count:');
+                expect(visible(solution)).toContain('Length × width =');
             }
         }
     });
-
-    it('draws exactly the supplied square cells and a separate outer border for tiling', () => {
-        setSeed('fraction-rectangle-cell-count');
-        const data = generator.generate({areaJustification: 'square-tile-proof'}).data;
-        const markup = renderToStaticMarkup(<FractionRectangleAreaBody data={data}
-            task="tiling-understanding" isSolutionView={false} />);
-        expect(markup.match(/data-square-tile="true"/g)?.length).toBe(data.tileGrid.tileCount);
-        expect(markup.match(/data-outer-rectangle="true"/g)?.length).toBe(1);
+    it('never fabricates a tiling proof from a product payload', () => {
+        const data = rectangleAreaProblem(fractionRectangleCandidates[0]!);
+        expect(() => renderToStaticMarkup(<FractionRectangleAreaBody data={data} task="tiling-understanding" isSolutionView />)).toThrow(/complete mathematical proof/);
     });
 });

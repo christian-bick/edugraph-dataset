@@ -1,10 +1,10 @@
-import type {FractionRectangleAreaProblem} from '../../../types/problems.ts';
+import type {FractionRectangleContent} from '../../../types/problems.ts';
 import {formatRectangleRational, rectangleGridGeometry} from './fraction-rectangle-area-helpers.ts';
 
 export type FractionRectangleTask = 'tiling-understanding' | 'area-execution' | 'product-construction';
 
 interface Props {
-    data: FractionRectangleAreaProblem;
+    data: FractionRectangleContent;
     task: FractionRectangleTask;
     isSolutionView: boolean;
 }
@@ -15,7 +15,8 @@ function RectangleDiagram({data, task, isSolutionView}: Props) {
     const geometry = rectangleGridGeometry(data, constructing);
     const {tilePixels: p, gridRows, gridColumns, plotX, plotY, viewWidth, viewHeight} = geometry;
     const originY = plotY + gridRows * p;
-    const {rows, columns, cells} = data.tileGrid;
+    const {rectangleRows: rows, rectangleColumns: columns} = geometry;
+    const cells = data.kind === 'fraction-rectangle-tiling' ? data.tileGrid.cells : [];
     const showTiles = task === 'tiling-understanding';
     const showRectangle = !blank;
     const gridLines = constructing
@@ -61,14 +62,14 @@ function RectangleDiagram({data, task, isSolutionView}: Props) {
         <text x="25" y={plotY + gridRows * p / 2} textAnchor="middle"
             transform={`rotate(-90 25 ${plotY + gridRows * p / 2})`}
             className="fill-slate-700 text-[15px] font-bold">width ↑</text>
-        {blank && <text x={plotX + gridColumns * p / 2} y={originY + 64}
+        {constructing && data.kind === 'fraction-rectangle-lattice-product' && <text x={plotX + gridColumns * p / 2} y={originY + 64}
             textAnchor="middle" className="fill-slate-600 text-[13px]">
-            Each lattice step is {formatRectangleRational(data.tileGrid.squareTile.side)} unit.
+            Each lattice step is {formatRectangleRational(data.lattice.step)} unit.
         </text>}
     </svg>;
 }
 
-function SideFacts({data, task}: {data: FractionRectangleAreaProblem; task: FractionRectangleTask}) {
+function SideFacts({data, task}: {data: FractionRectangleContent; task: FractionRectangleTask}) {
     return <div className="flex flex-wrap justify-center gap-3 text-[17px] font-semibold text-slate-800">
         <span className="rounded-lg border border-violet-200 bg-violet-50 px-4 py-2">
             Length: {formatRectangleRational(data.outerRectangle.length)} units
@@ -76,16 +77,15 @@ function SideFacts({data, task}: {data: FractionRectangleAreaProblem; task: Frac
         <span className="rounded-lg border border-violet-200 bg-violet-50 px-4 py-2">
             Width: {formatRectangleRational(data.outerRectangle.width)} units
         </span>
-        {task === 'tiling-understanding' && <span className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-2">
+        {task === 'tiling-understanding' && data.kind === 'fraction-rectangle-tiling' && <span className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-2">
             Small square: side {formatRectangleRational(data.tileGrid.squareTile.side)} unit;
             {' '}area {formatRectangleRational(data.tileGrid.squareTile.areaSquareUnits)} square unit
         </span>}
     </div>;
 }
 
-function SolutionProof({data, task}: {data: FractionRectangleAreaProblem; task: FractionRectangleTask}) {
-    const {tileGrid: grid, tileProof: proof, outerRectangle: outer} = data;
-    const tileArea = formatRectangleRational(grid.squareTile.areaSquareUnits);
+function SolutionProof({data, task}: {data: FractionRectangleContent; task: FractionRectangleTask}) {
+    const {outerRectangle: outer} = data;
     const total = formatRectangleRational(data.areaSquareUnits);
     const length = formatRectangleRational(outer.length);
     const width = formatRectangleRational(outer.width);
@@ -95,12 +95,15 @@ function SolutionProof({data, task}: {data: FractionRectangleAreaProblem; task: 
             <div>Length × width = {length} × {width} = <strong>{total} square units</strong>.</div>
         </div>;
     }
+    if (data.kind !== 'fraction-rectangle-tiling') throw new Error('Tiling requires its complete mathematical proof.');
+    const {tileGrid: grid, tileProof: proof} = data;
+    const tileArea = formatRectangleRational(grid.squareTile.areaSquareUnits);
     return <div className="space-y-1 rounded-xl border-2 border-emerald-300 bg-emerald-50 px-5 py-3 text-[16px] leading-relaxed text-emerald-950">
         <div className="font-bold">Why the two areas agree</div>
         <div>Each blue-grid square has side {formatRectangleRational(grid.squareTile.side)} unit and area {tileArea} square unit.</div>
         <div>{grid.columns} {grid.columns === 1 ? 'column' : 'columns'} × {grid.rows} {grid.rows === 1 ? 'row' : 'rows'} = {grid.tileCount} square tiles.</div>
-        {proof && <div>One row: {grid.columns} × {tileArea} = {formatRectangleRational(proof.oneRowAreaSquareUnits)} square units;
-            {' '}{grid.rows} rows give {formatRectangleRational(proof.countedAreaSquareUnits)} square units.</div>}
+        <div>One row: {grid.columns} × {tileArea} = {formatRectangleRational(proof.oneRowAreaSquareUnits)} square units;
+            {' '}{grid.rows} rows give {formatRectangleRational(proof.countedAreaSquareUnits)} square units.</div>
         <div className="font-semibold">Tile count: {grid.tileCount} × {tileArea} = {formatRectangleRational(grid.tiledAreaSquareUnits)} square units.</div>
         <div className="font-bold">Side product: {length} × {width} = {total} square units.</div>
         <div>The small square tiles cover the whole purple rectangle without gaps or overlaps, so both ways give the same area.</div>

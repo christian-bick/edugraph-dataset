@@ -3368,35 +3368,8 @@ export type FractionRectangleTileCell = Readonly<{
     column: number;
 }>;
 
-/**
- * Ability-neutral fractional rectangle and exact square-tile lattice. The
- * outer rectangle starts at (0, 0), has two unequal positive, nonintegral
- * rational side lengths in one linear unit, and is distinct from each square
- * tile. Every rational has positive safe-integer components. Its area is the
- * exact side product in square units, with no floating-point approximation.
- *
- * Let the original length and width be a/b and c/d. The grid denominator L
- * is lcm(b, d); its square tile has side 1/L linear unit and area 1/L² square
- * unit. Columns = aL/b, rows = cL/d, tileCount = rows × columns, and
- * tiledAreaSquareUnits = tileCount/L² = areaSquareUnits = ac/bd. Cells list
- * every (row, column) in row-major order, each exactly once, with
- * 0 <= row < rows and 0 <= column < columns. Their closed boundaries may
- * meet, but their interiors do not overlap; together they cover the outer
- * rectangle without gaps. Rows and columns differ because the outer sides
- * are unequal. L, rows, columns, and tileCount are bounded for a legible
- * square-cell rendering; the generator keeps tileCount <= 100.
- *
- * `tileProof`, when present, adds the explicit row-area and counted-tile
- * equality chain for the selected tiling proof profile. Its tileCount and
- * tileArea repeat the grid's exact factors, oneRowArea is columns/L²,
- * countedArea is tileCount × tileArea = rows × oneRowArea, and
- * sideProductArea is (a/b) × (c/d); both areas equal areaSquareUnits exactly.
- * The common lattice and tile-sum value remain present when it is absent,
- * so every consuming view can render every producer member. No prompt,
- * unknown, requested reasoning, or layout choice appears in this payload.
- */
-export type FractionRectangleAreaProblem = Readonly<{
-    kind: 'fraction-rectangle-area';
+/** Common exact side product; rational forms are deliberately not reduced. */
+export type FractionRectangleProduct = Readonly<{
     linearUnit: 'unit';
     squareUnit: 'square-unit';
     outerRectangle: Readonly<{
@@ -3404,6 +3377,30 @@ export type FractionRectangleAreaProblem = Readonly<{
         width: FractionRectangleAreaRational;
     }>;
     areaSquareUnits: FractionRectangleAreaRational;
+}>;
+
+/** The sides and their product, without an unassessed tile or lattice proof. */
+export type FractionRectangleAreaProblem = FractionRectangleProduct & Readonly<{
+    kind: 'fraction-rectangle-area';
+}>;
+
+/** A side product measured on an exact fractional lattice of step 1/lcm(b,d). */
+export type FractionRectangleLatticeProductProblem = FractionRectangleProduct & Readonly<{
+    kind: 'fraction-rectangle-lattice-product';
+    lattice: Readonly<{
+        step: FractionRectangleAreaRational;
+        partitionDenominator: number;
+        rows: number;
+        columns: number;
+    }>;
+}>;
+
+/**
+ * A complete square-tile equality proof. Every required tile/count/row quantity
+ * is canonical mathematical evidence, independently of the view's learner action.
+ */
+export type FractionRectangleTilingProblem = FractionRectangleProduct & Readonly<{
+    kind: 'fraction-rectangle-tiling';
     tileGrid: Readonly<{
         partitionDenominator: number;
         squareTile: Readonly<{
@@ -3416,7 +3413,7 @@ export type FractionRectangleAreaProblem = Readonly<{
         cells: readonly FractionRectangleTileCell[];
         tiledAreaSquareUnits: FractionRectangleAreaRational;
     }>;
-    tileProof?: Readonly<{
+    tileProof: Readonly<{
         tileCount: number;
         tileAreaSquareUnits: FractionRectangleAreaRational;
         oneRowAreaSquareUnits: FractionRectangleAreaRational;
@@ -3424,6 +3421,9 @@ export type FractionRectangleAreaProblem = Readonly<{
         sideProductAreaSquareUnits: FractionRectangleAreaRational;
     }>;
 }>;
+
+export type FractionRectangleContent = FractionRectangleAreaProblem
+    | FractionRectangleLatticeProductProblem | FractionRectangleTilingProblem;
 
 /** Exact positive rational; the original fraction form is retained. */
 export type FractionScaleRational = Readonly<{
@@ -5812,9 +5812,9 @@ export interface ViewTypeMap {
     'fractions-product-partition-interpretation': FractionProductProblem;
     'fractions-product-story-creation': FractionProductRelationProblem;
     'fractions-product-word-problem': FractionProductRelationProblem;
-    'fractions-area-tiling-understanding': FractionRectangleAreaProblem;
+    'fractions-area-tiling-understanding': FractionRectangleTilingProblem;
     'fractions-rectangle-area': FractionRectangleAreaProblem;
-    'fractions-area-product-construction': FractionRectangleAreaProblem;
+    'fractions-area-product-construction': FractionRectangleLatticeProductProblem;
     'fractions-scaling-comparison': FractionScaleRelationProblem;
     'fractions-scaling-explanation': FractionScaleComparisonProblem;
     'fractions-interpretation-model': FractionArithmeticProblem;

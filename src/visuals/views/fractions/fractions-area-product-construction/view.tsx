@@ -2,7 +2,7 @@ import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
-import {isValidFractionRectangleArea} from '../fraction-rectangle-area-helpers.ts';
+import {isValidFractionRectangleLattice} from '../fraction-rectangle-area-helpers.ts';
 import {FractionRectangleAreaBody} from '../fraction-rectangle-area-view.tsx';
 import {FractionsAreaProductConstructionViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
@@ -14,10 +14,10 @@ export const FractionsAreaProductConstructionCore = ({payload}: {
 }) => {
     const {data} = payload.problem;
     validateProblemData(VIEW_ID, data, [
-        'kind', 'linearUnit', 'squareUnit', 'outerRectangle', 'areaSquareUnits', 'tileGrid'
+        'kind', 'linearUnit', 'squareUnit', 'outerRectangle', 'areaSquareUnits', 'lattice'
     ]);
-    if (!isValidFractionRectangleArea(data)) {
-        throw new ViewValidationError(VIEW_ID, 'Fractional sides, square tiling, and exact areas must agree.');
+    if (!isValidFractionRectangleLattice(data)) {
+        throw new ViewValidationError(VIEW_ID, 'Fractional sides, lattice step and exact area must agree.');
     }
     return <FractionRectangleAreaBody data={data} task="product-construction" isSolutionView={payload.isSolutionView} />;
 };

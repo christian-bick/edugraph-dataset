@@ -1,63 +1,48 @@
 import {describe, expect, it} from 'vitest';
-import {setSeed} from '../../../lib/random.ts';
-import {FractionRectangleAreaGenerator} from '../../../generators/fraction/fraction-rectangle-area/generator.ts';
-import type {FractionRectangleAreaProblem} from '../../../types/problems.ts';
-import {isValidFractionRectangleArea, rectangleGridGeometry} from './fraction-rectangle-area-helpers.ts';
+import {fractionRectangleCandidates, rectangleAreaProblem, rectangleLatticeProblem, rectangleTilingProblem} from '../../../generators/fraction/rectangle-area-domain.ts';
+import {formatRectangleRational, isValidFractionRectangleArea, isValidFractionRectangleLattice,
+    isValidFractionRectangleTiling, rectangleGridGeometry} from './fraction-rectangle-area-helpers.ts';
+const c=fractionRectangleCandidates[17]!;
 
-const generator = new FractionRectangleAreaGenerator();
-const sample = (areaJustification: 'fraction-side-product' | 'square-tile-proof', seed: number) => {
-    setSeed(`fraction-rectangle-view-${areaJustification}-${seed}`);
-    return generator.generate({areaJustification}).data;
-};
-
-describe('fraction rectangle view contract', () => {
-    it('accepts both exact producer profiles across seeds', () => {
-        for (const profile of ['fraction-side-product', 'square-tile-proof'] as const) {
-            for (let seed = 0; seed < 40; seed++) {
-                const data = sample(profile, seed);
-                expect(isValidFractionRectangleArea(data)).toBe(true);
-                expect(data.tileProof !== undefined).toBe(profile === 'square-tile-proof');
-                expect(data.tileGrid.rows * data.tileGrid.columns).toBe(data.tileGrid.cells.length);
-            }
+describe('rectangle narrow view contracts', () => {
+    it('accepts every member only of its declared producer family', () => {
+        for(const candidate of fractionRectangleCandidates) {
+            const values=[rectangleAreaProblem(candidate),rectangleLatticeProblem(candidate),rectangleTilingProblem(candidate)];
+            const validators=[isValidFractionRectangleArea,isValidFractionRectangleLattice,isValidFractionRectangleTiling];
+            validators.forEach((validate,i)=>values.forEach((value,j)=>expect(validate(value)).toBe(i===j)));
         }
     });
-
-    it('rejects a rebased square instead of the canonical unit-fraction tile', () => {
-        const data = sample('square-tile-proof', 0);
-        const tile = data.tileGrid.squareTile;
-        expect(isValidFractionRectangleArea({...data, tileGrid: {...data.tileGrid,
-            squareTile: {...tile, side: {numerator: 2, denominator: tile.side.denominator * 2}}
-        }})).toBe(false);
-        expect(isValidFractionRectangleArea({...data, tileGrid: {...data.tileGrid,
-            squareTile: {...tile, areaSquareUnits: {numerator: 2,
-                denominator: tile.areaSquareUnits.denominator * 2}}
-        }})).toBe(false);
+    it('rejects invalid products and incomplete or rebased lattices', () => {
+        const product=rectangleAreaProblem(c),lattice=rectangleLatticeProblem(c);
+        expect(isValidFractionRectangleArea(null)).toBe(false);
+        expect(isValidFractionRectangleArea({...product,areaSquareUnits:{numerator:11,denominator:1}})).toBe(false);
+        expect(isValidFractionRectangleArea({...product,outerRectangle:{length:c.length,width:c.length}})).toBe(false);
+        expect(isValidFractionRectangleArea({...product,outerRectangle:{length:{numerator:1,denominator:0},width:c.width}})).toBe(false);
+        expect(isValidFractionRectangleLattice({...lattice,lattice:{...lattice.lattice,step:{numerator:2,denominator:2*c.partitionDenominator}}})).toBe(false);
+        expect(isValidFractionRectangleLattice({...lattice,lattice:{...lattice.lattice,rows:c.rows+1}})).toBe(false);
+        expect(isValidFractionRectangleLattice({...lattice,lattice:null})).toBe(false);
+        expect(isValidFractionRectangleLattice({...lattice,lattice:{...lattice.lattice,columns:0}})).toBe(false);
+        expect(isValidFractionRectangleLattice({...lattice,areaSquareUnits:{numerator:1,denominator:1}})).toBe(false);
     });
-
-    it('rejects missing, duplicated, or displaced cells and false exact equations', () => {
-        const data = sample('square-tile-proof', 1);
-        expect(isValidFractionRectangleArea({...data, tileGrid: {...data.tileGrid,
-            cells: data.tileGrid.cells.slice(1)}})).toBe(false);
-        expect(isValidFractionRectangleArea({...data, tileGrid: {...data.tileGrid,
-            cells: [{row: 0, column: 0}, ...data.tileGrid.cells.slice(0, -1)]}})).toBe(false);
-        expect(isValidFractionRectangleArea({...data, tileGrid: {...data.tileGrid,
-            partitionDenominator: data.tileGrid.partitionDenominator + 1}})).toBe(false);
-        expect(isValidFractionRectangleArea({...data, areaSquareUnits: {numerator: 11, denominator: 1}})).toBe(false);
-        expect(isValidFractionRectangleArea({...data, tileProof: {...data.tileProof!,
-            countedAreaSquareUnits: {numerator: 11, denominator: 1}}})).toBe(false);
-        expect(isValidFractionRectangleArea({...data, tileProof: {...data.tileProof!,
-            tileCount: data.tileGrid.tileCount + 1}})).toBe(false);
+    it('requires all exact tile/count/row evidence and rejects false equalities', () => {
+        const data=rectangleTilingProblem(c),grid=data.tileGrid,proof=data.tileProof;
+        expect(isValidFractionRectangleTiling({...data,tileProof:undefined})).toBe(false);
+        expect(isValidFractionRectangleTiling({...data,tileGrid:{...grid,cells:grid.cells.slice(1)}})).toBe(false);
+        expect(isValidFractionRectangleTiling({...data,tileGrid:{...grid,cells:[{row:0,column:0},...grid.cells.slice(0,-1)]}})).toBe(false);
+        expect(isValidFractionRectangleTiling({...data,tileGrid:{...grid,partitionDenominator:grid.partitionDenominator+1}})).toBe(false);
+        expect(isValidFractionRectangleTiling({...data,tileGrid:{...grid,squareTile:{...grid.squareTile,side:{numerator:2,denominator:2*c.partitionDenominator}}}})).toBe(false);
+        expect(isValidFractionRectangleTiling({...data,tileGrid:{...grid,squareTile:{...grid.squareTile,areaSquareUnits:{numerator:2,denominator:2*c.partitionDenominator**2}}}})).toBe(false);
+        expect(isValidFractionRectangleTiling({...data,tileProof:{...proof,countedAreaSquareUnits:{numerator:11,denominator:1}}})).toBe(false);
+        expect(isValidFractionRectangleTiling({...data,tileProof:{...proof,tileCount:grid.tileCount+1}})).toBe(false);
+        expect(isValidFractionRectangleTiling({...data,tileProof:{...proof,oneRowAreaSquareUnits:{numerator:11,denominator:1}}})).toBe(false);
+        expect(isValidFractionRectangleTiling({...data,tileGrid:{...grid,tileCount:0}})).toBe(false);
     });
-
-    it('keeps equal horizontal and vertical pixels per tile, including blank construction', () => {
-        const data: FractionRectangleAreaProblem = sample('fraction-side-product', 4);
-        for (const blank of [false, true]) {
-            const geometry = rectangleGridGeometry(data, blank);
-            const horizontal = (geometry.viewWidth - geometry.plotX - 38) / geometry.gridColumns;
-            const vertical = (geometry.viewHeight - geometry.plotY - 82) / geometry.gridRows;
-            expect(horizontal).toBeCloseTo(geometry.tilePixels);
-            expect(vertical).toBeCloseTo(geometry.tilePixels);
-            expect(horizontal).toBeCloseTo(vertical);
+    it('uses the same physical pixel scale in each direction without adding assessed numbers', () => {
+        for(const data of [rectangleAreaProblem(c),rectangleLatticeProblem(c),rectangleTilingProblem(c)]) {
+            const g=rectangleGridGeometry(data,data.kind==='fraction-rectangle-lattice-product');
+            expect((g.viewWidth-g.plotX-38)/g.gridColumns).toBeCloseTo(g.tilePixels);
+            expect((g.viewHeight-g.plotY-82)/g.gridRows).toBeCloseTo(g.tilePixels);
         }
+        expect(formatRectangleRational({numerator:3,denominator:1})).toBe('3');
     });
 });

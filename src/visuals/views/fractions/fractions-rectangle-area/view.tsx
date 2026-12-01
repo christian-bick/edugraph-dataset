@@ -14,10 +14,10 @@ export const FractionsRectangleAreaCore = ({payload}: {
 }) => {
     const {data} = payload.problem;
     validateProblemData(VIEW_ID, data, [
-        'kind', 'linearUnit', 'squareUnit', 'outerRectangle', 'areaSquareUnits', 'tileGrid'
+        'kind', 'linearUnit', 'squareUnit', 'outerRectangle', 'areaSquareUnits'
     ]);
     if (!isValidFractionRectangleArea(data)) {
-        throw new ViewValidationError(VIEW_ID, 'Fractional sides, square tiling, and exact areas must agree.');
+        throw new ViewValidationError(VIEW_ID, 'Fractional sides and their exact area product must agree.');
     }
     return <FractionRectangleAreaBody data={data} task="area-execution" isSolutionView={payload.isSolutionView} />;
 };
