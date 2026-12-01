@@ -1,4 +1,4 @@
-import {Ability, Scope} from 'edugraph-ts';
+import {Ability, Area, Scope} from 'edugraph-ts';
 import {ConfigFromSchema} from '../../../../types/schema.ts';
 import {ViewSpec} from '../../../../types/view-spec.ts';
 
@@ -11,7 +11,13 @@ export const spec: ViewSpec = {
         Scope.ArabicNumerals,
         Scope.Base10,
         Scope.NumbersWithZero
-    ]
+    ],
+    compatibility: [{
+        id: 'equal-share-formalization-multiplication',
+        dependencies: [Scope.EqualShares, Area.Multiplication].map(label => ({scope: 'generator' as const, label})),
+        predicate: labels => !labels.has('generator', Scope.EqualShares)
+            || labels.has('generator', Area.Multiplication)
+    }]
 };
 
 export const NumbersFractionLineFormalizationViewSchema = {} as const;

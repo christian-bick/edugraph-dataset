@@ -4,6 +4,7 @@ import {extractConfig, findSchemaFallbackContractIssues, generateWithLabels} fro
 import {getRandomState, setSeed} from '../../../lib/random.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
+import {createLabelDependencyEvaluator} from '../../../lib/label-dependencies.ts';
 import {FractionEquivalenceGenerator} from './generator.ts';
 import {FractionEquivalenceGeneratorSchema as schema, spec} from './spec.ts';
 
@@ -16,8 +17,15 @@ describe('proper-fraction capability', () => {
                 const requested = [...areas, rangeLabel];
                 setSeed(19); const direct = extractConfig(schema, requested), state = getRandomState();
                 expect(direct.config).toEqual({usesMultiplication, usesProportionalScaling, range: createCanonicalNumericRange(upper)});
+                expect(direct.resolvedLabels.includes(Scope.TwoOperands)).toBe(usesMultiplication);
+                const assessment = createLabelDependencyEvaluator().evaluate([
+                    ...spec.generalLabels, ...direct.resolvedLabels, Scope.NumbersWithoutZero
+                ]).assessments.find(item => item.facet === 'operandCount');
+                expect(assessment?.status).toBe(usesMultiplication ? 'satisfied' : undefined);
                 setSeed(19);
-                const planned = resolveSchemaChoices(schema, requested, {usesMultiplication: usesMultiplication ? [Area.Multiplication] : [],
+                const planned = resolveSchemaChoices(schema, requested, {usesMultiplication: [
+                    ...(usesMultiplication ? [Area.Multiplication] : []),
+                    ...(usesMultiplication ? [Scope.TwoOperands] : [])],
                     usesProportionalScaling: usesProportionalScaling ? [Area.ProportionalScaling] : [], range: [rangeLabel]});
                 expect(planned.config).toEqual(direct.config);
                 expect(new Set(planned.resolvedLabels)).toEqual(new Set(direct.resolvedLabels));
@@ -46,6 +54,7 @@ describe('proper-fraction capability', () => {
             expect(result.data.task).toBe('relate-equivalent-fractions');
             expect(result.labels.includes(Area.Multiplication)).toBe(labels.includes(Area.Multiplication));
             expect(result.labels.includes(Area.ProportionalScaling)).toBe(labels.includes(Area.ProportionalScaling));
+            expect(result.labels.includes(Scope.TwoOperands)).toBe(labels.includes(Area.Multiplication));
             expect(result.labels).not.toContain(Ability.ConceptClassification);
             expect(result.data.unitMultiplier).toEqual({
                 numerator: result.data.scaleFactor,

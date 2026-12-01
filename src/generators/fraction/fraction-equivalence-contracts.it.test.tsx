@@ -190,8 +190,11 @@ describe('proper-fraction equivalence range and projection contracts', () => {
             const selected: GeneratorMatchInfo = {...original, labels: generalLabels, generalLabels, schema: {},
                 spec: {...original.spec, generalLabels}};
             const partialTarget = {...target, labels: [Area.FractionEquivalence, ...(id === unitScaling ? [Area.ProportionalScaling] : [])]};
+            // Calculation views can select the multiplication profile above, but a
+            // producer frozen without that witness cannot satisfy their scaffold.
             expect(matchTarget(partialTarget, selected, view).matched)
-                .toBe(accepted && (id !== unitScaling || config.usesProportionalScaling));
+                .toBe((classificationIds.includes(id) ? claims.length === 0 : config.usesMultiplication)
+                    && (id !== unitScaling || config.usesProportionalScaling));
             // Flags describe supported mathematical evidence, never a different payload family.
             for (const upper of [5, 10]) {
                 randomModule.setSeed(42);
