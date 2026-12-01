@@ -73,8 +73,8 @@ export const MeasureConversionProblemsCore = ({payload}: CoreProps) => {
             </div>
             {isSolutionView ? (
                 <div className="mt-5 rounded-xl border-2 border-emerald-500 bg-emerald-50 px-5 py-4 text-center">
-                    <div className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">Answer</div>
-                    <div className="mt-1 text-[1.7rem] font-extrabold text-emerald-950">{presentation.answer}</div>
+                    <div className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">Total in {presentation.targetUnitPlural}</div>
+                    <div className="mt-1 break-words font-mono text-[1.7rem] font-extrabold leading-snug text-emerald-950">{presentation.totalEquation}</div>
                 </div>
             ) : (
                 <div className="mt-5 rounded-xl border-2 border-dashed border-slate-300 px-5 py-4 text-center text-[1.5rem] font-extrabold text-slate-400">

@@ -5,6 +5,7 @@ import type {MeasurementConversionStoryProblem} from '../../../../types/problems
 import {formatUnitEquivalence, getMeasurementUnitPresentation} from '../../../helpers/measurement-conversion.ts';
 import {formatConversionMeasurement} from '../measure-conversion-helpers.ts';
 import {pairs, storyFor} from './fixtures.ts';
+import {buildMeasurementConversionStoryPresentation} from './helpers.ts';
 
 let MeasureConversionProblemsCore: typeof import('./view.tsx').MeasureConversionProblemsCore;
 beforeAll(async () => {
@@ -48,6 +49,10 @@ describe('two-step conversion story projection', () => {
                 expect(solution).toContain(answer);
                 expect(solution).toContain(sourceSide === 'larger' ? ' × ' : ' ÷ ');
                 expect(solution).toContain(' + ');
+                const presentation = buildMeasurementConversionStoryPresentation(data);
+                expect(solution).toContain(`Total in ${getMeasurementUnitPresentation(targetUnit).plural}`);
+                expect(solution).toContain(presentation.totalEquation);
+                expect(question).not.toContain(presentation.totalEquation);
             }
         }
     });

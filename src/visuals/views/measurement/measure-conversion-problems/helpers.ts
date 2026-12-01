@@ -47,6 +47,7 @@ export type MeasurementConversionStoryPresentation = {
     factorEquation: string;
     convertedEquality: string;
     additionEquation: string;
+    totalEquation: string;
     answer: string;
 };
 
@@ -112,13 +113,15 @@ export const buildMeasurementConversionStoryPresentation = (
     const converted = formatConversionMeasurement(convertedHundredths, targetUnit);
     const answer = formatConversionMeasurement(totalTargetHundredths, targetUnit);
     const targetUnitPlural = getMeasurementUnitPresentation(targetUnit).plural;
+    const scalingExpression = `${formatConversionHundredths(sourceHundredths)} ${sourceSide === 'larger' ? '×' : '÷'} ${formatConversionHundredths(pair.factor * 100)}`;
 
     return {
         ...storyForPair(pair, source, additional, targetUnitPlural),
         targetUnitPlural,
-        factorEquation: `${formatConversionHundredths(sourceHundredths)} ${sourceSide === 'larger' ? '×' : '÷'} ${formatConversionHundredths(pair.factor * 100)} = ${formatConversionHundredths(convertedHundredths)}`,
+        factorEquation: `${scalingExpression} = ${formatConversionHundredths(convertedHundredths)}`,
         convertedEquality: `${source} = ${converted}`,
         additionEquation: `${converted} + ${additional} = ${answer}`,
+        totalEquation: `${scalingExpression} + ${formatConversionHundredths(additionalTargetHundredths)} = ${formatConversionHundredths(totalTargetHundredths)}`,
         answer
     };
 };
