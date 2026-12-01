@@ -25,6 +25,7 @@ withLabelChoices(resolveUnitScale, {
 
 import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
 import {measurementDataProfiles} from './profiles.ts';
+import {measurementOperationRelationScopes} from '../measurement-operation-relations.ts';
 
 const profileLabels = [...new Set(measurementDataProfiles.flatMap(entry => entry.labels))];
 const originalKinds = [Scope.IntegerNumbers, Scope.FractionNumbers, Scope.HalfFractions,
@@ -32,6 +33,8 @@ const originalKinds = [Scope.IntegerNumbers, Scope.FractionNumbers, Scope.HalfFr
 const kindNames = ['integer', 'fraction', 'half', 'quarter', 'eighth'] as const;
 const profileResolver = selectWeightedLabelSetMap(measurementDataProfiles.map(entry =>
     [entry.labels, entry.profile, entry.mass] as const), {restrictions: [
+        // Recording observations assesses no arithmetic operand relation.
+        ...measurementOperationRelationScopes.map(label => ({whenAll: [label], alternatives: []})),
         ...originalKinds.map((label, index) => ({whenAll: [label], alternatives: measurementDataProfiles
             .filter(entry => entry.profile.kind === kindNames[index]).map(entry => entry.labels)})),
         {whenAll: [Scope.SingleFrameOfReference], alternatives: measurementDataProfiles
