@@ -8,7 +8,7 @@ import {primaryWidthLabels, primaryWidthChoices, primaryWidthFromLabels,
 import {resolveResultZero} from './zero-result.ts';
 import {coefficientLabels, resolveCoefficientPresence} from './coefficient-profile.ts';
 import {placeValueRangeLabels, placeValueRangeChoices, placeValueUpperBounds, resolvePlaceValueRange} from './range-profile.ts';
-import {originalOperandFlags, originalOperandLabels, resolveOriginalSingleDigit,
+import {originalOperandFlags, originalOperandLabels, originalOperandConstraintLabels, resolveOriginalSingleDigit,
     resolveOriginalTwoDigit, resolveOriginalMultipleOf10} from './operand-domain.ts';
 import {hasNativePairs, operandProfile} from './pair-domain.ts';
 
@@ -95,8 +95,8 @@ export const spec: GeneratorSpec<typeof PlaceValueArithmeticGeneratorSchema> = {
 export const PlaceValueArithmeticGeneratorSchema = {
     operation: [operationLabels, resolveOperation, operationChoices],
     requireRegrouping: [[Area.IntegerRegrouping], hasLabel(Area.IntegerRegrouping)],
-    requireSingleDigitSmallest: [originalOperandLabels, resolveOriginalSingleDigit],
-    requireTwoDigitLargest: [originalOperandLabels, resolveOriginalTwoDigit],
+    requireSingleDigitSmallest: [originalOperandConstraintLabels, resolveOriginalSingleDigit],
+    requireTwoDigitLargest: [originalOperandConstraintLabels, resolveOriginalTwoDigit],
     requireMultipleOf10: [[Scope.MultiplesOf10], resolveOriginalMultipleOf10],
     multipleOf10Presence: [[Scope.MultiplesOf10], resolveMultipleOf10Presence, [[], [Scope.MultiplesOf10]]],
     requireZero: [[Scope.NumbersWithZero], resolveResultZero],
