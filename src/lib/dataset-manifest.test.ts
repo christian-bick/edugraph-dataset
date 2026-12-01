@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as beakerIdentity from '../generators/statistics/measurement-line-plot-identity.ts';
+import {digestIdentity} from './content-identity.ts';
 import {mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
@@ -556,6 +558,60 @@ describe('updateDatasetManifest', () => {
 });
 
 describe('buildDatasetManifest', () => {
+    it('versions beaker multiset identity in pair and entry hashes without changing other families', () => {
+        const projectRoot = mkdtempSync(resolve(tmpdir(), 'edugraph-beaker-identity-'));
+        const write = (file: string, content: string) => {
+            const path = resolve(projectRoot, file);
+            mkdirSync(resolve(path, '..'), {recursive: true});
+            writeFileSync(path, content);
+        };
+        const models = [
+            {generatorId: 'beakers', viewId: 'beaker-view', problemType: 'MeasurementLinePlotFractionProblem'},
+            {generatorId: 'lengths', viewId: 'length-view', problemType: 'MeasurementDataProblem'}
+        ];
+        const generators = models.map(({generatorId, problemType}) => ({generatorId, problemType,
+            generalLabels: [Area.StatisticalVariable], labels: [Area.StatisticalVariable], schema: {},
+            spec: {generatorId, generalLabels: [Area.StatisticalVariable]},
+            module: {id: generatorId, relativePath: generatorId, absolutePath: resolve(projectRoot, 'src/generators', generatorId), category: null}}));
+        const views = models.map(({viewId, problemType}) => ({viewId, problemType,
+            generalLabels: [Ability.ProcedureExecution], supportedLabels: [Ability.ProcedureExecution], schema: {},
+            spec: {viewId, generalLabels: [Ability.ProcedureExecution]},
+            module: {id: viewId, relativePath: viewId, absolutePath: resolve(projectRoot, 'src/visuals/views', viewId), category: null}}));
+        const options = {projectRoot, datasetDir: resolve(projectRoot, 'out/dataset-ccss'), specName: 'ccss',
+            targets: [{id: 'target', labels: [Area.StatisticalVariable, Ability.ProcedureExecution]}],
+            generators, views, generatedSplits: ['train' as const], rendererEnvironment: 'canonical'};
+        try {
+            const dependency = 'https://example.test/ontology-v1.tgz';
+            write('package.json', JSON.stringify({dependencies: {'edugraph-ts': dependency}}));
+            write('package-lock.json', JSON.stringify({packages: {'node_modules/edugraph-ts': {
+                version: '1.0.0', resolved: dependency, integrity: 'sha512-v1'}}}));
+            for (const {generatorId, viewId} of models) {
+                write(`src/generators/${generatorId}/spec.ts`, 'export const spec = {};');
+                write(`src/generators/${generatorId}/generator.ts`, 'export const generator = {};');
+                write(`src/visuals/views/${viewId}/spec.ts`, 'export const spec = {};');
+                write(`src/visuals/views/${viewId}/view.tsx`, 'export const view = {};');
+            }
+            // Reconstruct the prior manifest policy, which had no family projection.
+            const policy = vi.spyOn(beakerIdentity, 'measurementLinePlotIdentityVersion').mockReturnValue(undefined);
+            let previous: DatasetManifestBuild;
+            try {previous = buildDatasetManifest(options);} finally {policy.mockRestore();}
+            const current = buildDatasetManifest(options);
+            const beakerPair = 'beakers#beaker-view', otherPair = 'lengths#length-view';
+            expect(current.entries[beakerPair].input_hash).not.toBe(previous.entries[beakerPair].input_hash);
+            expect(current.dependency_graph.nodes[`pair:${beakerPair}`].input_hash)
+                .not.toBe(previous.dependency_graph.nodes[`pair:${beakerPair}`].input_hash);
+            expect(current.entries[otherPair]).toEqual(previous.entries[otherPair]);
+            expect(current.dependency_graph.nodes[`pair:${otherPair}`]).toEqual(previous.dependency_graph.nodes[`pair:${otherPair}`]);
+            expect(current.dependency_graph.nodes[`pair:${otherPair}`].input_hash).toBe(digestIdentity({
+                pipeline: 'canonical-final-annotations-v1', renderer: 'canonical', pair: otherPair
+            }));
+            expect(current.dependency_graph.matching_index).toEqual(previous.dependency_graph.matching_index);
+            const delta = planDependencyDelta(previous.dependency_graph, current.dependency_graph);
+            expect(affectedDatasetPairKeys(delta, current, manifest({dependency_graph: previous.dependency_graph,
+                entries: previous.entries}))).toEqual([beakerPair]);
+        } finally {rmSync(projectRoot, {recursive: true, force: true});}
+    });
+
     it.each(['generator', 'view'] as const)('tracks %s inference source and output semantics without matching on outputs', role => {
         const projectRoot = mkdtempSync(resolve(tmpdir(), 'edugraph-inference-identity-'));
         const datasetDir = resolve(projectRoot, 'out/dataset-ccss');

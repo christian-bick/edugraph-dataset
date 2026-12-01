@@ -309,8 +309,8 @@ failure; these refinements are outside this graph.
 |---|---|---|
 | Target identity | Spec module, authored competency prefix, and exact normalized target label conjunction; the target id suffix hashes that label set | Names one requested competency permutation |
 | Sample identity | `(target.id, generatorId, viewId, split, mode, instanceIdx)` | Stable replay, seeding, filenames, and cache association |
-| Content identity | Order-independent fingerprint of `problem.data` | Detects the same canonical mathematical payload and prevents train/validation leakage |
-| Task identity | Order-independent fingerprint of `problem.data` plus resolved view config | Distinguishes what the selected view actually asks and governs task deduplication |
+| Content identity | Object-key-order-independent fingerprint of `problem.data`, with explicit [owning-family equivalence projections](../DOCS.md#sample-identity--determinism) | Detects the same canonical mathematical payload and prevents train/validation leakage |
+| Task identity | The same mathematical identity projection plus object-key-order-independent resolved view config | Distinguishes what the selected view actually asks and governs task deduplication |
 
 These identities answer different questions. Equal target labels do not imply equal generated
 content, and equal content does not imply the same task. Question and solution have distinct sample

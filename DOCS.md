@@ -193,12 +193,23 @@ Within one spec dataset, every sample has a **structural identity**: the tuple `
 *   **Generation seed**: `computeSampleSeed(sampleKey, attempt)`. The `attempt` counter is a retry salt — when a generator returns `null` or produces a duplicate task (or validation-leaking content), the pipeline retries with the next attempt, which deterministically yields a different draw. The *winning* attempt is recorded in metadata and the VQA cache, so any sample can be replayed in isolation.
 *   **Render seed**: passed to the browser as `payload.seed`. The orchestrator resolves view config once under the admitted selection and records the resulting PRNG continuation. `withConfig` restores that continuation and consumes the prepared config.
 *   **Filenames**: `computeSampleFilename(identity)` — stable and unique by construction, so filenames never shift when unrelated samples change.
-*   **Content fingerprint**: `computeContentFingerprint(problem.data)` — an order-independent identity for the mathematical payload, used to prevent train/validation leakage.
-*   **Task fingerprint**: `computeTaskFingerprint(problem.data, resolvedViewConfig)` — an order-independent identity for what the selected view actually asks. It governs same-split reuse and target associations, so equal generator data with different view parameters remains distinct. The browser consumes exactly that prepared configuration. A retained sample can represent another target only when its actual selection is admitted by that target's plan; deduplication does not merge capabilities from different draws.
+*   **Content fingerprint**: `computeContentFingerprint(problem.data)` — an identity independent of object-key order for the mathematical payload, used to prevent train/validation leakage. Arrays retain their order unless the owning payload contract explicitly defines an equivalence projection. `MeasurementLinePlotFractionProblem` treats its five indistinguishable beaker observations as a multiset: identity sorts a copy of `observationNumerators`, retaining multiplicities, denominator and the complete arithmetic relation. Native payload order, shuffling and entropy consumption remain unchanged.
+*   **Task fingerprint**: `computeTaskFingerprint(problem.data, resolvedViewConfig)` — the same mathematical identity projection plus object-key-order-independent resolved configuration for what the selected view actually asks. It governs same-split reuse and target associations, so equal generator data with different view parameters remains distinct. The browser consumes exactly that prepared configuration. A retained sample can represent another target only when its actual selection is admitted by that target's plan; deduplication does not merge capabilities from different draws.
 *   **Image byte audit**: `src/lib/dataset-image-audit.ts` groups SHA-256 digests of actual PNG files across every generator, view, mode, and split. This catches payloads with different task fingerprints that nevertheless render identically. Conflicting normalized label sets, conflicting question/solution flags, and train/validation overlap are errors; redundant copies with identical annotations within one split are warnings. It reports the hash, paths, and annotations without deleting images or merging labels. Strict dataset audit verifies stored image digests and sizes in the same file-read pass; union merge audits the materialized public rows and files before reporting success.
 *   **Val split membership**: `isValTuple(target.id, generatorId, viewId, ratio)` — a pure function of the matched tuple, so val membership survives unrelated reorderings. Allocation is per tuple, not per target: targets differ by an order of magnitude in how many tuples they match, so target-level allocation produced a split far below the requested ratio and left most views with no validation samples at all.
 
 The consequence: a code change only invalidates the samples whose identity inputs it actually touches. Sample identity remains pipeline metadata and is not part of the generator payload.
+
+Family-specific identity projections carry an explicit version beside their owning implementation.
+`dataset-manifest.ts` incorporates that version into both the generation-pair node and pair-entry
+input hashes for the declared problem type; unrelated families retain their existing hash inputs.
+After changing identity semantics, increment that family's identity version and regenerate with
+`--rebuild-graph` so authoritative graph construction detects the changed pair. A graph rebuild
+alone cannot detect unversioned changes to shared fingerprint machinery. Use
+`npm run generate:dataset -- --spec=ccss --rebuild-graph` without generator/view filters:
+this reconstructs the full graph, while the scoped version invalidates only the affected family's
+execution pairs. Recheck deterministic replay, train/validation separation and the image-byte
+audit before accepting the replacement artifacts.
 
 Each screenshot starts from the nominal fixed-width viewport and zero scroll. When a view is
 taller than that viewport, capture grows only the viewport height to contain the complete card

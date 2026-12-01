@@ -1,3 +1,4 @@
+import {measurementLinePlotIdentityVersion} from '../generators/statistics/measurement-line-plot-identity.ts';
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
 import {basename, relative, resolve} from 'node:path';
@@ -766,6 +767,8 @@ export function buildDatasetManifest(options: {
         const view = viewById.get(viewId);
         if (!generator || !view) continue;
         const pairTargets = targetsByPair.get(key)!;
+        const identityPolicy = measurementLinePlotIdentityVersion(generator.problemType);
+        const pipelineVersion = identityPolicy ? `${GENERATION_PIPELINE_VERSION}:${identityPolicy}` : GENERATION_PIPELINE_VERSION;
         const pairNodeId = nodeId('pair', key);
         const pairMatchNodeIds = radixSortUtf8(pairTargets
             .map(target => matchNodeByTargetAndPair.get(`${target.id}\u0000${key}`))
@@ -774,7 +777,7 @@ export function buildDatasetManifest(options: {
             id: pairNodeId,
             kind: 'generation-pair',
             input_hash: digestIdentity({
-                pipeline: GENERATION_PIPELINE_VERSION,
+                pipeline: pipelineVersion,
                 renderer: rendererEnvironment,
                 pair: key
             }),
@@ -814,7 +817,7 @@ export function buildDatasetManifest(options: {
             view: viewId,
             renderer_environment: rendererEnvironment,
             input_hash: hash(JSON.stringify({
-                pipeline: GENERATION_PIPELINE_VERSION,
+                pipeline: pipelineVersion,
                 renderer: rendererEnvironment,
                 generator: generatorHashes.get(generatorId),
                 view: viewHashes.get(viewId),
