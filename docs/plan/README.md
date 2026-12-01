@@ -15,7 +15,8 @@ These items are not newly scheduled by the archive move.
   checks, algebra coverage exemptions and final annotation projection. The
   [scoped migration checkpoint](optional-label-lenses.md#scoped-artifact-migration--2026-12-01) verifies
   270 annotation changes with all 4,884 images and mathematical tasks unchanged, passing VQA/cache
-  coverage and local exports. The [quantity-contract review](optional-lens-quantity-contract-review.md)
+  coverage and local exports. The subsequent six-image table-heading repair preserves all labels
+  and mathematics and passes the same artifact gates. The [quantity-contract review](optional-lens-quantity-contract-review.md)
   records the 59 measurement repairs and the pending geometry scope/profile decision; complete
   semantic annotation of every active lens is not yet established.
 

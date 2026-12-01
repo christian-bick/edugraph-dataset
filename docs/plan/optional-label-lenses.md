@@ -4,9 +4,10 @@ Decision date: 2026-11-30; implementation checkpoint: 2026-12-01. The graph reco
 formal-companion coverage boundary are complete. Shared optional-lens enforcement and final
 annotation projection and 59 measurement-label repairs are implemented and pushed. Canonical
 regeneration, replay, source/stored annotation checks, exact passing VQA cache coverage and local
-union/index verification pass for generation `f2082559…`. The
-[scoped migration checkpoint](#scoped-artifact-migration--2026-12-01) records the evidence and
-limitations. Broader domain quantity-contract repairs
+union/index verification pass for the annotation migration `f2082559…` and the subsequent
+six-image table-header repair `bc452675…`. The
+[scoped migration checkpoint](#scoped-artifact-migration--2026-12-01) and
+[header repair](#measurement-table-header-repair--2026-12-01) record the evidence and limitations. Broader domain quantity-contract repairs
 remain subject to the scope decision below. The
 [Area-entry decisions](area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01)
 record the implemented coverage entries and profile repairs. The initial two VQA failures prompted
@@ -393,8 +394,8 @@ under the existing passing policy (previously 68 images/72 judgments). Three ref
 retain uncertain judgments: `ThreeOperands`, `DataTable` and `SingleDigitLargestOperand`.
 Only the `DataTable` judgment changed from defendable to uncertain. Review confirmed a
 pre-existing rendering defect: the measurement table has no column headings, although the
-ontology requires them. This affects six train images across three targets and is being repaired
-in a separate rendering slice. The `SingleDigitLargestOperand` concern is not supported by its
+ontology requires them. This affects six train images across three targets; the separate
+[rendering repair below](#measurement-table-header-repair--2026-12-01) resolves it. The `SingleDigitLargestOperand` concern is not supported by its
 example: in `2 × 1.3`, the largest operand is `2`. The conversion task retains a task-versus-step
 interpretation uncertainty. VQA is evidence about supplied labels, not a proof of semantic
 completeness.
@@ -412,6 +413,43 @@ Evidence is under `temp/optional-lens-consolidation/`: `before.json`,
 `final-public-export-audit.json`, `vqa-cache-preflight.json`, `vqa-report.md`,
 `final-cache-audit.log`, and `final-vqa-cache-audit.json`.
 The committed record preserves the conclusions; temporary reports are local verification evidence.
+
+## Measurement-table header repair — 2026-12-01
+
+The uncertainty review exposed a concrete pre-existing mismatch with `DataTable`: the owning
+view arranged measurements in columns but did not identify those columns with headings.
+Commit `57129900` adds **Object | Ruler | Length (unit)** and updates the view checklist.
+Question mode still leaves the measurement fields unresolved; Solution mode records exact values.
+No mathematical generator, configuration, target, annotation or activation rule changes.
+
+Canonical affected generation
+`bc452675d03bfe114ae72db3b92894a71f0d435207cd2f909cb4484ad534e485`
+replaces exactly six train images across three targets. All 4,884 operational rows and the entire
+matching/plan index remain equal to `f2082559…`; the other 4,878 images remain byte-identical.
+Six replays preserve configurations, math, task fingerprints, receipts and both random-state
+continuations. One shard changes and 528 are reused. The smaller generation manifest reflects
+execution bookkeeping and pruning five unchanged checklist source nodes with no dependents;
+no executable or validation node is removed.
+
+Typechecking and all nine existing measurement-rendering tests pass. The full production
+`npm run check -- --spec=ccss` gate passes again, retaining the same 17 range advisories and
+held-out coverage limitations. Visual inspection confirms readable unit headings in centimeter
+and fractional-inch Question and Solution examples. No new full-suite run was needed for this
+small rendering change; the preceding full-suite result is recorded in the migration checkpoint.
+
+All six refreshed VQA decisions pass at LOW, with `DataTable` defendable and no uncertain labels.
+Exactly six obsolete cache identities are replaced; all 4,876 reused records remain unchanged.
+The strict cache audit covers all 4,884 rows with 4,882 unique keys and no failing, missing, stale,
+malformed or duplicate entries. The remaining **66 images / 70 uncertain judgments** retain the
+existing passing policy and are outside the repaired six. Local union/index verification passes
+again with 1,547 label sets and 4,922 references; its `57129900` index revision is a local source
+verification marker, not a published dataset revision.
+
+Evidence is under `temp/measurement-table-headings/`: `before.json`,
+`after-generation-comparison.json`, `after-cache-comparison.json`, `vqa-report.md`,
+`production-check.log`, `cache-audit.log`, and `asset-index-validation.log`.
+The canonical generation log is `temp/measurement-table-headings-generation.log`.
+Broader quantity/profile decisions remain open.
 
 ## Classifier follow-up
 
