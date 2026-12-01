@@ -1,70 +1,88 @@
-import {Ability, Area, Scope} from 'edugraph-ts';
+import {Ability, Area, Scope} from 'edugraph-ts/generated';
 import {describe, expect, it} from 'vitest';
 import {planCompatibility} from '../../../lib/compatibility.ts';
 import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
+import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
+import {extractConfig, findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
+import {capabilitySatisfies} from '../../../lib/ontology.ts';
 import {setSeed} from '../../../lib/random.ts';
-import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
-import {extractConfig, generateWithLabels} from '../../../lib/utils.ts';
 import {CoordinatePointsGenerator} from './generator.ts';
 import {CoordinatePointsGeneratorSchema, spec} from './spec.ts';
+import {coordinateQuantityProfiles} from './quantity-profiles.ts';
 
-const numberKinds = [[Scope.IntegerNumbers, Scope.RationalNumbers], [Scope.FractionNumbers], [Scope.DecimalNumbers]];
+const common = [Area.OrderedCoordinatePair, Scope.CartesianCoordinateSystem];
+function plan(labels: readonly string[], viewLabels: readonly string[]) {
+    return planCompatibility({identity: {targetId: 'coordinate-regression', generatorId: spec.generatorId, viewId: 'coordinate-regression-view'},
+        targetLabels: labels, generatorLabels: spec.generalLabels, viewLabels,
+        fields: normalizeSchemaChoices(CoordinatePointsGeneratorSchema, labels, 'generator'), generatorRules: spec.compatibility});
+}
 
-describe('coordinate point schema ownership and production resolution', () => {
-    it('owns ordered pairs alone and declares complete exact form/evidence bundles', () => {
+describe('coordinate point profile ownership and resolution', () => {
+    it('declares every exact finite mathematical profile with explicit native mass', () => {
         expect(spec.generalLabels).toEqual([Area.OrderedCoordinatePair]);
-        expect(CoordinatePointsGeneratorSchema.numberKind[2]).toEqual(numberKinds);
-        expect(CoordinatePointsGeneratorSchema.quadrantEvidence[2]).toEqual([[], [Area.Quadrants, Area.SignNotation]]);
-        expect(() => CoordinatePointsGeneratorSchema.numberKind[1]([Scope.IntegerNumbers, Scope.DecimalNumbers])).toThrow();
-        expect(() => CoordinatePointsGeneratorSchema.signDomain[1]([Scope.NumbersWithNegatives, Scope.NumbersWithoutNegatives])).toThrow();
-        expect(CoordinatePointsGeneratorSchema.quadrantEvidence[1]([])).toBe('ordinary');
+        expect(findSchemaFallbackContractIssues(CoordinatePointsGeneratorSchema)).toEqual([]);
+        expect(Object.keys(CoordinatePointsGeneratorSchema)).toEqual(['quantityProfile']);
+        for (const partition of coordinateQuantityProfiles) {
+            const resolved = resolveSchemaChoices(CoordinatePointsGeneratorSchema, partition.labels, {quantityProfile: partition.labels});
+            expect(resolved.config.quantityProfile).toEqual(partition.config);
+            expect(new Set(resolved.resolvedLabels)).toEqual(new Set(partition.labels));
+        }
     });
-
-    it.each(numberKinds)('resolves each exact admitted number-kind bundle %j without inventing capabilities', (...bundle) => {
-        const kind = bundle.includes(Scope.IntegerNumbers) ? 'integer' : bundle.includes(Scope.FractionNumbers) ? 'fraction' : 'decimal';
-        const labels = [...bundle, Scope.NumbersWithoutNegatives];
-        const resolved = extractConfig(CoordinatePointsGeneratorSchema, labels);
-        expect(resolved.config).toEqual({numberKind: kind, signDomain: 'nonnegative', quadrantEvidence: 'ordinary'});
-        expect(new Set(resolved.resolvedLabels)).toEqual(new Set(labels));
-        expect(generateWithLabels(new CoordinatePointsGenerator(), labels)!.data.points).toHaveLength(3);
-    });
-
-    it('resolves all real plotting/reading permutations and the broad rational quadrant target through authoritative plans', () => {
+    it('preserves all real plotting, reading and quadrant target admissions', () => {
         const cases = [
             ...[Scope.IntegerNumbers, Scope.FractionNumbers, Scope.DecimalNumbers].flatMap(kind =>
                 [Scope.NumbersWithoutNegatives, Scope.NumbersWithNegatives].flatMap(sign => [
-                    {labels: [Area.PointPlotting, Scope.CartesianCoordinateSystem, Ability.VisualArticulation, kind, sign],
+                    {labels: [...common, Area.PointPlotting, Ability.VisualArticulation, kind, sign],
                         viewLabels: [Area.PointPlotting, Scope.CartesianCoordinateSystem, Ability.VisualArticulation]},
-                    {labels: [Area.OrderedCoordinatePair, Scope.CartesianCoordinateSystem, Ability.VisualReception, kind, sign],
+                    {labels: [...common, Ability.VisualReception, kind, sign],
                         viewLabels: [Scope.CartesianCoordinateSystem, Ability.VisualReception]}
                 ])),
-            {labels: [Area.OrderedCoordinatePair, Area.Quadrants, Area.SignNotation, Scope.RationalNumbers, Scope.CartesianCoordinateSystem, Ability.Interpretation],
+            {labels: [...common, Area.Quadrants, Area.SignNotation, Scope.RationalNumbers, Ability.Interpretation],
                 viewLabels: [Scope.CartesianCoordinateSystem, Ability.Interpretation]}
         ];
         for (const {labels, viewLabels} of cases) {
-            const result = planCompatibility({identity: {targetId: 'coordinate-regression', generatorId: spec.generatorId, viewId: 'coordinate-regression-view'},
-                targetLabels: labels, generatorLabels: spec.generalLabels, viewLabels,
-                fields: normalizeSchemaChoices(CoordinatePointsGeneratorSchema, labels, 'generator'), generatorRules: spec.compatibility});
-            expect(result.supported).toBe(true);
-            if (!result.supported) throw new Error(result.reason);
+            const result = plan(labels, viewLabels); expect(result.supported).toBe(true);
+            if (!result.supported) throw Error(result.reason);
             for (let seed = 0; seed < 12; seed++) {
                 const draw = generatePlannedDraw({generator: new CoordinatePointsGenerator(), viewSchema: {}, plan: result.plan,
                     sampleKey: 'coordinate-regression#coordinate-points#coordinate-regression-view#train#question#inst:0', seed, attempt: 1});
-                expect(draw.stub!.data.kind).toBe('coordinate-points');
-                if (labels.includes(Area.Quadrants)) {
-                    expect(draw.labels).toContain(Area.Quadrants);
-                    expect(draw.labels).toContain(Scope.NumbersWithNegatives);
-                    expect(draw.stub!.data.points).toHaveLength(7);
-                }
+                const data = draw.stub!.data;
+                expect(data.kind).toBe('coordinate-points');
+                for (const label of labels) expect(draw.labels.some(value => capabilitySatisfies(value, label))).toBe(true);
+                if (labels.includes(Scope.IntegerNumbers)) expect(data.axes.x.stepNotation.kind).toBe('integer');
+                if (labels.includes(Scope.FractionNumbers)) expect(data.axes.x.stepNotation.kind).toBe('fraction');
+                if (labels.includes(Scope.DecimalNumbers)) expect(data.axes.x.stepNotation.kind).toBe('decimal');
+                expect(data.points).toHaveLength(labels.includes(Area.Quadrants) ? 7 : 3);
+            }
+        }
+        expect(plan([...common, Scope.NumbersWithoutNegatives, Area.Quadrants], []).supported).toBe(false);
+    });
+    it('preserves context mass despite different refinement counts and excludes fractional integer witnesses from integer-only targets', () => {
+        for (const numberKind of [Scope.IntegerNumbers, Scope.FractionNumbers, Scope.DecimalNumbers]) {
+            const labels = [...common, numberKind, Scope.NumbersWithNegatives];
+            const result = plan(labels, [Scope.CartesianCoordinateSystem]); expect(result.supported).toBe(true);
+            if (!result.supported) throw Error(result.reason);
+            const alternatives = result.plan.domains[0]!.alternatives;
+            expect(alternatives.reduce((sum, item) => sum + item.weight!, 0)).toBeCloseTo(1, 12);
+            if (numberKind === Scope.IntegerNumbers) for (const alternative of alternatives) {
+                expect(alternative.labels).not.toContain(Scope.FractionNumbers); expect(alternative.labels).not.toContain(Scope.DecimalNumbers);
             }
         }
     });
-
-    it('preserves seeded content independent of learner Ability', () => {
-        const labels = [...numberKinds[0]!, Scope.NumbersWithNegatives];
-        setSeed(61);
-        const first = generateWithLabels(new CoordinatePointsGenerator(), [...labels, Ability.VisualArticulation]);
-        setSeed(61);
-        expect(generateWithLabels(new CoordinatePointsGenerator(), [...labels, Ability.VisualReception])).toEqual(first);
+    it('applies the same explicit number domain and ordinary default in direct resolution', () => {
+        for (const [label, numberKind] of [[Scope.IntegerNumbers, 'integer'], [Scope.FractionNumbers, 'fraction'], [Scope.DecimalNumbers, 'decimal']] as const) {
+            for (let seed = 0; seed < 20; seed++) {
+                setSeed(seed);
+                expect(extractConfig(CoordinatePointsGeneratorSchema, [label, Scope.NumbersWithNegatives]).config.quantityProfile)
+                    .toMatchObject({numberKind, signDomain: 'signed', quadrantEvidence: 'ordinary'});
+            }
+        }
+        expect(() => extractConfig(CoordinatePointsGeneratorSchema, [Scope.IntegerNumbers, Scope.NumbersWithoutNegatives, Area.Quadrants])).toThrow();
+    });
+    it('keeps direct generation independent of learner Ability', () => {
+        const labels = [Scope.IntegerNumbers, Scope.RationalNumbers, Scope.NumbersWithNegatives];
+        setSeed(61); const first = generateWithLabels(new CoordinatePointsGenerator(), [...labels, Ability.VisualArticulation]);
+        setSeed(61); expect(generateWithLabels(new CoordinatePointsGenerator(), [...labels, Ability.VisualReception])).toEqual(first);
+        expect(extractConfig(CoordinatePointsGeneratorSchema, [...coordinateQuantityProfiles[0]!.labels]).config.quantityProfile).toBeDefined();
     });
 });

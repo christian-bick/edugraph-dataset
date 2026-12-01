@@ -27,7 +27,7 @@ afterAll(() => vi.unstubAllGlobals());
 
 const fixture = (relationProfile: Profile, seed = 27): RectangularPrismVolumeProblem => {
     setSeed(`${relationProfile}-${seed}`);
-    const data = new VolumeRectangularPrismGenerator().generate({relationProfile, numberDomain: 'integer'}).data;
+    const data = new VolumeRectangularPrismGenerator().generate({quantityProfile: {relationProfile, numberDomain: 'integer', profileId: 0}}).data;
     if (data.kind !== 'rectangular-prism-volume') throw new Error('Expected the integer fixture branch.');
     return data;
 };

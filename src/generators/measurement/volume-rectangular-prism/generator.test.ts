@@ -1,16 +1,9 @@
 import {describe, expect, it} from 'vitest';
+import {prismQuantityProfiles} from './quantity-profiles.ts';
 import {getRandomState, random, setSeed} from '../../../lib/random.ts';
 import {IntegerRectangularPrismVolumeProblem as RectangularPrismVolumeProblem, UnitCubeCell} from '../../../types/problems.ts';
 import {VolumeRectangularPrismGenerator} from './generator.ts';
 import {VolumeRectangularPrismGeneratorConfig} from './spec.ts';
-
-const profiles = [
-    'packing-equivalence',
-    'triple-product',
-    'associative-triple-product',
-    'edge-formula',
-    'base-area-formula'
-] as const;
 
 const expectedCells = (length: number, width: number, height: number): UnitCubeCell[] => {
     const cells: UnitCubeCell[] = [];
@@ -58,114 +51,67 @@ const expectExactPrism = (data: RectangularPrismVolumeProblem): void => {
 
 describe('VolumeRectangularPrismGenerator', () => {
     const generator = new VolumeRectangularPrismGenerator();
-
-    it.each(profiles)('builds exact geometry and %s witnesses across seeded cases', relationProfile => {
-        const shapes = new Set<string>();
-        for (let seed = 0; seed < 160; seed++) {
-            setSeed(`${relationProfile}-${seed}`);
-            const data = generator.generate({relationProfile, numberDomain: 'integer'}).data;
-            expectExactPrism(data);
-            const {length, width, height} = data.dimensions;
-            shapes.add(`${length}x${width}x${height}`);
-
-            if (relationProfile === 'packing-equivalence') {
-                expect(data.countedPackingEquivalence).toEqual({
-                    cubesPerLayer: length * width,
-                    layerCount: height,
-                    countedCubes: data.cubeCount,
-                    unitCubeVolumeCubicUnits: 1,
-                    countedVolumeCubicUnits: data.cubeCount * 1
-                });
-            } else expect(data).not.toHaveProperty('countedPackingEquivalence');
-
-            if (relationProfile === 'triple-product' || relationProfile === 'associative-triple-product') {
-                expect(data.modeledTripleProduct).toEqual({
-                    factors: [length, width, height],
-                    cubesPerLayer: length * width,
-                    layerCount: height,
-                    product: length * width * height
-                });
-            } else expect(data).not.toHaveProperty('modeledTripleProduct');
-
-            if (relationProfile === 'associative-triple-product') {
-                expect(length).not.toBe(height);
-                expect(data.associativeRegrouping).toEqual({
-                    widthHeightProduct: width * height,
-                    columnSlices: Array.from({length}, (_, index) => ({
-                        index,
-                        cells: data.occupiedCells.filter(cell => cell.column === index),
-                        cubeCount: width * height
-                    }))
-                });
-                expect((length * width) * height).toBe(length * (width * height));
-                expect(length * width).not.toBe(width * height);
-                expect(data.associativeRegrouping!.columnSlices.flatMap(slice => slice.cells))
-                    .toHaveLength(data.cubeCount);
-            } else expect(data).not.toHaveProperty('associativeRegrouping');
-
-            expect(data.measuredInput.kind).toBe(relationProfile === 'base-area-formula'
-                ? 'base-area-height' : 'three-edges');
-
-            setSeed(`${relationProfile}-${seed}`);
-            expect(generator.generate({relationProfile, numberDomain: 'integer'}).data).toEqual(data);
-        }
-        expect(shapes.size).toBeGreaterThanOrEqual(6);
-    });
-
-    it('rejects missing, malformed, and unsupported profiles before sampling', () => {
-        expect(() => generator.generate({})).toThrow();
-        expect(() => generator.generate(null as never)).toThrow();
-        for (const relationProfile of ['', 'cube', 'formula', true, 3]) {
-            expect(() => generator.generate({relationProfile, numberDomain: 'integer'} as VolumeRectangularPrismGeneratorConfig))
-                .toThrow('Expected a supported prism relation profile.');
-        }
-        for (const relationProfile of [null, undefined]) {
-            expect(() => generator.generate({relationProfile} as VolumeRectangularPrismGeneratorConfig))
-                .toThrow('Required field "relationProfile" is missing.');
+    it('preserves integer geometry across every relation and native dimension', () => {
+        for (const partition of prismQuantityProfiles.filter(p => p.config.numberDomain === 'integer')) {
+            const relationProfile = partition.config.relationProfile;
+            const shapes = new Set<string>();
+            for (let seed = 0; seed < 100; seed++) {
+                setSeed(relationProfile + '-' + seed);
+                const data = generator.generate({quantityProfile: {...partition.config, numberDomain: 'integer'}}).data;
+                expectExactPrism(data);
+                const {length, width, height} = data.dimensions;
+                shapes.add(JSON.stringify([length, width, height]));
+                expect(Boolean(data.countedPackingEquivalence)).toBe(relationProfile === 'packing-equivalence');
+                expect(Boolean(data.modeledTripleProduct)).toBe(['triple-product', 'associative-triple-product'].includes(relationProfile));
+                expect(Boolean(data.associativeRegrouping)).toBe(relationProfile === 'associative-triple-product');
+                if (data.associativeRegrouping) {
+                    expect(length).not.toBe(height);
+                    expect(data.associativeRegrouping.widthHeightProduct).toBe(width * height);
+                    expect(data.associativeRegrouping.columnSlices.flatMap(slice => slice.cells)).toHaveLength(data.cubeCount);
+                }
+                expect(data.measuredInput.kind).toBe(relationProfile === 'base-area-formula' ? 'base-area-height' : 'three-edges');
+                setSeed(relationProfile + '-' + seed);
+                expect(generator.generate({quantityProfile: partition.config}).data).toEqual(data);
+            }
+            expect(shapes.size).toBe(partition.candidates.length);
         }
     });
-
-    it.each(['packing-count', ...profiles] as const)('samples genuine fractional %s measurements with exact original-unit volumes', relationProfile => {
-        const denominators = new Set<number>();
-        for (let seed = 0; seed < 64; seed++) {
-            setSeed(`fractional-${relationProfile}-${seed}`);
-            const stub = generator.generate({relationProfile, numberDomain: 'fractional'}),data = stub.data;
-            const {columns: c, rows: r, layers: h} = data.packingBounds,n = data.partitionDenominator;
-            denominators.add(n);
-            const equal = (value: {numerator: number; denominator: number}, numerator: number, denominator: number) =>
-                expect(BigInt(value.numerator) * BigInt(denominator)).toBe(BigInt(numerator) * BigInt(value.denominator));
-            expect(Object.keys(stub)).toEqual(['data']);
-            equal(data.unitCubeEdgeLength,1,n);equal(data.unitCubeFaceAreaSquareUnits,1,n*n);equal(data.unitCubeVolumeCubicUnits,1,n*n*n);
-            equal(data.dimensions.length,c,n);equal(data.dimensions.width,r,n);equal(data.dimensions.height,h,n);
-            equal(data.baseAreaSquareUnits,c*r,n*n);equal(data.volumeCubicUnits,c*r*h,n*n*n);
-            expect(data.cubeCount).toBe(c*r*h);expect(data.cubesPerLayer).toBe(c*r);
-            expect(data.occupiedCells).toEqual(expectedCells(c,r,h));
-            expect(data.heightLayers.map(layer=>layer.cubeCount)).toEqual(Array.from({length:h},()=>c*r));
-            const input=data.measuredInput;
-            const givens=input.kind==='three-edges'?[input.lengthUnits,input.widthUnits,input.heightUnits]:[input.baseAreaSquareUnits,input.heightUnits];
-            expect(givens.some(value=>value.denominator!==1)).toBe(true);
-            expect(input.kind).toBe(relationProfile==='base-area-formula'?'base-area-height':'three-edges');
-            expect(data.countingTrace!==undefined).toBe(['packing-count','packing-equivalence'].includes(relationProfile));
-            expect(data.countedPackingEquivalence!==undefined).toBe(relationProfile==='packing-equivalence');
-            expect(data.modeledTripleProduct!==undefined).toBe(['triple-product','associative-triple-product'].includes(relationProfile));
-            expect(data.associativeRegrouping!==undefined).toBe(relationProfile==='associative-triple-product');
-            if(relationProfile==='associative-triple-product')expect(c).not.toBe(h);
-            for(const field of ['profile','relationProfile','numberDomain','task','prompt','answer'])expect(data).not.toHaveProperty(field);
-            const state=getRandomState(),next=random();
-            setSeed(`fractional-${relationProfile}-${seed}`);expect(generator.generate({relationProfile,numberDomain:'fractional'})).toEqual(stub);
-            expect(getRandomState()).toBe(state);expect(random()).toBe(next);
-        }
-        expect(denominators).toEqual(new Set([2,3,4]));
+    it.each(prismQuantityProfiles.filter(p => p.config.numberDomain === 'fractional'))(
+        'preserves exact fractional geometry and replay for $config.relationProfile partition $config.profileId', partition => {
+            const relationProfile = partition.config.relationProfile;
+            const seen = new Set<string>();
+            for (let seed = 0; seed < 80; seed++) {
+                setSeed('fraction-' + seed);
+                const config = {quantityProfile: {...partition.config, numberDomain: 'fractional' as const}};
+                const stub = generator.generate(config), data = stub.data;
+                const {columns: c, rows: r, layers: h} = data.packingBounds, n = data.partitionDenominator;
+                expect(partition.candidates).toContainEqual({length: c, width: r, height: h, partitionDenominator: n});
+                seen.add(JSON.stringify([c, r, h, n]));
+                const equal = (value: {numerator: number; denominator: number}, numerator: number, denominator: number) =>
+                    expect(BigInt(value.numerator) * BigInt(denominator)).toBe(BigInt(numerator) * BigInt(value.denominator));
+                equal(data.dimensions.length, c, n); equal(data.dimensions.width, r, n); equal(data.dimensions.height, h, n);
+                equal(data.baseAreaSquareUnits, c * r, n * n); equal(data.volumeCubicUnits, c * r * h, n ** 3);
+                equal(data.unitCubeEdgeLength, 1, n); equal(data.unitCubeFaceAreaSquareUnits, 1, n * n); equal(data.unitCubeVolumeCubicUnits, 1, n ** 3);
+                expect(data.occupiedCells).toEqual(expectedCells(c, r, h));
+                expect(data.cubeCount).toBe(c * r * h);
+                expect(data.countingTrace !== undefined).toBe(['packing-count', 'packing-equivalence'].includes(relationProfile));
+                expect(data.countedPackingEquivalence !== undefined).toBe(relationProfile === 'packing-equivalence');
+                expect(data.modeledTripleProduct !== undefined).toBe(['triple-product', 'associative-triple-product'].includes(relationProfile));
+                expect(data.associativeRegrouping !== undefined).toBe(relationProfile === 'associative-triple-product');
+                for (const field of ['profile', 'quantityProfile', 'numberDomain', 'relationProfile', 'labels', 'task', 'prompt', 'answer']) expect(data).not.toHaveProperty(field);
+                const state = getRandomState(), next = random(); setSeed('fraction-' + seed);
+                expect(generator.generate(config)).toEqual(stub); expect(getRandomState()).toBe(state); expect(random()).toBe(next);
+            }
+            expect(seen.size).toBe(partition.candidates.length);
     });
-
-    it('requires a real number domain and rejects unsupported integer bare counting before entropy',()=>{
-        for(const numberDomain of [undefined,null,'decimal',false,3]) {
-            setSeed(129);const state=getRandomState();
-            expect(()=>generator.generate({relationProfile:'edge-formula',numberDomain} as never)).toThrow();
+    it('rejects missing, invalid or impossible profiles before consuming entropy', () => {
+        for (const config of [null, undefined, {}, {quantityProfile: null}, {quantityProfile: false}, {quantityProfile: {}},
+            {quantityProfile: {numberDomain: 'integer', relationProfile: 'packing-count', profileId: 0}},
+            {quantityProfile: {...prismQuantityProfiles[0]!.config, profileId: -1}},
+            {quantityProfile: {...prismQuantityProfiles[0]!.config, numberDomain: 'decimal'}}]) {
+            setSeed(129); const state = getRandomState();
+            expect(() => generator.generate(config as VolumeRectangularPrismGeneratorConfig)).toThrow();
             expect(getRandomState()).toBe(state);
         }
-        setSeed(129);const state=getRandomState();
-        expect(()=>generator.generate({relationProfile:'packing-count',numberDomain:'integer'})).toThrow('fractional measurement domain');
-        expect(getRandomState()).toBe(state);
     });
 });

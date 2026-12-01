@@ -1,48 +1,13 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
+import {chooseWeightedIndex} from '../../../lib/weighted-choice.ts';
+import {findPrismQuantityProfile, type PrismQuantityProfile} from './quantity-profiles.ts';
 import {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import {FractionalRectangularPrismVolumeProblem, IntegerRectangularPrismVolumeProblem, RectangularPrismCellGroup, RectangularPrismVolumeProblem, UnitCubeCell} from '../../../types/problems.ts';
-import {buildFractionalRectangularPrismVolumeProblem, type FractionalPrismRelationProfile} from '../fractional-rectangular-prism-helpers.ts';
+import {buildFractionalRectangularPrismVolumeProblem} from '../fractional-rectangular-prism-helpers.ts';
 import {VolumeRectangularPrismGeneratorConfig, VolumeRectangularPrismGeneratorSchema} from './spec.ts';
 
 type Dimensions = IntegerRectangularPrismVolumeProblem['dimensions'];
-type RelationProfile = VolumeRectangularPrismGeneratorConfig['relationProfile'];
-
-const dimensions: readonly Dimensions[] = ([2, 3, 4] as const).flatMap(length =>
-    ([2, 3] as const).flatMap(width =>
-        ([2, 3] as const)
-            .filter(height => length !== width || width !== height)
-            .map(height => ({length, width, height}))));
-
-const profiles: readonly RelationProfile[] = [
-    'packing-count',
-    'packing-equivalence',
-    'triple-product',
-    'associative-triple-product',
-    'edge-formula',
-    'base-area-formula'
-];
-
-const fractionalPackings = ([2, 3, 4] as const).flatMap(partitionDenominator =>
-    dimensions.filter(({length, width, height}) => [length, width, height].some(value => value % partitionDenominator !== 0))
-        .map(({length, width, height}) => ({partitionDenominator, packingBounds: {columns: length, rows: width, layers: height}})));
-
-/** Counts select actual fractional physical measurements; no profile is copied into the model. */
-const sampleFractionalPrism = (relationProfile: FractionalPrismRelationProfile): FractionalRectangularPrismVolumeProblem => {
-    const options = fractionalPackings.filter(({packingBounds: {columns, rows, layers}, partitionDenominator: n}) =>
-        (relationProfile !== 'associative-triple-product' || columns !== layers)
-        && (relationProfile !== 'base-area-formula' || (columns * rows) % (n * n) !== 0 || layers % n !== 0));
-    const input = options[Math.floor(random() * options.length)]!;
-    return buildFractionalRectangularPrismVolumeProblem({...input, relationProfile});
-};
-
-const sampleDimensions = (profile: RelationProfile): Dimensions => {
-    const options = profile === 'associative-triple-product'
-        ? dimensions.filter(shape => shape.length !== shape.height)
-        : dimensions;
-    return options[Math.floor(random() * options.length)]!;
-};
-
 const buildCells = ({length, width, height}: Dimensions): UnitCubeCell[] => {
     const cells: UnitCubeCell[] = [];
     for (let layer = 0; layer < height; layer++) {
@@ -69,30 +34,29 @@ export class VolumeRectangularPrismGenerator implements ProblemGenerator<
     type: AbstractProblem['type'] = 'measurement';
     schema = VolumeRectangularPrismGeneratorSchema;
 
-    generate(config: VolumeRectangularPrismGeneratorConfig & {numberDomain: 'integer'}): ProblemStub<IntegerRectangularPrismVolumeProblem>;
-    generate(config: VolumeRectangularPrismGeneratorConfig & {numberDomain: 'fractional'}): ProblemStub<FractionalRectangularPrismVolumeProblem>;
+    generate(config: VolumeRectangularPrismGeneratorConfig & {quantityProfile: PrismQuantityProfile & {numberDomain: 'integer'}}): ProblemStub<IntegerRectangularPrismVolumeProblem>;
+    generate(config: VolumeRectangularPrismGeneratorConfig & {quantityProfile: PrismQuantityProfile & {numberDomain: 'fractional'}}): ProblemStub<FractionalRectangularPrismVolumeProblem>;
     generate(config: VolumeRectangularPrismGeneratorConfig): ProblemStub<RectangularPrismVolumeProblem>;
     generate(config: VolumeRectangularPrismGeneratorConfig): ProblemStub<RectangularPrismVolumeProblem> {
-        validateConfigFields('volume-rectangular-prism', config, ['relationProfile', 'numberDomain']);
-        if (!config.relationProfile || !profiles.includes(config.relationProfile)) {
-            throw new GeneratorValidationError('volume-rectangular-prism', 'Expected a supported prism relation profile.');
-        }
-        if (config.numberDomain !== 'integer' && config.numberDomain !== 'fractional') {
-            throw new GeneratorValidationError('volume-rectangular-prism', 'Expected an integer or fractional physical measurement domain.');
-        }
-        if (config.numberDomain === 'fractional') return {data: sampleFractionalPrism(config.relationProfile)};
-        if (config.relationProfile === 'packing-count') {
-            throw new GeneratorValidationError('volume-rectangular-prism', 'Bare cube counting is supported in the fractional measurement domain.');
-        }
-
-        const shape = sampleDimensions(config.relationProfile);
+        validateConfigFields('volume-rectangular-prism', config, ['quantityProfile']);
+        const selected = config.quantityProfile;
+        if (!selected || typeof selected !== 'object') throw new GeneratorValidationError('volume-rectangular-prism', 'A complete prism quantity profile is required.');
+        const partition = findPrismQuantityProfile(selected);
+        if (!partition) throw new GeneratorValidationError('volume-rectangular-prism', 'Unsupported prism quantity profile.');
+        const candidate = partition.candidates[chooseWeightedIndex(partition.candidates.map(() => 1), random)]!;
+        const relationProfile = selected.relationProfile;
+        if (selected.numberDomain === 'fractional') return {data: buildFractionalRectangularPrismVolumeProblem({
+            relationProfile, partitionDenominator: candidate.partitionDenominator,
+            packingBounds: {columns: candidate.length, rows: candidate.width, layers: candidate.height}
+        })};
+        const shape = {length: candidate.length, width: candidate.width, height: candidate.height};
         const {length, width, height} = shape;
         const baseAreaSquareUnits = length * width;
         const volumeCubicUnits = baseAreaSquareUnits * height;
         const occupiedCells = buildCells(shape);
         const heightLayers = groupCells(occupiedCells, height, 'layer');
-        const isTripleModel = config.relationProfile === 'triple-product'
-            || config.relationProfile === 'associative-triple-product';
+        const isTripleModel = relationProfile === 'triple-product'
+            || relationProfile === 'associative-triple-product';
 
         return {data: {
             kind: 'rectangular-prism-volume',
@@ -104,10 +68,10 @@ export class VolumeRectangularPrismGenerator implements ProblemGenerator<
             baseAreaSquareUnits,
             cubeCount: occupiedCells.length,
             volumeCubicUnits,
-            measuredInput: config.relationProfile === 'base-area-formula'
+            measuredInput: relationProfile === 'base-area-formula'
                 ? {kind: 'base-area-height', baseAreaSquareUnits, heightUnits: height}
                 : {kind: 'three-edges', lengthUnits: length, widthUnits: width, heightUnits: height},
-            ...(config.relationProfile === 'packing-equivalence'
+            ...(relationProfile === 'packing-equivalence'
                 ? {countedPackingEquivalence: {
                     cubesPerLayer: baseAreaSquareUnits,
                     layerCount: height,
@@ -124,7 +88,7 @@ export class VolumeRectangularPrismGenerator implements ProblemGenerator<
                     product: volumeCubicUnits
                 }}
                 : {}),
-            ...(config.relationProfile === 'associative-triple-product'
+            ...(relationProfile === 'associative-triple-product'
                 ? {associativeRegrouping: {
                     widthHeightProduct: width * height,
                     columnSlices: groupCells(occupiedCells, length, 'column')

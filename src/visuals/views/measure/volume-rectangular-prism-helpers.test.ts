@@ -13,7 +13,7 @@ const profiles = [
 
 const fixture = (relationProfile: typeof profiles[number], seed = 17): IntegerRectangularPrismVolumeProblem => {
     setSeed(`${relationProfile}-${seed}`);
-    const data = new VolumeRectangularPrismGenerator().generate({numberDomain: 'integer', relationProfile}).data;
+    const data = new VolumeRectangularPrismGenerator().generate({quantityProfile: {numberDomain: 'integer', relationProfile, profileId: 0}}).data;
     if (data.kind !== 'rectangular-prism-volume') throw Error('Expected the preserved integer producer branch.');
     return data;
 };

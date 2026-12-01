@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
-import {setSeed} from '../../../lib/random.ts';
+import {setSeed, getRandomState} from '../../../lib/random.ts';
+import {coordinateQuantityProfiles} from './quantity-profiles.ts';
 import type {CoordinatePointsProblem, RationalCoordinateAxes, SignedRational} from '../../../types/problems.ts';
 import {makeCoordinateAxis} from '../coordinate-helpers.ts';
 import {buildCoordinatePointsProblem, CoordinatePointsGenerator, type CoordinatePointParameters} from './generator.ts';
@@ -80,61 +81,32 @@ describe('exact located point builder', () => {
 });
 
 describe('configured coordinate domains', () => {
-    const domains = [['nonnegative', 'ordinary'], ['signed', 'ordinary'], ['signed', 'quadrant-complete']] as const;
-    it.each(['integer', 'fraction', 'decimal'] as const)('produces truthful %s forms in every admitted sign/evidence domain', numberKind => {
-        for (const [signDomain, quadrantEvidence] of domains) {
-            const tags = new Set<string>();
-            const steps = new Set<string>();
-            for (let seed = 0; seed < 150; seed++) {
+    it('satisfies every complete mathematical profile and remains deterministic', () => {
+        for (const partition of coordinateQuantityProfiles) {
+            for (const seed of [0, 3, 41]) {
+                const config = {quantityProfile: partition.config};
                 setSeed(seed);
-                const data = generator.generate({numberKind, signDomain, quadrantEvidence}).data;
-                assertExact(data);
-                expect(data.points).toHaveLength(quadrantEvidence === 'ordinary' ? 3 : 7);
-                expect(new Set(data.points.map(point => `${point.x.tickIndex},${point.y.tickIndex}`)).size).toBe(data.points.length);
-                for (const axis of [data.axes.x, data.axes.y]) {
-                    steps.add(`${axis.step.numerator}/${axis.step.denominator}`);
-                    expect(axis.tickNotations.every(notation => notation.kind === numberKind)).toBe(true);
-                    if (signDomain === 'nonnegative') {
-                        expect(axis.zeroIndex).toBe(0);
-                        expect(axis.ticks.every(value => value.numerator >= 0)).toBe(true);
-                    } else {
-                        expect(axis.minimum.numerator).toBeLessThan(0);
-                        expect(axis.maximum.numerator).toBeGreaterThan(0);
-                    }
-                }
-                if (signDomain === 'signed') expect(data.points.some(point => point.x.sign < 0 || point.y.sign < 0)).toBe(true);
-                if (numberKind !== 'integer') expect(data.points.some(point => point.x.value.denominator > 1 || point.y.value.denominator > 1)).toBe(true);
-                for (const point of data.points) tags.add(point.locationTag);
-                if (quadrantEvidence === 'quadrant-complete') expect(new Set(data.points.map(point => point.locationTag))).toEqual(
-                    new Set(['quadrant-I', 'quadrant-II', 'quadrant-III', 'quadrant-IV', 'x-axis', 'y-axis', 'origin']));
+                const first = generator.generate(config);
+                assertExact(first.data);
+                expect(first.data.points).toHaveLength(partition.config.quadrantEvidence === 'ordinary' ? 3 : 7);
+                const x = first.data.axes.x, y = first.data.axes.y;
+                expect(partition.candidates.some(candidate => candidate.x.radius * x.step.numerator * x.maximum.denominator === x.maximum.numerator * x.step.denominator
+                    && candidate.y.radius * y.step.numerator * y.maximum.denominator === y.maximum.numerator * y.step.denominator
+                    && candidate.x.numerator === x.step.numerator && candidate.x.denominator === x.step.denominator
+                    && candidate.y.numerator === y.step.numerator && candidate.y.denominator === y.step.denominator
+                    && JSON.stringify(candidate.positions) === JSON.stringify(first.data.points.map(point => [point.x.tickIndex, point.y.tickIndex])))).toBe(true);
+                setSeed(seed); expect(generator.generate(config)).toEqual(first);
             }
-            expect(steps.size).toBeGreaterThan(1);
-            expect(tags.has('origin')).toBe(true);
-            if (signDomain === 'signed') for (const tag of ['quadrant-I', 'quadrant-II', 'quadrant-III', 'quadrant-IV']) expect(tags.has(tag)).toBe(true);
         }
     });
-
-    it('replays exact canonical content and does not encode a learner question', () => {
-        setSeed(782);
-        const first = generator.generate({numberKind: 'decimal', signDomain: 'signed', quadrantEvidence: 'ordinary'});
-        setSeed(782);
-        expect(generator.generate({numberKind: 'decimal', signDomain: 'signed', quadrantEvidence: 'ordinary'})).toEqual(first);
-        expect(first.data).not.toHaveProperty('numberKind');
-        expect(first.data).not.toHaveProperty('unknown');
-    });
-
-    it.each([null, undefined, {}, {numberKind: 'integer'}, {numberKind: 'integer', signDomain: 'signed'},
-        {signDomain: 'signed', quadrantEvidence: 'ordinary'}, {numberKind: 'integer', quadrantEvidence: 'ordinary'}])('rejects missing required config %j', config => {
-        expect(() => generator.generate(config as unknown as CoordinatePointsGeneratorConfig)).toThrow(GeneratorValidationError);
-    });
-
-    it.each([{numberKind: 'rational', signDomain: 'signed', quadrantEvidence: 'ordinary'},
-        {numberKind: 'integer', signDomain: 'positive', quadrantEvidence: 'ordinary'},
-        {numberKind: 'integer', signDomain: 'signed', quadrantEvidence: false}])('rejects unsupported mathematical configuration %j', config => {
-        expect(() => generator.generate(config as unknown as CoordinatePointsGeneratorConfig)).toThrow('Unsupported');
-    });
-
-    it('defensively enforces the declared quadrant/signed dependency', () => {
-        expect(() => generator.generate({numberKind: 'integer', signDomain: 'nonnegative', quadrantEvidence: 'quadrant-complete'})).toThrow('requires the signed domain');
+    it('rejects missing and malformed profiles before entropy or mathematical sampling', () => {
+        for (const config of [null, undefined, {}, {quantityProfile: null}, {quantityProfile: 'ordinary'}, {quantityProfile: {}},
+            {quantityProfile: {numberKind: 'integer', signDomain: 'nonnegative', quadrantEvidence: 'quadrant-complete', profileId: 0}},
+            {quantityProfile: {...coordinateQuantityProfiles[0]!.config, profileId: -1}},
+            {quantityProfile: {...coordinateQuantityProfiles[0]!.config, profileId: 999}}]) {
+            setSeed(12); const state = getRandomState();
+            expect(() => generator.generate(config as unknown as CoordinatePointsGeneratorConfig)).toThrow(GeneratorValidationError);
+            expect(getRandomState()).toBe(state);
+        }
     });
 });

@@ -1,31 +1,25 @@
-import {Area, Scope} from 'edugraph-ts';
-import {selectExactLabelMap, selectExactLabelSetMap} from '../../../lib/resolvers.ts';
+import {Area, Scope} from 'edugraph-ts/generated';
+import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
-import {generatorLabelRule} from '../../compatibility-rules.ts';
+import {coordinateQuantityProfiles} from './quantity-profiles.ts';
 
-const numberKinds = [
-    [[Scope.IntegerNumbers, Scope.RationalNumbers], 'integer'],
-    [[Scope.FractionNumbers], 'fraction'],
-    [[Scope.DecimalNumbers], 'decimal']
-] as const;
-const quadrantEvidence = [[[], 'ordinary'], [[Area.Quadrants, Area.SignNotation], 'quadrant-complete']] as const;
+const mappings = coordinateQuantityProfiles.map(profile => [profile.labels, profile.config, profile.weight] as const);
+const resolveQuantityProfile = selectWeightedLabelSetMap(mappings, {restrictions: [{
+    // Integer-valued witnesses in fractional/decimal tasks do not widen integer-only requests.
+    whenAll: [Scope.IntegerNumbers], whenNone: [Scope.FractionNumbers, Scope.DecimalNumbers], relation: 'capability',
+    alternatives: coordinateQuantityProfiles.filter(profile => profile.config.numberKind === 'integer').map(profile => profile.labels)
+}, {
+    // Preserve the original empty quadrant-evidence default, independently of numeric refinements.
+    whenNone: [Area.Quadrants, Area.SignNotation],
+    alternatives: coordinateQuantityProfiles.filter(profile => profile.config.quadrantEvidence === 'ordinary').map(profile => profile.labels)
+}]});
 
 export const spec: GeneratorSpec = {
     generatorId: 'coordinate-points',
-    generalLabels: [Area.OrderedCoordinatePair],
-    compatibility: [generatorLabelRule('coordinate-quadrants-require-signed-domain', [Area.Quadrants, Scope.NumbersWithNegatives],
-        selected => !selected(Area.Quadrants) || selected(Scope.NumbersWithNegatives))]
+    generalLabels: [Area.OrderedCoordinatePair]
 };
-
 export const CoordinatePointsGeneratorSchema = {
-    numberKind: [[Scope.IntegerNumbers, Scope.RationalNumbers, Scope.FractionNumbers, Scope.DecimalNumbers],
-        selectExactLabelSetMap(numberKinds), numberKinds.map(([labels]) => labels)],
-    signDomain: [[Scope.NumbersWithoutNegatives, Scope.NumbersWithNegatives], selectExactLabelMap([
-        [Scope.NumbersWithoutNegatives, 'nonnegative'], [Scope.NumbersWithNegatives, 'signed']
-    ] as const)],
-    quadrantEvidence: [[Area.Quadrants, Area.SignNotation], selectExactLabelSetMap(quadrantEvidence),
-        quadrantEvidence.map(([labels]) => labels)]
+    quantityProfile: [[...new Set(mappings.flatMap(([labels]) => labels))], resolveQuantityProfile, mappings.map(([labels]) => labels)]
 } as const;
-
 export type CoordinatePointsGeneratorConfig = ConfigFromSchema<typeof CoordinatePointsGeneratorSchema>;
