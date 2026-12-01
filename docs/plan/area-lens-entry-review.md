@@ -1,10 +1,10 @@
 # Area-based entry rules for mandatory lens coverage
 
-Date: 2026-12-01. Status: **entry rules and profile repairs implemented; source audit passed; regenerated dataset acceptance pending**.
+Date: 2026-12-01. Status: **entry rules and profile repairs implemented; generation, offline checks and local union/asset validation passed; VQA, strict cached-dataset acceptance and cache churn pending**.
 Ontology: pinned `0.37.0`. This follows the [optional-lens decisions](optional-label-lenses.md)
 and the [accepted outer activation boundary](activation-domain-review.md#accepted-activation-rule-and-v0370-rollback).
 The user approved defining explicit Area entries before implementing optional-lens enforcement.
-This document records the approved entry rules and their original counterfactual audit. The graph now implements them; the figures below describe the pre-repair source snapshot, not current readiness.
+This document records the approved entry rules and their original counterfactual audit. The graph now implements them. The counterfactual and first source checkpoint remain historical; the final section records canonical regeneration and its remaining acceptance gates.
 
 ## Accepted entries
 
@@ -175,9 +175,9 @@ Count and width semantics are documented in [SPEC-G3](../spec-generator.md#spec-
 The broader optional-lens rollout remains separate: this work does not remove existing
 algebra prohibitions or claim semantic validation of every annotated lens in every domain.
 
-## Final source audit — 2026-12-01
+## Source checkpoint before canonical regeneration — 2026-12-01
 
-The repaired source has **4,963 selections: 4,461 eligible and 502 outside the activation gate**.
+At this checkpoint, the repaired source had **4,963 selections: 4,461 eligible and 502 outside the activation gate**.
 There are no strict missing facets, conflicts, row issues, incomplete tuples or pending/invalid
 inference selections. All 48 pattern selections resolve exhaustively from their configurations;
 the other 4,915 require no inference expansion. Six missing-range advisories remain: one approved
@@ -197,9 +197,9 @@ retention evidence in `fraction-route-proof.json`. Its audit JSON SHA-256 is
 `99f6c26af71c4a228b1476fd0033c1aef63e5fcd32515e0802ab3931f368a854`.
 The source guard confirmed the 1,704 audited files stayed unchanged throughout the run.
 
-### Final verification
+### Verification at the source checkpoint
 
-The complete suite passes: **1,087 files / 10,225 tests**. After a Windows process-start
+The complete suite passed: **1,087 files / 10,225 tests**. After a Windows process-start
 failure interrupted an unrestricted run, verification completed with
 `npx vitest run --coverage --maxWorkers=2`, followed by
 `npx vite-node src/scripts/check-generator-coverage.ts` (the two stages of
@@ -216,13 +216,95 @@ The repository-wide check passed its first six stages; its annotation stage stil
 538 strict findings in the historical dataset described below. That stored-artifact failure
 is separate from the passing repaired-source audit and is not waived by the test results.
 
-### Dataset adoption still required
+### Historical artifact baseline
 
-The local stored dataset is the October 30 ontology-0.33 snapshot, containing 2,918 rows
+The stored baseline for this checkpoint was the October 30 ontology-0.33 snapshot, containing 2,918 rows
 (generation `b73ff2111380a3f86594a79b9b6087a6f9e7d288a2459721b9b5985502916cb2`).
-Under the new policy, 486 of those historical rows produce 538 strict missing-facet findings.
-They are not generated from the repaired source. Images and cached VQA records have not been
-regenerated or relabeled in place. Regenerate affected content, review changed generation plans
-and sampling, then run replay, VQA, strict dataset/image validation and split/churn acceptance
-before claiming dataset readiness. The complete-when-present optional-lens rollout remains a
-subsequent implementation step.
+Under the new policy, 486 of those historical rows produced 538 strict missing-facet findings.
+They were not generated from the repaired source. This artifact baseline is distinct from the
+committed VQA cache at `f3ae9305`: that cache contains 4,868 unique passing keys across 184 files
+and has independent history. Artifact comparisons use the former; cache churn uses the latter.
+Neither baseline is evidence of acceptance for newly generated content.
+
+
+## Canonical regeneration checkpoint — 2026-12-01
+
+Canonical generation now produces **4,884 rows: 3,978 train and 906 validation**, with exact
+asset evidence for all **1,547 targets and 2,022 target/generator/view routes**. The immutable
+generation is `68ca2a7c51e47a6951e9dae62f31b0fab5a7242594b3fdadd0c4f9f7f049a47c`.
+The current source audit has **4,970 selections: 4,468 eligible and 502 outside the activation
+gate**. It reports no strict failures, conflicts, incomplete tuples or pending/invalid inference.
+All 48 pattern selections resolve exhaustively; the remaining 4,922 need no inference expansion.
+The unchanged advisory range policy leaves six source findings and eleven stored-row findings:
+one overflow row, two ratio-language rows and eight length-estimation rows.
+
+### Repairs found during acceptance
+
+The first regenerated snapshot covered 1,544 targets. Three targets generated valid primary
+content but lost their evidence when an equivalent artifact was reused. The repairs preserve
+all target definitions and matching routes:
+
+| Affected task | Cause and correction |
+| --- | --- |
+| Concrete place-value subtraction | Operand bindings duplicated the operation already selected by another field. An explicit subtraction request and a broader request could therefore produce different receipts for identical math. [d74e3e3e](https://github.com/christian-bick/edugraph-dataset/commit/d74e3e3e) reads operation as resolved context, preserving all 67 routes, 126 selections and generated mathematics. |
+| Count to 100 | Overlapping step-ten profiles could give the same sequence different `MultiplesOf10` evidence. [6ecefaa9](https://github.com/christian-bick/edugraph-dataset/commit/6ecefaa9) partitions the existing sequence support into disjoint profiles and exposes both alternatives to broad requests. All 31 routes remain; selections grow from 73 to 80. |
+| Explain that the next count is one larger | Equivalent direction requests selected different partial annotation bundles. The same counting commit gives each direction one complete bundle, preserving all 11 routes and selections. |
+
+Windows-backed storage also transiently denied an atomic publication rename. The bounded retry
+in [048c7736](https://github.com/christian-bick/edugraph-dataset/commit/048c7736) retries the same
+rename after 100/200/400/800 ms for transient permission/busy errors. It preserves atomic publication,
+checks an already-existing shard, and retains rollback and lock cleanup; it never copies data
+into the final destination as a fallback. The workflow is documented in [DOCS.md](../../DOCS.md).
+
+### Sampling and artifact impact
+
+The isolated coverage-repair comparison starts from the intermediate generation `a903d863…`
+at source commit `048c7736`, not from the much older October artifact. Both sides contain the
+same 4,884 sample identities, seeds and attempts. The repair reuses 517 shards and replaces 12:
+4,879 images remain identical, five counting-sequence images change, and fifteen further rows
+change labels without changing their image or mathematics. In total, 20 rows change labels,
+182 change plans/replay receipts and ten change target associations.
+
+For example, one step-ten sequence changes from `65, 75, …, 155` to `70, 80, …, 160` under
+its selected profile. Finite-support checks confirm all five changed frames remain within the
+previous supported mathematics, satisfy their selected range witnesses and carry the correct
+multiples annotation. The profile partition can change the distribution and a fixed seed's
+selected values; this is not a claim of identical sampling weights. All 93 retained additional
+target associations pass plan-admission and resolved-target-coverage checks.
+
+Evidence is in `temp/area-entry-acceptance/coverage-repair-comparison.json`,
+`repair-sampling-verification.json`, `place-value-preservation.json` and `counting-plan-impact.json`.
+The broader `artifact-comparison.json` separately compares the October-0.33 artifact with this
+generation; its larger delta includes intervening work and must not be attributed solely to
+these three coverage repairs.
+
+### Verified gates and remaining acceptance
+
+The complete suite passes **1,089 files / 10,245 tests**, followed by every generator coverage
+threshold. Aggregate coverage remains 98.85% statements, 97.28% branches, 100% functions and
+99.40% lines. All seven repository-check stages now pass, including the strict annotation gate.
+Every stored primary row passes exact mathematical/task replay and annotation checks. Independent
+range-witness checks cover 432 rows through six existing owner contracts; this does not add a
+universal semantic validator or rerender the PNGs. Source and generation guards remain unchanged.
+
+The physical image audit (`images-final.log`) checks all 4,884 images with no errors and three
+same-split duplicate warnings; each duplicate group has identical annotations. Split integrity
+passes with training evidence for every matched route and no cross-split content leakage. Its coverage warnings remain explicit: 70 of 523 allocated validation routes
+have no validation evidence; 180 of 337 views and 132 of 414 labels have no validation samples.
+These passing integrity checks do not establish complete held-out coverage.
+
+The local union merge passes with 3,978 train and 906 validation assets. Its physical image
+check also reports zero errors and the same three duplicate-warning groups. The generated
+asset index passes `validate:asset-index --spec=ccss`, covering 1,547 label sets through 4,922
+references to 4,884 distinct assets. Additional references preserve target associations without
+inventing extra physical samples. This is local acceptance evidence, not a publication.
+The results are recorded in `union-asset-acceptance.json`, `union-merge.log`, `union-images.log`,
+`asset-index-generation.log` and `asset-index-validation.log`.
+
+Gemini VQA is running against this frozen generation with concurrency 24, reusing completed
+evaluations without a forced rerun. **VQA completion, strict cached-dataset acceptance and final
+cache churn are pending.** Use `f3ae9305` for the committed cache comparison. The logs and
+replay/target-evidence reports are retained under `temp/area-entry-acceptance/`; the dependency
+audit is under `temp/label-dependencies/ccss/`. Passing source, offline and local union checks
+does not yet establish final VQA or cached-dataset acceptance. The complete-when-present
+optional-lens rollout remains subsequent work.

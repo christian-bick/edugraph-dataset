@@ -15,9 +15,10 @@ These items are not newly scheduled by the archive move.
 
 - **Area-based lens entry:** the [implementation record](area-lens-entry-review.md) documents
   active N1 numeric and O1/O2 operand-count coverage, the symbolic-width exemption and repaired
-  count/width profiles under ontology 0.37.0. The final source audit has 4,963 selections with
-  no strict missing facets and six range advisories. All 2,019 previous routes remain; three valid
-  Grade 1 routes are added. Regenerated dataset acceptance remains pending.
+  count/width profiles under ontology 0.37.0. The current source audit has 4,970 selections with
+  no strict missing facets and six range advisories. Canonical regeneration covers all 1,547
+  targets and 2,022 routes in 4,884 rows. Replay and local union/index checks pass; final VQA
+  acceptance remains pending.
 
 - **Local label dependencies:** the [dependency graph plan](label-dependency-graph.md)
   records the implemented graph, evaluator, strict annotation gate and report-only audit

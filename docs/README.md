@@ -43,8 +43,8 @@ equivalence, content, regression, and maintenance work.
   behavior; the later lens policy supersedes the review's domain-prohibition proposals.
 
 - [Area-based lens entry review](plan/area-lens-entry-review.md) — implemented numeric and operand
-  entries, symbolic-width exemption, before/after profile repairs and source verification.
-  Regenerated dataset acceptance remains pending.
+  entries, symbolic-width exemption, before/after profile repairs and canonical regeneration.
+  All 4,884 rows pass replay and local union/index checks; final VQA acceptance remains pending.
 
 ## Completed plans and verification records
 

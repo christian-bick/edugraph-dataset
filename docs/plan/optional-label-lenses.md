@@ -3,7 +3,7 @@
 Decision date: 2026-11-30; activation decision updated 2026-12-01. The graph reconstruction is
 complete. Coverage now requires an arithmetic/intuitive Area and permits formal companions;
 complete-when-annotated optional-lens behavior remains a subsequent implementation stage. The
-[Area-entry decisions](area-lens-entry-review.md) record the implemented coverage entries and ongoing source repairs.
+[Area-entry decisions](area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01) record the implemented coverage entries, completed profile repairs and canonical regeneration. Offline checks and local union/asset validation pass; VQA, strict cached-dataset acceptance and cache churn remain pending.
 
 An annotated lens promises a complete, correct and maximally specific set of labels for that
 family. An absent lens supplies no supervision. Dataset coverage rules require particular lenses
@@ -280,8 +280,11 @@ the same complete-when-present rule. They do not require exhaustive annotation a
 
 ## Next decision
 
-N1/O1/O2 and the symbolic operand-width exemption are implemented; the
-[entry record](area-lens-entry-review.md) tracks source verification and dataset adoption. Next confirm
+N1/O1/O2 and the symbolic operand-width exemption are implemented. The
+[canonical regeneration checkpoint](area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01)
+records passing offline checks for all 4,884 rows and complete evidence for 1,547 targets. Finish
+VQA, strict cached-dataset acceptance and cache churn before claiming this coverage stage
+accepted; local union and exact asset-index validation already pass. The next policy decision remains to confirm
 the dataset implementation above, including reuse of existing mathematical guarantees,
 conversion of algebra prohibitions into coverage exemptions, shared final annotation assembly,
 and preservation of current coverage obligations during the first migration. Review remaining
