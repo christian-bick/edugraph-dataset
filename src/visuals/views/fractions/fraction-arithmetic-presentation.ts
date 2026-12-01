@@ -176,9 +176,6 @@ export type WholeNumberFractionProductPresentation = FractionMultiplicationPrese
     questionGroupModels: FractionArithmeticModel[];
     fractionAsUnitMultipleEquation: string;
     iteratedUnitEquation: string;
-    lowerWhole: number;
-    upperWhole: number;
-    boundsStatement: string;
 };
 
 export type TenthsHundredthsAdditionPresentation = Omit<PresentationCommon, 'denominator'> & {
@@ -648,8 +645,6 @@ const presentWholeNumberFractionProduct = (
     const iteratedUnitEquation = `${data.wholeFactor} × (${fractionFactor.notation}) = ${product.numerator} × (${unitFraction.notation})`;
     const solutionEquation = `${data.wholeFactor} × (${fractionFactor.notation}) = ${product.notation}`;
     const equationChain = `${data.wholeFactor} × (${fractionFactor.notation}) = (${data.wholeFactor} × ${fractionFactor.numerator}) × (${unitFraction.notation}) = ${product.numerator} × (${unitFraction.notation}) = ${product.notation}`;
-    const lowerWhole = Math.floor(product.numerator / data.denominator);
-    const upperWhole = Math.ceil(product.numerator / data.denominator);
     const question = wordProblem
         ? 'How many meters of ribbon do the craft kits use altogether?'
         : 'Use unit-fraction groups to determine the total ribbon used.';
@@ -687,9 +682,6 @@ const presentWholeNumberFractionProduct = (
         ),
         fractionAsUnitMultipleEquation,
         iteratedUnitEquation,
-        lowerWhole,
-        upperWhole,
-        boundsStatement: `${lowerWhole} < ${product.notation} < ${upperWhole}`,
         prompt: wordProblem
             ? question
             : `Use unit fractions to calculate ${data.wholeFactor} × (${fractionFactor.notation}).`,

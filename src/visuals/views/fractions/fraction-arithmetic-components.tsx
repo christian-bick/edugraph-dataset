@@ -254,11 +254,6 @@ const MultiplicationWork = ({
                         ariaLabel={`The supplied product model combines ${data.groupCount} equal copies into ${data.product.notation}, using ${data.totalUnitParts} unit parts of the shared whole.`}
                         presentation="named-groups"
                     />
-                    {data.task === 'fraction-multiplication-problem' && (
-                        <div className="rounded-xl border-2 border-violet-300 bg-violet-50 px-4 py-2 text-center text-sm font-extrabold text-violet-950">
-                            Whole-number check: <FractionArithmeticText text={data.boundsStatement} />
-                        </div>
-                    )}
                 </>
             ) : (
                 <ModelPlaceholder label={unitMultiple

@@ -3,6 +3,8 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
 import {FractionArithmeticGenerator} from '../../../generators/fraction/fraction-arithmetic/generator.ts';
 import {setSeed} from '../../../lib/random.ts';
+import type {WholeNumberFractionProductProblem} from '../../../types/problems.ts';
+import {FractionArithmeticView} from './fraction-arithmetic-view.tsx';
 import {
     EquationPanel,
     FractionArithmeticText,
@@ -122,6 +124,43 @@ describe('fraction arithmetic typography', () => {
         expect(solution).toContain(data.iteratedUnitEquation);
         expect(solution).toContain(data.equationChain);
         expect(solution).toContain('Combined product');
+    });
+
+    it.each([
+        {kind: 'proper', numerator: 2, denominator: 8, product: 6},
+        {kind: 'improper', numerator: 3, denominator: 4, product: 9}
+    ] as const)('solves the $kind product story without adding an unrequested bound calculation', example => {
+        const neutral: WholeNumberFractionProductProblem = {
+            task: 'whole-number-fraction-product', operation: 'multiplication', sharedWhole: 1,
+            denominator: example.denominator, wholeFactor: 3,
+            fractionFactor: {numerator: example.numerator, denominator: example.denominator},
+            product: {numerator: example.product, denominator: example.denominator}
+        };
+        const data = presentFractionArithmeticProblem(neutral, 'execution-word')!;
+        if (data.task !== 'fraction-multiplication-problem') throw new Error('Expected word problem.');
+        const render = (isSolutionView: boolean) => renderToStaticMarkup(
+            <FractionArithmeticView layout="word" presentation="execution-word" viewId="fractions-word-problem"
+                payload={{viewId: 'fractions-word-problem', seed: 7, targetLabels: [], isSolutionView,
+                    problem: {type: 'fraction', data: neutral, labels: []}}} />
+        );
+        const question = render(false);
+        const solution = render(true);
+        const answer = `${example.product}/${example.denominator}`;
+        for (const markup of [question, solution]) {
+            expect(markup).toContain('How many meters of ribbon do the craft kits use altogether?');
+            expect(markup).toContain(`3 craft kits each use ${example.numerator}/${example.denominator} meter of ribbon`);
+            expect(markup).not.toContain('Whole-number check');
+            expect(markup).not.toContain('&lt;');
+        }
+        expect(question.match(/Copy \d of 3/g)).toHaveLength(3);
+        expect(question).toContain(data.questionEquation);
+        expect(question).not.toContain(answer);
+        expect(question).not.toContain('Combined product');
+        expect(solution).toContain(data.equationChain);
+        expect(solution).toContain(data.fractionAsUnitMultipleEquation);
+        expect(solution).toContain(data.iteratedUnitEquation);
+        expect(solution).toContain('Combined product');
+        expect(solution).toContain(`The craft kits use ${answer} meters of ribbon.`);
     });
 
     it('corrects only the legacy binary token identity while retaining its legend layout', () => {
