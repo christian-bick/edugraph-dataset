@@ -1,28 +1,34 @@
 import {Area, Scope} from 'edugraph-ts';
-import {selectExactLabelMap} from '../../../lib/resolvers.ts';
+import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
 import {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {ConfigFromSchema} from '../../../types/schema.ts';
+import {measurementLinePlotProfiles} from './profiles.ts';
+
+const profileLabels = [...new Set(measurementLinePlotProfiles.flatMap(entry => entry.labels))];
+const denominatorLabels = [Scope.HalfFractions, Scope.QuarterFractions, Scope.EighthFractions] as const;
+const denominators = [2, 4, 8] as const;
 
 export const spec: GeneratorSpec<typeof MeasurementLinePlotProblemsGeneratorSchema> = {
     generatorId: 'measurement-line-plot-problems',
-    // SPEC-12: preserve denominator choices, matching and replay identities. Every operation
-    // guarantees a noninteger observation above one, displayed in mixed form by all admitted
-    // projections. MixedNumbers supplements the independently true denominator descriptor.
-    inferredLabels: [{produces: [Scope.MixedNumbers], infer: () => [Scope.MixedNumbers]}],
+    compatibility: [{id: 'measurement-line-plot-original-denominator',
+        dependencies: [...profileLabels.map(label => ({scope: 'generator' as const, label})),
+            ...denominatorLabels.map(label => ({scope: 'target' as const, label}))],
+        predicate: labels => {
+            const selected = profileLabels.filter(label => labels.exact('generator', label));
+            const profile = measurementLinePlotProfiles.find(entry => entry.labels.length === selected.length
+                && entry.labels.every(label => selected.includes(label)))?.profile;
+            return !!profile && denominatorLabels.every((label, index) => !labels.exact('target', label)
+                || profile.denominator === denominators[index]);
+        }
+    }],
     generalLabels: [Area.StatisticalVariable, Scope.SingleFrameOfReference]
 };
 
 export const MeasurementLinePlotProblemsGeneratorSchema = {
-    denominator: [[Scope.HalfFractions, Scope.QuarterFractions, Scope.EighthFractions], selectExactLabelMap([
-        [Scope.HalfFractions, 2],
-        [Scope.QuarterFractions, 4],
-        [Scope.EighthFractions, 8]
-    ] as const)],
-    operation: [[Area.Addition, Area.Subtraction, Area.Multiplication, Area.Division], selectExactLabelMap([
-        [Area.Addition, 'addition'],
-        [Area.Subtraction, 'subtraction'],
-        [Area.Multiplication, 'multiplication'],
-        [Area.Division, 'division']
-    ] as const)]
+    numberProfile: [profileLabels, selectWeightedLabelSetMap(measurementLinePlotProfiles.map(entry =>
+        [entry.labels, entry.profile, entry.mass] as const), {restrictions: denominatorLabels.map((label, index) => ({
+            whenAll: [label], alternatives: measurementLinePlotProfiles.filter(entry => entry.profile.denominator === denominators[index])
+                .map(entry => entry.labels)
+        }))}), measurementLinePlotProfiles.map(entry => entry.labels)]
 } as const;
 export type MeasurementLinePlotProblemsGeneratorConfig = ConfigFromSchema<typeof MeasurementLinePlotProblemsGeneratorSchema>;

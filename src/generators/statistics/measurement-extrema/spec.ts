@@ -5,11 +5,10 @@ import {ConfigFromSchema} from '../../../types/schema.ts';
 
 export const spec: GeneratorSpec<typeof MeasurementExtremaGeneratorSchema> = {
     generatorId: 'measurement-extrema',
-    // SPEC-12: retain the existing broad matching/plan capability while enriching annotations.
-    // Every eighth-unit extrema dataset has a noninteger observation above one; all admitted
-    // projections retain its mixed-number measurements and required arithmetic answers.
-    inferredLabels: [{produces: [Scope.MixedNumbers], infer: () => [Scope.MixedNumbers]}],
-    generalLabels: [Area.StatisticalVariable, Scope.FractionNumbers, Scope.SingleFrameOfReference]
+    // Every required dataset has whole measurements and mixed measurements in halves,
+    // quarters and eighths; the assessed eighth-unit increment supplies UnitFractions.
+    generalLabels: [Area.StatisticalVariable, Scope.SingleFrameOfReference, Scope.IntegerNumbers,
+        Scope.MixedNumbers, Scope.UnitFractions, Scope.HalfFractions, Scope.QuarterFractions, Scope.EighthFractions]
 };
 
 export const MeasurementExtremaGeneratorSchema = {

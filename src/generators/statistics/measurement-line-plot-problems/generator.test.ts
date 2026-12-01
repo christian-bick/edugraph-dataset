@@ -1,19 +1,20 @@
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
 import {MeasurementLinePlotProblemsGenerator} from './generator.ts';
+import {measurementLinePlotProfiles} from './profiles.ts';
+import {measurementLinePlotNumberLabels} from '../measurement-number-claims.ts';
+import {finalizeAnnotationLabels} from '../../../lib/final-annotations.ts';
 
-const operations = ['addition', 'subtraction', 'multiplication', 'division'] as const;
-const denominators = [2, 4, 8] as const;
-const configurations = operations.flatMap(operation =>
-    denominators.map(denominator => ({operation, denominator})));
+const configurations = measurementLinePlotProfiles.map(entry => ({numberProfile: entry.profile, expectedLabels: entry.labels}));
 
 describe('MeasurementLinePlotProblemsGenerator', () => {
     const generator = new MeasurementLinePlotProblemsGenerator();
 
-    it.each(configurations)('generates exact $operation at denominator $denominator', config => {
+    it.each(configurations)('generates the exact selected $numberProfile.id', config => {
         for (let seed = 0; seed < 80; seed++) {
             setSeed(seed);
             const data = generator.generate(config).data;
+            expect(measurementLinePlotNumberLabels(data)).toEqual(finalizeAnnotationLabels(config.expectedLabels.filter(label => !label.includes('/Addition') && !label.includes('/Subtraction') && !label.includes('/Multiplication') && !label.includes('/Division'))));
             const values = data.observationNumerators;
             const sorted = [...values].sort((a, b) => a - b);
             const counts = new Map<number, number>();
@@ -21,15 +22,15 @@ describe('MeasurementLinePlotProblemsGenerator', () => {
             const frequencies = [...counts.values()].sort((a, b) => b - a);
             expect(data.kind).toBe('beaker-liquid-line-plot');
             expect(data.unit).toBe('cup');
-            expect(data.denominator).toBe(config.denominator);
+            expect(data.denominator).toBe(config.numberProfile.denominator);
             expect(values).toHaveLength(5);
             expect(values.every(value => Number.isSafeInteger(value)
-                && value >= config.denominator && value <= 3 * config.denominator)).toBe(true);
+                && value >= config.numberProfile.denominator && value <= 3 * config.numberProfile.denominator)).toBe(true);
             expect(values.some(value => value % 2 === 1)).toBe(true);
             expect(counts.size).toBeGreaterThanOrEqual(3);
             expect(frequencies[0]).toBeGreaterThanOrEqual(2);
             expect(frequencies[0]).toBeGreaterThan(frequencies[1] ?? 0);
-            expect(data.relation.operation).toBe(config.operation);
+            expect(data.relation.operation).toBe(config.numberProfile.operation);
 
             switch (data.relation.operation) {
                 case 'addition':
@@ -83,20 +84,22 @@ describe('MeasurementLinePlotProblemsGenerator', () => {
         const plots = new Set<string>();
         for (let seed = 0; seed < 80; seed++) {
             setSeed(seed);
-            const data = generator.generate({denominator: 2, operation}).data;
+            const options = measurementLinePlotProfiles.filter(entry => entry.profile.denominator === 2 && entry.profile.operation === operation);
+            const data = generator.generate({numberProfile: options[seed % options.length]!.profile}).data;
             plots.add([...data.observationNumerators].sort((a, b) => a - b).join(','));
         }
         expect(plots.size).toBeGreaterThanOrEqual(minimumPlots);
     });
 
     it('rejects empty, malformed, and unsupported configuration', () => {
-        const valid = {denominator: 2, operation: 'addition'} as const;
+        const numberProfile = measurementLinePlotProfiles[0]!.profile;
+        const valid = {numberProfile};
         expect(() => generator.generate({})).toThrow();
         expect(() => generator.generate(null as never)).toThrow();
-        for (const invalid of [
-            {...valid, denominator: 0}, {...valid, denominator: 3},
-            {...valid, denominator: 16}, {...valid, operation: 'averaging'},
-            {...valid, operation: undefined}
-        ]) expect(() => generator.generate(invalid as never)).toThrow();
+        for (const invalid of [{...valid, numberProfile: {...numberProfile, denominator: 3}},
+            {...valid, numberProfile: {...numberProfile, operation: 'averaging'}},
+            {numberProfile: undefined}, {numberProfile: {id: 'unknown'}}]) {
+            expect(() => generator.generate(invalid as never)).toThrow();
+        }
     });
 });

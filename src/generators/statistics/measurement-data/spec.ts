@@ -23,42 +23,52 @@ withLabelChoices(resolveUnitScale, {
     contextLabels: [Scope.FractionNumbers]
 });
 
-import {generatorLabelRule} from '../../compatibility-rules.ts';
+import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
+import {measurementDataProfiles} from './profiles.ts';
+
+const profileLabels = [...new Set(measurementDataProfiles.flatMap(entry => entry.labels))];
+const originalKinds = [Scope.IntegerNumbers, Scope.FractionNumbers, Scope.HalfFractions,
+    Scope.QuarterFractions, Scope.EighthFractions] as const;
+const kindNames = ['integer', 'fraction', 'half', 'quarter', 'eighth'] as const;
+const profileResolver = selectWeightedLabelSetMap(measurementDataProfiles.map(entry =>
+    [entry.labels, entry.profile, entry.mass] as const), {restrictions: [
+        ...originalKinds.map((label, index) => ({whenAll: [label], alternatives: measurementDataProfiles
+            .filter(entry => entry.profile.kind === kindNames[index]).map(entry => entry.labels)})),
+        {whenAll: [Scope.SingleFrameOfReference], alternatives: measurementDataProfiles
+            .filter(entry => entry.profile.kind !== 'integer' && (entry.profile.kind !== 'fraction' || entry.profile.subdivisions === 8))
+            .map(entry => entry.labels)},
+        {whenNone: [Scope.SingleFrameOfReference], alternatives: measurementDataProfiles
+            .filter(entry => entry.profile.kind !== 'fraction' || entry.profile.subdivisions === 4).map(entry => entry.labels)}
+    ]});
+withLabelChoices(profileResolver, {...profileResolver.labelChoices!, relation: 'capability'});
 
 export const spec: GeneratorSpec<typeof MeasurementDataGeneratorSchema> = {
     generatorId: 'measurement-data',
-    compatibility: [generatorLabelRule('single-frame-fractions', [
-        Scope.SingleFrameOfReference, Scope.FractionNumbers,
-        Scope.HalfFractions, Scope.QuarterFractions, Scope.EighthFractions
-    ], selected => !selected(Scope.SingleFrameOfReference)
-        || selected(Scope.FractionNumbers)
-        || selected(Scope.HalfFractions)
-        || selected(Scope.QuarterFractions)
-        || selected(Scope.EighthFractions))],
-    // SPEC-12: annotation-only enrichment preserves the existing FractionNumbers/default-unit
-    // bindings, choice identities and replay. Every noninteger profile has a mixed-value
-    // observation, and every admitted projection retains that measurement/answer form.
-    inferredLabels: [{produces: [Scope.MixedNumbers], infer: config =>
-        config.numberKind === 'integer' ? [] : [Scope.MixedNumbers]}],
+    compatibility: [{
+        id: 'measurement-original-kind-and-frame',
+        dependencies: [...profileLabels.map(label => ({scope: 'generator' as const, label})),
+            {scope: 'generator', label: Scope.SingleFrameOfReference},
+            ...originalKinds.map(label => ({scope: 'target' as const, label}))],
+        predicate: labels => {
+            const selected = profileLabels.filter(label => labels.exact('generator', label));
+            const profile = measurementDataProfiles.find(entry => entry.labels.length === selected.length
+                && entry.labels.every(label => selected.includes(label)))?.profile;
+            if (!profile || originalKinds.some((label, index) => labels.exact('target', label)
+                && profile.kind !== kindNames[index])) return false;
+            const singleFrame = labels.exact('generator', Scope.SingleFrameOfReference);
+            return profile.kind === 'fraction' ? profile.subdivisions === (singleFrame ? 8 : 4)
+                : profile.kind !== 'integer' || !singleFrame;
+        }
+    }],
     generalLabels: [Area.StatisticalVariable]
 };
 
 export const MeasurementDataGeneratorSchema = {
-    numberKind: [[
-        Scope.IntegerNumbers, Scope.FractionNumbers,
-        Scope.HalfFractions, Scope.QuarterFractions, Scope.EighthFractions
-    ], selectExactLabelMap([
-        [Scope.IntegerNumbers, 'integer'],
-        [Scope.FractionNumbers, 'fraction'],
-        [Scope.HalfFractions, 'half'],
-        [Scope.QuarterFractions, 'quarter'],
-        [Scope.EighthFractions, 'eighth']
-    ] as const), [[Scope.IntegerNumbers], [Scope.FractionNumbers]]],
-    unitScale: [
-        [Scope.CentimeterScale, Scope.InchScale],
-        resolveUnitScale,
-        [[Scope.CentimeterScale], [Scope.InchScale]]
-    ],
+    numberProfile: [profileLabels, profileResolver,
+        measurementDataProfiles.filter(entry => entry.profile.kind === 'integer' || entry.profile.kind === 'fraction')
+            .map(entry => entry.labels)],
+    unitScale: [[Scope.CentimeterScale, Scope.InchScale], resolveUnitScale,
+        [[Scope.CentimeterScale], [Scope.InchScale]]],
     useSingleFrame: [[Scope.SingleFrameOfReference], hasLabel(Scope.SingleFrameOfReference)]
 } as const;
 export type MeasurementDataGeneratorConfig = ConfigFromSchema<typeof MeasurementDataGeneratorSchema>;

@@ -1,3 +1,4 @@
+import {measurementLinePlotProfiles} from '../../../../generators/statistics/measurement-line-plot-problems/profiles.ts';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {MeasurementLinePlotProblemsGenerator} from '../../../../generators/statistics/measurement-line-plot-problems/generator.ts';
@@ -29,7 +30,8 @@ describe('contextual fractional line plot projection', () => {
         const generator = new MeasurementLinePlotProblemsGenerator();
         for (let seed = 0; seed < 12; seed++) {
             setSeed(`${denominator}-${operation}-${seed}`);
-            const data = generator.generate({denominator, operation}).data;
+            const options = measurementLinePlotProfiles.filter(entry => entry.profile.denominator === denominator && entry.profile.operation === operation);
+            const data = generator.generate({numberProfile: options[seed % options.length]!.profile}).data;
             expect(() => render(data, false)).not.toThrow();
             expect(() => render(data, true)).not.toThrow();
         }

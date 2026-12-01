@@ -9,10 +9,12 @@ export const spec: ViewSpec = {
         id: 'unit-step-whole-measurements',
         dependencies: [
             {scope: 'view', label: Scope.StepsOf1},
-            {scope: 'generator', label: Scope.IntegerNumbers}
+            {scope: 'generator', label: Scope.IntegerNumbers},
+            {scope: 'generator', label: Scope.FractionNumbers}
         ],
         predicate: labels => !labels.exact('view', Scope.StepsOf1)
-            || labels.exact('generator', Scope.IntegerNumbers)
+            || (labels.exact('generator', Scope.IntegerNumbers)
+                && !labels.has('generator', Scope.FractionNumbers))
     }],
     generalLabels: [
         Area.FrequencyDistribution,

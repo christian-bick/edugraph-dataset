@@ -71,9 +71,9 @@ describe('measurement precision across views', () => {
             plan: planned.plan, sampleKey: `${target.id}#measurement-data#measurement-data-table#train#question#inst:0`,
             attempt: 1, seed: 42
         });
-        expect(prepared.generatorConfig).toEqual({numberKind, useSingleFrame, unitScale});
+        expect(prepared.generatorConfig).toMatchObject({numberProfile: {kind: numberKind}, useSingleFrame, unitScale});
         setSeed('precision');
-        const {data} = new MeasurementDataGenerator().generate({numberKind, useSingleFrame, unitScale});
+        const {data} = new MeasurementDataGenerator().generate(prepared.generatorConfig);
         for (const isSolutionView of [false, true]) {
             const payload = {
                 problem: {type: 'statistics' as const, data, labels: prepared.generatorLabels},

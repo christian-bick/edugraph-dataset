@@ -14,29 +14,13 @@ const generator: GeneratorChoiceModel = {
     generatorId: generatorSpec.generatorId,
     generalLabels: generatorSpec.generalLabels,
     schema: MeasurementDataGeneratorSchema,
-    spec: {...generatorSpec, compatibility: [{
-        id: 'single-frame-fractions',
-        dependencies: [
-            {scope: 'generator', label: Scope.SingleFrameOfReference},
-            {scope: 'generator', label: Scope.FractionNumbers}
-        ],
-        predicate: labels => !labels.has('generator', Scope.SingleFrameOfReference)
-            || labels.has('generator', Scope.FractionNumbers)
-    }]}
+    spec: generatorSpec
 };
 const view: ViewChoiceModel = {
     viewId: viewSpec.viewId,
     generalLabels: viewSpec.generalLabels,
     schema: MeasurementLinePlotViewSchema,
-    spec: {...viewSpec, compatibility: [{
-        id: 'unit-step-whole-measurements',
-        dependencies: [
-            {scope: 'view', label: Scope.StepsOf1},
-            {scope: 'generator', label: Scope.IntegerNumbers}
-        ],
-        predicate: labels => !labels.has('view', Scope.StepsOf1)
-            || labels.has('generator', Scope.IntegerNumbers)
-    }]}
+    spec: viewSpec
 };
 
 function selected(plan: GenerationPlan): {generator: SchemaChoiceSelection; view: SchemaChoiceSelection} {
@@ -67,7 +51,7 @@ describe('metadata model compatibility', () => {
             const choices = selected(plan);
             const generated = resolveSchemaChoices(MeasurementDataGeneratorSchema, target.labels, choices.generator);
             const rendered = resolveSchemaChoices(MeasurementLinePlotViewSchema, target.labels, choices.view);
-            expect(generated.config.numberKind).toBe(numberKind);
+            expect(generated.config.numberProfile?.kind).toBe(numberKind);
             const stub = implementation.generate(generated.config);
             if (rendered.config.usesUnitSteps) expect(stub.data.subdivisions).toBe(1);
             if (generated.config.useSingleFrame) expect(stub.data.subdivisions).toBe(8);
@@ -83,15 +67,16 @@ describe('metadata model compatibility', () => {
         const result = planModelCompatibility({id: 'contradiction', labels}, generator, view);
         expect(result.supported).toBe(false);
         if (result.supported) throw new Error('Expected unsupported');
-        expect(result.reason).toBe('incompatible-rules');
+        expect(result.reason).toBe(labels.includes(Scope.SingleFrameOfReference) && labels.includes(Scope.IntegerNumbers)
+            ? 'empty-domain' : 'incompatible-rules');
     });
 
     it('retains both number kinds when no unit-step or single-frame constraint applies', () => {
         const result = planModelCompatibility({id: 'unrestricted', labels: [Area.FrequencyDistribution]}, generator, view);
         expect(result.supported).toBe(true);
         if (!result.supported) throw new Error(result.reason);
-        expect(result.plan.domains.find(domain => domain.field === 'numberKind')!.alternatives)
-            .toHaveLength(2);
+        expect(result.plan.domains.find(domain => domain.field === 'numberProfile')!.alternatives)
+            .toHaveLength(3);
     });
 
     it('does not satisfy a required target policy with a fallback-selected capability', () => {

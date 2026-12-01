@@ -1,4 +1,5 @@
 import {random} from '../../lib/random.ts';
+import {chooseWeightedIndex} from '../../lib/weighted-choice.ts';
 import {MeasurementObservation} from '../../types/problems.ts';
 
 const objects: MeasurementObservation['object'][] = ['pencil', 'crayon', 'ribbon', 'key', 'brush', 'block'];
@@ -42,3 +43,20 @@ export const makeQuarterUnitObservations = (): MeasurementObservation[] => {
 
 export const makeWholeUnitObservations = (): MeasurementObservation[] =>
     makeObservations(objects.map(() => 2 + Math.floor(random() * 9)));
+
+/** Conditional native quarter draw; every old ordered tail has its original relative mass. */
+export const makeProfiledQuarterUnitObservations = (hasWholeMeasurements: boolean): MeasurementObservation[] => {
+    const first = (2 + Math.floor(random() * 6)) * 4 + 1;
+    const second = (2 + Math.floor(random() * 6)) * 4 + 2;
+    const whole = Array.from({length: 7}, (_, index) => 8 + 4 * index);
+    const fractional = Array.from({length: 25}, (_, index) => 8 + index).filter(value => value % 4 !== 0);
+    const masks = hasWholeMeasurements ? Array.from({length: 15}, (_, index) => index + 1) : [0];
+    const mass = (mask: number) => Array.from({length: 4}, (_, index) => mask & (1 << index) ? 7 : 18)
+        .reduce((product, count) => product * count, 1);
+    const mask = masks[chooseWeightedIndex(masks.map(mass), random)]!;
+    const tail = Array.from({length: 4}, (_, index) => {
+        const pool = mask & (1 << index) ? whole : fractional;
+        return pool[Math.floor(random() * pool.length)]!;
+    });
+    return makeObservations([first, second, ...tail].map(value => value / 4));
+};
