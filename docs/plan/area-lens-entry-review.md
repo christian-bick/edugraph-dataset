@@ -1,10 +1,10 @@
 # Area-based entry rules for mandatory lens coverage
 
-Date: 2026-12-01. Status: **entry rules and profile repairs implemented; generation, offline checks and local union/asset validation passed; VQA, strict cached-dataset acceptance and cache churn pending**.
+Date: 2026-12-01. Status: **final canonical dataset acceptance passed under the current policy; optional-lens consolidation remains subsequent work**.
 Ontology: pinned `0.37.0`. This follows the [optional-lens decisions](optional-label-lenses.md)
 and the [accepted outer activation boundary](activation-domain-review.md#accepted-activation-rule-and-v0370-rollback).
 The user approved defining explicit Area entries before implementing optional-lens enforcement.
-This document records the approved entry rules and their original counterfactual audit. The graph now implements them. The counterfactual and first source checkpoint remain historical; the final section records canonical regeneration and its remaining acceptance gates.
+This document records the approved entry rules and their original counterfactual audit. The graph now implements them. The counterfactual and first source checkpoint remain historical; the final sections record canonical regeneration, completed acceptance checks and remaining semantic follow-ups.
 
 ## Accepted entries
 
@@ -229,10 +229,10 @@ Neither baseline is evidence of acceptance for newly generated content.
 
 ## Canonical regeneration checkpoint — 2026-12-01
 
-Canonical generation now produces **4,884 rows: 3,978 train and 906 validation**, with exact
+At the pre-VQA-repair checkpoint, canonical generation produced **4,884 rows: 3,978 train and 906 validation**, with exact
 asset evidence for all **1,547 targets and 2,022 target/generator/view routes**. The immutable
 generation is `68ca2a7c51e47a6951e9dae62f31b0fab5a7242594b3fdadd0c4f9f7f049a47c`.
-The current source audit has **4,970 selections: 4,468 eligible and 502 outside the activation
+That source audit had **4,970 selections: 4,468 eligible and 502 outside the activation
 gate**. It reports no strict failures, conflicts, incomplete tuples or pending/invalid inference.
 All 48 pattern selections resolve exhaustively; the remaining 4,922 need no inference expansion.
 The unchanged advisory range policy leaves six source findings and eleven stored-row findings:
@@ -278,9 +278,9 @@ The broader `artifact-comparison.json` separately compares the October-0.33 arti
 generation; its larger delta includes intervening work and must not be attributed solely to
 these three coverage repairs.
 
-### Verified gates and remaining acceptance
+### Verified gates before the VQA repairs
 
-The complete suite passes **1,089 files / 10,245 tests**, followed by every generator coverage
+The complete suite passed **1,089 files / 10,245 tests**, followed by every generator coverage
 threshold. Aggregate coverage remains 98.85% statements, 97.28% branches, 100% functions and
 99.40% lines. All seven repository-check stages now pass, including the strict annotation gate.
 Every stored primary row passes exact mathematical/task replay and annotation checks. Independent
@@ -301,10 +301,121 @@ inventing extra physical samples. This is local acceptance evidence, not a publi
 The results are recorded in `union-asset-acceptance.json`, `union-merge.log`, `union-images.log`,
 `asset-index-generation.log` and `asset-index-validation.log`.
 
-Gemini VQA is running against this frozen generation with concurrency 24, reusing completed
-evaluations without a forced rerun. **VQA completion, strict cached-dataset acceptance and final
-cache churn are pending.** Use `f3ae9305` for the committed cache comparison. The logs and
-replay/target-evidence reports are retained under `temp/area-entry-acceptance/`; the dependency
-audit is under `temp/label-dependencies/ccss/`. Passing source, offline and local union checks
-does not yet establish final VQA or cached-dataset acceptance. The complete-when-present
-optional-lens rollout remains subsequent work.
+These offline and local union results belong to generation `68ca2a7c…`. Its completed VQA
+findings and the resulting source repairs are recorded below. They do not establish acceptance
+for the replacement generation. Use `f3ae9305` for the committed cache comparison; acceptance
+reports remain under `temp/area-entry-acceptance/` and dependency audits under
+`temp/label-dependencies/ccss/`.
+
+### Completed initial VQA and resulting repairs
+
+The initial VQA completed for **4,884 images: 4,882 passed, two failed, none uncached and no
+request errors**. Both failures were confirmed at HIGH reasoning and concerned `ThreeOperands`
+on conversion-story Solution images: the work showed conversion and addition in separate binary
+equations without displaying the principal combined expression. The original decisions remain
+preserved in `vqa-initial-complete.log`, `vqa-initial-report.md` and `vqa-initial-summary.json`.
+
+The cache held 4,882 distinct keys for those 4,884 images; 1,160 keys were fresh relative to the
+committed baseline. Fresh evaluations included 62 HIGH reviews and 43 rows with 49 uncertain
+label checks. The complete report counted 82 rows with uncertain labels, including reused
+historical decisions. Uncertain verdicts retain their existing passing policy; these counts do
+not certify semantic correctness or remove the zero-bound follow-up below.
+
+| Repair | Before and after | Focused evidence |
+| --- | --- | --- |
+| [60b4ae80](https://github.com/christian-bick/edugraph-dataset/commit/60b4ae80): conversion total display | `0.9 × 1,000 = 900` and `900 + 200.25 = 1,100.25` were separate supporting steps. The green total card now also presents `0.9 × 1,000 + 200.25 = 1,100.25`, with the target unit identified. Division-direction stories receive the equivalent combined calculation. Generator mathematics and `ThreeOperands` stay unchanged; the local checklist describes the visible calculation. | 19 tests pass with 100% helper coverage. All 28 Question-mode fixture renderings are byte-identical as markup across seven unit pairs, both conversion directions and both number kinds; all 28 Solution renderings expose the combined expression. |
+| [5e777341](https://github.com/christian-bick/edugraph-dataset/commit/5e777341): fraction operand-count ownership | Recognizing two equivalent fraction values does not itself require an operation. `TwoOperands` moves from the generator invariant to its existing multiplication profile; calculation views require that profile. Recognition outputs lose the unwarranted count, while explanation outputs make their existing multiplication claim explicit. | 83 tests across 13 files pass. All 17 routes and 38 selections remain; 38 replayed draws preserve mathematical data, view configuration, random state, seed and attempt. Eight rows change labels: four lose `TwoOperands` and four gain `Multiplication`. |
+
+The fraction repair arose from reviewing uncertain results, rather than weakening a failed VQA
+gate. Its evidence is in `fraction-equivalence-impact.json`; conversion controls and test logs
+use the `conversion-story-` prefix in the same acceptance directory. Both repairs preserve task
+selection and mathematics. New pixels are expected for conversion solutions; changed source,
+checklists and annotation identities require fresh canonical artifacts and applicable VQA records.
+
+Canonical regeneration at `5e777341` completed for 80 affected images, reusing 515 shards and
+writing 14. The replacement generation is
+`37722cd05f7e7e41323c3e8fa27d677f50d82e55a33d72e41213ff09d14e5db1`.
+The following results assess that replacement generation; the 4,970-selection / 10,245-test
+checkpoint above remains prior evidence.
+
+### Replacement-generation verification
+
+VQA now passes **all 4,884 images**, with zero failed, uncached or request-error outcomes. The
+repair run reuses 4,834 cached decisions and all 50 reevaluations pass. The current report records
+4,746 LOW passes and 138 HIGH passes; **69 images still contain uncertain label verdicts** under
+the unchanged passing policy. The strict offline cache audit independently confirms exact passing
+coverage for every generated sample. Evidence: `vqa-repaired.log`, `vqa-repaired-report.md` and
+`cache-post-vqa-repairs.log`.
+
+The comparison with `68ca2a7c…` preserves all 4,884 sample identities, mathematical data, task
+identities, seeds, attempts and target associations, including all 1,547 targets and 2,022 routes.
+Exactly 21 images change, all conversion Solutions (14 train and seven validation); every
+Question image is unchanged. The eight fraction label corrections are exactly those described
+above. There are 4,825 completely unchanged rows. Another 22 whole-number/tenths fraction rows
+change only their plan input-hash metadata because they share the affected view declarations.
+The generation reuses 515 shards and replaces 14. These checks are recorded in
+`vqa-repair-verification.json` and `vqa-repair-comparison.json`.
+
+All seven repository-check stages pass again. The strict dependency audit covers 4,970 source
+selections and 4,884 stored rows with zero strict failures; the six source and eleven stored
+range advisories remain. All 4,884 primary rows replay exactly; the separate 432 range-witness
+checks retain their six-contract scope. The physical image audit reports zero errors and three
+same-annotation duplicate groups. Split integrity still passes without leakage or configured-task
+redundancy, with the previously listed validation-coverage warnings unchanged. Final logs use
+the `post-vqa-repairs` suffix in `temp/area-entry-acceptance/`.
+
+Local union merge and asset-index validation also pass for the replacement generation:
+1,547 label sets, 4,922 references and 4,884 distinct assets, with complete target evidence.
+The consolidated offline record is `offline-acceptance-post-vqa-repairs.json`; the same seventeen
+range advisories, three duplicate-warning groups and held-out coverage gaps remain explicit.
+
+The final full suite passes **1,090 files / 10,261 tests**, followed by all generator-file
+coverage thresholds. Coverage is 98.85% statements, 97.28% branches, 100% functions and 99.40%
+lines. Logs: `full-coverage-vqa-repairs.log` and `generator-coverage-vqa-repairs.log`.
+
+The cache parser verifies 184 files containing 4,882 unique passing keys for 4,884 images; two
+pairs share a valid key. It finds no malformed records, duplicate keys, stale/missing current
+keys or wrong current sample associations. Against cache baseline `f3ae9305`, 4,388 sample
+identities keep their image, 304 change images, 190 are added and 176 removed. Of the 304 image
+changes, 296 keep seed and attempt, eight change attempt, and none change the seed scheme.
+Key churn is 3,726 reused, 1,156 added and 1,142 removed. These are cache-history comparisons,
+not the older October artifact comparison or the isolated two-repair comparison above.
+Evidence: `cache-churn-review.json` and `churn-final.log`.
+
+The module-boundary review finds no churn outside the authorized annotation, profile, rendering
+and target changes. All thirteen modules with image/identity changes match that work; the
+41 modules with key churn are accounted for by changed owners, Equation cleanup and Grade 3
+target identifiers. Eleven reused keys now carry changed Grade 3 target IDs, all authorized by
+the current graph. The eight attempt shifts occur in arithmetic pairs (three), letter-equation
+stories (two), conversion stories (one) and arrays (two). They are consistent with changed
+profiles and deduplication acceptance; the causes of individual historical rejected attempts
+were not independently reconstructed. No unchanged-attempt case changes its seed.
+
+**Final canonical dataset acceptance passes for generation `37722cd0…` under the current
+policy**, including the full suite, replay, repository/dependency/image/split checks, VQA,
+strict cached-dataset coverage, cache-churn review and local union/asset validation. This is
+local acceptance, not a publication. The six source and eleven stored range advisories, 69
+images with uncertain label verdicts, validation-coverage gaps and three same-annotation
+duplicate-warning groups remain recorded limitations. The complete-when-present optional-lens
+rollout remains subsequent work. Passing these gates does not exhaustively prove annotation
+semantics or resolve the historical zero-bound discrepancy below.
+
+
+### Historical zero-bound follow-up
+
+The new VQA uncertainty review found a pre-existing ownership discrepancy under
+[SPEC-3](../spec-general.md#spec-3--most-specific-does-not-mean-leaf) and
+[SPEC-G3](../spec-generator.md#spec-g3--declare-the-area-and-scope-capabilities-the-math-produces):
+`fraction-arithmetic` declares `NumbersWithoutZero`, while the proper-product
+`fractions-word-problem` solution adds a whole-number check such as `0 < 6/8 < 1`.
+Here zero is a numerical bound, not a digit. The observed target is
+`4.NF.B.4c-fraction-multiplication-word-problems~d0f12c9b`, train and validation Solution Mode,
+instance 0. The train image was inspected; the validation profile constructs the same zero lower
+bound. This identifies a concrete follow-up, not an exhaustive audit of the family.
+
+The nonzero invariant (`8c352cb9`), whole-number-check renderer (`4449a28b`) and current bound
+construction (`3f987c08`) all precede the Area-entry operand-label change (`644bca2c`). The existing
+numeric-domain tests enumerate operation quantities but omit this view-generated bound. Resolve
+that owner/projection discrepancy in the subsequent annotation consolidation; this acceptance
+work does not redefine zero semantics or treat a passing/uncertain VQA verdict as proof of that
+label's correctness.

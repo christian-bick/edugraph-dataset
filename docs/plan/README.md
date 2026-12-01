@@ -17,8 +17,8 @@ These items are not newly scheduled by the archive move.
   active N1 numeric and O1/O2 operand-count coverage, the symbolic-width exemption and repaired
   count/width profiles under ontology 0.37.0. The current source audit has 4,970 selections with
   no strict missing facets and six range advisories. Canonical regeneration covers all 1,547
-  targets and 2,022 routes in 4,884 rows. Replay and local union/index checks pass; final VQA
-  acceptance remains pending.
+  targets and 2,022 routes in 4,884 rows. Replay, VQA, exact cache coverage and local union/index checks pass. The record
+  retains advisory ranges, held-out gaps and the historical zero-bound follow-up.
 
 - **Local label dependencies:** the [dependency graph plan](label-dependency-graph.md)
   records the implemented graph, evaluator, strict annotation gate and report-only audit

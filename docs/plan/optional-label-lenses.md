@@ -3,7 +3,12 @@
 Decision date: 2026-11-30; activation decision updated 2026-12-01. The graph reconstruction is
 complete. Coverage now requires an arithmetic/intuitive Area and permits formal companions;
 complete-when-annotated optional-lens behavior remains a subsequent implementation stage. The
-[Area-entry decisions](area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01) record the implemented coverage entries, completed profile repairs and canonical regeneration. Offline checks and local union/asset validation pass; VQA, strict cached-dataset acceptance and cache churn remain pending.
+[Area-entry decisions](area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01)
+record the implemented coverage entries and profile repairs. The initial two VQA failures prompted
+committed display and operand-ownership repairs. Their replacement generation passes final
+canonical dataset acceptance for all 4,884 images, including the 10,261-test suite, cache-churn
+review and local union/asset validation. The recorded range, uncertainty, held-out coverage and
+historical zero-bound limitations remain; this is not a publication or an exhaustive semantic audit.
 
 An annotated lens promises a complete, correct and maximally specific set of labels for that
 family. An absent lens supplies no supervision. Dataset coverage rules require particular lenses
@@ -282,9 +287,14 @@ the same complete-when-present rule. They do not require exhaustive annotation a
 
 N1/O1/O2 and the symbolic operand-width exemption are implemented. The
 [canonical regeneration checkpoint](area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01)
-records passing offline checks for all 4,884 rows and complete evidence for 1,547 targets. Finish
-VQA, strict cached-dataset acceptance and cache churn before claiming this coverage stage
-accepted; local union and exact asset-index validation already pass. The next policy decision remains to confirm
+preserves the initial offline results for 4,884 rows and complete evidence for 1,547 targets.
+The [completed VQA and repair record](area-lens-entry-review.md#completed-initial-vqa-and-resulting-repairs)
+distinguishes the two failed conversion images from the subsequent display fix and fraction
+operand-ownership correction. The [replacement-generation checks](area-lens-entry-review.md#replacement-generation-verification)
+now pass final canonical dataset acceptance, including the full 10,261-test suite and
+cache-churn module-boundary review. The 69 images with uncertain label verdicts remain subject
+to the existing policy and do not establish exhaustive semantic correctness. The next policy
+decision remains to confirm
 the dataset implementation above, including reuse of existing mathematical guarantees,
 conversion of algebra prohibitions into coverage exemptions, shared final annotation assembly,
 and preservation of current coverage obligations during the first migration. Review remaining
@@ -307,3 +317,9 @@ range handling and selection enforcement. The subsequent work above separates co
 complete/precise validation of any supplied lens and converts those prohibitions into appropriate
 coverage exemptions. The three existing AlgebraicExpression + arithmetic-operation contexts still
 meet the outer gate; the shared grouping symbol alone no longer provides an arithmetic anchor.
+
+
+The [historical zero-bound follow-up](area-lens-entry-review.md#historical-zero-bound-follow-up)
+records a concrete existing generator/view disagreement to resolve during consolidation:
+a proper-fraction product solution introduces zero as a whole-number bound while retaining
+`NumbersWithoutZero`. Keep this semantic repair distinct from merely requiring lens presence.

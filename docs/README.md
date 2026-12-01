@@ -44,7 +44,8 @@ equivalence, content, regression, and maintenance work.
 
 - [Area-based lens entry review](plan/area-lens-entry-review.md) — implemented numeric and operand
   entries, symbolic-width exemption, before/after profile repairs and canonical regeneration.
-  All 4,884 rows pass replay and local union/index checks; final VQA acceptance remains pending.
+  All 4,884 rows pass replay, VQA, exact cache coverage and local union/index checks.
+  Remaining semantic and held-out coverage limitations are recorded explicitly.
 
 ## Completed plans and verification records
 
