@@ -42,7 +42,10 @@ acceptance are validated separately. Current work and module-specific verificati
 indexed in [the project plans](docs/plan/README.md).
 The [annotation dependency review](docs/plan/numeric-resolution-and-label-policy-review.html)
 visualizes the current ontology-entity dependencies and their separate activation policy from
-the authored declarations.
+the authored declarations. The [fraction-product repair record](docs/plan/area-lens-entry-review.md#zero-bound-repair-and-generation-order-recovery)
+documents removal of an unrequested whole-number check, preserved task evidence and the related
+generation-order correction. The repaired dataset passes final canonical acceptance, with only
+three Solution images changed and all task annotations preserved.
 
 > **For a deep dive into the architecture, the dataset pipeline, and a step-by-step guide on how to add new generators and views, please read the [Technical Documentation (DOCS.md)](./DOCS.md).**
 

@@ -18,7 +18,11 @@ These items are not newly scheduled by the archive move.
   count/width profiles under ontology 0.37.0. The current source audit has 4,970 selections with
   no strict missing facets and six range advisories. Canonical regeneration covers all 1,547
   targets and 2,022 routes in 4,884 rows. Replay, VQA, exact cache coverage and local union/index checks pass. The record
-  retains advisory ranges, held-out gaps and the historical zero-bound follow-up.
+  retains advisory ranges and held-out gaps. The [zero-bound repair](area-lens-entry-review.md#zero-bound-repair-and-generation-order-recovery)
+  removes the supplemental check without changing the product task or annotations. The final
+  `d81b96f6…` generation changes three Solution images and passes canonical acceptance, including
+  the generation-order correction and the full 10,271-test suite. Optional-lens consolidation
+  remains subsequent work.
 
 - **Local label dependencies:** the [dependency graph plan](label-dependency-graph.md)
   records the implemented graph, evaluator, strict annotation gate and report-only audit

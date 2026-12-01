@@ -1,6 +1,6 @@
 # Area-based entry rules for mandatory lens coverage
 
-Date: 2026-12-01. Status: **final canonical dataset acceptance passed under the current policy; optional-lens consolidation remains subsequent work**.
+Date: 2026-12-01. Status: **final canonical dataset acceptance passed, including the zero-bound repair and generation-order fix. Optional-lens consolidation remains subsequent work**.
 Ontology: pinned `0.37.0`. This follows the [optional-lens decisions](optional-label-lenses.md)
 and the [accepted outer activation boundary](activation-domain-review.md#accepted-activation-rule-and-v0370-rollback).
 The user approved defining explicit Area entries before implementing optional-lens enforcement.
@@ -403,6 +403,8 @@ semantics or resolve the historical zero-bound discrepancy below.
 
 ### Historical zero-bound follow-up
 
+Historical finding from the accepted `37722cd0…` generation. The [repair record below](#zero-bound-repair-and-generation-order-recovery) preserves the task while removing the supplemental bound; this original finding remains for provenance.
+
 The new VQA uncertainty review found a pre-existing ownership discrepancy under
 [SPEC-3](../spec-general.md#spec-3--most-specific-does-not-mean-leaf) and
 [SPEC-G3](../spec-generator.md#spec-g3--declare-the-area-and-scope-capabilities-the-math-produces):
@@ -419,3 +421,84 @@ numeric-domain tests enumerate operation quantities but omit this view-generated
 that owner/projection discrepancy in the subsequent annotation consolidation; this acceptance
 work does not redefine zero semantics or treat a passing/uncertain VQA verdict as proof of that
 label's correctness.
+
+### Zero-bound repair and generation-order recovery
+
+The authored question asks, “How many meters of ribbon do the craft kits use altogether?”
+The [local CCSS `4.NF.B.4c` text](../../public/coverage/ccss-tree.json) includes a whole-number bounding question in its illustrative
+example. That makes bounding relevant mathematics, but it does not make it an assessed step in
+this authored exercise. The [production target](../../src/spec/ccss/grade-04.ts) and
+[leaf checklist](../../src/visuals/views/fractions/fractions-word-problem/checklist.md) request the fraction product,
+its visual explanation and its unit-bearing answer. The original implementation (`4449a28b`)
+also asks only for the total. Removing its supplemental check therefore preserves the actual
+learner task and required evidence under [SPEC-3](../spec-general.md#spec-3--most-specific-does-not-mean-leaf)
+and [IMPL-V11](../implementation-view.md#impl-v11--preserve-the-whole-matched-claim).
+
+Before, a proper-product Solution showed `0 < 6/8 < 1` alongside `NumbersWithoutZero`.
+After, the Solution ends with the equal-copy model, unit-fraction derivation, combined product,
+completed equation and answer in meters of ribbon. The whole-number check is removed for both
+proper and improper products, together with the unused presentation-only bound fields. Question
+Mode still withholds the product and answer. No target, capability, checklist, mathematical
+payload, annotation, profile or random draw changes. A future exercise that asks learners to
+bound the answer needs a separately reviewed task contract and annotations for those bounds;
+this repair neither redefines zero nor hides a required zero-valued operand or result.
+
+The first source-only regeneration exposed a separate pipeline defect: restored match tuples
+followed the persisted graph's lexical target-key order, whereas fresh and delta matching use
+authored target order. Since duplicate rejection depends on earlier draws, the shortcut changed
+samples beyond this rendering repair. Scoped generation recovered the established order without
+altering targets or seeds. The approved pipeline repair restores authored target/pair order
+and makes selected catalog loading follow full discovery's relative-path order. Its source is
+committed at `7c2bf953`.
+
+After recovery candidate `89bc3225…`, an authoritative graph rebuild produced final generation
+`d81b96f629309e85eca70f998973dba0fe03283150c009a75a137ff6e0472bbf`. Fresh matching scanned all
+1,547 targets and 372 compatible pairs, finding no changed graph nodes and rendering no images;
+all 529 shards were reused. Compared with accepted baseline `37722cd0…` (commit `2a4d0c80`),
+the final generation retains all **4,884 rows**, every sample identity, mathematical payload,
+annotation, selection, seed, attempt and target association. Exactly **three Solution images**
+change: train proper and improper products, plus validation proper products. The other **4,881
+images are byte-identical**. The comparison also preserves 1,547 targets, 2,022 routes and all
+source plans. Relative to that original baseline, 527 shards are reused and only the
+word-problem train/validation shards change. Evidence: `temp/zero-bound-repair/artifact-comparison.json`
+and `final-graph-rebuild.log` in the same directory.
+
+Independent source and visual reviews confirm that all required story, model, equation and unit
+evidence survives. The final generation passes VQA for all 4,884 images and local union/asset
+validation. The recovered full VQA report is `2026-12-01T12-57-38-291Z__full.md` in
+`temp/validation-reports/dataset-ccss/`: 4,747 LOW passes and 137 HIGH passes, with no failures,
+uncached images or pending reviews. Its 68 samples with 72 uncertain label judgments remain
+subject to the existing passing policy; these verdicts do not exhaustively prove semantics.
+
+The cache review against `2a4d0c80` verifies 4,882 unique passing records for 4,884 images,
+including two legitimate shared keys. Exactly three image/cache keys change at unchanged seeds
+and attempts; 4,879 keys are reused. Four restored whole-equivalence records were re-evaluated
+after the ordering recovery, changing evaluation/provenance fields only. No current key is
+missing or stale, and no sample association is wrong. Evidence:
+`temp/zero-bound-repair/cache-churn-review.json`.
+
+The ordering regressions cover canonical persisted-index round trips, selected subsets,
+missing/stale plans, catalog path order, real fraction collisions and nonempty duplicate-target
+associations. Fresh and restored generation agree on complete replay/provenance records; a
+reversed-order control changes collision winners. Focused tests and types pass, and the new
+restoration helper has 100% statement/branch coverage.
+
+The full coverage suite passes **1,091 files / 10,271 tests** and every generator-file threshold:
+98.85% statements, 97.28% branches, 100% functions and 99.40% lines. The first run hit the existing
+five-second timeout in an unchanged fraction-equivalence test. It passed in isolation and in the
+complete two-worker rerun without changing the test or its timeout. Evidence:
+`full-coverage-final.log` and `generator-coverage-final.log` in `temp/zero-bound-repair/`.
+
+All seven repository-check stages pass. All 4,884 primary rows replay exactly; the separate 432
+range-witness checks retain their existing six-contract scope. Strict dataset audit confirms
+canonical freshness and exact passing cache coverage. The materialized local union and asset
+index also pass: 3,978 train and 906 validation rows, 1,547 label sets, 4,922 references and 4,884
+distinct assets, with complete target evidence. Evidence is in `final-repository-check.log`,
+`replay-verification.json`, `final-cache-audit.log`, `final-union-merge.log` and
+`final-asset-index-validation.log` in the same repair directory.
+
+**Final canonical dataset acceptance passes for `d81b96f6…`**, including the zero-bound repair
+and durable generation-order correction. This is local acceptance, not publication. Six source
+and eleven stored range advisories, 68 images with uncertain label verdicts, held-out coverage
+gaps and three same-annotation duplicate-warning groups remain. The concrete zero-bound finding
+above is resolved; broader complete-when-present optional-lens enforcement remains subsequent work.
