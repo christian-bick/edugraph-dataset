@@ -1,6 +1,6 @@
 # Optional-lens quantity contracts: decision proposal
 
-Date: 2026-12-01. Status: **review required before broader producer or projection changes**.
+Date: 2026-12-01. Status: **full quantity-contract and profile repair approved; implementation in progress**.
 This proposal follows the [optional-label-lens plan](optional-label-lenses.md) and
 [SPEC-13](../spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
 This proposal does not itself change the activation boundary, ontology or broader quantity
@@ -14,7 +14,44 @@ The 94 relevant rows replayed with their original content and task fingerprints.
 explicit quantity contracts and mathematical profiles. Adding the 59 claims does **not**
 establish complete number-kind annotation for those tasks.
 
-## Decision to make
+## Approved implementation — 2026-12-01
+
+The user chose the original full repair after considering omission of optional numeric lenses
+from geometry. Keep the existing activation boundary, twelve lens definitions and SPEC-13
+complete-when-present contract. Repair the supplied annotations rather than introducing a
+geometry exemption or splitting the number-kind lens.
+
+The implementation covers the three geometry families below and the remaining number-kind
+closure in measurement data, extrema and line-plot problems. Required quantities follow the
+relation/projection contracts in this review; incidental scalars and repeated workings do not
+become separate assessed quantities or operand-count claims.
+
+1. Capture the accepted `6ffc75f9` / `bc452675…` source, matching, rows, images and VQA cache.
+2. Add explicit weighted schema alternatives and plan sampling, preserving uniform behavior and
+   plan identity for declarations without weights. Refined profiles partition each old coarse
+   domain; their masses sum to that domain's previous mass, preserving native conditional
+   sampling and equivalent-value multiplicity.
+3. Share a pure classification helper for explicitly identified required number representations.
+   Preserve written fractions (including unreduced denominators), mixed notation and decimal
+   scale. Use the pinned definitions: absolute magnitude for proper/improper, positive-numerator
+   unit/non-unit refinements, and denominator-relation claims only for assessed operand groups.
+4. Repair coordinate and prism profiles. Split rectangle product, lattice construction and
+   complete tiling proof into named mathematical payload contracts and matched producers.
+   Complete the corresponding measurement profiles and adjust any view admission rule whose
+   old coarse-label assumption would otherwise become ambiguous.
+5. Prove complete claims across admitted profiles and native candidate domains; compare support,
+   exact probability masses, matching, canonical generation, replay, stored annotations, images,
+   VQA/cache coverage and local exports. Commit and push independently reviewable slices.
+
+New profile schemas and producer identities require new plans and replay receipts. Preserve the
+old immutable generation as comparison evidence; the regenerated dataset may contain different
+specific examples and structural sample identities. Report those changes explicitly rather than
+claiming that an unchanged numeric seed preserves the old sample. Native mathematical support
+and sampling probabilities are the preservation requirements for this repair.
+
+No ontology release, activation expansion or classifier implementation is included.
+
+## Decision context
 
 The existing configurations can generate different precise fraction claim sets. For rectangle
 construction, the same generator configuration can also require a different set depending on
@@ -26,12 +63,12 @@ Implementation sequence:
 1. **Implemented:** the shared final-annotation and optional-lens enforcement foundation, together
    with the 59 universally true `MixedNumbers` additions. Remaining semantic gaps are explicit;
    a passing label-set check is not a completeness certificate.
-2. **Pending scope and contract decision:** review the quantity boundaries below. Then introduce the necessary mathematical
+2. **Approved and in progress:** implement the quantity boundaries below and introduce the necessary mathematical
    relation/profile distinctions, and separate payload types or modules where the evidence
    contract materially differs. Review sampling and replay changes before regeneration.
 
-The open scope question is whether to continue into those broader producer/projection changes
-now. Their contracts and preservation tradeoffs still need review. The current ontology and
+The scope decision now includes the broader producer/projection changes. Their implementation
+and preservation evidence will be reviewed against the approved boundaries. The current ontology and
 activation policy remain sufficient: no ontology additions are needed to distinguish a
 required mathematical relation from incidental display context.
 
