@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
-import {legacySequenceFrames, sequenceFramesForRange, sequenceRangeProfiles, type SequenceStep} from './numeric-domain.ts';
+import {legacySequenceFrames, sequenceFrames, sequenceFramesForRange, sequenceRangeProfiles, type SequenceStep} from './numeric-domain.ts';
 
 function originalFrames(step: number, multiples: boolean) {
     const result = new Set<string>();
@@ -20,21 +20,39 @@ function originalFrames(step: number, multiples: boolean) {
 
 describe('canonical number-sequence support', () => {
     it.each([[1, false], [5, false], [10, false], [100, false], [10, true]] as const)(
-        'retains every old step%s/multiples%s sequence in exactly one canonical profile', (step, multiples) => {
-            const old = originalFrames(step, multiples), current = legacySequenceFrames(step, multiples);
-            expect(new Set(current.map(data => data.sequence.join(',')))).toEqual(old);
-            const partition = sequenceRangeProfiles.flatMap(profile => sequenceFramesForRange(step, multiples, profile.range));
+        'retains the old step%s/multiples%s source domain for partition proofs', (step, multiples) => {
+            expect(new Set(legacySequenceFrames(step, multiples).map(data => data.sequence.join(','))))
+                .toEqual(originalFrames(step, multiples));
+        });
+
+    it.each([1, 5, 10, 100] as const)(
+        'partitions every old step%s frame exactly once without expanding support', step => {
+            const old = new Set([...originalFrames(step, false), ...(step === 10 ? originalFrames(step, true) : [])]);
+            expect(new Set(sequenceFrames(step).map(data => data.sequence.join(',')))).toEqual(old);
+            const partition = sequenceRangeProfiles.flatMap(profile => [false, true].flatMap(multiples => {
+                const frames = sequenceFramesForRange(step, multiples, profile.range);
+                for (const data of frames) {
+                    expect(hasCanonicalRangeWitness(data.sequence, profile.range)).toBe(true);
+                    if (step === 10) expect(data.sequence.every(value => value % 10 === 0)).toBe(multiples);
+                    else expect(multiples).toBe(false);
+                }
+                return frames;
+            }));
             expect(partition).toHaveLength(old.size);
             expect(new Set(partition.map(data => data.sequence.join(',')))).toEqual(old);
-            for (const profile of sequenceRangeProfiles) for (const data of sequenceFramesForRange(step, multiples, profile.range)) {
-                if (!hasCanonicalRangeWitness(data.sequence, profile.range)) throw new Error(`Noncanonical ${data.sequence}`);
-            }
         });
+
+    it('keeps the existing hundred-step support even when its values happen to be multiples of ten', () => {
+        const range = createCanonicalNumericRange(1000, 100);
+        expect(sequenceFramesForRange(100, false, range).some(data => data.sequence.every(value => value % 10 === 0))).toBe(true);
+        expect(sequenceFramesForRange(100, true, range)).toEqual([]);
+    });
 
     it('includes ordinary endpoints and omits the universal floor without treating an implicit step as an operand', () => {
         const data = {sequence: [100, 110, 120], stepSize: 10};
         const range = createCanonicalNumericRange(120, 100);
-        expect(sequenceFramesForRange(10, false, range)).toContainEqual(data);
+        expect(sequenceFramesForRange(10, true, range)).toContainEqual(data);
+        expect(sequenceFramesForRange(10, false, range)).not.toContainEqual(data);
         expect(hasCanonicalRangeWitness([...data.sequence, data.stepSize], range)).toBe(false);
         expect(sequenceRangeProfiles.every(profile => profile.range.min !== profile.range.max)).toBe(true);
         expect(sequenceFramesForRange(100, false, createCanonicalNumericRange(100))).toEqual([]);

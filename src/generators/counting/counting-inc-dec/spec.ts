@@ -1,6 +1,6 @@
 import {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {Area, Scope} from 'edugraph-ts';
-import {ConfigFromSchema} from '../../../types/schema.ts';
+import {ConfigFromSchema, withLabelChoices} from '../../../types/schema.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {selectExactLabelMap, selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 
@@ -25,14 +25,17 @@ const countingDirections = [
     Scope.After
 ] as const;
 
-const resolveDirection = selectExactLabelSetMap([
-    [[Scope.SubtractiveCount], 'dec'],
-    [[Area.Decrement, Scope.Before], 'dec'],
-    [[Scope.SubtractiveCount, Area.Decrement, Scope.Before], 'dec'],
-    [[Scope.AdditiveCount], 'inc'],
-    [[Area.Increment, Scope.After], 'inc'],
-    [[Scope.AdditiveCount, Area.Increment, Scope.After], 'inc']
-] as const);
+const directionChoices = [
+    [Scope.SubtractiveCount, Area.Decrement, Scope.Before],
+    [Scope.AdditiveCount, Area.Increment, Scope.After]
+] as const;
+
+// Each one-step direction has one complete annotation, regardless of which
+// equivalent description the target requested. This also preserves dedup associations.
+const resolveDirection = withLabelChoices(selectExactLabelSetMap([
+    [directionChoices[0], 'dec'],
+    [directionChoices[1], 'inc']
+] as const), {kind: 'alternatives', relation: 'capability', alternatives: directionChoices});
 
 export const CountingIncDecGeneratorSchema = {
     range: [
@@ -47,12 +50,7 @@ export const CountingIncDecGeneratorSchema = {
     direction: [
         countingDirections,
         resolveDirection,
-        [
-            [Scope.SubtractiveCount],
-            [Area.Decrement, Scope.Before],
-            [Scope.AdditiveCount],
-            [Area.Increment, Scope.After]
-        ]
+        directionChoices
     ]
 } as const;
 

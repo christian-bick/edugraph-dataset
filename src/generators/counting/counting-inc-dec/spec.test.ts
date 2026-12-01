@@ -29,8 +29,8 @@ describe('CountingIncDecGenerator spec integration', () => {
         expect(stub!.data.incDecType).toBe('inc');
         expect(stub!.data.incDecAnswer).toBe(stub!.data.numObjects + 1);
         expect([...spec.generalLabels, ...stub!.labels]).toContain(Scope.AdditiveCount);
-        expect([...spec.generalLabels, ...stub!.labels]).not.toContain(Area.Increment);
-        expect([...spec.generalLabels, ...stub!.labels]).not.toContain(Scope.After);
+        expect([...spec.generalLabels, ...stub!.labels]).toContain(Area.Increment);
+        expect([...spec.generalLabels, ...stub!.labels]).toContain(Scope.After);
         expect([...spec.generalLabels, ...stub!.labels]).toContain(Scope.StepsOf1);
     });
 
@@ -46,8 +46,8 @@ describe('CountingIncDecGenerator spec integration', () => {
         expect(stub!.data.incDecType).toBe('dec');
         expect(stub!.data.incDecAnswer).toBe(stub!.data.numObjects - 1);
         expect([...spec.generalLabels, ...stub!.labels]).toContain(Scope.SubtractiveCount);
-        expect([...spec.generalLabels, ...stub!.labels]).not.toContain(Area.Decrement);
-        expect([...spec.generalLabels, ...stub!.labels]).not.toContain(Scope.Before);
+        expect([...spec.generalLabels, ...stub!.labels]).toContain(Area.Decrement);
+        expect([...spec.generalLabels, ...stub!.labels]).toContain(Scope.Before);
     });
 
     it('resolves a subsequent position as an increment', () => {

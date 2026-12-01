@@ -2,7 +2,7 @@ import {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {Area, Scope} from 'edugraph-ts';
 import {ConfigFromSchema, exactResolver, withLabelChoices} from '../../../types/schema.ts';
 import {resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
-import {hasLabel, selectExactLabelMap} from '../../../lib/resolvers.ts';
+import {selectExactLabelMap} from '../../../lib/resolvers.ts';
 import {sequenceFramesForRange, sequenceRangeProfiles} from './numeric-domain.ts';
 
 import {generatorLabelRule} from '../../compatibility-rules.ts';
@@ -14,6 +14,9 @@ const contextLabels = [...stepLabels, Scope.MultiplesOf10];
 const rangeChoices = sequenceRangeProfiles.map(profile => profile.labels);
 const rangeLabels = [...new Set(rangeChoices.flat())];
 const resolveStep = selectExactLabelMap(sequenceSteps);
+// Both profiles are available to a broad target. Their mathematical supports are disjoint.
+const resolveMultipleOf10 = withLabelChoices(exactResolver((labels: string[]) =>
+    labels.includes(Scope.MultiplesOf10)), {kind: 'alternatives', alternatives: [[], [Scope.MultiplesOf10]]});
 const permitsRange = (labels: string[]) => {
     const range = resolveCanonicalRangeFromLabels(labels);
     if (!range) return false;
@@ -44,7 +47,7 @@ export const spec: GeneratorSpec = {
 
 export const CountingSequenceGeneratorSchema = {
     stepMagnitude: stepLabels,
-    requireMultipleOf10: [[Scope.MultiplesOf10], hasLabel(Scope.MultiplesOf10)],
+    requireMultipleOf10: [[Scope.MultiplesOf10], resolveMultipleOf10],
     range: [rangeLabels, resolveRange, rangeChoices]
 } as const;
 
