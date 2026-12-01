@@ -8,9 +8,10 @@ union/index verification pass for the annotation migration `f2082559…` and the
 six-image table-header repair `bc452675…`. The
 [scoped migration checkpoint](#scoped-artifact-migration--2026-12-01) and
 [header repair](#measurement-table-header-repair--2026-12-01) record the evidence and limitations. The approved broader quantity-contract and weighted-profile
-repairs are now implemented in source; [replacement artifact acceptance](#quantity-contract-source-checkpoint--2026-12-01)
-remains pending. `bc452675…` is the last accepted baseline; the local `fe4086…` generation
-was rejected during image and task-admission checks. The
+repairs now pass [final local artifact acceptance](#corrected-quantity-contract-artifact--2026-12-01)
+for generation `2cc4bbf7…`, including VQA, exact cache coverage and local exports. The frozen
+comparison baseline is `bc452675…`. The first replacement `fe4086…` was rejected during image
+and task-admission checks; intermediate `ded3b468…` prompted a visible prism-instruction repair. The
 [Area-entry decisions](area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01)
 record the implemented coverage entries and profile repairs. The initial two VQA failures prompted
 committed display and operand-ownership repairs; their acceptance remains recorded as a historical
@@ -482,7 +483,7 @@ new unlike-denominator routes remain justified. The corrected source audit verif
 routes**, all **1,547 unchanged target sets** still covered, and **53 retained/rekeyed affected
 coarse laws unchanged** within absolute tolerance `1e-12`. Relative to the accepted baseline,
 two unsupported old routes are removed and four valid routes added; rectangle rekeys preserve
-their route count. This supersedes the earlier source comparison, not the pending artifact checks.
+their route count. This supersedes the earlier source comparison; final artifact verification follows below.
 Unchanged unweighted plans also retain exact receipts and entropy behavior: all 4,884 baseline
 plans/receipts validate, with 9,945 selection comparisons over 1,989 unique plans.
 
@@ -493,7 +494,7 @@ The old immutable generation is retained as comparison evidence.
 
 The first regeneration produced 4,902 images in `fe4086…`; it is **rejected provisional output**,
 even though the local pointer advanced and deterministic replay passed. Two acceptance findings
-require correction:
+required the following corrections:
 
 - A byte-identical beaker histogram Question crossed train and validation because permutations
   of indistinguishable observations had distinct raw fingerprints. Commit `736a4cc0`, now pushed,
@@ -509,15 +510,51 @@ require correction:
 
 The [acceptance findings](optional-lens-quantity-contract-review.md#acceptance-findings-and-corrections)
 record the concrete examples and scope. No activation, lens membership or ontology change is
-required. **`bc452675…` remains the last accepted baseline.** The next corrected generation must
-pass replay, source/stored annotations, independent image/split checks, VQA/cache and local
-exports. Earlier source consistency and sampling checks do not replace those acceptance gates.
+required. Intermediate `ded3b468…` passed offline checks, but a completed HIGH VQA review
+found that the intended cube-face proof was not explicitly requested. Commit `9d1b5b76` makes
+that step observable in the shared fractional packing instructions and three leaf checklists.
+Exactly six images and twelve cache contexts change, with all labels, mathematics, profiles,
+plans/receipts and matching preserved. Final `2cc4bbf7…` passes every acceptance gate below.
 
 Local evidence: `temp/quantity-profile-repair/before.json`,
 `production-matching-coarse-law.md`, `production-matching-coarse-law.json`,
 `initial-2030-production-matching-coarse-law.json`, `initial-fe4086-replay-acceptance.json`,
 `initial-fe4086-split-image-blocker.json`, `assessed-relation-admission-before.json`, `identity-independent-review.json`, and
 `visual-review/visual-review-report.json`.
+
+## Corrected quantity-contract artifact — 2026-12-01
+
+Final canonical generation `2cc4bbf71f124ea3d396cd41a59dddffe3c4cc84436c7b6f3edd62119401f704`
+is **accepted locally**: 4,884 images (3,982 train, 902 validation), complete independent replay,
+exact required-number claims for all 142 repaired contracts, and passing VQA/cache and export
+checks. All 4,742 unaffected rows preserve labels, mathematics, seeds, prepared views and image
+bytes; only reviewed source-plan provenance refreshes are permitted. All 1,547 target sets remain
+covered by 2,024 routes and 4,922 semantic references, with no unapproved reference losses.
+
+The full suite passes **10,468 tests in 1,112 files** and generator coverage thresholds before
+the final view-only instruction repair; the repair then passes **39 focused tests**, typecheck
+and final production checks. Those checks cover 5,409 source selections and 4,884 stored samples
+with zero strict failures and the 17 existing range advisories. Image/split audits find zero image
+conflicts, cross-split leaks or within-split native-task redundancies; the three original same-split
+image warning groups remain. Local union/index validation covers all 1,547 label sets and 4,922
+references using source marker `9d1b5b76`; no dataset release is published.
+
+The final visual review covers **54 unique images**, including every changed acceptance-repair
+image and both modes of all four new UnlikeDenominators routes. The six prism images now clearly
+require cube-face area followed by face-area-times-edge volume, preserving hidden Question answers
+and correct Solution equations. All six unsupported route/owner pairs are absent. The
+[detailed verification record](optional-lens-quantity-contract-review.md#corrected-artifact-verification--2026-12-01)
+reports intentional row/draw/label/image changes and the remaining minor text issue.
+
+VQA and the strict offline audit pass for **all 4,884 rows** with zero uncovered, failing, pending,
+stale, malformed, missing or duplicate cache entries. There are **4,882 unique records**: 125 new
+keys replace 125 obsolete baseline keys and 4,757 keys are reused with every evaluation, review
+stage and timestamp unchanged. All 125 new records pass (121 LOW, four HIGH), and all **1,349 new
+label judgments are defendable**. The twelve final instruction contexts pass ten LOW/two HIGH.
+The existing **66 uncertain rows / 70 judgments** remain unchanged reused evidence under the
+existing passing policy. These checks do not establish complete semantic correctness of every
+active lens outside the repaired contracts or eliminate held-out coverage gaps: 129 of the current
+412 labels have no validation samples.
 
 ## Classifier follow-up
 
@@ -547,8 +584,8 @@ The shared optional-lens implementation and 59 independently justified measureme
 are committed and pushed. The broader geometry and measurement repair is now approved and
 implemented in source, as recorded in the [checkpoint above](#quantity-contract-source-checkpoint--2026-12-01).
 The [quantity-contract review](optional-lens-quantity-contract-review.md) preserves the original
-29-route geometry inventory and the current matching/probability comparison. Replacement
-artifact acceptance remains pending. Review remaining range coverage exceptions independently
+29-route geometry inventory and the current matching/probability comparison. Final canonical
+artifact acceptance is complete. Review range coverage exceptions independently
 before making its missing-label gate strict.
 
 ## Accepted domain boundary

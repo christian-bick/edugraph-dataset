@@ -1,13 +1,15 @@
-# Optional-lens quantity contracts: implementation checkpoint
+# Optional-lens quantity contracts: implementation and acceptance
 
-Date: 2026-12-01. Status: **approved quantity contracts and weighted profiles implemented; replacement dataset acceptance pending**.
+Date: 2026-12-01. Status: **quantity contracts implemented and final canonical generation accepted locally**.
 This record follows the [optional-label-lens plan](optional-label-lenses.md) and
 [SPEC-13](../spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
 The activation boundary, twelve lens definitions and ontology pin `0.37.0` remain unchanged.
 The earlier shared policy and 59 safe measurement additions are accepted in the
 [scoped migration checkpoint](optional-label-lenses.md#scoped-artifact-migration--2026-12-01).
-The first regenerated output was rejected during acceptance. The source corrections and
-remaining replacement checks are recorded below; no new dataset acceptance is claimed.
+The first regenerated output was rejected during acceptance. Intermediate `ded3b468…` passed
+offline checks but failed VQA on an ambiguous prism proof instruction. Final generation
+`2cc4bbf7…` passes canonical replay, annotation/image/split checks, VQA, exact cache coverage
+and local exports after the instruction repair below. No dataset release is published.
 
 The original diagnostic review used source baseline `3e241dddd6ff8c28d692516cac210225b1f07916` and accepted generation
 `d81b96f629309e85eca70f998973dba0fe03283150c009a75a137ff6e0472bbf`.
@@ -20,13 +22,15 @@ establish complete number-kind annotation for those tasks.
 
 The full repair is implemented in source. It replaces the earlier measurement inference fallback
 with complete pre-generation profiles and separates the three rectangle evidence contracts.
-The last accepted baseline is
+The frozen comparison baseline is
 `bc452675d03bfe114ae72db3b92894a71f0d435207cd2f909cb4484ad534e485`,
 captured with source `6ffc75f96da246513d91b3a152f958ddc751a44a`. Its 4,884 rows, matching
-plans, images and cache remain the comparison baseline. The current local pointer moved to
-provisional generation `fe4086a3e34f16837e1524c6dec9974cddd479e40bcdda9c04b17b1b8266ed72`
-with 4,902 images, but acceptance rejected it for the two findings below. Pointer advancement
-and successful deterministic replay do not establish artifact acceptance.
+plans, images and cache remain the comparison baseline. The first replacement was provisional
+generation `fe4086a3e34f16837e1524c6dec9974cddd479e40bcdda9c04b17b1b8266ed72`
+with 4,902 images, rejected for the first two findings below. Intermediate
+`ded3b468f7635ce7396e9616688750a1ea9193d53ce36a97f5d60ffc9c12d438` had 4,884 images
+and passed offline checks, but remained unaccepted after the VQA finding. The final accepted
+generation is recorded below. Pointer advancement and replay alone do not establish acceptance.
 
 | Owner | Implemented contract and partition |
 | --- | --- |
@@ -110,8 +114,8 @@ resolved view configuration. Native payload order, shuffling, solution addend or
 consumption remain unchanged. A family-specific identity version invalidates the affected pair;
 unrelated family hash inputs remain unchanged. Independent regressions verify actual Question
 render equality, cross-split retry, no native mutation or extra entropy, and scoped graph
-invalidation. The identity repair is committed and pushed; regenerated artifact checks remain
-pending.
+invalidation. The identity repair is committed and pushed. The corrected artifact checks below
+confirm that the cross-split duplicate is gone.
 
 **A true denominator label did not establish the target's operand relation.** A new
 `CommonDenominator` word-problem route rendered `1½ + 1¾ = 3¼`; another rendered
@@ -134,13 +138,20 @@ production audit confirms that all six unsupported routes are absent. Four new u
 routes have valid native-domain witnesses and remain eligible. The 2,024-route result and 53
 unchanged retained coarse laws above use a stable 705-file source closure. Global activation,
 lens membership, ontology `0.37.0` and native sampling within retained coarse contexts remain
-unchanged. Regenerated artifacts have not yet been accepted.
+unchanged. Corrected artifact verification is recorded separately below.
 
-Visual review inspected 58 unique native images in 30 Question/Solution cases, including all
-eight initially added routes. It found no arithmetic or clipping/layout defect, but exposed the
-admission mismatch. This remains provisional evidence. The six unsupported routes must be
-removed from the replacement matching/artifacts, and the histogram identity repair must pass
-replay, split/image audits, VQA/cache and local export checks before acceptance.
+The extrema guard runs in the first schema field so an invalid relation request fails before
+consuming entropy. Equal unit weights retain the original 1:1 law. Valid planned choices,
+configuration and PRNG states remain exact; direct entry retains its entropy count but may choose
+the other unit for the same seed because alternatives are normalized. This is within the approved
+fresh-draw migration, not a claim of direct same-seed configuration identity. Independent focused
+admission and coarse-law verification passes 18 tests.
+
+The first visual review inspected 58 unique native images in 30 Question/Solution cases,
+including all eight initially added routes. It found no arithmetic or clipping/layout defect,
+but exposed the admission mismatch. That report remains preserved as provisional evidence.
+The final review below verifies removal of the six unsupported routes, the subsequent prism
+instruction repair, and complete VQA/cache acceptance.
 
 Evidence is in `temp/quantity-profile-repair/`: `before.json`,
 `production-matching-coarse-law.md`, `production-matching-coarse-law.json`,
@@ -148,8 +159,86 @@ Evidence is in `temp/quantity-profile-repair/`: `before.json`,
 `coordinate-prism-implementation.md`, `weighted-foundation-review.json`,
 `initial-fe4086-replay-acceptance.json`, `initial-fe4086-split-image-blocker.json`,
 `assessed-relation-admission-before.json`, `identity-independent-review.json`, and
-`visual-review/visual-review-report.json`. The initial comparator's passing replay result is
-preserved as limited evidence; the independent image/target findings reject the artifact.
+`visual-review-initial-fe4086/visual-review-report.json`. The initial comparator's passing replay
+result is preserved as limited evidence; the independent image/target findings reject that artifact.
+
+**The intended cube-face proof was not explicitly requested.** Intermediate `ded3b468…`
+passed replay, image/split and annotation checks. A completed HIGH VQA review nevertheless
+rejected `CommonNumerator` and `UnlikeDenominators` on the packing-explanation Question
+`6.G.A.2-fractional-packing-product-connection~e01dbe25`. Its visible edges were `4/3`, `1`,
+`2/3` and small-cube edge `1/3`. The question requested agreement between cube-count and physical
+volume products, but did not explicitly require the cube-face intermediate. A valid answer could
+use `24 × (1/3)³ = 8/9` without writing the unlike-denominator group `1/9 × 1/3`.
+The approved profile included that group; hidden Solution work alone did not make it required.
+
+Commit `9d1b5b76` repairs the observable instruction: calculate one small cube's face area,
+then multiply that area by its edge length to find volume, showing both equations. The shared
+fractional packing/count/model instruction and three minimal checklists now agree under
+[IMPL-V11](../implementation-view.md#impl-v11--preserve-the-whole-matched-claim) and
+[CHK-V6](../checklist-view.md#chk-v6--keep-one-minimal-observable-contract-per-view).
+Question Mode still withholds results; Solution Mode already supplies the exact equations.
+Formula-only and integer pixels remain unchanged. The final regeneration changes exactly six
+images and twelve checklist cache identities from `ded3b468…`, while all mathematical payloads,
+labels, profiles, raw plans/receipts, seeds, attempts and target associations remain identical.
+The failed image was replaced and evaluated under its new identity, not retried unchanged.
+
+## Corrected artifact verification — 2026-12-01
+
+Final canonical generation
+`2cc4bbf71f124ea3d396cd41a59dddffe3c4cc84436c7b6f3edd62119401f704`
+is **accepted locally**, with **4,884 images: 3,982 train and 902 validation**. It supersedes
+both rejected `fe4086…` and the offline-successful but VQA-failed `ded3b468…` intermediate.
+`bc452675…` remains the frozen baseline used for the complete rollout comparison.
+
+| Verification | Final result |
+| --- | --- |
+| Tests and generator coverage | The full 10,468-test / 1,112-file suite and all generator coverage thresholds pass before the final view-only instruction repair. That repair then passes 39 focused prism tests, typecheck and final production checks. |
+| Production checks | All 1,547 targets pass; 5,409 source selections and 4,884 stored samples have zero strict annotation failures. The 17 existing range advisories remain. |
+| Independent replay and quantities | All 4,884 rows replay; each of the 142 repaired contract rows belongs to its selected native partition and has the expected complete required-number claims. |
+| Preservation | All 4,742 unaffected rows retain labels, mathematical/task fingerprints, seeds, prepared views and image bytes. Only reviewed source `inputHash` provenance refreshes are permitted for otherwise identical plans. |
+| Matching and target evidence | 2,024 routes cover all 1,547 unchanged target sets. The 4,922 semantic references remove eight references from the two unsupported old routes and add eight references for the four valid new UnlikeDenominators routes. |
+| Image and split checks | Zero image conflicts, cross-split image/native-content leaks or within-split native-task redundancies. The three original same-split image warning groups remain. |
+| VQA and strict cache audit | All 4,884 rows have exact passing coverage; zero uncovered, failed, pending, stale, malformed, missing, duplicate or obsolete-module records and zero renderer/structure issues. |
+| Local export | Union/index validation covers 1,547 label sets and 4,922 target-to-sample references. Revision `9d1b5b76` is a local source marker, not a published dataset release. |
+
+New profiles and producer identities intentionally change draws in the repaired scope. Relative
+to the frozen baseline, there are twelve added and twelve removed physical row keys: four each
+are rectangle producer rekeys and eight each replace unsupported routes. Among retained keys,
+99 label sets, 95 content/task fingerprints and 92 image identities change. These changes remain
+within the authorized quantity owners; unchanged sampling laws do not imply unchanged examples.
+
+The final visual review covers **54 unique native images**, including Question and Solution
+for all four retained new UnlikeDenominators routes, all four images changed by the split/admission
+corrections, and all six images changed by the prism instruction repair. Twenty-four representative
+geometry images retain exact earlier visual evidence; four representative geometry images were
+inspected again. All six rejected route/owner pairs are absent from stored matching and
+primary/associated target references. No unresolved visual blocker remains. One unchanged tiling
+Solution says “1 rows give”; its proof is correct. Representative review does not certify every image.
+
+The exact cache contains **4,882 unique records in 186 files** for 4,884 physical rows. Relative
+to the frozen baseline, **125 new keys** replace **125 removed obsolete keys**; **4,757 keys**
+are reused. Every reused evaluation, review stage and timestamp is unchanged; only current
+operational provenance is refreshed. Relative to the instruction checkpoint, twelve new keys
+replace twelve obsolete keys, and all 4,870 retained records remain entirely unchanged.
+
+All 125 new records pass: 121 at LOW and four after HIGH review. Their **1,349 label judgments
+are all defendable**, with no new uncertain or rejected labels. The twelve final instruction/checklist
+contexts pass ten at LOW and two at HIGH; all 131 judgments are defendable. Across the complete
+cache, 4,742 records pass at LOW and 140 at HIGH (4,743 and 141 physical rows respectively).
+The **66 rows / 70 uncertain judgments** are entirely unchanged reused baseline evidence and
+retain the existing passing policy. The final split report has 129 of 412 labels without validation
+samples; these held-out gaps remain a separate limitation. The 17 range advisories, three original
+duplicate-image warning groups and 66/70 uncertainty counts are unchanged. Supplied-label VQA
+does not prove that no finer label was omitted. Cache commit `603e4292` records the accepted judgments.
+
+Evidence under `temp/quantity-profile-repair/`: `after-generation-acceptance.{json,md,log}`,
+`full-coverage-corrected.log`, `production-check-accepted.log`, `image-audit-final.log`,
+`vqa-accepted.log`, `vqa-accepted-report.md`, `cache-audit-final.log`,
+`final-vqa-cache-audit.{json,log}`, `asset-index-validation-final.log`, and
+`visual-review/visual-review-report.{json,md}`. The visual report retains exact sample keys and
+image hashes. Intermediate evidence remains under `intermediate-ded3b468-acceptance.*`,
+`instruction-before.json`, and the two earlier visual-review directories. Temporary evidence is
+local; this committed record preserves its conclusions and limitations.
 
 ## Approved implementation — 2026-12-01
 
@@ -200,13 +289,13 @@ Implementation sequence:
 1. **Implemented:** the shared final-annotation and optional-lens enforcement foundation, together
    with the 59 universally true `MixedNumbers` additions. Remaining semantic gaps are explicit;
    a passing label-set check is not a completeness certificate.
-2. **Implemented in source; artifact acceptance pending:** the approved quantity boundaries now
-   determine profiles and separate rectangle payloads. Native support, sampling and matching
-   comparisons are recorded above; regeneration, replay and image/VQA/export checks remain.
+2. **Implemented and accepted locally:** approved quantity boundaries determine profiles and
+   separate rectangle payloads. Native support, sampling, matching, final canonical generation,
+   replay, image/split checks, VQA/cache and local exports pass above.
 
-The scope decision now includes the broader producer/projection changes. Their implementation
-and preservation evidence will be reviewed against the approved boundaries. The current ontology and
-activation policy remain sufficient: no ontology additions are needed to distinguish a
+The approved scope includes the broader producer/projection changes. Their implementation
+and preservation evidence have been verified against the agreed boundaries. The current ontology
+and activation policy remain sufficient: no ontology additions were needed to distinguish a
 required mathematical relation from incidental display context.
 
 ## Accepted quantity boundaries
@@ -359,16 +448,15 @@ the accepted line-plot subtraction `2 - 1 1/4 = 3/4` requires a proper result al
 inputs; other draws under the same denominator/operation configuration have mixed results.
 Adding `MixedNumbers` is true in both cases but does not close that varying result claim.
 
-## Remaining artifact acceptance
+## Remaining work and limitations
 
-- Complete integrated source/tests/coverage gates for the implemented contracts. Preserve the
-  recorded exhaustive domain proofs and production matching/sampling comparison.
-- Regenerate canonically with `--rebuild-graph`; compare rows, target/routes, labels, quantities,
-  images and fresh replay receipts against the frozen baseline.
-- Report changed mathematical draws, structural identities, images and sampling explicitly.
-  Verify replay, stored annotations, image evidence, exact VQA/cache coverage and local exports.
-- Keep the staged milestone honest: structural validation and the 59 additions do not establish
-  complete semantic correctness of every annotated lens in the dataset.
+- Artifact acceptance for the approved quantity repair is complete. Publication was not requested
+  or performed; local export verification does not create a dataset release.
+- Review remaining range advisories and held-out coverage independently; do not silently make
+  missing ranges strict or treat the existing uncertainty policy as semantic proof.
+- Continue semantic audits beyond these repaired owner contracts. Structural validation, the
+  earlier 59 additions and supplied-label VQA do not establish complete annotation of every lens.
+- Classifier supervision/masking and measured fine-tuning outcomes remain a separate repository task.
 
 Local audit evidence is retained under `temp/optional-lens-consolidation/` in
 `fraction-gap-replay.json`, `fraction-gap-review.json`, `fraction-gap-review.md`, and

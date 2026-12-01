@@ -44,12 +44,14 @@ equivalence, content, regression, and maintenance work.
   domain-prohibition proposals. The scoped migration verifies 270 annotation repairs with all
   4,884 images and mathematical tasks unchanged. A subsequent six-image table-heading repair
   also passes verification. Broader geometry and measurement quantity profiles are implemented
-  in source. The first replacement `fe4086…` was rejected for histogram split leakage and
-  denominator-target admission; `bc452675…` remains the last accepted baseline.
+  and accepted locally in final generation `2cc4bbf7…`, including replay, VQA, exact cache
+  coverage and export checks. Rejected `fe4086…` and intermediate `ded3b468…` preserve the
+  histogram, target-admission and prism-instruction findings that prompted the final repairs.
 - [Optional-lens quantity contracts](plan/optional-lens-quantity-contract-review.md) — approved
   quantity boundaries, implemented weighted profiles and before/after examples; production
-  matching/sampling evidence and two acceptance findings. Corrected source matching retains
-  1,547 target sets across 2,024 routes; replacement artifact acceptance remains pending.
+  matching/sampling evidence and three acceptance findings. Final verification retains 1,547
+  target sets across 2,024 routes and accepts all 4,884 rows. The 125 new cache records have
+  1,349 defendable label judgments and no new uncertainty. Publication remains separate.
 
 - [Area-based lens entry review](plan/area-lens-entry-review.md) — implemented numeric and operand
   entries, symbolic-width exemption, before/after profile repairs and canonical regeneration.
