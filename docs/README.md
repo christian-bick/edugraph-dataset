@@ -41,7 +41,8 @@ equivalence, content, regression, and maintenance work.
   presence-based supervision, revalidated annotation guarantees, and the dataset implementation
   plan. The first stage reconstructs the current graph and activation policy with equivalent
   behavior. The shared optional-lens source implementation now supersedes the review's
-  domain-prohibition proposals; new dataset acceptance remains pending.
+  domain-prohibition proposals. The scoped migration verifies 270 annotation repairs with all
+  4,884 images and mathematical tasks unchanged; quantity-contract completeness remains open.
 - [Optional-lens quantity contracts](plan/optional-lens-quantity-contract-review.md) — proposed
   required-quantity boundaries, measurement repairs and geometry profile/sampling decisions.
 

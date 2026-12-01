@@ -12,9 +12,12 @@ These items are not newly scheduled by the archive move.
   The [stable v0.34.0 adoption](../history/ontology-v034-adoption.md) integrates the focused
   writing-number hierarchy and replaces the explicit operand-width list with its structural family.
   Shared optional-lens source changes are implemented: twelve disjoint families, global supplied-claim
-  checks, algebra coverage exemptions and final annotation projection. Migration acceptance remains
-  pending. The [quantity-contract review](optional-lens-quantity-contract-review.md) records the
-  59 measurement repairs and the pending geometry scope/profile decision.
+  checks, algebra coverage exemptions and final annotation projection. The
+  [scoped migration checkpoint](optional-label-lenses.md#scoped-artifact-migration--2026-12-01) verifies
+  270 annotation changes with all 4,884 images and mathematical tasks unchanged, passing VQA/cache
+  coverage and local exports. The [quantity-contract review](optional-lens-quantity-contract-review.md)
+  records the 59 measurement repairs and the pending geometry scope/profile decision; complete
+  semantic annotation of every active lens is not yet established.
 
 - **Area-based lens entry:** the [implementation record](area-lens-entry-review.md) documents
   active N1 numeric and O1/O2 operand-count coverage, the symbolic-width exemption and repaired

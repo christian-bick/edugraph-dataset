@@ -2,8 +2,12 @@
 
 Decision date: 2026-11-30; implementation checkpoint: 2026-12-01. The graph reconstruction and
 formal-companion coverage boundary are complete. Shared optional-lens enforcement and final
-annotation projection are implemented in source; domain quantity-contract repairs and acceptance
-of a regenerated dataset remain in progress. The
+annotation projection and 59 measurement-label repairs are implemented and pushed. Canonical
+regeneration, replay, source/stored annotation checks, exact passing VQA cache coverage and local
+union/index verification pass for generation `f2082559…`. The
+[scoped migration checkpoint](#scoped-artifact-migration--2026-12-01) records the evidence and
+limitations. Broader domain quantity-contract repairs
+remain subject to the scope decision below. The
 [Area-entry decisions](area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01)
 record the implemented coverage entries and profile repairs. The initial two VQA failures prompted
 committed display and operand-ownership repairs; their acceptance remains recorded as a historical
@@ -321,6 +325,94 @@ optional absence, algebra exemptions, global conflicts and publication bypasses.
 regenerated-dataset acceptance will be recorded after the scoped repairs and quantity decision.
 Existing range coverage advisories remain; they do not excuse an incorrect supplied annotation.
 
+## Scoped artifact migration — 2026-12-01
+
+The shared optional-lens foundation and 59 independently justified measurement repairs are
+implemented. This checkpoint verifies that scoped migration; it does not certify complete
+semantic annotation of every active lens. The quantity/profile decision below remains open.
+
+Source slices are `c7894b7b` (catalog), `7c2f3419` (enforcement and final assembly),
+`ee278ba8` (measurement claims), `5666c430` (integration regressions), and `e7953d84`
+(the shared resolution boundary in standard validation). The last fix changes a checking
+entry point, not generation or rendering.
+
+Canonical generation `f2082559dbcc0d0a6e5f2eb375f3b13b561846645bb9ec03f714a4e245a8241e`
+was compared with the accepted `d81b96f6…` baseline. An independent replay used the old
+`3e241ddd` source, verified against its Git blobs, to establish old configurations and random
+continuations before comparing the new code and stored artifacts.
+
+| Evidence | Result |
+| --- | --- |
+| Physical rows | 4,884: 3,978 train and 906 validation; no additions or removals |
+| Images | All 4,884 byte-identical; 161,660,486 bytes checked |
+| Mathematics and selection | All configurations, content/task fingerprints, pre/post generation random states, seeds, attempts, choice receipts, prepared views and target associations unchanged |
+| Final annotations | Exactly 270 changed rows: 211 existing ancestor cleanups and 59 measurement repairs, with no overlap |
+| Label occurrences | 236 removals, including 15 newly redundant `FractionNumbers`, and 59 `MixedNumbers` additions |
+| Area provenance | Correct explicit raw `resolved_areas` on all 4,884 operational rows; public labels and replay retain their formats |
+| Matching | 1,547 targets and 2,022 routes; plan semantics, content hashes, choices and domains unchanged |
+| Source provenance | Within `GenerationPlan` records, only `inputHash` changes: 26 source plans and 66 rows from the three edited measurement generators |
+| Shards | All 529 replaced because operational row metadata changes |
+
+`GenerationPlan.inputHash` identifies source/ontology inputs separately from the admissible-space
+content hash. The comparison allows only the reviewed 26 exact identities and that field;
+it retains strict comparisons for all plan semantics. The original failed comparison is retained
+alongside the reviewed result, rather than silently treating every metadata difference as harmless.
+
+The full coverage run passed **10,317 tests across 1,096 files** at `5666c430`; generator coverage
+was 98.85% statements, 97.28% branches, 100% functions and 99.4% lines, with every threshold met.
+The subsequent standard-validation integration fix passed 13 focused tests with 100% file
+coverage, typechecking, and the full production `npm run check -- --spec=ccss` gate. That gate
+now resolves raw selections through the same annotation boundary as generation and inspection,
+including inference and explicit Area provenance; pending inference cannot establish readiness.
+
+The final strict audit checks all 4,970 source selections and all 4,884 stored rows, with 4,468
+selections and 3,880 rows inside mandatory coverage. There are no strict failures, conflicts,
+invalid contexts, incomplete enumerations or pending/invalid inference outcomes. The same six
+source and eleven stored missing-range advisories remain. Semantic completeness still relies
+on the mathematical and projection contracts under SPEC-13.
+
+The read-only image audit passes with the same three known warning groups. Local union export
+and asset-index validation pass: 1,547 label sets and 4,922 references to 4,884 images.
+Independent comparison verifies all public rows contain only `file_name`, `labels` and
+`solution`, with canonical labels/modes, exact index schemas and byte-identical exported images.
+The verification index uses source revision `e7953d84`; it is not a published dataset revision.
+These are local artifacts, not an external publication. All 2,022 matching tuples have training
+evidence; held-out coverage still misses 70 allocated tuples, 180 views and 132 labels.
+
+Gemini VQA and the subsequent strict cache audit pass for **all 4,884 rows**, with no failed,
+uncovered, malformed, missing, stale or obsolete entries. The final cache contains 4,882 unique
+keys: 270 new annotation identities and 4,612 unchanged reused decisions, covering 4,614 rows.
+All 270 obsolete keys were removed; the two legitimate shared-key pairs remain unchanged.
+The refresh completed 19 reviews before a concurrency restart and reused them on resume;
+these figures count final cache identities, not API requests.
+
+Of the 270 refreshed decisions, 262 pass at LOW and eight at HIGH after LOW rejection.
+All 59 `MixedNumbers` repairs pass, with no uncertainty on that added label. Across the complete
+dataset, 4,746 rows pass at LOW and 138 at HIGH; 67 images retain 71 uncertain label judgments
+under the existing passing policy (previously 68 images/72 judgments). Three refreshed rows
+retain uncertain judgments: `ThreeOperands`, `DataTable` and `SingleDigitLargestOperand`.
+Only the `DataTable` judgment changed from defendable to uncertain. Review confirmed a
+pre-existing rendering defect: the measurement table has no column headings, although the
+ontology requires them. This affects six train images across three targets and is being repaired
+in a separate rendering slice. The `SingleDigitLargestOperand` concern is not supported by its
+example: in `2 × 1.3`, the largest operand is `2`. The conversion task retains a task-versus-step
+interpretation uncertainty. VQA is evidence about supplied labels, not a proof of semantic
+completeness.
+
+The unresolved quantity-contract review covers 35 geometry examples, with a broader possible
+impact of 76 rows/29 routes. The 59 measurement additions are universally true, but do not close
+all varying proper/improper or denominator/result claims. These remaining decisions are not
+waived by structural checks or by VQA judging only the labels it is supplied.
+
+Evidence is under `temp/optional-lens-consolidation/`: `before.json`,
+`baseline-resolved-configurations.json`, `canonical-regeneration-comparison-initial.json`,
+`expected-plan-input-hash-changes.json`, `canonical-regeneration-comparison.json`,
+`full-coverage-final.log`, `full-check-final.log`, `final-independent-audit-summary.json`,
+`final-image-audit.log`, `final-label-audit/audit.json`, `final-asset-index-validation.log`,
+`final-public-export-audit.json`, `vqa-cache-preflight.json`, `vqa-report.md`,
+`final-cache-audit.log`, and `final-vqa-cache-audit.json`.
+The committed record preserves the conclusions; temporary reports are local verification evidence.
+
 ## Classifier follow-up
 
 After the dataset contract is established, use the shared family definition in
@@ -345,9 +437,9 @@ uncertain label verdicts. The [subsequent zero-bound repair and ordering recover
 retain all 4,884 rows and change only three Solution images. Final generation `d81b96f6…` passes
 canonical acceptance and the full 10,271-test suite. Its 68 images with 72 uncertain judgments
 retain the existing passing policy; these checks do not establish exhaustive semantic correctness.
-The shared optional-lens implementation above is authorized and in progress. The pending
-decision is whether to include the broader geometry quantity-contract and profile changes now
-or land the shared policy and 59 independently justified measurement repairs first. The
+The shared optional-lens implementation and 59 independently justified measurement repairs
+are committed and pushed. The pending decision is whether to continue into the broader geometry
+quantity-contract and profile changes now. The
 [quantity-contract review](optional-lens-quantity-contract-review.md) records the affected
 29 routes, examples and sampling tradeoffs. Review remaining range coverage exceptions before
 making its missing-label gate strict.

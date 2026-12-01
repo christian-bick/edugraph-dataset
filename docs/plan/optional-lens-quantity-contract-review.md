@@ -3,7 +3,9 @@
 Date: 2026-12-01. Status: **review required before broader producer or projection changes**.
 This proposal follows the [optional-label-lens plan](optional-label-lenses.md) and
 [SPEC-13](../spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
-It does not change the activation boundary, ontology, targets, generators or views.
+This proposal does not itself change the activation boundary, ontology or broader quantity
+contracts. The shared policy and 59 safe measurement additions described below have now landed;
+see the [scoped migration checkpoint](optional-label-lenses.md#scoped-artifact-migration--2026-12-01).
 
 The review uses source baseline `3e241dddd6ff8c28d692516cac210225b1f07916` and accepted generation
 `d81b96f629309e85eca70f998973dba0fe03283150c009a75a137ff6e0472bbf`.
@@ -19,18 +21,18 @@ construction, the same generator configuration can also require a different set 
 which mathematical evidence the view asks the learner to use. This cannot be repaired by
 adding one unconditional label or by inspecting every scalar in the payload.
 
-Recommended sequence:
+Implementation sequence:
 
-1. Land the shared final-annotation and optional-lens enforcement foundation, together with the
-   59 universally true `MixedNumbers` additions. Record remaining semantic gaps explicitly;
+1. **Implemented:** the shared final-annotation and optional-lens enforcement foundation, together
+   with the 59 universally true `MixedNumbers` additions. Remaining semantic gaps are explicit;
    a passing label-set check is not a completeness certificate.
-2. Review and approve the quantity boundaries below. Then introduce the necessary mathematical
+2. **Pending scope and contract decision:** review the quantity boundaries below. Then introduce the necessary mathematical
    relation/profile distinctions, and separate payload types or modules where the evidence
    contract materially differs. Review sampling and replay changes before regeneration.
 
-The alternative is to include those broader producer/projection changes in this implementation
-slice after approving the same contracts and preservation tradeoffs. Either route retains the
-current ontology and activation policy. No ontology additions are needed to distinguish a
+The open scope question is whether to continue into those broader producer/projection changes
+now. Their contracts and preservation tradeoffs still need review. The current ontology and
+activation policy remain sufficient: no ontology additions are needed to distinguish a
 required mathematical relation from incidental display context.
 
 ## Proposed quantity boundaries
