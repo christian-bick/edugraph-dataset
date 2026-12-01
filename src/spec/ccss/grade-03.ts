@@ -97,8 +97,10 @@ const divisionKnownFactFluencyBuilder = new DatasetPermutationBuilder()
     ])
     .applyUpperRangeVariants({bands: [5, 10, 20, 100]});
 
+// 3.OA.C.7 is whole-number fact fluency; the bound alone also admits fractions.
 const computeWithin100Builder = new DatasetPermutationBuilder()
     .addLabels([
+        Scope.IntegerNumbers,
         Scope.TwoOperands,
         Scope.ArabicNumerals,
         Scope.Base10,
