@@ -762,5 +762,5 @@ export const beyondScope: BeyondScopeEntry[] = [{
 
 export const equivalentTargets: TargetEquivalence[] = [{
     targets: ['2.NBT.B.7-concrete-regrouping', '3.NBT.A.2-place-value-partitioning'],
-    reason: 'The visible concrete place-value partitioning slice is the same competency in both standards: decompose an addition or subtraction by place value, including required regrouping, and explain the represented procedure.'
+    reason: 'Both authored competencies require complete concrete place-value partitioning within 1000: decompose an addition or subtraction, include required regrouping, and explain the represented procedure. Relating a model to a written method and executing other strategies or algorithms remain separate competencies.'
 }];

@@ -731,8 +731,8 @@ export const beyondScope: BeyondScopeEntry[] = [];
 
 export const equivalentTargets: TargetEquivalence[] = [{
     targets: ['1.OA.C.6-subtraction-make-ten', '2.OA.B.2-subtraction-make-ten'],
-    reason: 'Both standards require the same observable within-20 subtraction strategy: decompose the subtrahend, reach ten, and subtract the remainder.'
+    reason: 'Both authored competencies require the complete within-20 make-ten subtraction strategy: decompose the subtrahend, reach ten, and subtract the remainder. Other strategies and the parent standards\' fluency requirements are separate.'
 }, {
     targets: ['1.OA.B.4-unknown-addend-strategy', '1.OA.C.6-subtraction-think-addition'],
-    reason: 'Both competency slices require the same observable strategy: rewrite subtraction as a missing-addend equation and determine that addend within 20.'
+    reason: 'Both authored competencies require the complete observable strategy: rewrite subtraction as a missing-addend equation and determine that addend within 20. Other subtraction strategies are separate competencies.'
 }];

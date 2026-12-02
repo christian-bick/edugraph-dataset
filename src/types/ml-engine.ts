@@ -182,10 +182,11 @@ export interface BeyondScopeEntry {
  * `toTargets` id prefixes, e.g. 'K.CC.A.3-write-numerals') describe the same
  * competency and are therefore expected to produce identical permutation sets.
  *
- * Some CCSS standards restate a competency across grades whose grade-level
- * distinction the pipeline cannot yet express (e.g. K vs grade-1 numeral
- * writing, which only differ above the supported number range). Declaring the
- * equivalence keeps every standard id visible in the coverage visualization
+ * The complete authored competencies must have the same mathematical work,
+ * learner action and required domain. Their parent standards may contain
+ * different additional competencies; an implementation-truncated common
+ * subset does not establish equivalence. Declaring the equivalence keeps
+ * every standard id visible in the coverage visualization
  * (map-standards reads the raw targets) while telling the validator the
  * identity is intentional, not a modelling mistake. It is never read by the
  * generation pipeline: identical permutations already collapse to one

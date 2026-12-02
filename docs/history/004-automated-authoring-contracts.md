@@ -27,14 +27,11 @@ names alone. Uncertain control flow produced a review question instead of a gues
 Payload compatibility and planned label choices supplied the composition guarantees that
 declaration checks alone could not establish. The consolidation closed in `8520366a`.
 
-## Follow-up
-
-Target equivalence remains a semantic decision in the
-[maintenance backlog](../plan/README.md#deferred-design-and-maintenance). Existing declarations
-describe shared selected competencies, while the written rule asks for equivalent complete
-standards. The Grade 2/3 generic written addition/subtraction pair is the weakest case: an
-equation with a missing result does not itself establish either standard's broader strategy
-requirements. The declarations were retained pending that decision.
+A later review defined equivalence between complete authored competencies rather than entire
+source standards. The Grade 2/3 written-computation pair retained its shared mathematical domain
+and learner action; model explanation, model-to-written relations and specific strategy work
+remained separate definitions. This reconciled the authoring rule with the existing declarations
+without treating a shared exercise as evidence for every requirement of either parent standard.
 
 ## Learnings
 

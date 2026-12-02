@@ -31,7 +31,7 @@ directly answerable questions under Open Questions, and end every item there wit
 
 | Definition pair | Reason |
 |---|---|
-| `<definition-prefix-a>` ↔ `<definition-prefix-b>` | <Why the complete source leaf competencies mutually imply one another, not merely why current permutations coincide> |
+| `<definition-prefix-a>` ↔ `<definition-prefix-b>` | <Why the complete authored competencies mutually imply one another, and which parent-standard requirements remain separate> |
 
 ### Proposed Ontology TODOs
 
@@ -105,7 +105,7 @@ Use this checklist when authoring a plan; do not copy it into the generated `pla
 - [ ] Every ontology TODO names a stable package; related leaf entries share the same package id where one ontology change serves them.
 - [ ] Every implementation TODO has a stable id and explicit `reuse`/`expand`/`new` ownership for every generator and view.
 - [ ] The label-ownership table assigns every target claim to an expected capability owner and identifies the view evidence for every Ability.
-- [ ] Every equivalence is a 100% mutual semantic implication between complete source leaf competencies; partial overlap, containment, and identical current-support slices remain distinct. Declaration and disposition counts agree with their tables.
+- [ ] Every equivalence is a mutual semantic implication between complete authored competencies; parent-standard requirements outside those definitions remain separate. Partial overlap, containment, and identical implementation-truncated subsets remain distinct. Declaration and disposition counts agree with their tables.
 - [ ] Detailed Design Decisions contains accepted rationale, matching risks, and distinctness expectations.
 - [ ] Open Questions contains only directly answerable questions ending in `?`.
 - [ ] No implementation-package summary or pre-ontology permutation projection is included.

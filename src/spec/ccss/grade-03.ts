@@ -816,5 +816,5 @@ export const beyondScope: BeyondScopeEntry[] = [];
 
 export const equivalentTargets: TargetEquivalence[] = [{
     targets: ['2.NBT.B.7-written-add-subtract', '3.NBT.A.2-add-subtract-within-1000'],
-    reason: 'These two direct-computation slices require the same observable written addition or subtraction execution within 1000; Grade 3 strategy manifestations are represented by separate, more specific definitions.'
+    reason: 'Both authored competencies require complete written two-operand addition or subtraction execution within 1000 with the same numeric domain. Grade 2 concrete regrouping and model-to-written relations, and Grade 3 partitioning, standard algorithms and flexible strategies, are represented by separate definitions; the parent standards are not declared equivalent.'
 }];
