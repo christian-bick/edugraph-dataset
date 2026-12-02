@@ -33,11 +33,6 @@ its producer guaranteed equation data. Neither target participation nor type com
 alone established the other. Matching continued to use declarations, never generated payloads
 or trial samples.
 
-## Follow-up
-
-A declaration-derived regression experiment remains in the
-[maintenance backlog](../plan/README.md#deferred-design-and-maintenance).
-
 ## Learnings
 
 A successful example cannot establish that a renderer supports an entire declared family.

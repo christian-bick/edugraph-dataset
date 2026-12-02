@@ -33,8 +33,8 @@ also exposing routes with no artifacts.
 
 ## Follow-up
 
-Broader held-out content and allocation policy remain in the
-[content backlog](../plan/README.md#evaluation-and-content).
+Broader held-out content and allocation policy are deferred to the
+[coverage plan](../plan/held-out-coverage.md), starting with diagnosis of the existing gaps.
 
 ## Learnings
 

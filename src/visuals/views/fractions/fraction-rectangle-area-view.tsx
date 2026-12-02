@@ -103,7 +103,7 @@ function SolutionProof({data, task}: {data: FractionRectangleContent; task: Frac
         <div>Each blue-grid square has side {formatRectangleRational(grid.squareTile.side)} unit and area {tileArea} square unit.</div>
         <div>{grid.columns} {grid.columns === 1 ? 'column' : 'columns'} × {grid.rows} {grid.rows === 1 ? 'row' : 'rows'} = {grid.tileCount} square tiles.</div>
         <div>One row: {grid.columns} × {tileArea} = {formatRectangleRational(proof.oneRowAreaSquareUnits)} square units;
-            {' '}{grid.rows} rows give {formatRectangleRational(proof.countedAreaSquareUnits)} square units.</div>
+            {' '}{grid.rows} {grid.rows === 1 ? 'row gives' : 'rows give'} {formatRectangleRational(proof.countedAreaSquareUnits)} square units.</div>
         <div className="font-semibold">Tile count: {grid.tileCount} × {tileArea} = {formatRectangleRational(grid.tiledAreaSquareUnits)} square units.</div>
         <div className="font-bold">Side product: {length} × {width} = {total} square units.</div>
         <div>The small square tiles cover the whole purple rectangle without gaps or overlaps, so both ways give the same area.</div>

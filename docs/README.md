@@ -30,10 +30,11 @@ Standing outside the matrix, because it describes standards rather than modules:
 
 ## Open and deferred work
 
-The [remaining-work index](plan/README.md) is the current backlog for specific annotation
-reviews, evaluation/content work and deferred design or maintenance. CCSS implementation and
-ontology TODO exports are empty. The [classifier handoff](plan/classifier-lenses.md) tracks
-downstream adoption in edugraph-classify.
+The [remaining-work index](plan/README.md) tracks specific annotation reviews, future content
+choices and deferred design or maintenance. The [held-out coverage plan](plan/held-out-coverage.md)
+defines a future investigation of missing validation evidence. CCSS implementation and ontology
+TODO exports are empty. The [classifier handoff](plan/classifier-lenses.md) describes work owned
+by edugraph-classify.
 
 ## Project history
 

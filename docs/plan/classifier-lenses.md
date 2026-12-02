@@ -4,6 +4,10 @@
 quantity repairs, catalog export and the recorded `v0.37.0-02` release are complete; see the
 [consolidation history](../history/013-numeric-annotation-consolidation.md).
 
+This document is the upstream handoff. Track and implement the training/evaluation work in
+**edugraph-classify** when adopting the newer dataset contract; it is not an open implementation
+package for this repository.
+
 ## Implementation contract
 
 Load `label-lenses.json` from the same immutable dataset revision as the images and metadata.

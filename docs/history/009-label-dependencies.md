@@ -30,12 +30,9 @@ Missing numeric ranges remained advisory while their quantity contracts were rev
 algebra prohibitions were later replaced by coverage exemptions during numeric annotation
 consolidation.
 
-## Follow-up
-
-Mixed object/numeral tasks still need a clear completeness contract for representation labels;
-this remains in the [current backlog](../plan/README.md).
-
 ## Learnings
 
 Checking relationships between claims and proving the claims themselves are different jobs.
 Keeping them separate made the policy reusable without turning it into a second generator.
+Later lens consolidation made completeness of supplied representation claims an explicit
+contract; structural consistency alone cannot establish that all justified claims are present.

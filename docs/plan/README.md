@@ -17,39 +17,37 @@ repairs, ontology adoption and the VQA LOW/HIGH rollout are complete. See the
   task establishes `AdditiveCount` and `NumerationWithIntegers`. These remain unconfirmed semantic
   review candidates, not proven defects. The earlier equal-addend `Formalization` and redundant
   caption objections were resolved by separating equation writing from result completion.
-- [ ] **Review quantitative activation:** a calibrated liquid-jug task and two shape-count
-  construction selections were outside N1. Consider an independently justified quantitative
-  condition or AngleCount/VertexCount evidence; broad MeasuringVolume/ShapeClassification Areas
-  also include qualitative tasks and must not be widened solely to capture these examples.
 
 Broader semantic completeness is an ongoing review boundary, not an unfinished consolidation
 project. Existing owner contracts and tests establish claims for their reviewed domains;
 structural checks and supplied-label VQA do not prove that every possible finer claim is present.
 Any further repair needs a concrete counterexample and an owning contract.
 
-## Evaluation and content
+## Future coverage and content
 
-- [ ] **Benchmark VQA accuracy** on human-reviewed valid and defective controls. The completed
-  pilots reused 17 previously failed images; they do not measure general accuracy or false
-  acceptance. Production LOW/HIGH escalation is already implemented.
-- [ ] **Fix the tiling wording** in
-  [fraction-rectangle-area-view.tsx](../../src/visuals/views/fractions/fraction-rectangle-area-view.tsx):
-  use “1 row gives” for a single row. The recorded mathematical proof is correct.
-- [ ] **Plan held-out coverage and content diversity** as a separate, deferred change. The latest
-  accepted split has 129 of 412 labels without validation samples, with no leakage. Review
-  allocation, finite-domain exhaustion and intrinsically singleton tasks; extra retries or
-  visual variations do not provide independent mathematical content.
-- [ ] **Review deferred offset-domain expansion:** include zero results and appropriate digit-boundary
+These changes are explicitly deferred. The coverage investigation has its own future plan;
+domain and supervision expansions wait for a decision to broaden that coverage.
+
+- [ ] **Diagnose held-out coverage gaps:** follow the [future coverage plan](held-out-coverage.md)
+  to distinguish allocation gaps, exhausted mathematical domains, singleton tasks and other
+  causes before changing generation or adding content. The recorded accepted baseline has
+  129 of 412 labels without validation samples; refresh the evidence against a pinned snapshot.
+- **Offset-domain expansion (deferred):** include zero results and appropriate digit-boundary
   crossings for 1.NBT.C.5 and 2.NBT.B.8, such as `99 + 10 = 109` and `100 - 100 = 0`.
   The Grade 2 starting cutoff of 900 remains an accepted approximation. The old unbounded
   direct-configuration concern is resolved by finite canonical profiles.
+- **Quantitative activation (deferred):** a calibrated liquid-jug task and two shape-count
+  construction selections fall outside N1. Broader numeric supervision is an optional policy
+  expansion. If pursued, establish an independently justified quantitative condition or
+  AngleCount/VertexCount evidence; MeasuringVolume/ShapeClassification also cover qualitative
+  tasks and must not be widened solely to capture these examples.
 
 ## Downstream classifier
 
-- [ ] Implement and test gold-presence lens activation, exact-set supervision, absent-family
-  masking and unchanged unlensed supervision in **edugraph-classify**, then measure training
-  outcomes. The [classifier handoff](classifier-lenses.md) specifies the contract. Dataset-side
-  catalog publication is complete; classifier adoption is outside this repository.
+Lens adoption belongs in **edugraph-classify** when it adopts the newer dataset contract.
+The [classifier handoff](classifier-lenses.md) specifies gold-presence activation, exact-set
+supervision, absent-family masking and unchanged unlensed supervision. Dataset-side catalog
+publication is complete; this repository carries the handoff, not the classifier implementation.
 
 ## Deferred design and maintenance
 
@@ -59,19 +57,13 @@ These are separate opportunities, not release blockers or scheduled implementati
   or equivalent complete standards; reconcile TSPEC-8 and review the Grade 2/3 generic written
   addition/subtraction pair. Preserve the four declarations until that semantic decision.
   [Review evidence](../history/004-automated-authoring-contracts.md#follow-up).
-- [ ] **Representation completeness:** establish how mixed object/numeral tasks justify every
-  applicable representation. Requiring one NumberRepresentation member does not prove completeness.
-  [Completed dependency work](../history/009-label-dependencies.md).
-- [ ] **Synthetic regression experiment:** compare declaration-derived, compatible cases with
-  authored fixtures; retain unique edge cases and bug reproductions. This does not replace VQA
-  or standards coverage. [Experiment context](../history/002-explicit-payload-contracts.md#follow-up).
 - [ ] **Immutable-store retention:** design reachability-based cleanup with a dry run and retention
   window for dataset shards and explorer blobs, preserving retained manifests.
-- [ ] **Conditional performance improvements:** consider finer target-file ownership only if
-  measured rebuild costs justify it, and field-origin provenance if it improves review.
-  [Original performance decisions](../history/001-incremental-generation.md#important-decisions).
 
 ## Accepted limitations
+
+The separate VQA accuracy benchmark is intentionally not pursued; the production LOW/HIGH
+workflow is retained on the basis of practical experience.
 
 The multiplication-overflow range exception, advisory missing-range policy, three same-label
 duplicate-image warning groups and the existing uncertain-VQA passing policy are retained.

@@ -33,8 +33,7 @@ could alter the meaning of the graph itself.
 
 ## Follow-up
 
-Store retention and possible finer ownership or provenance remain in the
-[maintenance backlog](../plan/README.md#deferred-design-and-maintenance).
+Store retention remains in the [maintenance backlog](../plan/README.md).
 
 ## Learnings
 

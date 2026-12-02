@@ -24,11 +24,12 @@ explicit retry; request or response errors are kept separate from semantic rejec
 The existing treatment of uncertain labels was retained rather than silently tightening the
 definition of a passing sample.
 
+A later review retained the workflow on practical experience and declined a separate
+accuracy benchmark.
+
 ## Follow-up
 
-A human-reviewed benchmark containing valid and defective controls is still needed to measure
-accuracy and false acceptance. The unresolved parity-annotation questions also remain in the
-[current backlog](../plan/README.md).
+The unresolved parity-annotation questions remain in the [current backlog](../plan/README.md).
 
 ## Learnings
 
