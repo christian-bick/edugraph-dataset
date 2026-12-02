@@ -35,17 +35,46 @@ reviews, evaluation/content work and deferred design or maintenance. CCSS implem
 ontology TODO exports are empty. The [classifier handoff](plan/classifier-lenses.md) tracks
 downstream adoption in edugraph-classify.
 
-## Completed plans and verification records
+## Project history
 
-The [history index](history/README.md) links concise records of numeric annotation consolidation,
-canonical ranges, dependency repairs, content corrections, VQA rollout and ontology adoption.
-Completed plan checkpoints are summarized there; detailed former logs remain in Git.
-The [archived labelling overview](history/deterministic-labeling-overview.html) preserves the
-November 2026 tutorial and pinned sources; its superseded policy is not current guidance.
+The [history index](history/README.md) tells the story of the repository through its major
+architectural changes, dataset additions and standards milestones. Detailed working logs stay
+in Git. Supporting artifacts, including the superseded labelling overview, are kept separately
+from the narrative chapters.
 
 Plans and history are consumers of the authoring rules, not local rule definitions. The
 documentation gate checks their links and rule citations recursively, alongside Markdown in
 skills. They do not require normative Audit sections.
+
+### Writing project history
+
+Name chapters `NNN-important-chunk-of-work.md`, starting at `001`, and order them by when the
+milestone landed. Include its date or date range in the chapter. Use Git and the implemented
+change to establish chronology, not the date a plan was written or archived. When inserting
+an older milestone, renumber affected chapters and update their links together. Keep the
+history index in the same order; `README.md` and supporting artifacts are outside this sequence.
+
+Each chapter describes one major stepping stone. Combine related plans and routine corrections
+into a coherent change rather than creating a chapter for every plan, commit or release.
+Use this simple structure, with short narrative paragraphs:
+
+1. **Before:** the previous state and the limitation that motivated the work.
+2. **After:** what changed for the architecture, dataset or supported standard.
+3. **Important decisions:** the consequential work, choices and tradeoffs connecting those states.
+4. **Follow-up**, when needed: concrete unresolved work discovered along the way, linked to the
+   current backlog. Accepted limitations are decisions, not automatically new tasks.
+5. **Learnings**, when needed: specific lessons useful for future work.
+
+Keep chapters easy to read, usually about 150–300 words. Write a history, not an execution log:
+omit test-coverage statistics, validation runs and their results, retry diaries, sample inventories
+and routine implementation detail. Reference commits and files sparingly, only for code central
+to the change. Explain superseded decisions in their historical context rather than presenting
+them as current policy.
+
+The [`/archive-plan` skill](../.agents/skills/archive-plan/SKILL.md) converts completed plans into
+this format. Preserve genuine unfinished work in [the backlog](plan/README.md) before removing
+a completed plan. Keep useful supporting artifacts under `history/artifacts/`; the numbered
+chapters should stand on their own without requiring readers to inspect those artifacts.
 
 ## Which files to load
 

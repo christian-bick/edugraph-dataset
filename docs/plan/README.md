@@ -58,18 +58,18 @@ These are separate opportunities, not release blockers or scheduled implementati
 - [ ] **Target equivalence:** decide whether declarations identify shared extracted competencies
   or equivalent complete standards; reconcile TSPEC-8 and review the Grade 2/3 generic written
   addition/subtraction pair. Preserve the four declarations until that semantic decision.
-  [Review evidence](../history/automated-rule-checks.md#deferred-review-intra-standard-equivalences).
+  [Review evidence](../history/004-automated-authoring-contracts.md#follow-up).
 - [ ] **Representation completeness:** establish how mixed object/numeral tasks justify every
   applicable representation. Requiring one NumberRepresentation member does not prove completeness.
-  [Completed dependency work](../history/label-dependency-rollout.md).
+  [Completed dependency work](../history/009-label-dependencies.md).
 - [ ] **Synthetic regression experiment:** compare declaration-derived, compatible cases with
   authored fixtures; retain unique edge cases and bug reproductions. This does not replace VQA
-  or standards coverage. [Experiment context](../history/payload-family-matching.md#optional-synthetic-regression-experiment).
+  or standards coverage. [Experiment context](../history/002-explicit-payload-contracts.md#follow-up).
 - [ ] **Immutable-store retention:** design reachability-based cleanup with a dry run and retention
   window for dataset shards and explorer blobs, preserving retained manifests.
 - [ ] **Conditional performance improvements:** consider finer target-file ownership only if
   measured rebuild costs justify it, and field-origin provenance if it improves review.
-  [Performance contract](../history/improve_performance.md#performance-contract).
+  [Original performance decisions](../history/001-incremental-generation.md#important-decisions).
 
 ## Accepted limitations
 

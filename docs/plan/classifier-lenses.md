@@ -2,7 +2,7 @@
 
 **Remaining downstream work in edugraph-classify.** Dataset-side annotation consolidation,
 quantity repairs, catalog export and the recorded `v0.37.0-02` release are complete; see the
-[acceptance history](../history/numeric-annotation-consolidation.md#acceptance-and-release).
+[consolidation history](../history/013-numeric-annotation-consolidation.md).
 
 ## Implementation contract
 
