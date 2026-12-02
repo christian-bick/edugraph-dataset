@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Numeric resolution and label policy — practical review</title>
+<title>EduGraph · Label policy</title>
 <style>
   :root {
     --bg: #f5f4ee; --paper: #fffef9; --ink: #18332e; --muted: #53675f;
@@ -130,12 +130,12 @@
 </head>
 <body>
 <header>
-  <div class="eyebrow">EduGraph · Design review · 1 December 2026</div>
-  <h1>Make each label decision<br>easy to follow.</h1>
-  <p class="lead">Use the graph to decide where coverage is required. Use optional lenses to identify which label families are annotated. Keep mathematical decisions with the owners that can justify them.</p>
-  <div class="callout"><strong>Quantity profiles accepted · final canonical evidence verified</strong><p>The shared optional-lens policy provides one versioned family catalog, canonical final annotations, global conflict checks and algebra coverage exemptions. The accepted Arithmetic / Intuitive Mathematics boundary, formal companions, advisory ranges and ontology 0.37.0 are unchanged.</p><p>The earlier <code>bc452675…</code> checkpoint includes 211 ancestor cleanups, 59 justified <code>MixedNumbers</code> repairs and the six-image table-heading repair. The approved geometry and measurement contracts now also have complete profiles with weighted native sampling. Final generation <code>2cc4bbf7…</code> passes replay, annotation/image/split checks, VQA, exact cache coverage and local union/index validation for all 4,884 rows. All 4,742 unaffected rows retain their mathematics and images; 142 repaired contracts match their precise profiles.</p><p>Acceptance exposed three defects: <code>fe4086…</code> had a histogram split leak and unsupported denominator-target routes; <code>ded3b468…</code> passed offline checks but did not explicitly ask for an annotated cube-face proof step. The final instructions require that step without revealing Question answers. All 1,547 targets remain covered by 2,024 routes, with 53 retained affected coarse laws unchanged. All 125 new cache records pass with 1,349 defendable label judgments and no new uncertainty. Local acceptance does not publish a dataset release. See the <a href="optional-lens-quantity-contract-review.md#corrected-artifact-verification--2026-12-01">final verification record</a>.</p></div>
-  <div class="meta" id="graph-metadata"><span class="tag">Source-derived graph and activation policy</span><span class="tag proposed">Scoped migration verified · semantic work remains</span></div>
-  <nav aria-label="Review sections"><a href="#graph">1 · Coverage graph</a><a href="#lenses">2 · Optional lenses</a><a href="#area-entry-proposal">Area entries</a><a href="#options">Earlier policy options</a><a href="#consolidation">3 · Determine labels once</a><a href="#evidence">Evidence and next step</a></nav>
+  <div class="eyebrow">EduGraph · Current reference</div>
+  <h1>Label policy.</h1>
+  <p class="lead">Coverage rules decide which families must be present. Each supplied lens promises complete, precise claims justified by the task's mathematical and presentation contracts.</p>
+  <p>The interactive graph and catalog below come from the authored policy. The <a href="spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence">authoring rules</a> and <a href="label-architecture.md">label architecture</a> define the contract.</p>
+  <div class="meta" id="graph-metadata"><span class="tag">Source-backed graph, activation and lens catalog</span></div>
+  <nav aria-label="Reference sections"><a href="#graph">Coverage graph</a><a href="#lenses">Optional lenses</a><a href="#examples">Annotation examples</a><a href="#sources">Sources and maintenance</a></nav>
 </header>
 <main>
 <section id="graph">
@@ -155,8 +155,6 @@
   <noscript><p>The executable graph definition is linked below. Enable JavaScript to use the diagram and its rule table.</p></noscript>
   <div class="legend"><span>Required on finalized samples within scope</span><span class="advisory">Missing range remains advisory</span><span class="cycle">Requirement returns to an input selector</span></div>
   <div id="rule-detail" aria-live="polite"></div>
-  <p class="small">The pinned ontology <code>0.37.0</code> restores the v0.35.0 structure. <code>ArithmeticExpression</code> remains within Arithmetic, and <code>WritingNumbers</code> retains digit, integer, number-name, decimal and fraction notation. General grouping, precedence, operand, factor and term roles retain their formal placement. <code>ArithmeticEvaluation</code> is eligible again, with <code>IteratedOperation</code> as a specialization. The <a href="../history/ontology-v037-adoption.md">adoption record</a> records package provenance and verification; the v0.36.0 release remains available as history.</p>
-  <p class="small">The accepted activation rule allows formal companions when at least one Area belongs to Arithmetic or Intuitive Mathematics. Thus <code>Addition + Equation</code> and <code>ArithmeticExpression + Operand</code> qualify; <code>Equation</code> alone and <code>AlgebraicExpression + GroupingSymbol + Operand</code> do not. The accepted scoped-migration audit retained 4,468 qualifying source selections out of 4,970, and 3,880 qualifying stored rows out of 4,884. See the <a href="activation-domain-review.md#accepted-activation-rule-and-v0370-rollback">decision and examples</a>. Optional annotations are now permitted in every domain. Algebra rules waive missing coverage instead of forbidding supplied labels; advisory range handling is retained.</p>
   <details id="rule-table"><summary>Exact relation inputs, outputs and diagnostic selectors</summary>
     <div class="table-scroll"><table class="wide"><thead><tr><th>Rule / alternative</th><th>Inputs · every condition must hold</th><th>Required selectors · every selector must be satisfied</th></tr></thead><tbody id="rule-rows"></tbody></table></div>
     <div class="table-scroll"><table><thead><tr><th>Facet</th><th>Current selector</th></tr></thead><tbody id="facet-rows"></tbody></table></div>
@@ -176,11 +174,6 @@
   <p>An exemption waives missing coverage only. Both algebra rules retain their exact Area conditions, and the symbolic operand-width exemption remains. Variable context alone waives range coverage, leaving sign and zero obligations available when the outer gate applies. Supplied claims must still be correct; other obligations and explicit conflicts remain in force.</p>
   <p class="small source-hash" id="source-hash"></p>
   </div>
-  <div class="pair">
-    <div><h3>Example · Incomplete addition labels</h3><p><code>Addition + IntegerNumbers + TwoOperands</code> triggers findings for missing range, sign, zero and operand width. The graph can identify the omissions from these annotations. The arithmetic contract must supply the correct choices.</p></div>
-    <div><h3>Example · An algebra range label</h3><p><code>EquationSolving + IntegerNumbers + NumbersSmaller20</code> falls outside mandatory coverage. The supplied range is permitted when a reviewed mathematical contract supports that bound. Presence activates the range lens; it does not activate unrelated lenses or waive precision.</p></div>
-  </div>
-  <p class="sources">The embedded data is generated from the current source. Refresh with <code>npm run update:label-dependency-review</code>, and check drift with <code>npm run check:label-dependency-review</code>. <a href="../../src/validation/label-dependencies.ts">Entity graph</a> · <a href="../../src/validation/label-dependency-activation.ts">Activation policy</a> · <a href="../../src/lib/label-dependencies.ts">Evaluator</a> · <a href="../../src/lib/label-dependency-coverage.ts">Shared enforcement</a> · <a href="../../src/validation/label-lenses.ts">Lens catalog</a></p>
 </section>
 
 <section id="lenses">
@@ -189,186 +182,48 @@
   <p class="intro">Any ground-truth label from a family activates that lens for the annotation. Its claims must then be complete, correct and as precise as the task supports. An absent lens is unassessed unless the coverage graph requires it. Presence does not activate another lens merely because two families are related.</p>
   <div class="triple">
     <div class="option"><h3>Coverage</h3><p>The Area boundary and dependency graph decide which missing families are errors. Existing range and pre-draw selection omissions remain advisory.</p></div>
-    <div class="option"><h3>Supplied claims</h3><p>Final annotations are sorted, deduplicated and stripped of redundant specialization ancestors. Stored violations and the three explicit incompatible pairs fail in every domain.</p></div>
+    <div class="option"><h3>Supplied claims</h3><p>Final annotations are sorted, deduplicated and stripped of redundant specialization ancestors. Stored violations and declared incompatible pairs fail in every domain.</p></div>
     <div class="option"><h3>Mathematical truth</h3><p>Existing generator/view contracts justify completeness and precision. The catalog cannot infer missing labels from a picture or prove an isolated broad label too vague. It does not impose one label per family.</p></div>
   </div>
-  <p class="callout">For training, derive active lenses from ground-truth annotations, never from predicted labels. Loss masking and inference filtering belong in the classification repository; this dataset slice supplies the shared membership contract.</p>
+  <p class="callout">For training, derive active lenses from ground-truth annotations, never from predicted labels. Loss masking and inference filtering belong in the classification repository; the dataset supplies the versioned membership contract. See the <a href="plan/classifier-lenses.md">classifier handoff</a>.</p>
   <div class="table-scroll" tabindex="0" role="region" aria-label="Optional lens catalog, scroll horizontally on small screens">
     <table class="wide"><caption id="lens-summary"></caption><thead><tr><th>Lens / ontology family</th><th>Eligible labels</th><th>How to read this family</th></tr></thead><tbody id="lens-rows"></tbody></table>
   </div>
   <p class="small source-hash" id="lens-policy-hash"></p>
   <p class="small">Fraction and decimal refinements belong to the number-kind lens. Each operand-width role is separate. Other scopes retain their existing owner rules; this catalog does not partition every ontology label.</p>
-  <h3>Before / after, using annotation fragments</h3>
-  <p class="small">These fragments illustrate individual decisions, rather than complete exercise annotations.</p>
-  <article class="example"><h3>A · Exactly three operands</h3><div class="prompt">Work out 4 + 4 + 4.</div>
-    <div class="pair"><div class="before"><span class="label">Before · insufficient precision</span><p><code>OperandCardinality</code></p><p>The broad claim leaves a known count unspecified.</p></div><div class="after"><span class="label">After · owner supplies the exact count</span><p><code>ThreeOperands</code></p><p>The selected profile and mathematical witness establish three operands. Canonical projection does not guess this replacement. <code>OperandCardinality</code> remains valid where the ontology has no finer supported choice, such as five operands.</p></div></div>
-  </article>
-  <article class="example"><h3>B · One precise fraction claim</h3><div class="prompt">A task using only proper fractions.</div>
-    <div class="pair"><div class="before"><span class="label">Before · redundant ancestor</span><p><code>FractionNumbers + ProperFractions</code></p></div><div class="after"><span class="label">After · canonical final annotation</span><p><code>ProperFractions</code></p><p>The specialization carries the broader meaning. The finalizer removes the redundant ancestor while retaining raw owner decisions for replay. Legitimate mixed claims remain when neither specializes the other.</p></div></div>
-  </article>
-  <article class="example"><h3>C · A reviewed range in algebra</h3><div class="prompt">An equation task with a reviewed contract for its numerical quantities.</div>
-    <div class="pair"><div class="before"><span class="label">Before · previous prohibition</span><p>An algebra Area rejected a supplied range label, even when the owner could justify it.</p></div><div class="after"><span class="label">After · optional, then strict</span><p>An omitted range lens receives no assessment. A supplied <code>NumbersSmaller20</code> is allowed when the task contract supports it; all required range claims must be complete and maximally precise. The exemption grants permission, not mathematical proof.</p></div></div>
-  </article>
-  <article class="example"><h3>D · Operand widths have distinct roles</h3>
-    <div class="pair"><div class="before"><span class="label">Before · ambiguous family boundary</span><p>One broad operand-width lens could make a largest-width label appear to promise smallest, dividend and divisor widths as well.</p></div><div class="after"><span class="label">After · explicit roles</span><p><code>TwoDigitLargestOperand</code> activates <code>largestOperandDigits</code> only. Missing smallest, dividend or divisor widths are not errors merely because this lens is present. Their owner contracts and any independently activated coverage obligations still apply.</p></div></div>
-  </article>
-  <p class="sources"><a href="../spec-general.md">SPEC-13</a> · <a href="../../src/validation/label-lenses.ts">Versioned declarations</a> · <a href="../../src/lib/label-lenses.ts">Resolved membership and policy identity</a> · <a href="../../src/lib/final-annotations.ts">Canonical final projection</a></p>
 </section>
 
-<section id="area-entry-proposal">
-  <div class="kicker">Accepted / Area-based entry rules</div>
-  <h2>Start coverage from the mathematical Area.</h2>
-  <p class="intro">Previously, an arithmetic task could pass the graph with no operand annotations. The accepted entries make the required lens explicit before any label from it is present. They are included in the live graph above.</p>
-  <div class="callout"><strong>Accepted Area-entry checkpoint</strong><p>The entries retain the outer activation boundary, annotation triggers and advisory range/selection settings. Current source changes algebra prohibitions to coverage exemptions. The relations below now extend the existing rules. No labels are inferred or appended. The <a href="area-lens-entry-review.md">entry decisions and verification record</a> documents the conditions, exceptions and rollout decisions.</p></div>
-  <div class="table-scroll" tabindex="0" role="region" aria-label="Accepted Area entry rules"><table class="wide">
-    <thead><tr><th>Entry</th><th>Area precondition</th><th>Required families</th><th>Original pre-repair findings</th></tr></thead>
-    <tbody>
-      <tr><td><strong>N1</strong></td><td><code>Arithmetic</code> OR <code>NumberSense</code> OR <code>WritingNumbers</code> OR <code>ProportionSense</code></td><td><code>NumericSpace</code>, <code>NumericRange</code>, <code>NumericSign</code>, <code>NumericZero</code></td><td>5: four length-estimation tasks and one ratio-language task.</td></tr>
-      <tr><td><strong>O1</strong></td><td><code>ArithmeticOperations</code> OR <code>ArithmeticEvaluation</code></td><td><code>OperandCardinality</code></td><td>1,224 across 61 generator/view pairs.</td></tr>
-      <tr><td><strong>O2</strong></td><td><code>ArithmeticExpression</code> AND <code>Operand</code></td><td><code>OperandCardinality</code></td><td>8 grouped-subexpression selections.</td></tr>
-    </tbody>
-  </table></div>
-  <p class="small">Each OR branch is a separate relation node; O2 has both inputs on one AND relation. N1 adds alternatives to <code>LD-NUM-01</code>; O1/O2 add alternatives to <code>LD-OPERANDS-01</code>. All Area membership uses structural ancestry in ontology 0.37.0. Directly require all four N1 families: this evaluator does not propagate an unsatisfied requirement into another rule.</p>
+<section id="examples">
+  <div class="kicker">3 / Owner contracts and final assembly</div>
+  <h2>Determine mathematical claims, then finalize annotations.</h2>
+  <p>Invariant and schema capabilities supply requestable claims. Configuration inference can add justified annotations without supplying matching capabilities. Generators draw mathematical witnesses from the selected profile; views preserve the required evidence.</p>
+  <p>After configuration and inference, one final projection removes duplicates and supplied specialization ancestors and orders the labels. Raw routing choices and replay receipts remain intact. This operation does not choose descendants, resolve contradictions or infer missing facts.</p>
+  <p class="small">The examples below show individual annotation decisions, not complete label sets.</p>
   <div class="pair">
-    <article class="example"><h3>Before → after · Fraction division</h3><div class="prompt">Calculate a quotient involving fractions.</div><p><strong>Before:</strong> 38 execution selections cover fraction/integer, fraction/fraction and integer/fraction division. They have numeric annotations but no operand count, so operand coverage never starts.</p><p><strong>Required:</strong> the Division Area activates O1. These binary tasks must supply <code>TwoOperands</code> through their owning mathematical contract.</p></article>
-    <article class="example"><h3>Before → after · Numerical estimation</h3><div class="prompt">Estimate how many unit copies span a pencil.</div><p><strong>Before:</strong> four selections have no numeric trigger.</p><p><strong>Required:</strong> Estimation belongs under NumberSense, so N1 requires kind, range, sign and zero. Existing configuration and quantity contracts must determine the actual labels.</p></article>
+    <article class="example"><h3>Exact counts come from the owner</h3><div class="prompt">Work out 4 + 4 + 4.</div><p>The selected profile and mathematical witness establish <code>ThreeOperands</code>. Final projection does not guess it from a broad <code>OperandCardinality</code> claim. A broader descriptor remains valid when no finer supported choice expresses the evidence.</p></article>
+    <article class="example"><h3>Final projection removes a redundant ancestor</h3><div class="prompt">FractionNumbers + ProperFractions → ProperFractions</div><p>The supplied specialization already carries its ancestor's claim. Independent claims, such as proper and improper fractions in one task, remain when neither specializes the other.</p></article>
+    <article class="example"><h3>The task defines the assessed quantities</h3><div class="prompt">Write 3³ · Evaluate 3³ = 27</div><p>Writing the expression uses its base and exponent. Evaluating it also requires the result and prescribed calculation steps. The reviewed contracts therefore support upper5 for the syntax task and upper100 for the calculation. Production selects a feasible range profile before drawing its witness.</p></article>
+    <article class="example"><h3>Quantity roles determine number-kind claims</h3><div class="prompt">9/4 × 1 = 9/4 · 2 − 1¼ = ¾</div><p>A prism formula uses its required dimensions and volume: improper quarters and an integer. Hidden unit cubes add no proper-fraction claim. A measurement subtraction requiring ¾ must support that proper non-unit result as well as the mixed input.</p></article>
+    <article class="example"><h3>Algebra exemptions waive missing coverage</h3><p>An algebra task may omit the range lens under its coverage exemption. It may also supply a reviewed bound when its owner justifies the complete, precise range claims. Algebra does not itself make supplied numeric annotations contradictory.</p></article>
+    <article class="example"><h3>Operand widths have separate roles</h3><p><code>TwoDigitLargestOperand</code> activates <code>largestOperandDigits</code> only. It does not activate smallest, dividend or divisor supervision. Independently applicable coverage rules and owner contracts still apply.</p></article>
   </div>
-  <h3>Keep the entry conditions narrow enough to mean what they say.</h3>
+  <p class="sources"><a href="spec-generator.md#spec-g2--the-schema-maps-to-abstract-mathematical-configuration-only">Quantity ownership</a> · <a href="../src/lib/canonical-range-labels.ts">Range profiles</a> · <a href="../src/lib/canonical-numeric-range.ts">Range witnesses</a> · <a href="../src/lib/final-annotations.ts">Final annotation projection</a></p>
+</section>
+<section id="sources">
+  <div class="kicker">4 / Source of truth</div>
+  <h2>Keep the visualization aligned with the policy.</h2>
+  <p>Refresh the embedded graph, activation settings, lens membership and ontology definitions with <code>npm run update:label-dependency-review</code>. Verify the snapshot with <code>npm run check:label-dependency-review</code>.</p>
+  <p class="small">The freshness check covers embedded data. It does not verify hand-written examples, renderer behavior or links; review those when their contracts change.</p>
   <ul>
-    <li>Ordering unnumbered ribbons remains outside N1. Do not activate every numeric lens for all IntuitiveMathematics or Measurement tasks.</li>
-    <li>Place value does not imply an operand expression. A bare ArithmeticExpression can be the literal <code>5</code>; O2 additionally requires an Operand claim.</li>
-    <li>Smallest, largest, dividend and divisor widths stay separate. Symbolic AlgebraicExpression contexts are exempt from width completeness; supplied widths remain allowed.</li>
-    <li>The three symbolic operation selections now retain count annotations under the width exemption: IntegerNumbers describes literal constants, while a variable remains unbound.</li>
+    <li><a href="../src/validation/label-dependencies.ts">Dependency graph</a> and <a href="../src/validation/label-dependency-activation.ts">activation policy</a>.</li>
+    <li><a href="../src/lib/label-dependencies.ts">Evaluator</a> and <a href="../src/lib/label-dependency-coverage.ts">shared enforcement</a>.</li>
+    <li><a href="../src/validation/label-lenses.ts">Lens declarations</a> and <a href="../src/lib/label-lenses.ts">resolved catalog</a>.</li>
+    <li><a href="spec-general.md">Specification rules</a>, <a href="label-architecture.md">architecture</a> and <a href="plan/classifier-lenses.md">downstream classifier contract</a>.</li>
   </ul>
-  <p><strong>Original counterfactual audit:</strong> 1,237 unique source selections across 299 targets and 64 generator/view pairs gain missing-family findings. These were the affected pre-repair selections, not current failure counts. Thirty-two selections still have no numeric trigger; some are qualitative, while numerical jug-reading and shape-count tasks need separate task-condition review.</p>
-  <p class="small">The counterfactual preserves all 4,833 source selections and the 4,331 eligible contexts. That counterfactual changed no annotations or matching plans. The previous accepted source audit covered 4,970 selections, with no strict missing facets and six range advisories. All 2,019 previous routes remain after mapping eight revised Grade 3 target IDs; three valid Grade 1 routes are added. Profiles change selected labels and plan alternatives while retaining their mathematical support. All 4,884 images at that previous checkpoint passed replay, VQA, exact cache coverage and local union/index checks. See the <a href="area-lens-entry-review.md#canonical-regeneration-checkpoint--2026-12-01">regeneration record</a> for sampling changes and coverage limits.</p>
-</section>
-<section id="options">
-  <div class="kicker">2 / Choose a consistent policy</div>
-  <div class="callout"><strong>Profile repairs now included</strong><p>Counts and widths are selected before values are drawn. For example, an array written as <code>4 + 4 + 4</code> now selects <code>ThreeOperands</code>; its four- and five-row variants remain separate available profiles. For a three-operand word problem, the width describes the operands of the required expression, excluding its result and any proposed answer. The <a href="area-lens-entry-review.md#source-repairs-and-profile-migration">before/after record</a> documents the supported mathematics and changed generation plans. Acceptance also made the full conversion calculation visible: two separate binary steps now lead to <code>600 ÷ 1,000 + 2.25 = 2.85</code>. Recognizing equivalent fractions no longer claims <code>TwoOperands</code>; explaining their multiplication-based renaming does.</p></div>
-  <h2>Earlier policy alternatives</h2><p class="small">Historical design exploration — these alternatives describe the earlier policy, including its algebra prohibitions. The <a href="optional-label-lenses.md">accepted optional-lens decisions</a> and the <a href="#area-entry-proposal">Area-entry proposal</a> guide the implementation. The alternatives below preserve the earlier discussion.</p>
-  <p class="intro">A model should be able to infer the rule from the exercise. “Range applies below Grade 6” depends on hidden provenance. “Range describes the quantities required by this calculation” gives an observable rule that can be taught with examples.</p>
-  <div class="triple">
-    <article class="option"><span class="label">A · Extend the current graph</span><h3>Keep global Area and facet rules</h3><p>Add obligations and explicit exceptions to today’s graph.</p><p><strong>Example</strong><br>An algebra Area switches off range. A new task distinction needs another condition.</p><p><strong>Tradeoff</strong><br>Small migration. Exceptions grow when one Area supports several different mathematical demands.</p></article>
-    <article class="option recommended"><span class="label">B · Recommended for discussion</span><h3>Reuse task contracts</h3><p>Give each mathematical task one applicability and quantity record, reused across modules and checked by one evaluator.</p><p><strong>Example</strong><br>Writing 3³ uses syntax quantities. Evaluating it includes the result.</p><p><strong>Tradeoff</strong><br>More explicit authoring. Decisions become easier to explain and reuse. Mixed contracts need precedence rules.</p></article>
-    <article class="option"><span class="label">C · Training experiment</span><h3>Predict a smaller core</h3><p>Train on selected claims, then derive only information that they logically entail.</p><p><strong>Example</strong><br>A specialization may imply an ancestor. “Addition” alone cannot recover sign, zero or range.</p><p><strong>Tradeoff</strong><br>Shorter output can discard distinctions. Completeness obligations cannot reconstruct missing values.</p></article>
-  </div>
-  <div class="callout"><strong>Proposed direction</strong><p>Start with B using the existing approved decisions. Put applicability, quantity roles and omission reasons together. Evaluate C later as an output-format experiment.</p></div>
-  <h3>Concrete domain boundaries</h3>
-  <div class="table-scroll"><table class="wide"><thead><tr><th>Task</th><th>Example</th><th>Shared decision</th><th>Status</th></tr></thead><tbody>
-    <tr><td><strong>Numerical calculation</strong></td><td>8 + 7 = ?</td><td>Use operands, required result and any prescribed intermediate quantities. Determine width from operand roles.</td><td>Established interpretation</td></tr>
-    <tr><td><strong>Syntax and representation</strong></td><td>Write 3³<br>Read 321</td><td>Use represented mathematical quantities. Include an evaluated result when calculation belongs to the task.</td><td>Established distinctions</td></tr>
-    <tr><td><strong>Fraction models and measurement</strong></td><td>Show 1/2 = 4/8 with models<br>Add $3 and $2</td><td>Declare independently assessed counts and displayed units for the specific task.</td><td>Established family contracts</td></tr>
-    <tr><td><strong>Algebra</strong></td><td>Solve 3x = 12</td><td>Earlier proposal: apply algebra exclusions while retaining equation form, learner action and context.</td><td>Historical policy, superseded above</td></tr>
-    <tr><td><strong>Functions, analysis and mixed tasks</strong></td><td>Locate extrema<br>Differentiate, then evaluate at x = 2</td><td>Review symbolic structure, numerical subtask and precision separately. Flag conflicting applicability for review.</td><td>Proposed extension</td></tr>
-  </tbody></table></div>
-  <p>A numerical approximation can depend on tolerance and method in advanced mathematics. A symbolic task can contain large coefficients without needing an elementary magnitude label. <code>Ability.AnalyticalCapability</code> also occurs in elementary work, so it cannot define an Analysis cutoff.</p>
-  <p class="sources">New domain profiles need reviewed examples and composition rules. <a href="canonical-range-labeling.md">Accepted numerical interpretations</a> · <a href="../../src/validation/label-dependency-activation.ts">Current exemptions superseding that proposal</a></p>
-  <h3>What this means for fine-tuning</h3>
-  <p class="small">These are design risks to test for when choosing a training policy.</p>
-  <div class="table-scroll"><table class="wide"><thead><tr><th>Risk to avoid</th><th>Proposed convention</th><th>Check with examples</th></tr></thead><tbody>
-    <tr><td>Labels depend on grade, generator or an undocumented exception.</td><td>Use one versioned policy based on visible mathematical demand.</td><td>The same exercise receives the same labels under different source metadata.</td></tr>
-    <tr><td>An omitted facet can mean excluded, unsupported, unreviewed or forgotten.</td><td>Record omission reasons. Define explicit applicability states in model output if that distinction is part of its task.</td><td>Distinguish algebra exclusion, multiplication overflow and an ambiguous prompt. Missing zero/sign information must not become an asserted negative.</td></tr>
-    <tr><td>Repeated templates inflate validation performance.</td><td>Keep related question/solution variants together. Hold out a test set and assess unfamiliar templates or layouts.</td><td>Change presentation while preserving the mathematical demand.</td></tr>
-    <tr><td>Only overall exact-match accuracy is reported.</td><td>Also measure per-facet precision/recall, applicability errors and graph violations.</td><td>Compare “write 3³” with “evaluate 3³”; vary wording without changing the action.</td></tr>
-  </tbody></table></div>
-  <p>These are proposed evaluation choices for EduGraph. A held-out test set should reflect intended use and exclude training duplicates. Grouping related variants adds a check against memorizing presentation. <a href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets">Google’s dataset-splitting guidance</a></p>
-  <p>Near-identical exercises with one changed demand help test a boundary. Whether adding such pairs improves fine-tuning requires measurement. Counterfactual augmentation has failed to improve generalization in published NLP experiments. <a href="https://aclanthology.org/2020.insights-1.13/">Huang, Liu and Bowman, 2020</a></p>
-</section>
-
-<section id="consolidation">
-  <div class="kicker">3 / Consolidate label determination</div>
-  <h2>One decision record, reused from planning to validation.</h2>
-  <p class="intro">Source now shares one canonical final projection across generation and audits. Existing owners still select and verify mathematical claims. A broader task-decision record, illustrated below, remains a proposal for making those decisions easier to inspect.</p>
-  <div class="pair">
-    <div class="before"><span class="label">Before · current organization</span><p>The graph defines obligations. Family schemas and profiles describe choices. Mathematical domains supply feasible values. Generators verify witnesses, and views expose the evidence. Reviewing one decision often requires several files.</p></div>
-    <div class="after"><span class="label">After · proposed organization</span><p>A reusable task contract records applicability and quantity roles. A shared resolver exposes its feasible choices to the existing planner and reuses that definition for generation. Selected labels have reasons that validation and review can inspect.</p></div>
-  </div>
-  <div class="pipeline" aria-label="Proposed label determination sequence">
-    <div><strong>1 · Declare</strong><p>Mathematical domain, quantity roles and applicable facets. The view owns learner action and presentation evidence.</p></div>
-    <div><strong>2 · Resolve</strong><p>Admit compatible configurations and commit their labels before the draw.</p></div>
-    <div><strong>3 · Generate</strong><p>Draw from the admitted domain and render the task with its required evidence.</p></div>
-    <div><strong>4 · Verify</strong><p>Check mathematical witnesses, graph consistency and visible evidence against the selected labels.</p></div>
-  </div>
-  <p class="small">Requestable claims still come from invariant or schema capabilities. Configuration inference remains an annotation fallback. Ability stays view-owned. Independent witness checks can reject a bad sample.</p>
-  <article class="example"><h3>A · Ordinary addition</h3><div class="prompt">Work out 8 + 7.</div>
-    <div class="pair"><div class="before"><span class="label">Before · trace several owners</span><p>The pair schema selects numeric profiles, the range helper checks operands and answer, and the dependency evaluator checks completeness.</p></div><div class="after"><span class="label">After · one inspectable decision</span><p><strong>Relevant values</strong> 8, 7 and 15.<br><strong>Magnitude bounds</strong> minimum 7, maximum 15.<br><strong>Range labels</strong> <code>NumbersLarger5</code> and <code>NumbersSmaller20</code>.<br><strong>Polarity</strong> <code>NumbersWithoutNegatives</code> and <code>NumbersWithoutZero</code>.</p><p>Two operands, both single-digit. One arithmetic contract supplies these decisions.</p></div></div>
-    <p class="small">This shows the numerical facets of the annotation. The ontology bounds are inclusive despite the “Larger” and “Smaller” names. <a href="../../src/generators/arithmetic/arithmetic-ops-pairs/canonical-range.ts">Current pair range contract</a></p>
-  </article>
-  <article class="example"><h3>B · The requested action changes the quantities</h3><div class="prompt">Write “three cubed” as a power. &nbsp;→&nbsp; Evaluate 3³.</div>
-    <div class="pair"><div class="before"><span class="label">Before · separate family implementations</span><p>Syntax and calculation producers already distinguish the demands. Their profiles separately encode why the range changes.</p></div><div class="after"><span class="label">After · explicit quantity roles</span><p><strong>Writing</strong> uses base 3 and exponent 3, giving upper bound 5.<br><strong>Evaluation</strong> also requires 27, giving upper bound 100. Include prescribed intermediate products when the contract requires them.</p><p>The shared record makes the reason visible.</p></div></div>
-    <p class="sources"><a href="canonical-range-labeling.md#q1q2-syntax-and-calculation-contracts">Approved syntax/calculation split</a></p>
-  </article>
-  <article class="example"><h3>C · A numeral represents a value</h3><div class="prompt">Read the number 321.</div>
-    <div class="pair"><div class="before"><span class="label">Before · a family-specific scalar rule</span><p>The writing profile handles the represented number separately from its digit glyphs.</p></div><div class="after"><span class="label">After · declare the represented scalar</span><p><strong>Range evidence</strong> 321.<br><strong>Canonical bounds</strong> lower 120 and upper 1,000.</p><p>Digits 3, 2 and 1 are symbols here. A task asking to calculate 300 + 20 + 1 supplies a different quantity contract.</p></div></div>
-    <p class="sources"><a href="../../src/generators/writing/range-profile.ts">Current writing profile</a></p>
-  </article>
-  <article class="example"><h3>D · Declare units and assessed counts</h3><div class="pair">
-    <div><div class="prompt">Add $3 and $2. Answer in dollars.</div><p><strong>Before</strong> The currency domain owns the relation between stored values and displayed units.</p><p><strong>After</strong> A textual sum uses 3, 2 and 5 dollars as range evidence, giving upper 5. If assessed $1 banknotes are shown, include 1 as well. Mark stored cents as implementation data. An explicit cents-conversion task needs additional quantity roles.</p></div>
-    <div><div class="prompt">Recognize 1/2 = 4/8 using partitioned models.</div><p><strong>Before</strong> The fraction family owns the rule for independently assessed part counts.</p><p><strong>After</strong> Name those counts, including 4 and 8, alongside the fraction values. Upper 10 captures the largest assessed count. Looking only at fraction values misses that demand.</p></div>
-    </div><p class="sources"><a href="../../src/generators/currency/currency-arithmetic/numeric-domain.ts">Currency roles</a> · <a href="canonical-range-labeling.md#q8-fraction-equivalence-part-counts">Fraction part-count decision</a></p>
-  </article>
-  <article class="example"><h3>E · Distinguish missing coverage from a supplied claim</h3><div class="prompt">Solve 3x = 12.</div>
-    <div class="pair"><div class="before"><span class="label">Before · prohibition</span><p><code>LD-ALGEBRA-RANGE-01</code> and <code>LD-ALGEBRA-POLARITY-01</code> rejected range, sign and zero annotations in algebra contexts.</p></div><div class="after"><span class="label">After · coverage exemptions</span><p>The same rules waive missing coverage. A reviewed owner may supply these lenses, which must then be complete and precise. Without them, the training annotation says “unassessed,” not “false.”</p><p>Coefficients and solution remain generation facts; a future decision record can explain which quantities a supplied lens covers.</p></div></div>
-  </article>
-  <h3>A small proposed record for example A</h3>
-  <pre><code>Task contract       numerical addition
-Range roles         left operand, right operand, required result
-Sign / zero roles   reviewed arithmetic quantities
-Operand roles       left operand, right operand
-Selected profile    lower 5, upper 20, positive, no zero
-Sample witness      8 + 7 = 15
-Reason              minimum magnitude 7 and maximum magnitude 15
-Completeness        LD-NUM-01, LD-OPERANDS-01, LD-OPERANDS-02
-View contribution   requested action and representation</code></pre>
-  <p>These field names illustrate the proposed record. Reuse the existing range catalog, schema-choice metadata and planner. Keep feasibility checks deterministic and cheap. Preserve each family’s native conditional sampling, with expensive domain preparation deferred until generation.</p>
-  <p class="sources"><a href="../../src/lib/canonical-range-labels.ts">Range catalog</a> · <a href="../../src/lib/schema-choices.ts">Schema choices</a> · <a href="../../src/lib/compatibility.ts">Planner</a> · <a href="../../src/lib/planned-generation.ts">Planned generation</a> · <a href="../label-architecture.md">Ownership and determination</a></p>
-</section>
-
-<section id="evidence">
-  <div class="kicker">Evidence / Scoped migration verified</div>
-  <h2>Separate verified repairs from remaining semantic work.</h2>
-  <ol>
-    <li><strong>Verified annotation migration.</strong> The shared policy and 59 measurement repairs pass canonical regeneration, independent replay, strict annotation/cache audits, VQA and local export checks. Exactly 270 label sets change with all mathematical tasks preserved. The annotation-only migration preserves every image; a separate <a href="optional-label-lenses.md#measurement-table-header-repair--2026-12-01">header repair</a> then updates six measurement-table images.</li>
-    <li><strong>Verified acceptance corrections.</strong> The first profile regeneration <code>fe4086…</code> remains rejected. Final <code>2cc4bbf7…</code> removes the histogram leak and six unsupported routes, then makes the cube-face proof explicit after VQA found the intermediate instruction gap. All rows replay; 2,024 routes cover 1,547 targets with 53 unchanged retained coarse laws. The full 10,468-test suite preceded the last view-only fix, which then passed 39 focused tests, typecheck and final production checks.</li>
-    <li><strong>Verified visible evidence and VQA.</strong> Visual review covers 54 unique images, including every changed acceptance-repair image and both modes of all four retained new routes. All 4,884 rows pass VQA and exact cache audit. The 125 new keys replace 125 obsolete keys; all 4,757 reused judgments and review histories remain unchanged. Question and Solution are reviewed independently.</li>
-    <li><strong>Measure training outcomes.</strong> Compare the existing annotations and candidate convention with a fixed model and held-out evaluation. Include facet accuracy, boundary errors and graph consistency.</li>
-  </ol>
-  <div class="pair"><div class="before"><span class="label">Before · broad claim hides required quantities</span><p>A prism formula with base <code>9/4</code>, height <code>1</code> and volume <code>9/4</code> carried <code>FractionNumbers</code>. Scanning hidden cube data would misleadingly add proper fractions.</p></div><div class="after"><span class="label">After · implemented formula contract</span><p><code>ImproperFractions</code>, <code>QuarterFractions</code> and <code>IntegerNumbers</code> describe the required calculation. Hidden cube edge <code>1/2</code> is outside this contract. A packing task has its own required quantity set.</p><p>For a quarter-step measurement task, <code>2 − 1¼ = ¾</code> also requires the proper non-unit result claim; adding only <code>MixedNumbers</code> was incomplete.</p></div></div>
-  <div class="pair"><div class="before"><span class="label">Before · true labels admitted the wrong task</span><p>A target required <code>CommonDenominator</code>, but the image asked <code>1½ + 1¾</code>. The fixed half/quarter descriptors inherited that capability even though the required operands have unlike denominators.</p></div><div class="after"><span class="label">After · verify the requested relation</span><p>Keep the truthful number labels. Admit a denominator-specific target only when the principal operand group establishes its relation for every draw in the profile. Four new unlike-denominator routes remain justified; unsupported common-denominator routes are now rejected by source admission.</p><p>Separately, a permutation of indistinguishable beakers is the same histogram task for identity and split checks.</p></div></div>
-  <p class="small">The final repair is accepted locally, with the original 66 images retaining 70 uncertain VQA label judgments unchanged under the existing passing policy. Missing-range advisories and held-out coverage gaps remain recorded in the plan. Structural validation and supplied-label VQA do not prove complete semantic annotations. Reusable task-decision records and classifier loss masking remain separate work; their effect on fine-tuning has not been measured.</p>
-  <details id="historical-evidence"><summary>Earlier deletion study · historical evidence</summary>
-    <p>The previous review projected label deletions over 1,595 authored definitions, 1,547 normalized target sets and 4,870 dataset rows. The figures below are retained from that report and were not rerun for this rewrite.</p>
-    <p>Global range removal collapsed 569 target signatures. Removing base and numeral labels caused zero target collisions but removed 7,524 output annotations. Collision counts alone therefore cannot establish whether a smaller training output preserves useful information.</p>
-    <div class="table-scroll"><table class="wide metrics"><caption>Read-only projections at 5dabda91</caption><thead><tr><th>Deleted labels</th><th>Target sets collapsed</th><th>New cross-standard groups</th><th>Occurrences removed</th><th>Mean labels/image</th></tr></thead><tbody>
-      <tr><td>Lower ranges</td><td>21</td><td>2</td><td>1,182</td><td>10.559</td></tr>
-      <tr><td>All numeric ranges</td><td>569</td><td>18</td><td>5,085</td><td>9.758</td></tr>
-      <tr><td>Explicit no-negative / no-zero</td><td>15</td><td>11</td><td>7,252</td><td>9.313</td></tr>
-      <tr><td>All sign and zero</td><td>39</td><td>12</td><td>7,842</td><td>9.192</td></tr>
-      <tr><td>Operand widths</td><td>15</td><td>6</td><td>2,288</td><td>10.332</td></tr>
-      <tr><td>Base and numeral system</td><td>0</td><td>0</td><td>7,524</td><td>9.257</td></tr>
-      <tr><td>All Abilities, diagnostic control</td><td>147</td><td>25</td><td>6,592</td><td>9.448</td></tr>
-      <tr><td>Entailed specialization ancestors</td><td>0</td><td>0</td><td>219</td><td>10.757</td></tr>
-    </tbody></table></div>
-    <p class="small">Baseline mean 10.802 labels per image, 52,606 occurrences and 35 groups already shared across standards. “Collapsed” counts the reduction in distinct signatures. New cross-standard groups need review. Different deletions are not additive. The study ran no training or regeneration and establishes no matching or sampling equivalence.</p>
-    <pre><code>Code              5dabda915015b55c4540385fd7867005f9a9bb82
-Ontology          edugraph-ts 0.33.0
-Generation        b55cd009029bc729946ce97254d5cab23aafd38f19616708a30bae93d6592ea1
-Standards SHA256  5f716acd2f2e25532ea58035ec9a321944c838357543c2b12f14e58f3ec589aa
-Train SHA256      7f009345361a3dff4613b13bd638d1d2a996c738f796aa4db1fd54e9220f6a39
-Validation SHA256 7f32b2f6595e7158417270f7ac039a57bc00b629a00062223ba25baaf83461b7</code></pre>
-    <p class="small">The earlier report cited probe files under <code>temp/label-policy-review/</code>. Those files are absent from this checkout. The table and snapshot identifiers preserve the reported results.</p>
-  </details>
-  <details><summary>Source map and status</summary><ul>
-    <li>The current graph has six diagnostic rules, 22 relation alternatives and 14 selectors. The shared lens catalog declares three global conflicts; activation has zero prohibitions and three coverage exemptions. Embedded source hashes identify this snapshot.</li>
-    <li><a href="../../src/lib/label-dependencies.ts">The evaluator</a> defines ontology traversal, coverage exemptions and global explicit conflicts. <a href="../../src/lib/label-dependency-coverage.ts">The shared gate</a> defines enforcement.</li>
-    <li><a href="../label-architecture.md">Label architecture</a> defines ownership. <a href="../spec-general.md">SPEC-1, SPEC-3, SPEC-12 and SPEC-13</a> cover matching, eligibility, owner inference and optional-lens integrity. <a href="../spec-view.md">SPEC-V5</a> assigns Abilities to views.</li>
-    <li><a href="../target-spec.md">TSPEC-13 and TSPEC-14</a> require observable evidence and justified conjunctions. <a href="canonical-range-labeling.md">Accepted range decisions</a> ground the numerical examples.</li>
-    <li><a href="deterministic-labeling-overview.html">The deterministic labeling overview</a> describes established rules. Task-contract records and training conventions in this review are proposals.</li>
-  </ul></details>
+  <p>Completed migration evidence is in <a href="history/numeric-annotation-consolidation.md">history</a>. Specific open reviews and accepted exceptions are tracked in the <a href="plan/README.md">remaining-work index</a>.</p>
 </section>
 </main>
-<footer>Revised 1 December 2026. Graph, activation and the lens catalog are rendered from source. Final generation <code>2cc4bbf7…</code> accepts the optional-lens quantity repair after resolving histogram identity, denominator-target admission and explicit prism-proof instructions. Replay, VQA, exact cache, source/stored annotations and local export checks pass. Local index revision <code>9d1b5b76</code> is a source marker, not a published release. Remaining range, uncertainty, held-out coverage and classifier work are recorded separately; this does not certify every semantic annotation.</footer>
+<footer>Explanatory reference generated in part from source. Authoring rules remain normative. The <a href="history/deterministic-labeling-overview.html">older overview</a> is a historical snapshot with superseded policy.</footer>
 <!-- label-dependency-review:start -->
 <script id="label-dependency-data" type="application/json">
 {

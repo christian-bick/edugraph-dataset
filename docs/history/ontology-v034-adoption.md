@@ -1,8 +1,8 @@
 # Ontology v0.34.0 adoption
 
-Date 2026-11-30. The stable package is installed and pinned. Source checks and complete coverage
-validation pass. Canonical graph reconstruction, generated-artifact acceptance and live VQA are
-separate follow-up work.
+Historical checkpoint, 2026-11-30: the v0.34.0 source adoption and coverage checks passed.
+Subsequent v0.37.0 integration, canonical acceptance, VQA and release recovery are complete in the
+[consolidation history](numeric-annotation-consolidation.md#acceptance-and-release).
 
 ## Published package
 
@@ -31,9 +31,8 @@ dataset's `operandDigitSelection` now selects the `OperandDigitCount` structural
 the ontology's normal eligibility rules. This replaces the explicit eight-descriptor list that
 also admitted their specializations. Both approaches reach the same 18 concrete width labels.
 
-The [optional-lens plan](../plan/optional-label-lenses.md) retains the separate later supervision
-policy migration. This package adoption supplies the corrected ontology structure used by the
-existing dependency policy.
+The [later consolidation](numeric-annotation-consolidation.md#shared-annotation-logic) completed the
+supervision-policy migration. This adoption supplied its corrected ontology structure.
 
 ## Verification state
 
@@ -61,4 +60,4 @@ unclipped cards, working local links and zero browser errors. The review data's 
 
 Evidence for the source migration is collected under `temp/ontology-v034-adoption/`, including
 `annotation-comparison.json`, `test-coverage.log`, `check-docs.log` and `check-review-browser.log`.
-Dataset generation and live VQA acceptance require their own canonical pipeline evidence.
+Later dataset and VQA acceptance are recorded in the consolidation history linked above.

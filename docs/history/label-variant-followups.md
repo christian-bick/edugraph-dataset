@@ -16,6 +16,9 @@ Numeric changes and visual-validation fixes are separate from the completed matc
 
 ## Coverage findings
 
+These are historical September counts. Current coverage limitations and deferred expansion
+are tracked in the [remaining-work index](../plan/README.md#evaluation-and-content).
+
 The previous report counted primary training tuples only, hiding routes represented by associations and routes absent from both splits. The corrected report distinguishes physical images from represented tuples:
 
 | Spec | Matched tuples | Primary training tuples | Training tuples represented | Allocated validation tuples | Validation tuples represented | Validation gaps |

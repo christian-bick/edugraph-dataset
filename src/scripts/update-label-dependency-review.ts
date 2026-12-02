@@ -6,7 +6,7 @@ const args = process.argv.slice(2);
 if (args.some(arg => arg !== '--check') || args.length > 1) {
     throw new Error('Usage: vite-node src/scripts/update-label-dependency-review.ts [--check]');
 }
-const path = fileURLToPath(new URL('../../docs/plan/numeric-resolution-and-label-policy-review.html', import.meta.url));
+const path = fileURLToPath(new URL('../../docs/label-policy.html', import.meta.url));
 const current = readFileSync(path, 'utf8');
 const data = buildLabelDependencyReview();
 const updated = embedLabelDependencyReview(current, data);

@@ -29,17 +29,7 @@ rebuild/reset workflow in [DOCS.md](../../DOCS.md#rules-that-keep-invalidation-m
 
 ## Deferred opportunities
 
-- [ ] **Immutable-store retention.** Review reachability-based cleanup for the dataset store and
-  explorer asset pool. Existing explorer snapshot pruning is not a general blob-retention policy.
-  Preserve everything reachable from current or intentionally retained manifests, provide a dry-run
-  report, and delete only unreachable artifacts after a retention window. Cleanup must not determine
-  cache validity or require clearing an entire cache.
-- [ ] **Finer target-file ownership, if measured costs justify it.** Existing generator/view source
-  changes have a fast path; target/spec structure and capability changes retain a complete linear
-  planning boundary. Consider finer ownership postings only if those rebuilds become material.
-- [ ] **Field-origin provenance, if useful for review.** A field-to-view read index could improve
-  payload audit explanations. It must reuse compatible-pair and production-tuple indexes and stay
-  linear in source size and graph edges. It is not required to complete the payload migration.
-
-These are separate maintenance or research opportunities, not reasons to reopen completed
-migrations. Evaluate them against current measurements before scheduling implementation.
+Immutable-store retention, conditional finer target ownership and optional field-origin provenance
+are tracked in the [remaining-work index](../plan/README.md#deferred-design-and-maintenance).
+They do not reopen this completed migration. Any implementation must preserve the performance
+contract above, use existing graph indexes, and distinguish retention from cache validity.

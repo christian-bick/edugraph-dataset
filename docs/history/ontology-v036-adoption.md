@@ -1,9 +1,9 @@
 # Ontology v0.36.0 adoption
 
-Date 2026-12-01. Development is pinned to the stable 0.36.0 package. This incorporates the
-previously uncommitted v0.35.0 adoption; its [intermediate verification record](ontology-v035-adoption.md)
-is retained. The activation policy, dependency graph, annotation declarations and runtime
-implementations are unchanged. Dataset regeneration and VQA acceptance remain separate work.
+Historical checkpoint, 2026-12-01: v0.36.0 incorporated the
+[v0.35.0 adoption](ontology-v035-adoption.md) without changing activation or annotations.
+Its arithmetic grouping was subsequently rolled back by [v0.37.0](ontology-v037-adoption.md).
+Canonical acceptance and VQA are complete in the [consolidation history](numeric-annotation-consolidation.md#acceptance-and-release).
 
 ## Release and package provenance
 
@@ -68,11 +68,11 @@ change because they include ontology semantics:
 The HTML review's embedded graph and activation declarations remain unchanged; its ontology version
 and source hash are refreshed. The latter is
 `738bff1618f39476c653f894f4cdf71bdb19790f94773b1d9988b7af9a2aeb7e`.
-The prose describes the adopted structure and remaining activation decision.
+The comparison below records the activation decision as it stood at this checkpoint.
 
 ## Coverage comparison
 
-These are candidate membership gates, not changes to production activation. Each requires at
+These were candidate membership gates, not changes to production activation at this checkpoint. Each requires at
 least one valid Area. A shared formal ancestor does not disqualify an Area with an allowed
 arithmetic/intuitive path. Existing obligations and algebra exclusions are held fixed.
 
@@ -90,8 +90,8 @@ Its existing algebra range/sign/zero exclusions remain in force.
 A's remaining 522 exclusions include 453 Equation selections and 69 other selections, including
 numeric expression-part tasks with Operand, Factor or Term. B's 30 exclusions comprise 18 inequality,
 six sign-notation, four symbolic-expression and two variable selections. The
-[domain review](../plan/activation-domain-review.md) compares representative examples and records
-the remaining decision. Neither candidate gate nor optional-lens enforcement is implemented.
+[later domain decision](numeric-annotation-consolidation.md#area-activation) adopted the reviewed
+gate under v0.37.0; optional-lens enforcement is also complete.
 
 ## Verification
 

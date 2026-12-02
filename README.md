@@ -38,11 +38,11 @@ The architecture is split into three main parts:
 *   **The Heart (Orchestrator):** A Playwright-powered Node.js pipeline that generates permutations, injects them into views, captures screenshots, and compiles the dataset metadata.
 
 Mathematical capabilities are declared before generation. Source readiness and generated-dataset
-acceptance are validated separately. Current work and module-specific verification records are
-indexed in [the project plans](docs/plan/README.md).
-The [annotation dependency review](docs/plan/numeric-resolution-and-label-policy-review.html)
+acceptance are validated separately. The [remaining-work index](docs/plan/README.md) tracks open
+reviews and deferred work; [history](docs/history/README.md) records completed migrations.
+The [label-policy reference](docs/label-policy.html)
 visualizes the current ontology-entity dependencies and their separate activation policy from
-the authored declarations. The [fraction-product repair record](docs/plan/area-lens-entry-review.md#zero-bound-repair-and-generation-order-recovery)
+the authored declarations. The [fraction-product repair record](docs/history/numeric-annotation-consolidation.md#zero-bound-and-generation-order-repair)
 documents removal of an unrequested whole-number check, preserved task evidence and the related
 generation-order correction. The repaired dataset passes final canonical acceptance, with only
 three Solution images changed and all task annotations preserved.
@@ -66,10 +66,10 @@ metadata's short names to the same identifiers before comparing them. Public row
 `file_name`, `labels`, and `solution`, with no additional per-row lens field.
 
 The dataset authoring guarantee is [SPEC-13](docs/spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
-The [classifier handoff](docs/plan/optional-label-lenses.md#classifier-follow-up) describes the
+The [classifier handoff](docs/plan/classifier-lenses.md) describes the
 remaining training work; the [export commands](DOCS.md#srcscriptsgenerate-label-lensests)
-produce and validate the release file from a clean checkout. The locally accepted quantity repair
-is recorded separately from the [release handoff](docs/plan/optional-label-lenses.md#release-handoff).
+produce and validate the release file from a clean checkout. The completed quantity repair and
+`v0.37.0-02` release recovery are recorded in the [acceptance history](docs/history/numeric-annotation-consolidation.md#acceptance-and-release).
 
 ## First Steps
 
@@ -222,7 +222,7 @@ independently of generator, view, or payload. Runtime generation, dataset
 validation, repository checks, and union-source validation use the same gate. Pre-draw
 selection omissions and range-presence findings stay report-only. The audit reads annotations
 and ontology membership without running generators or changing labels. See the
-[implementation plan](docs/plan/label-dependency-graph.md).
+[completed implementation record](docs/history/label-dependency-rollout.md#shared-validation).
 
 Configuration-based `inferredLabels` is an annotation fallback with no matching capability.
 Prefer invariant and schema declarations when labels must be requestable; see the alternatives

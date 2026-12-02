@@ -217,18 +217,13 @@ Neither target-only label filters nor a passing sample prove that property for a
 
 ## Optional synthetic regression experiment
 
-Compare declaration-derived regression cases with the existing unit-test fixtures:
-
-- [ ] Derive valid schema choices and explicit fallback sets, paired only with compatible views
-  whose applicability admits them. Avoid a blind label power set or unrestricted Cartesian product.
-- [ ] Check resolution, deterministic generation, rendering in both modes, task identities, and
-  fingerprints. Keep work proportional to declared choices, compatible-pair edges, and emitted cases.
-- [ ] Compare detected failures and coverage with existing regression cases. Preserve unique authored
-  edge cases, bug reproductions, and human-readable fixtures. Replace generic reachability targets
-  only if the experiment establishes an equivalent or stronger check.
-
-This could strengthen regression testing; it does not replace live VQA of real standard artifacts
-or establish standards coverage. No synthetic probing framework is implemented by this plan.
+The optional declaration-derived regression experiment is tracked in the
+[remaining-work index](../plan/README.md#deferred-design-and-maintenance). It would compare valid
+schema/fallback choices across admitted compatible views with existing authored fixtures, covering
+resolution, deterministic generation, both render modes and fingerprints. Work must stay proportional
+to declared choices, compatible edges and emitted cases. Preserve unique edge cases and bug
+reproductions; replace fixtures only after equivalent or stronger coverage is demonstrated.
+This experiment does not replace VQA or establish standards coverage.
 
 ## Producer/view contract follow-up — 2026-09-24
 

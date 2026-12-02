@@ -1,8 +1,8 @@
 # Ontology v0.35.0 adoption
 
-Date 2026-12-01. The stable package is installed and pinned. The three-root activation policy,
-label-dependency graph and annotation declarations are unchanged. Dataset regeneration and VQA
-acceptance remain separate work.
+Historical checkpoint, 2026-12-01: v0.35.0 source adoption preserved the then-current three-root
+policy and annotations. Subsequent v0.37.0 integration, revised activation, canonical acceptance
+and VQA are complete in the [consolidation history](numeric-annotation-consolidation.md#acceptance-and-release).
 
 ## Release and package provenance
 
@@ -53,8 +53,8 @@ expression placement. The ontology-boundary test is updated to match those appro
 
 ## Candidate coverage rules
 
-These are comparisons, not implemented activation changes. Shared ancestry qualifies when an
-Area has an allowed structural path.
+These historical comparisons did not change activation at this checkpoint. The later
+[accepted Area rule](numeric-annotation-consolidation.md#area-activation) is implemented.
 
 | Gate | 0.34.0 covered | 0.35.0 covered | Excluded from the current 4,362 after adoption |
 | --- | ---: | ---: | ---: |
@@ -68,9 +68,9 @@ already had arithmetic companions, so it adds no further B admissions.
 
 The 31 contexts still excluded by B comprise 18 inequality, six sign-notation, five symbolic
 expression-structure and two variable selections. B still includes the previously identified
-three symbolic-operation contexts; existing range/sign/zero exemptions remain. Review those
-boundaries before deciding the policy. See the [domain review](../plan/activation-domain-review.md)
-and [optional-lens plan](../plan/optional-label-lenses.md).
+three symbolic-operation contexts under the then-current exclusions. The later
+[domain decision](numeric-annotation-consolidation.md#area-activation) and
+[optional-lens enforcement](numeric-annotation-consolidation.md#shared-annotation-logic) resolve this review.
 
 Ignored evidence is under `temp/activation-policy-v0.35-review/`: separate before/after audits,
 `comparison.json`, `comparison.log` and `audit-parity.json`. Release-adoption validation logs are

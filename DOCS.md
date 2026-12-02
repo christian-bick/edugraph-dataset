@@ -64,18 +64,18 @@ The authored annotation dependency graph lives in `src/validation/label-dependen
 ontology entity references connected through relation nodes. Its activation boundary, contextual
 coverage exemptions and enforcement settings live in `src/validation/label-dependency-activation.ts`.
 They compile into the evaluator contract, preserving diagnostic IDs and annotation-only
-evaluation. Explicit conflicts are shared with the lens catalog and apply outside coverage too. The [review HTML](docs/plan/numeric-resolution-and-label-policy-review.html) embeds
+evaluation. Explicit conflicts are shared with the lens catalog and apply outside coverage too. The [label-policy reference](docs/label-policy.html) embeds
 data generated from both declarations. Run `npm run update:label-dependency-review` after changing
 them, and `npm run check:label-dependency-review` to detect stale review data. The reconstruction
 and later optional-lens migration are separate stages in the
-[lens plan](docs/plan/optional-label-lenses.md#first-stage-original-policy-reconstruction-completed).
+[completed consolidation record](docs/history/numeric-annotation-consolidation.md#shared-annotation-logic).
 
 Optional `inferredLabels` on the common spec contract describes additional annotations from
 the complete owning configuration. It is a fallback with no matching capability: `produces`
 supports validation and semantic discovery, while only actual callback results become annotations.
 The [authoring alternatives and contract](docs/spec-general.md#spec-12--inferred-annotations-are-a-fallback-without-matching-capabilities)
 explain when invariants, existing schema choices or explicit profiles are preferable. Runtime and
-audit integration follows the [three-checkpoint plan](docs/plan/label-dependency-graph.md#configuration-inference-checkpoints-2026-10-29).
+audit integration is recorded in the [completed dependency rollout](docs/history/label-dependency-rollout.md#configuration-inference).
 
 Generators own canonical mathematical payloads and their invariants. Views own presentation
 and the learner action requested from that payload. Shared types carry the mathematical evidence
@@ -98,7 +98,7 @@ mathematical work required by a question; solution mode evaluates the shown work
 Mode-specific verdicts and cache entries remain separate. Prompt/checklist edits change evaluation
 identities without themselves changing rendered pixels or proving empirical model accuracy.
 
-The [canonical range rollout](docs/plan/canonical-range-labeling.md) selects a tightest upper and
+The [canonical range rollout](docs/history/canonical-range-rollout.md#completed-adoption) selects a tightest upper and
 strongest positive lower through ordinary schema profiles before generation. The numeric helper
 `canonical-numeric-range.ts` carries inclusive bounds plus strict maximum/minimum witnesses;
 `canonical-range-labels.ts` exposes their correlated matching capabilities. Module-local feasibility
@@ -164,7 +164,7 @@ contracts and target lifecycle rules live in [target-spec.md](docs/target-spec.m
 `DatasetPermutationBuilder.applyUpperRangeVariants` provides opt-in, reviewed upper-range
 expansion before target IDs are assigned. It emits ordinary target permutations through the
 existing builder pipeline; loading, matching and generator configuration receive no new target
-format. The [range rollout](docs/plan/canonical-range-labeling.md) tracks generator guarantees
+format. The [range rollout](docs/history/canonical-range-rollout.md#completed-adoption) tracks generator guarantees
 and consumer review separately.
 
 *   **Each standard owns a dataset folder.** `npm run generate:dataset -- --spec=<spec_module>` canonically writes to `out/dataset-<spec_module>/`, with its VQA cache in `cache/vqa-validation/dataset-<spec_module>/`. Regenerating one standard never touches another's samples, and generation never depends on a host Vite server.
@@ -646,7 +646,7 @@ rebuild each dataset graph with `generate:dataset -- --spec=<module> --rebuild-g
   applies the gate before cached or live VQA, using the same immutable snapshot. Union merge
   validates every source snapshot before replacing the existing union and retains those same
   snapshots through publication. Reports write only under `temp/`; the audit performs no
-  rendering or VQA calls. The design and verification record are in the [plan](docs/plan/label-dependency-graph.md).
+  rendering or VQA calls. The design and verification are in the [completed rollout](docs/history/label-dependency-rollout.md#shared-validation).
 
 ### `src/scripts/validate-standards-spec.ts`
 *   **Execution**: `npm run check:standards-spec -- --spec=<module>[,<module>...]`

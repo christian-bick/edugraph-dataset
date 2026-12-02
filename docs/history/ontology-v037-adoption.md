@@ -1,8 +1,8 @@
 # Ontology v0.37.0 adoption and formal-companion activation
 
-Date: 2026-12-01. The dataset pins the stable v0.37.0 package and implements the accepted
-arithmetic/intuitive coverage requirement with formal companions. Complete, precise validation
-whenever any optional lens is annotated remains a separate implementation stage.
+Completed source checkpoint, 2026-12-01: stable v0.37.0 and the arithmetic/intuitive coverage
+requirement with formal companions were adopted. The subsequent optional-lens consolidation,
+canonical acceptance and release recovery are also [complete](numeric-annotation-consolidation.md#acceptance-and-release).
 
 ## Release and package provenance
 
@@ -10,7 +10,7 @@ whenever any optional lens is annotated remains a separate implementation stage.
 from commit `e15b8c8d3435d22f3aad80150220b89649b830b6`, merged through
 [PR #95](https://github.com/christian-bick/edugraph-ontology/pull/95). The
 [stable workflow](https://github.com/christian-bick/edugraph-ontology/actions/runs/46549019318) passes
-all seven jobs and publishes all eight expected assets. v0.37.0 is Latest; the v0.36.0 tag and all
+all seven jobs and publishes all eight expected assets. v0.37.0 was marked Latest; the v0.36.0 tag and all
 eight historical assets remain available. No published version was deleted or retargeted.
 
 Both package files pin `releases/download/v0.37.0/edugraph-ts.tgz`; the installed version is 0.37.0.
@@ -29,7 +29,7 @@ added automatically. Grouping, precedence, Operand, Factor and Term retain their
 The v0.35.0 changes remain: ArithmeticExpression belongs to Arithmetic, and WritingNumbers
 contains DigitNotation, IntegerNotation, NumberNameNotation, DecimalNotation and FractionNotation.
 Their formal ancestry is preserved. No additional Operand/Factor/Term parent links are adopted;
-the [reviewed proposal](../plan/expression-part-domain-review.md) is marked declined.
+the [reviewed proposal](content-corrections.md#ontology-adoption) is marked declined.
 
 Boundary regressions verify restored eligibility at module, inferred, target and resolved-annotation
 entry points, restored specialization substitution, formal syntax placement and retained writing/
@@ -58,10 +58,10 @@ normalized witness-root set enters the policy identity and evaluator epoch advan
 | AlgebraicExpression + Addition, Multiplication or Division | Required by the outer gate; existing algebra exclusions still apply |
 | Addition + an Area outside all three allowed roots | Outside mandatory coverage |
 
-The graph obligations, explicit conflicts, algebra range/sign/zero prohibitions and advisory
-range/selection settings are unchanged. Exclusions continue to reject forbidden supplied labels
-outside completeness scope. Missing annotated-lens completeness outside the gate is not newly
-enforced here; that remains the next consolidation task.
+This checkpoint preserved the then-current algebra prohibitions and advisory range/selection
+settings. The later [shared consolidation](numeric-annotation-consolidation.md#shared-annotation-logic)
+replaced those prohibitions with coverage exemptions and applied supplied-claim checks across
+domains. It is complete; the older policy here is historical evidence.
 
 The HTML review includes the new witness condition in both embedded policy data and its visible
 activation summary. Its refreshed source hash is `026c2d899d8bac62a122dff8931216e3d6a45d7041e36e853f40f969a258919d`.

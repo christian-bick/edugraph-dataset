@@ -279,7 +279,7 @@ commit, with the exact installed locked dependencies and without the working tre
 generated dataset or source files. The committed-source gate consists of repository
 checks, the full coverage suite, application build, strict label-architecture audit, and
 a source dependency audit that inspects resolved omissions separately from strict exit
-status. Stored-dataset acceptance remains a later regeneration/VQA step.
+status. Stored-dataset acceptance followed in the completed stable v0.33.0 checkpoint below.
 
 ## Stable v0.33.0 adoption (2026-10-30)
 

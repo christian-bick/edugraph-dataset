@@ -354,12 +354,7 @@ requires equivalence of complete source leaf competencies and rejects merely ide
 slices. The declarations instead justify shared selected competencies or manifestations. This
 is a semantic-contract question, not something identical hashes or matching pairs can decide.
 
-- [ ] Clarify whether a declaration identifies the same extracted competency occurring in two
-  standards or claims equivalence of complete source leaf competencies; reconcile TSPEC-8 and
-  the declarations only after that decision. Do not manufacture label differences to avoid a collision.
-- [ ] Review the fourth pair's coverage role alongside Grade 2's model-to-written target and
-  Grade 3's strategy/algorithm targets. Distinguish legitimate shared computation evidence from
-  insufficient evidence for a standard's additional requirements before proposing any target change.
-
-These reviews are deferred and do not block the independent algorithmic checks. No conclusion here
-authorizes weakening distinctness validation, deleting targets, or changing generated artifacts.
+The semantic decision and fourth-pair coverage review are tracked in the
+[remaining-work index](../plan/README.md#deferred-design-and-maintenance). They remain deferred;
+this evidence does not authorize weakening distinctness checks, manufacturing label differences,
+deleting targets or changing artifacts.

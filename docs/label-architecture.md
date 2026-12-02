@@ -223,7 +223,7 @@ The graph also enters from Areas when an entire lens is absent. Within that oute
 number kind, range, sign and zero. `ArithmeticOperations` or `ArithmeticEvaluation` ancestry
 requires operand count; so does the conjunction of `ArithmeticExpression` and `Operand`.
 These are alternatives of the existing numeric and operand rules, not synthetic annotations.
-The [entry review](plan/area-lens-entry-review.md) records the exact relations and rollout evidence.
+The [entry review](history/numeric-annotation-consolidation.md#area-activation) records the exact relations and rollout evidence.
 The evaluator reads one annotation snapshot; a missing requirement does not cascade into another rule.
 
 `LD-ALGEBRA-POLARITY-01` exempts sign and zero from required coverage when any resolved Area
