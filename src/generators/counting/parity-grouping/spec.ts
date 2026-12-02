@@ -2,7 +2,7 @@ import {Area, Scope} from 'edugraph-ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {exactResolver, withLabelChoices, type ConfigFromSchema} from '../../../types/schema.ts';
 import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
-import {countingQuantityLabels, countingQuantitySchema} from '../counting-quantity-schema.ts';
+import {countingQuantitySchema} from '../counting-quantity-schema.ts';
 import {groupingCountingRangeSchema, groupingRangeContext, permitsGroupingRange} from '../canonical-counting-schema.ts';
 import {generatorLabelRule} from '../../compatibility-rules.ts';
 import {groupingCountingProfiles, groupingCountsForRange} from '../canonical-counting-domains.ts';
@@ -13,7 +13,8 @@ const compatibilityLabels = [...groupingRangeContext, ...groupingCountingRangeSc
 
 export const spec: GeneratorSpec = {
     generatorId: 'parity-grouping',
-    generalLabels: countingQuantityLabels,
+    // Equal groups and a remainder supply cardinality, not an accumulation sequence.
+    generalLabels: [Area.NumerationWithIntegers, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives],
     compatibility: [generatorLabelRule('parity-grouping-positive-domain', compatibilityLabels, selected =>
         permitsGroupingRange(compatibilityLabels.filter(selected)))]
 };

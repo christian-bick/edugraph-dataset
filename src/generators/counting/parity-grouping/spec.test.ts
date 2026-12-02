@@ -26,6 +26,7 @@ describe('parity-grouping declarations', () => {
         expect(findSchemaFallbackContractIssues(ParityGroupingGeneratorSchema)).toEqual([]);
         expect(ParityGroupingGeneratorSchema.parity[2]).toHaveLength(9);
         expect(spec.generalLabels).toEqual(expect.arrayContaining([Scope.IntegerNumbers, Area.NumerationWithIntegers]));
+        expect(spec.generalLabels).not.toContain(Scope.AdditiveCount);
         expect(spec.generalLabels).not.toContain(Ability.ConceptClassification);
         for (const zero of zeroLabels) {
             expect(spec.generalLabels).not.toContain(zero);

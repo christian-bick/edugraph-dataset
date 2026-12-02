@@ -34,6 +34,9 @@ describe('counting-objects-parity capabilities', () => {
         expect(target.labels).not.toContain(Scope.ArabicNumerals);
         expect(resolved.labels).toEqual(expect.arrayContaining([...target.labels, Scope.ArabicNumerals,
             Scope.Base10, Scope.PhysicalNumbers]));
+        expect(resolved.labels).not.toContain(Scope.AdditiveCount);
+        expect(matchTarget({...target, labels: [...target.labels, Scope.AdditiveCount]}, generator, view).matched)
+            .toBe(false);
         expect(resolved.view.config).toEqual({});
         expect(generatorSpec.generalLabels).not.toContain(Scope.NumbersWithoutZero);
         expect(resolved.labels.includes(Scope.NumbersWithZero)).toBe(resolved.generatorConfig.parity !== 'positive-odd');
@@ -55,6 +58,7 @@ describe('counting-objects-parity capabilities', () => {
         expect(variants.status).toBe('complete');
         const zeroLabels: readonly string[] = [Scope.NumbersWithZero, Scope.NumbersWithoutZero];
         for (const variant of variants.selections) {
+            expect(variant.labels).not.toContain(Scope.AdditiveCount);
             expect(variant.labels.filter(label => zeroLabels.includes(label)))
                 .toHaveLength(1);
             expect(evaluator.evaluate(variant.labels)

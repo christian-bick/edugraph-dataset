@@ -27,19 +27,21 @@ Complete coordinate, prism, rectangle and measurement profiles established those
 owners. Weighted partitions preserved native sampling laws, and numerator/denominator claims
 required actual assessed operand relations.
 
-The work exposed indistinguishable beaker observations with different mathematical identities,
-unsupported inherited relation claims and proof instructions that omitted a required step.
-Their repairs clarified task identity, admission and learner-facing evidence. An earlier
-fraction-product repair also removed an unrequested bound check and established that restored
-matching must preserve authored order when duplicate tasks compete for reuse.
+Repairs addressed indistinguishable beaker observations, unsupported relation claims and
+incomplete proof instructions. Fraction-product matching retained authored order when duplicate
+tasks competed for reuse.
 
 Release recovery normalized checklist line endings before hashing and prompt construction,
 making the same authored content portable across development and release platforms.
 
+The subsequent parity and ordinary-range reviews resolved their remaining claims at the
+owning modules; they required no further shared annotation machinery.
+
 ## Follow-up
 
-The [classifier handoff](../plan/classifier-lenses.md) covers downstream adoption. Specific
-quantity and activation questions remain in the [current backlog](../plan/README.md).
+The [classifier handoff](../plan/classifier-lenses.md) covers downstream adoption. Held-out
+coverage diagnosis, offset-domain expansion and broader quantitative activation remain
+explicitly deferred in the [current backlog](../plan/README.md).
 
 ## Learnings
 

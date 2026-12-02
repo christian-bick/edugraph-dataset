@@ -25,11 +25,9 @@ The existing treatment of uncertain labels was retained rather than silently tig
 definition of a passing sample.
 
 A later review retained the workflow on practical experience and declined a separate
-accuracy benchmark.
-
-## Follow-up
-
-The unresolved parity-annotation questions remain in the [current backlog](../plan/README.md).
+accuracy benchmark. It also resolved the parity questions: a stated total and objects already
+arranged in pairs support integer magnitude, but do not require accumulating a count.
+The parity generator therefore retained `NumerationWithIntegers` and dropped `AdditiveCount`.
 
 ## Learnings
 

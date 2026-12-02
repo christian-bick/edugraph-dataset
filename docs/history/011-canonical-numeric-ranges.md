@@ -32,10 +32,11 @@ The shared [range helper](../../src/lib/canonical-numeric-range.ts) captured the
 witnesses. Standard multiplication retained an explicit overflow exception above the ontology's
 largest bound. The rollout's algebra prohibition was superseded by later optional-lens policy.
 
-## Follow-up
-
-The remaining ratio-language and length-estimation contracts are listed in the
-[current backlog](../plan/README.md); missing-range coverage remains advisory.
+A later review completed ratio-language and length-estimation contracts with ordinary
+domain-wide bounds. Ratio language retained its default domain; length estimation bounded
+each unit's full estimate table and one-unit reference, and matched only estimation competencies.
+Existing distributions remained intact without per-draw canonical partitions. Missing-range
+coverage remained advisory.
 
 ## Learnings
 
