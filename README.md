@@ -38,8 +38,8 @@ The architecture is split into three main parts:
 *   **The Heart (Orchestrator):** A Playwright-powered Node.js pipeline that generates permutations, injects them into views, captures screenshots, and compiles the dataset metadata.
 
 Mathematical capabilities are declared before generation. Source readiness and generated-dataset
-acceptance are validated separately. The [remaining-work index](docs/plan/README.md) tracks open
-reviews and deferred work; [history](docs/history/README.md) tells the story of the major changes.
+acceptance are validated separately. The [remaining-work index](docs/plan/README.md) tracks
+deferred work and the classifier handoff; [history](docs/history/README.md) tells the story of the major changes.
 The [label-policy reference](docs/label-policy.html)
 visualizes the current ontology-entity dependencies and their separate activation policy from
 the authored declarations. The [numeric annotation history](docs/history/013-numeric-annotation-consolidation.md)

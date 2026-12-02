@@ -31,9 +31,8 @@ Exhaustive diagnostics stayed separate from production matching. Release prepara
 a complete pass, while machinery changes required an explicit rebuild or reset because they
 could alter the meaning of the graph itself.
 
-## Follow-up
-
-Store retention remains in the [maintenance backlog](../plan/README.md).
+Later [retention tooling](014-immutable-store-retention.md) added deliberate cleanup of old
+unreachable artifacts while protecting retained generations and active snapshot references.
 
 ## Learnings
 

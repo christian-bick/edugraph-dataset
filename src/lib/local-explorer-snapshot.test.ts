@@ -7,6 +7,7 @@ import {
     publishLocalExplorerSnapshot,
     pruneLocalExplorerSnapshots,
     readLatestLocalExplorerSnapshot,
+    withLocalExplorerWriter,
 } from './local-explorer-snapshot.ts';
 
 const roots: string[] = [];
@@ -29,6 +30,19 @@ afterEach(() => {
 });
 
 describe('local explorer snapshots', () => {
+    it('coordinates publication and snapshot pruning with maintenance, releasing failed operations', () => {
+        const root = fixtureRoot();
+        const snapshots = resolve(root, 'snapshots');
+        const payload = {tree: {}, coverage: {}, manifest: {}, index, localAssets: new Map<string, string>()};
+        withLocalExplorerWriter(snapshots, () => {
+            expect(() => publishLocalExplorerSnapshot(snapshots, payload)).toThrow('Another explorer writer');
+            expect(() => pruneLocalExplorerSnapshots(snapshots)).toThrow('Another explorer writer');
+        });
+        expect(() => withLocalExplorerWriter(snapshots, () => { throw new Error('failed operation'); })).toThrow('failed operation');
+        expect(existsSync(resolve(snapshots, 'writer.lock'))).toBe(false);
+        expect(publishLocalExplorerSnapshot(snapshots, payload).asset_count).toBe(0);
+    });
+
     it('publishes complete immutable data and resolves the newest snapshot', () => {
         const root = fixtureRoot();
         const source = resolve(root, 'source.png');

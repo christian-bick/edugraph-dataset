@@ -19,6 +19,7 @@ tracks unfinished work. New chapters follow [Writing project history](../README.
 | November 5, 2026 | [011 · Canonical numeric ranges](011-canonical-numeric-ranges.md) |
 | December 1, 2026 | [012 · Arithmetic requirements and formal notation](012-arithmetic-and-formal-boundaries.md) |
 | December 1, 2026 | [013 · Numeric annotation consolidation](013-numeric-annotation-consolidation.md) |
+| December 2, 2026 | [014 · Retaining immutable artifacts deliberately](014-immutable-store-retention.md) |
 
 ## Supporting artifacts
 

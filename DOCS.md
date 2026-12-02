@@ -527,6 +527,40 @@ rebuild each dataset graph with `generate:dataset -- --spec=<module> --rebuild-g
 *   **Execution**: `npm run report:splits -- --spec=<spec_module>`
 *   **Function**: Audits the train/validation split of a generated standard dataset, using `src/lib/split-report.ts`. Reports **cross-split leakage** (validation mathematical content already present in train for the same view), **within-split redundancy** (one view's configured task shown by two different exercises — a question and its own solution sharing a task is the documented small-space fallback, not redundancy), the **realized val ratio** against the allocator's target, and **per-view / per-label validation coverage**. Leakage and redundancy exit non-zero: they make validation metrics optimistic rather than merely thin. Coverage gaps are warnings, since a view whose content space is too small to split legitimately yields no validation sample. Run it after every standard regeneration — nothing else asserts these properties. The compact released union is not accepted; its source standards are audited before merge, while the merge enforces cross-standard train/validation exclusion.
 
+### `src/scripts/prune-stores.ts`
+
+Preview reachability-based cleanup of immutable dataset generations/shards and local explorer
+blobs. The default is read-only and creates no files. Previews verify every historical manifest,
+including retirement candidates, so large stores can take several minutes:
+
+```bash
+npm run prune:stores -- --spec=ccss --explorer
+npm run prune:stores -- --spec=ccss --explorer --json
+```
+
+Use `--spec=<module>` for one standard's store, `--explorer` for the shared preview blob pool,
+or both. The collector retains the current generation, the newest two generations, everything
+within `--retain-days=30`, and each repeatable `--keep-generation=<id>` pin. Every shard referenced
+by a retained generation is protected, as are recent orphan shards. Explorer snapshot-directory
+pruning already retains the newest two snapshots; this command preserves blobs referenced by
+every existing snapshot and considers only old unreferenced blobs. Reported byte sizes are
+logical sizes; hard links can reduce the physical space recovered.
+
+Review the candidate paths with `--json`. To apply a preview, repeat the same selection, retention
+window and pins, adding its exact identifier and an explicit maintenance acknowledgement:
+
+```bash
+npm run prune:stores -- --spec=ccss --explorer --apply=<preview-id> --offline
+```
+
+Stop readers or pin the generations they are using before applying. Writer locks coordinate
+cleanup with dataset/explorer publication, but cannot discover long-running readers of an old
+snapshot. Under those locks, cleanup recomputes the plan and refuses a changed preview. Unknown
+entries, corrupt manifests, missing references and symbolic links stop cleanup before deletion.
+Old generation manifests are removed before their unreferenced shards so interrupted cleanup
+can be previewed again safely. Stale locks require inspection of the owning process; the command
+does not guess that a lock can be removed.
+
 ### `src/scripts/test-sample.ts`
 *   **Execution**: `npm run test:sample -- --sample="<sample_key>" --spec=<spec_module> [--no-render] [--no-validate]`
 *   **Function**: Replays one exact sample draw from its identity, renders it natively to `out/retest/` (requires `npm run dev`), and compares the image hash against the committed VQA cache. Native replays never update the cache: perform cache-producing VQA by generating the relevant scope canonically and running `validate:dataset`. Pass `--no-validate` to suppress the live-validation check entirely, or `--no-render` to skip image rendering.

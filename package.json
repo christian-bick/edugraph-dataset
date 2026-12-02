@@ -42,6 +42,7 @@
     "report:coverage": "vite-node src/scripts/generate-coverage-report.ts",
     "report:churn": "vite-node src/scripts/report-cache-churn.ts",
     "report:splits": "vite-node src/scripts/report-splits.ts",
+    "prune:stores": "vite-node src/scripts/prune-stores.ts",
     "test:sample": "vite-node src/scripts/test-sample.ts",
     "test:target": "vite-node src/scripts/test-target.ts",
     "show:imp-todos": "vite-node src/scripts/show-implementation-todos.ts",

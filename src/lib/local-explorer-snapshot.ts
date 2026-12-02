@@ -1,8 +1,10 @@
 import {
     copyFileSync,
+    closeSync,
     existsSync,
     linkSync,
     mkdirSync,
+    openSync,
     readFileSync,
     readdirSync,
     renameSync,
@@ -54,6 +56,25 @@ export function publishLocalExplorerSnapshot(
     snapshotRoot: string,
     payload: LocalExplorerSnapshotPayload,
     generatedAt = new Date().toISOString(),
+): LocalExplorerSnapshotInfo {
+    return withLocalExplorerWriter(snapshotRoot, () => publishSnapshot(snapshotRoot, payload, generatedAt));
+}
+
+/** Shared with maintenance so blob collection cannot race snapshot publication. */
+export function withLocalExplorerWriter<T>(snapshotRoot: string, operation: () => T): T {
+    mkdirSync(snapshotRoot, {recursive: true});
+    const path = resolve(snapshotRoot, 'writer.lock');
+    let lock: number;
+    try { lock = openSync(path, 'wx'); }
+    catch { throw new Error(`Another explorer writer holds ${path}.`); }
+    try { return operation(); }
+    finally { closeSync(lock); rmSync(path); }
+}
+
+function publishSnapshot(
+    snapshotRoot: string,
+    payload: LocalExplorerSnapshotPayload,
+    generatedAt: string,
 ): LocalExplorerSnapshotInfo {
     const id = snapshotId(generatedAt);
     const directory = resolve(snapshotRoot, id);
@@ -186,12 +207,15 @@ export function readLatestLocalExplorerSnapshot(snapshotRoot: string): LocalExpl
 
 export function pruneLocalExplorerSnapshots(snapshotRoot: string, retain = 2): void {
     if (!Number.isInteger(retain) || retain < 1) throw new Error('Snapshot retention must be a positive integer.');
-    for (const snapshot of listLocalExplorerSnapshots(snapshotRoot).slice(retain)) {
-        try {
-            rmSync(snapshot.directory, {recursive: true, force: true});
-        } catch {
-            // An old snapshot may still have a response stream open on Windows.
-            // It is safe to retain and retry cleanup after a later refresh.
+    if (!existsSync(snapshotRoot)) return;
+    withLocalExplorerWriter(snapshotRoot, () => {
+        for (const snapshot of listLocalExplorerSnapshots(snapshotRoot).slice(retain)) {
+            try {
+                rmSync(snapshot.directory, {recursive: true, force: true});
+            } catch {
+                // An old snapshot may still have a response stream open on Windows.
+                // It is safe to retain and retry cleanup after a later refresh.
+            }
         }
-    }
+    });
 }
