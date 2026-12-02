@@ -9,6 +9,7 @@
 ## 2. General Coding Instructions
 
 - **Planning:** Make a plan and weigh options before starting larger codings tasks.
+- **Commits:** By default, commit completed work automatically in small, logical chunks. Keep each commit focused on one coherent change.
 - **Code Organization:** Prefer loose coupling, high composability and clear separation of concerns.
 - **Functional Style:** Prefer short, chainable and pure functions with well-scoped responsibilities.
 - **Naming:** Prefer self-explaining and concise names. Add code docs to inherently complex functions and classes.
