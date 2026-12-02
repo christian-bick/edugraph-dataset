@@ -15,7 +15,7 @@ Explore its standards coverage and generated tasks:
 > **Version Alignment:** The dataset version is strictly tied to the version of the [EduGraph Ontology](https://github.com/christian-bick/edugraph-ontology) it was generated with. This ensures that the semantic labels stay consistent with the training data. For example v0.6.0-02 refers to the second dataset revision for ontology version 0.6.0. 
 
 Development pins stable ontology `0.37.0`. Its
-[adoption history](docs/history/012-arithmetic-and-formal-boundaries.md) explains the restored arithmetic structure,
+[adoption history](docs/history/011-arithmetic-and-formal-boundaries.md) explains the restored arithmetic structure,
 retained expression/writing placements and formal-companion activation.
 Published dataset versions remain independently versioned.
 
@@ -42,7 +42,7 @@ acceptance are validated separately. The [remaining-work index](docs/plan/README
 deferred work and the classifier handoff; [history](docs/history/README.md) tells the story of the major changes.
 The [label-policy reference](docs/label-policy.html)
 visualizes the current ontology-entity dependencies and their separate activation policy from
-the authored declarations. The [numeric annotation history](docs/history/013-numeric-annotation-consolidation.md)
+the authored declarations. The [numeric annotation history](docs/history/012-numeric-annotation-consolidation.md)
 explains the shared lens policy, quantity contracts and generation-order decisions behind it.
 
 > **For a deep dive into the architecture, the dataset pipeline, and a step-by-step guide on how to add new generators and views, please read the [Technical Documentation (DOCS.md)](./DOCS.md).**
@@ -67,7 +67,7 @@ The dataset authoring guarantee is [SPEC-13](docs/spec-general.md#spec-13--an-an
 The [classifier handoff](docs/plan/classifier-lenses.md) describes the
 remaining training work; the [export commands](DOCS.md#srcscriptsgenerate-label-lensests)
 produce and validate the release file from a clean checkout. The
-[consolidation history](docs/history/013-numeric-annotation-consolidation.md#important-decisions)
+[consolidation history](docs/history/012-numeric-annotation-consolidation.md#important-decisions)
 explains the quantity repairs and release-portability decisions.
 
 ## First Steps
@@ -221,7 +221,7 @@ independently of generator, view, or payload. Runtime generation, dataset
 validation, repository checks, and union-source validation use the same gate. Pre-draw
 selection omissions and range-presence findings stay report-only. The audit reads annotations
 and ontology membership without running generators or changing labels. See the
-[completed implementation record](docs/history/009-label-dependencies.md#after).
+[completed implementation record](docs/history/008-label-dependencies.md#after).
 
 Configuration-based `inferredLabels` is an annotation fallback with no matching capability.
 Prefer invariant and schema declarations when labels must be requestable; see the alternatives

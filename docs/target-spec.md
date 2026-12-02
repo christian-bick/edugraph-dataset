@@ -95,7 +95,7 @@ The opt-in shorthand omits the universal `NumbersLargerZero` floor; it preserves
 involvement labels. It does not add a lower-bound label for a band's maximum witness. For example,
 the canonical upper-100 condition requires some relevant magnitude above 20, not every operand
 above 20. Existing builders retain their behavior until they explicitly call the helper. See the
-[canonical range history](history/011-canonical-numeric-ranges.md#important-decisions) for the rollout's design decisions.
+[canonical range history](history/010-canonical-numeric-ranges.md#important-decisions) for the rollout's design decisions.
 
 ### TSPEC-5 — Target ids are content hashes, not positions
 

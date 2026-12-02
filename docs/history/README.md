@@ -1,8 +1,9 @@
 # Project history
 
-Major milestones, ordered by when they landed. Chapters explain what changed and why;
-their date ranges include the work leading to that change. The [current backlog](../plan/README.md)
-tracks unfinished work. New chapters follow [Writing project history](../README.md#writing-project-history).
+Architecture, design, structure and harness milestones, ordered by when they landed. Coverage-only
+dataset and standards additions belong in release notes. Chapter dates include the work leading
+to each change. The [current backlog](../plan/README.md) tracks unfinished work. New chapters
+follow [Writing project history](../README.md#writing-project-history).
 
 | Landed | Milestone |
 | --- | --- |
@@ -13,13 +14,12 @@ tracks unfinished work. New chapters follow [Writing project history](../README.
 | September 28, 2026 | [005 · Labels grounded in the learner's task](005-observable-task-semantics.md) |
 | September 28, 2026 | [006 · Independent second-stage visual review](006-independent-vqa-review.md) |
 | October 6, 2026 | [007 · Explicit expression vocabulary](007-explicit-expression-vocabulary.md) |
-| October 23, 2026 | [008 · Extending CCSS through Grade 6](008-ccss-grade-six.md) |
-| October 30, 2026 | [009 · Shared annotation dependencies](009-label-dependencies.md) |
-| October 30, 2026 | [010 · More precise mathematical claims](010-precise-mathematical-claims.md) |
-| November 5, 2026 | [011 · Canonical numeric ranges](011-canonical-numeric-ranges.md) |
-| December 1, 2026 | [012 · Arithmetic requirements and formal notation](012-arithmetic-and-formal-boundaries.md) |
-| December 1, 2026 | [013 · Numeric annotation consolidation](013-numeric-annotation-consolidation.md) |
-| December 2, 2026 | [014 · Retaining immutable artifacts deliberately](014-immutable-store-retention.md) |
+| October 30, 2026 | [008 · Shared annotation dependencies](008-label-dependencies.md) |
+| October 30, 2026 | [009 · More precise mathematical claims](009-precise-mathematical-claims.md) |
+| November 5, 2026 | [010 · Canonical numeric ranges](010-canonical-numeric-ranges.md) |
+| December 1, 2026 | [011 · Arithmetic requirements and formal notation](011-arithmetic-and-formal-boundaries.md) |
+| December 1, 2026 | [012 · Numeric annotation consolidation](012-numeric-annotation-consolidation.md) |
+| December 2, 2026 | [013 · Retaining immutable artifacts deliberately](013-immutable-store-retention.md) |
 
 ## Supporting artifacts
 

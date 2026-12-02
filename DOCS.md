@@ -68,14 +68,14 @@ evaluation. Explicit conflicts are shared with the lens catalog and apply outsid
 data generated from both declarations. Run `npm run update:label-dependency-review` after changing
 them, and `npm run check:label-dependency-review` to detect stale review data. The policy's
 evolution is described in the
-[completed consolidation record](docs/history/013-numeric-annotation-consolidation.md#important-decisions).
+[completed consolidation record](docs/history/012-numeric-annotation-consolidation.md#important-decisions).
 
 Optional `inferredLabels` on the common spec contract describes additional annotations from
 the complete owning configuration. It is a fallback with no matching capability: `produces`
 supports validation and semantic discovery, while only actual callback results become annotations.
 The [authoring alternatives and contract](docs/spec-general.md#spec-12--inferred-annotations-are-a-fallback-without-matching-capabilities)
 explain when invariants, existing schema choices or explicit profiles are preferable. Runtime and
-audit integration is recorded in the [completed dependency rollout](docs/history/009-label-dependencies.md#important-decisions).
+audit integration is recorded in the [completed dependency rollout](docs/history/008-label-dependencies.md#important-decisions).
 
 Generators own canonical mathematical payloads and their invariants. Views own presentation
 and the learner action requested from that payload. Shared types carry the mathematical evidence
@@ -98,7 +98,7 @@ mathematical work required by a question; solution mode evaluates the shown work
 Mode-specific verdicts and cache entries remain separate. Prompt/checklist edits change evaluation
 identities without themselves changing rendered pixels or proving empirical model accuracy.
 
-The [canonical range rollout](docs/history/011-canonical-numeric-ranges.md#after) selects a tightest upper and
+The [canonical range rollout](docs/history/010-canonical-numeric-ranges.md#after) selects a tightest upper and
 strongest positive lower through ordinary schema profiles before generation. The numeric helper
 `canonical-numeric-range.ts` carries inclusive bounds plus strict maximum/minimum witnesses;
 `canonical-range-labels.ts` exposes their correlated matching capabilities. Module-local feasibility
@@ -164,7 +164,7 @@ contracts and target lifecycle rules live in [target-spec.md](docs/target-spec.m
 `DatasetPermutationBuilder.applyUpperRangeVariants` provides opt-in, reviewed upper-range
 expansion before target IDs are assigned. It emits ordinary target permutations through the
 existing builder pipeline; loading, matching and generator configuration receive no new target
-format. The [range history](docs/history/011-canonical-numeric-ranges.md#important-decisions) explains
+format. The [range history](docs/history/010-canonical-numeric-ranges.md#important-decisions) explains
 the coordinated adoption by generators and consumers.
 
 *   **Each standard owns a dataset folder.** `npm run generate:dataset -- --spec=<spec_module>` canonically writes to `out/dataset-<spec_module>/`, with its VQA cache in `cache/vqa-validation/dataset-<spec_module>/`. Regenerating one standard never touches another's samples, and generation never depends on a host Vite server.
@@ -172,7 +172,7 @@ the coordinated adoption by generators and consumers.
 *   **Dependency changes are planned before scoped rendering.** The planner compares content hashes and direct edges, then follows reverse edges from both the previous and current graph so removals and rewiring cannot strand stale dependents. It emits an affected-only topological schedule, reusable content-addressed outputs, compact causal predecessor links, and structured linear-work counts. A planner-epoch change is a clean miss. If an explicit generator/view scope omits an affected pair, generation stops before Chromium starts and reports the first causal path instead of silently widening the operation or publishing stale siblings.
 *   **Development no-op detection is an acceleration index, not cache identity.** The manifest stores the Git base, dirty paths, hashes of graph-relevant files, renderer identity, and exact ontology provenance. The host generation wrapper checks an unscoped `--affected` request before starting Docker; live validation performs the same check before loading catalogs. Both reuse the persisted graph when candidate bytes and these explicit identities are unchanged. The canonical container runs only read-only Git observation commands through the existing workspace mount so its final manifest can record this observation. When reconstruction proves that only the observation changed, generation transactionally publishes that metadata without rendering; the next run can therefore be a true no-op even after an output-neutral edit or commit. Git commits never enter artifact keys. New module/spec/checklist/asset files, relevant ignored files, unavailable history, or any ambiguous observation force normal graph reconstruction. Strict release audit never uses this shortcut.
 *   **Ontology semantics are record-addressed in the dependency graph.** The exact installed `edugraph-ts` package is the current ontology source; there is no second accepted semantic snapshot. A change to its locked provenance authoritatively reconstructs the complete graph. Targets, generators, and views depend on the transitive `partOf` and `specializes` closures of only their labels; matching uses only `specializes` for capability substitution, while `partOf` remains structural provenance. VQA records additionally depend on definitions of the labels they claim. Comparing those newly built entity, relation, and definition nodes with the previous graph keeps downstream execution semantic and local: an unrelated ontology record is reusable, while a definition-only change can reach VQA without reaching pixels. Persisted rows with labels removed from the installed ontology retain their image and shard records, but receive no current VQA key. Explicit missing-label dependencies invalidate those images and require their owning pairs to regenerate; planning does not rewrite their metadata or invent replacement definitions. Unversioned package mutations are not development inputs; canonical work uses the exact lock provenance. Standard membership is authored in `src/spec/<module>/`; canonical standards trees under `public/coverage/` document that coverage in the explorer and are not dataset-generation inputs.
-  The [ontology adoption history](docs/history/012-arithmetic-and-formal-boundaries.md) explains
+  The [ontology adoption history](docs/history/011-arithmetic-and-formal-boundaries.md) explains
   the restored arithmetic structure and formal-companion activation.
 *   **The union dataset (`out/dataset/`) is derived**, built by `npm run merge:dataset` from every non-isolated standard in precedence order. It is the released artifact; treat it as a build output, never as a source of truth — the merge replaces it wholesale. Its public rows are compact projections containing only `file_name`, `labels`, and `solution`; operational identity remains in the source standard datasets.
 *   **Matching reuse preserves generation order.** Fresh, delta and source-only incremental matching use authored target order and the same discovered module-pair order. Persisted graph keys are sorted for stable storage; that serialization order must not decide which target reserves a duplicate task first. Selected module catalogs retain discovery order by relative path. This preserves sample attempts, seeds, annotations and target associations when only rendering code changes.
@@ -679,7 +679,7 @@ does not guess that a lock can be removed.
   applies the gate before cached or live VQA, using the same immutable snapshot. Union merge
   validates every source snapshot before replacing the existing union and retains those same
   snapshots through publication. Reports write only under `temp/`; the audit performs no
-  rendering or VQA calls. The design decisions are in the [dependency history](docs/history/009-label-dependencies.md).
+  rendering or VQA calls. The design decisions are in the [dependency history](docs/history/008-label-dependencies.md).
 
 ### `src/scripts/validate-standards-spec.ts`
 *   **Execution**: `npm run check:standards-spec -- --spec=<module>[,<module>...]`
@@ -852,7 +852,7 @@ normative text.
 | `/update-view {viewName}` | Update one view and adopt producing generators when its mathematical contract changes. |
 | `/review-gen [{moduleName}] [--file=spec\|code]` | Audit generator specs or implementations against the relevant reference Audit sections. |
 | `/review-view [{viewName}] [--file=spec\|checklist\|code]` | Audit view specs, checklists, or implementations against the relevant reference Audit sections. |
-| `/archive-plan [planPath]` | Convert completed plans into chronological history milestones and preserve genuine follow-ups. |
+| `/archive-plan [planPath]` | Archive completed architecture, design, structure and harness changes as chronological history; preserve genuine follow-ups. |
 
 A skill directory name may differ from its command name; the `name:` field in `SKILL.md`
 determines the command. Read the selected skill completely before acting. For cross-role label or

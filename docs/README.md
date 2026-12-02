@@ -38,10 +38,9 @@ by edugraph-classify.
 
 ## Project history
 
-The [history index](history/README.md) tells the story of the repository through its major
-architectural changes, dataset additions and standards milestones. Detailed working logs stay
-in Git. Supporting artifacts, including the superseded labelling overview, are kept separately
-from the narrative chapters.
+The [history index](history/README.md) records major changes to architecture, design, structure
+and harness logic. Dataset and standards additions belong in release notes when they only extend
+coverage. Detailed working logs stay in Git; supporting artifacts remain separate from the chapters.
 
 Plans and history are consumers of the authoring rules, not local rule definitions. The
 documentation gate checks their links and rule citations recursively, alongside Markdown in
@@ -51,16 +50,20 @@ skills. They do not require normative Audit sections.
 
 Name chapters `NNN-important-chunk-of-work.md`, starting at `001`, and order them by when the
 milestone landed. Include its date or date range in the chapter. Use Git and the implemented
-change to establish chronology, not the date a plan was written or archived. When inserting
-an older milestone, renumber affected chapters and update their links together. Keep the
-history index in the same order; `README.md` and supporting artifacts are outside this sequence.
+change to establish chronology, not the date a plan was written or archived. Keep numbering
+consecutive after additions or removals: renumber affected chapters and update their links
+together. Keep the history index in the same order; `README.md` and supporting artifacts are
+outside this sequence.
 
-Each chapter describes one major stepping stone. Combine related plans and routine corrections
+Each chapter describes a lasting architectural, design, structural or harness change. Adding
+grades, standards, generators, views or exercises without such a change does not qualify; those
+additions are captured in release notes. For mixed work, record the enduring design decision,
+using content examples only where they explain it. Combine related plans and routine corrections
 into a coherent change rather than creating a chapter for every plan, commit or release.
 Use this simple structure, with short narrative paragraphs:
 
 1. **Before:** the previous state and the limitation that motivated the work.
-2. **After:** what changed for the architecture, dataset or supported standard.
+2. **After:** the resulting architecture, design, structure or harness behavior.
 3. **Important decisions:** the consequential work, choices and tradeoffs connecting those states.
 4. **Follow-up**, when needed: concrete unresolved work discovered along the way, linked to the
    current backlog. Accepted limitations are decisions, not automatically new tasks.
@@ -72,10 +75,10 @@ and routine implementation detail. Reference commits and files sparingly, only f
 to the change. Explain superseded decisions in their historical context rather than presenting
 them as current policy.
 
-The [`/archive-plan` skill](../.agents/skills/archive-plan/SKILL.md) converts completed plans into
-this format. Preserve genuine unfinished work in [the backlog](plan/README.md) before removing
-a completed plan. Keep useful supporting artifacts under `history/artifacts/`; the numbered
-chapters should stand on their own without requiring readers to inspect those artifacts.
+The [`/archive-plan` skill](../.agents/skills/archive-plan/SKILL.md) converts completed design and
+architecture plans into this format. Preserve genuine unfinished work in [the backlog](plan/README.md)
+before removing a completed plan. Keep useful supporting artifacts under `history/artifacts/`;
+the numbered chapters should stand on their own without requiring readers to inspect those artifacts.
 
 ## Which files to load
 

@@ -38,7 +38,7 @@ and the minimum is below the next lower threshold. Resolve those correlated clai
 values. A separate mathematical source-domain cap can be stricter than the inclusive ontology bound
 (for example, two-digit values ending at 99 under upper 100); it does not redefine that descriptor.
 Keep the chosen profile feasible with every other admitted mathematical constraint. See the
-[range design decisions](history/011-canonical-numeric-ranges.md#important-decisions)
+[range design decisions](history/010-canonical-numeric-ranges.md#important-decisions)
 for the rollout boundary and endpoint policy.
 
 Numeric ranges describe the values represented by numerals. Digit glyphs and place-value
@@ -121,7 +121,7 @@ supported mathematics, select a feasible profile before generation and prove tha
 matches it. An unconditioned domain helper may support partition proofs; production generation
 must require its complete selected profile. See [IMPL-G2](implementation-generator.md#impl-g2--validate-configuration-strictly),
 [IMPL-G3](implementation-generator.md#impl-g3--ontology-labels-are-resolved-outside-the-generator),
-and the [Area-coverage history](history/012-arithmetic-and-formal-boundaries.md#after).
+and the [Area-coverage history](history/011-arithmetic-and-formal-boundaries.md#after).
 
 Generator specs contain no `Ability` labels. Abilities depend on the final observable task,
 so they are exclusively owned by views ([SPEC-V5](spec-view.md#spec-v5--abilities-are-exclusively-view-owned)).

@@ -223,7 +223,7 @@ The graph also enters from Areas when an entire lens is absent. Within that oute
 number kind, range, sign and zero. `ArithmeticOperations` or `ArithmeticEvaluation` ancestry
 requires operand count; so does the conjunction of `ArithmeticExpression` and `Operand`.
 These are alternatives of the existing numeric and operand rules, not synthetic annotations.
-The [history](history/012-arithmetic-and-formal-boundaries.md) explains the separation of arithmetic requirements from formal notation.
+The [history](history/011-arithmetic-and-formal-boundaries.md) explains the separation of arithmetic requirements from formal notation.
 The evaluator reads one annotation snapshot; a missing requirement does not cascade into another rule.
 
 `LD-ALGEBRA-POLARITY-01` exempts sign and zero from required coverage when any resolved Area
@@ -273,7 +273,7 @@ single/multiple-digit role descriptors and their exact-width specializations. In
 `DividendDigitCount` and `DivisorDigitCount` groups have constituent children and are ineligible
 as annotations. The same structural selector reaches all concrete widths while global ontology
 eligibility rejects the groups. Their genuine concrete `specializes` relations retain capability
-substitution. The [adoption record](history/012-arithmetic-and-formal-boundaries.md) documents replacement of
+substitution. The [adoption record](history/011-arithmetic-and-formal-boundaries.md) documents replacement of
 the earlier explicit width list.
 
 Configuration inference is a fallback when ordinary matching-capable declarations do not provide

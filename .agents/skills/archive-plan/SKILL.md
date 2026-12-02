@@ -1,10 +1,11 @@
 ---
 name: archive-plan
-description: "/archive-plan [planPath] - Convert finished project plans into compact, chronological history milestones, preserving real follow-up work and updating links."
+description: "/archive-plan [planPath] - Archive completed architecture, design, structure and harness changes as compact chronological history, preserving follow-ups and links."
 ---
 
-Turn completed work into a readable account of how the repository changed. This workflow
-archives plans; it does not implement their remaining tasks or publish changes.
+Turn completed architecture, design, structure and harness work into a readable history.
+Coverage-only dataset and standards additions belong in release notes, outside this workflow.
+Archiving does not implement remaining tasks or publish changes.
 
 ## Read the conventions and evidence
 
@@ -20,9 +21,10 @@ treat an unchecked box as proof that work is still missing.
 
 ## Choose and write the milestone
 
-Choose a major architectural, dataset, or standards milestone. Related plans may become one
-chapter; an existing chapter may absorb a correction. Routine fixes and documentation
-maintenance do not each need a new history file.
+Choose a lasting change to architecture, design, structure or harness logic. Coverage-only
+additions do not qualify. For mixed work, record the enduring design decision and use content
+examples only where they explain it. Related plans may become one chapter; an existing chapter
+may absorb a correction. Routine fixes and documentation maintenance need no separate chapter.
 
 Follow the format in `docs/README.md`: explain the previous state, the resulting state,
 and the important work and decisions connecting them. Include follow-ups and future lessons
@@ -31,8 +33,8 @@ and routine implementation chronology in Git. Link code or commits only when ess
 to understanding the change.
 
 Use the chronological `NNN-short-milestone-name.md` sequence under `docs/history/`.
-For an older milestone inserted between existing entries, renumber affected files and
-update their references together. Keep the history index in the same order. Resolve
+Keep numbering consecutive after additions or removals: renumber affected files and update
+their references together. Keep the history index in the same order. Resolve
 overlapping work by its actual sequence rather than its old plan filename.
 
 ## Preserve open work and finish the move
@@ -50,5 +52,5 @@ uncommitted evidence before preserving what matters.
 Update inbound paths and section anchors, documentation indexes, and any scripts that
 refer to moved files. Search for old paths and check the remaining references. Run
 `npm run check:docs` and `git diff --check`; check any affected artifact updater separately.
-Report which milestones were added or revised and which work remains. Commit or push
-only when the user has requested it.
+Report which milestones were added, removed or revised and which work remains. Follow the
+repository policy for small automatic commits; push only when the user has requested it.
