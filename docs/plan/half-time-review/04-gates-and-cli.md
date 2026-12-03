@@ -6,7 +6,8 @@ Evidence levels are defined in the [index](README.md). Timings were taken on the
 ## G1–G2 implementation
 
 Implemented on `feat/review-fixes` on 2026-12-03. CLI commands use `vite.node.config.js`.
-`npm run check` runs TypeScript as a child alongside the other steps in one CLI process.
+`npm run check` runs TypeScript and documentation validation as children alongside five
+checks in the main CLI process.
 The standards and annotation steps reuse model catalogs, and both dataset checks use the
 same pinned snapshot per spec. The command keeps its seven steps in order and names failed
 steps in its summary. The existing npm commands and scope flags still apply.
@@ -17,6 +18,14 @@ fell from **105.8 s to 41.9 s**. `npm run check:docs` fell from **5.3 s to 1.9 s
 accounting for npm startup messages and stdout/stderr ordering. These are individual runs.
 The browser build and all 10,599 isolated tests passed with generator coverage. An unknown
 spec exercised the failure summary and the dataset skip path with exit code 1.
+
+Review follow-up moved documentation validation to its own process after a delayed response
+showed that catalog work could trigger a false fetch timeout. It also clarified the failed-step
+summary, restored the direct annotation audit command, and gave both Vite configs explicit
+`check:affected` routes. A local response sent after 2.5 seconds passed validation during a
+six-second stall in the main process. The in-process control timed out. The direct and npm
+strict CCSS audits produced identical reports, and `npm run check` passed in 38.1 seconds.
+
 The measurements below describe the original review baseline.
 
 ## Measured baseline

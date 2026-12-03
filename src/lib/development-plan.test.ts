@@ -107,6 +107,26 @@ describe('development validation plan', () => {
         expect(plan.specs).toEqual(['ccss']);
     });
 
+    it('routes the lean Vite configuration through its CLI gates and production standards', () => {
+        const file = 'vite.node.config.js';
+        const plan = planDevelopmentValidation([file], specs, ['ccss']);
+        expect(plan.checks).toEqual(['generator-view-specs', 'labels', 'docs']);
+        expect(plan.specs).toEqual(['ccss']);
+        expect(plan.reasons).toEqual({
+            'generator-view-specs': [file],
+            labels: [file],
+            docs: [file],
+            'spec:*': [file],
+        });
+    });
+
+    it('routes the browser/test Vite configuration through tests with its causal path', () => {
+        const plan = planDevelopmentValidation(['./vite.config.js'], specs, ['ccss']);
+        expect(plan.checks).toEqual(['related-tests']);
+        expect(plan.specs).toEqual([]);
+        expect(plan.reasons).toEqual({'related-tests': ['vite.config.js']});
+    });
+
     it.each(['src/lib/spec-ownership.ts', 'src/lib/model-catalog.ts'])(
         'keeps %s in affected module and standards gates', file => {
             const plan = planDevelopmentValidation([file], specs, ['ccss']);

@@ -8,7 +8,6 @@ import {loadGeneratorCatalog, loadViewCatalog} from '../lib/generation.ts';
 import {listSpecModules} from '../lib/spec-catalog.ts';
 import {validateStandardContracts} from '../lib/standards-validation.ts';
 import {runLabelDependencyAudit} from './audit-label-dependencies.ts';
-import {runDocsValidation} from './docs-validation.ts';
 import {validateSpecs} from './generator-view-spec-validation.ts';
 import {runLabelCheck} from './label-check.ts';
 import {runSplitIntegrityCheck} from './split-integrity-check.ts';
@@ -19,9 +18,9 @@ type CheckOutput = Pick<Console, 'log' | 'warn' | 'error'>;
 type Check = {name: string; run: (output: CheckOutput) => boolean | Promise<boolean>};
 type GeneratedDataset = {spec: string; snapshot: DatasetSnapshot};
 
-function typeCheck(output: CheckOutput): Promise<boolean> {
+function runNodeCheck(args: string[], output: CheckOutput): Promise<boolean> {
     return new Promise((done, reject) => {
-        const child = spawn(process.execPath, [resolve(PROJECT_ROOT, 'node_modules/typescript/bin/tsc'), '--noEmit'], {
+        const child = spawn(process.execPath, args, {
             cwd: PROJECT_ROOT,
             stdio: ['ignore', 'pipe', 'pipe'],
         });
@@ -33,11 +32,23 @@ function typeCheck(output: CheckOutput): Promise<boolean> {
         child.once('close', (code, signal) => {
             if (stdout) output.log(stdout.trimEnd());
             if (stderr) output.error(stderr.trimEnd());
-            if (code === 0) output.log('✅ Type check passed.');
-            else output.error(`❌ Type check failed (${signal ?? `exit ${code}`}).`);
+            if (signal) output.error(`Check process was terminated by ${signal}.`);
             done(code === 0);
         });
     });
+}
+
+async function typeCheck(output: CheckOutput): Promise<boolean> {
+    const passed = await runNodeCheck(['node_modules/typescript/bin/tsc', '--noEmit'], output);
+    if (passed) output.log('✅ Type check passed.');
+    return passed;
+}
+
+function checkDocs(output: CheckOutput): Promise<boolean> {
+    // Keep the five-second fetch deadlines on an event loop separate from catalog work.
+    return runNodeCheck([
+        'node_modules/vite-node/dist/cli.mjs', '-c', 'vite.node.config.js', 'src/scripts/validate-docs.ts',
+    ], output);
 }
 
 async function runCheck({name, run}: Check) {
@@ -132,7 +143,7 @@ async function main() {
         {name: 'TypeScript Type Check', run: typeCheck},
         {name: 'Generator & View Spec Audit', run: output => validateSpecs({}, output)},
         {name: 'Label Usage Audit', run: async output => (await runLabelCheck(PROJECT_ROOT, output)).length === 0},
-        {name: 'Documentation Reference Validation', run: async output => (await runDocsValidation(PROJECT_ROOT, output)).errors.length === 0},
+        {name: 'Documentation Reference Validation', run: checkDocs},
         {name: 'Standards Spec Validation', run: output => checkStandards(specs, catalogs, output)},
         {name: 'Dataset Split Integrity', run: async output => {
             const snapshots = await datasets;
@@ -161,7 +172,7 @@ async function main() {
 
     console.log('\n========================================');
     if (failed.length > 0) {
-        console.error(`❌ ALL CHECKS FAILED: ${failed.join(', ')}`);
+        console.error(`❌ Failed checks: ${failed.join(', ')}`);
         process.exitCode = 1;
     } else {
         console.log('✅ ALL CHECKS PASSED SUCCESSFULLY!');
