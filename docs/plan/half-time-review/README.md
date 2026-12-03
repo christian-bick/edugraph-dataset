@@ -1,0 +1,170 @@
+# Half-time review of the generation harness
+
+**Status: concluded on 2026-12-03.** No code was changed. The review covers the harness
+(`src/lib`, `src/scripts`, `src/types`, `src/validation`, configuration, CI, agent tooling), not
+the dataset content. "Recent changes" means everything since the labelling rules were adopted on
+2026-10-26 (history chapters 008 to 013).
+
+## Bottom line
+
+The harness is sound, and most of its complexity carries real guarantees. The review found no
+reason to rewire it. It did find a small number of specific, high-value gaps:
+
+1. **`--affected` reports "clean" after a harness change.** The clean-exit check looks only at
+   authored inputs, so the documented duty to remember `--rebuild-graph` has no mechanical
+   backstop, although one would cost about 26 ms. See [05](05-delta-generation.md), D2.
+2. **An edit to a type file re-renders every image, and most rendering so far went there.**
+   Of the 183 stored delta generations, 79 had a type file under `src/types/` among their
+   changed roots, 75 of them `problems.ts`. All 79 re-rendered the whole dataset: 190,252
+   images, 87% of all image rendering the store records. The other changes in those runs
+   explain 29,085 of them. The fix needs two steps, not one: the matcher reads `problems.ts`
+   as data, so its union membership must get an identity of its own before the file can leave
+   the source closures. See [05](05-delta-generation.md), D1.
+3. **The fast test loop can drop from about two minutes to about one.** Running without
+   per-file isolation alone gave 61–62 s against 127 s. Eight files failed across three such
+   runs, so the change needs an isolated project for mocks and a per-file seed reset first. In
+   CI the test suite is 80% of an 8–10 minute validation job. See
+   [03](03-test-performance.md) and [04](04-gates-and-cli.md), G11.
+4. **`npm run check` takes 72 s warm and about 90 s without a type-check cache**, which is the
+   CI case. An estimated 40–45 s is reachable. A lean Vite configuration saves 2.4–2.9 s on
+   each light script, measured with identical output. See [04](04-gates-and-cli.md).
+5. **The labelling rollout left scaffolding behind** that can now retire, and one policy that is
+   assembled and evaluated twice. The gain is coherence more than speed. See
+   [02](02-labelling-rollout.md).
+6. **Coding agents pay about 34,000 tokens of mandatory reading per session**, and the skills
+   were not updated for the rollout. See [06](06-coding-agents.md).
+
+## How far to trust each statement
+
+Every finding carries one of three evidence levels:
+
+| Level | Meaning |
+| --- | --- |
+| **Measured** | Timed or counted by running the code during this review. |
+| **Checked** | Reported by a reviewer with file and line evidence, then re-read in the code by the review lead. |
+| **Reported** | Reported by a reviewer with file and line evidence, without a second reading. |
+
+An independent verifier then tried to refute the reviewers' main findings in all seven review
+areas. Of the 46 findings it examined it refuted none, confirmed 25 and partly confirmed 21.
+Its corrections are applied in the sections and marked there. Most of them reduce a claimed
+gain, and several replace a proposal with a smaller one. Sections say "confirmed by the
+verifier" or "partly confirmed" where this pass covered a finding.
+
+A second pass examined the two assumptions behind the larger proposals and the four findings
+the first pass had skipped. Its results changed the review in four places:
+
+- It refuted the assumption that every type file can leave the source closures. `problems.ts`
+  cannot, until its membership data has an identity ([05](05-delta-generation.md) D1).
+- It found that no test pins the complete dependency graph ([05](05-delta-generation.md) D9).
+- It corrected the framing of three findings: the per-entry hashes
+  ([05](05-delta-generation.md) D7), inferred labels and the audit's source list
+  ([02](02-labelling-rollout.md) L3 and L5).
+- The review lead then replayed all 183 stored plans. This raised the measured cost of
+  type-file edits from a modest share to most of the image rendering on record.
+
+In the same pass, measurements replaced the estimates for CI, `npm run check` and the test
+loop, and the external-tool claims were checked against upstream documentation.
+
+Treat the remaining "Reported" items as well-founded leads. Re-check the cited lines before
+acting on one.
+
+## Ranked suggestions
+
+Non-intrusive means: can be added incrementally, with no change to sample identity, seeds,
+fingerprints, graph or manifest schema, store layout, CLI flags, rule IDs or cache keys.
+
+The table was re-ranked on 2026-12-03, after the second verification pass and the owner
+decisions. Its order is the suggested order of work, and the [plan index](../README.md)
+carries one backlog entry per row.
+
+| # | Suggestion | Kind | Effort | Evidence | Section |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Warn or auto-rebuild when harness files changed since the last graph | non-intrusive | S | Checked | [05](05-delta-generation.md) D2 |
+| 2 | Reject unknown CLI flags in one shared parser | non-intrusive | S | Checked | [01](01-harness-structure.md) S6 |
+| 3 | Fix the unit-tier glob; run the fast loop without isolation, after moving the `vi.mock` files into an isolated project and resetting the seed per file; re-tier four `src/lib` tests; split the 66 s file | non-intrusive | S–M | Measured: 127 s to 61–62 s, with eight failing files across three runs | [03](03-test-performance.md) T1–T4 |
+| 4 | Lean Vite config for CLI scripts; run `check` steps concurrently and in one process | non-intrusive | S–M | Measured for the config, estimated for `check` | [04](04-gates-and-cli.md) G1–G2 |
+| 5 | Count the images that are affected only through type files | non-intrusive | S | Measured on the stored plans | [05](05-delta-generation.md) D1 |
+| 6 | Pin the complete dependency graph of the manifest fixture in a golden snapshot; delete the dead fallback | non-intrusive | S | Confirmed | [05](05-delta-generation.md) D9 |
+| 7 | Write the generation manifest as compact JSON | non-intrusive | S | Measured: indentation is 23% of 51 MB | [05](05-delta-generation.md) D3 |
+| 8 | Give problem-type membership an identity, then exclude runtime-inert files from the closures | **intrusive** (one full re-render and rematch); decided: early | M and M | Measured; the fix was corrected by the verifiers | [08](08-intrusive-options.md) I1 |
+| 9 | Consolidate the manifest at the schema bump, once the freshness gate reports removed pairs and pairs without rows; land the two identity corrections and the cheap `spec.ts` imports with the same rebuild | **intrusive** (schema and capability hashes) | M | Confirmed for size; partly confirmed for the entry hashes | [08](08-intrusive-options.md) I2, I4; [04](04-gates-and-cli.md) G4 |
+| 10 | Memoise capability hashes during matching | non-intrusive | S | Confirmed | [04](04-gates-and-cli.md) G6 |
+| 11 | One selection-inspection function, one evaluation per subject, cached evaluator maps | non-intrusive | S–M | Partly confirmed; modest gain | [02](02-labelling-rollout.md) L1 |
+| 12 | Retire rollout scaffolding in one cleanup pass | non-intrusive | M | Confirmed | [02](02-labelling-rollout.md) L2 |
+| 13 | Drop the hand-maintained source list from the audit hash | non-intrusive | S | Corrected by the second verifier | [02](02-labelling-rollout.md) L5 |
+| 14 | A proof tier for catalog-wide tests, and a sunset rule for retention proofs | changes what `npm run test` means; decided | S–M | Measured | [08](08-intrusive-options.md) I3 |
+| 15 | Document the new module anatomy and widen the coverage gate to it | non-intrusive | S–M | Confirmed; dry-run the gate first | [02](02-labelling-rollout.md) L7 |
+| 16 | Replace the import of one generator's identity rule into the harness with a registry | non-intrusive | S–M | Confirmed | [01](01-harness-structure.md) S1 |
+| 17 | Split the mandatory docs into a small core and routed references; update the skills for `check:affected` | non-intrusive | M | Confirmed for the docs; partly for the skills | [06](06-coding-agents.md) A1–A2 |
+| 18 | One shared entropy rule for generators and views, cited by the scanner in place of IMPL-4 | changes a rule ID; decided | S | Confirmed | [04](04-gates-and-cli.md) G9 |
+| 19 | Wire `report:splits` into the release job; derive the `check:affected` mapping from import closures | non-intrusive | S–M | Confirmed | [04](04-gates-and-cli.md) G7–G8 |
+| 20 | Shard `test:all` over two CI jobs and run `check` as a parallel job | non-intrusive | S | Timings measured; savings estimated | [04](04-gates-and-cli.md) G11 |
+| 21 | Try the native TypeScript compiler for `check:types` | non-intrusive | S | Documented upstream; not tried locally | [07](07-external-tools.md) |
+| 22 | Count render work, then one persistent page pool for rendering | non-intrusive if pixels stay identical | S, then M | Confirmed; saving not measured | [05](05-delta-generation.md) D4 |
+
+## Owner decisions
+
+The owner decided four open questions on 2026-12-03. The sections carry the same decisions.
+
+| Question | Decision | Section |
+| --- | --- | --- |
+| How far to go against type-file re-rendering | The full fix, early: the counter and the graph snapshot now, then membership identity and reduced closures in one planned rebuild, before the rollout cleanup | [08](08-intrusive-options.md) I1 |
+| Proof tests in the inner loop | Catalog-wide proofs move to a tier that runs in CI and before a release. Retention proofs are deleted after the first release that follows their migration | [08](08-intrusive-options.md) I3 |
+| Default content of the label-dependency `audit.json` | The full report stays, as the documented contract says | [02](02-labelling-rollout.md) L1 |
+| Rule for unseeded entropy | One shared rule covers generators and views; the scanner stops citing IMPL-4 | [04](04-gates-and-cli.md) G9 |
+
+One question is still open and belongs to content work, not to the harness: whether the
+operand-count labels that `arithmetic-patterns` infers should be requestable on pattern tasks
+([02](02-labelling-rollout.md) L3).
+
+## Strengths to preserve
+
+- One dependency graph owns invalidation for pixels, VQA records and coverage, and it explains
+  every invalidation through direct edges.
+- `git-observation.ts` is already the single shared primitive behind both the dataset and the
+  coverage fast paths. The suspected duplication between them does not exist.
+- The source scanners are syntax-tree based, not regular expressions, and 74 gate messages carry
+  stable rule IDs.
+- Catalog-wide gates are tested against fixtures, so the unit tests mostly do not repeat them.
+- Structural sample identity, transactional publication and the train-before-validation order
+  held up under every reading.
+- Failure reports already print replay commands, which is exactly what an agent needs.
+
+## What this review does not cover
+
+- Canonical generation in Docker was not timed, so rendering gains in D4 and D5 are structural
+  arguments without a measured saving. The store records full runs at 820–960 s.
+- External tools were checked against upstream documentation on 2026-12-03. TypeScript 7 and
+  knip were not tried locally; [07](07-external-tools.md) says so where it matters.
+- `src/types/problems.ts` (6,375 lines, 22 commits since the baseline) was not assessed for a
+  per-family split.
+- The standards explorer and the VQA evaluator were read only where they touch the graph.
+
+## Files
+
+| File | Content |
+| --- | --- |
+| [01-harness-structure.md](01-harness-structure.md) | Structure and coherence of the core harness |
+| [02-labelling-rollout.md](02-labelling-rollout.md) | What the labelling rollout added and what it left behind |
+| [03-test-performance.md](03-test-performance.md) | Test execution, measured |
+| [04-gates-and-cli.md](04-gates-and-cli.md) | Repository checks, CLI start-up, catalog loading, CI wiring |
+| [05-delta-generation.md](05-delta-generation.md) | Remaining potential in graph-based delta generation |
+| [06-coding-agents.md](06-coding-agents.md) | Documentation, skills, diagnostics and scratch hygiene for agents |
+| [07-external-tools.md](07-external-tools.md) | External tools and platform features: adopt, consider, reject |
+| [08-intrusive-options.md](08-intrusive-options.md) | The few larger changes that would pay for themselves |
+
+## Suggested order
+
+The ranked table is in this order:
+
+1. **Safety and speed, a day or two:** rows 1 to 7. They are small, independent and make every
+   later change cheaper to verify.
+2. **One planned rebuild:** rows 8 and 9 together, so the dataset pays for a single
+   authoritative reconstruction. As long as content work keeps adding modules, every new
+   payload type costs a full render, so this step comes before the cleanup.
+3. **Rollout cleanup and the proof tier:** rows 10 to 16, as one pass per area with
+   `report:churn` after each.
+4. **Gates, CI and agent ergonomics:** rows 17 to 21.
+5. **Rendering:** row 22. Its counters come first and show whether the page pool is worth it.
+
+The backlog in the [plan index](../README.md) has one entry per row, in the same order.

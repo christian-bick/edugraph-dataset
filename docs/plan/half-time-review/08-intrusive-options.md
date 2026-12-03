@@ -1,0 +1,159 @@
+# 08 · The few larger changes that would pay for themselves
+
+Evidence levels are defined in the [index](README.md). Everything else in this review is
+incremental. The four items here each touch a contract: identity inputs, the manifest schema,
+a published hash, or an established procedure. Three of them need an authoritative rebuild and
+should share one.
+
+## I1 · Stop type-file edits from re-rendering the dataset
+
+**Evidence:** the mechanism is Checked, and the replay over all stored plans is Measured. Two
+verifiers examined the safety of the change. They confirmed it for six of the seven type files
+and refuted it for `problems.ts`. The finding is [05](05-delta-generation.md) D1.
+
+The first version of this review proposed step B alone. That would have traded an avoidable
+miss for a false cache hit, because the matcher reads `problems.ts` as data and nothing but
+the file's bytes in the closures records that today. Step A closes the gap first.
+
+**Decided on 2026-12-03:** the owner wants the full fix, and early. The work counter and the
+golden graph snapshot ([05](05-delta-generation.md) D9) come now. Steps A and B follow in one
+planned rebuild, before the rollout cleanup.
+
+### Step A · Give problem-type membership an identity
+
+- Add the accepted problem types of a view (the sorted result of
+  `getAcceptedGeneratorProblemTypes`) to the view capability hash (`matching.ts` 563–573).
+- Record the parsed projection of `problems.ts`, which is the `ViewTypeMap` plus the
+  membership of every alias and union, as an observed input of its own.
+  `coverage-observation.ts` (103–105, 116, 204) is the model for such an input.
+- Add the same projection to the coverage digest (`coverage-identity.ts` 112–117). Today that
+  digest covers the type names only and relies on the bytes of `problems.ts` in the closure.
+- **Regression test:** widen one union in a fixture. The observation must not be clean, and
+  the views that accept the union must rematch.
+
+### Step B · Reduce the closures
+
+- `ModelSourceIndex` classifies a file as runtime-inert when every top-level statement is an
+  interface, a type alias, a type-only import or export, or a `declare` block. Enums, value
+  exports and side-effect imports disqualify a file. Inert files leave the closure, and edges
+  that are syntactically type-only are skipped.
+- The index has five construction sites. Apply the reduced closure, behind a constructor
+  option, only where it feeds rendering and matching: `model-catalog.ts` (71) and
+  `dataset-manifest.ts` (454). The two audits keep the full closure. `coverage-identity.ts`
+  (85) keeps it until step A has landed for coverage.
+
+### What the verifiers established
+
+- The rule is conservative and decidable per file, because `isolatedModules` is on. If a type
+  file gains a constant or an enum, it stops being inert. An unmarked type import of a mixed
+  file is followed as before: less effective, never wrong.
+- Ten of the 1,730 non-test files under `src/` are inert by this rule, and seven of them are
+  graph inputs. All 907 unmarked import edges into inert files disappear on transpilation.
+  This was checked with `ts.transpileModule`, not with the project's own transpiler.
+- No harness code reads the source text of the six files other than `problems.ts`.
+- 1,212 of the 6,839 relative imports are already marked `import type`, and 1,199 unmarked
+  edges are type-only in use. `verbatimModuleSyntax` ([07](07-external-tools.md)) would mark
+  them.
+- The type-only-edge clause reaches beyond the seven files. It also removes `schema.ts` from
+  139 of its 1,058 closures, and eight helper files from some closures. In total 4,982 of
+  14,184 code-closure edges go.
+
+### Cost, gain and acceptance
+
+- **Contract touched:** view capability hashes (step A), then source-dependency sets and the
+  matching source hash of nearly every module (step B). Adoption costs one full render and one
+  full rematch. Sample keys, seeds, content fingerprints, the graph schema and the planner
+  epoch do not change. Pixels are identical, so shards deduplicate, and VQA cache keys hold
+  because they derive from image bytes and the validation context (`dataset-manifest.ts`
+  884–888).
+- **Gain:** type-file edits alone explain about 161,000 of the 217,837 images that the 183
+  stored delta generations re-rendered. That is the upper bound; a legitimate membership
+  change still propagates to the views it concerns. Step 1 of D1, the work counter, confirms
+  the figure on future runs.
+- **Acceptance test:** the rebuild writes zero new shards. The regression test of step A
+  passes. A replay of the 79 stored plans yields the reduced sets.
+- **Effort:** M for each step.
+
+### A smaller variant, and a larger one
+
+- **Smaller:** step B with `problems.ts` exempt needs no step A and is safe today. It covers
+  little: `problems.ts` was involved in 75 of the 79 runs. The four other runs re-rendered
+  13,308 images, of which the other changes explain 886.
+- **Larger, not assessed:** digest the type-erased output of a source file, not its bytes.
+  Comment-only and type-only edits would then be invisible everywhere. It costs a transpile
+  per file per observation and changes every source digest. Consider it only if I1 leaves
+  many unnecessary rebuilds.
+
+## I2 · Consolidate the generation manifest at the next schema bump
+
+**Evidence:** confirmed by both verifier passes for the manifest size and `last_execution`;
+partly confirmed for the entry-level hashes. The findings are [05](05-delta-generation.md) D3
+and D7.
+
+- **Change:** move the execution plan out of the manifest into a small sidecar log and store
+  its node set once. Drop the entry-level `input_hash` and `content_hash`, keeping the header
+  checks and a row-presence check in the VQA freshness gate. Write compact JSON; this last
+  part needs no schema change and can happen now.
+- **Before the change:** the graph half of the freshness gate must report removed pair nodes
+  and pairs that lost all their rows. Today only the entry hashes catch these two cases.
+- **Contract touched:** the manifest schema version, which is 9. The store holds 195
+  generations, and retention reads them. Either keep a reader for the old schema or prune
+  before the bump.
+- **Gain:** about 51 MB to about 33 MB per publication, and one comparison of pair inputs in
+  the freshness gate instead of two.
+- **Effort:** M.
+
+## I3 · A separate tier for proof tests
+
+**Evidence:** Measured. The findings are [03](03-test-performance.md) T5 and
+[02](02-labelling-rollout.md) L2.
+
+- **Change:** tests that prove a property over a whole catalog or a whole enumerated space
+  (100 files, 227 s of summed time) get their own tier. It runs in CI and before a release, not
+  in the inner loop. Retention proofs from finished migrations (871 tests, 146 s) get a sunset
+  rule.
+- **Contract touched:** what `npm run test` means. No code contract changes.
+- **Gain:** together with the non-intrusive items T1 to T4, the inner loop falls well below a
+  minute.
+- **Decided on 2026-12-03:** the owner adopts both parts. Catalog-wide proofs move to the
+  separate tier. Retention proofs are deleted after the first release that follows their
+  migration.
+- **Effort:** S–M.
+
+## I4 · Two identity corrections to schedule with the same rebuild
+
+**Evidence:** Checked. The findings are in [01](01-harness-structure.md) S7.
+
+- Add restriction labels to the ontology dependency edges in `matching.ts`. This changes the
+  capability hashes of the five specs that declare restrictions.
+- Replace `localeCompare` in the lens policy hash with a code-unit comparison. Confirm whether
+  the published `lens_policy_hash` changes; if it does, it changes with a release.
+
+Both are a few lines of code. They are listed here only because they move persisted or
+published identities.
+
+## One rebuild, not four
+
+Each of these changes inputs that the graph tracks:
+
+- I1 (view capability hashes and source closures),
+- I2 (manifest schema),
+- I4 (capability hashes),
+- [04](04-gates-and-cli.md) G4 (the source bytes of the slow spec modules),
+- [01](01-harness-structure.md) S1, if the identity registry cannot keep the version string.
+
+Land them on one branch and pay for one authoritative reconstruction. Two things come first:
+the guard from [05](05-delta-generation.md) D2, so that this rebuild is the last one that
+depends on someone remembering a flag, and the golden graph snapshot from
+[05](05-delta-generation.md) D9, so that the rebuild is checked against a pinned graph.
+
+## Considered and not recommended
+
+- **A database-backed store.** Parsing is not the bottleneck
+  ([05](05-delta-generation.md)).
+- **A generic build-graph tool.** See [07](07-external-tools.md).
+- **Moving the label-dependency modules into their own directory, or regrouping `src/lib`.**
+  See [01](01-harness-structure.md).
+- **Splitting `src/types/problems.ts` by family.** Not assessed. A split would narrow the
+  596 source-node dependencies but leave the membership data without an identity. I1 addresses
+  both, and removes the main performance argument for a split.
