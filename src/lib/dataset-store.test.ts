@@ -196,7 +196,7 @@ describe('dataset store', () => {
         }
     });
 
-    it('reuses an identical immutable bundle and rejects same-size log corruption', () => {
+    it('reuses an identical immutable bundle and rewrites a damaged one', () => {
         const root = mkdtempSync(resolve(tmpdir(), 'edugraph-store-idempotent-'));
         const datasetDir = resolve(root, 'out', 'dataset-test');
         try {
@@ -216,9 +216,64 @@ describe('dataset store', () => {
 
             const first = publish('first');
             expect(publish('second')).toBe(first);
-            const path = resolve(root, 'out', '.dataset-store', 'dataset-test', 'generations', first!, 'execution.json');
-            writeFileSync(path, readFileSync(path, 'utf8').replace('view:demo', 'view:swap'));
-            expect(() => publish('corrupt')).toThrow('failed immutable identity verification');
+            const bundle = resolve(root, 'out', '.dataset-store', 'dataset-test', 'generations', first!);
+            const path = resolve(bundle, 'execution.json');
+            const log = readFileSync(path, 'utf8');
+            writeFileSync(path, log.replace('view:demo', 'view:swap'));
+            expect(publish('corrupt')).toBe(first);
+            expect(readFileSync(path, 'utf8')).toBe(log);
+
+            rmSync(path);
+            expect(() => readDatasetSnapshot(datasetDir)).toThrow('run generate:dataset for this spec to republish it');
+            expect(readDatasetSnapshot(datasetDir, {requireExecutionLog: false}).generationId).toBe(first);
+            expect(publish('missing')).toBe(first);
+            expect(readDatasetExecutionPlan(datasetDir)).toEqual(executionPlan);
+            expect(readdirSync(resolve(bundle, '..')).sort()).toEqual([first]);
+        } finally {
+            rmSync(root, {recursive: true, force: true});
+        }
+    });
+
+    it('lets a scoped writer replace a generation whose execution log is damaged', () => {
+        const root = mkdtempSync(resolve(tmpdir(), 'edugraph-store-scoped-repair-'));
+        const datasetDir = resolve(root, 'out', 'dataset-test');
+        try {
+            const first = beginDatasetStoreTransaction(datasetDir, {fullDataset: true, generatorIds: ['one']}, 'first');
+            writeSelected(first.stagingDir, 'one', 'view-a', 'sample-a', 'image-a');
+            first.commit({version: 1}, executionPlan);
+            const damagedId = readDatasetSnapshot(datasetDir).generationId!;
+            rmSync(resolve(root, 'out', '.dataset-store', 'dataset-test', 'generations', damagedId, 'execution.json'));
+
+            const scoped = beginDatasetStoreTransaction(datasetDir, {fullDataset: false, generatorIds: ['two']}, 'scoped');
+            writeSelected(scoped.stagingDir, 'two', 'view-b', 'sample-b', 'image-b');
+            scoped.commit({version: 2}, executionPlan);
+            const published = readDatasetSnapshot(datasetDir);
+            expect(published.generationId).not.toBe(damagedId);
+            expect(published.rows('train').map(row => row.sample_key)).toEqual(['sample-a', 'sample-b']);
+        } finally {
+            rmSync(root, {recursive: true, force: true});
+        }
+    });
+
+    it('still rejects a damaged flat generation it cannot rewrite as a bundle', () => {
+        const root = mkdtempSync(resolve(tmpdir(), 'edugraph-store-flat-corrupt-'));
+        const datasetDir = resolve(root, 'out', 'dataset-test');
+        try {
+            const publish = (id: string) => {
+                const transaction = beginDatasetStoreTransaction(datasetDir, {fullDataset: true, generatorIds: ['one']}, id);
+                try {
+                    writeSelected(transaction.stagingDir, 'one', 'view-a', 'sample-a', 'image-a');
+                    transaction.commit({version: 1});
+                    return readDatasetSnapshot(datasetDir).generationId;
+                } finally {
+                    transaction.rollback();
+                }
+            };
+            const first = publish('first');
+            const path = resolve(root, 'out', '.dataset-store', 'dataset-test', 'generations', `${first}.json`);
+            writeFileSync(path, `${readFileSync(path, 'utf8')} `);
+            expect(() => publish('corrupt')).toThrow(/failed (pointer integrity|immutable identity) verification/);
+            expect(readFileSync(path, 'utf8').endsWith(' ')).toBe(true);
         } finally {
             rmSync(root, {recursive: true, force: true});
         }
