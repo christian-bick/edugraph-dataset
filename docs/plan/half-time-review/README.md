@@ -78,9 +78,11 @@ decisions. Its order is the suggested order of work, and the [plan index](../REA
 carries one backlog entry per row.
 
 Implementation started on `feat/review-fixes`: **#1–2 are complete**. Graph reuse now stops on
-changed pipeline machinery and requires an explicit `--rebuild-graph`; ambiguous observations
-still fall back to normal graph planning. Files that are both machinery and graph inputs, and
-render configuration outside the import closure, remain unwatched. Repository commands share
+changed pipeline machinery and requires an explicit `--rebuild-graph`. The machinery baseline is
+recorded beside the Git observation and compared by hashing, so the check is always conclusive;
+ambiguous Git observations still fall back to normal graph planning. Files that are both
+machinery and graph inputs, and render configuration outside the import closure, remain
+unwatched and need an identity bump or `--reset-graph` instead of a rebuild. Repository commands share
 strict CLI parsing, so unknown options fail with usage instead of silently changing scope.
 **#3 is next.** The ranked findings below remain the original review; completion is tracked in
 the plan index.
