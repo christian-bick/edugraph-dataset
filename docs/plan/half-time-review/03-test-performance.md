@@ -132,6 +132,9 @@ standard modules, or exercise end-to-end module matching"):
 - **Proposal:** rename these to `*.it.test.ts`. They keep running in `test:all`, in CI and in
   `check:affected` when related files change.
 - **Gain:** about 100 s of summed time leaves the fast loop. **Effort:** S. **Confidence:** high.
+- **Added after verification:** `payload-family-contracts.test.ts` can also be made cheap
+  where it is. Most of its 43 s is a digest per probed triple, not the scan itself; see
+  [01](01-harness-structure.md) S5.
 
 ### T5 · A proof tier would take a further 29% out of the fast loop
 

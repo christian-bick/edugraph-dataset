@@ -10,12 +10,14 @@ the dataset content. "Recent changes" means everything since the labelling rules
 The harness is sound, and most of its complexity carries real guarantees. The review found no
 reason to rewire it. It did find a small number of specific, high-value gaps:
 
-1. **Delta generation loses most of its benefit whenever a type file changes.** Twelve of the
-   last 45 delta generations re-rendered all 4,884 images because a file under `src/types/` had
-   changed, in one case a doc comment. See [05](05-delta-generation.md), D1.
-2. **`--affected` reports "clean" after a harness change.** The clean-exit check looks only at
+1. **`--affected` reports "clean" after a harness change.** The clean-exit check looks only at
    authored inputs, so the documented duty to remember `--rebuild-graph` has no mechanical
    backstop, although one would cost about 26 ms. See [05](05-delta-generation.md), D2.
+2. **A change to a pure type file re-renders every image.** In the generation of 2026-12-02 a
+   doc-comment edit under `src/types/` re-rendered 4,884 images where 44 were needed. The
+   historical average is modest: twelve of the last 45 delta generations had such a root, but
+   eleven of them had other wide roots too, so the avoidable share over those runs is 17%.
+   See [05](05-delta-generation.md), D1.
 3. **The fast test loop can drop from 117 s to under a minute** with configuration and naming
    changes alone. See [03](03-test-performance.md).
 4. **`npm run check` can drop from about 84 s to an estimated 35–50 s**, and every CLI script
@@ -37,16 +39,14 @@ Every finding carries one of three evidence levels:
 | **Checked** | Reported by a reviewer with file and line evidence, then re-read in the code by the review lead. |
 | **Reported** | Reported by a reviewer with file and line evidence, without a second reading. |
 
-An independent verifier then tried to refute the reviewers' main findings. It finished for four
-of seven areas: checks and CI, agent ergonomics, modules and tests, and the labelling rollout.
-Of the 26 findings it examined it refuted none, confirmed 13 and partly confirmed 13. Its
-corrections are applied in the sections and marked there; most of them reduce a claimed gain.
-The pass did not finish for the three other areas: graph observation, generation with store
-and render, and matching with catalog loading. Their findings in
-[01](01-harness-structure.md) S2 to S5, [04](04-gates-and-cli.md) G4 to G6 and
-[05](05-delta-generation.md) remain "Reported" unless a section says "Checked".
+An independent verifier then tried to refute the reviewers' main findings in all seven review
+areas. Of the 46 findings it examined it refuted none, confirmed 25 and partly confirmed 21.
+Its corrections are applied in the sections and marked there. Most of them reduce a claimed
+gain, and several replace a proposal with a smaller one. Sections say "confirmed by the
+verifier" or "partly confirmed" where this pass covered a finding.
 
-Treat "Reported" items as well-founded leads. Re-check the cited lines before acting on one.
+Treat the remaining "Reported" items as well-founded leads. Re-check the cited lines before
+acting on one.
 
 ## Ranked suggestions
 
@@ -59,16 +59,16 @@ fingerprints, graph or manifest schema, store layout, CLI flags, rule IDs or cac
 | 2 | Reject unknown CLI flags in one shared parser | non-intrusive | S | Checked | [01](01-harness-structure.md) S6 |
 | 3 | Fix the unit-tier glob, disable isolation in the fast loop, re-tier four `src/lib` tests, split the 66 s file | non-intrusive | S | Measured | [03](03-test-performance.md) T1–T4 |
 | 4 | Lean Vite config for CLI scripts; run `check` steps concurrently and in one process | non-intrusive | S–M | Measured for the config, estimated for `check` | [04](04-gates-and-cli.md) G1–G2 |
-| 5 | Make `spec.ts` cheap to import; stop instantiating all generators for matching-only commands; memoise capability hashes | non-intrusive | S | Reported | [04](04-gates-and-cli.md) G4–G6 |
+| 5 | Make `spec.ts` cheap to import; memoise capability hashes during matching | non-intrusive | S | Confirmed | [04](04-gates-and-cli.md) G4, G6 |
 | 6 | One selection-inspection function, one evaluation per subject, cached evaluator maps | non-intrusive | S–M | Partly confirmed; modest gain | [02](02-labelling-rollout.md) L1 |
 | 7 | Retire rollout scaffolding in one cleanup pass | non-intrusive | M | Confirmed | [02](02-labelling-rollout.md) L2 |
-| 8 | Document the new module anatomy and widen the coverage gate to it | non-intrusive | S–M | Reported | [02](02-labelling-rollout.md) L7 |
-| 9 | Split the mandatory docs into a small core and routed references; update the skills for `check:affected` | non-intrusive | M | Reported | [06](06-coding-agents.md) A1–A2 |
-| 10 | Replace the import of one generator's identity rule into the harness with a registry | non-intrusive | S–M | Checked | [01](01-harness-structure.md) S1 |
-| 11 | Wire `report:splits` into the release job; fix the rule-ID mislabel; derive the `check:affected` mapping from import closures | non-intrusive | S–M | Checked in part | [04](04-gates-and-cli.md) G7–G9 |
-| 12 | One persistent page pool for rendering | non-intrusive if pixels stay identical | M | Reported | [05](05-delta-generation.md) D4 |
-| 13 | Exclude type-only imports from the render closure | **intrusive** (one full re-render) | M | Checked | [08](08-intrusive-options.md) I1 |
-| 14 | Consolidate the manifest at the next schema bump | **intrusive** (schema) | M | Reported | [08](08-intrusive-options.md) I2 |
+| 8 | Document the new module anatomy and widen the coverage gate to it | non-intrusive | S–M | Confirmed; dry-run the gate first | [02](02-labelling-rollout.md) L7 |
+| 9 | Split the mandatory docs into a small core and routed references; update the skills for `check:affected` | non-intrusive | M | Confirmed for the docs; partly for the skills | [06](06-coding-agents.md) A1–A2 |
+| 10 | Replace the import of one generator's identity rule into the harness with a registry | non-intrusive | S–M | Confirmed | [01](01-harness-structure.md) S1 |
+| 11 | Wire `report:splits` into the release job; fix the rule-ID mislabel; derive the `check:affected` mapping from import closures | non-intrusive | S–M | Confirmed; the mislabel needs a rule decision | [04](04-gates-and-cli.md) G7–G9 |
+| 12 | Count render work, then one persistent page pool for rendering | non-intrusive if pixels stay identical | S, then M | Confirmed; saving not measured | [05](05-delta-generation.md) D4 |
+| 13 | Count type-only invalidations, then exclude runtime-inert files from the render closure | counter non-intrusive; exclusion **intrusive** (one full re-render and rematch) | S, then M | Confirmed | [08](08-intrusive-options.md) I1 |
+| 14 | Consolidate the manifest at the next schema bump | **intrusive** (schema) | M | Confirmed for size; Reported for the second freshness check | [08](08-intrusive-options.md) I2 |
 
 ## Strengths to preserve
 
@@ -85,9 +85,8 @@ fingerprints, graph or manifest schema, store layout, CLI flags, rule IDs or cac
 
 ## What this interim version does not cover
 
-- The independent refutation pass covered four of seven review areas (see above).
 - Canonical generation in Docker was not timed, so rendering gains in D4 and D5 are structural
-  arguments without a measured saving.
+  arguments without a measured saving. The store records full runs at 820–960 s.
 - CI wall-clock was read from the workflow files, not measured.
 - External tools were assessed from the installed versions and local experiments. Nothing was
   verified against current upstream releases; [07](07-external-tools.md) marks those items.

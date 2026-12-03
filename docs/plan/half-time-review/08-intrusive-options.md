@@ -7,27 +7,35 @@ should share one.
 
 ## I1 · Keep type-only dependencies out of the render closure
 
-**Evidence:** the walker is Checked; the replay of stored plans is Reported. The finding is
-[05](05-delta-generation.md) D1.
+**Evidence:** the walker is Checked; the replay of stored plans is confirmed by the verifier.
+The finding is [05](05-delta-generation.md) D1.
 
-- **Change:** `ModelSourceIndex` stops following type-only import and export declarations and
-  type-only specifiers. Files that contain no runtime statement stop being render inputs.
-- **Why it is safe in principle:** the walker still follows every value import. If a type file
-  gains a constant or an enum, the file that uses it imports a value, and the edge returns.
-  Without `import type` discipline the change is merely less effective, never wrong: an
-  unmarked import is followed as before. With `verbatimModuleSyntax`
-  ([07](07-external-tools.md)) it is fully effective.
+- **Change:** `ModelSourceIndex` classifies a file as runtime-inert when every top-level
+  statement is an interface, a type alias, a type-only import or export, or a `declare` block.
+  Enums, value exports and side-effect imports disqualify a file. Inert files leave the
+  closure, and edges that are syntactically type-only are skipped. Put this behind a
+  constructor option, so that the audits that use the same index keep the full closure.
+- **Why it is safe in principle:** the rule is syntactic and conservative, and
+  `isolatedModules` is already on, so erasure is decidable per file. If a type file gains a
+  constant or an enum, it stops being inert. An unmarked type import of a mixed file is
+  followed as before: less effective, never wrong. 1,055 of the 6,182 relative imports are
+  already marked `import type`; `verbatimModuleSyntax` ([07](07-external-tools.md)) would
+  mark the rest.
 - **What must stay:** matching depends on payload types. That dependency has to keep flowing
   through the extracted problem-type records, not through the source closure. Confirm this
-  before the change; it is Reported, not Checked.
-- **Contract touched:** pair input hashes and the matching source hash. Adoption costs one
-  authoritative reconstruction in which every pair re-renders. Pixels should be identical.
-  Whether VQA cache keys survive depends on whether they are bound to image content or to input
-  hashes; confirm this first.
-- **Gain:** 12 of the last 45 delta generations were complete re-renders caused by a pure type
-  file. In the latest case the plan would have covered 44 images, not 4,884.
-- **Acceptance test:** `report:churn` shows no pixel churn after the rebuild, and a replay of
-  the twelve historical plans yields the reduced sets.
+  before the change. History chapter 001 ranks a false cache hit above an avoidable miss, and
+  that is the guarantee at risk here.
+- **Contract touched:** source-dependency sets and the matching source hash change for nearly
+  every module. Adoption costs one full render and one full rematch. Sample keys, seeds,
+  content fingerprints, the graph schema and the planner epoch do not change. Pixels are
+  identical, so shards deduplicate, and VQA cache keys hold because they derive from image
+  bytes and the validation context (`dataset-manifest.ts` 877–881).
+- **Gain:** in the one stored run where a type file was the only wide root, 44 images instead
+  of 4,884. Over the twelve stored runs with a type root, 17% fewer images, because eleven of
+  them had other wide roots too. Step 1 of D1, the work counter, sizes the gain on future runs
+  before this change is made.
+- **Acceptance test:** the rebuild writes zero new shards, and a replay of the twelve
+  historical plans yields the reduced sets.
 - **Effort:** M.
 
 A more general variant was not assessed: digest the type-erased output of a source file, not
@@ -37,8 +45,8 @@ leaves many unnecessary rebuilds.
 
 ## I2 · Consolidate the generation manifest at the next schema bump
 
-**Evidence:** Checked for `last_execution`; Reported for the entry-level hashes. The findings
-are [05](05-delta-generation.md) D3 and D7.
+**Evidence:** confirmed by the verifier for the manifest size and `last_execution`; Reported
+for the entry-level hashes. The findings are [05](05-delta-generation.md) D3 and D7.
 
 - **Change:** move the execution plan out of the manifest into a small sidecar log and store
   its node set once. Remove the entry-level `input_hash` and `content_hash` comparison, so that
@@ -47,7 +55,7 @@ are [05](05-delta-generation.md) D3 and D7.
 - **Contract touched:** the manifest schema version. The store holds 195 generations in the
   current schema, and retention reads them. Either keep a reader for the old schema or prune
   before the bump.
-- **Gain:** about 51 MB to about 32 MB per publication, and one account of causality instead
+- **Gain:** about 51 MB to about 33 MB per publication, and one account of causality instead
   of two.
 - **Effort:** M.
 

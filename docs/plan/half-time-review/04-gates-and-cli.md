@@ -80,7 +80,7 @@ type-only imports written without `import type`.
 
 ## G4 · Six spec modules account for four of five seconds of spec import
 
-**Reported; measured by the reviewer with a transpile hook, and the cause Checked.** Loading
+**Confirmed by the verifier; measured by the reviewer with a transpile hook.** Loading
 the generator model catalog takes 5.8 s, the view catalog 1.1 s. Importing the 187 generator
 specs takes 5.0 s in total, of which six modules take 4.0 s. The median spec imports in 3 ms.
 
@@ -102,33 +102,44 @@ canonical-range rollout introduced it.
   identical pixels.
 - **Kind:** non-intrusive. **Effort:** S.
 
-## G5 · Matching-only commands instantiate every generator class
+## G5 · Single-sample commands load the whole generator catalog
 
-**Reported.** `loadGeneratorCatalog` imports and constructs all 187 generator classes. These
-callers need none or one of them: `validate-standards-spec.ts` (57–60), `check-all.ts` (75),
-`show-matching-stats.ts`, `test-target.ts`, `test-sample.ts`, and `generateSampleByKey`
-(`generation.ts` 338), which loads the whole catalog to use a single generator. Seven other
-entry points already use the spec-only model catalog.
+**Partly confirmed by the verifier; smaller than first reported.** `loadGeneratorCatalog`
+imports and constructs all 187 generator classes. `validate-standards-spec.ts` (57–60) and
+`check-all.ts` (75) need none of them, and `test-target.ts`, `test-sample.ts` and
+`generateSampleByKey` (`generation.ts` 338) need one. Seven other entry points already use the
+spec-only model catalog.
 
-- **Proposal:** use the model catalog for matching and load generator classes on demand by id.
-- **Gain:** about 1 s of imports per command, and no generator code in validation processes.
-- **Kind:** non-intrusive. **Effort:** S.
+The corrections:
+
+- The cost is about 0.24 s of execution, not the 1 s first reported; most of that figure was
+  the benchmark's own transpile time. The saving under `vite-node` is not established.
+- `show:matching` probes nearly every matched generator by design, so it gains nothing.
+- A lazy accessor would turn synchronous access into asynchronous access in 19 test files and
+  about 23 call sites, and `validateStandardContracts` would need a new signature. That is
+  effort M for a small gain.
+
+- **Proposal:** leave the catalog as it is. For the single-sample commands, use the existing
+  `entryFiles` selection, which loads one module and also skips the other 186 spec imports.
+  This was not verified end to end.
+- **Kind:** non-intrusive. **Effort:** S. Low priority.
 
 ## G6 · A third of a full match recomputes hashes with few distinct inputs
 
-**Reported; measured by the reviewer.** `matchPlanInputHash` (`matching.ts` 98 and 586–591)
+**Confirmed by the verifier; measured by the reviewer.** `matchPlanInputHash` (`matching.ts` 98 and 586–591)
 runs for every candidate triple and recomputes the policy, target, generator and view
 capability hashes without memoisation. A full CCSS match makes 2,549 such calls at 0.43 ms
 each: about 1.1 s of 3.3 s. There are only 187 + 342 + 1,547 distinct inputs. Restoring a
 persisted tuple on every `--affected` run pays the same price.
 
 - **Proposal:** memoise the capability hashes per module and per target for the duration of a
-  match. Hash values do not change.
+  match. Hash values do not change: the plan still carries the complete matching input
+  identity that `DOCS.md` requires, and only the moment of computation moves.
 - **Kind:** non-intrusive. **Effort:** S.
 
 ## G7 · `check:affected` maps paths with patterns that have drifted
 
-**Reported.** `src/lib/development-plan.ts` classifies changed paths with regular expressions.
+**Confirmed by the verifier.** `src/lib/development-plan.ts` classifies changed paths with regular expressions.
 The pattern that marks matching-relevant `src/lib` files is a hand-maintained allow-list. Of
 the 69 harness files that standards validation actually imports, 44 are not on it, including
 the whole label-dependency policy, `compatibility.ts` and `final-annotations.ts`. A change to
@@ -146,7 +157,7 @@ graph's planner does the opposite for an unknown file and falls back to the comp
 
 ## G8 · Three gates are not wired where they can fire
 
-**Reported.**
+**Confirmed by the verifier.**
 
 - Steps 6 and 7 of `check` (split integrity and the strict annotation audit) run only when a
   generated dataset exists. A CI runner has none, and the release workflow runs the quality

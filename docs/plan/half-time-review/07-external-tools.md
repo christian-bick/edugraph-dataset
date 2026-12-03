@@ -48,10 +48,12 @@ A general linter becomes worthwhile only if this list keeps growing.
 ### A one-off dead-export scan
 
 **Unverified.** A tool such as `knip` reports exports without importers. This review found
-three by hand: the legacy transaction API, `matchTarget` and `matchesTarget`, and
-`resolvePairCapabilities`. A single run before the cleanup in [02](02-labelling-rollout.md) L2
-would show whether there are more. It is not worth a permanent gate: exports used only by
-tests need manual judgement each time.
+three sets of exports without a production importer by hand: the legacy transaction API,
+`resolvePairCapabilities`, and `matchTarget` with `matchesTarget`. The last pair turned out to
+be a deliberate test probe ([01](01-harness-structure.md) S5), which shows the limit of such a
+scan. A single run before the cleanup in [02](02-labelling-rollout.md) L2 would show whether
+there are more candidates. It is not worth a permanent gate: exports used only by tests need
+manual judgement each time.
 
 ### The native TypeScript compiler
 

@@ -70,7 +70,7 @@ now costs reading time and test time without protecting current behaviour.
 | Single-valued switches such as `requireArea: true` and `completeness: 'owner-contract'` | types and lens catalog | one admissible value each |
 | Fallback for rows without `resolved_areas` | `label-dependency-audit.ts` 72 | unclear: the field is always written today, but the verifier could not establish that no stored row lacks it. Check the store before removing. |
 | Compiled-graph validation runs twice per construction | `label-dependencies.ts` 150 and 305 | — |
-| `semanticSnapshots` option with a 45-line fallback walk | `dataset-manifest.ts` 511–556 | tests only |
+| `semanticSnapshots` option with a 46-line fallback walk | `dataset-manifest.ts` 518–563 | none: a second verifier found that no caller passes the option, so the fallback is unreachable |
 | Legacy transaction API | `dataset-output.ts` | its own test only (Checked) |
 
 A related pattern shows up in the tests. 871 tests whose title contains "old", "original",
@@ -97,7 +97,7 @@ should stay.
 
 ## L4 · Twenty-one version constants and no map
 
-**Reported.** Version and epoch constants are spread over 17 modules. None of their names
+**Confirmed by the verifier.** Version and epoch constants are spread over 17 modules. None of their names
 appears in `DOCS.md`, `README.md`, `AGENTS.md` or the skills. `DOCS.md` carries five separate
 instructions of the form "rebuild the graph after adopting this machinery". `EVALUATOR_VERSION`
 changed in nine commits during the rollout, yet its hash reaches only reports under `temp/`.
@@ -136,7 +136,7 @@ content, among them `ccss-integer-facts.it.test.ts` and
 
 ## L7 · The module anatomy changed and the rules still describe the old one
 
-**Reported.** Every one of these file kinds first appeared after the baseline:
+**Confirmed by the verifier.** Every one of these file kinds first appeared after the baseline:
 
 | File kind in `src/generators` | Count |
 | --- | --- |
