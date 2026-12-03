@@ -17,9 +17,66 @@ immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are im
 
 ## Half-time harness review
 
-- [ ] **Decide on the half-time review suggestions:** read the
-      [interim review](half-time-review/README.md) of the generation harness and choose which
-      of its ranked suggestions to schedule.
+The [half-time review](half-time-review/README.md) of the generation harness concluded on
+2026-12-03, and the owner decided its open questions the same day. Nothing is implemented yet.
+The entries follow the review's suggested order; each links to the section with the evidence.
+
+Safety and speed:
+
+- [ ] **Guard `--affected` against harness changes:** report "pipeline machinery changed" and
+  suggest `--rebuild-graph` instead of exiting as clean
+  ([D2](half-time-review/05-delta-generation.md)).
+- [ ] **Reject unknown CLI flags** in one shared parser
+  ([S6](half-time-review/01-harness-structure.md)).
+- [ ] **Halve the unit loop:** fix the unit-tier glob, run the pure-logic tier without
+  isolation behind a per-file seed reset, re-tier four `src/lib` tests and split the 66 s file
+  ([T1–T4](half-time-review/03-test-performance.md)).
+- [ ] **Speed up scripts and `check`:** a lean Vite config for CLI scripts, and `check` steps
+  that run concurrently in one process ([G1–G2](half-time-review/04-gates-and-cli.md)).
+- [ ] **Count type-file invalidations** with a work counter
+  ([D1](half-time-review/05-delta-generation.md), step 1).
+- [ ] **Pin the complete graph of the manifest fixture** in a golden snapshot, and delete the
+  dead `semanticSnapshots` fallback ([D9](half-time-review/05-delta-generation.md)).
+
+One planned rebuild, after the entries above:
+
+- [ ] **Stop type-file edits from re-rendering the dataset:** give problem-type membership an
+  identity, then drop runtime-inert files and type-only edges from the closures
+  ([I1](half-time-review/08-intrusive-options.md)).
+- [ ] **Consolidate the generation manifest** at the schema bump, together with the two
+  identity corrections and the cheap `spec.ts` imports that change tracked inputs
+  ([I2, I4](half-time-review/08-intrusive-options.md);
+  [G4](half-time-review/04-gates-and-cli.md)).
+
+Rollout cleanup and test procedure:
+
+- [ ] **Memoise capability hashes during matching**
+  ([G6](half-time-review/04-gates-and-cli.md)).
+- [ ] **One selection-inspection function,** one evaluation per subject and cached evaluator
+  maps ([L1](half-time-review/02-labelling-rollout.md)). The full `audit.json` stays.
+- [ ] **Retire the rollout scaffolding** in one pass
+  ([L2](half-time-review/02-labelling-rollout.md)).
+- [ ] **Introduce the proof tier and the sunset rule:** catalog-wide proofs leave
+  `npm run test`; retention proofs are deleted after the first release that follows their
+  migration ([I3](half-time-review/08-intrusive-options.md)).
+- [ ] **Document the new module anatomy** and widen the coverage gate to it
+  ([L7](half-time-review/02-labelling-rollout.md)).
+- [ ] **Replace the harness import of one generator's identity rule** with a registry
+  ([S1](half-time-review/01-harness-structure.md)).
+
+Agent ergonomics and gates:
+
+- [ ] **Split the mandatory docs** into a small core and routed references, and update the
+  skills for `check:affected` ([A1–A2](half-time-review/06-coding-agents.md)).
+- [ ] **One shared entropy rule** for generators and views, cited by the source scanner in
+  place of IMPL-4 ([G9](half-time-review/04-gates-and-cli.md)).
+- [ ] **Wire `report:splits` into the release job** and derive the `check:affected` mapping
+  from import closures ([G7–G8](half-time-review/04-gates-and-cli.md)).
+
+Rendering:
+
+- [ ] **Count render work, then keep one page pool** for a whole run
+  ([D4](half-time-review/05-delta-generation.md)).
 
 ## Future coverage and content
 
