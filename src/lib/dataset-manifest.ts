@@ -113,6 +113,8 @@ export interface DatasetManifestBuild {
     dependency_graph: DependencyGraphSnapshot;
     development_observation?: DevelopmentInputObservation | null;
     pipeline_machinery?: PipelineMachineryBaseline;
+    /** In memory only: pairs that have dataset rows, so freshness can name rows no entry claims. */
+    row_pair_keys?: readonly string[];
     /** In-memory watches to carry across a partial manifest merge. */
     runtimeInertSourcePaths?: readonly string[];
     source_stats: Readonly<SourceContentIndexStats>;
@@ -890,6 +892,7 @@ export function buildDatasetManifest(options: {
     return {
         entries,
         dependency_graph: dependencyGraph,
+        row_pair_keys: radixSortUtf8([...rowsByPair.keys()]),
         runtimeInertSourcePaths,
         pipeline_machinery: capturePipelineMachinery({
             projectRoot,
@@ -1051,6 +1054,9 @@ export function assertDatasetGenerationScope(
     const plan = planDependencyDelta(previous?.dependency_graph ?? null, build.dependency_graph);
     if (scope.fullDataset || plan.clean) return plan;
     const affected = new Set(plan.affected_nodes);
+    // A removed pair is never affected, yet its stored rows survive an unselected scope.
+    const removed = new Set(plan.removed_nodes);
+    const changed = (id: string) => affected.has(id) || removed.has(id);
     const generators = new Set(scope.generatorIds);
     const views = scope.viewIds ? new Set(scope.viewIds) : null;
     const pairs = scope.pairKeys ? new Set(scope.pairKeys) : null;
@@ -1060,19 +1066,75 @@ export function assertDatasetGenerationScope(
     ]);
     const outsideScope = [...entries].filter(([key, entry]) =>
         !selectedPair(key, entry, scope, generators, views, pairs)
-        && entry.render_nodes.some(id => affected.has(id))
+        && entry.render_nodes.some(changed)
     );
     if (outsideScope.length > 0) {
         const first = outsideScope[0];
-        const causeNode = first[1].render_nodes
-            .find(id => affected.has(id))!;
-        const cause = explainAffectedNode(plan, causeNode) ?? causeNode;
+        const causeNode = first[1].render_nodes.find(changed)!;
+        const cause = removed.has(causeNode)
+            ? `${causeNode} (removed)` : explainAffectedNode(plan, causeNode) ?? causeNode;
         throw new Error(
             `Scoped generation affects ${outsideScope.length} generator/view pair(s) outside its selection; `
             + `first is ${first[0]} via ${cause}. Run the broader affected scope or a full generation.`
         );
     }
     return plan;
+}
+
+/** Reuses a persisted manifest for freshness, counting rows from the current snapshot instead of trusting its counts. */
+export function persistedManifestBuild(
+    manifest: DatasetManifest,
+    rowsBySplit: Iterable<readonly [SampleSplit, Iterable<{generator: string; view: string}>]>
+): DatasetManifestBuild {
+    const countsByPair = new Map<string, Record<SampleSplit, number>>();
+    for (const [split, rows] of rowsBySplit) {
+        for (const row of rows) {
+            const key = modulePairKey(row.generator, row.view);
+            const counts = countsByPair.get(key) ?? {train: 0, val: 0};
+            counts[split]++;
+            countsByPair.set(key, counts);
+        }
+    }
+    return {
+        entries: Object.fromEntries(Object.entries(manifest.entries).map(([key, entry]) => [
+            key, {...entry, sample_counts: countsByPair.get(key) ?? {train: 0, val: 0}}
+        ])),
+        dependency_graph: manifest.dependency_graph,
+        development_observation: manifest.development_observation,
+        pipeline_machinery: manifest.pipeline_machinery,
+        row_pair_keys: radixSortUtf8([...countsByPair.keys()]),
+        source_stats: {directories_read: 0, files_read: 0, bytes_read: 0},
+        ontology_semantics: {
+            ontology_entities: 0,
+            ontology_relations: 0,
+            dependency: manifest.ontology_dependency,
+            provenance_hash: manifest.ontology_provenance_hash
+        }
+    };
+}
+
+const MODULE_SOURCE_ROOTS = {generator: 'src/generators/', view: 'src/visuals/views/'} as const;
+
+/** Module paths recorded by each module node's `spec.ts` edge, so a deleted module keeps its category. */
+export function recordedModulePaths(
+    graph: DependencyGraphSnapshot | undefined,
+    role: 'generator' | 'view'
+): Map<string, string> {
+    const prefix = `source:${MODULE_SOURCE_ROOTS[role]}`;
+    const paths = new Map<string, string>();
+    for (const [id, node] of Object.entries(graph?.nodes ?? {})) {
+        if (!id.startsWith(`${role}:`)) continue;
+        const spec = node.dependencies.find(dependency => dependency.startsWith(prefix) && dependency.endsWith('/spec.ts'));
+        if (spec) paths.set(id.slice(role.length + 1), spec.slice(prefix.length, -'/spec.ts'.length));
+    }
+    return paths;
+}
+
+/** Matches a CLI module filter as discovery does; a module without a known path matches conservatively. */
+export function moduleFilterMatches(filter: string, id: string, relativePath: string | undefined): boolean {
+    if (relativePath === undefined) return true;
+    const segments = relativePath.split('/');
+    return id === filter || relativePath === filter || (segments.length > 1 && segments[0] === filter);
 }
 
 export function datasetFreshnessIssues(
@@ -1154,6 +1216,14 @@ export function datasetFreshnessIssues(
     }
     for (const key of radixSortUtf8([...obsoletePairs])) {
         issues.push(`${key} remains in the manifest but no longer matches the current spec.`);
+    }
+    const orphanRowPairs = (currentBuild.row_pair_keys ?? []).filter(key => {
+        if (currentBuild.entries[key] || obsoletePairs.has(key)) return false;
+        const [generator, view] = key.split('#');
+        return isPairSelected(generator, view);
+    });
+    for (const key of radixSortUtf8(orphanRowPairs)) {
+        issues.push(`${key} has dataset rows but no longer matches the current spec.`);
     }
     return issues;
 }

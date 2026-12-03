@@ -20,7 +20,10 @@ import {
     datasetFreshnessIssues,
     datasetRendererIssues,
     mergeObservedDatasetBuild,
+    moduleFilterMatches,
+    persistedManifestBuild,
     planObservedDatasetSourceDelta,
+    recordedModulePaths,
     resolveDatasetGenerationBaseline
 } from './dataset-manifest.ts';
 import { currentRendererEnvironment } from './render-environment.ts';
@@ -190,6 +193,131 @@ describe('datasetFreshnessIssues', () => {
         expect(datasetFreshnessIssues(previous, 'ccss', build(entries, graph('after')))).toContain(
             '1 selected dependency node(s) are stale; first affected path: image:sample.'
         );
+    });
+
+    it('reports removed render nodes of a selected recorded pair', () => {
+        const key = 'writing#numbers-write-standard';
+        const pairNode = `pair:${key}`;
+        const pair = {id: pairNode, kind: 'generation-pair' as const, input_hash: 'inputs', dependencies: []};
+        const image = {id: 'image:sample', kind: 'image' as const, input_hash: 'image', dependencies: [pairNode]};
+        const previous = manifest({
+            dependency_graph: createDependencyGraphSnapshot([pair, image]),
+            entries: {[key]: {...entry, render_nodes: [pairNode, 'image:sample']}}
+        });
+        const current = build({[key]: {...entry, render_nodes: [pairNode]}}, createDependencyGraphSnapshot([pair]));
+        expect(datasetFreshnessIssues(previous, 'ccss', current))
+            .toEqual(['1 selected render dependency node(s) were removed; first was image:sample.']);
+        expect(datasetFreshnessIssues(previous, 'ccss', current, () => false)).toEqual([]);
+    });
+
+    it('limits entry checks to selected pairs', () => {
+        const empty = {...entry, view: 'empty-view', sample_counts: {train: 0, val: 0}};
+        const previous = manifest({entries: {
+            'writing#numbers-write-standard': entry,
+            'other#numbers-write-standard': {...entry, generator: 'other'}
+        }});
+        const current = build({'writing#numbers-write-standard': entry, 'other#empty-view': {...empty, generator: 'other'}});
+        expect(datasetFreshnessIssues(previous, 'ccss', current, generator => generator === 'writing')).toEqual([]);
+        expect(datasetFreshnessIssues(previous, 'ccss', current, generator => generator === 'other')).toEqual([
+            'other#empty-view matches the current spec but has no dataset rows.',
+            'other#empty-view is missing from the manifest.',
+            'other#numbers-write-standard remains in the manifest but no longer matches the current spec.'
+        ]);
+    });
+
+    it('reports selected rows that no current or recorded entry claims', () => {
+        const current: DatasetManifestBuild = {
+            ...build({'writing#numbers-write-standard': entry}),
+            row_pair_keys: ['dropped#numbers-write-standard', 'writing#numbers-write-standard', 'unselected#view']
+        };
+        expect(datasetFreshnessIssues(manifest(), 'ccss', current, generator => generator !== 'unselected')).toEqual([
+            'dropped#numbers-write-standard has dataset rows but no longer matches the current spec.'
+        ]);
+        const obsolete: DatasetManifestBuild = {...build({}), row_pair_keys: ['writing#numbers-write-standard']};
+        expect(datasetFreshnessIssues(manifest(), 'ccss', obsolete)).toEqual([
+            'writing#numbers-write-standard remains in the manifest but no longer matches the current spec.'
+        ]);
+    });
+});
+
+describe('persistedManifestBuild', () => {
+    it('recounts rows from the snapshot and lists every pair that has rows', () => {
+        const previous = manifest({entries: {
+            'writing#numbers-write-standard': entry,
+            'writing#vanished-view': {...entry, view: 'vanished-view', sample_counts: {train: 3, val: 1}}
+        }});
+        const reused = persistedManifestBuild(previous, [
+            ['train', [{generator: 'writing', view: 'numbers-write-standard'}, {generator: 'dropped', view: 'v'}]],
+            ['val', [{generator: 'writing', view: 'numbers-write-standard'}]]
+        ]);
+        expect(reused.dependency_graph).toBe(previous.dependency_graph);
+        expect(reused.entries['writing#numbers-write-standard'].sample_counts).toEqual({train: 1, val: 1});
+        expect(reused.entries['writing#vanished-view'].sample_counts).toEqual({train: 0, val: 0});
+        expect(reused.row_pair_keys).toEqual(['dropped#v', 'writing#numbers-write-standard']);
+        expect(reused.ontology_semantics).toMatchObject({
+            dependency: 'ontology-v1', provenance_hash: 'ontology-provenance-v1'
+        });
+        expect(datasetFreshnessIssues(previous, 'ccss', reused)).toEqual([
+            'writing#numbers-write-standard metadata counts changed since generation.',
+            'writing#vanished-view matches the current spec but has no dataset rows.',
+            'writing#vanished-view metadata counts changed since generation.',
+            'dropped#v has dataset rows but no longer matches the current spec.'
+        ]);
+    });
+});
+
+describe('removed module selection', () => {
+    it('recovers module paths from recorded spec edges', () => {
+        const graph = createDependencyGraphSnapshot([
+            {id: 'generator:foo', kind: 'generator-module', input_hash: 'g', dependencies: [
+                'generator-capability:foo', 'source:src/generators/statistics/foo/spec.ts'
+            ]},
+            {id: 'generator-capability:foo', kind: 'generator-capability', input_hash: 'c', dependencies: []},
+            {id: 'view:bar', kind: 'view-module', input_hash: 'v', dependencies: [
+                'source:src/visuals/views/bar/spec.ts'
+            ]},
+            {id: 'view:baz', kind: 'view-module', input_hash: 'v', dependencies: []},
+            ...['src/generators/statistics/foo/spec.ts', 'src/visuals/views/bar/spec.ts'].map(path => ({
+                id: `source:${path}`, kind: 'source-file' as const, input_hash: path, dependencies: []
+            }))
+        ]);
+        expect([...recordedModulePaths(graph, 'generator')]).toEqual([['foo', 'statistics/foo']]);
+        expect([...recordedModulePaths(graph, 'view')]).toEqual([['bar', 'bar']]);
+        expect(recordedModulePaths(undefined, 'view').size).toBe(0);
+    });
+
+    it('matches filters as discovery does and unknown paths conservatively', () => {
+        expect(moduleFilterMatches('foo', 'foo', 'statistics/foo')).toBe(true);
+        expect(moduleFilterMatches('statistics/foo', 'foo', 'statistics/foo')).toBe(true);
+        expect(moduleFilterMatches('statistics', 'foo', 'statistics/foo')).toBe(true);
+        expect(moduleFilterMatches('geometry', 'foo', 'statistics/foo')).toBe(false);
+        expect(moduleFilterMatches('bar', 'bar', 'bar')).toBe(true);
+        expect(moduleFilterMatches('views', 'bar', 'bar')).toBe(false);
+        expect(moduleFilterMatches('anything', 'foo', undefined)).toBe(true);
+    });
+});
+
+describe('assertDatasetGenerationScope', () => {
+    it('rejects a scope that would leave the rows of a removed pair behind', () => {
+        const removedKey = 'gone#view';
+        const keptKey = 'kept#view';
+        const node = (id: string) => ({id, kind: 'generation-pair' as const, input_hash: 'inputs', dependencies: []});
+        const previous = manifest({
+            dependency_graph: createDependencyGraphSnapshot([node(`pair:${removedKey}`), node(`pair:${keptKey}`)]),
+            entries: {
+                [removedKey]: {...entry, generator: 'gone', view: 'view', render_nodes: [`pair:${removedKey}`]},
+                [keptKey]: {...entry, generator: 'kept', view: 'view', render_nodes: [`pair:${keptKey}`]}
+            }
+        });
+        const current = build({[keptKey]: previous.entries[keptKey]},
+            createDependencyGraphSnapshot([node(`pair:${keptKey}`)]));
+        expect(() => assertDatasetGenerationScope(previous, current, {fullDataset: false, generatorIds: ['kept']}))
+            .toThrow(`first is ${removedKey} via pair:${removedKey} (removed)`);
+        expect(() => assertDatasetGenerationScope(previous, current, {fullDataset: false, generatorIds: ['gone']}))
+            .not.toThrow();
+        expect(() => assertDatasetGenerationScope(previous, current, {
+            fullDataset: false, generatorIds: [], pairKeys: [removedKey]
+        })).not.toThrow();
     });
 });
 
