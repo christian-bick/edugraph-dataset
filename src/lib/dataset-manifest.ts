@@ -1,5 +1,4 @@
 import {measurementLinePlotIdentityVersion} from '../generators/statistics/measurement-line-plot-identity.ts';
-import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
 import {basename, relative, resolve} from 'node:path';
 import {
@@ -69,21 +68,20 @@ import {
     captureDevelopmentInputObservation,
     capturePipelineMachinery,
     observedRuntimeInertFiles,
+    REBUILD_HINT,
     type DevelopmentInputObservation,
     type PipelineMachineryBaseline
 } from './development-observation.ts';
 import {ModelSourceIndex} from './model-source-index.ts';
 import {PROBLEM_TYPES_PATH} from './type-parser.ts';
 
-export const DATASET_MANIFEST_SCHEMA_VERSION = 9;
+export const DATASET_MANIFEST_SCHEMA_VERSION = 10;
 const GENERATION_PIPELINE_VERSION = 'canonical-final-annotations-v1';
 
 export interface DatasetManifestEntry {
     generator: string;
     view: string;
     renderer_environment: string;
-    input_hash: string;
-    content_hash: string;
     sample_counts: Record<SampleSplit, number>;
     generated_splits: SampleSplit[];
     /** Pair, shard, image, and VQA nodes owned by this execution unit. */
@@ -93,8 +91,6 @@ export interface DatasetManifestEntry {
     /** Nodes whose invalidation requires semantic validation but not rendering. */
     validation_nodes: string[];
 }
-
-export type DatasetExecutionPlan = Omit<DependencyDeltaPlan, 'reusable_outputs'>;
 
 export interface DatasetManifest {
     schema_version: number;
@@ -109,7 +105,6 @@ export interface DatasetManifest {
     /** Advisory machinery baseline for development runs; recorded even when Git is unavailable. */
     pipeline_machinery?: PipelineMachineryBaseline;
     dependency_graph: DependencyGraphSnapshot;
-    last_execution: DatasetExecutionPlan;
     entries: Record<string, DatasetManifestEntry>;
 }
 
@@ -185,10 +180,6 @@ function includeRenderSource(path: string): boolean {
         && basename(path) !== 'checklist.md';
 }
 
-function hash(value: string): string {
-    return createHash('sha256').update(value).digest('hex').slice(0, 16);
-}
-
 function nodeId(kind: string, identity: string): string {
     return `${kind}:${identity}`;
 }
@@ -246,7 +237,7 @@ function sourceDependencies(
     sourceIndex: SourceContentIndex,
     paths: readonly string[],
     include = includeRenderSource
-): {ids: string[]; hash: string} {
+): string[] {
     const identities = sourceIndex.identities(paths, {include});
     const ids: string[] = [];
     for (const identity of identities) {
@@ -260,7 +251,7 @@ function sourceDependencies(
             output: {content_hash: identity.sha256, bytes: identity.bytes}
         });
     }
-    return {ids, hash: sourceIndex.hash(paths, {include})};
+    return ids;
 }
 
 function targetIdsOf(row: DatasetManifestRow): string[] {
@@ -474,13 +465,10 @@ export function buildDatasetManifest(options: {
 
     const generatorById = new Map(generators.map(entry => [entry.generatorId, entry]));
     const viewById = new Map(views.map(entry => [entry.viewId, entry]));
-    const targetById = new Map(targets.map(target => [target.id, target]));
     const targetsByPair = new Map<string, CompetencyTarget[]>();
-    const plansByTargetAndPair = new Map<string, MatchTuple['plan']>();
     const pairsByTarget = new Map<string, string[]>();
     for (const tuple of tuples) {
         const key = modulePairKey(tuple.generatorId, tuple.viewId);
-        plansByTargetAndPair.set(`${tuple.target.id}\u0000${key}`, tuple.plan);
         const pairTargets = targetsByPair.get(key);
         if (pairTargets) pairTargets.push(tuple.target);
         else targetsByPair.set(key, [tuple.target]);
@@ -583,10 +571,9 @@ export function buildDatasetManifest(options: {
         id: validationPolicyId,
         kind: 'validation-policy',
         input_hash: validationPolicyHash,
-        dependencies: validationPolicySources.ids
+        dependencies: validationPolicySources
     });
 
-    const generatorHashes = new Map<string, string>();
     const generatorNodeIds = new Map<string, string>();
     const generatorCapabilityNodeIds = new Map<string, string>();
     for (const generator of generators) {
@@ -602,15 +589,13 @@ export function buildDatasetManifest(options: {
             (generator.spec?.inferredLabels ?? []).flatMap((rule: {produces: readonly string[]}) => rule.produces)
         )]);
         const annotationIdentity = inferredOutputs.length ? {inferred_outputs: inferredOutputs} : {};
-        generatorHashes.set(generator.generatorId, inferredOutputs.length
-            ? digestIdentity({source: sources.hash, ...annotationIdentity}) : sources.hash);
         generatorNodeIds.set(generator.generatorId, id);
         generatorCapabilityNodeIds.set(generator.generatorId, capabilityId);
         addNode(nodes, {
             id: capabilityId,
             kind: 'generator-capability',
             input_hash: generatorCapabilityInputHash(generator),
-            dependencies: [...matchingSources.ids, ...ontologyDependencies(generatorMatchingOntologyLabels(generator))]
+            dependencies: [...matchingSources, ...ontologyDependencies(generatorMatchingOntologyLabels(generator))]
         });
         addNode(nodes, {
             id,
@@ -619,12 +604,11 @@ export function buildDatasetManifest(options: {
             // Inferred outputs describe artifacts and never expand matching capabilities.
             dependencies: [
                 capabilityId,
-                ...sources.ids,
+                ...sources,
                 ...ontologyDependencies(inferredOutputs)
             ]
         });
     }
-    const viewHashes = new Map<string, string>();
     const viewNodeIds = new Map<string, string>();
     const viewCapabilityNodeIds = new Map<string, string>();
     const checklistDependencies = new Map<string, {ids: string[]; paths: string[]}>();
@@ -641,8 +625,6 @@ export function buildDatasetManifest(options: {
             (view.spec.inferredLabels ?? []).flatMap(rule => rule.produces)
         )]);
         const annotationIdentity = inferredOutputs.length ? {inferred_outputs: inferredOutputs} : {};
-        viewHashes.set(view.viewId, inferredOutputs.length
-            ? digestIdentity({source: sources.hash, ...annotationIdentity}) : sources.hash);
         viewNodeIds.set(view.viewId, id);
         viewCapabilityNodeIds.set(view.viewId, capabilityId);
         addNode(nodes, {
@@ -650,7 +632,7 @@ export function buildDatasetManifest(options: {
             kind: 'view-capability',
             input_hash: viewCapabilityInputHash(view),
             dependencies: [
-                ...matchingSources.ids,
+                ...matchingSources,
                 ...ontologyDependencies(viewMatchingOntologyLabels(view))
             ]
         });
@@ -658,7 +640,7 @@ export function buildDatasetManifest(options: {
             id,
             kind: 'view-module',
             input_hash: digestIdentity({id: view.viewId, ...annotationIdentity}),
-            dependencies: [capabilityId, ...sources.ids, ...ontologyDependencies(inferredOutputs)]
+            dependencies: [capabilityId, ...sources, ...ontologyDependencies(inferredOutputs)]
         });
         const checklistPaths = [
             resolve(projectRoot, 'src', 'visuals', 'views', 'checklist.md'),
@@ -670,7 +652,7 @@ export function buildDatasetManifest(options: {
                 sourceIndex,
                 checklistPaths,
                 path => basename(path) === 'checklist.md'
-            ).ids,
+            ),
             paths: checklistPaths
         });
     }
@@ -758,36 +740,11 @@ export function buildDatasetManifest(options: {
         const pairRows = rowsByPair.get(key) ?? [];
         const sampleCounts: Record<SampleSplit, number> = {train: 0, val: 0};
         for (const row of pairRows) sampleCounts[row._split]++;
-        const contentSignature = pairRows.map(row => ({
-            sample_key: row.sample_key,
-            content_fingerprint: row.content_fingerprint,
-            task_fingerprint: row.task_fingerprint,
-            generation_plan_hash: row.generation_plan_hash,
-            generation_replay: row.generation_replay,
-            prepared_view: row.prepared_view
-        }));
-        const targetSignature = radixSortUtf8(pairTargets.map(target => target.id)).map(targetId => {
-            const target = targetById.get(targetId)!;
-            return {
-                id: target.id,
-                labels: radixSortUtf8([...target.labels]),
-                generation_plan_hash: plansByTargetAndPair.get(`${targetId}\u0000${key}`)!.hash,
-                generation_plan_input_hash: plansByTargetAndPair.get(`${targetId}\u0000${key}`)!.inputHash
-            };
-        });
         const pairSplits = radixSortUtf8([...new Set(pairRows.map(row => row._split))]) as SampleSplit[];
         entries[key] = {
             generator: generatorId,
             view: viewId,
             renderer_environment: rendererEnvironment,
-            input_hash: hash(JSON.stringify({
-                pipeline: pipelineVersion,
-                renderer: rendererEnvironment,
-                generator: generatorHashes.get(generatorId),
-                view: viewHashes.get(viewId),
-                targets: targetSignature
-            })),
-            content_hash: hash(JSON.stringify(contentSignature)),
             sample_counts: sampleCounts,
             generated_splits: pairSplits.length > 0 ? pairSplits : [...generatedSplits],
             execution_nodes: [],
@@ -974,6 +931,16 @@ export function readDatasetManifest(datasetDir: string): DatasetManifest | null 
     return (readDatasetSnapshot(datasetDir).buildManifest as DatasetManifest | null) ?? null;
 }
 
+/** A manifest upgrade establishes a fresh baseline for both splits and every pair. */
+export function assertDatasetManifestUpgradeScope(
+    manifest: Pick<DatasetManifest, 'schema_version'> | null,
+    fullDataset: boolean
+): void {
+    if (manifest && manifest.schema_version !== DATASET_MANIFEST_SCHEMA_VERSION && !fullDataset) {
+        throw new Error(`Dataset manifest schema ${manifest.schema_version} requires a new baseline; ${REBUILD_HINT}.`);
+    }
+}
+
 /**
  * Resolves the persisted inputs consumed by a generation run.
  * A complete replacement deliberately ignores an obsolete pointerless layout;
@@ -1011,21 +978,16 @@ function selectedPair(
     return generators.has(entry.generator) && (!views || views.has(entry.view));
 }
 
-function executionPlan(plan: DependencyDeltaPlan): DatasetExecutionPlan {
-    const {reusable_outputs: _outputs, ...stored} = plan;
-    return stored;
-}
-
 export function createDatasetManifest(options: {
     projectRoot: string;
     specName: string;
     build: DatasetManifestBuild;
     scope: ManifestUpdateScope;
     previous: DatasetManifest | null;
-}): DatasetManifest {
+}) {
     const {projectRoot, specName, build, scope, previous} = options;
     const plan = assertDatasetGenerationScope(previous, build, scope);
-    return {
+    const manifest: DatasetManifest = {
         schema_version: DATASET_MANIFEST_SCHEMA_VERSION,
         planner_epoch: DEPENDENCY_PLANNER_EPOCH,
         complete: true,
@@ -1038,10 +1000,11 @@ export function createDatasetManifest(options: {
             : {}),
         ...(build.pipeline_machinery ? {pipeline_machinery: build.pipeline_machinery} : {}),
         dependency_graph: build.dependency_graph,
-        last_execution: executionPlan(plan),
         entries: Object.fromEntries(radixSortUtf8(Object.keys(build.entries))
             .map(key => [key, build.entries[key]]))
     };
+    const {reusable_outputs: _outputs, ...executionPlan} = plan;
+    return {manifest, executionPlan};
 }
 
 /** Resolves exact current and removed pair units reached by a dependency delta. */
@@ -1155,10 +1118,6 @@ export function datasetFreshnessIssues(
         const recorded = manifest.entries[key];
         if (!recorded) {
             issues.push(`${key} is missing from the manifest.`);
-        } else if (recorded.input_hash !== current.input_hash) {
-            issues.push(`${key} is stale: generation source, target, or ontology inputs changed.`);
-        } else if (recorded.content_hash !== current.content_hash) {
-            issues.push(`${key} content or task fingerprints changed since generation.`);
         } else if (recorded.sample_counts.train !== current.sample_counts.train
             || recorded.sample_counts.val !== current.sample_counts.val) {
             issues.push(`${key} metadata counts changed since generation.`);

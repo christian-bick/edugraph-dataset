@@ -8,6 +8,7 @@ import {getCliOption} from '../lib/cli.ts';
 import {datasetDirForSpec, datasetOutDir} from '../lib/dataset-paths.ts';
 import {
     DATASET_MANIFEST_SCHEMA_VERSION,
+    assertDatasetManifestUpgradeScope,
     readDatasetManifest
 } from '../lib/dataset-manifest.ts';
 import {DEPENDENCY_PLANNER_EPOCH, DEPENDENCY_GRAPH_SCHEMA_VERSION, TYPE_FILE_IMAGE_COUNTER} from '../lib/dependency-planner.ts';
@@ -40,6 +41,10 @@ async function main(): Promise<void> {
         && !generationArgs.includes('--reset-graph')) {
         const outDir = datasetOutDir(projectRoot, datasetDirForSpec(specName));
         const manifest = readDatasetManifest(outDir);
+        const scoped = Boolean(getCliOption(generationArgs, 'generator') || getCliOption(generationArgs, 'view'));
+        const trainingOnly = generationArgs.includes('--training-only');
+        const affectedOnly = generationArgs.includes('--affected');
+        assertDatasetManifestUpgradeScope(manifest, !scoped && !affectedOnly && !trainingOnly);
         if (manifest?.schema_version === DATASET_MANIFEST_SCHEMA_VERSION
             && manifest.planner_epoch === DEPENDENCY_PLANNER_EPOCH
             && manifest.dependency_graph?.schema_version === DEPENDENCY_GRAPH_SCHEMA_VERSION
@@ -56,11 +61,7 @@ async function main(): Promise<void> {
                 rendererEnvironment: CANONICAL_RENDERER_ID
             });
             assertDevelopmentGraphReusable(observation);
-            if (observation.clean
-                && generationArgs.includes('--affected')
-                && !getCliOption(generationArgs, 'generator')
-                && !getCliOption(generationArgs, 'view')
-                && !generationArgs.includes('--training-only')) {
+            if (observation.clean && affectedOnly && !scoped && !trainingOnly) {
                 console.log(
                     `Development delta: clean (${observation.reason}); canonical container startup skipped.`
                 );

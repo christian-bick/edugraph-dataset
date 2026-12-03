@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {
     copyFileSync,
     existsSync,
+    lstatSync,
     mkdirSync,
     openSync,
     closeSync,
@@ -12,7 +13,16 @@ import {
 } from 'node:fs';
 import {basename, dirname, resolve} from 'node:path';
 import {digestContent, digestFile, digestIdentity, radixSortUtf8} from './content-identity.ts';
+import type {ContentDigest} from './content-identity.ts';
+import {
+    DATASET_GENERATION_BUNDLE_SCHEMA_VERSION,
+    decodeDatasetExecutionLog,
+    encodeDatasetExecutionLog,
+    type DatasetExecutionPlan
+} from './dataset-execution-log.ts';
 import {SPLIT_DIRS, type SampleSplit} from './generation.ts';
+
+export type {DatasetExecutionPlan} from './dataset-execution-log.ts';
 
 export const DATASET_STORE_SCHEMA_VERSION = 1;
 
@@ -51,6 +61,7 @@ interface DatasetGenerationManifest {
     complete: true;
     shards: Record<string, DatasetShardReference>;
     build_manifest: unknown;
+    execution?: ContentDigest;
 }
 
 interface DatasetPointer {
@@ -95,7 +106,7 @@ export interface DatasetSnapshot {
 export interface DatasetStoreTransaction {
     stagingDir: string;
     prepare(): DatasetSnapshot;
-    commit(buildManifest: unknown): void;
+    commit(buildManifest: unknown, executionPlan?: DatasetExecutionPlan): void;
     rollback(): void;
     stats(): Readonly<DatasetStoreStats>;
 }
@@ -119,6 +130,7 @@ function renameWithRetry(source: string, destination: string): void {
 }
 
 const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
+const compactJson = (value: unknown): string => `${JSON.stringify(value)}\n`;
 const shardRefKey = (generator: string, view: string, split: SampleSplit): string =>
     `${generator}#${view}#${split}`;
 
@@ -126,8 +138,9 @@ function storeDir(datasetDir: string): string {
     return resolve(dirname(datasetDir), '.dataset-store', basename(datasetDir));
 }
 
-function generationPath(datasetDir: string, generationId: string): string {
-    return resolve(storeDir(datasetDir), 'generations', `${generationId}.json`);
+function generationPath(datasetDir: string, generationId: string, bundled: boolean): string {
+    if (!/^[a-f\d]{64}$/.test(generationId)) throw new Error(`Invalid dataset generation key: ${generationId}.`);
+    return resolve(storeDir(datasetDir), 'generations', bundled ? generationId : `${generationId}.json`);
 }
 
 function shardDir(datasetDir: string, key: string): string {
@@ -257,10 +270,13 @@ export function emptyDatasetSnapshot(datasetDir: string): DatasetSnapshot {
     return snapshotFrom(datasetDir, null, null, {});
 }
 
-export function readDatasetSnapshot(datasetDir: string): DatasetSnapshot {
+function readCurrentGeneration(datasetDir: string): {
+    manifest: DatasetGenerationManifest;
+    executionPath?: string;
+} | null {
     const pointerPath = resolve(datasetDir, 'current.json');
     if (!existsSync(pointerPath)) {
-        if (!existsSync(datasetDir)) return emptyDatasetSnapshot(datasetDir);
+        if (!existsSync(datasetDir)) return null;
         throw new Error(
             `Dataset at ${datasetDir} has no current.json pointer; run one full generation to replace it.`
         );
@@ -269,20 +285,58 @@ export function readDatasetSnapshot(datasetDir: string): DatasetSnapshot {
     if (pointer.schema_version !== DATASET_STORE_SCHEMA_VERSION || pointer.complete !== true) {
         throw new Error(`Dataset pointer at ${datasetDir} is unsupported or incomplete.`);
     }
-    const path = generationPath(datasetDir, pointer.generation_id);
-    if (!existsSync(path)) throw new Error(`Dataset generation ${pointer.generation_id} is missing.`);
+    const bundle = generationPath(datasetDir, pointer.generation_id, true);
+    const bundled = existsSync(bundle);
+    if (bundled && !lstatSync(bundle).isDirectory()) throw new Error(`Invalid dataset generation directory: ${bundle}.`);
+    const path = bundled ? resolve(bundle, 'manifest.json') : generationPath(datasetDir, pointer.generation_id, false);
+    if (!existsSync(path) || !lstatSync(path).isFile()) throw new Error(`Dataset generation ${pointer.generation_id} is missing.`);
     const content = readFileSync(path);
     const digest = digestContent(content);
     if (digest.sha256 !== pointer.generation_sha256 || digest.bytes !== pointer.generation_bytes) {
         throw new Error(`Dataset generation ${pointer.generation_id} failed pointer integrity verification.`);
     }
     const generation = JSON.parse(content.toString('utf-8')) as DatasetGenerationManifest;
-    if (generation.schema_version !== DATASET_STORE_SCHEMA_VERSION
+    const expectedSchema = bundled ? DATASET_GENERATION_BUNDLE_SCHEMA_VERSION : DATASET_STORE_SCHEMA_VERSION;
+    if (generation.schema_version !== expectedSchema
         || generation.complete !== true
         || generation.generation_id !== pointer.generation_id) {
         throw new Error(`Dataset generation ${pointer.generation_id} is unsupported or incomplete.`);
     }
-    return snapshotFrom(datasetDir, generation.generation_id, generation.build_manifest, generation.shards);
+    if (!bundled) return {manifest: generation};
+    const executionPath = resolve(bundle, 'execution.json');
+    const execution = generation.execution;
+    if (!execution || typeof execution.sha256 !== 'string' || !/^[a-f\d]{64}$/.test(execution.sha256)
+        || !Number.isSafeInteger(execution.bytes) || execution.bytes <= 0) {
+        throw new Error(`Dataset generation ${pointer.generation_id} has invalid execution log identity.`);
+    }
+    const stat = existsSync(executionPath) ? lstatSync(executionPath) : null;
+    if (!stat?.isFile() || stat.size !== execution.bytes) {
+        throw new Error(`Dataset generation ${pointer.generation_id} has a missing or incomplete execution log.`);
+    }
+    return {manifest: generation, executionPath};
+}
+
+export function readDatasetSnapshot(datasetDir: string): DatasetSnapshot {
+    const current = readCurrentGeneration(datasetDir)?.manifest;
+    return current ? snapshotFrom(datasetDir, current.generation_id, current.build_manifest, current.shards)
+        : emptyDatasetSnapshot(datasetDir);
+}
+
+/** Diagnostic reads verify the log independently; routine snapshots only need the generation manifest. */
+export function readDatasetExecutionPlan(datasetDir: string): DatasetExecutionPlan | null {
+    const current = readCurrentGeneration(datasetDir);
+    if (!current) return null;
+    if (!current.executionPath) {
+        const build = current.manifest.build_manifest as {last_execution?: DatasetExecutionPlan} | null;
+        return build?.last_execution ?? null;
+    }
+    const bytes = readFileSync(current.executionPath);
+    const expected = current.manifest.execution!;
+    const actual = digestContent(bytes);
+    if (actual.sha256 !== expected.sha256 || actual.bytes !== expected.bytes) {
+        throw new Error(`Dataset generation ${current.manifest.generation_id} failed execution log integrity verification.`);
+    }
+    return decodeDatasetExecutionLog(bytes);
 }
 
 /** Verifies every live image exactly once; intended for release/audit gates, not cache-hit VQA. */
@@ -475,38 +529,52 @@ export function beginDatasetStoreTransaction(
             candidate = snapshotFrom(datasetDir, null, null, references);
             return candidate;
         },
-        commit(buildManifest) {
+        commit(buildManifest, executionPlan) {
             if (finished) throw new Error('Dataset store transaction is already finished.');
             const prepared = this.prepare();
             const shardKeys = radixSortUtf8(Object.keys(prepared.shardReferences));
+            const executionContent = executionPlan ? compactJson(encodeDatasetExecutionLog(executionPlan)) : null;
+            const execution = executionContent === null ? null : digestContent(executionContent);
             const generationCore = {
-                schema_version: DATASET_STORE_SCHEMA_VERSION,
+                schema_version: execution ? DATASET_GENERATION_BUNDLE_SCHEMA_VERSION : DATASET_STORE_SCHEMA_VERSION,
                 complete: true as const,
                 shards: Object.fromEntries(shardKeys.map(key => [key, prepared.shardReferences[key]])),
-                build_manifest: buildManifest
+                build_manifest: buildManifest,
+                ...(execution ? {execution} : {})
             };
             const generationId = digestIdentity(generationCore);
             const generation: DatasetGenerationManifest = {
                 ...generationCore,
                 generation_id: generationId
             };
-            const generationContent = json(generation);
+            const generationContent = execution ? compactJson(generation) : json(generation);
             const generationDigest = digestContent(generationContent);
             const generationsDir = resolve(storeDir(datasetDir), 'generations');
             mkdirSync(generationsDir, {recursive: true});
-            const generationDestination = generationPath(datasetDir, generationId);
+            const generationDestination = generationPath(datasetDir, generationId, execution !== null);
             if (!existsSync(generationDestination)) {
                 const generationStage = `${generationDestination}.stage-${process.pid}-${randomUUID()}`;
-                writeFileSync(generationStage, generationContent, 'utf-8');
                 try {
+                    if (executionContent !== null) {
+                        mkdirSync(generationStage);
+                        writeFileSync(resolve(generationStage, 'manifest.json'), generationContent, 'utf-8');
+                        writeFileSync(resolve(generationStage, 'execution.json'), executionContent, 'utf-8');
+                    } else writeFileSync(generationStage, generationContent, 'utf-8');
                     renameWithRetry(generationStage, generationDestination);
                 } finally {
-                    rmSync(generationStage, {force: true});
+                    rmSync(generationStage, {force: true, recursive: execution !== null});
                 }
             } else {
-                const existingDigest = digestContent(readFileSync(generationDestination));
-                if (existingDigest.sha256 !== generationDigest.sha256
-                    || existingDigest.bytes !== generationDigest.bytes) {
+                const manifestPath = execution ? resolve(generationDestination, 'manifest.json') : generationDestination;
+                const executionPath = resolve(generationDestination, 'execution.json');
+                const valid = (path: string, expected: ContentDigest) => {
+                    if (!existsSync(path) || !lstatSync(path).isFile()) return false;
+                    const actual = digestFile(path);
+                    return actual.sha256 === expected.sha256 && actual.bytes === expected.bytes;
+                };
+                if ((execution && !lstatSync(generationDestination).isDirectory())
+                    || !valid(manifestPath, generationDigest)
+                    || (execution && !valid(executionPath, execution))) {
                     throw new Error(`Dataset generation ${generationId} failed immutable identity verification.`);
                 }
             }

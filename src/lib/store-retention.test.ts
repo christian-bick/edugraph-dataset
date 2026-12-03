@@ -1,7 +1,8 @@
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {afterEach, describe, expect, it} from 'vitest';
 import {digestContent, digestIdentity} from './content-identity.ts';
+import {encodeDatasetExecutionLog} from './dataset-execution-log.ts';
 import {publishLocalExplorerSnapshot, withLocalExplorerWriter} from './local-explorer-snapshot.ts';
 import {applyStoreRetention, planStoreRetention, type StoreRetentionOptions} from './store-retention.ts';
 
@@ -15,7 +16,7 @@ function stamp(path: string, time: number) {
     utimesSync(path, new Date(time), new Date(time));
 }
 
-function fixture() {
+function fixture(bundledNames: string[] = []) {
     mkdirSync('temp', {recursive: true});
     const root = mkdtempSync(resolve('temp/store-retention-'));
     roots.push(root);
@@ -39,13 +40,24 @@ function fixture() {
     const shared = shard('shared');
     const generation = (name: string, time: number) => {
         const unique = shard(name);
-        const core = {schema_version: 1, complete: true, shards: {shared, unique}, build_manifest: {name}};
+        const bundled = bundledNames.includes(name);
+        const execution = json(encodeDatasetExecutionLog({
+            clean: true, changed_roots: [], removed_nodes: [], affected_nodes: [], rebuild_nodes: [],
+            reuse_nodes: [], schedule: [], causes: {},
+            work: {current_nodes: 0, previous_nodes: 0, indexed_edges: 0, closure_edge_visits: 0, schedule_edge_visits: 0}
+        }));
+        const core = {schema_version: bundled ? 2 : 1, complete: true, shards: {shared, unique}, build_manifest: {name},
+            ...(bundled ? {execution: digestContent(execution)} : {})};
         const id = digestIdentity(core);
         const content = json({...core, generation_id: id});
-        const path = resolve(generations, `${id}.json`);
-        writeFileSync(path, content);
+        const path = resolve(generations, bundled ? id : `${id}.json`);
+        if (bundled) {
+            mkdirSync(path);
+            writeFileSync(resolve(path, 'manifest.json'), content);
+            writeFileSync(resolve(path, 'execution.json'), execution);
+        } else writeFileSync(path, content);
         stamp(path, time);
-        return {id, path, content, unique};
+        return {id, path, content, unique, execution};
     };
     const retired = generation('retired', old);
     const pinned = generation('pinned', old + 1_000);
@@ -85,6 +97,47 @@ describe('immutable store retention', () => {
         expect(readFileSync(f.pointer)).toEqual(before);
         expect(existsSync(resolve(f.store, 'writer.lock'))).toBe(false);
         expect(planStoreRetention(f.options).candidates).toEqual([]);
+    });
+
+    it('retains existing flat generations and retires a manifest and execution log as one bundle', () => {
+        const f = fixture(['retired', 'current']);
+        const plan = planStoreRetention(f.options);
+        expect(plan.retainedGenerations).toEqual([f.pinned.id, f.recent.id, f.current.id].sort());
+        expect(plan.candidates[0]).toEqual({kind: 'generation',
+            path: `out/.dataset-store/dataset-test/generations/${f.retired.id}`,
+            bytes: Buffer.byteLength(f.retired.content) + Buffer.byteLength(f.retired.execution)});
+        applyStoreRetention(f.options, plan.id, true);
+        expect(existsSync(f.retired.path)).toBe(false);
+        expect(existsSync(resolve(f.retired.path + '.retired', 'execution.json'))).toBe(false);
+        expect(existsSync(resolve(f.current.path, 'execution.json'))).toBe(true);
+        expect(existsSync(f.pinned.path)).toBe(true);
+        expect(planStoreRetention(f.options).candidates).toEqual([]);
+    });
+
+    it('resumes cleanup if a retired bundle was only partly deleted', () => {
+        const f = fixture(['retired']);
+        const retired = `${f.retired.path}.retired`;
+        renameSync(f.retired.path, retired);
+        rmSync(resolve(retired, 'manifest.json'));
+        const plan = planStoreRetention(f.options);
+        expect(plan.candidates[0]).toEqual({kind: 'generation',
+            path: `out/.dataset-store/dataset-test/generations/${f.retired.id}.retired`,
+            bytes: Buffer.byteLength(f.retired.execution)});
+        applyStoreRetention(f.options, plan.id, true);
+        expect(existsSync(retired)).toBe(false);
+        expect(existsSync(resolve(f.shards, f.retired.unique.key))).toBe(false);
+    });
+
+    it('fails closed on missing or corrupt sidecars and unknown files in a generation bundle', () => {
+        const f = fixture(['retired']);
+        const path = resolve(f.retired.path, 'execution.json');
+        writeFileSync(path, f.retired.execution.replace('true', 'null'));
+        expect(() => planStoreRetention(f.options)).toThrow('Execution log identity is corrupt');
+        rmSync(path);
+        expect(() => planStoreRetention(f.options)).toThrow('Incomplete dataset generation bundle');
+        writeFileSync(path, f.retired.execution);
+        writeFileSync(resolve(f.retired.path, 'unrecognized.json'), '{}');
+        expect(() => planStoreRetention(f.options)).toThrow('Unknown files in dataset generation bundle');
     });
 
     it('retains the two newest generations even outside the age window, and protects young orphan shards', () => {
