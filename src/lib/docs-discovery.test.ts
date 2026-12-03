@@ -5,6 +5,7 @@ import {once} from 'node:events';
 import {dirname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {afterEach, describe, expect, it} from 'vitest';
+import {runNodeCheck, type CheckMessage} from '../scripts/check-subprocess.ts';
 import {collectDocumentation} from './docs-discovery.ts';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -95,10 +96,10 @@ describe('documentation discovery', () => {
     });
 });
 
-/** Runs the unmodified check:docs entry point against an isolated repository fixture. */
-function runCheckDocs(root: string) {
+/** Prepare the public check:docs entry point in an isolated repository fixture. */
+function prepareCheckDocs(root: string): string[] {
     for (const path of ['src/scripts/validate-docs.ts', 'src/scripts/docs-validation.ts', 'src/lib/cli.ts',
-        'src/lib/docs-validator.ts', 'src/lib/docs-discovery.ts']) {
+        'src/lib/docs-validator.ts', 'src/lib/docs-discovery.ts', 'src/scripts/check-subprocess.ts']) {
         mkdirSync(dirname(resolve(root, path)), {recursive: true});
         copyFileSync(resolve(projectRoot, path), resolve(root, path));
     }
@@ -109,9 +110,13 @@ function runCheckDocs(root: string) {
             writeFileSync('.vite-closed', 'closed');
         }}]};
     `);
-    const result = spawnSync(process.execPath, [
+    return [
         resolve(projectRoot, 'node_modules/vite-node/dist/cli.mjs'), 'src/scripts/validate-docs.ts'
-    ], {cwd: root, encoding: 'utf8', timeout: 30_000});
+    ];
+}
+
+function runCheckDocs(root: string) {
+    const result = spawnSync(process.execPath, prepareCheckDocs(root), {cwd: root, encoding: 'utf8', timeout: 30_000});
     return {...result, closed: existsSync(resolve(root, '.vite-closed'))};
 }
 
@@ -127,6 +132,24 @@ function commandFixture(): string {
 }
 
 describe('public check:docs command', () => {
+    it('replays a warning before the success message with its original severity', async () => {
+        const root = commandFixture();
+        write(root, 'README.md', '# Fixture\n[Absolute link](file:///old/machine.md)\n');
+        const messages: CheckMessage[] = [];
+        const passed = await runNodeCheck(root, prepareCheckDocs(root), {
+            log: (...args) => messages.push({method: 'log', args}),
+            warn: (...args) => messages.push({method: 'warn', args}),
+            error: (...args) => messages.push({method: 'error', args}),
+        }, {orderedDiagnostics: true});
+        expect(passed).toBe(true);
+        expect(existsSync(resolve(root, '.vite-closed'))).toBe(true);
+        expect(messages.slice(-3)).toEqual([
+            {method: 'log', args: [expect.stringContaining('Warnings (1)')]},
+            {method: 'warn', args: [expect.stringContaining('machine-specific absolute link')]},
+            {method: 'log', args: [expect.stringContaining('Documentation references valid')]},
+        ]);
+    }, 35_000);
+
     it('accepts nested plans and skill references without normative Audit sections', () => {
         const result = runCheckDocs(commandFixture());
         expect(result.error).toBeUndefined();

@@ -1,4 +1,3 @@
-import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
@@ -8,51 +7,31 @@ import {loadGeneratorCatalog, loadViewCatalog} from '../lib/generation.ts';
 import {listSpecModules} from '../lib/spec-catalog.ts';
 import {validateStandardContracts} from '../lib/standards-validation.ts';
 import {runLabelDependencyAudit} from './audit-label-dependencies.ts';
+import {runNodeCheck, type CheckMessage, type CheckOutput} from './check-subprocess.ts';
 import {validateSpecs} from './generator-view-spec-validation.ts';
 import {runLabelCheck} from './label-check.ts';
 import {runSplitIntegrityCheck} from './split-integrity-check.ts';
 
 const PROJECT_ROOT = resolve(import.meta.dirname, '../..');
 
-type CheckOutput = Pick<Console, 'log' | 'warn' | 'error'>;
 type Check = {name: string; run: (output: CheckOutput) => boolean | Promise<boolean>};
 type GeneratedDataset = {spec: string; snapshot: DatasetSnapshot};
 
-function runNodeCheck(args: string[], output: CheckOutput): Promise<boolean> {
-    return new Promise((done, reject) => {
-        const child = spawn(process.execPath, args, {
-            cwd: PROJECT_ROOT,
-            stdio: ['ignore', 'pipe', 'pipe'],
-        });
-        let stdout = '';
-        let stderr = '';
-        child.stdout.setEncoding('utf8').on('data', chunk => { stdout += chunk; });
-        child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
-        child.once('error', reject);
-        child.once('close', (code, signal) => {
-            if (stdout) output.log(stdout.trimEnd());
-            if (stderr) output.error(stderr.trimEnd());
-            if (signal) output.error(`Check process was terminated by ${signal}.`);
-            done(code === 0);
-        });
-    });
-}
-
 async function typeCheck(output: CheckOutput): Promise<boolean> {
-    const passed = await runNodeCheck(['node_modules/typescript/bin/tsc', '--noEmit'], output);
+    const passed = await runNodeCheck(PROJECT_ROOT, ['node_modules/typescript/bin/tsc', '--noEmit'], output);
     if (passed) output.log('✅ Type check passed.');
     return passed;
 }
 
 function checkDocs(output: CheckOutput): Promise<boolean> {
     // Keep the five-second fetch deadlines on an event loop separate from catalog work.
-    return runNodeCheck([
+    return runNodeCheck(PROJECT_ROOT, [
         'node_modules/vite-node/dist/cli.mjs', '-c', 'vite.node.config.js', 'src/scripts/validate-docs.ts',
-    ], output);
+    ], output, {orderedDiagnostics: true});
 }
 
 async function runCheck({name, run}: Check) {
-    const messages: {method: keyof CheckOutput; args: unknown[]}[] = [];
+    const messages: CheckMessage[] = [];
     const output: CheckOutput = {
         log: (...args) => messages.push({method: 'log', args}),
         warn: (...args) => messages.push({method: 'warn', args}),

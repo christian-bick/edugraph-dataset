@@ -24,6 +24,8 @@ export type DevelopmentCheck = typeof DEVELOPMENT_CHECKS[number];
 export interface DevelopmentValidationPlan {
     changed_files: string[];
     checks: DevelopmentCheck[];
+    /** Process-spawning tests whose dependencies are absent from Vitest's static graph. */
+    test_files: string[];
     specs: string[];
     reasons: Record<string, string[]>;
     work: {
@@ -54,6 +56,7 @@ export function planDevelopmentValidation(
 ): DevelopmentValidationPlan {
     const files = radixSortUtf8([...new Set(changedFiles.map(normalizedFile).filter(Boolean))]);
     const checks = new Set<DevelopmentCheck>();
+    const testFiles = new Set<string>();
     const specs = new Set<string>();
     const availableSpecSet = new Set(availableSpecs);
     const reasons = new Map<string, Set<string>>();
@@ -61,7 +64,7 @@ export function planDevelopmentValidation(
     const changedOutputTypes = new Set(changedGeneratorOutputTypes.map(normalizedFile));
     let allSpecs = false;
     let classificationSteps = 0;
-    const add = (key: DevelopmentCheck | `spec:${string}`, file: string): void => {
+    const add = (key: DevelopmentCheck | `spec:${string}` | `test:${string}`, file: string): void => {
         const values = reasons.get(key);
         if (values) values.add(file);
         else reasons.set(key, new Set([file]));
@@ -138,6 +141,13 @@ export function planDevelopmentValidation(
         if (file === 'src/scripts/check-labels.ts' || file === 'src/scripts/label-check.ts') addCheck('labels', file);
         if (file === 'src/scripts/validate-implementation-contracts.ts') addCheck('implementation-contracts', file);
         if (file === 'src/scripts/validate-standards-spec.ts') addAllSpecs(file);
+        if (file === 'src/scripts/audit-label-dependencies.ts'
+            || file === 'src/scripts/audit-label-dependencies-cli.ts') {
+            const testFile = 'src/lib/audit-label-dependencies-command.it.test.ts';
+            testFiles.add(testFile);
+            addCheck('related-tests', file);
+            add(`test:${testFile}`, file);
+        }
         // The lean configuration is shared by the affected CLI gates, but not tsc or Vitest.
         if (file === 'vite.node.config.js') {
             addCheck('generator-view-specs', file);
@@ -156,6 +166,7 @@ export function planDevelopmentValidation(
     return {
         changed_files: files,
         checks: checkList,
+        test_files: radixSortUtf8([...testFiles]),
         specs: specList,
         reasons: Object.fromEntries(radixSortUtf8([...reasons.keys()])
             .map(key => [key, radixSortUtf8([...(reasons.get(key) ?? [])])])),

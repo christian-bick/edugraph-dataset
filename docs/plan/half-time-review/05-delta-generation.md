@@ -139,6 +139,13 @@ and 4,884 affected images. The counter attributed 4,854 images to the measured p
 matching the review's estimate. A simulated edit to only `ml-engine.ts` on the same graph
 attributed all 4,884 images. Counting took about 60–80 ms per case on the review machine.
 
+A follow-up probe confirmed a conservative undercount for `ViewTypeMap` edits. Only seven
+of the 342 stored view capabilities had an edge to `problems.ts`. In a simulated map edit,
+4,884 images were affected and 4,882 counted. Simulating a concurrent `compatibility.ts` edit
+provided the missing path for the other two. The count uses recorded edges until [I1](08-intrusive-options.md#i1--stop-type-file-edits-from-re-rendering-the-dataset)
+gives type membership an explicit identity. The follow-up tests also pin the capability
+safeguards and traversal of both graph versions.
+
 ## D2 · `--affected` says "clean" after a harness change
 
 **Checked, and confirmed by the verifier.** The clean-exit check in
