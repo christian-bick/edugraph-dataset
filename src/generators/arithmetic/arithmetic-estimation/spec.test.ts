@@ -8,8 +8,9 @@ import {OperationsAnswerReasonablenessViewSchema, spec as viewSpec} from '../../
 import {ArithmeticEstimationGenerator} from './generator.ts';
 import {ArithmeticEstimationGeneratorSchema, spec} from './spec.ts';
 import {hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
-import {resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
+import {canonicalRangeProfiles, resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
 import {estimationQuantities} from './canonical-domain.ts';
+import {hasEstimationRangeSupport} from './profile-support.ts';
 
 const equationTargets = [Area.Addition, Area.Subtraction].map(operation => ({
     id: `small-number-${operation.split('/').at(-1)}`,
@@ -19,6 +20,11 @@ const equationTargets = [Area.Addition, Area.Subtraction].map(operation => ({
 
 describe('ArithmeticEstimationGenerator spec integration', () => {
     const generator = new ArithmeticEstimationGenerator();
+
+    it('advertises exactly the bands with an estimation witness', () => {
+        const feasible = canonicalRangeProfiles.filter(({range}) => hasEstimationRangeSupport(range));
+        expect(ArithmeticEstimationGeneratorSchema.range[2]).toEqual(feasible.map(({labels}) => labels));
+    });
 
     it('declares formal integer rounding as invariant mathematics', () => {
         expect(spec.generalLabels).toEqual(expect.arrayContaining([

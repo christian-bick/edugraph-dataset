@@ -2,7 +2,7 @@ import {Ability, Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
 import {extractConfig, findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
-import {resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
+import {canonicalRangeProfiles, resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
 import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {partialQuotientDomain} from './domain.ts';
 import {partialQuotientQuantities} from './domain.ts';
@@ -20,6 +20,13 @@ const twoDigitProfiles = legacyProfiles.slice(1);
 
 describe('MultiDigitDivisionGenerator spec integration', () => {
     const generator = new MultiDigitDivisionGenerator();
+
+    it('advertises exactly the bands with partial-quotient witnesses', () => {
+        const feasible = canonicalRangeProfiles.filter(({range}) => range.max <= 10000 && [0, 5].includes(range.min)
+            && legacyProfiles.some(([, dividend]) => [1, 2].some(divisor => [false, true].some(zero =>
+                partialQuotientDomain(dividend, divisor, zero, range).count > 0))));
+        expect(schema.range[2]).toEqual(feasible.map(({labels}) => labels));
+    });
 
     it('selects feasible width and zero providers before resolving partial range requests', () => {
         for (const labels of [[Scope.NumbersSmaller10], [Scope.NumbersSmaller1000, Scope.NumbersWithZero],

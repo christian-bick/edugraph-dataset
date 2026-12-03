@@ -5,6 +5,7 @@ import {canonicalRangeProfiles, resolveCanonicalRangeFromLabels} from '../../../
 import {arithmeticOperations, operationNames} from '../helpers.ts';
 import {generatorLabelRule} from '../../compatibility-rules.ts';
 import {hasCanonicalEstimationProfile} from './canonical-domain.ts';
+import {estimationSupportedWidths, hasEstimationRangeSupport} from './profile-support.ts';
 
 const widthLabels = [Scope.SingleDigitSmallestOperand, Scope.TwoDigitSmallestOperand, Scope.ThreeDigitSmallestOperand];
 const widthFromLabels = (labels: string[]) => {
@@ -13,15 +14,16 @@ const widthFromLabels = (labels: string[]) => {
 };
 const zeros = [Scope.NumbersWithZero, Scope.NumbersWithoutZero];
 const contextLabels = [...arithmeticOperations, ...zeros, ...widthLabels];
-const profiles = canonicalRangeProfiles.filter(({range}) => range.max <= 1000
-    && arithmeticOperations.some(operation => [false, true].some(zero => hasCanonicalEstimationProfile(operationNames[operation], zero, range))));
+const profiles = canonicalRangeProfiles.filter(({range}) => hasEstimationRangeSupport(range));
 const rangeChoices = profiles.map(({labels}) => labels);
 const rangeLabels = [...new Set(rangeChoices.flat())];
-const feasible = profiles.flatMap(profile => arithmeticOperations.flatMap(operation => zeros.flatMap((zeroLabel, index) =>
-    widthLabels.flatMap((widthLabel, digitIndex) => hasCanonicalEstimationProfile(operationNames[operation], index === 0, profile.range, digitIndex + 1)
-        ? [{labels: [...profile.labels, operation, zeroLabel, widthLabel]}] : []))));
-const admits = (labels: string[]) => feasible.some(profile => [...contextLabels, ...rangeLabels]
-    .filter(label => labels.includes(label)).every(label => profile.labels.includes(label)));
+const admits = (labels: string[]): boolean => {
+    const requested = [...contextLabels, ...rangeLabels].filter(label => labels.includes(label));
+    return profiles.some(profile => arithmeticOperations.some(operation => zeros.some((zeroLabel, index) =>
+        estimationSupportedWidths(operationNames[operation], index === 0, profile.range)?.some(width =>
+            requested.every(label => label === operation || label === zeroLabel
+                || label === widthLabels[width - 1] || profile.labels.includes(label))))));
+};
 const resolveOperation = withLabelChoices(exactResolver((labels: string[]) => {
     const selected = arithmeticOperations.filter(label => labels.includes(label));
     return selected.length === 1 && admits(labels) ? selected[0] : undefined;
@@ -35,8 +37,12 @@ const permitsRange = (labels: string[]): boolean => {
     const selectedOperations = arithmeticOperations.filter(label => labels.includes(label));
     const selectedZeros = zeros.filter(label => labels.includes(label));
     const range = resolveCanonicalRangeFromLabels(labels);
-    return selectedOperations.length === 1 && selectedZeros.length === 1 && range !== undefined
-        && hasCanonicalEstimationProfile(operationNames[selectedOperations[0]!], selectedZeros[0] === Scope.NumbersWithZero, range, widthFromLabels(labels));
+    if (selectedOperations.length !== 1 || selectedZeros.length !== 1 || !range) return false;
+    const operation = operationNames[selectedOperations[0]!], zero = selectedZeros[0] === Scope.NumbersWithZero;
+    const width = widthFromLabels(labels);
+    const supported = estimationSupportedWidths(operation, zero, range);
+    if (supported === undefined) return hasCanonicalEstimationProfile(operation, zero, range, width);
+    return width === undefined ? supported.length > 0 : supported.includes(width);
 };
 const resolveRange = withLabelChoices(exactResolver((labels: string[]) => {
     const range = resolveCanonicalRangeFromLabels(labels);

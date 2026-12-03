@@ -20,6 +20,14 @@ export interface CoordinateCandidate {
     readonly weight: number;
 }
 
+function coordinateQuantity(tick: number, axis: CoordinateAxisCandidate,
+    numberKind: CoordinateCoarseProfile['numberKind']): RequiredNumberQuantity {
+    const value = makeSignedRational(tick * axis.numerator, axis.denominator);
+    if (numberKind === 'integer') return {form: 'integer', value: value.numerator};
+    if (numberKind === 'fraction') return {form: 'fraction', ...value};
+    return {form: 'decimal', scaledInteger: value.numerator * 100 / value.denominator, decimalPlaces: 2};
+}
+
 export function coordinateNativeAxes(numberKind: CoordinateCoarseProfile['numberKind']): CoordinateAxisCandidate[] {
     return [2, 3, 4, 5].flatMap(radius => {
         const steps = numberKind === 'integer'
@@ -56,18 +64,43 @@ export function coordinateNativeCandidates(context: CoordinateCoarseProfile): Co
  * Ordered pairs are not a common/unlike-denominator arithmetic relation.
  */
 export function coordinateRequiredQuantities(candidate: CoordinateCandidate, context: CoordinateCoarseProfile): RequiredNumberQuantity[] {
-    const quantity = (tick: number, axis: CoordinateAxisCandidate): RequiredNumberQuantity => {
-        const value = makeSignedRational(tick * axis.numerator, axis.denominator);
-        if (context.numberKind === 'integer') return {form: 'integer', value: value.numerator};
-        if (context.numberKind === 'fraction') return {form: 'fraction', ...value};
-        return {form: 'decimal', scaledInteger: value.numerator * 100 / value.denominator, decimalPlaces: 2};
-    };
+    return coordinateQuantities(candidate, context, (tick, axis) => coordinateQuantity(tick, axis, context.numberKind));
+}
+
+function coordinateQuantities<T>(candidate: CoordinateCandidate, context: CoordinateCoarseProfile,
+    quantity: (tick: number, axis: CoordinateAxisCandidate) => T): T[] {
     const xZero = context.signDomain === 'signed' ? candidate.x.radius : 0;
     const yZero = context.signDomain === 'signed' ? candidate.y.radius : 0;
     return [
         quantity(1, candidate.x), quantity(1, candidate.y),
         ...candidate.positions.flatMap(([x, y]) => [quantity(x - xZero, candidate.x), quantity(y - yZero, candidate.y)])
     ];
+}
+
+/** Native paths repeat scales and point values. Classify each distinct quantity set once. */
+function coordinateLabelClassifier(context: CoordinateCoarseProfile) {
+    const quantities: RequiredNumberQuantity[] = [];
+    const indices = new Map<string, number>();
+    const labelsBySet = new Map<string, {key: string; labels: string[]}>();
+    const indexOf = (tick: number, axis: CoordinateAxisCandidate): number => {
+        const key = `${tick * axis.numerator}/${axis.denominator}`;
+        const cached = indices.get(key);
+        if (cached !== undefined) return cached;
+        const index = quantities.length;
+        quantities.push(coordinateQuantity(tick, axis, context.numberKind));
+        indices.set(key, index);
+        return index;
+    };
+    return (candidate: CoordinateCandidate) => {
+        const selected = [...new Set(coordinateQuantities(candidate, context, indexOf))].sort((a, b) => a - b);
+        const signature = selected.join(',');
+        const cached = labelsBySet.get(signature);
+        if (cached) return cached;
+        const labels = requiredNumberLabels(selected.map(index => quantities[index]!));
+        const result = {key: JSON.stringify(labels), labels};
+        labelsBySet.set(signature, result);
+        return result;
+    };
 }
 
 export interface CoordinateProfilePartition {
@@ -86,9 +119,10 @@ export const coordinateCoarseProfiles: readonly CoordinateCoarseProfile[] =
 export const coordinateQuantityProfiles: readonly CoordinateProfilePartition[] = coordinateCoarseProfiles.flatMap(context => {
     const candidates = coordinateNativeCandidates(context);
     const partitions = new Map<string, {labels: string[]; candidates: CoordinateCandidate[]; weight: number}>();
+    const classify = coordinateLabelClassifier(context);
     for (const candidate of candidates) {
-        const labels = requiredNumberLabels(coordinateRequiredQuantities(candidate, context));
-        const key = JSON.stringify(labels), partition = partitions.get(key) ?? {labels, candidates: [], weight: 0};
+        const {key, labels} = classify(candidate);
+        const partition = partitions.get(key) ?? {labels, candidates: [], weight: 0};
         partition.candidates.push(candidate); partition.weight += candidate.weight; partitions.set(key, partition);
     }
     const coarseLabels = [

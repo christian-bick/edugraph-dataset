@@ -8,16 +8,18 @@ import {generatorLabelRule} from '../../compatibility-rules.ts';
 const widths = [Scope.SingleDigitDivisor, Scope.TwoDigitDivisor, Scope.ThreeDigitDivisor];
 const zeros = [Scope.NumbersWithZero, Scope.NumbersWithoutZero];
 const contextLabels = [...widths, ...zeros];
-const ranges = canonicalRangeProfiles.filter(({range}) => range.max <= 100000 && [0, 5].includes(range.min)
-    && [1, 2, 3].some(width => [false, true].some(zero => standardDivisionProfileCount(width, zero, range) > 0)));
+// Reviewed nonempty bands for a multiple-digit dividend and all quotient steps.
+const ranges = canonicalRangeProfiles.filter(({range}) => range.max >= 10 && range.max <= 100000
+    && (range.min === 0 || range.min === 5 && range.max >= 100));
 const rangeChoices = ranges.map(({labels}) => labels);
 const rangeLabels = [...new Set(rangeChoices.flat())];
-const admittedProfiles = ranges.flatMap(profile => widths.flatMap((label, index) => zeros.flatMap((zeroLabel, zeroIndex) =>
-    standardDivisionProfileCount(index + 1, zeroIndex === 0, profile.range) > 0
-        ? [{...profile, width: index + 1, zero: zeroIndex === 0, labels: [...profile.labels, label, zeroLabel]}] : [])));
 // Earlier providers consider later range requests, so direct resolution cannot select an empty branch.
-const admitsRequest = (labels: string[]): boolean => admittedProfiles.some(profile =>
-    [...rangeLabels, ...contextLabels].filter(label => labels.includes(label)).every(label => profile.labels.includes(label)));
+const admitsRequest = (labels: string[]): boolean => {
+    const requested = [...rangeLabels, ...contextLabels].filter(label => labels.includes(label));
+    return ranges.some(profile => widths.some((width, index) => zeros.some((zeroLabel, zeroIndex) =>
+        requested.every(label => label === width || label === zeroLabel || profile.labels.includes(label))
+        && standardDivisionProfileCount(index + 1, zeroIndex === 0, profile.range) > 0)));
+};
 const resolveDivisorDigits = withLabelChoices(exactResolver((labels: string[]) => {
     const selected = widths.filter(label => labels.includes(label));
     return selected.length === 1 && admitsRequest(labels) ? widths.indexOf(selected[0]!) + 1 : undefined;

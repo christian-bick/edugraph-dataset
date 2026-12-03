@@ -2,8 +2,10 @@ import {Ability, Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
 import {generateWithLabels} from '../../../lib/utils.ts';
+import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
+import {standardDivisionProfileCount} from './domain.ts';
 import {StandardAlgorithmDivisionGenerator} from './generator.ts';
-import {spec} from './spec.ts';
+import {spec, StandardAlgorithmDivisionGeneratorSchema as schema} from './spec.ts';
 
 const mathematicalLabels = [
     Area.DivisionStandardAlgorithm, Scope.IntegerNumbers, Scope.Base10,
@@ -11,6 +13,12 @@ const mathematicalLabels = [
 ];
 
 describe('standard-algorithm-division capability resolution', () => {
+    it('advertises exactly the bands with standard-division witnesses', () => {
+        const feasible = canonicalRangeProfiles.filter(({range}) => range.max <= 100000 && [0, 5].includes(range.min)
+            && [1, 2, 3].some(width => [false, true].some(zero => standardDivisionProfileCount(width, zero, range) > 0)));
+        expect(schema.range[2]).toEqual(feasible.map(({labels}) => labels));
+    });
+
     it('owns the reviewed whole-number standard-division mathematics', () => {
         expect(spec.generalLabels).toEqual([...mathematicalLabels, Scope.TwoOperands]);
     });
