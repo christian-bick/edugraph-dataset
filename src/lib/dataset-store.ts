@@ -270,7 +270,16 @@ export function emptyDatasetSnapshot(datasetDir: string): DatasetSnapshot {
     return snapshotFrom(datasetDir, null, null, {});
 }
 
-function readCurrentGeneration(datasetDir: string): {
+/** Options for reading the live generation. */
+export interface DatasetSnapshotReadOptions {
+    /**
+     * Readers check that the execution log is present and complete. A writer replaces the log and
+     * never consumes it, so generation can opt out and republish a damaged one.
+     */
+    requireExecutionLog?: boolean;
+}
+
+function readCurrentGeneration(datasetDir: string, {requireExecutionLog = true}: DatasetSnapshotReadOptions = {}): {
     manifest: DatasetGenerationManifest;
     executionPath?: string;
 } | null {
@@ -310,14 +319,15 @@ function readCurrentGeneration(datasetDir: string): {
         throw new Error(`Dataset generation ${pointer.generation_id} has invalid execution log identity.`);
     }
     const stat = existsSync(executionPath) ? lstatSync(executionPath) : null;
-    if (!stat?.isFile() || stat.size !== execution.bytes) {
-        throw new Error(`Dataset generation ${pointer.generation_id} has a missing or incomplete execution log.`);
+    if (requireExecutionLog && (!stat?.isFile() || stat.size !== execution.bytes)) {
+        throw new Error(`Dataset generation ${pointer.generation_id} has a missing or incomplete execution log; `
+            + 'run generate:dataset for this spec to republish it.');
     }
     return {manifest: generation, executionPath};
 }
 
-export function readDatasetSnapshot(datasetDir: string): DatasetSnapshot {
-    const current = readCurrentGeneration(datasetDir)?.manifest;
+export function readDatasetSnapshot(datasetDir: string, options: DatasetSnapshotReadOptions = {}): DatasetSnapshot {
+    const current = readCurrentGeneration(datasetDir, options)?.manifest;
     return current ? snapshotFrom(datasetDir, current.generation_id, current.build_manifest, current.shards)
         : emptyDatasetSnapshot(datasetDir);
 }
@@ -463,7 +473,7 @@ export function beginDatasetStoreTransaction(
         mkdirSync(stagingDir, {recursive: true});
         previous = scope.fullDataset && !existsSync(resolve(datasetDir, 'current.json'))
             ? emptyDatasetSnapshot(datasetDir)
-            : readDatasetSnapshot(datasetDir);
+            : readDatasetSnapshot(datasetDir, {requireExecutionLog: false});
     } catch (error) {
         rmSync(stagingDir, {recursive: true, force: true});
         closeSync(lock);
@@ -552,30 +562,43 @@ export function beginDatasetStoreTransaction(
             const generationsDir = resolve(storeDir(datasetDir), 'generations');
             mkdirSync(generationsDir, {recursive: true});
             const generationDestination = generationPath(datasetDir, generationId, execution !== null);
-            if (!existsSync(generationDestination)) {
+            const manifestPath = execution ? resolve(generationDestination, 'manifest.json') : generationDestination;
+            const executionPath = resolve(generationDestination, 'execution.json');
+            const valid = (path: string, expected: ContentDigest) => {
+                if (!existsSync(path) || !lstatSync(path).isFile()) return false;
+                const actual = digestFile(path);
+                return actual.sha256 === expected.sha256 && actual.bytes === expected.bytes;
+            };
+            const damaged = existsSync(generationDestination)
+                && ((execution && !lstatSync(generationDestination).isDirectory())
+                    || !valid(manifestPath, generationDigest)
+                    || (execution !== null && !valid(executionPath, execution)));
+            if (damaged && execution === null) {
+                throw new Error(`Dataset generation ${generationId} failed immutable identity verification.`);
+            }
+            if (!existsSync(generationDestination) || damaged) {
                 const generationStage = `${generationDestination}.stage-${process.pid}-${randomUUID()}`;
+                // The id names these exact bytes, so a damaged bundle is rewritten rather than trusted.
+                const retired = `${generationDestination}.retired`;
                 try {
                     if (executionContent !== null) {
                         mkdirSync(generationStage);
                         writeFileSync(resolve(generationStage, 'manifest.json'), generationContent, 'utf-8');
                         writeFileSync(resolve(generationStage, 'execution.json'), executionContent, 'utf-8');
                     } else writeFileSync(generationStage, generationContent, 'utf-8');
-                    renameWithRetry(generationStage, generationDestination);
+                    if (damaged) {
+                        rmSync(retired, {recursive: true, force: true});
+                        renameWithRetry(generationDestination, retired);
+                    }
+                    try {
+                        renameWithRetry(generationStage, generationDestination);
+                    } catch (error) {
+                        if (damaged && !existsSync(generationDestination)) renameWithRetry(retired, generationDestination);
+                        throw error;
+                    }
+                    if (damaged) rmSync(retired, {recursive: true, force: true});
                 } finally {
                     rmSync(generationStage, {force: true, recursive: execution !== null});
-                }
-            } else {
-                const manifestPath = execution ? resolve(generationDestination, 'manifest.json') : generationDestination;
-                const executionPath = resolve(generationDestination, 'execution.json');
-                const valid = (path: string, expected: ContentDigest) => {
-                    if (!existsSync(path) || !lstatSync(path).isFile()) return false;
-                    const actual = digestFile(path);
-                    return actual.sha256 === expected.sha256 && actual.bytes === expected.bytes;
-                };
-                if ((execution && !lstatSync(generationDestination).isDirectory())
-                    || !valid(manifestPath, generationDigest)
-                    || (execution && !valid(executionPath, execution))) {
-                    throw new Error(`Dataset generation ${generationId} failed immutable identity verification.`);
                 }
             }
             const pointer: DatasetPointer = {

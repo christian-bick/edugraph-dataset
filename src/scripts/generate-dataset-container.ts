@@ -40,7 +40,8 @@ async function main(): Promise<void> {
         && !generationArgs.includes('--rebuild-graph')
         && !generationArgs.includes('--reset-graph')) {
         const outDir = datasetOutDir(projectRoot, datasetDirForSpec(specName));
-        const manifest = readDatasetManifest(outDir);
+        // Generation republishes the execution log, so it does not need the previous one intact.
+        const manifest = readDatasetManifest(outDir, {requireExecutionLog: false});
         const scoped = Boolean(getCliOption(generationArgs, 'generator') || getCliOption(generationArgs, 'view'));
         const trainingOnly = generationArgs.includes('--training-only');
         const affectedOnly = generationArgs.includes('--affected');

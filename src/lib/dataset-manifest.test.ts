@@ -1144,6 +1144,17 @@ describe('buildDatasetManifest', () => {
             expect(stored.entries['demo#demo-view']).not.toHaveProperty('input_hash');
             expect(stored.entries['demo#demo-view']).not.toHaveProperty('content_hash');
             expect(readDatasetExecutionPlan(datasetDir)).toEqual(executionPlan);
+
+            const logPath = resolve(projectRoot, 'out', '.dataset-store', 'dataset-ccss', 'generations',
+                readDatasetSnapshot(datasetDir).generationId!, 'execution.json');
+            const log = readFileSync(logPath);
+            rmSync(logPath);
+            expect(() => readDatasetSnapshot(datasetDir)).toThrow('missing or incomplete execution log');
+            for (const replacesCompleteDataset of [true, false]) {
+                expect(resolveDatasetGenerationBaseline(datasetDir, replacesCompleteDataset).previousManifest)
+                    .toEqual(stored);
+            }
+            writeFileSync(logPath, log);
             expect(result.entries['demo#demo-view'].sample_counts).toEqual({train: 1, val: 0});
             expect(result.entries['demo#demo-view'].execution_nodes).toEqual(expect.arrayContaining([
                 'pair:demo#demo-view',

@@ -50,7 +50,8 @@ import {
 import {
     emptyDatasetSnapshot,
     readDatasetSnapshot,
-    type DatasetSnapshot
+    type DatasetSnapshot,
+    type DatasetSnapshotReadOptions
 } from './dataset-store.ts';
 import {
     OntologySemanticIndex,
@@ -930,8 +931,8 @@ export function buildDatasetManifest(options: {
     };
 }
 
-export function readDatasetManifest(datasetDir: string): DatasetManifest | null {
-    return (readDatasetSnapshot(datasetDir).buildManifest as DatasetManifest | null) ?? null;
+export function readDatasetManifest(datasetDir: string, options?: DatasetSnapshotReadOptions): DatasetManifest | null {
+    return (readDatasetSnapshot(datasetDir, options).buildManifest as DatasetManifest | null) ?? null;
 }
 
 /** A manifest upgrade establishes a fresh baseline for both splits and every pair. */
@@ -958,13 +959,14 @@ export function resolveDatasetGenerationBaseline(
 } {
     const replacesPointerlessDataset = replacesCompleteDataset
         && !existsSync(resolve(datasetDir, 'current.json'));
+    if (replacesPointerlessDataset) {
+        return {previousManifest: null, datasetSnapshot: emptyDatasetSnapshot(datasetDir)};
+    }
+    // Generation republishes the execution log, so a damaged previous log must not block it.
+    const datasetSnapshot = readDatasetSnapshot(datasetDir, {requireExecutionLog: false});
     return {
-        previousManifest: replacesPointerlessDataset
-            ? null
-            : readDatasetManifest(datasetDir),
-        datasetSnapshot: replacesPointerlessDataset
-            ? emptyDatasetSnapshot(datasetDir)
-            : undefined
+        previousManifest: (datasetSnapshot.buildManifest as DatasetManifest | null) ?? null,
+        datasetSnapshot
     };
 }
 
