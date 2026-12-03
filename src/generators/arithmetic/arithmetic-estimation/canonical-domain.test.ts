@@ -1,3 +1,5 @@
+import {readdirSync, readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {canonicalEstimationCases, canonicalEstimationDomain, estimationConstructionContexts,
@@ -6,9 +8,22 @@ import {constructionContexts, expectedProofCoverage, operations} from './canonic
 import {estimationRelation} from './numeric-domain.ts';
 
 const sourceContexts = operations.flatMap(constructionContexts);
+const moduleDirectory = fileURLToPath(new URL('.', import.meta.url));
+const proofFile = (operation: string) => `canonical-domain.${operation}.test.ts`;
+const proofRegistrations = (source: string) =>
+    [...source.matchAll(/registerCanonicalOperationProof\(\s*'([a-z]+)'\s*\)/g)].map(match => match[1]);
 
 describe.sequential('canonical estimation construction-context union', () => {
-    it('retains the complete84-context/47-cell proof and all pair/proposal paths across the four operations', () => {
+    // The proof runs in one file per operation; this inventory guards that each file still exists and runs its own operation.
+    it('keeps exactly one proof file registering each operation', () => {
+        const files = readdirSync(moduleDirectory).filter(file => /^canonical-domain\.[a-z]+\.test\.ts$/.test(file)).sort();
+        expect(files).toEqual(operations.map(proofFile).sort());
+        for (const operation of operations) {
+            expect(proofRegistrations(readFileSync(`${moduleDirectory}/${proofFile(operation)}`, 'utf8'))).toEqual([operation]);
+        }
+    });
+
+    it('retains the complete 84-context/47-cell proof and all pair/proposal paths across the four operations', () => {
         expect(sourceContexts).toHaveLength(84);
         expect(Object.keys(expectedProofCoverage).sort()).toEqual([...operations].sort());
         const total = Object.values(expectedProofCoverage).reduce((sum, value) => ({
