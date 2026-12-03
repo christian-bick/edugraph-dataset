@@ -138,7 +138,15 @@ export function planDevelopmentValidation(
         if (file === 'src/scripts/check-labels.ts' || file === 'src/scripts/label-check.ts') addCheck('labels', file);
         if (file === 'src/scripts/validate-implementation-contracts.ts') addCheck('implementation-contracts', file);
         if (file === 'src/scripts/validate-standards-spec.ts') addAllSpecs(file);
-
+        // The lean configuration is shared by the affected CLI gates, but not tsc or Vitest.
+        if (file === 'vite.node.config.js') {
+            addCheck('generator-view-specs', file);
+            addCheck('labels', file);
+            addCheck('docs', file);
+            addAllSpecs(file);
+        }
+        // The browser/test configuration controls execution across every test file.
+        if (file === 'vite.config.js') addCheck('related-tests', file);
     }
 
     const checkList = DEVELOPMENT_CHECKS.filter(check => checks.has(check));

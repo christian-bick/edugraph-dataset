@@ -92,13 +92,15 @@ function runCheck(check: DevelopmentCheck, sourceFiles: string[], generatorCover
         case 'types':
             return runNode('node_modules/typescript/bin/tsc', ['--noEmit']);
         case 'related-tests': {
+            // Configuration changes affect every test; they are not source-graph dependencies.
+            const allTests = sourceFiles.includes('vite.config.js');
             const existingSources = sourceFiles.filter(file => file.startsWith('src/') && existsSync(resolve(PROJECT_ROOT, file)));
-            return existingSources.length === 0 || runNode('node_modules/vitest/vitest.mjs', [
-                'related', '--run', '--pool=threads',
+            return (!allTests && existingSources.length === 0) || runNode('node_modules/vitest/vitest.mjs', [
+                ...(allTests ? ['run'] : ['related', '--run']), '--pool=threads',
                 ...(generatorCoverageFiles.length > 0
                     ? ['--coverage', '--coverage.reporter=json-summary']
                     : []),
-                ...existingSources.map(file => resolve(PROJECT_ROOT, file))
+                ...(allTests ? [] : existingSources.map(file => resolve(PROJECT_ROOT, file)))
             ]);
         }
         case 'generator-view-specs':
