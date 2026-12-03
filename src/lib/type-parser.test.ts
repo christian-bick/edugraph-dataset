@@ -6,10 +6,13 @@ import {fileURLToPath} from 'node:url';
 import {
     clearTypeParserCaches,
     getGeneratorProblemType,
+    getProblemTypeMembershipHash,
     getProblemTypeMembershipHashFromPath,
     getViewToProblemTypeMap,
     isProblemTypeCompatible,
-    parseGeneratorProblemType
+    matchedProblemTypesSource,
+    parseGeneratorProblemType,
+    PROBLEM_TYPES_PATH
 } from './type-parser.ts';
 import {createWorkCounters} from './work-counters.ts';
 
@@ -82,6 +85,19 @@ describe('type-parser', () => {
         expect(counters.get('type.generator_discoveries')).toBe(1);
         expect(counters.get('type.generator_file_reads')).toBeGreaterThan(1);
         expect(counters.get('type.compatibility_checks')).toBe(1);
+    });
+
+    it('exposes the problem-type bytes matching parsed until the caches clear', () => {
+        const path = fileURLToPath(new URL(`../../${PROBLEM_TYPES_PATH}`, import.meta.url));
+        clearTypeParserCaches();
+        expect(matchedProblemTypesSource(path)).toBeUndefined();
+        getViewToProblemTypeMap();
+        const bytes = matchedProblemTypesSource(path);
+        expect(bytes).toBeInstanceOf(Buffer);
+        expect(getProblemTypeMembershipHash(bytes!.toString('utf8'))).toBe(getProblemTypeMembershipHashFromPath(path));
+        expect(matchedProblemTypesSource(resolve(path, '..', 'other.ts'))).toBeUndefined();
+        clearTypeParserCaches();
+        expect(matchedProblemTypesSource(path)).toBeUndefined();
     });
 
     it('hashes fresh semantic membership independently of comments, declaration order, and payload structure', async () => {

@@ -11,7 +11,7 @@ import type {DependencyGraphSnapshot} from './dependency-planner.ts';
 import {resolveOntologyProvenance} from './coverage-identity.ts';
 import {isAssetLibraryPath} from './asset-library.ts';
 import {isRuntimeInertTypeSource, ModelSourceIndex} from './model-source-index.ts';
-import {getProblemTypeMembershipHashFromPath, PROBLEM_TYPES_PATH} from './type-parser.ts';
+import {getProblemTypeMembershipHash, matchedProblemTypesSource, PROBLEM_TYPES_PATH} from './type-parser.ts';
 import {
     captureGitInputObservation,
     inspectGitInputObservation
@@ -68,10 +68,14 @@ function runtimeSourceIdentity(path: string): string | null {
     return isRuntimeInertTypeSource(bytes.toString('utf8'), path) ? RUNTIME_INERT_SOURCE : digestContent(bytes).sha256;
 }
 
-function problemTypesIdentity(path: string, trackBytes: boolean): string {
+/** Identity of `problems.ts` from given bytes (`null` when missing); reads the file when omitted. */
+function problemTypesIdentity(path: string, trackBytes: boolean,
+    bytes: Buffer | null = existsSync(path) ? readFileSync(path) : null): string {
+    const source = bytes?.toString('utf8');
     return digestIdentity({
-        membership: getProblemTypeMembershipHashFromPath(path),
-        runtime: trackBytes && existsSync(path) ? digestFile(path).sha256 : runtimeSourceIdentity(path)
+        membership: source === undefined ? null : getProblemTypeMembershipHash(source),
+        runtime: !bytes || source === undefined ? null
+            : !trackBytes && isRuntimeInertTypeSource(source, path) ? RUNTIME_INERT_SOURCE : digestContent(bytes).sha256
     });
 }
 
@@ -215,6 +219,11 @@ export function captureDevelopmentInputObservation(options: {
     rendererEnvironment: string;
     entryFilesByNode?: Readonly<Record<string, string>>;
     runtimeInertSourcePaths?: readonly string[];
+    /**
+     * The `problems.ts` bytes that matching used (`null`: missing). Defaults to the bytes this
+     * process parsed for matching, so an edit during the run reaches the next observation.
+     */
+    problemTypesSource?: Buffer | null;
 }): DevelopmentInputObservation | null {
     try {
         const inputs = observedInputs(options);
@@ -226,8 +235,12 @@ export function captureDevelopmentInputObservation(options: {
             }
         }
         const trackProblemTypeSourceBytes = PROBLEM_TYPES_PATH in inputs.files;
-        inputs.files[PROBLEM_TYPES_PATH] = problemTypesIdentity(resolve(options.projectRoot, PROBLEM_TYPES_PATH),
-            trackProblemTypeSourceBytes);
+        const problemTypesPath = resolve(options.projectRoot, PROBLEM_TYPES_PATH);
+        const matchedSource = options.problemTypesSource !== undefined
+            ? options.problemTypesSource : matchedProblemTypesSource(problemTypesPath);
+        inputs.files[PROBLEM_TYPES_PATH] = matchedSource === undefined
+            ? problemTypesIdentity(problemTypesPath, trackProblemTypeSourceBytes)
+            : problemTypesIdentity(problemTypesPath, trackProblemTypeSourceBytes, matchedSource);
         const workspace = captureGitInputObservation(options.projectRoot, inputs.files);
         if (!workspace) return null;
         return {

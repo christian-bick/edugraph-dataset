@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import {appendFileSync, mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
+import {appendFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
 import {afterEach, describe, expect, it} from 'vitest';
@@ -175,6 +175,25 @@ describe('development input observation', () => {
             'interface A {}\ninterface B {}\ntype Payload = A | B;\ninterface ViewTypeMap { "demo-view": Payload }\n');
         expect(inspect()).toMatchObject({clean: false, changed_files: [PROBLEM_TYPES_PATH], candidate_nodes: []});
         expect(() => assertDevelopmentGraphReusable(inspect())).not.toThrow();
+    });
+
+    it('records the problems.ts bytes that matching used, not a later read', () => {
+        const {projectRoot, graph} = fixture();
+        const path = resolve(projectRoot, PROBLEM_TYPES_PATH);
+        const matched = readFileSync(path);
+        // An edit lands after matching parsed the file but before the run records its observation.
+        writeFileSync(path, 'interface A {}\ninterface B {}\ntype Payload = A | B;\ninterface ViewTypeMap { "demo-view": Payload }\n');
+        const capture = (problemTypesSource: Buffer | null) => captureDevelopmentInputObservation({
+            projectRoot, specName: 'ccss', graph, sourceIndex: new SourceContentIndex(projectRoot),
+            rendererEnvironment: 'canonical', problemTypesSource
+        });
+        const {machinery} = captureBaseline(projectRoot, graph);
+
+        expect(inspectWith(projectRoot, capture(matched), machinery))
+            .toMatchObject({clean: false, changed_files: [PROBLEM_TYPES_PATH]});
+        expect(inspectWith(projectRoot, capture(readFileSync(path)), machinery)).toMatchObject({clean: true});
+        expect(inspectWith(projectRoot, capture(null), machinery))
+            .toMatchObject({clean: false, changed_files: [PROBLEM_TYPES_PATH]});
     });
 
     it('notices when an excluded model dependency gains runtime code', () => {
