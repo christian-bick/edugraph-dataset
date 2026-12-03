@@ -213,6 +213,23 @@ re-run and often a wrong diagnosis.
 - **Effort:** S. **Confidence:** medium; the failures were observed, the root cause of the
   `EPERM` was not isolated.
 
+**Documentation cleanup follow-up, implemented 2026-12-03:** a child holding a fixture as
+its working directory reproduced the same Windows `EPERM`: synchronous removal failed
+immediately despite the configured retries, while awaited removal succeeded after release.
+[Node 24.19.0's synchronous implementation](https://github.com/nodejs/node/blob/v24.19.0/src/node_file.cc#L1566-L1627)
+omits permission-denied errors from its retry set and truncates these Windows retry delays
+to zero. Fixture teardown now awaits `fs.promises.rm` with the same bounded retries and
+path-containment check. A Windows test holds a real directory lock until teardown yields.
+Fixtures remain under the repository's ignored `temp/`, following `AGENTS.md`.
+
+The documentation command also used `process.exit(1)`, bypassing vite-node's server shutdown.
+It now sets the exit code and returns; all three command scenarios assert that Vite's close
+hook runs, while preserving exit codes and diagnostics. Both failure scenarios failed that
+new assertion before the fix. This establishes a lifecycle bug, but does not identify the
+owner of every historical Windows lock. Final verification passed all 10,595 isolated tests
+with generator coverage and all 9,404 unit tests in 59.9 s. The separate coverage-observation
+timeout remains unchanged.
+
 ### T7 · The ontology package costs 180 ms per fresh module graph
 
 Importing the main entry of `edugraph-ts` takes about 180 ms on an idle machine, against 6 ms

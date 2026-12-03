@@ -1,5 +1,7 @@
-import {copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
-import {spawnSync} from 'node:child_process';
+import {copyFileSync, existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync} from 'node:fs';
+import {rm} from 'node:fs/promises';
+import {spawn, spawnSync} from 'node:child_process';
+import {once} from 'node:events';
 import {dirname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {afterEach, describe, expect, it} from 'vitest';
@@ -22,15 +24,42 @@ function write(root: string, path: string, content: string): void {
     writeFileSync(destination, content);
 }
 
-afterEach(() => {
-    for (const root of fixtures.splice(0)) {
-        if (!resolve(root).startsWith(`${fixtureRoot}${sep}`)) throw new Error('Unexpected fixture cleanup path');
-        // Allow bounded retries for transient Windows fixture file locks.
-        rmSync(root, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});
-    }
+async function removeFixture(root: string): Promise<void> {
+    if (!resolve(root).startsWith(`${fixtureRoot}${sep}`)) throw new Error('Unexpected fixture cleanup path');
+    // Node 24.19's synchronous removal mishandles Windows permission-denied retries.
+    await rm(root, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});
+}
+
+afterEach(async () => {
+    for (const root of fixtures.splice(0)) await removeFixture(root);
 });
 
 describe('documentation discovery', () => {
+    it.skipIf(process.platform !== 'win32')('removes a fixture after a child releases its Windows directory lock', async () => {
+        const root = fixture();
+        write(root, 'sentinel.txt', 'temporary fixture');
+        const child = spawn(process.execPath, ['-e', `
+            process.on('message', () => process.exit(0));
+            process.send('ready');
+            setTimeout(() => process.exit(2), 5000).unref();
+        `], {cwd: root, windowsHide: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc']});
+        const closed = new Promise<void>(resolve => child.once('close', () => resolve()));
+        let release: ReturnType<typeof setTimeout> | undefined;
+        try {
+            expect((await once(child, 'message'))[0]).toBe('ready');
+            // Cleanup must yield while the child still holds the directory.
+            release = setTimeout(() => child.send('release', () => {}), 300);
+            await removeFixture(root);
+            expect(existsSync(root)).toBe(false);
+            await closed;
+            expect(child.exitCode).toBe(0);
+        } finally {
+            clearTimeout(release);
+            child.kill();
+            await closed;
+        }
+    }, 10_000);
+
     it('tolerates missing documentation roots and consumers', () => {
         expect(collectDocumentation(fixture())).toEqual(new Map());
     });
@@ -74,10 +103,16 @@ function runCheckDocs(root: string) {
         copyFileSync(resolve(projectRoot, path), resolve(root, path));
     }
     write(root, 'package.json', JSON.stringify({type: 'module'}));
-    write(root, 'vite.config.js', 'export default {};');
-    return spawnSync(process.execPath, [
+    write(root, 'vite.config.js', `
+        import {writeFileSync} from 'node:fs';
+        export default {plugins: [{name: 'observe-server-shutdown', closeBundle() {
+            writeFileSync('.vite-closed', 'closed');
+        }}]};
+    `);
+    const result = spawnSync(process.execPath, [
         resolve(projectRoot, 'node_modules/vite-node/dist/cli.mjs'), 'src/scripts/validate-docs.ts'
     ], {cwd: root, encoding: 'utf8', timeout: 30_000});
+    return {...result, closed: existsSync(resolve(root, '.vite-closed'))};
 }
 
 function commandFixture(): string {
@@ -98,6 +133,7 @@ describe('public check:docs command', () => {
         expect(result.status, result.stdout + result.stderr).toBe(0);
         expect(result.stdout).toContain('Files Scanned:     6');
         expect(result.stdout).toContain('Documentation references valid');
+        expect(result.closed).toBe(true);
     }, 35_000);
 
     it('fails through the command for a broken deeply nested plan link', () => {
@@ -108,6 +144,7 @@ describe('public check:docs command', () => {
         expect(result.status, result.stdout + result.stderr).toBe(1);
         expect(result.stderr).toContain('docs/plan/nested/migration.md: link target "missing.md" does not exist');
         expect(result.stderr).not.toContain('has no "## Audit"');
+        expect(result.closed).toBe(true);
     }, 35_000);
 
     it('fails through the command for undefined rules and broken cross-file anchors in skill references', () => {
@@ -119,5 +156,6 @@ describe('public check:docs command', () => {
         expect(result.status, result.stdout + result.stderr).toBe(1);
         expect(result.stderr).toContain('references/guide.md: cites rule SPEC-999');
         expect(result.stderr).toContain('unknown anchor "#missing" in docs/plan/nested/migration.md');
+        expect(result.closed).toBe(true);
     }, 35_000);
 });

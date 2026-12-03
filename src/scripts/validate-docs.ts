@@ -45,7 +45,9 @@ async function main(): Promise<void> {
             console.error(`❌ ${error}`);
         }
         console.error(`\n❌ Documentation validation failed with ${result.errors.length} error(s).`);
-        process.exit(1);
+        // Let vite-node close its server before the process exits.
+        process.exitCode = 1;
+        return;
     }
 
     console.log(`\n✅ Documentation references valid! No errors detected.`);
