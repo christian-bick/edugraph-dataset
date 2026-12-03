@@ -27,7 +27,8 @@ import {
     viewCapabilityInputHash,
     viewCapabilityNodeId
 } from '../lib/matching.ts';
-import {createWorkCounters} from '../lib/work-counters.ts';
+import {createWorkCounters, type WorkCounters} from '../lib/work-counters.ts';
+import {initializeRenderWork, measureRenderNavigation, measureRenderSample, recordRenderResource} from '../lib/render-work.ts';
 import { normalizeAndValidateSpec } from '../lib/spec-validator.ts';
 import {GENERATION_CLI_OPTIONS, getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { datasetDirForSpec, datasetOutDir } from '../lib/dataset-paths.ts';
@@ -123,7 +124,8 @@ async function preflightViews(
     browser: Browser,
     views: ViewCatalogEntry[],
     baseUrl: string,
-    concurrency: number
+    concurrency: number,
+    counters: WorkCounters
 ): Promise<void> {
     if (views.length === 0) return;
     console.log(`Preflighting ${views.length} renderer view(s) at ${baseUrl}...`);
@@ -135,19 +137,23 @@ async function preflightViews(
 
     const worker = async () => {
         const context = await browser.newContext(RENDER_CONTEXT_OPTIONS);
+        recordRenderResource(counters, 'preflight', 'contexts');
         try {
             while (!failed) {
                 const view = queue[queueIndex++];
                 if (!view) break;
                 const page = await context.newPage();
+                recordRenderResource(counters, 'preflight', 'pages');
                 const diagnostics = attachPageDiagnostics(page, baseUrl);
                 const url = renderViewUrl(baseUrl, view.module.relativePath);
                 try {
-                    const response = await page.goto(url, { waitUntil: 'networkidle' });
-                    if (!response || !response.ok()) {
-                        throw new Error(`HTTP ${response?.status() ?? 'no response'}`);
-                    }
-                    await page.waitForFunction(() => typeof window.renderView === 'function');
+                    await measureRenderNavigation(counters, 'preflight', async () => {
+                        const response = await page.goto(url, { waitUntil: 'networkidle' });
+                        if (!response || !response.ok()) {
+                            throw new Error(`HTTP ${response?.status() ?? 'no response'}`);
+                        }
+                        await page.waitForFunction(() => typeof window.renderView === 'function');
+                    });
                     if (diagnostics.pageErrors.length > 0 || diagnostics.failedRequests.length > 0) {
                         throw new Error(formatDiagnostics(diagnostics));
                     }
@@ -184,7 +190,8 @@ async function renderSamples(
     moduleName: string,
     samples: RenderSample[],
     concurrency: number,
-    viewPathMap: Record<string, string>
+    viewPathMap: Record<string, string>,
+    counters: WorkCounters
 ): Promise<RenderBatchResult> {
     if (samples.length === 0) return { renderedImages: 0, failures: [] };
 
@@ -209,7 +216,9 @@ async function renderSamples(
 
     const processQueue = async () => {
         const context = await browser.newContext(RENDER_CONTEXT_OPTIONS);
+        recordRenderResource(counters, 'render', 'contexts');
         let page = await context.newPage();
+        recordRenderResource(counters, 'render', 'pages');
         let diagnostics = attachPageDiagnostics(page, baseUrl);
         let currentViewUrl = '';
 
@@ -217,6 +226,7 @@ async function renderSamples(
             while (true) {
                 const sample = taskQueue[taskIndex++];
                 if (!sample) break;
+                counters.add('render.samples_attempted');
                 resetDiagnostics(diagnostics);
 
                 try {
@@ -225,46 +235,50 @@ async function renderSamples(
                     const url = renderViewUrl(baseUrl, viewPath);
 
                     if (currentViewUrl !== url) {
-                        const response = await page.goto(url, { waitUntil: 'networkidle' });
-                        if (!response || !response.ok()) {
-                            throw new Error(`View returned HTTP ${response?.status() ?? 'no response'}: ${url}`);
-                        }
-                        await page.waitForFunction(() => typeof window.renderView === 'function');
-                        // CSS transitions/animations make pixels depend on screenshot
-                        // timing and on the previous render of the reused page —
-                        // disable them so every render settles instantly.
-                        await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
+                        await measureRenderNavigation(counters, 'render', async () => {
+                            const response = await page.goto(url, { waitUntil: 'networkidle' });
+                            if (!response || !response.ok()) {
+                                throw new Error(`View returned HTTP ${response?.status() ?? 'no response'}: ${url}`);
+                            }
+                            await page.waitForFunction(() => typeof window.renderView === 'function');
+                            // CSS transitions/animations make pixels depend on screenshot
+                            // timing and on the previous render of the reused page —
+                            // disable them so every render settles instantly.
+                            await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
+                        });
                         currentViewUrl = url;
                     }
 
-                    const payload = buildRenderPayload({
-                        problem: sample.problem,
-                        viewId: identity.viewId,
-                        targetLabels: sample.targetLabels,
-                        mode: identity.mode,
-                        seed: sample.seed,
-                        preparedView: sample.preparedView
+                    await measureRenderSample(counters, async () => {
+                        const payload = buildRenderPayload({
+                            problem: sample.problem,
+                            viewId: identity.viewId,
+                            targetLabels: sample.targetLabels,
+                            mode: identity.mode,
+                            seed: sample.seed,
+                            preparedView: sample.preparedView
+                        });
+
+                        await page.evaluate((p) => window.renderView!(p), payload);
+                        // Wait for fonts and images to be fully loaded so pixel output
+                        // does not depend on cache warmth of the reused page.
+                        await page.waitForFunction(() =>
+                            document.fonts.status === 'loaded'
+                            && Array.from(document.images).every(img => img.complete && img.naturalWidth > 0)
+                        );
+                        await page.waitForTimeout(60);
+                        if (diagnostics.pageErrors.length > 0) {
+                            throw new Error(formatDiagnostics(diagnostics));
+                        }
+                        const viewErrorLocator = page.locator('[data-view-error="true"]');
+                        const viewError = await viewErrorLocator.count() > 0
+                            ? await viewErrorLocator.first().textContent()
+                            : null;
+                        if (viewError) throw new Error(viewError.trim());
+
+                        const outPath = resolve(splitOutputDir, sample.fileName);
+                        await captureViewScreenshot(page, outPath);
                     });
-
-                    await page.evaluate((p) => window.renderView!(p), payload);
-                    // Wait for fonts and images to be fully loaded so pixel output
-                    // does not depend on cache warmth of the reused page.
-                    await page.waitForFunction(() =>
-                        document.fonts.status === 'loaded'
-                        && Array.from(document.images).every(img => img.complete && img.naturalWidth > 0)
-                    );
-                    await page.waitForTimeout(60);
-                    if (diagnostics.pageErrors.length > 0) {
-                        throw new Error(formatDiagnostics(diagnostics));
-                    }
-                    const viewErrorLocator = page.locator('[data-view-error="true"]');
-                    const viewError = await viewErrorLocator.count() > 0
-                        ? await viewErrorLocator.first().textContent()
-                        : null;
-                    if (viewError) throw new Error(viewError.trim());
-
-                    const outPath = resolve(splitOutputDir, sample.fileName);
-                    await captureViewScreenshot(page, outPath);
 
                     metadata.push({
                         file_name: sample.fileName,
@@ -293,7 +307,9 @@ async function renderSamples(
                     });
 
                     completedTasks++;
+                    counters.add('render.samples_rendered');
                 } catch (error) {
+                    counters.add('render.samples_failed');
                     const message = error instanceof Error ? error.message : String(error);
                     const detail = message.startsWith('Invalid problem data:')
                         ? ''
@@ -308,6 +324,7 @@ async function renderSamples(
                     // contaminate the next render assigned to this worker.
                     await page.close().catch(() => undefined);
                     page = await context.newPage();
+                    recordRenderResource(counters, 'render', 'pages');
                     diagnostics = attachPageDiagnostics(page, baseUrl);
                     currentViewUrl = '';
                 } finally {
@@ -356,7 +373,8 @@ async function runModulePipeline(
     viewCatalog: ViewCatalogEntry[],
     tuples: readonly MatchTuple[],
     trainingOnly: boolean,
-    concurrency: number
+    concurrency: number,
+    counters: WorkCounters
 ): Promise<RenderBatchResult> {
     const moduleName = genEntry.generatorId;
     console.log(`\n--- Starting Pipeline for Module: ${moduleName} (${genEntry.module.relativePath}) ---`);
@@ -413,7 +431,8 @@ async function runModulePipeline(
         moduleName,
         trainSamples,
         concurrency,
-        viewPathMap
+        viewPathMap,
+        counters
     );
     let valResult: RenderBatchResult = { renderedImages: 0, failures: [] };
     if (valSamples.length > 0) {
@@ -426,7 +445,8 @@ async function runModulePipeline(
             moduleName,
             valSamples,
             concurrency,
-            viewPathMap
+            viewPathMap,
+            counters
         );
     }
     return {
@@ -890,16 +910,19 @@ async function main() {
         else tuplesByGenerator.set(tuple.generatorId, [tuple]);
     }
 
-    const browser = await chromium.launch({ headless: true });
-    const startTime = performance.now();
+    initializeRenderWork(counters);
+    let browser: Browser | undefined;
     let transaction: ReturnType<typeof beginDatasetStoreTransaction> | undefined;
 
     try {
+        browser = await chromium.launch({ headless: true });
+        const startTime = performance.now();
         await preflightViews(
             browser,
             viewsToPreflight,
             BASE_URL,
-            Math.min(DEFAULT_PREFLIGHT_CONCURRENCY, concurrency)
+            Math.min(DEFAULT_PREFLIGHT_CONCURRENCY, concurrency),
+            counters
         );
 
         transaction = beginDatasetStoreTransaction(outDir, generationScope);
@@ -916,7 +939,8 @@ async function main() {
                 viewCatalog,
                 tuplesByGenerator.get(genEntry.generatorId) ?? [],
                 trainingOnly,
-                concurrency
+                concurrency,
+                counters
             );
             totalImages += result.renderedImages;
             renderFailures.push(...result.failures);
@@ -984,12 +1008,12 @@ async function main() {
 
         const duration = ((performance.now() - startTime) / 1000).toFixed(2);
         console.log(`\nDONE! Generated ${totalImages} images in ${duration}s.`);
-        console.log(`[Work counters] ${JSON.stringify(counters.snapshot())}`);
     } catch (error) {
         transaction?.rollback();
         throw error;
     } finally {
-        await browser.close();
+        console.log(`[Work counters] ${JSON.stringify(counters.snapshot())}`);
+        await browser?.close();
     }
 }
 
