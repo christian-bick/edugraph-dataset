@@ -18,9 +18,23 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 import {
     beginDatasetStoreTransaction,
+    readDatasetExecutionPlan,
     readDatasetSnapshot,
-    verifyDatasetSnapshotIntegrity
+    verifyDatasetSnapshotIntegrity,
+    type DatasetExecutionPlan
 } from './dataset-store.ts';
+
+const executionPlan: DatasetExecutionPlan = {
+    clean: false,
+    changed_roots: ['view:demo'],
+    removed_nodes: [],
+    affected_nodes: ['view:demo'],
+    rebuild_nodes: ['view:demo'],
+    reuse_nodes: [],
+    schedule: ['view:demo'],
+    causes: {'view:demo': {root: 'view:demo'}},
+    work: {current_nodes: 1, previous_nodes: 1, indexed_edges: 0, closure_edge_visits: 0, schedule_edge_visits: 0}
+};
 
 function writeSelected(
     stagingDir: string,
@@ -115,22 +129,39 @@ describe('dataset store', () => {
                 generatorIds: ['one']
             }, 'first');
             writeSelected(first.stagingDir, 'one', 'view-a', 'sample-a', 'image-a');
-            first.commit({graph: 'before'});
+            first.commit({graph: 'before', last_execution: executionPlan});
             const original = readDatasetSnapshot(datasetDir);
             const originalShard = Object.values(original.shardReferences)[0].key;
+            expect(readDatasetExecutionPlan(datasetDir)).toEqual(executionPlan);
 
             const graphOnly = beginDatasetStoreTransaction(datasetDir, {
                 fullDataset: false,
                 pairKeys: [],
                 generatorIds: []
             }, 'graph-only');
-            graphOnly.commit({graph: 'after'});
+            graphOnly.commit({graph: 'after'}, executionPlan);
 
             const published = readDatasetSnapshot(datasetDir);
             expect(published.buildManifest).toEqual({graph: 'after'});
             expect(Object.values(published.shardReferences)[0].key).toBe(originalShard);
             expect(published.rows('train').map(row => row.sample_key)).toEqual(['sample-a']);
             expect(graphOnly.stats()).toMatchObject({shards_written: 0, shards_reused: 1});
+            const generations = resolve(root, 'out', '.dataset-store', 'dataset-test', 'generations');
+            const bundle = resolve(generations, published.generationId!);
+            expect(existsSync(resolve(generations, `${original.generationId}.json`))).toBe(true);
+            expect(readdirSync(bundle).sort()).toEqual(['execution.json', 'manifest.json']);
+            const manifest = readFileSync(resolve(bundle, 'manifest.json'), 'utf8');
+            expect(manifest.trim().split('\n')).toHaveLength(1);
+            expect(JSON.parse(manifest).execution).toMatchObject({sha256: expect.stringMatching(/^[a-f\d]{64}$/)});
+            expect(readDatasetExecutionPlan(datasetDir)).toEqual(executionPlan);
+
+            const logPath = resolve(bundle, 'execution.json');
+            const log = readFileSync(logPath, 'utf8');
+            writeFileSync(logPath, log.replace('view:demo', 'view:swap'));
+            expect(readDatasetSnapshot(datasetDir).buildManifest).toEqual({graph: 'after'});
+            expect(() => readDatasetExecutionPlan(datasetDir)).toThrow('failed execution log integrity verification');
+            rmSync(logPath);
+            expect(() => readDatasetSnapshot(datasetDir)).toThrow('missing or incomplete execution log');
         } finally {
             rmSync(root, {recursive: true, force: true});
         }
@@ -165,7 +196,7 @@ describe('dataset store', () => {
         }
     });
 
-    it('reuses the exact immutable generation for identical content and manifests', () => {
+    it('reuses an identical immutable bundle and rejects same-size log corruption', () => {
         const root = mkdtempSync(resolve(tmpdir(), 'edugraph-store-idempotent-'));
         const datasetDir = resolve(root, 'out', 'dataset-test');
         try {
@@ -174,12 +205,20 @@ describe('dataset store', () => {
                     fullDataset: true,
                     generatorIds: ['one']
                 }, id);
-                writeSelected(transaction.stagingDir, 'one', 'view-a', 'sample-a', 'image-a');
-                transaction.commit({version: 1});
-                return readDatasetSnapshot(datasetDir).generationId;
+                try {
+                    writeSelected(transaction.stagingDir, 'one', 'view-a', 'sample-a', 'image-a');
+                    transaction.commit({version: 1}, executionPlan);
+                    return readDatasetSnapshot(datasetDir).generationId;
+                } finally {
+                    transaction.rollback();
+                }
             };
 
-            expect(publish('second')).toBe(publish('first'));
+            const first = publish('first');
+            expect(publish('second')).toBe(first);
+            const path = resolve(root, 'out', '.dataset-store', 'dataset-test', 'generations', first!, 'execution.json');
+            writeFileSync(path, readFileSync(path, 'utf8').replace('view:demo', 'view:swap'));
+            expect(() => publish('corrupt')).toThrow('failed immutable identity verification');
         } finally {
             rmSync(root, {recursive: true, force: true});
         }
@@ -306,6 +345,21 @@ describe('dataset store rename failures', () => {
         expect(attempts).toBe(1);
         expect(Atomics.wait).not.toHaveBeenCalled();
         expect(readFileSync(resolve(datasetDir, 'current.json'), 'utf8')).toBe(before);
+        next.rollback();
+    });
+
+    it('keeps the previous pointer when the complete generation bundle cannot be published', () => {
+        const {root, datasetDir, before, next} = fixture();
+        const generations = resolve(root, 'out', '.dataset-store', 'dataset-test', 'generations');
+        const beforeEntries = readdirSync(generations);
+        const denied = failure('EXDEV');
+        vi.mocked(renameSync).mockImplementation((source, destination) => {
+            if (/[\\/]generations[\\/][a-f\d]{64}$/.test(String(destination))) throw denied;
+            actualFs.renameSync(source, destination);
+        });
+        expect(() => next.commit({version: 2}, executionPlan)).toThrow(denied);
+        expect(readFileSync(resolve(datasetDir, 'current.json'), 'utf8')).toBe(before);
+        expect(readdirSync(generations)).toEqual(beforeEntries);
         next.rollback();
     });
 

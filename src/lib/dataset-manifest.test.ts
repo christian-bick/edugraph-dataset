@@ -13,6 +13,7 @@ import {
     affectedDatasetExecutionPairKeys,
     affectedDatasetPairKeys,
     assertDatasetGenerationScope,
+    assertDatasetManifestUpgradeScope,
     buildDatasetManifest,
     createDatasetManifest,
     dependencyGraphVqaCacheKey,
@@ -31,20 +32,16 @@ import {
 } from './dependency-planner.ts';
 import {buildVqaValidationContext} from './vqa-cache.ts';
 import {createWorkCounters} from './work-counters.ts';
-import {beginDatasetStoreTransaction, readDatasetSnapshot} from './dataset-store.ts';
+import {beginDatasetStoreTransaction, readDatasetExecutionPlan, readDatasetSnapshot} from './dataset-store.ts';
 import {buildDependencyMatchingIndex, matchTargets} from './matching.ts';
 import {PROBLEM_TYPES_PATH} from './type-parser.ts';
 
 const dependencyGraph = createDependencyGraphSnapshot([]);
-const cleanPlan = planDependencyDelta(null, dependencyGraph);
-const {reusable_outputs: _outputs, ...lastExecution} = cleanPlan;
 
 const entry: DatasetManifestEntry = {
     generator: 'writing',
     view: 'numbers-write-standard',
     renderer_environment: currentRendererEnvironment(),
-    input_hash: 'input-a',
-    content_hash: 'content-a',
     sample_counts: { train: 2, val: 0 },
     generated_splits: ['train', 'val'],
     execution_nodes: [],
@@ -62,7 +59,6 @@ function manifest(overrides: Partial<DatasetManifest> = {}): DatasetManifest {
         ontology_provenance_hash: 'ontology-provenance-v1',
         generated_at: '2026-01-01T00:00:00.000Z',
         dependency_graph: dependencyGraph,
-        last_execution: lastExecution,
         entries: { 'writing#numbers-write-standard': entry },
         ...overrides
     };
@@ -84,6 +80,14 @@ function build(
 }
 
 describe('resolveDatasetGenerationBaseline', () => {
+    it('requires a whole-dataset run to upgrade an existing manifest schema', () => {
+        const legacy = {schema_version: 9};
+        expect(() => assertDatasetManifestUpgradeScope(legacy, false)).toThrow('run a full generation with --rebuild-graph');
+        expect(() => assertDatasetManifestUpgradeScope(legacy, true)).not.toThrow();
+        expect(() => assertDatasetManifestUpgradeScope(manifest(), false)).not.toThrow();
+        expect(() => assertDatasetManifestUpgradeScope(null, false)).not.toThrow();
+    });
+
     it('ignores a pointerless layout only for a complete replacement', () => {
         const root = mkdtempSync(resolve(tmpdir(), 'edugraph-generation-baseline-'));
         const datasetDir = resolve(root, 'dataset');
@@ -130,9 +134,9 @@ describe('datasetFreshnessIssues', () => {
         );
     });
 
-    it('reports stale, missing, removed, and count-shifted pairs', () => {
+    it('reports missing pairs and metadata count shifts', () => {
         const current = {
-            'writing#numbers-write-standard': { ...entry, input_hash: 'input-b' },
+            'writing#numbers-write-standard': {...entry, sample_counts: {train: 1, val: 1}},
             'writing#numbers-write-stroke': {
                 ...entry,
                 view: 'numbers-write-stroke',
@@ -141,7 +145,7 @@ describe('datasetFreshnessIssues', () => {
         };
         const issues = datasetFreshnessIssues(manifest(), 'ccss', build(current));
         expect(issues).toContain(
-            'writing#numbers-write-standard is stale: generation source, target, or ontology inputs changed.'
+            'writing#numbers-write-standard metadata counts changed since generation.'
         );
         expect(issues).toContain('writing#numbers-write-stroke is missing from the manifest.');
     });
@@ -175,11 +179,16 @@ describe('datasetFreshnessIssues', () => {
     });
 
     it('reports changed generated content or task fingerprints', () => {
-        const current = {
-            'writing#numbers-write-standard': { ...entry, content_hash: 'content-b' }
-        };
-        expect(datasetFreshnessIssues(manifest(), 'ccss', build(current))).toContain(
-            'writing#numbers-write-standard content or task fingerprints changed since generation.'
+        const key = 'writing#numbers-write-standard';
+        const pairNode = `pair:${key}`;
+        const graph = (imageHash: string) => createDependencyGraphSnapshot([
+            {id: pairNode, kind: 'generation-pair', input_hash: 'inputs', dependencies: []},
+            {id: 'image:sample', kind: 'image', input_hash: imageHash, dependencies: [pairNode]}
+        ]);
+        const entries = {[key]: {...entry, render_nodes: [pairNode, 'image:sample']}};
+        const previous = manifest({dependency_graph: graph('before'), entries});
+        expect(datasetFreshnessIssues(previous, 'ccss', build(entries, graph('after')))).toContain(
+            '1 selected dependency node(s) are stale; first affected path: image:sample.'
         );
     });
 });
@@ -332,12 +341,12 @@ describe('updateDatasetManifest', () => {
                 }),
                 observedGraph: previousGraph,
                 partial: build({
-                    'demo#view': {...demoEntry, input_hash: 'new'}
+                    'demo#view': {...demoEntry, sample_counts: {train: 3, val: 0}}
                 }, partialGraph),
                 pairKeys: ['demo#view']
             });
 
-            expect(result.entries['demo#view'].input_hash).toBe('new');
+            expect(result.entries['demo#view'].sample_counts.train).toBe(3);
             expect(result.entries['other#view']).toEqual(otherEntry);
             expect(result.dependency_graph.nodes['pair:demo#view'].input_hash).toBe('new');
             expect(result.dependency_graph.nodes['pair:other#view'].input_hash).toBe('other');
@@ -421,7 +430,7 @@ describe('updateDatasetManifest', () => {
         });
         const plan = planDependencyDelta(previousGraph, observedGraph);
         const partial = build({
-            'demo#rendered': {...renderedEntry, input_hash: 'render-new'},
+            'demo#rendered': renderedEntry,
             'other#validated': validatedEntry
         }, currentGraph);
 
@@ -553,8 +562,6 @@ describe('updateDatasetManifest', () => {
             }
         ]);
         const previousGraph = graph('before');
-        const previousPlan = planDependencyDelta(null, previousGraph);
-        const {reusable_outputs: _previousOutputs, ...previousExecution} = previousPlan;
         const comparison = {
             ...entry,
             generator: 'comparison',
@@ -569,7 +576,6 @@ describe('updateDatasetManifest', () => {
         };
         const previous = manifest({
             dependency_graph: previousGraph,
-            last_execution: previousExecution,
             entries: {
                 'writing#numbers-write-standard': writing,
                 'comparison#numbers-compare': comparison
@@ -637,7 +643,6 @@ describe('buildDatasetManifest', () => {
             try {previous = buildDatasetManifest(options);} finally {policy.mockRestore();}
             const current = buildDatasetManifest(options);
             const beakerPair = 'beakers#beaker-view', otherPair = 'lengths#length-view';
-            expect(current.entries[beakerPair].input_hash).not.toBe(previous.entries[beakerPair].input_hash);
             expect(current.dependency_graph.nodes[`pair:${beakerPair}`].input_hash)
                 .not.toBe(previous.dependency_graph.nodes[`pair:${beakerPair}`].input_hash);
             expect(current.entries[otherPair]).toEqual(previous.entries[otherPair]);
@@ -712,7 +717,6 @@ describe('buildDatasetManifest', () => {
 
             write(specPath, `export const spec = {inferredLabels: [{produces: [${JSON.stringify(output)}], infer: () => [${JSON.stringify(output)}]}]};`);
             const lambdaChanged = build();
-            expect(lambdaChanged.entries['demo#demo-view'].input_hash).not.toBe(initial.entries['demo#demo-view'].input_hash);
             expect(planDependencyDelta(initial.dependency_graph, lambdaChanged.dependency_graph).affected_nodes).toContain('pair:demo#demo-view');
             expect(lambdaChanged.dependency_graph.matching_index!.generation_plans_by_target)
                 .toEqual(initial.dependency_graph.matching_index!.generation_plans_by_target);
@@ -723,7 +727,6 @@ describe('buildDatasetManifest', () => {
             expect(imported.dependency_graph.nodes[ownerNode].dependencies).toContain('source:src/lib/inference-helper.ts');
             write('src/lib/inference-helper.ts', `export const infer = () => [${JSON.stringify(output)}];`);
             const helperChanged = build();
-            expect(helperChanged.entries['demo#demo-view'].input_hash).not.toBe(imported.entries['demo#demo-view'].input_hash);
             expect(planDependencyDelta(imported.dependency_graph, helperChanged.dependency_graph).affected_nodes).toContain('pair:demo#demo-view');
 
             const ontologyChanged = structuredClone(helperChanged.dependency_graph);
@@ -737,7 +740,8 @@ describe('buildDatasetManifest', () => {
             const ownerSpec = role === 'generator' ? generator.spec : view.spec;
             ownerSpec.inferredLabels = [{produces: [replacement], infer}];
             const outputsChanged = build();
-            expect(outputsChanged.entries['demo#demo-view'].input_hash).not.toBe(helperChanged.entries['demo#demo-view'].input_hash);
+            expect(planDependencyDelta(helperChanged.dependency_graph, outputsChanged.dependency_graph).affected_nodes)
+                .toContain('pair:demo#demo-view');
             expect(outputsChanged.dependency_graph.nodes[ownerNode].dependencies).toContain('ontology:SingleDigitLargestOperand');
             expect(outputsChanged.dependency_graph.nodes[ownerNode].dependencies).not.toContain('ontology:MultipleDigitLargestOperand');
             expect(outputsChanged.dependency_graph.nodes[capabilityNode]).toEqual(helperChanged.dependency_graph.nodes[capabilityNode]);
@@ -993,6 +997,25 @@ describe('buildDatasetManifest', () => {
                 .toMatchFileSnapshot('./fixtures/dataset-manifest.graph.json');
             const kinds = new Set(Object.values(result.dependency_graph.nodes).map(node => node.kind));
             expect(kinds).toEqual(new Set(DEPENDENCY_NODE_KINDS));
+            const {manifest: published, executionPlan} = createDatasetManifest({
+                projectRoot,
+                specName: 'ccss',
+                build: result,
+                scope: {fullDataset: true, generatorIds: []},
+                previous: null
+            });
+            const publication = beginDatasetStoreTransaction(datasetDir, {fullDataset: false, generatorIds: []});
+            try {
+                publication.commit(published, executionPlan);
+            } finally {
+                publication.rollback();
+            }
+            const stored = readDatasetSnapshot(datasetDir).buildManifest as DatasetManifest;
+            expect(stored.schema_version).toBe(10);
+            expect(stored).not.toHaveProperty('last_execution');
+            expect(stored.entries['demo#demo-view']).not.toHaveProperty('input_hash');
+            expect(stored.entries['demo#demo-view']).not.toHaveProperty('content_hash');
+            expect(readDatasetExecutionPlan(datasetDir)).toEqual(executionPlan);
             expect(result.entries['demo#demo-view'].sample_counts).toEqual({train: 1, val: 0});
             expect(result.entries['demo#demo-view'].execution_nodes).toEqual(expect.arrayContaining([
                 'pair:demo#demo-view',
@@ -1084,8 +1107,7 @@ describe('buildDatasetManifest', () => {
                 rendererEnvironment: 'canonical',
                 tuples: matchTargets([secondTarget, target], [generator], [view]).tuples
             });
-            expect(orderedTargets.entries['demo#demo-view'].input_hash)
-                .toBe(reversedTargets.entries['demo#demo-view'].input_hash);
+            expect(orderedTargets.dependency_graph).toEqual(reversedTargets.dependency_graph);
 
             writeFileSync(resolve(viewDir, 'checklist.md'), 'changed-leaf-checklist');
             const changed = buildDatasetManifest({
@@ -1143,7 +1165,6 @@ describe('buildDatasetManifest', () => {
             const broad = buildDatasetManifest({...options, generatedSplits: ['train'], views: [view]});
             const narrow = buildDatasetManifest({...options, generatedSplits: ['train'], views: [wholeView]});
             expect(Object.keys(broad.entries)).toEqual(Object.keys(narrow.entries));
-            expect(broad.entries['demo#demo-view'].input_hash).not.toBe(narrow.entries['demo#demo-view'].input_hash);
             expect(broad.dependency_graph.nodes[matchNodeId].input_hash).not.toBe(narrow.dependency_graph.nodes[matchNodeId].input_hash);
             expect(planDependencyDelta(broad.dependency_graph, narrow.dependency_graph).affected_nodes).toContain('pair:demo#demo-view');
             expect(narrow.dependency_graph.nodes['view-capability:demo-view'].dependencies)
@@ -1159,7 +1180,6 @@ describe('buildDatasetManifest', () => {
                     generation_plan_hash: narrow.dependency_graph.matching_index!.generation_plans_by_target.target['demo#demo-view'].hash,
                     generation_replay: {sampleKey, seed: 123, attempt: 1},
                     prepared_view: {config: {}, randomState: 123}}))}});
-            expect(provenance.entries['demo#demo-view'].content_hash).not.toBe(narrow.entries['demo#demo-view'].content_hash);
             expect(provenance.dependency_graph.nodes[`image:${sampleKey}`].input_hash)
                 .not.toBe(narrow.dependency_graph.nodes[`image:${sampleKey}`].input_hash);
 

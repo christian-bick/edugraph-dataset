@@ -42,6 +42,7 @@ import {
     affectedDatasetPairKeys,
     buildDatasetManifest,
     createDatasetManifest,
+    assertDatasetManifestUpgradeScope,
     DATASET_MANIFEST_SCHEMA_VERSION,
     datasetOntologyProvenanceHash,
     mergeObservedDatasetBuild,
@@ -463,6 +464,7 @@ async function main() {
         outDir,
         replacesCompleteDataset
     );
+    assertDatasetManifestUpgradeScope(previousManifest, replacesCompleteDataset && !trainingOnly);
     const graphMode = resolveGraphExecutionMode({
         previous: previousManifest,
         previousSupported: !previousManifest
@@ -785,20 +787,20 @@ async function main() {
         };
         const graphTransaction = beginDatasetStoreTransaction(outDir, graphOnlyScope);
         try {
-            const manifest = createDatasetManifest({
+            const {manifest, executionPlan} = createDatasetManifest({
                 projectRoot: PROJECT_ROOT,
                 specName,
                 build: graphOnlyBuild,
                 scope: graphOnlyScope,
                 previous: comparisonManifest
             });
-            graphTransaction.commit(manifest);
+            graphTransaction.commit(manifest, executionPlan);
             const storeStats = graphTransaction.stats();
             counters.add('dataset.shards_written', storeStats.shards_written);
             counters.add('dataset.shards_reused', storeStats.shards_reused);
             counters.add('dataset.image_bytes_written', storeStats.image_bytes_written);
             console.log(
-                `Published reconstructed graph with ${manifest.last_execution.affected_nodes.length} `
+                `Published reconstructed graph with ${executionPlan.affected_nodes.length} `
                 + 'affected non-render node(s) and no image rendering.'
             );
             console.log(`[Work counters] ${JSON.stringify(counters.snapshot())}`);
@@ -850,14 +852,14 @@ async function main() {
         };
         const graphTransaction = beginDatasetStoreTransaction(outDir, graphOnlyScope);
         try {
-            const manifest = createDatasetManifest({
+            const {manifest, executionPlan} = createDatasetManifest({
                 projectRoot: PROJECT_ROOT,
                 specName,
                 build: manifestBuild,
                 scope: graphOnlyScope,
                 previous: comparisonManifest
             });
-            graphTransaction.commit(manifest);
+            graphTransaction.commit(manifest, executionPlan);
             const storeStats = graphTransaction.stats();
             counters.add('dataset.shards_written', storeStats.shards_written);
             counters.add('dataset.shards_reused', storeStats.shards_reused);
@@ -967,14 +969,14 @@ async function main() {
         counters.add('dataset.source_directories_read', manifestBuild.source_stats.directories_read);
         counters.add('dataset.source_files_read', manifestBuild.source_stats.files_read);
         counters.add('dataset.source_bytes_read', manifestBuild.source_stats.bytes_read);
-        const manifest = createDatasetManifest({
+        const {manifest, executionPlan} = createDatasetManifest({
             projectRoot: PROJECT_ROOT,
             specName,
             build: manifestBuild,
             scope: generationScope,
             previous: comparisonManifest
         });
-        transaction.commit(manifest);
+        transaction.commit(manifest, executionPlan);
         const storeStats = transaction.stats();
         counters.add('dataset.shards_written', storeStats.shards_written);
         counters.add('dataset.shards_reused', storeStats.shards_reused);

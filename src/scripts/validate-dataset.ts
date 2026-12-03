@@ -41,7 +41,8 @@ import {SourceContentIndex} from '../lib/content-identity.ts';
 import {
     buildCompatibleModulePairIndex,
     matchingPolicyInputHash,
-    matchTargetsDelta
+    matchTargetsDelta,
+    modulePairKey
 } from '../lib/matching.ts';
 import {
     readDatasetSnapshot,
@@ -251,6 +252,7 @@ async function main() {
 
     DATASET_DIR = resolve(PROJECT_ROOT, 'out', datasetFolderName);
     DATASET_SNAPSHOT = readDatasetSnapshot(DATASET_DIR);
+    const existingManifest = DATASET_SNAPSHOT.buildManifest as DatasetManifest | null;
 
     console.log(`--- Starting Automated Modular VQA ${auditMode ? '(AUDIT MODE)' : ''} [Dataset: ${datasetFolderName}] ---`);
 
@@ -265,7 +267,7 @@ async function main() {
         presentSplits.push(split);
     }
 
-    if (presentSplits.length === 0) {
+    if (presentSplits.length === 0 && !existingManifest) {
         console.error(`Error: No split metadata found under ${DATASET_DIR}. Please generate the dataset first.`);
         process.exit(1);
     }
@@ -291,11 +293,6 @@ async function main() {
         filtered = filtered.filter((e: any) => viewLeafIds.has(e.view));
     }
 
-    if (filtered.length === 0) {
-        throw new Error('No matching dataset images found to validate.');
-    }
-
-    const existingManifest = DATASET_SNAPSHOT.buildManifest as DatasetManifest | null;
     const graphMode = resolveGraphExecutionMode({
         previous: existingManifest,
         previousSupported: !existingManifest
@@ -339,8 +336,19 @@ async function main() {
         counters.add('dataset.development_candidate_files', observation.candidate_files);
         counters.add('dataset.development_relevant_files_checked', observation.relevant_files_checked);
         console.log(`Development delta: clean (${observation.reason}); reusing the persisted graph for VQA planning.`);
+        const countsByPair = new Map<string, Record<SampleSplit, number>>();
+        for (const split of presentSplits) {
+            for (const row of DATASET_SNAPSHOT.rows(split)) {
+                const key = modulePairKey(row.generator, row.view);
+                const counts = countsByPair.get(key) ?? {train: 0, val: 0};
+                counts[split]++;
+                countsByPair.set(key, counts);
+            }
+        }
         currentManifestBuild = {
-            entries: existingManifest.entries,
+            entries: Object.fromEntries(Object.entries(existingManifest.entries).map(([key, entry]) => [
+                key, {...entry, sample_counts: countsByPair.get(key) ?? {train: 0, val: 0}}
+            ])),
             dependency_graph: existingManifest.dependency_graph,
             development_observation: existingManifest.development_observation,
             pipeline_machinery: existingManifest.pipeline_machinery,
@@ -427,6 +435,9 @@ async function main() {
             `Dataset freshness check failed:\n${freshnessIssues.map(issue => `- ${issue}`).join('\n')}\n` +
             'Regenerate the affected scope before running VQA.'
         );
+    }
+    if (filtered.length === 0) {
+        throw new Error('No matching dataset images found to validate.');
     }
     console.log('Dataset freshness manifest matches the selected scope.');
     const rendererIssues = datasetRendererIssues(scopedManifest, CANONICAL_RENDERER_ID);

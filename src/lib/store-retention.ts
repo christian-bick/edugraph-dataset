@@ -1,9 +1,11 @@
-import {closeSync, existsSync, lstatSync, openSync, readFileSync, readdirSync, realpathSync, rmSync} from 'node:fs';
+import {closeSync, existsSync, lstatSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync} from 'node:fs';
 import {basename, isAbsolute, relative, resolve, sep} from 'node:path';
 import {digestContent, digestIdentity} from './content-identity.ts';
+import {DATASET_GENERATION_BUNDLE_SCHEMA_VERSION, decodeDatasetExecutionLog} from './dataset-execution-log.ts';
 import {withLocalExplorerWriter} from './local-explorer-snapshot.ts';
 
 const HASH = /^[a-f\d]{64}$/;
+const RETIRED_BUNDLE = /^[a-f\d]{64}\.retired$/;
 const DAY = 86_400_000;
 type Json = Record<string, unknown>;
 
@@ -117,9 +119,27 @@ function buildPlan(options: StoreRetentionOptions, locked: boolean): StoreRetent
         const current = read(pointer);
         if (current.schema_version !== 1 || current.complete !== true) throw new Error('Unsupported or incomplete dataset pointer.');
         const currentId = hash(current.generation_id, pointer);
-        const generations = children(resolve(store, 'generations')).map(path => {
-            if (!/^[a-f\d]{64}\.json$/.test(basename(path))) throw new Error(`Unknown generation entry: ${path}.`);
-            return {id: basename(path, '.json'), path, stat: lstatSync(path)};
+        const bundleFiles = (directory: string) => {
+            const files = children(directory);
+            if (files.some(file => !['manifest.json', 'execution.json'].includes(basename(file)) || !inspect(file).isFile())) {
+                throw new Error(`Unknown files in dataset generation bundle: ${directory}.`);
+            }
+            return files;
+        };
+        const generations = children(resolve(store, 'generations')).flatMap(path => {
+            const name = basename(path);
+            if (RETIRED_BUNDLE.test(name)) {
+                // A bundle removed from the live namespace may have been partly
+                // deleted before an earlier cleanup stopped.
+                candidate('generation', path, bundleFiles(path).reduce((sum, file) => sum + lstatSync(file).size, 0));
+                return [];
+            }
+            const bundled = HASH.test(name);
+            if (!bundled && !/^[a-f\d]{64}\.json$/.test(name)) throw new Error(`Unknown generation entry: ${path}.`);
+            const manifestPath = bundled ? resolve(path, 'manifest.json') : path;
+            const sidecar = bundled ? resolve(path, 'execution.json') : null;
+            if (bundled && bundleFiles(path).length !== 2) throw new Error(`Incomplete dataset generation bundle: ${path}.`);
+            return [{id: basename(path, '.json'), path, manifestPath, sidecar, stat: inspect(manifestPath)}];
         }).sort((a, b) => b.stat.mtimeMs - a.stat.mtimeMs || a.id.localeCompare(b.id));
         const keep = new Set([currentId, ...generations.slice(0, 2).map(item => item.id), ...(options.keepGenerations ?? [])]);
         for (const id of keep) {
@@ -129,16 +149,29 @@ function buildPlan(options: StoreRetentionOptions, locked: boolean): StoreRetent
         const referenced = new Set<string>();
         for (const generation of generations) {
             // Process one large build manifest at a time; historical stores may contain gigabytes of them.
-            const data = read(generation.path);
-            if (data.schema_version !== 1 || data.complete !== true || data.generation_id !== generation.id) {
+            const data = read(generation.manifestPath);
+            const schema = generation.sidecar ? DATASET_GENERATION_BUNDLE_SCHEMA_VERSION : 1;
+            if (data.schema_version !== schema || data.complete !== true || data.generation_id !== generation.id) {
                 throw new Error(`Invalid generation manifest: ${generation.path}.`);
             }
             const {generation_id: _id, ...core} = data;
             if (digestIdentity(core) !== generation.id) throw new Error(`Generation identity is corrupt: ${generation.id}.`);
             const refs = Object.values(object(data.shards, generation.path)).map(value =>
                 hash(object(value, generation.path).key, generation.path));
+            let executionBytes = 0;
+            if (generation.sidecar) {
+                const bytes = readFileSync(generation.sidecar);
+                const digest = digestContent(bytes);
+                const execution = object(data.execution, generation.sidecar);
+                if (hash(execution.sha256, generation.sidecar) !== digest.sha256 || execution.bytes !== digest.bytes) {
+                    throw new Error(`Execution log identity is corrupt: ${generation.sidecar}.`);
+                }
+                decodeDatasetExecutionLog(bytes);
+                inventory.push([relative(root, generation.sidecar), digest.sha256]);
+                executionBytes = digest.bytes;
+            }
             if (generation.id === currentId) {
-                const digest = digestContent(readFileSync(generation.path));
+                const digest = digestContent(readFileSync(generation.manifestPath));
                 if (digest.sha256 !== current.generation_sha256 || digest.bytes !== current.generation_bytes) {
                     throw new Error('Current generation does not match its pointer.');
                 }
@@ -146,7 +179,7 @@ function buildPlan(options: StoreRetentionOptions, locked: boolean): StoreRetent
             if (keep.has(generation.id) || generation.stat.mtimeMs >= cutoff) {
                 retainedGenerations.push(generation.id);
                 refs.forEach(key => referenced.add(key));
-            } else candidate('generation', generation.path, generation.stat.size);
+            } else candidate('generation', generation.path, generation.stat.size + executionBytes);
         }
         const seen = new Set<string>();
         for (const directory of children(resolve(store, 'shards'))) {
@@ -227,10 +260,20 @@ export function applyStoreRetention(options: StoreRetentionOptions, expectedPlan
         if (plan.id !== expectedPlanId) throw new Error('Storage changed since the preview; generate and review a new plan.');
         // Retire old manifests before their unreferenced shards; interrupted cleanup remains resumable.
         for (const kind of ['generation', 'shard', 'explorer-blob'] as const) {
-            for (const item of plan.candidates.filter(candidate => candidate.kind === kind)) {
+            const items = plan.candidates.filter(candidate => candidate.kind === kind);
+            // Clear prior retired bundles before a later retry can retire the
+            // same immutable generation again.
+            if (kind === 'generation') items.sort((a, b) =>
+                Number(RETIRED_BUNDLE.test(basename(b.path))) - Number(RETIRED_BUNDLE.test(basename(a.path))));
+            for (const item of items) {
                 const path = resolve(root, item.path);
                 safePath(root, path);
-                rmSync(path, {recursive: kind === 'shard'});
+                if (kind === 'generation' && HASH.test(basename(path))) {
+                    const retired = `${path}.retired`;
+                    safePath(root, retired);
+                    renameSync(path, retired);
+                    rmSync(retired, {recursive: true});
+                } else rmSync(path, {recursive: kind === 'shard' || RETIRED_BUNDLE.test(basename(path))});
             }
         }
         return plan;
