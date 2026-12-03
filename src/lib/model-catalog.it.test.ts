@@ -1,4 +1,4 @@
-import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, relative, resolve} from 'node:path';
 import {afterEach, beforeAll, beforeEach, describe, expect, it} from 'vitest';
@@ -12,6 +12,8 @@ import {
     loadGeneratorModelCatalog,
     loadViewModelCatalog
 } from './model-catalog.ts';
+import {buildCompatibleModulePairIndex, viewCapabilityInputHash} from './matching.ts';
+import {PROBLEM_TYPES_PATH} from './type-parser.ts';
 
 beforeEach(() => {
     clearGenerationCatalogCaches();
@@ -179,6 +181,44 @@ describe('model catalogs', () => {
         clearModelCatalogCaches();
         const after = await Promise.all([load('generator'), load('view')]);
         expect(after.map(entry => entry.matchingSourceHash)).toEqual(before.map(entry => entry.matchingSourceHash));
+    });
+
+    it('uses the source root’s type membership without hashing declaration-only imports as matching source', async () => {
+        const {root} = sourceFixture();
+        const problemsPath = resolve(root, PROBLEM_TYPES_PATH);
+        mkdirSync(dirname(problemsPath), {recursive: true});
+        const initial = `
+            export interface DemoProblem {value: number}
+            export interface ExtraProblem {}
+            export type DemoViewProblem = ExtraProblem;
+            export interface ViewTypeMap {'demo-view': DemoViewProblem}
+        `;
+        writeFileSync(problemsPath, initial);
+        const viewsRoot = resolve(root, 'src/views');
+        const specPath = resolve(viewsRoot, 'demo-view/spec.ts');
+        writeFileSync(specPath, `import {DemoViewProblem} from '../../types/problems.ts';
+            ${readFileSync(specPath, 'utf8')}
+            export type Payload = DemoViewProblem;`);
+        const options = {sourceRoot: root};
+        const generators = await loadGeneratorModelCatalog(resolve(root, 'src/generators'), undefined, undefined, options);
+        const loadView = async () => (await loadViewModelCatalog(viewsRoot, undefined, undefined, options))[0];
+        const initialView = await loadView();
+        expect(initialView.problemType).toBe('DemoViewProblem');
+        expect(initialView.matchingSourcePaths).not.toContain(problemsPath);
+        expect(buildCompatibleModulePairIndex(generators, [initialView]).orderedPairs).toHaveLength(0);
+
+        writeFileSync(problemsPath, initial.replace('value: number', 'value: string'));
+        clearModelCatalogCaches();
+        const harmlessEdit = await loadView();
+        expect(viewCapabilityInputHash(harmlessEdit)).toBe(viewCapabilityInputHash(initialView));
+
+        writeFileSync(problemsPath, initial.replace('= ExtraProblem;', '= ExtraProblem | DemoProblem;'));
+        clearModelCatalogCaches();
+        const widened = await loadView();
+        expect(widened.matchingSourceHash).toBe(initialView.matchingSourceHash);
+        expect(widened.problemType).toBe(initialView.problemType);
+        expect(viewCapabilityInputHash(widened)).not.toBe(viewCapabilityInputHash(initialView));
+        expect(buildCompatibleModulePairIndex(generators, [widened]).orderedPairs).toHaveLength(1);
     });
 
     it('uses source-root-relative content identity across checkouts', async () => {

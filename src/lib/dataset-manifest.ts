@@ -68,10 +68,12 @@ import type {WorkCounters} from './work-counters.ts';
 import {
     captureDevelopmentInputObservation,
     capturePipelineMachinery,
+    observedRuntimeInertFiles,
     type DevelopmentInputObservation,
     type PipelineMachineryBaseline
 } from './development-observation.ts';
 import {ModelSourceIndex} from './model-source-index.ts';
+import {PROBLEM_TYPES_PATH} from './type-parser.ts';
 
 export const DATASET_MANIFEST_SCHEMA_VERSION = 9;
 const GENERATION_PIPELINE_VERSION = 'canonical-final-annotations-v1';
@@ -116,6 +118,8 @@ export interface DatasetManifestBuild {
     dependency_graph: DependencyGraphSnapshot;
     development_observation?: DevelopmentInputObservation | null;
     pipeline_machinery?: PipelineMachineryBaseline;
+    /** In-memory watches to carry across a partial manifest merge. */
+    runtimeInertSourcePaths?: readonly string[];
     source_stats: Readonly<SourceContentIndexStats>;
     ontology_semantics: {
         ontology_entities: number;
@@ -282,6 +286,8 @@ export function planObservedDatasetSourceDelta(options: {
     let patched = 0;
     for (const rawPath of options.changedFiles) {
         const path = rawPath.replaceAll('\\', '/');
+        // A membership edit can create pairs outside the persisted matching index.
+        if (path === PROBLEM_TYPES_PATH) return null;
         const id = nodeId('source', path);
         const previous = nodes.get(id);
         // Mixed owned/unowned deltas must take the complete planner path; a
@@ -406,7 +412,11 @@ export function mergeObservedDatasetBuild(options: {
             graph,
             sourceIndex,
             rendererEnvironment: currentRendererEnvironment(),
-            entryFilesByNode: options.previous.development_observation?.entry_files_by_node
+            entryFilesByNode: options.previous.development_observation?.entry_files_by_node,
+            runtimeInertSourcePaths: [
+                ...observedRuntimeInertFiles(options.previous.development_observation),
+                ...(options.partial.runtimeInertSourcePaths ?? [])
+            ]
         }),
         source_stats: sourceIndex.stats(),
         ontology_semantics: options.partial.ontology_semantics
@@ -426,6 +436,7 @@ export function buildDatasetManifest(options: {
     pairIndex?: CompatibleModulePairIndex;
     sourceIndex?: SourceContentIndex;
     reuseImageIdentityFrom?: DependencyGraphSnapshot;
+    previousObservation?: DevelopmentInputObservation;
     counters?: WorkCounters;
     datasetSnapshot?: DatasetSnapshot;
 }): DatasetManifestBuild {
@@ -450,7 +461,7 @@ export function buildDatasetManifest(options: {
     const ontology = datasetOntologyDependency(projectRoot);
     const ontologySemantics = currentOntologySemantics(projectRoot);
     const ontologyIndex = new OntologySemanticIndex(ontologySemantics);
-    const modelSourceIndex = new ModelSourceIndex(projectRoot);
+    const modelSourceIndex = new ModelSourceIndex(projectRoot, {excludeTypeOnly: true});
     const nodes = new Map<string, DependencyNode>();
     const rows = readDatasetRows(datasetSnapshot);
     const rowsByPair = new Map<string, DatasetManifestRow[]>();
@@ -913,9 +924,16 @@ export function buildDatasetManifest(options: {
         DEPENDENCY_PLANNER_EPOCH,
         buildDependencyMatchingIndex(targets, tuples)
     );
+    // Missing files drop out of discovery. Keep watching previously excluded
+    // paths so their reappearance can invalidate the next observation.
+    const runtimeInertSourcePaths = [
+        ...modelSourceIndex.excludedTypeSourcePaths,
+        ...observedRuntimeInertFiles(options.previousObservation).filter(path => !existsSync(resolve(projectRoot, path)))
+    ];
     return {
         entries,
         dependency_graph: dependencyGraph,
+        runtimeInertSourcePaths,
         pipeline_machinery: capturePipelineMachinery({
             projectRoot,
             specName,
@@ -928,6 +946,7 @@ export function buildDatasetManifest(options: {
             graph: dependencyGraph,
             sourceIndex,
             rendererEnvironment,
+            runtimeInertSourcePaths,
             entryFilesByNode: Object.fromEntries([
                 ...generators.map(generator => [
                     nodeId('generator', generator.generatorId),

@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {relative, resolve} from 'node:path';
 import {
     type ContentDigest,
@@ -9,7 +9,8 @@ import {
 } from './content-identity.ts';
 import {findLeafModules} from './module-resolver.ts';
 import {
-    getViewToProblemTypeMapFromPath,
+    getProblemTypeMembershipHashFromPath,
+    PROBLEM_TYPES_PATH,
     readGeneratorProblemTypeFromPath
 } from './type-parser.ts';
 import {
@@ -17,7 +18,7 @@ import {
     type CanonicalStandardsIdentity
 } from './standards-source.ts';
 import type {CoverageManifest} from '../standards-explorer/types.ts';
-import {ModelSourceIndex} from './model-source-index.ts';
+import {isRuntimeInertTypeSource, ModelSourceIndex} from './model-source-index.ts';
 
 export const COVERAGE_INPUT_SCHEMA_VERSION = 5;
 export const COVERAGE_PRODUCER_EPOCH = 'standards-coverage-v5';
@@ -63,7 +64,11 @@ export interface CoverageCoreInputIdentity {
 export interface CoverageRepositoryFileRecord {
     content?: ContentDigest;
     generator_problem_type?: {generator: string; sha256: string};
-    view_problem_types_sha256?: string;
+    problem_type_membership_sha256?: string | null;
+    /** Observation guard only: a previously excluded file must remain runtime-inert. */
+    runtime_inert?: true;
+    /** Keep watching a deleted excluded dependency until it reappears. */
+    missing?: true;
 }
 
 export interface CoverageRepositorySnapshot {
@@ -82,8 +87,9 @@ function capabilitySourceIdentities(
     sourceIndex: SourceContentIndex,
     specs: readonly string[]
 ) {
-    const modelSources = new ModelSourceIndex(projectRoot, {includeAssets: false});
-    return sourceIndex.identities(modelSources.dependencies(specs));
+    const modelSources = new ModelSourceIndex(projectRoot, {includeAssets: false, excludeTypeOnly: true});
+    const identities = sourceIndex.identities(modelSources.dependencies(specs));
+    return {identities, excludedTypes: modelSources.excludedTypeSourcePaths};
 }
 
 export function coverageRepositorySnapshot(projectRoot: string): CoverageRepositorySnapshot {
@@ -95,7 +101,7 @@ export function coverageRepositorySnapshot(projectRoot: string): CoverageReposit
         [resolve(projectRoot, 'src', 'spec', 'ccss')],
         {include: isTypeScript}
     );
-    const capabilities = capabilitySourceIdentities(projectRoot, sourceIndex, [
+    const {identities: capabilities, excludedTypes} = capabilitySourceIdentities(projectRoot, sourceIndex, [
         ...generatorModules,
         ...viewModules
     ].map(module => resolve(module.absolutePath, 'spec.ts')));
@@ -105,15 +111,20 @@ export function coverageRepositorySnapshot(projectRoot: string): CoverageReposit
             resolve(module.absolutePath, 'generator.ts')
         )
     }));
-    const problemsPath = resolve(projectRoot, 'src', 'types', 'problems.ts');
-    const rawViewProblemTypes = getViewToProblemTypeMapFromPath(problemsPath);
-    const viewProblemTypes = Object.fromEntries(radixSortUtf8(Object.keys(rawViewProblemTypes))
-        .map(viewId => [viewId, rawViewProblemTypes[viewId]]));
+    const problemsPath = resolve(projectRoot, PROBLEM_TYPES_PATH);
+    const problemTypeMembership = getProblemTypeMembershipHashFromPath(problemsPath);
+    const problemsExist = existsSync(problemsPath);
+    const problemsInert = problemsExist && isRuntimeInertTypeSource(readFileSync(problemsPath, 'utf8'), problemsPath);
+    // The parsed projection owns matching semantics. Retain bytes too if this
+    // special input ever gains runtime code, even when no spec imports it.
+    const problemTypeRuntimeSource = problemsExist && !problemsInert
+        ? sourceIndex.identities([problemsPath])[0] : null;
     const contentSha256 = digestIdentity({
         targets,
         capabilities,
         generator_problem_types: generatorProblemTypes,
-        view_problem_types: viewProblemTypes
+        problem_type_membership_sha256: problemTypeMembership,
+        problem_type_runtime_source: problemTypeRuntimeSource
     });
     const files = new Map<string, CoverageRepositoryFileRecord>();
     for (const identity of [...targets, ...capabilities]) {
@@ -121,6 +132,11 @@ export function coverageRepositorySnapshot(projectRoot: string): CoverageReposit
             ...files.get(identity.path),
             content: {sha256: identity.sha256, bytes: identity.bytes}
         });
+    }
+    for (const absolutePath of excludedTypes) {
+        const path = relative(projectRoot, absolutePath).replaceAll('\\', '/');
+        // Authored targets remain raw inputs even when also reached as types.
+        if (!files.get(path)?.content) files.set(path, {...files.get(path), runtime_inert: true});
     }
     for (const record of generatorProblemTypes) {
         const module = generatorModuleById.get(record.generator)!;
@@ -133,10 +149,13 @@ export function coverageRepositorySnapshot(projectRoot: string): CoverageReposit
             }
         });
     }
-    const relativeProblemsPath = relative(projectRoot, problemsPath).replaceAll('\\', '/');
-    files.set(relativeProblemsPath, {
-        ...files.get(relativeProblemsPath),
-        view_problem_types_sha256: digestIdentity(viewProblemTypes)
+    files.set(PROBLEM_TYPES_PATH, {
+        ...files.get(PROBLEM_TYPES_PATH),
+        problem_type_membership_sha256: problemTypeMembership,
+        ...(problemsInert ? {runtime_inert: true as const} : {}),
+        ...(problemTypeRuntimeSource ? {content: {
+            sha256: problemTypeRuntimeSource.sha256, bytes: problemTypeRuntimeSource.bytes
+        }} : {})
     });
     return {
         content_sha256: contentSha256,

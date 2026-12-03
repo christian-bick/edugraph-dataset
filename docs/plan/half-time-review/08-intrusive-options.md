@@ -42,6 +42,21 @@ planned rebuild, before the rollout cleanup.
   `dataset-manifest.ts` (454). The two audits keep the full closure. `coverage-identity.ts`
   (85) keeps it until step A has landed for coverage.
 
+### Implementation ready for review
+
+- The dataset and coverage observations hash the parsed view-to-type map and named union
+  membership. Each view capability includes its accepted generator types. Membership changes
+  reach full catalog matching because they can create pairs absent from the previous graph.
+- Matching, rendering, and coverage use the reduced closure. Source audits keep the full
+  closure. Development observations watch omitted unmarked imports for runtime activation,
+  including a previously observed import target returning after deletion. Development machinery
+  checks also ignore type-only edits to inert import targets.
+- A read-only comparison across 187 generators and 342 views retained all 372 compatible pairs
+  in the same order. Matching closures dropped from 4,366 to 2,563 file references and render
+  closures from 9,895 to 6,716. All seven type files from D1 left both closures.
+- The review checkpoint precedes #9 and the planned full render. Shard reuse on that render
+  remains an acceptance check.
+
 ### What the verifiers established
 
 - The rule is conservative and decidable per file, because `isolatedModules` is on. If a type

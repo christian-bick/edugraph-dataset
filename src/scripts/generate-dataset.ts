@@ -716,6 +716,7 @@ async function main() {
             sourceIndex,
             datasetSnapshot,
             reuseImageIdentityFrom: comparisonManifest?.dependency_graph,
+            previousObservation: comparisonManifest?.development_observation,
             counters
         });
         const plan = assertDatasetGenerationScope(comparisonManifest, planningBuild, requestedScope);
@@ -946,6 +947,7 @@ async function main() {
             generatedSplits: trainingOnly ? ['train'] : ['train', 'val'],
             sourceIndex,
             datasetSnapshot: candidate,
+            previousObservation: comparisonManifest?.development_observation,
             counters
         });
         const manifestBuild = incrementalSourcePairs

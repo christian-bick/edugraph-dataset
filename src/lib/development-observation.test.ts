@@ -5,12 +5,14 @@ import {resolve} from 'node:path';
 import {afterEach, describe, expect, it} from 'vitest';
 import {SourceContentIndex} from './content-identity.ts';
 import {createDependencyGraphSnapshot, type DependencyGraphSnapshot} from './dependency-planner.ts';
+import {PROBLEM_TYPES_PATH} from './type-parser.ts';
 import {
     assertDevelopmentGraphReusable,
     captureDevelopmentInputObservation,
     capturePipelineMachinery,
     inspectDevelopmentInputObservation,
     inspectPipelineMachinery,
+    observedRuntimeInertFiles,
     REBUILD_HINT,
     type DevelopmentInputObservation,
     type PipelineMachineryBaseline
@@ -31,12 +33,13 @@ const commit = (projectRoot: string, message: string, ...extra: string[]) => git
 ]);
 
 /** What a published manifest records: the Git observation and, beside it, the machinery baseline. */
-function captureBaseline(projectRoot: string, graph: DependencyGraphSnapshot = createDependencyGraphSnapshot([])) {
+function captureBaseline(projectRoot: string, graph: DependencyGraphSnapshot = createDependencyGraphSnapshot([]),
+    runtimeInertSourcePaths: readonly string[] = []) {
     const sourceIndex = new SourceContentIndex(projectRoot);
     return {
         observation: captureDevelopmentInputObservation({
             projectRoot, specName: 'ccss', graph, sourceIndex, rendererEnvironment: 'canonical',
-            entryFilesByNode: {'generator:demo': 'src/generators/demo/generator.ts'}
+            entryFilesByNode: {'generator:demo': 'src/generators/demo/generator.ts'}, runtimeInertSourcePaths
         }),
         machinery: capturePipelineMachinery({projectRoot, specName: 'ccss', graph, sourceIndex})
     };
@@ -63,6 +66,7 @@ function fixture() {
         'src/lib/unrelated.ts': 'export const unrelated = 1;\n',
         'src/lib/matching.ts': 'export const matching = 1;\n',
         'src/generators/demo/generator.ts': 'export const generator = 1;\n',
+        [PROBLEM_TYPES_PATH]: 'interface A {}\ninterface B {}\ntype Payload = A;\ninterface ViewTypeMap { "demo-view": Payload }\n',
         'src/spec/ccss/targets.ts': 'export const targets = [];\n',
         'docs/note.md': 'unrelated\n',
         'package.json': '{"dependencies":{"edugraph-ts":"https://example.test/ontology-v1.tgz"}}\n',
@@ -155,11 +159,69 @@ describe('development input observation', () => {
         ]);
         expect(observation).not.toHaveProperty('pipeline_machinery');
         expect(Object.keys(observation.input_files)).toEqual([
-            'src/generators/demo/generator.ts', 'src/spec/ccss/targets.ts'
+            'src/generators/demo/generator.ts', 'src/spec/ccss/targets.ts', PROBLEM_TYPES_PATH
         ]);
         expect(observation.node_ids_by_file).toEqual({
             'src/generators/demo/generator.ts': ['generator:demo']
         });
+    });
+
+    it('observes payload membership when problems.ts is absent from the source graph', () => {
+        const {projectRoot, inspect} = fixture();
+        appendTo(projectRoot, PROBLEM_TYPES_PATH, '// harmless comment\n');
+        expect(inspect()).toMatchObject({clean: true, relevant_files_checked: 1});
+
+        writeFileSync(resolve(projectRoot, PROBLEM_TYPES_PATH),
+            'interface A {}\ninterface B {}\ntype Payload = A | B;\ninterface ViewTypeMap { "demo-view": Payload }\n');
+        expect(inspect()).toMatchObject({clean: false, changed_files: [PROBLEM_TYPES_PATH], candidate_nodes: []});
+        expect(() => assertDevelopmentGraphReusable(inspect())).not.toThrow();
+    });
+
+    it('notices when an excluded model dependency gains runtime code', () => {
+        const {projectRoot, graph} = fixture();
+        const path = 'src/lib/authored-types.ts';
+        const absolute = resolve(projectRoot, path);
+        writeFileSync(absolute, 'export interface Payload { initial: string }\n');
+        const {observation, machinery} = captureBaseline(projectRoot, graph, [absolute]);
+        expect(observation?.input_files[path]).toBeDefined();
+
+        writeFileSync(absolute, 'export interface Payload { revised: number }\n');
+        expect(inspectWith(projectRoot, observation, machinery)).toMatchObject({clean: true});
+        appendTo(projectRoot, path, 'export const runtime = 1;\n');
+        expect(inspectWith(projectRoot, observation, machinery)).toMatchObject({clean: false, changed_files: [path]});
+    });
+
+    it('can keep watching a deleted excluded dependency across reconstruction', () => {
+        const {projectRoot, graph} = fixture();
+        const path = 'src/lib/authored-types.ts';
+        const absolute = resolve(projectRoot, path);
+        writeFileSync(absolute, 'export interface Payload {}\n');
+        const {observation, machinery} = captureBaseline(projectRoot, graph, [absolute]);
+
+        rmSync(absolute);
+        expect(inspectWith(projectRoot, observation, machinery)).toMatchObject({clean: false, changed_files: [path]});
+        const missing = captureBaseline(projectRoot, graph, observedRuntimeInertFiles(observation ?? undefined));
+        expect(inspectWith(projectRoot, missing.observation, missing.machinery)).toMatchObject({clean: true});
+
+        writeFileSync(absolute, 'export const runtime = 1;\n');
+        expect(inspectWith(projectRoot, missing.observation, missing.machinery))
+            .toMatchObject({clean: false, changed_files: [path]});
+    });
+
+    it('ignores edits to inert machinery dependencies until they gain runtime code', () => {
+        const {projectRoot, graph} = fixture();
+        const path = 'src/lib/machinery-types.ts';
+        const absolute = resolve(projectRoot, path);
+        writeFileSync(absolute, 'export interface Payload { initial: string }\n');
+        appendTo(projectRoot, 'src/scripts/generate-dataset.ts', "import {Payload} from '../lib/machinery-types.ts';\n");
+        const {observation, machinery} = captureBaseline(projectRoot, graph);
+        expect(machinery.input_files[path]).toBeDefined();
+
+        writeFileSync(absolute, 'export interface Payload { revised: number }\n');
+        expect(inspectWith(projectRoot, observation, machinery)).toMatchObject({clean: true});
+        appendTo(projectRoot, path, 'export const runtime = 1;\n');
+        expect(inspectWith(projectRoot, observation, machinery))
+            .toMatchObject({clean: false, rebuild_required: true, changed_files: [path]});
     });
 
     it.each(['src/lib/matching.ts', 'src/lib/evaluator.ts', 'src/scripts/generate-dataset.ts'])(

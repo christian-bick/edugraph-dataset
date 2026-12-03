@@ -2,7 +2,10 @@ import {resolve, dirname, relative, isAbsolute} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {findLeafModules, type LeafModule} from './module-resolver.ts';
 import {
+    PROBLEM_TYPES_PATH,
+    clearTypeParserCaches,
     getGeneratorProblemTypeFromPath,
+    getViewProblemTypeMembershipFromPath,
     getViewToProblemTypeMap
 } from './type-parser.ts';
 import {extractSchemaLabels} from './utils.ts';
@@ -68,7 +71,7 @@ function catalogSourceRoot(root: string, options: ModelCatalogOptions): string {
 
 /** Only specs are roots; implementations and rendering assets do not affect matching identity. */
 function matchingSourceResolver(sourceRoot: string, counters?: WorkCounters) {
-    const sources = new ModelSourceIndex(sourceRoot, {includeAssets: false, counters});
+    const sources = new ModelSourceIndex(sourceRoot, {includeAssets: false, excludeTypeOnly: true, counters});
     const contents = new SourceContentIndex(sourceRoot);
     return (specPath: string): MatchingSourceIdentity => {
         if (!contains(sourceRoot, specPath)) {
@@ -172,7 +175,9 @@ export async function loadViewModelCatalog(
         return [...cached];
     }
 
-    const viewToType = getViewToProblemTypeMap(counters);
+    const sourceMembership = sourceRoot === PROJECT_ROOT ? null
+        : getViewProblemTypeMembershipFromPath(resolve(sourceRoot, PROBLEM_TYPES_PATH), counters);
+    const viewToType = sourceMembership?.viewToProblemType ?? getViewToProblemTypeMap(counters);
     const modules = selectedLeafModules(root, entryFiles);
     counters?.add('catalog.view_discoveries');
     counters?.add('catalog.view_modules', modules.length);
@@ -186,6 +191,7 @@ export async function loadViewModelCatalog(
         const schemaName = moduleSchemaExportName(module.id, 'view');
         const schema: ConfigSchema = specModule[schemaName] ?? {};
         const generalLabels = [...new Set(spec.generalLabels || [])];
+        const problemType = viewToType[spec.viewId] || null;
         entries.push({
             viewId: spec.viewId,
             ...matchingSources,
@@ -197,7 +203,9 @@ export async function loadViewModelCatalog(
                 ...generalLabels,
                 ...extractSchemaLabels(schema)
             ])],
-            problemType: viewToType[spec.viewId] || null
+            problemType,
+            ...(sourceMembership && problemType
+                ? {acceptedProblemTypes: sourceMembership.acceptedGeneratorProblemTypes(problemType)} : {})
         });
     }
     if (!entryFiles) viewCache.set(cacheKey, entries);
@@ -207,4 +215,5 @@ export async function loadViewModelCatalog(
 export function clearModelCatalogCaches(): void {
     generatorCache.clear();
     viewCache.clear();
+    clearTypeParserCaches();
 }

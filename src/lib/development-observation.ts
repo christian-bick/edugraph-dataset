@@ -1,7 +1,8 @@
-import {existsSync} from 'node:fs';
-import {resolve} from 'node:path';
+import {existsSync, readFileSync} from 'node:fs';
+import {relative, resolve} from 'node:path';
 import {
     SourceContentIndex,
+    digestContent,
     digestFile,
     digestIdentity,
     radixSortUtf8
@@ -9,13 +10,14 @@ import {
 import type {DependencyGraphSnapshot} from './dependency-planner.ts';
 import {resolveOntologyProvenance} from './coverage-identity.ts';
 import {isAssetLibraryPath} from './asset-library.ts';
-import {ModelSourceIndex} from './model-source-index.ts';
+import {isRuntimeInertTypeSource, ModelSourceIndex} from './model-source-index.ts';
+import {getProblemTypeMembershipHashFromPath, PROBLEM_TYPES_PATH} from './type-parser.ts';
 import {
     captureGitInputObservation,
     inspectGitInputObservation
 } from './git-observation.ts';
 
-export const DEVELOPMENT_OBSERVATION_SCHEMA_VERSION = 4;
+export const DEVELOPMENT_OBSERVATION_SCHEMA_VERSION = 5;
 
 export interface DevelopmentInputObservation {
     schema_version: number;
@@ -27,10 +29,12 @@ export interface DevelopmentInputObservation {
     entry_files_by_node: Record<string, string>;
     renderer_environment: string;
     ontology_provenance_sha256: string;
+    /** A runtime source node for problems.ts retains its byte identity as well. */
+    track_problem_type_source_bytes: boolean;
 }
 
 /**
- * Byte hashes of the generation/validation import closure, minus graph inputs.
+ * Identities of the generation/validation runtime closure, minus graph inputs.
  * Advisory only: never participates in graph or artifact identity. It is recorded
  * beside the Git observation, not inside it, so a run that cannot use Git still
  * leaves a baseline, and it is compared by hashing, so the check is always conclusive.
@@ -51,6 +55,30 @@ export interface DevelopmentObservationResult {
 }
 
 const normalizePath = (path: string): string => path.replaceAll('\\', '/');
+const RUNTIME_INERT_SOURCE = 'runtime-inert';
+const MISSING_RUNTIME_INERT_SOURCE = 'missing-runtime-inert';
+
+function isRuntimeInertWatch(identity: string | undefined): boolean {
+    return identity === RUNTIME_INERT_SOURCE || identity === MISSING_RUNTIME_INERT_SOURCE;
+}
+
+function runtimeSourceIdentity(path: string): string | null {
+    if (!existsSync(path)) return null;
+    const bytes = readFileSync(path);
+    return isRuntimeInertTypeSource(bytes.toString('utf8'), path) ? RUNTIME_INERT_SOURCE : digestContent(bytes).sha256;
+}
+
+function problemTypesIdentity(path: string, trackBytes: boolean): string {
+    return digestIdentity({
+        membership: getProblemTypeMembershipHashFromPath(path),
+        runtime: trackBytes && existsSync(path) ? digestFile(path).sha256 : runtimeSourceIdentity(path)
+    });
+}
+
+export function observedRuntimeInertFiles(observation?: DevelopmentInputObservation): string[] {
+    return Object.entries(observation?.input_files ?? {})
+        .filter(([, identity]) => isRuntimeInertWatch(identity)).map(([path]) => path);
+}
 
 /** The graph rebuild is full-only; a scoped command with the flag is rejected. */
 export const REBUILD_HINT
@@ -85,17 +113,23 @@ function observedInputs(options: ObservationSource) {
 /** Needs no Git, so every published manifest can carry a machinery baseline. */
 export function capturePipelineMachinery(options: ObservationSource): PipelineMachineryBaseline {
     const graphInputs = observedInputs(options).files;
-    const closure = new ModelSourceIndex(options.projectRoot, {includeAssets: false}).dependencies(
+    const sources = new ModelSourceIndex(options.projectRoot, {includeAssets: false, excludeTypeOnly: true});
+    const closure = sources.dependencies(
         PIPELINE_ENTRY_FILES.map(path => resolve(options.projectRoot, path))
     );
-    const files = options.sourceIndex.identities(closure)
-        .filter(file => !(normalizePath(file.path) in graphInputs));
-    const inputFiles = Object.fromEntries(files.map(file => [normalizePath(file.path), file.sha256]));
+    const files = new Map(options.sourceIndex.identities(closure)
+        .filter(file => !(normalizePath(file.path) in graphInputs))
+        .map(file => [normalizePath(file.path), file.sha256]));
+    for (const path of sources.excludedTypeSourcePaths) {
+        const key = normalizePath(relative(options.projectRoot, path));
+        if (!(key in graphInputs) && !files.has(key)) files.set(key, RUNTIME_INERT_SOURCE);
+    }
+    const inputFiles = Object.fromEntries(radixSortUtf8([...files.keys()]).map(path => [path, files.get(path)!]));
     return {sha256: digestIdentity(inputFiles), input_files: inputFiles};
 }
 
 /**
- * Compares every recorded machinery file with its current bytes. A deleted file
+ * Compares every recorded machinery file with its current identity. A deleted file
  * counts as changed, and a newly imported file is reached through its changed importer.
  */
 export function inspectPipelineMachinery(
@@ -103,9 +137,11 @@ export function inspectPipelineMachinery(
     previous: PipelineMachineryBaseline | null | undefined
 ): {status: 'missing'} | {status: 'changed' | 'unchanged'; changed_files: string[]} {
     if (!previous || previous.sha256 !== digestIdentity(previous.input_files)) return {status: 'missing'};
-    const changed = Object.entries(previous.input_files).filter(([path, sha256]) => {
+    const changed = Object.entries(previous.input_files).filter(([path, identity]) => {
         const absolutePath = resolve(projectRoot, path);
-        return !existsSync(absolutePath) || digestFile(absolutePath).sha256 !== sha256;
+        if (!existsSync(absolutePath)) return true;
+        return (identity === RUNTIME_INERT_SOURCE ? runtimeSourceIdentity(absolutePath)
+            : digestFile(absolutePath).sha256) !== identity;
     }).map(([path]) => path);
     return {status: changed.length > 0 ? 'changed' : 'unchanged', changed_files: radixSortUtf8(changed)};
 }
@@ -178,9 +214,20 @@ export function captureDevelopmentInputObservation(options: {
     sourceIndex: SourceContentIndex;
     rendererEnvironment: string;
     entryFilesByNode?: Readonly<Record<string, string>>;
+    runtimeInertSourcePaths?: readonly string[];
 }): DevelopmentInputObservation | null {
     try {
         const inputs = observedInputs(options);
+        for (const path of options.runtimeInertSourcePaths ?? []) {
+            const absolutePath = resolve(options.projectRoot, path);
+            const key = normalizePath(relative(options.projectRoot, absolutePath));
+            if (key !== PROBLEM_TYPES_PATH && !(key in inputs.files)) {
+                inputs.files[key] = existsSync(absolutePath) ? RUNTIME_INERT_SOURCE : MISSING_RUNTIME_INERT_SOURCE;
+            }
+        }
+        const trackProblemTypeSourceBytes = PROBLEM_TYPES_PATH in inputs.files;
+        inputs.files[PROBLEM_TYPES_PATH] = problemTypesIdentity(resolve(options.projectRoot, PROBLEM_TYPES_PATH),
+            trackProblemTypeSourceBytes);
         const workspace = captureGitInputObservation(options.projectRoot, inputs.files);
         if (!workspace) return null;
         return {
@@ -194,7 +241,8 @@ export function captureDevelopmentInputObservation(options: {
                 normalizePath(options.entryFilesByNode![nodeId])
             ])),
             renderer_environment: options.rendererEnvironment,
-            ontology_provenance_sha256: ontologyProvenanceHash(options.projectRoot)
+            ontology_provenance_sha256: ontologyProvenanceHash(options.projectRoot),
+            track_problem_type_source_bytes: trackProblemTypeSourceBytes
         };
     } catch {
         return null;
@@ -269,9 +317,19 @@ export function inspectDevelopmentInputObservation(options: {
             `src/spec/${options.specName}.ts`,
             'src/generators',
             'src/visuals/views',
-            'public/icons'
+            'public/icons',
+            PROBLEM_TYPES_PATH,
+            ...observedRuntimeInertFiles(previous)
         ],
         isPotentialInput: path => isPotentialNewInput(path, options.specName),
+        isIgnoredInput: path => path in previous.input_files || isPotentialNewInput(path, options.specName),
+        currentIdentity: (absolutePath, path) => {
+            if (path === PROBLEM_TYPES_PATH) return problemTypesIdentity(absolutePath, previous.track_problem_type_source_bytes);
+            if (isRuntimeInertWatch(previous.input_files[path])) {
+                return runtimeSourceIdentity(absolutePath) ?? MISSING_RUNTIME_INERT_SOURCE;
+            }
+            return existsSync(absolutePath) ? digestFile(absolutePath).sha256 : null;
+        },
         inputName: 'graph input'
     });
     const candidateNodes = new Set(inspection.changed_files.flatMap(path =>

@@ -28,12 +28,14 @@ import {
 } from './git-observation.ts';
 import {canonicalStandardsIdentity} from './standards-source.ts';
 import {
-    getViewToProblemTypeMapFromPath,
+    getProblemTypeMembershipHashFromPath,
+    PROBLEM_TYPES_PATH,
     readGeneratorProblemTypeFromPath
 } from './type-parser.ts';
 import type {WorkCounters} from './work-counters.ts';
+import {isRuntimeInertTypeSource} from './model-source-index.ts';
 
-export const COVERAGE_OBSERVATION_SCHEMA_VERSION = 1;
+export const COVERAGE_OBSERVATION_SCHEMA_VERSION = 2;
 
 export interface CoverageInputObservation {
     schema_version: number;
@@ -82,17 +84,16 @@ function inputFiles(repository: CoverageRepositorySnapshot): Record<string, stri
         .map(path => [path, digestIdentity(repository.files[path])]));
 }
 
-function canonicalViewProblemTypes(path: string): Record<string, string> {
-    const raw = getViewToProblemTypeMapFromPath(path);
-    return Object.fromEntries(radixSortUtf8(Object.keys(raw)).map(viewId => [viewId, raw[viewId]]));
-}
-
 function currentFileRecord(
     absolutePath: string,
     previous: CoverageRepositoryFileRecord
 ): CoverageRepositoryFileRecord | null {
-    if (!existsSync(absolutePath)) return null;
     const record: CoverageRepositoryFileRecord = {};
+    if (!existsSync(absolutePath)) {
+        if (previous.problem_type_membership_sha256 !== undefined) record.problem_type_membership_sha256 = null;
+        if (previous.runtime_inert) Object.assign(record, {runtime_inert: true, missing: true});
+        return Object.keys(record).length > 0 ? record : null;
+    }
     if (previous.content) record.content = digestFile(absolutePath);
     if (previous.generator_problem_type) {
         record.generator_problem_type = {
@@ -100,8 +101,12 @@ function currentFileRecord(
             sha256: digestIdentity(readGeneratorProblemTypeFromPath(absolutePath))
         };
     }
-    if (previous.view_problem_types_sha256) {
-        record.view_problem_types_sha256 = digestIdentity(canonicalViewProblemTypes(absolutePath));
+    if (previous.problem_type_membership_sha256 !== undefined) {
+        record.problem_type_membership_sha256 = getProblemTypeMembershipHashFromPath(absolutePath);
+    }
+    if (previous.runtime_inert) {
+        if (isRuntimeInertTypeSource(readFileSync(absolutePath, 'utf8'), absolutePath)) record.runtime_inert = true;
+        else record.content = digestFile(absolutePath);
     }
     return record;
 }
@@ -113,7 +118,7 @@ function isPotentialCoverageInput(path: string): boolean {
         return path.endsWith('/spec.ts') || path.endsWith('/generator.ts');
     }
     if (path.startsWith('src/visuals/views/')) return path.endsWith('/spec.ts');
-    return path === 'src/types/problems.ts';
+    return path === PROBLEM_TYPES_PATH;
 }
 
 function sameOntologyProvenance(
@@ -183,12 +188,14 @@ export async function resolveCurrentCoverageInputs(options: {
     const currentSelection = selection(options);
     const standards = canonicalStandardsIdentity(options.projectRoot);
     const ontology = resolveOntologyProvenance(options.projectRoot);
-    const previous = options.rebuildGraph ? null : readObservation(options.root, currentSelection);
+    // Forced reconstruction bypasses reuse but still preserves watches for
+    // previously excluded imports that are temporarily absent.
+    const previous = readObservation(options.root, currentSelection);
     let missReason = options.rebuildGraph
         ? 'authoritative coverage reconstruction requested'
         : 'coverage observation is missing or unsupported';
 
-    if (previous) {
+    if (previous && !options.rebuildGraph) {
         if (digestIdentity(previous.inputs.standards) !== digestIdentity(standards)) {
             missReason = 'canonical standards identity changed';
         } else if (!sameOntologyProvenance(previous.inputs.ontology, ontology)) {
@@ -197,12 +204,11 @@ export async function resolveCurrentCoverageInputs(options: {
             const inspection = inspectGitInputObservation({
                 projectRoot: options.projectRoot,
                 previous: previous.workspace,
-                potentialRoots: [
-                    'src/spec/ccss',
-                    'src/generators',
-                    'src/visuals/views',
-                    'src/types/problems.ts'
-                ],
+                // Closures can include excluded types outside the authored module
+                // roots. Check ignored records there too, without one Git argument
+                // per file (which can exceed Windows' command-line limit).
+                potentialRoots: radixSortUtf8([...new Set(['src',
+                    ...Object.keys(previous.repository.files).map(path => path.split('/')[0])])]),
                 isPotentialInput: isPotentialCoverageInput,
                 isIgnoredInput: path =>
                     path in previous.workspace.input_files || isPotentialCoverageInput(path),
@@ -254,6 +260,13 @@ export async function resolveCurrentCoverageInputs(options: {
 
     options.counters?.add('coverage_observation.misses');
     const repository = coverageRepositorySnapshot(options.projectRoot);
+    // A deleted inert import is no longer discoverable by the source walker.
+    // Retain its watch without putting absent/type-only bytes in artifact identity.
+    for (const [path, record] of Object.entries(previous?.repository.files ?? {})) {
+        if (record.runtime_inert && !repository.files[path] && !existsSync(resolve(options.projectRoot, path))) {
+            repository.files[path] = {runtime_inert: true, missing: true};
+        }
+    }
     const inputs = buildCoverageInputIdentity({
         projectRoot: options.projectRoot,
         sourceRef: options.sourceRef,
