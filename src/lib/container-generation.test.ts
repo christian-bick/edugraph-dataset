@@ -36,6 +36,19 @@ describe('container generation command', () => {
         })).toEqual(['--spec=explicit', '--reset-graph']);
     });
 
+    it('rejects a scoped graph rebuild on the host, before Docker starts', () => {
+        for (const scope of ['--affected', '--generator=g', '--view=v', '--training-only']) {
+            expect(() => normalizedGenerationArgs(['--spec=ccss', '--rebuild-graph', scope], {}))
+                .toThrow('--rebuild-graph is full-only');
+            expect(() => normalizedGenerationArgs(['--spec=ccss', '--reset-graph', scope], {}))
+                .toThrow('--reset-graph is full-only');
+        }
+        expect(() => normalizedGenerationArgs(['--spec=ccss', '--generator=g'], {npm_config_rebuild_graph: 'true'}))
+            .toThrow('--rebuild-graph is full-only');
+        expect(normalizedGenerationArgs(['--spec=ccss', '--rebuild-graph'], {}))
+            .toEqual(['--spec=ccss', '--rebuild-graph']);
+    });
+
     it('keys the reusable dependency volume by lockfile and renderer', () => {
         expect(containerDependencyVolume('lock-a')).toBe(containerDependencyVolume('lock-a'));
         expect(containerDependencyVolume('lock-a')).not.toBe(containerDependencyVolume('lock-b'));
