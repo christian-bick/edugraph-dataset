@@ -1,0 +1,429 @@
+{
+  "schema_version": 5,
+  "planner_epoch": 6,
+  "complete": true,
+  "nodes": {
+    "asset-index:ccss:target": {
+      "id": "asset-index:ccss:target",
+      "kind": "asset-index-record",
+      "input_hash": "7b892a751ab7eb2cc8d691c366cb7640fbea23b51d51c62ab3544ceb0581139e",
+      "dependencies": [
+        "image:target#demo#demo-view#train#question#inst:0",
+        "target:ccss:target"
+      ]
+    },
+    "coverage:ccss:target": {
+      "id": "coverage:ccss:target",
+      "kind": "coverage-record",
+      "input_hash": "c57fc57689e0d61109c4e2f4f20df2fe7f4e5cf01a93a1265c646150fec0bcc3",
+      "dependencies": [
+        "asset-index:ccss:target",
+        "match:ccss:target#demo#demo-view",
+        "target:ccss:target"
+      ]
+    },
+    "generator-capability:demo": {
+      "id": "generator-capability:demo",
+      "kind": "generator-capability",
+      "input_hash": "71cb3182119950beb32144a41ecc97762e53157b50908d003782cbb5e429e6cd",
+      "dependencies": [
+        "ontology-relation:partOf:Addition->BaseOperations",
+        "ontology-relation:partOf:ArithmeticOperations->Arithmetic",
+        "ontology-relation:partOf:BaseOperations->ArithmeticOperations",
+        "ontology:Addition",
+        "ontology:Arithmetic",
+        "ontology:ArithmeticOperations",
+        "ontology:BaseOperations",
+        "source:src/generators/demo/spec.ts"
+      ]
+    },
+    "generator:demo": {
+      "id": "generator:demo",
+      "kind": "generator-module",
+      "input_hash": "2b67bf9bbf4bbcaf60ea7df1f970eee71425d927e00edb4a1de3ddc28ecc0991",
+      "dependencies": [
+        "generator-capability:demo",
+        "source:src/generators/demo/spec.ts"
+      ]
+    },
+    "image:target#demo#demo-view#train#question#inst:0": {
+      "id": "image:target#demo#demo-view#train#question#inst:0",
+      "kind": "image",
+      "input_hash": "504efa1fe3ddc79ec43abe9e7b0bcc7347967b8ad6ff811c0dd5fe7cbe9b044a",
+      "dependencies": [
+        "match:ccss:target#demo#demo-view",
+        "pair:demo#demo-view"
+      ],
+      "output": {
+        "content_hash": "ea80334363eed145dfeee51ebae7dc3f1cd7d0c7879f8bfd2070c061d3c33f56",
+        "bytes": 9
+      }
+    },
+    "match:ccss:target#demo#demo-view": {
+      "id": "match:ccss:target#demo#demo-view",
+      "kind": "match-tuple",
+      "input_hash": "d328beeb1452df542d10321828888c8f6058592e4c7163797b9d2a53f6f3a424",
+      "dependencies": [
+        "module-pair:demo#demo-view",
+        "target-capability:ccss:target"
+      ]
+    },
+    "matching-policy:target-capabilities": {
+      "id": "matching-policy:target-capabilities",
+      "kind": "matching-policy",
+      "input_hash": "ef1b46da33f775a0f988501cf8d7ea76d679ecc25df2df1e3d5c304120079fc8",
+      "dependencies": []
+    },
+    "module-pair:demo#demo-view": {
+      "id": "module-pair:demo#demo-view",
+      "kind": "module-pair",
+      "input_hash": "86a6ad17956102b75436a14f848a6c82bed458e79f1a969749f5bde1b800715f",
+      "dependencies": [
+        "generator-capability:demo",
+        "matching-policy:target-capabilities",
+        "view-capability:demo-view"
+      ]
+    },
+    "ontology-definition:Addition": {
+      "id": "ontology-definition:Addition",
+      "kind": "ontology-entity",
+      "input_hash": "5c9f5eeeaa58ea5e0a4b390ea66d38511576699a6b4edf6466a533d086e9ac7e",
+      "dependencies": [
+        "ontology:Addition"
+      ]
+    },
+    "ontology-definition:ProcedureExecution": {
+      "id": "ontology-definition:ProcedureExecution",
+      "kind": "ontology-entity",
+      "input_hash": "ca0af2bb517a5e8907c6ace5a8a24ecd46c09c19f3514589f3c83a45949945ea",
+      "dependencies": [
+        "ontology:ProcedureExecution"
+      ]
+    },
+    "ontology-relation:partOf:Addition->BaseOperations": {
+      "id": "ontology-relation:partOf:Addition->BaseOperations",
+      "kind": "ontology-relation",
+      "input_hash": "1a8bf46ede7a302cfa225987b51cec9eaa2bec534a5a739c99537655193e5d5a",
+      "dependencies": [
+        "ontology:Addition",
+        "ontology:BaseOperations"
+      ]
+    },
+    "ontology-relation:partOf:ArithmeticOperations->Arithmetic": {
+      "id": "ontology-relation:partOf:ArithmeticOperations->Arithmetic",
+      "kind": "ontology-relation",
+      "input_hash": "3f0a33adc00022cdb3e34ae54b7963d5c9f4eb074af6bbcda9d719cae0f8c61f",
+      "dependencies": [
+        "ontology:Arithmetic",
+        "ontology:ArithmeticOperations"
+      ]
+    },
+    "ontology-relation:partOf:BaseOperations->ArithmeticOperations": {
+      "id": "ontology-relation:partOf:BaseOperations->ArithmeticOperations",
+      "kind": "ontology-relation",
+      "input_hash": "7c88ddce96aae7c3fdcac92ffdde01e0ceb35ca66e84cc80d112d252bd2e1d71",
+      "dependencies": [
+        "ontology:ArithmeticOperations",
+        "ontology:BaseOperations"
+      ]
+    },
+    "ontology-relation:partOf:LogicalProcessing->LogicalThinking": {
+      "id": "ontology-relation:partOf:LogicalProcessing->LogicalThinking",
+      "kind": "ontology-relation",
+      "input_hash": "1dc8aa3332affb006bb1ada0aa24d62e61e81b2c5a5754277212e76c475fc3cd",
+      "dependencies": [
+        "ontology:LogicalProcessing",
+        "ontology:LogicalThinking"
+      ]
+    },
+    "ontology-relation:partOf:LogicalThinking->AnalyticalCapability": {
+      "id": "ontology-relation:partOf:LogicalThinking->AnalyticalCapability",
+      "kind": "ontology-relation",
+      "input_hash": "b40d7f87c2f345ec3bfd219822673a096f50a3ceb0488f629579f70c0c96200e",
+      "dependencies": [
+        "ontology:AnalyticalCapability",
+        "ontology:LogicalThinking"
+      ]
+    },
+    "ontology-relation:partOf:ProcedureApplication->LogicalProcessing": {
+      "id": "ontology-relation:partOf:ProcedureApplication->LogicalProcessing",
+      "kind": "ontology-relation",
+      "input_hash": "9b4b04c3e5dd5f7c124b2a84f0fb942abb5b0a706d1d15f6cf20631a64e68aca",
+      "dependencies": [
+        "ontology:LogicalProcessing",
+        "ontology:ProcedureApplication"
+      ]
+    },
+    "ontology-relation:partOf:ProcedureExecution->ProcedureApplication": {
+      "id": "ontology-relation:partOf:ProcedureExecution->ProcedureApplication",
+      "kind": "ontology-relation",
+      "input_hash": "76a0112a5da040c774eba8d0b3aad02035224a4589b70e8a679cf4606597a27e",
+      "dependencies": [
+        "ontology:ProcedureApplication",
+        "ontology:ProcedureExecution"
+      ]
+    },
+    "ontology:Addition": {
+      "id": "ontology:Addition",
+      "kind": "ontology-entity",
+      "input_hash": "a7bff80965c02d9354f805146a7c4148cd0319c7b61ed082f256e0afaa3012c0",
+      "dependencies": []
+    },
+    "ontology:AnalyticalCapability": {
+      "id": "ontology:AnalyticalCapability",
+      "kind": "ontology-entity",
+      "input_hash": "0aab8254724993f22e8cbf7c93d04d328fc0309e730f3079b6cf6f3057b398f1",
+      "dependencies": []
+    },
+    "ontology:Arithmetic": {
+      "id": "ontology:Arithmetic",
+      "kind": "ontology-entity",
+      "input_hash": "9d854617b6fb81ed442649c2586db7c9eb88b49e5628da09d7ac476bb43d8514",
+      "dependencies": []
+    },
+    "ontology:ArithmeticOperations": {
+      "id": "ontology:ArithmeticOperations",
+      "kind": "ontology-entity",
+      "input_hash": "f2c706cb86a28c2fdc9cf263c1b69c89426561b868b501fd46a44f5ac4627052",
+      "dependencies": []
+    },
+    "ontology:BaseOperations": {
+      "id": "ontology:BaseOperations",
+      "kind": "ontology-entity",
+      "input_hash": "9eed6226c5ff2c16f23bc6fbc6a3f55dc9bb1ef535c158c05466d4405b5726ec",
+      "dependencies": []
+    },
+    "ontology:LogicalProcessing": {
+      "id": "ontology:LogicalProcessing",
+      "kind": "ontology-entity",
+      "input_hash": "e28b0328729a76b8e005f2bc93d710acea02015a721fd70f8653fe99c0e6d0c6",
+      "dependencies": []
+    },
+    "ontology:LogicalThinking": {
+      "id": "ontology:LogicalThinking",
+      "kind": "ontology-entity",
+      "input_hash": "0667fa1384910a23b225fba9cd38cbd499c1bb11b1b989c44ad66259970446b3",
+      "dependencies": []
+    },
+    "ontology:ProcedureApplication": {
+      "id": "ontology:ProcedureApplication",
+      "kind": "ontology-entity",
+      "input_hash": "69be7dcc1b38b960959f93818cead1aba7a906e99b5cf9ca6a4d7babfd10c55a",
+      "dependencies": []
+    },
+    "ontology:ProcedureExecution": {
+      "id": "ontology:ProcedureExecution",
+      "kind": "ontology-entity",
+      "input_hash": "5da51fc51b7c9924d20980716d33cb8e82a60fe4832c1807c3f64d6a3aa2fb44",
+      "dependencies": []
+    },
+    "pair:demo#demo-view": {
+      "id": "pair:demo#demo-view",
+      "kind": "generation-pair",
+      "input_hash": "8ddc9a6be917ed3750c4e51772ba943e416d48b8443baa49f43d164812866081",
+      "dependencies": [
+        "generator:demo",
+        "match:ccss:target#demo#demo-view",
+        "view:demo-view"
+      ]
+    },
+    "shard:demo#demo-view#train": {
+      "id": "shard:demo#demo-view#train",
+      "kind": "dataset-shard",
+      "input_hash": "d03520a89ae06aaf3528804642ada6277f2001ad42a4d65413a51ce26ff63dbf",
+      "dependencies": [
+        "image:target#demo#demo-view#train#question#inst:0",
+        "pair:demo#demo-view"
+      ],
+      "output": {
+        "content_hash": "d03520a89ae06aaf3528804642ada6277f2001ad42a4d65413a51ce26ff63dbf"
+      }
+    },
+    "source:src/generators/demo/spec.ts": {
+      "id": "source:src/generators/demo/spec.ts",
+      "kind": "source-file",
+      "input_hash": "ea5c73841d6e018db099fff138c3c1f598902aff953e8c16b4d2a93f7203ed0e",
+      "dependencies": [],
+      "output": {
+        "content_hash": "ea5c73841d6e018db099fff138c3c1f598902aff953e8c16b4d2a93f7203ed0e",
+        "bytes": 16
+      }
+    },
+    "source:src/validation/vqa/system-instruction.md": {
+      "id": "source:src/validation/vqa/system-instruction.md",
+      "kind": "source-file",
+      "input_hash": "777a7b65e2e55d4e37dc3a47ba89a57c2ae535a6eded606f81f24a33cdf9d55c",
+      "dependencies": [],
+      "output": {
+        "content_hash": "777a7b65e2e55d4e37dc3a47ba89a57c2ae535a6eded606f81f24a33cdf9d55c",
+        "bytes": 17
+      }
+    },
+    "source:src/visuals/views/checklist.md": {
+      "id": "source:src/visuals/views/checklist.md",
+      "kind": "source-file",
+      "input_hash": "3cb7c70e54032b43c9a6dd5218e433b6df1334286830e1e164b8fdf998d7f1ac",
+      "dependencies": [],
+      "output": {
+        "content_hash": "3cb7c70e54032b43c9a6dd5218e433b6df1334286830e1e164b8fdf998d7f1ac",
+        "bytes": 14
+      }
+    },
+    "source:src/visuals/views/demo-view/checklist.md": {
+      "id": "source:src/visuals/views/demo-view/checklist.md",
+      "kind": "source-file",
+      "input_hash": "6a80881c888beb060a99e1d63cb837c2232d360fbc54e8da5d118ab0eae7de8c",
+      "dependencies": [],
+      "output": {
+        "content_hash": "6a80881c888beb060a99e1d63cb837c2232d360fbc54e8da5d118ab0eae7de8c",
+        "bytes": 14
+      }
+    },
+    "source:src/visuals/views/demo-view/spec.ts": {
+      "id": "source:src/visuals/views/demo-view/spec.ts",
+      "kind": "source-file",
+      "input_hash": "38c48b2c7bcaab17f8a42f7b006d4446ea74ead4e6af52207bed0600bfbfbc64",
+      "dependencies": [],
+      "output": {
+        "content_hash": "38c48b2c7bcaab17f8a42f7b006d4446ea74ead4e6af52207bed0600bfbfbc64",
+        "bytes": 11
+      }
+    },
+    "target-capability:ccss:target": {
+      "id": "target-capability:ccss:target",
+      "kind": "target-capability",
+      "input_hash": "89a01fd8507011e935a2379b69ebe23971f50633e4ae8ff68dcccb31bb177282",
+      "dependencies": [
+        "ontology-relation:partOf:Addition->BaseOperations",
+        "ontology-relation:partOf:ArithmeticOperations->Arithmetic",
+        "ontology-relation:partOf:BaseOperations->ArithmeticOperations",
+        "ontology-relation:partOf:LogicalProcessing->LogicalThinking",
+        "ontology-relation:partOf:LogicalThinking->AnalyticalCapability",
+        "ontology-relation:partOf:ProcedureApplication->LogicalProcessing",
+        "ontology-relation:partOf:ProcedureExecution->ProcedureApplication",
+        "ontology:Addition",
+        "ontology:AnalyticalCapability",
+        "ontology:Arithmetic",
+        "ontology:ArithmeticOperations",
+        "ontology:BaseOperations",
+        "ontology:LogicalProcessing",
+        "ontology:LogicalThinking",
+        "ontology:ProcedureApplication",
+        "ontology:ProcedureExecution"
+      ]
+    },
+    "target:ccss:target": {
+      "id": "target:ccss:target",
+      "kind": "competency-target",
+      "input_hash": "40d3c9987888c90c5f0758b03c4b127cf03ffd7a20ec1507234ffc10fe24ed77",
+      "dependencies": [
+        "target-capability:ccss:target"
+      ]
+    },
+    "validation-policy:vqa": {
+      "id": "validation-policy:vqa",
+      "kind": "validation-policy",
+      "input_hash": "8c668a7bfb1e6b59be3ceafaa316c7e989690e8abc1c60b122659c579ee004ff",
+      "dependencies": [
+        "source:src/validation/vqa/system-instruction.md"
+      ]
+    },
+    "view-capability:demo-view": {
+      "id": "view-capability:demo-view",
+      "kind": "view-capability",
+      "input_hash": "a917c3064b3aaed0c030fcda84b5f5b306c552b3018930f49a704fef01738a27",
+      "dependencies": [
+        "ontology-relation:partOf:LogicalProcessing->LogicalThinking",
+        "ontology-relation:partOf:LogicalThinking->AnalyticalCapability",
+        "ontology-relation:partOf:ProcedureApplication->LogicalProcessing",
+        "ontology-relation:partOf:ProcedureExecution->ProcedureApplication",
+        "ontology:AnalyticalCapability",
+        "ontology:LogicalProcessing",
+        "ontology:LogicalThinking",
+        "ontology:ProcedureApplication",
+        "ontology:ProcedureExecution",
+        "source:src/visuals/views/demo-view/spec.ts"
+      ]
+    },
+    "view:demo-view": {
+      "id": "view:demo-view",
+      "kind": "view-module",
+      "input_hash": "9048fa3c79db2dade96db9dd872802e5c962b5750f3e4b145c5ceae3c3ada8b9",
+      "dependencies": [
+        "source:src/visuals/views/demo-view/spec.ts",
+        "view-capability:demo-view"
+      ]
+    },
+    "vqa:target#demo#demo-view#train#question#inst:0": {
+      "id": "vqa:target#demo#demo-view#train#question#inst:0",
+      "kind": "vqa-record",
+      "input_hash": "ef44c4e3b35c23d23d19716c2bc81b14ae18a09eb9c2b664a6620baed7e3dab8",
+      "dependencies": [
+        "image:target#demo#demo-view#train#question#inst:0",
+        "ontology-definition:Addition",
+        "ontology-definition:ProcedureExecution",
+        "ontology-relation:partOf:Addition->BaseOperations",
+        "ontology-relation:partOf:ArithmeticOperations->Arithmetic",
+        "ontology-relation:partOf:BaseOperations->ArithmeticOperations",
+        "ontology-relation:partOf:LogicalProcessing->LogicalThinking",
+        "ontology-relation:partOf:LogicalThinking->AnalyticalCapability",
+        "ontology-relation:partOf:ProcedureApplication->LogicalProcessing",
+        "ontology-relation:partOf:ProcedureExecution->ProcedureApplication",
+        "ontology:Addition",
+        "ontology:AnalyticalCapability",
+        "ontology:Arithmetic",
+        "ontology:ArithmeticOperations",
+        "ontology:BaseOperations",
+        "ontology:LogicalProcessing",
+        "ontology:LogicalThinking",
+        "ontology:ProcedureApplication",
+        "ontology:ProcedureExecution",
+        "source:src/visuals/views/checklist.md",
+        "source:src/visuals/views/demo-view/checklist.md",
+        "validation-policy:vqa"
+      ]
+    }
+  },
+  "matching_index": {
+    "target_ids_by_label": {
+      "http://edugraph.io/edu/Addition": [
+        "target"
+      ],
+      "http://edugraph.io/edu/ProcedureExecution": [
+        "target"
+      ]
+    },
+    "targets_without_ontology_labels": [],
+    "matched_pair_keys_by_target": {
+      "target": [
+        "demo#demo-view"
+      ]
+    },
+    "generation_plans_by_target": {
+      "target": {
+        "demo#demo-view": {
+          "version": 1,
+          "identity": {
+            "targetId": "target",
+            "generatorId": "demo",
+            "viewId": "demo-view"
+          },
+          "inputHash": "0e7cceb7884dcb03cf21827118c54988e6b3dff7e796b146a6846681a680f491",
+          "targetLabels": [
+            "http://edugraph.io/edu/Addition",
+            "http://edugraph.io/edu/ProcedureExecution"
+          ],
+          "generatorLabels": [
+            "http://edugraph.io/edu/Addition"
+          ],
+          "viewLabels": [
+            "http://edugraph.io/edu/ProcedureExecution"
+          ],
+          "domains": [],
+          "groups": [],
+          "hash": "025fe230f6dd84d8856f5e73faf6186e9747f30848ddc9524060f7862d237b67"
+        }
+      }
+    }
+  }
+}
