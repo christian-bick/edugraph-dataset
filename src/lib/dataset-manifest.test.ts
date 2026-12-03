@@ -659,6 +659,9 @@ describe('buildDatasetManifest', () => {
             write('src/visuals/views/demo-view/view.tsx', 'export const view = {};');
             write(specPath, `export const spec = {inferredLabels: [{produces: [${JSON.stringify(output)}], infer: () => []}]};`);
             const initial = build();
+            // The fixture is no Git repository: the observation is absent, the machinery baseline is not.
+            expect(initial.development_observation).toBeNull();
+            expect(initial.pipeline_machinery?.sha256).toMatch(/^[0-9a-f]{64}$/);
             const tuple = matchTargets([target], [generator], [view]).tuples[0];
             expect(tuple).toBeDefined();
             expect(matchTargets([{...target, labels: [...target.labels, output]}], [generator], [view]).tuples).toEqual([]);

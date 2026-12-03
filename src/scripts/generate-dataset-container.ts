@@ -52,6 +52,7 @@ async function main(): Promise<void> {
                 projectRoot,
                 specName,
                 previous: manifest.development_observation,
+                previousMachinery: manifest.pipeline_machinery,
                 rendererEnvironment: CANONICAL_RENDERER_ID
             });
             assertDevelopmentGraphReusable(observation);

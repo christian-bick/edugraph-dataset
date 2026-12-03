@@ -2,6 +2,7 @@ import {existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {
     SourceContentIndex,
+    digestFile,
     digestIdentity,
     radixSortUtf8
 } from './content-identity.ts';
@@ -26,11 +27,17 @@ export interface DevelopmentInputObservation {
     entry_files_by_node: Record<string, string>;
     renderer_environment: string;
     ontology_provenance_sha256: string;
-    /** Advisory only: never participates in graph or artifact identity. */
-    pipeline_machinery?: {
-        sha256: string;
-        input_files: Record<string, string>;
-    };
+}
+
+/**
+ * Byte hashes of the generation/validation import closure, minus graph inputs.
+ * Advisory only: never participates in graph or artifact identity. It is recorded
+ * beside the Git observation, not inside it, so a run that cannot use Git still
+ * leaves a baseline, and it is compared by hashing, so the check is always conclusive.
+ */
+export interface PipelineMachineryBaseline {
+    sha256: string;
+    input_files: Record<string, string>;
 }
 
 export interface DevelopmentObservationResult {
@@ -55,18 +62,52 @@ const PIPELINE_ENTRY_FILES = [
     'src/scripts/validate-dataset.ts'
 ];
 
-function capturePipelineMachinery(
-    projectRoot: string,
-    sourceIndex: SourceContentIndex,
-    graphInputs: Readonly<Record<string, string>>
-): NonNullable<DevelopmentInputObservation['pipeline_machinery']> {
-    const closure = new ModelSourceIndex(projectRoot, {includeAssets: false}).dependencies(
-        PIPELINE_ENTRY_FILES.map(path => resolve(projectRoot, path))
+interface ObservationSource {
+    projectRoot: string;
+    specName: string;
+    graph: DependencyGraphSnapshot;
+    sourceIndex: SourceContentIndex;
+}
+
+/** Graph source inputs plus the authored spec files: the inputs the graph already tracks. */
+function observedInputs(options: ObservationSource) {
+    const extraInputs = options.sourceIndex.identities([
+        specSourcePath(options.projectRoot, options.specName)
+    ], {
+        include: path => !path.endsWith('.test.ts') && !path.endsWith('.test.tsx')
+    });
+    const graphInputs = graphSourceInputs(options.graph);
+    const files = new Map(Object.entries(graphInputs.hashes));
+    for (const identity of extraInputs) files.set(normalizePath(identity.path), identity.sha256);
+    return {files: Object.fromEntries(files), nodeIdsByFile: graphInputs.nodeIdsByFile};
+}
+
+/** Needs no Git, so every published manifest can carry a machinery baseline. */
+export function capturePipelineMachinery(options: ObservationSource): PipelineMachineryBaseline {
+    const graphInputs = observedInputs(options).files;
+    const closure = new ModelSourceIndex(options.projectRoot, {includeAssets: false}).dependencies(
+        PIPELINE_ENTRY_FILES.map(path => resolve(options.projectRoot, path))
     );
-    const files = sourceIndex.identities(closure)
-        .filter(file => !(file.path in graphInputs));
-    const inputFiles = Object.fromEntries(files.map(file => [file.path, file.sha256]));
+    const files = options.sourceIndex.identities(closure)
+        .filter(file => !(normalizePath(file.path) in graphInputs));
+    const inputFiles = Object.fromEntries(files.map(file => [normalizePath(file.path), file.sha256]));
     return {sha256: digestIdentity(inputFiles), input_files: inputFiles};
+}
+
+/**
+ * Compares every recorded machinery file with its current bytes. A deleted file
+ * counts as changed, and a newly imported file is reached through its changed importer.
+ */
+export function inspectPipelineMachinery(
+    projectRoot: string,
+    previous: PipelineMachineryBaseline | null | undefined
+): {status: 'missing'} | {status: 'changed' | 'unchanged'; changed_files: string[]} {
+    if (!previous || previous.sha256 !== digestIdentity(previous.input_files)) return {status: 'missing'};
+    const changed = Object.entries(previous.input_files).filter(([path, sha256]) => {
+        const absolutePath = resolve(projectRoot, path);
+        return !existsSync(absolutePath) || digestFile(absolutePath).sha256 !== sha256;
+    }).map(([path]) => path);
+    return {status: changed.length > 0 ? 'changed' : 'unchanged', changed_files: radixSortUtf8(changed)};
 }
 
 /** Stop shortcut callers before they can accept stale matching or refresh its baseline. */
@@ -139,28 +180,13 @@ export function captureDevelopmentInputObservation(options: {
     entryFilesByNode?: Readonly<Record<string, string>>;
 }): DevelopmentInputObservation | null {
     try {
-        const extraInputs = options.sourceIndex.identities([
-            specSourcePath(options.projectRoot, options.specName)
-        ], {
-            include: path => !path.endsWith('.test.ts') && !path.endsWith('.test.tsx')
-        });
-        const graphInputs = graphSourceInputs(options.graph);
-        const files = new Map(Object.entries(graphInputs.hashes));
-        for (const identity of extraInputs) files.set(normalizePath(identity.path), identity.sha256);
-        const machinery = capturePipelineMachinery(
-            options.projectRoot, options.sourceIndex, Object.fromEntries(files)
-        );
-        const workspace = captureGitInputObservation(
-            options.projectRoot,
-            {...Object.fromEntries(files), ...machinery.input_files}
-        );
+        const inputs = observedInputs(options);
+        const workspace = captureGitInputObservation(options.projectRoot, inputs.files);
         if (!workspace) return null;
         return {
             schema_version: DEVELOPMENT_OBSERVATION_SCHEMA_VERSION,
             ...workspace,
-            input_files: Object.fromEntries(files),
-            pipeline_machinery: machinery,
-            node_ids_by_file: graphInputs.nodeIdsByFile,
+            node_ids_by_file: inputs.nodeIdsByFile,
             entry_files_by_node: Object.fromEntries(radixSortUtf8(Object.keys(
                 options.entryFilesByNode ?? {}
             )).map(nodeId => [
@@ -177,12 +203,15 @@ export function captureDevelopmentInputObservation(options: {
 
 /**
  * Proves an exact development no-op from a prior observation. Any unsupported,
- * ambiguous, or ignored graph input returns a conservative miss.
+ * ambiguous, or ignored graph input returns a conservative miss. Changed pipeline
+ * machinery, or a missing machinery baseline, is the only result that requires a
+ * rebuild: normal planning would reuse matching and record the change as accepted.
  */
 export function inspectDevelopmentInputObservation(options: {
     projectRoot: string;
     specName: string;
     previous: DevelopmentInputObservation | null | undefined;
+    previousMachinery: PipelineMachineryBaseline | null | undefined;
     rendererEnvironment: string;
 }): DevelopmentObservationResult {
     const previous = options.previous;
@@ -200,44 +229,33 @@ export function inspectDevelopmentInputObservation(options: {
         changed_files: changedFiles,
         candidate_nodes: candidateNodes
     });
+    // Machinery comes first and needs no Git, so neither a missing observation nor
+    // an ambiguous authored root can let a run accept a machinery change.
+    const machinery = inspectPipelineMachinery(options.projectRoot, options.previousMachinery);
+    if (machinery.status === 'missing') {
+        return {
+            ...miss(`pipeline machinery baseline is missing or invalid; ${REBUILD_HINT}`),
+            rebuild_required: true
+        };
+    }
+    if (machinery.status === 'changed') {
+        return {
+            ...miss(
+                `pipeline machinery changed: ${machinery.changed_files.join(', ')}; ${REBUILD_HINT}`,
+                0,
+                Object.keys(options.previousMachinery!.input_files).length,
+                machinery.changed_files
+            ),
+            rebuild_required: true
+        };
+    }
+
     // A missing observation cannot prove anything; normal graph planning stays correct.
     if (!previous || previous.schema_version !== DEVELOPMENT_OBSERVATION_SCHEMA_VERSION) {
         return miss('development observation is missing or unsupported');
     }
     if (previous.ontology_provenance_sha256 !== ontologyProvenanceHash(options.projectRoot)) {
         return miss('ontology provenance changed; authoritative graph reconstruction required');
-    }
-
-    const machinery = previous.pipeline_machinery;
-    if (!machinery || machinery.sha256 !== digestIdentity(machinery.input_files)) {
-        return {
-            ...miss(`pipeline machinery baseline is missing or invalid; ${REBUILD_HINT}`),
-            rebuild_required: true
-        };
-    }
-
-    // Machinery is inspected on its own, so an ambiguous authored root cannot mask
-    // a machinery change and an ambiguous machinery check never becomes fatal.
-    const machineryInspection = inspectGitInputObservation({
-        projectRoot: options.projectRoot,
-        previous: {...previous, input_files: machinery.input_files},
-        potentialRoots: Object.keys(machinery.input_files),
-        isPotentialInput: () => false,
-        isIgnoredInput: path => path in machinery.input_files,
-        inputName: 'pipeline machinery file'
-    });
-    if (machineryInspection.changed_files.length > 0) {
-        return {
-            ...machineryInspection,
-            clean: false,
-            reason: `pipeline machinery changed: ${machineryInspection.changed_files.join(', ')}; ${REBUILD_HINT}`,
-            candidate_nodes: [],
-            rebuild_required: true
-        };
-    }
-    if (!machineryInspection.clean) {
-        return miss(`pipeline machinery could not be verified (${machineryInspection.reason}); `
-            + `after a machinery change, ${REBUILD_HINT}`);
     }
     if (previous.renderer_environment !== options.rendererEnvironment) {
         return miss('renderer environment changed');
