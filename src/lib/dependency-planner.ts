@@ -211,6 +211,82 @@ function addReverseEdges(
     return edges;
 }
 
+export const TYPE_FILE_IMAGE_COUNTER = 'dataset.images_affected_only_by_type_files';
+
+// Keep the measurement comparable with D1's stored-plan replay. In particular,
+// problems.ts also supplies matching data, so attribution does not imply safe reuse.
+const measuredTypeSources = new Set([
+    'compatibility', 'module-spec', 'view-spec', 'problems', 'generation-plan', 'ml-engine', 'generator-spec',
+].map(name => `source:src/types/${name}.ts`));
+
+function reachableDependents(roots: readonly string[], reverse: ReadonlyMap<string, readonly string[]>): Set<string> {
+    const reached = new Set(roots);
+    const queue = [...reached];
+    for (let cursor = 0; cursor < queue.length; cursor++) {
+        for (const dependent of reverse.get(queue[cursor]) ?? []) {
+            if (reached.has(dependent)) continue;
+            reached.add(dependent);
+            queue.push(dependent);
+        }
+    }
+    return reached;
+}
+
+function matchContentHashes(graph: DependencyGraphSnapshot): Map<string, string> {
+    const hashes = new Map<string, string>();
+    for (const byPair of Object.values(graph.matching_index?.generation_plans_by_target ?? {})) {
+        for (const plan of Object.values(byPair)) hashes.set(generationPlanDependencyHash(plan), plan.hash);
+    }
+    return hashes;
+}
+
+/** Count existing images attributed exclusively to the measured type source paths. */
+export function countImagesAffectedOnlyByTypeFiles(
+    previous: DependencyGraphSnapshot | null,
+    current: DependencyGraphSnapshot,
+    plan: Pick<DependencyDeltaPlan, 'clean' | 'changed_roots' | 'affected_nodes'>,
+): number {
+    if (!previous || plan.clean) return 0;
+    const typeRoots = new Set(plan.changed_roots.filter(id => measuredTypeSources.has(id)
+        && (current.nodes[id] ?? previous.nodes[id])?.kind === 'source-file'));
+    if (typeRoots.size === 0) return 0;
+
+    const reverse = new Map<string, string[]>();
+    addReverseEdges(previous, reverse);
+    addReverseEdges(current, reverse);
+    const fromTypes = reachableDependents([...typeRoots], reverse);
+    let priorMatchContents: Map<string, string> | undefined;
+    let currentMatchContents: Map<string, string> | undefined;
+    const otherRoots = plan.changed_roots.filter(id => {
+        if (typeRoots.has(id)) return false;
+        const before = previous.nodes[id];
+        const after = current.nodes[id];
+        // Existing capabilities and matches also hash upstream inputs. Count
+        // those hash changes through their inputs, while retaining structural
+        // changes and all other changed roots as independent causes.
+        const derived = after?.kind === 'generator-capability' || after?.kind === 'view-capability'
+            || after?.kind === 'match-tuple';
+        if (!derived || before?.kind !== after.kind || !sameStrings(before.dependencies, after.dependencies)
+            || !fromTypes.has(id)) return true;
+        if (after.kind !== 'match-tuple') return false;
+
+        // A tuple hash also depends on the admitted plan. Keep an actual plan
+        // content change as an independent cause even if its edges are intact.
+        priorMatchContents ??= matchContentHashes(previous);
+        currentMatchContents ??= matchContentHashes(current);
+        const priorContent = priorMatchContents.get(before.input_hash);
+        return priorContent === undefined || priorContent !== currentMatchContents.get(after.input_hash);
+    });
+    const fromOtherChanges = reachableDependents(otherRoots, reverse);
+
+    let images = 0;
+    for (const id of plan.affected_nodes) {
+        if (current.nodes[id]?.kind === 'image' && previous.nodes[id]?.kind === 'image'
+            && fromTypes.has(id) && !fromOtherChanges.has(id)) images++;
+    }
+    return images;
+}
+
 function topologicalSchedule(
     snapshot: DependencyGraphSnapshot,
     affected: ReadonlySet<string>

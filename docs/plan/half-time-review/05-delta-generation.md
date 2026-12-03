@@ -126,6 +126,19 @@ Not examined: a capability change re-renders every image of its pairs even when 
 match plan is identical, because match nodes hash their inputs and not their result. How much
 of the saving survives a legitimate membership change depends on this.
 
+**Step 1 implemented on `feat/review-fixes`.** `dataset.images_affected_only_by_type_files`
+reports how many existing images a pre-render delta reaches only from the seven paths in D1.
+It checks edges from both snapshots, counts derived capability and match hashes through their
+inputs when their dependencies are intact, and keeps structural changes and changes to admitted
+plan contents as independent causes. The diagnostic uses the same plan that selects render
+work and leaves the graph and stored plan formats intact. The machinery guard requires
+`--rebuild-graph` once for a baseline recorded before this instrumentation.
+
+A read-only replay of the December 2 CCSS delta reproduced all 81 recorded changed roots
+and 4,884 affected images. The counter attributed 4,854 images to the measured paths,
+matching the review's estimate. A simulated edit to only `ml-engine.ts` on the same graph
+attributed all 4,884 images. Counting took about 60–80 ms per case on the review machine.
+
 ## D2 · `--affected` says "clean" after a harness change
 
 **Checked, and confirmed by the verifier.** The clean-exit check in

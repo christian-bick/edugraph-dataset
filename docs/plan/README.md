@@ -35,7 +35,7 @@ Safety and speed:
   ([T1–T4](half-time-review/03-test-performance.md)).
 - [x] **Speed up scripts and `check`:** a lean Vite config for CLI scripts, and `check` steps
   that run concurrently in one process ([G1–G2](half-time-review/04-gates-and-cli.md)).
-- [ ] **Count type-file invalidations** with a work counter
+- [x] **Count type-file invalidations** with a work counter
   ([D1](half-time-review/05-delta-generation.md), step 1).
 - [ ] **Pin the complete graph of the manifest fixture** in a golden snapshot, and delete the
   dead `semanticSnapshots` fallback ([D9](half-time-review/05-delta-generation.md)).
