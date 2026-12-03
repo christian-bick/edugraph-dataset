@@ -3,6 +3,7 @@ import { createReadStream, existsSync, globSync, readFileSync, statSync } from '
 import { resolve, relative, extname } from 'path';
 import { spawn } from 'node:child_process';
 import { defineConfig } from 'vite';
+import { configDefaults } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -10,6 +11,43 @@ import { localAssetRequestKey } from './src/lib/local-assets.ts';
 import { readLatestLocalExplorerSnapshot } from './src/lib/local-explorer-snapshot.ts';
 
 const VIEW_HEAD_PATH = resolve(import.meta.dirname, 'src/partials/head.html');
+
+const INTEGRATION_TESTS = '**/*.it.test.{ts,tsx}';
+const TEST_FILES = '**/*.test.{ts,tsx}';
+// Module mocks survive in a shared worker's module graph. Keep these files isolated,
+// including dynamic mocks and cache resets; ordinary spies use their own cleanup.
+const MODULE_MOCK = /\b(?:vi|vitest)\s*\.\s*(?:mock|doMock|unmock|doUnmock|resetModules|hoisted)\s*\(/;
+
+function testExecution(mode) {
+    if (mode === 'integration') return {isolate: true, include: [INTEGRATION_TESTS]};
+    // Direct Vitest calls, test:all, coverage and related checks keep full isolation.
+    if (mode !== 'unit') return {isolate: true};
+    const root = resolve(import.meta.dirname, 'src');
+    const isolated = globSync(TEST_FILES, {cwd: root, exclude: [INTEGRATION_TESTS]})
+        .map(file => file.replaceAll('\\', '/'))
+        .filter(file => MODULE_MOCK.test(readFileSync(resolve(root, file), 'utf8')))
+        .sort();
+    return {
+        projects: [
+            {
+                extends: true,
+                test: {
+                    name: 'unit', pool: 'threads', isolate: false,
+                    include: [TEST_FILES],
+                    exclude: [...configDefaults.exclude, INTEGRATION_TESTS, ...isolated],
+                    setupFiles: ['test/setup.ts'],
+                },
+            },
+            {
+                extends: true,
+                test: {
+                    name: 'unit-isolated', pool: 'threads', isolate: true,
+                    include: isolated,
+                },
+            },
+        ],
+    };
+}
 const VIEW_HEAD_INVOCATION = /\{\{>\s*head\s+script=(['"])([^'"]+)\1\s*\}\}/g;
 const COVERAGE_SITE = 'https://coverage.edugraph.io';
 const LOCAL_SNAPSHOT_ROUTES = new Map([
@@ -210,7 +248,7 @@ function viewHeadPlugin() {
     };
 }
 
-export default defineConfig({
+export default defineConfig(({mode}) => ({
     // ✨ Set the project's root to the 'src' directory
     root: 'src',
     cacheDir: '../temp/vite',
@@ -254,6 +292,7 @@ export default defineConfig({
         localExplorerSnapshotPlugin(),
     ],
     test: {
+        ...testExecution(mode),
         coverage: {
             provider: 'v8',
             include: ['generators/**/generator.ts'],
@@ -261,4 +300,4 @@ export default defineConfig({
             reportsDirectory: '../coverage'
         }
     }
-});
+}));

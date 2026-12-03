@@ -5,6 +5,33 @@ Vitest 4.1.10) on 2026-12-02/03. They are single runs, so read them as ±10%. Th
 reports and the small scripts that produced the tables are under `temp/review-half-time/`
 (ignored by Git).
 
+## T1–T4 implementation
+
+Implemented on `feat/review-fixes` on 2026-12-03. The measurements and findings below
+describe the original review baseline. The updated unit command selects two projects:
+shared modules with a per-file seed reset, and an isolated project for the 15 files with
+explicit module-mocking calls. Both integration extensions are excluded. The four catalog
+tests from T4 now use `.it.test.ts`, and related checks select them from either tier.
+
+The estimation proof is split by operation, preserving all 91 cases, 84 construction contexts,
+47 canonical cells, 3,917,540 pair paths and 54,844,793 proposal paths. Each operation checks
+its own measured inventory; no proof state crosses test files. The rounding direct-range
+test still asserts exactly two random calls and passes with the module mocks isolated;
+no cache change was needed. Two missing spy/global cleanup hooks were added.
+
+On the same machine, a fresh baseline took **131.2 s** for 10,239 tests. The new unit loop
+took **65.0 s** for 9,403 tests; the removed cases remain in integration and the complete gate.
+The longest estimation file fell from **70.6 s to 20.0 s**. Discovery found 1,035 unit files
+and 88 integration files, covering all 1,123 files without overlap. Full and coverage runs
+retain per-file isolation. Shuffled unit runs with file-order seeds 42 and 20261203 also
+passed all 9,403 tests, taking 61.0 s and 59.9 s. These timings are individual runs, not a
+statistical benchmark.
+The complete isolated coverage gate passed all 10,594 tests; generator coverage was 98.82%
+statements, 97.25% branches and 100% functions. Its first run hit the existing T6 documentation
+fixture cleanup failure, and the unchanged retry passed. The owner requested that cleanup
+issue as the next follow-up.
+The proof tier remains separate work under ranked suggestion #14.
+
 ## Where the time goes today
 
 `npm run test` runs 1,075 files and 10,206 tests in **117 s** wall-clock. Vitest's own breakdown,

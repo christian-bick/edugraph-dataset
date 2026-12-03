@@ -782,7 +782,21 @@ The determinism rule that breaks things silently is `IMPL-V6`: every randomized 
 ### Step 7: Tests (`generator.test.ts`)
 Write unit tests per `IMPL-G5` in [docs/implementation-generator.md](docs/implementation-generator.md), then run `npm run test` to verify.
 
-`npm run test` is the fast development loop and excludes files named `*.it.test.ts`. Put tests that traverse complete catalogs, load real standard modules, or exercise end-to-end module matching in `*.it.test.ts`; run those with `npm run test:integration`. Use `npm run test:all` as the complete local and CI gate. `npm run test:coverage` also runs the complete suite before checking generator coverage.
+`npm run test` is the fast development loop and excludes `*.it.test.ts` and `*.it.test.tsx`.
+Put tests that traverse complete catalogs, load real standard modules, or exercise end-to-end
+module matching in those integration files; run them with `npm run test:integration`.
+`check:affected` selects related tests from both tiers. Use `npm run test:all` as the complete
+local and CI gate. `npm run test:coverage` also runs the complete suite before checking
+generator coverage.
+
+The tier definitions live in `vite.config.js`. Unit mode shares modules between files and
+resets the random seed to 42 once per file through `src/test/setup.ts`; the random stream
+continues between tests within that file. Files with direct `vi` or `vitest` module-mocking
+calls (including dynamic mocks and module resets) are discovered into a separate isolated
+project. Keep those calls explicit in the test file so discovery can recognize them, and
+restore spies and stubbed globals in cleanup hooks. Integration mode, the complete gate,
+coverage and direct Vitest calls retain per-file isolation. To probe file-order dependence,
+run `npm run test -- --sequence.shuffle.files --sequence.seed=42`.
 
 ### Step 8: Final Verification
 

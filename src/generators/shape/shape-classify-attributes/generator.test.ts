@@ -1,4 +1,4 @@
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
 import * as shapeHelpers from '../helpers.ts';
 import {
@@ -26,6 +26,7 @@ describe('ShapeClassifyAttributesGenerator', () => {
         generator = new ShapeClassifyAttributesGenerator();
         setSeed(42);
     });
+    afterEach(() => vi.restoreAllMocks());
 
     it('has the shape problem type and accepts its default config', () => {
         expect(generator.type).toBe('shape');

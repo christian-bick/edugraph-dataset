@@ -90,7 +90,6 @@ function runCheck(check: DevelopmentCheck, sourceFiles: string[], generatorCover
             const existingSources = sourceFiles.filter(file => file.startsWith('src/') && existsSync(resolve(PROJECT_ROOT, file)));
             return existingSources.length === 0 || runNode('node_modules/vitest/vitest.mjs', [
                 'related', '--run', '--pool=threads',
-                '--exclude', '**/*.it.test.ts',
                 ...(generatorCoverageFiles.length > 0
                     ? ['--coverage', '--coverage.reporter=json-summary']
                     : []),
