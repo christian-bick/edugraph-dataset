@@ -148,8 +148,11 @@ checklists, the VQA system prompt, and canonical environment identities. Build, 
 validation, cache, and workflow machinery is deliberately outside automatic identity. Development
 runs watch the import closure of the generation and validation scripts separately and stop with
 the changed machinery files and a hint to run a full `--rebuild-graph`. Existing observations need
-one explicit rebuild to record this advisory baseline. Files that are also graph inputs and render
-configuration such as `vite.config.js` are not watched; rebuild explicitly after changing them. Use `--rebuild-graph` when machinery can change graph construction
+one explicit rebuild to record this advisory baseline. A rebuild re-executes only nodes whose
+identity changed, so it is not enough for two kinds of change the guard does not watch. A
+behavioral change to a file that is also a graph input, such as `src/lib/final-annotations.ts`,
+needs a `GENERATION_PIPELINE_VERSION` bump. A pixel-affecting change to render configuration such
+as `vite.config.js` or `src/partials/head.html` needs `--reset-graph` or a new renderer identity. Use `--rebuild-graph` when machinery can change graph construction
 or matching, and `--reset-graph` when a hidden behavioral change requires a new pixel baseline.
 Releases always reconstruct and compare the graph. VQA `--force` remains separate because it asks
 for new external judgments despite unchanged graph keys.
