@@ -87,7 +87,7 @@ const runScript = (scriptArgs: string[]): boolean =>
         '-c', resolve(PROJECT_ROOT, 'vite.node.config.js'), ...scriptArgs
     ]);
 
-function runCheck(check: DevelopmentCheck, sourceFiles: string[], generatorCoverageFiles: string[]): boolean {
+function runCheck(check: DevelopmentCheck, sourceFiles: string[], generatorCoverageFiles: string[], testFiles: string[]): boolean {
     switch (check) {
         case 'types':
             return runNode('node_modules/typescript/bin/tsc', ['--noEmit']);
@@ -95,12 +95,20 @@ function runCheck(check: DevelopmentCheck, sourceFiles: string[], generatorCover
             // Configuration changes affect every test; they are not source-graph dependencies.
             const allTests = sourceFiles.includes('vite.config.js');
             const existingSources = sourceFiles.filter(file => file.startsWith('src/') && existsSync(resolve(PROJECT_ROOT, file)));
-            return (!allTests && existingSources.length === 0) || runNode('node_modules/vitest/vitest.mjs', [
+            for (const file of testFiles) {
+                if (!existsSync(resolve(PROJECT_ROOT, file))) {
+                    console.error(`Required affected test is missing: ${file}`);
+                    return false;
+                }
+            }
+            // A test path in `related` inputs selects that test itself, alongside source dependents.
+            const relatedInputs = [...new Set([...existingSources, ...testFiles])];
+            return (!allTests && relatedInputs.length === 0) || runNode('node_modules/vitest/vitest.mjs', [
                 ...(allTests ? ['run'] : ['related', '--run']), '--pool=threads',
                 ...(generatorCoverageFiles.length > 0
                     ? ['--coverage', '--coverage.reporter=json-summary']
                     : []),
-                ...(allTests ? [] : existingSources.map(file => resolve(PROJECT_ROOT, file)))
+                ...(allTests ? [] : relatedInputs.map(file => resolve(PROJECT_ROOT, file)))
             ]);
         }
         case 'generator-view-specs':
@@ -144,7 +152,7 @@ async function main(): Promise<void> {
         && existsSync(resolve(PROJECT_ROOT, file)));
     for (const check of plan.checks) {
         console.log(`\n--- Affected check: ${check} ---`);
-        if (!runCheck(check, plan.changed_files, generatorCoverageFiles)) passed = false;
+        if (!runCheck(check, plan.changed_files, generatorCoverageFiles, plan.test_files)) passed = false;
     }
     if (plan.specs.length > 0) {
         console.log(`\n--- Affected standard specs: ${plan.specs.join(', ')} ---`);

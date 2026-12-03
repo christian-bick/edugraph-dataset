@@ -266,6 +266,40 @@ describe('type-file image attribution', () => {
         expect(count(previous, current(edited))).toBe(1);
     });
 
+    it.each(['changed kind', 'changed dependencies', 'no path from the type file'] as const)(
+        'preserves an independent capability root with %s', reason => {
+            const {nodes, changed, previous, current} = fixture();
+            const capability = 'generator-capability:second';
+            const withoutType = (entry: DependencyNode) => ({...entry, dependencies: [schema]});
+            const before = nodes.map(entry => {
+                if (entry.id !== capability) return entry;
+                if (reason === 'changed kind') return {...entry, kind: 'generator-module' as const};
+                if (reason === 'no path from the type file') return withoutType(entry);
+                return entry;
+            });
+            const after = changed.map(entry => entry.id === capability && reason !== 'changed kind'
+                ? withoutType(entry) : entry);
+            expect(count(createDependencyGraphSnapshot(before, undefined, previous.matching_index), current(after))).toBe(1);
+        });
+
+    it('combines a previous edge and a current edge when traversing the supplied plan roots', () => {
+        const typeSource = 'source:src/types/problems.ts';
+        const module = 'generator:rewired';
+        const image = 'image:survives';
+        const previous = createDependencyGraphSnapshot([
+            node(typeSource, 'source-file'), node(module, 'generator-module', [typeSource]), node(image, 'image')
+        ]);
+        const current = createDependencyGraphSnapshot([
+            node(typeSource, 'source-file', [], 'changed'), node(module, 'generator-module'), node(image, 'image', [module])
+        ]);
+        // Supply only the type root to isolate traversal. A complete delta plan
+        // also names the rewired nodes as independent causes.
+        expect(countImagesAffectedOnlyByTypeFiles(previous, current, {
+            clean: false, changed_roots: [typeSource], affected_nodes: [image]
+        })).toBe(1);
+        expect(count(previous, current)).toBe(0);
+    });
+
     it('counts surviving affected images, excluding new, removed and unrelated image nodes', () => {
         const {nodes, changed, previous, current} = fixture();
         const unrelated = node('image:unrelated', 'image');

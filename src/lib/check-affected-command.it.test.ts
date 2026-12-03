@@ -1,0 +1,65 @@
+import {spawnSync} from 'node:child_process';
+import {mkdirSync, mkdtempSync, writeFileSync} from 'node:fs';
+import {rm} from 'node:fs/promises';
+import {resolve, sep} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+import {expect, it} from 'vitest';
+
+const projectRoot = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+const legacyAudit = 'src/scripts/audit-label-dependencies.ts';
+const auditCli = 'src/scripts/audit-label-dependencies-cli.ts';
+const generator = 'src/generators/counting/counting-basic/generator.ts';
+const auditTest = 'src/lib/audit-label-dependencies-command.it.test.ts';
+const marker = 'Affected subprocess: ';
+
+it.each([
+    {files: [legacyAudit], mode: 'related', coverage: false},
+    {files: [auditCli, 'src/lib/cli.ts'], mode: 'related', coverage: false},
+    {files: [legacyAudit, auditCli, generator], mode: 'related', coverage: true},
+    {files: [auditCli, generator, 'vite.config.js'], mode: 'run', coverage: true},
+])('executes the planned test selection for $files', async ({files, mode, coverage}) => {
+    const fixtures = resolve(projectRoot, 'temp/affected-command-fixtures');
+    mkdirSync(fixtures, {recursive: true});
+    const directory = mkdtempSync(resolve(fixtures, 'route-'));
+    try {
+        const preload = resolve(directory, 'capture-subprocesses.mjs');
+        // Exercise the real CLI router, while keeping nested validation commands out of this test.
+        writeFileSync(preload, `
+            import childProcess from 'node:child_process';
+            import {syncBuiltinESMExports} from 'node:module';
+            childProcess.spawnSync = (command, args) => {
+                console.log(${JSON.stringify(marker)} + JSON.stringify([command, ...args]));
+                return {status: 0};
+            };
+            syncBuiltinESMExports();
+        `);
+        const result = spawnSync(process.execPath, [
+            '--import', pathToFileURL(preload).href,
+            resolve(projectRoot, 'node_modules/vite-node/dist/cli.mjs'), '-c', 'vite.node.config.js',
+            'src/scripts/check-affected.ts', `--files=${files.join(',')}`,
+        ], {cwd: projectRoot, encoding: 'utf8', timeout: 30_000});
+        expect(result.error).toBeUndefined();
+        expect(result.status, result.stdout + result.stderr).toBe(0);
+        const invocations = result.stdout.split(/\r?\n/).filter(line => line.startsWith(marker))
+            .map(line => JSON.parse(line.slice(marker.length)) as string[]);
+        const tests = invocations.filter(args => args[1] === resolve(projectRoot, 'node_modules/vitest/vitest.mjs'));
+        expect(tests).toHaveLength(1);
+        const [command, module, ...args] = tests[0];
+        expect(command).toBe(process.execPath);
+        expect(module).toBe(resolve(projectRoot, 'node_modules/vitest/vitest.mjs'));
+        expect(args[0]).toBe(mode);
+        expect(args).toContain('--pool=threads');
+        expect(args.includes('--coverage')).toBe(coverage);
+        expect(args.includes('--coverage.reporter=json-summary')).toBe(coverage);
+        if (mode === 'related') {
+            expect(args).toContain('--run');
+            for (const file of [...files, auditTest]) expect(args).toContain(resolve(projectRoot, file));
+            expect(args.filter(arg => arg === resolve(projectRoot, auditTest))).toHaveLength(1);
+        } else {
+            expect(args).toEqual(['run', '--pool=threads', '--coverage', '--coverage.reporter=json-summary']);
+        }
+    } finally {
+        if (!directory.startsWith(`${fixtures}${sep}`)) throw new Error('Unexpected affected fixture path');
+        await rm(directory, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});
+    }
+}, 35_000);

@@ -38,6 +38,31 @@ describe('development validation plan', () => {
         expect(generatorOutputContractChanged(previous, 'class Demo { value = 1; }')).toBe(true);
         expect(generatorOutputContractChanged(null, previous)).toBe(true);
     });
+
+    it.each(['src/scripts/audit-label-dependencies.ts', 'src/scripts/audit-label-dependencies-cli.ts'])(
+        'selects the process-spawning integration test explicitly for %s', file => {
+            const plan = planDevelopmentValidation([file], specs);
+            const testFile = 'src/lib/audit-label-dependencies-command.it.test.ts';
+            expect(plan.checks).toEqual(['types', 'related-tests']);
+            expect(plan.test_files).toEqual([testFile]);
+            expect(plan.reasons[`test:${testFile}`]).toEqual([file]);
+            expect(plan.specs).toEqual([]);
+        }
+    );
+
+    it('deduplicates explicit process tests without displacing source or coverage checks', () => {
+        const auditSources = ['src/scripts/audit-label-dependencies-cli.ts', 'src/scripts/audit-label-dependencies.ts'];
+        const plan = planDevelopmentValidation([
+            ...auditSources, 'src/generators/counting/counting-basic/generator.ts', 'vite.config.js',
+        ], specs);
+        const testFile = 'src/lib/audit-label-dependencies-command.it.test.ts';
+        expect(plan.checks).toEqual(['types', 'related-tests', 'implementation-contracts', 'labels', 'generator-coverage']);
+        expect(plan.test_files).toEqual([testFile]);
+        expect(plan.reasons[`test:${testFile}`]).toEqual(auditSources);
+        expect(plan.reasons['related-tests']).toEqual([
+            'src/generators/counting/counting-basic/generator.ts', ...auditSources, 'vite.config.js',
+        ]);
+    });
     it('maps one view-spec edit to all matching contracts but not documentation', () => {
         const plan = planDevelopmentValidation([
             'src/visuals/views/arithmetic/active-vocabulary/spec.ts'
