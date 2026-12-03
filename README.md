@@ -140,8 +140,10 @@ New structure, capability changes, or ambiguous state fall back to a complete li
 Automatic identity covers authored targets, generator/view specs and schemas, the local imports and
 assets actually reached from generator/view implementations, the exact pinned ontology's used semantic records, view
 checklists, the VQA system prompt, and canonical environment identities. Build, matching,
-validation, cache, and workflow machinery is deliberately outside automatic identity. Such changes
-are not detected automatically. Use `--rebuild-graph` when machinery can change graph construction
+validation, cache, and workflow machinery is deliberately outside automatic identity. Development
+shortcuts watch the generation/validation import closure separately and stop with the changed
+machinery files and a `--rebuild-graph` hint. Existing observations need one explicit rebuild to
+record this advisory baseline. Use `--rebuild-graph` when machinery can change graph construction
 or matching, and `--reset-graph` when a hidden behavioral change requires a new pixel baseline.
 Releases always reconstruct and compare the graph. VQA `--force` remains separate because it asks
 for new external judgments despite unchanged graph keys.

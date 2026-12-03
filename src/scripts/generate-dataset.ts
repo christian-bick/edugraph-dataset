@@ -58,7 +58,7 @@ import {beginDatasetStoreTransaction} from '../lib/dataset-store.ts';
 import { CONTAINER_GENERATION_VARIABLE, RENDER_CONTEXT_OPTIONS } from '../lib/render-environment.ts';
 import {currentRendererEnvironment} from '../lib/render-environment.ts';
 import {captureViewScreenshot} from '../lib/capture-view.ts';
-import {inspectDevelopmentInputObservation} from '../lib/development-observation.ts';
+import {assertDevelopmentGraphReusable, inspectDevelopmentInputObservation} from '../lib/development-observation.ts';
 import {DEPENDENCY_PLANNER_EPOCH, DEPENDENCY_GRAPH_SCHEMA_VERSION} from '../lib/dependency-planner.ts';
 import {resolveGraphExecutionMode} from '../lib/graph-execution-mode.ts';
 
@@ -495,27 +495,18 @@ async function main() {
         console.log('Previous graph schema or planner epoch is unsupported; establishing a new full baseline.');
     }
 
-    if (affectedOnly
-        && !targetModule
-        && !targetView
-        && !trainingOnly
-        && trustedPreviousManifest?.schema_version === DATASET_MANIFEST_SCHEMA_VERSION
-        && trustedPreviousManifest.planner_epoch === DEPENDENCY_PLANNER_EPOCH
-        && trustedPreviousManifest.dependency_graph?.schema_version === DEPENDENCY_GRAPH_SCHEMA_VERSION
-        && trustedPreviousManifest.dependency_graph.complete === true
-        && trustedPreviousManifest.dependency_graph.matching_index?.generation_plans_by_target !== undefined
-        && trustedPreviousManifest.complete === true
-        && trustedPreviousManifest.spec === specName) {
+    if (trustedPreviousManifest) {
         const observation = inspectDevelopmentInputObservation({
             projectRoot: PROJECT_ROOT,
             specName,
             previous: trustedPreviousManifest.development_observation,
             rendererEnvironment: currentRendererEnvironment()
         });
+        assertDevelopmentGraphReusable(observation);
         developmentObservation = observation;
         counters.add('dataset.development_candidate_files', observation.candidate_files);
         counters.add('dataset.development_relevant_files_checked', observation.relevant_files_checked);
-        if (observation.clean) {
+        if (affectedOnly && !targetModule && !targetView && !trainingOnly && observation.clean) {
             console.log(`Development delta: clean (${observation.reason}); catalog and graph rebuild skipped.`);
             console.log(`[Work counters] ${JSON.stringify(counters.snapshot())}`);
             return;
