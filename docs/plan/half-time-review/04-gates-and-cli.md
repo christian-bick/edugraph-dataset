@@ -149,6 +149,18 @@ canonical-range rollout introduced it.
   identical pixels.
 - **Kind:** non-intrusive. **Effort:** S.
 
+The estimator uses a small admission table checked against its exact domain for every supported
+range, operation, zero choice, and width. Both division specs and algebra expressions defer
+finite-domain enumeration to first use. Coordinate points reuse classifications for repeated
+quantity sets. Place-value arithmetic already builds its domain lazily, and its measured startup
+time is mostly transformation.
+
+A read-only replay with a TypeScript transpile hook imported all 187 generator specs in 1.37 s
+versus 4.99 s before the changes. The first CCSS match took 3.74 s versus 3.29 s before, for a
+combined saving of 3.17 s. All exported schema metadata and the 2,201 tuples and semantic plan
+hashes from the 1,595 raw targets matched the baseline. The regression tests assert domain
+equivalence without imposing a timing threshold.
+
 ## G5 · Single-sample commands load the whole generator catalog
 
 **Partly confirmed by the verifier; smaller than first reported.** `loadGeneratorCatalog`
