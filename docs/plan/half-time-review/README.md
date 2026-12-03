@@ -115,7 +115,7 @@ below remain the original review; completion is tracked in the plan index.
 | 19 | Wire `report:splits` into the release job; derive the `check:affected` mapping from import closures | non-intrusive | S–M | Confirmed | [04](04-gates-and-cli.md) G7–G8 |
 | 20 | Shard `test:all` over two CI jobs and run `check` as a parallel job | non-intrusive | S | Timings measured; savings estimated | [04](04-gates-and-cli.md) G11 |
 | 21 | Try the native TypeScript compiler for `check:types` | non-intrusive | S | Documented upstream; not tried locally | [07](07-external-tools.md) |
-| 22 | Count render work, then one persistent page pool for rendering | non-intrusive if pixels stay identical | S, then M | Confirmed; saving not measured | [05](05-delta-generation.md) D4 |
+| 22 | Count render work, then one persistent page pool for rendering | non-intrusive if pixels stay identical; ready for review | S, then M | 16 byte-identical native fixture PNGs; 20 to 6 navigations with two workers | [05](05-delta-generation.md) D4 |
 
 ## Owner decisions
 
