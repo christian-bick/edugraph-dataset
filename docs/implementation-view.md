@@ -166,6 +166,12 @@ witness is absent from the payload, follow
 contains it but the screenshot does not, correct the view. Use `rejectTargetLabels` only for a
 truthful, stable, and complete exclusion boundary.
 
+### IMPL-V12 — Tailwind class names appear as literals in runtime code
+
+Write every Tailwind class name a view uses as a complete string literal in runtime code, never
+only in a type declaration or assembled from fragments, because type-only files leave the render
+closure and an edit to them does not re-render the pixels their class names generate.
+
 ---
 
 ## Audit
@@ -181,4 +187,5 @@ truthful, stable, and complete exclusion boundary.
 - [ ] **IMPL-V9** — sibling leaf identities use thin wrappers around parent-level shared rendering code; no view hides parallel task implementations behind large config-controlled branches, and shared code receives a fixed task mode rather than parsing labels or importing a leaf spec.
 - [ ] **IMPL-V10** — the outermost rendered element has a natural width; only an intentionally full-canvas view requests viewport width, so `#view` screenshots contain no accidental transparent remainder.
 - [ ] **IMPL-V11** — every leaf projection preserves observable evidence for all generator-owned labels in the matched target; it neither flattens structured witnesses nor substitutes labels or names for the claimed objects and relations.
+- [ ] **IMPL-V12** — every Tailwind class name the view renders appears whole in a runtime string literal; none exists only in a type-only file or as a template fragment.
 - [ ] `npm run report:churn -- --spec=ccss` shows churn only in the views actually touched.
