@@ -65,11 +65,13 @@ describe('label contracts', () => {
         const errors = validateModuleLabelContract({schema: {
             choice: [[Scope.IntegerNumbers], withLabelChoices(() => true, {
                 kind: 'alternatives', alternatives: [['bad-alternative']], equivalenceGroups: [[['bad-equivalence']]],
-                contextLabels: ['bad-context'], defaults: [{labels: ['bad-default'], whenAll: ['bad-when-all'], whenNone: ['bad-when-none']}]
+                contextLabels: ['bad-context'], defaults: [{labels: ['bad-default'], whenAll: ['bad-when-all'], whenNone: ['bad-when-none']}],
+                restrictions: [{whenAll: ['bad-restriction-all'], whenNone: ['bad-restriction-none'], alternatives: [['bad-alternative']]}]
             })],
             predicate: [[Scope.IntegerNumbers], withLabelChoices(() => true, {kind: 'target', predicate: {all: ['bad-predicate']}})]
         }}, 'module');
-        expect(errors).toHaveLength(7);
+        expect(errors).toHaveLength(9);
+        expect(errors.filter(error => error.includes('bad-restriction'))).toHaveLength(2);
         expect(errors.every(error => error.includes('.choices: unknown descriptor'))).toBe(true);
         expect(validateModuleLabelContract({requiredLabels: [], rejectedLabels: []} as any, 'removed'))
             .toEqual([

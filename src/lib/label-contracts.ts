@@ -1,6 +1,6 @@
 import {Ability, Area, bundledContext} from 'edugraph-ts/generated';
 import type {OntologyContext} from 'edugraph-ts/core';
-import type {ConfigSchema} from '../types/schema.ts';
+import {labelChoiceContractLabels, type ConfigSchema} from '../types/schema.ts';
 import type {CompatibilityRule} from '../types/compatibility.ts';
 import {getCapabilityAncestors} from './ontology.ts';
 
@@ -80,12 +80,8 @@ export function validateModuleLabelContract(spec: {
         }
         const contract = tuple ? choice[1].labelChoices : undefined;
         if (contract) {
-            const labels = [...(contract.contextLabels ?? [])];
-            if (contract.kind === 'alternatives') {
-                labels.push(...(contract.alternatives ?? []).flat(), ...(contract.equivalenceGroups ?? []).flat(2));
-                for (const entry of contract.defaults ?? []) labels.push(...entry.labels, ...(entry.whenAll ?? []), ...(entry.whenNone ?? []));
-            } else labels.push(...(contract.predicate?.all ?? []));
-            errors.push(...labelContractIndex.validate([...new Set(labels)], `${location}.schema.${field}.choices`));
+            errors.push(...labelContractIndex.validate([...new Set(labelChoiceContractLabels(contract))],
+                `${location}.schema.${field}.choices`));
         }
     }
     return errors;

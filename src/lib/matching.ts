@@ -10,7 +10,7 @@ import type {
 } from './dependency-planner.ts';
 import type {WorkCounters} from './work-counters.ts';
 import type {CompetencyTarget} from '../types/ml-engine.ts';
-import type {ConfigSchema, ResolverFn} from '../types/schema.ts';
+import {labelChoiceContractLabels, type ConfigSchema, type ResolverFn} from '../types/schema.ts';
 import type {AnyGeneratorSpec} from '../types/generator-spec.ts';
 import type {AnyViewSpec} from '../types/view-spec.ts';
 import type {CompatibilityRule, GenerationPlan, GeneratorCompatibilityRule, ViewCompatibilityRule} from '../types/compatibility.ts';
@@ -523,17 +523,7 @@ function schemaOntologyLabels(schema: ConfigSchema | undefined): string[] {
         }
         const [supported, resolver, fallback] = value as readonly [supported: readonly string[], resolver: ResolverFn<unknown>, fallback?: readonly (readonly string[])[]];
         labels.push(...supported, ...(fallback?.flat() ?? []));
-        const choice = resolver.labelChoices;
-        if (!choice) continue;
-        labels.push(...(choice.contextLabels ?? []));
-        if (choice.kind === 'target') labels.push(...(choice.predicate?.all ?? []));
-        else {
-            labels.push(...(choice.alternatives?.flat() ?? []), ...(choice.equivalenceGroups?.flat(2) ?? []));
-            for (const item of choice.defaults ?? []) labels.push(...item.labels, ...(item.whenAll ?? []), ...(item.whenNone ?? []));
-            for (const item of choice.restrictions ?? []) {
-                labels.push(...(item.whenAll ?? []), ...(item.whenNone ?? []), ...item.alternatives.flat());
-            }
-        }
+        if (resolver.labelChoices) labels.push(...labelChoiceContractLabels(resolver.labelChoices));
     }
     return labels;
 }

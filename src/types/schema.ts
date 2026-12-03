@@ -40,6 +40,18 @@ export type LabelChoiceContract = (
   readonly resolvedContext?: true;
 };
 
+/** Every ontology label a choice contract reads: the single enumerator for validation and matching identity. */
+export function labelChoiceContractLabels(contract: LabelChoiceContract): string[] {
+  const labels = [...(contract.contextLabels ?? [])];
+  if (contract.kind === 'target') return [...labels, ...(contract.predicate?.all ?? [])];
+  labels.push(...(contract.alternatives ?? []).flat(), ...(contract.equivalenceGroups ?? []).flat(2));
+  for (const entry of contract.defaults ?? []) labels.push(...entry.labels, ...(entry.whenAll ?? []), ...(entry.whenNone ?? []));
+  for (const entry of contract.restrictions ?? []) {
+    labels.push(...(entry.whenAll ?? []), ...(entry.whenNone ?? []), ...entry.alternatives.flat());
+  }
+  return labels;
+}
+
 export type ResolverFn<T> = ((labels: string[], supportedLabels?: readonly string[]) => T) & {
   readonly labelResolution?: LabelResolution;
   readonly labelChoices?: LabelChoiceContract;
