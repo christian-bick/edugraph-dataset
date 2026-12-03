@@ -215,6 +215,9 @@ graph's planner does the opposite for an unknown file and falls back to the comp
 - **Proposal:** one diagnostic record (code, rule, file, line, message, hint), one printer and
   a `--json` switch on the gates. Extend the docs gate to rule IDs in code. Fix the mislabel
   and the swallowed error now.
+- **Decided on 2026-12-03:** one shared entropy rule covers generators and views. The rule
+  text moves or is generalised in `docs/`, and the scanner, its test and the union type cite
+  the shared ID.
 - **Kind:** non-intrusive. **Effort:** S for the two fixes, M for the shared format.
 
 ## G10 · Two review-only rules look mechanically checkable

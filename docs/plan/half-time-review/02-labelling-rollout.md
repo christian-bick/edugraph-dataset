@@ -51,8 +51,9 @@ check covers stored samples.
 - **Gain:** 10–13 s of summed test time from the evaluator cache, mostly in
   `label-dependency-inspection.test.ts`. Not the 40 s first reported: most other calls pass
   custom graphs.
-- **Decision needed:** a compact default report would be easier to read, but the documented
-  report contract keeps satisfied subjects in `audit.json`. Changing that is the owner's call.
+- **Decided on 2026-12-03:** the full report stays. A compact default would be easier to read,
+  but the documented report contract keeps satisfied subjects in `audit.json`, and the owner
+  keeps that contract.
 - **Kind:** non-intrusive. **Effort:** S–M.
 
 ## L2 · Migration scaffolding that can retire
@@ -78,9 +79,9 @@ A related pattern shows up in the tests. 871 tests whose title contains "old", "
 migrated generator still covers what its predecessor covered. One of them embeds a
 re-implementation of the pre-migration generator as its oracle.
 
-- **Proposal:** remove the table's items in one pass. Decide a sunset rule for retention
-  proofs, for example "kept until the first release after the migration, then deleted".
-- **Decision needed:** whether retention proofs still protect something the owner cares about.
+- **Proposal:** remove the table's items in one pass.
+- **Decided on 2026-12-03:** retention proofs get a sunset rule. They are kept until the first
+  release after their migration and deleted then.
 - **Kind:** non-intrusive. **Effort:** M.
 
 ## L3 · Inferred labels serve one generator, by a recent decision

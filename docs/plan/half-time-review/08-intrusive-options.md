@@ -15,6 +15,10 @@ The first version of this review proposed step B alone. That would have traded a
 miss for a false cache hit, because the matcher reads `problems.ts` as data and nothing but
 the file's bytes in the closures records that today. Step A closes the gap first.
 
+**Decided on 2026-12-03:** the owner wants the full fix, and early. The work counter and the
+golden graph snapshot ([05](05-delta-generation.md) D9) come now. Steps A and B follow in one
+planned rebuild, before the rollout cleanup.
+
 ### Step A · Give problem-type membership an identity
 
 - Add the accepted problem types of a view (the sorted result of
@@ -111,7 +115,9 @@ and D7.
 - **Contract touched:** what `npm run test` means. No code contract changes.
 - **Gain:** together with the non-intrusive items T1 to T4, the inner loop falls well below a
   minute.
-- **Decision needed:** this is a question of procedure and belongs to the owner.
+- **Decided on 2026-12-03:** the owner adopts both parts. Catalog-wide proofs move to the
+  separate tier. Retention proofs are deleted after the first release that follows their
+  migration.
 - **Effort:** S–M.
 
 ## I4 · Two identity corrections to schedule with the same rebuild

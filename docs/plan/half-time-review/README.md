@@ -1,6 +1,6 @@
-# Half-time review of the generation harness (interim)
+# Half-time review of the generation harness
 
-**Status: interim conclusion, 2026-12-03.** No code was changed. The review covers the harness
+**Status: concluded on 2026-12-03.** No code was changed. The review covers the harness
 (`src/lib`, `src/scripts`, `src/types`, `src/validation`, configuration, CI, agent tooling), not
 the dataset content. "Recent changes" means everything since the labelling rules were adopted on
 2026-10-26 (history chapters 008 to 013).
@@ -85,11 +85,27 @@ fingerprints, graph or manifest schema, store layout, CLI flags, rule IDs or cac
 | 8 | Document the new module anatomy and widen the coverage gate to it | non-intrusive | S–M | Confirmed; dry-run the gate first | [02](02-labelling-rollout.md) L7 |
 | 9 | Split the mandatory docs into a small core and routed references; update the skills for `check:affected` | non-intrusive | M | Confirmed for the docs; partly for the skills | [06](06-coding-agents.md) A1–A2 |
 | 10 | Replace the import of one generator's identity rule into the harness with a registry | non-intrusive | S–M | Confirmed | [01](01-harness-structure.md) S1 |
-| 11 | Wire `report:splits` into the release job; fix the rule-ID mislabel; derive the `check:affected` mapping from import closures | non-intrusive | S–M | Confirmed; the mislabel needs a rule decision | [04](04-gates-and-cli.md) G7–G9 |
+| 11 | Wire `report:splits` into the release job; fix the rule-ID mislabel with one shared entropy rule; derive the `check:affected` mapping from import closures | non-intrusive | S–M | Confirmed; the rule question is decided | [04](04-gates-and-cli.md) G7–G9 |
 | 12 | Count render work, then one persistent page pool for rendering | non-intrusive if pixels stay identical | S, then M | Confirmed; saving not measured | [05](05-delta-generation.md) D4 |
 | 13 | Count type-file invalidations; give problem-type membership an identity; then exclude runtime-inert files from the closures | counter non-intrusive; the rest **intrusive** (one full re-render and rematch) | S, then M and M | Measured; the fix was corrected by the verifiers | [08](08-intrusive-options.md) I1 |
 | 14 | Consolidate the manifest at the next schema bump | **intrusive** (schema) | M | Confirmed for size; partly confirmed for the entry hashes | [08](08-intrusive-options.md) I2 |
 | 15 | Pin the complete dependency graph of the manifest fixture in a golden snapshot | non-intrusive | S | Confirmed | [05](05-delta-generation.md) D9 |
+| 16 | A proof tier for catalog-wide tests, and a sunset rule for retention proofs | changes what `npm run test` means; decided | S–M | Measured | [08](08-intrusive-options.md) I3 |
+
+## Owner decisions
+
+The owner decided four open questions on 2026-12-03. The sections carry the same decisions.
+
+| Question | Decision | Section |
+| --- | --- | --- |
+| How far to go against type-file re-rendering | The full fix, early: the counter and the graph snapshot now, then membership identity and reduced closures in one planned rebuild, before the rollout cleanup | [08](08-intrusive-options.md) I1 |
+| Proof tests in the inner loop | Catalog-wide proofs move to a tier that runs in CI and before a release. Retention proofs are deleted after the first release that follows their migration | [08](08-intrusive-options.md) I3 |
+| Default content of the label-dependency `audit.json` | The full report stays, as the documented contract says | [02](02-labelling-rollout.md) L1 |
+| Rule for unseeded entropy | One shared rule covers generators and views; the scanner stops citing IMPL-4 | [04](04-gates-and-cli.md) G9 |
+
+One question is still open and belongs to content work, not to the harness: whether the
+operand-count labels that `arithmetic-patterns` infers should be requestable on pattern tasks
+([02](02-labelling-rollout.md) L3).
 
 ## Strengths to preserve
 
@@ -104,7 +120,7 @@ fingerprints, graph or manifest schema, store layout, CLI flags, rule IDs or cac
   held up under every reading.
 - Failure reports already print replay commands, which is exactly what an agent needs.
 
-## What this interim version does not cover
+## What this review does not cover
 
 - Canonical generation in Docker was not timed, so rendering gains in D4 and D5 are structural
   arguments without a measured saving. The store records full runs at 820–960 s.
@@ -135,5 +151,8 @@ fingerprints, graph or manifest schema, store layout, CLI flags, rule IDs or cac
    authoritative reconstruction. Row 13 was ranked before all stored plans were replayed; by
    measured payoff it belongs near the top. As long as content work keeps adding modules,
    every new payload type costs a full render, so this step comes before the cleanup.
-3. **Rollout cleanup:** rows 5 to 8 and 10, as one pass per area with `report:churn` after each.
+3. **Rollout cleanup and the proof tier:** rows 5 to 8, 10 and 16, as one pass per area with
+   `report:churn` after each.
 4. **Agent ergonomics:** rows 9 and 11.
+
+The same order is the backlog in the [plan index](../README.md).

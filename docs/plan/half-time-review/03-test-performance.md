@@ -163,10 +163,10 @@ module's sources. They are valuable, and they do not need to run when an unrelat
   related file changed. Document the convention next to the existing tier rule in `DOCS.md`.
 - **Gain:** together with T1 to T4, the fast loop should land well under a minute. This is an
   estimate from the measured shares, not a measured run.
-- **Decision needed:** this extends an established procedure. After it, `npm run test` no longer
-  proves a generator's whole domain, so an agent finishing generator work must run
-  `check:affected` or `test:all`. That expectation would have to be written into the
-  generator skills.
+- **Decided on 2026-12-03:** the owner adopts the proof tier. This extends an established
+  procedure. After it, `npm run test` no longer proves a generator's whole domain, so an agent
+  finishing generator work must run `check:affected` or `test:all`. That expectation has to be
+  written into the generator skills as part of the change.
 - **Effort:** M, mostly renames. **Confidence:** medium.
 
 ### T6 · Two tests fail under CPU load
