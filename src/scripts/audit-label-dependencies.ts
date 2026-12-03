@@ -1,6 +1,7 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {isAbsolute, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import type {DatasetSnapshot} from '../lib/dataset-store.ts';
 import {formatLabelDependencyAudit} from '../lib/label-dependency-audit.ts';
 import {inspectLabelDependencies} from '../lib/label-dependency-inspection.ts';
@@ -46,3 +47,46 @@ export async function runLabelDependencyAudit(options: {
     output.log(`Markdown: ${resolve(outputDir, 'audit.md')}`);
     return !enforcement || enforcement.counts.failures === 0;
 }
+
+export async function runLabelDependencyAuditCli(): Promise<void> {
+    try {
+        const args = parseCliArgs(process.argv.slice(2), {
+            command: 'npm run audit:label-dependencies --',
+            values: ['spec', 'output-dir', 'max-selections'],
+            flags: ['strict']
+        });
+        const limitArg = getCliOption(args, 'max-selections');
+        const valid = await runLabelDependencyAudit({
+            strict: args.flag('strict'),
+            spec: getCliOption(args, 'spec'),
+            outputDir: getCliOption(args, 'output-dir'),
+            maxSelections: limitArg === undefined ? undefined : Number(limitArg)
+        });
+        if (!valid) process.exitCode = 1;
+    } catch (error) {
+        console.error(error instanceof Error ? error.message : String(error));
+        process.exitCode = 1;
+    }
+}
+
+function isAuditEntry(): boolean {
+    if (import.meta.main !== undefined) return import.meta.main;
+    const launcher = process.argv[1];
+    if (!launcher) return false;
+    const sourcePath = fileURLToPath(import.meta.url);
+    if (relative(launcher, sourcePath) === '') return true; // vite-node --script
+    if (!/(?:^|[/\\])(?:vite-node|vite-node[/\\]dist[/\\]cli\.mjs)$/i.test(launcher)) return false;
+
+    // Default vite-node execution keeps the runner in argv[1] and forwards the
+    // entry's arguments without '--'. Recover the entry before that verified
+    // suffix from Node's original command line.
+    const {header} = process.report.getReport() as {header: {commandLine: string[]}};
+    const original = header.commandLine.filter(argument => argument !== '--');
+    const forwarded = process.argv.slice(2);
+    const entryIndex = original.length - forwarded.length - 1;
+    return entryIndex >= 2 && original.slice(entryIndex + 1).every((argument, index) => argument === forwarded[index])
+        && relative(original[entryIndex], sourcePath) === '';
+}
+
+// Keep the direct vite-node command working alongside npm and in-process callers.
+if (isAuditEntry()) await runLabelDependencyAuditCli();
