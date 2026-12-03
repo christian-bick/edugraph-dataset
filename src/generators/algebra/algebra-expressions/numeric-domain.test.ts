@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {describe, expect, it, vi} from 'vitest';
 import * as rng from '../../../lib/random.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
 import {AlgebraExpressionsGenerator} from './generator.ts';
 import {numericExpressionCaseCount, numericExpressionInputsAt, numericExpressionRangeProfiles} from './numeric-domain.ts';
 import {inputsMeetNumericProfile, profilesForRelation, type AlgebraNumericProfile, type ExpressionInputs} from './numeric-profiles.ts';
@@ -54,6 +55,12 @@ describe('finite structural numeric ranges', () => {
         expect(cells).toBe(45);
         expect(retired).toEqual({'numeric-terms': 0, 'numeric-factors': 10, 'numeric-sum': 60,
             'numeric-product': 10, 'numeric-quotient': 60, 'numeric-grouped': 10});
+    });
+
+    it('advertises exactly the bands with at least one numeric-domain ticket', () => {
+        const feasible = canonicalRangeProfiles.filter(({range}) => relations.some(relation =>
+            profilesForRelation(relation).some(profile => numericExpressionCaseCount(relation, profile, range) > 0)));
+        expect(numericExpressionRangeProfiles).toEqual(feasible);
     });
 
     it('includes only assessed signed term values and real rational magnitudes', () => {

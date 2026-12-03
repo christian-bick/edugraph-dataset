@@ -27,29 +27,32 @@ const dividendDigitsFromLabels = selectExactLabelMap([
 ] as const);
 
 const dividendLabels = [Scope.SingleDigitDividend, Scope.TwoDigitDividend, Scope.ThreeDigitDividend, Scope.FourDigitDividend];
-const contextLabels = [...dividendLabels, Scope.SingleDigitDivisor, Scope.TwoDigitDivisor,
-    Scope.NumbersWithZero, Scope.NumbersWithoutZero];
+const divisorLabels = [Scope.SingleDigitDivisor, Scope.TwoDigitDivisor];
+const zeroLabels = [Scope.NumbersWithZero, Scope.NumbersWithoutZero];
+const contextLabels = [...dividendLabels, ...divisorLabels, ...zeroLabels];
 const permitsRange = (labels: string[], range: Parameters<typeof partialQuotientDomain>[3]): boolean => {
     if (!contextLabels.some(label => labels.includes(label))) return true;
     const dividend = dividendLabels.filter(label => labels.includes(label));
-    const divisor = [Scope.SingleDigitDivisor, Scope.TwoDigitDivisor].filter(label => labels.includes(label));
+    const divisor = divisorLabels.filter(label => labels.includes(label));
     const zero = labels.includes(Scope.NumbersWithZero), nonzero = labels.includes(Scope.NumbersWithoutZero);
     return dividend.length === 1 && divisor.length === 1 && zero !== nonzero
         && partialQuotientDomain(dividendLabels.indexOf(dividend[0]!) + 1,
             divisor[0] === Scope.SingleDigitDivisor ? 1 : 2, zero, range).count > 0;
 };
-const ranges = canonicalRangeProfiles.filter(({range}) => range.max <= 10000 && [0, 5].includes(range.min)
-    && [1, 2, 3, 4].some(dividend => [1, 2].some(divisor => [false, true]
-        .some(zero => partialQuotientDomain(dividend, divisor, zero, range).count > 0))));
+// A lower bound of 5 needs a larger band for every decomposition value to be at least 5.
+const ranges = canonicalRangeProfiles.filter(({range}) => range.max <= 10000
+    && (range.min === 0 || range.min === 5 && range.max >= 100));
 const rangeChoices = ranges.map(({labels}) => labels);
 const rangeLabels = [...new Set(rangeChoices.flat())];
-const feasible = ranges.flatMap(profile => [1, 2, 3, 4].flatMap(dividend => [1, 2].flatMap(divisor => [false, true].flatMap(zero =>
-    partialQuotientDomain(dividend, divisor, zero, profile.range).count > 0
-        ? [{labels: [...profile.labels, dividendLabels[dividend - 1]!, divisor === 1 ? Scope.SingleDigitDivisor : Scope.TwoDigitDivisor,
-            zero ? Scope.NumbersWithZero : Scope.NumbersWithoutZero, ...(divisor === 1 ? [Area.ImperfectDivisibility] : [])]}] : []))));
 const feasibilityLabels = [...contextLabels, ...rangeLabels, Area.ImperfectDivisibility];
-const admitsRequest = (labels: string[]) => feasible.some(profile => feasibilityLabels.filter(label => labels.includes(label))
-    .every(label => profile.labels.includes(label)));
+const admitsRequest = (labels: string[]): boolean => {
+    const requested = feasibilityLabels.filter(label => labels.includes(label));
+    return ranges.some(profile => dividendLabels.some((dividendLabel, dividendIndex) =>
+        divisorLabels.some((divisorLabel, divisorIndex) => zeroLabels.some((zeroLabel, zeroIndex) =>
+            requested.every(label => label === dividendLabel || label === divisorLabel || label === zeroLabel
+                || divisorIndex === 0 && label === Area.ImperfectDivisibility || profile.labels.includes(label))
+            && partialQuotientDomain(dividendIndex + 1, divisorIndex + 1, zeroIndex === 0, profile.range).count > 0))));
+};
 const resolveDivisorDigits = withLabelChoices(exactResolver((labels: string[]) => {
     const digits = divisorDigitsFromLabels(labels);
     return digits !== undefined && admitsRequest(labels) ? digits : undefined;

@@ -8,6 +8,9 @@ const familyFor = (relation: string): NumericFamily | undefined => relation === 
     : relation === 'numeric-sum' ? 'pair' : relation === 'numeric-quotient' ? 'quotient'
         : ['numeric-factors', 'numeric-product', 'numeric-grouped'].includes(relation) ? 'grouped' : undefined;
 const candidates = canonicalRangeProfiles.filter(profile => profile.range.max <= 100);
+// The finite-domain proof checks that these advertised bands are exactly the ones with tickets.
+export const numericExpressionRangeProfiles = candidates.filter(({range}) => range.min === 0
+    || range.min === 5 && (range.max === 10 || range.max === 100));
 const domainKey = (family: NumericFamily, profile: AlgebraNumericProfile, range: CanonicalNumericRange) =>
     `${family}:${profile}:${range.min}:${range.max}`;
 
@@ -32,9 +35,10 @@ function participatingNumerators(family: NumericFamily, raw: ReturnType<typeof r
 }
 
 /** Compact integer tickets preserve duplicate raw paths, rather than storing generated expression trees. */
-const domains = new Map<string, Uint16Array>();
-const usedRanges = new Set<CanonicalNumericRange>();
-for (const family of ['terms', 'pair', 'grouped', 'quotient'] as const) {
+const domainsByFamily = new Map<NumericFamily, Map<string, Uint16Array>>();
+function familyDomains(family: NumericFamily): ReadonlyMap<string, Uint16Array> {
+    const cached = domainsByFamily.get(family);
+    if (cached) return cached;
     const cells = new Map<string, number[]>();
     for (let index = 0; index < 8 * 6 * 5 * 17 * 4; index++) {
         const {numerators, denominator: d} = participatingNumerators(family, rawInputsAt(index));
@@ -46,19 +50,19 @@ for (const family of ['terms', 'pair', 'grouped', 'quotient'] as const) {
             if (minimum === maximum && candidates.some(({range}) => maximum === range.max * d)) continue;
             throw new Error('A structural numeric input has no canonical range.');
         }
-        usedRanges.add(chosen.range);
         const key = domainKey(family, profile, chosen.range);
         if (!cells.has(key)) cells.set(key, []);
         cells.get(key)!.push(index);
     }
-    for (const [key, indices] of cells) domains.set(key, Uint16Array.from(indices));
+    const domains = new Map([...cells].map(([key, indices]) => [key, Uint16Array.from(indices)]));
+    domainsByFamily.set(family, domains);
+    return domains;
 }
-export const numericExpressionRangeProfiles = candidates.filter(profile => usedRanges.has(profile.range));
 function domainFor(relation: string, profile: AlgebraNumericProfile, range: CanonicalNumericRange) {
     const family = familyFor(relation);
-    const validRange = range && !Object.is(range.min, -0) && numericExpressionRangeProfiles.find(candidate =>
+    const validRange = range && !Object.is(range.min, -0) && candidates.find(candidate =>
         Object.entries(candidate.range).every(([key, value]) => range[key as keyof CanonicalNumericRange] === value));
-    return family && validRange ? domains.get(domainKey(family, profile, range)) : undefined;
+    return family && validRange ? familyDomains(family).get(domainKey(family, profile, range)) : undefined;
 }
 export const numericExpressionCaseCount = (relation: string, profile: AlgebraNumericProfile, range: CanonicalNumericRange): number =>
     domainFor(relation, profile, range)?.length ?? 0;
