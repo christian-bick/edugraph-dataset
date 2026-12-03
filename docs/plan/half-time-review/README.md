@@ -73,24 +73,34 @@ acting on one.
 Non-intrusive means: can be added incrementally, with no change to sample identity, seeds,
 fingerprints, graph or manifest schema, store layout, CLI flags, rule IDs or cache keys.
 
+The table was re-ranked on 2026-12-03, after the second verification pass and the owner
+decisions. Its order is the suggested order of work, and the [plan index](../README.md)
+carries one backlog entry per row.
+
 | # | Suggestion | Kind | Effort | Evidence | Section |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Warn or auto-rebuild when harness files changed since the last graph | non-intrusive | S | Checked | [05](05-delta-generation.md) D2 |
 | 2 | Reject unknown CLI flags in one shared parser | non-intrusive | S | Checked | [01](01-harness-structure.md) S6 |
-| 3 | Fix the unit-tier glob, disable isolation in the fast loop, re-tier four `src/lib` tests, split the 66 s file | non-intrusive | S–M | Measured | [03](03-test-performance.md) T1–T4 |
+| 3 | Fix the unit-tier glob; run the fast loop without isolation, after moving the `vi.mock` files into an isolated project and resetting the seed per file; re-tier four `src/lib` tests; split the 66 s file | non-intrusive | S–M | Measured: 127 s to 61–62 s, with eight failing files across three runs | [03](03-test-performance.md) T1–T4 |
 | 4 | Lean Vite config for CLI scripts; run `check` steps concurrently and in one process | non-intrusive | S–M | Measured for the config, estimated for `check` | [04](04-gates-and-cli.md) G1–G2 |
-| 5 | Make `spec.ts` cheap to import; memoise capability hashes during matching | non-intrusive | S | Confirmed | [04](04-gates-and-cli.md) G4, G6 |
-| 6 | One selection-inspection function, one evaluation per subject, cached evaluator maps | non-intrusive | S–M | Partly confirmed; modest gain | [02](02-labelling-rollout.md) L1 |
-| 7 | Retire rollout scaffolding in one cleanup pass | non-intrusive | M | Confirmed | [02](02-labelling-rollout.md) L2 |
-| 8 | Document the new module anatomy and widen the coverage gate to it | non-intrusive | S–M | Confirmed; dry-run the gate first | [02](02-labelling-rollout.md) L7 |
-| 9 | Split the mandatory docs into a small core and routed references; update the skills for `check:affected` | non-intrusive | M | Confirmed for the docs; partly for the skills | [06](06-coding-agents.md) A1–A2 |
-| 10 | Replace the import of one generator's identity rule into the harness with a registry | non-intrusive | S–M | Confirmed | [01](01-harness-structure.md) S1 |
-| 11 | Wire `report:splits` into the release job; fix the rule-ID mislabel with one shared entropy rule; derive the `check:affected` mapping from import closures | non-intrusive | S–M | Confirmed; the rule question is decided | [04](04-gates-and-cli.md) G7–G9 |
-| 12 | Count render work, then one persistent page pool for rendering | non-intrusive if pixels stay identical | S, then M | Confirmed; saving not measured | [05](05-delta-generation.md) D4 |
-| 13 | Count type-file invalidations; give problem-type membership an identity; then exclude runtime-inert files from the closures | counter non-intrusive; the rest **intrusive** (one full re-render and rematch) | S, then M and M | Measured; the fix was corrected by the verifiers | [08](08-intrusive-options.md) I1 |
-| 14 | Consolidate the manifest at the next schema bump | **intrusive** (schema) | M | Confirmed for size; partly confirmed for the entry hashes | [08](08-intrusive-options.md) I2 |
-| 15 | Pin the complete dependency graph of the manifest fixture in a golden snapshot | non-intrusive | S | Confirmed | [05](05-delta-generation.md) D9 |
-| 16 | A proof tier for catalog-wide tests, and a sunset rule for retention proofs | changes what `npm run test` means; decided | S–M | Measured | [08](08-intrusive-options.md) I3 |
+| 5 | Count the images that are affected only through type files | non-intrusive | S | Measured on the stored plans | [05](05-delta-generation.md) D1 |
+| 6 | Pin the complete dependency graph of the manifest fixture in a golden snapshot; delete the dead fallback | non-intrusive | S | Confirmed | [05](05-delta-generation.md) D9 |
+| 7 | Write the generation manifest as compact JSON | non-intrusive | S | Measured: indentation is 23% of 51 MB | [05](05-delta-generation.md) D3 |
+| 8 | Give problem-type membership an identity, then exclude runtime-inert files from the closures | **intrusive** (one full re-render and rematch); decided: early | M and M | Measured; the fix was corrected by the verifiers | [08](08-intrusive-options.md) I1 |
+| 9 | Consolidate the manifest at the schema bump, once the freshness gate reports removed pairs and pairs without rows; land the two identity corrections and the cheap `spec.ts` imports with the same rebuild | **intrusive** (schema and capability hashes) | M | Confirmed for size; partly confirmed for the entry hashes | [08](08-intrusive-options.md) I2, I4; [04](04-gates-and-cli.md) G4 |
+| 10 | Memoise capability hashes during matching | non-intrusive | S | Confirmed | [04](04-gates-and-cli.md) G6 |
+| 11 | One selection-inspection function, one evaluation per subject, cached evaluator maps | non-intrusive | S–M | Partly confirmed; modest gain | [02](02-labelling-rollout.md) L1 |
+| 12 | Retire rollout scaffolding in one cleanup pass | non-intrusive | M | Confirmed | [02](02-labelling-rollout.md) L2 |
+| 13 | Drop the hand-maintained source list from the audit hash | non-intrusive | S | Corrected by the second verifier | [02](02-labelling-rollout.md) L5 |
+| 14 | A proof tier for catalog-wide tests, and a sunset rule for retention proofs | changes what `npm run test` means; decided | S–M | Measured | [08](08-intrusive-options.md) I3 |
+| 15 | Document the new module anatomy and widen the coverage gate to it | non-intrusive | S–M | Confirmed; dry-run the gate first | [02](02-labelling-rollout.md) L7 |
+| 16 | Replace the import of one generator's identity rule into the harness with a registry | non-intrusive | S–M | Confirmed | [01](01-harness-structure.md) S1 |
+| 17 | Split the mandatory docs into a small core and routed references; update the skills for `check:affected` | non-intrusive | M | Confirmed for the docs; partly for the skills | [06](06-coding-agents.md) A1–A2 |
+| 18 | One shared entropy rule for generators and views, cited by the scanner in place of IMPL-4 | changes a rule ID; decided | S | Confirmed | [04](04-gates-and-cli.md) G9 |
+| 19 | Wire `report:splits` into the release job; derive the `check:affected` mapping from import closures | non-intrusive | S–M | Confirmed | [04](04-gates-and-cli.md) G7–G8 |
+| 20 | Shard `test:all` over two CI jobs and run `check` as a parallel job | non-intrusive | S | Timings measured; savings estimated | [04](04-gates-and-cli.md) G11 |
+| 21 | Try the native TypeScript compiler for `check:types` | non-intrusive | S | Documented upstream; not tried locally | [07](07-external-tools.md) |
+| 22 | Count render work, then one persistent page pool for rendering | non-intrusive if pixels stay identical | S, then M | Confirmed; saving not measured | [05](05-delta-generation.md) D4 |
 
 ## Owner decisions
 
@@ -145,14 +155,16 @@ operand-count labels that `arithmetic-patterns` infers should be requestable on 
 
 ## Suggested order
 
-1. **Safety and speed, a day or two:** rows 1 to 4, the counter from row 13 and the snapshot
-   from row 15. They are small, independent and make every later change cheaper to verify.
-2. **One planned rebuild:** rows 13 and 14 together, so the dataset pays for a single
-   authoritative reconstruction. Row 13 was ranked before all stored plans were replayed; by
-   measured payoff it belongs near the top. As long as content work keeps adding modules,
-   every new payload type costs a full render, so this step comes before the cleanup.
-3. **Rollout cleanup and the proof tier:** rows 5 to 8, 10 and 16, as one pass per area with
-   `report:churn` after each.
-4. **Agent ergonomics:** rows 9 and 11.
+The ranked table is in this order:
 
-The same order is the backlog in the [plan index](../README.md).
+1. **Safety and speed, a day or two:** rows 1 to 7. They are small, independent and make every
+   later change cheaper to verify.
+2. **One planned rebuild:** rows 8 and 9 together, so the dataset pays for a single
+   authoritative reconstruction. As long as content work keeps adding modules, every new
+   payload type costs a full render, so this step comes before the cleanup.
+3. **Rollout cleanup and the proof tier:** rows 10 to 16, as one pass per area with
+   `report:churn` after each.
+4. **Gates, CI and agent ergonomics:** rows 17 to 21.
+5. **Rendering:** row 22. Its counters come first and show whether the page pool is worth it.
+
+The backlog in the [plan index](../README.md) has one entry per row, in the same order.
