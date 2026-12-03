@@ -226,6 +226,15 @@ VQA records carry the same recipe. The public merged metadata stays compact.
 
 ## 3. Script Reference
 
+Executable repository scripts declare their options through the shared strict parser in
+`src/lib/cli.ts`. Value options use `--name=value`; switches use `--name`. Unknown options,
+positional arguments, empty/missing values, values on switches and duplicate singleton options
+fail with the command's usage line before operational work. Explicit repeatable options, such
+as `--keep-generation`, remain repeatable. Existing aliases and per-command npm environment
+precedence are preserved. Use npm's `--` separator so arguments reach the script.
+The host and container generation commands share one option declaration, and validation treats
+`generator=` or `view=` inside a report path as ordinary path text.
+
 ### Standards Explorer
 `src/index.html` is the root Vite entry for the standards coverage explorer.
 `src/standards-explorer.html` is a compatible direct URL, and `src/modules.html` hosts the

@@ -1,9 +1,12 @@
 import {loadSpecTodos} from '../lib/spec-catalog.ts';
-import { getCliOption } from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { groupOntologyTodos } from '../lib/ontology-todo.ts';
 
 async function main() {
-    const args = process.argv.slice(2);
+    const args = parseCliArgs(process.argv.slice(2), {
+        command: 'npm run show:ont-todos --',
+        values: ['spec']
+    });
     const specName = getCliOption(args, 'spec') || 'ccss';
 
     console.log(`\n========================================`);

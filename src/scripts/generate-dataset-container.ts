@@ -27,12 +27,12 @@ function npmCacheDir(): string {
 }
 
 async function main(): Promise<void> {
+    const generationArgs = normalizedGenerationArgs(process.argv.slice(2), process.env);
     const packageLockPath = resolve(projectRoot, 'package-lock.json');
     if (!existsSync(packageLockPath)) throw new Error(`Missing package lock: ${packageLockPath}`);
     const cacheDir = npmCacheDir();
     mkdirSync(cacheDir, { recursive: true });
     const containerName = `edugraph-generation-${process.pid}`;
-    const generationArgs = normalizedGenerationArgs(process.argv.slice(2), process.env);
     const specName = getCliOption(generationArgs, 'spec');
 
     if (specName

@@ -14,7 +14,7 @@ import { loadMatchingTargets } from '../lib/spec-validator.ts';
 import { shortenLabel } from '../lib/utils.ts';
 import { renderTasks, RenderTask } from '../lib/render.ts';
 import { VqaCacheManager } from '../lib/vqa-cache.ts';
-import { getCliOption } from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { evaluateSampleVqa } from '../lib/vqa-evaluator.ts';
 import { datasetDirForSpec } from '../lib/dataset-paths.ts';
 import { CANONICAL_RENDERER_ID, currentRendererEnvironment } from '../lib/render-environment.ts';
@@ -32,12 +32,16 @@ const CACHE_DIR = resolve(PROJECT_ROOT, 'cache', 'vqa-validation');
  * Use it to debug new targets, matching behavior and cache issues.
  */
 async function main() {
-    const args = process.argv.slice(2);
+    const args = parseCliArgs(process.argv.slice(2), {
+        command: 'npm run test:target --',
+        values: ['spec', 'target'],
+        flags: ['raw', 'render', 'validate']
+    });
     const targetId = getCliOption(args, 'target');
     const specName = getCliOption(args, 'spec');
-    const shouldRender = args.includes('--render') || process.env.npm_config_render !== undefined;
-    const shouldValidate = args.includes('--validate') || process.env.npm_config_validate !== undefined;
-    const raw = args.includes('--raw');
+    const shouldRender = args.flag('render') || process.env.npm_config_render !== undefined;
+    const shouldValidate = args.flag('validate') || process.env.npm_config_validate !== undefined;
+    const raw = args.flag('raw');
 
     if (!targetId || !specName) {
         console.error('Usage: npm run test:target -- --target=<target.id> --spec=<spec_module> [--raw] [--render] [--validate]');

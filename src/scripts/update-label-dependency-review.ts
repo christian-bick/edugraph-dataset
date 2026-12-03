@@ -1,16 +1,17 @@
+import {parseCliArgs} from '../lib/cli.ts';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {buildLabelDependencyReview, embedLabelDependencyReview} from '../lib/label-dependency-review.ts';
 
-const args = process.argv.slice(2);
-if (args.some(arg => arg !== '--check') || args.length > 1) {
-    throw new Error('Usage: vite-node src/scripts/update-label-dependency-review.ts [--check]');
-}
+const args = parseCliArgs(process.argv.slice(2), {
+    command: 'npm run update:label-dependency-review --',
+    flags: ['check']
+});
 const path = fileURLToPath(new URL('../../docs/label-policy.html', import.meta.url));
 const current = readFileSync(path, 'utf8');
 const data = buildLabelDependencyReview();
 const updated = embedLabelDependencyReview(current, data);
-if (args.includes('--check')) {
+if (args.flag('check')) {
     if (updated !== current) {
         console.error('Dependency review data is stale. Run npm run update:label-dependency-review.');
         process.exitCode = 1;

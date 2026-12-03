@@ -1,7 +1,7 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {getCliOption} from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import {datasetDirForSpec, datasetOutDir} from '../lib/dataset-paths.ts';
 import {readDatasetManifest} from '../lib/dataset-manifest.ts';
 import {reuseAuditTuplesFromGraph} from '../lib/label-architecture-audit.ts';
@@ -82,7 +82,10 @@ function markdown(options: {
 }
 
 async function main(): Promise<void> {
-    const args = process.argv.slice(2);
+    const args = parseCliArgs(process.argv.slice(2), {
+        command: 'npm run audit:scope-completeness --',
+        values: ['spec', 'output-dir']
+    });
     const spec = getCliOption(args, 'spec');
     if (!spec) {
         throw new Error(

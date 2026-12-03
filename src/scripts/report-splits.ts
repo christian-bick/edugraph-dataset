@@ -1,6 +1,6 @@
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { getCliOption } from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { datasetOutDir, isUnionSpec, resolveDatasetDir } from '../lib/dataset-paths.ts';
 import { DEFAULT_VAL_RATIO } from '../lib/generation.ts';
 import { buildSplitIntegrityReport, SplitIntegrityReport } from '../lib/split-report.ts';
@@ -114,7 +114,10 @@ function print(report: SplitIntegrityReport) {
 }
 
 function main() {
-    const args = process.argv.slice(2);
+    const args = parseCliArgs(process.argv.slice(2), {
+        command: 'npm run report:splits --',
+        values: ['spec']
+    });
     const specName = getCliOption(args, 'spec');
 
     if (!specName) {

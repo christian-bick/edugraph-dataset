@@ -27,7 +27,7 @@ Safety and speed:
 - [x] **Guard `--affected` against harness changes:** report "pipeline machinery changed" and
   suggest `--rebuild-graph` instead of exiting as clean
   ([D2](half-time-review/05-delta-generation.md)).
-- [ ] **Reject unknown CLI flags** in one shared parser
+- [x] **Reject unknown CLI flags** in one shared parser
   ([S6](half-time-review/01-harness-structure.md)).
 - [ ] **Halve the unit loop:** fix the unit-tier glob, run the pure-logic tier without
   isolation once the `vi.mock` files sit in an isolated project and the seed is reset per

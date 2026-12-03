@@ -2,13 +2,17 @@ import {execFileSync, spawnSync} from 'node:child_process';
 import {existsSync, readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {getCliOption} from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import {generatorOutputContractChanged, planDevelopmentValidation,
     type DevelopmentCheck} from '../lib/development-plan.ts';
 import {listSpecModules, listUnionSpecs} from '../lib/spec-catalog.ts';
 
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const args = process.argv.slice(2);
+const args = parseCliArgs(process.argv.slice(2), {
+    command: 'npm run check:affected --',
+    values: ['files', 'base'],
+    flags: ['full', 'plan-only', 'rebuild-graph']
+});
 
 function gitLines(gitArgs: string[]): string[] {
     try {
@@ -112,7 +116,7 @@ function runCheck(check: DevelopmentCheck, sourceFiles: string[], generatorCover
 }
 
 async function main(): Promise<void> {
-    if (args.includes('--full')) {
+    if (args.flag('full')) {
         process.exitCode = runNode('node_modules/vite-node/dist/cli.mjs', ['src/scripts/check-all.ts']) ? 0 : 1;
         return;
     }
@@ -126,7 +130,7 @@ async function main(): Promise<void> {
         changedGeneratorOutputTypes(files)
     );
     console.log(JSON.stringify(plan, null, 2));
-    if (args.includes('--plan-only') || plan.changed_files.length === 0) return;
+    if (args.flag('plan-only') || plan.changed_files.length === 0) return;
 
     let passed = true;
     const generatorCoverageFiles = plan.changed_files.filter(file =>
@@ -140,7 +144,7 @@ async function main(): Promise<void> {
         console.log(`\n--- Affected standard specs: ${plan.specs.join(', ')} ---`);
         if (!runNode('node_modules/vite-node/dist/cli.mjs', [
             'src/scripts/validate-standards-spec.ts', `--spec=${plan.specs.join(',')}`, '--affected',
-            ...(args.includes('--rebuild-graph') ? ['--rebuild-graph'] : [])
+            ...(args.flag('rebuild-graph') ? ['--rebuild-graph'] : [])
         ])) passed = false;
     }
     if (!passed) process.exitCode = 1;

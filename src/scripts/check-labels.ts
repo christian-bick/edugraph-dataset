@@ -1,3 +1,4 @@
+import {parseCliArgs} from '../lib/cli.ts';
 import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
@@ -20,6 +21,7 @@ function getEnumString(match: string): string | null {
 const camelCase = (str: string) => str.replace(/-([a-z])/g, g => g[1].toUpperCase());
 
 async function checkLabels() {
+    parseCliArgs(process.argv.slice(2), {command: 'npm run check:labels'});
     const issues: { file: string, type: string, used: string, supported: string[], usedEnum: string }[] = [];
 
     async function checkDir(dir: string, type: 'generator' | 'view') {

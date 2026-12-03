@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { VqaCacheEntry } from '../lib/vqa-cache.ts';
-import { getCliOption } from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { isUnionSpec, resolveDatasetDir } from '../lib/dataset-paths.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -71,7 +71,10 @@ function gitListCacheFiles(ref: string, relDir: string): string[] {
 }
 
 function main() {
-    const args = process.argv.slice(2);
+    const args = parseCliArgs(process.argv.slice(2), {
+        command: 'npm run report:churn --',
+        values: ['spec', 'ref']
+    });
     const ref = getCliOption(args, 'ref') || 'HEAD';
 
     const specName = getCliOption(args, 'spec');

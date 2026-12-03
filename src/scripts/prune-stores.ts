@@ -1,9 +1,11 @@
 import {fileURLToPath} from 'node:url';
 import {applyStoreRetention, planStoreRetention} from '../lib/store-retention.ts';
-import {parseStoreRetentionArgs} from '../lib/store-retention-options.ts';
+import {parseStoreRetentionArgs, STORE_RETENTION_CLI_OPTIONS} from '../lib/store-retention-options.ts';
+import {parseCliArgs} from '../lib/cli.ts';
 
 const args = process.argv.slice(2);
-if (args.length === 0 || args.includes('--help')) {
+const parsed = parseCliArgs(args, STORE_RETENTION_CLI_OPTIONS);
+if (args.length === 0 || parsed.flag('help')) {
     console.log('Usage: npm run prune:stores -- --spec=<name> [--explorer] [--retain-days=30]');
     console.log('       [--keep-generation=<id> ...] [--json] [--apply=<preview-id> --offline]');
     console.log('Default: read-only preview. Retains current, newest two and recent generations, explicit pins,');

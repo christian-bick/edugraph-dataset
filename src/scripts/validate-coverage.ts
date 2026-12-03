@@ -1,3 +1,4 @@
+import {parseCliArgs} from '../lib/cli.ts';
 import fs from 'fs';
 import path from 'path';
 import { Area, Scope, Ability } from 'edugraph-ts';
@@ -19,18 +20,19 @@ import {
 import type {CoverageManifest} from '../standards-explorer/types.ts';
 
 const PROJECT_ROOT = path.resolve('.');
-const coverageDirArg = process.argv.slice(2)
-  .find(arg => arg.startsWith('--coverage-dir='))
-  ?.slice('--coverage-dir='.length);
+const args = parseCliArgs(process.argv.slice(2), {
+  command: 'npm run validate:coverage --',
+  values: ['coverage-dir', 'core-cache-dir'],
+  flags: ['rebuild-graph']
+});
+const coverageDirArg = args.value('coverage-dir');
 const COVERAGE_DIR = path.resolve(PROJECT_ROOT, coverageDirArg || path.join('public', 'coverage', 'preview'));
 const COVERAGE_PATH = path.join(COVERAGE_DIR, 'ccss-coverage.json');
 const TREE_PATH = path.join(COVERAGE_DIR, 'ccss-tree.json');
 const MANIFEST_PATH = path.join(COVERAGE_DIR, 'coverage-manifest.json');
-const coreCacheDirArg = process.argv.slice(2)
-  .find(arg => arg.startsWith('--core-cache-dir='))
-  ?.slice('--core-cache-dir='.length);
+const coreCacheDirArg = args.value('core-cache-dir');
 const CORE_CACHE_DIR = path.resolve(PROJECT_ROOT, coreCacheDirArg || path.join('temp', 'coverage-core'));
-const rebuildGraph = process.argv.includes('--rebuild-graph');
+const rebuildGraph = args.flag('rebuild-graph');
 
 interface ValidationResult {
   passed: boolean;

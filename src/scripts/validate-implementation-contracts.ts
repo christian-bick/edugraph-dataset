@@ -1,6 +1,6 @@
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {getCliOption} from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import {findLeafModules} from '../lib/module-resolver.ts';
 import {loadGeneratorModelCatalog} from '../lib/model-catalog.ts';
 import {inspectModuleImplementations} from '../lib/implementation-audit.ts';
@@ -8,7 +8,10 @@ import {inspectModuleImplementations} from '../lib/implementation-audit.ts';
 const projectRoot = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
 async function main(): Promise<void> {
-    const files = getCliOption(process.argv.slice(2), 'files');
+    const args = parseCliArgs(process.argv.slice(2), {
+        command: 'npx vite-node src/scripts/validate-implementation-contracts.ts', values: ['files']
+    });
+    const files = getCliOption(args, 'files');
     const changed = files?.split(',').filter(Boolean) ?? [];
     const implementationFiles = changed.filter(file => /\.(?:ts|tsx)$/.test(file)
         && (file.replaceAll('\\', '/').startsWith('src/generators/')

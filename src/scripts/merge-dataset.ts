@@ -1,3 +1,4 @@
+import {parseCliArgs} from '../lib/cli.ts';
 import {copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync} from 'fs';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -104,6 +105,7 @@ function mergeSplit(
 }
 
 async function main(): Promise<void> {
+    parseCliArgs(process.argv.slice(2), {command: 'npm run merge:dataset'});
     const unionSpecs = await listUnionSpecs();
 
     console.log(`\n=== Merging Union Dataset ===`);
