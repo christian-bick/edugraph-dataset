@@ -45,6 +45,10 @@ export interface DevelopmentObservationResult {
 
 const normalizePath = (path: string): string => path.replaceAll('\\', '/');
 
+/** The graph rebuild is full-only; a scoped command with the flag is rejected. */
+export const REBUILD_HINT
+    = 'run a full generation with --rebuild-graph (without --affected, --generator, --view or --training-only)';
+
 const PIPELINE_ENTRY_FILES = [
     'src/scripts/generate-dataset-container.ts',
     'src/scripts/generate-dataset.ts',
@@ -196,11 +200,9 @@ export function inspectDevelopmentInputObservation(options: {
         changed_files: changedFiles,
         candidate_nodes: candidateNodes
     });
+    // A missing observation cannot prove anything; normal graph planning stays correct.
     if (!previous || previous.schema_version !== DEVELOPMENT_OBSERVATION_SCHEMA_VERSION) {
-        return {
-            ...miss('development observation is missing or unsupported; run generation with --rebuild-graph'),
-            rebuild_required: true
-        };
+        return miss('development observation is missing or unsupported');
     }
     if (previous.ontology_provenance_sha256 !== ontologyProvenanceHash(options.projectRoot)) {
         return miss('ontology provenance changed; authoritative graph reconstruction required');
@@ -209,50 +211,51 @@ export function inspectDevelopmentInputObservation(options: {
     const machinery = previous.pipeline_machinery;
     if (!machinery || machinery.sha256 !== digestIdentity(machinery.input_files)) {
         return {
-            ...miss('pipeline machinery baseline is missing or invalid; run generation with --rebuild-graph'),
+            ...miss(`pipeline machinery baseline is missing or invalid; ${REBUILD_HINT}`),
             rebuild_required: true
         };
     }
 
+    // Machinery is inspected on its own, so an ambiguous authored root cannot mask
+    // a machinery change and an ambiguous machinery check never becomes fatal.
+    const machineryInspection = inspectGitInputObservation({
+        projectRoot: options.projectRoot,
+        previous: {...previous, input_files: machinery.input_files},
+        potentialRoots: Object.keys(machinery.input_files),
+        isPotentialInput: () => false,
+        isIgnoredInput: path => path in machinery.input_files,
+        inputName: 'pipeline machinery file'
+    });
+    if (machineryInspection.changed_files.length > 0) {
+        return {
+            ...machineryInspection,
+            clean: false,
+            reason: `pipeline machinery changed: ${machineryInspection.changed_files.join(', ')}; ${REBUILD_HINT}`,
+            candidate_nodes: [],
+            rebuild_required: true
+        };
+    }
+    if (!machineryInspection.clean) {
+        return miss(`pipeline machinery could not be verified (${machineryInspection.reason}); `
+            + `after a machinery change, ${REBUILD_HINT}`);
+    }
+    if (previous.renderer_environment !== options.rendererEnvironment) {
+        return miss('renderer environment changed');
+    }
+
     const inspection = inspectGitInputObservation({
         projectRoot: options.projectRoot,
-        previous: {
-            ...previous,
-            input_files: {...previous.input_files, ...machinery.input_files}
-        },
+        previous,
         potentialRoots: [
             `src/spec/${options.specName}`,
             `src/spec/${options.specName}.ts`,
             'src/generators',
             'src/visuals/views',
-            'public/icons',
-            ...Object.keys(machinery.input_files)
+            'public/icons'
         ],
         isPotentialInput: path => isPotentialNewInput(path, options.specName),
-        isIgnoredInput: path => path in machinery.input_files || isPotentialNewInput(path, options.specName),
         inputName: 'graph input'
     });
-    const changedMachinery = inspection.changed_files.filter(path => path in machinery.input_files);
-    if (changedMachinery.length > 0) {
-        return {
-            ...inspection,
-            clean: false,
-            reason: `pipeline machinery changed: ${changedMachinery.join(', ')}; run generation with --rebuild-graph`,
-            candidate_nodes: [],
-            rebuild_required: true
-        };
-    }
-    if (!inspection.clean && inspection.changed_files.length === 0) {
-        return {
-            ...inspection,
-            reason: `${inspection.reason}; pipeline machinery could not be verified; run generation with --rebuild-graph`,
-            candidate_nodes: [],
-            rebuild_required: true
-        };
-    }
-    if (previous.renderer_environment !== options.rendererEnvironment) {
-        return miss('renderer environment changed');
-    }
     const candidateNodes = new Set(inspection.changed_files.flatMap(path =>
         previous.node_ids_by_file[path] ?? []));
     return {

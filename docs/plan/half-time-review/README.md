@@ -78,7 +78,9 @@ decisions. Its order is the suggested order of work, and the [plan index](../REA
 carries one backlog entry per row.
 
 Implementation started on `feat/review-fixes`: **#1–2 are complete**. Graph reuse now stops on
-changed pipeline machinery and requires an explicit `--rebuild-graph`. Repository commands share
+changed pipeline machinery and requires an explicit `--rebuild-graph`; ambiguous observations
+still fall back to normal graph planning. Files that are both machinery and graph inputs, and
+render configuration outside the import closure, remain unwatched. Repository commands share
 strict CLI parsing, so unknown options fail with usage instead of silently changing scope.
 **#3 is next.** The ranked findings below remain the original review; completion is tracked in
 the plan index.
