@@ -502,6 +502,7 @@ async function main() {
             projectRoot: PROJECT_ROOT,
             specName,
             previous: trustedPreviousManifest.development_observation,
+            previousMachinery: trustedPreviousManifest.pipeline_machinery,
             rendererEnvironment: currentRendererEnvironment()
         });
         assertDevelopmentGraphReusable(observation);
@@ -739,6 +740,9 @@ async function main() {
                         planningBuild.development_observation
                         && digestIdentity(comparisonManifest?.development_observation ?? null)
                             !== digestIdentity(planningBuild.development_observation)
+                    ) || Boolean(
+                        planningBuild.pipeline_machinery
+                        && comparisonManifest?.pipeline_machinery?.sha256 !== planningBuild.pipeline_machinery.sha256
                     );
                     if (plan.affected_nodes.length > 0
                         || ontologyMetadataChanged

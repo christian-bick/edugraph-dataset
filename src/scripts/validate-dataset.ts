@@ -329,6 +329,7 @@ async function main() {
             projectRoot: PROJECT_ROOT,
             specName,
             previous: existingManifest.development_observation,
+            previousMachinery: existingManifest.pipeline_machinery,
             rendererEnvironment: CANONICAL_RENDERER_ID
         })
         : null;
@@ -342,6 +343,7 @@ async function main() {
             entries: existingManifest.entries,
             dependency_graph: existingManifest.dependency_graph,
             development_observation: existingManifest.development_observation,
+            pipeline_machinery: existingManifest.pipeline_machinery,
             source_stats: {directories_read: 0, files_read: 0, bytes_read: 0},
             ontology_semantics: {
                 ontology_entities: 0,

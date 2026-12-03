@@ -67,7 +67,9 @@ import {
 import type {WorkCounters} from './work-counters.ts';
 import {
     captureDevelopmentInputObservation,
-    type DevelopmentInputObservation
+    capturePipelineMachinery,
+    type DevelopmentInputObservation,
+    type PipelineMachineryBaseline
 } from './development-observation.ts';
 import {ModelSourceIndex} from './model-source-index.ts';
 
@@ -102,6 +104,8 @@ export interface DatasetManifest {
     generated_at: string;
     /** Non-authoritative Git-assisted shortcut for exact development no-ops. */
     development_observation?: DevelopmentInputObservation;
+    /** Advisory machinery baseline for development runs; recorded even when Git is unavailable. */
+    pipeline_machinery?: PipelineMachineryBaseline;
     dependency_graph: DependencyGraphSnapshot;
     last_execution: DatasetExecutionPlan;
     entries: Record<string, DatasetManifestEntry>;
@@ -111,6 +115,7 @@ export interface DatasetManifestBuild {
     entries: Record<string, DatasetManifestEntry>;
     dependency_graph: DependencyGraphSnapshot;
     development_observation?: DevelopmentInputObservation | null;
+    pipeline_machinery?: PipelineMachineryBaseline;
     source_stats: Readonly<SourceContentIndexStats>;
     ontology_semantics: {
         ontology_entities: number;
@@ -389,6 +394,12 @@ export function mergeObservedDatasetBuild(options: {
     return {
         entries,
         dependency_graph: graph,
+        pipeline_machinery: capturePipelineMachinery({
+            projectRoot: options.projectRoot,
+            specName: options.specName,
+            graph,
+            sourceIndex
+        }),
         development_observation: captureDevelopmentInputObservation({
             projectRoot: options.projectRoot,
             specName: options.specName,
@@ -963,6 +974,12 @@ export function buildDatasetManifest(options: {
     return {
         entries,
         dependency_graph: dependencyGraph,
+        pipeline_machinery: capturePipelineMachinery({
+            projectRoot,
+            specName,
+            graph: dependencyGraph,
+            sourceIndex
+        }),
         development_observation: captureDevelopmentInputObservation({
             projectRoot,
             specName,
@@ -1058,6 +1075,7 @@ export function createDatasetManifest(options: {
         ...(build.development_observation
             ? {development_observation: build.development_observation}
             : {}),
+        ...(build.pipeline_machinery ? {pipeline_machinery: build.pipeline_machinery} : {}),
         dependency_graph: build.dependency_graph,
         last_execution: executionPlan(plan),
         entries: Object.fromEntries(radixSortUtf8(Object.keys(build.entries))

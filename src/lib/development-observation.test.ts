@@ -4,12 +4,16 @@ import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
 import {afterEach, describe, expect, it} from 'vitest';
 import {SourceContentIndex} from './content-identity.ts';
-import {createDependencyGraphSnapshot} from './dependency-planner.ts';
+import {createDependencyGraphSnapshot, type DependencyGraphSnapshot} from './dependency-planner.ts';
 import {
     assertDevelopmentGraphReusable,
     captureDevelopmentInputObservation,
+    capturePipelineMachinery,
     inspectDevelopmentInputObservation,
-    REBUILD_HINT
+    inspectPipelineMachinery,
+    REBUILD_HINT,
+    type DevelopmentInputObservation,
+    type PipelineMachineryBaseline
 } from './development-observation.ts';
 
 const temporaryRoots: string[] = [];
@@ -19,6 +23,32 @@ function git(projectRoot: string, args: string[]): void {
         cwd: projectRoot,
         encoding: 'utf-8',
         stdio: ['ignore', 'pipe', 'pipe']
+    });
+}
+
+const commit = (projectRoot: string, message: string, ...extra: string[]) => git(projectRoot, [
+    '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', ...extra, '-m', message
+]);
+
+/** What a published manifest records: the Git observation and, beside it, the machinery baseline. */
+function captureBaseline(projectRoot: string, graph: DependencyGraphSnapshot = createDependencyGraphSnapshot([])) {
+    const sourceIndex = new SourceContentIndex(projectRoot);
+    return {
+        observation: captureDevelopmentInputObservation({
+            projectRoot, specName: 'ccss', graph, sourceIndex, rendererEnvironment: 'canonical',
+            entryFilesByNode: {'generator:demo': 'src/generators/demo/generator.ts'}
+        }),
+        machinery: capturePipelineMachinery({projectRoot, specName: 'ccss', graph, sourceIndex})
+    };
+}
+
+function inspectWith(
+    projectRoot: string,
+    previous: DevelopmentInputObservation | null | undefined,
+    previousMachinery: PipelineMachineryBaseline | null | undefined
+) {
+    return inspectDevelopmentInputObservation({
+        projectRoot, specName: 'ccss', previous, previousMachinery, rendererEnvironment: 'canonical'
     });
 }
 
@@ -45,7 +75,7 @@ function fixture() {
     }
     git(projectRoot, ['init']);
     git(projectRoot, ['add', '.']);
-    git(projectRoot, ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-m', 'baseline']);
+    commit(projectRoot, 'baseline');
 
     const sourceIndex = new SourceContentIndex(projectRoot);
     const source = sourceIndex.identities([resolve(projectRoot, 'src', 'generators', 'demo', 'generator.ts')])[0];
@@ -65,24 +95,19 @@ function fixture() {
             dependencies: [sourceId]
         }
     ]);
-    const observation = captureDevelopmentInputObservation({
-        projectRoot,
-        specName: 'ccss',
-        graph,
-        sourceIndex,
-        rendererEnvironment: 'canonical',
-        entryFilesByNode: {
-            'generator:demo': 'src/generators/demo/generator.ts'
-        }
-    });
+    const {observation, machinery} = captureBaseline(projectRoot, graph);
     expect(observation).not.toBeNull();
-    const inspect = () => inspectDevelopmentInputObservation({
-        projectRoot,
-        specName: 'ccss',
-        previous: observation,
-        rendererEnvironment: 'canonical'
-    });
-    return {projectRoot, inspect, observation: observation!};
+    const inspect = () => inspectWith(projectRoot, observation, machinery);
+    return {projectRoot, inspect, observation: observation!, machinery, graph};
+}
+
+const appendTo = (projectRoot: string, path: string, text: string) =>
+    appendFileSync(resolve(projectRoot, path), text);
+
+function writeIgnoredChecklist(projectRoot: string): void {
+    const ignoredPath = resolve(projectRoot, 'src', 'visuals', 'views', 'demo', 'checklist.md');
+    mkdirSync(resolve(ignoredPath, '..'), {recursive: true});
+    writeFileSync(ignoredPath, 'ignored checklist\n', 'utf-8');
 }
 
 afterEach(() => {
@@ -112,22 +137,23 @@ describe('development input observation', () => {
         });
 
         git(projectRoot, ['add', 'src/generators/demo/generator.ts']);
-        git(projectRoot, ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-m', 'change']);
+        commit(projectRoot, 'change');
         expect(inspect()).toMatchObject({
             clean: false,
             reason: 'graph input changed: src/generators/demo/generator.ts'
         });
     });
 
-    it('records machinery separately without changing graph inputs or node ownership', () => {
-        const {observation} = fixture();
-        expect(Object.keys(observation.pipeline_machinery!.input_files)).toEqual([
+    it('records machinery beside the observation without changing graph inputs or node ownership', () => {
+        const {observation, machinery} = fixture();
+        expect(Object.keys(machinery.input_files)).toEqual([
             'src/lib/evaluator.ts',
             'src/lib/matching.ts',
             'src/scripts/generate-dataset-container.ts',
             'src/scripts/generate-dataset.ts',
             'src/scripts/validate-dataset.ts'
         ]);
+        expect(observation).not.toHaveProperty('pipeline_machinery');
         expect(Object.keys(observation.input_files)).toEqual([
             'src/generators/demo/generator.ts', 'src/spec/ccss/targets.ts'
         ]);
@@ -139,7 +165,7 @@ describe('development input observation', () => {
     it.each(['src/lib/matching.ts', 'src/lib/evaluator.ts', 'src/scripts/generate-dataset.ts'])(
         'requires an explicit rebuild after dirty or committed machinery changes: %s', path => {
             const {projectRoot, inspect} = fixture();
-            appendFileSync(resolve(projectRoot, path), '// changed\n');
+            appendTo(projectRoot, path, '// changed\n');
             const expected = {
                 clean: false,
                 reason: `pipeline machinery changed: ${path}; ${REBUILD_HINT}`,
@@ -151,7 +177,7 @@ describe('development input observation', () => {
             expect(dirty).toMatchObject(expected);
             expect(() => assertDevelopmentGraphReusable(dirty)).toThrow('--rebuild-graph');
             git(projectRoot, ['add', path]);
-            git(projectRoot, ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-m', 'machinery']);
+            commit(projectRoot, 'machinery');
             expect(inspect()).toMatchObject(expected);
         }, 15_000
     );
@@ -159,7 +185,7 @@ describe('development input observation', () => {
     it('ignores files outside the pipeline closure and byte-identical machinery commits', () => {
         const {projectRoot, inspect} = fixture();
         writeFileSync(resolve(projectRoot, 'src/lib/unrelated.ts'), 'export const unrelated = 2;\n');
-        git(projectRoot, ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--allow-empty', '-m', 'no-op']);
+        commit(projectRoot, 'no-op', '--allow-empty');
         expect(inspect()).toMatchObject({
             clean: true,
             relevant_files_checked: 0
@@ -170,8 +196,8 @@ describe('development input observation', () => {
     it('detects removed dependencies and changed imports without trusting partial source planning', () => {
         const {projectRoot, inspect} = fixture();
         rmSync(resolve(projectRoot, 'src/lib/matching.ts'));
-        appendFileSync(resolve(projectRoot, 'src/scripts/validate-dataset.ts'), "import '../lib/unrelated.ts';\n");
-        appendFileSync(resolve(projectRoot, 'src/generators/demo/generator.ts'), '// authored change\n');
+        appendTo(projectRoot, 'src/scripts/validate-dataset.ts', "import '../lib/unrelated.ts';\n");
+        appendTo(projectRoot, 'src/generators/demo/generator.ts', '// authored change\n');
         expect(inspect()).toMatchObject({
             clean: false,
             changed_files: ['src/lib/matching.ts', 'src/scripts/validate-dataset.ts'],
@@ -181,33 +207,30 @@ describe('development input observation', () => {
         expect(inspect().reason).toContain('src/lib/matching.ts, src/scripts/validate-dataset.ts');
     });
 
-    it('requires a one-time rebuild for legacy or corrupt machinery observations', () => {
-        const {inspect, observation} = fixture();
-        observation.pipeline_machinery!.sha256 = 'corrupt';
-        expect(inspect()).toMatchObject({clean: false, rebuild_required: true});
-        delete observation.pipeline_machinery;
-        expect(inspect()).toMatchObject({
+    it('requires a one-time rebuild for a missing or corrupt machinery baseline', () => {
+        const {projectRoot, observation, machinery} = fixture();
+        const expected = {
             clean: false,
             reason: `pipeline machinery baseline is missing or invalid; ${REBUILD_HINT}`,
             rebuild_required: true
-        });
+        };
+        expect(inspectWith(projectRoot, observation, {...machinery, sha256: 'corrupt'})).toMatchObject(expected);
+        expect(inspectWith(projectRoot, observation, undefined)).toMatchObject(expected);
     });
 
     it('does not hide machinery changes behind a renderer change', () => {
         const {projectRoot, inspect, observation} = fixture();
         observation.renderer_environment = 'previous-renderer';
-        appendFileSync(resolve(projectRoot, 'src/lib/matching.ts'), '// changed\n');
+        appendTo(projectRoot, 'src/lib/matching.ts', '// changed\n');
         expect(inspect()).toMatchObject({clean: false, rebuild_required: true});
         expect(inspect().reason).toContain('pipeline machinery changed: src/lib/matching.ts');
     });
 
     it('falls back to normal planning when no observation exists or Git history is unavailable', () => {
-        const {projectRoot, inspect, observation} = fixture();
+        const {projectRoot, inspect, observation, machinery} = fixture();
         // A run that could not record an observation (for example in a linked worktree)
         // must not demand a rebuild that would again record none.
-        const missing = inspectDevelopmentInputObservation({
-            projectRoot, specName: 'ccss', previous: null, rendererEnvironment: 'canonical'
-        });
+        const missing = inspectWith(projectRoot, null, machinery);
         expect(missing).toMatchObject({clean: false, reason: 'development observation is missing or unsupported'});
         expect(missing.rebuild_required).toBeUndefined();
         expect(() => assertDevelopmentGraphReusable(missing)).not.toThrow();
@@ -216,7 +239,6 @@ describe('development input observation', () => {
         const unavailable = inspect();
         expect(unavailable.clean).toBe(false);
         expect(unavailable.rebuild_required).toBeUndefined();
-        expect(unavailable.reason).toContain('pipeline machinery could not be verified');
         expect(unavailable.reason).toContain('Git delta observation unavailable');
         expect(() => assertDevelopmentGraphReusable(unavailable)).not.toThrow();
 
@@ -224,22 +246,40 @@ describe('development input observation', () => {
         expect(inspect().rebuild_required).toBeUndefined();
     });
 
+    it('detects machinery changes conclusively without an observation or Git history', () => {
+        const {projectRoot, observation, machinery} = fixture();
+        appendTo(projectRoot, 'src/lib/matching.ts', '// changed\n');
+        // Without the observation, normal planning would reuse matching and record the change as accepted.
+        expect(inspectWith(projectRoot, null, machinery)).toMatchObject({
+            clean: false, changed_files: ['src/lib/matching.ts'], rebuild_required: true
+        });
+        observation.git_head = 'nonexistent-history';
+        expect(inspectWith(projectRoot, observation, machinery)).toMatchObject({rebuild_required: true});
+        rmSync(resolve(projectRoot, '.git'), {recursive: true, force: true});
+        expect(inspectPipelineMachinery(projectRoot, machinery)).toEqual({
+            status: 'changed', changed_files: ['src/lib/matching.ts']
+        });
+    });
+
+    it('records a machinery baseline even when Git cannot record an observation', () => {
+        const {projectRoot, machinery, graph} = fixture();
+        rmSync(resolve(projectRoot, '.git'), {recursive: true, force: true});
+        const captured = captureBaseline(projectRoot, graph);
+        expect(captured.observation).toBeNull();
+        expect(captured.machinery).toEqual(machinery);
+        expect(inspectPipelineMachinery(projectRoot, captured.machinery)).toEqual({
+            status: 'unchanged', changed_files: []
+        });
+    });
+
     it('accepts a rebuilt baseline and detects a later edit to a newly imported dependency', () => {
-        const {projectRoot, observation} = fixture();
-        appendFileSync(resolve(projectRoot, 'src/scripts/validate-dataset.ts'), "import '../lib/unrelated.ts';\n");
-        const rebuilt = captureDevelopmentInputObservation({
-            projectRoot,
-            specName: 'ccss',
-            graph: createDependencyGraphSnapshot([]),
-            sourceIndex: new SourceContentIndex(projectRoot),
-            rendererEnvironment: 'canonical'
-        });
-        expect(rebuilt?.pipeline_machinery?.sha256).not.toBe(observation.pipeline_machinery?.sha256);
-        const inspect = () => inspectDevelopmentInputObservation({
-            projectRoot, specName: 'ccss', previous: rebuilt, rendererEnvironment: 'canonical'
-        });
+        const {projectRoot, machinery} = fixture();
+        appendTo(projectRoot, 'src/scripts/validate-dataset.ts', "import '../lib/unrelated.ts';\n");
+        const rebuilt = captureBaseline(projectRoot);
+        expect(rebuilt.machinery.sha256).not.toBe(machinery.sha256);
+        const inspect = () => inspectWith(projectRoot, rebuilt.observation, rebuilt.machinery);
         expect(inspect().clean).toBe(true);
-        appendFileSync(resolve(projectRoot, 'src/lib/unrelated.ts'), '// now machinery\n');
+        appendTo(projectRoot, 'src/lib/unrelated.ts', '// now machinery\n');
         expect(inspect()).toMatchObject({
             clean: false, rebuild_required: true, changed_files: ['src/lib/unrelated.ts']
         });
@@ -278,9 +318,7 @@ describe('development input observation', () => {
         });
 
         rmSync(resolve(projectRoot, 'src', 'generators'), {recursive: true, force: true});
-        const checklistPath = resolve(projectRoot, 'src', 'visuals', 'views', 'demo', 'checklist.md');
-        mkdirSync(resolve(checklistPath, '..'), {recursive: true});
-        writeFileSync(checklistPath, 'ignored checklist\n', 'utf-8');
+        writeIgnoredChecklist(projectRoot);
         const ignored = inspect();
         expect(ignored).toMatchObject({
             clean: false,
@@ -292,30 +330,18 @@ describe('development input observation', () => {
 
     it('keeps an ignored authored file non-fatal after a rebuild', () => {
         const {projectRoot} = fixture();
-        const ignoredPath = resolve(projectRoot, 'src', 'visuals', 'views', 'demo', 'checklist.md');
-        mkdirSync(resolve(ignoredPath, '..'), {recursive: true});
-        writeFileSync(ignoredPath, 'ignored checklist\n', 'utf-8');
-        const rebuilt = captureDevelopmentInputObservation({
-            projectRoot,
-            specName: 'ccss',
-            graph: createDependencyGraphSnapshot([]),
-            sourceIndex: new SourceContentIndex(projectRoot),
-            rendererEnvironment: 'canonical'
-        });
-        expect(rebuilt).not.toBeNull();
-        const result = inspectDevelopmentInputObservation({
-            projectRoot, specName: 'ccss', previous: rebuilt, rendererEnvironment: 'canonical'
-        });
+        writeIgnoredChecklist(projectRoot);
+        const rebuilt = captureBaseline(projectRoot);
+        expect(rebuilt.observation).not.toBeNull();
+        const result = inspectWith(projectRoot, rebuilt.observation, rebuilt.machinery);
         expect(result).toMatchObject({clean: false, reason: expect.stringContaining('ignored graph input')});
         expect(() => assertDevelopmentGraphReusable(result)).not.toThrow();
     });
 
     it('does not let an ignored authored file mask a machinery change', () => {
         const {projectRoot, inspect} = fixture();
-        const ignoredPath = resolve(projectRoot, 'src', 'visuals', 'views', 'demo', 'checklist.md');
-        mkdirSync(resolve(ignoredPath, '..'), {recursive: true});
-        writeFileSync(ignoredPath, 'ignored checklist\n', 'utf-8');
-        appendFileSync(resolve(projectRoot, 'src/lib/matching.ts'), '// changed\n');
+        writeIgnoredChecklist(projectRoot);
+        appendTo(projectRoot, 'src/lib/matching.ts', '// changed\n');
         expect(inspect()).toMatchObject({
             clean: false,
             changed_files: ['src/lib/matching.ts'],
