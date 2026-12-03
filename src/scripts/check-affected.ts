@@ -3,7 +3,7 @@ import {existsSync, globSync, readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
-import {generatorOutputContractChanged, planDevelopmentValidation, testPathReferences,
+import {FULL_TEST_SUITE_FILES, generatorOutputContractChanged, planDevelopmentValidation, testPathReferences,
     type DevelopmentCheck} from '../lib/development-plan.ts';
 import {listSpecModules, listUnionSpecs} from '../lib/spec-catalog.ts';
 
@@ -92,8 +92,8 @@ function runCheck(check: DevelopmentCheck, sourceFiles: string[], generatorCover
         case 'types':
             return runNode('node_modules/typescript/bin/tsc', ['--noEmit']);
         case 'related-tests': {
-            // Configuration changes affect every test; they are not source-graph dependencies.
-            const allTests = sourceFiles.includes('vite.config.js');
+            // Test configuration and dependency changes affect every test; they are not source-graph dependencies.
+            const allTests = sourceFiles.some(file => FULL_TEST_SUITE_FILES.includes(file));
             const existingSources = sourceFiles.filter(file => file.startsWith('src/') && existsSync(resolve(PROJECT_ROOT, file)));
             for (const file of testFiles) {
                 if (!existsSync(resolve(PROJECT_ROOT, file))) {

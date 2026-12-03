@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
-import {generatorOutputContractChanged, planDevelopmentValidation, testPathReferences} from './development-plan.ts';
+import {FULL_TEST_SUITE_FILES, generatorOutputContractChanged, planDevelopmentValidation,
+    testPathReferences} from './development-plan.ts';
 
 const specs = ['ccss', 'fixture'];
 
@@ -164,15 +165,15 @@ describe('development validation plan', () => {
         expect(plan.checks).toEqual(['docs']);
     });
 
-    it('routes ontology dependency changes through matching and production-spec checks', () => {
-        const plan = planDevelopmentValidation(
-            ['package-lock.json'],
-            specs,
-            ['ccss']
-        );
-        expect(plan.checks).toEqual(['types', 'generator-view-specs', 'labels']);
-        expect(plan.specs).toEqual(['ccss']);
-    });
+    it.each(['package-lock.json', 'package.json'])(
+        'routes the dependency change %s through all tests, matching and production-spec checks', file => {
+            const plan = planDevelopmentValidation([file], specs, ['ccss']);
+            expect(plan.checks).toEqual(['types', 'related-tests', 'generator-view-specs', 'labels']);
+            expect(plan.reasons['related-tests']).toEqual([file]);
+            expect(plan.specs).toEqual(['ccss']);
+            expect(FULL_TEST_SUITE_FILES).toContain(file);
+        }
+    );
 
     it('routes the lean Vite configuration through its CLI gates and production standards', () => {
         const file = 'vite.node.config.js';

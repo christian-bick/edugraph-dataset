@@ -19,6 +19,8 @@ it.each([
     {files: [auditCli, 'src/lib/cli.ts'], mode: 'related', coverage: false, tests: [auditTest]},
     {files: [legacyAudit, auditCli, generator], mode: 'related', coverage: true, tests: [auditTest]},
     {files: [auditCli, generator, 'vite.config.js'], mode: 'run', coverage: true, tests: []},
+    // A dependency bump can reach any test, so it runs the whole suite like the test configuration.
+    {files: ['package-lock.json'], mode: 'run', coverage: false, tests: []},
     // Tests that only name a file by path: a spawned script and a snapshot fixture.
     {files: ['src/scripts/check-affected.ts'], mode: 'related', coverage: false,
         tests: ['src/lib/check-affected-command.it.test.ts']},
@@ -63,7 +65,8 @@ it.each([
             for (const file of [...files, ...plannedTests]) expect(args).toContain(resolve(projectRoot, file));
             for (const test of plannedTests) expect(args.filter(arg => arg === resolve(projectRoot, test))).toHaveLength(1);
         } else {
-            expect(args).toEqual(['run', '--pool=threads', '--update=none', '--coverage', '--coverage.reporter=json-summary']);
+            expect(args).toEqual(['run', '--pool=threads', '--update=none',
+                ...(coverage ? ['--coverage', '--coverage.reporter=json-summary'] : [])]);
         }
     } finally {
         if (!directory.startsWith(`${fixtures}${sep}`)) throw new Error('Unexpected affected fixture path');
