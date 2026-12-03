@@ -6,6 +6,7 @@ import {digestIdentity} from './content-identity.ts';
 
 const scopeDimension = 'http://edugraph.io/edu#Scope';
 const ordered = (values: readonly string[]) => [...new Set(values)].sort();
+const compareCodeUnits = (left: string, right: string): number => left < right ? -1 : left > right ? 1 : 0;
 const fail = (message: string): never => {throw new Error(`Label lenses: ${message}`);};
 
 /** Resolve portable supervision families against one immutable ontology context. */
@@ -45,7 +46,8 @@ export function createLabelLensRegistry(catalog: LabelLensCatalog = labelLenses,
     const snapshot = {version: 1 as const, lenses: membership, conflicts};
     const policyHash = digestIdentity({snapshot, ontology: relevant.map(iri => ({
         descriptor: context.lookupDescriptor(iri),
-        assertions: [...context.authoredAssertions(iri)].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))), eligibility: context.inspectLabel(iri),
+        assertions: [...context.authoredAssertions(iri)].sort((left, right) => compareCodeUnits(JSON.stringify(left), JSON.stringify(right))),
+        eligibility: context.inspectLabel(iri),
         structures: ordered(context.traverse(iri, RELATION_IRIS.structures)),
         specializations: ordered(context.traverse(iri, RELATION_IRIS.specializes))
     }))});

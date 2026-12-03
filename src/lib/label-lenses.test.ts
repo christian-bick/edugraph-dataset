@@ -45,6 +45,21 @@ describe('optional annotation lens membership', () => {
         expect(changed.policyHash).not.toBe(registry.policyHash);
     });
 
+    it('hashes differently encoded ontology assertions in a stable order', () => {
+        const assertions: OntologyStatement[] = ['\u00e9', 'e\u0301'].map(object => ({
+            subject: Scope.Base10,
+            predicate: 'http://www.w3.org/2000/01/rdf-schema#comment',
+            object,
+            objectKind: 'Literal',
+            source: 'fixture.ttl',
+            sourceKind: 'descriptors'
+        }));
+        const forward = createOntologyContext([...bundledContext.statements, ...assertions]);
+        const reversed = createOntologyContext([...bundledContext.statements, ...assertions.reverse()]);
+        expect(createLabelLensRegistry(labelLenses, reversed).policyHash)
+            .toBe(createLabelLensRegistry(labelLenses, forward).policyHash);
+    });
+
     it.each([
         ['version', (value: any) => {value.version = 2;}],
         ['empty ID', (value: any) => {value.lenses[0].id = '';}],

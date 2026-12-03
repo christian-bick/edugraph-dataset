@@ -530,12 +530,15 @@ function schemaOntologyLabels(schema: ConfigSchema | undefined): string[] {
         else {
             labels.push(...(choice.alternatives?.flat() ?? []), ...(choice.equivalenceGroups?.flat(2) ?? []));
             for (const item of choice.defaults ?? []) labels.push(...item.labels, ...(item.whenAll ?? []), ...(item.whenNone ?? []));
+            for (const item of choice.restrictions ?? []) {
+                labels.push(...(item.whenAll ?? []), ...(item.whenNone ?? []), ...item.alternatives.flat());
+            }
         }
     }
     return labels;
 }
 
-/** All semantic read roots, including label-choice defaults and declared rule queries. */
+/** All semantic read roots, including label-choice defaults, restrictions and declared rule queries. */
 export function generatorMatchingOntologyLabels(generator: GeneratorMatchInfo): string[] {
     return radixSortUtf8([...new Set([
         ...generator.labels, ...(generator.generalLabels ?? generator.spec?.generalLabels ?? []),

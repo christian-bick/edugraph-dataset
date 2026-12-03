@@ -621,6 +621,22 @@ describe('authoritative label plans in matching', () => {
         expect(generatorMatchingOntologyLabels(generator)).toContain(Scope.FractionNumbers);
     });
 
+    it('tracks both positive and negative restriction labels as ontology dependencies', () => {
+        const supported = [Scope.IntegerNumbers, Scope.FractionNumbers];
+        const resolver = withLabelChoices(selectExactLabelMap([[Scope.IntegerNumbers, 'integer'], [Scope.FractionNumbers, 'fraction']]), {
+            kind: 'alternatives',
+            restrictions: [{relation: 'capability', whenAll: [Area.Addition], whenNone: [Area.Subtraction],
+                alternatives: [[Scope.IntegerNumbers]]}]
+        });
+        const schema = {kind: [supported, resolver] as const};
+        const restrictionLabels = [Area.Addition, Area.Subtraction];
+
+        expect(generatorMatchingOntologyLabels({...generator, schema, labels: supported, spec: undefined}))
+            .toEqual(expect.arrayContaining(restrictionLabels));
+        expect(viewMatchingOntologyLabels({...view, schema, supportedLabels: supported, spec: undefined}))
+            .toEqual(expect.arrayContaining(restrictionLabels));
+    });
+
     it('does not turn unresolved schema alternatives into invariant support', () => {
         const generator: GeneratorMatchInfo = {generatorId: 'operation', labels: [Area.Addition, Area.Subtraction], problemType: 'ArithmeticPairProblem', schema: {operation: [Area.Addition, Area.Subtraction]}};
         const view: ViewMatchInfo = {viewId: 'task', supportedLabels: [], problemType: 'ArithmeticPairProblem'};
