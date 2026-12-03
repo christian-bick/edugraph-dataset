@@ -50,7 +50,8 @@ one, that file is a hard lower bound on wall-clock no matter how many cores are 
 | Vitest `experimental.fsModuleCache`, cold then warm | no difference | no difference | rejected |
 
 The last three rows ran while other review work used the machine, so their absolute numbers are
-pessimistic. The module-cache rows were compared only with each other.
+pessimistic. The module-cache rows were compared only with each other. T2 contains a clean
+repeat of the first two rows.
 
 ## Findings
 
@@ -73,37 +74,51 @@ substring `.it.test.ts`, which also matches `.tsx`, so these files run in both t
 ### T2 · Per-file isolation costs about 400 s of summed import time
 
 Each test file gets a fresh module graph, so each one re-evaluates its whole import closure.
-Without isolation, summed import time drops from 647 s to 252 s and wall-clock from 117 s to
-81 s. Only 3 of 1,075 files depend on isolation:
+In the first measurement, summed import time dropped from 647 s to 252 s without isolation.
 
-- `src/generators/arithmetic/arithmetic-word-problems-rounding/proposal-domain.test.ts` replaces
-  [src/lib/random.ts](../../../src/lib/random.ts) with `vi.mock`. A mock cannot take effect once
-  another file in the same worker has already loaded the real module. Fifteen test files use
-  `vi.mock`; this is the only one that failed.
-- `src/visuals/views/operations/arithmetic-equation-presentation.test.ts` relies on the implicit
-  initial seed (`let seed = 42` at module scope in `random.ts`). 439 test files call `setSeed`
-  explicitly; the ones that do not inherit whatever the previous file left behind.
-- `src/lib/docs-discovery.test.ts` failed on a Windows temp-directory race, unrelated to
-  isolation (see T6).
+A repeat on an idle machine on 2026-12-03 gave a larger saving and a wider set of failures
+than the first run:
+
+| Run | Wall-clock | Failed files |
+| --- | --- | --- |
+| Isolated, as shipped | 127 s | 0 |
+| `--no-isolate`, first | 62 s | 4 |
+| `--no-isolate`, second | 61 s | 4, all different from the first run |
+| `--no-isolate --sequence.shuffle.files` | 78 s | 1 |
+
+Eight distinct files failed across the three runs. Which ones fail depends on how files land
+on workers, so a single run understates the set. The failures fall into four classes:
+
+| Class | Files observed | Remedy |
+| --- | --- | --- |
+| `vi.mock` has no effect on a module that is already cached, and a mocked module stays cached for later files | `dataset-store.test.ts`, `rectangle-area-profiles.test.ts`, `proposal-domain.test.ts`, `measure-unit-scale-relation/view.test.tsx`; `sample-replay.test.ts` uses no mock and is probably a victim of one, which was not traced | an isolated project for the 15 files that use `vi.mock` |
+| Reliance on the implicit start seed (`let seed = 42` at module scope in [random.ts](../../../src/lib/random.ts)) | `arithmetic-equation-presentation.test.ts` | reset the seed per file in a setup file |
+| A module-level cache changes how often `random` is called | `arithmetic-word-problems-rounding/direct-range.test.tsx` | clear the cache per file, or stop asserting the call count |
+| Windows temp-directory race, unrelated to isolation | `docs-discovery.test.ts` | see T6 |
 
 - **Proposal:** define two Vitest projects. The default project runs with `isolate: false` and
   a `setupFiles` hook that resets the seed once per test file. Do not reset before each test:
   some files rely on a continuing random stream across their tests. A small isolated project
   holds the files that use `vi.mock`. Keep the complete CI gate (`test:all`) isolated at first,
   so CI remains the safety net against order dependence while the fast loop gets the speed.
-- **Gain:** about 30% less wall-clock on 16 threads. The saving is CPU time, so it is
-  proportionally larger on a 4-vCPU CI runner if CI adopts it later.
-- **Risk:** hidden order dependence between files in one worker. The measured blast radius is
-  two files, from one run with one assignment of files to workers. An occasional shuffled run
-  would surface new cases.
-- **Added after verification:** module-level state exists outside `src/lib` as well. 334 view
-  modules keep a module-level React root, some generator domain modules cache at module scope,
-  103 test files stub globals and 156 install spies. Cleanup discipline is good (102 files
-  unstub, 157 restore), but without isolation a missed cleanup leaks into the next file. In the
-  measured run, summed test time rose from 787 s to 931 s while import time fell, so part of
-  the import saving moved into the tests. Repeat the measurement before adopting.
-- **Effort:** S–M. **Confidence:** high for the measurement, medium for the absence of rarer
-  order effects.
+  Add a shuffled run of the non-isolated project as a probe; it finds order effects that a
+  fixed order hides.
+- **What the Vitest 4 documentation confirms:** the key is `test.projects`, an inline project
+  needs `extends: true` to inherit the root config, `isolate` and `pool` can differ per
+  project, and setup files run before each test file even without isolation
+  ([07](07-external-tools.md)).
+- **Gain:** about half the wall-clock on 16 threads, 127 s to 61–62 s. The first measurement
+  showed 30% because other work was using the machine. The saving is CPU time, so it should
+  carry over to a CI runner, where import is 43% of worker time
+  ([04](04-gates-and-cli.md) G11).
+- **Risk:** order dependence between files in one worker is real and varies from run to run.
+  The first two remedies cover five of the eight observed files for certain and probably a
+  sixth. Module-level state exists widely: 334 view modules keep a module-level React root, some generator domain modules cache
+  at module scope, 103 test files stub globals and 156 install spies. Cleanup discipline is
+  good (102 files unstub, 157 restore), but without isolation a missed cleanup leaks into the
+  next file.
+- **Effort:** M. **Confidence:** high for the saving, medium for the completeness of the
+  failure classes.
 
 ### T3 · Three monolithic files set the wall-clock floor
 

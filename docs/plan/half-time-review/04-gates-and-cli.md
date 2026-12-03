@@ -22,10 +22,22 @@ Evidence levels are defined in the [index](README.md). Timings were taken on the
 | `check:affected -- --plan-only` with nothing changed | 4.6 s |
 | `show:matching -- --spec=ccss` | 21.4 s |
 
-`npm run check` runs its seven steps one after another, so it costs about the sum of these
-standalone timings: 84 s with a warm type-check cache and 113 s with a cold one. The command
-as a whole was not timed. A catalog-loading command pays roughly 12 s before it does any work
-of its own.
+A repeat on 2026-12-03 timed `npm run check` as a whole and several steps again. The steps ran
+faster than in the table above, which was taken earlier under different machine conditions:
+
+| Command or step, repeat | Time |
+| --- | --- |
+| `npm run check`, warm type-check cache | 72 s |
+| `npm run check`, no type-check cache (two runs) | 88 s and 90 s |
+| `tsc --noEmit`, warm / build info deleted | 3.3 s / 24 s |
+| `check:generator-view-specs` | 15.2 s |
+| `check:standards-spec -- --spec=ccss` | 16.8 s |
+| `show:matching -- --spec=ccss` | 17.4 s |
+| `report:splits -- --spec=ccss` | 4.0 s |
+| `check:labels`, `check:docs` | 3.6 s, 3.3 s |
+
+`npm run check` runs its seven steps one after another. A catalog-loading command pays roughly
+12 s before it does any work of its own.
 
 ## G1 · `check` runs seven independent steps serially, six of them as child processes
 
@@ -43,9 +55,11 @@ call `process.exit`, so each needs a split into an exported function and a thin 
 - **Proposal:** start `tsc` as a child process and run the other steps in the orchestrator's
   own process while it works, sharing one catalog. Buffer each step's output and print it in
   the fixed order, followed by a summary that names the failed steps.
-- **Gain:** directly evidenced are the five `vite-node` start-ups, 11–13 s. The rest is an
-  estimate from the step timings: about 45–50 s in total with shared catalogs, or about 35 s
-  with the three heavy steps in concurrent processes at the price of repeated catalog loads.
+- **Gain:** measured today are 72 s warm and about 90 s without a type-check cache, which is
+  what CI pays. Directly evidenced savings are the five `vite-node` start-ups, 11–13 s, and
+  the type check running beside the other steps, up to 24 s on a cold cache. Two of the three
+  catalog loads would also go. Together that points to about 40–45 s, warm or cold. This
+  figure is an estimate.
 - **Kind:** non-intrusive. **Effort:** S–M.
 
 `check-affected.ts` repeats the step-to-command table with a different spawn idiom and also
@@ -60,18 +74,26 @@ to 0.4 s and the first import of `generation.ts` from about 2 s to 0.6 s.
 
 - **Proposal:** add a minimal `vite.node.config.js` and pass it to `vite-node` with `-c` in the
   `package.json` scripts. Keep the full config for the dev server, the build and Vitest.
-- **Gain:** 1.6 s of start-up for every `vite-node` script, and about 1.4 s more for scripts
-  that import the generation library. `check` and `check:affected` pay this once per child
-  process.
-- **To verify first:** that no script relies on a plugin transform. None of the scripts in
-  `src/lib` or `src/scripts` uses `import.meta.glob` or `import.meta.env`.
+- **Gain, measured on nine read-only commands:** 18.6 s over the nine, with identical output
+  and exit codes under both configs. Each of the six light commands (`check:docs`,
+  `check:labels`, `report:splits`, `check:affected -- --plan-only`, `show:imp-todos`,
+  `show:ont-todos`) went from 3.0–4.0 s to 0.4–1.4 s. The three catalog-heavy commands saved
+  0.6–1.3 s each. `check` and `check:affected` pay the start-up once per child process.
+- **No script needs a plugin, checked statically.** The import closure of all 37 scripts
+  together with every `spec.ts` and `generator.ts` is 1,082 files. It contains no `.tsx` file,
+  no style or asset import and no `?raw` or `?url` import. The only `import.meta` use is
+  `import.meta.url`, which needs no plugin. Imports with computed paths were covered by adding
+  the module files as roots.
 - **Kind:** non-intrusive. **Effort:** S.
 
 ## G3 · Plain `node` would be faster still, and is two rules away
 
 **Measured.** `node src/scripts/validate-docs.ts` runs in 0.6 s. The other scripts fail under
 plain `node` for two reasons only: five constructor parameter properties in `src/lib`, and
-type-only imports written without `import type`.
+type-only imports written without `import type`. Node cannot run `.tsx` files, but the static
+closure check in G2 found none behind any script, so that limit does not apply here. The
+upstream status of `vite-node` adds a second reason to go this way; see
+[07](07-external-tools.md).
 
 - **Proposal, optional and after G2:** enable `verbatimModuleSyntax` and `erasableSyntaxOnly`
   in `tsconfig.json`, apply the automatic import fix, and rewrite the five constructors. The
@@ -206,13 +228,43 @@ Two cheap candidates:
 - IMPL-G5: 47 of 187 generator modules have no test of the empty-config failure in either
   usual form.
 
-## G11 · CI runs build, tests and checks in one serial job
+## G11 · CI: the test suite is 80% of the validation job
 
-**Reported; not timed.** The quality-gates action runs `build`, `test:all` and `check` in
-sequence in a single job, without a matrix or shards. Validation and deployment each
-reconstruct coverage for the same commit. `DOCS.md` documents the latter as deliberate, so it
-stays. Running tests and checks as parallel jobs, and sharding the tests, would be an
-independent saving.
+**Measured** from the logs of the two most recent `Validate Main` runs (2026-12-02), and
+**Checked** in `validate.yml` and the quality-gates action: one job runs `build`, `test:all`
+and `check` in sequence, without a matrix or shards.
+
+| Step | Run 1 | Run 2 |
+| --- | --- | --- |
+| `build` | 3 s | 3 s |
+| `test:all` (1,118 and 1,114 files) | 470 s | 393 s |
+| `check` | 67 s | 60 s |
+| Coverage projection and its validation | 27 s | 24 s |
+| Whole `validate` job | 9 min 42 s | 8 min 15 s |
+| Deploy job that follows | 71 s | 72 s |
+
+- Inside `test:all`, Vitest reports 515 s of import time against 686 s of test time, summed
+  over workers. Import is 43% of worker time on the CI runner, so the isolation cost measured
+  locally ([03](03-test-performance.md) T2) weighs at least as much there.
+- Inside `check`, the type check takes 33 s because CI has no incremental cache. The spec
+  audit and standards validation take 14 s each. Steps 6 and 7 print their headings in the
+  same millisecond and do nothing, which is G8 seen in the log.
+- The same job took 3–4 minutes in September, about 6 minutes on 2026-10-23 just before the
+  review baseline, and 8–11 minutes now.
+- For comparison, the release run of 2026-12-01 took 24 minutes, of which canonical generation
+  took 16 min 46 s and the quality gates 5 min 23 s.
+
+Options, by size of effect:
+
+| Option | Estimated saving per validation run |
+| --- | --- |
+| Run the unit tier without isolation on CI too, once the fast loop has proven it | up to a third of `test:all`, about 2–2.5 min |
+| Shard `test:all` over two matrix jobs (job setup costs about 12 s) | about 3–3.5 min |
+| Run `check` as a job parallel to the tests | about 1 min |
+| Cache the TypeScript build info between runs | up to 28 s |
+
+Validation and deployment each reconstruct coverage for the same commit, about 25 s per run.
+`DOCS.md` documents this as deliberate, so it stays.
 
 ## Strength
 

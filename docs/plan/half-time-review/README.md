@@ -18,11 +18,14 @@ reason to rewire it. It did find a small number of specific, high-value gaps:
    historical average is modest: twelve of the last 45 delta generations had such a root, but
    eleven of them had other wide roots too, so the avoidable share over those runs is 17%.
    See [05](05-delta-generation.md), D1.
-3. **The fast test loop can drop from 117 s to under a minute** with configuration and naming
-   changes alone. See [03](03-test-performance.md).
-4. **`npm run check` can drop from about 84 s to an estimated 35–50 s**, and every CLI script
-   starts 1.6 s faster with a lean Vite configuration, which is measured. See
-   [04](04-gates-and-cli.md).
+3. **The fast test loop can drop from about two minutes to about one.** Running without
+   per-file isolation alone gave 61–62 s against 127 s. Eight files failed across three such
+   runs, so the change needs an isolated project for mocks and a per-file seed reset first. In
+   CI the test suite is 80% of an 8–10 minute validation job. See
+   [03](03-test-performance.md) and [04](04-gates-and-cli.md), G11.
+4. **`npm run check` takes 72 s warm and about 90 s without a type-check cache**, which is the
+   CI case. An estimated 40–45 s is reachable. A lean Vite configuration saves 2.4–2.9 s on
+   each light script, measured with identical output. See [04](04-gates-and-cli.md).
 5. **The labelling rollout left scaffolding behind** that can now retire, and one policy that is
    assembled and evaluated twice. The gain is coherence more than speed. See
    [02](02-labelling-rollout.md).
@@ -57,7 +60,7 @@ fingerprints, graph or manifest schema, store layout, CLI flags, rule IDs or cac
 | --- | --- | --- | --- | --- | --- |
 | 1 | Warn or auto-rebuild when harness files changed since the last graph | non-intrusive | S | Checked | [05](05-delta-generation.md) D2 |
 | 2 | Reject unknown CLI flags in one shared parser | non-intrusive | S | Checked | [01](01-harness-structure.md) S6 |
-| 3 | Fix the unit-tier glob, disable isolation in the fast loop, re-tier four `src/lib` tests, split the 66 s file | non-intrusive | S | Measured | [03](03-test-performance.md) T1–T4 |
+| 3 | Fix the unit-tier glob, disable isolation in the fast loop, re-tier four `src/lib` tests, split the 66 s file | non-intrusive | S–M | Measured | [03](03-test-performance.md) T1–T4 |
 | 4 | Lean Vite config for CLI scripts; run `check` steps concurrently and in one process | non-intrusive | S–M | Measured for the config, estimated for `check` | [04](04-gates-and-cli.md) G1–G2 |
 | 5 | Make `spec.ts` cheap to import; memoise capability hashes during matching | non-intrusive | S | Confirmed | [04](04-gates-and-cli.md) G4, G6 |
 | 6 | One selection-inspection function, one evaluation per subject, cached evaluator maps | non-intrusive | S–M | Partly confirmed; modest gain | [02](02-labelling-rollout.md) L1 |
@@ -87,9 +90,8 @@ fingerprints, graph or manifest schema, store layout, CLI flags, rule IDs or cac
 
 - Canonical generation in Docker was not timed, so rendering gains in D4 and D5 are structural
   arguments without a measured saving. The store records full runs at 820–960 s.
-- CI wall-clock was read from the workflow files, not measured.
-- External tools were assessed from the installed versions and local experiments. Nothing was
-  verified against current upstream releases; [07](07-external-tools.md) marks those items.
+- External tools were checked against upstream documentation on 2026-12-03. TypeScript 7 and
+  knip were not tried locally; [07](07-external-tools.md) says so where it matters.
 - `src/types/problems.ts` (6,375 lines, 22 commits since the baseline) was not assessed for a
   per-family split.
 - The standards explorer and the VQA evaluator were read only where they touch the graph.
