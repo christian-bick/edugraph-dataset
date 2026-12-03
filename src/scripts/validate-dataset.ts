@@ -30,7 +30,7 @@ import {
     datasetOntologyProvenanceHash,
     datasetRendererIssues,
     datasetFreshnessIssues,
-    readDatasetManifest,
+    type DatasetManifest,
     type DatasetManifestBuild
 } from '../lib/dataset-manifest.ts';
 import { normalizeAndValidateSpec } from '../lib/spec-validator.ts';
@@ -295,7 +295,7 @@ async function main() {
         throw new Error('No matching dataset images found to validate.');
     }
 
-    const existingManifest = readDatasetManifest(DATASET_DIR);
+    const existingManifest = DATASET_SNAPSHOT.buildManifest as DatasetManifest | null;
     const graphMode = resolveGraphExecutionMode({
         previous: existingManifest,
         previousSupported: !existingManifest
@@ -404,6 +404,7 @@ async function main() {
             sourceIndex,
             counters,
             generatedSplits: presentSplits,
+            datasetSnapshot: DATASET_SNAPSHOT,
             rendererEnvironment: CANONICAL_RENDERER_ID
         });
         counters.add('dataset.source_directories_read', currentManifestBuild.source_stats.directories_read);
@@ -412,15 +413,15 @@ async function main() {
         generatorIds = new Set(scopedGenerators.map(entry => entry.generatorId));
         viewIds = new Set(scopedViews.map(entry => entry.viewId));
     }
-    const scopedEntries = Object.fromEntries(Object.entries(currentManifestBuild.entries)
-        .filter(([, entry]) => generatorIds.has(entry.generator) && viewIds.has(entry.view)));
-    const scopedBuild = {...currentManifestBuild, entries: scopedEntries};
+    // An unfiltered axis includes removed modules so stale pairs remain visible.
+    const inScope = (generator: string, view: string) => (!targetGenerator || generatorIds.has(generator))
+        && (!targetView || viewIds.has(view));
     const scopedManifest = existingManifest ? {
         ...existingManifest,
         entries: Object.fromEntries(Object.entries(existingManifest.entries)
-            .filter(([, entry]) => generatorIds.has(entry.generator) && viewIds.has(entry.view)))
+            .filter(([, entry]) => inScope(entry.generator, entry.view)))
     } : null;
-    const freshnessIssues = datasetFreshnessIssues(scopedManifest, specName, scopedBuild);
+    const freshnessIssues = datasetFreshnessIssues(existingManifest, specName, currentManifestBuild, inScope);
     if (freshnessIssues.length > 0) {
         throw new Error(
             `Dataset freshness check failed:\n${freshnessIssues.map(issue => `- ${issue}`).join('\n')}\n` +

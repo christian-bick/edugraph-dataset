@@ -152,6 +152,28 @@ describe('datasetFreshnessIssues', () => {
         );
     });
 
+    it('reports removed graph pairs even when their manifest entries are absent', () => {
+        const previousGraph = createDependencyGraphSnapshot([
+            {id: 'pair:writing#removed-view', kind: 'generation-pair', input_hash: 'before', dependencies: []},
+            {id: 'pair:unselected#removed-view', kind: 'generation-pair', input_hash: 'before', dependencies: []}
+        ]);
+        const previous = manifest({dependency_graph: previousGraph, entries: {}});
+        expect(datasetFreshnessIssues(previous, 'ccss', build({}), generator => generator === 'writing')).toEqual([
+            'writing#removed-view remains in the manifest but no longer matches the current spec.'
+        ]);
+    });
+
+    it('rejects a still-matched pair with zero rows even when its recorded counts were zero', () => {
+        const key = 'writing#numbers-write-standard';
+        const pairNode = `pair:${key}`;
+        const graph = createDependencyGraphSnapshot([
+            {id: pairNode, kind: 'generation-pair', input_hash: 'inputs', dependencies: []}
+        ]);
+        const entries = {[key]: {...entry, sample_counts: {train: 0, val: 0}, render_nodes: [pairNode]}};
+        expect(datasetFreshnessIssues(manifest({dependency_graph: graph, entries}), 'ccss', build(entries, graph)))
+            .toEqual([`${key} matches the current spec but has no dataset rows.`]);
+    });
+
     it('reports changed generated content or task fingerprints', () => {
         const current = {
             'writing#numbers-write-standard': { ...entry, content_hash: 'content-b' }
