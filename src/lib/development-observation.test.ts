@@ -1,11 +1,12 @@
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
+import {appendFileSync, mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
 import {afterEach, describe, expect, it} from 'vitest';
 import {SourceContentIndex} from './content-identity.ts';
 import {createDependencyGraphSnapshot} from './dependency-planner.ts';
 import {
+    assertDevelopmentGraphReusable,
     captureDevelopmentInputObservation,
     inspectDevelopmentInputObservation
 } from './development-observation.ts';
@@ -24,6 +25,11 @@ function fixture() {
     const projectRoot = mkdtempSync(resolve(tmpdir(), 'edugraph-development-observation-'));
     temporaryRoots.push(projectRoot);
     const files: Record<string, string> = {
+        'src/scripts/generate-dataset-container.ts': "import './generate-dataset.ts';\n",
+        'src/scripts/generate-dataset.ts': "import '../lib/matching.ts'; import '../generators/demo/generator.ts';\n",
+        'src/scripts/validate-dataset.ts': "import '../lib/evaluator.ts';\n",
+        'src/lib/evaluator.ts': 'export const evaluator = 1;\n',
+        'src/lib/unrelated.ts': 'export const unrelated = 1;\n',
         'src/lib/matching.ts': 'export const matching = 1;\n',
         'src/generators/demo/generator.ts': 'export const generator = 1;\n',
         'src/spec/ccss/targets.ts': 'export const targets = [];\n',
@@ -112,12 +118,122 @@ describe('development input observation', () => {
         });
     });
 
-    it('ignores machinery changes outside authored graph inputs', () => {
+    it('records machinery separately without changing graph inputs or node ownership', () => {
+        const {observation} = fixture();
+        expect(Object.keys(observation.pipeline_machinery!.input_files)).toEqual([
+            'src/lib/evaluator.ts',
+            'src/lib/matching.ts',
+            'src/scripts/generate-dataset-container.ts',
+            'src/scripts/generate-dataset.ts',
+            'src/scripts/validate-dataset.ts'
+        ]);
+        expect(Object.keys(observation.input_files)).toEqual([
+            'src/generators/demo/generator.ts', 'src/spec/ccss/targets.ts'
+        ]);
+        expect(observation.node_ids_by_file).toEqual({
+            'src/generators/demo/generator.ts': ['generator:demo']
+        });
+    });
+
+    it.each(['src/lib/matching.ts', 'src/lib/evaluator.ts', 'src/scripts/generate-dataset.ts'])(
+        'requires an explicit rebuild after dirty or committed machinery changes: %s', path => {
+            const {projectRoot, inspect} = fixture();
+            appendFileSync(resolve(projectRoot, path), '// changed\n');
+            const expected = {
+                clean: false,
+                reason: `pipeline machinery changed: ${path}; run generation with --rebuild-graph`,
+                changed_files: [path],
+                candidate_nodes: [],
+                rebuild_required: true
+            };
+            const dirty = inspect();
+            expect(dirty).toMatchObject(expected);
+            expect(() => assertDevelopmentGraphReusable(dirty)).toThrow('--rebuild-graph');
+            git(projectRoot, ['add', path]);
+            git(projectRoot, ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-m', 'machinery']);
+            expect(inspect()).toMatchObject(expected);
+        }, 15_000
+    );
+
+    it('ignores files outside the pipeline closure and byte-identical machinery commits', () => {
         const {projectRoot, inspect} = fixture();
-        writeFileSync(resolve(projectRoot, 'src', 'lib', 'matching.ts'), 'export const matching = 2;\n');
+        writeFileSync(resolve(projectRoot, 'src/lib/unrelated.ts'), 'export const unrelated = 2;\n');
+        git(projectRoot, ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--allow-empty', '-m', 'no-op']);
         expect(inspect()).toMatchObject({
             clean: true,
             relevant_files_checked: 0
+        });
+        expect(() => assertDevelopmentGraphReusable(inspect())).not.toThrow();
+    });
+
+    it('detects removed dependencies and changed imports without trusting partial source planning', () => {
+        const {projectRoot, inspect} = fixture();
+        rmSync(resolve(projectRoot, 'src/lib/matching.ts'));
+        appendFileSync(resolve(projectRoot, 'src/scripts/validate-dataset.ts'), "import '../lib/unrelated.ts';\n");
+        appendFileSync(resolve(projectRoot, 'src/generators/demo/generator.ts'), '// authored change\n');
+        expect(inspect()).toMatchObject({
+            clean: false,
+            changed_files: [
+                'src/generators/demo/generator.ts',
+                'src/lib/matching.ts',
+                'src/scripts/validate-dataset.ts'
+            ],
+            candidate_nodes: [],
+            rebuild_required: true
+        });
+        expect(inspect().reason).toContain('src/lib/matching.ts, src/scripts/validate-dataset.ts');
+    });
+
+    it('requires a one-time rebuild for legacy or corrupt machinery observations', () => {
+        const {inspect, observation} = fixture();
+        observation.pipeline_machinery!.sha256 = 'corrupt';
+        expect(inspect()).toMatchObject({clean: false, rebuild_required: true});
+        delete observation.pipeline_machinery;
+        expect(inspect()).toMatchObject({
+            clean: false,
+            reason: 'pipeline machinery baseline is missing or invalid; run generation with --rebuild-graph',
+            rebuild_required: true
+        });
+    });
+
+    it('does not hide machinery changes behind a renderer change', () => {
+        const {projectRoot, inspect, observation} = fixture();
+        observation.renderer_environment = 'previous-renderer';
+        appendFileSync(resolve(projectRoot, 'src/lib/matching.ts'), '// changed\n');
+        expect(inspect()).toMatchObject({clean: false, rebuild_required: true});
+        expect(inspect().reason).toContain('pipeline machinery changed: src/lib/matching.ts');
+    });
+
+    it('requires reconstruction when the machinery proof is missing or Git history is unavailable', () => {
+        const {projectRoot, inspect, observation} = fixture();
+        expect(inspectDevelopmentInputObservation({
+            projectRoot, specName: 'ccss', previous: null, rendererEnvironment: 'canonical'
+        })).toMatchObject({clean: false, rebuild_required: true});
+        observation.git_head = 'nonexistent-history';
+        expect(inspect()).toMatchObject({clean: false, rebuild_required: true});
+        expect(inspect().reason).toContain('Git delta observation unavailable');
+        observation.schema_version = -1;
+        expect(inspect()).toMatchObject({clean: false, rebuild_required: true});
+    });
+
+    it('accepts a rebuilt baseline and detects a later edit to a newly imported dependency', () => {
+        const {projectRoot, observation} = fixture();
+        appendFileSync(resolve(projectRoot, 'src/scripts/validate-dataset.ts'), "import '../lib/unrelated.ts';\n");
+        const rebuilt = captureDevelopmentInputObservation({
+            projectRoot,
+            specName: 'ccss',
+            graph: createDependencyGraphSnapshot([]),
+            sourceIndex: new SourceContentIndex(projectRoot),
+            rendererEnvironment: 'canonical'
+        });
+        expect(rebuilt?.pipeline_machinery?.sha256).not.toBe(observation.pipeline_machinery?.sha256);
+        const inspect = () => inspectDevelopmentInputObservation({
+            projectRoot, specName: 'ccss', previous: rebuilt, rendererEnvironment: 'canonical'
+        });
+        expect(inspect().clean).toBe(true);
+        appendFileSync(resolve(projectRoot, 'src/lib/unrelated.ts'), '// now machinery\n');
+        expect(inspect()).toMatchObject({
+            clean: false, rebuild_required: true, changed_files: ['src/lib/unrelated.ts']
         });
     });
 
@@ -159,7 +275,8 @@ describe('development input observation', () => {
         writeFileSync(checklistPath, 'ignored checklist\n', 'utf-8');
         expect(inspect()).toMatchObject({
             clean: false,
-            reason: 'ignored graph input cannot be observed: src/visuals/views/demo/checklist.md'
+            rebuild_required: true
         });
+        expect(inspect().reason).toContain('ignored graph input cannot be observed: src/visuals/views/demo/checklist.md');
     });
 });

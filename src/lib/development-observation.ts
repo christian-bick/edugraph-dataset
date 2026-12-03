@@ -8,6 +8,7 @@ import {
 import type {DependencyGraphSnapshot} from './dependency-planner.ts';
 import {resolveOntologyProvenance} from './coverage-identity.ts';
 import {isAssetLibraryPath} from './asset-library.ts';
+import {ModelSourceIndex} from './model-source-index.ts';
 import {
     captureGitInputObservation,
     inspectGitInputObservation
@@ -25,6 +26,11 @@ export interface DevelopmentInputObservation {
     entry_files_by_node: Record<string, string>;
     renderer_environment: string;
     ontology_provenance_sha256: string;
+    /** Advisory only: never participates in graph or artifact identity. */
+    pipeline_machinery?: {
+        sha256: string;
+        input_files: Record<string, string>;
+    };
 }
 
 export interface DevelopmentObservationResult {
@@ -34,9 +40,35 @@ export interface DevelopmentObservationResult {
     relevant_files_checked: number;
     changed_files: string[];
     candidate_nodes: string[];
+    rebuild_required?: true;
 }
 
 const normalizePath = (path: string): string => path.replaceAll('\\', '/');
+
+const PIPELINE_ENTRY_FILES = [
+    'src/scripts/generate-dataset-container.ts',
+    'src/scripts/generate-dataset.ts',
+    'src/scripts/validate-dataset.ts'
+];
+
+function capturePipelineMachinery(
+    projectRoot: string,
+    sourceIndex: SourceContentIndex,
+    graphInputs: Readonly<Record<string, string>>
+): NonNullable<DevelopmentInputObservation['pipeline_machinery']> {
+    const closure = new ModelSourceIndex(projectRoot, {includeAssets: false}).dependencies(
+        PIPELINE_ENTRY_FILES.map(path => resolve(projectRoot, path))
+    );
+    const files = sourceIndex.identities(closure)
+        .filter(file => !(file.path in graphInputs));
+    const inputFiles = Object.fromEntries(files.map(file => [file.path, file.sha256]));
+    return {sha256: digestIdentity(inputFiles), input_files: inputFiles};
+}
+
+/** Stop shortcut callers before they can accept stale matching or refresh its baseline. */
+export function assertDevelopmentGraphReusable(observation: DevelopmentObservationResult): void {
+    if (observation.rebuild_required) throw new Error(observation.reason);
+}
 
 function isPotentialNewInput(path: string, specName: string): boolean {
     if (path.endsWith('.test.ts') || path.endsWith('.test.tsx')) return false;
@@ -111,14 +143,19 @@ export function captureDevelopmentInputObservation(options: {
         const graphInputs = graphSourceInputs(options.graph);
         const files = new Map(Object.entries(graphInputs.hashes));
         for (const identity of extraInputs) files.set(normalizePath(identity.path), identity.sha256);
+        const machinery = capturePipelineMachinery(
+            options.projectRoot, options.sourceIndex, Object.fromEntries(files)
+        );
         const workspace = captureGitInputObservation(
             options.projectRoot,
-            Object.fromEntries(files)
+            {...Object.fromEntries(files), ...machinery.input_files}
         );
         if (!workspace) return null;
         return {
             schema_version: DEVELOPMENT_OBSERVATION_SCHEMA_VERSION,
             ...workspace,
+            input_files: Object.fromEntries(files),
+            pipeline_machinery: machinery,
             node_ids_by_file: graphInputs.nodeIdsByFile,
             entry_files_by_node: Object.fromEntries(radixSortUtf8(Object.keys(
                 options.entryFilesByNode ?? {}
@@ -160,28 +197,62 @@ export function inspectDevelopmentInputObservation(options: {
         candidate_nodes: candidateNodes
     });
     if (!previous || previous.schema_version !== DEVELOPMENT_OBSERVATION_SCHEMA_VERSION) {
-        return miss('development observation is missing or unsupported');
-    }
-    if (previous.renderer_environment !== options.rendererEnvironment) {
-        return miss('renderer environment changed');
+        return {
+            ...miss('development observation is missing or unsupported; run generation with --rebuild-graph'),
+            rebuild_required: true
+        };
     }
     if (previous.ontology_provenance_sha256 !== ontologyProvenanceHash(options.projectRoot)) {
         return miss('ontology provenance changed; authoritative graph reconstruction required');
     }
 
+    const machinery = previous.pipeline_machinery;
+    if (!machinery || machinery.sha256 !== digestIdentity(machinery.input_files)) {
+        return {
+            ...miss('pipeline machinery baseline is missing or invalid; run generation with --rebuild-graph'),
+            rebuild_required: true
+        };
+    }
+
     const inspection = inspectGitInputObservation({
         projectRoot: options.projectRoot,
-        previous,
+        previous: {
+            ...previous,
+            input_files: {...previous.input_files, ...machinery.input_files}
+        },
         potentialRoots: [
             `src/spec/${options.specName}`,
             `src/spec/${options.specName}.ts`,
             'src/generators',
             'src/visuals/views',
-            'public/icons'
+            'public/icons',
+            ...Object.keys(machinery.input_files)
         ],
         isPotentialInput: path => isPotentialNewInput(path, options.specName),
+        isIgnoredInput: path => path in machinery.input_files || isPotentialNewInput(path, options.specName),
         inputName: 'graph input'
     });
+    const changedMachinery = inspection.changed_files.filter(path => path in machinery.input_files);
+    if (changedMachinery.length > 0) {
+        return {
+            ...inspection,
+            clean: false,
+            reason: `pipeline machinery changed: ${changedMachinery.join(', ')}; run generation with --rebuild-graph`,
+            candidate_nodes: [],
+            rebuild_required: true
+        };
+    }
+    if (!inspection.clean && inspection.changed_files.length === 0) {
+        return {
+            ...inspection,
+            reason: `${inspection.reason}; pipeline machinery could not be verified; run generation with --rebuild-graph`,
+            candidate_nodes: [],
+            rebuild_required: true
+        };
+    }
+    if (previous.renderer_environment !== options.rendererEnvironment) {
+        return miss('renderer environment changed');
+    }
     const candidateNodes = new Set(inspection.changed_files.flatMap(path =>
         previous.node_ids_by_file[path] ?? []));
     return {

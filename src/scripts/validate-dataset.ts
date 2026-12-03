@@ -47,7 +47,7 @@ import {
     readDatasetSnapshot,
     type DatasetSnapshot
 } from '../lib/dataset-store.ts';
-import {inspectDevelopmentInputObservation} from '../lib/development-observation.ts';
+import {assertDevelopmentGraphReusable, inspectDevelopmentInputObservation} from '../lib/development-observation.ts';
 import {resolveGraphExecutionMode} from '../lib/graph-execution-mode.ts';
 import {DEPENDENCY_PLANNER_EPOCH, DEPENDENCY_GRAPH_SCHEMA_VERSION} from '../lib/dependency-planner.ts';
 import {readSampleReplayRecord} from '../lib/sample-replay.ts';
@@ -338,8 +338,6 @@ async function main() {
     let viewIds: Set<string>;
     const canObserveCleanDevelopment = !auditMode
         && !authoritativeRebuild
-        && !targetGenerator
-        && !targetView
         && existingManifest?.schema_version === DATASET_MANIFEST_SCHEMA_VERSION
         && existingManifest.planner_epoch === DEPENDENCY_PLANNER_EPOCH
         && existingManifest.dependency_graph?.schema_version === DEPENDENCY_GRAPH_SCHEMA_VERSION
@@ -356,7 +354,8 @@ async function main() {
         })
         : null;
 
-    if (observation?.clean && existingManifest) {
+    if (observation) assertDevelopmentGraphReusable(observation);
+    if (observation?.clean && !targetGenerator && !targetView && existingManifest) {
         counters.add('dataset.development_candidate_files', observation.candidate_files);
         counters.add('dataset.development_relevant_files_checked', observation.relevant_files_checked);
         console.log(`Development delta: clean (${observation.reason}); reusing the persisted graph for VQA planning.`);

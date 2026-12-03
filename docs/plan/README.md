@@ -18,12 +18,13 @@ immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are im
 ## Half-time harness review
 
 The [half-time review](half-time-review/README.md) of the generation harness concluded on
-2026-12-03, and the owner decided its open questions the same day. Nothing is implemented yet.
+2026-12-03, and the owner decided its open questions the same day. Implementation has started;
+completed entries are checked below.
 The entries follow the review's suggested order; each links to the section with the evidence.
 
 Safety and speed:
 
-- [ ] **Guard `--affected` against harness changes:** report "pipeline machinery changed" and
+- [x] **Guard `--affected` against harness changes:** report "pipeline machinery changed" and
   suggest `--rebuild-graph` instead of exiting as clean
   ([D2](half-time-review/05-delta-generation.md)).
 - [ ] **Reject unknown CLI flags** in one shared parser
