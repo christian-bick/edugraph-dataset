@@ -8,7 +8,7 @@ import {
     loadViewCatalog
 } from '../lib/generation.ts';
 import {listSpecModules} from '../lib/spec-catalog.ts';
-import { getCliOption } from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { datasetDirForSpec, datasetOutDir } from '../lib/dataset-paths.ts';
 import {readDatasetSnapshot} from '../lib/dataset-store.ts';
 
@@ -17,7 +17,10 @@ const __dirname = dirname(__filename);
 const PROJECT_ROOT = resolve(__dirname, '..', '..');
 
 async function main() {
-    const args = process.argv.slice(2);
+    const args = parseCliArgs(process.argv.slice(2), {
+        command: 'npm run check --',
+        values: ['spec']
+    });
     const requestedSpec = getCliOption(args, 'spec');
 
     let hasError = false;

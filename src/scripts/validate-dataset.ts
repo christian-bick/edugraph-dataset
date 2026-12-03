@@ -11,7 +11,7 @@ import {
     type VqaCacheEntry,
     VqaCacheManager
 } from "../lib/vqa-cache.ts";
-import { getCliOption } from "../lib/cli.ts";
+import {VALIDATION_CLI_OPTIONS, getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { isUnionSpec, resolveDatasetDir } from "../lib/dataset-paths.ts";
 import { buildVqaSampleProvenance, evaluateSampleVqa, getChecklistPaths, refreshCachedVqaProvenance,
     type VqaSampleProvenanceInput } from "../lib/vqa-evaluator.ts";
@@ -211,19 +211,23 @@ async function evaluateSingleSample(
 }
 
 async function main() {
-    const args = process.argv.slice(2);
+    const args = parseCliArgs(process.argv.slice(2), VALIDATION_CLI_OPTIONS);
     const counters = createWorkCounters();
 
-    let targetGenerator: string | undefined = process.env.npm_config_generator;
-    let targetView: string | undefined = process.env.npm_config_view;
-    let force = process.env.npm_config_force === 'true' || process.env.npm_config_force === '';
-    let retryFailed = process.env.npm_config_retry_failed === 'true' || process.env.npm_config_retry_failed === '';
+    const targetGenerator = args.value('generator') ?? process.env.npm_config_generator;
+    const targetView = args.value('view') ?? process.env.npm_config_view;
+    const force = args.flag('force') || process.env.npm_config_force === 'true' || process.env.npm_config_force === '';
+    const retryFailed = args.flag('retry-failed') || process.env.npm_config_retry_failed === 'true' || process.env.npm_config_retry_failed === '';
     let rebuildGraph = process.env.npm_config_rebuild_graph === 'true'
-        || process.env.npm_config_rebuild_graph === '';
-    let auditMode = process.env.npm_config_audit === 'true' || process.env.npm_config_audit === '';
-    let reportOnly = process.env.npm_config_report_only === 'true' || process.env.npm_config_report_only === '';
-    let logPrompts = process.env.npm_config_log_prompts === 'true' || process.env.npm_config_log_prompts === '';
-    let evaluationConcurrency = 3;
+        || process.env.npm_config_rebuild_graph === '' || args.flag('rebuild-graph');
+    const auditMode = args.flag('audit') || args.flag('ci') || process.env.npm_config_audit === 'true' || process.env.npm_config_audit === '';
+    const reportOnly = args.flag('report-only') || process.env.npm_config_report_only === 'true' || process.env.npm_config_report_only === '';
+    const logPrompts = args.flag('log-prompts') || process.env.npm_config_log_prompts === 'true' || process.env.npm_config_log_prompts === '';
+    const concurrencyOption = args.value('concurrency');
+    let evaluationConcurrency = concurrencyOption === undefined ? 3 : Number(concurrencyOption);
+    if (!Number.isInteger(evaluationConcurrency) || evaluationConcurrency < 1) {
+        throw new Error(`Invalid --concurrency value "${concurrencyOption}"; expected a positive integer.`);
+    }
     
     const specName = getCliOption(args, 'spec');
     if (!specName) {
@@ -240,31 +244,6 @@ async function main() {
     const datasetFolderName = resolveDatasetDir(specName);
     const reportOverride = getCliOption(args, 'report');
 
-    for (const arg of args) {
-        if (arg.includes('generator=')) {
-            targetGenerator = arg.split('generator=')[1];
-        } else if (arg.includes('view=')) {
-            targetView = arg.split('view=')[1];
-        } else if (arg === '--force') {
-            force = true;
-        } else if (arg === '--retry-failed') {
-            retryFailed = true;
-        } else if (arg === '--rebuild-graph') {
-            rebuildGraph = true;
-        } else if (arg === '--audit' || arg === '--ci') {
-            auditMode = true;
-        } else if (arg === '--report-only') {
-            reportOnly = true;
-        } else if (arg === '--log-prompts') {
-            logPrompts = true;
-        } else if (arg.startsWith('--concurrency=')) {
-            const value = Number.parseInt(arg.slice('--concurrency='.length), 10);
-            if (!Number.isInteger(value) || value < 1) {
-                throw new Error(`Invalid --concurrency value "${arg.slice('--concurrency='.length)}"; expected a positive integer.`);
-            }
-            evaluationConcurrency = value;
-        }
-    }
     if (auditMode && (targetGenerator || targetView)) {
         throw new Error('Strict --audit requires the complete dataset; remove --generator and --view filters.');
     }

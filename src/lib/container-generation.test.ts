@@ -14,6 +14,14 @@ import {
 } from './render-environment.ts';
 
 describe('container generation command', () => {
+    it('rejects unknown and malformed scope arguments before a container command is built', () => {
+        for (const arg of ['--affectd', '--generator', '--view=', '--affected=true']) {
+            expect(() => normalizedGenerationArgs(['--spec=ccss', arg], {}))
+                .toThrow('Usage: npm run generate:dataset --');
+        }
+        expect(() => normalizedGenerationArgs(['--spec=ccss', '--spec=other'], {}))
+            .toThrow('Duplicate option');
+    });
     it('normalizes npm-config options without overriding explicit CLI arguments', () => {
         expect(normalizedGenerationArgs(['--spec=explicit'], {
             npm_config_spec: 'environment',

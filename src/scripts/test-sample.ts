@@ -12,7 +12,7 @@ import {
 } from '../lib/generation.ts';
 import { renderTasks } from '../lib/render.ts';
 import { computeImageSha256, VqaCacheManager } from '../lib/vqa-cache.ts';
-import { getCliOption } from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { evaluateSampleVqa } from '../lib/vqa-evaluator.ts';
 import { datasetDirForSpec, datasetOutDir } from '../lib/dataset-paths.ts';
 import { CANONICAL_RENDERER_ID, currentRendererEnvironment } from '../lib/render-environment.ts';
@@ -33,12 +33,16 @@ const CACHE_DIR = resolve(PROJECT_ROOT, 'cache', 'vqa-validation');
  * the whole dataset.
  */
 async function main() {
-    const args = process.argv.slice(2);
+    const args = parseCliArgs(process.argv.slice(2), {
+        command: 'npm run test:sample --',
+        values: ['spec', 'sample', 'sample-key', 'key', 'attempt'],
+        flags: ['no-render', 'no-validate']
+    });
     const sampleKey = getCliOption(args, 'sample') || getCliOption(args, 'sample-key') || getCliOption(args, 'key');
     const attemptArg = getCliOption(args, 'attempt');
     const specName = getCliOption(args, 'spec');
-    const skipRender = args.includes('--no-render') || process.env.npm_config_no_render !== undefined;
-    const shouldValidate = !args.includes('--no-validate') && process.env.npm_config_no_validate === undefined;
+    const skipRender = args.flag('no-render') || process.env.npm_config_no_render !== undefined;
+    const shouldValidate = !args.flag('no-validate') && process.env.npm_config_no_validate === undefined;
 
     if (!sampleKey || !specName) {
         console.error('Usage: npm run test:sample -- --sample="<sample_key>" [--attempt=<n>] --spec=<spec_module> [--no-render] [--no-validate]');

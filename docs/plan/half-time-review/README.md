@@ -77,9 +77,11 @@ The table was re-ranked on 2026-12-03, after the second verification pass and th
 decisions. Its order is the suggested order of work, and the [plan index](../README.md)
 carries one backlog entry per row.
 
-Implementation started on `feat/review-fixes`: **#1 is complete**. Development shortcuts now
-stop on changed pipeline machinery and require an explicit `--rebuild-graph`. The ranked
-findings below remain the original review; completion is tracked in the plan index.
+Implementation started on `feat/review-fixes`: **#1–2 are complete**. Graph reuse now stops on
+changed pipeline machinery and requires an explicit `--rebuild-graph`. Repository commands share
+strict CLI parsing, so unknown options fail with usage instead of silently changing scope.
+**#3 is next.** The ranked findings below remain the original review; completion is tracked in
+the plan index.
 
 | # | Suggestion | Kind | Effort | Evidence | Section |
 | --- | --- | --- | --- | --- | --- |

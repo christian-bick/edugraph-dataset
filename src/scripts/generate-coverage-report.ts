@@ -1,7 +1,7 @@
 import {existsSync, mkdirSync, writeFileSync} from 'fs';
 import { basename, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { getCliOption } from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { datasetOutDir, isUnionSpec, resolveDatasetDir } from '../lib/dataset-paths.ts';
 import {readCoverageEntries} from '../lib/coverage-report.ts';
 import {radixSortUtf8} from '../lib/content-identity.ts';
@@ -9,7 +9,10 @@ import {radixSortUtf8} from '../lib/content-identity.ts';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const PROJECT_ROOT = resolve(__dirname, '..', '..');
-const args = process.argv.slice(2);
+const args = parseCliArgs(process.argv.slice(2), {
+    command: 'npm run report:coverage --',
+    values: ['spec']
+});
 const specName = getCliOption(args, 'spec');
 if (!specName) {
     console.error('❌ Error: The --spec parameter is required.');

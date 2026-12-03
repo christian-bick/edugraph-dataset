@@ -3,6 +3,7 @@ import {createRequire} from 'node:module';
 import {isDeepStrictEqual} from 'node:util';
 import {resolveOntologyProvenance, type OntologyProvenance} from './coverage-identity.ts';
 import {labelLensRegistry} from './label-lenses.ts';
+import {parseCliArgs} from './cli.ts';
 
 export const LABEL_LENS_RELEASE_SCHEMA_VERSION = 1;
 export const DEFAULT_LABEL_LENS_REPOSITORY = 'christian-bick/edugraph-exercises';
@@ -85,21 +86,16 @@ export function parseLabelLensReleaseArgs(args: readonly string[], mode: 'genera
     artifactPath: string; repository: string; revision: string; sourceSha?: string;
 } {
     const pathOption = mode === 'generate' ? 'output' : 'catalog';
-    const allowed = new Set([pathOption, 'revision', 'repository', 'source-sha']);
-    const values = new Map<string, string>();
-    for (const arg of args) {
-        const match = /^--([^=]+)=(.+)$/.exec(arg);
-        if (!match || !allowed.has(match[1]) || values.has(match[1]) || !match[2].trim()) {
-            throw new Error(`Unknown, empty or duplicate label-lens option: ${arg}`);
-        }
-        values.set(match[1], match[2]);
-    }
+    const parsed = parseCliArgs(args, {
+        command: `npm run ${mode}:label-lenses --`,
+        values: [pathOption, 'revision', 'repository', 'source-sha']
+    });
     const required = (key: string) => {
-        const value = values.get(key);
+        const value = parsed.value(key);
         if (!value) throw new Error(`Missing required --${key}=<value>.`);
         return value;
     };
     return {artifactPath: required(pathOption), revision: required('revision'),
-        repository: values.get('repository') ?? DEFAULT_LABEL_LENS_REPOSITORY,
-        ...(values.has('source-sha') ? {sourceSha: values.get('source-sha')!} : {})};
+        repository: parsed.value('repository') ?? DEFAULT_LABEL_LENS_REPOSITORY,
+        ...(parsed.value('source-sha') ? {sourceSha: parsed.value('source-sha')!} : {})};
 }

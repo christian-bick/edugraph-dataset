@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import {getCliOption} from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 
 const PROJECT_ROOT = path.resolve('.');
 const COVERAGE_JSON_PATH = path.join(PROJECT_ROOT, 'coverage', 'coverage-summary.json');
@@ -9,6 +9,9 @@ const STATEMENT_THRESHOLD = 85.0;
 const BRANCH_THRESHOLD = 60.0;
 
 function runCoverageCheck() {
+    const args = parseCliArgs(process.argv.slice(2), {
+        command: 'npx vite-node src/scripts/check-generator-coverage.ts', values: ['files']
+    });
     console.log('=== Initiating Code Coverage Validation ===\n');
 
     if (!fs.existsSync(COVERAGE_JSON_PATH)) {
@@ -18,7 +21,7 @@ function runCoverageCheck() {
     }
 
     const coverageData = JSON.parse(fs.readFileSync(COVERAGE_JSON_PATH, 'utf-8'));
-    const requested = getCliOption(process.argv.slice(2), 'files');
+    const requested = getCliOption(args, 'files');
     const requestedFiles = requested
         ? new Set(requested.split(',').filter(Boolean).map(file => path.resolve(PROJECT_ROOT, file)))
         : null;

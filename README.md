@@ -117,6 +117,10 @@ npm run merge:dataset
 *   `--reset-graph`: Discard the previous graph and establish a new full baseline by regenerating every pair; cannot be combined with a scoped generation flag.
 *   `--concurrency=N`: Set the bounded Playwright worker count (default: 8).)*
 
+Repository scripts reject unknown flags, positional arguments, missing values and duplicate
+single-value options, with a usage message. Pass options after npm's `--` separator; a typo
+such as `--affectd` stops before Docker starts.
+
 Scoped generation is transactional and dependency-checked. Before rendering, the persisted graph
 reuses unchanged target matches, computes the affected generator/view closure, and defines the
 expected VQA cache identity of every sample. Changed targets are matched through the complete

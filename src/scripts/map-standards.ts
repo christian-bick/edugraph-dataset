@@ -1,3 +1,4 @@
+import {parseCliArgs} from '../lib/cli.ts';
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,15 +21,17 @@ import {
 import type {DataView} from '../standards-explorer/types.ts';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const args = process.argv.slice(2);
-const readOption = (name: string): string | undefined =>
-    args.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
-const outputDir = path.resolve(projectRoot, readOption('output-dir') || path.join('public', 'coverage', 'preview'));
-const coreCacheDir = path.resolve(projectRoot, readOption('core-cache-dir') || path.join('temp', 'coverage-core'));
-const channel = (readOption('channel') || 'preview') as DataView;
-const sourceRef = readOption('source-ref') || process.env.GITHUB_REF_NAME || 'working-tree';
-const sourceSha = readOption('source-sha') || process.env.GITHUB_SHA || 'working-tree';
-const rebuildGraph = args.includes('--rebuild-graph');
+const args = parseCliArgs(process.argv.slice(2), {
+    command: 'npm run generate:standards-explorer --',
+    values: ['output-dir', 'core-cache-dir', 'channel', 'source-ref', 'source-sha', 'grade'],
+    flags: ['rebuild-graph', 'k8', 'exclude-hs']
+});
+const outputDir = path.resolve(projectRoot, args.value('output-dir') || path.join('public', 'coverage', 'preview'));
+const coreCacheDir = path.resolve(projectRoot, args.value('core-cache-dir') || path.join('temp', 'coverage-core'));
+const channel = (args.value('channel') || 'preview') as DataView;
+const sourceRef = args.value('source-ref') || process.env.GITHUB_REF_NAME || 'working-tree';
+const sourceSha = args.value('source-sha') || process.env.GITHUB_SHA || 'working-tree';
+const rebuildGraph = args.flag('rebuild-graph');
 
 if (channel !== 'latest' && channel !== 'preview') {
     throw new Error(`Invalid --channel=${channel}. Expected "latest" or "preview".`);
@@ -39,8 +42,8 @@ async function main() {
     const counters = createWorkCounters();
     const sourceTree = parseStandardsTree(readCanonicalStandardsTree(projectRoot));
     const generatedAt = new Date().toISOString();
-    const grade = readOption('grade');
-    const excludeHighSchool = args.includes('--k8') || args.includes('--exclude-hs');
+    const grade = args.value('grade');
+    const excludeHighSchool = args.flag('k8') || args.flag('exclude-hs');
     const resolvedInputs = await resolveCurrentCoverageInputs({
         projectRoot,
         root: coreCacheDir,

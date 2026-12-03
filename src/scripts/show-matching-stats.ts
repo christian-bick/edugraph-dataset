@@ -8,12 +8,16 @@ import {
 } from '../lib/generation.ts';
 import { loadMatchingTargets } from '../lib/spec-validator.ts';
 import { shortenLabel } from '../lib/utils.ts';
-import { getCliOption } from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 
 async function main() {
-    const args = process.argv.slice(2);
+    const args = parseCliArgs(process.argv.slice(2), {
+        command: 'npm run show:matching --',
+        values: ['spec'],
+        flags: ['raw']
+    });
     const specName = getCliOption(args, 'spec');
-    const raw = args.includes('--raw');
+    const raw = args.flag('raw');
     if (!specName) {
         console.error('Error: The --spec parameter is required.');
         console.error('Usage: npx vite-node src/scripts/show-matching-stats.ts --spec=<spec_module> [--raw]');

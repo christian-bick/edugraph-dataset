@@ -1,3 +1,4 @@
+import {parseCliArgs} from '../lib/cli.ts';
 import {mkdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -12,13 +13,15 @@ import {
 import type {StandardNode} from '../standards-explorer/types.ts';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const args = process.argv.slice(2);
-const option = (name: string): string | undefined =>
-    args.find(argument => argument.startsWith(`--${name}=`))?.slice(name.length + 3);
-const apply = args.includes('--apply');
-const revision = option('revision');
-const sourceDir = option('source-dir');
-const repository = option('repository') ?? CCSS_SOURCE_REPOSITORY;
+const args = parseCliArgs(process.argv.slice(2), {
+    command: 'npm run update:standards-source --',
+    values: ['revision', 'source-dir', 'repository'],
+    flags: ['apply']
+});
+const apply = args.flag('apply');
+const revision = args.value('revision');
+const sourceDir = args.value('source-dir');
+const repository = args.value('repository') ?? CCSS_SOURCE_REPOSITORY;
 
 function isRevision(value: string | undefined): value is string {
     return typeof value === 'string' && /^[a-f\d]{40}$/i.test(value);

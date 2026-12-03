@@ -1,3 +1,4 @@
+import {parseCliArgs} from '../lib/cli.ts';
 import { existsSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -20,6 +21,7 @@ export async function runDocsValidation(): Promise<DocsValidationResult> {
 }
 
 async function main(): Promise<void> {
+    parseCliArgs(process.argv.slice(2), {command: 'npm run check:docs'});
     console.log(`\n=== Validating Documentation References ===`);
 
     const result = await runDocsValidation();

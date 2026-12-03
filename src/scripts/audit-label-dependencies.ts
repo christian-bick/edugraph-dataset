@@ -1,7 +1,7 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {dirname, isAbsolute, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {getCliOption} from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import {formatLabelDependencyAudit} from '../lib/label-dependency-audit.ts';
 import {inspectLabelDependencies} from '../lib/label-dependency-inspection.ts';
 import {summarizeLabelDependencyCoverage} from '../lib/label-dependency-coverage.ts';
@@ -10,13 +10,12 @@ const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..'
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : String(error);
 
 async function main(): Promise<void> {
-    const args = process.argv.slice(2);
-    for (const arg of args) {
-        if (arg !== '--strict' && !/^--(?:spec|output-dir|max-selections)=.+$/.test(arg)) {
-            throw new Error(`Unsupported dependency audit option: ${arg}`);
-        }
-    }
-    const strict = args.includes('--strict');
+    const args = parseCliArgs(process.argv.slice(2), {
+        command: 'npm run audit:label-dependencies --',
+        values: ['spec', 'output-dir', 'max-selections'],
+        flags: ['strict']
+    });
+    const strict = args.flag('strict');
     const spec = getCliOption(args, 'spec');
     if (!spec || !/^[a-zA-Z0-9_-]+$/.test(spec)) {
         throw new Error('Usage: npm run audit:label-dependencies -- --spec=<module> [--strict] [--max-selections=4096] [--output-dir=temp/…]');

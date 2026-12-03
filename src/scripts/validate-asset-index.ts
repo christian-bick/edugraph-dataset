@@ -1,3 +1,4 @@
+import {parseCliArgs} from '../lib/cli.ts';
 import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 import {
@@ -11,12 +12,13 @@ import { loadMatchingTargets } from '../lib/spec-validator.ts';
 import { shortenLabel } from '../lib/utils.ts';
 
 const PROJECT_ROOT = resolve('.');
-const args = process.argv.slice(2);
-const readOption = (name: string): string | undefined =>
-    args.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
-const indexPath = resolve(PROJECT_ROOT, readOption('index') ?? 'public/dataset/asset-index.json');
-const datasetDir = resolve(PROJECT_ROOT, readOption('dataset-dir') ?? 'out/dataset');
-const specName = readOption('spec');
+const args = parseCliArgs(process.argv.slice(2), {
+    command: 'npm run validate:asset-index --',
+    values: ['index', 'dataset-dir', 'spec']
+});
+const indexPath = resolve(PROJECT_ROOT, args.value('index') ?? 'public/dataset/asset-index.json');
+const datasetDir = resolve(PROJECT_ROOT, args.value('dataset-dir') ?? 'out/dataset');
+const specName = args.value('spec');
 
 interface PublicRow {
     file_name: string;

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import {GENERATION_CLI_OPTIONS, parseCliArgs} from './cli.ts';
 import {
     CANONICAL_RENDERER_ID,
     CANONICAL_RENDERER_IMAGE,
@@ -42,6 +43,7 @@ export function normalizedGenerationArgs(
         const resetGraph = env.npm_config_reset_graph;
         if (resetGraph === '' || resetGraph === 'true') normalized.push('--reset-graph');
     }
+    parseCliArgs(normalized, GENERATION_CLI_OPTIONS);
     return normalized;
 }
 

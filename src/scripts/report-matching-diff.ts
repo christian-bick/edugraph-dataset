@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getCliOption } from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import {loadGeneratorModelCatalog, loadViewModelCatalog} from '../lib/model-catalog.ts';
 import {loadSpecTodos} from '../lib/spec-catalog.ts';
 import { loadMatchingTargets } from '../lib/spec-validator.ts';
@@ -16,11 +16,15 @@ import { specPlanPaths } from '../lib/spec-plan.ts';
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 async function main(): Promise<void> {
-    const args = process.argv.slice(2);
+    const args = parseCliArgs(process.argv.slice(2), {
+        command: 'npm run report:matching-diff --',
+        values: ['spec', 'plan'],
+        flags: ['capture-before', 'force']
+    });
     const specName = getCliOption(args, 'spec');
     const planName = getCliOption(args, 'plan');
-    const capture = args.includes('--capture-before');
-    const force = args.includes('--force');
+    const capture = args.flag('capture-before');
+    const force = args.flag('force');
     if (!specName || !planName) {
         throw new Error('Usage: npm run report:matching-diff -- --spec=<spec> --plan=<plan> [--capture-before] [--force]');
     }

@@ -1,3 +1,4 @@
+import {parseCliArgs} from '../lib/cli.ts';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildAssetIndexBundle} from '../lib/asset-index-builder.ts';
@@ -17,6 +18,8 @@ import {digestIdentity} from '../lib/content-identity.ts';
 import {readCanonicalStandardsTree} from '../lib/standards-source.ts';
 import {projectCoverageData, resolveCoverageCore} from '../lib/coverage-core.ts';
 import {resolveOntologySemanticUsage} from '../lib/external-semantics.ts';
+
+parseCliArgs(process.argv.slice(2), {command: 'npx vite-node src/scripts/refresh-local-explorer.ts'});
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const snapshotRoot = resolve(projectRoot, 'temp', 'standards-explorer-preview');

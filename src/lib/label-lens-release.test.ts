@@ -149,7 +149,7 @@ describe('label-lens release CLI options', () => {
         ['--output=x', '--revision'],
         ['--catalog=x', '--revision=v0.37.0-01']
     ])('rejects ambiguous or unsupported options %j', (...args) => {
-        expect(() => parseLabelLensReleaseArgs(args, 'generate')).toThrow('Unknown, empty or duplicate');
+        expect(() => parseLabelLensReleaseArgs(args, 'generate')).toThrow('Usage: npm run generate:label-lenses --');
     });
     it('requires both the artifact locator and the expected release revision', () => {
         expect(() => parseLabelLensReleaseArgs([], 'generate')).toThrow('--output');

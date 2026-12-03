@@ -16,7 +16,7 @@ describe('retention command arguments', () => {
     it.each(['--apply=' + 'a'.repeat(64) + '=junk', '--spec=ccss=other', '--retain-days=30=garbage',
         '--keep-generation=a=', '--explorer=yes', '--json=true', '--retain-days=-1', '--retain-days', '--spec=', '--unknown'])
     ('rejects malformed option %s instead of silently truncating it', arg => {
-        expect(() => parseStoreRetentionArgs([arg], '/project')).toThrow('Unknown or invalid option');
+        expect(() => parseStoreRetentionArgs([arg], '/project')).toThrow(/Unknown|requires|does not accept/);
     });
 
     it('rejects duplicate single-value options and meaningless maintenance acknowledgement', () => {

@@ -29,7 +29,7 @@ import {
 } from '../lib/matching.ts';
 import {createWorkCounters} from '../lib/work-counters.ts';
 import { normalizeAndValidateSpec } from '../lib/spec-validator.ts';
-import { getCliOption } from '../lib/cli.ts';
+import {GENERATION_CLI_OPTIONS, getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { datasetDirForSpec, datasetOutDir } from '../lib/dataset-paths.ts';
 import {
     DatasetRow,
@@ -433,13 +433,13 @@ async function runModulePipeline(
 }
 
 async function main() {
+    const args = parseCliArgs(process.argv.slice(2), GENERATION_CLI_OPTIONS);
     if (process.env[CONTAINER_GENERATION_VARIABLE] !== '1') {
         throw new Error(
             'Dataset generation is container-only. Run npm run generate:dataset -- --spec=<spec_module>.'
         );
     }
     const counters = createWorkCounters();
-    const args = process.argv.slice(2);
 
     const specName = getCliOption(args, 'spec');
     if (!specName) {
@@ -452,10 +452,10 @@ async function main() {
     const outDir = datasetOutDir(PROJECT_ROOT, datasetDirForSpec(specName));
     const targetModule = getCliOption(args, 'generator');
     const targetView = getCliOption(args, 'view');
-    const affectedOnly = args.includes('--affected');
-    const rebuildGraph = args.includes('--rebuild-graph');
-    const resetGraph = args.includes('--reset-graph');
-    const trainingOnly = process.env.npm_config_training_only === 'true' || process.env.npm_config_training_only === '' || args.includes('--training-only');
+    const affectedOnly = args.flag('affected');
+    const rebuildGraph = args.flag('rebuild-graph');
+    const resetGraph = args.flag('reset-graph');
+    const trainingOnly = process.env.npm_config_training_only === 'true' || process.env.npm_config_training_only === '' || args.flag('training-only');
     const replacesCompleteDataset = !targetModule && !targetView && !affectedOnly;
     const {previousManifest, datasetSnapshot} = resolveDatasetGenerationBaseline(
         outDir,

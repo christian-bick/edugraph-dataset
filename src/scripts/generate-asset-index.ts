@@ -1,20 +1,22 @@
+import {parseCliArgs} from '../lib/cli.ts';
 import { mkdirSync, writeFileSync } from 'fs';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { buildAssetIndexBundle } from '../lib/asset-index-builder.ts';
 
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const args = process.argv.slice(2);
-const readOption = (name: string): string | undefined =>
-    args.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+const args = parseCliArgs(process.argv.slice(2), {
+    command: 'npm run generate:asset-index --',
+    values: ['output', 'repository', 'revision']
+});
 
 const requireOption = (name: string): string => {
-    const value = readOption(name);
+    const value = args.value(name);
     if (!value) throw new Error(`Missing required --${name}=<value>.`);
     return value;
 };
 const outputPath = resolve(PROJECT_ROOT, requireOption('output'));
-const repository = readOption('repository') ?? 'christian-bick/edugraph-exercises';
+const repository = args.value('repository') ?? 'christian-bick/edugraph-exercises';
 const revision = requireOption('revision');
 
 async function main(): Promise<void> {

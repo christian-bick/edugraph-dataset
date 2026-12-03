@@ -1,5 +1,5 @@
 import {validateStandardContracts} from '../lib/standards-validation.ts';
-import {getCliOption} from '../lib/cli.ts';
+import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import {
     loadGeneratorCatalog,
     loadViewCatalog,
@@ -9,6 +9,12 @@ import {
 import {radixSortUtf8} from '../lib/content-identity.ts';
 import {fileURLToPath} from 'node:url';
 
+const args = parseCliArgs(process.argv.slice(2), {
+    command: 'npm run check:standards-spec --',
+    values: ['spec'],
+    flags: ['affected', 'rebuild-graph']
+});
+
 async function validateSpec(
     specName: string,
     generatorCatalog: GeneratorCatalogEntry[],
@@ -17,7 +23,7 @@ async function validateSpec(
     console.log(`\n=== Validating Standards Spec: "${specName}" ===`);
     try {
         const result = await validateStandardContracts(specName, generatorCatalog, viewCatalog, undefined,
-            process.argv.includes('--affected') && !process.argv.includes('--rebuild-graph')
+            args.flag('affected') && !args.flag('rebuild-graph')
                 ? fileURLToPath(new URL('../..', import.meta.url)) : undefined);
 
         console.log(`\n--- Statistics ---`);
@@ -46,7 +52,7 @@ async function validateSpec(
 }
 
 async function main(): Promise<void> {
-    const selected = getCliOption(process.argv.slice(2), 'spec');
+    const selected = getCliOption(args, 'spec');
     if (!selected) {
         console.error('❌ Error: The --spec parameter is required.');
         console.error('Usage: npx vite-node src/scripts/validate-standards-spec.ts --spec=<module>[,<module>...]');
