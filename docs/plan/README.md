@@ -29,7 +29,7 @@ Safety and speed:
   ([D2](half-time-review/05-delta-generation.md)).
 - [x] **Reject unknown CLI flags** in one shared parser
   ([S6](half-time-review/01-harness-structure.md)).
-- [ ] **Halve the unit loop:** fix the unit-tier glob, run the pure-logic tier without
+- [x] **Halve the unit loop:** fix the unit-tier glob, run the pure-logic tier without
   isolation once the `vi.mock` files sit in an isolated project and the seed is reset per
   file, re-tier four `src/lib` tests and split the 66 s file
   ([T1–T4](half-time-review/03-test-performance.md)).

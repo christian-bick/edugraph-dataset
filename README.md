@@ -258,7 +258,7 @@ fresh matching. Declaration checks still scan the selected catalogs/specs comple
 **4. Run Tests**
 Validate the mathematical logic, constraints, and edge cases of the generators and library modules.
 ```bash
-# Fast unit-test loop; excludes *.it.test.ts
+# Fast unit-test loop; excludes *.it.test.ts and *.it.test.tsx
 npm run test
 
 # Catalog and end-to-end integration tests
@@ -267,6 +267,9 @@ npm run test:integration
 # Complete test gate
 npm run test:all
 ```
+
+The fast loop shares modules between test files, with module-mocking tests kept isolated.
+The complete gate keeps every test file isolated.
 
 **5. Development / Debugging**
 Start the local Vite server to interactively preview the HTML/CSS rendering of the views.

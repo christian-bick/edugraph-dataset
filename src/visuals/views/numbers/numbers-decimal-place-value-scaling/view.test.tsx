@@ -1,5 +1,5 @@
 import {renderToStaticMarkup} from 'react-dom/server';
-import {beforeAll, describe, expect, it, vi} from 'vitest';
+import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {DecimalPlaceValueScalingGenerator} from '../../../../generators/place-value/decimal-place-value-scaling/generator.ts';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../../lib/canonical-numeric-range.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
@@ -12,6 +12,7 @@ beforeAll(async () => {
     vi.stubGlobal('window', {});
     NumbersDecimalPlaceValueScalingCore = (await import('./view.tsx')).NumbersDecimalPlaceValueScalingCore;
 });
+afterAll(() => vi.unstubAllGlobals());
 
 const visible = (markup: string): string => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 
