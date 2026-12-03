@@ -6,6 +6,15 @@ including Grade 6. Numeric-scope consolidation, the remaining parity and ordinar
 immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are implemented. See the
 [concise history](../history/README.md); old batch counts are not current backlogs.
 
+## Fraction annotation repair
+
+- [ ] **Complete fraction number-kind annotations:** follow the
+  [fraction completeness plan](fraction-label-completeness.md). The December 3 review confirmed
+  denominator omissions in seven generator owners and identified seven further audit candidates.
+  Start with number-line profiles, then repair related owners, validate affected artifacts and
+  prepare a corrected dataset revision. Implementation has not started; this is a concrete
+  follow-up to the completed consolidation, separate from coverage expansion.
+
 ## Future coverage and content
 
 These changes are explicitly deferred. The coverage investigation has its own future plan;
