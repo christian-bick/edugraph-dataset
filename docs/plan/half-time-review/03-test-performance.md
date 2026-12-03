@@ -87,13 +87,21 @@ Without isolation, summed import time drops from 647 s to 252 s and wall-clock f
   isolation (see T6).
 
 - **Proposal:** define two Vitest projects. The default project runs with `isolate: false` and
-  a `setupFiles` hook that resets the seed before each test. A small isolated project holds the
-  files that use `vi.mock`. Keep the complete CI gate (`test:all`) isolated at first, so CI
-  remains the safety net against order dependence while the fast loop gets the speed.
+  a `setupFiles` hook that resets the seed once per test file. Do not reset before each test:
+  some files rely on a continuing random stream across their tests. A small isolated project
+  holds the files that use `vi.mock`. Keep the complete CI gate (`test:all`) isolated at first,
+  so CI remains the safety net against order dependence while the fast loop gets the speed.
 - **Gain:** about 30% less wall-clock on 16 threads. The saving is CPU time, so it is
   proportionally larger on a 4-vCPU CI runner if CI adopts it later.
 - **Risk:** hidden order dependence between files in one worker. The measured blast radius is
-  two files. An occasional shuffled run would surface new cases.
+  two files, from one run with one assignment of files to workers. An occasional shuffled run
+  would surface new cases.
+- **Added after verification:** module-level state exists outside `src/lib` as well. 334 view
+  modules keep a module-level React root, some generator domain modules cache at module scope,
+  103 test files stub globals and 156 install spies. Cleanup discipline is good (102 files
+  unstub, 157 restore), but without isolation a missed cleanup leaks into the next file. In the
+  measured run, summed test time rose from 787 s to 931 s while import time fell, so part of
+  the import saving moved into the tests. Repeat the measurement before adopting.
 - **Effort:** S–M. **Confidence:** high for the measurement, medium for the absence of rarer
   order effects.
 
