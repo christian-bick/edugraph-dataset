@@ -19,6 +19,8 @@ interface ProblemTypeGraph {
 }
 
 let problemTypeGraph: ProblemTypeGraph | undefined;
+/** The exact bytes behind `problemTypeGraph`; `null` when the file was missing at that read. */
+let problemTypeSource: {path: string; bytes: Buffer | null} | undefined;
 let generatorProblemTypes: Map<string, string | null> | undefined;
 const generatorProblemTypeFiles = new Map<string, string | null>();
 
@@ -92,10 +94,25 @@ function readProblemTypeGraph(path: string, counters?: WorkCounters): ProblemTyp
 }
 
 const loadProblemTypeGraph = (counters?: WorkCounters): ProblemTypeGraph => {
-    return problemTypeGraph ??= readProblemTypeGraph(resolve(PROJECT_ROOT, PROBLEM_TYPES_PATH), counters) ?? {
+    if (problemTypeGraph) return problemTypeGraph;
+    const path = resolve(PROJECT_ROOT, PROBLEM_TYPES_PATH);
+    const bytes = existsSync(path) ? readFileSync(path) : null;
+    if (bytes) counters?.add('type.problems_file_reads');
+    problemTypeGraph = bytes ? parseProblemTypeGraph(bytes.toString('utf8')) : {
         viewToProblemType: {}, members: new Map(), typesByMember: new Map(), acceptedTypes: new Map()
     };
+    problemTypeSource = {path, bytes};
+    return problemTypeGraph;
 };
+
+/**
+ * The problem-type bytes this process already parsed for matching, so a run can record the
+ * membership it matched against rather than a later read. `undefined` when this process has
+ * not read that file; `null` when the file was missing at that read.
+ */
+export function matchedProblemTypesSource(absolutePath: string): Buffer | null | undefined {
+    return problemTypeSource && resolve(absolutePath) === problemTypeSource.path ? problemTypeSource.bytes : undefined;
+}
 
 const loadGeneratorProblemTypes = (counters?: WorkCounters): Map<string, string | null> => {
     if (generatorProblemTypes) return generatorProblemTypes;
@@ -155,7 +172,15 @@ export function getViewToProblemTypeMap(counters?: WorkCounters): Record<string,
 /** Hashes the matcher-visible type projection, with a fresh read of the declared source. */
 export function getProblemTypeMembershipHashFromPath(absolutePath: string, counters?: WorkCounters): string | null {
     const graph = readProblemTypeGraph(absolutePath, counters);
-    if (!graph) return null;
+    return graph ? problemTypeMembershipHash(graph) : null;
+}
+
+/** Hashes the matcher-visible type projection of problem-type source text. */
+export function getProblemTypeMembershipHash(source: string): string {
+    return problemTypeMembershipHash(parseProblemTypeGraph(source));
+}
+
+function problemTypeMembershipHash(graph: ProblemTypeGraph): string {
     return digestIdentity({
         views: radixSortUtf8(Object.keys(graph.viewToProblemType))
             .map(view => [view, graph.viewToProblemType[view]]),
@@ -217,6 +242,7 @@ export function isProblemTypeCompatible(
 /** Clears process-local parser state for watch-mode invalidation and isolated tests. */
 export function clearTypeParserCaches(): void {
     problemTypeGraph = undefined;
+    problemTypeSource = undefined;
     generatorProblemTypes = undefined;
     generatorProblemTypeFiles.clear();
 }
