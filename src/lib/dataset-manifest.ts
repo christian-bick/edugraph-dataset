@@ -1115,7 +1115,8 @@ export function assertDatasetGenerationScope(
 export function datasetFreshnessIssues(
     manifest: DatasetManifest | null,
     specName: string,
-    currentBuild: DatasetManifestBuild
+    currentBuild: DatasetManifestBuild,
+    isPairSelected: (generator: string, view: string) => boolean = () => true
 ): string[] {
     if (!manifest) return ['manifest.json is missing; regenerate this dataset.'];
     const issues: string[] = [];
@@ -1126,7 +1127,8 @@ export function datasetFreshnessIssues(
         issues.push('manifest dependency plan is incomplete or uses an unsupported planner epoch.');
     }
     if (manifest.dependency_graph?.schema_version !== DEPENDENCY_GRAPH_SCHEMA_VERSION
-        || manifest.dependency_graph?.planner_epoch !== DEPENDENCY_PLANNER_EPOCH) {
+        || manifest.dependency_graph?.planner_epoch !== DEPENDENCY_PLANNER_EPOCH
+        || manifest.dependency_graph?.complete !== true) {
         issues.push('manifest dependency graph format is unsupported; rebuild generation plans.');
     }
     if (currentBuild.dependency_graph.matching_index
@@ -1142,7 +1144,14 @@ export function datasetFreshnessIssues(
     }
     if (issues.length > 0) return issues;
 
-    for (const [key, current] of Object.entries(currentBuild.entries)) {
+    const currentEntries = Object.entries(currentBuild.entries)
+        .filter(([, entry]) => isPairSelected(entry.generator, entry.view));
+    const recordedEntries = Object.entries(manifest.entries)
+        .filter(([, entry]) => isPairSelected(entry.generator, entry.view));
+    for (const [key, current] of currentEntries) {
+        if (current.sample_counts.train === 0 && current.sample_counts.val === 0) {
+            issues.push(`${key} matches the current spec but has no dataset rows.`);
+        }
         const recorded = manifest.entries[key];
         if (!recorded) {
             issues.push(`${key} is missing from the manifest.`);
@@ -1150,18 +1159,16 @@ export function datasetFreshnessIssues(
             issues.push(`${key} is stale: generation source, target, or ontology inputs changed.`);
         } else if (recorded.content_hash !== current.content_hash) {
             issues.push(`${key} content or task fingerprints changed since generation.`);
-        } else if (JSON.stringify(recorded.sample_counts) !== JSON.stringify(current.sample_counts)) {
+        } else if (recorded.sample_counts.train !== current.sample_counts.train
+            || recorded.sample_counts.val !== current.sample_counts.val) {
             issues.push(`${key} metadata counts changed since generation.`);
         }
     }
-    for (const key of Object.keys(manifest.entries)) {
-        if (!currentBuild.entries[key]) issues.push(`${key} remains in the manifest but no longer matches the current spec.`);
-    }
+    const obsoletePairs = new Set(recordedEntries.map(([key]) => key).filter(key => !currentBuild.entries[key]));
 
-    if (manifest.dependency_graph) {
+    if (manifest.dependency_graph !== currentBuild.dependency_graph) {
         const plan = planDependencyDelta(manifest.dependency_graph, currentBuild.dependency_graph);
-        const selectedNodes = new Set(Object.values(currentBuild.entries)
-            .flatMap(entry => entry.render_nodes));
+        const selectedNodes = new Set(currentEntries.flatMap(([, entry]) => entry.render_nodes));
         const affected = plan.affected_nodes.filter(id => selectedNodes.has(id));
         if (affected.length > 0) {
             const first = affected[0];
@@ -1170,6 +1177,24 @@ export function datasetFreshnessIssues(
                 + `${explainAffectedNode(plan, first) ?? first}.`
             );
         }
+        const recordedRenderNodes = new Set(recordedEntries.flatMap(([, entry]) => entry.render_nodes));
+        const removedRenderNodes: string[] = [];
+        for (const id of plan.removed_nodes) {
+            if (id.startsWith('pair:')) {
+                const key = id.slice('pair:'.length);
+                const [generator, view] = key.split('#');
+                if (isPairSelected(generator, view)) obsoletePairs.add(key);
+            } else if (recordedRenderNodes.has(id)) {
+                removedRenderNodes.push(id);
+            }
+        }
+        if (removedRenderNodes.length > 0) {
+            issues.push(`${removedRenderNodes.length} selected render dependency node(s) were removed; `
+                + `first was ${removedRenderNodes[0]}.`);
+        }
+    }
+    for (const key of radixSortUtf8([...obsoletePairs])) {
+        issues.push(`${key} remains in the manifest but no longer matches the current spec.`);
     }
     return issues;
 }
