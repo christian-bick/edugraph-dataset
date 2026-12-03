@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {generatorOutputContractChanged, planDevelopmentValidation} from './development-plan.ts';
+import {generatorOutputContractChanged, planDevelopmentValidation, testPathReferences} from './development-plan.ts';
 
 const specs = ['ccss', 'fixture'];
 
@@ -63,6 +63,48 @@ describe('development validation plan', () => {
             'src/generators/counting/counting-basic/generator.ts', ...auditSources, 'vite.config.js',
         ]);
     });
+
+    it('maps root and test-relative paths quoted in tests, but not module specifiers', () => {
+        const references = testPathReferences([
+            {file: 'src\\lib\\command.it.test.ts', source: `
+                import {helper} from './helper.ts';
+                import type {Shape} from '../types/shape.ts';
+                vi.mock('./mocked.ts');
+                const lazy = await import('./lazy.ts');
+                const entry = 'src/scripts/run.ts';
+                spawnSync(cli, ["src/scripts/run.ts", \`src/lib/\${name}.ts\`]);
+                await expect(graph).toMatchFileSnapshot('./fixtures/graph.json');
+                writeFileSync(file, \`import {x} from './fixture-only.ts';\`);
+                const escaped = '../../../outside.ts', sibling = 'src/lib/other.it.test.ts';
+                const normalized = 'src/lib/../scripts/run.ts', directory = 'src/spec';
+            `},
+            {file: 'src/scripts/run.test.ts', source: `const self = 'src/scripts/run.ts';`},
+        ]);
+        expect([...references]).toEqual([
+            ['src/lib/fixtures/graph.json', ['src/lib/command.it.test.ts']],
+            ['src/scripts/run.ts', ['src/lib/command.it.test.ts', 'src/scripts/run.test.ts']],
+        ]);
+    });
+
+    it('selects the tests that name a changed file by path, including non-source fixtures', () => {
+        const golden = 'src/lib/fixtures/dataset-manifest.graph.json';
+        const script = 'src/scripts/validate-docs.ts';
+        const references = new Map([
+            [golden, ['src/lib/dataset-manifest.test.ts']],
+            [script, ['src/lib/docs-discovery.test.ts']],
+            ['src/scripts/unchanged.ts', ['src/lib/unrelated.it.test.ts']],
+        ]);
+        const fixturePlan = planDevelopmentValidation([golden], specs, specs, [], [], references);
+        expect(fixturePlan.checks).toEqual(['related-tests']);
+        expect(fixturePlan.test_files).toEqual(['src/lib/dataset-manifest.test.ts']);
+        expect(fixturePlan.reasons['test:src/lib/dataset-manifest.test.ts']).toEqual([golden]);
+
+        const scriptPlan = planDevelopmentValidation([`.\\${script.replaceAll('/', '\\')}`], specs, specs, [], [], references);
+        expect(scriptPlan.checks).toEqual(['types', 'related-tests', 'docs']);
+        expect(scriptPlan.test_files).toEqual(['src/lib/docs-discovery.test.ts']);
+        expect(planDevelopmentValidation([golden], specs).checks).toEqual([]);
+    });
+
     it('maps one view-spec edit to all matching contracts but not documentation', () => {
         const plan = planDevelopmentValidation([
             'src/visuals/views/arithmetic/active-vocabulary/spec.ts'

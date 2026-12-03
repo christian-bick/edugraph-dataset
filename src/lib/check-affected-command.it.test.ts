@@ -12,12 +12,18 @@ const generator = 'src/generators/counting/counting-basic/generator.ts';
 const auditTest = 'src/lib/audit-label-dependencies-command.it.test.ts';
 const marker = 'Affected subprocess: ';
 
+const golden = 'src/lib/fixtures/dataset-manifest.graph.json';
+
 it.each([
-    {files: [legacyAudit], mode: 'related', coverage: false},
-    {files: [auditCli, 'src/lib/cli.ts'], mode: 'related', coverage: false},
-    {files: [legacyAudit, auditCli, generator], mode: 'related', coverage: true},
-    {files: [auditCli, generator, 'vite.config.js'], mode: 'run', coverage: true},
-])('executes the planned test selection for $files', async ({files, mode, coverage}) => {
+    {files: [legacyAudit], mode: 'related', coverage: false, tests: [auditTest]},
+    {files: [auditCli, 'src/lib/cli.ts'], mode: 'related', coverage: false, tests: [auditTest]},
+    {files: [legacyAudit, auditCli, generator], mode: 'related', coverage: true, tests: [auditTest]},
+    {files: [auditCli, generator, 'vite.config.js'], mode: 'run', coverage: true, tests: []},
+    // Tests that only name a file by path: a spawned script and a snapshot fixture.
+    {files: ['src/scripts/check-affected.ts'], mode: 'related', coverage: false,
+        tests: ['src/lib/check-affected-command.it.test.ts']},
+    {files: [golden], mode: 'related', coverage: false, tests: ['src/lib/dataset-manifest.test.ts']},
+])('executes the planned test selection for $files', async ({files, mode, coverage, tests: plannedTests}) => {
     const fixtures = resolve(projectRoot, 'temp/affected-command-fixtures');
     mkdirSync(fixtures, {recursive: true});
     const directory = mkdtempSync(resolve(fixtures, 'route-'));
@@ -49,14 +55,15 @@ it.each([
         expect(module).toBe(resolve(projectRoot, 'node_modules/vitest/vitest.mjs'));
         expect(args[0]).toBe(mode);
         expect(args).toContain('--pool=threads');
+        expect(args).toContain('--update=none');
         expect(args.includes('--coverage')).toBe(coverage);
         expect(args.includes('--coverage.reporter=json-summary')).toBe(coverage);
         if (mode === 'related') {
             expect(args).toContain('--run');
-            for (const file of [...files, auditTest]) expect(args).toContain(resolve(projectRoot, file));
-            expect(args.filter(arg => arg === resolve(projectRoot, auditTest))).toHaveLength(1);
+            for (const file of [...files, ...plannedTests]) expect(args).toContain(resolve(projectRoot, file));
+            for (const test of plannedTests) expect(args.filter(arg => arg === resolve(projectRoot, test))).toHaveLength(1);
         } else {
-            expect(args).toEqual(['run', '--pool=threads', '--coverage', '--coverage.reporter=json-summary']);
+            expect(args).toEqual(['run', '--pool=threads', '--update=none', '--coverage', '--coverage.reporter=json-summary']);
         }
     } finally {
         if (!directory.startsWith(`${fixtures}${sep}`)) throw new Error('Unexpected affected fixture path');
