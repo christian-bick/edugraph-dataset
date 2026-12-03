@@ -8,7 +8,8 @@ import {createDependencyGraphSnapshot} from './dependency-planner.ts';
 import {
     assertDevelopmentGraphReusable,
     captureDevelopmentInputObservation,
-    inspectDevelopmentInputObservation
+    inspectDevelopmentInputObservation,
+    REBUILD_HINT
 } from './development-observation.ts';
 
 const temporaryRoots: string[] = [];
@@ -141,7 +142,7 @@ describe('development input observation', () => {
             appendFileSync(resolve(projectRoot, path), '// changed\n');
             const expected = {
                 clean: false,
-                reason: `pipeline machinery changed: ${path}; run generation with --rebuild-graph`,
+                reason: `pipeline machinery changed: ${path}; ${REBUILD_HINT}`,
                 changed_files: [path],
                 candidate_nodes: [],
                 rebuild_required: true
@@ -173,11 +174,7 @@ describe('development input observation', () => {
         appendFileSync(resolve(projectRoot, 'src/generators/demo/generator.ts'), '// authored change\n');
         expect(inspect()).toMatchObject({
             clean: false,
-            changed_files: [
-                'src/generators/demo/generator.ts',
-                'src/lib/matching.ts',
-                'src/scripts/validate-dataset.ts'
-            ],
+            changed_files: ['src/lib/matching.ts', 'src/scripts/validate-dataset.ts'],
             candidate_nodes: [],
             rebuild_required: true
         });
@@ -191,7 +188,7 @@ describe('development input observation', () => {
         delete observation.pipeline_machinery;
         expect(inspect()).toMatchObject({
             clean: false,
-            reason: 'pipeline machinery baseline is missing or invalid; run generation with --rebuild-graph',
+            reason: `pipeline machinery baseline is missing or invalid; ${REBUILD_HINT}`,
             rebuild_required: true
         });
     });
@@ -204,16 +201,27 @@ describe('development input observation', () => {
         expect(inspect().reason).toContain('pipeline machinery changed: src/lib/matching.ts');
     });
 
-    it('requires reconstruction when the machinery proof is missing or Git history is unavailable', () => {
+    it('falls back to normal planning when no observation exists or Git history is unavailable', () => {
         const {projectRoot, inspect, observation} = fixture();
-        expect(inspectDevelopmentInputObservation({
+        // A run that could not record an observation (for example in a linked worktree)
+        // must not demand a rebuild that would again record none.
+        const missing = inspectDevelopmentInputObservation({
             projectRoot, specName: 'ccss', previous: null, rendererEnvironment: 'canonical'
-        })).toMatchObject({clean: false, rebuild_required: true});
+        });
+        expect(missing).toMatchObject({clean: false, reason: 'development observation is missing or unsupported'});
+        expect(missing.rebuild_required).toBeUndefined();
+        expect(() => assertDevelopmentGraphReusable(missing)).not.toThrow();
+
         observation.git_head = 'nonexistent-history';
-        expect(inspect()).toMatchObject({clean: false, rebuild_required: true});
-        expect(inspect().reason).toContain('Git delta observation unavailable');
+        const unavailable = inspect();
+        expect(unavailable.clean).toBe(false);
+        expect(unavailable.rebuild_required).toBeUndefined();
+        expect(unavailable.reason).toContain('pipeline machinery could not be verified');
+        expect(unavailable.reason).toContain('Git delta observation unavailable');
+        expect(() => assertDevelopmentGraphReusable(unavailable)).not.toThrow();
+
         observation.schema_version = -1;
-        expect(inspect()).toMatchObject({clean: false, rebuild_required: true});
+        expect(inspect().rebuild_required).toBeUndefined();
     });
 
     it('accepts a rebuilt baseline and detects a later edit to a newly imported dependency', () => {
@@ -273,10 +281,45 @@ describe('development input observation', () => {
         const checklistPath = resolve(projectRoot, 'src', 'visuals', 'views', 'demo', 'checklist.md');
         mkdirSync(resolve(checklistPath, '..'), {recursive: true});
         writeFileSync(checklistPath, 'ignored checklist\n', 'utf-8');
+        const ignored = inspect();
+        expect(ignored).toMatchObject({
+            clean: false,
+            reason: 'ignored graph input cannot be observed: src/visuals/views/demo/checklist.md'
+        });
+        expect(ignored.rebuild_required).toBeUndefined();
+        expect(() => assertDevelopmentGraphReusable(ignored)).not.toThrow();
+    });
+
+    it('keeps an ignored authored file non-fatal after a rebuild', () => {
+        const {projectRoot} = fixture();
+        const ignoredPath = resolve(projectRoot, 'src', 'visuals', 'views', 'demo', 'checklist.md');
+        mkdirSync(resolve(ignoredPath, '..'), {recursive: true});
+        writeFileSync(ignoredPath, 'ignored checklist\n', 'utf-8');
+        const rebuilt = captureDevelopmentInputObservation({
+            projectRoot,
+            specName: 'ccss',
+            graph: createDependencyGraphSnapshot([]),
+            sourceIndex: new SourceContentIndex(projectRoot),
+            rendererEnvironment: 'canonical'
+        });
+        expect(rebuilt).not.toBeNull();
+        const result = inspectDevelopmentInputObservation({
+            projectRoot, specName: 'ccss', previous: rebuilt, rendererEnvironment: 'canonical'
+        });
+        expect(result).toMatchObject({clean: false, reason: expect.stringContaining('ignored graph input')});
+        expect(() => assertDevelopmentGraphReusable(result)).not.toThrow();
+    });
+
+    it('does not let an ignored authored file mask a machinery change', () => {
+        const {projectRoot, inspect} = fixture();
+        const ignoredPath = resolve(projectRoot, 'src', 'visuals', 'views', 'demo', 'checklist.md');
+        mkdirSync(resolve(ignoredPath, '..'), {recursive: true});
+        writeFileSync(ignoredPath, 'ignored checklist\n', 'utf-8');
+        appendFileSync(resolve(projectRoot, 'src/lib/matching.ts'), '// changed\n');
         expect(inspect()).toMatchObject({
             clean: false,
+            changed_files: ['src/lib/matching.ts'],
             rebuild_required: true
         });
-        expect(inspect().reason).toContain('ignored graph input cannot be observed: src/visuals/views/demo/checklist.md');
     });
 });

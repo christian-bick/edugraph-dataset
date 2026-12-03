@@ -119,7 +119,8 @@ npm run merge:dataset
 
 Repository scripts reject unknown flags, positional arguments, missing values and duplicate
 single-value options, with a usage message. Pass options after npm's `--` separator; a typo
-such as `--affectd` stops before Docker starts.
+such as `--affectd` stops before Docker starts. Without the separator npm turns options into
+configuration, which the scripts do not check, and `--affected` is then lost.
 
 Scoped generation is transactional and dependency-checked. Before rendering, the persisted graph
 reuses unchanged target matches, computes the affected generator/view closure, and defines the
@@ -145,9 +146,10 @@ Automatic identity covers authored targets, generator/view specs and schemas, th
 assets actually reached from generator/view implementations, the exact pinned ontology's used semantic records, view
 checklists, the VQA system prompt, and canonical environment identities. Build, matching,
 validation, cache, and workflow machinery is deliberately outside automatic identity. Development
-shortcuts watch the generation/validation import closure separately and stop with the changed
-machinery files and a `--rebuild-graph` hint. Existing observations need one explicit rebuild to
-record this advisory baseline. Use `--rebuild-graph` when machinery can change graph construction
+runs watch the import closure of the generation and validation scripts separately and stop with
+the changed machinery files and a hint to run a full `--rebuild-graph`. Existing observations need
+one explicit rebuild to record this advisory baseline. Files that are also graph inputs and render
+configuration such as `vite.config.js` are not watched; rebuild explicitly after changing them. Use `--rebuild-graph` when machinery can change graph construction
 or matching, and `--reset-graph` when a hidden behavioral change requires a new pixel baseline.
 Releases always reconstruct and compare the graph. VQA `--force` remains separate because it asks
 for new external judgments despite unchanged graph keys.
