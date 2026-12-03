@@ -30,6 +30,9 @@ import {
     datasetOntologyProvenanceHash,
     datasetRendererIssues,
     datasetFreshnessIssues,
+    moduleFilterMatches,
+    persistedManifestBuild,
+    recordedModulePaths,
     type DatasetManifest,
     type DatasetManifestBuild
 } from '../lib/dataset-manifest.ts';
@@ -41,8 +44,7 @@ import {SourceContentIndex} from '../lib/content-identity.ts';
 import {
     buildCompatibleModulePairIndex,
     matchingPolicyInputHash,
-    matchTargetsDelta,
-    modulePairKey
+    matchTargetsDelta
 } from '../lib/matching.ts';
 import {
     readDatasetSnapshot,
@@ -312,6 +314,9 @@ async function main() {
     let currentManifestBuild: DatasetManifestBuild;
     let generatorIds: Set<string>;
     let viewIds: Set<string>;
+    /** Modules a filter selects though the current catalog no longer has them. */
+    let selectsRemovedGenerator = (_generator: string) => false;
+    let selectsRemovedView = (_view: string) => false;
     const canObserveCleanDevelopment = !auditMode
         && !authoritativeRebuild
         && existingManifest?.schema_version === DATASET_MANIFEST_SCHEMA_VERSION
@@ -336,30 +341,8 @@ async function main() {
         counters.add('dataset.development_candidate_files', observation.candidate_files);
         counters.add('dataset.development_relevant_files_checked', observation.relevant_files_checked);
         console.log(`Development delta: clean (${observation.reason}); reusing the persisted graph for VQA planning.`);
-        const countsByPair = new Map<string, Record<SampleSplit, number>>();
-        for (const split of presentSplits) {
-            for (const row of DATASET_SNAPSHOT.rows(split)) {
-                const key = modulePairKey(row.generator, row.view);
-                const counts = countsByPair.get(key) ?? {train: 0, val: 0};
-                counts[split]++;
-                countsByPair.set(key, counts);
-            }
-        }
-        currentManifestBuild = {
-            entries: Object.fromEntries(Object.entries(existingManifest.entries).map(([key, entry]) => [
-                key, {...entry, sample_counts: countsByPair.get(key) ?? {train: 0, val: 0}}
-            ])),
-            dependency_graph: existingManifest.dependency_graph,
-            development_observation: existingManifest.development_observation,
-            pipeline_machinery: existingManifest.pipeline_machinery,
-            source_stats: {directories_read: 0, files_read: 0, bytes_read: 0},
-            ontology_semantics: {
-                ontology_entities: 0,
-                ontology_relations: 0,
-                dependency: existingManifest.ontology_dependency,
-                provenance_hash: existingManifest.ontology_provenance_hash
-            }
-        };
+        currentManifestBuild = persistedManifestBuild(existingManifest,
+            presentSplits.map(split => [split, DATASET_SNAPSHOT.rows(split)] as const));
         generatorIds = new Set(Object.values(existingManifest.entries).map(entry => entry.generator));
         viewIds = new Set(Object.values(existingManifest.entries).map(entry => entry.view));
     } else {
@@ -420,10 +403,19 @@ async function main() {
         counters.add('dataset.source_bytes_read', currentManifestBuild.source_stats.bytes_read);
         generatorIds = new Set(scopedGenerators.map(entry => entry.generatorId));
         viewIds = new Set(scopedViews.map(entry => entry.viewId));
+        const catalogGenerators = new Set(generatorCatalog.map(entry => entry.generatorId));
+        const catalogViews = new Set(viewCatalog.map(entry => entry.viewId));
+        const recordedGenerators = recordedModulePaths(existingManifest?.dependency_graph, 'generator');
+        const recordedViews = recordedModulePaths(existingManifest?.dependency_graph, 'view');
+        selectsRemovedGenerator = generator => !!targetGenerator && !catalogGenerators.has(generator)
+            && moduleFilterMatches(targetGenerator, generator, recordedGenerators.get(generator));
+        selectsRemovedView = view => !!targetView && !catalogViews.has(view)
+            && moduleFilterMatches(targetView, view, recordedViews.get(view));
     }
-    // An unfiltered axis includes removed modules so stale pairs remain visible.
-    const inScope = (generator: string, view: string) => (!targetGenerator || generatorIds.has(generator))
-        && (!targetView || viewIds.has(view));
+    // Removed modules stay selectable, by their recorded path, so their stale pairs remain visible.
+    const inScope = (generator: string, view: string) =>
+        (!targetGenerator || generatorIds.has(generator) || selectsRemovedGenerator(generator))
+        && (!targetView || viewIds.has(view) || selectsRemovedView(view));
     const scopedManifest = existingManifest ? {
         ...existingManifest,
         entries: Object.fromEntries(Object.entries(existingManifest.entries)
