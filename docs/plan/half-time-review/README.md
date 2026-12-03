@@ -77,7 +77,7 @@ The table was re-ranked on 2026-12-03, after the second verification pass and th
 decisions. Its order is the suggested order of work, and the [plan index](../README.md)
 carries one backlog entry per row.
 
-Implementation started on `feat/review-fixes`: **#1–5 are complete**. Graph reuse now stops on
+Implementation started on `feat/review-fixes`: **#1–6 are complete**. Graph reuse now stops on
 changed pipeline machinery and requires an explicit `--rebuild-graph`. The machinery baseline is
 recorded beside the Git observation and compared by hashing, so the check is always conclusive;
 ambiguous Git observations still fall back to normal graph planning. Files that are both
@@ -88,7 +88,8 @@ The unit loop now separates integration and module-mocking tests, resets shared 
 per file, and splits the longest proof while preserving its coverage. Measured unit time fell
 from 131 s to 65 s; the complete gate remains isolated. The lean CLI config and shared check
 process brought a full local `npm run check` from 106 s to 42 s. Generation now counts existing
-images affected only through the seven type-file paths in D1. **#6 is next.** The ranked findings
+images affected only through the seven type-file paths in D1. The manifest fixture now pins its
+complete dependency graph, and the unused semantic fallback is gone. **#7 is next.** The ranked findings
 below remain the original review; completion is tracked in the plan index.
 
 | # | Suggestion | Kind | Effort | Evidence | Section |

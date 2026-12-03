@@ -845,7 +845,7 @@ describe('buildDatasetManifest', () => {
         }
     });
 
-    it('builds every artifact kind and hashes overlapping source inputs once', () => {
+    it('builds every artifact kind and hashes overlapping source inputs once', async () => {
         const projectRoot = mkdtempSync(resolve(tmpdir(), 'edugraph-manifest-build-'));
         const datasetDir = resolve(projectRoot, 'out', 'dataset-ccss');
         const generatorDir = resolve(projectRoot, 'src', 'generators', 'demo');
@@ -949,6 +949,8 @@ describe('buildDatasetManifest', () => {
                 rendererEnvironment: 'canonical',
                 tuples
             });
+            await expect(`${JSON.stringify(result.dependency_graph, null, 2)}\n`)
+                .toMatchFileSnapshot('./fixtures/dataset-manifest.graph.json');
             const kinds = new Set(Object.values(result.dependency_graph.nodes).map(node => node.kind));
             expect(kinds).toEqual(new Set(DEPENDENCY_NODE_KINDS));
             expect(result.entries['demo#demo-view'].sample_counts).toEqual({train: 1, val: 0});

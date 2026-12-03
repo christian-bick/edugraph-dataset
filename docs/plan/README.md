@@ -37,7 +37,7 @@ Safety and speed:
   that run concurrently in one process ([G1–G2](half-time-review/04-gates-and-cli.md)).
 - [x] **Count type-file invalidations** with a work counter
   ([D1](half-time-review/05-delta-generation.md), step 1).
-- [ ] **Pin the complete graph of the manifest fixture** in a golden snapshot, and delete the
+- [x] **Pin the complete graph of the manifest fixture** in a golden snapshot, and delete the
   dead `semanticSnapshots` fallback ([D9](half-time-review/05-delta-generation.md)).
 - [ ] **Write the generation manifest as compact JSON;** indentation is 23% of its 51 MB
   ([D3](half-time-review/05-delta-generation.md)).

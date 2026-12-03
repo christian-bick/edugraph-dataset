@@ -28,7 +28,7 @@ import {
     type CompatibleModulePairIndex
 } from './matching.ts';
 import {CompetencyTarget} from '../types/ml-engine.ts';
-import {bundledContext, partOf, specializes, type CompetencyDescriptor} from 'edugraph-ts';
+import {bundledContext} from 'edugraph-ts';
 import {currentRendererEnvironment} from './render-environment.ts';
 import {
     SourceContentIndex,
@@ -428,9 +428,6 @@ export function buildDatasetManifest(options: {
     reuseImageIdentityFrom?: DependencyGraphSnapshot;
     counters?: WorkCounters;
     datasetSnapshot?: DatasetSnapshot;
-    semanticSnapshots?: {
-        ontology?: OntologySemanticSnapshot | null;
-    };
 }): DatasetManifestBuild {
     const {
         projectRoot,
@@ -446,22 +443,13 @@ export function buildDatasetManifest(options: {
         sourceIndex = new SourceContentIndex(projectRoot),
         reuseImageIdentityFrom,
         counters,
-        datasetSnapshot = readDatasetSnapshot(datasetDir),
-        semanticSnapshots
+        datasetSnapshot = readDatasetSnapshot(datasetDir)
     } = options;
     const pairIndex = preparedPairIndex ?? buildCompatibleModulePairIndex(generators, views);
     const tuples = preparedTuples ?? matchTargets(targets, generators, views, {pairIndex}).tuples;
     const ontology = datasetOntologyDependency(projectRoot);
-    const ontologySemantics = semanticSnapshots
-        ? {
-            ontology: semanticSnapshots.ontology ?? null
-        }
-        : {
-            ontology: currentOntologySemantics(projectRoot)
-        };
-    const ontologyIndex = ontologySemantics.ontology
-        ? new OntologySemanticIndex(ontologySemantics.ontology)
-        : null;
+    const ontologySemantics = currentOntologySemantics(projectRoot);
+    const ontologyIndex = new OntologySemanticIndex(ontologySemantics);
     const modelSourceIndex = new ModelSourceIndex(projectRoot);
     const nodes = new Map<string, DependencyNode>();
     const rows = readDatasetRows(datasetSnapshot);
@@ -500,7 +488,7 @@ export function buildDatasetManifest(options: {
         if (existing) return existing;
         const id = nodeId('ontology', name);
         ontologyNodeByName.set(name, id);
-        const semantic = ontologySemantics.ontology?.entities[ontologyIri(rawLabel)];
+        const semantic = ontologySemantics.entities[ontologyIri(rawLabel)];
         addNode(nodes, {
             id,
             kind: 'ontology-entity',
@@ -516,7 +504,7 @@ export function buildDatasetManifest(options: {
         const entityId = ontologyNode(rawLabel);
         const id = nodeId('ontology-definition', name);
         ontologyDefinitionNodeByName.set(name, id);
-        const semantic = ontologySemantics.ontology?.entities[ontologyIri(rawLabel)];
+        const semantic = ontologySemantics.entities[ontologyIri(rawLabel)];
         addNode(nodes, {
             id,
             kind: 'ontology-entity',
@@ -526,56 +514,10 @@ export function buildDatasetManifest(options: {
         return id;
     };
     const ontologyDependencies = (labels: readonly string[], includeDefinitions = false): string[] => {
-        if (!ontologyIndex || !ontologySemantics.ontology) {
-            const dependencies: string[] = [];
-            const visited = new Set<string>();
-            const queue = [...labels];
-            let cursor = 0;
-            while (cursor < queue.length) {
-                const label = queue[cursor++];
-                if (visited.has(label)) continue;
-                visited.add(label);
-                const entityId = ontologyNode(label);
-                dependencies.push(entityId);
-                try {
-                    const descriptor = ontologyIri(label) as CompetencyDescriptor;
-                    const relations = [
-                        ['partOf', partOf(descriptor) ?? []],
-                        ['specializes', specializes(descriptor) ?? []]
-                    ] as const;
-                    for (const [relation, parents] of relations) {
-                        for (const parent of parents) {
-                            const parentId = ontologyNode(parent);
-                            const relationId = nodeId(
-                                'ontology-relation',
-                                `${relation}:${ontologyName(label)}->${ontologyName(parent)}`
-                            );
-                            addNode(nodes, {
-                                id: relationId,
-                                kind: 'ontology-relation',
-                                input_hash: digestIdentity({
-                                    ontology,
-                                    relation,
-                                    source: label,
-                                    target: parent
-                                }),
-                                dependencies: [entityId, parentId]
-                            });
-                            dependencies.push(relationId);
-                            if (!visited.has(parent)) queue.push(parent);
-                        }
-                    }
-                } catch {
-                    // Authored unknown labels remain explicit entity dependencies.
-                }
-            }
-            if (includeDefinitions) dependencies.push(...labels.map(ontologyDefinitionNode));
-            return radixSortUtf8([...new Set(dependencies)]);
-        }
         const closure = ontologyIndex.closure(labels);
         const dependencies = closure.entities.map(ontologyNode);
         for (const key of closure.relations) {
-            const relation = ontologySemantics.ontology.relations[key];
+            const relation = ontologySemantics.relations[key];
             if (!relation) continue;
             const sourceId = ontologyNode(relation.source);
             const targetId = ontologyNode(relation.target);
@@ -1001,8 +943,8 @@ export function buildDatasetManifest(options: {
         }),
         source_stats: sourceIndex.stats(),
         ontology_semantics: {
-            ontology_entities: Object.keys(ontologySemantics.ontology?.entities ?? {}).length,
-            ontology_relations: Object.keys(ontologySemantics.ontology?.relations ?? {}).length,
+            ontology_entities: Object.keys(ontologySemantics.entities).length,
+            ontology_relations: Object.keys(ontologySemantics.relations).length,
             dependency: datasetOntologyDependency(projectRoot),
             provenance_hash: datasetOntologyProvenanceHash(projectRoot)
         }

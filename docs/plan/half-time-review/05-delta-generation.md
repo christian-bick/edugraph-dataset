@@ -302,6 +302,14 @@ matching policy (721–730) and the shard hash (916–926).
 - The same snapshot is the safety net for the closure change in D1.
 - **Kind:** non-intrusive. **Effort:** S for the snapshot, M for the split.
 
+**Ranked item #6 implemented on `feat/review-fixes`.** The manifest fixture pins its complete
+[dependency graph](../../../src/lib/fixtures/dataset-manifest.graph.json) as canonical JSON.
+It captures all 39 nodes across 19 kinds, 95 direct edges, input and output identities, and
+the matching index. The baseline was captured before removing `semanticSnapshots`. The same
+golden passes on Windows and Linux with the installed ontology as the sole snapshot source.
+Removing the coverage record's asset-index edge in a temporary copy triggered a snapshot
+mismatch.
+
 ## Looked at and found sound
 
 - **The two observation fast paths.** `git-observation.ts` is already the one primitive behind
