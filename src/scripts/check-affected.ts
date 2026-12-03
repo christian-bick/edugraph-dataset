@@ -1,9 +1,9 @@
 import {execFileSync, spawnSync} from 'node:child_process';
-import {existsSync, readFileSync} from 'node:fs';
+import {existsSync, globSync, readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
-import {generatorOutputContractChanged, planDevelopmentValidation,
+import {generatorOutputContractChanged, planDevelopmentValidation, testPathReferences,
     type DevelopmentCheck} from '../lib/development-plan.ts';
 import {listSpecModules, listUnionSpecs} from '../lib/spec-catalog.ts';
 
@@ -103,8 +103,9 @@ function runCheck(check: DevelopmentCheck, sourceFiles: string[], generatorCover
             }
             // A test path in `related` inputs selects that test itself, alongside source dependents.
             const relatedInputs = [...new Set([...existingSources, ...testFiles])];
+            // A gate checks snapshots and never writes them, so a deleted golden fails here.
             return (!allTests && relatedInputs.length === 0) || runNode('node_modules/vitest/vitest.mjs', [
-                ...(allTests ? ['run'] : ['related', '--run']), '--pool=threads',
+                ...(allTests ? ['run'] : ['related', '--run']), '--pool=threads', '--update=none',
                 ...(generatorCoverageFiles.length > 0
                     ? ['--coverage', '--coverage.reporter=json-summary']
                     : []),
@@ -141,7 +142,10 @@ async function main(): Promise<void> {
         listSpecModules(resolve(PROJECT_ROOT, 'src', 'spec')),
         await listUnionSpecs(),
         files.filter(file => !existsSync(resolve(PROJECT_ROOT, file))),
-        changedGeneratorOutputTypes(files)
+        changedGeneratorOutputTypes(files),
+        testPathReferences(globSync('src/**/*.test.{ts,tsx}', {cwd: PROJECT_ROOT}).map(file => ({
+            file, source: readFileSync(resolve(PROJECT_ROOT, file), 'utf8')
+        })))
     );
     console.log(JSON.stringify(plan, null, 2));
     if (args.flag('plan-only') || plan.changed_files.length === 0) return;

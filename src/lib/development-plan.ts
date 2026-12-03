@@ -1,3 +1,4 @@
+import {posix} from 'node:path';
 import {radixSortUtf8} from './content-identity.ts';
 import {parseGeneratorProblemType} from './type-parser.ts';
 
@@ -24,7 +25,7 @@ export type DevelopmentCheck = typeof DEVELOPMENT_CHECKS[number];
 export interface DevelopmentValidationPlan {
     changed_files: string[];
     checks: DevelopmentCheck[];
-    /** Process-spawning tests whose dependencies are absent from Vitest's static graph. */
+    /** Tests that use a changed file by path (spawned scripts, fixtures), absent from Vitest's static graph. */
     test_files: string[];
     specs: string[];
     reasons: Record<string, string[]>;
@@ -41,9 +42,39 @@ const SPEC_PATTERN = /^src\/spec\/([^/]+)(?:\/|\.ts$)/;
 const DOC_PATTERN = /^(?:README\.md|DOCS\.md|AGENTS\.md|docs\/.*\.md|\.agents\/skills\/.*\.md)$/i;
 const IMPLEMENTATION_SOURCE_PATTERN = /^src\/(?:generators\/|visuals\/(?:views|components|helpers)\/).*\.tsx?$/;
 const MATCHING_FOUNDATION_PATTERN = /^src\/(?:types\/|lib\/(?:generation|matching|spec-|source-symbol-index|implementation-contracts|implementation-audit|module-inventory|standards-validation|label-contracts|external-semantics|type-parser|ontology|utils|module-resolver|model-catalog))/;
+const TEST_FILE_PATTERN = /\.(?:it\.)?test\.(?:ts|tsx)$/;
+// A quoted file path, either from the repository root (`src/...`) or relative to the test (`./`, `../`).
+const QUOTED_PATH = /(['"`])((?:\.{1,2}\/|src\/)[^'"`\s$\\]*\.[A-Za-z0-9]+)\1/g;
+// Module specifiers are already edges in Vitest's graph, or are erased type-only imports.
+const MODULE_SPECIFIER_CONTEXT = /(?:\bfrom|\bimport|\bimport\s*\(|\brequire\s*\(|\.(?:mock|doMock|unmock|doUnmock|importActual|importMock)\s*\()\s*$/;
 
 function normalizedFile(path: string): string {
     return path.replaceAll('\\', '/').replace(/^\.\//, '');
+}
+
+/**
+ * Maps repository files to the tests that name them by path. Such tests use a file without
+ * importing it (spawning a script, reading a fixture or snapshot), so Vitest's related-test
+ * graph cannot select them. References to other tests and paths outside the repository are ignored.
+ */
+export function testPathReferences(tests: Iterable<{file: string; source: string}>): Map<string, string[]> {
+    const references = new Map<string, Set<string>>();
+    for (const {file, source} of tests) {
+        const testFile = normalizedFile(file);
+        for (const {0: quoted, 2: literal, index} of source.matchAll(QUOTED_PATH)) {
+            if (MODULE_SPECIFIER_CONTEXT.test(source.slice(Math.max(0, index - 40), index))) continue;
+            if (!quoted || !literal) continue;
+            const target = literal.startsWith('src/')
+                ? posix.normalize(literal)
+                : posix.join(posix.dirname(testFile), literal);
+            if (target.startsWith('../') || TEST_FILE_PATTERN.test(target)) continue;
+            const tests = references.get(target);
+            if (tests) tests.add(testFile);
+            else references.set(target, new Set([testFile]));
+        }
+    }
+    return new Map(radixSortUtf8([...references.keys()])
+        .map(target => [target, radixSortUtf8([...references.get(target)!])]));
 }
 
 /** Maps changed roots to the smallest safe set of repository validators. */
@@ -52,7 +83,8 @@ export function planDevelopmentValidation(
     availableSpecs: readonly string[],
     productionSpecs: readonly string[] = availableSpecs,
     missingFiles: readonly string[] = [],
-    changedGeneratorOutputTypes: readonly string[] = []
+    changedGeneratorOutputTypes: readonly string[] = [],
+    testReferences: ReadonlyMap<string, readonly string[]> = new Map()
 ): DevelopmentValidationPlan {
     const files = radixSortUtf8([...new Set(changedFiles.map(normalizedFile).filter(Boolean))]);
     const checks = new Set<DevelopmentCheck>();
@@ -77,9 +109,14 @@ export function planDevelopmentValidation(
         allSpecs = true;
         add('spec:*', file);
     };
+    const addTest = (testFile: string, file: string): void => {
+        testFiles.add(testFile);
+        addCheck('related-tests', file);
+        add(`test:${testFile}`, file);
+    };
 
     for (const file of files) {
-        const testSource = /\.(?:it\.)?test\.(?:ts|tsx)$/.test(file);
+        const testSource = TEST_FILE_PATTERN.test(file);
         const removed = missingFileSet.has(file);
         classificationSteps++;
         if (SOURCE_PATTERN.test(file)) {
@@ -143,11 +180,9 @@ export function planDevelopmentValidation(
         if (file === 'src/scripts/validate-standards-spec.ts') addAllSpecs(file);
         if (file === 'src/scripts/audit-label-dependencies.ts'
             || file === 'src/scripts/audit-label-dependencies-cli.ts') {
-            const testFile = 'src/lib/audit-label-dependencies-command.it.test.ts';
-            testFiles.add(testFile);
-            addCheck('related-tests', file);
-            add(`test:${testFile}`, file);
+            addTest('src/lib/audit-label-dependencies-command.it.test.ts', file);
         }
+        for (const testFile of testReferences.get(file) ?? []) addTest(testFile, file);
         // The lean configuration is shared by the affected CLI gates, but not tsc or Vitest.
         if (file === 'vite.node.config.js') {
             addCheck('generator-view-specs', file);
