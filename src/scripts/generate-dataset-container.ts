@@ -10,7 +10,7 @@ import {
     DATASET_MANIFEST_SCHEMA_VERSION,
     readDatasetManifest
 } from '../lib/dataset-manifest.ts';
-import {DEPENDENCY_PLANNER_EPOCH, DEPENDENCY_GRAPH_SCHEMA_VERSION} from '../lib/dependency-planner.ts';
+import {DEPENDENCY_PLANNER_EPOCH, DEPENDENCY_GRAPH_SCHEMA_VERSION, TYPE_FILE_IMAGE_COUNTER} from '../lib/dependency-planner.ts';
 import {assertDevelopmentGraphReusable, inspectDevelopmentInputObservation} from '../lib/development-observation.ts';
 import {CANONICAL_RENDERER_ID} from '../lib/render-environment.ts';
 
@@ -66,7 +66,8 @@ async function main(): Promise<void> {
                 );
                 console.log(`[Work counters] ${JSON.stringify({
                     'dataset.development_candidate_files': observation.candidate_files,
-                    'dataset.development_relevant_files_checked': observation.relevant_files_checked
+                    'dataset.development_relevant_files_checked': observation.relevant_files_checked,
+                    [TYPE_FILE_IMAGE_COUNTER]: 0
                 })}`);
                 return;
             }

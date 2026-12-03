@@ -4,14 +4,17 @@ import {planCompatibility} from './compatibility.ts';
 import {
     DEPENDENCY_NODE_KINDS,
     DEPENDENCY_PLANNER_EPOCH,
+    countImagesAffectedOnlyByTypeFiles,
     createDependencyGraphSnapshot,
     explainAffectedNode,
+    generationPlanDependencyHash,
     planDependencyDelta,
     type DependencyGraphSnapshot,
     type DependencyNode,
     type DependencyNodeKind,
     type DependencyMatchingIndex
 } from './dependency-planner.ts';
+import {matchTupleNodeId} from './matching.ts';
 
 function node(
     id: string,
@@ -144,6 +147,142 @@ describe('dependency delta planning', () => {
         };
 
         expect(work(400)).toBeLessThanOrEqual(work(200) * 2 + 10);
+    });
+});
+
+describe('type-file image attribution', () => {
+    const schema = 'source:src/types/schema.ts';
+    const implementation = 'source:src/generators/second/generator.ts';
+    const ontology = 'ontology:second-target';
+    const policy = 'matching-policy:test';
+    const viewCapability = 'view-capability:common';
+    const targets = ['first', 'second'];
+    const matchId = (name: string) => matchTupleNodeId('test', name, name, 'common');
+
+    function matchingIndex(inputHash: string, narrowSecond = false): DependencyMatchingIndex {
+        return {
+            target_ids_by_label: {},
+            targets_without_ontology_labels: targets,
+            matched_pair_keys_by_target: Object.fromEntries(targets.map(name => [name, [`${name}#common`]])),
+            generation_plans_by_target: Object.fromEntries(targets.map(name => {
+                const alternatives = narrowSecond && name === 'second' ? ['small'] : ['small', 'large'];
+                const result = planCompatibility({
+                    identity: {targetId: name, generatorId: name, viewId: 'common'},
+                    inputHash, targetLabels: [], generatorLabels: [], viewLabels: [],
+                    fields: [{owner: 'generator', field: 'size', alternatives: alternatives.map(id => ({id, labels: []}))}]
+                });
+                if (!result.supported) throw new Error('Fixture plan must be supported');
+                return [name, {[`${name}#common`]: result.plan}];
+            }))
+        };
+    }
+
+    function fixture(typeFile = 'problems.ts', narrowSecond = false) {
+        const typeSource = `source:src/types/${typeFile}`;
+        const previousIndex = matchingIndex('before');
+        const currentIndex = matchingIndex('after', narrowSecond);
+        const nodes = [
+            node(typeSource, 'source-file'), node(schema, 'source-file'), node(implementation, 'source-file'),
+            node(ontology, 'ontology-entity'), node(policy, 'matching-policy'),
+            node(viewCapability, 'view-capability', [typeSource]),
+            node('view:common', 'view-module', [viewCapability])
+        ];
+        const changedMatchHashes = new Map<string, string>();
+        for (const name of targets) {
+            const second = name === 'second';
+            const generator = `generator:${name}`;
+            const capability = `generator-capability:${name}`;
+            const modulePair = `module-pair:${name}#common`;
+            const target = `target-capability:${name}`;
+            const match = matchId(name);
+            const pair = `pair:${name}#common`;
+            const pairKey = `${name}#common`;
+            const previousPlan = previousIndex.generation_plans_by_target[name][pairKey];
+            const currentPlan = currentIndex.generation_plans_by_target[name][pairKey];
+            changedMatchHashes.set(match, generationPlanDependencyHash(currentPlan));
+            nodes.push(
+                node(capability, 'generator-capability', second ? [typeSource, schema] : [typeSource]),
+                node(generator, 'generator-module', second ? [capability, implementation] : [capability]),
+                node(modulePair, 'module-pair', [policy, capability, viewCapability]),
+                node(target, 'target-capability', second ? [ontology] : []),
+                {...node(match, 'match-tuple', [target, modulePair]), input_hash: generationPlanDependencyHash(previousPlan)},
+                node(pair, 'generation-pair', [generator, 'view:common', match]),
+                node(`image:${name}`, 'image', [pair, match])
+            );
+        }
+        // The source hashes of the capabilities feed the tuple hashes as well.
+        const changed = nodes.map(entry => {
+            const matchHash = changedMatchHashes.get(entry.id);
+            if (matchHash) return {...entry, input_hash: matchHash};
+            return entry.id === typeSource || entry.kind === 'generator-capability' || entry.kind === 'view-capability'
+                ? node(entry.id, entry.kind, entry.dependencies, `changed:${entry.id}`) : entry;
+        });
+        const previous = createDependencyGraphSnapshot(nodes, undefined, previousIndex);
+        const current = (entries = changed) => createDependencyGraphSnapshot(entries, undefined, currentIndex);
+        return {nodes, changed, previous, current};
+    }
+
+    function count(previous: DependencyGraphSnapshot | null, current: DependencyGraphSnapshot) {
+        return countImagesAffectedOnlyByTypeFiles(previous, current, planDependencyDelta(previous, current));
+    }
+
+    it.each(['compatibility.ts', 'module-spec.ts', 'view-spec.ts', 'problems.ts',
+        'generation-plan.ts', 'ml-engine.ts', 'generator-spec.ts'])(
+        'attributes shared capability and tuple hash changes to %s', file => {
+            const {previous, current} = fixture(file);
+            expect(count(previous, current())).toBe(2);
+        });
+
+    it('treats a match with a different admissible generation plan as an independent cause', () => {
+        const {previous, current} = fixture('problems.ts', true);
+        expect(count(previous, current())).toBe(1);
+    });
+
+    it.each(['previous', 'current'] as const)('does not infer unchanged matching semantics without the %s matching index', missing => {
+        const {nodes, changed, previous, current} = fixture();
+        const before = missing === 'previous' ? createDependencyGraphSnapshot(nodes) : previous;
+        const after = missing === 'current' ? createDependencyGraphSnapshot(changed) : current();
+        expect(count(before, after)).toBe(0);
+    });
+
+    it.each([
+        {root: schema, expected: 1},
+        {root: implementation, expected: 1},
+        {root: ontology, expected: 1},
+        {root: policy, expected: 0},
+        {root: 'pair:second#common', expected: 1},
+    ])('excludes images also reached by $root', ({root, expected}) => {
+        const {changed, previous, current} = fixture();
+        const edited = changed.map(entry => entry.id === root
+            ? node(entry.id, entry.kind, entry.dependencies, `changed:${root}`) : entry);
+        expect(count(previous, current(edited))).toBe(expected);
+    });
+
+    it('treats a removed source and its rewired capability as an independent cause', () => {
+        const {changed, previous, current} = fixture();
+        const edited = changed.filter(entry => entry.id !== schema).map(entry => ({
+            ...entry, dependencies: entry.dependencies.filter(dependency => dependency !== schema)
+        }));
+        expect(count(previous, current(edited))).toBe(1);
+    });
+
+    it('counts surviving affected images, excluding new, removed and unrelated image nodes', () => {
+        const {nodes, changed, previous, current} = fixture();
+        const unrelated = node('image:unrelated', 'image');
+        const before = createDependencyGraphSnapshot([...nodes, unrelated], undefined, previous.matching_index);
+        const after = current([
+            ...changed.filter(entry => entry.id !== 'image:second'), unrelated,
+            node('image:new', 'image', ['pair:first#common', matchId('first')])
+        ]);
+        expect(count(before, after)).toBe(1);
+    });
+
+    it('skips unchanged graphs and clean plans without a comparable baseline', () => {
+        const {nodes, previous, current} = fixture();
+        const stale = createDependencyGraphSnapshot(nodes, DEPENDENCY_PLANNER_EPOCH - 1);
+        expect(count(previous, previous)).toBe(0);
+        expect(count(null, current())).toBe(0);
+        expect(count(stale, current())).toBe(0);
     });
 });
 

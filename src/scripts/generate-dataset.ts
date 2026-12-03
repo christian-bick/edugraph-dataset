@@ -60,7 +60,8 @@ import {currentRendererEnvironment} from '../lib/render-environment.ts';
 import {assertGraphRebuildIsFullOnly} from '../lib/container-generation.ts';
 import {captureViewScreenshot} from '../lib/capture-view.ts';
 import {assertDevelopmentGraphReusable, inspectDevelopmentInputObservation} from '../lib/development-observation.ts';
-import {DEPENDENCY_PLANNER_EPOCH, DEPENDENCY_GRAPH_SCHEMA_VERSION} from '../lib/dependency-planner.ts';
+import {DEPENDENCY_PLANNER_EPOCH, DEPENDENCY_GRAPH_SCHEMA_VERSION, TYPE_FILE_IMAGE_COUNTER,
+    countImagesAffectedOnlyByTypeFiles} from '../lib/dependency-planner.ts';
 import {resolveGraphExecutionMode} from '../lib/graph-execution-mode.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -510,6 +511,7 @@ async function main() {
         counters.add('dataset.development_candidate_files', observation.candidate_files);
         counters.add('dataset.development_relevant_files_checked', observation.relevant_files_checked);
         if (affectedOnly && !targetModule && !targetView && !trainingOnly && observation.clean) {
+            counters.add(TYPE_FILE_IMAGE_COUNTER, 0);
             console.log(`Development delta: clean (${observation.reason}); catalog and graph rebuild skipped.`);
             console.log(`[Work counters] ${JSON.stringify(counters.snapshot())}`);
             return;
@@ -613,6 +615,8 @@ async function main() {
                 trustedPreviousManifest.dependency_graph.matching_index);
             incrementalSourcePairs = observedSourcePlan.pairKeys;
             incrementalGraphPairs = observedGraphPairs;
+            counters.add(TYPE_FILE_IMAGE_COUNTER, countImagesAffectedOnlyByTypeFiles(
+                trustedPreviousManifest.dependency_graph, observedSourcePlan.graph, observedSourcePlan.plan));
             console.log(
                 `Incremental source plan: reused persisted matching and loaded `
                 + `${generatorCatalog.length} generator(s), ${fullViewCatalog.length} view(s); `
@@ -715,6 +719,10 @@ async function main() {
             counters
         });
         const plan = assertDatasetGenerationScope(comparisonManifest, planningBuild, requestedScope);
+        if (!plan.clean) {
+            counters.add(TYPE_FILE_IMAGE_COUNTER, countImagesAffectedOnlyByTypeFiles(
+                comparisonManifest?.dependency_graph ?? null, planningBuild.dependency_graph, plan));
+        }
         console.log(
             `Dependency plan: ${plan.changed_roots.length} changed root(s), `
             + `${plan.affected_nodes.length} affected node(s), ${plan.reuse_nodes.length} reusable node(s).`
