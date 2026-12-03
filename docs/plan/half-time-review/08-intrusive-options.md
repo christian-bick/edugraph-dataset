@@ -153,8 +153,9 @@ and D7.
 
 **Evidence:** Checked. The findings are in [01](01-harness-structure.md) S7.
 
-- Add restriction labels to the ontology dependency edges in `matching.ts`. This changes the
-  capability hashes of the five specs that declare restrictions.
+- Add restriction labels to the ontology dependency edges in `matching.ts`. Five specs declare
+  restrictions; the capability hash changes only for those whose restriction labels are not
+  already read through another schema field, three in the current catalog.
 - Replace `localeCompare` in the lens policy hash with a code-unit comparison. Confirm whether
   the published `lens_policy_hash` changes; if it does, it changes with a release.
 
