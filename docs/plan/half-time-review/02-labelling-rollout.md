@@ -83,17 +83,24 @@ re-implementation of the pre-migration generator as its oracle.
 - **Decision needed:** whether retention proofs still protect something the owner cares about.
 - **Kind:** non-intrusive. **Effort:** M.
 
-## L3 · Inferred labels serve one generator
+## L3 · Inferred labels serve one generator, by a recent decision
 
-**Reported.** `inferredLabels` has exactly one production declarer, `arithmetic-patterns`. The
-machinery behind it is about 250 lines across three files, plus an ownership assertion on every
-draw and four resolution statuses in the audit. History chapter 008 calls it a narrow fallback
-and notes that profiles later replaced some of its early uses. Only 48 of 5,409 audited
-selections use it.
+**Corrected by the second verifier.** `inferredLabels` has exactly one production declarer,
+`arithmetic-patterns`. The first version of this review read that as a leftover and asked
+whether the mechanism could retire. The verifier found the opposite: the declaration was
+added on 2026-12-01 in commit `66b395da`, with a SPEC-12 justification in the spec (lines
+47–49). It is the newest use of the mechanism, not the last one.
 
-This is an open question, not a recommendation: if the last user can become an ordinary
-profile, the mechanism and the SPEC-12 rule could retire. If more users are expected, it
-should stay.
+- The core machinery is 191 lines in three pieces, and 16 non-test files reference it. The
+  ownership call on every draw is a no-op for every other generator.
+- Of the 5,409 audited selections, 48 belong to this generator, and 14 gain a label through
+  the rule: ten gain `ThreeOperands`, four gain `ThreeOperands` and `FourOperands`.
+- Converting the rule into an ordinary profile would make those labels requestable
+  capabilities and change the plan alternatives of the generator.
+
+The mechanism is not a retirement candidate. One question remains for the owner: should those
+operand-count labels be requestable on pattern tasks? If so, a profile is the right form, and
+the mechanism would then be without a user.
 
 ## L4 · Twenty-one version constants and no map
 
@@ -108,16 +115,25 @@ Generation is bound to the label policy through one manually edited string,
   guard in [05](05-delta-generation.md) D2 makes the table a fallback, not the only defence.
 - **Kind:** non-intrusive. **Effort:** S.
 
-## L5 · A hand-maintained source list feeds the audit's policy hash
+## L5 · A hand-maintained source list feeds a hash that nothing reads
 
-**Reported.** `label-dependency-inspection.ts` (32–44) hard-codes 30 source paths and hashes
-them into the audit's `policyHash`. The list omits modules the audit imports, such as
-`compatibility.ts`, `matching.ts` and `model-catalog.ts`. It is a fourth, partial
-change-impact mechanism beside the dependency graph, the `check:affected` path patterns and
-Vitest's module graph.
+**Corrected by the second verifier.** `label-dependency-inspection.ts` (32–44) hard-codes 30
+source paths and hashes them (45–46) into the audit's `policy_hash`. The list is a curated
+set, not a closure: it omits 28 of the 47 files in the audit's runtime import closure, and it
+includes 8 files the audit never imports.
 
-- **Proposal:** compute the closure with the existing `ModelSourceIndex`, or drop the source
-  part of the hash.
+Nothing reads the hash. `label-dependency-audit.ts` writes it into the audit report (193, and
+205 for the Markdown form) under `temp/`. No gate, cache or manifest consumes it. The first
+version of this review called the list a fourth change-impact mechanism; it has no impact to
+track.
+
+The real exposure is a different one. `inspectLabelDependencies` also runs in
+`merge-dataset.ts` (128) and `validate-dataset.ts` (459), and it digests each listed file with
+a bare `readFileSync`. Renaming or deleting any of the 30 files makes the audit, the merge and
+the validation throw.
+
+- **Proposal:** drop the source part of the hash. Keep the evaluator policy hash and the
+  ontology. Check first whether a test asserts on the value.
 - **Kind:** non-intrusive. **Effort:** S.
 
 ## L6 · Content-facing helpers and content-named tests in `src/lib`

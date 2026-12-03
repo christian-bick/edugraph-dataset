@@ -13,11 +13,13 @@ reason to rewire it. It did find a small number of specific, high-value gaps:
 1. **`--affected` reports "clean" after a harness change.** The clean-exit check looks only at
    authored inputs, so the documented duty to remember `--rebuild-graph` has no mechanical
    backstop, although one would cost about 26 ms. See [05](05-delta-generation.md), D2.
-2. **A change to a pure type file re-renders every image.** In the generation of 2026-12-02 a
-   doc-comment edit under `src/types/` re-rendered 4,884 images where 44 were needed. The
-   historical average is modest: twelve of the last 45 delta generations had such a root, but
-   eleven of them had other wide roots too, so the avoidable share over those runs is 17%.
-   See [05](05-delta-generation.md), D1.
+2. **An edit to a type file re-renders every image, and most rendering so far went there.**
+   Of the 183 stored delta generations, 79 had a type file under `src/types/` among their
+   changed roots, 75 of them `problems.ts`. All 79 re-rendered the whole dataset: 190,252
+   images, 87% of all image rendering the store records. The other changes in those runs
+   explain 29,085 of them. The fix needs two steps, not one: the matcher reads `problems.ts`
+   as data, so its union membership must get an identity of its own before the file can leave
+   the source closures. See [05](05-delta-generation.md), D1.
 3. **The fast test loop can drop from about two minutes to about one.** Running without
    per-file isolation alone gave 61–62 s against 127 s. Eight files failed across three such
    runs, so the change needs an isolated project for mocks and a per-file seed reset first. In
@@ -48,6 +50,21 @@ Its corrections are applied in the sections and marked there. Most of them reduc
 gain, and several replace a proposal with a smaller one. Sections say "confirmed by the
 verifier" or "partly confirmed" where this pass covered a finding.
 
+A second pass examined the two assumptions behind the larger proposals and the four findings
+the first pass had skipped. Its results changed the review in four places:
+
+- It refuted the assumption that every type file can leave the source closures. `problems.ts`
+  cannot, until its membership data has an identity ([05](05-delta-generation.md) D1).
+- It found that no test pins the complete dependency graph ([05](05-delta-generation.md) D9).
+- It corrected the framing of three findings: the per-entry hashes
+  ([05](05-delta-generation.md) D7), inferred labels and the audit's source list
+  ([02](02-labelling-rollout.md) L3 and L5).
+- The review lead then replayed all 183 stored plans. This raised the measured cost of
+  type-file edits from a modest share to most of the image rendering on record.
+
+In the same pass, measurements replaced the estimates for CI, `npm run check` and the test
+loop, and the external-tool claims were checked against upstream documentation.
+
 Treat the remaining "Reported" items as well-founded leads. Re-check the cited lines before
 acting on one.
 
@@ -70,8 +87,9 @@ fingerprints, graph or manifest schema, store layout, CLI flags, rule IDs or cac
 | 10 | Replace the import of one generator's identity rule into the harness with a registry | non-intrusive | S–M | Confirmed | [01](01-harness-structure.md) S1 |
 | 11 | Wire `report:splits` into the release job; fix the rule-ID mislabel; derive the `check:affected` mapping from import closures | non-intrusive | S–M | Confirmed; the mislabel needs a rule decision | [04](04-gates-and-cli.md) G7–G9 |
 | 12 | Count render work, then one persistent page pool for rendering | non-intrusive if pixels stay identical | S, then M | Confirmed; saving not measured | [05](05-delta-generation.md) D4 |
-| 13 | Count type-only invalidations, then exclude runtime-inert files from the render closure | counter non-intrusive; exclusion **intrusive** (one full re-render and rematch) | S, then M | Confirmed | [08](08-intrusive-options.md) I1 |
-| 14 | Consolidate the manifest at the next schema bump | **intrusive** (schema) | M | Confirmed for size; Reported for the second freshness check | [08](08-intrusive-options.md) I2 |
+| 13 | Count type-file invalidations; give problem-type membership an identity; then exclude runtime-inert files from the closures | counter non-intrusive; the rest **intrusive** (one full re-render and rematch) | S, then M and M | Measured; the fix was corrected by the verifiers | [08](08-intrusive-options.md) I1 |
+| 14 | Consolidate the manifest at the next schema bump | **intrusive** (schema) | M | Confirmed for size; partly confirmed for the entry hashes | [08](08-intrusive-options.md) I2 |
+| 15 | Pin the complete dependency graph of the manifest fixture in a golden snapshot | non-intrusive | S | Confirmed | [05](05-delta-generation.md) D9 |
 
 ## Strengths to preserve
 
@@ -111,9 +129,11 @@ fingerprints, graph or manifest schema, store layout, CLI flags, rule IDs or cac
 
 ## Suggested order
 
-1. **Safety and speed, a day or two:** rows 1 to 4. They are small, independent and make every
-   later change cheaper to verify.
-2. **Rollout cleanup:** rows 5 to 8 and 10, as one pass per area with `report:churn` after each.
-3. **Agent ergonomics:** rows 9 and 11.
-4. **One planned rebuild:** rows 13 and 14 together, so the dataset pays for a single
-   authoritative reconstruction.
+1. **Safety and speed, a day or two:** rows 1 to 4, the counter from row 13 and the snapshot
+   from row 15. They are small, independent and make every later change cheaper to verify.
+2. **One planned rebuild:** rows 13 and 14 together, so the dataset pays for a single
+   authoritative reconstruction. Row 13 was ranked before all stored plans were replayed; by
+   measured payoff it belongs near the top. As long as content work keeps adding modules,
+   every new payload type costs a full render, so this step comes before the cleanup.
+3. **Rollout cleanup:** rows 5 to 8 and 10, as one pass per area with `report:churn` after each.
+4. **Agent ergonomics:** rows 9 and 11.

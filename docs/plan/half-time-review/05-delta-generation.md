@@ -19,14 +19,24 @@ The design holds up. Parsing is not a bottleneck, the planner's work is linear i
 edges, and the unit of invalidation (the generator/view pair and its shard) is the right one.
 The gaps are at the edges of the graph: what counts as an input, and what gets written.
 
-## D1 · A change to a pure type file re-renders everything
+## D1 · An edit to a type file re-renders everything
 
-**Checked in the code; the live-data analysis is confirmed by the verifier.** The
-import-closure walker in `src/lib/model-source-index.ts` (lines 39–63) collects the module
-specifier of every import and export declaration. It never tests whether the import is
-type-only; `isTypeOnly` does not occur anywhere in `src/lib`. Pure type files therefore become
-source nodes of almost every module. Seven files under `src/types/` without a single runtime
-statement carry 4,832 of the 24,030 file-to-node edges in the live graph:
+**The mechanism is Checked. The history is Measured on every stored plan. Two verifiers
+examined the fix and refuted its first form for `problems.ts`.**
+
+Two mechanisms carry a type file into every pair:
+
+- **Source nodes.** The import-closure walker in `src/lib/model-source-index.ts` (lines 38–63)
+  collects the module specifier of every import and export declaration. It never tests whether
+  the import is type-only; `isTypeOnly` does not occur anywhere in `src/lib`. Type files
+  therefore become source nodes of almost every module.
+- **Capability hashes.** The capability hash of a generator or view includes the bytes of
+  everything its `spec.ts` imports (`model-catalog.ts` 81; `matching.ts` 558 and 570). The
+  match hash includes both capability hashes (`matching.ts` 589). An edit to a type file
+  therefore changes capability nodes, then match nodes, then pairs, then images.
+
+Seven files under `src/types/` without a single runtime statement carry 4,832 of the 24,030
+file-to-node edges in the live graph:
 
 | File | Graph nodes that depend on it |
 | --- | --- |
@@ -36,36 +46,85 @@ statement carry 4,832 of the 24,030 file-to-node edges in the live graph:
 | `generation-plan.ts`, `ml-engine.ts` | 531 each |
 | `generator-spec.ts` | 374 |
 
-None of them can change a pixel. `schema.ts` has the same reach but contains runtime code, so
-it remains a legitimate input.
+None of the seven contains code that runs, so none can change a pixel. `schema.ts` has the
+same reach but contains runtime code, so it remains a legitimate input.
 
-The reviewer replayed the stored execution plans:
+### What the stored plans show
 
-- In the generation of 2026-12-02, an edit of five inserted and four deleted lines inside a
-  doc comment in `ml-engine.ts` marked 4,884 of 4,884 images as affected. Without that root,
-  the same plan affects 44 images in 8 pairs.
-- Of the last 45 delta generations, 12 had a pure type file among their changed roots, and all
-  12 re-rendered every image. In 11 of them other wide roots were present as well. Without the
-  type roots, the twelve runs would have rendered 33,348 images instead of 39,990: 17% fewer.
+**Measured.** The store holds 183 delta generations. Together they re-rendered 217,837 images.
 
-The clean example shows the upper bound and the history shows a modest average. The share
-should grow once wide rollout changes become rarer and small edits dominate. `problems.ts`
-alone changed in 22 commits since the baseline.
+| | Runs | Images re-rendered |
+| --- | --- | --- |
+| All delta generations | 183 | 217,837 |
+| A type file among the changed roots | 79 | 190,252 (87% of all) |
+| … of which `problems.ts` | 75 | 176,944 |
+| … explained by the other changes in those 79 runs | | 29,085 |
 
-The same closure feeds the matching source hash (`matching.ts` 556–558 and 568–570), so type
-files reachable from `spec.ts` also force a complete rematch. No document describes this as
-intended, and the code has a precedent for the alternative: `coverage-identity.ts` (104–109)
-hashes the extracted view-to-problem-type projection, not the bytes of `problems.ts`.
+- Every one of the 79 runs re-rendered the whole dataset. In 66 of them the other changes
+  explain less than a tenth of the images. In 8 they explain at least nine tenths.
+- Type-file edits alone therefore account for about 161,000 re-rendered images: 74% of all
+  image rendering the store records.
+- The typical trigger is a new module. On 2026-10-22 and 2026-10-23, 28 runs each re-rendered
+  all 2,300 to 2,800 images while the catalog grew from 139 to 172 generators. The commits of
+  those days are module implementations, and each of them also edits `problems.ts`. The file
+  changed in 284 commits, 22 of them since the baseline.
+- Since the baseline the picture is more mixed: 7 such runs re-rendered 26,012 images, and the
+  other changes explain 14,060 of them. Three of the seven would have been full runs anyway.
+- The cleanest case is the generation of 2026-12-02. An edit of five inserted and four deleted
+  lines inside a doc comment in `ml-engine.ts` re-rendered 4,884 of 4,884 images. The other
+  changes in that run explain 30.
 
-- **Step 1, non-intrusive:** add a work counter for images that are affected only through
-  type-only roots. It measures the saving on real runs before anything else changes.
-- **Step 2:** classify a file as runtime-inert by a conservative syntactic rule and drop inert
-  files and type-only edges from the closure. Details and the contract impact are in
-  [08](08-intrusive-options.md) I1.
-- **Gain:** from 4,884 images to 44 in the clean case; 17% of rendered images over the twelve
-  historical runs.
-- **Kind:** step 2 is intrusive once. The closure change alters pair inputs, so adopting it
-  costs one full render with identical pixels and one full rematch.
+The replay removes three kinds of changed roots from each plan and follows the remaining ones
+through the stored graph: the type files themselves, capability nodes whose only changed
+dependencies are type files, and match nodes whose target and module pair did not change. A
+control supports the attribution: at least half of all generator capabilities changed in 69 of
+the 75 runs with `problems.ts`, and in 4 of the 108 runs without it.
+
+The 161,000 images are an upper bound on what a fix saves. An edit that adds a type to a union
+legitimately changes the matching of every view that accepts that union.
+
+### Why the first proposal was wrong for `problems.ts`
+
+**Established by two verifiers.** The first version of this review proposed to classify the
+seven files as runtime-inert and drop them from the closures. For six of them that is sound: no
+harness code reads their source text. `problems.ts` is different. It is data:
+
+- `src/lib/type-parser.ts` (23–78 and 172–186) reads the file as source text at run time. The
+  `ViewTypeMap` and the membership of each alias and union decide which generator–view pairs
+  exist.
+- Only the type names are hashed (`matching.ts` 559 and 571; `coverage-identity.ts` 108–116).
+  Membership has no node of its own.
+- The bytes of `problems.ts` in the closures are therefore the only carrier of that data. They
+  make the file a graph input, which is the only reason the development observation watches
+  it. They sit in the matching closures of 60 generator specs and 7 view specs, which sends
+  an edit back to the full planner (`generate-dataset.ts` 599–611). And they sit in the
+  coverage closure (`coverage-identity.ts` 85 and 98–101).
+
+After the first proposal, widening a union (for example `AlgebraicStatementProblem` at
+`problems.ts` 5014), narrowing one, or re-pointing a `ViewTypeMap` entry would be reported as
+"clean" by `--affected`. The result would be a stale matching index, missing or surplus
+samples, and stale coverage. History chapter 001 ranks exactly this, a false cache hit, above
+an avoidable miss.
+
+### Proposal
+
+- **Step 1, non-intrusive:** add a work counter for images that are affected only through type
+  files. It confirms the figures above on future runs.
+- **Step 2:** give problem-type membership an identity of its own: the accepted problem types
+  in the view capability hash, and the parsed projection of `problems.ts` as an observed input
+  and in the coverage digest.
+- **Step 3:** only then classify files as runtime-inert by a conservative syntactic rule and
+  drop them and type-only edges from the closures that feed rendering and matching.
+- Details, the safety argument and the contract impact are in [08](08-intrusive-options.md)
+  I1.
+- **Gain:** up to 74% of the image rendering the store records. In the clean case, 30 images
+  instead of 4,884.
+- **Kind:** steps 2 and 3 are intrusive once. Capability hashes and pair inputs change, so
+  adopting them costs one full render with identical pixels and one full rematch.
+
+Not examined: a capability change re-renders every image of its pairs even when the recomputed
+match plan is identical, because match nodes hash their inputs and not their result. How much
+of the saving survives a legitimate membership change depends on this.
 
 ## D2 · `--affected` says "clean" after a harness change
 
@@ -101,13 +160,13 @@ A guard would be cheap and would leave identity untouched:
 
 ## D3 · Every publication writes a full 51 MB manifest, a third of it unread or blank
 
-**Checked in part; confirmed by the verifier.** A generation file is written for every
+**Checked in part; confirmed by both verifier passes.** A generation file is written for every
 publication, including those that change no image.
 
 - `last_execution` occupies 8.4 MB. Its only readers are its own type and writer and one log
   line in `generate-dataset.ts` (795) that prints a count from the manifest it has just built.
   (Checked.) It stores the same node set three times, as `affected_nodes`, `rebuild_nodes` and
-  `schedule`.
+  `schedule`, and `causes` and `reuse_nodes` list node IDs once more.
 - The file is pretty-printed; indentation accounts for 23% of its bytes.
 
 `DOCS.md` requires a complete immutable manifest per publication. It says nothing about
@@ -176,15 +235,26 @@ existing rows, then publication against the rendered candidate).
   larger value is one resolver table and counters that match the documentation.
 - **Kind:** non-intrusive. **Effort:** S.
 
-## D7 · A second freshness mechanism sits beside the graph
+## D7 · The VQA freshness gate compares the same inputs twice
 
-**Reported; not examined by the verifier.** Each pair entry stores `input_hash` and
-`content_hash`. `datasetFreshnessIssues` compares them before the graph delta is computed,
-although the same inputs are already nodes of the graph. History chapter 001 warns against
-exactly this: a second invalidation mechanism weakens the single account of causality.
+**Partly confirmed by the second verifier, which corrected the framing.** Each pair entry
+stores `input_hash` and `content_hash`. `datasetFreshnessIssues` (`dataset-manifest.ts`
+1136–1196) compares them, and then compares the graph. Its only caller is the VQA freshness
+gate in `validate-dataset.ts` (443), which `DOCS.md` documents. Generation never consults it.
 
-- **Proposal:** remove the entry-level comparison at the next manifest schema bump
-  ([08](08-intrusive-options.md) I2).
+The first version of this review called this a second invalidation mechanism. It is not: it
+does not decide what is rebuilt. It is a second comparison of inputs that are already graph
+nodes, and the two halves are not equivalent. The entry half catches two cases that the graph
+half misses: an orphan entry that is still in the manifest, and a pair whose rows have all
+disappeared.
+
+- **Proposal now:** make the graph half report removed pair nodes and pairs that lost all
+  their rows.
+- **Proposal at the next schema bump:** drop the entry-level `input_hash` and `content_hash`
+  and keep the header checks and a row-presence check ([08](08-intrusive-options.md) I2). The
+  manifest schema constant is 9. Assertions at eight places in `dataset-manifest.test.ts`
+  read the entry hashes and move with the change.
+- **Kind:** the first part is non-intrusive; the second touches the manifest schema.
 
 ## D8 · Plan re-validation per draw: real, and not worth optimising
 
@@ -192,19 +262,25 @@ exactly this: a second invalidation mechanism weakens the single account of caus
 plus three to four times per duplicate candidate. The verifier estimates about 0.3 ms per
 attempt: a few seconds against full runs that the store records at 820–960 s. Leave it.
 
-## D9 · `buildDatasetManifest` is one 590-line function
+## D9 · `buildDatasetManifest` is one 589-line function, and no test pins its graph
 
-**Partly confirmed by the verifier.** Lines 405–993 of `dataset-manifest.ts` build ontology
-nodes, capability nodes, pair and match nodes, entries, image and VQA keys, shards, asset and
-coverage nodes, and the observation. The seams between these node families are real.
+**Partly confirmed by both verifier passes.** Lines 405–993 of `dataset-manifest.ts` build
+ontology nodes, capability nodes, pair and match nodes, entries, image and VQA keys, shards,
+asset and coverage nodes, and the observation. The seams between these node families are real.
 
-The `semanticSnapshots` fallback inside it (lines 518–563, 46 lines) is dead: no caller passes
-the option.
+The `semanticSnapshots` fallback inside it is dead: no caller passes the option. It consists of
+lines 518–563, the option itself at 420–422 and 439, and the branch at 444–450.
 
-- **Proposal:** delete the dead fallback now. Later, one builder per node family behind the
-  same entry point, as a pure refactor. Check first that a test pins the complete graph for a
-  fixture, since the verifier did not find out whether one exists.
-- **Kind:** non-intrusive. **Effort:** M.
+No test pins the complete graph. The fixture in `dataset-manifest.test.ts` (845–948) already
+produces every node kind, but the assertions are selective. Among the edges that nothing
+asserts are the dependencies of coverage records (945–950), the edge from a module pair to the
+matching policy (721–730) and the shard hash (916–926).
+
+- **Proposal:** delete the dead fallback now. Before any split, add a golden snapshot of the
+  fixture's complete graph: node IDs, kinds, hashes and dependencies. Then extract one builder
+  per node family behind the same entry point, as a pure refactor against that snapshot.
+- The same snapshot is the safety net for the closure change in D1.
+- **Kind:** non-intrusive. **Effort:** S for the snapshot, M for the split.
 
 ## Looked at and found sound
 
