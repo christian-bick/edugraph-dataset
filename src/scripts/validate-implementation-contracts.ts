@@ -9,7 +9,7 @@ const projectRoot = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
 async function main(): Promise<void> {
     const args = parseCliArgs(process.argv.slice(2), {
-        command: 'npx vite-node src/scripts/validate-implementation-contracts.ts', values: ['files']
+        command: 'npx vite-node -c vite.node.config.js src/scripts/validate-implementation-contracts.ts', values: ['files']
     });
     const files = getCliOption(args, 'files');
     const changed = files?.split(',').filter(Boolean) ?? [];

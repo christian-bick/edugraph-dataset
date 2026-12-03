@@ -25,23 +25,25 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
 
+type SpecValidationOutput = Pick<Console, 'log' | 'warn' | 'error'>;
+
 function checkSourceContracts(kind: string, item: string, specPath: string,
-    sourceIndex: SourceSymbolIndex): boolean {
+    sourceIndex: SourceSymbolIndex, output: SpecValidationOutput): boolean {
     const issues = inspectSpecSource(fs.readFileSync(specPath, 'utf8'), specPath, sourceIndex);
     for (const issue of issues) {
         const message = `${issue.rule} at ${specPath}:${issue.line}:${issue.column} `
             + `(${issue.field}): ${issue.message}`;
-        if (issue.severity === 'review') console.warn(`⚠️ [${kind}:${item}] ${message}`);
-        else console.error(`❌ [${kind}:${item}] ${message}`);
+        if (issue.severity === 'review') output.warn(`⚠️ [${kind}:${item}] ${message}`);
+        else output.error(`❌ [${kind}:${item}] ${message}`);
     }
     return issues.some(issue => issue.severity !== 'review');
 }
 
 export async function validateSpecs(options: {generatorsDir?: string; viewsDir?: string;
-    validateInventory?: boolean} = {}): Promise<boolean> {
+    validateInventory?: boolean} = {}, output: SpecValidationOutput = console): Promise<boolean> {
     let hasError = false;
 
-    console.log('=== Starting Spec Validation ===');
+    output.log('=== Starting Spec Validation ===');
 
     const generatorsDir = options.generatorsDir ?? path.resolve(PROJECT_ROOT, 'src/generators');
     const viewsDir = options.viewsDir ?? path.resolve(PROJECT_ROOT, 'src/visuals/views');
@@ -53,7 +55,7 @@ export async function validateSpecs(options: {generatorsDir?: string; viewsDir?:
     const inventoryIssues = validateInventory
         ? inspectModuleInventory({generators: generatorModules, views: viewModules,
             viewTypes: getViewToProblemTypeMap(), generatorRoot: generatorsDir}) : [];
-    for (const issue of inventoryIssues) console.error(`❌ [${issue.role}:${issue.module_id}] ${issue.rule} ${issue.file}: ${issue.message}`);
+    for (const issue of inventoryIssues) output.error(`❌ [${issue.role}:${issue.module_id}] ${issue.rule} ${issue.file}: ${issue.message}`);
     hasError ||= inventoryIssues.length > 0;
 
     const generators: GeneratorModelDescriptor[] = [];
@@ -61,20 +63,20 @@ export async function validateSpecs(options: {generatorsDir?: string; viewsDir?:
     const sourceIndex = new SourceSymbolIndex();
 
     // 1. Validate Generators & Collect Schemas/Problem Types
-    console.log('\n--- Auditing Generators ---');
+    output.log('\n--- Auditing Generators ---');
     for (const gMod of generatorModules) {
         const item = gMod.id;
         const specPath = path.join(gMod.absolutePath, 'spec.ts');
         if (fs.existsSync(specPath)) {
             try {
-                if (checkSourceContracts('generator', item, specPath, sourceIndex)) {
+                if (checkSourceContracts('generator', item, specPath, sourceIndex, output)) {
                     hasError = true;
                 }
                 const fileUrl = pathToFileURL(specPath).href;
                 const specModule = await import(fileUrl);
                 const spec = specModule.spec;
                 if (!spec) {
-                    console.error(`❌ [generator:${item}] Missing 'spec' export in spec.ts`);
+                    output.error(`❌ [generator:${item}] Missing 'spec' export in spec.ts`);
                     hasError = true;
                     continue;
                 }
@@ -84,11 +86,11 @@ export async function validateSpecs(options: {generatorsDir?: string; viewsDir?:
                 const schemaName = moduleSchemaExportName(item, 'generator');
                 const schema = specModule[schemaName];
                 if (!schema) {
-                    console.error(`❌ [generator:${item}] SPEC-G1 missing '${schemaName}' export in spec.ts`);
+                    output.error(`❌ [generator:${item}] SPEC-G1 missing '${schemaName}' export in spec.ts`);
                     hasError = true;
                 }
                 for (const issue of validateModuleLabelContract({...spec, schema}, specPath)) {
-                    console.error(issue);
+                    output.error(issue);
                     hasError = true;
                 }
                 
@@ -97,15 +99,15 @@ export async function validateSpecs(options: {generatorsDir?: string; viewsDir?:
                         const detail = issue.kind === 'empty-supported-labels'
                             ? 'has no supported capability labels'
                             : 'uses an unmarked function-only resolver; wrap ontology-neutral seeded choices with ontologyNeutral()';
-                        console.error(`❌ [generator:${item}] Schema parameter '${issue.field}' ${detail}`);
+                        output.error(`❌ [generator:${item}] Schema parameter '${issue.field}' ${detail}`);
                         hasError = true;
                     }
                     for (const issue of findSchemaFallbackContractIssues(schema)) {
-                        console.error(`❌ [generator:${item}] Schema parameter '${issue.field}' cannot resolve supported fallback '${issue.label}' (${issue.reason})`);
+                        output.error(`❌ [generator:${item}] Schema parameter '${issue.field}' cannot resolve supported fallback '${issue.label}' (${issue.reason})`);
                         hasError = true;
                     }
                     for (const issue of findSchemaLabelResolutionIssues(schema)) {
-                        console.error(`❌ [generator:${item}] Schema parameter '${issue.field}' has multiple supported labels but no declared exact, predicate, aggregate, or compositional resolution contract`);
+                        output.error(`❌ [generator:${item}] Schema parameter '${issue.field}' has multiple supported labels but no declared exact, predicate, aggregate, or compositional resolution contract`);
                         hasError = true;
                     }
                 }
@@ -115,14 +117,14 @@ export async function validateSpecs(options: {generatorsDir?: string; viewsDir?:
                     generalLabels, labels: [...generalLabels, ...extractSchemaLabels(schema ?? {})],
                     problemType: probType});
             } catch (e) {
-                console.error(`❌ [generator:${item}] Error validating spec:`, e);
+                output.error(`❌ [generator:${item}] Error validating spec:`, e);
                 hasError = true;
             }
         }
     }
 
     // 2. Validate Views & Detect Duplicate Parameterization
-    console.log('\n--- Auditing Views ---');
+    output.log('\n--- Auditing Views ---');
     const viewToProblemType = getViewToProblemTypeMap();
 
     for (const vMod of viewModules) {
@@ -130,14 +132,14 @@ export async function validateSpecs(options: {generatorsDir?: string; viewsDir?:
         const specPath = path.join(vMod.absolutePath, 'spec.ts');
         if (fs.existsSync(specPath)) {
             try {
-                if (checkSourceContracts('view', item, specPath, sourceIndex)) {
+                if (checkSourceContracts('view', item, specPath, sourceIndex, output)) {
                     hasError = true;
                 }
                 const fileUrl = pathToFileURL(specPath).href;
                 const specModule = await import(fileUrl);
                 const spec = specModule.spec;
                 if (!spec) {
-                    console.error(`❌ [view:${item}] Missing 'spec' export in spec.ts`);
+                    output.error(`❌ [view:${item}] Missing 'spec' export in spec.ts`);
                     hasError = true;
                     continue;
                 }
@@ -147,11 +149,11 @@ export async function validateSpecs(options: {generatorsDir?: string; viewsDir?:
                 const schemaName = moduleSchemaExportName(item, 'view');
                 const schema = specModule[schemaName];
                 if (!schema) {
-                    console.error(`❌ [view:${item}] SPEC-V1 missing '${schemaName}' export in spec.ts`);
+                    output.error(`❌ [view:${item}] SPEC-V1 missing '${schemaName}' export in spec.ts`);
                     hasError = true;
                 }
                 for (const issue of validateModuleLabelContract({...spec, schema}, specPath)) {
-                    console.error(issue);
+                    output.error(issue);
                     hasError = true;
                 }
                 const paramLabels = schema ? extractSchemaLabels(schema) : [];
@@ -165,21 +167,21 @@ export async function validateSpecs(options: {generatorsDir?: string; viewsDir?:
                         const detail = issue.kind === 'empty-supported-labels'
                             ? 'has no supported capability labels'
                             : 'uses an unmarked function-only resolver; wrap ontology-neutral seeded choices with ontologyNeutral()';
-                        console.error(`❌ [view:${item}] Schema parameter '${issue.field}' ${detail}`);
+                        output.error(`❌ [view:${item}] Schema parameter '${issue.field}' ${detail}`);
                         hasError = true;
                     }
                     for (const issue of findSchemaFallbackContractIssues(schema)) {
-                        console.error(`❌ [view:${item}] Schema parameter '${issue.field}' cannot resolve supported fallback '${issue.label}' (${issue.reason})`);
+                        output.error(`❌ [view:${item}] Schema parameter '${issue.field}' cannot resolve supported fallback '${issue.label}' (${issue.reason})`);
                         hasError = true;
                     }
                     for (const issue of findSchemaLabelResolutionIssues(schema)) {
-                        console.error(`❌ [view:${item}] Schema parameter '${issue.field}' has multiple supported labels but no declared exact, predicate, aggregate, or compositional resolution contract`);
+                        output.error(`❌ [view:${item}] Schema parameter '${issue.field}' has multiple supported labels but no declared exact, predicate, aggregate, or compositional resolution contract`);
                         hasError = true;
                     }
                 }
 
             } catch (e) {
-                console.error(`❌ [view:${item}] Error validating spec:`, e);
+                output.error(`❌ [view:${item}] Error validating spec:`, e);
                 hasError = true;
             }
         }
@@ -193,8 +195,8 @@ export async function validateSpecs(options: {generatorsDir?: string; viewsDir?:
         });
         for (const issue of implementationIssues) {
             const message = `[${issue.role}:${issue.module_id}] ${issue.rule} ${issue.file}:${issue.line}:${issue.column}: ${issue.message}`;
-            if (issue.severity === 'review') console.warn(`⚠️ ${message}`);
-            else console.error(`❌ ${message}`);
+            if (issue.severity === 'review') output.warn(`⚠️ ${message}`);
+            else output.error(`❌ ${message}`);
         }
         hasError ||= implementationIssues.some(issue => issue.severity !== 'review');
     }
@@ -213,18 +215,18 @@ export async function validateSpecs(options: {generatorsDir?: string; viewsDir?:
         pairs: pairIndex.orderedPairs.map(pair => ({generatorId: pair.generator.generatorId, viewId: pair.view.viewId})),
         counters
     });
-    for (const issue of ownershipIssues) console.error(`❌ ${issue.message}`);
+    for (const issue of ownershipIssues) output.error(`❌ ${issue.message}`);
     hasError ||= ownershipIssues.length > 0;
     const applicabilityIssues = inspectApplicability({views, pairIndex, counters});
-    for (const issue of applicabilityIssues) console.error(`❌ ${issue.message}`);
+    for (const issue of applicabilityIssues) output.error(`❌ ${issue.message}`);
     hasError ||= applicabilityIssues.length > 0;
-    console.log(`[Work counters] ${JSON.stringify(counters.snapshot())}`);
+    output.log(`[Work counters] ${JSON.stringify(counters.snapshot())}`);
 
     if (hasError) {
-        console.error('\n❌ Spec validation failed.');
+        output.error('\n❌ Spec validation failed.');
         return false;
     } else {
-        console.log('\n✅ Spec validation succeeded! Ability ownership, applicability, overlaps, and parameterization are valid.');
+        output.log('\n✅ Spec validation succeeded! Ability ownership, applicability, overlaps, and parameterization are valid.');
         return true;
     }
 }

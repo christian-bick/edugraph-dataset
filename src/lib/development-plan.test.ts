@@ -12,10 +12,19 @@ describe('development validation plan', () => {
         }
     );
 
-    it.each(['src/lib/docs-discovery.ts', 'src/lib/docs-validator.ts', 'src/scripts/validate-docs.ts'])(
+    it.each(['src/lib/docs-discovery.ts', 'src/lib/docs-validator.ts', 'src/scripts/validate-docs.ts',
+        'src/scripts/docs-validation.ts'])(
         'runs the documentation gate when its implementation changes: %s', file => {
             const plan = planDevelopmentValidation([file], specs);
             expect(plan.checks).toEqual(['types', 'related-tests', 'docs']);
+            expect(plan.specs).toEqual([]);
+        }
+    );
+
+    it.each(['src/scripts/check-labels.ts', 'src/scripts/label-check.ts'])(
+        'runs the label gate when its implementation changes: %s', file => {
+            const plan = planDevelopmentValidation([file], specs);
+            expect(plan.checks).toEqual(['types', 'related-tests', 'labels']);
             expect(plan.specs).toEqual([]);
         }
     );

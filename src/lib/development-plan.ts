@@ -127,14 +127,15 @@ export function planDevelopmentValidation(
 
         classificationSteps++;
         if (DOC_PATTERN.test(file) || file === 'src/lib/docs-validator.ts'
-            || file === 'src/lib/docs-discovery.ts' || file === 'src/scripts/validate-docs.ts') {
+            || file === 'src/lib/docs-discovery.ts' || file === 'src/scripts/validate-docs.ts'
+            || file === 'src/scripts/docs-validation.ts') {
             addCheck('docs', file);
         }
 
         classificationSteps++;
         if (file === 'src/scripts/validate-generator-view-specs.ts'
             || file === 'src/scripts/generator-view-spec-validation.ts') addCheck('generator-view-specs', file);
-        if (file === 'src/scripts/check-labels.ts') addCheck('labels', file);
+        if (file === 'src/scripts/check-labels.ts' || file === 'src/scripts/label-check.ts') addCheck('labels', file);
         if (file === 'src/scripts/validate-implementation-contracts.ts') addCheck('implementation-contracts', file);
         if (file === 'src/scripts/validate-standards-spec.ts') addAllSpecs(file);
 

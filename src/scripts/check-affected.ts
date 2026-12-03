@@ -82,6 +82,11 @@ function run(command: string, commandArgs: string[]): boolean {
 const runNode = (modulePath: string, moduleArgs: string[] = []): boolean =>
     run(process.execPath, [resolve(PROJECT_ROOT, modulePath), ...moduleArgs]);
 
+const runScript = (scriptArgs: string[]): boolean =>
+    runNode('node_modules/vite-node/dist/cli.mjs', [
+        '-c', resolve(PROJECT_ROOT, 'vite.node.config.js'), ...scriptArgs
+    ]);
+
 function runCheck(check: DevelopmentCheck, sourceFiles: string[], generatorCoverageFiles: string[]): boolean {
     switch (check) {
         case 'types':
@@ -97,17 +102,17 @@ function runCheck(check: DevelopmentCheck, sourceFiles: string[], generatorCover
             ]);
         }
         case 'generator-view-specs':
-            return runNode('node_modules/vite-node/dist/cli.mjs', ['src/scripts/validate-generator-view-specs.ts']);
+            return runScript(['src/scripts/validate-generator-view-specs.ts']);
         case 'implementation-contracts':
-            return runNode('node_modules/vite-node/dist/cli.mjs', [
+            return runScript([
                 'src/scripts/validate-implementation-contracts.ts', `--files=${sourceFiles.join(',')}`
             ]);
         case 'labels':
-            return runNode('node_modules/vite-node/dist/cli.mjs', ['src/scripts/check-labels.ts']);
+            return runScript(['src/scripts/check-labels.ts']);
         case 'docs':
-            return runNode('node_modules/vite-node/dist/cli.mjs', ['src/scripts/validate-docs.ts']);
+            return runScript(['src/scripts/validate-docs.ts']);
         case 'generator-coverage':
-            return runNode('node_modules/vite-node/dist/cli.mjs', [
+            return runScript([
                 'src/scripts/check-generator-coverage.ts',
                 `--files=${generatorCoverageFiles.join(',')}`
             ]);
@@ -116,7 +121,7 @@ function runCheck(check: DevelopmentCheck, sourceFiles: string[], generatorCover
 
 async function main(): Promise<void> {
     if (args.flag('full')) {
-        process.exitCode = runNode('node_modules/vite-node/dist/cli.mjs', ['src/scripts/check-all.ts']) ? 0 : 1;
+        process.exitCode = runScript(['src/scripts/check-all.ts']) ? 0 : 1;
         return;
     }
 
@@ -141,7 +146,7 @@ async function main(): Promise<void> {
     }
     if (plan.specs.length > 0) {
         console.log(`\n--- Affected standard specs: ${plan.specs.join(', ')} ---`);
-        if (!runNode('node_modules/vite-node/dist/cli.mjs', [
+        if (!runScript([
             'src/scripts/validate-standards-spec.ts', `--spec=${plan.specs.join(',')}`, '--affected',
             ...(args.flag('rebuild-graph') ? ['--rebuild-graph'] : [])
         ])) passed = false;

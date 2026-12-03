@@ -10,7 +10,7 @@ const BRANCH_THRESHOLD = 60.0;
 
 function runCoverageCheck() {
     const args = parseCliArgs(process.argv.slice(2), {
-        command: 'npx vite-node src/scripts/check-generator-coverage.ts', values: ['files']
+        command: 'npx vite-node -c vite.node.config.js src/scripts/check-generator-coverage.ts', values: ['files']
     });
     console.log('=== Initiating Code Coverage Validation ===\n');
 

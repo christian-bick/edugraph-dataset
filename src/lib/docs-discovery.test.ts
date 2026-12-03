@@ -97,7 +97,7 @@ describe('documentation discovery', () => {
 
 /** Runs the unmodified check:docs entry point against an isolated repository fixture. */
 function runCheckDocs(root: string) {
-    for (const path of ['src/scripts/validate-docs.ts', 'src/lib/cli.ts',
+    for (const path of ['src/scripts/validate-docs.ts', 'src/scripts/docs-validation.ts', 'src/lib/cli.ts',
         'src/lib/docs-validator.ts', 'src/lib/docs-discovery.ts']) {
         mkdirSync(dirname(resolve(root, path)), {recursive: true});
         copyFileSync(resolve(projectRoot, path), resolve(root, path));

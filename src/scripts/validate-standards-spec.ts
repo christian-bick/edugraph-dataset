@@ -55,7 +55,7 @@ async function main(): Promise<void> {
     const selected = getCliOption(args, 'spec');
     if (!selected) {
         console.error('❌ Error: The --spec parameter is required.');
-        console.error('Usage: npx vite-node src/scripts/validate-standards-spec.ts --spec=<module>[,<module>...]');
+        console.error('Usage: npm run check:standards-spec -- --spec=<module>[,<module>...]');
         process.exitCode = 1;
         return;
     }

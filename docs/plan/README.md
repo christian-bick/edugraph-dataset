@@ -33,7 +33,7 @@ Safety and speed:
   isolation once the `vi.mock` files sit in an isolated project and the seed is reset per
   file, re-tier four `src/lib` tests and split the 66 s file
   ([T1–T4](half-time-review/03-test-performance.md)).
-- [ ] **Speed up scripts and `check`:** a lean Vite config for CLI scripts, and `check` steps
+- [x] **Speed up scripts and `check`:** a lean Vite config for CLI scripts, and `check` steps
   that run concurrently in one process ([G1–G2](half-time-review/04-gates-and-cli.md)).
 - [ ] **Count type-file invalidations** with a work counter
   ([D1](half-time-review/05-delta-generation.md), step 1).
