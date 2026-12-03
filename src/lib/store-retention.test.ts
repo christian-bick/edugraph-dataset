@@ -128,6 +128,25 @@ describe('immutable store retention', () => {
         expect(existsSync(resolve(f.shards, f.retired.unique.key))).toBe(false);
     });
 
+    it('clears a leftover retired copy before retiring a re-created bundle of the same id', () => {
+        // An interrupted cleanup leaves <id>.retired; an identical later build re-creates <id>.
+        // Path order lists <id> first, so retiring it would collide with the leftover copy.
+        const f = fixture(['retired']);
+        const retired = `${f.retired.path}.retired`;
+        mkdirSync(retired);
+        writeFileSync(resolve(retired, 'execution.json'), f.retired.execution);
+        const plan = planStoreRetention(f.options);
+        expect(plan.candidates.filter(item => item.kind === 'generation').map(item => item.path)).toEqual([
+            `out/.dataset-store/dataset-test/generations/${f.retired.id}`,
+            `out/.dataset-store/dataset-test/generations/${f.retired.id}.retired`
+        ]);
+        applyStoreRetention(f.options, plan.id, true);
+        expect(existsSync(f.retired.path)).toBe(false);
+        expect(existsSync(retired)).toBe(false);
+        for (const kept of [f.pinned, f.recent, f.current]) expect(existsSync(kept.path)).toBe(true);
+        expect(planStoreRetention(f.options).candidates).toEqual([]);
+    });
+
     it('fails closed on missing or corrupt sidecars and unknown files in a generation bundle', () => {
         const f = fixture(['retired']);
         const path = resolve(f.retired.path, 'execution.json');
