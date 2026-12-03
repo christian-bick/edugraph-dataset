@@ -605,6 +605,8 @@ does not guess that a lock can be removed.
 ### `src/scripts/check-all.ts`
 *   **Execution**: `npm run check [-- --spec=<spec_module>]`
 *   **Function**: The unified repository check script. Orchestrates TypeScript type checking (`tsc --noEmit`), generator/view spec audits (`validate-generator-view-specs.ts`), label usage audits (`check-labels.ts`), documentation reference validation (`validate-docs.ts`), competency standard spec validations (`normalizeAndValidateSpec`), dataset split integrity (`report-splits.ts`), and the annotation-dependency audit (`audit-label-dependencies.ts --strict`). If `--spec` is specified, restricts target spec validation to that module; otherwise validates all available standard modules. Snapshot split and dependency audits run only for specs whose dataset has been generated, so a fresh clone still passes every static check.
+*   **Execution model**: TypeScript runs in a child process alongside the six other checks. Those checks run in one process, reuse imported specifications and model catalogs, and read the same pinned snapshot for each generated dataset. Step reports print in order, and the final failure summary names every failed step. The catalog loader emits import warnings as they occur.
+*   **CLI configuration**: The npm CLI scripts use `vite.node.config.js` with the `src` root and a separate cache in `temp/vite-node/`. Development, rendering, builds, and Vitest use `vite.config.js` for their browser and test configuration. Use `npx vite-node -c vite.node.config.js` when invoking a CLI entry directly.
 
 ### `src/scripts/check-affected.ts`
 *   **Execution**: `npm run check:affected [-- --base=<git-ref>] [--files=<comma-separated-paths>] [--plan-only]`; use `--full` to delegate explicitly to `npm run check`.
@@ -617,7 +619,7 @@ does not guess that a lock can be removed.
 ### `src/scripts/validate-docs.ts`
 *   **Execution**: `npm run check:docs`
 *   **Function**: Validates the wiring of the reference library in [`docs/`](docs/README.md) using `src/lib/docs-validator.ts`. Errors on: a cited rule ID that no reference defines, a rule ID defined twice, a link or anchor that does not resolve, a reference to a missing `docs/` file, a `DOCS.md § n` citation for a section that no longer exists, and a reference file without an `## Audit` section (the review skills navigate to it by heading). Warns on: a rule missing from its own file's Audit section, a reference file not linked from the index, and machine-specific `file://` links.
-*   **Discovery and roles**: `src/lib/docs-discovery.ts` recursively reads Markdown under `docs/` and `.agents/skills/`, including nested plans, historical records, and skill reference documents, plus `DOCS.md`, `AGENTS.md`, and `README.md`. Directory links are not traversed. Only rule references define local rule IDs and require Audit sections; `docs/plan/` documents are plans, `docs/history/` documents are historical records, and the index, root documents, and skills are consumers. Every role is checked for local links, anchors, and rule citations. Full and CI checks invoke the same command; affected checks schedule it for any discovered Markdown path or changes to its validator, discovery, or entry point.
+*   **Discovery and roles**: `src/lib/docs-discovery.ts` recursively reads Markdown under `docs/` and `.agents/skills/`, including nested plans, historical records, and skill reference documents, plus `DOCS.md`, `AGENTS.md`, and `README.md`. Directory links are not traversed. Only rule references define local rule IDs and require Audit sections; `docs/plan/` documents are plans, `docs/history/` documents are historical records, and the index, root documents, and skills are consumers. Every role is checked for local links, anchors, and rule citations. The standalone, full, and CI checks share the same validation function. Affected checks schedule it for any discovered Markdown path or changes to its validator, discovery, runner, or entry point.
 *   **External documents**: HTTP(S) links to Markdown files are fetched once per document per run, with a five-second timeout. GitHub `blob` links use the raw document at the linked revision. Fetch failures and missing headings produce warnings, not validation errors. Remote content is not traversed recursively or imported into the local rule catalog; other external URL formats are left unchecked. URL paths are never interpreted as local `docs/` references, and no sibling checkout is needed.
 
 ### `src/scripts/validate-generator-view-specs.ts`
@@ -628,7 +630,7 @@ does not guess that a lock can be removed.
 *   **Shared applicability gate**: `spec-contracts.ts` supplies D5 diagnostics to the command and architecture audit. It groups the same compatible-pair index by view and reuses each pair's supported-label closure. Contradiction checks test whether a requirement equals or specializes a rejected label; they return both full IRIs with `SPEC-V3`/`SPEC-V7` references. Missing compatible generators, missing pair support, and Ability rejections remain failures even for views with no current matching target. Work counters record declaration, pair, rejection, and support lookups. Full, affected, and CI checks use this same gate.
 
 ### `src/scripts/validate-implementation-contracts.ts`
-*   **Execution**: `npx vite-node src/scripts/validate-implementation-contracts.ts [--files=<comma-separated-paths>]`; normally run through `npm run check` or `npm run check:affected`.
+*   **Execution**: `npx vite-node -c vite.node.config.js src/scripts/validate-implementation-contracts.ts [--files=<comma-separated-paths>]`; normally run through `npm run check` or `npm run check:affected`.
 *   **Function**: Checks implementation code and reachable local helpers for raw label reads, spec-driven task decisions, generator-authored annotations, and known unseeded entropy APIs. With changed files, direct entry edits scan only their modules; shared-helper edits resolve affected owners through the source graph. Nonempty generator schemas are checked for entry validation, with unproven ordering reported for review. The full spec gate also runs these checks and separately validates file/export inventory, view payload mappings, and checklist form.
 
 ### `src/scripts/audit-label-architecture.ts`
@@ -649,6 +651,7 @@ does not guess that a lock can be removed.
 ### `src/scripts/audit-label-dependencies.ts`
 
 * **Execution**: `npm run audit:label-dependencies -- --spec=<module> [--strict] [--max-selections=<1..4096>] [--output-dir=temp/<directory>]`.
+  The npm command uses `audit-label-dependencies-cli.ts`, which calls the same runner as `check`.
 * **Function**: Writes deterministic `audit.json` and `audit.md` under
   `temp/label-dependencies/<module>/`. The repo-local graph in `src/validation/label-dependencies.ts`
   declares facet obligations. Its pure evaluator applies completeness checks only when at least

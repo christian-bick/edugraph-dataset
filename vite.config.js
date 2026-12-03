@@ -106,7 +106,7 @@ function localExplorerSnapshotPlugin() {
 
         const worker = spawn(
             process.execPath,
-            [VITE_NODE_WORKER, LOCAL_SNAPSHOT_SCRIPT],
+            [VITE_NODE_WORKER, '-c', resolve(import.meta.dirname, 'vite.node.config.js'), LOCAL_SNAPSHOT_SCRIPT],
             {cwd: import.meta.dirname, stdio: ['ignore', 'pipe', 'pipe']},
         );
         let stdoutBuffer = '';

@@ -55,6 +55,7 @@ describe('public spec validation gate', () => {
     it('executes validation through the public vite-node entry point', () => {
         const output = execFileSync(process.execPath, [
             resolve(projectRoot, 'node_modules/vite-node/dist/cli.mjs'),
+            '-c', resolve(projectRoot, 'vite.node.config.js'),
             'src/scripts/validate-generator-view-specs.ts'
         ], {cwd: projectRoot, encoding: 'utf8'});
         expect(output).toContain('Starting Spec Validation');
@@ -63,10 +64,10 @@ describe('public spec validation gate', () => {
     }, 60_000);
 
     it('fails on invariant-generator/schema-view Scope overlap even without matched targets', async () => {
-        vi.spyOn(console, 'log').mockImplementation(() => {});
-        const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
-        expect(await validateSpecs(fixture(Scope.ArabicNumerals))).toBe(false);
-        const diagnostics = errors.mock.calls.flat().join('\n');
+        const output = {log: vi.fn(), warn: vi.fn(), error: vi.fn()};
+        expect(await validateSpecs(fixture(Scope.ArabicNumerals), output)).toBe(false);
+        expect(output.log).toHaveBeenCalledWith('=== Starting Spec Validation ===');
+        const diagnostics = output.error.mock.calls.flat().join('\n');
         expect(diagnostics).toContain('SPEC-8/SPEC-11');
         expect(diagnostics).toContain('generator:fixture-generator generalLabels');
         expect(diagnostics).toContain('view:fixture-view schema.notation');

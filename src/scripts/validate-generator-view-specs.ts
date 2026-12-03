@@ -3,7 +3,7 @@ import {validateSpecs} from './generator-view-spec-validation.ts';
 
 parseCliArgs(process.argv.slice(2), {command: 'npm run check:generator-view-specs'});
 
-validateSpecs().then(valid => {
+await validateSpecs().then(valid => {
     process.exitCode = valid ? 0 : 1;
 }).catch(error => {
     console.error(error);

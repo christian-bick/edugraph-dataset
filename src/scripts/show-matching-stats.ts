@@ -20,9 +20,9 @@ async function main() {
     const raw = args.flag('raw');
     if (!specName) {
         console.error('Error: The --spec parameter is required.');
-        console.error('Usage: npx vite-node src/scripts/show-matching-stats.ts --spec=<spec_module> [--raw]');
-        console.error('Example: npx vite-node src/scripts/show-matching-stats.ts --spec=ccss');
-        console.error('Example: npx vite-node src/scripts/show-matching-stats.ts --spec=ccss --raw');
+        console.error('Usage: npm run show:matching -- --spec=<spec_module> [--raw]');
+        console.error('Example: npm run show:matching -- --spec=ccss');
+        console.error('Example: npm run show:matching -- --spec=ccss --raw');
         process.exit(1);
     }
 
