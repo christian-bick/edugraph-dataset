@@ -33,6 +33,7 @@ import {buildVqaValidationContext} from './vqa-cache.ts';
 import {createWorkCounters} from './work-counters.ts';
 import {beginDatasetStoreTransaction, readDatasetSnapshot} from './dataset-store.ts';
 import {buildDependencyMatchingIndex, matchTargets} from './matching.ts';
+import {PROBLEM_TYPES_PATH} from './type-parser.ts';
 
 const dependencyGraph = createDependencyGraphSnapshot([]);
 const cleanPlan = planDependencyDelta(null, dependencyGraph);
@@ -174,11 +175,21 @@ describe('updateDatasetManifest', () => {
     it('plans an exact pair from a persisted authored-source ownership edge', () => {
         const projectRoot = mkdtempSync(resolve(tmpdir(), 'edugraph-observed-plan-'));
         const sourcePath = resolve(projectRoot, 'src', 'generators', 'demo', 'generator.ts');
+        const problemsPath = resolve(projectRoot, PROBLEM_TYPES_PATH);
         mkdirSync(resolve(sourcePath, '..'), {recursive: true});
+        mkdirSync(resolve(problemsPath, '..'), {recursive: true});
         writeFileSync(sourcePath, 'export const version = 2;\n');
+        writeFileSync(problemsPath, 'export const version = 2;\n');
         const previousGraph = createDependencyGraphSnapshot([
             {
                 id: 'source:src/generators/demo/generator.ts',
+                kind: 'source-file',
+                input_hash: 'before',
+                dependencies: [],
+                output: {content_hash: 'before', bytes: 26}
+            },
+            {
+                id: `source:${PROBLEM_TYPES_PATH}`,
                 kind: 'source-file',
                 input_hash: 'before',
                 dependencies: [],
@@ -231,6 +242,13 @@ describe('updateDatasetManifest', () => {
                     'src/generators/demo/generator.ts',
                     'src/spec/ccss/targets.ts'
                 ],
+                candidateNodes: ['generator:demo']
+            })).toBeNull();
+            // Membership can add pairs even when problems.ts is also a runtime source.
+            expect(planObservedDatasetSourceDelta({
+                projectRoot,
+                previous: manifest({dependency_graph: previousGraph, entries: {'demo#view': pairEntry}}),
+                changedFiles: [PROBLEM_TYPES_PATH],
                 candidateNodes: ['generator:demo']
             })).toBeNull();
         } finally {
@@ -1124,12 +1142,22 @@ describe('buildDatasetManifest', () => {
                 .not.toBe(narrow.dependency_graph.nodes[`image:${sampleKey}`].input_hash);
 
             const helper = resolve(projectRoot, 'src/lib/spec-helper.ts');
+            const types = resolve(projectRoot, 'src/lib/spec-types.ts');
             writeFileSync(helper, 'export const allowed = true;');
-            writeFileSync(resolve(generatorDir, 'spec.ts'), "import {allowed} from '../../lib/spec-helper.ts'; export const spec = {allowed};");
+            writeFileSync(types, 'export interface SpecShape {allowed: boolean}');
+            writeFileSync(resolve(generatorDir, 'spec.ts'), [
+                "import {allowed} from '../../lib/spec-helper.ts';",
+                "import type {SpecShape} from '../../lib/spec-types.ts';",
+                'export const spec: SpecShape = {allowed};'
+            ].join('\n'));
             writeFileSync(resolve(viewDir, 'view.tsx'), 'export const render = 1;');
             const sourceBaseline = buildDatasetManifest({...options, generatedSplits: ['train'], views: [view]});
             expect(sourceBaseline.dependency_graph.nodes['generator-capability:demo'].dependencies)
                 .toContain('source:src/lib/spec-helper.ts');
+            expect(sourceBaseline.dependency_graph.nodes['source:src/lib/spec-types.ts']).toBeUndefined();
+            writeFileSync(types, 'export interface SpecShape {allowed: boolean; details?: string}');
+            const typesChanged = buildDatasetManifest({...options, generatedSplits: ['train'], views: [view]});
+            expect(typesChanged.dependency_graph).toEqual(sourceBaseline.dependency_graph);
             writeFileSync(helper, 'export const allowed = false;');
             const helperChanged = buildDatasetManifest({...options, generatedSplits: ['train'], views: [view]});
             const helperDelta = planDependencyDelta(sourceBaseline.dependency_graph, helperChanged.dependency_graph);

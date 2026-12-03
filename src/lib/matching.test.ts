@@ -278,6 +278,41 @@ function delta(options: {
 }
 
 describe('delta target matching', () => {
+    it('rematches a view when its accepted members change and reuses an unrelated view', () => {
+        const currentTargets = [{id: 'target', labels: []}];
+        const currentGenerators = [
+            {generatorId: 'first', labels: [], problemType: 'FirstProblem'},
+            {generatorId: 'second', labels: [], problemType: 'SecondProblem'}
+        ];
+        const narrow = {viewId: 'edited', supportedLabels: [], problemType: 'AcceptedProblem',
+            acceptedProblemTypes: ['FirstProblem']};
+        const wide = {...narrow, acceptedProblemTypes: ['SecondProblem', 'FirstProblem']};
+        const unrelated = {...narrow, viewId: 'unrelated', problemType: 'SecondProblem', acceptedProblemTypes: ['SecondProblem']};
+        const graph = (view: ViewMatchInfo) => matchingGraph({
+            targets: currentTargets, generators: currentGenerators, views: [view, unrelated]
+        });
+        const rematch = (before: ViewMatchInfo, after: ViewMatchInfo) => delta({
+            currentTargets, currentGenerators, currentViews: [after, unrelated], previousGraph: graph(before)
+        });
+
+        expect(viewCapabilityInputHash(wide)).not.toBe(viewCapabilityInputHash(narrow));
+        expect(viewCapabilityInputHash(wide)).toBe(viewCapabilityInputHash({
+            ...wide, acceptedProblemTypes: ['FirstProblem', 'SecondProblem', 'FirstProblem']
+        }));
+        expect(matchesTarget([], currentGenerators[1], narrow)).toEqual({matched: false, reason: 'incompatible-type'});
+        expect(matchesTarget([], currentGenerators[1], wide)).toEqual({matched: true});
+
+        const widened = rematch(narrow, wide);
+        expect(tupleIds(widened.tuples)).toEqual(['target#first#edited', 'target#second#edited', 'target#second#unrelated']);
+        expect(widened.evaluatedPairs).toBe(2);
+        expect(widened.reusedTuples).toBe(1);
+
+        const narrowed = rematch(wide, narrow);
+        expect(tupleIds(narrowed.tuples)).toEqual(['target#first#edited', 'target#second#unrelated']);
+        expect(narrowed.evaluatedPairs).toBe(1);
+        expect(narrowed.reusedTuples).toBe(1);
+    });
+
     it.each([
         {required: Area.Square, rejected: Area.Rectangle, expected: []},
         {required: Area.Rectangle, rejected: Area.Square, expected: ['rectangle']}

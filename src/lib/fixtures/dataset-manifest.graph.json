@@ -62,7 +62,7 @@
     "match:ccss:target#demo#demo-view": {
       "id": "match:ccss:target#demo#demo-view",
       "kind": "match-tuple",
-      "input_hash": "d328beeb1452df542d10321828888c8f6058592e4c7163797b9d2a53f6f3a424",
+      "input_hash": "21855a3efc5cef0d0b6c86ff7f09b3488e278c71ae46451e9faf639e924f7c52",
       "dependencies": [
         "module-pair:demo#demo-view",
         "target-capability:ccss:target"
@@ -331,7 +331,7 @@
     "view-capability:demo-view": {
       "id": "view-capability:demo-view",
       "kind": "view-capability",
-      "input_hash": "a917c3064b3aaed0c030fcda84b5f5b306c552b3018930f49a704fef01738a27",
+      "input_hash": "b4b13576bf7f15077480e6fd623c3d5426a8842b74f387a23d760b7ba159e9f5",
       "dependencies": [
         "ontology-relation:partOf:LogicalProcessing->LogicalThinking",
         "ontology-relation:partOf:LogicalThinking->AnalyticalCapability",
@@ -408,7 +408,7 @@
             "generatorId": "demo",
             "viewId": "demo-view"
           },
-          "inputHash": "0e7cceb7884dcb03cf21827118c54988e6b3dff7e796b146a6846681a680f491",
+          "inputHash": "77f5b2dea31e30f5e0b358105f367a06cef8b9665c28ec36d4342a2a944053e3",
           "targetLabels": [
             "http://edugraph.io/edu/Addition",
             "http://edugraph.io/edu/ProcedureExecution"

@@ -1,8 +1,5 @@
 import {capabilitySatisfies, getCapabilityAncestors} from './ontology.ts';
-import {
-    getAcceptedGeneratorProblemTypes,
-    isProblemTypeCompatible
-} from './type-parser.ts';
+import {getAcceptedGeneratorProblemTypes} from './type-parser.ts';
 import {
     digestIdentity,
     radixSortUtf8
@@ -40,6 +37,8 @@ export interface ViewMatchInfo {
     /** Union of spec generalLabels and view-schema-extracted labels. */
     supportedLabels: string[];
     problemType?: string | null;
+    /** Accepted generator contracts when the view is loaded from a separate type registry. */
+    acceptedProblemTypes?: readonly string[];
     schema?: ConfigSchema;
     generalLabels?: readonly string[];
     spec?: AnyViewSpec;
@@ -63,12 +62,18 @@ export type PlannedMatchVerdict =
     | {matched: true; plan: GenerationPlan}
     | Exclude<MatchVerdict, {matched: true}>;
 
+function viewAcceptedProblemTypes(view: ViewMatchInfo, counters?: WorkCounters): readonly string[] {
+    if (view.problemType == null) return [];
+    return view.acceptedProblemTypes === undefined
+        ? getAcceptedGeneratorProblemTypes(view.problemType, counters)
+        : radixSortUtf8([...new Set(view.acceptedProblemTypes)]);
+}
+
 function hasCompatibleProblemTypes(
     generatorInfo: GeneratorMatchInfo,
     viewInfo: ViewMatchInfo
 ): boolean {
-    return generatorInfo.problemType != null && viewInfo.problemType != null
-        && isProblemTypeCompatible(generatorInfo.problemType, viewInfo.problemType);
+    return generatorInfo.problemType != null && viewAcceptedProblemTypes(viewInfo).includes(generatorInfo.problemType);
 }
 
 function matchTargetCapabilities(
@@ -307,8 +312,7 @@ export function buildCompatibleModulePairIndex(
     );
 
     for (const view of viewCatalog) {
-        if (view.problemType == null) continue;
-        for (const acceptedType of getAcceptedGeneratorProblemTypes(view.problemType, counters)) {
+        for (const acceptedType of viewAcceptedProblemTypes(view, counters)) {
             viewsByGeneratorType.get(acceptedType)?.push(view);
         }
     }
@@ -568,7 +572,8 @@ export function viewCapabilityInputHash(view: ViewMatchInfo): string {
         schema: schemaMetadata(view.schema, view.matchingSourceHash === undefined),
         rules: ruleMetadata(view.spec?.compatibility ?? view.compatibility, view.matchingSourceHash === undefined),
         matching_source: view.matchingSourceHash ?? null,
-        problem_type: view.problemType ?? null
+        problem_type: view.problemType ?? null,
+        accepted_problem_types: viewAcceptedProblemTypes(view)
     });
 }
 

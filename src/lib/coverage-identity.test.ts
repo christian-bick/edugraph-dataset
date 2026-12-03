@@ -68,6 +68,74 @@ function fixture() {
 }
 
 describe('coverage input identity', () => {
+    it('hashes union membership independently of comments, ordering, and interface fields', () => {
+        const root = fixture();
+        const path = resolve(root, 'src/types/problems.ts');
+        const declarations = "export interface A { value: number }\nexport interface B {}\n";
+        try {
+            writeFileSync(path, `${declarations}export type Group = A | B;\nexport interface ViewTypeMap { demo: Group }`);
+            const original = coverageRepositoryDigest(root);
+            writeFileSync(path, '// Documentation change\nexport interface B {}\nexport interface A { renamed?: string }\n'
+                + 'export interface ViewTypeMap { demo: Group }\nexport type Group = B | A;');
+            expect(coverageRepositoryDigest(root)).toBe(original);
+            writeFileSync(path, `${declarations}export type Group = A;\nexport interface ViewTypeMap { demo: Group }`);
+            const narrowed = coverageRepositoryDigest(root);
+            expect(narrowed).not.toBe(original);
+            writeFileSync(path, `${declarations}export type Group = A | B;\nexport interface ViewTypeMap { demo: Group }`);
+            expect(coverageRepositoryDigest(root)).toBe(original);
+            const record = coverageRepositorySnapshot(root).files['src/types/problems.ts'];
+            expect(record.problem_type_membership_sha256).toMatch(/^[a-f\d]{64}$/);
+            expect(record.content).toBeUndefined();
+        } finally {
+            rmSync(root, {recursive: true, force: true});
+        }
+    });
+
+    it('restores raw problems.ts identity when it contains runtime code', () => {
+        const root = fixture();
+        const path = resolve(root, 'src/types/problems.ts');
+        const declarations = 'export interface ViewTypeMap { demo: DemoProblem }\n';
+        try {
+            writeFileSync(path, declarations);
+            const inert = coverageRepositoryDigest(root);
+            writeFileSync(path, `${declarations}export const runtimeFlag = 1;`);
+            const first = coverageRepositorySnapshot(root);
+            expect(first.content_sha256).not.toBe(inert);
+            expect(first.files['src/types/problems.ts'].content).toBeDefined();
+            writeFileSync(path, `${declarations}export const runtimeFlag = 2;`);
+            expect(coverageRepositoryDigest(root)).not.toBe(first.content_sha256);
+        } finally {
+            rmSync(root, {recursive: true, force: true});
+        }
+    });
+
+    it('excludes inert closure bytes while retaining guards and authored target bytes', () => {
+        const root = fixture();
+        const typePath = resolve(root, 'src/types/shared.ts');
+        const targetPath = resolve(root, 'src/spec/ccss/grade.ts');
+        try {
+            writeFileSync(typePath, 'export interface Shared { value: number }');
+            writeFileSync(targetPath, 'export interface TargetModel {}');
+            writeFileSync(resolve(root, 'src/generators/demo/spec.ts'),
+                "import {Shared} from '../../types/shared.ts';\n"
+                + "import {TargetModel} from '../../spec/ccss/grade.ts';\n"
+                + 'export const spec = {} as Shared & TargetModel;');
+            const first = coverageRepositorySnapshot(root);
+            expect(first.files['src/types/shared.ts']).toEqual({runtime_inert: true});
+            expect(first.files['src/spec/ccss/grade.ts'].content).toBeDefined();
+            expect(first.files['src/spec/ccss/grade.ts'].runtime_inert).toBeUndefined();
+            writeFileSync(typePath, '// Harmless\nexport interface Shared { renamed?: string }');
+            expect(coverageRepositoryDigest(root)).toBe(first.content_sha256);
+            writeFileSync(targetPath, '// Authored target input\nexport interface TargetModel {}');
+            const targetChanged = coverageRepositoryDigest(root);
+            expect(targetChanged).not.toBe(first.content_sha256);
+            writeFileSync(typePath, 'export interface Shared {}\nexport const runtimeFlag = true;');
+            expect(coverageRepositoryDigest(root)).not.toBe(targetChanged);
+        } finally {
+            rmSync(root, {recursive: true, force: true});
+        }
+    });
+
     it('records exact repository, standards, ontology, and selection inputs', () => {
         const root = fixture();
         try {

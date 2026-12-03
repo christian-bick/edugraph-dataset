@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest';
+import {mkdirSync, mkdtempSync, writeFileSync} from 'node:fs';
+import {rm} from 'node:fs/promises';
+import {resolve, sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {
     clearTypeParserCaches,
     getGeneratorProblemType,
+    getProblemTypeMembershipHashFromPath,
     getViewToProblemTypeMap,
     isProblemTypeCompatible,
     parseGeneratorProblemType
@@ -77,5 +82,46 @@ describe('type-parser', () => {
         expect(counters.get('type.generator_discoveries')).toBe(1);
         expect(counters.get('type.generator_file_reads')).toBeGreaterThan(1);
         expect(counters.get('type.compatibility_checks')).toBe(1);
+    });
+
+    it('hashes fresh semantic membership independently of comments, declaration order, and payload structure', async () => {
+        const parent = fileURLToPath(new URL('../../temp', import.meta.url));
+        mkdirSync(parent, {recursive: true});
+        const root = mkdtempSync(resolve(parent, 'problem-type-membership-'));
+        const path = resolve(root, 'problems.ts');
+        const hash = () => getProblemTypeMembershipHashFromPath(path);
+        const initial = `
+            interface FirstProblem {value: number}
+            interface SecondProblem {}
+            interface ThirdProblem {}
+            type CombinedProblem = FirstProblem | SecondProblem;
+            type AcceptedProblem = CombinedProblem;
+            interface ViewTypeMap {'example': AcceptedProblem; 'other': FirstProblem}
+        `;
+        try {
+            expect(hash()).toBeNull();
+            writeFileSync(path, initial);
+            const baseline = hash();
+            expect(baseline).toMatch(/^[a-f0-9]{64}$/);
+            writeFileSync(path, `
+                // Reorder the declaration and union without changing membership.
+                interface ViewTypeMap {'other': FirstProblem; 'example': AcceptedProblem}
+                type AcceptedProblem = CombinedProblem;
+                type CombinedProblem = SecondProblem | FirstProblem;
+                interface ThirdProblem {}
+                interface SecondProblem {}
+                interface FirstProblem {value: string; extra: number}
+            `);
+            expect(hash()).toBe(baseline);
+            writeFileSync(path, initial.replace('FirstProblem | SecondProblem', 'FirstProblem | SecondProblem | ThirdProblem'));
+            expect(hash()).not.toBe(baseline);
+            writeFileSync(path, initial.replace("'other': FirstProblem", "'other': SecondProblem"));
+            expect(hash()).not.toBe(baseline);
+            writeFileSync(path, initial.replace('= CombinedProblem', '= '));
+            expect(hash).toThrow('Cannot parse problem types');
+        } finally {
+            if (!root.startsWith(`${parent}${sep}`)) throw new Error('Unexpected type fixture path');
+            await rm(root, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});
+        }
     });
 });

@@ -2,12 +2,14 @@ import {existsSync, readFileSync} from 'fs';
 import {dirname, resolve} from 'path';
 import {fileURLToPath} from 'url';
 import {findLeafModules} from './module-resolver.ts';
+import {digestIdentity, radixSortUtf8} from './content-identity.ts';
 import ts from 'typescript';
 import type {WorkCounters} from './work-counters.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const PROJECT_ROOT = resolve(__dirname, '..', '..');
+export const PROBLEM_TYPES_PATH = 'src/types/problems.ts';
 
 interface ProblemTypeGraph {
     viewToProblemType: Record<string, string>;
@@ -20,6 +22,11 @@ let problemTypeGraph: ProblemTypeGraph | undefined;
 let generatorProblemTypes: Map<string, string | null> | undefined;
 const generatorProblemTypeFiles = new Map<string, string | null>();
 
+function referencedProblemType(node: ts.TypeNode): string | null {
+    return ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName) && !node.typeArguments
+        ? node.typeName.text : null;
+}
+
 const parseProblemTypeGraph = (content: string): ProblemTypeGraph => {
     const viewToProblemType: Record<string, string> = {};
 
@@ -27,15 +34,18 @@ const parseProblemTypeGraph = (content: string): ProblemTypeGraph => {
     // Expand only explicit aliases and named unions, including nested unions.
     const declarations = new Map<string, readonly string[] | null>();
     const source = ts.createSourceFile('problems.ts', content, ts.ScriptTarget.Latest, false);
+    const diagnostics = (source as ts.SourceFile & {parseDiagnostics?: readonly ts.Diagnostic[]}).parseDiagnostics;
+    if (diagnostics?.length) {
+        throw new Error(`Cannot parse problem types: ${ts.flattenDiagnosticMessageText(diagnostics[0].messageText, '\n')}`);
+    }
     for (const statement of source.statements) {
         if (!ts.isTypeAliasDeclaration(statement) && !ts.isInterfaceDeclaration(statement)) continue;
         if (statement.name.text === 'ViewTypeMap') {
             if (ts.isInterfaceDeclaration(statement)) {
                 for (const member of statement.members) {
-                    if (ts.isPropertySignature(member) && ts.isStringLiteral(member.name)
-                        && member.type && ts.isTypeReferenceNode(member.type)
-                        && ts.isIdentifier(member.type.typeName) && !member.type.typeArguments) {
-                        viewToProblemType[member.name.text] = member.type.typeName.text;
+                    if (ts.isPropertySignature(member) && ts.isStringLiteral(member.name) && member.type) {
+                        const mappedType = referencedProblemType(member.type);
+                        if (mappedType) viewToProblemType[member.name.text] = mappedType;
                     }
                 }
             }
@@ -44,11 +54,9 @@ const parseProblemTypeGraph = (content: string): ProblemTypeGraph => {
         const nodes = ts.isTypeAliasDeclaration(statement)
             ? ts.isUnionTypeNode(statement.type) ? [...statement.type.types] : [statement.type]
             : [];
-        const references = nodes.length > 0 && nodes.every(node =>
-            ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName) && !node.typeArguments);
-        declarations.set(statement.name.text, references
-            ? nodes.map(node => (node as ts.TypeReferenceNode).typeName.getText(source))
-            : null);
+        const references = nodes.map(referencedProblemType);
+        declarations.set(statement.name.text,
+            references.length > 0 && references.every(reference => reference !== null) ? references : null);
     }
     const members = new Map<string, ReadonlySet<string>>();
     const visiting = new Set<string>();
@@ -77,23 +85,16 @@ const parseProblemTypeGraph = (content: string): ProblemTypeGraph => {
     return {viewToProblemType, members, typesByMember, acceptedTypes: new Map()};
 };
 
-const loadProblemTypeGraph = (counters?: WorkCounters): ProblemTypeGraph => {
-    if (problemTypeGraph) return problemTypeGraph;
-
-    const problemsPath = resolve(PROJECT_ROOT, 'src', 'types', 'problems.ts');
-    if (!existsSync(problemsPath)) {
-        problemTypeGraph = {
-            viewToProblemType: {},
-            members: new Map(),
-            typesByMember: new Map(),
-            acceptedTypes: new Map()
-        };
-        return problemTypeGraph;
-    }
-
+function readProblemTypeGraph(path: string, counters?: WorkCounters): ProblemTypeGraph | null {
+    if (!existsSync(path)) return null;
     counters?.add('type.problems_file_reads');
-    problemTypeGraph = parseProblemTypeGraph(readFileSync(problemsPath, 'utf8'));
-    return problemTypeGraph;
+    return parseProblemTypeGraph(readFileSync(path, 'utf8'));
+}
+
+const loadProblemTypeGraph = (counters?: WorkCounters): ProblemTypeGraph => {
+    return problemTypeGraph ??= readProblemTypeGraph(resolve(PROJECT_ROOT, PROBLEM_TYPES_PATH), counters) ?? {
+        viewToProblemType: {}, members: new Map(), typesByMember: new Map(), acceptedTypes: new Map()
+    };
 };
 
 const loadGeneratorProblemTypes = (counters?: WorkCounters): Map<string, string | null> => {
@@ -151,14 +152,16 @@ export function getViewToProblemTypeMap(counters?: WorkCounters): Record<string,
     return loadProblemTypeGraph(counters).viewToProblemType;
 }
 
-/** Parses one explicit type source without consulting or mutating the process cache. */
-export function getViewToProblemTypeMapFromPath(
-    problemsPath: string,
-    counters?: WorkCounters
-): Record<string, string> {
-    if (!existsSync(problemsPath)) return {};
-    counters?.add('type.problems_file_reads');
-    return parseProblemTypeGraph(readFileSync(problemsPath, 'utf8')).viewToProblemType;
+/** Hashes the matcher-visible type projection, with a fresh read of the declared source. */
+export function getProblemTypeMembershipHashFromPath(absolutePath: string, counters?: WorkCounters): string | null {
+    const graph = readProblemTypeGraph(absolutePath, counters);
+    if (!graph) return null;
+    return digestIdentity({
+        views: radixSortUtf8(Object.keys(graph.viewToProblemType))
+            .map(view => [view, graph.viewToProblemType[view]]),
+        members: radixSortUtf8([...graph.members.keys()])
+            .map(type => [type, radixSortUtf8([...graph.members.get(type)!])])
+    });
 }
 
 export function getGeneratorProblemType(
@@ -173,16 +176,29 @@ export function getAcceptedGeneratorProblemTypes(
     viewType: string,
     counters?: WorkCounters
 ): readonly string[] {
-    const graph = loadProblemTypeGraph(counters);
+    return acceptedGeneratorProblemTypes(loadProblemTypeGraph(counters), viewType);
+}
+
+function acceptedGeneratorProblemTypes(graph: ProblemTypeGraph, viewType: string): readonly string[] {
     const cached = graph.acceptedTypes.get(viewType);
     if (cached) return cached;
     const members = graph.members.get(viewType);
     if (!members?.size) return [];
     const candidates = new Set([...members].flatMap(member => graph.typesByMember.get(member) ?? []));
-    const accepted = [...candidates].filter(candidate =>
-        [...graph.members.get(candidate)!].every(member => members.has(member)));
+    const accepted = radixSortUtf8([...candidates].filter(candidate =>
+        [...graph.members.get(candidate)!].every(member => members.has(member))));
     graph.acceptedTypes.set(viewType, accepted);
     return accepted;
+}
+
+/** A catalog in another source tree uses that tree's payload contracts when available. */
+export function getViewProblemTypeMembershipFromPath(problemsPath: string, counters?: WorkCounters) {
+    const graph = readProblemTypeGraph(problemsPath, counters);
+    if (!graph) return null;
+    return {
+        viewToProblemType: graph.viewToProblemType,
+        acceptedGeneratorProblemTypes: (viewType: string) => acceptedGeneratorProblemTypes(graph, viewType)
+    };
 }
 
 /**
