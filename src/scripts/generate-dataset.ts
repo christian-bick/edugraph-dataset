@@ -57,6 +57,7 @@ import {
 import {beginDatasetStoreTransaction} from '../lib/dataset-store.ts';
 import { CONTAINER_GENERATION_VARIABLE, RENDER_CONTEXT_OPTIONS } from '../lib/render-environment.ts';
 import {currentRendererEnvironment} from '../lib/render-environment.ts';
+import {assertGraphRebuildIsFullOnly} from '../lib/container-generation.ts';
 import {captureViewScreenshot} from '../lib/capture-view.ts';
 import {assertDevelopmentGraphReusable, inspectDevelopmentInputObservation} from '../lib/development-observation.ts';
 import {DEPENDENCY_PLANNER_EPOCH, DEPENDENCY_GRAPH_SCHEMA_VERSION} from '../lib/dependency-planner.ts';
@@ -477,12 +478,13 @@ async function main() {
         reset: resetGraph,
         currentExternalIdentity: datasetOntologyProvenanceHash(PROJECT_ROOT)
     });
-    if ((rebuildGraph || resetGraph) && (affectedOnly || targetModule || targetView || trainingOnly)) {
-        throw new Error(
-            `${rebuildGraph ? '--rebuild-graph' : '--reset-graph'} is full-only and cannot be combined with `
-            + '--affected, --generator, --view, or --training-only.'
-        );
-    }
+    assertGraphRebuildIsFullOnly({
+        rebuildGraph,
+        resetGraph,
+        affectedOnly,
+        scoped: Boolean(targetModule || targetView),
+        trainingOnly
+    });
     const ontologyProvenanceChanged = graphMode.externalIdentityChanged;
     const authoritativeRebuild = graphMode.reconstruct;
     const comparisonManifest = graphMode.comparison;

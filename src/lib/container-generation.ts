@@ -43,8 +43,31 @@ export function normalizedGenerationArgs(
         const resetGraph = env.npm_config_reset_graph;
         if (resetGraph === '' || resetGraph === 'true') normalized.push('--reset-graph');
     }
-    parseCliArgs(normalized, GENERATION_CLI_OPTIONS);
+    const parsed = parseCliArgs(normalized, GENERATION_CLI_OPTIONS);
+    assertGraphRebuildIsFullOnly({
+        rebuildGraph: parsed.flag('rebuild-graph'),
+        resetGraph: parsed.flag('reset-graph'),
+        affectedOnly: parsed.flag('affected'),
+        scoped: parsed.value('generator') !== undefined || parsed.value('view') !== undefined,
+        trainingOnly: parsed.flag('training-only')
+    });
     return normalized;
+}
+
+/** Shared by the host wrapper and the container, so a scoped rebuild fails before Docker starts. */
+export function assertGraphRebuildIsFullOnly(options: {
+    rebuildGraph: boolean;
+    resetGraph: boolean;
+    affectedOnly: boolean;
+    scoped: boolean;
+    trainingOnly: boolean;
+}): void {
+    if (!options.rebuildGraph && !options.resetGraph) return;
+    if (!options.affectedOnly && !options.scoped && !options.trainingOnly) return;
+    throw new Error(
+        `${options.rebuildGraph ? '--rebuild-graph' : '--reset-graph'} is full-only and cannot be combined with `
+        + '--affected, --generator, --view, or --training-only.'
+    );
 }
 
 export function containerDependencyVolume(packageLock: string): string {
