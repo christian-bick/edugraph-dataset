@@ -118,6 +118,20 @@ and D7.
   the freshness gate instead of two.
 - **Effort:** M.
 
+### Schema 10 implementation
+
+- The freshness gate reports removed pairs, selected render nodes that disappeared, and
+  still-matched pairs with zero rows. Pair entries keep row counts and renderer identity.
+  The graph owns generation inputs and fingerprints.
+- New publications commit a compact manifest and a digest-bound execution log together.
+  Routine snapshot reads check the log's presence and size. Diagnostic reads and retention
+  verify its digest. Retention still reads the previous flat generation format.
+- A read-only encoding of the current CCSS snapshot reduced 51.14 MB on disk to a 30.81 MB
+  manifest and a 2.46 MB log, or 33.26 MB total. The previous projection in compact JSON
+  takes 39.24 MB. The log round-tripped all 23,834 node IDs and 14,314 causes.
+- The migration requires a complete generation across both splits. The stored dataset remains
+  available for historical reads until the planned full render publishes the new baseline.
+
 ## I3 · A separate tier for proof tests
 
 **Evidence:** Measured. The findings are [03](03-test-performance.md) T5 and
@@ -146,6 +160,14 @@ and D7.
 
 Both are a few lines of code. They are listed here only because they move persisted or
 published identities.
+
+In the current catalog, three of the five restricted specs gain ontology dependencies.
+`measurement-data` and `measurement-extrema` gain `CommonDenominator`, `CommonNumerator` and
+`UnlikeDenominators`. `measurement-line-plot-problems` gains `CommonDenominator`. The pinned
+ontology 0.37.0 gives `lens_policy_hash` `ed0bf899a331793d5fc2fa1e5e6c5bb53b1c181fa15bec585c1dbfcd2330db5c`
+with code-unit ordering, replacing `c0365efc1ac19049892b9b11cd327cd350b694c1b0fb509575c3d8b72f648913`.
+The resolved membership matches the v0.37.0-02 artifact. The new hash takes effect when the next
+release generates the artifact.
 
 ## One rebuild, not four
 
