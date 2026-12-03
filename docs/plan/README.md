@@ -15,6 +15,12 @@ immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are im
   prepare a corrected dataset revision. Implementation has not started; this is a concrete
   follow-up to the completed consolidation, separate from coverage expansion.
 
+## Half-time harness review
+
+- [ ] **Decide on the half-time review suggestions:** read the
+      [interim review](half-time-review/README.md) of the generation harness and choose which
+      of its ranked suggestions to schedule.
+
 ## Future coverage and content
 
 These changes are explicitly deferred. The coverage investigation has its own future plan;
