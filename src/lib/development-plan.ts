@@ -43,6 +43,12 @@ const DOC_PATTERN = /^(?:README\.md|DOCS\.md|AGENTS\.md|docs\/.*\.md|\.agents\/s
 const IMPLEMENTATION_SOURCE_PATTERN = /^src\/(?:generators\/|visuals\/(?:views|components|helpers)\/).*\.tsx?$/;
 const MATCHING_FOUNDATION_PATTERN = /^src\/(?:types\/|lib\/(?:generation|matching|spec-|source-symbol-index|implementation-contracts|implementation-audit|module-inventory|standards-validation|label-contracts|external-semantics|type-parser|ontology|utils|module-resolver|model-catalog))/;
 const TEST_FILE_PATTERN = /\.(?:it\.)?test\.(?:ts|tsx)$/;
+
+/**
+ * Changes that can affect any test without being an edge in Vitest's import graph: the test
+ * configuration and the installed dependencies (Vitest, React, the edugraph-ts ontology).
+ */
+export const FULL_TEST_SUITE_FILES: readonly string[] = ['vite.config.js', 'package.json', 'package-lock.json'];
 // A quoted file path, either from the repository root (`src/...`) or relative to the test (`./`, `../`).
 const QUOTED_PATH = /(['"`])((?:\.{1,2}\/|src\/)[^'"`\s$\\]*\.[A-Za-z0-9]+)\1/g;
 // Module specifiers are already edges in Vitest's graph, or are erased type-only imports.
@@ -190,8 +196,8 @@ export function planDevelopmentValidation(
             addCheck('docs', file);
             addAllSpecs(file);
         }
-        // The browser/test configuration controls execution across every test file.
-        if (file === 'vite.config.js') addCheck('related-tests', file);
+        // The test configuration and installed dependencies reach every test file.
+        if (FULL_TEST_SUITE_FILES.includes(file)) addCheck('related-tests', file);
     }
 
     const checkList = DEVELOPMENT_CHECKS.filter(check => checks.has(check));
