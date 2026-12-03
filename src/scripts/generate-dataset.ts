@@ -1,4 +1,4 @@
-import { Browser, Page, chromium } from 'playwright';
+import {chromium, type Browser} from 'playwright';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import {mkdirSync} from 'fs';
@@ -27,8 +27,8 @@ import {
     viewCapabilityInputHash,
     viewCapabilityNodeId
 } from '../lib/matching.ts';
-import {createWorkCounters, type WorkCounters} from '../lib/work-counters.ts';
-import {initializeRenderWork, measureRenderNavigation, measureRenderSample, recordRenderResource} from '../lib/render-work.ts';
+import {createWorkCounters} from '../lib/work-counters.ts';
+import {initializeRenderWork} from '../lib/render-work.ts';
 import { normalizeAndValidateSpec } from '../lib/spec-validator.ts';
 import {GENERATION_CLI_OPTIONS, getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { datasetDirForSpec, datasetOutDir } from '../lib/dataset-paths.ts';
@@ -57,10 +57,10 @@ import {
     SourceContentIndex
 } from '../lib/content-identity.ts';
 import {beginDatasetStoreTransaction} from '../lib/dataset-store.ts';
-import { CONTAINER_GENERATION_VARIABLE, RENDER_CONTEXT_OPTIONS } from '../lib/render-environment.ts';
+import {CONTAINER_GENERATION_VARIABLE} from '../lib/render-environment.ts';
 import {currentRendererEnvironment} from '../lib/render-environment.ts';
 import {assertGraphRebuildIsFullOnly} from '../lib/container-generation.ts';
-import {captureViewScreenshot} from '../lib/capture-view.ts';
+import {DatasetRenderPool, type DatasetRenderTask} from '../lib/dataset-render-pool.ts';
 import {assertDevelopmentGraphReusable, inspectDevelopmentInputObservation} from '../lib/development-observation.ts';
 import {DEPENDENCY_PLANNER_EPOCH, DEPENDENCY_GRAPH_SCHEMA_VERSION, TYPE_FILE_IMAGE_COUNTER,
     countImagesAffectedOnlyByTypeFiles} from '../lib/dependency-planner.ts';
@@ -71,320 +71,21 @@ const __dirname = dirname(__filename);
 const PROJECT_ROOT = resolve(__dirname, '..', '..');
 const BASE_URL = process.env.RENDER_BASE_URL ?? 'http://localhost:5173';
 const DEFAULT_CONCURRENCY = 8;
-const DEFAULT_PREFLIGHT_CONCURRENCY = 4;
 
-interface PageDiagnostics {
-    pageErrors: string[];
-    consoleErrors: string[];
-    failedRequests: string[];
+interface ModuleRenderBatch {
+    moduleName: string;
+    split: SampleSplit;
+    samples: RenderSample[];
 }
 
-interface RenderBatchResult {
-    renderedImages: number;
-    failures: Error[];
-}
-
-function attachPageDiagnostics(page: Page, baseUrl: string): PageDiagnostics {
-    const diagnostics: PageDiagnostics = { pageErrors: [], consoleErrors: [], failedRequests: [] };
-    page.on('pageerror', error => diagnostics.pageErrors.push(error.message || String(error)));
-    page.on('console', message => {
-        if (message.type() === 'error') diagnostics.consoleErrors.push(message.text());
-    });
-    page.on('requestfailed', request => {
-        const errorText = request.failure()?.errorText ?? 'failed';
-        // Vite/Chromium can abort a superseded optimized-dependency request
-        // while navigation still completes normally. Missing local resources
-        // use other failure codes and remain renderer-gating diagnostics.
-        if (request.url().startsWith(baseUrl) && errorText !== 'net::ERR_ABORTED') {
-            diagnostics.failedRequests.push(`${request.url()} (${errorText})`);
-        }
-    });
-    return diagnostics;
-}
-
-function formatDiagnostics(diagnostics: PageDiagnostics): string {
-    return [
-        ...diagnostics.pageErrors.map(error => `page error: ${error}`),
-        ...diagnostics.consoleErrors.map(error => `console error: ${error}`),
-        ...diagnostics.failedRequests.map(error => `request failed: ${error}`)
-    ].join('; ');
-}
-
-function resetDiagnostics(diagnostics: PageDiagnostics): void {
-    diagnostics.pageErrors.length = 0;
-    diagnostics.consoleErrors.length = 0;
-    diagnostics.failedRequests.length = 0;
-}
-
-function renderViewUrl(baseUrl: string, relativePath: string): string {
-    return `${baseUrl.replace(/\/$/, '')}/visuals/views/${relativePath}/view.html`;
-}
-
-async function preflightViews(
-    browser: Browser,
-    views: ViewCatalogEntry[],
-    baseUrl: string,
-    concurrency: number,
-    counters: WorkCounters
-): Promise<void> {
-    if (views.length === 0) return;
-    console.log(`Preflighting ${views.length} renderer view(s) at ${baseUrl}...`);
-    const viewsById = new Map(views.map(view => [view.viewId, view]));
-    const queue = radixSortUtf8([...viewsById.keys()]).map(id => viewsById.get(id)!);
-    let queueIndex = 0;
-    const failures: Error[] = [];
-    let failed = false;
-
-    const worker = async () => {
-        const context = await browser.newContext(RENDER_CONTEXT_OPTIONS);
-        recordRenderResource(counters, 'preflight', 'contexts');
-        try {
-            while (!failed) {
-                const view = queue[queueIndex++];
-                if (!view) break;
-                const page = await context.newPage();
-                recordRenderResource(counters, 'preflight', 'pages');
-                const diagnostics = attachPageDiagnostics(page, baseUrl);
-                const url = renderViewUrl(baseUrl, view.module.relativePath);
-                try {
-                    await measureRenderNavigation(counters, 'preflight', async () => {
-                        const response = await page.goto(url, { waitUntil: 'networkidle' });
-                        if (!response || !response.ok()) {
-                            throw new Error(`HTTP ${response?.status() ?? 'no response'}`);
-                        }
-                        await page.waitForFunction(() => typeof window.renderView === 'function');
-                    });
-                    if (diagnostics.pageErrors.length > 0 || diagnostics.failedRequests.length > 0) {
-                        throw new Error(formatDiagnostics(diagnostics));
-                    }
-                } catch (error) {
-                    failed = true;
-                    const detail = formatDiagnostics(diagnostics);
-                    failures.push(new Error(
-                        `Renderer preflight failed for ${view.viewId} (${url}): ${error instanceof Error ? error.message : error}` +
-                        (detail ? `; ${detail}` : '')
-                    ));
-                } finally {
-                    await page.close();
-                }
-            }
-        } finally {
-            await context.close();
-        }
-    };
-
-    await Promise.all(Array.from(
-        { length: Math.min(concurrency, queue.length) },
-        () => worker()
-    ));
-    if (failures.length > 0) throw new AggregateError(failures, 'Renderer preflight failed.');
-    console.log('Renderer preflight passed.');
-}
-
-async function renderSamples(
-    browser: Browser,
-    outputDir: string,
-    specName: string,
-    baseUrl: string,
-    split: SampleSplit,
-    moduleName: string,
-    samples: RenderSample[],
-    concurrency: number,
-    viewPathMap: Record<string, string>,
-    counters: WorkCounters
-): Promise<RenderBatchResult> {
-    if (samples.length === 0) return { renderedImages: 0, failures: [] };
-
-    const splitDirName = SPLIT_DIRS[split];
-    console.log(`\n--- Rendering [${moduleName}] Split: ${splitDirName} (${samples.length} samples) ---`);
-    const splitOutputDir = resolve(outputDir, splitDirName, moduleName);
-    mkdirSync(splitOutputDir, { recursive: true });
-
-    // Order by view to minimize page navigations; workers pull from a shared
-    // queue, which is safe because every render is fully self-seeded.
-    const samplesByOrder = new Map(samples.map(sample => [
-        `${sample.identity.viewId}\0${sample.fileName}`,
-        sample
-    ]));
-    const taskQueue = radixSortUtf8([...samplesByOrder.keys()]).map(key => samplesByOrder.get(key)!);
-    const totalTasks = taskQueue.length;
-    let taskIndex = 0;
-    let attemptedTasks = 0;
-    let completedTasks = 0;
-    const metadata: DatasetRow[] = [];
-    const failures: Error[] = [];
-
-    const processQueue = async () => {
-        const context = await browser.newContext(RENDER_CONTEXT_OPTIONS);
-        recordRenderResource(counters, 'render', 'contexts');
-        let page = await context.newPage();
-        recordRenderResource(counters, 'render', 'pages');
-        let diagnostics = attachPageDiagnostics(page, baseUrl);
-        let currentViewUrl = '';
-
-        try {
-            while (true) {
-                const sample = taskQueue[taskIndex++];
-                if (!sample) break;
-                counters.add('render.samples_attempted');
-                resetDiagnostics(diagnostics);
-
-                try {
-                    const { identity } = sample;
-                    const viewPath = viewPathMap[identity.viewId] || identity.viewId;
-                    const url = renderViewUrl(baseUrl, viewPath);
-
-                    if (currentViewUrl !== url) {
-                        await measureRenderNavigation(counters, 'render', async () => {
-                            const response = await page.goto(url, { waitUntil: 'networkidle' });
-                            if (!response || !response.ok()) {
-                                throw new Error(`View returned HTTP ${response?.status() ?? 'no response'}: ${url}`);
-                            }
-                            await page.waitForFunction(() => typeof window.renderView === 'function');
-                            // CSS transitions/animations make pixels depend on screenshot
-                            // timing and on the previous render of the reused page —
-                            // disable them so every render settles instantly.
-                            await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
-                        });
-                        currentViewUrl = url;
-                    }
-
-                    await measureRenderSample(counters, async () => {
-                        const payload = buildRenderPayload({
-                            problem: sample.problem,
-                            viewId: identity.viewId,
-                            targetLabels: sample.targetLabels,
-                            mode: identity.mode,
-                            seed: sample.seed,
-                            preparedView: sample.preparedView
-                        });
-
-                        await page.evaluate((p) => window.renderView!(p), payload);
-                        // Wait for fonts and images to be fully loaded so pixel output
-                        // does not depend on cache warmth of the reused page.
-                        await page.waitForFunction(() =>
-                            document.fonts.status === 'loaded'
-                            && Array.from(document.images).every(img => img.complete && img.naturalWidth > 0)
-                        );
-                        await page.waitForTimeout(60);
-                        if (diagnostics.pageErrors.length > 0) {
-                            throw new Error(formatDiagnostics(diagnostics));
-                        }
-                        const viewErrorLocator = page.locator('[data-view-error="true"]');
-                        const viewError = await viewErrorLocator.count() > 0
-                            ? await viewErrorLocator.first().textContent()
-                            : null;
-                        if (viewError) throw new Error(viewError.trim());
-
-                        const outPath = resolve(splitOutputDir, sample.fileName);
-                        await captureViewScreenshot(page, outPath);
-                    });
-
-                    metadata.push({
-                        file_name: sample.fileName,
-                        sample_key: sample.sampleKey,
-                        spec: specName,
-                        target_id: identity.targetId,
-                        generator: identity.generatorId,
-                        view: identity.viewId,
-                        mode: identity.mode,
-                        instance: identity.instanceIdx,
-                        attempt: sample.attempt,
-                        generation_plan_hash: sample.plan.hash,
-                        generation_plan: sample.plan,
-                        generation_replay: sample.replay,
-                        prepared_view: sample.preparedView,
-                        seed: sample.seed,
-                        content_fingerprint: sample.contentFingerprint,
-                        task_fingerprint: sample.taskFingerprint,
-                        labels: radixSortUtf8(sample.problem.labels.map(shortenLabel)),
-                        resolved_areas: [...sample.resolvedAreas],
-                        target_associations: radixSortUtf8([...sample.associatedTargetIds])
-                            .map(targetId => ({spec: specName, target_id: targetId,
-                                generation_plan_hash: sample.associatedSelections.get(targetId)!.planHash,
-                                generation_plan: sample.associatedPlans.get(targetId)!,
-                                selection: sample.associatedSelections.get(targetId)!}))
-                    });
-
-                    completedTasks++;
-                    counters.add('render.samples_rendered');
-                } catch (error) {
-                    counters.add('render.samples_failed');
-                    const message = error instanceof Error ? error.message : String(error);
-                    const detail = message.startsWith('Invalid problem data:')
-                        ? ''
-                        : formatDiagnostics(diagnostics);
-                    failures.push(new Error(
-                        `Failed to render ${sample.sampleKey}: ${message}` +
-                        (detail ? `; ${detail}` : '')
-                    ));
-
-                    // An ErrorBoundary remains tripped for the lifetime of its
-                    // React tree. Recreate the page so one invalid sample cannot
-                    // contaminate the next render assigned to this worker.
-                    await page.close().catch(() => undefined);
-                    page = await context.newPage();
-                    recordRenderResource(counters, 'render', 'pages');
-                    diagnostics = attachPageDiagnostics(page, baseUrl);
-                    currentViewUrl = '';
-                } finally {
-                    attemptedTasks++;
-                    if (attemptedTasks % Math.max(1, Math.floor(totalTasks / 10)) === 0) {
-                        console.log(`[${moduleName}:${splitDirName}] Progress: ${Math.floor((attemptedTasks / totalTasks) * 100)}%`);
-                    }
-                }
-            }
-        } catch (error) {
-            const detail = formatDiagnostics(diagnostics);
-            failures.push(new Error(
-                `Render worker failed for ${moduleName}:${splitDirName}: ${error instanceof Error ? error.message : error}` +
-                (detail ? `; ${detail}` : '')
-            ));
-        } finally {
-            await context.close();
-        }
-    };
-
-    await Promise.all(Array.from(
-        { length: Math.min(concurrency, taskQueue.length) },
-        () => processQueue()
-    ));
-
-    if (attemptedTasks !== totalTasks) {
-        failures.push(new Error(`Attempted ${attemptedTasks}/${totalTasks} expected renders.`));
-    }
-
-    if (failures.length === 0) {
-        mergeModuleMetadata(splitOutputDir, metadata);
-        console.log(`[${moduleName}:${splitDirName}] Wrote modular metadata to .metadata.jsonl`);
-    } else {
-        console.error(`[${moduleName}:${splitDirName}] ${failures.length} render failure(s); successful artifacts remain staged only.`);
-    }
-
-    return { renderedImages: completedTasks, failures };
-}
-
-async function runModulePipeline(
-    browser: Browser,
-    outputDir: string,
-    specName: string,
-    baseUrl: string,
+function generateModuleBatches(
     genEntry: GeneratorCatalogEntry,
-    viewCatalog: ViewCatalogEntry[],
+    viewsById: ReadonlyMap<string, ViewCatalogEntry>,
     tuples: readonly MatchTuple[],
-    trainingOnly: boolean,
-    concurrency: number,
-    counters: WorkCounters
-): Promise<RenderBatchResult> {
+    trainingOnly: boolean
+): ModuleRenderBatch[] {
     const moduleName = genEntry.generatorId;
     console.log(`\n--- Starting Pipeline for Module: ${moduleName} (${genEntry.module.relativePath}) ---`);
-
-    const viewPathMap: Record<string, string> = {};
-    const viewsById = new Map<string, ViewCatalogEntry>();
-    for (const view of viewCatalog) {
-        viewPathMap[view.viewId] = view.module.relativePath;
-        viewsById.set(view.viewId, view);
-    }
 
     // Train is generated first, into its own index, and val only ever *reads*
     // that index. This asymmetry is deliberate and must be preserved: train is
@@ -421,37 +122,71 @@ async function runModulePipeline(
     }
 
     console.log(`[${moduleName}] Generated samples. Train (${trainSamples.length}), Validation (${valSamples.length})`);
+    const batches: ModuleRenderBatch[] = [
+        {moduleName, split: 'train', samples: trainSamples},
+        {moduleName, split: 'val', samples: valSamples}
+    ];
+    return batches.filter(batch => batch.samples.length > 0);
+}
 
-    const trainResult = await renderSamples(
-        browser,
-        outputDir,
-        specName,
-        baseUrl,
-        'train',
-        moduleName,
-        trainSamples,
-        concurrency,
-        viewPathMap,
-        counters
-    );
-    let valResult: RenderBatchResult = { renderedImages: 0, failures: [] };
-    if (valSamples.length > 0) {
-        valResult = await renderSamples(
-            browser,
-            outputDir,
-            specName,
-            baseUrl,
-            'val',
-            moduleName,
-            valSamples,
-            concurrency,
-            viewPathMap,
-            counters
-        );
-    }
+function prepareRenderBatch(
+    batch: ModuleRenderBatch,
+    outputDir: string,
+    viewsById: ReadonlyMap<string, ViewCatalogEntry>
+) {
+    const directory = resolve(outputDir, SPLIT_DIRS[batch.split], batch.moduleName);
+    mkdirSync(directory, {recursive: true});
+    const byFilename = new Map(batch.samples.map(sample => [
+        `${sample.identity.viewId}\0${sample.fileName}`,
+        sample
+    ]));
+    const samples = radixSortUtf8([...byFilename.keys()]).map(key => byFilename.get(key)!);
+    const tasks: DatasetRenderTask[] = samples.map(sample => {
+        const {viewId, mode} = sample.identity;
+        return {
+            sampleKey: sample.sampleKey,
+            viewId,
+            relativePath: viewsById.get(viewId)?.module.relativePath || viewId,
+            outputPath: resolve(directory, sample.fileName),
+            payload: buildRenderPayload({
+                problem: sample.problem,
+                viewId,
+                targetLabels: sample.targetLabels,
+                mode,
+                seed: sample.seed,
+                preparedView: sample.preparedView
+            })
+        };
+    });
+    return {directory, samples, tasks};
+}
+
+function renderMetadata(sample: RenderSample, specName: string): DatasetRow {
+    const {identity} = sample;
     return {
-        renderedImages: trainResult.renderedImages + valResult.renderedImages,
-        failures: [...trainResult.failures, ...valResult.failures]
+        file_name: sample.fileName,
+        sample_key: sample.sampleKey,
+        spec: specName,
+        target_id: identity.targetId,
+        generator: identity.generatorId,
+        view: identity.viewId,
+        mode: identity.mode,
+        instance: identity.instanceIdx,
+        attempt: sample.attempt,
+        generation_plan_hash: sample.plan.hash,
+        generation_plan: sample.plan,
+        generation_replay: sample.replay,
+        prepared_view: sample.preparedView,
+        seed: sample.seed,
+        content_fingerprint: sample.contentFingerprint,
+        task_fingerprint: sample.taskFingerprint,
+        labels: radixSortUtf8(sample.problem.labels.map(shortenLabel)),
+        resolved_areas: [...sample.resolvedAreas],
+        target_associations: radixSortUtf8([...sample.associatedTargetIds])
+            .map(targetId => ({spec: specName, target_id: targetId,
+                generation_plan_hash: sample.associatedSelections.get(targetId)!.planHash,
+                generation_plan: sample.associatedPlans.get(targetId)!,
+                selection: sample.associatedSelections.get(targetId)!}))
     };
 }
 
@@ -902,7 +637,7 @@ async function main() {
     const modulesToRun = requestedModules.filter(module => selectedGeneratorIds.has(module.generatorId));
     const selectedViewIds = new Set(matchedTuples.map(tuple => tuple.viewId));
     const viewCatalog = requestedViews.filter(view => selectedViewIds.has(view.viewId));
-    const viewsToPreflight = viewCatalog;
+    const viewsById = new Map(viewCatalog.map(view => [view.viewId, view]));
     const tuplesByGenerator = new Map<string, MatchTuple[]>();
     for (const tuple of matchedTuples) {
         const group = tuplesByGenerator.get(tuple.generatorId);
@@ -917,41 +652,41 @@ async function main() {
     try {
         browser = await chromium.launch({ headless: true });
         const startTime = performance.now();
-        await preflightViews(
-            browser,
-            viewsToPreflight,
-            BASE_URL,
-            Math.min(DEFAULT_PREFLIGHT_CONCURRENCY, concurrency),
-            counters
-        );
-
-        transaction = beginDatasetStoreTransaction(outDir, generationScope);
-
-        let totalImages = 0;
-        const renderFailures: Error[] = [];
-        for (const genEntry of modulesToRun) {
-            const result = await runModulePipeline(
-                browser,
-                transaction.stagingDir,
-                specName,
-                BASE_URL,
-                genEntry,
-                viewCatalog,
-                tuplesByGenerator.get(genEntry.generatorId) ?? [],
-                trainingOnly,
-                concurrency,
-                counters
-            );
-            totalImages += result.renderedImages;
-            renderFailures.push(...result.failures);
-        }
-
-        if (renderFailures.length > 0) {
-            console.error(`\nFAILED! ${renderFailures.length} render(s) failed after ${totalImages} successful image(s):`);
-            for (const message of radixSortUtf8(renderFailures.map(failure => failure.message))) {
-                console.error(`- ${message}`);
+        const pool = new DatasetRenderPool(browser, {baseUrl: BASE_URL, concurrency, counters});
+        let totalImages: number;
+        try {
+            if (viewCatalog.length > 0) {
+                console.log(`Preflighting ${viewCatalog.length} renderer view(s) at ${BASE_URL}...`);
+                await pool.preflight(viewCatalog.map(view => ({viewId: view.viewId, relativePath: view.module.relativePath})));
+                console.log('Renderer preflight passed.');
             }
-            throw new AggregateError(renderFailures, 'Dataset rendering completed with failures.');
+
+            transaction = beginDatasetStoreTransaction(outDir, generationScope);
+            const stagingDir = transaction.stagingDir;
+            const batches = modulesToRun.flatMap(module => generateModuleBatches(
+                module, viewsById, tuplesByGenerator.get(module.generatorId) ?? [], trainingOnly
+            )).map(batch => prepareRenderBatch(batch, stagingDir, viewsById));
+            const tasks = batches.flatMap(batch => batch.tasks);
+            console.log(`\n--- Rendering ${tasks.length} image(s) across ${batches.length} module/split batch(es) ---`);
+            const progressInterval = Math.max(1, Math.ceil(tasks.length / 10));
+            const result = await pool.render(tasks, completed => {
+                if (completed % progressInterval === 0 || completed === tasks.length) {
+                    console.log(`Render progress: ${completed}/${tasks.length}`);
+                }
+            });
+            totalImages = result.renderedImages;
+            if (result.failures.length > 0) {
+                console.error(`\nFAILED! ${result.failures.length} render failure(s) after ${totalImages} successful image(s):`);
+                for (const message of radixSortUtf8(result.failures.map(failure => failure.message))) {
+                    console.error(`- ${message}`);
+                }
+                throw new AggregateError(result.failures, 'Dataset rendering completed with failures.');
+            }
+            for (const {directory, samples} of batches) {
+                mergeModuleMetadata(directory, samples.map(sample => renderMetadata(sample, specName)));
+            }
+        } finally {
+            await pool.close();
         }
 
         finalizeDatasetMetadata(transaction.stagingDir, SPLIT_DIRS.train);

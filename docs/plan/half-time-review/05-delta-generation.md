@@ -202,10 +202,9 @@ formatting or about the execution record.
 ## D4 · Rendering creates a browser context for almost every small batch
 
 **Confirmed by the verifier; the saving is not measured because canonical generation was not
-timed.** `renderSamples` in `generate-dataset.ts` (207–235) opens up to `concurrency` new
-contexts and pages for every (module, split) batch, and each page navigates on its own. Batches
-run strictly one after another. Preflight has already navigated to every view once and
-discarded the page.
+timed.** Before pooling, `renderSamples` in `generate-dataset.ts` opened up to `concurrency` new
+contexts and pages for every (module, split) batch, and each page navigated on its own. Batches
+ran strictly one after another. Preflight navigated to every view once and discarded the page.
 
 From the stored shards: 287 batches, median size 6 rows, 184 batches with at most 8 rows. A
 full run therefore creates about 1,560 contexts and performs at least 1,570 navigations that
@@ -225,6 +224,14 @@ navigations and is dominated by container start-up.
 - **Acceptance test, built into the store:** shard keys include every image digest, so a
   second full run after the change must write zero shards.
 - **Kind:** non-intrusive if pixels stay identical.
+
+The counters landed first. The pool then retained the last loaded page on each preflight worker,
+grouped work by view for the full run, and preserved the existing screenshot and readiness waits.
+The native Playwright 1.60 Chromium replay compared 16 recorded CCSS draws from four views and
+six original module/split batches. All PNGs matched byte for byte with one and two workers, including
+cards from 384 to 3,362 pixels tall. With two workers, preflight plus rendering used 2 contexts and
+2 pages instead of 14 and 16, and made 6 navigations instead of 20. The canonical full render and
+shard-reuse check remain pending review.
 
 ## D5 · Staging happens on the slow bind mount
 
