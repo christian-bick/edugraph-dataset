@@ -38,7 +38,6 @@
     "audit:dataset": "vite-node -c vite.node.config.js src/scripts/validate-dataset.ts --audit",
     "audit:images": "vite-node -c vite.node.config.js src/scripts/audit-dataset-images.ts",
     "audit:dataset:report": "vite-node -c vite.node.config.js src/scripts/validate-dataset.ts --audit --report-only",
-    "test:vqa": "vite-node -c vite.node.config.js src/scripts/validate-dataset.ts",
     "report:coverage": "vite-node -c vite.node.config.js src/scripts/generate-coverage-report.ts",
     "report:churn": "vite-node -c vite.node.config.js src/scripts/report-cache-churn.ts",
     "report:splits": "vite-node -c vite.node.config.js src/scripts/report-splits.ts",
@@ -51,7 +50,6 @@
     "report:matching-diff": "vite-node -c vite.node.config.js src/scripts/report-matching-diff.ts",
     "analyze:target-distinctness": "vite-node -c vite.node.config.js src/scripts/analyze-target-distinctness.ts",
     "generate:standards-explorer": "vite-node -c vite.node.config.js src/scripts/map-standards.ts",
-    "map:standards": "vite-node -c vite.node.config.js src/scripts/map-standards.ts",
     "validate:coverage": "vite-node -c vite.node.config.js src/scripts/validate-coverage.ts"
   },
   "devDependencies": {

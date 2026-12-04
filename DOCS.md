@@ -351,7 +351,7 @@ All host-side workflows use Node.js 24 LTS, matching the local `.nvmrc` and the
 Playwright image, so changing the host runtime does not change the renderer identity.
 
 ### `src/scripts/map-standards.ts`
-* **Execution**: `npm run generate:standards-explorer -- [--output-dir=<path>] [--channel=latest|preview] [--source-ref=<ref>] [--source-sha=<sha>] [--rebuild-graph]` (alias: `npm run map:standards`)
+* **Execution**: `npm run generate:standards-explorer -- [--output-dir=<path>] [--channel=latest|preview] [--source-ref=<ref>] [--source-sha=<sha>] [--rebuild-graph]`
 * **Function**: Reads the tracked canonical standards tree, regenerates dataset coverage metadata and authored-package
   task backlog consumed by the standards explorer, plus the snapshot manifest. Implementation
   and ontology tasks are grouped by stable package id. It shares the coverage builder with
@@ -527,7 +527,7 @@ the VQA context hash and the graph's ontology-definition hash: label, definition
 changes invalidate judgments without changing image identity. After adopting this machinery,
 rebuild each dataset graph with `generate:dataset -- --spec=<module> --rebuild-graph` before VQA.
 
-*   **Execution**: live mode: `npm run validate:dataset -- --spec=<spec_module> [--generator=X] [--view=Y] [--rebuild-graph] [--force|--retry-failed] [--concurrency=<positive_integer>] [--log-prompts] [--report-only] [--report=<path>]`; strict audit: `npm run audit:dataset -- --spec=<spec_module>`
+*   **Execution**: live mode: `npm run validate:dataset -- --spec=<spec_module> [--generator=X] [--view=Y] [--rebuild-graph] [--force|--retry-failed] [--concurrency=<positive_integer>] [--log-prompts] [--report-only] [--report=<path>]`; strict audit: `npm run audit:dataset -- --spec=<spec_module>`; the same audit as a diagnostic whose findings do not change the exit code: `npm run audit:dataset:report -- --spec=<spec_module>`
 *   **Dataset selection**: every script that reads a dataset takes `--spec=<module>` and nothing else, resolved by `resolveDatasetDir` in `src/lib/dataset-paths.ts` (`--spec=<module>` → `out/dataset-<module>/`). The reserved `--spec=union` addresses the merged `out/dataset/`, and is accepted only by `report:coverage` — validation and churn are per standard, and reject it with an explanation. `--spec` is required; there is no default.
 *   **Function**: An automated Visual QA pipeline. Normal mode uses the Gemini API via `src/lib/vqa-evaluator.ts` to analyze canonical Q/A image pairs against exactly two visual contracts: the central view checklist and the selected leaf view's required checklist. The evaluator role is authored in `src/validation/vqa/system-instruction.md`; response-schema and pass/fail semantics live in `src/lib/vqa-policy.ts`. The user content contains only the mode, ontology labels, a generic `## View-specific checklist` heading with the heading-free leaf criteria, and the global checklist under its own H2. Validation runs against the selected standard. Normal mode rejects native renderer identities so a Windows or host-specific render cannot enter the committed cache.
 *   **Freshness gate**: Before inspecting or spending API calls on VQA, validation compares graph inputs and edges for the selected pairs, checks their metadata counts, and rejects removed pairs, dataset rows that no current pair claims, and current pairs with zero rows. With `--generator` or `--view`, a deleted module is selected by the path its `spec.ts` edge recorded in the persisted graph. The graph records content/task fingerprints, authored source and ontology inputs, immutable shard image identities, and VQA cache keys. A proven-clean unscoped development run reuses the persisted graph through the file-to-node observation and checks counts from the current snapshot. Other runs reconstruct the graph with canonical renderer identity and report the first causal stale path. A missing manifest, incomplete graph, old schema, or old planner epoch fails freshness. An ambiguous observation forces reconstruction. Strict audit and explicit `--rebuild-graph` always reconstruct the complete graph, then the audit separately reads every live image once and verifies its stored byte digest.
@@ -646,6 +646,10 @@ does not guess that a lock can be removed.
 
 *   **Shared applicability gate**: `spec-contracts.ts` supplies D5 diagnostics to the command and architecture audit. It groups the same compatible-pair index by view and reuses each pair's supported-label closure. Contradiction checks test whether a requirement equals or specializes a rejected label; they return both full IRIs with `SPEC-V3`/`SPEC-V7` references. Missing compatible generators, missing pair support, and Ability rejections remain failures even for views with no current matching target. Work counters record declaration, pair, rejection, and support lookups. Full, affected, and CI checks use this same gate.
 
+### `src/scripts/check-labels.ts`
+*   **Execution**: `npm run check:labels`
+*   **Function**: The label usage check, which also runs as a step of `npm run check` and of `npm run check:affected`. For every generator and view leaf it collects the `Area.`, `Scope.` and `Ability.` references in `generator.ts` or `view.tsx`. It fails for each referenced label that no label in the module's own `spec.ts` satisfies, counting `generalLabels` and schema labels. It prints the offending references as JSON, or `ALL GOOD`.
+
 ### `src/scripts/validate-implementation-contracts.ts`
 *   **Execution**: `npx vite-node -c vite.node.config.js src/scripts/validate-implementation-contracts.ts [--files=<comma-separated-paths>]`; normally run through `npm run check` or `npm run check:affected`.
 *   **Function**: Checks implementation code and reachable local helpers for raw label reads, spec-driven task decisions, generator-authored annotations, and known unseeded entropy APIs. With changed files, direct entry edits scan only their modules; shared-helper edits resolve affected owners through the source graph. Nonempty generator schemas are checked for entry validation, with unproven ordering reported for review. The full spec gate also runs these checks and separately validates file/export inventory, view payload mappings, and checklist form.
@@ -664,6 +668,10 @@ does not guess that a lock can be removed.
     match; target requirements do not narrow output types. Compatible-type postings are cached,
     rather than comparing every generator with every view. A matching-policy epoch change
     invalidates persisted matching; rebuild the generation graph after adopting this machinery.
+
+### `src/scripts/audit-scope-completeness.ts`
+*   **Execution**: `npm run audit:scope-completeness -- --spec=<module> [--output-dir=<path>]`
+*   **Function**: Writes a deterministic review inventory, `inventory.md` and `inventory.json`, to `temp/scope-completeness/<spec>/` by default. It resolves one seeded configuration per matched tuple, so it is an inventory and not an exhaustive proof. It lists Scopes that share a resolved schema value with other labels but are absent from the pair's resolved labels, resolved Scopes the target does not require, and resolved Scopes that are more specific than the target's. It reuses the match tuples of the generated dataset graph when they agree with the current catalogs, and otherwise matches once. Findings are for review and never fail the command.
 
 ### `src/scripts/audit-label-dependencies.ts`
 
