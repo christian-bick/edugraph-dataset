@@ -13,8 +13,9 @@ Choose a test tier according to the scope of the change. [Test tiers](content-au
 | `npm run preview` | Serve the production build locally. |
 | `npm run test [-- <path>]` | Run fast unit tests, optionally filtered by path. |
 | `npm run test:integration` | Run catalog, real-standard and end-to-end integration tests. |
+| `npm run test:proof` | Run exhaustive catalog and finite-domain proofs in isolation. |
 | `npm run test:all` | Run the complete local and CI test suite. |
-| `npm run test:coverage` | Run both test tiers with coverage and enforce the generator coverage gate. |
+| `npm run test:coverage` | Run all three tiers with coverage and enforce the per-file generator coverage gate. |
 
 ## Static checks and repository tools
 

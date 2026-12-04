@@ -20,7 +20,7 @@ The reference library under `docs/` is authoritative. Load the references for th
 | `--file` | Files under review                            | Load                                                                       |
 |----------|-----------------------------------------------|----------------------------------------------------------------------------|
 | `spec`   | `spec.ts`, `spec.test.ts`                     | `docs/spec-general.md` + `docs/spec-generator.md`                          |
-| `code`   | `generator.ts`, `generator.test.ts`           | `docs/implementation-general.md` + `docs/implementation-generator.md`      |
+| `code`   | Generator, domain and profile sources with their unit and proof suites           | `docs/implementation-general.md` + `docs/implementation-generator.md`      |
 
 Without `--file`, review both aspects.
 
@@ -54,5 +54,5 @@ Run automated audits and unit tests to complete the review:
   ```
 - **Vitest Unit Tests**:
   ```bash
-  npm run test -- src/generators/[<category>/]{moduleName}/
+  npm run test:all -- src/generators/[<category>/]{moduleName}/
   ```

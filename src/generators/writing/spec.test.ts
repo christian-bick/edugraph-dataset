@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts';
-import {getRandomState, setSeed} from '../../lib/random.ts';
+import {setSeed} from '../../lib/random.ts';
 import {extractConfig, extractSchemaLabels, generateWithLabels} from '../../lib/utils.ts';
 import {matchTarget} from '../../lib/matching.ts';
 import {planModelCompatibility} from '../../lib/model-compatibility.ts';
@@ -8,7 +8,7 @@ import {generatePlannedDraw} from '../../lib/planned-generation.ts';
 import {resolveInferredLabels} from '../../lib/inferred-labels.ts';
 import {spec as numberLineSpec} from '../../visuals/views/operations/operations-number-line-representation/spec.ts';
 import {spec as readingSpec} from '../../visuals/views/numbers/numbers-read-standard/spec.ts';
-import {WritingGeneratorSchema, spec, type WritingGeneratorConfig} from './spec.ts';
+import {WritingGeneratorSchema, spec} from './spec.ts';
 import {WritingGenerator} from './generator.ts';
 import {resolveWritingRange} from './range-profile.ts';
 import {createCanonicalNumericRange} from '../../lib/canonical-numeric-range.ts';
@@ -17,10 +17,6 @@ describe('WritingGenerator Spec Integration', () => {
     const generator = new WritingGenerator();
     const model = {generatorId: spec.generatorId, generalLabels: spec.generalLabels,
         schema: WritingGeneratorSchema, spec};
-    const formerInference = [{produces: [Scope.NumbersWithoutZero],
-        infer: ({requireZero, range}: WritingGeneratorConfig) => !requireZero && range && range.max > 100 && range.max <= 1000
-            ? [Scope.NumbersWithoutZero] : []}];
-
     it('validates standalone fallback bounds without discarding a selected positive notation context', () => {
         expect(resolveWritingRange([Scope.NumbersSmaller10])).toEqual({min: 0, max: 10});
         expect(resolveWritingRange([Area.DigitNotation, Scope.NumbersWithoutZero, Scope.NumbersSmaller10])).toBeUndefined();
@@ -73,35 +69,7 @@ describe('WritingGenerator Spec Integration', () => {
         expect(result).toEqual({matched: false, reason: 'incompatible-type'});
     });
 
-    it('preserves direct configurations, payloads and continuation when removing redundant inference', () => {
-        const oldSpec = {...spec, inferredLabels: formerInference};
-        for (const notation of [[], [Area.DigitNotation], [Area.NumerationWithIntegers], [Area.NumberNameNotation]]) {
-            for (const maximum of [Scope.NumbersSmaller100, Scope.NumbersSmaller120,
-                Scope.NumbersSmaller1000, Scope.NumbersSmaller1000000]) {
-                for (const zero of [[], [Scope.NumbersWithZero], [Scope.NumbersWithoutZero]]) {
-                    const labels = [...notation, maximum, ...zero];
-                    if (notation.includes(Area.NumberNameNotation) && zero.includes(Scope.NumbersWithZero)) {
-                        expect(() => extractConfig(generator.schema, labels)).toThrow();
-                        continue;
-                    }
-                    for (const seed of [0, 17, 2026]) {
-                        const draws = [oldSpec, spec].map(owner => {
-                            setSeed(seed);
-                            const resolved = extractConfig(generator.schema, labels, {spec: owner, owner: 'generator'});
-                            const configState = getRandomState();
-                            return {...resolved, configState, stub: generator.generate(resolved.config), state: getRandomState()};
-                        });
-                        const {resolvedLabels: beforeLabels, ...before} = draws[0];
-                        const {resolvedLabels: afterLabels, ...after} = draws[1];
-                        expect(after).toEqual(before);
-                        expect(new Set(afterLabels)).toEqual(new Set(beforeLabels));
-                    }
-                }
-            }
-        }
-    });
-
-    it('preserves planned draws and explicit zero absence after retiring inference', () => {
+    it('replays planned reading draws with explicit zero absence', () => {
         const target = {id: 'read-legacy', labels: [Area.DigitNotation, Scope.NumbersSmaller1000,
             Scope.ArabicNumerals, Ability.TextualReception]};
         const result = planModelCompatibility(target, model, {viewId: readingSpec.viewId,
@@ -110,14 +78,8 @@ describe('WritingGenerator Spec Integration', () => {
         if (!result.supported) throw new Error('Expected legacy reading to remain admitted.');
         const input = {generator, viewSchema: {}, viewSpec: readingSpec, plan: result.plan,
             sampleKey: 'read-legacy#writing#numbers-read-standard#train#question#inst:0', attempt: 1, seed: 42};
-        const old = generatePlannedDraw({...input, generatorSpec: {...spec, inferredLabels: formerInference}});
-        const oldState = getRandomState();
         const current = generatePlannedDraw(input);
-        expect(current.stub!.data).toEqual(old.stub!.data);
-        expect(current.view).toEqual(old.view);
-        expect(current.replay).toEqual(old.replay);
-        expect(getRandomState()).toBe(oldState);
-        expect(current.labels).toEqual([...new Set([...old.labels, Scope.NumbersWithoutZero])].sort());
+        expect(current.labels).toContain(Scope.NumbersWithoutZero);
         expect(generatePlannedDraw({...input, replay: current.replay})).toEqual(current);
     });
 

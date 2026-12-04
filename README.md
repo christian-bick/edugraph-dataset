@@ -244,11 +244,14 @@ fresh matching. Declaration checks still scan the selected catalogs/specs comple
 **4. Run Tests**
 Validate the mathematical logic, constraints, and edge cases of the generators and library modules.
 ```bash
-# Fast unit-test loop; excludes *.it.test.ts and *.it.test.tsx
+# Fast unit-test loop
 npm run test
 
 # Catalog and end-to-end integration tests
 npm run test:integration
+
+# Exhaustive generator-domain and catalog proofs
+npm run test:proof
 
 # Complete test gate
 npm run test:all

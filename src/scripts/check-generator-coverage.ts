@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
+import {GENERATOR_COVERAGE_EXCLUDE, GENERATOR_COVERAGE_INCLUDE} from '../lib/generator-coverage.ts';
 
 const PROJECT_ROOT = path.resolve('.');
 const COVERAGE_JSON_PATH = path.join(PROJECT_ROOT, 'coverage', 'coverage-summary.json');
@@ -22,9 +23,11 @@ function runCoverageCheck() {
 
     const coverageData = JSON.parse(fs.readFileSync(COVERAGE_JSON_PATH, 'utf-8'));
     const requested = getCliOption(args, 'files');
-    const requestedFiles = requested
-        ? new Set(requested.split(',').filter(Boolean).map(file => path.resolve(PROJECT_ROOT, file)))
-        : null;
+    const sourceRoot = path.join(PROJECT_ROOT, 'src');
+    const requestedFiles = new Set(requested
+        ? requested.split(',').filter(Boolean).map(file => path.resolve(PROJECT_ROOT, file))
+        : fs.globSync(GENERATOR_COVERAGE_INCLUDE, {cwd: sourceRoot, exclude: GENERATOR_COVERAGE_EXCLUDE})
+            .map(file => path.resolve(sourceRoot, file)));
     
     let allPassed = true;
     const reportLines: string[] = [];
@@ -38,7 +41,7 @@ function runCoverageCheck() {
     for (const [filePath, metrics] of Object.entries(coverageData) as [string, any][]) {
         if (filePath === 'total') continue;
         const absolutePath = path.resolve(filePath);
-        if (requestedFiles && !requestedFiles.has(absolutePath)) continue;
+        if (!requestedFiles.has(absolutePath)) continue;
         coveredFiles.add(absolutePath);
 
         // Extract relative file path for clean formatting
@@ -58,13 +61,11 @@ function runCoverageCheck() {
         const statusLabel = passed ? '✅ PASS' : '❌ FAIL';
         reportLines.push(`| [${relativePath}](${relativePath}) | ${stmtPct}% | ${branchPct}% | ${statusLabel} |`);
     }
-    if (requestedFiles) {
-        for (const missing of requestedFiles) {
-            if (coveredFiles.has(missing)) continue;
-            allPassed = false;
-            const relativePath = path.relative(PROJECT_ROOT, missing).replace(/\\/g, '/');
-            reportLines.push(`| [${relativePath}](${relativePath}) | — | — | ❌ MISSING |`);
-        }
+    for (const missing of requestedFiles) {
+        if (coveredFiles.has(missing)) continue;
+        allPassed = false;
+        const relativePath = path.relative(PROJECT_ROOT, missing).replace(/\\/g, '/');
+        reportLines.push(`| [${relativePath}](${relativePath}) | — | — | ❌ MISSING |`);
     }
 
     reportLines.push('');

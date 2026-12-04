@@ -16,15 +16,17 @@ Implement the mathematical draw in `generator.ts` and the observable task in `vi
 
 ## Tests
 
-Write `generator.test.ts` beside the generator (`IMPL-G5`). Run `npm run test` for unit tests. Put tests that traverse complete catalogs, load real standards, or exercise end-to-end matching in `*.it.test.ts` or `*.it.test.tsx` and run them with `npm run test:integration`. The complete local and CI test run is `npm run test:all`. To measure coverage and run the generator coverage gate, use `npm run test:coverage`. [Generator test requirements](implementation-generator.md)
+Write `generator.test.ts` beside the generator (`IMPL-G5`). Run `npm run test` for unit tests. Use `*.it.test.{ts,tsx}` and `npm run test:integration` for real-standard, catalog-loading and end-to-end tests. Use `*.proof.test.{ts,tsx}` and `npm run test:proof` for proofs that establish a property over a whole catalog or enumerated input space. Related checks select tests from all three tiers. CI and tagged releases run them together through `npm run test:all`. The generator coverage gate runs with `npm run test:coverage`. [Generator test requirements](implementation-generator.md)
 
-Unit tests share modules within a worker. The setup resets the random seed to 42 at the start of each file, and tests within that file consume a continuing stream. Keep module-mocking calls explicit so Vitest can discover and isolate those files. Restore spies and stubbed globals in cleanup hooks. To investigate a file-order failure, run `npm run test -- --sequence.shuffle.files --sequence.seed=42`. The integration and complete suites isolate each file. [Vitest configuration](../vite.config.js)
+For a migration that needs temporary equivalence evidence, identify the migration commit in the retention proof. Once the first dataset release containing that commit has shipped, delete the comparison with the superseded implementation and its oracle. Keep tests for current mathematical invariants, sampling weights, supported legacy data and replay contracts. Use the first release containing the migration on its ancestry, including any follow-up still under test.
+
+Unit tests share modules within a worker. The setup resets the random seed to 42 at the start of each file, and tests within that file consume a continuing stream. Keep module-mocking calls explicit so Vitest can discover and isolate those files. Restore spies and stubbed globals in cleanup hooks. To investigate a file-order failure, run `npm run test -- --sequence.shuffle.files --sequence.seed=42`. The integration, proof and complete suites isolate each file. [Vitest configuration](../vite.config.js)
 
 ## Inner loop and completion gate
 
 **While editing a module or target**, record `git rev-parse HEAD` before the first edit. Use that commit as the baseline even when you commit work along the way.
 
-1. Run `npm run check:affected -- --base=<start-commit>` after each change. It reports which files triggered each check and selects related tests from both tiers. Add `--plan-only` to preview. Omitting `--base` considers only uncommitted and untracked changes. [Affected checks](harness/checks.md#srcscriptscheck-affectedts)
+1. Run `npm run check:affected -- --base=<start-commit>` after each change. It reports which files triggered each check and selects related unit, integration and proof tests. Add `--plan-only` to preview. Omitting `--base` considers only uncommitted and untracked changes. [Affected checks](harness/checks.md#srcscriptscheck-affectedts)
 2. For a quick rerun, pass the generator or view path to `npm run test -- <path>`. Some views keep their tests in the category directory. Include the relevant category-level test file when the leaf filter misses it.
 3. Batch edits that change pixels. Generate and validate the affected scope against a real standard, then compare the VQA cache with the baseline.
 
