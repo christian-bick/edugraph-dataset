@@ -45,6 +45,8 @@ Module discovery is performed dynamically up to 1 level deep via `findLeafModule
 | `generator.test.ts`         | `spec.ts`                    |
 | `spec.test.ts`              | `checklist.md`               |
 
+Generator leaves can also have domain, profile and proof files as described by [IMPL-G9 and IMPL-G10](implementation-generator.md#impl-g9--put-domain-and-profile-logic-beside-its-owner).
+
 Rules for each: [implementation-generator.md](implementation-generator.md) /
 [implementation-view.md](implementation-view.md) for code and tests,
 [spec-generator.md](spec-generator.md) / [spec-view.md](spec-view.md) for `spec.ts`,
@@ -52,9 +54,9 @@ and [checklist-view.md](checklist-view.md) for the view `checklist.md`.
 
 ### IMPL-5 — Where shared code goes
 
-- **Parent category `helpers.ts`** — shared mathematical helpers or data structures common
-  to sibling generator modules within a category go in `src/generators/<category>/helpers.ts`
-  and are imported relatively (`import { ... } from '../helpers.ts'`). The same applies to
+- **Parent category sources** — shared mathematical helpers or data structures common
+  to sibling generators belong in their category. Use `helpers.ts` for general utilities
+  or a named domain or profile module for shared mathematical contracts. The same applies to
   shared visual helpers and sub-components at the view category level (e.g.
   `src/visuals/views/operations/helpers.ts`).
 - **`src/visuals/components/`** — reusable shared React elements across *all* view
@@ -125,7 +127,7 @@ path works.
 - [ ] **IMPL-2** — the module sits at most one category level deep, and every leaf directory contains a `spec.ts`.
 - [ ] **IMPL-3** — the directory name carries the full module prefix.
 - [ ] **IMPL-4** — all files of the module's inventory exist.
-- [ ] **IMPL-5** — shared code sits at the correct level: category `helpers.ts` for siblings, `src/visuals/components/` or `src/visuals/helpers/` for cross-category reuse.
+- [ ] **IMPL-5** — shared code sits at the correct level, with category sources for siblings and `src/visuals/components/` or `src/visuals/helpers/` for cross-category visual reuse.
 - [ ] **IMPL-6** — only genuinely missing roles were scaffolded; a new renderer is linked from `src/modules.html`; relative import depths match.
 - [ ] **IMPL-7** — an extension stays within the same task family, preserves payload compatibility, and requires only surgical configurable changes; unrelated ontology families, stable payload-boundary crossings, and large independent code branches use a new module.
 - [ ] **IMPL-8** — a new or materially changed shared payload and its `ViewTypeMap` entry typecheck before generator/view work diverges; integrated matching, generation, and rendering verify the completed path.

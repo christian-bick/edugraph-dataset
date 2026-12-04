@@ -2,7 +2,7 @@
 
 Rules for `generator.ts` and its test suites: the abstract math engine.
 
-**Applies to:** `src/generators/[<category>/]<module>/generator.ts`, `generator.test.ts`, `spec.test.ts`
+**Applies to:** generator implementations, their domain and profile sources, and the tests beside them
 **Read with:** [implementation-general.md](implementation-general.md), [spec-generator.md](spec-generator.md)
 **Verify with:** `npm run test`, `npm run check:types`
 
@@ -74,7 +74,7 @@ satisfier, not a labeller of arbitrary output.
   config throws — e.g. `expect(() => generator.generate({})).toThrow()`
   ([IMPL-G2](#impl-g2--validate-configuration-strictly)).
 
-Run `npm run test` to verify everything, or scope it to the module during iteration:
+Scope the unit loop to the module during iteration:
 
 ```bash
 npm run test -- src/generators/[<category>/]<module>/
@@ -137,6 +137,14 @@ let each view derive its observable task. Incidental deterministic variation fol
 same ownership boundary: the generator may seed exact canonical instance values, while the
 view may seed presentation choices through `payload.seed`.
 
+### IMPL-G9 — Put domain and profile logic beside its owner
+
+The generator entry point validates the resolved configuration and draws the payload. A leaf's `domain.ts` or `numeric-domain.ts` can own the finite mathematical space, its feasibility conditions, sampling weights and indexed draws. A `range-profile.ts` or another named profile module maps supported configurations to range or label choices. Keep catalog-facing declarations cheap to import. Share a domain or profile at category level when sibling modules use the same mathematical contract.
+
+### IMPL-G10 — Test each domain at the appropriate scale
+
+Place focused examples, rejection cases and boundary tests beside the code in `<file>.test.ts`. Put properties that traverse a complete catalog or enumerated domain in `<file>.proof.test.ts` (or `.tsx` for render checks). Use `*.it.test.{ts,tsx}` for end-to-end resolution or projection across modules. Finish generator changes with `check:affected` or `test:all` so related proofs run. The generator coverage gate measures implementation, spec, domain, profile and shared helper sources across all tiers. The [test workflow](content-authoring.md#tests) defines when migration comparison proofs retire.
+
 ---
 
 ## Audit
@@ -149,4 +157,6 @@ view may seed presentation choices through `payload.seed`.
 - [ ] **IMPL-G6** — if the payload contract changed, every consuming view found against the real standard via `npm run show:matching` renders the new fields.
 - [ ] **IMPL-G7** — capability extensions preserve the payload contract; structurally different problem shapes use a separate generator and share a typed-union view where rendering remains simple.
 - [ ] **IMPL-G8** — the payload preserves the structured witnesses for its mathematical labels and semantic context, but contains no Ability-specific prompt, blank, hint, requested reasoning, or answer prose.
+- [ ] **IMPL-G9** — the entry point, domain and profile files each own their part of the mathematical contract, with shared logic at the common ownership level.
+- [ ] **IMPL-G10** — tests cover the domain's examples and boundaries, and exhaustive proofs run through the related or complete gate.
 - [ ] `npm run test` and `npm run check:types` pass.

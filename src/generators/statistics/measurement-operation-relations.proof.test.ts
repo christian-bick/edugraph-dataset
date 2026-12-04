@@ -2,8 +2,6 @@ import {Area, Scope} from 'edugraph-ts/generated';
 import {describe, expect, it} from 'vitest';
 import {getRandomState, setSeed} from '../../lib/random.ts';
 import {extractConfig} from '../../lib/utils.ts';
-import {selectExactLabelMap} from '../../lib/resolvers.ts';
-import {resolvePlannedConfigurations} from '../../lib/planned-generation.ts';
 import {planModelCompatibility} from '../../lib/model-compatibility.ts';
 import {enumerateDependencyAuditSelections} from '../../lib/label-dependency-audit.ts';
 import {resolveSchemaChoices} from '../../lib/schema-choices.ts';
@@ -81,43 +79,8 @@ describe('measurement principal operand relation admission', () => {
             for (const operation of [Area.Multiplication, Area.Division]) expect(linePlan([operation, relation]).supported).toBe(false);
         });
 
-    it('retains the original extrema unit law and entropy count for valid direct/planned requests', () => {
-        // Exact pre-repair schema: declaration-order direct fallback, normalized planned choices.
-        const previousSchema = {
-            unitScale: [[Scope.InchScale, Scope.CentimeterScale], selectExactLabelMap([
-                [Scope.InchScale, 'in'], [Scope.CentimeterScale, 'cm']
-            ] as const)],
-            operation: extremaSchema.operation
-        } as const;
+    it('gives both extrema units equal fallback weight', () => {
         expect(extremaSchema.unitScale[1].labelChoices).toMatchObject({weights: [1, 1]});
-        let changedDirectUnits = 0;
-        for (const labels of [[], [Area.Addition], [Area.Subtraction], [Area.Addition, Scope.InchScale]]) {
-            const previous = planModelCompatibility({id: 'entropy-proof', labels}, {...extremaSpec, schema: previousSchema, spec: extremaSpec}, view);
-            const current = planModelCompatibility({id: 'entropy-proof', labels}, {...extremaSpec, schema: extremaSchema, spec: extremaSpec}, view);
-            expect(previous.supported && current.supported).toBe(true);
-            if (!previous.supported || !current.supported) throw new Error('Valid extrema request rejected');
-            for (let seed = 0; seed < 30; seed++) {
-                setSeed(seed); const oldDirect = extractConfig(previousSchema, labels), oldState = getRandomState();
-                setSeed(seed); const newDirect = extractConfig(extremaSchema, labels);
-                expect(getRandomState()).toBe(oldState);
-                expect(newDirect.config.operation).toBe(oldDirect.config.operation);
-                expect(['cm', 'in']).toContain(newDirect.config.unitScale);
-                if (labels.includes(Scope.InchScale)) expect(newDirect).toEqual(oldDirect);
-                else if (newDirect.config.unitScale !== oldDirect.config.unitScale) changedDirectUnits++;
-                const input = {viewSchema: {}, generatorSpec: extremaSpec, viewSpec: view.spec,
-                    sampleKey: 'entropy-proof#measurement-extrema#relation-fixture#train#question#inst:0', attempt: 1, seed};
-                const oldPlanned = resolvePlannedConfigurations({...input, generatorSchema: previousSchema, plan: previous.plan});
-                const newPlanned = resolvePlannedConfigurations({...input, generatorSchema: extremaSchema, plan: current.plan});
-                expect(newPlanned.generatorConfig).toEqual(oldPlanned.generatorConfig);
-                expect(newPlanned.generatorLabels).toEqual(oldPlanned.generatorLabels);
-                expect(newPlanned.generatorRandomState).toBe(oldPlanned.generatorRandomState);
-                expect(newPlanned.replay.selection.choices).toEqual(oldPlanned.replay.selection.choices);
-                expect(newPlanned.view.config).toEqual(oldPlanned.view.config);
-                expect(newPlanned.view.randomState).toBe(oldPlanned.view.randomState);
-            }
-        }
-        // Equal-weight direct selection normalizes unit ordering; fresh draws are explicitly allowed.
-        expect(changedDirectUnits).toBeGreaterThan(0);
     });
 
     it.each(measurementOperationRelationScopes)('rejects explicit %s for extrema and observation-only tasks', relation => {

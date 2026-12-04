@@ -9,14 +9,14 @@ import {estimationRelation} from './numeric-domain.ts';
 
 const sourceContexts = operations.flatMap(constructionContexts);
 const moduleDirectory = fileURLToPath(new URL('.', import.meta.url));
-const proofFile = (operation: string) => `canonical-domain.${operation}.test.ts`;
+const proofFile = (operation: string) => `canonical-domain.${operation}.proof.test.ts`;
 const proofRegistrations = (source: string) =>
     [...source.matchAll(/registerCanonicalOperationProof\(\s*'([a-z]+)'\s*\)/g)].map(match => match[1]);
 
 describe.sequential('canonical estimation construction-context union', () => {
     // The proof runs in one file per operation; this inventory guards that each file still exists and runs its own operation.
     it('keeps exactly one proof file registering each operation', () => {
-        const files = readdirSync(moduleDirectory).filter(file => /^canonical-domain\.[a-z]+\.test\.ts$/.test(file)).sort();
+        const files = readdirSync(moduleDirectory).filter(file => /^canonical-domain\.[a-z]+\.proof\.test\.ts$/.test(file)).sort();
         expect(files).toEqual(operations.map(proofFile).sort());
         for (const operation of operations) {
             expect(proofRegistrations(readFileSync(`${moduleDirectory}/${proofFile(operation)}`, 'utf8'))).toEqual([operation]);

@@ -8,8 +8,8 @@ export interface NumericalExpressionProfile {
 }
 
 type ProfileCell = readonly [NumericalExpressionStructure, number, number];
-// These reviewed cells are independently proved against the complete original
-// weighted source domain in numerical-expression-domain.test.ts. Catalog loading
+// These reviewed cells are independently proved against the current
+// weighted source domain in numerical-expression-domain.proof.test.ts. Catalog loading
 // needs only declarations; it must not construct or inspect sampled expressions.
 const cells: Record<NumericalExpressionProjection, readonly ProfileCell[]> = {
     structure: [

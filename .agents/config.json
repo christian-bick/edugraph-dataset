@@ -6,6 +6,7 @@
       "command(npm run preview)",
       "command(npm run test)",
       "command(npm run test:integration)",
+      "command(npm run test:proof)",
       "command(npm run test:all)",
       "command(npm run test:coverage)",
       "command(npm run check)",

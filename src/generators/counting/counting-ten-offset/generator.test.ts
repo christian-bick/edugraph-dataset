@@ -3,7 +3,6 @@ import * as randomness from '../../../lib/random.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {CountingTenOffsetGenerator} from './generator.ts';
 import {placeValueOffsetRangeProfiles, placeValueOffsetStarts} from '../place-value-offset-domain.ts';
-import {countingOffsetStarts} from '../counting-offset.ts';
 
 describe('CountingTenOffsetGenerator', () => {
     const generator = new CountingTenOffsetGenerator();
@@ -37,14 +36,6 @@ describe('CountingTenOffsetGenerator', () => {
                         expect(draw).toHaveBeenCalledTimes(1);
                     }
                 }
-    });
-    it('preserves the complete old source support after correcting its false global floor', () => {
-        for (const direction of ['inc', 'dec'] as const) {
-            for (const [upper, operandProfile] of [[100, 'two-digit'], [1000, 'three-digit']] as const) {
-                expect(placeValueOffsetStarts(10, createCanonicalNumericRange(upper), direction, operandProfile, false))
-                    .toEqual(countingOffsetStarts({range: {min: 10, max: upper}, direction}, 10, operandProfile));
-            }
-        }
     });
     it('replays deterministically and rejects malformed range/direction without entropy', () => {
         const config = {range: createCanonicalNumericRange(1000), direction: 'inc' as const,

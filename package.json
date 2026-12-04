@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "test": "vitest --run --mode=unit",
     "test:integration": "vitest --run --mode=integration",
+    "test:proof": "vitest --run --mode=proof",
     "test:all": "vitest --run",
     "test:coverage": "vitest run --coverage && npx vite-node -c vite.node.config.js src/scripts/check-generator-coverage.ts",
     "check": "vite-node -c vite.node.config.js src/scripts/check-all.ts",

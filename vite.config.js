@@ -3,16 +3,18 @@ import { createReadStream, existsSync, globSync, readFileSync, statSync } from '
 import { resolve, relative, extname } from 'path';
 import { spawn } from 'node:child_process';
 import { defineConfig } from 'vite';
-import { configDefaults } from 'vitest/config';
+import { configDefaults, coverageConfigDefaults } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { localAssetRequestKey } from './src/lib/local-assets.ts';
 import { readLatestLocalExplorerSnapshot } from './src/lib/local-explorer-snapshot.ts';
+import { GENERATOR_COVERAGE_EXCLUDE, GENERATOR_COVERAGE_INCLUDE } from './src/lib/generator-coverage.ts';
 
 const VIEW_HEAD_PATH = resolve(import.meta.dirname, 'src/partials/head.html');
 
 const INTEGRATION_TESTS = '**/*.it.test.{ts,tsx}';
+const PROOF_TESTS = '**/*.proof.test.{ts,tsx}';
 const TEST_FILES = '**/*.test.{ts,tsx}';
 // Module mocks survive in a shared worker's module graph. Keep these files isolated,
 // including dynamic mocks and cache resets; ordinary spies use their own cleanup.
@@ -20,10 +22,11 @@ const MODULE_MOCK = /\b(?:vi|vitest)\s*\.\s*(?:mock|doMock|unmock|doUnmock|reset
 
 function testExecution(mode) {
     if (mode === 'integration') return {isolate: true, include: [INTEGRATION_TESTS]};
+    if (mode === 'proof') return {isolate: true, include: [PROOF_TESTS]};
     // Direct Vitest calls, test:all, coverage and related checks keep full isolation.
     if (mode !== 'unit') return {isolate: true};
     const root = resolve(import.meta.dirname, 'src');
-    const isolated = globSync(TEST_FILES, {cwd: root, exclude: [INTEGRATION_TESTS]})
+    const isolated = globSync(TEST_FILES, {cwd: root, exclude: [INTEGRATION_TESTS, PROOF_TESTS]})
         .map(file => file.replaceAll('\\', '/'))
         .filter(file => MODULE_MOCK.test(readFileSync(resolve(root, file), 'utf8')))
         .sort();
@@ -34,7 +37,7 @@ function testExecution(mode) {
                 test: {
                     name: 'unit', pool: 'threads', isolate: false,
                     include: [TEST_FILES],
-                    exclude: [...configDefaults.exclude, INTEGRATION_TESTS, ...isolated],
+                    exclude: [...configDefaults.exclude, INTEGRATION_TESTS, PROOF_TESTS, ...isolated],
                     setupFiles: ['test/setup.ts'],
                 },
             },
@@ -295,7 +298,8 @@ export default defineConfig(({mode}) => ({
         ...testExecution(mode),
         coverage: {
             provider: 'v8',
-            include: ['generators/**/generator.ts'],
+            include: GENERATOR_COVERAGE_INCLUDE,
+            exclude: [...coverageConfigDefaults.exclude, ...GENERATOR_COVERAGE_EXCLUDE],
             reporter: ['text', 'json-summary'],
             reportsDirectory: '../coverage'
         }
