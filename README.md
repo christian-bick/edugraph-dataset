@@ -126,43 +126,24 @@ single-value options, with a usage message. Pass options after npm's `--` separa
 such as `--affectd` stops before Docker starts. Without the separator npm turns options into
 configuration, which the scripts do not check, and `--affected` is then lost.
 
-Scoped generation is transactional and dependency-checked. Before rendering, the persisted graph
-reuses unchanged target matches, computes the affected generator/view closure, and defines the
-expected VQA cache identity of every sample. Changed targets are matched through the complete
-capability index; changed compatible generator/view pairs are tested against indexed targets so
-new matches cannot be missed. A scope that would leave stale sibling pairs stops with a causal-path
-diagnostic. A successful run replaces only the selected affected pairs, while any planning,
-preflight, generation, or render failure discards staged output and leaves the previous dataset
-intact.
+Scoped generation is transactional and dependency-checked. A scope that would leave stale
+sibling pairs stops with a causal-path diagnostic, and a failed run discards its staged output
+and leaves the previous dataset intact.
 
 After the first full shard baseline, let the dependency graph select exact changed pairs:
 ```bash
 npm run generate:dataset -- --spec=ccss --affected
 ```
-The manifest also records a non-authoritative Git-assisted file-to-node ownership index. An
-unscoped `--affected` run can exit before Docker starts when the manifest is supported, the
-machinery baseline is current, and candidate inputs keep the same effective identities. An
-existing generator or view source change can patch its recorded nodes, follow the reverse
-dependency closure, and reuse persisted matching when capabilities stay the same. New structure,
-capability changes, or ambiguous state fall back to a complete graph build.
-
-Automatic identity covers authored targets, generator/view specs and schemas, accepted problem-type
-membership, the runtime imports and assets reached from generator/view implementations, the exact pinned ontology's used semantic records, view
-checklists, the VQA system prompt, and canonical environment identities. Build, matching,
-validation, cache, and workflow machinery is deliberately outside automatic identity. Development
-runs watch the import closure of the generation and validation scripts separately and stop with
-the changed machinery files and a hint to run a full `--rebuild-graph`. Existing observations need
-one explicit rebuild to record this advisory baseline. A rebuild re-executes only nodes whose
-identity changed, so it is not enough for two kinds of change the guard does not watch. A
-behavioral change to a file that is also a graph input, such as `src/lib/final-annotations.ts`,
-needs a `GENERATION_PIPELINE_VERSION` bump. A pixel-affecting change to render configuration such
-as `vite.config.js` or `src/partials/head.html` needs `--reset-graph` or a new renderer identity. Use `--rebuild-graph` when machinery can change graph construction
-or matching, and `--reset-graph` when a hidden behavioral change requires a new pixel baseline.
-Releases always reconstruct and compare the graph. VQA `--force` remains separate because it asks
-for new external judgments despite unchanged graph keys.
-Git commits are discovery baselines, never artifact keys. Standard datasets expose a tiny
-`out/dataset-<spec>/current.json` pointer to immutable shards under `out/.dataset-store/`; all
-repository readers consume that logical snapshot.
+A run with nothing to do exits before Docker starts. Authored inputs change artifact identities
+automatically: targets, generator and view specs, module code and its imports, checklists, the
+VQA system prompt and the pinned ontology. Shared pipeline machinery does not. After such a
+change a guard stops the next run and names the changed files;
+[After changing the harness](docs/harness/harness-changes.md) says whether the change needs
+`--rebuild-graph`, an identity bump or `--reset-graph`. The
+[generation guide](docs/harness/generation.md) and the
+[dataset and identity guide](docs/harness/dataset-identity.md) describe the mechanism,
+including the `out/dataset-<spec>/current.json` pointer to immutable shards under
+`out/.dataset-store/`.
 
 **2. Generate Coverage Report**
 Analyze the generated dataset to ensure proper pedagogical label coverage and distribution.
