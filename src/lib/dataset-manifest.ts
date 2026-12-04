@@ -1,4 +1,4 @@
-import {measurementLinePlotIdentityVersion} from '../generators/statistics/measurement-line-plot-identity.ts';
+import {problemIdentityVersion} from '../types/problem-identity.ts';
 import {existsSync, readFileSync} from 'node:fs';
 import {basename, relative, resolve} from 'node:path';
 import {
@@ -10,7 +10,7 @@ import type {GeneratorModelDescriptor, ViewModelDescriptor} from './model-catalo
 import {
     buildCompatibleModulePairIndex,
     buildDependencyMatchingIndex,
-    generatorCapabilityInputHash,
+    createCapabilityHashCache,
     generatorCapabilityNodeId,
     generatorMatchingOntologyLabels,
     matchTargets,
@@ -19,9 +19,7 @@ import {
     matchTupleNodeId,
     modulePairKey,
     modulePairNodeId,
-    targetCapabilityInputHash,
     targetCapabilityNodeId,
-    viewCapabilityInputHash,
     viewCapabilityNodeId,
     viewMatchingOntologyLabels,
     type CompatibleModulePairIndex
@@ -451,7 +449,8 @@ export function buildDatasetManifest(options: {
         datasetSnapshot = readDatasetSnapshot(datasetDir)
     } = options;
     const pairIndex = preparedPairIndex ?? buildCompatibleModulePairIndex(generators, views);
-    const tuples = preparedTuples ?? matchTargets(targets, generators, views, {pairIndex}).tuples;
+    const hashes = createCapabilityHashCache(counters);
+    const tuples = preparedTuples ?? matchTargets(targets, generators, views, {pairIndex, hashes}).tuples;
     const ontology = datasetOntologyDependency(projectRoot);
     const ontologySemantics = currentOntologySemantics(projectRoot);
     const ontologyIndex = new OntologySemanticIndex(ontologySemantics);
@@ -545,7 +544,7 @@ export function buildDatasetManifest(options: {
         addNode(nodes, {
             id: capabilityId,
             kind: 'target-capability',
-            input_hash: targetCapabilityInputHash(target),
+            input_hash: hashes.target(target),
             dependencies: ontologyDependencies(target.labels)
         });
         addNode(nodes, {
@@ -597,7 +596,7 @@ export function buildDatasetManifest(options: {
         addNode(nodes, {
             id: capabilityId,
             kind: 'generator-capability',
-            input_hash: generatorCapabilityInputHash(generator),
+            input_hash: hashes.generator(generator),
             dependencies: [...matchingSources, ...ontologyDependencies(generatorMatchingOntologyLabels(generator))]
         });
         addNode(nodes, {
@@ -633,7 +632,7 @@ export function buildDatasetManifest(options: {
         addNode(nodes, {
             id: capabilityId,
             kind: 'view-capability',
-            input_hash: viewCapabilityInputHash(view),
+            input_hash: hashes.view(view),
             dependencies: [
                 ...matchingSources,
                 ...ontologyDependencies(viewMatchingOntologyLabels(view))
@@ -716,7 +715,7 @@ export function buildDatasetManifest(options: {
         const view = viewById.get(viewId);
         if (!generator || !view) continue;
         const pairTargets = targetsByPair.get(key)!;
-        const identityPolicy = measurementLinePlotIdentityVersion(generator.problemType);
+        const identityPolicy = problemIdentityVersion(generator.problemType);
         const pipelineVersion = identityPolicy ? `${GENERATION_PIPELINE_VERSION}:${identityPolicy}` : GENERATION_PIPELINE_VERSION;
         const pairNodeId = nodeId('pair', key);
         const pairMatchNodeIds = radixSortUtf8(pairTargets

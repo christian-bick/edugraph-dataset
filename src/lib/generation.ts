@@ -1,4 +1,4 @@
-import {measurementLinePlotIdentityData} from '../generators/statistics/measurement-line-plot-identity.ts';
+import {projectProblemIdentityData} from '../types/problem-identity.ts';
 import {finalizeAnnotationLabels} from './final-annotations.ts';
 import { createHash } from 'crypto';
 import { resolve, dirname } from 'path';
@@ -481,19 +481,12 @@ function canonicalJson(value: any): string {
     return '{' + keys.map(k => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(',') + '}';
 }
 
-// Apply the owning family's identity projection only to the root payload, never
-// recursively to arbitrary objects or arrays with similarly named fields.
-function problemIdentityData(data: any): any {
-    return data?.kind === 'beaker-liquid-line-plot' && Array.isArray(data.observationNumerators)
-        ? measurementLinePlotIdentityData(data) : data;
-}
-
 /**
  * Object-key-order-independent hash of a problem's mathematical identity, used to detect duplicate
  * content instead of relying on generator-authored stub id strings.
  */
 export function computeContentFingerprint(data: any): string {
-    return createHash('sha256').update(canonicalJson(problemIdentityData(data))).digest('hex').slice(0, 16);
+    return createHash('sha256').update(canonicalJson(projectProblemIdentityData(data))).digest('hex').slice(0, 16);
 }
 
 /** Resolves the same seeded view configuration and capability labels that `withConfig` will render. */
@@ -523,7 +516,7 @@ export function resolveViewConfig<T extends ConfigSchema>(
  * resolved configuration (for example, which quantity is left unknown).
  */
 export function computeTaskFingerprint(data: any, viewConfig: Record<string, unknown>): string {
-    return computeContentFingerprint({ data: problemIdentityData(data), viewConfig });
+    return computeContentFingerprint({ data: projectProblemIdentityData(data), viewConfig });
 }
 
 /** Share of matched tuples allocated to the validation split. */
