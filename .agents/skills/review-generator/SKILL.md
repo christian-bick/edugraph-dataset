@@ -40,7 +40,8 @@ For a cross-role review, use the review order and terminology from
 - the real-standard consumer list and adoption impact when the payload contract changes.
 
 Judge those outputs through the loaded Audit sections, especially `SPEC-G3`, `SPEC-11`,
-`IMPL-G6`, and `IMPL-G8`; do not restate or reinterpret the rules inside the report.
+`IMPL-G6`, and `IMPL-G8`; do not restate or reinterpret the rules inside the report. Audit every
+`inferredLabels` declaration under `SPEC-12` and the module's annotated lenses under `SPEC-13`.
 
 ---
 

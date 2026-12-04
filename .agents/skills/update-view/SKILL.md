@@ -22,18 +22,19 @@ Update the visual view module under `src/visuals/views/[<category>/]{viewName}` 
    - Use `docs/label-architecture.md` for claim ownership, applicability, and the complete-evidence
      review order. Apply the exact contracts from `SPEC-V2` through `SPEC-V8`, `SPEC-11`,
      `IMPL-V9`, and `IMPL-V11`; record only view-specific decisions and cite those rule IDs.
+   - Apply `SPEC-12` before adding or changing `inferredLabels`. When the update adds, removes,
+     or narrows an annotation, re-check the affected lens under `SPEC-13`.
 
 3. **Producing Generator Alignment**:
    - If the view needs payload data it does not have, follow `IMPL-V8` in `docs/implementation-view.md`: run `npm run show:matching -- --spec=<real-standard>` to find actual producing generators and inspect rejection reasons, then adopt each matched generator to supply the required fields. Use `--raw` only for source-definition diagnosis. Never derive the missing mathematics inside the view.
 
 4. **Validation Workflow**:
-   - Follow the targeted debugging & fast-iteration workflows documented in `DOCS.md § 6` (Efficient Development & Debugging Iteration):
-     - **Real Target Debugging**: `npm run test:target -- --target=<target.id> --spec=<real-standard> --render`
-     - **Real Sample Debugging**: `npm run test:sample -- --sample="<sample_key>" --spec=<real-standard> --no-validate`
+   - Run the inner loop in [Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate). Target debugging, sample replay, and the churn check are in the same `DOCS.md § 6` (Efficient Development & Debugging Iteration). Only the scope is specific to this skill:
+     - **Delta Gate**: `npm run check:affected -- --base=<startCommit>`, where `<startCommit>` is `git rev-parse HEAD` before the first edit. Without `--base`, committed parts of the update are not checked.
+     - **Scoped Unit Tests**: `npm run test -- src/visuals/views/[<category>/]{viewName}/`, plus the directory of every adopted producing generator. If that reports no test files, the view's tests sit beside its category: add `src/visuals/views/<category>/*.test.tsx` files that name the view.
      - **Canonical Scoped Regeneration**: `npm run generate:dataset -- --spec=<real-standard> --generator=<generator> --view=<viewName> [--training-only]`
-     - **VQA Validation**: `npm run validate:dataset --  --spec=<real-standard> --view=<viewName>`
-     - **Cache Churn Check**: `npm run report:churn -- --spec=<real-standard>`
-     - **Vitest Unit Tests**: `npm run test`
+     - **VQA Validation**: `npm run validate:dataset -- --spec=<real-standard> --view=<viewName>`
+   - The calling `/implement-spec` or `/fix-spec` runs the completion gate from that section. Run it yourself when this skill is the whole task.
 
 IMPORTANT:
 - Do NOT update code outside views and generators without user confirmation.

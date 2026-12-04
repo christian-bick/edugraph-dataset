@@ -885,6 +885,67 @@ npm run report:splits -- --spec=<spec_module>
 ```
 Churn tells you whether the *images* moved; this tells you whether the *split* is still sound. Cross-split leakage and within-split redundancy fail the run — they make validation metrics optimistic. Coverage warnings are informational: a view whose content space is too small to yield a second distinct problem legitimately has no validation sample. Also runs as step 6 of `npm run check` for every spec that has a generated dataset.
 
+### Inner loop and completion gate
+
+The skills that change modules or targets share this procedure. Each skill adds only its own
+scope.
+
+**Inner loop.** Run it after each change. Nothing in it runs the full repository check, and
+the delta gate runs the whole test suite only when the changed files include `vite.config.js`,
+`package.json` or `package-lock.json`.
+
+1. Run the delta gate:
+   ```bash
+   npm run check:affected -- --base=<start-commit>
+   ```
+   It derives type checks, related tests from both test tiers, spec, label, documentation and
+   coverage checks, and the affected production specs from the changed files. It prints the
+   plan with the causal files for every check, then runs it. Without `--base` it compares the
+   working tree with `HEAD`: it sees uncommitted and untracked files only, and with nothing
+   uncommitted it prints an empty plan and exits successfully without running a check. Record
+   `git rev-parse HEAD` before the first edit and pass it as `--base=<git-ref>` whenever work
+   is committed along the way. `--plan-only` prints the plan and stops. `--files=a,b` replaces
+   Git discovery with an explicit list.
+2. While editing one module, rerun only its tests:
+   ```bash
+   npm run test -- src/generators/<category>/<generator>/ src/visuals/views/<category>/<view>/
+   ```
+   Many views keep their tests beside the category (`src/visuals/views/<category>/*.test.tsx`),
+   not in the leaf. When the leaf filter reports no test files (exit 1), or runs only the
+   generator's tests, add those category-level files to the filter or rely on the delta gate,
+   which selects them through the import graph.
+3. Regenerate, validate and compare the affected real-standard scope:
+   ```bash
+   npm run generate:dataset -- --spec=<spec_module> --generator=<generator> --view=<view>
+   npm run validate:dataset -- --spec=<spec_module> --generator=<generator> --view=<view>
+   npm run report:churn -- --spec=<spec_module>
+   ```
+   Generation rejects an explicit scope that omits affected pairs; `--affected` in place of
+   the two filters lets the dependency graph select them. `report:churn` also compares with
+   `HEAD` by default; pass `--ref=<git-ref>` once cache records are committed.
+
+**Completion gate.** Run it once when the work is finished, in this order:
+
+```bash
+npm run test:all
+npm run generate:dataset -- --spec=<spec_module>
+npm run validate:dataset -- --spec=<spec_module>
+npm run audit:dataset -- --spec=<spec_module>
+npm run report:churn -- --spec=<spec_module>
+npm run report:splits -- --spec=<spec_module>
+npm run check -- --spec=<spec_module>
+npm run merge:dataset
+```
+
+`test:all` is the complete test run that the inner loop leaves out. Skip `merge:dataset` when
+the spec declares `isolated = true` (`TSPEC-10`).
+
+A passing local `npm run check` is not the CI gate. On every push to `main`, the
+`Validate Main` workflow runs `npm run build` and `npm run test:all` before
+`npm run check -- --spec=ccss`. It then generates a preview coverage projection with
+`npm run generate:standards-explorer` and checks it with `npm run validate:coverage`, both
+with `--rebuild-graph`.
+
 ### Rules that keep invalidation minimal
 - **Batch pixel-affecting changes** (view code and shared components) and regenerate once — every regeneration+validation cycle costs LLM calls for all changed images.
 - **Checklist edits do not require rendering**: the VQA context hash covers the central checklist plus the selected leaf checklist. Editing the central checklist re-validates every sample; editing one leaf checklist re-validates only that view.

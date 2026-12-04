@@ -54,7 +54,9 @@ shared problem type, discriminant, invariants, and `ViewTypeMap` entry (`IMPL-8`
 may the two role implementations proceed independently.
 
 Apply the approved ownership trace through `docs/label-architecture.md` and the normative Audit
-sections (`IMPL-G8`, `SPEC-V6` through `SPEC-V8`, `IMPL-V9`, `IMPL-V11`). Record only decisions
+sections (`IMPL-G8`, `SPEC-V6` through `SPEC-V8`, `IMPL-V9`, `IMPL-V11`). Check any
+`inferredLabels` declaration against `SPEC-12` and the annotations of every new or expanded
+module against `SPEC-13`. Record only decisions
 specific to this implementation package rather than copying the general contracts into its notes.
 
 Before promotion, compare the implemented pair with the ownership trace and confirm that canonical
@@ -82,8 +84,19 @@ overlap deduplication.
 
 #### Step 5: Canonical Scoped Iteration Loop
 Keep iteration scoped during active development; every dataset render is canonical and starts
-its own isolated renderer in Docker:
-- Run Vitest unit tests: `npm run test`
+its own isolated renderer in Docker. The shared procedure is the inner loop in
+[Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate); this step
+adds only the scope:
+- Record `git rev-parse HEAD` when a todo starts. Run the **delta gate** against that commit,
+  because this skill and its delegated skills commit as they go and the gate otherwise sees
+  only uncommitted files:
+  ```bash
+  npm run check:affected -- --base=<todoStartCommit>
+  ```
+- Rerun only the touched modules' unit tests while editing:
+  ```bash
+  npm run test -- src/generators/[<category>/]<generator>/ src/visuals/views/[<category>/]<view>/
+  ```
 - Run **scoped dataset generation**:
   ```bash
   npm run generate:dataset -- --spec=<specModule> --generator=<generator> --view=<view> [--training-only]
@@ -117,17 +130,13 @@ all pass:
    for confirmation when no stop condition applies.
 
 #### Step 7: Final Full Dataset Validation Gate (Completion Gate)
-Once ALL `implementationTodos` in the spec module are resolved and promoted to `spec`, execute the final full verification gate across the entire spec.
+Once ALL `implementationTodos` in the spec module are resolved and promoted to `spec`, run the
+completion gate in
+[Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate) across the
+entire spec. Run its commands in the listed order and do not substitute the delta gate for
+the full `npm run check -- --spec=<specModule>`.
 
-Every spec owns its dataset folder, so `--spec=<specModule>` is passed consistently to every script:
-```bash
-npm run generate:dataset -- --spec=<specModule>
-npm run validate:dataset -- --spec=<specModule>
-npm run audit:dataset -- --spec=<specModule>
-npm run report:churn -- --spec=<specModule>
-npm run report:splits -- --spec=<specModule>
-npm run check -- --spec=<specModule>
-npm run merge:dataset
-```
-
-`merge:dataset` rebuilds the union dataset at `out/dataset/` from every non-isolated standard. Skip it when the module metadata declares `isolated = true` (`TSPEC-10` in `docs/target-spec.md`).
+Every spec owns its dataset folder, so pass `--spec=<specModule>` to every gate command that
+takes a spec. The gate ends with `merge:dataset`, which rebuilds the union dataset at
+`out/dataset/` from every non-isolated standard; the same section states when to skip it
+(`TSPEC-10` in `docs/target-spec.md`).

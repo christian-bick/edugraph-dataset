@@ -63,7 +63,8 @@ Complete the template with these constraints:
 - Complete the template's label-ownership table. Assign every target claim to the generator or
   view capability expected to satisfy it; for every Ability, name the expected view capability and
   observable task evidence, using a leaf when the Ability changes task identity (`SPEC-1`,
-  `SPEC-V5`, `SPEC-V6`, `TSPEC-13`).
+  `SPEC-V5`, `SPEC-V6`, `TSPEC-13`). Do not name an `inferredLabels` output as the owner of a
+  target claim (`SPEC-12`).
 - Give every ontology TODO a stable ontology package id. Reuse that id across leaf entries
   when one coherent ontology change serves them; identify each proposed entity's dimension.
 - Record expected active generator/view matches and suspicious boundaries. For every
@@ -132,6 +133,11 @@ If either report reveals an unapproved semantic change, correct the target defin
 ```bash
 npm run check -- --spec=<specModule>
 ```
+
+Run this once, after step 2 is clean. While still correcting target definitions, iterate with
+the step 2 commands or `npm run check:affected`; pass `--base=<startCommit>` if part of the
+work is already committed. CI runs more than this check: see
+[Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate).
 
 ### 4. Summarize and stop
 

@@ -42,7 +42,8 @@ For a cross-role review, use the review order and terminology from
 
 Judge those outputs through the loaded Audit sections, especially `SPEC-V3`, `SPEC-V5` through
 `SPEC-V8`, `SPEC-11`, `CHK-V6`, `IMPL-V6`, `IMPL-V9`, and `IMPL-V11`; do not restate or
-reinterpret the rules inside the report.
+reinterpret the rules inside the report. Audit every `inferredLabels` declaration under
+`SPEC-12` and the module's annotated lenses under `SPEC-13`.
 
 ---
 

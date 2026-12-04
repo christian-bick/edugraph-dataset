@@ -13,7 +13,7 @@ Hand off to `/implement-spec` instead of proceeding when a failure turns out to 
 - a **new** generator or view module, or an extension of the supported ontological space (`IMPL-7` in `docs/implementation-general.md`);
 - resolution of an entry in `implementationTodos`, or promotion of targets into `spec`.
 
-**Never make a failure disappear by suppressing the match.** Do not weaken a declaration, add a convenient `rejectTargetLabels` entry, or edit a target merely so the sample stops being generated (`TSPEC-6`, `SPEC-V3`). An evidence-backed classification correction is legitimate when the ontology definition and rendered task show that the current claim is false and the replacement is the most specific directly observable claim (`SPEC-2`, `SPEC-V5`, `TSPEC-13`). Explain that evidence and obtain user confirmation before changing any view `spec.ts` or production target. A rejection remains legitimate only when it describes a truthful, stable, and complete invalid domain for the view; an exact exclusion requires the view to accept every other compatible case.
+**Never make a failure disappear by suppressing the match.** Do not weaken a declaration, add a convenient `rejectTargetLabels` entry, or edit a target merely so the sample stops being generated (`TSPEC-6`, `SPEC-V3`). Do not add `inferredLabels` to cover an unmatched target either (`SPEC-12`). An evidence-backed classification correction is legitimate when the ontology definition and rendered task show that the current claim is false and the replacement is the most specific directly observable claim (`SPEC-2`, `SPEC-V5`, `TSPEC-13`). Explain that evidence and obtain user confirmation before changing any view `spec.ts` or production target. A rejection remains legitimate only when it describes a truthful, stable, and complete invalid domain for the view; an exact exclusion requires the view to accept every other compatible case.
 
 ## Scope: One Standard at a Time
 
@@ -66,6 +66,7 @@ Decide *where* the defect lives before touching code. Assigning a failure to the
 | Correct data renders with overlap, clipping, or `NaN`/`undefined` text | `view.tsx` | `IMPL-V3`, `IMPL-V4` |
 | Answer visible in Question Mode, or layout differs between modes | `view.tsx` | `IMPL-V5` |
 | The rendered task family does not elicit the declared ability | view `spec.ts` or production target | `SPEC-2`, `SPEC-V5`, `TSPEC-6`, `TSPEC-13`; confirm with user |
+| Generation or `npm run audit:label-dependencies -- --spec=<specModule> --strict` reports a missing, redundant, or contradictory annotation | owning generator or view `spec.ts` | `SPEC-13`, `SPEC-12`; confirm with user |
 | Checklist demands something a correct view need not show | `checklist.md` | `CHK-V6` |
 | `🖼️ image changed (same seed & attempt)` in an untouched module | `view.tsx` | `IMPL-V6`, `IMPL-V7` |
 | `⚠️ seed changed for same identity` | seeding logic | escalate — must never happen |
@@ -106,8 +107,14 @@ Add or extend a unit test covering the defect whenever it is expressible as one 
 
 Keep the iteration loop cheap. **Batch all pixel-affecting changes before regenerating**: every regeneration plus validation cycle costs LLM calls for every changed image (see `DOCS.md § 6`).
 
+This is the inner loop in
+[Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate), scoped to
+the `(generator, view)` group being fixed. Record `git rev-parse HEAD` before the first fix
+and pass it as the base: completed fixes are committed as they land (`AGENTS.md`), and without
+a base the delta gate sees only uncommitted files.
+
 ```bash
-npm run test
+npm run check:affected -- --base=<startCommit>
 npm run generate:dataset -- --spec=<specModule> --generator=<generator> --view=<view>
 npm run validate:dataset -- --spec=<specModule> --generator=<generator> --view=<view>
 npm run report:churn -- --spec=<specModule>
@@ -117,18 +124,11 @@ Confirm the fixed samples now pass **and** that churn is confined to the modules
 
 #### Step 6: Completion Gate
 
-Once the failure set is empty, verify across the whole standard, then rebuild the union:
-```bash
-npm run generate:dataset -- --spec=<specModule>
-npm run validate:dataset -- --spec=<specModule>
-npm run audit:dataset -- --spec=<specModule>
-npm run report:churn -- --spec=<specModule>
-npm run report:splits -- --spec=<specModule>
-npm run check -- --spec=<specModule>
-npm run merge:dataset
-```
-
-Skip `merge:dataset` when the module metadata declares `isolated = true`.
+Once the failure set is empty, run the completion gate in
+[Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate) across the
+whole standard, in the listed order, with `--spec=<specModule>` on every command that takes a
+spec. It ends by rebuilding the union; the same section states when to skip `merge:dataset`.
+Do not substitute the delta gate for the full `npm run check -- --spec=<specModule>`.
 
 #### Step 7: Report
 

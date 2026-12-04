@@ -19,6 +19,8 @@ Update the generator module under `src/generators/[<category>/]{moduleName}` (id
    - Apply `SPEC-6` when configuration or randomness changes: ontology-backed choices resolve
      labeled schema capabilities, while ontology-neutral concrete-instance variation remains in
      generator code and is captured by `problem.data` rather than an `ontologyNeutral` schema field.
+   - Apply `SPEC-12` before adding or changing `inferredLabels`. When the update adds, removes,
+     or narrows an annotation, re-check the affected lens under `SPEC-13`.
    - Record only the module-specific capability and payload-field decisions; reference the rule
      IDs instead of reproducing their general wording.
 
@@ -30,13 +32,12 @@ Update the generator module under `src/generators/[<category>/]{moduleName}` (id
      to be unaffected (`IMPL-G6`).
 
 5. **Validation Workflow**:
-   - Follow the targeted debugging & fast-iteration workflows documented in `DOCS.md § 6` (Efficient Development & Debugging Iteration):
-     - **Real Target Debugging**: `npm run test:target -- --target=<target.id> --spec=<real-standard> --render`
-     - **Real Sample Debugging**: `npm run test:sample -- --sample="<sample_key>" --spec=<real-standard> --no-validate`
+   - Run the inner loop in [Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate). Target debugging, sample replay, and the churn check are in the same `DOCS.md § 6` (Efficient Development & Debugging Iteration). Only the scope is specific to this skill:
+     - **Delta Gate**: `npm run check:affected -- --base=<startCommit>`, where `<startCommit>` is `git rev-parse HEAD` before the first edit. Without `--base`, committed parts of the update are not checked.
+     - **Scoped Unit Tests**: `npm run test -- src/generators/[<category>/]{moduleName}/`, plus the directory of every adopted consuming view.
      - **Canonical Scoped Regeneration**: `npm run generate:dataset -- --spec=<real-standard> --generator=<moduleName> --view=<viewName> [--training-only]`
      - **VQA Validation**: `npm run validate:dataset -- --spec=<real-standard> --generator=<moduleName>`
-     - **Cache Churn Check**: `npm run report:churn -- --spec=<real-standard>`
-     - **Vitest Unit Tests**: `npm run test`
+   - The calling `/implement-spec` or `/fix-spec` runs the completion gate from that section. Run it yourself when this skill is the whole task.
 
 IMPORTANT:
 - Do NOT update code outside views and generators without user confirmation.

@@ -93,7 +93,8 @@ Prevent a release tag from becoming the first full canonical test:
 
 6. Generate and validate the portable lens catalog after merging. The exporter requires a
    clean worktree and binds the catalog to the actual checked-out commit, locked ontology,
-   and candidate dataset revision. Keep it outside per-row metadata:
+   and candidate dataset revision. The dataset-side contract for the exported lenses is
+   `SPEC-13`. Keep the catalog outside per-row metadata:
 
    ```bash
    npm run generate:label-lenses -- --revision=<candidate-tag> --output=out/dataset/label-lenses.json
