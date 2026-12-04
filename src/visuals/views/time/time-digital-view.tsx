@@ -4,7 +4,7 @@ import {
     formatDigitalTime,
     formatTimeClue,
     validateDigitalTimeProblem
-} from './time-digital/helpers.ts';
+} from './digital-time.ts';
 
 export type TimeDigitalViewId = 'time-digital' | 'time-digital-construction';
 

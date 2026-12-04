@@ -2,7 +2,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it, vi} from 'vitest';
 import {Scope} from 'edugraph-ts';
 import * as rng from '../../../lib/random.ts';
-import {MeasureLengthCore} from '../../../visuals/views/measure/measure-length/view.tsx';
+import {MeasureLengthCore} from '../../../visuals/views/measure/measure-length-core.tsx';
 import {MeasurementLengthGenerator} from './generator.ts';
 import {rulerLengthCaseCount, rulerRangeProfiles} from './numeric-domain.ts';
 

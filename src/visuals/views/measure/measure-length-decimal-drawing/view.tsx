@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import {MeasureLengthCore} from '../measure-length/view.tsx';
+import {MeasureLengthCore} from '../measure-length-core.tsx';
 import {MeasureLengthDecimalDrawingViewSchema} from './spec.ts';
 import {withConfig} from '../../withConfig.tsx';
 

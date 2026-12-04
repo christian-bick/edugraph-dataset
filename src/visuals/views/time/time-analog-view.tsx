@@ -1,7 +1,7 @@
 import {useMemo} from 'react';
 import {ViewRenderPayload} from '../../../types/ml-engine.ts';
 import {formatDayPeriod, validateTimeProblem} from './time-presentation.ts';
-import {formatTime, getClockAngles, getTickMarks} from './time-analog/helpers.ts';
+import {formatTime, getClockAngles, getTickMarks} from './analog-clock.ts';
 
 export type TimeAnalogViewId = 'time-analog' | 'time-analog-construction';
 

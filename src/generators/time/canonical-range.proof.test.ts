@@ -6,8 +6,8 @@ import {clockCaseAt, clockCaseCount, clockRangeProfiles} from './numeric-domain.
 import type {ClockProfile} from './clock-profile.ts';
 import {TimeGenerator} from './generator.ts';
 import {validateTimeProblem} from '../../visuals/views/time/time-presentation.ts';
-import {formatTime} from '../../visuals/views/time/time-analog/helpers.ts';
-import {formatDigitalTime} from '../../visuals/views/time/time-digital/helpers.ts';
+import {formatTime} from '../../visuals/views/time/analog-clock.ts';
+import {formatDigitalTime} from '../../visuals/views/time/digital-time.ts';
 
 const sources = [
     {clockProfile: {intervalLabel: Scope.HourIntervals, mode: 'whole-hour'}, seconds: 3600, minutes: [0], secondsValues: [0], retired: 0},

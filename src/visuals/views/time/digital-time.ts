@@ -1,9 +1,9 @@
-import {TimeProblem} from '../../../../types/problems.ts';
+import {TimeProblem} from '../../../types/problems.ts';
 import {
     formatDayPeriod,
     TimeViewId,
     validateTimeProblem
-} from '../time-presentation.ts';
+} from './time-presentation.ts';
 
 export interface DigitalTimeParts {
     hour: number;

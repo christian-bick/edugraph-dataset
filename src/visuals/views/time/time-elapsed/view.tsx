@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
-import {getClockAngles, getTickMarks} from '../time-analog/helpers.ts';
+import {getClockAngles, getTickMarks} from '../analog-clock.ts';
 import {TimeElapsedViewConfig, TimeElapsedViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 

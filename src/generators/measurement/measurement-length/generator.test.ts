@@ -2,7 +2,7 @@ import {describe, expect, it, vi} from 'vitest';
 import {Scope} from 'edugraph-ts';
 import * as rng from '../../../lib/random.ts';
 import {hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
-import {getRulerTicks} from '../../../visuals/views/measure/measure-length/helpers.ts';
+import {getRulerTicks} from '../../../visuals/views/measure/ruler-scale.ts';
 import {MeasurementLengthGenerator} from './generator.ts';
 import {rulerLengthAt, rulerLengthCaseCount, rulerRangeProfiles} from './numeric-domain.ts';
 

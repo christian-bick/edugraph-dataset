@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {numberToEnglishName} from './helpers.ts';
+import {numberToEnglishName} from '../number-to-english-name.ts';
 
 describe('numbers-read-standard helpers', () => {
     it.each([
