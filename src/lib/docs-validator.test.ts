@@ -6,9 +6,12 @@ import {
     extractAuditSection,
     isGuideFile,
     isReferenceFile,
+    linkedPaths,
+    mentionedScripts,
     parseDocsSections,
     resolveRelative,
     slugifyHeading,
+    unknownScriptMentions,
     unlistedScripts,
     validateDocs,
     validateExternalDocuments,
@@ -171,6 +174,11 @@ describe('parseDocsSections', () => {
         expect(parseDocsSections('## 1. A\n## 4. B\n## 4b. C\n### 9. Not top level\n'))
             .toEqual(new Set(['1', '4', '4b']));
     });
+
+    it('ignores a numbered heading line inside a fenced code block', () => {
+        expect(parseDocsSections('## 1. A\n```md\n## 7. Example\n```\n~~~\n## 8. Other\n~~~\n## 2. B\n'))
+            .toEqual(new Set(['1', '2']));
+    });
 });
 
 describe('docsSection', () => {
@@ -196,6 +204,23 @@ describe('docsSection', () => {
     it('returns null for an absent section', () => {
         expect(docsSection(docs, '9')).toBeNull();
     });
+
+    it('ends at an unnumbered second-level heading', () => {
+        expect(docsSection('## 3. Scripts\n\nThree.\n\n## Appendix\n\nOther.\n', '3')).toBe('\n\nThree.\n\n');
+    });
+
+    it('treats heading lines inside a fenced code block as content', () => {
+        const fenced = '```md\n## 3. Example heading\n```\n\n## 3. Scripts\n\n`npm run a`\n\n```bash\n## not a heading\nnpm run b\n```\n\n`npm run c`\n\n## 4. Next\n';
+        const body = docsSection(fenced, '3');
+        expect(body).toContain('npm run a');
+        expect(body).toContain('npm run b');
+        expect(body).toContain('npm run c');
+        expect(body).not.toContain('Next');
+    });
+
+    it('keeps the body intact for CRLF input', () => {
+        expect(docsSection('## 3. Scripts\r\n\r\nThree.\r\n\r\n## 4. Next\r\n', '3')).toBe('\r\n\r\nThree.\r\n\r\n');
+    });
 });
 
 describe('unlistedScripts', () => {
@@ -209,14 +234,45 @@ describe('unlistedScripts', () => {
         expect(unlistedScripts(text, ['test', 'check', 'generate:dataset'])).toEqual(['test', 'check', 'generate:dataset']);
     });
 
-    it('accepts a mention followed by arguments or punctuation', () => {
-        const text = '`npm run check -- --spec=ccss`, npm run build. (npm run dev)';
-        expect(unlistedScripts(text, ['check', 'dev'])).toEqual([]);
-        expect(unlistedScripts(text, ['build'])).toEqual(['build']);
+    it('accepts a mention followed by arguments or sentence punctuation', () => {
+        const text = '`npm run check -- --spec=ccss`, npm run build. (npm run dev) Then npm run test: it is fast.';
+        expect(unlistedScripts(text, ['check', 'dev', 'build', 'test'])).toEqual([]);
     });
 
     it('requires the npm run form', () => {
         expect(unlistedScripts('The check and `test:all` commands.', ['check', 'test:all'])).toEqual(['check', 'test:all']);
+        expect(unlistedScripts('Just run build, or pnpm run dev.', ['build', 'dev'])).toEqual(['build', 'dev']);
+    });
+
+    it('looks up a script name with unusual characters literally', () => {
+        expect(unlistedScripts('`npm run build(prod)` and `npm run lint/fix`', ['build(prod)', 'lint/fix', 'lint', 'build']))
+            .toEqual(['lint', 'build']);
+        expect(unlistedScripts('`npm run build`', ['build(prod)'])).toEqual(['build(prod)']);
+    });
+});
+
+describe('mentionedScripts', () => {
+    it('lists each mentioned name once, in order of first mention', () => {
+        expect(mentionedScripts('`npm run b` `npm run a:x` npm run b. `npm run generate:dataset:internal`'))
+            .toEqual(['b', 'a:x', 'generate:dataset:internal']);
+    });
+});
+
+describe('unknownScriptMentions', () => {
+    it('reports mentions of scripts that are not defined', () => {
+        expect(unknownScriptMentions('`npm run check` `npm run gone` `npm run test:vqa`', ['check', 'test']))
+            .toEqual(['gone', 'test:vqa']);
+    });
+
+    it('does not report the start of a script name with unusual characters', () => {
+        expect(unknownScriptMentions('`npm run build(prod)` `npm run test:all(x)`', ['build(prod)'])).toEqual([]);
+    });
+});
+
+describe('linkedPaths', () => {
+    it('resolves local link targets and drops anchors, in-page links and URLs', () => {
+        const content = '[a](harness/a.md#x) [b](../DOCS.md) [c](#local) [d](https://example.com/harness/d.md) [e](//cdn/e.md)';
+        expect(linkedPaths('docs/README.md', content)).toEqual(new Set(['docs/harness/a.md', 'DOCS.md']));
     });
 });
 
@@ -236,8 +292,34 @@ describe('validateDocs', () => {
     it('rejects a harness guide that the index does not route to', () => {
         const result = validateDocs(buildInput({'docs/harness/generation.md': '# Generation\n'}));
         expect(result.errors).toEqual([
-            'docs/harness/generation.md: not routed from docs/README.md. A harness guide is read only when the index routes a task to it.',
+            'docs/harness/generation.md: not routed from docs/README.md. A harness guide is read only when the index links it and routes a task to it.',
         ]);
+    });
+
+    it('does not accept a mention, a same-named file elsewhere or another guide as the link to a guide', () => {
+        const result = validateDocs(buildInput({
+            'docs/README.md': `${CLEAN_INDEX}Load \`harness/generation.md\`. <!-- harness/generation.md -->\n`
+                + '- [old](history/harness/generation.md)\n- [other](harness/regeneration.md)\n',
+            'docs/harness/generation.md': '# Generation\n',
+            'docs/harness/regeneration.md': '# Regeneration\n',
+            'docs/history/harness/generation.md': '# Old\n',
+        }));
+        expect(result.errors).toEqual([expect.stringContaining('docs/harness/generation.md: not routed from docs/README.md')]);
+    });
+
+    it('accepts a guide link that carries an anchor', () => {
+        const result = validateDocs(buildInput({
+            'docs/README.md': `${CLEAN_INDEX}- [generation](harness/generation.md#generation)\n`,
+            'docs/harness/generation.md': '# Generation\n',
+        }));
+        expect(result.errors).toEqual([]);
+    });
+
+    it('rejects a routing table entry that names a guide which does not exist', () => {
+        const result = validateDocs(buildInput({
+            'docs/README.md': `${CLEAN_INDEX}| Changing generation | \`harness/gone.md\` + \`spec-general.md\` + \`checklist.md\` |\n`,
+        }));
+        expect(result.errors).toEqual(['docs/README.md: routes a task to "harness/gone.md", which does not exist.']);
     });
 
     it('does not check guide routing without an index', () => {
@@ -277,9 +359,23 @@ describe('validateDocs', () => {
         expect(result.errors).toEqual(['DOCS.md: has no section 3 to hold the command table.']);
     });
 
-    it('skips the command table check without a script list or without DOCS.md', () => {
+    it('skips the command table check without a script list, with an empty one or without DOCS.md', () => {
         expect(validateDocs(buildInput()).errors).toEqual([]);
+        expect(validateDocs({...buildInput(), scripts: []}).errors).toEqual([]);
         expect(validateDocs({...buildInput({'DOCS.md': null}), scripts: ['check']}).errors).toEqual([]);
+    });
+
+    it('rejects a command table row for a script that package.json does not define', () => {
+        const docs = `${CLEAN_DOCS}\n## 3. Script Reference\n\n| \`npm run check\` | checks |\n| \`npm run gone\` | removed |\n\n## 4. Other\n\n\`npm run elsewhere\`\n`;
+        const result = validateDocs({...buildInput({'DOCS.md': docs}), scripts: ['check']});
+        expect(result.errors).toEqual([
+            'DOCS.md: § 3 names the npm script "gone", which package.json does not define. Remove or correct the row.',
+        ]);
+    });
+
+    it('reads the command table past a heading line inside a code block', () => {
+        const docs = `${CLEAN_DOCS}\n## 3. Script Reference\n\n\`\`\`bash\n## comment\n\`\`\`\n\n\`npm run check\`\n`;
+        expect(validateDocs({...buildInput({'DOCS.md': docs}), scripts: ['check']}).errors).toEqual([]);
     });
 
     it('checks nested plans and skill references without requiring Audit sections', () => {

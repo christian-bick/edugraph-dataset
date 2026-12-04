@@ -27,6 +27,7 @@ const EXTERNAL_URL = /(?:\b[a-z][a-z0-9+.-]*:\/\/|(?<![\w:/])\/\/)[^\s<>()[\]`"'
 export const REFERENCE_DIR = 'docs/';
 export const REFERENCE_INDEX = 'docs/README.md';
 export const GUIDE_DIR = 'docs/harness/';
+const GUIDE_CODE_SPAN = /`(harness\/[^`\s]+\.md)`/g;
 export const COMMAND_INDEX = 'DOCS.md';
 export const COMMAND_INDEX_SECTION = '3';
 export const AUDIT_HEADING = '## Audit';
@@ -158,19 +159,58 @@ function validateLinks(
     }
 }
 
+/** Blanks fenced code blocks, keeping every offset, so a `## ` line inside one is not a heading. */
+function blankFences(content: string): string {
+    let fenced = false;
+    return content.split('\n').map(line => {
+        const fence = /^\s*(?:```|~~~)/.test(line);
+        if (fence) fenced = !fenced;
+        return fenced || fence ? line.replace(/[^\r]/g, ' ') : line;
+    }).join('\n');
+}
+
 /** The body of one numbered `## <id>. <title>` section of DOCS.md, or null when it is absent. */
 export function docsSection(docsContent: string, id: string): string | null {
-    const heading = matchAll(docsContent, /^## ([0-9]+[a-z]?)\..*$/gm).find(match => match[1] === id);
+    const outline = blankFences(docsContent);
+    const heading = matchAll(outline, /^## ([0-9]+[a-z]?)\..*$/gm).find(match => match[1] === id);
     if (heading === undefined) return null;
-    const rest = docsContent.slice(heading.index! + heading[0].length);
-    const next = rest.search(/^## /m);
-    return next < 0 ? rest : rest.slice(0, next);
+    const start = heading.index! + heading[0].length;
+    const next = outline.slice(start).search(/^## /m);
+    return next < 0 ? docsContent.slice(start) : docsContent.slice(start, start + next);
+}
+
+/** A script name as it can follow `npm run`: it ends before sentence punctuation. */
+const SCRIPT_NAME = String.raw`[\w@/+-](?:[\w:.@/+-]*[\w@/+-])?`;
+// The name must end where it is captured: `build(prod)` is not a mention of `build`, nor `test:all(` of `test`.
+const NPM_RUN_MENTION = new RegExp(String.raw`(?<![\w-])npm run (${SCRIPT_NAME})(?![\w@/+(-]|[:.][\w@/+-])`, 'g');
+const PLAIN_SCRIPT_NAME = new RegExp(`^${SCRIPT_NAME}$`);
+
+/** The script names that the text mentions as `npm run <script>`, in order of first mention. */
+export function mentionedScripts(text: string): string[] {
+    return [...new Set(matchAll(text, NPM_RUN_MENTION).map(match => match[1]))];
 }
 
 /** The scripts that the text does not name as `npm run <script>`; a longer script name is not a mention. */
 export function unlistedScripts(text: string, scripts: readonly string[]): string[] {
-    const mentioned = new Set(matchAll(text, /npm run ([\w:.-]+)/g).map(match => match[1]));
-    return scripts.filter(script => !mentioned.has(script));
+    const mentioned = new Set(mentionedScripts(text));
+    // A name the mention pattern cannot capture whole is looked up literally.
+    return scripts.filter(script => PLAIN_SCRIPT_NAME.test(script)
+        ? !mentioned.has(script)
+        : !text.includes(`npm run ${script}`));
+}
+
+/** The `npm run <script>` mentions of the text that name no known script. */
+export function unknownScriptMentions(text: string, scripts: readonly string[]): string[] {
+    const known = new Set(scripts);
+    return mentionedScripts(text).filter(script => !known.has(script));
+}
+
+/** Repo-relative paths that the Markdown links of one file point to, without anchors. */
+export function linkedPaths(path: string, content: string): Set<string> {
+    return new Set(matchAll(content, MARKDOWN_LINK)
+        .map(match => match[1])
+        .filter(target => !target.startsWith('#') && !PROTOCOL.test(target) && !target.startsWith('//'))
+        .map(target => resolveRelative(path, target.split('#')[0])));
 }
 
 /** Advisory remote Markdown checks: one bounded fetch per document, without recursive validation. */
@@ -290,19 +330,33 @@ export function validateDocs(input: DocsValidationInput): DocsValidationResult {
         }
     }
 
-    for (const path of input.files.keys()) {
-        if (!isGuideFile(path) || index === undefined || index.includes(path.slice(REFERENCE_DIR.length))) continue;
-        errors.push(`${path}: not routed from ${REFERENCE_INDEX}. A harness guide is read only when the index routes a task to it.`);
+    if (index !== undefined) {
+        const indexLinks = linkedPaths(REFERENCE_INDEX, index);
+        for (const path of input.files.keys()) {
+            if (!isGuideFile(path) || indexLinks.has(path)) continue;
+            errors.push(`${path}: not routed from ${REFERENCE_INDEX}. A harness guide is read only when the index links it and routes a task to it.`);
+        }
+        // The routing table names guides as bare code spans, which the link check does not see.
+        for (const match of matchAll(index, GUIDE_CODE_SPAN)) {
+            const routed = `${REFERENCE_DIR}${match[1]}`;
+            if (!input.files.has(routed)) {
+                errors.push(`${REFERENCE_INDEX}: routes a task to "${match[1]}", which does not exist.`);
+            }
+        }
     }
 
+    // An empty script list is a repository without commands to document, not a broken table.
     const commandIndex = input.files.get(COMMAND_INDEX);
-    if (input.scripts !== undefined && commandIndex !== undefined) {
+    if (input.scripts !== undefined && input.scripts.length > 0 && commandIndex !== undefined) {
         const table = docsSection(commandIndex, COMMAND_INDEX_SECTION);
         if (table === null) {
             errors.push(`${COMMAND_INDEX}: has no section ${COMMAND_INDEX_SECTION} to hold the command table.`);
         } else {
             for (const script of unlistedScripts(table, input.scripts)) {
                 errors.push(`${COMMAND_INDEX}: § ${COMMAND_INDEX_SECTION} does not list the npm script "${script}". Add a row with "npm run ${script}".`);
+            }
+            for (const script of unknownScriptMentions(table, input.scripts)) {
+                errors.push(`${COMMAND_INDEX}: § ${COMMAND_INDEX_SECTION} names the npm script "${script}", which package.json does not define. Remove or correct the row.`);
             }
         }
     }
@@ -323,6 +377,6 @@ export function validateDocs(input: DocsValidationInput): DocsValidationResult {
 /** Parses the section identifiers of DOCS.md from its `## <id>. <title>` headings. */
 export function parseDocsSections(docsContent: string): Set<string> {
     return new Set(
-        matchAll(docsContent, /^## ([0-9]+[a-z]?)\./gm).map(m => m[1])
+        matchAll(blankFences(docsContent), /^## ([0-9]+[a-z]?)\./gm).map(m => m[1])
     );
 }
