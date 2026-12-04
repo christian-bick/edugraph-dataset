@@ -9,7 +9,7 @@ import {spec as composition, PolygonAreaCompositionViewSchema} from '../../../vi
 import {spec as compositionStory, PolygonAreaCompositionStoryViewSchema} from '../../../visuals/views/shape/polygon-area-composition-story/spec.ts';
 import {spec as decomposition, PolygonAreaDecompositionViewSchema} from '../../../visuals/views/shape/polygon-area-decomposition/spec.ts';
 import {spec as decompositionStory, PolygonAreaDecompositionStoryViewSchema} from '../../../visuals/views/shape/polygon-area-decomposition-story/spec.ts';
-import {isPolygonAreaDissectionProblem} from '../polygon-area-helpers.ts';
+import {isPolygonAreaDissectionProblem} from '../../../types/problem-guards/polygon-area.ts';
 import {PolygonAreaDissectionGenerator} from './generator.ts';
 import {PolygonAreaDissectionGeneratorSchema, spec} from './spec.ts';
 

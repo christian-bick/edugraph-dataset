@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isPolygonAreaDissectionProblem} from '../../../../generators/shape/polygon-area-helpers.ts';
+import {isPolygonAreaDissectionProblem} from '../../../../types/problem-guards/polygon-area.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {PolygonAreaBody} from '../polygon-area-view.tsx';

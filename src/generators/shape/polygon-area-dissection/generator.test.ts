@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {getRandomState, random, setSeed} from '../../../lib/random.ts';
 import type {AlgebraicScalar, PolygonAreaDissectionProblem} from '../../../types/problems.ts';
-import {isPolygonAreaDissectionProblem} from '../polygon-area-helpers.ts';
+import {isPolygonAreaDissectionProblem} from '../../../types/problem-guards/polygon-area.ts';
 import {PolygonAreaDissectionGenerator} from './generator.ts';
 
 type Q = readonly [bigint, bigint];

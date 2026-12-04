@@ -1,7 +1,8 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts';
-import {buildPolyhedralNetProblem as build, isPolyhedralNetProblem as valid} from '../../../generators/shape/polyhedral-net-helpers.ts';
+import {buildPolyhedralNetProblem as build} from '../../../generators/shape/polyhedral-net-helpers.ts';
+import {isPolyhedralNetProblem as valid} from '../../../types/problem-guards/polyhedral-net.ts';
 import {makePolyhedralNetCatalogInput} from '../../../generators/shape/polyhedral-net-catalog.ts';
 import type {CompatibilityQueries} from '../../../types/compatibility.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';

@@ -1,7 +1,8 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {Ability, Area} from 'edugraph-ts';
-import {buildPolygonAreaDissectionProblem as build, isPolygonAreaDissectionProblem as valid} from '../../../generators/shape/polygon-area-helpers.ts';
+import {buildPolygonAreaDissectionProblem as build} from '../../../generators/shape/polygon-area-helpers.ts';
+import {isPolygonAreaDissectionProblem as valid} from '../../../types/problem-guards/polygon-area.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
 import type {PolygonAreaDissectionProblem as Problem} from '../../../types/problems.ts';
 import {areaBlueprint, areaDoublingBlueprint, areaFixture, areaStarBlueprint, areaValue as q, areaWedgeBlueprint, areaWideBlueprint, type AreaFixture} from './polygon-area-fixtures.ts';

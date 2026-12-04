@@ -1,7 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../lib/errors.ts';
 import {makePolyhedralNetCatalogInput, type PolyhedralNetCatalogOptions, type PolyhedralNetCatalogShape} from './polyhedral-net-catalog.ts';
-import {buildPolyhedralNetProblem, isPolyhedralNetProblem} from './polyhedral-net-helpers.ts';
+import {buildPolyhedralNetProblem} from './polyhedral-net-helpers.ts';
+import {isPolyhedralNetProblem} from '../../types/problem-guards/polyhedral-net.ts';
 
 const q = (numerator: number, denominator = 1) => ({numerator, denominator});
 const options = (shape: PolyhedralNetCatalogShape): PolyhedralNetCatalogOptions => ({shape, scale: q(1), lengthUnit: 'centimeters', mathematicalRelation: 'surface-additivity'});
