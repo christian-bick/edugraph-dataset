@@ -43,14 +43,18 @@ const facetKey = (ruleId: string, facet: string) => `${ruleId}/${facet}`;
 
 /** Validates supplied annotations in every domain; missing coverage remains domain-scoped. */
 export function assessLabelDependencyCoverage(input: LabelDependencyCoverageInput): LabelDependencyCoverageResult {
-    // Supplied audit objects cannot override policy scope or dependency completeness.
-    const evaluation = evaluator.evaluate(input.labels, input.resolvedAreas);
+    return coverageFromEvaluation(input, evaluator.evaluate(input.labels, input.resolvedAreas),
+        [...(input.issues ?? []), ...finalAnnotationIssues(input.labels)]);
+}
+
+function coverageFromEvaluation(input: LabelDependencyCoverageInput, evaluation: LabelDependencyEvaluation,
+    issues: readonly string[]): LabelDependencyCoverageResult {
     const completenessEnforced = !labelDependencyCoverage.reportOnlyCompletenessKinds.some(kind => kind === input.kind);
     const result: LabelDependencyCoverageResult = {version: 3, activeLensIds: labelLensRegistry.activeLensIds(input.labels), coverageHash: LABEL_DEPENDENCY_COVERAGE_HASH,
         status: 'checked', completenessEnforced, checkedFacets: [], reportOnlyFacets: [], failures: []};
     const fail = (code: LabelDependencyCoverageFailure['code'], message: string, extra: {ruleId?: string; facet?: string} = {}) =>
         result.failures.push({code, message, ...extra});
-    for (const issue of ordered([...(input.issues ?? []), ...finalAnnotationIssues(input.labels)])) fail('annotation', issue);
+    for (const issue of ordered(issues)) fail('annotation', issue);
     for (const error of evaluation.errors) fail('contract', error);
     if (evaluation.context.status === 'invalid_context') {
         result.status = 'invalid_context';
@@ -90,7 +94,7 @@ export function summarizeLabelDependencyCoverage(input: {
     selection_coverage: readonly DependencyAuditCoverage[];
 }) {
     const subjects = [...input.subjects].sort((a, b) => a.id.localeCompare(b.id)).map(subject => ({id: subject.id, kind: subject.kind,
-        ...assessLabelDependencyCoverage(subject)}));
+        ...coverageFromEvaluation(subject, subject.evaluation, subject.issues ?? [])}));
     const failures = subjects.flatMap(subject => subject.failures.map(failure => ({subject: subject.id, ...failure})));
     if (input.dataset.status !== 'available' || !input.dataset.generationId) failures.push({subject: 'dataset', code: 'dataset', message: 'No immutable dataset snapshot is available.'});
     else if (!input.subjects.some(subject => subject.kind === 'sample')) failures.push({subject: 'dataset', code: 'dataset', message: 'No stored samples are available for dependency validation.'});

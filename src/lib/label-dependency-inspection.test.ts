@@ -2,12 +2,12 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {resolve} from 'node:path';
 import {Ability, Area, Scope} from 'edugraph-ts/generated';
 import type {DatasetSnapshot} from './dataset-store.ts';
-import {inspectLabelDependencies} from './label-dependency-inspection.ts';
+import {summarizeLabelDependencyCoverage} from './label-dependency-coverage.ts';
+import {inspectLabelDependencies, inspectLabelDependencyCoverage} from './label-dependency-inspection.ts';
 
-const mocks = vi.hoisted(() => ({digest: vi.fn(), provenance: vi.fn(), snapshot: vi.fn(), targets: vi.fn(),
+const mocks = vi.hoisted(() => ({provenance: vi.fn(), snapshot: vi.fn(), targets: vi.fn(),
     generators: vi.fn(), views: vi.fn(), runtime: vi.fn(), pairIndex: vi.fn(), matches: vi.fn(),
     selections: vi.fn(), rowIssues: vi.fn(), resolvedAreas: vi.fn()}));
-vi.mock('./content-identity.ts', async original => ({...await original<typeof import('./content-identity.ts')>(), digestFile: mocks.digest}));
 vi.mock('./coverage-identity.ts', () => ({resolveOntologyProvenance: mocks.provenance}));
 vi.mock('./dataset-store.ts', () => ({readDatasetSnapshot: mocks.snapshot}));
 vi.mock('./spec-validator.ts', () => ({loadMatchingTargets: mocks.targets}));
@@ -39,7 +39,6 @@ function snapshot(train: readonly unknown[] = [], val: readonly unknown[] = [], 
 }
 beforeEach(() => {
     vi.resetAllMocks();
-    mocks.digest.mockImplementation((path: string) => ({sha256: `digest:${path}`, bytes: 1}));
     mocks.provenance.mockReturnValue({version: 'fixture-ontology'});
     mocks.targets.mockResolvedValue([tuple.target]); mocks.generators.mockResolvedValue(models); mocks.views.mockResolvedValue(viewModels);
     mocks.pairIndex.mockReturnValue({fixture: true}); mocks.matches.mockReturnValue({tuples: [tuple]});
@@ -80,6 +79,18 @@ describe('immutable annotation inspection', () => {
             .find(item => item.facet === 'base')).toMatchObject({ruleId: 'LD-POSITIONAL-01', status: 'missing'});
         expect(report.subjects.find(subject => subject.id === 'sample:val:solution')?.mode).toBe('solution');
     });
+    it('enforces only selected pairs in validation, using the same findings as the full audit', async () => {
+        const input = {projectRoot, spec: 'fixture', snapshot: snapshot([stored(), stored({generator: 'outside'})])};
+        const full = await inspectLabelDependencies(input);
+        const inScope = (pair: {generatorId: string}) => pair.generatorId === generatorId;
+        mocks.provenance.mockClear();
+        const coverage = await inspectLabelDependencyCoverage(input, inScope);
+        expect(coverage).toEqual(summarizeLabelDependencyCoverage({...full,
+            subjects: full.subjects.filter(inScope), selection_coverage: full.selection_coverage.filter(inScope)}));
+        expect(coverage.counts.samples_checked).toBe(1);
+        expect(mocks.provenance).not.toHaveBeenCalled();
+    });
+
     it('opens a missing snapshot once without importing runtime implementations', async () => {
         mocks.matches.mockReturnValue({tuples: []}); mocks.snapshot.mockReturnValue(snapshot([], [], null));
         const report = await inspectLabelDependencies({projectRoot, spec: 'fixture'});
@@ -213,25 +224,13 @@ describe('stored annotation integrity and policy identity', () => {
         expect(sample.evaluation.context.status).toBe('eligible');
         expect(sample.issues).toEqual([`Stored annotations omit a resolved Area: ${Area.Addition}.`]);
     });
-    it.each(['unchanged inputs', 'changed machinery', 'changed ontology'] as const)(
-        'versions deterministic reports with current machinery and ontology only: %s', async variant => {
-            const input = {projectRoot, spec: 'fixture', snapshot: snapshot([stored()])};
-            // Check ontology provenance independently while retaining the changed-machinery baseline.
-            if (variant === 'changed ontology') {
-                mocks.digest.mockImplementation((path: string) => ({sha256: `changed:${path}`, bytes: 1}));
-            }
-            const original = await inspectLabelDependencies(input);
-            if (variant === 'changed machinery') {
-                mocks.digest.mockImplementation((path: string) => ({sha256: `changed:${path}`, bytes: 1}));
-            } else if (variant === 'changed ontology') {
-                mocks.provenance.mockReturnValue({version: 'new-ontology'});
-            }
-            const compared = await inspectLabelDependencies(input);
-            if (variant === 'unchanged inputs') expect(compared).toEqual(original);
-            else {
-                expect(compared.policy_hash).not.toBe(original.policy_hash);
-                if (variant === 'changed machinery') expect(compared.subjects).toEqual(original.subjects);
-            }
-            expect(mocks.digest.mock.calls.map(([path]) => path).every((path: string) => !/evidence|realized-labels/.test(path))).toBe(true);
-        });
+    it('binds the report hash to the evaluated policy and pinned ontology', async () => {
+        const input = {projectRoot, spec: 'fixture', snapshot: snapshot([stored()])};
+        const original = await inspectLabelDependencies(input);
+        expect(await inspectLabelDependencies(input)).toEqual(original);
+        mocks.provenance.mockReturnValue({version: 'new-ontology'});
+        const changed = await inspectLabelDependencies(input);
+        expect(changed.policy_hash).not.toBe(original.policy_hash);
+        expect(changed.subjects).toEqual(original.subjects);
+    });
 });

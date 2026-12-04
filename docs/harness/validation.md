@@ -4,6 +4,12 @@ Visual QA, the strict cache audit, the image byte audit, the churn, split and co
 reports, and single-sample replay. Load this before changing or debugging
 `validate:dataset`, an audit or a report.
 
+The annotation gate shares selection inspection with the standards checks. Before VQA it
+evaluates the selected pairs and their stored rows once against the compiled dependency policy.
+Union merge uses the same assessments for every source snapshot. The standalone audit keeps
+the full per-subject evidence and grouped findings. Its policy hash combines the evaluator's
+policy identity with pinned ontology provenance. [Annotation audit](checks.md#srcscriptsaudit-label-dependenciests)
+
 ## `src/scripts/validate-dataset.ts`
 
 Ontology label text uses `edugraph-ts`'s `involvementStatement` helper. Each prompt retains the

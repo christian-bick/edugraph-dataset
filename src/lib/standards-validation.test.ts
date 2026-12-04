@@ -100,7 +100,7 @@ describe('shared standards checks', () => {
         try {
             expect((await validateStandardContracts('fixture', [generator] as never, [view] as never)).errors).toEqual([]);
             expect(gate).toHaveBeenCalledOnce();
-            expect(gate.mock.calls[0]![0]).toMatchObject({kind: 'selection',
+            expect(gate.mock.calls[0]![0]).toMatchObject({kind: 'selection', planHash: before.hash, variantHash: raw.variantHash,
                 labels: [Area.Addition, Ability.ProcedureExecution, Scope.ProperFractions, Scope.LiquidVolumes].sort(),
                 resolvedAreas: [Area.Addition]});
         } finally {gate.mockRestore();}
