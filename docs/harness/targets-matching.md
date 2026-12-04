@@ -39,6 +39,9 @@ authoring rules are in [target-spec.md](../target-spec.md).
     changed provenance use fresh matching; `--rebuild-graph` explicitly bypasses reuse after machinery
     changes. Full and CI checks always match afresh. Checks never publish a new graph or validation cache.
     Declaration checks remain complete within the selected catalogs/specs.
+    A match computes each target, generator and view capability hash once per input object.
+    Delta matching shares those hashes between change detection, plan restoration and fresh
+    matching. Each new operation reads the current catalog and target inputs.
 *   **Eligibility dependency**: the existing ontology entity identity now includes its complete
     constituent-child summary from `edugraph-ts/generated`'s shared `bundledContext.inspectLabel`.
     `label-contracts.ts` uses that same API for known/eligible label checks; it only adds dataset

@@ -8,6 +8,7 @@ import {
     generatorCapabilityInputHash,
     matchTargets,
     matchTarget,
+    matchingPolicyInputHash,
     diagnoseTargetMatches,
     findTargetsWithoutMatch,
     restorePersistedMatchTuple,
@@ -660,6 +661,38 @@ describe('persisted matching restoration', () => {
     const persisted = () => JSON.parse(JSON.stringify(matchingGraph({
         targets: currentTargets, generators: currentGenerators, views: currentViews
     }))).matching_index;
+
+    it('hashes each input once for fresh matching and for delta restoration', () => {
+        const freshCounters = createWorkCounters(), deltaCounters = createWorkCounters();
+        const graph = matchingGraph({targets: currentTargets, generators: currentGenerators, views: currentViews});
+        const fresh = matchTargets(currentTargets, currentGenerators, currentViews, {pairIndex, counters: freshCounters});
+        const restored = matchTargetsDelta({
+            targets: currentTargets, generatorCatalog: currentGenerators, viewCatalog: currentViews,
+            specName: SPEC, policyHash: POLICY, previousGraph: graph, pairIndex, counters: deltaCounters
+        });
+        expect(restored.reusedTuples).toBe(6);
+        expect(restored.tuples).toEqual(fresh.tuples);
+        for (const counters of [freshCounters, deltaCounters]) {
+            expect(counters.get('match.target_hashes')).toBe(3);
+            expect(counters.get('match.generator_hashes')).toBe(1);
+            expect(counters.get('match.view_hashes')).toBe(2);
+        }
+        for (const tuple of fresh.tuples) {
+            const view = currentViews.find(view => view.viewId === tuple.viewId)!;
+            expect(tuple.plan.inputHash).toBe(digestIdentity({
+                policy: matchingPolicyInputHash(), target: targetCapabilityInputHash(tuple.target),
+                generator: generatorCapabilityInputHash(currentGenerators[0]), view: viewCapabilityInputHash(view)
+            }));
+        }
+    });
+
+    it('rehashes the same catalog object when a later match observes an edit', () => {
+        const generator = generators()[0];
+        const before = matchTargets(currentTargets, [generator], currentViews).tuples[0].plan;
+        generator.matchingSourceHash = 'revised-source';
+        const after = matchTargets(currentTargets, [generator], currentViews).tuples[0].plan;
+        expect(after.inputHash).not.toBe(before.inputHash);
+    });
 
     it('restores authored target and catalog pair order without changing persisted plans', () => {
         const index = persisted();
