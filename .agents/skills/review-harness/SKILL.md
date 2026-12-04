@@ -5,6 +5,10 @@ description: "/review-harness [area, path or change] - Review EduGraph module de
 
 Start with the [module dependency table](../../../docs/harness/module-dependencies.md#what-each-module-may-reference). Trace the requested area from its entry point to the modules it imports and the callers that depend on it. For a change, compare with its base revision. For a harness-wide review, work through the [harness task index](../../../docs/README.md#harness-guides).
 
+## Human approval
+
+Follow the [human approval procedure](../../../docs/harness/checks.md#human-approval-for-policy-changes) for the whole change, including delegated reviews. Inspect the Git paths first. If the detector or its execution path changed, use the trusted copy. Otherwise run `npm run review:policy -- --base=<base-commit>`. For changes such as editing the [import rules](../../../lint/module-dependencies.config.js) or [package manifest](../../../package.json), report the path, effect and specific human decision. Ask before editing or signing off on a pending action. Record when no policy changes were found.
+
 ## Architecture checklist
 
 - [ ] **Scripts are entry points.** Look for incoming imports and re-exports of scripts, including those from sibling commands and tests. Put reusable command logic in `src/lib/`. Preserve CLI behavior with process-level tests. [Module dependencies](../../../docs/harness/module-dependencies.md)

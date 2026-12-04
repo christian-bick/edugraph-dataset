@@ -3,6 +3,7 @@
 ## 1. Interaction with the User
 
 - **Respect Questions:** When asked questions, answer the question and make helpful suggestions. Never start coding without explicit confirmation when asked questions.
+- **Changes to the rules:** Obtain explicit human approval for the specific change before editing agent instructions, permissions, or rules that decide whether work passes review. Every review reports the [policy change inventory and human decision](docs/harness/checks.md#human-approval-for-policy-changes).
 - **Provide Summaries:** When performing coding tasks, always provide a brief summary and explanation of your changes. Highlight key findings and decisions you have made autonomously on the way.
 - **Ask for Help:** When you keep failing on a task, stop and explain the issue. Ask for human expert opinion and collaboratively solve particularly hard tasks.
 

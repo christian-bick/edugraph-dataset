@@ -5,6 +5,10 @@ description: "/review-view [{viewName}] [--file=spec|checklist|code] - Unified r
 
 Perform a review of visual view module(s) under `src/visuals/views/` (identified by `spec.ts`, `checklist.md`, and `view.tsx`). The goal is to enforce visual rendering quality, layout spec separation of concerns, complete exclusion boundaries, and 100% seed-derived determinism.
 
+## Human approval
+
+Follow the [human approval procedure](../../../docs/harness/checks.md#human-approval-for-policy-changes) for the whole change, including delegated reviews. Inspect the Git paths first. If the detector or its execution path changed, use the trusted copy. Otherwise run `npm run review:policy -- --base=<base-commit>`. For changes such as editing the [import rules](../../../lint/module-dependencies.config.js) or [package manifest](../../../package.json), report the path, effect and specific human decision. Ask before editing or signing off on a pending action. Record when no policy changes were found.
+
 ## Scope Resolution
 - **Specific Leaf Module**: If `{viewName}` matches a specific leaf view module (e.g., `/review-view operations-vertical`), restrict review to that module.
 - **Parent Category**: If `{viewName}` matches a category directory (e.g., `/review-view operations`), review all leaf modules under that category.

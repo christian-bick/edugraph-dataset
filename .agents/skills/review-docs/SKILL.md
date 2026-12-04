@@ -5,6 +5,10 @@ description: "/review-docs [path or change] - Review EduGraph documentation for 
 
 Start with the [contributor guide](../../../docs/README.md). For a named file or change, review its owning document and follow the affected links, including links into a moved or renamed section. For a repository-wide review, check all three entry points below, then follow their links to the guides, plans, history and skills.
 
+## Human approval
+
+Follow the [human approval procedure](../../../docs/harness/checks.md#human-approval-for-policy-changes) for the whole change, including delegated reviews. Inspect the Git paths first. If the detector or its execution path changed, use the trusted copy. Otherwise run `npm run review:policy -- --base=<base-commit>`. For changes such as editing the [import rules](../../../lint/module-dependencies.config.js) or [package manifest](../../../package.json), report the path, effect and specific human decision. Ask before editing or signing off on a pending action. Record when no policy changes were found.
+
 ## Documentation checklist
 
 - [ ] **`AGENTS.md` stays minimal.** Check that each instruction either applies across the repository or tells agents where to find task-specific guidance. Flag detailed procedures and duplicated rules that a link to their owning guide could replace. [Agent instructions](../../../AGENTS.md)

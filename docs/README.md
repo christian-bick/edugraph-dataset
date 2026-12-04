@@ -15,6 +15,8 @@ Use [/review-docs](../.agents/skills/review-docs/SKILL.md) to review documentati
 
 ### Content authoring and review
 
+Use [/review-dataset](../.agents/skills/review-dataset/SKILL.md) for a change spanning targets, content families or generator/view pairs. It delegates individual modules to the generator and view reviews. Every review includes the [human approval check](harness/checks.md#human-approval-for-policy-changes).
+
 Generator modules live in `src/generators/<category>/<generator>/` and views in `src/visuals/views/<category>/<view>/`. When creating a module, start with the shared implementation rules, then read the spec and implementation references for its role. For a full module review, inspect the spec, implementation, generator tests and any view checklist that apply.
 
 | Task | Read |
