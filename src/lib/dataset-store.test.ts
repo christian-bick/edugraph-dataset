@@ -196,7 +196,7 @@ describe('dataset store', () => {
         }
     });
 
-    it('reuses an identical immutable bundle and rewrites a damaged one', () => {
+    it('reuses an identical immutable bundle and rejects same-size log corruption', () => {
         const root = mkdtempSync(resolve(tmpdir(), 'edugraph-store-idempotent-'));
         const datasetDir = resolve(root, 'out', 'dataset-test');
         try {
@@ -216,19 +216,13 @@ describe('dataset store', () => {
 
             const first = publish('first');
             expect(publish('second')).toBe(first);
-            const bundle = resolve(root, 'out', '.dataset-store', 'dataset-test', 'generations', first!);
-            const path = resolve(bundle, 'execution.json');
-            const log = readFileSync(path, 'utf8');
-            writeFileSync(path, log.replace('view:demo', 'view:swap'));
-            expect(publish('corrupt')).toBe(first);
-            expect(readFileSync(path, 'utf8')).toBe(log);
+            const path = resolve(root, 'out', '.dataset-store', 'dataset-test', 'generations', first!, 'execution.json');
+            writeFileSync(path, readFileSync(path, 'utf8').replace('view:demo', 'view:swap'));
+            expect(() => publish('corrupt')).toThrow('failed immutable identity verification');
 
             rmSync(path);
-            expect(() => readDatasetSnapshot(datasetDir)).toThrow('run generate:dataset for this spec to republish it');
+            expect(() => readDatasetSnapshot(datasetDir)).toThrow('run generate:dataset for this spec to publish a replacement');
             expect(readDatasetSnapshot(datasetDir, {requireExecutionLog: false}).generationId).toBe(first);
-            expect(publish('missing')).toBe(first);
-            expect(readDatasetExecutionPlan(datasetDir)).toEqual(executionPlan);
-            expect(readdirSync(resolve(bundle, '..')).sort()).toEqual([first]);
         } finally {
             rmSync(root, {recursive: true, force: true});
         }
@@ -255,7 +249,7 @@ describe('dataset store', () => {
         }
     });
 
-    it('still rejects a damaged flat generation it cannot rewrite as a bundle', () => {
+    it('rejects a damaged flat generation', () => {
         const root = mkdtempSync(resolve(tmpdir(), 'edugraph-store-flat-corrupt-'));
         const datasetDir = resolve(root, 'out', 'dataset-test');
         try {

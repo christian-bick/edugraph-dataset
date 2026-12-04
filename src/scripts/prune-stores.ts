@@ -26,5 +26,8 @@ else {
         console.log(`${kind}: ${entries.length} candidates, ${entries.reduce((sum, item) => sum + item.bytes, 0)} logical bytes`);
     }
     console.log(`Total candidate bytes: ${plan.reclaimableBytes} (hard links may reduce physical space recovered).`);
+    for (const path of plan.damagedExecutionLogs) {
+        console.log(`Damaged execution log (diagnostic only; removed with its generation once unretained): ${path}`);
+    }
     if (!apply) console.log('Review --json for paths. Nothing deleted. Apply requires this preview id and --offline.');
 }
