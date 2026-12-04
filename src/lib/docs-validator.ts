@@ -6,6 +6,10 @@
  * rule ID. None of that is enforced by the type system, so this validator
  * checks the wiring: that every local cited rule exists, checked links resolve, and
  * every reference file keeps the structure the review skills navigate by.
+ *
+ * Harness guides under `docs/harness/` describe mechanisms and define no rules.
+ * An agent reads one only when the index routes a task to it, so the routing is
+ * checked here, as is the command table of DOCS.md that points into them.
  */
 
 /** Prefixes of the rule ID taxonomy. `TSPEC` must precede `SPEC` in the alternation. */
@@ -22,10 +26,14 @@ const EXTERNAL_URL = /(?:\b[a-z][a-z0-9+.-]*:\/\/|(?<![\w:/])\/\/)[^\s<>()[\]`"'
 
 export const REFERENCE_DIR = 'docs/';
 export const REFERENCE_INDEX = 'docs/README.md';
+export const GUIDE_DIR = 'docs/harness/';
+export const COMMAND_INDEX = 'DOCS.md';
+export const COMMAND_INDEX_SECTION = '3';
 export const AUDIT_HEADING = '## Audit';
 
 export interface DocsValidationStats {
     referenceFiles: number;
+    guideFiles: number;
     filesScanned: number;
     rulesDefined: number;
     rulesCited: number;
@@ -44,20 +52,27 @@ export interface DocsValidationInput {
     docsSections: Set<string>;
     /** Existence predicate for link targets outside `files`, given a repo-relative path. */
     exists: (repoRelativePath: string) => boolean;
+    /** npm script names that the command table of DOCS.md must list. Omit to skip the check. */
+    scripts?: readonly string[];
 }
 
-export type DocumentationRole = 'reference' | 'plan' | 'history' | 'consumer';
+export type DocumentationRole = 'reference' | 'guide' | 'plan' | 'history' | 'consumer';
 
-/** Only the reference library defines rules; plans and skills cite those rules. */
+/** Only the reference library defines rules; guides, plans and skills cite those rules. */
 export function documentationRole(path: string): DocumentationRole {
     if (path.startsWith('docs/plan/')) return 'plan';
     if (path.startsWith('docs/history/')) return 'history';
+    if (path.startsWith(GUIDE_DIR)) return 'guide';
     if (path.startsWith(REFERENCE_DIR) && path !== REFERENCE_INDEX) return 'reference';
     return 'consumer';
 }
 
 export function isReferenceFile(path: string): boolean {
     return documentationRole(path) === 'reference';
+}
+
+export function isGuideFile(path: string): boolean {
+    return documentationRole(path) === 'guide';
 }
 
 /** Reproduces GitHub's heading-to-anchor slug: strip punctuation, spaces to hyphens. */
@@ -141,6 +156,21 @@ function validateLinks(
             errors.push(`${path}: link to unknown anchor "#${anchor}" in ${resolved}.`);
         }
     }
+}
+
+/** The body of one numbered `## <id>. <title>` section of DOCS.md, or null when it is absent. */
+export function docsSection(docsContent: string, id: string): string | null {
+    const heading = matchAll(docsContent, /^## ([0-9]+[a-z]?)\..*$/gm).find(match => match[1] === id);
+    if (heading === undefined) return null;
+    const rest = docsContent.slice(heading.index! + heading[0].length);
+    const next = rest.search(/^## /m);
+    return next < 0 ? rest : rest.slice(0, next);
+}
+
+/** The scripts that the text does not name as `npm run <script>`; a longer script name is not a mention. */
+export function unlistedScripts(text: string, scripts: readonly string[]): string[] {
+    const mentioned = new Set(matchAll(text, /npm run ([\w:.-]+)/g).map(match => match[1]));
+    return scripts.filter(script => !mentioned.has(script));
 }
 
 /** Advisory remote Markdown checks: one bounded fetch per document, without recursive validation. */
@@ -260,11 +290,29 @@ export function validateDocs(input: DocsValidationInput): DocsValidationResult {
         }
     }
 
+    for (const path of input.files.keys()) {
+        if (!isGuideFile(path) || index === undefined || index.includes(path.slice(REFERENCE_DIR.length))) continue;
+        errors.push(`${path}: not routed from ${REFERENCE_INDEX}. A harness guide is read only when the index routes a task to it.`);
+    }
+
+    const commandIndex = input.files.get(COMMAND_INDEX);
+    if (input.scripts !== undefined && commandIndex !== undefined) {
+        const table = docsSection(commandIndex, COMMAND_INDEX_SECTION);
+        if (table === null) {
+            errors.push(`${COMMAND_INDEX}: has no section ${COMMAND_INDEX_SECTION} to hold the command table.`);
+        } else {
+            for (const script of unlistedScripts(table, input.scripts)) {
+                errors.push(`${COMMAND_INDEX}: § ${COMMAND_INDEX_SECTION} does not list the npm script "${script}". Add a row with "npm run ${script}".`);
+            }
+        }
+    }
+
     return {
         errors,
         warnings,
         stats: {
             referenceFiles: [...input.files.keys()].filter(isReferenceFile).length,
+            guideFiles: [...input.files.keys()].filter(isGuideFile).length,
             filesScanned: input.files.size,
             rulesDefined: definitions.size,
             rulesCited: cited.size,

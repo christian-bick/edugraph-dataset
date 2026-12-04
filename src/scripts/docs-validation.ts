@@ -42,6 +42,7 @@ export async function runDocsValidation(
         output.error(`\n--- Errors (${result.errors.length}) ---`);
         for (const error of result.errors) output.error(`❌ ${error}`);
         output.error(`\n❌ Documentation validation failed with ${result.errors.length} error(s).`);
+    output.log(`Harness Guides:    ${result.stats.guideFiles}`);
     } else {
         output.log(`\n✅ Documentation references valid! No errors detected.`);
     }
