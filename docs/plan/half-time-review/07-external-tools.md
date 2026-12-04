@@ -13,11 +13,11 @@ already installed.
 
 ## Adopt: already installed, measured locally
 
-| Feature | Effect | Where |
+| Feature | Review measurement or baseline | Progress |
 | --- | --- | --- |
-| Vitest projects with `isolate: false` for the pure-logic tier | Unit loop about 30% faster before any other change; a few files need a fix or stay isolated | [03](03-test-performance.md) T2 |
-| A minimal Vite config for `vite-node` | Script start-up 2.0 s to 0.4 s | [04](04-gates-and-cli.md) G2 |
-| `vitest related` | Already used by `check:affected`; the skills do not use it yet | [06](06-coding-agents.md) A2 |
+| Vitest projects with `isolate: false` for the pure-logic tier | Unit loop about 30% faster from isolation alone | In PR #8 as item #3. [T2](03-test-performance.md) |
+| A minimal Vite config for `vite-node` | Script start-up 2.0 s to 0.4 s | In PR #8 as item #4. [G2](04-gates-and-cli.md) |
+| `vitest related` | Already used by `check:affected` | Affected-test routing improved in PR #8. Skill adoption remains pending. [A2](06-coding-agents.md) |
 
 What the Vitest 4 documentation adds to the first row:
 
@@ -26,7 +26,7 @@ What the Vitest 4 documentation adds to the first row:
   documentation shows exactly the pair proposed here: one isolated and one non-isolated
   project.
 - `isolate: false` works with the `threads` and `forks` pools. The default pool is `forks`, so
-  the project must set `pool: 'threads'`; today the npm script passes it on the command line.
+  the pure-logic project sets `pool: 'threads'` in its configuration.
 - Setup files run before each test file even without isolation, not once per worker. A setup
   file that resets the random seed therefore does what T2 needs.
 - A module that is already cached is not mocked. This is the documented reason for the one

@@ -4,6 +4,9 @@ Evidence levels are defined in the [index](README.md). Baseline: `2e08f365`, the
 before 2026-10-26. Since then 88 commits touched the harness directories: 144 files, about
 9,800 lines added and 400 removed. Roughly half of the added lines are tests.
 
+The lens identity and restriction-label fixes are in PR #8. The consolidation and cleanup
+proposals below remain in the backlog. [Identity corrections](08-intrusive-options.md#i4--two-identity-corrections-to-schedule-with-the-same-rebuild)
+
 ## The mechanisms that now shape a sample's labels
 
 | Mechanism | Owner | Runs | Version constant |

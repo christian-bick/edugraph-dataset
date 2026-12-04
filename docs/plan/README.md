@@ -17,10 +17,10 @@ immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are im
 
 ## Half-time harness review
 
-The [half-time review](half-time-review/README.md) of the generation harness concluded on
-2026-12-03, and the owner decided its open questions the same day. Implementation has started;
-completed entries are checked below.
-The entries follow the review's suggested order; each links to the section with the evidence.
+The [half-time review](half-time-review/README.md) concluded on 2026-12-03.
+[PR #8](https://github.com/christian-bick/edugraph-dataset/pull/8) contains the checked items below
+(#1–9 and #22). The canonical CCSS rollout is a separate pending step. Each item links to its
+review finding.
 
 Safety and speed:
 
@@ -39,20 +39,23 @@ Safety and speed:
   ([D1](half-time-review/05-delta-generation.md), step 1).
 - [x] **Pin the complete graph of the manifest fixture** in a golden snapshot, and delete the
   dead `semanticSnapshots` fallback ([D9](half-time-review/05-delta-generation.md)).
-- [ ] **Write the generation manifest as compact JSON;** indentation is 23% of its 51 MB
-  ([D3](half-time-review/05-delta-generation.md)).
+- [x] **Write generation manifests as compact JSON** in the schema-10 bundle introduced by #9
+  ([D3](half-time-review/05-delta-generation.md#d3--every-publication-writes-a-full-51-mb-manifest-a-third-of-it-unread-or-blank)).
 
-One planned rebuild, after the entries above:
+Code prepared for the combined canonical rollout:
 
-- [ ] **Stop type-file edits from re-rendering the dataset:** give problem-type membership an
+- [x] **Stop type-file edits from re-rendering the dataset:** give problem-type membership an
   identity, then drop runtime-inert files and type-only edges from the closures
   ([I1](half-time-review/08-intrusive-options.md)).
-- [ ] **Consolidate the generation manifest** at the schema bump, once the VQA freshness gate
-  reports removed pairs and pairs without rows from the graph. Land the two identity
-  corrections and the cheap `spec.ts` imports, which change tracked inputs, with the same
-  rebuild ([I2, I4](half-time-review/08-intrusive-options.md);
-  [D7](half-time-review/05-delta-generation.md);
-  [G4](half-time-review/04-gates-and-cli.md)).
+- [x] **Consolidate the generation manifest at schema 10.** The VQA freshness gate covers
+  removed pairs, orphan rows and pairs without rows. The PR also includes both identity
+  corrections and the cheaper spec imports. [I2 and I4](half-time-review/08-intrusive-options.md),
+  [D7](half-time-review/05-delta-generation.md) and [G4](half-time-review/04-gates-and-cli.md).
+- [x] **Count render work and reuse one page pool** across the run. The native fixture matched
+  all 16 PNGs byte for byte. [D4](half-time-review/05-delta-generation.md#d4--rendering-creates-a-browser-context-for-almost-every-small-batch).
+- [ ] **Publish and verify the canonical CCSS baseline** after review. One unfiltered
+  generation across both splits will adopt schema 10. Check render counters, shard reuse and VQA
+  cache churn during the [rollout](half-time-review/README.md#rollout-and-remaining-work).
 
 Rollout cleanup and test procedure:
 
@@ -85,11 +88,6 @@ Gates, CI and agent ergonomics:
   is 80% of the validation job ([G11](half-time-review/04-gates-and-cli.md)).
 - [ ] **Try the native TypeScript compiler** for `check:types` in a one-hour trial
   ([external tools](half-time-review/07-external-tools.md)).
-
-Rendering:
-
-- [ ] **Count render work, then keep one page pool** for a whole run
-  ([D4](half-time-review/05-delta-generation.md)).
 
 ## Future coverage and content
 

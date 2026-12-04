@@ -1,7 +1,8 @@
 # 01 · Structure and coherence of the core harness
 
 Evidence levels are defined in the [index](README.md). Line numbers refer to the tree at commit
-`4fb400b2`.
+`4fb400b2`. The findings describe that review baseline. Progress notes refer to
+[PR #8](https://github.com/christian-bick/edugraph-dataset/pull/8).
 
 ## S1 · The harness imports one generator's identity rule
 
@@ -51,6 +52,12 @@ tests for `lib` code, so logic that lives in a script escapes that rule.
   independent of validation. The scripts keep argument parsing and wiring.
 - **Kind:** non-intrusive. **Effort:** M.
 
+**Progress in PR #8.** The run-wide generation renderer now lives in
+`src/lib/dataset-render-pool.ts`, with tests for scheduling, diagnostics and worker recovery.
+Validation's persisted graph and row-count handling moved to tested helpers in
+`src/lib/dataset-manifest.ts`. Split orchestration, row construction and graph publication
+still need the broader extraction proposed here.
+
 ## S3 · The debug renderer shares the pipeline's settle sequence but not its error gates
 
 **Partly confirmed by the verifier; this text includes its corrections.** `src/lib/render.ts`
@@ -67,6 +74,9 @@ shorter timeout and its host-oriented error message.
 - **Proposal:** extract the settle sequence and the error gates into one shared function in
   `src/lib`. Both callers keep their own pooling, timeouts and messages.
 - **Kind:** non-intrusive. **Effort:** S.
+
+**Progress in PR #8.** The canonical render sequence moved into the run-wide pool. Sharing
+that sequence and its error gates with the debug renderer remains open.
 
 ## S4 · The store has a dead API, three row types and three hand-written locks
 
@@ -97,6 +107,10 @@ strictly and independently, so that part of the duplication is intended.
   wrapper's process ID and a start time, since a process ID from inside the container means
   nothing on the host. Do not remove locks automatically.
 - **Kind:** non-intrusive. **Effort:** S–M.
+
+**Progress in PR #8.** Store and retention share the generation bundle version and
+execution-log format as part of the schema 10 migration. The API, row-type and lock
+cleanup proposed here remains open.
 
 ## S5 · Two "direct" code paths serve tests only
 
@@ -141,6 +155,11 @@ expensive operation without any message.
   rejects everything else, with the usage line in the error.
 - **Kind:** non-intrusive; existing flags keep their meaning. **Effort:** S.
 
+**Implemented in PR #8 (item #2).** Repository scripts declare their options through the
+shared parser and reject unknown options, positional arguments and malformed or duplicate
+values. The generation wrapper validates arguments before starting Docker. Use npm's
+`--` separator to pass options to a script.
+
 ## S7 · Correctness risks found in passing
 
 - **Restriction labels are missing from the ontology dependency edges. Checked, and confirmed
@@ -163,6 +182,15 @@ expensive operation without any message.
   repository's `problems.ts`, even when a caller passes a different source root. All
   production callers pass the running checkout, so only tests with temporary roots can hit
   this. No failure was observed.
+
+**Progress in PR #8 (items #8 and #9).** Matching and SPEC-3 validation now use the same
+schema label enumeration, including restrictions. In the current catalog, three of the
+five restricted specs gain ontology dependencies. The lens policy hash uses code-unit
+ordering, and the refreshed policy page records the new hash. The next dataset release
+publishes it in `label-lenses.json`. See [I4](08-intrusive-options.md#i4--two-identity-corrections-to-schedule-with-the-same-rebuild)
+for the measured impact. Alternate-root model catalogs now read membership from their
+own `problems.ts` when available. That addresses the catalog path without a general
+parser-cache redesign.
 
 ## S8 · Small utilities exist in several copies
 

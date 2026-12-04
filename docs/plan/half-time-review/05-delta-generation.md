@@ -1,9 +1,10 @@
 # 05 · Remaining potential in graph-based delta generation
 
-Evidence levels are defined in the [index](README.md). The live figures come from the current
-CCSS generation under `out/.dataset-store/dataset-ccss/`.
+Evidence levels are defined in the [index](README.md). The baseline figures come from the
+CCSS store under `out/.dataset-store/dataset-ccss/` as it stood during the December 3 review.
+Implementation notes describe the changes in [PR #8](https://github.com/christian-bick/edugraph-dataset/pull/8).
 
-## The graph today
+## Review baseline
 
 | Fact | Value |
 | --- | --- |
@@ -126,25 +127,29 @@ Not examined: a capability change re-renders every image of its pairs even when 
 match plan is identical, because match nodes hash their inputs and not their result. How much
 of the saving survives a legitimate membership change depends on this.
 
-**Step 1 implemented on `feat/review-fixes`.** `dataset.images_affected_only_by_type_files`
+**Step 1 implemented (#5).** `dataset.images_affected_only_by_type_files`
 reports how many existing images a pre-render delta reaches only from the seven paths in D1.
 It checks edges from both snapshots, counts derived capability and match hashes through their
 inputs when their dependencies are intact, and keeps structural changes and changes to admitted
 plan contents as independent causes. The diagnostic uses the same plan that selects render
-work and leaves the graph and stored plan formats intact. The machinery guard requires
-`--rebuild-graph` once for a baseline recorded before this instrumentation.
+work. The planned canonical generation will record the updated machinery baseline.
 
 A read-only replay of the December 2 CCSS delta reproduced all 81 recorded changed roots
 and 4,884 affected images. The counter attributed 4,854 images to the measured paths,
 matching the review's estimate. A simulated edit to only `ml-engine.ts` on the same graph
 attributed all 4,884 images. Counting took about 60–80 ms per case on the review machine.
 
-A follow-up probe confirmed a conservative undercount for `ViewTypeMap` edits. Only seven
+A follow-up probe on the baseline confirmed a conservative undercount for `ViewTypeMap` edits. Only seven
 of the 342 stored view capabilities had an edge to `problems.ts`. In a simulated map edit,
 4,884 images were affected and 4,882 counted. Simulating a concurrent `compatibility.ts` edit
-provided the missing path for the other two. The count uses recorded edges until [I1](08-intrusive-options.md#i1--stop-type-file-edits-from-re-rendering-the-dataset)
-gives type membership an explicit identity. The follow-up tests also pin the capability
-safeguards and traversal of both graph versions.
+provided the missing path for the other two. The follow-up tests pin the capability safeguards
+and traversal of both graph versions.
+
+**Steps 2 and 3 implemented (#8).** Matching and coverage hash the parsed membership data, and
+the relevant source closures omit runtime-inert type files and type-only edges. Generation records
+the membership it actually matched, so an edit during the run can reach the next plan. See
+[I1](08-intrusive-options.md#i1--stop-type-file-edits-from-re-rendering-the-dataset) for the read-only
+comparison and the pending canonical acceptance check.
 
 ## D2 · `--affected` says "clean" after a harness change
 
@@ -178,10 +183,16 @@ A guard would be cheap and would leave identity untouched:
   executes only the changed closure.
 - **Kind:** non-intrusive; no key or schema of a published artifact changes. **Effort:** S.
 
+**Implemented (#1).** The manifest records a machinery baseline independently of Git. A changed
+or missing baseline stops development reuse and calls for an explicit full-scope `--rebuild-graph`.
+An ambiguous Git observation falls back to graph planning. For files that serve as both machinery
+and graph inputs, and for render configuration outside the tracked closure, use the identity bump
+or reset documented under [development no-op detection](../../../DOCS.md#specs-and-the-union-dataset).
+
 ## D3 · Every publication writes a full 51 MB manifest, a third of it unread or blank
 
-**Checked in part; confirmed by both verifier passes.** A generation file is written for every
-publication, including those that change no image.
+**Checked in part; confirmed by both verifier passes.** At the review baseline, every publication
+wrote a new generation file, including those that changed no image.
 
 - `last_execution` occupies 8.4 MB. Its only readers are its own type and writer and one log
   line in `generate-dataset.ts` (795) that prints a count from the manifest it has just built.
@@ -198,6 +209,12 @@ formatting or about the execution record.
 - **Gain:** about a third fewer bytes per generation (51 MB to about 33 MB), on a store whose
   manifests hold 4.3 GB.
 - **Kind:** compact output is non-intrusive; removing the field touches the manifest schema.
+
+**Implemented (#7 and #9).** New schema 10 generations publish compact JSON for the manifest and
+its separate execution log. The codec stores each node ID once. The existing flat generations
+remain readable. The CCSS read-only projection measured 33.26 MB for the whole bundle. See
+[I2](08-intrusive-options.md#i2--consolidate-the-generation-manifest-at-the-next-schema-bump) for
+the migration and damaged-log recovery behavior.
 
 ## D4 · Rendering creates a browser context for almost every small batch
 
@@ -225,13 +242,14 @@ navigations and is dominated by container start-up.
   second full run after the change must write zero shards.
 - **Kind:** non-intrusive if pixels stay identical.
 
-The counters landed first. The pool then retained the last loaded page on each preflight worker,
+**Implemented (#22).** The counters landed first. The pool then retained the last loaded page on each preflight worker,
 grouped work by view for the full run, and preserved the existing screenshot and readiness waits.
 The native Playwright 1.60 Chromium replay compared 16 recorded CCSS draws from four views and
 six original module/split batches. All PNGs matched byte for byte with one and two workers, including
 cards from 384 to 3,362 pixels tall. With two workers, preflight plus rendering used 2 contexts and
-2 pages instead of 14 and 16, and made 6 navigations instead of 20. The canonical full render and
-shard-reuse check remain pending review.
+2 pages instead of 14 and 16, and made 6 navigations instead of 20. Follow-up tests cover page
+diagnostics, preflight failures, page replacement and worker failure. The [canonical rollout](08-intrusive-options.md#one-rebuild-not-four)
+will measure the full render, shard reuse and VQA cache churn after review.
 
 ## D5 · Staging happens on the slow bind mount
 
@@ -279,9 +297,14 @@ disappeared.
   their rows.
 - **Proposal at the next schema bump:** drop the entry-level `input_hash` and `content_hash`
   and keep the header checks and a row-presence check ([08](08-intrusive-options.md) I2). The
-  manifest schema constant is 9. Assertions at eight places in `dataset-manifest.test.ts`
-  read the entry hashes and move with the change.
+  manifest schema was 9 at the review baseline. Eight assertions in `dataset-manifest.test.ts`
+  read the entry hashes at that point.
 - **Kind:** the first part is non-intrusive; the second touches the manifest schema.
+
+**Implemented (#9).** The graph gate now reports removed render nodes and pairs, pairs with no
+rows, and orphan rows. Scoped generation rejects removed render work outside its selection.
+Validation can recover a deleted module's path from its own stored `spec.ts` edge. Schema 10 drops
+the entry-level hashes after these checks, while keeping row counts and renderer identity.
 
 ## D8 · Plan re-validation per draw: real, and not worth optimising
 
@@ -315,7 +338,7 @@ It captures all 39 nodes across 19 kinds, 95 direct edges, input and output iden
 the matching index. The baseline was captured before removing `semanticSnapshots`. The same
 golden passes on Windows and Linux with the installed ontology as the sole snapshot source.
 Removing the coverage record's asset-index edge in a temporary copy triggered a snapshot
-mismatch.
+mismatch. The builder extraction remains a separate refactor.
 
 ## Looked at and found sound
 

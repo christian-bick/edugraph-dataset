@@ -2,8 +2,8 @@
 
 Evidence levels are defined in the [index](README.md). Everything else in this review is
 incremental. The four items here each touch a contract: identity inputs, the manifest schema,
-a published hash, or an established procedure. Three of them need an authoritative rebuild and
-should share one.
+a published hash, or an established procedure. [PR #8](https://github.com/christian-bick/edugraph-dataset/pull/8)
+implements I1, I2 and I4. Their canonical rebuild is pending. I3 remains planned.
 
 ## I1 · Stop type-file edits from re-rendering the dataset
 
@@ -12,8 +12,9 @@ verifiers examined the safety of the change. They confirmed it for six of the se
 and refuted it for `problems.ts`. The finding is [05](05-delta-generation.md) D1.
 
 The first version of this review proposed step B alone. That would have traded an avoidable
-miss for a false cache hit, because the matcher reads `problems.ts` as data and nothing but
-the file's bytes in the closures records that today. Step A closes the gap first.
+miss for a false cache hit. At the review baseline, the matcher read `problems.ts` as data and
+the source closures captured that dependency through the file's bytes. Step A gives the data
+its own identity.
 
 **Decided on 2026-12-03:** the owner wants the full fix, and early. The work counter and the
 golden graph snapshot ([05](05-delta-generation.md) D9) come now. Steps A and B follow in one
@@ -26,8 +27,8 @@ planned rebuild, before the rollout cleanup.
 - Record the parsed projection of `problems.ts`, which is the `ViewTypeMap` plus the
   membership of every alias and union, as an observed input of its own.
   `coverage-observation.ts` (103–105, 116, 204) is the model for such an input.
-- Add the same projection to the coverage digest (`coverage-identity.ts` 112–117). Today that
-  digest covers the type names only and relies on the bytes of `problems.ts` in the closure.
+- Add the same projection to the coverage digest (`coverage-identity.ts` 112–117). At the review
+  baseline, that digest covered the type names and relied on the bytes of `problems.ts` in the closure.
 - **Regression test:** widen one union in a fixture. The observation must not be clean, and
   the views that accept the union must rematch.
 
@@ -42,20 +43,22 @@ planned rebuild, before the rollout cleanup.
   `dataset-manifest.ts` (454). The two audits keep the full closure. `coverage-identity.ts`
   (85) keeps it until step A has landed for coverage.
 
-### Implementation ready for review
+### Implementation in PR #8
 
 - The dataset and coverage observations hash the parsed view-to-type map and named union
   membership. Each view capability includes its accepted generator types. Membership changes
   reach full catalog matching because they can create pairs absent from the previous graph.
+  Generation records the `problems.ts` bytes that matching used, so an edit made during the
+  run can reach the next plan.
 - Matching, rendering, and coverage use the reduced closure. Source audits keep the full
   closure. Development observations watch omitted unmarked imports for runtime activation,
   including a previously observed import target returning after deletion. Development machinery
-  checks also ignore type-only edits to inert import targets.
+  checks also ignore type-only edits to inert import targets. [IMPL-V12](../../implementation-view.md#impl-v12--tailwind-class-names-appear-as-literals-in-runtime-code)
+  requires Tailwind classes to appear as whole literals in runtime code.
 - A read-only comparison across 187 generators and 342 views retained all 372 compatible pairs
   in the same order. Matching closures dropped from 4,366 to 2,563 file references and render
   closures from 9,895 to 6,716. All seven type files from D1 left both closures.
-- The review checkpoint precedes #9 and the planned full render. Shard reuse on that render
-  remains an acceptance check.
+- The [canonical rollout](#one-rebuild-not-four) covers this change together with #9 and #22.
 
 ### What the verifiers established
 
@@ -77,16 +80,14 @@ planned rebuild, before the rollout cleanup.
 
 - **Contract touched:** view capability hashes (step A), then source-dependency sets and the
   matching source hash of nearly every module (step B). Adoption costs one full render and one
-  full rematch. Sample keys, seeds, content fingerprints, the graph schema and the planner
-  epoch do not change. Pixels are identical, so shards deduplicate, and VQA cache keys hold
-  because they derive from image bytes and the validation context (`dataset-manifest.ts`
-  884–888).
+  full rematch. The changes preserve sample keys, seeds, content fingerprints, the graph schema
+  and the planner epoch. Image bytes and validation context still define VQA cache keys.
 - **Gain:** type-file edits alone explain about 161,000 of the 217,837 images that the 183
   stored delta generations re-rendered. That is the upper bound; a legitimate membership
   change still propagates to the views it concerns. Step 1 of D1, the work counter, confirms
   the figure on future runs.
-- **Acceptance test:** the rebuild writes zero new shards. The regression test of step A
-  passes. A replay of the 79 stored plans yields the reduced sets.
+- **Acceptance:** the membership regression test and reduced-closure comparison pass. The
+  canonical rollout will check shard reuse and VQA cache churn.
 - **Effort:** M for each step.
 
 ### A smaller variant, and a larger one
@@ -109,11 +110,10 @@ and D7.
   its node set once. Drop the entry-level `input_hash` and `content_hash`, keeping the header
   checks and a row-presence check in the VQA freshness gate. Write compact JSON; this last
   part needs no schema change and can happen now.
-- **Before the change:** the graph half of the freshness gate must report removed pair nodes
-  and pairs that lost all their rows. Today only the entry hashes catch these two cases.
-- **Contract touched:** the manifest schema version, which is 9. The store holds 195
-  generations, and retention reads them. Either keep a reader for the old schema or prune
-  before the bump.
+- **Prerequisite:** teach the graph half of the freshness gate to report removed pair nodes
+  and pairs that lost all their rows. At the review baseline, the entry checks caught these cases.
+- **Contract touched:** the manifest schema was 9 at the review baseline. Retention reads all
+  195 stored generations, so the migration needs a reader for the old schema or prior cleanup.
 - **Gain:** about 51 MB to about 33 MB per publication, and one comparison of pair inputs in
   the freshness gate instead of two.
 - **Effort:** M.
@@ -121,16 +121,22 @@ and D7.
 ### Schema 10 implementation
 
 - The freshness gate reports removed pairs, selected render nodes that disappeared, and
-  still-matched pairs with zero rows. Pair entries keep row counts and renderer identity.
-  The graph owns generation inputs and fingerprints.
+  still-matched pairs with zero rows. Follow-ups also report orphan rows whether validation
+  reuses or rebuilds the graph, and resolve deleted module filters via each module's own stored
+  `spec.ts` edge. Scoped generation rejects removed render work outside its selection. Pair
+  entries keep row counts and renderer identity. The graph owns generation inputs and fingerprints.
 - New publications commit a compact manifest and a digest-bound execution log together.
-  Routine snapshot reads check the log's presence and size. Diagnostic reads and retention
-  verify its digest. Retention still reads the previous flat generation format.
+  Routine snapshot reads check the log's presence and size. Diagnostic reads verify its digest.
+  Retention reports damaged logs and uses verified manifests to decide which bundles and shards
+  to keep. It still reads the previous flat generation format.
+- An unfiltered generation can publish a replacement for a generation with a damaged log.
+  Recovery requires publication. A clean `--affected` run or an unchanged `--rebuild-graph`
+  can exit with the old log still in place.
 - A read-only encoding of the current CCSS snapshot reduced 51.14 MB on disk to a 30.81 MB
   manifest and a 2.46 MB log, or 33.26 MB total. The previous projection in compact JSON
   takes 39.24 MB. The log round-tripped all 23,834 node IDs and 14,314 causes.
-- The migration requires a complete generation across both splits. The stored dataset remains
-  available for historical reads until the planned full render publishes the new baseline.
+- The current CCSS generation still uses manifest schema 9. The planned canonical run will
+  publish schema 10 across both splits.
 
 ## I3 · A separate tier for proof tests
 
@@ -154,36 +160,39 @@ and D7.
 **Evidence:** Checked. The findings are in [01](01-harness-structure.md) S7.
 
 - Add restriction labels to the ontology dependency edges in `matching.ts`. Five specs declare
-  restrictions; the capability hash changes only for those whose restriction labels are not
-  already read through another schema field, three in the current catalog.
+  restrictions. The change adds edges for the three specs whose restriction labels were absent
+  from their other schema fields.
 - Replace `localeCompare` in the lens policy hash with a code-unit comparison. Confirm whether
   the published `lens_policy_hash` changes; if it does, it changes with a release.
 
-Both are a few lines of code. They are listed here only because they move persisted or
-published identities.
+Both changes are implemented in PR #8.
 
 In the current catalog, three of the five restricted specs gain ontology dependencies.
 `measurement-data` and `measurement-extrema` gain `CommonDenominator`, `CommonNumerator` and
-`UnlikeDenominators`. `measurement-line-plot-problems` gains `CommonDenominator`. The pinned
-ontology 0.37.0 gives `lens_policy_hash` `ed0bf899a331793d5fc2fa1e5e6c5bb53b1c181fa15bec585c1dbfcd2330db5c`
+`UnlikeDenominators`. `measurement-line-plot-problems` gains `CommonDenominator`. SPEC-3 validation
+and matching now enumerate restriction labels through the same helper. The edit to `schema.ts`
+also changes source-byte capability identities wherever that file remains in the matching closure.
+
+The pinned ontology 0.37.0 gives `lens_policy_hash` `ed0bf899a331793d5fc2fa1e5e6c5bb53b1c181fa15bec585c1dbfcd2330db5c`
 with code-unit ordering, replacing `c0365efc1ac19049892b9b11cd327cd350b694c1b0fb509575c3d8b72f648913`.
-The resolved membership matches the v0.37.0-02 artifact. The new hash takes effect when the next
-release generates the artifact.
+The resolved membership matches the v0.37.0-02 artifact. The label-policy review page reflects
+the new hash. The next release will publish it in the generated lens artifact.
 
 ## One rebuild, not four
 
-Each of these changes inputs that the graph tracks:
+One unfiltered canonical generation after review will adopt the new graph and manifest for
+both splits. The run covers these changes:
 
 - I1 (view capability hashes and source closures),
 - I2 (manifest schema),
 - I4 (capability hashes),
 - [04](04-gates-and-cli.md) G4 (the source bytes of the slow spec modules),
-- [01](01-harness-structure.md) S1, if the identity registry cannot keep the version string.
+- [05](05-delta-generation.md) D4 (render counters and page pooling).
 
-Land them on one branch and pay for one authoritative reconstruction. Two things come first:
-the guard from [05](05-delta-generation.md) D2, so that this rebuild is the last one that
-depends on someone remembering a flag, and the golden graph snapshot from
-[05](05-delta-generation.md) D9, so that the rebuild is checked against a pinned graph.
+The machinery guard in D2 and the golden graph in D9 are in place. The rollout will record the
+full render counters and check shard reuse and VQA cache churn. A repeated full run with identical
+inputs should write zero new shards. The [identity registry](01-harness-structure.md) S1 remains
+planned, with its version-string compatibility question still open.
 
 ## Considered and not recommended
 
