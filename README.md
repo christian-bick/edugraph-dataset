@@ -99,6 +99,10 @@ full and scoped generation. Container dependencies are isolated from host `node_
 and reused while the lockfile and canonical renderer image remain unchanged, keeping
 targeted canonical iteration warm and repeatable.
 
+When upgrading an existing dataset to manifest schema 10, run the unfiltered generation command
+above to establish the baseline for both splits before using `--affected` or scoped generation.
+See the [canonical rollout checklist](docs/plan/half-time-review/README.md#rollout-and-remaining-work).
+
 **1b. Merge the Union Dataset**
 The released dataset at `out/dataset/` is the **union** of every education standard, deduplicated across them. Standards overlap heavily, so each one added contributes a shrinking delta — which the merge reports per standard.
 Its public `metadata.jsonl` contains only the image path, ontology labels, and a `solution` flag; richer operational metadata remains in the per-standard datasets.
@@ -135,15 +139,15 @@ After the first full shard baseline, let the dependency graph select exact chang
 ```bash
 npm run generate:dataset -- --spec=ccss --affected
 ```
-The manifest also records a non-authoritative Git-assisted file-to-node ownership index. When every
-candidate authored input is byte-identical, an unchanged development run exits before catalog
-loading, graph reconstruction, canonical container startup, or Chromium. An existing generator or
-view source change patches its recorded nodes, traverses the reverse dependency closure, loads only
-the affected model modules, and reuses persisted matching when their capabilities are unchanged.
-New structure, capability changes, or ambiguous state fall back to a complete linear graph build.
+The manifest also records a non-authoritative Git-assisted file-to-node ownership index. An
+unscoped `--affected` run can exit before Docker starts when the manifest is supported, the
+machinery baseline is current, and candidate inputs keep the same effective identities. An
+existing generator or view source change can patch its recorded nodes, follow the reverse
+dependency closure, and reuse persisted matching when capabilities stay the same. New structure,
+capability changes, or ambiguous state fall back to a complete graph build.
 
-Automatic identity covers authored targets, generator/view specs and schemas, the local imports and
-assets actually reached from generator/view implementations, the exact pinned ontology's used semantic records, view
+Automatic identity covers authored targets, generator/view specs and schemas, accepted problem-type
+membership, the runtime imports and assets reached from generator/view implementations, the exact pinned ontology's used semantic records, view
 checklists, the VQA system prompt, and canonical environment identities. Build, matching,
 validation, cache, and workflow machinery is deliberately outside automatic identity. Development
 runs watch the import closure of the generation and validation scripts separately and stop with

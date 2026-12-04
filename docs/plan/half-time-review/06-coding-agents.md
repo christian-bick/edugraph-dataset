@@ -57,6 +57,9 @@ Four skills (`fix-spec`, `implement-spec`, `update-gen`, `update-view`) were las
   `check:affected`.
 - **Effort:** S.
 
+PR #8 improves affected-check routing, including tests that name files by path. The skill
+updates and shared completion procedure remain open under item #17.
+
 ## A3 · Nothing tells an agent what to do after changing the harness
 
 There are 21 version and epoch constants in 17 modules. A search for their names in `DOCS.md`,
@@ -67,6 +70,9 @@ skills are about content; none covers a change to shared machinery.
 - **Proposal:** a table (kind of change, constant, flag), a short harness-change skill that
   walks through it, and the guard in [05](05-delta-generation.md) D2.
 - **Effort:** S.
+
+PR #8 adds the machinery guard, a full-rebuild diagnostic and guidance for identity bumps and
+graph resets. The shared agent guidance remains open. [Technical documentation](../../../DOCS.md#rules-that-keep-invalidation-minimal)
 
 ## A4 · The permission list is stale
 
@@ -95,13 +101,17 @@ Chromium.
 
 ## A6 · A mistyped flag changes the scope of an operation silently
 
-**Checked.** See [01](01-harness-structure.md) S6. This is the first thing to fix for agents.
+**Implemented in PR #8 as item #2.** Repository scripts reject unknown options passed after
+npm's `--` separator. [S6](01-harness-structure.md#s6--unknown-command-line-flags-are-silently-ignored)
 
 ## A7 · Diagnostics are good where rules exist and plain elsewhere
 
 See [04](04-gates-and-cli.md) G9. Rule IDs appear in 74 gate messages, and 16 of 35 scripts
 print the next command to run. Pipeline and machinery errors have no codes, only one script
 offers `--json`, and `check` does not summarise which steps failed.
+
+`npm run check` now lists failed steps. Shared diagnostic formats and entropy rule ownership
+remain covered by the [gates backlog](04-gates-and-cli.md#g9--diagnostics-come-in-five-shapes-and-one-rule-id-is-wrong).
 
 ## A8 · `AGENTS.md` and reality disagree in three places
 

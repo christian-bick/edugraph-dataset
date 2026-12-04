@@ -1,14 +1,20 @@
 # Half-time review of the generation harness
 
-**Status: concluded on 2026-12-03.** No code was changed. The review covers the harness
-(`src/lib`, `src/scripts`, `src/types`, `src/validation`, configuration, CI, agent tooling), not
-the dataset content. "Recent changes" means everything since the labelling rules were adopted on
-2026-10-26 (history chapters 008 to 013).
+The review concluded on 2026-12-03. It covers the generation harness (`src/lib`, `src/scripts`,
+`src/types`, `src/validation`, configuration, CI and agent tooling). The review baseline starts
+with the adoption of the labelling rules on 2026-10-26 (history chapters 008 to 013).
+
+## Implementation progress
+
+As of 2026-12-04, [PR #8](https://github.com/christian-bick/edugraph-dataset/pull/8) contains
+items **#1–9 and #22**, including the review follow-ups. The canonical CCSS regeneration and
+artifact checks are pending. Items **#10–21** remain in the [backlog](../README.md#half-time-harness-review).
+The implemented changes are summarized in [Safer, faster dataset generation and development checks](../../history/014-generation-safety-and-performance.md).
 
 ## Bottom line
 
-The harness is sound, and most of its complexity carries real guarantees. The review found no
-reason to rewire it. It did find a small number of specific, high-value gaps:
+At the review baseline, most of the harness complexity carried real guarantees. The review
+identified six areas for targeted improvements:
 
 1. **`--affected` reports "clean" after a harness change.** The clean-exit check looks only at
    authored inputs, so the documented duty to remember `--rebuild-graph` has no mechanical
@@ -77,45 +83,30 @@ The table was re-ranked on 2026-12-03, after the second verification pass and th
 decisions. Its order is the suggested order of work, and the [plan index](../README.md)
 carries one backlog entry per row.
 
-Implementation started on `feat/review-fixes`: **#1–6 are complete**. Graph reuse now stops on
-changed pipeline machinery and requires an explicit `--rebuild-graph`. The machinery baseline is
-recorded beside the Git observation and compared by hashing, so the check is always conclusive;
-ambiguous Git observations still fall back to normal graph planning. Files that are both
-machinery and graph inputs, and render configuration outside the import closure, remain
-unwatched and need an identity bump or `--reset-graph` instead of a rebuild. Repository commands share
-strict CLI parsing, so unknown options fail with usage instead of silently changing scope.
-The unit loop now separates integration and module-mocking tests, resets shared random state
-per file, and splits the longest proof while preserving its coverage. Measured unit time fell
-from 131 s to 65 s; the complete gate remains isolated. The lean CLI config and shared check
-process brought a full local `npm run check` from 106 s to 42 s. Generation now counts existing
-images affected only through the seven type-file paths in D1. The manifest fixture now pins its
-complete dependency graph, and the unused semantic fallback is gone. **#7 is next.** The ranked findings
-below remain the original review; completion is tracked in the plan index.
-
-| # | Suggestion | Kind | Effort | Evidence | Section |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Warn or auto-rebuild when harness files changed since the last graph | non-intrusive | S | Checked | [05](05-delta-generation.md) D2 |
-| 2 | Reject unknown CLI flags in one shared parser | non-intrusive | S | Checked | [01](01-harness-structure.md) S6 |
-| 3 | Fix the unit-tier glob; run the fast loop without isolation, after moving the `vi.mock` files into an isolated project and resetting the seed per file; re-tier four `src/lib` tests; split the 66 s file | non-intrusive | S–M | Measured: 127 s to 61–62 s, with eight failing files across three runs | [03](03-test-performance.md) T1–T4 |
-| 4 | Lean Vite config for CLI scripts; run `check` steps concurrently and in one process | non-intrusive | S–M | Measured for the config, estimated for `check` | [04](04-gates-and-cli.md) G1–G2 |
-| 5 | Count the images that are affected only through type files | non-intrusive | S | Measured on the stored plans | [05](05-delta-generation.md) D1 |
-| 6 | Pin the complete dependency graph of the manifest fixture in a golden snapshot; delete the dead fallback | non-intrusive | S | Confirmed | [05](05-delta-generation.md) D9 |
-| 7 | Write the generation manifest as compact JSON | non-intrusive | S | Measured: indentation is 23% of 51 MB | [05](05-delta-generation.md) D3 |
-| 8 | Give problem-type membership an identity, then exclude runtime-inert files from the closures | **intrusive** (one full re-render and rematch); ready for review | M and M | 4,982 fewer closure references across 529 models; all 372 compatible pairs preserved | [08](08-intrusive-options.md) I1 |
-| 9 | Consolidate the manifest at the schema bump, once the freshness gate reports removed pairs and pairs without rows; land the two identity corrections and the cheap `spec.ts` imports with the same rebuild | **intrusive** (schema and capability hashes); ready for review | M | 33.26 MB projected generation record; legacy log round-tripped and CCSS match plans preserved | [08](08-intrusive-options.md) I2, I4; [04](04-gates-and-cli.md) G4 |
-| 10 | Memoise capability hashes during matching | non-intrusive | S | Confirmed | [04](04-gates-and-cli.md) G6 |
-| 11 | One selection-inspection function, one evaluation per subject, cached evaluator maps | non-intrusive | S–M | Partly confirmed; modest gain | [02](02-labelling-rollout.md) L1 |
-| 12 | Retire rollout scaffolding in one cleanup pass | non-intrusive | M | Confirmed | [02](02-labelling-rollout.md) L2 |
-| 13 | Drop the hand-maintained source list from the audit hash | non-intrusive | S | Corrected by the second verifier | [02](02-labelling-rollout.md) L5 |
-| 14 | A proof tier for catalog-wide tests, and a sunset rule for retention proofs | changes what `npm run test` means; decided | S–M | Measured | [08](08-intrusive-options.md) I3 |
-| 15 | Document the new module anatomy and widen the coverage gate to it | non-intrusive | S–M | Confirmed; dry-run the gate first | [02](02-labelling-rollout.md) L7 |
-| 16 | Replace the import of one generator's identity rule into the harness with a registry | non-intrusive | S–M | Confirmed | [01](01-harness-structure.md) S1 |
-| 17 | Split the mandatory docs into a small core and routed references; update the skills for `check:affected` | non-intrusive | M | Confirmed for the docs; partly for the skills | [06](06-coding-agents.md) A1–A2 |
-| 18 | One shared entropy rule for generators and views, cited by the scanner in place of IMPL-4 | changes a rule ID; decided | S | Confirmed | [04](04-gates-and-cli.md) G9 |
-| 19 | Wire `report:splits` into the release job; derive the `check:affected` mapping from import closures | non-intrusive | S–M | Confirmed | [04](04-gates-and-cli.md) G7–G8 |
-| 20 | Shard `test:all` over two CI jobs and run `check` as a parallel job | non-intrusive | S | Timings measured; savings estimated | [04](04-gates-and-cli.md) G11 |
-| 21 | Try the native TypeScript compiler for `check:types` | non-intrusive | S | Documented upstream; not tried locally | [07](07-external-tools.md) |
-| 22 | Count render work, then one persistent page pool for rendering | non-intrusive if pixels stay identical; ready for review | S, then M | 16 byte-identical native fixture PNGs; 20 to 6 navigations with two workers | [05](05-delta-generation.md) D4 |
+| # | Suggestion | Kind | Effort | Evidence | Section | Progress |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Warn or auto-rebuild when harness files changed since the last graph | non-intrusive | S | Checked | [05](05-delta-generation.md) D2 | In PR |
+| 2 | Reject unknown CLI flags in one shared parser | non-intrusive | S | Checked | [01](01-harness-structure.md) S6 | In PR |
+| 3 | Fix the unit-tier glob; run the fast loop without isolation, after moving the `vi.mock` files into an isolated project and resetting the seed per file; re-tier four `src/lib` tests; split the 66 s file | non-intrusive | S–M | Implemented unit loop measured at 65 s, down from 131 s | [03](03-test-performance.md) T1–T4 | In PR |
+| 4 | Lean Vite config for CLI scripts; run `check` steps concurrently and in one process | non-intrusive | S–M | Local `npm run check` measured at 42 s, down from 106 s | [04](04-gates-and-cli.md) G1–G2 | In PR |
+| 5 | Count the images that are affected only through type files | non-intrusive | S | Measured on the stored plans | [05](05-delta-generation.md) D1 | In PR |
+| 6 | Pin the complete dependency graph of the manifest fixture in a golden snapshot; delete the dead fallback | non-intrusive | S | Confirmed | [05](05-delta-generation.md) D9 | In PR |
+| 7 | Write the generation manifest as compact JSON | non-intrusive | S | Measured: indentation is 23% of 51 MB | [05](05-delta-generation.md) D3 | In PR with #9 |
+| 8 | Give problem-type membership an identity, then exclude runtime-inert files from the closures | **intrusive** (one full re-render and rematch) | M and M | 4,982 fewer closure references across 529 models; all 372 compatible pairs preserved | [08](08-intrusive-options.md) I1 | In PR · rollout pending |
+| 9 | Consolidate the manifest at the schema bump, once the freshness gate reports removed pairs and pairs without rows; land the two identity corrections and the cheap `spec.ts` imports with the same rebuild | **intrusive** (schema and capability hashes) | M | 33.26 MB projected generation record; legacy log round-tripped and CCSS match plans preserved | [08](08-intrusive-options.md) I2, I4; [04](04-gates-and-cli.md) G4 | In PR · rollout pending |
+| 10 | Memoise capability hashes during matching | non-intrusive | S | Confirmed | [04](04-gates-and-cli.md) G6 | Pending |
+| 11 | One selection-inspection function, one evaluation per subject, cached evaluator maps | non-intrusive | S–M | Partly confirmed; modest gain | [02](02-labelling-rollout.md) L1 | Pending |
+| 12 | Retire rollout scaffolding in one cleanup pass | non-intrusive | M | Confirmed | [02](02-labelling-rollout.md) L2 | Pending |
+| 13 | Drop the hand-maintained source list from the audit hash | non-intrusive | S | Corrected by the second verifier | [02](02-labelling-rollout.md) L5 | Pending |
+| 14 | A proof tier for catalog-wide tests, and a sunset rule for retention proofs | changes what `npm run test` means; decided | S–M | Measured | [08](08-intrusive-options.md) I3 | Pending |
+| 15 | Document the new module anatomy and widen the coverage gate to it | non-intrusive | S–M | Confirmed; dry-run the gate first | [02](02-labelling-rollout.md) L7 | Pending |
+| 16 | Replace the import of one generator's identity rule into the harness with a registry | non-intrusive | S–M | Confirmed | [01](01-harness-structure.md) S1 | Pending |
+| 17 | Split the mandatory docs into a small core and routed references; update the skills for `check:affected` | non-intrusive | M | Confirmed for the docs; partly for the skills | [06](06-coding-agents.md) A1–A2 | Pending |
+| 18 | One shared entropy rule for generators and views, cited by the scanner in place of IMPL-4 | changes a rule ID; decided | S | Confirmed | [04](04-gates-and-cli.md) G9 | Pending |
+| 19 | Wire `report:splits` into the release job; derive the `check:affected` mapping from import closures | non-intrusive | S–M | Confirmed | [04](04-gates-and-cli.md) G7–G8 | Pending |
+| 20 | Shard `test:all` over two CI jobs and run `check` as a parallel job | non-intrusive | S | Timings measured; savings estimated | [04](04-gates-and-cli.md) G11 | Pending |
+| 21 | Try the native TypeScript compiler for `check:types` | non-intrusive | S | Documented upstream; not tried locally | [07](07-external-tools.md) | Pending |
+| 22 | Count render work, then one persistent page pool for rendering | non-intrusive if pixels stay identical | S, then M | 16 byte-identical native fixture PNGs; 20 to 6 navigations with two workers | [05](05-delta-generation.md) D4 | In PR · canonical verification pending |
 
 ## Owner decisions
 
@@ -147,8 +138,8 @@ operand-count labels that `arithmetic-patterns` infers should be requestable on 
 
 ## What this review does not cover
 
-- Canonical generation in Docker was not timed, so rendering gains in D4 and D5 are structural
-  arguments without a measured saving. The store records full runs at 820–960 s.
+- Canonical full-render timing remains pending. [D4](05-delta-generation.md#d4--rendering-creates-a-browser-context-for-almost-every-small-batch)
+  records native fixture parity and work counts. The historical store records full runs at 820–960 s.
 - External tools were checked against upstream documentation on 2026-12-03. TypeScript 7 and
   knip were not tried locally; [07](07-external-tools.md) says so where it matters.
 - `src/types/problems.ts` (6,375 lines, 22 commits since the baseline) was not assessed for a
@@ -168,18 +159,15 @@ operand-count labels that `arithmetic-patterns` infers should be requestable on 
 | [07-external-tools.md](07-external-tools.md) | External tools and platform features: adopt, consider, reject |
 | [08-intrusive-options.md](08-intrusive-options.md) | The few larger changes that would pay for themselves |
 
-## Suggested order
+## Rollout and remaining work
 
-The ranked table is in this order:
-
-1. **Safety and speed, a day or two:** rows 1 to 7. They are small, independent and make every
-   later change cheaper to verify.
-2. **One planned rebuild:** rows 8 and 9 together, so the dataset pays for a single
-   authoritative reconstruction. As long as content work keeps adding modules, every new
-   payload type costs a full render, so this step comes before the cleanup.
-3. **Rollout cleanup and the proof tier:** rows 10 to 16, as one pass per area with
-   `report:churn` after each.
-4. **Gates, CI and agent ergonomics:** rows 17 to 21.
-5. **Rendering:** row 22. Its counters come first and show whether the page pool is worth it.
-
-The backlog in the [plan index](../README.md) has one entry per row, in the same order.
+1. Finish reviewing [PR #8](https://github.com/christian-bick/edugraph-dataset/pull/8).
+2. Publish the schema-10 baseline with one unfiltered canonical generation across both splits
+   (`npm run generate:dataset -- --spec=ccss`). This rolls out the dependency changes and page
+   pool together.
+3. Record the render and shard-reuse counters and check pixel digests for samples with unchanged
+   render inputs. Review VQA cache churn before release. A repeat full run on identical inputs
+   should write zero shards.
+4. Continue with the remaining ranked items in the [plan index](../README.md#half-time-harness-review).
+   Rows 10–16 cover rollout cleanup and the proof tier. Rows 17–21 cover agent workflows, gates,
+   CI and the compiler trial.

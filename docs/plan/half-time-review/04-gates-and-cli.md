@@ -5,7 +5,9 @@ Evidence levels are defined in the [index](README.md). Timings were taken on the
 
 ## G1–G2 implementation
 
-Implemented on `feat/review-fixes` on 2026-12-03. CLI commands use `vite.node.config.js`.
+Implemented on `feat/review-fixes` on 2026-12-03 and included in
+[PR #8](https://github.com/christian-bick/edugraph-dataset/pull/8). CLI commands use
+`vite.node.config.js`.
 `npm run check` runs TypeScript and documentation validation as children alongside five
 checks in the main CLI process.
 The standards and annotation steps reuse model catalogs, and both dataset checks use the
@@ -149,7 +151,8 @@ canonical-range rollout introduced it.
   identical pixels.
 - **Kind:** non-intrusive. **Effort:** S.
 
-The estimator uses a small admission table checked against its exact domain for every supported
+**Implemented in PR #8 (item #9).** The estimator uses a small admission table checked
+against its exact domain for every supported
 range, operation, zero choice, and width. Both division specs and algebra expressions defer
 finite-domain enumeration to first use. Coordinate points reuse classifications for repeated
 quantity sets. Place-value arithmetic already builds its domain lazily, and its measured startup
@@ -214,6 +217,12 @@ graph's planner does the opposite for an unknown file and falls back to the comp
   gate. Give unknown paths a conservative default.
 - **Kind:** non-intrusive. **Effort:** S–M.
 
+**Partially addressed in PR #8.** Both Vite configs now have explicit routes.
+`vite.config.js`, `package.json` and `package-lock.json` schedule the full isolated test
+suite. The planner also selects tests that name an input by path, including the manifest
+golden, and runs Vitest with snapshot updates disabled. Deriving gate routes from import
+closures remains part of item #19.
+
 ## G8 · Three gates are not wired where they can fire
 
 **Confirmed by the verifier.**
@@ -229,6 +238,10 @@ graph's planner does the opposite for an unknown file and falls back to the comp
 - **Proposal:** run `report:splits` in the release job after generation, and add the review
   check to `check`.
 - **Kind:** non-intrusive. **Effort:** S.
+
+**Pending.** PR #8 refreshed the label policy page for the new lens policy hash. Release
+split reporting, automatic policy-page validation and CI generator coverage wiring
+remain open.
 
 ## G9 · Diagnostics come in five shapes, and one rule ID is wrong
 
@@ -256,6 +269,10 @@ graph's planner does the opposite for an unknown file and falls back to the comp
   text moves or is generalised in `docs/`, and the scanner, its test and the union type cite
   the shared ID.
 - **Kind:** non-intrusive. **Effort:** S for the two fixes, M for the shared format.
+
+**Partially addressed in PR #8.** `check` now names failed steps, and the docs subprocess
+replays warnings in their original order. Shared diagnostics, strict handling of failed
+spec imports by the label audit, and the shared entropy rule in item #18 remain open.
 
 ## G10 · Two review-only rules look mechanically checkable
 
