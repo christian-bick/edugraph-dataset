@@ -101,7 +101,7 @@ carries one backlog entry per row.
 | 14 | A proof tier for catalog-wide tests, and a sunset rule for retention proofs | changes what `npm run test` means; decided | S–M | Measured | [08](08-intrusive-options.md) I3 | Pending |
 | 15 | Document the new module anatomy and widen the coverage gate to it | non-intrusive | S–M | Confirmed; dry-run the gate first | [02](02-labelling-rollout.md) L7 | Pending |
 | 16 | Replace the import of one generator's identity rule into the harness with a registry | non-intrusive | S–M | Confirmed | [01](01-harness-structure.md) S1 | Pending |
-| 17 | Split the mandatory docs into a small core and routed references; update the skills for `check:affected` | non-intrusive | M | Confirmed for the docs; partly for the skills | [06](06-coding-agents.md) A1–A2 | Skills done · docs split pending |
+| 17 | Split the mandatory docs into a small core and routed references; update the skills for `check:affected` | non-intrusive | M | Confirmed for the docs; partly for the skills | [06](06-coding-agents.md) A1–A2 | Done |
 | 18 | One shared entropy rule for generators and views, cited by the scanner in place of IMPL-4 | changes a rule ID; decided | S | Confirmed | [04](04-gates-and-cli.md) G9 | Pending |
 | 19 | Wire `report:splits` into the release job; derive the `check:affected` mapping from import closures | non-intrusive | S–M | Confirmed | [04](04-gates-and-cli.md) G7–G8 | Pending |
 | 20 | Shard `test:all` over two CI jobs and run `check` as a parallel job | non-intrusive | S | Timings measured; savings estimated | [04](04-gates-and-cli.md) G11 | Pending |

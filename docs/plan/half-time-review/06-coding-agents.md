@@ -4,7 +4,7 @@ Evidence levels are defined in the [index](README.md). The verifier confirmed fi
 findings it examined in this area and partly confirmed A2; its corrections are applied. All
 proposals here are non-intrusive.
 
-As of 2026-12-04, A2 to A6, A8 and A9 are implemented. A1 is open, and A7 stays in the
+As of 2026-12-04, A1 to A6, A8 and A9 are implemented. A7 stays in the
 [gates backlog](04-gates-and-cli.md#g9--diagnostics-come-in-five-shapes-and-one-rule-id-is-wrong).
 
 ## A1 · About 34,000 tokens of mandatory reading before any task
@@ -35,6 +35,16 @@ load" table.
   its own role. Four citations of section 6 of `DOCS.md` must keep resolving.
 - **Gain:** roughly 25,000–30,000 tokens per session, and mechanism text that is read when it
   is relevant. **Effort:** M.
+
+**Implemented.** Sections 2 and 3 of `DOCS.md` and the harness-change table moved, text
+unchanged, into nine guides under [`docs/harness/`](../../README.md#harness-guides).
+`DOCS.md` keeps a summary of the concepts and a table that names every npm script, and went
+from 136,855 to about 32,000 bytes. `README.md` lost the passages that restated the machinery.
+The mandatory reading is now about 59,000 bytes, down from 165,000: roughly 26,000 tokens less
+per session. The docs gate has a guide role without an Audit section, fails for a guide that
+[`docs/README.md`](../../README.md#which-files-to-load) does not link, and fails when the
+command table misses a script. The core is larger than the proposed 15 KB because it keeps the
+step-by-step guide and the debugging workflows, which every module task uses.
 
 ## A2 · The skills predate the labelling rollout
 
@@ -79,7 +89,7 @@ skills are about content; none covers a change to shared machinery.
 
 **Implemented.** PR #8 added the machinery guard, a full-rebuild diagnostic and guidance for
 identity bumps and graph resets. The table is in
-[`DOCS.md`](../../../DOCS.md#after-changing-the-harness), and the `/update-harness` skill walks
+[`docs/harness/harness-changes.md`](../../harness/harness-changes.md), and the `/update-harness` skill walks
 through it. The search found 22 named constants in 18 modules; the difference from the count
 above is `PLAYWRIGHT_VERSION`.
 
