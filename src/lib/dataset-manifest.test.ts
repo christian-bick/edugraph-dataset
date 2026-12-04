@@ -231,7 +231,8 @@ describe('datasetFreshnessIssues', () => {
             row_pair_keys: ['dropped#numbers-write-standard', 'writing#numbers-write-standard', 'unselected#view']
         };
         expect(datasetFreshnessIssues(manifest(), 'ccss', current, generator => generator !== 'unselected')).toEqual([
-            'dropped#numbers-write-standard has dataset rows but no longer matches the current spec.'
+            'dropped#numbers-write-standard has dataset rows but no longer matches the current spec; '
+                + 'only an unfiltered generate:dataset removes them.'
         ]);
         const obsolete: DatasetManifestBuild = {...build({}), row_pair_keys: ['writing#numbers-write-standard']};
         expect(datasetFreshnessIssues(manifest(), 'ccss', obsolete)).toEqual([
@@ -261,7 +262,7 @@ describe('persistedManifestBuild', () => {
             'writing#numbers-write-standard metadata counts changed since generation.',
             'writing#vanished-view matches the current spec but has no dataset rows.',
             'writing#vanished-view metadata counts changed since generation.',
-            'dropped#v has dataset rows but no longer matches the current spec.'
+            'dropped#v has dataset rows but no longer matches the current spec; only an unfiltered generate:dataset removes them.'
         ]);
     });
 });
@@ -270,14 +271,19 @@ describe('removed module selection', () => {
     it('recovers module paths from recorded spec edges', () => {
         const graph = createDependencyGraphSnapshot([
             {id: 'generator:foo', kind: 'generator-module', input_hash: 'g', dependencies: [
-                'generator-capability:foo', 'source:src/generators/statistics/foo/spec.ts'
+                'generator-capability:foo', 'source:src/generators/statistics/fo-base/spec.ts',
+                'source:src/generators/statistics/foo/spec.ts'
+            ]},
+            {id: 'generator:orphan', kind: 'generator-module', input_hash: 'g', dependencies: [
+                'source:src/generators/statistics/fo-base/spec.ts'
             ]},
             {id: 'generator-capability:foo', kind: 'generator-capability', input_hash: 'c', dependencies: []},
             {id: 'view:bar', kind: 'view-module', input_hash: 'v', dependencies: [
                 'source:src/visuals/views/bar/spec.ts'
             ]},
             {id: 'view:baz', kind: 'view-module', input_hash: 'v', dependencies: []},
-            ...['src/generators/statistics/foo/spec.ts', 'src/visuals/views/bar/spec.ts'].map(path => ({
+            ...['src/generators/statistics/fo-base/spec.ts', 'src/generators/statistics/foo/spec.ts',
+                'src/visuals/views/bar/spec.ts'].map(path => ({
                 id: `source:${path}`, kind: 'source-file' as const, input_hash: path, dependencies: []
             }))
         ]);

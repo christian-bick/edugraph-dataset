@@ -1117,7 +1117,10 @@ export function persistedManifestBuild(
 
 const MODULE_SOURCE_ROOTS = {generator: 'src/generators/', view: 'src/visuals/views/'} as const;
 
-/** Module paths recorded by each module node's `spec.ts` edge, so a deleted module keeps its category. */
+/**
+ * Module paths recorded by each module node's own `spec.ts` edge, so a deleted module keeps its category.
+ * A module's closure can include a sibling's base spec, so only the edge ending in `/<id>/spec.ts` counts.
+ */
 export function recordedModulePaths(
     graph: DependencyGraphSnapshot | undefined,
     role: 'generator' | 'view'
@@ -1126,8 +1129,11 @@ export function recordedModulePaths(
     const paths = new Map<string, string>();
     for (const [id, node] of Object.entries(graph?.nodes ?? {})) {
         if (!id.startsWith(`${role}:`)) continue;
-        const spec = node.dependencies.find(dependency => dependency.startsWith(prefix) && dependency.endsWith('/spec.ts'));
-        if (spec) paths.set(id.slice(role.length + 1), spec.slice(prefix.length, -'/spec.ts'.length));
+        const moduleId = id.slice(role.length + 1);
+        const own = `/${moduleId}/spec.ts`;
+        const spec = node.dependencies.find(dependency => dependency.startsWith(prefix)
+            && (dependency.endsWith(own) || dependency === `${prefix}${moduleId}/spec.ts`));
+        if (spec) paths.set(moduleId, spec.slice(prefix.length, -'/spec.ts'.length));
     }
     return paths;
 }
@@ -1225,7 +1231,8 @@ export function datasetFreshnessIssues(
         return isPairSelected(generator, view);
     });
     for (const key of radixSortUtf8(orphanRowPairs)) {
-        issues.push(`${key} has dataset rows but no longer matches the current spec.`);
+        issues.push(`${key} has dataset rows but no longer matches the current spec; `
+            + 'only an unfiltered generate:dataset removes them.');
     }
     return issues;
 }
