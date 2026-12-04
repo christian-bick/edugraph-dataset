@@ -97,14 +97,14 @@ describe('documentation discovery', () => {
 });
 
 /** Prepare the public check:docs entry point in an isolated repository fixture. */
-function prepareCheckDocs(root: string): string[] {
+function prepareCheckDocs(root: string, scripts: Record<string, string> = {}): string[] {
     for (const path of ['src/scripts/validate-docs.ts', 'src/scripts/docs-validation.ts', 'src/lib/cli.ts',
         'src/lib/docs-validator.ts', 'src/lib/docs-discovery.ts', 'src/lib/agent-permissions.ts',
         'src/scripts/check-subprocess.ts']) {
         mkdirSync(dirname(resolve(root, path)), {recursive: true});
         copyFileSync(resolve(projectRoot, path), resolve(root, path));
     }
-    write(root, 'package.json', JSON.stringify({type: 'module'}));
+    write(root, 'package.json', JSON.stringify({type: 'module', scripts}));
     write(root, 'vite.config.js', `
         import {writeFileSync} from 'node:fs';
         export default {plugins: [{name: 'observe-server-shutdown', closeBundle() {
@@ -116,8 +116,8 @@ function prepareCheckDocs(root: string): string[] {
     ];
 }
 
-function runCheckDocs(root: string) {
-    const result = spawnSync(process.execPath, prepareCheckDocs(root), {cwd: root, encoding: 'utf8', timeout: 30_000});
+function runCheckDocs(root: string, scripts: Record<string, string> = {}) {
+    const result = spawnSync(process.execPath, prepareCheckDocs(root, scripts), {cwd: root, encoding: 'utf8', timeout: 30_000});
     return {...result, closed: existsSync(resolve(root, '.vite-closed'))};
 }
 
@@ -178,6 +178,21 @@ describe('public check:docs command', () => {
         expect(result.error).toBeUndefined();
         expect(result.status, result.stdout + result.stderr).toBe(1);
         expect(result.stderr).toContain('"command(npm run gone)" names a script that package.json does not define');
+        expect(result.closed).toBe(true);
+    }, 35_000);
+
+    it('fails through the command for an unrouted harness guide and an npm script missing from the command table', () => {
+        const root = commandFixture();
+        write(root, 'docs/harness/generation.md', '# Generation\nNo Audit section is needed here.\n');
+        write(root, 'DOCS.md', '# Docs\n## 3. Script Reference\n`npm run check:docs`\n## 4. Other\n`npm run build`\n');
+        const result = runCheckDocs(root, {'check:docs': 'true', build: 'true'});
+        expect(result.error).toBeUndefined();
+        expect(result.status, result.stdout + result.stderr).toBe(1);
+        expect(result.stdout).toContain('Harness Guides:    1');
+        expect(result.stderr).toContain('docs/harness/generation.md: not routed from docs/README.md');
+        expect(result.stderr).toContain('DOCS.md: § 3 does not list the npm script "build"');
+        expect(result.stderr).not.toContain('"check:docs"');
+        expect(result.stderr).not.toContain('has no "## Audit"');
         expect(result.closed).toBe(true);
     }, 35_000);
 
