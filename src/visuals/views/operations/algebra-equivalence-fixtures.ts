@@ -1,5 +1,6 @@
 import type {AffineExpression, AffineNormalizationProof, AlgebraExpressionEquivalenceProblem as Problem, AlgebraicNotation, CommonAffineDomain, ExactCoefficientArithmetic, ExactSymbolicExpressionNode as Node} from '../../../types/problems.ts';
-import {buildAlgebraExpressionEquivalenceProblem, type AffineRewriteDescriptor} from '../../../generators/algebra/algebra-equivalence-helpers.ts';
+import {buildAlgebraExpressionEquivalenceProblem} from '../../../generators/algebra/algebra-equivalence-helpers.ts';
+import {type AffineRewriteDescriptor} from '../../../types/problem-guards/algebra-equivalence.ts';
 
 const r = (numerator: number, denominator = 1) => ({numerator, denominator});
 export const equivalenceNumber = (id: string, numerator: number, denominator = 1, notation?: AlgebraicNotation): Extract<Node, {kind: 'number'}> => ({id, kind: 'number', value: r(numerator, denominator), notation: notation ?? (denominator === 1 ? {kind: 'integer', numeral: String(numerator)} : {kind: 'fraction', numerator, denominator})});

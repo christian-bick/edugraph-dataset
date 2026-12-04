@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {getRandomState, random, setSeed} from '../../../lib/random.ts';
 import type {AlgebraicScalar, ExactSymbolicExpressionNode as Node} from '../../../types/problems.ts';
-import {isAlgebraVariableMeaningProblem} from '../algebra-variable-meaning-helpers.ts';
+import {isAlgebraVariableMeaningProblem} from '../../../types/problem-guards/algebra-variable-meaning.ts';
 import {AlgebraVariableModelsGenerator} from './generator.ts';
 
 type Fraction = readonly [bigint, bigint];

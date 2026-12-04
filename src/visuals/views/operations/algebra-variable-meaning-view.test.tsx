@@ -1,7 +1,7 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {Ability, Area} from 'edugraph-ts';
-import {isAlgebraVariableMeaningProblem} from '../../../generators/algebra/algebra-variable-meaning-helpers.ts';
+import {isAlgebraVariableMeaningProblem} from '../../../types/problem-guards/algebra-variable-meaning.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
 import type {AlgebraVariableMeaningProblem as Problem, ExactSymbolicExpressionNode as Node, VariableMeaningDomain} from '../../../types/problems.ts';
 import {AlgebraVariableMeaningBody} from './algebra-variable-meaning-view.tsx';

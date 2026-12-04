@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {setSeed} from '../../../lib/random.ts';
-import {isAlgebraicInequalityProblem} from '../algebra-statement-helpers.ts';
+import {isAlgebraicInequalityProblem} from '../../../types/problem-guards/algebra-statement.ts';
 import {AlgebraInequalitiesGenerator} from './generator.ts';
 
 const relations = ['instantiated-predicate', 'finite-extension', 'rational-half-line', 'quantitative-threshold'] as const;

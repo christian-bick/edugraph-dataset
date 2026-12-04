@@ -2,7 +2,7 @@ import {createElement, type ComponentType} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts';
-import {isAlgebraExpressionEquivalenceProblem} from '../../../generators/algebra/algebra-equivalence-helpers.ts';
+import {isAlgebraExpressionEquivalenceProblem} from '../../../types/problem-guards/algebra-equivalence.ts';
 import type {AlgebraExpressionEquivalenceProblem as Problem} from '../../../types/problems.ts';
 import {AlgebraEquivalenceGenerateBody, AlgebraEquivalenceJudgeBody} from './algebra-equivalence-view.tsx';
 import {buildEquivalenceViewFixture, equivalenceAssociationOracle, equivalenceBinary as binary, equivalenceCommutationOracle, equivalenceDistributionOracle, equivalenceFalseOracle, equivalenceNumber as number, equivalenceRetainedNotationOracle, equivalenceSignedCancellationOracle, equivalenceTrueOracle, equivalenceVariable as variable} from './algebra-equivalence-fixtures.ts';

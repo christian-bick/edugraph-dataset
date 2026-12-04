@@ -4,7 +4,8 @@ import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../type
 import type {AffineExpression, AlgebraExpressionEquivalenceProblem, AlgebraicScalar, ArithmeticOperation,
     CommonAffineDomain, ExactSymbolicExpressionNode as Node} from '../../../types/problems.ts';
 import {makeSignedRational} from '../../number/signed-rational-helpers.ts';
-import {buildAlgebraExpressionEquivalenceProblem, type AffineRewriteDescriptor} from '../algebra-equivalence-helpers.ts';
+import {buildAlgebraExpressionEquivalenceProblem} from '../algebra-equivalence-helpers.ts';
+import {type AffineRewriteDescriptor} from '../../../types/problem-guards/algebra-equivalence.ts';
 import {AlgebraExpressionEquivalenceGeneratorSchema, type AlgebraExpressionEquivalenceGeneratorConfig} from './spec.ts';
 
 const generatorId = 'algebra-expression-equivalence';

@@ -2,7 +2,8 @@ import {describe, expect, it} from 'vitest';
 import type {AlgebraicExpressionProblem, AlgebraicStructuralRelation, AlgebraicSymbolDeclaration,
     ArithmeticOperation, ExactSymbolicExpressionNode as Node} from '../../types/problems.ts';
 import {makeSignedRational} from '../number/signed-rational-helpers.ts';
-import {buildAlgebraicExpressionProblem, isAlgebraicExpressionProblem, type AlgebraicExpressionInput} from './algebra-expression-helpers.ts';
+import {buildAlgebraicExpressionProblem, type AlgebraicExpressionInput} from './algebra-expression-helpers.ts';
+import {isAlgebraicExpressionProblem} from '../../types/problem-guards/algebra-expression.ts';
 
 const q = makeSignedRational;
 const n = (id: string, numerator: number, denominator = 1): Extract<Node, {kind: 'number'}> => ({id, kind: 'number', value: q(numerator, denominator),

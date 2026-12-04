@@ -6,8 +6,8 @@ import {makeSignedRational} from '../number/signed-rational-helpers.ts';
 import {makeSignedRationalAxis} from '../number/signed-rational-axis-helpers.ts';
 import {buildStatementAssignmentCheck} from './algebra-statement-core-helpers.ts';
 import {buildAlgebraicEquationProblem as equation, buildAlgebraicInequalityProblem as inequality,
-    isAlgebraicEquationProblem as validEquation, isAlgebraicInequalityProblem as validInequality,
     type EquationBuildInput, type InequalityBuildInput} from './algebra-statement-helpers.ts';
+import {isAlgebraicEquationProblem as validEquation, isAlgebraicInequalityProblem as validInequality} from '../../types/problem-guards/algebra-statement.ts';
 
 const q = (numerator: number, denominator = 1): AlgebraicScalar => makeSignedRational(numerator, denominator);
 const variable = {symbolId: 'x', symbol: 'x'};

@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {getRandomState, random, setSeed} from '../../../lib/random.ts';
 import type {AlgebraCovariationProblem, AlgebraicScalar, CovariationValueWitness, ExactSymbolicExpressionNode as Node} from '../../../types/problems.ts';
-import {isAlgebraCovariationProblem} from '../algebra-covariation-helpers.ts';
+import {isAlgebraCovariationProblem} from '../../../types/problem-guards/algebra-covariation.ts';
 import {AlgebraCovariationGenerator} from './generator.ts';
 
 type Fraction = readonly [bigint, bigint];
