@@ -30,7 +30,7 @@ Generator modules live in `src/generators/<category>/<generator>/` and views in 
 
 ### Harness guides
 
-Load the guides for the area you are changing or debugging. When changing shared machinery under `src/lib`, `src/scripts`, `src/validation` or `src/types`, or build, test and render configuration, also read [After changing the harness](harness/harness-changes.md). The [/update-harness skill](../.agents/skills/update-harness/SKILL.md) walks through the change and its verification.
+Load the guides for the area you are changing or debugging. Use [/review-harness](../.agents/skills/review-harness/SKILL.md) to review architecture across the affected entry points and their consumers. When changing shared machinery under `src/lib`, `src/scripts`, `src/validation` or `src/types`, or build, test and render configuration, also read [After changing the harness](harness/harness-changes.md). The [/update-harness skill](../.agents/skills/update-harness/SKILL.md) walks through the change and its verification.
 
 | Task | Read |
 | --- | --- |
