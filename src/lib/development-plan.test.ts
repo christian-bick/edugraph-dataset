@@ -13,14 +13,21 @@ describe('development validation plan', () => {
         }
     );
 
-    it.each(['src/lib/docs-discovery.ts', 'src/lib/docs-validator.ts', 'src/scripts/validate-docs.ts',
-        'src/scripts/docs-validation.ts'])(
+    it.each(['src/lib/docs-discovery.ts', 'src/lib/docs-validator.ts', 'src/lib/agent-permissions.ts',
+        'src/scripts/validate-docs.ts', 'src/scripts/docs-validation.ts'])(
         'runs the documentation gate when its implementation changes: %s', file => {
             const plan = planDevelopmentValidation([file], specs);
             expect(plan.checks).toEqual(['types', 'related-tests', 'docs']);
             expect(plan.specs).toEqual([]);
         }
     );
+
+    it('runs the documentation gate alone for the agent permission list it checks', () => {
+        const plan = planDevelopmentValidation(['.agents\\config.json'], specs, ['ccss']);
+        expect(plan.checks).toEqual(['docs']);
+        expect(plan.reasons).toEqual({docs: ['.agents/config.json']});
+        expect(plan.specs).toEqual([]);
+    });
 
     it.each(['src/scripts/check-labels.ts', 'src/scripts/label-check.ts'])(
         'runs the label gate when its implementation changes: %s', file => {
@@ -165,10 +172,14 @@ describe('development validation plan', () => {
         expect(plan.checks).toEqual(['docs']);
     });
 
-    it.each(['package-lock.json', 'package.json'])(
-        'routes the dependency change %s through all tests, matching and production-spec checks', file => {
+    it.each([
+        // Only the manifest defines scripts, so only it can diverge from the agent permission list.
+        {file: 'package-lock.json', docs: []},
+        {file: 'package.json', docs: ['docs' as const]},
+    ])('routes the dependency change $file through all tests, matching and production-spec checks', ({file, docs}) => {
             const plan = planDevelopmentValidation([file], specs, ['ccss']);
-            expect(plan.checks).toEqual(['types', 'related-tests', 'generator-view-specs', 'labels']);
+            expect(plan.checks).toEqual(['types', 'related-tests', 'generator-view-specs', 'labels', ...docs]);
+            expect(plan.reasons.docs).toEqual(docs.length > 0 ? [file] : undefined);
             expect(plan.reasons['related-tests']).toEqual([file]);
             expect(plan.specs).toEqual(['ccss']);
             expect(FULL_TEST_SUITE_FILES).toContain(file);

@@ -1,7 +1,17 @@
-import {existsSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {AGENT_CONFIG_PATH, PACKAGE_PATH, agentPermissionDrift} from '../lib/agent-permissions.ts';
 import {parseDocsSections, validateDocs, validateExternalDocuments, type DocsValidationResult} from '../lib/docs-validator.ts';
 import {collectDocumentation} from '../lib/docs-discovery.ts';
+
+/** The agent permission list is checked wherever one exists; a repository without it has no contract. */
+function permissionListErrors(projectRoot: string): string[] {
+    const configPath = join(projectRoot, AGENT_CONFIG_PATH);
+    const packagePath = join(projectRoot, PACKAGE_PATH);
+    if (!existsSync(configPath)) return [];
+    return agentPermissionDrift(readFileSync(configPath, 'utf8'),
+        existsSync(packagePath) ? readFileSync(packagePath, 'utf8') : '{}');
+}
 
 /** Validate one repository and report through the caller's scoped output sink. */
 export async function runDocsValidation(
@@ -15,6 +25,7 @@ export async function runDocsValidation(
         docsSections: parseDocsSections(files.get('DOCS.md') ?? ''),
         exists: (relativePath: string) => existsSync(join(projectRoot, relativePath)),
     });
+    result.errors.push(...permissionListErrors(projectRoot));
     result.warnings.push(...await validateExternalDocuments(files));
 
     output.log(`\n--- Statistics ---`);

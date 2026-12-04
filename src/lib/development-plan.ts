@@ -43,6 +43,12 @@ const DOC_PATTERN = /^(?:README\.md|DOCS\.md|AGENTS\.md|docs\/.*\.md|\.agents\/s
 const IMPLEMENTATION_SOURCE_PATTERN = /^src\/(?:generators\/|visuals\/(?:views|components|helpers)\/).*\.tsx?$/;
 const MATCHING_FOUNDATION_PATTERN = /^src\/(?:types\/|lib\/(?:generation|matching|spec-|source-symbol-index|implementation-contracts|implementation-audit|module-inventory|standards-validation|label-contracts|external-semantics|type-parser|ontology|utils|module-resolver|model-catalog))/;
 const TEST_FILE_PATTERN = /\.(?:it\.)?test\.(?:ts|tsx)$/;
+// The documentation gate's own code, and the two files whose agreement it checks.
+const DOCS_GATE_FILES: readonly string[] = [
+    'src/lib/docs-validator.ts', 'src/lib/docs-discovery.ts', 'src/lib/agent-permissions.ts',
+    'src/scripts/validate-docs.ts', 'src/scripts/docs-validation.ts',
+    '.agents/config.json', 'package.json',
+];
 
 /**
  * Changes that can affect any test without being an edge in Vitest's import graph: the test
@@ -172,11 +178,7 @@ export function planDevelopmentValidation(
         }
 
         classificationSteps++;
-        if (DOC_PATTERN.test(file) || file === 'src/lib/docs-validator.ts'
-            || file === 'src/lib/docs-discovery.ts' || file === 'src/scripts/validate-docs.ts'
-            || file === 'src/scripts/docs-validation.ts') {
-            addCheck('docs', file);
-        }
+        if (DOC_PATTERN.test(file) || DOCS_GATE_FILES.includes(file)) addCheck('docs', file);
 
         classificationSteps++;
         if (file === 'src/scripts/validate-generator-view-specs.ts'

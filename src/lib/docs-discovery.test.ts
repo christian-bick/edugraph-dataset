@@ -99,7 +99,8 @@ describe('documentation discovery', () => {
 /** Prepare the public check:docs entry point in an isolated repository fixture. */
 function prepareCheckDocs(root: string): string[] {
     for (const path of ['src/scripts/validate-docs.ts', 'src/scripts/docs-validation.ts', 'src/lib/cli.ts',
-        'src/lib/docs-validator.ts', 'src/lib/docs-discovery.ts', 'src/scripts/check-subprocess.ts']) {
+        'src/lib/docs-validator.ts', 'src/lib/docs-discovery.ts', 'src/lib/agent-permissions.ts',
+        'src/scripts/check-subprocess.ts']) {
         mkdirSync(dirname(resolve(root, path)), {recursive: true});
         copyFileSync(resolve(projectRoot, path), resolve(root, path));
     }
@@ -167,6 +168,16 @@ describe('public check:docs command', () => {
         expect(result.status, result.stdout + result.stderr).toBe(1);
         expect(result.stderr).toContain('docs/plan/nested/migration.md: link target "missing.md" does not exist');
         expect(result.stderr).not.toContain('has no "## Audit"');
+        expect(result.closed).toBe(true);
+    }, 35_000);
+
+    it('fails through the command when the agent permission list names a script the package does not define', () => {
+        const root = commandFixture();
+        write(root, '.agents/config.json', JSON.stringify({permissions: {allow: ['command(npm run gone)']}}));
+        const result = runCheckDocs(root);
+        expect(result.error).toBeUndefined();
+        expect(result.status, result.stdout + result.stderr).toBe(1);
+        expect(result.stderr).toContain('"command(npm run gone)" names a script that package.json does not define');
         expect(result.closed).toBe(true);
     }, 35_000);
 
