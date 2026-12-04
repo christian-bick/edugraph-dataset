@@ -1,5 +1,5 @@
 import {spawnSync} from 'node:child_process';
-import {copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {appendFileSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -14,6 +14,7 @@ beforeEach(() => {
     mkdirSync(scratch, {recursive: true});
     root = mkdtempSync(resolve(scratch, 'repo-'));
     copyFileSync(plugin, resolve(root, 'plugin.js'));
+    copyFileSync(new URL('../../lint/module-dependencies.config.js', import.meta.url), resolve(root, 'module-dependencies.config.js'));
     writeFileSync(resolve(root, 'biome.json'), JSON.stringify({
         root: true, vcs: {enabled: false}, linter: {rules: {preset: 'none'}}, plugins: ['./plugin.js'],
     }));
@@ -36,6 +37,16 @@ function lint(file: string, lines: string[], expectedLines: number[]) {
 }
 
 describe('Biome import forms', () => {
+    it('can change either syntax rule independently in the repository policy', () => {
+        const lines = ["/** @import {X} from './types.js' */", "import(new URL('./fixed.js', import.meta.url));"];
+        lint('module.js', lines, [1, 2]);
+        const config = resolve(root, 'module-dependencies.config.js');
+        appendFileSync(config, '\nimportFormRules.noJsdocTypeImport = false;\n');
+        lint('module.js', lines, [2]);
+        appendFileSync(config, '\nimportFormRules.noJsdocTypeImport = true;\nimportFormRules.noLiteralUrlImport = false;\n');
+        lint('module.js', lines, [1]);
+    });
+
     it('reports the literal path in fixed URL imports while preserving discovery and non-import URL uses', () => {
         const diagnostics = lint('module.ts', [
             "import(new URL('./fixed.ts', import.meta.url));",

@@ -5,7 +5,7 @@
     "assist": {"enabled": false},
     "linter": {"rules": {"preset": "none"}},
     "plugins": [
-        "./lint/script-imports.js",
+        "./lint/module-dependencies.js",
         "./lint/import-forms.js"
     ]
 }
