@@ -7,7 +7,7 @@ import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-
 import {findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-06.ts';
 import {spec as view, StatisticalQuestionClassificationViewSchema} from '../../../visuals/views/statistics/statistical-question-classification/spec.ts';
-import {isStatisticalQuestionsProblem} from '../statistical-question-helpers.ts';
+import {isStatisticalQuestionsProblem} from '../../../types/problem-guards/statistical-questions.ts';
 import {StatisticalQuestionsGenerator} from './generator.ts';
 import {spec, StatisticalQuestionsGeneratorSchema} from './spec.ts';
 

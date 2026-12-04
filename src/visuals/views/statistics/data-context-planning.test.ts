@@ -6,7 +6,7 @@ import {computeSampleSeed} from '../../../lib/generation.ts';
 import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
 import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {implementationTodos, spec as active} from '../../../spec/ccss/grade-06.ts';
-import {isNumericalDataProblem} from '../../../generators/statistics/numerical-data-helpers.ts';
+import {isNumericalDataProblem} from '../../../types/problem-guards/numerical-data.ts';
 import {numericalRelationSets as sets} from '../../../generators/statistics/numerical-data-inputs.ts';
 import {NumericalDataGenerator} from '../../../generators/statistics/numerical-data/generator.ts';
 import {spec as generatorSpec, NumericalDataGeneratorSchema as schema} from '../../../generators/statistics/numerical-data/spec.ts';

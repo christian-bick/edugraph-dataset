@@ -62,7 +62,8 @@ describe('numerical-data exact summaries', () => {
         expect(result.absoluteDeviationSum).toEqual(q(9007199254740990));
         expect(result.mad).toEqual(q(k, 2));
         expect(isNumericalDataSummary(result, source)).toBe(true);
-        expect(() => summarizeNumericalRecords(records([q(Number.MAX_SAFE_INTEGER), q(Number.MAX_SAFE_INTEGER), q(1), q(1)]))).toThrow();
+        expect(() => summarizeNumericalRecords(records([q(Number.MAX_SAFE_INTEGER), q(Number.MAX_SAFE_INTEGER), q(1), q(1)]))).toThrow(
+            new GeneratorValidationError('algebra-expression-equivalence', 'The reduced rational exceeds safe exact components.'));
     });
 
     it('agrees with an independent BigInt integer oracle over a deterministic 625-member grid', () => {

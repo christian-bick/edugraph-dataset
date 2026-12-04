@@ -7,7 +7,7 @@ import {findSchemaFallbackContractIssues} from '../../../../lib/utils.ts';
 import {implementationTodos, spec as active} from '../../../../spec/ccss/grade-06.ts';
 import {NumericalDataGenerator} from '../../../../generators/statistics/numerical-data/generator.ts';
 import {NumericalDataGeneratorSchema, spec as producer} from '../../../../generators/statistics/numerical-data/spec.ts';
-import {isNumericalDataProblem} from '../../../../generators/statistics/numerical-data-helpers.ts';
+import {isNumericalDataProblem} from '../../../../types/problem-guards/numerical-data.ts';
 import {spec, NumericalDistributionPlotViewSchema as schema} from './spec.ts';
 
 const prefix = '6.SP.B.4-construct-numerical-distribution-plot~';

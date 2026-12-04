@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {getRandomState, random, setSeed} from '../../../lib/random.ts';
 import type {NumericalDataProblem, NumericalDataScalar} from '../../../types/problems.ts';
-import {isNumericalDataProblem} from '../numerical-data-helpers.ts';
+import {isNumericalDataProblem} from '../../../types/problem-guards/numerical-data.ts';
 import {numericalRelationSets} from '../numerical-data-inputs.ts';
 import {NumericalDataGenerator} from './generator.ts';
 import type {NumericalDataGeneratorConfig} from './spec.ts';

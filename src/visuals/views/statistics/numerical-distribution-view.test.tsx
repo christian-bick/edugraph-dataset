@@ -1,7 +1,8 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {Ability, Area} from 'edugraph-ts';
-import {buildNumericalDataProblem as build, isNumericalDataProblem as valid} from '../../../generators/statistics/numerical-data-helpers.ts';
+import {buildNumericalDataProblem as build} from '../../../generators/statistics/numerical-data-helpers.ts';
+import {isNumericalDataProblem as valid} from '../../../types/problem-guards/numerical-data.ts';
 import type {CompatibilityQueries} from '../../../types/compatibility.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
 import type {NumericalDataProblem as Problem} from '../../../types/problems.ts';

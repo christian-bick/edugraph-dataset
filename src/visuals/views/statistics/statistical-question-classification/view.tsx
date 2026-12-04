@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isStatisticalQuestionsProblem} from '../../../../generators/statistics/statistical-question-helpers.ts';
+import {isStatisticalQuestionsProblem} from '../../../../types/problem-guards/statistical-questions.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {StatisticalQuestionBody} from '../statistical-question-view.tsx';

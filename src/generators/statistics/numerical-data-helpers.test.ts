@@ -3,7 +3,8 @@ import {GeneratorValidationError} from '../../lib/errors.ts';
 import type {ExactCoefficientArithmetic, NumericalDataProblem, NumericalDataRelation, NumericalDataScalar,
     NumericalDataSummaryCore, SignedRationalAxis} from '../../types/problems.ts';
 import {buildNumericalDataBackbone} from './numerical-data-core-helpers.ts';
-import {buildNumericalDataProblem as build, isNumericalDataProblem as valid, type NumericalDataBuildInput} from './numerical-data-helpers.ts';
+import {buildNumericalDataProblem as build, type NumericalDataBuildInput} from './numerical-data-helpers.ts';
+import {isNumericalDataProblem as valid} from '../../types/problem-guards/numerical-data.ts';
 
 /** Independent rational oracle: no production scalar/proof constructor builds expectations. */
 function q(n: number | bigint, d: number | bigint = 1): NumericalDataScalar {

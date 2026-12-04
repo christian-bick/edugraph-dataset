@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isNumericalDataProblem} from '../../../../generators/statistics/numerical-data-helpers.ts';
+import {isNumericalDataProblem} from '../../../../types/problem-guards/numerical-data.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {SummarySelectionBody} from '../summary-selection-view.tsx';
