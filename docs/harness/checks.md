@@ -9,7 +9,7 @@ interpret. The gates to run, and when, are in
 *   **Execution**: `npm run check [-- --spec=<spec_module>]`
 *   **Function**: Checks TypeScript, [script imports](#script-entry-points), generator and view specs, label usage, documentation references, competency standard specs, dataset split integrity, and strict annotation dependencies. The `--spec` option selects target spec modules. The default checks all available modules. Split and annotation audits run only when a selected spec has a generated dataset.
 *   **Execution model**: TypeScript and documentation validation run in separate child processes. The docs process handles network responses while the main process works on catalogs. The remaining checks share the main process. They reuse imported specifications and model catalogs, and the dataset checks share one pinned snapshot per spec. Step reports print in order, including each documentation warning at its original place in the report. The final failure summary names every failed step. The catalog loader emits import warnings as they occur.
-*   **CLI configuration**: The npm CLI scripts use `vite.node.config.js` with the `src` root and a separate cache in `temp/vite-node/`. Development, rendering, builds, and Vitest use `vite.config.js` for their browser and test configuration. Use `npx vite-node -c vite.node.config.js` when invoking a CLI entry directly.
+*   **The full and affected checks** use `vite.node.config.js` with the `src` root and a separate cache in `temp/vite-node/`. The standalone lint command runs directly under Node and loads `eslint.config.mjs`. Development, rendering, builds and Vitest use `vite.config.js`.
 
 ## `src/scripts/check-affected.ts`
 *   **Execution**: `npm run check:affected [-- --base=<git-ref>] [--files=<comma-separated-paths>] [--plan-only] [--rebuild-graph]`; use `--full` to delegate explicitly to `npm run check`. `--rebuild-graph` makes the standards check match afresh instead of reusing the persisted dataset graph; pass it after a change to matching machinery.
@@ -19,9 +19,11 @@ interpret. The gates to run, and when, are in
 
 ## Script entry points
 
-`npm run check` scans repository JavaScript and TypeScript, including tests and build configuration, for imports targeting `src/scripts/` or the root `scripts/` directory. It includes tracked files and untracked sources visible to Git. `npm run check:affected` normally scans changed importers. It scans all importers when a script is added, a module is removed, or the checker, file discovery or module resolution configuration changes. These changes can make an existing import resolve to a script. Both gates report the importer, line, column and target. [Import checker](../../src/lib/script-imports.ts)
+`npm run lint` runs ESLint on tracked and untracked JavaScript and TypeScript visible to Git, including tests and build configuration. The rule `edugraph/no-script-imports` reports the importer, line, column and target for references to `src/scripts/` or root `scripts/`. Editors that run ESLint use the same rule from the root configuration. To lint specific files, run `npm run lint -- --files=src/lib/cli.ts,src/scripts/check-all.ts`. [ESLint configuration](../../eslint.config.mjs)
 
-To fix a finding, move the reusable part into `src/lib/` and import it there. Exercise the command itself through its CLI. A child process may receive a script path as an argument. [Module dependency rules](module-dependencies.md#static-enforcement)
+`npm run check` lints the full source set. `npm run check:affected` usually lints changed importers. It lints the full set when the rule, its configuration, file discovery or module resolution changes. Adding a script or removing a module can redirect an existing import, so those changes also select the full set. [Affected check planner](../../src/lib/development-plan.ts)
+
+To fix a finding, move the reusable part into `src/lib/` and import it there. Exercise the command itself through its CLI. A child process may receive a script path as an argument. The repository enforces this rule even when the importing file contains an ESLint disable comment. [Module dependency rules](module-dependencies.md#static-enforcement)
 
 ## Type Checking (`npm run check:types`)
 *   **Execution**: `npm run check:types` (or `npx tsc --noEmit`)

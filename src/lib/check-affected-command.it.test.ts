@@ -1,7 +1,7 @@
 import {execFileSync, spawnSync} from 'node:child_process';
 import {copyFileSync, mkdirSync, mkdtempSync, unlinkSync, writeFileSync} from 'node:fs';
 import {rm} from 'node:fs/promises';
-import {relative, resolve, sep} from 'node:path';
+import {dirname, relative, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {expect, it} from 'vitest';
 
@@ -33,10 +33,12 @@ it.each([
     const directory = mkdtempSync(resolve(fixtures, 'route-'));
     try {
         const preload = resolve(directory, 'capture-subprocesses.mjs');
-        // Exercise the real CLI router, while keeping nested validation commands out of this test.
+        // These cases inspect subprocess routing. The Git fixture below exercises real ESLint.
         writeFileSync(preload, `
             import childProcess from 'node:child_process';
             import {syncBuiltinESMExports} from 'node:module';
+            import {ESLint} from 'eslint';
+            ESLint.prototype.lintFiles = async () => [];
             const spawn = childProcess.spawnSync;
             childProcess.spawnSync = (command, args, options) => {
                 if (command !== process.execPath) return spawn(command, args, options);
@@ -95,12 +97,18 @@ it('checks untracked importers and unchanged consumers when module resolution ch
         'src/scripts/check-affected.ts'
     ], {cwd: root, encoding: 'utf8', timeout: 30_000});
     try {
-        for (const dir of ['src/scripts', 'src/spec', 'src/lib', 'scripts']) mkdirSync(resolve(root, dir), {recursive: true});
+        for (const dir of ['src/scripts', 'src/spec', 'src/lib/eslint', 'scripts', 'nested']) mkdirSync(resolve(root, dir), {recursive: true});
         copyFileSync(resolve(projectRoot, 'src/scripts/check-affected.ts'), resolve(root, 'src/scripts/check-affected.ts'));
-        for (const name of ['cli', 'development-plan', 'script-imports', 'spec-catalog']) {
-            const source = relative(resolve(root, 'src/lib'), resolve(projectRoot, `src/lib/${name}.ts`)).split(sep).join('/');
-            writeFileSync(resolve(root, `src/lib/${name}.ts`), `export * from ${JSON.stringify(source)};\n`);
+        for (const name of ['cli', 'development-plan', 'eslint/no-script-imports', 'lint', 'spec-catalog']) {
+            const path = resolve(root, `src/lib/${name}.ts`);
+            const source = relative(dirname(path), resolve(projectRoot, `src/lib/${name}.ts`)).split(sep).join('/');
+            writeFileSync(path, `export * from ${JSON.stringify(source)};\n`);
         }
+        const configUrl = pathToFileURL(resolve(projectRoot, 'eslint.config.mjs')).href;
+        writeFileSync(resolve(root, 'eslint.config.mjs'), `import config from ${JSON.stringify(configUrl)};
+            export default [...config, {settings: {'edugraph/repositoryRoot': import.meta.dirname}}];\n`);
+        // A nested config must not disable the repository gate for its own directory.
+        writeFileSync(resolve(root, 'nested/eslint.config.mjs'), 'export default [];\n');
         writeFileSync(resolve(root, '.gitignore'), 'node_modules/\ntemp/\n');
         writeFileSync(resolve(root, 'package.json'), '{"type":"module"}');
         writeFileSync(resolve(root, 'tsconfig.json'), JSON.stringify({compilerOptions: {
@@ -114,21 +122,27 @@ it('checks untracked importers and unchanged consumers when module resolution ch
         git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false',
             'commit', '--quiet', '-m', 'Fixture baseline');
 
-        const untracked = resolve(root, 'new importer.mjs');
-        writeFileSync(untracked, "import './scripts/known.mjs';\n");
+        const untracked = resolve(root, 'nested/new importer.mjs');
+        writeFileSync(untracked, "import '../scripts/known.mjs';\n");
         const changed = check();
         expect(changed.error).toBeUndefined();
         expect(changed.status, changed.stdout + changed.stderr).toBe(1);
-        expect(changed.stderr).toContain('new importer.mjs:1:8 imports script scripts/known.mjs');
+        expect(changed.stderr).toContain('nested/new importer.mjs:1:8 Imports script scripts/known.mjs');
+        expect(changed.stderr).toContain('[edugraph/no-script-imports]');
         expect(changed.stderr).not.toContain('existing.mjs:');
+        const standalone = spawnSync(process.execPath, [resolve(projectRoot, 'src/scripts/lint.ts'),
+            '--files=nested/new importer.mjs'], {cwd: root, encoding: 'utf8'});
+        expect(standalone.status, standalone.stdout + standalone.stderr).toBe(1);
+        const diagnostic = changed.stderr.split(/\r?\n/).find(line => line.includes('new importer.mjs:1:8'));
+        expect(standalone.stderr.trim()).toBe(diagnostic);
 
         unlinkSync(untracked);
         writeFileSync(resolve(root, 'scripts/future.mjs'), 'export {};\n');
         const added = check();
         expect(added.error).toBeUndefined();
         expect(added.status, added.stdout + added.stderr).toBe(1);
-        expect(added.stdout).toContain('"script_import_files": "all"');
-        expect(added.stderr).toContain('existing.mjs:1:8 imports script scripts/future.mjs');
+        expect(added.stdout).toContain('"lint_files": "all"');
+        expect(added.stderr).toContain('existing.mjs:1:8 Imports script scripts/future.mjs');
         expect(added.stderr).not.toContain('existing.mjs:2:');
 
         unlinkSync(resolve(root, 'scripts/future.mjs'));
@@ -136,7 +150,7 @@ it('checks untracked importers and unchanged consumers when module resolution ch
         const removed = check();
         expect(removed.error).toBeUndefined();
         expect(removed.status, removed.stdout + removed.stderr).toBe(1);
-        expect(removed.stderr).toContain('existing.mjs:2:8 imports script scripts/known.mjs');
+        expect(removed.stderr).toContain('existing.mjs:2:8 Imports script scripts/known.mjs');
     } finally {
         if (!root.startsWith(`${fixtures}${sep}`)) throw new Error('Unexpected affected fixture path');
         await rm(root, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});

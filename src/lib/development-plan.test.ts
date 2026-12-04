@@ -9,36 +9,37 @@ describe('development validation plan', () => {
         const files = ['src/visuals/new/view.tsx', 'src/lib/a.proof.test.ts', 'src/spec/fixture.ts',
             'scripts/task.mjs', 'build.config.cjs'];
         const plan = planDevelopmentValidation([...files, 'logo.png'], specs);
-        expect(plan.script_import_files).toEqual([...files].sort());
-        expect(plan.reasons['script-imports']).toEqual(plan.script_import_files);
+        expect(plan.lint_files).toEqual([...files].sort());
+        expect(plan.reasons['lint']).toEqual(plan.lint_files);
     });
 
-    it.each(['src/lib/script-imports.ts', 'package.json', 'package-lock.json', 'tsconfig.json',
+    it.each(['src/lib/lint.ts', 'src/lib/eslint/no-script-imports.ts', 'eslint.config.mjs', 'nested/eslint.config.js',
+        'package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.base.json',
         '.gitignore', 'src/fixtures/.gitignore', 'tools/package.json', 'vite.config.js', 'vite.node.config.js'])('checks every importer when %s changes', file => {
         const plan = planDevelopmentValidation([file, 'src/lib/ordinary.ts'], specs);
-        expect(plan.script_import_files).toBe('all');
-        expect(plan.reasons['script-imports']).toContain(file);
+        expect(plan.lint_files).toBe('all');
+        expect(plan.reasons['lint']).toContain(file);
     });
 
     it.each(['src/scripts/command.ts', 'scripts/renderer.sh'])('checks existing importers when a script path changes: %s', file => {
         const added = planDevelopmentValidation([file], specs, specs, [], [], new Map(), [file]);
         const removed = planDevelopmentValidation([file], specs, specs, [file]);
         for (const plan of [added, removed]) {
-            expect(plan.script_import_files).toBe('all');
-            expect(plan.reasons['script-imports']).toEqual([file]);
+            expect(plan.lint_files).toBe('all');
+            expect(plan.reasons['lint']).toEqual([file]);
         }
     });
 
     it.each(['src/lib/candidate.ts', 'data/candidate.json'])('checks every importer after a resolution candidate is removed: %s', file => {
         const plan = planDevelopmentValidation([file, 'logo.png'], specs, specs, [file]);
-        expect(plan.script_import_files).toBe('all');
-        expect(plan.reasons['script-imports']).toEqual([file]);
+        expect(plan.lint_files).toBe('all');
+        expect(plan.reasons['lint']).toEqual([file]);
     });
 
     it('skips unrelated file types', () => {
         const plan = planDevelopmentValidation(['logo.png'], specs, specs, ['logo.png']);
-        expect(plan.script_import_files).toEqual([]);
-        expect(plan.checks).not.toContain('script-imports');
+        expect(plan.lint_files).toEqual([]);
+        expect(plan.checks).not.toContain('lint');
     });
 
     it.each(['docs/README.md', 'docs/commands.md', 'docs/content-authoring.md', 'docs/plan/nested/review.md', '.agents/skills/review/references/example.md'])(
@@ -53,7 +54,7 @@ describe('development validation plan', () => {
         'src/scripts/validate-docs.ts', 'src/lib/docs-validation.ts'])(
         'runs the documentation gate when its implementation changes: %s', file => {
             const plan = planDevelopmentValidation([file], specs);
-            expect(plan.checks).toEqual(['types', 'related-tests', 'docs', 'script-imports']);
+            expect(plan.checks).toEqual(['types', 'related-tests', 'docs', 'lint']);
             expect(plan.specs).toEqual([]);
         }
     );
@@ -68,7 +69,7 @@ describe('development validation plan', () => {
     it.each(['src/scripts/check-labels.ts', 'src/lib/label-check.ts'])(
         'runs the label gate when its implementation changes: %s', file => {
             const plan = planDevelopmentValidation([file], specs);
-            expect(plan.checks).toEqual(['types', 'related-tests', 'labels', 'script-imports']);
+            expect(plan.checks).toEqual(['types', 'related-tests', 'labels', 'lint']);
             expect(plan.specs).toEqual([]);
         }
     );
@@ -87,7 +88,7 @@ describe('development validation plan', () => {
         'selects the process-spawning integration test explicitly for %s', file => {
             const plan = planDevelopmentValidation([file], specs);
             const testFile = 'src/lib/audit-label-dependencies-command.it.test.ts';
-            expect(plan.checks).toEqual(['types', 'related-tests', 'script-imports']);
+            expect(plan.checks).toEqual(['types', 'related-tests', 'lint']);
             expect(plan.test_files).toEqual([testFile]);
             expect(plan.reasons[`test:${testFile}`]).toEqual([file]);
             expect(plan.specs).toEqual([]);
@@ -100,7 +101,7 @@ describe('development validation plan', () => {
             ...auditSources, 'src/generators/counting/counting-basic/generator.ts', 'vite.config.js',
         ], specs);
         const testFile = 'src/lib/audit-label-dependencies-command.it.test.ts';
-        expect(plan.checks).toEqual(['types', 'related-tests', 'implementation-contracts', 'labels', 'generator-coverage', 'script-imports']);
+        expect(plan.checks).toEqual(['types', 'related-tests', 'implementation-contracts', 'labels', 'generator-coverage', 'lint']);
         expect(plan.test_files).toEqual([testFile]);
         expect(plan.reasons[`test:${testFile}`]).toEqual(auditSources);
         expect(plan.reasons['related-tests']).toEqual([
@@ -144,7 +145,7 @@ describe('development validation plan', () => {
         expect(fixturePlan.reasons['test:src/lib/dataset-manifest.test.ts']).toEqual([golden]);
 
         const scriptPlan = planDevelopmentValidation([`.\\${script.replaceAll('/', '\\')}`], specs, specs, [], [], references);
-        expect(scriptPlan.checks).toEqual(['types', 'related-tests', 'docs', 'script-imports']);
+        expect(scriptPlan.checks).toEqual(['types', 'related-tests', 'docs', 'lint']);
         expect(scriptPlan.test_files).toEqual(['src/lib/docs-discovery.test.ts']);
         expect(planDevelopmentValidation([golden], specs).checks).toEqual([]);
     });
@@ -159,7 +160,7 @@ describe('development validation plan', () => {
             'related-tests',
             'generator-view-specs',
             'labels',
-            'script-imports'
+            'lint'
         ]);
         expect(plan.specs).toEqual(['ccss']);
         expect(plan.reasons.docs).toBeUndefined();
@@ -167,7 +168,7 @@ describe('development validation plan', () => {
 
     it.each(specs)('keeps a %s standard-spec edit scoped to that module', spec => {
         const plan = planDevelopmentValidation([`src/spec/${spec}/grade-4.ts`], specs, ['ccss']);
-        expect(plan.checks).toEqual(['types', 'related-tests', 'script-imports']);
+        expect(plan.checks).toEqual(['types', 'related-tests', 'lint']);
         expect(plan.specs).toEqual([spec]);
     });
 
@@ -178,13 +179,13 @@ describe('development validation plan', () => {
 
     it('does not expand a matching-library test edit into production matching', () => {
         const plan = planDevelopmentValidation(['src/lib/generation-cache.test.ts'], specs, ['ccss']);
-        expect(plan.checks).toEqual(['types', 'related-tests', 'script-imports']);
+        expect(plan.checks).toEqual(['types', 'related-tests', 'lint']);
         expect(plan.specs).toEqual([]);
     });
 
     it('runs fresh scoped coverage for a changed generator implementation', () => {
         const plan = planDevelopmentValidation(['src/generators/counting/counting-basic/generator.ts'], specs, ['ccss']);
-        expect(plan.checks).toEqual(['types', 'related-tests', 'implementation-contracts', 'labels', 'generator-coverage', 'script-imports']);
+        expect(plan.checks).toEqual(['types', 'related-tests', 'implementation-contracts', 'labels', 'generator-coverage', 'lint']);
         expect(plan.specs).toEqual([]);
     });
 
@@ -200,15 +201,15 @@ describe('development validation plan', () => {
     it('routes a changed or uncertain generator output contract through pair and active-target checks', () => {
         const file = 'src/generators/counting/counting-basic/generator.ts';
         const plan = planDevelopmentValidation([file], specs, ['ccss'], [], [file]);
-        expect(plan.checks).toEqual(['types', 'related-tests', 'implementation-contracts', 'generator-view-specs', 'labels', 'generator-coverage', 'script-imports']);
+        expect(plan.checks).toEqual(['types', 'related-tests', 'implementation-contracts', 'generator-view-specs', 'labels', 'generator-coverage', 'lint']);
         expect(plan.specs).toEqual(['ccss']);
     });
 
     it('treats a removed implementation as a capability-wide structural change', () => {
         const file = 'src/generators/counting/counting-basic/generator.ts';
         const plan = planDevelopmentValidation([file], specs, ['ccss'], [file]);
-        expect(plan.checks).toEqual(['types', 'related-tests', 'implementation-contracts', 'generator-view-specs', 'labels', 'script-imports']);
-        expect(plan.script_import_files).toBe('all');
+        expect(plan.checks).toEqual(['types', 'related-tests', 'implementation-contracts', 'generator-view-specs', 'labels', 'lint']);
+        expect(plan.lint_files).toBe('all');
         expect(plan.specs).toEqual(['ccss']);
     });
 
@@ -225,7 +226,7 @@ describe('development validation plan', () => {
         {file: 'package.json', docs: ['docs' as const]},
     ])('routes the dependency change $file through all tests, matching and production-spec checks', ({file, docs}) => {
             const plan = planDevelopmentValidation([file], specs, ['ccss']);
-            expect(plan.checks).toEqual(['types', 'related-tests', 'generator-view-specs', 'labels', ...docs, 'script-imports']);
+            expect(plan.checks).toEqual(['types', 'related-tests', 'generator-view-specs', 'labels', ...docs, 'lint']);
             expect(plan.reasons.docs).toEqual(docs.length > 0 ? [file] : undefined);
             expect(plan.reasons['related-tests']).toEqual([file]);
             expect(plan.specs).toEqual(['ccss']);
@@ -236,22 +237,22 @@ describe('development validation plan', () => {
     it('routes the lean Vite configuration through its CLI gates and production standards', () => {
         const file = 'vite.node.config.js';
         const plan = planDevelopmentValidation([file], specs, ['ccss']);
-        expect(plan.checks).toEqual(['generator-view-specs', 'labels', 'docs', 'script-imports']);
+        expect(plan.checks).toEqual(['generator-view-specs', 'labels', 'docs', 'lint']);
         expect(plan.specs).toEqual(['ccss']);
         expect(plan.reasons).toEqual({
             'generator-view-specs': [file],
             labels: [file],
             docs: [file],
             'spec:*': [file],
-            'script-imports': [file],
+            'lint': [file],
         });
     });
 
     it('routes the browser/test Vite configuration through tests with its causal path', () => {
         const plan = planDevelopmentValidation(['./vite.config.js'], specs, ['ccss']);
-        expect(plan.checks).toEqual(['related-tests', 'script-imports']);
+        expect(plan.checks).toEqual(['related-tests', 'lint']);
         expect(plan.specs).toEqual([]);
-        expect(plan.reasons).toEqual({'related-tests': ['vite.config.js'], 'script-imports': ['vite.config.js']});
+        expect(plan.reasons).toEqual({'related-tests': ['vite.config.js'], 'lint': ['vite.config.js']});
     });
 
     // matching.ts imports compatibility and model-compatibility; compatibility.ts uses the last two.
@@ -259,14 +260,14 @@ describe('development validation plan', () => {
         'src/lib/model-compatibility.ts', 'src/lib/target-policies.ts', 'src/lib/weighted-choice.ts'])(
         'keeps %s in affected module and standards gates', file => {
             const plan = planDevelopmentValidation([file], specs, ['ccss']);
-            expect(plan.checks).toEqual(['types', 'related-tests', 'generator-view-specs', 'labels', 'script-imports']);
+            expect(plan.checks).toEqual(['types', 'related-tests', 'generator-view-specs', 'labels', 'lint']);
             expect(plan.specs).toEqual(['ccss']);
         });
 
     it.each(['src/scripts/validate-generator-view-specs.ts', 'src/lib/generator-view-spec-validation.ts'])(
         'runs the public gate when %s changes', file => {
             const plan = planDevelopmentValidation([file], specs, ['ccss']);
-            expect(plan.checks).toEqual(['types', 'related-tests', 'generator-view-specs', 'script-imports']);
+            expect(plan.checks).toEqual(['types', 'related-tests', 'generator-view-specs', 'lint']);
         });
 
     it('does not treat the explorer-only canonical tree as a dataset input', () => {

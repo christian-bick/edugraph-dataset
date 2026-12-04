@@ -5,7 +5,8 @@ import {fileURLToPath} from 'node:url';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import {FULL_TEST_SUITE_FILES, generatorOutputContractChanged, planDevelopmentValidation, testPathReferences,
     type DevelopmentCheck, type DevelopmentValidationPlan} from '../lib/development-plan.ts';
-import {checkScriptImports, isScriptDirectoryFile} from '../lib/script-imports.ts';
+import {isScriptDirectoryFile} from '../lib/eslint/no-script-imports.ts';
+import {checkLint} from '../lib/lint.ts';
 import {listSpecModules, listUnionSpecs} from '../lib/spec-catalog.ts';
 
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -95,12 +96,12 @@ const runScript = (scriptArgs: string[]): boolean =>
         '-c', resolve(PROJECT_ROOT, 'vite.node.config.js'), ...scriptArgs
     ]);
 
-function runCheck(check: DevelopmentCheck, plan: DevelopmentValidationPlan): boolean {
+function runCheck(check: DevelopmentCheck, plan: DevelopmentValidationPlan): boolean | Promise<boolean> {
     const {changed_files: sourceFiles, test_files: testFiles} = plan;
     const generatorCoverageFiles = plan.reasons['generator-coverage'] ?? [];
     switch (check) {
-        case 'script-imports':
-            return checkScriptImports(PROJECT_ROOT, plan.script_import_files === 'all' ? undefined : plan.script_import_files);
+        case 'lint':
+            return checkLint(PROJECT_ROOT, plan.lint_files === 'all' ? undefined : plan.lint_files);
         case 'types':
             return runNode('node_modules/typescript/bin/tsc', ['--noEmit']);
         case 'related-tests': {
@@ -168,7 +169,7 @@ async function main(): Promise<void> {
     let passed = true;
     for (const check of plan.checks) {
         console.log(`\n--- Affected check: ${check} ---`);
-        if (!runCheck(check, plan)) passed = false;
+        if (!await runCheck(check, plan)) passed = false;
     }
     if (plan.specs.length > 0) {
         console.log(`\n--- Affected standard specs: ${plan.specs.join(', ')} ---`);

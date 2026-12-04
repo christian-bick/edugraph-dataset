@@ -29,7 +29,9 @@ Generated datasets, manifests and explorer snapshots cross the boundary as data 
 
 ## Static enforcement
 
-`npm run check` and `npm run check:affected` reject static references to script modules, including re-exports, type-only imports and literal `import()` and `require()` calls. For example, the full gate imports `validateSpecs` from its library module and launches the docs CLI by passing its path to a subprocess. Tests can use the same two entry points. [Gate implementation](../../src/scripts/check-all.ts) · [Script import checks](checks.md#script-entry-points)
+The ESLint rule `edugraph/no-script-imports` enforces the entry-point boundary for `src/scripts/` and root `scripts/`. It reports imports and re-exports, including type-only references and literal `import()` and `require()` calls. For example, the full check imports `validateSpecs` from its library module and passes the docs CLI path to a child process. Tests can use those same interfaces. Run `npm run lint` for this rule alone. Both the full and affected checks also run it. [ESLint configuration](../../eslint.config.mjs) · [Script import checks](checks.md#script-entry-points)
+
+The destination determines whether an import is allowed. For example, `import './build'` can refer to a library helper in `src/lib/` or a command in `src/scripts/`, depending on the caller. A TypeScript alias can reach the same command without spelling out its directory. The rule resolves these paths and checks both the requested path and the destination of a filesystem link. [Rule implementation](../../src/lib/eslint/no-script-imports.ts)
 
 Review computed module names and browser boundaries separately. The catalog loads a discovered generator by its path. For browser safety, trace runtime edges through re-exports and helpers to catch dependencies on Node built-ins. A type-only reference can violate source ownership without loading code in the browser. [Source index](../../src/lib/model-source-index.ts)
 

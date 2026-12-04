@@ -4,7 +4,7 @@ import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import {datasetDirForSpec, datasetOutDir} from '../lib/dataset-paths.ts';
 import {readDatasetSnapshot, type DatasetSnapshot} from '../lib/dataset-store.ts';
 import {loadGeneratorCatalog, loadViewCatalog} from '../lib/generation.ts';
-import {checkScriptImports} from '../lib/script-imports.ts';
+import {checkLint} from '../lib/lint.ts';
 import {listSpecModules} from '../lib/spec-catalog.ts';
 import {validateStandardContracts} from '../lib/standards-validation.ts';
 import {runLabelDependencyAudit} from '../lib/audit-label-dependencies.ts';
@@ -140,7 +140,7 @@ async function main() {
             return checkDatasets(snapshots,
                 ({spec, snapshot}) => runLabelDependencyAudit({spec, strict: true, snapshot}, output), output);
         }},
-        {name: 'Script Import Boundaries', run: output => checkScriptImports(PROJECT_ROOT, undefined, output)},
+        {name: 'ESLint', run: output => checkLint(PROJECT_ROOT, undefined, output)},
     ];
     const runs = checks.map(runCheck);
     const failed: string[] = [];
