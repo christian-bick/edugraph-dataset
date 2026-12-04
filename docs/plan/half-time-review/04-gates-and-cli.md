@@ -199,6 +199,11 @@ persisted tuple on every `--affected` run pays the same price.
   identity that `DOCS.md` requires, and only the moment of computation moves.
 - **Kind:** non-intrusive. **Effort:** S.
 
+**Cleanup implementation.** Matching and plan restoration reuse hashes within a catalog
+operation. For the 2,549 CCSS candidate checks, a full match computed 186 generator hashes,
+339 view hashes and 1,547 target hashes. The change preserved the 2,024 ordered match plans
+and all 372 compatible pairs in the registry and memoization comparison.
+
 ## G7 · `check:affected` maps paths with patterns that have drifted
 
 **Confirmed by the verifier.** `src/lib/development-plan.ts` classifies changed paths with regular expressions.

@@ -4,8 +4,7 @@ Evidence levels are defined in the [index](README.md). Baseline: `2e08f365`, the
 before 2026-10-26. Since then 88 commits touched the harness directories: 144 files, about
 9,800 lines added and 400 removed. Roughly half of the added lines are tests.
 
-The lens identity and restriction-label fixes are in PR #8. The consolidation and cleanup
-proposals below remain in the backlog. [Identity corrections](08-intrusive-options.md#i4--two-identity-corrections-to-schedule-with-the-same-rebuild)
+The lens identity and restriction-label fixes are in PR #8. The cleanup branch implements L1, L2, L5 and L7. [Identity corrections](08-intrusive-options.md#i4--two-identity-corrections-to-schedule-with-the-same-rebuild)
 
 ## The mechanisms that now shape a sample's labels
 
@@ -86,6 +85,20 @@ re-implementation of the pre-migration generator as its oracle.
 - **Decided on 2026-12-03:** retention proofs get a sunset rule. They are kept until the first
   release after their migration and deleted then.
 - **Kind:** non-intrusive. **Effort:** M.
+
+### Cleanup verification
+
+The strict CCSS audit before and after the cleanup covered the same 5,409 admitted selections
+and 4,884 stored samples. All subject assessments and findings matched, including the two
+report-only range omissions. The full report still contains every subject. The provenance hashes
+now describe the evaluator policy and locked ontology. Validation and merge reuse each subject's
+assessment without constructing the offline report.
+
+The evaluator now consumes one compiled policy shape. The current policy tests cover all
+18 eligible operand widths. The released lens catalog still records the owner completeness
+contract for each family. Stored rows from earlier generations still need Area recovery from
+their recorded plan and final labels. The store scan found 159,814 such rows in retained CCSS shards
+and four in the historical performance-smoke fixture, so the reader retains that fallback.
 
 ## L3 · Inferred labels serve one generator, by a recent decision
 
@@ -185,6 +198,14 @@ files hold 252.
   before changing the gate.
 - **Kind:** non-intrusive. **Effort:** S–M. This is the main "consistent structure" item of the
   review.
+
+**Cleanup implementation.** The proof tier, generator rule IDs IMPL-G9 and IMPL-G10,
+and the per-file coverage gate now cover the domain and profile structure. A dry run of the
+wider gate identified three files below threshold. Those files contained an obsolete arithmetic
+sampler, unused width rules and a generator-side grid renderer with no callers.
+The current canonical triple sampler and the visual grid renderer retain their behavioral
+tests. The widened gate passed across 574 generator sources using the existing per-file
+thresholds of 85% statement coverage and 60% branch coverage.
 
 ## L8 · Range and planning tests repeat the same scaffold
 

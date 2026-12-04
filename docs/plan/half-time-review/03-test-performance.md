@@ -30,7 +30,8 @@ The complete isolated coverage gate passed all 10,594 tests; generator coverage 
 statements, 97.25% branches and 100% functions. Its first run hit the existing T6 documentation
 fixture cleanup failure, and the unchanged retry passed. The owner requested that cleanup
 issue as the next follow-up.
-The proof tier remains separate work under ranked suggestion #14.
+The cleanup branch implements the separate proof tier in ranked suggestion #14.
+The [test procedure](../../content-authoring.md#tests) describes its scope and migration sunset rule.
 
 ## Where the time goes today
 
