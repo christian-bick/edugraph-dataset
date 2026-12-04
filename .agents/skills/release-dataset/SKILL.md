@@ -15,7 +15,7 @@ Read these files before acting; treat them as the source of truth when they diff
 this skill:
 
 - `README.md`, especially VQA audit and coverage-explorer behavior.
-- `DOCS.md`, especially release automation and dataset validation.
+- `docs/harness/release.md` for release automation and `docs/harness/validation.md` for dataset validation.
 - `.github/workflows/release.yml` for gates, tag syntax, publication order, and outputs.
 - `.github/workflows/deploy.yaml` for the production explorer handoff.
 - `package.json` for the ontology dependency and available commands.

@@ -65,7 +65,7 @@ metadata's short names to the same identifiers before comparing them. Public row
 
 The dataset authoring guarantee is [SPEC-13](docs/spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
 The [classifier handoff](docs/plan/classifier-lenses.md) describes the
-remaining training work; the [export commands](DOCS.md#srcscriptsgenerate-label-lensests)
+remaining training work; the [export commands](docs/harness/release.md#srcscriptsgenerate-label-lensests)
 produce and validate the release file from a clean checkout. The
 [consolidation history](docs/history/012-numeric-annotation-consolidation.md#important-decisions)
 explains the quantity repairs and release-portability decisions.

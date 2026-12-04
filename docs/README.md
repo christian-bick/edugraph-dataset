@@ -3,8 +3,10 @@
 Normative rules for authoring generator and view specifications and implementations, plus
 the visual checklist required for every view.
 
-[DOCS.md](../DOCS.md) remains the entry point for architecture, the script reference, and
-end-to-end workflows. This library holds the *rules* those workflows enforce.
+[DOCS.md](../DOCS.md) remains the entry point for architecture, the command table, and
+end-to-end workflows. This library holds the *rules* those workflows enforce. The
+[harness guides](#harness-guides) describe the mechanisms behind the commands and define no
+rules.
 
 ## The matrix
 
@@ -27,6 +29,33 @@ Standing outside the matrix, because it describes standards rather than modules:
 - [target-spec.md](target-spec.md) — authoring competency targets under `src/spec/`.
 - [target-spec-plan-template.md](target-spec-plan-template.md) — required Pass 1 structure for
   reviewable standard-to-target plans.
+
+## Harness guides
+
+The guides under `harness/` describe how the pipeline, the gates and the tooling work. They are
+not mandatory reading: [DOCS.md](../DOCS.md) summarises the concepts and lists every command, and
+the [table below](#which-files-to-load) routes each kind of harness task to its guides. A guide
+defines no rule IDs and has no Audit section. The documentation gate requires every guide to be
+linked from this file.
+
+- [harness/concepts.md](harness/concepts.md) — problem and payload types, capability ownership,
+  annotation assembly, schema resolution and matching plans at run time.
+- [harness/dataset-identity.md](harness/dataset-identity.md) — standard datasets and the union,
+  the dependency manifest, the machinery guard, and sample identity and determinism.
+- [harness/generation.md](harness/generation.md) — `generate:dataset`, `merge:dataset` and
+  `prune:stores`.
+- [harness/validation.md](harness/validation.md) — `validate:dataset`, the audits, the churn,
+  split and coverage reports, and `test:sample`.
+- [harness/targets-matching.md](harness/targets-matching.md) — `test:target`, `show:matching`,
+  the matching diff, target distinctness, the TODO listings and `check:standards-spec`.
+- [harness/checks.md](harness/checks.md) — `check`, `check:affected`, the individual static
+  checks, the label audits and `prune:temp`.
+- [harness/standards-explorer.md](harness/standards-explorer.md) — the coverage explorer, its
+  snapshots and the commands that build them.
+- [harness/release.md](harness/release.md) — CI, deployment and release workflows, the asset
+  index and the label-lens catalog.
+- [harness/harness-changes.md](harness/harness-changes.md) — what to run after changing shared
+  machinery: guard, graph rebuild or identity bump.
 
 ## Open and deferred work
 
@@ -95,6 +124,15 @@ the numbered chapters should stand on their own without requiring readers to ins
 | Full review of one generator module           | its spec, implementation, and tests + their references            |
 | Full review of one view module                | its spec, checklist, implementation + their references            |
 | Creating a new module from scratch            | `implementation-general.md` first, then the role's spec + impl    |
+| Changing shared types, matching, schema resolution or annotations | `harness/concepts.md` + `harness/harness-changes.md` |
+| Changing generation, the manifest, the dependency graph, the merge or stores | `harness/dataset-identity.md` + `harness/generation.md` + `harness/harness-changes.md` |
+| Changing sample identity, seeding or fingerprints | `harness/dataset-identity.md` + `harness/harness-changes.md` |
+| Changing or debugging VQA validation, an audit or a report | `harness/validation.md`; `harness/harness-changes.md` when changing it |
+| Debugging a target, a match or the TODO backlogs | `harness/targets-matching.md`                                  |
+| Changing a static check, the delta gate or the docs gate | `harness/checks.md`                                     |
+| Changing the standards explorer or coverage generation | `harness/standards-explorer.md`                         |
+| Releasing a dataset or changing a CI workflow | `harness/release.md`                                            |
+| Any other change under `src/lib`, `src/scripts`, `src/validation` or `src/types` | `harness/harness-changes.md`, then the guide of the command it serves |
 
 ## Rule IDs
 

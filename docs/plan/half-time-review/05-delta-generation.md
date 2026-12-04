@@ -187,7 +187,7 @@ A guard would be cheap and would leave identity untouched:
 or missing baseline stops development reuse and calls for an explicit full-scope `--rebuild-graph`.
 An ambiguous Git observation falls back to graph planning. For files that serve as both machinery
 and graph inputs, and for render configuration outside the tracked closure, use the identity bump
-or reset documented under [development no-op detection](../../../DOCS.md#specs-and-the-union-dataset).
+or reset documented under [development no-op detection](../../harness/dataset-identity.md#specs-and-the-union-dataset).
 
 ## D3 · Every publication writes a full 51 MB manifest, a third of it unread or blank
 
