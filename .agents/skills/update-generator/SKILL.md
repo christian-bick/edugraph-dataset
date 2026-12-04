@@ -10,7 +10,7 @@ Update the generator module under `src/generators/[<category>/]{moduleName}` (id
    - Core requirements: `docs/implementation-general.md` + `docs/implementation-generator.md`.
 
 2. **Tests & Specifications**:
-   - Add/update `generator.test.ts` and `spec.test.ts` per `IMPL-G5`. Follow `IMPL-G10` for `*.proof.test.{ts,tsx}` files and run the delta or complete gate after changing their sources.
+   - Add/update `generator.test.ts` and `spec.test.ts` per `IMPL-G5`. Use [IMPL-G10](../../../docs/implementation-generator.md#impl-g10--test-each-domain-at-the-appropriate-scale) to decide whether boundary tests cover each changed claim or an exhaustive proof is required. Run the delta or complete gate after changing the covered sources.
 
 3. **Label and Payload Architecture**:
    - Apply the claim-ownership and payload/projection review order in
