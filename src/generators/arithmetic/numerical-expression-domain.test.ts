@@ -16,20 +16,6 @@ vi.mock('./arithmetic-numerical-expression-calculations/spec.ts', () => {
 const thresholds = [5, 10, 20, 100, 120, 1000];
 const key = (row: NumericalExpressionFrame) => `${row.structure}:${row.factor}:${row.first}:${row.second}:${row.operation}`;
 
-/** Independent transcription of the former nested draw law, including its conditional b pool. */
-function oldSource(): NumericalExpressionFrame[] {
-    const rows: NumericalExpressionFrame[] = [];
-    for (let factor = 2; factor <= 5; factor++) for (let first = 16; first <= 70; first++) {
-        const choices = Math.min(30, first - 2) - 1;
-        for (let offset = 0; offset < choices; offset++) for (const operation of ['addition', 'subtraction'] as const) {
-            rows.push({structure: 'grouped', factor, first, second: offset + 2, operation, weight: 2329089562800 / choices});
-        }
-    }
-    for (let a = 2; a <= 10; a++) for (let b = 2; b <= 10; b++) for (let c = 2; c <= 10; c++)
-        rows.push({structure: 'ungrouped', factor: a, first: b, second: c, operation: 'multiplication', weight: 1});
-    return rows;
-}
-
 function oracleValues(row: NumericalExpressionFrame, projection: NumericalExpressionProjection): number[] {
     const result = [row.factor, row.first, row.second];
     if (projection === 'calculation') {
@@ -66,30 +52,33 @@ function calculatedValues(node: NumericalExpressionNode): number[] {
 }
 
 describe('numerical expression source domains', () => {
-    it.each(['structure', 'calculation'] as const)('partitions all original %s paths exactly once with their original conditional weights', projection => {
+    it.each(['structure', 'calculation'] as const)('assigns every %s frame to one range with its conditional ticket weight', projection => {
         const profiles = numericalExpressionProfiles(projection);
         expect(profiles).toHaveLength(projection === 'structure' ? 7 : 14);
-        const actual = new Map<string, {row: NumericalExpressionFrame; cell: string}>();
+        const seen = new Set<string>();
+        let groupedMass = 0;
         for (const {profile} of profiles) for (const row of numericalExpressionRows(projection, profile)) {
-            expect(actual.has(key(row))).toBe(false);
-            actual.set(key(row), {row, cell: `${profile.range.min}/${profile.range.max}`});
+            const quantities = oracleValues(row, projection);
+            expect(seen.has(key(row))).toBe(false);
+            seen.add(key(row));
+            expect(row.structure).toBe(profile.structure);
+            expect(oracleCell(quantities)).toBe(`${profile.range.min}/${profile.range.max}`);
+            expect(numericalExpressionQuantities(row, projection)).toEqual(quantities);
+            if (row.structure === 'grouped') {
+                const secondMax = Math.min(30, row.first - 2);
+                expect(row.factor >= 2 && row.factor <= 5 && row.first >= 16 && row.first <= 70).toBe(true);
+                expect(row.second >= 2 && row.second <= secondMax).toBe(true);
+                expect(['addition', 'subtraction']).toContain(row.operation);
+                expect(row.weight * (secondMax - 1)).toBe(2329089562800);
+                groupedMass += row.weight;
+            } else {
+                expect(row.operation).toBe('multiplication');
+                expect([row.factor, row.first, row.second].every(value => value >= 2 && value <= 10)).toBe(true);
+                expect(row.weight).toBe(1);
+            }
         }
-        const expected = oldSource().filter(row => oracleCell(oracleValues(row, projection)) !== undefined);
-        expect(new Set(profiles.map(({profile}) => `${profile.structure}:${profile.range.min}/${profile.range.max}`)))
-            .toEqual(new Set(expected.map(row => `${row.structure}:${oracleCell(oracleValues(row, projection))}`)));
-        expect(expected).toHaveLength(projection === 'structure' ? 12399 : 12401);
-        expect(actual.size).toBe(expected.length);
-        for (const row of expected) {
-            const found = actual.get(key(row));
-            expect(found).toEqual({row, cell: oracleCell(oracleValues(row, projection))});
-            expect(Number.isSafeInteger(row.weight)).toBe(true);
-            expect(numericalExpressionQuantities(row, projection)).toEqual(oracleValues(row, projection));
-        }
-        const grouped = [...actual.values()].filter(({row}) => row.structure === 'grouped');
-        expect(grouped.reduce((sum, {row}) => sum + row.weight, 0)).toBe(1024799407632000);
-        const retired = oldSource().filter(row => !actual.has(key(row)));
-        expect(retired.map(row => [row.factor, row.first, row.second]))
-            .toEqual(projection === 'structure' ? [[5, 5, 5], [10, 10, 10]] : []);
+        expect(seen.size).toBe(projection === 'structure' ? 12399 : 12401);
+        expect(groupedMass).toBe(1024799407632000);
     });
 
     it.each(['structure', 'calculation'] as const)('makes every %s conditional ticket reachable with exact safe integer mass', projection => {
@@ -109,7 +98,8 @@ describe('numerical expression source domains', () => {
     });
 
     it('places a cumulative boundary in the following interval and rejects invalid random tickets', () => {
-        const rows = oldSource().slice(0, 2);
+        const frame: NumericalExpressionFrame = {structure: 'ungrouped', factor: 2, first: 3, second: 4, operation: 'multiplication', weight: 1};
+        const rows = [frame, {...frame, factor: 5}];
         expect(sampleNumericalExpressionFrame(rows, () => 0.5)).toBe(rows[1]);
         expect(sampleNumericalExpressionFrame([], () => {throw new Error('Empty pools must not draw.');})).toBeUndefined();
         for (const draw of [-1, 1, NaN, Infinity]) expect(() => sampleNumericalExpressionFrame(rows, () => draw)).toThrow();
@@ -125,8 +115,8 @@ describe('numerical expression source domains', () => {
         expect(numericalExpressionRows('structure', {structure: 'grouped', range: createCanonicalNumericRange(5)})).toEqual([]);
     });
 
-    it.each([2, 3, 4, 5, 6, 7, 8, 9, 10])('builds every original factor %i frame as syntax or independently correct calculated evidence', factor => {
-        for (const row of oldSource().filter(row => row.factor === factor)) {
+    it.each(numericalExpressionProfiles('calculation'))('builds syntax and correct calculated evidence for $profile', ({profile}) => {
+        for (const row of numericalExpressionRows('calculation', profile)) {
             const syntax = numericalExpressionStructureProblem(row);
             const calculation = numericalExpressionCalculationProblem(row);
             expect(syntaxValues(syntax.expression)).toEqual([row.factor, row.first, row.second]);

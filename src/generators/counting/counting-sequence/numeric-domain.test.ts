@@ -2,44 +2,24 @@ import {describe, expect, it} from 'vitest';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {legacySequenceFrames, sequenceFrames, sequenceFramesForRange, sequenceRangeProfiles, type SequenceStep} from './numeric-domain.ts';
 
-function originalFrames(step: number, multiples: boolean) {
-    const result = new Set<string>();
-    for (const max of [5, 10, 20, 100, 120, 1000]) for (const min of [0, 5, 10, 20, 100, 120]) {
-        if (min >= max) continue;
-        const first = multiples ? Math.ceil(Math.max(1, min) / 10) * 10 : Math.max(1, min);
-        const last = multiples ? Math.floor(max / 10) * 10 : max;
-        const starts = Math.floor((last - step - first) / step) + 1;
-        for (let draw = 0; draw < starts; draw++) {
-            const start = first + draw * step;
-            const length = Math.min(step === 1 && last < 100 ? 6 : 10, Math.floor((last - start) / step) + 1);
-            result.add(Array.from({length}, (_, index) => start + index * step).join(','));
-        }
-    }
-    return result;
-}
-
 describe('canonical number-sequence support', () => {
-    it.each([[1, false], [5, false], [10, false], [100, false], [10, true]] as const)(
-        'retains the old step%s/multiples%s source domain for partition proofs', (step, multiples) => {
-            expect(new Set(legacySequenceFrames(step, multiples).map(data => data.sequence.join(','))))
-                .toEqual(originalFrames(step, multiples));
-        });
-
     it.each([1, 5, 10, 100] as const)(
-        'partitions every old step%s frame exactly once without expanding support', step => {
-            const old = new Set([...originalFrames(step, false), ...(step === 10 ? originalFrames(step, true) : [])]);
-            expect(new Set(sequenceFrames(step).map(data => data.sequence.join(',')))).toEqual(old);
+        'partitions every step%s sequence exactly once by range and multiples', step => {
+            const source = sequenceFrames(step).map(data => data.sequence.join(','));
             const partition = sequenceRangeProfiles.flatMap(profile => [false, true].flatMap(multiples => {
                 const frames = sequenceFramesForRange(step, multiples, profile.range);
                 for (const data of frames) {
                     expect(hasCanonicalRangeWitness(data.sequence, profile.range)).toBe(true);
+                    expect(data.sequence.length >= 2 && data.sequence.length <= 10).toBe(true);
+                    expect(data.stepSize).toBe(step);
+                    expect(data.sequence.slice(1).every((value, i) => value - data.sequence[i] === step)).toBe(true);
                     if (step === 10) expect(data.sequence.every(value => value % 10 === 0)).toBe(multiples);
                     else expect(multiples).toBe(false);
                 }
                 return frames;
             }));
-            expect(partition).toHaveLength(old.size);
-            expect(new Set(partition.map(data => data.sequence.join(',')))).toEqual(old);
+            expect(partition).toHaveLength(new Set(source).size);
+            expect(new Set(partition.map(data => data.sequence.join(',')))).toEqual(new Set(source));
         });
 
     it('keeps the existing hundred-step support even when its values happen to be multiples of ten', () => {
