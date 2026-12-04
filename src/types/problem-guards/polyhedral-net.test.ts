@@ -1,8 +1,8 @@
 import {describe, expect, it} from 'vitest';
-import type {NetFaceFold, NetPlanarFace, NetPoint2, NetPoint3, NetScalar, NetSolidEdge, NetSolidFace, PolyhedralNetProblem} from '../../types/problems.ts';
-import {buildPolyhedralNetProblem, type NetFaceBlueprint} from './polyhedral-net-helpers.ts';
-import {makePolyhedralNetCatalogInput} from './polyhedral-net-catalog.ts';
-import {isPolyhedralNetProblem} from './polyhedral-net-validation.ts';
+import type {NetFaceFold, NetPlanarFace, NetPoint2, NetPoint3, NetScalar, NetSolidEdge, NetSolidFace, PolyhedralNetProblem} from '../problems.ts';
+import {buildPolyhedralNetProblem, type NetFaceBlueprint} from '../../generators/shape/polyhedral-net-helpers.ts';
+import {makePolyhedralNetCatalogInput} from '../../generators/shape/polyhedral-net-catalog.ts';
+import {isPolyhedralNetProblem} from './polyhedral-net.ts';
 
 const q = (numerator: number, denominator = 1): NetScalar => ({numerator, denominator});
 const p2 = (x: number, y: number): NetPoint2 => ({x: q(x), y: q(y)});

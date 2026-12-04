@@ -1,7 +1,7 @@
 import type {
     IntegerRectangularPrismVolumeProblem, RectangularPrismCellGroup, RectangularPrismVolumeProblem, UnitCubeCell
 } from '../../../types/problems.ts';
-import {isFractionalRectangularPrismVolumeProblem} from '../../../generators/measurement/fractional-rectangular-prism-helpers.ts';
+import {isFractionalRectangularPrismVolumeProblem} from '../../../types/problem-guards/fractional-rectangular-prism.ts';
 
 const sameCell = (left: Readonly<UnitCubeCell>, right: Readonly<UnitCubeCell>): boolean =>
     left.column === right.column && left.row === right.row && left.layer === right.layer;

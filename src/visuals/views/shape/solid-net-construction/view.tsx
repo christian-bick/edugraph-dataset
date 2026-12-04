@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isPolyhedralNetProblem} from '../../../../generators/shape/polyhedral-net-helpers.ts';
+import {isPolyhedralNetProblem} from '../../../../types/problem-guards/polyhedral-net.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {PolyhedralNetBody} from '../polyhedral-net-view.tsx';

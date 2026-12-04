@@ -10,7 +10,7 @@ import {spec as construction, SolidNetConstructionViewSchema} from '../../../vis
 import {spec as constructionStory, SolidNetConstructionStoryViewSchema} from '../../../visuals/views/shape/solid-net-construction-story/spec.ts';
 import {spec as area, NetSurfaceAreaViewSchema} from '../../../visuals/views/shape/net-surface-area/spec.ts';
 import {spec as areaStory, NetSurfaceAreaStoryViewSchema} from '../../../visuals/views/shape/net-surface-area-story/spec.ts';
-import {isPolyhedralNetProblem} from '../polyhedral-net-helpers.ts';
+import {isPolyhedralNetProblem} from '../../../types/problem-guards/polyhedral-net.ts';
 import {PolyhedralNetsGenerator} from './generator.ts';
 import {PolyhedralNetsGeneratorSchema, spec} from './spec.ts';
 

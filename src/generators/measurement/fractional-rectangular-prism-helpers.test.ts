@@ -1,8 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../lib/errors.ts';
 import type {AlgebraicScalar, ExactCoefficientArithmetic, FractionalRectangularPrismVolumeProblem, UnitCubeCell} from '../../types/problems.ts';
-import {buildFractionalRectangularPrismVolumeProblem as build, isFractionalRectangularPrismVolumeProblem as valid,
-    type FractionalPrismRelationProfile, type FractionalRectangularPrismBuildInput} from './fractional-rectangular-prism-helpers.ts';
+import {buildFractionalRectangularPrismVolumeProblem as build, type FractionalPrismRelationProfile, type FractionalRectangularPrismBuildInput} from './fractional-rectangular-prism-helpers.ts';
+import {isFractionalRectangularPrismVolumeProblem as valid} from '../../types/problem-guards/fractional-rectangular-prism.ts';
 
 const profiles: FractionalPrismRelationProfile[] = ['packing-count', 'packing-equivalence', 'triple-product',
     'associative-triple-product', 'edge-formula', 'base-area-formula'];

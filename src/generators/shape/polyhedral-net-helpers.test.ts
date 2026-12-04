@@ -1,7 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../lib/errors.ts';
 import type {NetFaceFold, NetPoint2, NetPoint3, PolyhedralNetProblem} from '../../types/problems.ts';
-import {buildPolyhedralNetProblem, isPolyhedralNetProblem, type PolyhedralNetBuildInput} from './polyhedral-net-helpers.ts';
+import {buildPolyhedralNetProblem, type PolyhedralNetBuildInput} from './polyhedral-net-helpers.ts';
+import {isPolyhedralNetProblem} from '../../types/problem-guards/polyhedral-net.ts';
 
 const q = (numerator: number, denominator = 1) => ({numerator, denominator});
 const p2 = (x: number, y: number): NetPoint2 => ({x: q(x), y: q(y)});

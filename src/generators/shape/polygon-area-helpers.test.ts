@@ -1,8 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import type {AlgebraicScalar, ExactCoefficientArithmetic, PolygonAreaDissectionProblem} from '../../types/problems.ts';
 import {affineScalar} from '../algebra/algebra-affine-helpers.ts';
-import {buildPolygonAreaDissectionProblem as build, isPolygonAreaDissectionProblem as valid,
-    type PolygonAreaBuildInput} from './polygon-area-helpers.ts';
+import {buildPolygonAreaDissectionProblem as build, type PolygonAreaBuildInput} from './polygon-area-helpers.ts';
+import {isPolygonAreaDissectionProblem as valid} from '../../types/problem-guards/polygon-area.ts';
 import {makePolygonAreaSamplerBlueprint, type PolygonAreaSamplerFamily} from './polygon-area-sampler-helpers.ts';
 
 const q = (n: number, d = 1): AlgebraicScalar => affineScalar(BigInt(n), BigInt(d));

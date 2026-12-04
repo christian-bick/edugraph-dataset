@@ -2,7 +2,7 @@ import {afterAll, describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {getRandomState, random, setSeed} from '../../../lib/random.ts';
 import type {AlgebraicScalar, PolyhedralNetProblem} from '../../../types/problems.ts';
-import {isPolyhedralNetProblem} from '../polyhedral-net-helpers.ts';
+import {isPolyhedralNetProblem} from '../../../types/problem-guards/polyhedral-net.ts';
 import {PolyhedralNetsGenerator} from './generator.ts';
 import type {PolyhedralNetsGeneratorConfig} from './spec.ts';
 

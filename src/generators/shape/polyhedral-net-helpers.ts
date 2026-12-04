@@ -3,9 +3,8 @@ import type {NetPlanarFace, PolyhedralNetProblem} from '../../types/problems.ts'
 import {affineCoefficientArithmetic, affineScalar} from '../algebra/algebra-affine-helpers.ts';
 import {buildNetFaceMeasure, buildPolyhedralNetGeometry, type NetFaceGeometry,
     type PolyhedralNetGeometryInput} from './polyhedral-net-geometry-helpers.ts';
-import {isPolyhedralNetProblem} from './polyhedral-net-validation.ts';
+import {isPolyhedralNetProblem} from '../../types/problem-guards/polyhedral-net.ts';
 
-export {isPolyhedralNetProblem} from './polyhedral-net-validation.ts';
 export type PolyhedralNetRelation = 'boundary-incidence' | 'surface-additivity';
 export type NetFaceBlueprint = NetFaceGeometry & Readonly<{baseEdgeIndex: number; adjacentEdgeIndex?: number}>;
 export type PolyhedralNetBuildInput = Omit<PolyhedralNetGeometryInput, 'planarFaces'> & Readonly<{

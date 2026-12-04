@@ -1,10 +1,9 @@
-import type {NetFaceMeasure, NetScalar, PolyhedralNetProblem} from '../../types/problems.ts';
-import {affineScalar} from '../algebra/algebra-affine-helpers.ts';
-import {isCanonicalSignedRational} from '../number/signed-rational-helpers.ts';
-import {buildNetFaceMeasure, isPolyhedralNetGeometry, type NetFaceGeometry} from './polyhedral-net-geometry-helpers.ts';
+import {isRecord as record, isSafeInteger as integer} from './values.ts';
+import type {NetScalar, NetFaceMeasure, PolyhedralNetProblem} from '../problems.ts';
+import {isCanonicalSignedRational} from './signed-rational.ts';
+import {type NetFaceGeometry, buildNetFaceMeasure, isPolyhedralNetGeometry} from './polyhedral-net-geometry.ts';
+import {affineScalar} from './algebra-affine.ts';
 
-const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
-const integer = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && !Object.is(value, -0);
 const same = (a: unknown, b: NetScalar): boolean => isCanonicalSignedRational(a) && a.numerator === b.numerator && a.denominator === b.denominator;
 function dense(value: unknown, count: number): value is unknown[] {
     if (!Array.isArray(value) || value.length !== count) return false;

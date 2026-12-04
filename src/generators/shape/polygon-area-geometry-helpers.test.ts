@@ -104,7 +104,8 @@ describe('exact Euclidean polygon facts and altitude projections', () => {
         expect(lengthMatches(p('a', 0, 0), p('b', 0, 100000000), q(100000000))).toBe(true);
         expect(lengthMatches(data.points[0]!, data.points[2]!, q(99999999))).toBe(false);
         expect(lengthMatches(p('a', 0, 0), p('b', 0, 0), q(0))).toBe(true);
-        expect(() => distance(data.points[0]!, data.points[2]!)).toThrow(GeneratorValidationError);
+        expect(() => distance(data.points[0]!, data.points[2]!)).toThrow(
+            new GeneratorValidationError('algebra-expression-equivalence', 'The reduced rational exceeds safe exact components.'));
         for (const value of [q(-1), {numerator: 2, denominator: 2}, null]) expect(lengthMatches(data.points[0]!, data.points[2]!, value as never)).toBe(false);
         expect(lengthMatches(null as never, data.points[2]!, q(1))).toBe(false);
         expect(lengthMatches({get x() {throw Error('accessor');}, y: q(0)} as never, data.points[2]!, q(1))).toBe(false);
