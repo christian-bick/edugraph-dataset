@@ -40,7 +40,7 @@ export function buildLabelDependencyReview(input: {
         ...activation.context.allAreasWithin, ...activation.context.anyAreasWithin ?? [],
         ...Object.values(facets).flatMap(selectedEntities),
         ...activation.conflicts.flatMap(conflict => conflict.labels),
-        ...[...activation.exclusions, ...activation.exemptions ?? []].flatMap(exclusion => exclusion.alternatives.flatMap(alternative =>
+        ...(activation.exemptions ?? []).flatMap(exemption => exemption.alternatives.flatMap(alternative =>
             alternative.inputs.flatMap(inputEntities)))
     ])].sort();
     const entities = iris.map(iri => {

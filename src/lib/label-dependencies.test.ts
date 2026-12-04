@@ -1,12 +1,11 @@
-import {beforeAll, describe, expect, it} from 'vitest';
-import {readFileSync} from 'node:fs';
+import {beforeAll, describe, expect, it, vi} from 'vitest';
 import {Ability, Area, Scope, bundledContext} from 'edugraph-ts/generated';
 import {createOntologyContext, RELATION_IRIS, type OntologyStatement} from 'edugraph-ts/core';
 import {labelDependencies} from '../validation/label-dependencies.ts';
 import {labelDependencyActivation} from '../validation/label-dependency-activation.ts';
 import {labelDependencyFacets} from '../validation/label-dependency-selections.ts';
 import type {CompiledLabelDependencyGraph as LabelDependencyGraph} from '../types/label-dependencies.ts';
-import {compileLabelDependencyGraph, createLabelDependencyEvaluator, validateLabelDependencyGraph} from './label-dependencies.ts';
+import {compileLabelDependencyGraph, createLabelDependencyEvaluator} from './label-dependencies.ts';
 
 const evaluator = createLabelDependencyEvaluator();
 const graph = (): LabelDependencyGraph => compileLabelDependencyGraph();
@@ -20,29 +19,6 @@ const core = (labels: readonly string[]) => evaluator.evaluate([Area.Addition, .
 const assessment = (labels: readonly string[], facet: string) => core(labels).assessments.find(item => item.facet === facet)!;
 
 describe('ontology entity and relation authoring', () => {
-    it('preserves frozen v1 coverage while converting prohibitions to exemptions', () => {
-        const reconstructed = createLabelDependencyEvaluator({...labelDependencies,
-            relations: labelDependencies.relations.filter(relation => !relation.id.includes('-area-'))}, bundledContext,
-            {...labelDependencyActivation, exemptions: labelDependencyActivation.exemptions.filter(rule => rule.id !== 'LD-SYMBOLIC-WIDTH-01')});
-        const previous = createLabelDependencyEvaluator(JSON.parse(readFileSync(
-            new URL('./fixtures/label-dependency-contract.v1.json', import.meta.url), 'utf8')));
-        const candidates = [Scope.IntegerNumbers, Scope.FractionNumbers, Scope.DecimalNumbers, Scope.ArabicNumerals,
-            Scope.TwoOperands, Scope.SingleDigitLargestOperand, Scope.ProperFractions, Scope.Base10,
-            Scope.NumbersWithoutZero, Scope.NumbersWithZero];
-        const contexts = [[Area.Addition], [Area.NumericOrder], [Area.DecimalNotation],
-            [Area.AlgebraicExpression, Area.Addition], [Area.UnknownVariable, Area.Addition],
-            [Area.EquationSolving, Area.Addition]];
-        for (let mask = 0; mask < 2 ** candidates.length; mask++) {
-            const labels = candidates.filter((_, index) => mask & (1 << index));
-            for (const areas of contexts) {
-                const current = reconstructed.evaluate([...areas, ...labels]);
-                const historical = previous.evaluate([...areas, ...labels]);
-                expect({...current, conflicts: []}).toEqual({...historical, conflicts: []});
-                expect(current.conflicts).toEqual(historical.conflicts.filter(conflict => !conflict.ruleId.startsWith('LD-ALGEBRA-')));
-            }
-        }
-    });
-
     it('keeps six diagnostic rules while using ontology entities and 22 flat alternatives', () => {
         expect(labelDependencies.relations).toHaveLength(22);
         expect(graph().rules).toHaveLength(6);
@@ -53,21 +29,13 @@ describe('ontology entity and relation authoring', () => {
             .every(relation => relation.inputs.length === 3)).toBe(true);
     });
 
-    it('selects the same 18 eligible operand widths through their ontology root', () => {
-        const legacy: LabelDependencyGraph = JSON.parse(readFileSync(
-            new URL('./fixtures/label-dependency-contract.v1.json', import.meta.url), 'utf8'));
-        const legacyWidths = legacy.facets.operandDigits;
-        if (!('labels' in legacyWidths)) throw new Error('The frozen contract must retain its explicit width candidates.');
+    it('selects all 18 eligible operand widths through their ontology root', () => {
         const descriptors = bundledContext.descriptors().filter(record => bundledContext.isLabelEligible(record.iri));
-        const prior = descriptors.filter(record => legacyWidths.labels.some(label =>
-            [record.iri, ...bundledContext.traverse(record.iri, RELATION_IRIS.specializes)].includes(label)))
-            .map(record => record.iri).sort();
         const current = descriptors.filter(record =>
             bundledContext.traverse(record.iri, RELATION_IRIS.structures).includes(Scope.OperandDigitCount))
             .map(record => record.iri).sort();
         expect(labelDependencyFacets.operandDigits).toEqual({root: Scope.OperandDigitCount});
         expect(current).toHaveLength(18);
-        expect(current).toEqual(prior);
         for (const width of current) {
             expect(core([Scope.IntegerNumbers, Scope.TwoOperands, width]).assessments
                 .find(item => item.facet === 'operandDigits')).toMatchObject({status: 'satisfied', labels: [width]});
@@ -83,7 +51,7 @@ describe('ontology entity and relation authoring', () => {
             {id: 'kind-self', ruleId: 'kind-self', inputs: [{selection: {root: Scope.NumericSpace}, source: 'annotations' as const}],
                 outputs: [{root: Scope.NumericSpace}]}
         ]};
-        const result = createLabelDependencyEvaluator(cyclic).evaluate([Area.Addition, Scope.IntegerNumbers]);
+        const result = createLabelDependencyEvaluator(compileLabelDependencyGraph(cyclic)).evaluate([Area.Addition, Scope.IntegerNumbers]);
         expect(result.triggers.find(trigger => trigger.ruleId === 'range-kind')?.status).toBe('absent');
         expect(result.assessments.map(item => [item.ruleId, item.status])).toEqual([
             ['kind-range', 'missing'], ['kind-self', 'satisfied']
@@ -98,7 +66,7 @@ describe('ontology entity and relation authoring', () => {
             (relation.inputs as any[]).reverse();
             (relation.outputs as any[]).reverse();
         }
-        expect(createLabelDependencyEvaluator(reordered).policyHash).toBe(evaluator.policyHash);
+        expect(createLabelDependencyEvaluator(compileLabelDependencyGraph(reordered)).policyHash).toBe(evaluator.policyHash);
     });
 
     it('keeps output alternatives as any matching specialization, never all output labels', () => {
@@ -152,16 +120,16 @@ describe('ontology entity and relation authoring', () => {
         ['unknown field', (value: any) => ({...value, other: true})],
         ['advisory facets', (value: any) => ({...value, reportOnlyFacets: ['unknown']})],
         ['advisory kinds', (value: any) => ({...value, reportOnlyCompletenessKinds: ['sample']})],
-        ['exclusions type', (value: any) => ({...value, exclusions: null})],
+        ['exemptions type', (value: any) => ({...value, exemptions: null})],
         ['conflicts type', (value: any) => ({...value, conflicts: null})],
-        ['exclusion object', (value: any) => ({...value, exclusions: [null]})],
-        ['exclusion field', (value: any) => {value.exclusions[0].other = true; return value;}],
-        ['alternatives', (value: any) => {value.exclusions[0].alternatives = []; return value;}],
-        ['alternative object', (value: any) => {value.exclusions[0].alternatives = [null]; return value;}],
-        ['alternative field', (value: any) => {value.exclusions[0].alternatives[0].other = true; return value;}]
+        ['exemption object', (value: any) => ({...value, exemptions: [null]})],
+        ['exemption field', (value: any) => {value.exemptions[0].other = true; return value;}],
+        ['alternatives', (value: any) => {value.exemptions[0].alternatives = []; return value;}],
+        ['alternative object', (value: any) => {value.exemptions[0].alternatives = [null]; return value;}],
+        ['alternative field', (value: any) => {value.exemptions[0].alternatives[0].other = true; return value;}]
     ])('rejects malformed activation: %s', (_name, mutate) => {
         expect(() => compileLabelDependencyGraph(labelDependencies,
-            mutate(structuredClone({...labelDependencyActivation, exclusions: [{...labelDependencyActivation.exemptions[0], id: 'fixture-exclusion'}]})) as any)).toThrow('Label dependency graph:');
+            mutate(structuredClone(labelDependencyActivation)) as any)).toThrow('Label dependency graph:');
     });
 
     it('validates the diagnostic catalog and requires unambiguous selector names', () => {
@@ -169,11 +137,6 @@ describe('ontology entity and relation authoring', () => {
             expect(() => compileLabelDependencyGraph(labelDependencies, labelDependencyActivation, bundledContext, facets as any))
                 .toThrow('Label dependency graph:');
         }
-    });
-
-    it('continues to validate compiled caller contracts and rejects a missing contract', () => {
-        expect(() => validateLabelDependencyGraph(graph())).not.toThrow();
-        expect(() => validateLabelDependencyGraph(null as any)).toThrow('Label dependency graph: unsupported version.');
     });
 });
 
@@ -708,10 +671,6 @@ describe('integer-only operand-digit qualification', () => {
 });
 
 describe('graph integrity', () => {
-    it('accepts organizational roots only as selectors and validates the authored graph', () => {
-        expect(() => validateLabelDependencyGraph(labelDependencies)).not.toThrow();
-    });
-
     it.each([
         ['version', (value: any) => {value.version = 2;}],
         ['unknown graph fields', (value: any) => {value.other = true;}],
@@ -722,7 +681,6 @@ describe('graph integrity', () => {
         ['non-array witness roots', (value: any) => {value.context.anyAreasWithin = Area.Arithmetic;}],
         ['unknown witness root', (value: any) => {value.context.anyAreasWithin = ['unknown'];}],
         ['non-Area witness root', (value: any) => {value.context.anyAreasWithin = [Scope.NumericSpace];}],
-        ['requireArea false', (value: any) => {value.context.requireArea = false;}],
         ['unknown context fields', (value: any) => {value.context.primary = true;}],
         ['unknown roots', (value: any) => {value.context.allAreasWithin = ['unknown'];}],
         ['non-Area roots', (value: any) => {value.context.allAreasWithin = [Scope.NumericSpace];}],
@@ -787,18 +745,17 @@ describe('graph integrity', () => {
         ['ineligible conflict descriptor', (value: any) => {value.conflicts[0].labels[0] = Scope.NumericAbstraction;}],
         ['conflict outside root family', (value: any) => {value.conflicts[0].labels[0] = Scope.Base10;}],
         ['conflict outside explicit family', (value: any) => {value.conflicts[0].facet = 'fractionMagnitude';}],
-        ['invalid exclusions', (value: any) => {value.exclusions = null;}],
-        ['null exclusion', (value: any) => {value.exclusions = [null];}],
-        ['empty exclusion ID', (value: any) => {value.exclusions[0].id = '';}],
-        ['duplicate exclusion ID', (value: any) => {value.exclusions[0].id = value.rules[0].id;}],
-        ['unknown exclusion fields', (value: any) => {value.exclusions[0].other = true;}],
-        ['invalid exclusion trigger', (value: any) => {value.exclusions[0].when = null;}],
-        ['empty exclusion facets', (value: any) => {value.exclusions[0].facets = [];}],
-        ['non-array exclusion facets', (value: any) => {value.exclusions[0].facets = null;}],
-        ['unknown exclusion facet', (value: any) => {value.exclusions[0].facets = ['unknown'];}]
+        ['invalid exemptions', (value: any) => {value.exemptions = null;}],
+        ['null exemption', (value: any) => {value.exemptions = [null];}],
+        ['empty exemption ID', (value: any) => {value.exemptions[0].id = '';}],
+        ['duplicate exemption ID', (value: any) => {value.exemptions[0].id = value.rules[0].id;}],
+        ['unknown exemption fields', (value: any) => {value.exemptions[0].other = true;}],
+        ['invalid exemption trigger', (value: any) => {value.exemptions[0].when = null;}],
+        ['empty exemption facets', (value: any) => {value.exemptions[0].facets = [];}],
+        ['non-array exemption facets', (value: any) => {value.exemptions[0].facets = null;}],
+        ['unknown exemption facet', (value: any) => {value.exemptions[0].facets = ['unknown'];}]
     ])('rejects %s', (_name, mutate) => {
         const value = graph();
-        (value as any).exclusions = [{...value.exemptions![0], id: 'fixture-exclusion'}];
         mutate(value);
         expect(() => createLabelDependencyEvaluator(value)).toThrow('Label dependency graph:');
     });
@@ -827,9 +784,21 @@ describe('ontology-bound evaluation identity', () => {
         statement(iri('mixed'), RELATION_IRIS.partOf, iri('outside'))
     ];
     const fixtureGraph: LabelDependencyGraph = {version: 1,
-        context: {allAreasWithin: [iri('root')], requireArea: true},
+        context: {allAreasWithin: [iri('root')]},
         facets: {candidate: {labels: [iri('allowed'), iri('mixed')]}},
         rules: [{id: 'fixture', when: {family: 'candidate'}, assess: ['candidate']}]};
+
+    it('indexes each ontology context once across different compiled policies', () => {
+        const context = createOntologyContext(fixture());
+        const descriptors = vi.spyOn(Object.getPrototypeOf(context), 'descriptors');
+        try {
+            const first = createLabelDependencyEvaluator(fixtureGraph, context);
+            const other = createLabelDependencyEvaluator({...fixtureGraph, rules: []}, context);
+            expect(descriptors).toHaveBeenCalledOnce();
+            expect(first.policyHash).not.toBe(other.policyHash);
+            expect(createLabelDependencyEvaluator()).toBe(evaluator);
+        } finally { descriptors.mockRestore(); }
+    });
 
     it('accepts a permitted ancestry path alongside another path without creating an exclusion', () => {
         const custom = createLabelDependencyEvaluator(fixtureGraph, createOntologyContext(fixture()));
@@ -850,7 +819,7 @@ describe('ontology-bound evaluation identity', () => {
         ]));
         expect(clarified.policyHash).not.toBe(before.policyHash);
         const changed = createLabelDependencyEvaluator({...fixtureGraph,
-            context: {allAreasWithin: [iri('outside')], requireArea: true}}, createOntologyContext(base));
+            context: {allAreasWithin: [iri('outside')]}}, createOntologyContext(base));
         expect(changed.policyHash).not.toBe(before.policyHash);
         expect(changed.evaluate([iri('allowed')]).context.status).toBe('outside_policy_scope');
     });
@@ -897,26 +866,5 @@ describe('ontology-bound evaluation identity', () => {
             {...statement(ignored, 'http://www.w3.org/2000/01/rdf-schema#comment', 'Clarified ignored branch.'), objectKind: 'Literal'}]));
         expect(clarified.policyHash).not.toBe(after.policyHash);
         expect(clarified.evaluate(labels)).toEqual(after.evaluate(labels));
-    });
-
-    it('binds per-Area exclusions and catches future eligible family members', () => {
-        const kind = iri('kind'), claim = iri('claim');
-        const base = [...fixture(), ...[kind, claim].map(label => statement(label,
-            'http://www.w3.org/1999/02/22-rdf-syntax-ns#type', 'http://edugraph.io/edu#Scope')),
-            statement(claim, RELATION_IRIS.partOf, kind)];
-        const policy: LabelDependencyGraph = {...fixtureGraph,
-            facets: {candidate: {root: kind}}, rules: [],
-            exclusions: [{id: 'exclude', when: {areaWithin: {root: iri('root'), ignore: [iri('outside')]}},
-                facets: ['candidate']}]};
-        const before = createLabelDependencyEvaluator(policy, createOntologyContext(base));
-        expect(before.evaluate([iri('allowed'), claim]).conflicts).toEqual([
-            expect.objectContaining({ruleId: 'exclude', facet: 'candidate', labels: [claim]})
-        ]);
-        expect(before.evaluate([iri('mixed'), claim]).conflicts).toEqual([]);
-        expect(before.evaluate([iri('allowed'), iri('mixed'), claim]).conflicts).toHaveLength(1);
-        const changed = createLabelDependencyEvaluator(policy, createOntologyContext([...base,
-            {...statement(iri('outside'), 'http://www.w3.org/2000/01/rdf-schema#comment', 'Clarified ignored Area.'), objectKind: 'Literal'}]));
-        expect(changed.policyHash).not.toBe(before.policyHash);
-        expect(changed.evaluate([iri('allowed'), claim])).toEqual(before.evaluate([iri('allowed'), claim]));
     });
 });

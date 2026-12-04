@@ -166,9 +166,6 @@
   <p class="small">Missing-coverage obligations skip contexts outside the activation scope. Canonical annotation checks and declared incompatible pairs apply in every domain. Graph inputs inspect supplied annotations once. A required entity does not become an annotation, and cycles do not trigger automatic completion.</p>
   <h3>Declared incompatible pairs</h3>
   <div class="conflicts" id="conflict-list"></div>
-  <h3>No domain prohibitions remain</h3>
-  <div class="table-scroll"><table><thead><tr><th>Current condition · alternatives joined by OR</th><th>Excluded selectors</th><th>Rule</th></tr></thead><tbody id="exclusion-rows"></tbody></table></div>
-  <p>There are no active exclusion rules. Algebra may supply reviewed range, sign and zero annotations. An absent optional family is unassessed; absence does not assert that a mathematical property is false.</p>
   <h3>Completeness exemptions</h3>
   <div class="table-scroll"><table><thead><tr><th>Current condition · alternatives joined by OR</th><th>Exempt selectors</th><th>Rule</th></tr></thead><tbody id="exemption-rows"></tbody></table></div>
   <p>An exemption waives missing coverage only. Both algebra rules retain their exact Area conditions, and the symbolic operand-width exemption remains. Variable context alone waives range coverage, leaving sign and zero obligations available when the outer gate applies. Supplied claims must still be correct; other obligations and explicit conflicts remain in force.</p>
@@ -806,8 +803,7 @@
       "anyAreasWithin": [
         "http://edugraph.io/edu/Arithmetic",
         "http://edugraph.io/edu/IntuitiveMathematics"
-      ],
-      "requireArea": true
+      ]
     },
     "conflicts": [
       {
@@ -835,7 +831,6 @@
         "facet": "referenceFrames"
       }
     ],
-    "exclusions": [],
     "exemptions": [
       {
         "id": "LD-ALGEBRA-POLARITY-01",
@@ -1607,7 +1602,7 @@
     ]
   },
   "lensPolicyHash": "ed0bf899a331793d5fc2fa1e5e6c5bb53b1c181fa15bec585c1dbfcd2330db5c",
-  "sourceHash": "6e1504fcb2efc2cca9a9da10c1f29318c3b09e594c4b304b12fd3ea437eec8c4"
+  "sourceHash": "c25c74907be25db87e7bacc0ccdc767ddcf853cd6d5768a06ee61cd8b32513b0"
 }
 </script>
 <!-- label-dependency-review:end -->
@@ -1810,17 +1805,6 @@
     addText(card, 'b', conflict.id);
     addText(card, 'span', conflict.labels.map(name).join(' ↔ '));
     document.getElementById('conflict-list').append(card);
-  }
-  document.getElementById('exclusion-rows').closest('.table-scroll').hidden = activation.exclusions.length === 0;
-  for (const exclusion of activation.exclusions) {
-    const row = document.createElement('tr');
-    const conditions = document.createElement('td');
-    addList(conditions, exclusion.alternatives.map(alternative => alternative.inputs.map(inputDescription).join(' AND ')));
-    const outputs = document.createElement('td');
-    addList(outputs, exclusion.facets.map(facet => selectorText(facets[facet])));
-    row.append(conditions, outputs);
-    addText(row, 'td', exclusion.id);
-    document.getElementById('exclusion-rows').append(row);
   }
   for (const exemption of activation.exemptions ?? []) {
     const row = document.createElement('tr');

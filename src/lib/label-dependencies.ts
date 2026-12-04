@@ -119,56 +119,40 @@ export function compileLabelDependencyGraph(
         } else rules.set(relation.ruleId, {id: relation.ruleId, alternatives: [when], assess});
     }
     if (!object(activation) || activation.version !== 1) fail('unsupported activation version.');
-    knownKeys(activation, ['version', 'context', 'conflicts', 'exclusions', 'exemptions', 'reportOnlyFacets', 'reportOnlyCompletenessKinds'], 'activation');
+    knownKeys(activation, ['version', 'context', 'conflicts', 'exemptions', 'reportOnlyFacets', 'reportOnlyCompletenessKinds'], 'activation');
     if (!Array.isArray(activation.reportOnlyFacets)
         || activation.reportOnlyFacets.some(name => !Object.hasOwn(facets, name))) fail('activation names unknown report-only facet.');
     if (!Array.isArray(activation.reportOnlyCompletenessKinds)
         || activation.reportOnlyCompletenessKinds.some(kind => kind !== 'selection')) fail('activation names unknown report-only completeness kind.');
-    if (!Array.isArray(activation.exclusions)) fail('activation exclusions must be an array.');
     if (!Array.isArray(activation.conflicts)) fail('activation conflicts must be an array.');
-    const compileExceptions = (kind: 'exclusions' | 'exemptions') => {
-        const exceptions = activation[kind];
-        if (exceptions !== undefined && !Array.isArray(exceptions)) fail(`activation ${kind} must be an array.`);
-        return (exceptions ?? []).map((exception: NonNullable<LabelDependencyActivation['exemptions']>[number]) => {
-            if (!object(exception)) fail(`activation ${kind} entry must be an object.`);
-            knownKeys(exception, ['id', 'alternatives', 'facets'], `activation ${kind} entry`);
-            if (!Array.isArray(exception.alternatives) || !exception.alternatives.length) fail(`${kind} entry needs nonempty alternatives.`);
-            return {id: exception.id, facets: exception.facets, when: anyAlternatives(exception.alternatives.map(alternative => {
-                if (!object(alternative)) fail(`${kind} alternative must be an object.`);
-                knownKeys(alternative, ['inputs'], `${kind} alternative`);
-                return allInputs(alternative.inputs, false);
-            }))};
-        });
-    };
+    if (activation.exemptions !== undefined && !Array.isArray(activation.exemptions)) fail('activation exemptions must be an array.');
+    const exemptions = (activation.exemptions ?? []).map((exemption: NonNullable<LabelDependencyActivation['exemptions']>[number]) => {
+        if (!object(exemption)) fail('activation exemption must be an object.');
+        knownKeys(exemption, ['id', 'alternatives', 'facets'], 'activation exemption');
+        if (!Array.isArray(exemption.alternatives) || !exemption.alternatives.length) fail('exemption needs nonempty alternatives.');
+        return {id: exemption.id, facets: exemption.facets, when: anyAlternatives(exemption.alternatives.map(alternative => {
+            if (!object(alternative)) fail('exemption alternative must be an object.');
+            knownKeys(alternative, ['inputs'], 'exemption alternative');
+            return allInputs(alternative.inputs, false);
+        }))};
+    });
     const compiled: CompiledLabelDependencyGraph = {
         version: 1, context: activation.context, facets,
         rules: [...rules.values()].map(({id, alternatives, assess}) => ({id, when: anyAlternatives(alternatives), assess})),
         conflicts: activation.conflicts,
-        exclusions: compileExceptions('exclusions'),
-        exemptions: compileExceptions('exemptions')
+        exemptions
     };
-    validateCompiledLabelDependencyGraph(compiled, context);
     return structuredClone(compiled);
-}
-
-/** Reject malformed authored contracts before any sample is assessed. Cyclic entity dependencies are valid. */
-export function validateLabelDependencyGraph(
-    graph: LabelDependencyGraph | CompiledLabelDependencyGraph,
-    context: OntologyContext = bundledContext,
-    activation: LabelDependencyActivation = labelDependencyActivation
-): void {
-    if (object(graph) && graph.version === 2) compileLabelDependencyGraph(graph, activation, context);
-    else validateCompiledLabelDependencyGraph(graph as CompiledLabelDependencyGraph, context);
 }
 
 function validateCompiledLabelDependencyGraph(graph: CompiledLabelDependencyGraph, context: OntologyContext): void {
     if (!object(graph) || graph.version !== 1) fail('unsupported version.');
-    knownKeys(graph, ['version', 'context', 'facets', 'rules', 'conflicts', 'exclusions', 'exemptions'], 'graph');
-    if (!object(graph.context) || graph.context.requireArea !== true
+    knownKeys(graph, ['version', 'context', 'facets', 'rules', 'conflicts', 'exemptions'], 'graph');
+    if (!object(graph.context)
         || !Array.isArray(graph.context.allAreasWithin) || !graph.context.allAreasWithin.length) {
-        fail('context requires nonempty Area roots and requireArea: true.');
+        fail('context requires nonempty Area roots.');
     }
-    knownKeys(graph.context, ['allAreasWithin', 'anyAreasWithin', 'requireArea'], 'context');
+    knownKeys(graph.context, ['allAreasWithin', 'anyAreasWithin'], 'context');
     if (graph.context.anyAreasWithin !== undefined
         && (!Array.isArray(graph.context.anyAreasWithin) || !graph.context.anyAreasWithin.length)) {
         fail('context anyAreasWithin requires nonempty Area roots.');
@@ -277,32 +261,22 @@ function validateCompiledLabelDependencyGraph(graph: CompiledLabelDependencyGrap
             }
         }
     }
-    for (const kind of ['exclusions', 'exemptions'] as const) {
-        const exceptions = graph[kind];
-        if (exceptions !== undefined && !Array.isArray(exceptions)) fail(`${kind} must be an array.`);
-        for (const exception of exceptions ?? []) {
-            if (!object(exception) || !nonempty(exception.id)) fail(`${kind} need nonempty IDs.`);
-            knownKeys(exception, ['id', 'when', 'facets'], `${kind} '${exception.id}'`);
-            if (ids.has(exception.id)) fail(`duplicate rule '${exception.id}'.`);
-            ids.add(exception.id);
-            validateTrigger(exception.when);
-            if (!Array.isArray(exception.facets) || !exception.facets.length) fail(`${kind} '${exception.id}' needs facets.`);
-            for (const facet of exception.facets) {
-                if (!Object.hasOwn(graph.facets, facet)) fail(`${kind} '${exception.id}' names an unknown facet.`);
-            }
+    const exemptions = graph.exemptions;
+    if (exemptions !== undefined && !Array.isArray(exemptions)) fail('exemptions must be an array.');
+    for (const exemption of exemptions ?? []) {
+        if (!object(exemption) || !nonempty(exemption.id)) fail('exemptions need nonempty IDs.');
+        knownKeys(exemption, ['id', 'when', 'facets'], `exemption '${exemption.id}'`);
+        if (ids.has(exemption.id)) fail(`duplicate rule '${exemption.id}'.`);
+        ids.add(exemption.id);
+        validateTrigger(exemption.when);
+        if (!Array.isArray(exemption.facets) || !exemption.facets.length) fail(`exemption '${exemption.id}' needs facets.`);
+        for (const facet of exemption.facets) {
+            if (!Object.hasOwn(graph.facets, facet)) fail(`exemption '${exemption.id}' names an unknown facet.`);
         }
     }
 }
 
-/** One indexed, ontology-bound evaluator. It neither executes generators nor alters labels. */
-export function createLabelDependencyEvaluator(
-    authoredGraph: LabelDependencyGraph | CompiledLabelDependencyGraph = labelDependencies,
-    context: OntologyContext = bundledContext,
-    activation: LabelDependencyActivation = labelDependencyActivation
-) {
-    const graph = authoredGraph.version === 2 ? compileLabelDependencyGraph(authoredGraph, activation, context)
-        : structuredClone(authoredGraph);
-    validateCompiledLabelDependencyGraph(graph, context);
+function indexOntology(context: OntologyContext) {
     const descriptors = context.descriptors();
     const ancestry = new Map(descriptors.map(record => [record.iri,
         new Set([record.iri, ...context.traverse(record.iri, RELATION_IRIS.structures)])]));
@@ -310,6 +284,29 @@ export function createLabelDependencyEvaluator(
         new Set([record.iri, ...context.traverse(record.iri, RELATION_IRIS.specializes)])]));
     const eligible = new Set(descriptors.filter(record => context.isLabelEligible(record.iri)).map(record => record.iri));
     const areaLabels = new Set(descriptors.filter(record => record.dimensions.includes(AREA_DIMENSION)).map(record => record.iri));
+    return {descriptors, ancestry, capabilityAncestors, eligible, areaLabels};
+}
+
+const ontologyIndexes = new WeakMap<OntologyContext, ReturnType<typeof indexOntology>>();
+let defaultEvaluator: ReturnType<typeof buildEvaluator> | undefined;
+
+/** Build a policy evaluator from a compiled graph, or reuse the bundled policy. */
+export function createLabelDependencyEvaluator(graph?: CompiledLabelDependencyGraph, context = bundledContext) {
+    if (graph === undefined && context === bundledContext) {
+        return defaultEvaluator ??= buildEvaluator(compileLabelDependencyGraph(), context);
+    }
+    return buildEvaluator(graph ?? compileLabelDependencyGraph(labelDependencies, labelDependencyActivation, context), context);
+}
+
+function buildEvaluator(compiled: CompiledLabelDependencyGraph, context: OntologyContext) {
+    validateCompiledLabelDependencyGraph(compiled, context);
+    const graph = structuredClone(compiled);
+    let index = ontologyIndexes.get(context);
+    if (!index) {
+        index = indexOntology(context);
+        ontologyIndexes.set(context, index);
+    }
+    const {descriptors, ancestry, capabilityAncestors, eligible, areaLabels} = index;
     const facetContains = (facet: DependencyFacet, label: string): boolean => eligible.has(label)
         && ('root' in facet ? ancestry.get(label)!.has(facet.root)
             : facet.labels.some(candidate => capabilityAncestors.get(label)!.has(candidate)));
@@ -319,7 +316,6 @@ export function createLabelDependencyEvaluator(
     const rules = [...graph.rules].sort((left, right) => compare(left.id, right.id));
     const conflictRules = [...graph.conflicts ?? []].map(rule => ({...rule, labels: ordered(rule.labels)}))
         .sort((left, right) => compare(left.id, right.id));
-    const exclusionRules = [...graph.exclusions ?? []].sort((left, right) => compare(left.id, right.id));
     const exemptionRules = [...graph.exemptions ?? []].sort((left, right) => compare(left.id, right.id));
     const normalizeTrigger = (trigger: DependencyTrigger): unknown => {
         if ('any' in trigger || 'all' in trigger) {
@@ -346,13 +342,13 @@ export function createLabelDependencyEvaluator(
     const relevant = new Set([...areaLabels, ...graph.context.allAreasWithin, ...graph.context.anyAreasWithin ?? [],
         ...[...families.values()].flatMap(labels => [...labels]),
         ...Object.values(graph.facets).flatMap(facet => 'root' in facet ? [facet.root] : [...facet.labels]),
-        ...[...rules, ...exclusionRules, ...exemptionRules].flatMap(rule => triggerRoots(rule.when))]);
+        ...[...rules, ...exemptionRules].flatMap(rule => triggerRoots(rule.when))]);
     const policyHash = digestIdentity({
         evaluatorVersion: EVALUATOR_VERSION,
         graph: {
             version: graph.version,
             context: {allAreasWithin: ordered(graph.context.allAreasWithin),
-                ...(graph.context.anyAreasWithin ? {anyAreasWithin: ordered(graph.context.anyAreasWithin)} : {}), requireArea: true},
+                ...(graph.context.anyAreasWithin ? {anyAreasWithin: ordered(graph.context.anyAreasWithin)} : {})},
             facets: Object.keys(graph.facets).sort().map(name => {
                 const facet = graph.facets[name];
                 return {name, selector: 'root' in facet ? {root: facet.root} : {labels: ordered(facet.labels)},
@@ -360,7 +356,6 @@ export function createLabelDependencyEvaluator(
             }),
             rules: rules.map(rule => ({id: rule.id, when: normalizeTrigger(rule.when), assess: ordered(rule.assess)})),
             conflicts: conflictRules.map(rule => ({id: rule.id, facet: rule.facet, labels: ordered(rule.labels)})),
-            exclusions: exclusionRules.map(rule => ({id: rule.id, when: normalizeTrigger(rule.when), facets: ordered(rule.facets)})),
             exemptions: exemptionRules.map(rule => ({id: rule.id, when: normalizeTrigger(rule.when), facets: ordered(rule.facets)}))
         },
         ontology: ordered([...relevant]).map(label => ({
@@ -419,21 +414,15 @@ export function createLabelDependencyEvaluator(
             };
         };
 
-        const activeExclusions = exclusionRules.filter(rule => triggerResult(rule.when).status === 'present');
         const activeExemptions = exemptionRules.filter(rule => triggerResult(rule.when).status === 'present');
-        const exemptFacets = new Set([...activeExclusions, ...activeExemptions].flatMap(rule => rule.facets));
-        const exclusionConflicts = activeExclusions.flatMap(rule => ordered(rule.facets).flatMap(facet => {
-            const current = selected.get(facet)!;
-            return current.length ? [{ruleId: rule.id, facet, labels: current,
-                reason: 'This annotation family is excluded in the resolved Area context.'}] : [];
-        }));
+        const exemptFacets = new Set(activeExemptions.flatMap(rule => rule.facets));
         const conflicts = conflictRules.flatMap(rule => {
             const choices = rule.labels.filter(candidate => selected.get(rule.facet)!.some(label => capabilityAncestors.get(label)!.has(candidate)));
             return choices.length < 2 ? [] : [{ruleId: rule.id, facet: rule.facet,
                 labels: selected.get(rule.facet)!.filter(label => choices.some(candidate => capabilityAncestors.get(label)!.has(candidate))),
                 reason: 'Mutually exclusive annotation claims are present together.'}];
         });
-        if (status === 'outside_policy_scope') return {context: resultContext, errors: [], triggers: [], assessments: [], conflicts: [...conflicts, ...exclusionConflicts]};
+        if (status === 'outside_policy_scope') return {context: resultContext, errors: [], triggers: [], assessments: [], conflicts};
 
         const assessAnnotation = (ruleId: string, facet: string): DependencyAssessment => {
             const current = selected.get(facet)!;
@@ -449,7 +438,7 @@ export function createLabelDependencyEvaluator(
         const assessments = triggers.flatMap((trigger, index) => trigger.status === 'present'
             ? ordered(rules[index].assess).filter(facet => !exemptFacets.has(facet))
                 .map(facet => assessAnnotation(trigger.ruleId, facet)) : []);
-        return {context: resultContext, errors: ordered(errors), triggers, assessments, conflicts: [...conflicts, ...exclusionConflicts]};
+        return {context: resultContext, errors: ordered(errors), triggers, assessments, conflicts};
     };
     return {policyHash, evaluate};
 }

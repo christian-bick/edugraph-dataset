@@ -12,11 +12,9 @@ export const labelDependencyActivation = {
     version: 1,
     context: {
         allAreasWithin: [Area.Arithmetic, Area.IntuitiveMathematics, Area.FormalMathematics],
-        anyAreasWithin: [Area.Arithmetic, Area.IntuitiveMathematics],
-        requireArea: true
+        anyAreasWithin: [Area.Arithmetic, Area.IntuitiveMathematics]
     },
     conflicts: labelLenses.conflicts.map(({lensId, ...rule}) => ({...rule, facet: lensId})),
-    exclusions: [],
     exemptions: [
         {id: 'LD-ALGEBRA-POLARITY-01', alternatives: algebraAlternatives, facets: ['sign', 'zero']},
         {id: 'LD-ALGEBRA-RANGE-01', alternatives: [...algebraAlternatives,
