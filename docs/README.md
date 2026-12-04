@@ -34,6 +34,7 @@ Load the guides for the area you are changing or debugging. Use [/review-harness
 
 | Task | Read |
 | --- | --- |
+| Place shared code or review an import between the harness, content modules, CLI commands or browser | [Module dependencies](harness/module-dependencies.md) and [/review-harness](../.agents/skills/review-harness/SKILL.md) |
 | Trace shared types, schema resolution or annotation assembly | [Problems, payloads and capabilities](harness/concepts.md) |
 | Debug a target, a match or outstanding target TODOs | [Targets and matching](harness/targets-matching.md). For changes to matching, also read [capability resolution](harness/concepts.md) and [dataset identity](harness/dataset-identity.md). |
 | Change generation, sample keys, seeds, splits, manifests, the union or stores | [Dataset identity](harness/dataset-identity.md) and [generation and storage](harness/generation.md) |
