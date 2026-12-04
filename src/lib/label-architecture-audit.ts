@@ -17,7 +17,7 @@ import type {
 import {
     buildCompatibleModulePairIndex,
     buildDependencyMatchingIndex,
-    generatorCapabilityInputHash,
+    createCapabilityHashCache,
     generatorCapabilityNodeId,
     matchTargets,
     matchingPolicyInputHash,
@@ -26,9 +26,7 @@ import {
     modulePairKey,
     modulePairNodeId,
     restorePersistedMatchTuple,
-    targetCapabilityInputHash,
     targetCapabilityNodeId,
-    viewCapabilityInputHash,
     viewCapabilityNodeId,
     type CompatibleModulePairIndex,
     type MatchTuple
@@ -262,21 +260,22 @@ export function reuseAuditTuplesFromGraph(options: {
         || !sameStrings(expectedPairIds, graphCapabilityIds(graph, 'module-pair'))) {
         return {tuples: null, reason: 'current target/module capability topology differs'};
     }
+    const hashes = createCapabilityHashCache();
     for (const target of targets) {
         if (graph.nodes[targetCapabilityNodeId(specName, target.id)]?.input_hash
-            !== targetCapabilityInputHash(target)) {
+            !== hashes.target(target)) {
             return {tuples: null, reason: `target capability changed: ${target.id}`};
         }
     }
     for (const generator of generators) {
         if (graph.nodes[generatorCapabilityNodeId(generator.generatorId)]?.input_hash
-            !== generatorCapabilityInputHash(generator)) {
+            !== hashes.generator(generator)) {
             return {tuples: null, reason: `generator capability changed: ${generator.generatorId}`};
         }
     }
     for (const view of views) {
         if (graph.nodes[viewCapabilityNodeId(view.viewId)]?.input_hash
-            !== viewCapabilityInputHash(view)) {
+            !== hashes.view(view)) {
             return {tuples: null, reason: `view capability changed: ${view.viewId}`};
         }
     }
@@ -322,7 +321,7 @@ export function reuseAuditTuplesFromGraph(options: {
             }
             try {
                 const tuple = restorePersistedMatchTuple(target, generatorsById.get(generatorId)!,
-                    viewsById.get(viewId)!, graph.matching_index.generation_plans_by_target[targetId]?.[pairKey]);
+                    viewsById.get(viewId)!, graph.matching_index.generation_plans_by_target[targetId]?.[pairKey], hashes);
                 if (node.input_hash !== generationPlanDependencyHash(tuple.plan)) {
                     return {tuples: null, reason: `persisted match node has a stale generation plan: ${targetId}#${pairKey}`};
                 }

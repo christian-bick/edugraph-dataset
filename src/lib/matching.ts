@@ -80,6 +80,7 @@ function matchTargetCapabilities(
     target: CompetencyTarget,
     generatorInfo: GeneratorMatchInfo,
     viewInfo: ViewMatchInfo,
+    hashes = uncachedCapabilityHashes,
     counters?: WorkCounters
 ): PlannedMatchVerdict {
     for (const compLabel of target.labels) {
@@ -109,7 +110,7 @@ function matchTargetCapabilities(
         schema: viewInfo.schema ?? {},
         generalLabels: viewLabels,
         spec: {viewId: viewInfo.viewId, generalLabels: viewLabels, compatibility: viewRules}
-    }, matchPlanInputHash(target, generatorInfo, viewInfo));
+    }, matchPlanInputHash(target, generatorInfo, viewInfo, hashes));
     for (const [name, value] of Object.entries(result.work)) counters?.add(`match.compatibility.${name}`, value);
     if (result.supported) return {matched: true, plan: result.plan};
     for (const rule of viewRules ?? []) {
@@ -373,6 +374,8 @@ const candidatePairsForTarget = (
 export interface MatchOptions {
     pairIndex?: CompatibleModulePairIndex;
     counters?: WorkCounters;
+    /** Reuse hashes when several matching steps share the same catalog snapshot. */
+    hashes?: typeof uncachedCapabilityHashes;
 }
 
 /** Produces the full deterministic list of matched target/module tuples. */
@@ -383,6 +386,7 @@ export function matchTargets(
     options: MatchOptions = {}
 ): MatchResult {
     const tuples: MatchTuple[] = [];
+    const hashes = options.hashes ?? createCapabilityHashCache(options.counters);
     const index = options.pairIndex
         ?? buildCompatibleModulePairIndex(generatorCatalog, viewCatalog, options.counters);
     for (const target of targets) {
@@ -393,7 +397,7 @@ export function matchTargets(
             options.counters
         )) {
             options.counters?.add('match.capability_checks');
-            const result = matchTargetCapabilities(target, generator, view, options.counters);
+            const result = matchTargetCapabilities(target, generator, view, hashes, options.counters);
             if (result.matched) {
                 tuples.push({target, generatorId: generator.generatorId, viewId: view.viewId, plan: result.plan});
             }
@@ -411,13 +415,14 @@ export function diagnoseTargetMatches(
 ): MatchDiagnosticResult {
     const tuples: MatchTuple[] = [];
     const rejections: MatchRejection[] = [];
+    const hashes = options.hashes ?? createCapabilityHashCache(options.counters);
     const {orderedPairs} = options.pairIndex
         ?? buildCompatibleModulePairIndex(generatorCatalog, viewCatalog, options.counters);
     for (const target of targets) {
         options.counters?.add('match.diagnostic_targets');
         for (const {generator, view} of orderedPairs) {
             options.counters?.add('match.diagnostic_pair_checks');
-            const verdict = matchTargetCapabilities(target, generator, view, options.counters);
+            const verdict = matchTargetCapabilities(target, generator, view, hashes, options.counters);
             if (verdict.matched) {
                 tuples.push({target, generatorId: generator.generatorId, viewId: view.viewId, plan: verdict.plan});
             } else {
@@ -440,10 +445,11 @@ export function findTargetsWithoutMatch(
     viewCatalog: ViewMatchInfo[],
     options: MatchOptions = {}
 ): CompetencyTarget[] {
+    const hashes = options.hashes ?? createCapabilityHashCache(options.counters);
     const index = options.pairIndex
         ?? buildCompatibleModulePairIndex(generatorCatalog, viewCatalog, options.counters);
     return targets.filter(target => !candidatePairsForTarget(target.labels, index, options.counters)
-        .some(({generator, view}) => matchTargetCapabilities(target, generator, view, options.counters).matched));
+        .some(({generator, view}) => matchTargetCapabilities(target, generator, view, hashes, options.counters).matched));
 }
 
 const matchingClosure = (labels: readonly string[]): Array<{label: string; ancestors: string[]}> =>
@@ -571,6 +577,7 @@ export function viewCapabilityInputHash(view: ViewMatchInfo): string {
 }
 
 export const MATCHING_POLICY_EPOCH = 6;
+const policyInputHash = digestIdentity({matching_policy_epoch: MATCHING_POLICY_EPOCH});
 
 /**
  * Matching implementation code is deliberately outside automatic cache
@@ -578,19 +585,48 @@ export const MATCHING_POLICY_EPOCH = 6;
  * epoch exists only for an intentional persisted-contract migration.
  */
 export function matchingPolicyInputHash(): string {
-    return digestIdentity({matching_policy_epoch: MATCHING_POLICY_EPOCH});
+    return policyInputHash;
 }
 
-export function matchPlanInputHash(target: CompetencyTarget, generator: GeneratorMatchInfo, view: ViewMatchInfo): string {
+const uncachedCapabilityHashes = {
+    target: targetCapabilityInputHash,
+    generator: generatorCapabilityInputHash,
+    view: viewCapabilityInputHash
+};
+
+/** Targets and modules are immutable within one matching operation, but can change between runs. */
+export function createCapabilityHashCache(counters?: WorkCounters): typeof uncachedCapabilityHashes {
+    function memoize<T extends object>(hash: (input: T) => string, counter: string) {
+        const byInput = new WeakMap<T, string>();
+        return (input: T) => {
+            const previous = byInput.get(input);
+            if (previous !== undefined) return previous;
+            const value = hash(input);
+            byInput.set(input, value);
+            counters?.add(counter);
+            return value;
+        };
+    }
+    return {
+        target: memoize(targetCapabilityInputHash, 'match.target_hashes'),
+        generator: memoize(generatorCapabilityInputHash, 'match.generator_hashes'),
+        view: memoize(viewCapabilityInputHash, 'match.view_hashes')
+    };
+}
+
+export function matchPlanInputHash(
+    target: CompetencyTarget, generator: GeneratorMatchInfo, view: ViewMatchInfo, hashes = uncachedCapabilityHashes
+): string {
     return digestIdentity({
-        policy: matchingPolicyInputHash(), target: targetCapabilityInputHash(target),
-        generator: generatorCapabilityInputHash(generator), view: viewCapabilityInputHash(view)
+        policy: matchingPolicyInputHash(), target: hashes.target(target),
+        generator: hashes.generator(generator), view: hashes.view(view)
     });
 }
 
 /** Rehydrate a current, authoritative plan; old positive tuples are never sufficient. */
 export function restorePersistedMatchTuple(
-    target: CompetencyTarget, generator: GeneratorMatchInfo, view: ViewMatchInfo, persistedPlan: unknown
+    target: CompetencyTarget, generator: GeneratorMatchInfo, view: ViewMatchInfo, persistedPlan: unknown,
+    hashes = uncachedCapabilityHashes
 ): MatchTuple {
     if (persistedPlan === undefined || persistedPlan === null) {
         throw new CompatibilityContractError('Persisted generation plan missing; rebuild matching');
@@ -600,7 +636,7 @@ export function restorePersistedMatchTuple(
         || plan.identity.viewId !== view.viewId) {
         throw new CompatibilityContractError('Persisted generation plan identity mismatch; rebuild matching');
     }
-    if (plan.inputHash !== matchPlanInputHash(target, generator, view)) {
+    if (plan.inputHash !== matchPlanInputHash(target, generator, view, hashes)) {
         throw new CompatibilityContractError('Persisted generation plan inputs changed; rebuild matching');
     }
     return {target, generatorId: generator.generatorId, viewId: view.viewId, plan};
@@ -612,6 +648,7 @@ export function restorePersistedMatchTuples(
     pairIndex: CompatibleModulePairIndex,
     matchingIndex: DependencyMatchingIndex
 ): MatchTuple[] {
+    const hashes = createCapabilityHashCache();
     const targetsById = new Map(targets.map(target => [target.id, target]));
     const pairsByKey = new Map(pairIndex.orderedPairs.map(pair => [
         modulePairKey(pair.generator.generatorId, pair.view.viewId), pair
@@ -624,7 +661,7 @@ export function restorePersistedMatchTuples(
             const pair = pairsByKey.get(key);
             if (!pair) continue;
             tuples.push(restorePersistedMatchTuple(target, pair.generator, pair.view,
-                matchingIndex.generation_plans_by_target?.[targetId]?.[key]));
+                matchingIndex.generation_plans_by_target?.[targetId]?.[key], hashes));
         }
     }
     return orderMatchTuples(tuples, targets, pairIndex);
@@ -689,13 +726,14 @@ export function matchTargetsDelta(options: {
         options.counters
     );
     const previous = options.previousGraph;
+    const hashes = createCapabilityHashCache(options.counters);
     const currentPolicy = previous?.nodes[matchingPolicyNodeId()];
     const baseline = !previous || !currentPolicy || currentPolicy.input_hash !== options.policyHash
         || !previous.matching_index?.generation_plans_by_target;
     if (baseline) {
         const result = matchTargets(options.targets, options.generatorCatalog, options.viewCatalog, {
             pairIndex,
-            counters: options.counters
+            counters: options.counters, hashes
         });
         options.counters?.add('match.delta_evaluated_targets', options.targets.length);
         options.counters?.add('match.delta_evaluated_pairs', pairIndex.orderedPairs.length);
@@ -716,14 +754,14 @@ export function matchTargetsDelta(options: {
     ]));
     const changedTargets = new Set(options.targets
         .filter(target => previous.nodes[targetCapabilityNodeId(options.specName, target.id)]?.input_hash
-            !== targetCapabilityInputHash(target))
+            !== hashes.target(target))
         .map(target => target.id));
     const changedPairs = new Set<string>();
     for (const [key, pair] of currentPairs) {
         const generatorChanged = previous.nodes[generatorCapabilityNodeId(pair.generator.generatorId)]?.input_hash
-            !== generatorCapabilityInputHash(pair.generator);
+            !== hashes.generator(pair.generator);
         const viewChanged = previous.nodes[viewCapabilityNodeId(pair.view.viewId)]?.input_hash
-            !== viewCapabilityInputHash(pair.view);
+            !== hashes.view(pair.view);
         if (generatorChanged || viewChanged || !previous.nodes[modulePairNodeId(
             pair.generator.generatorId,
             pair.view.viewId
@@ -733,7 +771,7 @@ export function matchTargetsDelta(options: {
     if (changedTargets.size === options.targets.length || changedPairs.size === currentPairs.size) {
         const result = matchTargets(options.targets, options.generatorCatalog, options.viewCatalog, {
             pairIndex,
-            counters: options.counters
+            counters: options.counters, hashes
         });
         options.counters?.add('match.delta_evaluated_targets', options.targets.length);
         options.counters?.add('match.delta_evaluated_pairs', pairIndex.orderedPairs.length);
@@ -758,7 +796,7 @@ export function matchTargetsDelta(options: {
                 const pair = currentPairs.get(key);
                 if (!pair || changedPairs.has(key)) continue;
                 const tuple = restorePersistedMatchTuple(target, pair.generator, pair.view,
-                    previous.matching_index.generation_plans_by_target[targetId]?.[key]);
+                    previous.matching_index.generation_plans_by_target[targetId]?.[key], hashes);
                 tuples.set(tupleIdentity(tuple), tuple);
             }
         }
@@ -770,7 +808,7 @@ export function matchTargetsDelta(options: {
         targetsToEvaluate,
         options.generatorCatalog,
         options.viewCatalog,
-        {pairIndex, counters: options.counters}
+        {pairIndex, counters: options.counters, hashes}
     ).tuples) tuples.set(tupleIdentity(tuple), tuple);
 
     const changedPairIndex = subsetCompatibleModulePairIndex(pairIndex, pair =>
@@ -794,7 +832,7 @@ export function matchTargetsDelta(options: {
             unchangedTargets,
             options.generatorCatalog,
             options.viewCatalog,
-            {pairIndex: changedPairIndex, counters: options.counters}
+            {pairIndex: changedPairIndex, counters: options.counters, hashes}
         ).tuples) tuples.set(tupleIdentity(tuple), tuple);
     }
 

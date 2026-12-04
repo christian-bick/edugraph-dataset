@@ -7,7 +7,7 @@ import {
     DEFAULT_VAL_RATIO, buildProblem, type GeneratorCatalogEntry, type MatchTuple,
     type ViewCatalogEntry, type SampleIdentity, type SampleMode, type SampleSplit
 } from './generation.ts';
-import {restorePersistedMatchTuple} from './matching.ts';
+import {createCapabilityHashCache, restorePersistedMatchTuple} from './matching.ts';
 import {selectionAdmittedByPlan, type PlannedGenerationDraw} from './planned-generation.ts';
 import type {GenerationPlan, GenerationSelectionReceipt} from '../types/compatibility.ts';
 import type {GenerationReplay, PreparedViewConfiguration} from '../types/generation-plan.ts';
@@ -84,6 +84,7 @@ export function generateModuleSamples(
 ): RenderSample[] {
     const moduleName = genEntry.generatorId;
     const samples: RenderSample[] = [];
+    const hashes = createCapabilityHashCache();
 
     for (const tuple of tuples) {
         const target = tuple.target;
@@ -93,7 +94,7 @@ export function generateModuleSamples(
         const instanceIdx = 0;
         const viewEntry = viewsById.get(tuple.viewId);
         if (!viewEntry) throw new Error(`View catalog entry not found: ${tuple.viewId}`);
-        restorePersistedMatchTuple(target, genEntry, viewEntry, tuple.plan);
+        restorePersistedMatchTuple(target, genEntry, viewEntry, tuple.plan, hashes);
 
         const makeIdentity = (mode: SampleMode): SampleIdentity => ({
             targetId: target.id,
