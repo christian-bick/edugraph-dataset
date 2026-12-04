@@ -16,7 +16,7 @@ function runCoverageCheck() {
 
     if (!fs.existsSync(COVERAGE_JSON_PATH)) {
         console.error(`❌ Error: Coverage summary JSON not found at ${COVERAGE_JSON_PATH}`);
-        console.error('Please run "npm run test" or "vitest run --coverage" first.');
+        console.error('Run "npm run test:coverage", which writes it and then runs this check; "npm run test" does not.');
         process.exit(1);
     }
 
