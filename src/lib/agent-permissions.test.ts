@@ -40,6 +40,19 @@ describe('agent permission list', () => {
         expect(agentPermissionDrift(config(allow), manifest('test'))).toEqual([]);
     });
 
+    it.each(['foo bar', 'build(prod)'])('accepts the suggested entry for the unusual script name "%s"', script => {
+        expect(agentPermissionDrift(config([]), manifest(script))).toEqual([
+            `.agents/config.json: the package.json script "${script}" has no entry. Add "command(npm run ${script})".`,
+        ]);
+        expect(agentPermissionDrift(config([scriptPermission(script)]), manifest(script))).toEqual([]);
+    });
+
+    it('asks for the exact entry when a near match differs by whitespace', () => {
+        expect(agentPermissionDrift(config(['command(npm run test) ']), manifest('test'))).toEqual([
+            '.agents/config.json: the package.json script "test" has no entry. Add "command(npm run test)".',
+        ]);
+    });
+
     it('treats a manifest without scripts as defining none', () => {
         expect(packageScripts('{"type":"module"}')).toEqual([]);
         expect(packageScripts('{"scripts":null}')).toEqual([]);

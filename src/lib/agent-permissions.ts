@@ -69,7 +69,8 @@ export function agentPermissionDrift(configSource: string, packageSource: string
         allowed.add(script);
     }
     for (const script of scripts) {
-        if (!allowed.has(script)) {
+        // The exact entry also counts, so a script name the pattern cannot parse can still satisfy the gate.
+        if (!allowed.has(script) && !entries.includes(scriptPermission(script))) {
             errors.push(`${AGENT_CONFIG_PATH}: the ${PACKAGE_PATH} script "${script}" has no entry. Add "${scriptPermission(script)}".`);
         }
     }
