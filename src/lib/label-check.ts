@@ -2,9 +2,9 @@ import {existsSync, readFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {Area, Scope, Ability} from 'edugraph-ts';
-import {capabilitySatisfies} from '../lib/ontology.ts';
-import {extractSchemaLabels} from '../lib/utils.ts';
-import {findLeafModules} from '../lib/module-resolver.ts';
+import {capabilitySatisfies} from './ontology.ts';
+import {extractSchemaLabels} from './utils.ts';
+import {findLeafModules} from './module-resolver.ts';
 
 export interface LabelUsageIssue {
     file: string;

@@ -1,7 +1,7 @@
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
-import {runSplitIntegrityCheck} from './split-integrity-check.ts';
+import {runSplitIntegrityCheck} from '../lib/split-integrity-check.ts';
 
 const args = parseCliArgs(process.argv.slice(2), {
     command: 'npm run report:splits --',

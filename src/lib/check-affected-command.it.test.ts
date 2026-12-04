@@ -1,7 +1,7 @@
-import {spawnSync} from 'node:child_process';
-import {mkdirSync, mkdtempSync, writeFileSync} from 'node:fs';
+import {execFileSync, spawnSync} from 'node:child_process';
+import {copyFileSync, mkdirSync, mkdtempSync, unlinkSync, writeFileSync} from 'node:fs';
 import {rm} from 'node:fs/promises';
-import {resolve, sep} from 'node:path';
+import {relative, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {expect, it} from 'vitest';
 
@@ -37,7 +37,9 @@ it.each([
         writeFileSync(preload, `
             import childProcess from 'node:child_process';
             import {syncBuiltinESMExports} from 'node:module';
-            childProcess.spawnSync = (command, args) => {
+            const spawn = childProcess.spawnSync;
+            childProcess.spawnSync = (command, args, options) => {
+                if (command !== process.execPath) return spawn(command, args, options);
                 console.log(${JSON.stringify(marker)} + JSON.stringify([command, ...args]));
                 return {status: 0};
             };
@@ -82,3 +84,61 @@ it.each([
         await rm(directory, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});
     }
 }, 35_000);
+
+it('checks untracked importers and unchanged consumers when module resolution changes', async () => {
+    const fixtures = resolve(projectRoot, 'temp/affected-command-fixtures');
+    mkdirSync(fixtures, {recursive: true});
+    const root = mkdtempSync(resolve(fixtures, 'script-imports-'));
+    const git = (...args: string[]) => execFileSync('git', args, {cwd: root, stdio: 'pipe'});
+    const check = () => spawnSync(process.execPath, [
+        resolve(projectRoot, 'node_modules/vite-node/dist/cli.mjs'), '-c', resolve(projectRoot, 'vite.node.config.js'),
+        'src/scripts/check-affected.ts'
+    ], {cwd: root, encoding: 'utf8', timeout: 30_000});
+    try {
+        for (const dir of ['src/scripts', 'src/spec', 'src/lib', 'scripts']) mkdirSync(resolve(root, dir), {recursive: true});
+        copyFileSync(resolve(projectRoot, 'src/scripts/check-affected.ts'), resolve(root, 'src/scripts/check-affected.ts'));
+        for (const name of ['cli', 'development-plan', 'script-imports', 'spec-catalog']) {
+            const source = relative(resolve(root, 'src/lib'), resolve(projectRoot, `src/lib/${name}.ts`)).split(sep).join('/');
+            writeFileSync(resolve(root, `src/lib/${name}.ts`), `export * from ${JSON.stringify(source)};\n`);
+        }
+        writeFileSync(resolve(root, '.gitignore'), 'node_modules/\ntemp/\n');
+        writeFileSync(resolve(root, 'package.json'), '{"type":"module"}');
+        writeFileSync(resolve(root, 'tsconfig.json'), JSON.stringify({compilerOptions: {
+            paths: {fallback: ['./safe.mjs', './scripts/known.mjs']}
+        }}));
+        writeFileSync(resolve(root, 'safe.mjs'), 'export {};\n');
+        writeFileSync(resolve(root, 'existing.mjs'), "import './scripts/future.mjs';\nimport 'fallback';\n");
+        writeFileSync(resolve(root, 'scripts/known.mjs'), 'export {};\n');
+        git('init', '--quiet');
+        git('add', '.');
+        git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false',
+            'commit', '--quiet', '-m', 'Fixture baseline');
+
+        const untracked = resolve(root, 'new importer.mjs');
+        writeFileSync(untracked, "import './scripts/known.mjs';\n");
+        const changed = check();
+        expect(changed.error).toBeUndefined();
+        expect(changed.status, changed.stdout + changed.stderr).toBe(1);
+        expect(changed.stderr).toContain('new importer.mjs:1:8 imports script scripts/known.mjs');
+        expect(changed.stderr).not.toContain('existing.mjs:');
+
+        unlinkSync(untracked);
+        writeFileSync(resolve(root, 'scripts/future.mjs'), 'export {};\n');
+        const added = check();
+        expect(added.error).toBeUndefined();
+        expect(added.status, added.stdout + added.stderr).toBe(1);
+        expect(added.stdout).toContain('"script_import_files": "all"');
+        expect(added.stderr).toContain('existing.mjs:1:8 imports script scripts/future.mjs');
+        expect(added.stderr).not.toContain('existing.mjs:2:');
+
+        unlinkSync(resolve(root, 'scripts/future.mjs'));
+        unlinkSync(resolve(root, 'safe.mjs'));
+        const removed = check();
+        expect(removed.error).toBeUndefined();
+        expect(removed.status, removed.stdout + removed.stderr).toBe(1);
+        expect(removed.stderr).toContain('existing.mjs:2:8 imports script scripts/known.mjs');
+    } finally {
+        if (!root.startsWith(`${fixtures}${sep}`)) throw new Error('Unexpected affected fixture path');
+        await rm(root, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});
+    }
+}, 65_000);

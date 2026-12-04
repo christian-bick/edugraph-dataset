@@ -1,8 +1,8 @@
 import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {AGENT_CONFIG_PATH, PACKAGE_PATH, agentPermissionDrift, packageScripts} from '../lib/agent-permissions.ts';
-import {validateDocs, validateExternalDocuments, type DocsValidationResult} from '../lib/docs-validator.ts';
-import {collectDocumentation} from '../lib/docs-discovery.ts';
+import {AGENT_CONFIG_PATH, PACKAGE_PATH, agentPermissionDrift, packageScripts} from './agent-permissions.ts';
+import {validateDocs, validateExternalDocuments, type DocsValidationResult} from './docs-validator.ts';
+import {collectDocumentation} from './docs-discovery.ts';
 
 /** The agent permission list is checked wherever one exists; a repository without it has no contract. */
 function permissionListErrors(projectRoot: string): string[] {

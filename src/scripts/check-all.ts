@@ -4,13 +4,14 @@ import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import {datasetDirForSpec, datasetOutDir} from '../lib/dataset-paths.ts';
 import {readDatasetSnapshot, type DatasetSnapshot} from '../lib/dataset-store.ts';
 import {loadGeneratorCatalog, loadViewCatalog} from '../lib/generation.ts';
+import {checkScriptImports} from '../lib/script-imports.ts';
 import {listSpecModules} from '../lib/spec-catalog.ts';
 import {validateStandardContracts} from '../lib/standards-validation.ts';
-import {runLabelDependencyAudit} from './audit-label-dependencies.ts';
-import {runNodeCheck, type CheckMessage, type CheckOutput} from './check-subprocess.ts';
-import {validateSpecs} from './generator-view-spec-validation.ts';
-import {runLabelCheck} from './label-check.ts';
-import {runSplitIntegrityCheck} from './split-integrity-check.ts';
+import {runLabelDependencyAudit} from '../lib/audit-label-dependencies.ts';
+import {runNodeCheck, type CheckMessage, type CheckOutput} from '../lib/check-subprocess.ts';
+import {validateSpecs} from '../lib/generator-view-spec-validation.ts';
+import {runLabelCheck} from '../lib/label-check.ts';
+import {runSplitIntegrityCheck} from '../lib/split-integrity-check.ts';
 
 const PROJECT_ROOT = resolve(import.meta.dirname, '../..');
 
@@ -139,6 +140,7 @@ async function main() {
             return checkDatasets(snapshots,
                 ({spec, snapshot}) => runLabelDependencyAudit({spec, strict: true, snapshot}, output), output);
         }},
+        {name: 'Script Import Boundaries', run: output => checkScriptImports(PROJECT_ROOT, undefined, output)},
     ];
     const runs = checks.map(runCheck);
     const failed: string[] = [];

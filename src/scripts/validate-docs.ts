@@ -1,8 +1,8 @@
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseCliArgs} from '../lib/cli.ts';
-import type {CheckMessage, CheckOutput} from './check-subprocess.ts';
-import {runDocsValidation} from './docs-validation.ts';
+import type {CheckMessage, CheckOutput} from '../lib/check-subprocess.ts';
+import {runDocsValidation} from '../lib/docs-validation.ts';
 
 parseCliArgs(process.argv.slice(2), {command: 'npm run check:docs'});
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');

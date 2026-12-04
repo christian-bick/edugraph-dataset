@@ -23,7 +23,7 @@ Use the affected checks during development and the full checks for completion. [
 
 | Command | Purpose |
 | --- | --- |
-| `npm run check [-- --spec=<module>]` | Check types, module and target specs, labels, docs, split integrity and annotation dependencies. |
+| `npm run check [-- --spec=<module>]` | Check types, script imports, module and target specs, labels, docs, split integrity and annotation dependencies. |
 | `npm run check:affected [-- --base=<git-ref>]` | Select and run checks and related tests for changed files. |
 | `npm run check:types` | Type-check the project without emitting files. |
 | `npm run check:generator-view-specs` | Check generator and view declarations and implementation contracts. |

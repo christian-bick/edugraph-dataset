@@ -4,7 +4,7 @@ import {dirname, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts/generated';
-import {validateSpecs} from '../scripts/generator-view-spec-validation.ts';
+import {validateSpecs} from './generator-view-spec-validation.ts';
 import {clearModelCatalogCaches, loadViewModelCatalog} from './model-catalog.ts';
 import * as typeParser from './type-parser.ts';
 

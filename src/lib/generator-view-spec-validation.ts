@@ -6,20 +6,20 @@ import {
     findSchemaFallbackContractIssues,
     findSchemaLabelResolutionIssues,
     findSchemaResolutionContractIssues
-} from '../lib/utils.ts';
-import { getViewToProblemTypeMap, getGeneratorProblemTypeFromPath } from '../lib/type-parser.ts';
-import { findLeafModules } from '../lib/module-resolver.ts';
-import {inspectApplicability} from '../lib/spec-contracts.ts';
-import {inspectSpecSource} from '../lib/spec-source-contracts.ts';
-import {SourceSymbolIndex} from '../lib/source-symbol-index.ts';
-import {validateModuleLabelContract} from '../lib/label-contracts.ts';
-import {validateCompatibilityRules} from '../lib/compatibility.ts';
-import {inspectPositiveOwnership} from '../lib/spec-ownership.ts';
-import {buildCompatibleModulePairIndex} from '../lib/matching.ts';
-import {moduleSchemaExportName, type GeneratorModelDescriptor, type ViewModelDescriptor} from '../lib/model-catalog.ts';
-import {createWorkCounters} from '../lib/work-counters.ts';
-import {inspectModuleInventory} from '../lib/module-inventory.ts';
-import {inspectModuleImplementations} from '../lib/implementation-audit.ts';
+} from './utils.ts';
+import { getViewToProblemTypeMap, getGeneratorProblemTypeFromPath } from './type-parser.ts';
+import { findLeafModules } from './module-resolver.ts';
+import {inspectApplicability} from './spec-contracts.ts';
+import {inspectSpecSource} from './spec-source-contracts.ts';
+import {SourceSymbolIndex} from './source-symbol-index.ts';
+import {validateModuleLabelContract} from './label-contracts.ts';
+import {validateCompatibilityRules} from './compatibility.ts';
+import {inspectPositiveOwnership} from './spec-ownership.ts';
+import {buildCompatibleModulePairIndex} from './matching.ts';
+import {moduleSchemaExportName, type GeneratorModelDescriptor, type ViewModelDescriptor} from './model-catalog.ts';
+import {createWorkCounters} from './work-counters.ts';
+import {inspectModuleInventory} from './module-inventory.ts';
+import {inspectModuleImplementations} from './implementation-audit.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

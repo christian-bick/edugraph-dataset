@@ -1,9 +1,9 @@
-import { datasetOutDir, isUnionSpec, resolveDatasetDir } from '../lib/dataset-paths.ts';
-import { DEFAULT_VAL_RATIO } from '../lib/generation.ts';
-import { buildSplitIntegrityReport, type SplitIntegrityReport } from '../lib/split-report.ts';
-import {readDatasetSnapshot, type DatasetSnapshot} from '../lib/dataset-store.ts';
-import type {MetadataRow} from '../lib/dataset-merge.ts';
-import type {DatasetManifest} from '../lib/dataset-manifest.ts';
+import { datasetOutDir, isUnionSpec, resolveDatasetDir } from './dataset-paths.ts';
+import { DEFAULT_VAL_RATIO } from './generation.ts';
+import { buildSplitIntegrityReport, type SplitIntegrityReport } from './split-report.ts';
+import {readDatasetSnapshot, type DatasetSnapshot} from './dataset-store.ts';
+import type {MetadataRow} from './dataset-merge.ts';
+import type {DatasetManifest} from './dataset-manifest.ts';
 
 /**
  * Audits the train/validation split of a generated dataset: cross-split

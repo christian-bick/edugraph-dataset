@@ -5,7 +5,7 @@ import {once} from 'node:events';
 import {dirname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {afterEach, describe, expect, it} from 'vitest';
-import {runNodeCheck, type CheckMessage} from '../scripts/check-subprocess.ts';
+import {runNodeCheck, type CheckMessage} from './check-subprocess.ts';
 import {collectDocumentation} from './docs-discovery.ts';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -98,9 +98,9 @@ describe('documentation discovery', () => {
 
 /** Prepare the public check:docs entry point in an isolated repository fixture. */
 function prepareCheckDocs(root: string, scripts: Record<string, string> = {}): string[] {
-    for (const path of ['src/scripts/validate-docs.ts', 'src/scripts/docs-validation.ts', 'src/lib/cli.ts',
+    for (const path of ['src/scripts/validate-docs.ts', 'src/lib/docs-validation.ts', 'src/lib/cli.ts',
         'src/lib/docs-validator.ts', 'src/lib/docs-discovery.ts', 'src/lib/agent-permissions.ts',
-        'src/scripts/check-subprocess.ts']) {
+        'src/lib/check-subprocess.ts']) {
         mkdirSync(dirname(resolve(root, path)), {recursive: true});
         copyFileSync(resolve(projectRoot, path), resolve(root, path));
     }

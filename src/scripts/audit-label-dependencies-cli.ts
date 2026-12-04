@@ -1,3 +1,3 @@
-import {runLabelDependencyAuditCli} from './audit-label-dependencies.ts';
+import {runLabelDependencyAuditCli} from '../lib/audit-label-dependencies.ts';
 
-await runLabelDependencyAuditCli();
+if (!await runLabelDependencyAuditCli(process.argv.slice(2))) process.exitCode = 1;

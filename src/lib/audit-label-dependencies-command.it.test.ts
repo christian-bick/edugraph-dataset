@@ -16,11 +16,12 @@ function run(...args: string[]) {
 }
 
 it.each([
-    {label: 'default Vite config', options: []},
-    {label: 'explicit lean config', options: leanConfig},
-    {label: 'vite-node script mode', options: ['--script']},
-])('rejects invalid arguments at the legacy audit entry with $label', ({options}) => {
-    const result = run(...options, legacyEntry, '--spec=ccss', '--strict', '--unexpected');
+    {entry: legacyEntry, label: 'default Vite config', options: []},
+    {entry: legacyEntry, label: 'explicit lean config', options: leanConfig},
+    {entry: legacyEntry, label: 'vite-node script mode', options: ['--script']},
+    {entry: 'src/scripts/audit-label-dependencies-cli.ts', label: 'npm command config', options: leanConfig},
+])('rejects invalid arguments at $entry with $label', ({options, entry}) => {
+    const result = run(...options, entry, '--spec=ccss', '--strict', '--unexpected');
     expect(result.error).toBeUndefined();
     expect(result.status, result.stdout + result.stderr).toBe(1);
     expect(result.stderr).toContain('Unknown option or positional argument: --unexpected');
@@ -33,7 +34,7 @@ it('can import the audit runner through another vite-node entry without running 
     const directory = mkdtempSync(resolve(fixtures, 'import-'));
     try {
         const entry = resolve(directory, 'import-audit.ts');
-        const auditUrl = pathToFileURL(resolve(projectRoot, legacyEntry));
+        const auditUrl = pathToFileURL(resolve(projectRoot, 'src/lib/audit-label-dependencies.ts'));
         writeFileSync(entry, `
             import {runLabelDependencyAudit} from ${JSON.stringify(auditUrl.href)};
             console.log('Audit runner import: ' + typeof runLabelDependencyAudit);

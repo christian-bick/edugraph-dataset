@@ -4,7 +4,8 @@ import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import {FULL_TEST_SUITE_FILES, generatorOutputContractChanged, planDevelopmentValidation, testPathReferences,
-    type DevelopmentCheck} from '../lib/development-plan.ts';
+    type DevelopmentCheck, type DevelopmentValidationPlan} from '../lib/development-plan.ts';
+import {checkScriptImports, isScriptDirectoryFile} from '../lib/script-imports.ts';
 import {listSpecModules, listUnionSpecs} from '../lib/spec-catalog.ts';
 
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -14,10 +15,10 @@ const args = parseCliArgs(process.argv.slice(2), {
     flags: ['full', 'plan-only', 'rebuild-graph']
 });
 
-function gitLines(gitArgs: string[]): string[] {
+function gitPaths(gitArgs: string[]): string[] {
     try {
         return execFileSync('git', gitArgs, {cwd: PROJECT_ROOT, encoding: 'utf-8'})
-            .split(/\r?\n/)
+            .split('\0')
             .filter(Boolean);
     } catch (error) {
         throw new Error(`Cannot resolve changed files with git ${gitArgs.join(' ')}: ${String(error)}`);
@@ -29,30 +30,37 @@ function changedFiles(): string[] {
     if (explicit) return explicit.split(',').map(file => file.trim()).filter(Boolean);
     const base = getCliOption(args, 'base');
     const committed = base
-        ? gitLines(['diff', '--name-only', '--diff-filter=ACMRD', `${base}...HEAD`])
+        ? gitPaths(['diff', '-z', '--name-only', '--no-renames', '--diff-filter=ACMRDT', `${base}...HEAD`])
         : [];
-    const working = gitLines(['diff', '--name-only', '--diff-filter=ACMRD', 'HEAD']);
-    const untracked = gitLines(['ls-files', '--others', '--exclude-standard']);
+    const working = gitPaths(['diff', '-z', '--name-only', '--no-renames', '--diff-filter=ACMRDT', 'HEAD']);
+    const untracked = gitPaths(['ls-files', '-z', '--others', '--exclude-standard']);
     return [...committed, ...working, ...untracked];
 }
 
-/** Unknown or changed output contracts require structural validation. */
-function changedGeneratorOutputTypes(files: readonly string[]): string[] {
+function comparisonRevision(): string | null {
     const base = getCliOption(args, 'base');
-    let baseline = 'HEAD';
-    if (base) {
-        try {
-            baseline = execFileSync('git', ['merge-base', base, 'HEAD'], {
-                cwd: PROJECT_ROOT, encoding: 'utf-8'
-            }).trim();
-        } catch {
-            return files.filter(file => /^src\/generators\/.*\/generator\.ts$/.test(file));
-        }
-    }
+    if (!base) return 'HEAD';
+    try {
+        return execFileSync('git', ['merge-base', base, 'HEAD'], {cwd: PROJECT_ROOT, encoding: 'utf8'}).trim();
+    } catch { return null; }
+}
+
+/** A newly resolvable script can turn an unchanged import into a violation. */
+function addedScriptFiles(files: readonly string[], baseline: string | null): string[] {
+    const scripts = files.filter(isScriptDirectoryFile);
+    if (!baseline || scripts.length === 0) return scripts;
+    try {
+        const tracked = new Set(gitPaths(['ls-tree', '-r', '-z', '--name-only', baseline, '--', 'src/scripts', 'scripts']));
+        return scripts.filter(file => !tracked.has(file.replaceAll('\\', '/').replace(/^\.\//, '')));
+    } catch { return scripts; }
+}
+
+/** Unknown or changed output contracts require structural validation. */
+function changedGeneratorOutputTypes(files: readonly string[], baseline: string | null): string[] {
     return files.filter(file => {
         if (!/^src\/generators\/.*\/generator\.ts$/.test(file)) return false;
         const path = resolve(PROJECT_ROOT, file);
-        if (!existsSync(path)) return true;
+        if (!baseline || !existsSync(path)) return true;
         const currentSource = readFileSync(path, 'utf-8');
         let previousSource: string;
         try {
@@ -87,8 +95,12 @@ const runScript = (scriptArgs: string[]): boolean =>
         '-c', resolve(PROJECT_ROOT, 'vite.node.config.js'), ...scriptArgs
     ]);
 
-function runCheck(check: DevelopmentCheck, sourceFiles: string[], generatorCoverageFiles: string[], testFiles: string[]): boolean {
+function runCheck(check: DevelopmentCheck, plan: DevelopmentValidationPlan): boolean {
+    const {changed_files: sourceFiles, test_files: testFiles} = plan;
+    const generatorCoverageFiles = plan.reasons['generator-coverage'] ?? [];
     switch (check) {
+        case 'script-imports':
+            return checkScriptImports(PROJECT_ROOT, plan.script_import_files === 'all' ? undefined : plan.script_import_files);
         case 'types':
             return runNode('node_modules/typescript/bin/tsc', ['--noEmit']);
         case 'related-tests': {
@@ -138,24 +150,25 @@ async function main(): Promise<void> {
     }
 
     const files = changedFiles();
+    const baseline = comparisonRevision();
     const plan = planDevelopmentValidation(
         files,
         listSpecModules(resolve(PROJECT_ROOT, 'src', 'spec')),
         await listUnionSpecs(),
         files.filter(file => !existsSync(resolve(PROJECT_ROOT, file))),
-        changedGeneratorOutputTypes(files),
+        changedGeneratorOutputTypes(files, baseline),
         testPathReferences(globSync('src/**/*.test.{ts,tsx}', {cwd: PROJECT_ROOT}).map(file => ({
             file, source: readFileSync(resolve(PROJECT_ROOT, file), 'utf8')
-        })))
+        }))),
+        addedScriptFiles(files, baseline)
     );
     console.log(JSON.stringify(plan, null, 2));
     if (args.flag('plan-only') || plan.changed_files.length === 0) return;
 
     let passed = true;
-    const generatorCoverageFiles = plan.reasons['generator-coverage'] ?? [];
     for (const check of plan.checks) {
         console.log(`\n--- Affected check: ${check} ---`);
-        if (!runCheck(check, plan.changed_files, generatorCoverageFiles, plan.test_files)) passed = false;
+        if (!runCheck(check, plan)) passed = false;
     }
     if (plan.specs.length > 0) {
         console.log(`\n--- Affected standard specs: ${plan.specs.join(', ')} ---`);

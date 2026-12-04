@@ -1,7 +1,7 @@
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseCliArgs} from '../lib/cli.ts';
-import {runLabelCheck} from './label-check.ts';
+import {runLabelCheck} from '../lib/label-check.ts';
 
 async function main(): Promise<void> {
     parseCliArgs(process.argv.slice(2), {command: 'npm run check:labels'});

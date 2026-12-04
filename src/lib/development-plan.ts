@@ -1,6 +1,7 @@
 import {posix} from 'node:path';
 import {radixSortUtf8} from './content-identity.ts';
 import {parseGeneratorProblemType} from './type-parser.ts';
+import {isScriptDirectoryFile, isScriptImportSource} from './script-imports.ts';
 import {isGeneratorCoverageSource} from './generator-coverage.ts';
 
 /** Unknown declarations are structural changes until proven otherwise. */
@@ -18,7 +19,8 @@ export const DEVELOPMENT_CHECKS = [
     'generator-view-specs',
     'labels',
     'docs',
-    'generator-coverage'
+    'generator-coverage',
+    'script-imports'
 ] as const;
 
 export type DevelopmentCheck = typeof DEVELOPMENT_CHECKS[number];
@@ -28,6 +30,8 @@ export interface DevelopmentValidationPlan {
     checks: DevelopmentCheck[];
     /** Tests that use a changed file by path (spawned scripts, fixtures), absent from Vitest's static graph. */
     test_files: string[];
+    /** A changed destination, resolution setting or ignore rule can affect unchanged importers. */
+    script_import_files: 'all' | string[];
     specs: string[];
     reasons: Record<string, string[]>;
     work: {
@@ -47,9 +51,14 @@ const TEST_FILE_PATTERN = /\.(?:it\.)?test\.(?:ts|tsx)$/;
 // The documentation gate's own code, and the two files whose agreement it checks.
 const DOCS_GATE_FILES: readonly string[] = [
     'src/lib/docs-validator.ts', 'src/lib/docs-discovery.ts', 'src/lib/agent-permissions.ts',
-    'src/scripts/validate-docs.ts', 'src/scripts/docs-validation.ts',
+    'src/scripts/validate-docs.ts', 'src/lib/docs-validation.ts',
     '.agents/config.json', 'package.json',
 ];
+
+const SCRIPT_IMPORT_CONFIG = new Set([
+    'src/lib/script-imports.ts', 'tsconfig.json', 'package-lock.json',
+    'vite.config.js', 'vite.node.config.js'
+]);
 
 /**
  * Changes that can affect any test without being an edge in Vitest's import graph: the test
@@ -97,7 +106,8 @@ export function planDevelopmentValidation(
     productionSpecs: readonly string[] = availableSpecs,
     missingFiles: readonly string[] = [],
     changedGeneratorOutputTypes: readonly string[] = [],
-    testReferences: ReadonlyMap<string, readonly string[]> = new Map()
+    testReferences: ReadonlyMap<string, readonly string[]> = new Map(),
+    newScriptFiles: readonly string[] = []
 ): DevelopmentValidationPlan {
     const files = radixSortUtf8([...new Set(changedFiles.map(normalizedFile).filter(Boolean))]);
     const checks = new Set<DevelopmentCheck>();
@@ -107,6 +117,8 @@ export function planDevelopmentValidation(
     const reasons = new Map<string, Set<string>>();
     const missingFileSet = new Set(missingFiles.map(normalizedFile));
     const changedOutputTypes = new Set(changedGeneratorOutputTypes.map(normalizedFile));
+    const addedScripts = new Set(newScriptFiles.map(normalizedFile));
+    let scanAllImports = false;
     let allSpecs = false;
     let classificationSteps = 0;
     const add = (key: DevelopmentCheck | `spec:${string}` | `test:${string}`, file: string): void => {
@@ -138,6 +150,19 @@ export function planDevelopmentValidation(
         }
         if (!testSource && !file.endsWith('/spec.ts') && IMPLEMENTATION_SOURCE_PATTERN.test(file)) {
             addCheck('implementation-contracts', file);
+        }
+
+        classificationSteps++;
+        const importSource = isScriptImportSource(file);
+        const name = posix.basename(file);
+        // Removing a candidate can expose another destination (for example a tsconfig paths fallback).
+        if (SCRIPT_IMPORT_CONFIG.has(file) || name === '.gitignore' || name === 'package.json'
+            || (removed && (importSource || file.endsWith('.json')))
+            || (isScriptDirectoryFile(file) && (removed || addedScripts.has(file)))) {
+            scanAllImports = true;
+            addCheck('script-imports', file);
+        } else if (importSource) {
+            addCheck('script-imports', file);
         }
 
         classificationSteps++;
@@ -183,11 +208,12 @@ export function planDevelopmentValidation(
 
         classificationSteps++;
         if (file === 'src/scripts/validate-generator-view-specs.ts'
-            || file === 'src/scripts/generator-view-spec-validation.ts') addCheck('generator-view-specs', file);
-        if (file === 'src/scripts/check-labels.ts' || file === 'src/scripts/label-check.ts') addCheck('labels', file);
+            || file === 'src/lib/generator-view-spec-validation.ts') addCheck('generator-view-specs', file);
+        if (file === 'src/scripts/check-labels.ts' || file === 'src/lib/label-check.ts') addCheck('labels', file);
         if (file === 'src/scripts/validate-implementation-contracts.ts') addCheck('implementation-contracts', file);
         if (file === 'src/scripts/validate-standards-spec.ts') addAllSpecs(file);
-        if (file === 'src/scripts/audit-label-dependencies.ts'
+        if (file === 'src/lib/audit-label-dependencies.ts'
+            || file === 'src/scripts/audit-label-dependencies.ts'
             || file === 'src/scripts/audit-label-dependencies-cli.ts') {
             addTest('src/lib/audit-label-dependencies-command.it.test.ts', file);
         }
@@ -211,6 +237,7 @@ export function planDevelopmentValidation(
         changed_files: files,
         checks: checkList,
         test_files: radixSortUtf8([...testFiles]),
+        script_import_files: scanAllImports ? 'all' : [...reasons.get('script-imports') ?? []],
         specs: specList,
         reasons: Object.fromEntries(radixSortUtf8([...reasons.keys()])
             .map(key => [key, radixSortUtf8([...(reasons.get(key) ?? [])])])),
