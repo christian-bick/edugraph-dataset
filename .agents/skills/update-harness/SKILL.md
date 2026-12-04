@@ -6,14 +6,15 @@ description: "/update-harness [{change}] - Change shared harness machinery (src/
 Change shared machinery under `src/lib`, `src/scripts`, `src/validation`, `src/types`, or the build and render configuration as follows. Generator and view modules belong to `/update-gen` and `/update-view`.
 
 1. **Classify Before Editing**:
-   - Pick the row for the change in [After changing the harness](../../../DOCS.md#after-changing-the-harness). The guard and its two limits are described under [development no-op detection](../../../DOCS.md#specs-and-the-union-dataset).
+   - Load the guide for the area you change; [Which files to load](../../../docs/README.md#which-files-to-load) routes each kind of harness task to its guides under `docs/harness/`.
+   - Pick the row for the change in [After changing the harness](../../../docs/harness/harness-changes.md). The guard and its two limits are described under [development no-op detection](../../../docs/harness/dataset-identity.md#specs-and-the-union-dataset).
    - Write down the prediction: which generated standards (`out/dataset-<spec>/`), how many pairs re-render, whether pixels, rows or VQA judgments change.
    - If the row needs anything listed under IMPORTANT, stop and ask the owner first.
 
 2. **Change and Test**:
    - Add or update `{filename}.test.ts` beside every changed `src/lib` file. Check its coverage without overwriting the shared `coverage/` report:
      `npx vitest run src/lib/<file>.test.ts --coverage --coverage.include=lib/<file>.ts --coverage.reporter=text --coverage.reportsDirectory=../temp/coverage-harness`
-   - If the golden graph `src/lib/fixtures/dataset-manifest.graph.json` fails, follow its procedure in `DOCS.md § 2` (*Specs and the Union Dataset*): name a cause for every changed line before updating it.
+   - If the golden graph `src/lib/fixtures/dataset-manifest.graph.json` fails, follow its procedure in [Specs and the Union Dataset](../../../docs/harness/dataset-identity.md#specs-and-the-union-dataset): name a cause for every changed line before updating it.
 
 3. **Static Gate**:
    - `npm run check:affected -- --base=<startCommit>`, where `<startCommit>` is `git rev-parse HEAD` before the first edit. Without `--base`, committed parts of the change are not checked.
@@ -35,7 +36,7 @@ Change shared machinery under `src/lib`, `src/scripts`, `src/validation`, `src/t
    - A result that differs from the prediction is a finding. Explain it before continuing.
 
 6. **Document**:
-   - Update the table row when a constant or mechanism was added, moved or retired, and the script entry in `DOCS.md § 3` when behaviour or flags changed. Rules belong in `docs/`.
+   - Update the table row when a constant or mechanism was added, moved or retired, and the command's entry in its guide under `docs/harness/` when behaviour or flags changed. A new or renamed npm script also needs its row in `DOCS.md § 3`. Rules belong in the reference library under `docs/`.
    - Run `npm run check:docs`. Report the row chosen, the constant bumped, pairs re-rendered and Gemini calls per standard, and the churn result.
 
 IMPORTANT:

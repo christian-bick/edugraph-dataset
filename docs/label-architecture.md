@@ -309,7 +309,7 @@ failure; these refinements are outside this graph.
 |---|---|---|
 | Target identity | Spec module, authored competency prefix, and exact normalized target label conjunction; the target id suffix hashes that label set | Names one requested competency permutation |
 | Sample identity | `(target.id, generatorId, viewId, split, mode, instanceIdx)` | Stable replay, seeding, filenames, and cache association |
-| Content identity | Object-key-order-independent fingerprint of `problem.data`, with explicit [owning-family equivalence projections](../DOCS.md#sample-identity--determinism) | Detects the same canonical mathematical payload and prevents train/validation leakage |
+| Content identity | Object-key-order-independent fingerprint of `problem.data`, with explicit [owning-family equivalence projections](harness/dataset-identity.md#sample-identity--determinism) | Detects the same canonical mathematical payload and prevents train/validation leakage |
 | Task identity | The same mathematical identity projection plus object-key-order-independent resolved view config | Distinguishes what the selected view actually asks and governs task deduplication |
 
 These identities answer different questions. Equal target labels do not imply equal generated
@@ -318,7 +318,7 @@ identities and normally use independent deterministic draws; when the content sp
 second unique solution draw, generation may render the question content in solution mode. Any view
 configuration that changes the semantic task must therefore be deterministic and present in the
 resolved config used by the task fingerprint. Operational details live in
-[DOCS.md](../DOCS.md#sample-identity--determinism).
+[the dataset and identity guide](harness/dataset-identity.md#sample-identity--determinism).
 
 ## Review order
 

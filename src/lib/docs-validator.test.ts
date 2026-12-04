@@ -1,12 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     collectRuleDefinitions,
+    docsSection,
     documentationRole,
     extractAuditSection,
+    isGuideFile,
     isReferenceFile,
+    linkedPaths,
+    mentionedScripts,
     parseDocsSections,
     resolveRelative,
     slugifyHeading,
+    unknownScriptMentions,
+    unlistedScripts,
     validateDocs,
     validateExternalDocuments,
     type DocsValidationInput,
@@ -93,6 +99,16 @@ describe('isReferenceFile', () => {
         expect(isReferenceFile('DOCS.md')).toBe(false);
         expect(isReferenceFile('docs/plan/nested/migration.md')).toBe(false);
         expect(isReferenceFile('docs/history/migration.md')).toBe(false);
+        expect(isReferenceFile('docs/harness/generation.md')).toBe(false);
+    });
+});
+
+describe('isGuideFile', () => {
+    it('accepts only files under the harness guide folder', () => {
+        expect(isGuideFile('docs/harness/generation.md')).toBe(true);
+        expect(isGuideFile('docs/harness/nested/detail.md')).toBe(true);
+        expect(isGuideFile('docs/harness.md')).toBe(false);
+        expect(isGuideFile('docs/plan/harness/generation.md')).toBe(false);
     });
 });
 
@@ -103,6 +119,7 @@ describe('documentation roles', () => {
         expect(documentationRole('docs/history/migration.md')).toBe('history');
         expect(documentationRole('.agents/skills/review/references/example.md')).toBe('consumer');
         expect(documentationRole('docs/README.md')).toBe('consumer');
+        expect(documentationRole('docs/harness/generation.md')).toBe('guide');
     });
 });
 
@@ -114,6 +131,7 @@ describe('collectRuleDefinitions', () => {
             ['DOCS.md', '### IMPL-G1 — Also not a definition\n'],
             ['docs/plan/nested/example.md', '### SPEC-8 — A citation, not a definition\n'],
             ['docs/history/example.md', '### SPEC-6 — Historical citation\n'],
+            ['docs/harness/example.md', '### SPEC-5 — A guide heading, not a definition\n'],
             ['.agents/skills/review/references/example.md', '### SPEC-7 — Also a citation\n'],
         ]));
         expect([...definitions.keys()]).toEqual(['SPEC-1', 'SPEC-V2']);
@@ -156,9 +174,210 @@ describe('parseDocsSections', () => {
         expect(parseDocsSections('## 1. A\n## 4. B\n## 4b. C\n### 9. Not top level\n'))
             .toEqual(new Set(['1', '4', '4b']));
     });
+
+    it('ignores a numbered heading line inside a fenced code block', () => {
+        expect(parseDocsSections('## 1. A\n```md\n## 7. Example\n```\n~~~\n## 8. Other\n~~~\n## 2. B\n'))
+            .toEqual(new Set(['1', '2']));
+    });
+});
+
+describe('docsSection', () => {
+    const docs = '# T\n\n## 2. Concepts\n\nTwo.\n\n## 3. Scripts\n\nThree.\n\n### Nested\n\nStill three.\n\n## 3b. More\n\nOther.\n';
+
+    it('returns the body up to the next second-level heading', () => {
+        const body = docsSection(docs, '3');
+        expect(body).toContain('Three.');
+        expect(body).toContain('Still three.');
+        expect(body).not.toContain('Other.');
+        expect(body).not.toContain('Two.');
+    });
+
+    it('returns the rest of the document for the last section', () => {
+        expect(docsSection(docs, '3b')).toBe('\n\nOther.\n');
+    });
+
+    it('does not confuse a section with one whose id only starts the same', () => {
+        expect(docsSection('## 30. Thirty\n\nBody.\n', '3')).toBeNull();
+        expect(docsSection('## 3b. Suffixed\n\nBody.\n', '3')).toBeNull();
+    });
+
+    it('returns null for an absent section', () => {
+        expect(docsSection(docs, '9')).toBeNull();
+    });
+
+    it('ends at an unnumbered second-level heading', () => {
+        expect(docsSection('## 3. Scripts\n\nThree.\n\n## Appendix\n\nOther.\n', '3')).toBe('\n\nThree.\n\n');
+    });
+
+    it('treats heading lines inside a fenced code block as content', () => {
+        const fenced = '```md\n## 3. Example heading\n```\n\n## 3. Scripts\n\n`npm run a`\n\n```bash\n## not a heading\nnpm run b\n```\n\n`npm run c`\n\n## 4. Next\n';
+        const body = docsSection(fenced, '3');
+        expect(body).toContain('npm run a');
+        expect(body).toContain('npm run b');
+        expect(body).toContain('npm run c');
+        expect(body).not.toContain('Next');
+    });
+
+    it('keeps the body intact for CRLF input', () => {
+        expect(docsSection('## 3. Scripts\r\n\r\nThree.\r\n\r\n## 4. Next\r\n', '3')).toBe('\r\n\r\nThree.\r\n\r\n');
+    });
+});
+
+describe('unlistedScripts', () => {
+    it('reports the scripts the text does not name', () => {
+        expect(unlistedScripts('Run `npm run check` and `npm run test:all`.', ['check', 'test:all', 'build']))
+            .toEqual(['build']);
+    });
+
+    it('does not accept a longer script name as a mention', () => {
+        const text = '| `npm run test:all` | `npm run check:docs` | `npm run generate:dataset:internal` |';
+        expect(unlistedScripts(text, ['test', 'check', 'generate:dataset'])).toEqual(['test', 'check', 'generate:dataset']);
+    });
+
+    it('accepts a mention followed by arguments or sentence punctuation', () => {
+        const text = '`npm run check -- --spec=ccss`, npm run build. (npm run dev) Then npm run test: it is fast.';
+        expect(unlistedScripts(text, ['check', 'dev', 'build', 'test'])).toEqual([]);
+    });
+
+    it('requires the npm run form', () => {
+        expect(unlistedScripts('The check and `test:all` commands.', ['check', 'test:all'])).toEqual(['check', 'test:all']);
+        expect(unlistedScripts('Just run build, or pnpm run dev.', ['build', 'dev'])).toEqual(['build', 'dev']);
+    });
+
+    it('looks up a script name with unusual characters literally', () => {
+        expect(unlistedScripts('`npm run build(prod)` and `npm run lint/fix`', ['build(prod)', 'lint/fix', 'lint', 'build']))
+            .toEqual(['lint', 'build']);
+        expect(unlistedScripts('`npm run build`', ['build(prod)'])).toEqual(['build(prod)']);
+    });
+});
+
+describe('mentionedScripts', () => {
+    it('lists each mentioned name once, in order of first mention', () => {
+        expect(mentionedScripts('`npm run b` `npm run a:x` npm run b. `npm run generate:dataset:internal`'))
+            .toEqual(['b', 'a:x', 'generate:dataset:internal']);
+    });
+});
+
+describe('unknownScriptMentions', () => {
+    it('reports mentions of scripts that are not defined', () => {
+        expect(unknownScriptMentions('`npm run check` `npm run gone` `npm run test:vqa`', ['check', 'test']))
+            .toEqual(['gone', 'test:vqa']);
+    });
+
+    it('does not report the start of a script name with unusual characters', () => {
+        expect(unknownScriptMentions('`npm run build(prod)` `npm run test:all(x)`', ['build(prod)'])).toEqual([]);
+    });
+});
+
+describe('linkedPaths', () => {
+    it('resolves local link targets and drops anchors, in-page links and URLs', () => {
+        const content = '[a](harness/a.md#x) [b](../DOCS.md) [c](#local) [d](https://example.com/harness/d.md) [e](//cdn/e.md)';
+        expect(linkedPaths('docs/README.md', content)).toEqual(new Set(['docs/harness/a.md', 'DOCS.md']));
+    });
 });
 
 describe('validateDocs', () => {
+    it('accepts a routed harness guide without an Audit section and counts it', () => {
+        const result = validateDocs(buildInput({
+            'docs/README.md': `${CLEAN_INDEX}- [generation](harness/generation.md)\n`,
+            'docs/harness/generation.md': '# Generation\n### SPEC-1 mentioned, not defined\nSee SPEC-1.\n',
+        }));
+        expect(result.errors).toEqual([]);
+        expect(result.warnings).toEqual([]);
+        expect(result.stats.guideFiles).toBe(1);
+        expect(result.stats.referenceFiles).toBe(1);
+        expect(result.stats.rulesDefined).toBe(1);
+    });
+
+    it('rejects a harness guide that the index does not route to', () => {
+        const result = validateDocs(buildInput({'docs/harness/generation.md': '# Generation\n'}));
+        expect(result.errors).toEqual([
+            'docs/harness/generation.md: not routed from docs/README.md. A harness guide is read only when the index links it and routes a task to it.',
+        ]);
+    });
+
+    it('does not accept a mention, a same-named file elsewhere or another guide as the link to a guide', () => {
+        const result = validateDocs(buildInput({
+            'docs/README.md': `${CLEAN_INDEX}Load \`harness/generation.md\`. <!-- harness/generation.md -->\n`
+                + '- [old](history/harness/generation.md)\n- [other](harness/regeneration.md)\n',
+            'docs/harness/generation.md': '# Generation\n',
+            'docs/harness/regeneration.md': '# Regeneration\n',
+            'docs/history/harness/generation.md': '# Old\n',
+        }));
+        expect(result.errors).toEqual([expect.stringContaining('docs/harness/generation.md: not routed from docs/README.md')]);
+    });
+
+    it('accepts a guide link that carries an anchor', () => {
+        const result = validateDocs(buildInput({
+            'docs/README.md': `${CLEAN_INDEX}- [generation](harness/generation.md#generation)\n`,
+            'docs/harness/generation.md': '# Generation\n',
+        }));
+        expect(result.errors).toEqual([]);
+    });
+
+    it('rejects a routing table entry that names a guide which does not exist', () => {
+        const result = validateDocs(buildInput({
+            'docs/README.md': `${CLEAN_INDEX}| Changing generation | \`harness/gone.md\` + \`spec-general.md\` + \`checklist.md\` |\n`,
+        }));
+        expect(result.errors).toEqual(['docs/README.md: routes a task to "harness/gone.md", which does not exist.']);
+    });
+
+    it('does not check guide routing without an index', () => {
+        const result = validateDocs(buildInput({
+            'docs/README.md': null,
+            'docs/harness/generation.md': '# Generation\n',
+        }));
+        expect(result.errors).toEqual([]);
+    });
+
+    it('checks links and rule citations in a harness guide', () => {
+        const result = validateDocs(buildInput({
+            'docs/README.md': `${CLEAN_INDEX}- [generation](harness/generation.md)\n`,
+            'docs/harness/generation.md': '# Generation\nSee SPEC-999 and [core](../../DOCS.md#missing).\n',
+        }));
+        expect(result.errors).toHaveLength(2);
+        expect(result.errors).toContainEqual(expect.stringContaining('cites rule SPEC-999'));
+        expect(result.errors).toContainEqual(expect.stringContaining('unknown anchor "#missing" in DOCS.md'));
+    });
+
+    it('requires section 3 of DOCS.md to list every npm script', () => {
+        const docs = `${CLEAN_DOCS}\n## 3. Script Reference\n\n| \`npm run check\` | checks |\n\n## 4. Other\n\nRun \`npm run build\`.\n`;
+        const result = validateDocs({...buildInput({'DOCS.md': docs}), scripts: ['check', 'build', 'test']});
+        expect(result.errors).toEqual([
+            'DOCS.md: § 3 does not list the npm script "build". Add a row with "npm run build".',
+            'DOCS.md: § 3 does not list the npm script "test". Add a row with "npm run test".',
+        ]);
+    });
+
+    it('accepts a command table that lists every npm script', () => {
+        const docs = `${CLEAN_DOCS}\n## 3. Script Reference\n\n\`npm run check\` \`npm run build\`\n`;
+        expect(validateDocs({...buildInput({'DOCS.md': docs}), scripts: ['check', 'build']}).errors).toEqual([]);
+    });
+
+    it('reports a missing command table section once', () => {
+        const result = validateDocs({...buildInput(), scripts: ['check', 'build']});
+        expect(result.errors).toEqual(['DOCS.md: has no section 3 to hold the command table.']);
+    });
+
+    it('skips the command table check without a script list, with an empty one or without DOCS.md', () => {
+        expect(validateDocs(buildInput()).errors).toEqual([]);
+        expect(validateDocs({...buildInput(), scripts: []}).errors).toEqual([]);
+        expect(validateDocs({...buildInput({'DOCS.md': null}), scripts: ['check']}).errors).toEqual([]);
+    });
+
+    it('rejects a command table row for a script that package.json does not define', () => {
+        const docs = `${CLEAN_DOCS}\n## 3. Script Reference\n\n| \`npm run check\` | checks |\n| \`npm run gone\` | removed |\n\n## 4. Other\n\n\`npm run elsewhere\`\n`;
+        const result = validateDocs({...buildInput({'DOCS.md': docs}), scripts: ['check']});
+        expect(result.errors).toEqual([
+            'DOCS.md: § 3 names the npm script "gone", which package.json does not define. Remove or correct the row.',
+        ]);
+    });
+
+    it('reads the command table past a heading line inside a code block', () => {
+        const docs = `${CLEAN_DOCS}\n## 3. Script Reference\n\n\`\`\`bash\n## comment\n\`\`\`\n\n\`npm run check\`\n`;
+        expect(validateDocs({...buildInput({'DOCS.md': docs}), scripts: ['check']}).errors).toEqual([]);
+    });
+
     it('checks nested plans and skill references without requiring Audit sections', () => {
         const result = validateDocs(buildInput({
             'docs/plan/nested/migration.md': '# Migration\n### SPEC-1 — Apply matching\n[guide](../../../.agents/skills/review/references/guide.md#steps)\n',
@@ -202,6 +421,7 @@ describe('validateDocs', () => {
         const result = validateDocs(buildInput());
         expect(result.stats).toEqual({
             referenceFiles: 1,
+            guideFiles: 0,
             filesScanned: 3,
             rulesDefined: 1,
             rulesCited: 1,

@@ -78,7 +78,7 @@ Rollout cleanup and test procedure:
 
 Gates, CI and agent ergonomics:
 
-- [ ] **Split the mandatory docs** into a small core and routed references
+- [x] **Split the mandatory docs** into a small core and routed references
   ([A1](half-time-review/06-coding-agents.md)).
 - [x] **Update the agent tooling:** skills use `check:affected` and one shared completion gate,
   a harness-change table and skill, a checked permission list, `prune:temp`, corrected coverage
