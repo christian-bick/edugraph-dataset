@@ -23,8 +23,8 @@ Use the affected checks during development and the full checks for completion. [
 
 | Command | Purpose |
 | --- | --- |
-| `npm run lint [-- --files=<comma-separated-paths>]` | Run ESLint on repository JavaScript and TypeScript. The entry-point rule reports imports of command scripts. |
-| `npm run check [-- --spec=<module>]` | Run ESLint and check types, module and target specs, labels, docs, split integrity and annotation dependencies. |
+| `npm run lint [-- --files=<comma-separated-paths>]` | Run Biome on repository JavaScript and TypeScript to check script boundaries and import syntax. |
+| `npm run check [-- --spec=<module>]` | Run Biome and check types, module and target specs, labels, docs, split integrity and annotation dependencies. |
 | `npm run check:affected [-- --base=<git-ref>]` | Select and run checks and related tests for changed files. |
 | `npm run check:types` | Type-check the project without emitting files. |
 | `npm run check:generator-view-specs` | Check generator and view declarations and implementation contracts. |

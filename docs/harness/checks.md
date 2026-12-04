@@ -9,7 +9,7 @@ interpret. The gates to run, and when, are in
 *   **Execution**: `npm run check [-- --spec=<spec_module>]`
 *   **Function**: Checks TypeScript, [script imports](#script-entry-points), generator and view specs, label usage, documentation references, competency standard specs, dataset split integrity, and strict annotation dependencies. The `--spec` option selects target spec modules. The default checks all available modules. Split and annotation audits run only when a selected spec has a generated dataset.
 *   **Execution model**: TypeScript and documentation validation run in separate child processes. The docs process handles network responses while the main process works on catalogs. The remaining checks share the main process. They reuse imported specifications and model catalogs, and the dataset checks share one pinned snapshot per spec. Step reports print in order, including each documentation warning at its original place in the report. The final failure summary names every failed step. The catalog loader emits import warnings as they occur.
-*   **The full and affected checks** use `vite.node.config.js` with the `src` root and a separate cache in `temp/vite-node/`. The standalone lint command runs directly under Node and loads `eslint.config.mjs`. Development, rendering, builds and Vitest use `vite.config.js`.
+*   **The full and affected checks** use `vite.node.config.js` with the `src` root and a separate cache in `temp/vite-node/`. The standalone lint command runs Biome with the root `biome.json`. Development, rendering, builds and Vitest use `vite.config.js`.
 
 ## `src/scripts/check-affected.ts`
 *   **Execution**: `npm run check:affected [-- --base=<git-ref>] [--files=<comma-separated-paths>] [--plan-only] [--rebuild-graph]`; use `--full` to delegate explicitly to `npm run check`. `--rebuild-graph` makes the standards check match afresh instead of reusing the persisted dataset graph; pass it after a change to matching machinery.
@@ -19,11 +19,13 @@ interpret. The gates to run, and when, are in
 
 ## Script entry points
 
-`npm run lint` runs ESLint on tracked and untracked JavaScript and TypeScript visible to Git, including tests and build configuration. The rule `edugraph/no-script-imports` reports the importer, line, column and target for references to `src/scripts/` or root `scripts/`. Editors that run ESLint use the same rule from the root configuration. To lint specific files, run `npm run lint -- --files=src/lib/cli.ts,src/scripts/check-all.ts`. [ESLint configuration](../../eslint.config.mjs)
+`npm run lint` runs Biome on tracked and untracked JavaScript and TypeScript visible to Git, including tests and build configuration. The root configuration defines the script-entry-point and import-syntax checks. To lint specific files, run `npm run lint -- --files=src/lib/cli.ts,src/scripts/check-all.ts`. [Biome configuration](../../biome.json)
 
-`npm run check` lints the full source set. `npm run check:affected` usually lints changed importers. It lints the full set when the rule, its configuration, file discovery or module resolution changes. Adding a script or removing a module can redirect an existing import, so those changes also select the full set. [Affected check planner](../../src/lib/development-plan.ts)
+`npm run check` lints the full source set. `npm run check:affected` usually lints changed importers. Changes to the lint rules, configuration or file discovery select the full set. [Affected check planner](../../src/lib/development-plan.ts)
 
-To fix a finding, move the reusable part into `src/lib/` and import it there. Exercise the command itself through its CLI. A child process may receive a script path as an argument. The repository enforces this rule even when the importing file contains an ESLint disable comment. [Module dependency rules](module-dependencies.md#static-enforcement)
+Biome 2.6.10 gives its JavaScript rules an absolute importer path. The script-boundary rule also needs the checkout root to distinguish `scripts/` from a folder such as `tools/scripts/`. It derives the root once from its own source location in Biome's JavaScript stack. When upgrading Biome, run the native rule tests to verify that source location on the new runtime. [Script-boundary rule](../../lint/script-imports.js) · [Native rule tests](../../src/lib/biome-script-imports.test.ts)
+
+For a script import, move the reusable part into `src/lib/` and import it there. Exercise the command itself through its CLI. For a JSDoc type import, put the importing code in a TypeScript module and use `import type`. For a fixed URL import, pass the module path directly to `import()`. [Module dependency rules](module-dependencies.md#static-enforcement)
 
 ## Type Checking (`npm run check:types`)
 *   **Execution**: `npm run check:types` (or `npx tsc --noEmit`)

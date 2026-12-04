@@ -1,5 +1,5 @@
 import {execFileSync, spawnSync} from 'node:child_process';
-import {copyFileSync, mkdirSync, mkdtempSync, unlinkSync, writeFileSync} from 'node:fs';
+import {appendFileSync, copyFileSync, cpSync, mkdirSync, mkdtempSync, unlinkSync, writeFileSync} from 'node:fs';
 import {rm} from 'node:fs/promises';
 import {dirname, relative, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -33,16 +33,19 @@ it.each([
     const directory = mkdtempSync(resolve(fixtures, 'route-'));
     try {
         const preload = resolve(directory, 'capture-subprocesses.mjs');
-        // These cases inspect subprocess routing. The Git fixture below exercises real ESLint.
+        // These cases inspect subprocess routing. The Git fixture below exercises real Biome.
         writeFileSync(preload, `
             import childProcess from 'node:child_process';
             import {syncBuiltinESMExports} from 'node:module';
-            import {ESLint} from 'eslint';
-            ESLint.prototype.lintFiles = async () => [];
+            import {basename} from 'node:path';
             const spawn = childProcess.spawnSync;
             childProcess.spawnSync = (command, args, options) => {
                 if (command !== process.execPath) return spawn(command, args, options);
                 console.log(${JSON.stringify(marker)} + JSON.stringify([command, ...args]));
+                if (basename(args[0]) === 'biome') return {
+                    status: 0, stdout: JSON.stringify({summary: {unchanged: args.filter(arg => arg.startsWith('./')).length,
+                        skipped: 0}, diagnostics: []}), stderr: ''
+                };
                 return {status: 0};
             };
             syncBuiltinESMExports();
@@ -87,7 +90,7 @@ it.each([
     }
 }, 35_000);
 
-it('checks untracked importers and unchanged consumers when module resolution changes', async () => {
+it('lints untracked importers and includes unchanged files after a lint configuration change', async () => {
     const fixtures = resolve(projectRoot, 'temp/affected-command-fixtures');
     mkdirSync(fixtures, {recursive: true});
     const root = mkdtempSync(resolve(fixtures, 'script-imports-'));
@@ -97,25 +100,18 @@ it('checks untracked importers and unchanged consumers when module resolution ch
         'src/scripts/check-affected.ts'
     ], {cwd: root, encoding: 'utf8', timeout: 30_000});
     try {
-        for (const dir of ['src/scripts', 'src/spec', 'src/lib/eslint', 'scripts', 'nested']) mkdirSync(resolve(root, dir), {recursive: true});
+        for (const dir of ['src/scripts', 'src/spec', 'src/lib', 'scripts', 'nested']) mkdirSync(resolve(root, dir), {recursive: true});
         copyFileSync(resolve(projectRoot, 'src/scripts/check-affected.ts'), resolve(root, 'src/scripts/check-affected.ts'));
-        for (const name of ['cli', 'development-plan', 'eslint/no-script-imports', 'lint', 'spec-catalog']) {
+        for (const name of ['cli', 'development-plan', 'lint', 'spec-catalog']) {
             const path = resolve(root, `src/lib/${name}.ts`);
             const source = relative(dirname(path), resolve(projectRoot, `src/lib/${name}.ts`)).split(sep).join('/');
             writeFileSync(path, `export * from ${JSON.stringify(source)};\n`);
         }
-        const configUrl = pathToFileURL(resolve(projectRoot, 'eslint.config.mjs')).href;
-        writeFileSync(resolve(root, 'eslint.config.mjs'), `import config from ${JSON.stringify(configUrl)};
-            export default [...config, {settings: {'edugraph/repositoryRoot': import.meta.dirname}}];\n`);
-        // A nested config must not disable the repository gate for its own directory.
-        writeFileSync(resolve(root, 'nested/eslint.config.mjs'), 'export default [];\n');
+        copyFileSync(resolve(projectRoot, 'biome.json'), resolve(root, 'biome.json'));
+        cpSync(resolve(projectRoot, 'lint'), resolve(root, 'lint'), {recursive: true});
         writeFileSync(resolve(root, '.gitignore'), 'node_modules/\ntemp/\n');
         writeFileSync(resolve(root, 'package.json'), '{"type":"module"}');
-        writeFileSync(resolve(root, 'tsconfig.json'), JSON.stringify({compilerOptions: {
-            paths: {fallback: ['./safe.mjs', './scripts/known.mjs']}
-        }}));
-        writeFileSync(resolve(root, 'safe.mjs'), 'export {};\n');
-        writeFileSync(resolve(root, 'existing.mjs'), "import './scripts/future.mjs';\nimport 'fallback';\n");
+        writeFileSync(resolve(root, 'existing.mjs'), "import './scripts/known.mjs';\n");
         writeFileSync(resolve(root, 'scripts/known.mjs'), 'export {};\n');
         git('init', '--quiet');
         git('add', '.');
@@ -127,30 +123,20 @@ it('checks untracked importers and unchanged consumers when module resolution ch
         const changed = check();
         expect(changed.error).toBeUndefined();
         expect(changed.status, changed.stdout + changed.stderr).toBe(1);
-        expect(changed.stderr).toContain('nested/new importer.mjs:1:8 Imports script scripts/known.mjs');
-        expect(changed.stderr).toContain('[edugraph/no-script-imports]');
+        expect(changed.stderr).toContain('nested/new importer.mjs:1:8 [plugin] Imports script scripts/known.mjs');
         expect(changed.stderr).not.toContain('existing.mjs:');
         const standalone = spawnSync(process.execPath, [resolve(projectRoot, 'src/scripts/lint.ts'),
             '--files=nested/new importer.mjs'], {cwd: root, encoding: 'utf8'});
         expect(standalone.status, standalone.stdout + standalone.stderr).toBe(1);
-        const diagnostic = changed.stderr.split(/\r?\n/).find(line => line.includes('new importer.mjs:1:8'));
-        expect(standalone.stderr.trim()).toBe(diagnostic);
+        expect(standalone.stderr.trim()).toBe(changed.stderr.trim());
 
         unlinkSync(untracked);
-        writeFileSync(resolve(root, 'scripts/future.mjs'), 'export {};\n');
-        const added = check();
-        expect(added.error).toBeUndefined();
-        expect(added.status, added.stdout + added.stderr).toBe(1);
-        expect(added.stdout).toContain('"lint_files": "all"');
-        expect(added.stderr).toContain('existing.mjs:1:8 Imports script scripts/future.mjs');
-        expect(added.stderr).not.toContain('existing.mjs:2:');
-
-        unlinkSync(resolve(root, 'scripts/future.mjs'));
-        unlinkSync(resolve(root, 'safe.mjs'));
-        const removed = check();
-        expect(removed.error).toBeUndefined();
-        expect(removed.status, removed.stdout + removed.stderr).toBe(1);
-        expect(removed.stderr).toContain('existing.mjs:2:8 Imports script scripts/known.mjs');
+        appendFileSync(resolve(root, 'biome.json'), '\n');
+        const full = check();
+        expect(full.error).toBeUndefined();
+        expect(full.status, full.stdout + full.stderr).toBe(1);
+        expect(full.stdout).toContain('"lint_files": "all"');
+        expect(full.stderr).toContain('existing.mjs:1:8 [plugin] Imports script scripts/known.mjs');
     } finally {
         if (!root.startsWith(`${fixtures}${sep}`)) throw new Error('Unexpected affected fixture path');
         await rm(root, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});

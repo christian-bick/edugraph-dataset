@@ -1,7 +1,7 @@
 import {posix} from 'node:path';
 import {radixSortUtf8} from './content-identity.ts';
 import {parseGeneratorProblemType} from './type-parser.ts';
-import {isScriptDirectoryFile, isScriptImportSource} from './eslint/no-script-imports.ts';
+import {isLintSource} from './lint.ts';
 import {isGeneratorCoverageSource} from './generator-coverage.ts';
 
 /** Unknown declarations are structural changes until proven otherwise. */
@@ -30,7 +30,7 @@ export interface DevelopmentValidationPlan {
     checks: DevelopmentCheck[];
     /** Tests that use a changed file by path (spawned scripts, fixtures), absent from Vitest's static graph. */
     test_files: string[];
-    /** A changed destination, resolution setting or ignore rule can affect unchanged importers. */
+    /** Lint policy and Git inventory changes can affect unchanged importers. */
     lint_files: 'all' | string[];
     specs: string[];
     reasons: Record<string, string[]>;
@@ -56,8 +56,8 @@ const DOCS_GATE_FILES: readonly string[] = [
 ];
 
 const LINT_CONFIG = new Set([
-    'src/lib/lint.ts', 'package-lock.json',
-    'vite.config.js', 'vite.node.config.js'
+    'src/lib/lint.ts', 'src/lib/development-plan.ts', 'src/scripts/lint.ts', 'src/scripts/check-affected.ts',
+    'package.json', 'package-lock.json'
 ]);
 
 /**
@@ -106,8 +106,7 @@ export function planDevelopmentValidation(
     productionSpecs: readonly string[] = availableSpecs,
     missingFiles: readonly string[] = [],
     changedGeneratorOutputTypes: readonly string[] = [],
-    testReferences: ReadonlyMap<string, readonly string[]> = new Map(),
-    newScriptFiles: readonly string[] = []
+    testReferences: ReadonlyMap<string, readonly string[]> = new Map()
 ): DevelopmentValidationPlan {
     const files = radixSortUtf8([...new Set(changedFiles.map(normalizedFile).filter(Boolean))]);
     const checks = new Set<DevelopmentCheck>();
@@ -117,7 +116,6 @@ export function planDevelopmentValidation(
     const reasons = new Map<string, Set<string>>();
     const missingFileSet = new Set(missingFiles.map(normalizedFile));
     const changedOutputTypes = new Set(changedGeneratorOutputTypes.map(normalizedFile));
-    const addedScripts = new Set(newScriptFiles.map(normalizedFile));
     let lintAllFiles = false;
     let allSpecs = false;
     let classificationSteps = 0;
@@ -153,16 +151,12 @@ export function planDevelopmentValidation(
         }
 
         classificationSteps++;
-        const importSource = isScriptImportSource(file);
         const name = posix.basename(file);
-        // Removing a candidate can expose another destination (for example a tsconfig paths fallback).
-        if (LINT_CONFIG.has(file) || file.startsWith('src/lib/eslint/') || /^eslint\.config\.[cm]?[jt]s$/.test(name)
-            || /^tsconfig(?:\..+)?\.json$/.test(name) || name === '.gitignore' || name === 'package.json'
-            || (removed && (importSource || file.endsWith('.json')))
-            || (isScriptDirectoryFile(file) && (removed || addedScripts.has(file)))) {
+        if (LINT_CONFIG.has(file) || file.startsWith('lint/') || name === '.gitignore'
+            || name === 'biome.json' || name === 'biome.jsonc') {
             lintAllFiles = true;
             addCheck('lint', file);
-        } else if (importSource) {
+        } else if (!removed && isLintSource(file)) {
             addCheck('lint', file);
         }
 

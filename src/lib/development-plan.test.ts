@@ -13,27 +13,24 @@ describe('development validation plan', () => {
         expect(plan.reasons['lint']).toEqual(plan.lint_files);
     });
 
-    it.each(['src/lib/lint.ts', 'src/lib/eslint/no-script-imports.ts', 'eslint.config.mjs', 'nested/eslint.config.js',
-        'package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.base.json',
-        '.gitignore', 'src/fixtures/.gitignore', 'tools/package.json', 'vite.config.js', 'vite.node.config.js'])('checks every importer when %s changes', file => {
+    it.each(['src/lib/lint.ts', 'src/scripts/lint.ts', 'src/lib/development-plan.ts', 'src/scripts/check-affected.ts',
+        'lint/import-forms.js', 'lint/rule.grit',
+        'biome.json', 'nested/biome.jsonc', 'package.json', 'package-lock.json', '.gitignore', 'src/fixtures/.gitignore'])('checks every importer when %s changes', file => {
         const plan = planDevelopmentValidation([file, 'src/lib/ordinary.ts'], specs);
         expect(plan.lint_files).toBe('all');
         expect(plan.reasons['lint']).toContain(file);
     });
 
-    it.each(['src/scripts/command.ts', 'scripts/renderer.sh'])('checks existing importers when a script path changes: %s', file => {
-        const added = planDevelopmentValidation([file], specs, specs, [], [], new Map(), [file]);
-        const removed = planDevelopmentValidation([file], specs, specs, [file]);
-        for (const plan of [added, removed]) {
-            expect(plan.lint_files).toBe('all');
-            expect(plan.reasons['lint']).toEqual([file]);
-        }
+    it('lints the contents of new commands alongside other changed sources', () => {
+        const files = ['src/scripts/command.ts', 'vite.config.js'];
+        const plan = planDevelopmentValidation([...files, 'scripts/renderer.sh'], specs);
+        expect(plan.lint_files).toEqual(files);
     });
 
-    it.each(['src/lib/candidate.ts', 'data/candidate.json'])('checks every importer after a resolution candidate is removed: %s', file => {
-        const plan = planDevelopmentValidation([file, 'logo.png'], specs, specs, [file]);
-        expect(plan.lint_files).toBe('all');
-        expect(plan.reasons['lint']).toEqual([file]);
+    it('keeps deleted files and TypeScript alias changes out of a source-only lint selection', () => {
+        const deleted = 'src/lib/candidate.ts';
+        const plan = planDevelopmentValidation([deleted, 'tsconfig.json', 'src/test.ts'], specs, specs, [deleted]);
+        expect(plan.lint_files).toEqual(['src/test.ts']);
     });
 
     it('skips unrelated file types', () => {
@@ -208,8 +205,8 @@ describe('development validation plan', () => {
     it('treats a removed implementation as a capability-wide structural change', () => {
         const file = 'src/generators/counting/counting-basic/generator.ts';
         const plan = planDevelopmentValidation([file], specs, ['ccss'], [file]);
-        expect(plan.checks).toEqual(['types', 'related-tests', 'implementation-contracts', 'generator-view-specs', 'labels', 'lint']);
-        expect(plan.lint_files).toBe('all');
+        expect(plan.checks).toEqual(['types', 'related-tests', 'implementation-contracts', 'generator-view-specs', 'labels']);
+        expect(plan.lint_files).toEqual([]);
         expect(plan.specs).toEqual(['ccss']);
     });
 
