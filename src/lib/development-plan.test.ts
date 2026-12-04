@@ -151,6 +151,15 @@ describe('development validation plan', () => {
         expect(plan.specs).toEqual([]);
     });
 
+    it('schedules coverage for live generator specs, domains and shared helpers', () => {
+        const directory = 'src/generators/counting/';
+        const covered = ['common.ts', 'leaf/domain.ts', 'leaf/spec.ts'].map(name => directory + name);
+        const removed = directory + 'retired.ts';
+        const plan = planDevelopmentValidation([...covered, removed, directory + 'leaf/domain.proof.test.ts',
+            directory + 'leaf/range-fixtures.ts'], specs, ['ccss'], [removed]);
+        expect(plan.reasons['generator-coverage']).toEqual(covered);
+    });
+
     it('routes a changed or uncertain generator output contract through pair and active-target checks', () => {
         const file = 'src/generators/counting/counting-basic/generator.ts';
         const plan = planDevelopmentValidation([file], specs, ['ccss'], [], [file]);

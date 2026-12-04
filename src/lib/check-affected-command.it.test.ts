@@ -9,6 +9,7 @@ const projectRoot = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const legacyAudit = 'src/scripts/audit-label-dependencies.ts';
 const auditCli = 'src/scripts/audit-label-dependencies-cli.ts';
 const generator = 'src/generators/counting/counting-basic/generator.ts';
+const domain = 'src/generators/arithmetic/arithmetic-patterns/domain.ts';
 const auditTest = 'src/lib/audit-label-dependencies-command.it.test.ts';
 const marker = 'Affected subprocess: ';
 
@@ -18,6 +19,7 @@ it.each([
     {files: [legacyAudit], mode: 'related', coverage: false, tests: [auditTest]},
     {files: [auditCli, 'src/lib/cli.ts'], mode: 'related', coverage: false, tests: [auditTest]},
     {files: [legacyAudit, auditCli, generator], mode: 'related', coverage: true, tests: [auditTest]},
+    {files: [domain], mode: 'related', coverage: true, tests: []},
     {files: [auditCli, generator, 'vite.config.js'], mode: 'run', coverage: true, tests: []},
     // A dependency bump can reach any test, so it runs the whole suite like the test configuration.
     {files: ['package-lock.json'], mode: 'run', coverage: false, tests: []},
@@ -60,13 +62,20 @@ it.each([
         expect(args).toContain('--update=none');
         expect(args.includes('--coverage')).toBe(coverage);
         expect(args.includes('--coverage.reporter=json-summary')).toBe(coverage);
+        const coverageFile = files.includes(domain) ? domain : generator;
+        if (coverage) {
+            const check = invocations.find(args => args.includes('src/scripts/check-generator-coverage.ts'));
+            expect(check).toContain(`--files=${coverageFile}`);
+            expect(args).toContain(`--coverage.include=${coverageFile.slice('src/'.length)}`);
+        }
         if (mode === 'related') {
             expect(args).toContain('--run');
             for (const file of [...files, ...plannedTests]) expect(args).toContain(resolve(projectRoot, file));
             for (const test of plannedTests) expect(args.filter(arg => arg === resolve(projectRoot, test))).toHaveLength(1);
         } else {
             expect(args).toEqual(['run', '--pool=threads', '--update=none',
-                ...(coverage ? ['--coverage', '--coverage.reporter=json-summary'] : [])]);
+                ...(coverage ? ['--coverage', '--coverage.reporter=json-summary',
+                    `--coverage.include=${coverageFile.slice('src/'.length)}`] : [])]);
         }
     } finally {
         if (!directory.startsWith(`${fixtures}${sep}`)) throw new Error('Unexpected affected fixture path');
