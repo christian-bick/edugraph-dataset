@@ -1,7 +1,7 @@
 import {existsSync, lstatSync, readdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 
-const CONSUMER_FILES = ['DOCS.md', 'AGENTS.md', 'README.md'];
+const CONSUMER_FILES = ['AGENTS.md', 'README.md'];
 
 /** Discover authored Markdown once; symlinks are not followed into other trees. */
 export function collectDocumentation(projectRoot: string): Map<string, string> {

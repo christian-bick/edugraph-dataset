@@ -137,7 +137,7 @@ npm run check -- --spec=<specModule>
 Run this once, after step 2 is clean. While still correcting target definitions, iterate with
 the step 2 commands or `npm run check:affected`; pass `--base=<startCommit>` if part of the
 work is already committed. CI runs more than this check: see
-[Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate).
+[Inner loop and completion gate](../../../docs/content-authoring.md#inner-loop-and-completion-gate).
 
 ### 4. Summarize and stop
 

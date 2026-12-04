@@ -32,11 +32,11 @@ Change shared machinery under `src/lib`, `src/scripts`, `src/validation`, `src/t
    - `npm run validate:dataset -- --spec=<spec>`: freshness passes. Gemini is called only for images whose bytes or VQA context changed, or whose stored review no longer passes `vqaReviewIssue` (a changed thinking level or pass/fail policy); byte-identical re-renders keep their cached judgments.
    - `npm run report:churn -- --spec=<spec>`: no churn for an output-neutral change, otherwise churn only in the predicted pairs. `seed scheme change` is a regression unless the seed scheme was the agreed change.
    - `npm run report:splits -- --spec=<spec>`: no leakage, no redundancy.
-   - Before reporting completion, run the completion gate in [Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate). It starts with `npm run test:all`, because `npm run check` runs no tests and shared code has the widest test reach. Add `npm run build` when `vite.config.js` or render configuration changed.
+   - When the change requires dataset verification, run the completion gate in [Inner loop and completion gate](../../../docs/content-authoring.md#inner-loop-and-completion-gate). It starts with `npm run test:all`, because `npm run check` runs no tests and shared code has the widest test reach. Add `npm run build` when `vite.config.js` or render configuration changed.
    - A result that differs from the prediction is a finding. Explain it before continuing.
 
 6. **Document**:
-   - Update the table row when a constant or mechanism was added, moved or retired, and the command's entry in its guide under `docs/harness/` when behaviour or flags changed. A new or renamed npm script also needs its row in `DOCS.md § 3`. Rules belong in the reference library under `docs/`.
+   - Update the table row when a constant or mechanism was added, moved or retired, and the command's entry in its guide under `docs/harness/` when behaviour or flags changed. A new or renamed npm script also needs its row in the [command reference](../../../docs/commands.md). Rules belong in the reference library under `docs/`.
    - Run `npm run check:docs`. Report the row chosen, the constant bumped, pairs re-rendered and Gemini calls per standard, and the churn result.
 
 IMPORTANT:

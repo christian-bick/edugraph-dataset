@@ -70,7 +70,7 @@ describe('documentation discovery', () => {
         const paths = [
             'docs/spec-general.md', 'docs/plan/nested/migration.md', 'docs/history/migration.md',
             '.agents/skills/review/SKILL.md', '.agents/skills/review/references/nested/EXAMPLE.MD',
-            'DOCS.md', 'AGENTS.md', 'README.md',
+            'docs/commands.md', 'docs/content-authoring.md', 'AGENTS.md', 'README.md',
         ];
         for (const path of paths) write(root, path, path);
         write(root, 'docs/plan/ignored.json', '{}');
@@ -123,6 +123,7 @@ function runCheckDocs(root: string, scripts: Record<string, string> = {}) {
 
 function commandFixture(): string {
     const root = fixture();
+    write(root, 'docs/commands.md', '# Commands\n');
     write(root, 'docs/README.md', '# References\n[Rules](spec-general.md)\n');
     write(root, 'docs/spec-general.md', '# Rules\n### SPEC-1 — Matching\n## Audit\nSPEC-1\n');
     write(root, 'docs/plan/nested/migration.md', '# Migration\nSee SPEC-1.\n');
@@ -155,7 +156,7 @@ describe('public check:docs command', () => {
         const result = runCheckDocs(commandFixture());
         expect(result.error).toBeUndefined();
         expect(result.status, result.stdout + result.stderr).toBe(0);
-        expect(result.stdout).toContain('Files Scanned:     6');
+        expect(result.stdout).toContain('Files Scanned:     7');
         expect(result.stdout).toContain('Documentation references valid');
         expect(result.closed).toBe(true);
     }, 35_000);
@@ -184,13 +185,13 @@ describe('public check:docs command', () => {
     it('fails through the command for an unrouted harness guide and an npm script missing from the command table', () => {
         const root = commandFixture();
         write(root, 'docs/harness/generation.md', '# Generation\nNo Audit section is needed here.\n');
-        write(root, 'DOCS.md', '# Docs\n## 3. Script Reference\n`npm run check:docs`\n## 4. Other\n`npm run build`\n');
+        write(root, 'docs/commands.md', '# Commands\n| `npm run check:docs` | Check documents |\n');
         const result = runCheckDocs(root, {'check:docs': 'true', build: 'true'});
         expect(result.error).toBeUndefined();
         expect(result.status, result.stdout + result.stderr).toBe(1);
         expect(result.stdout).toContain('Harness Guides:    1');
         expect(result.stderr).toContain('docs/harness/generation.md: not routed from docs/README.md');
-        expect(result.stderr).toContain('DOCS.md: § 3 does not list the npm script "build"');
+        expect(result.stderr).toContain('docs/commands.md: does not list the npm script "build"');
         expect(result.stderr).not.toContain('"check:docs"');
         expect(result.stderr).not.toContain('has no "## Audit"');
         expect(result.closed).toBe(true);

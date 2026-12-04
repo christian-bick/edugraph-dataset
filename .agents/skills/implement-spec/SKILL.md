@@ -69,7 +69,7 @@ Delegate component updates and audits to specialized skills:
 - For module review $\rightarrow$ Invoke `/review-gen {moduleName}` or `/review-view {viewName}`
 
 #### Step 4: Targeted Debugging & Error Resolution
-Refer to `DOCS.md § 6` (Efficient Development & Debugging Iteration) for targeted debugging workflows:
+Use the [debugging workflow](../../../docs/content-authoring.md#debugging) to inspect a target or sample.
 - **Target Matching & Output Inspection**:
   ```bash
   npm run test:target -- --target=<targetId> --spec=<specModule> --render
@@ -85,7 +85,7 @@ overlap deduplication.
 #### Step 5: Canonical Scoped Iteration Loop
 Keep iteration scoped during active development; every dataset render is canonical and starts
 its own isolated renderer in Docker. The shared procedure is the inner loop in
-[Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate); this step
+[Inner loop and completion gate](../../../docs/content-authoring.md#inner-loop-and-completion-gate); this step
 adds only the scope:
 - Record `git rev-parse HEAD` when a todo starts. Run the **delta gate** against that commit,
   because this skill and its delegated skills commit as they go and the gate otherwise sees
@@ -132,7 +132,7 @@ all pass:
 #### Step 7: Final Full Dataset Validation Gate (Completion Gate)
 Once ALL `implementationTodos` in the spec module are resolved and promoted to `spec`, run the
 completion gate in
-[Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate) across the
+[Inner loop and completion gate](../../../docs/content-authoring.md#inner-loop-and-completion-gate) across the
 entire spec. Run its commands in the listed order and do not substitute the delta gate for
 the full `npm run check -- --spec=<specModule>`.
 

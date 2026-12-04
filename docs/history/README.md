@@ -3,7 +3,7 @@
 Architecture, design, structure and harness milestones, ordered by when they landed. Coverage-only
 dataset and standards additions belong in release notes. Chapter dates include the work leading
 to each change. The [current backlog](../plan/README.md) tracks unfinished work. New chapters
-follow [Writing project history](../README.md#writing-project-history).
+follow [Writing project history](#writing-project-history).
 
 | Landed | Milestone |
 | --- | --- |
@@ -36,3 +36,21 @@ current policy; detailed working logs remain in Git.
   [Flash 3.8 HIGH](artifacts/vqa-flash38-high-pilot.json),
   [Pro HIGH](artifacts/vqa-pro-high-pilot.json),
   [two-stage workflow](artifacts/vqa-two-stage-evaluation.json).
+
+## Writing project history
+
+Give each chapter one lasting change in architecture, design, structure or harness behavior. Combine related plans and routine corrections into the same account. Coverage-only additions to grades, standards, generators, views or exercises belong in release notes. For mixed work, use a content example when it explains the design decision.
+
+Name chapters `NNN-important-chunk-of-work.md`, starting at `001`. Use Git and the implemented change to establish when the milestone landed and include its date or date range in the chapter. Keep chapter numbers consecutive and the index in the same chronological order. When adding or removing a chapter affects numbering, update filenames and links together. The index and supporting artifacts sit outside the sequence.
+
+Use short narrative paragraphs, usually 150–300 words per chapter.
+
+1. **Before** describes the previous state and the limitation that motivated the work.
+2. **After** describes how the architecture, design, structure or harness behaved when the change landed.
+3. **Important decisions** records the choices and tradeoffs that connected those states.
+4. **Follow-up** links concrete unresolved work to the [current backlog](../plan/README.md), when applicable. Record accepted limitations among the decisions.
+5. **Learnings** captures specific lessons that will help future work, when applicable.
+
+Keep coverage statistics, validation runs, retry logs, sample inventories and routine implementation details in the working record. Reference commits or source files sparingly when they explain a consequential change. Describe superseded decisions in their historical context. Store useful evidence under `artifacts/` and write the chapter so it stands on its own.
+
+Use the [/archive-plan skill](../../.agents/skills/archive-plan/SKILL.md) when converting a completed plan. Move unfinished work into the backlog before removing the plan.

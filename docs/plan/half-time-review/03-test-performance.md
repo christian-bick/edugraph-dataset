@@ -161,7 +161,7 @@ range proofs without reducing coverage", "split remaining composite range checks
 ### T4 · Integration-shaped tests sit in the unit tier of `src/lib`
 
 Ten files account for 162 s of the 183 s spent in `src/lib`. Several are integration tests by
-the definition in [DOCS.md](../../../DOCS.md) ("tests that traverse complete catalogs, load real
+the [test tier definition](../../content-authoring.md#tests) ("tests that traverse complete catalogs, load real
 standard modules, or exercise end-to-end module matching"):
 
 | File | Time | Why it is integration-shaped |
@@ -187,7 +187,7 @@ module's sources. They are valuable, and they do not need to run when an unrelat
 
 - **Proposal:** give exhaustive proofs their own suffix, for example `*.proof.test.ts`, excluded
   from `npm run test`, always included in `test:all`, and selected by `check:affected` when a
-  related file changed. Document the convention next to the existing tier rule in `DOCS.md`.
+  related file changed. Document the convention next to the [existing test tiers](../../content-authoring.md#tests).
 - **Gain:** together with T1 to T4, the fast loop should land well under a minute. This is an
   estimate from the measured shares, not a measured run.
 - **Decided on 2026-12-03:** the owner adopts the proof tier. This extends an established

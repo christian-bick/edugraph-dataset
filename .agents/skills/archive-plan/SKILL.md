@@ -9,7 +9,7 @@ Archiving does not implement remaining tasks or publish changes.
 
 ## Read the conventions and evidence
 
-Read [Writing project history](../../../docs/README.md#writing-project-history), the
+Read [Writing project history](../../../docs/history/README.md#writing-project-history), the
 [history index](../../../docs/history/README.md), the
 [remaining-work index](../../../docs/plan/README.md), and the requested plan files.
 If no plan is named, inspect `docs/plan/` for completed work.
@@ -26,7 +26,7 @@ additions do not qualify. For mixed work, record the enduring design decision an
 examples only where they explain it. Related plans may become one chapter; an existing chapter
 may absorb a correction. Routine fixes and documentation maintenance need no separate chapter.
 
-Follow the format in `docs/README.md`: explain the previous state, the resulting state,
+Follow the format in the [history index](../../../docs/history/README.md#writing-project-history): explain the previous state, the resulting state,
 and the important work and decisions connecting them. Include follow-ups and future lessons
 only when they matter. Keep the account compact; leave validation logs, coverage statistics,
 and routine implementation chronology in Git. Link code or commits only when essential

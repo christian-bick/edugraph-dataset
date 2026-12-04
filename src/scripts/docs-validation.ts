@@ -1,7 +1,7 @@
 import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {AGENT_CONFIG_PATH, PACKAGE_PATH, agentPermissionDrift, packageScripts} from '../lib/agent-permissions.ts';
-import {parseDocsSections, validateDocs, validateExternalDocuments, type DocsValidationResult} from '../lib/docs-validator.ts';
+import {validateDocs, validateExternalDocuments, type DocsValidationResult} from '../lib/docs-validator.ts';
 import {collectDocumentation} from '../lib/docs-discovery.ts';
 
 /** The agent permission list is checked wherever one exists; a repository without it has no contract. */
@@ -33,7 +33,6 @@ export async function runDocsValidation(
     const files = collectDocumentation(projectRoot);
     const result = validateDocs({
         files,
-        docsSections: parseDocsSections(files.get('DOCS.md') ?? ''),
         exists: (relativePath: string) => existsSync(join(projectRoot, relativePath)),
         scripts: documentedScripts(projectRoot),
     });

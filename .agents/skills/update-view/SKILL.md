@@ -29,7 +29,7 @@ Update the visual view module under `src/visuals/views/[<category>/]{viewName}` 
    - If the view needs payload data it does not have, follow `IMPL-V8` in `docs/implementation-view.md`: run `npm run show:matching -- --spec=<real-standard>` to find actual producing generators and inspect rejection reasons, then adopt each matched generator to supply the required fields. Use `--raw` only for source-definition diagnosis. Never derive the missing mathematics inside the view.
 
 4. **Validation Workflow**:
-   - Run the inner loop in [Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate). Target debugging, sample replay, and the churn check are in the same `DOCS.md § 6` (Efficient Development & Debugging Iteration). Only the scope is specific to this skill:
+   - Run the inner loop in [Inner loop and completion gate](../../../docs/content-authoring.md#inner-loop-and-completion-gate). Use [Debugging](../../../docs/content-authoring.md#debugging) to inspect a target, replay a sample or investigate churn. Only the scope is specific to this skill:
      - **Delta Gate**: `npm run check:affected -- --base=<startCommit>`, where `<startCommit>` is `git rev-parse HEAD` before the first edit. Without `--base`, committed parts of the update are not checked.
      - **Scoped Unit Tests**: `npm run test -- src/visuals/views/[<category>/]{viewName}/`, plus the directory of every adopted producing generator. If that reports no test files, the view's tests sit beside its category: add `src/visuals/views/<category>/*.test.tsx` files that name the view.
      - **Canonical Scoped Regeneration**: `npm run generate:dataset -- --spec=<real-standard> --generator=<generator> --view=<viewName> [--training-only]`

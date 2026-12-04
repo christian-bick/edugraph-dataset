@@ -5,7 +5,7 @@ import {FULL_TEST_SUITE_FILES, generatorOutputContractChanged, planDevelopmentVa
 const specs = ['ccss', 'fixture'];
 
 describe('development validation plan', () => {
-    it.each(['docs/plan/nested/review.md', '.agents/skills/review/references/example.md'])(
+    it.each(['docs/README.md', 'docs/commands.md', 'docs/content-authoring.md', 'docs/plan/nested/review.md', '.agents/skills/review/references/example.md'])(
         'schedules documentation validation for %s', file => {
             const plan = planDevelopmentValidation([file], specs);
             expect(plan.checks).toEqual(['docs']);

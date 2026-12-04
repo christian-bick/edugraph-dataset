@@ -32,7 +32,7 @@ Update the generator module under `src/generators/[<category>/]{moduleName}` (id
      to be unaffected (`IMPL-G6`).
 
 5. **Validation Workflow**:
-   - Run the inner loop in [Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate). Target debugging, sample replay, and the churn check are in the same `DOCS.md § 6` (Efficient Development & Debugging Iteration). Only the scope is specific to this skill:
+   - Run the inner loop in [Inner loop and completion gate](../../../docs/content-authoring.md#inner-loop-and-completion-gate). Use [Debugging](../../../docs/content-authoring.md#debugging) to inspect a target, replay a sample or investigate churn. Only the scope is specific to this skill:
      - **Delta Gate**: `npm run check:affected -- --base=<startCommit>`, where `<startCommit>` is `git rev-parse HEAD` before the first edit. Without `--base`, committed parts of the update are not checked.
      - **Scoped Unit Tests**: `npm run test -- src/generators/[<category>/]{moduleName}/`, plus the directory of every adopted consuming view.
      - **Canonical Scoped Regeneration**: `npm run generate:dataset -- --spec=<real-standard> --generator=<moduleName> --view=<viewName> [--training-only]`

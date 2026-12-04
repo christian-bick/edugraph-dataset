@@ -37,14 +37,15 @@ load" table.
   is relevant. **Effort:** M.
 
 **Implemented.** Sections 2 and 3 of `DOCS.md` and the harness-change table moved, text
-unchanged, into nine guides under [`docs/harness/`](../../README.md#harness-guides).
-`DOCS.md` keeps a summary of the concepts and a table that names every npm script, and went
+unchanged, into nine [harness guides](../../README.md#which-files-to-load).
+At that stage `DOCS.md` kept a summary of the concepts and a table naming every npm script, and went
 from 136,855 to about 32,000 bytes. `README.md` lost the passages that restated the machinery.
-The mandatory reading is now about 60,000 bytes, down from 165,000: roughly 26,000 tokens less
+The mandatory reading fell to about 60,000 bytes from 165,000: roughly 26,000 tokens less
 per session. The docs gate has a guide role without an Audit section, fails for a guide that
 [`docs/README.md`](../../README.md#which-files-to-load) does not link, and fails when the
-command table and `package.json` name different scripts. The core is larger than the proposed 15 KB because it keeps the
-step-by-step guide and the debugging workflows, which every module task uses.
+command table and `package.json` name different scripts. The core exceeded the proposed 15 KB because it kept the
+step-by-step guide and the debugging workflows. Contributors now reach the [command reference](../../commands.md)
+and [content-authoring workflow](../../content-authoring.md) from the task index.
 
 ## A2 · The skills predate the labelling rollout
 
@@ -72,7 +73,7 @@ Four skills (`fix-spec`, `implement-spec`, `update-gen`, `update-view`) were las
 
 **Implemented.** The four skills run `check:affected -- --base=<start-commit>` and scoped tests
 in their inner loops, and the completion block lives once in
-[`DOCS.md`](../../../DOCS.md#inner-loop-and-completion-gate). Seven skills cite SPEC-12 or
+[the content-authoring workflow](../../content-authoring.md#inner-loop-and-completion-gate). Seven skills cite SPEC-12 or
 SPEC-13 where a step deals with what the rule governs. A literal count found three mentions of
 the full `npm run check` in three skills, not sixteen in six; all three are completion steps.
 
@@ -152,7 +153,7 @@ six modules without a sibling test.
 
 **Implemented.** `AGENTS.md` says that `test:coverage` gates generators only and gives the scoped
 command for `lib` modules. The coverage check's hint names `test:coverage`. The CI statement is
-part of the [completion gate](../../../DOCS.md#inner-loop-and-completion-gate).
+part of the [completion gate](../../content-authoring.md#inner-loop-and-completion-gate).
 
 ## A9 · The script list has aliases and orphans
 
@@ -166,7 +167,7 @@ part of the [completion gate](../../../DOCS.md#inner-loop-and-completion-gate).
 
 ## Deliberate choices to keep
 
-- Skill directory names may differ from command names; `DOCS.md` says so.
-- `DOCS.md` remains the entry point for architecture and `docs/` the home of rules.
+- Skill directory names may differ from command names. Each skill declares its command in `SKILL.md`.
+- The [contributor guide](../../README.md) introduces the architecture and routes authors to the rule references.
 - Machinery stays outside automatic artifact identity. The proposals add a guard and a map;
   they do not move that line.

@@ -1,158 +1,56 @@
-# EduGraph Reference Library
+# EduGraph contributor guide
 
-Normative rules for authoring generator and view specifications and implementations, plus
-the visual checklist required for every view.
+For installation, the published dataset and the coverage explorer, start with the [project README](../README.md).
+Use the [command reference](commands.md) to look up an npm script or the [content authoring guide](content-authoring.md) to take a target from planning through verification.
 
-[DOCS.md](../DOCS.md) remains the entry point for architecture, the command table, and
-end-to-end workflows. This library holds the *rules* those workflows enforce. The
-[harness guides](#harness-guides) describe the mechanisms behind the commands and define no
-rules.
+## How generation works
 
-## The matrix
+A competency target in `src/spec/<module>/` describes what a learner should do and which ontology labels an exercise must support. Matching selects compatible generator and view capabilities declared in their `spec.ts` files. The generator produces a canonical mathematical problem. The view determines how to present it and what action the learner takes. The orchestrator resolves the labels and uses Playwright to capture the rendered question and solution. The [label architecture](label-architecture.md) explains who owns each claim and what evidence the learner sees.
 
-|                    | General (both roles)                                     | Generator                                                      | View                                                 |
-|--------------------|----------------------------------------------------------|----------------------------------------------------------------|------------------------------------------------------|
-| **`spec.ts`**      | [spec-general.md](spec-general.md)                       | [spec-generator.md](spec-generator.md)                         | [spec-view.md](spec-view.md)                         |
-| **`checklist.md`** | —                                                        | —                                                              | [checklist-view.md](checklist-view.md)               |
-| **Implementation** | [implementation-general.md](implementation-general.md)   | [implementation-generator.md](implementation-generator.md)     | [implementation-view.md](implementation-view.md)     |
-
-Generator- and view-specific spec and implementation references assume their general
-companion. The view checklist reference is standalone because generators have no VQA
-checklist.
-
-Standing outside the matrix, because it describes standards rather than modules:
-
-- [label-architecture.md](label-architecture.md) — conceptual map for cross-role ownership,
-  matching, payload/projection boundaries, observable evidence, and dataset identities.
-- [Label-policy reference](label-policy.html) — interactive source-backed dependency graph,
-  activation and coverage exemptions, lens membership and implemented annotation examples.
-- [target-spec.md](target-spec.md) — authoring competency targets under `src/spec/`.
-- [target-spec-plan-template.md](target-spec-plan-template.md) — required Pass 1 structure for
-  reviewable standard-to-target plans.
-
-## Harness guides
-
-The guides under `harness/` describe how the pipeline, the gates and the tooling work. They are
-not mandatory reading: [DOCS.md](../DOCS.md) summarises the concepts and lists every command, and
-the [table below](#which-files-to-load) routes each kind of harness task to its guides. A guide
-defines no rule IDs and has no Audit section. The documentation gate requires every guide to be
-linked from this file.
-
-- [harness/concepts.md](harness/concepts.md) — problem and payload types, capability ownership,
-  annotation assembly, schema resolution and matching plans at run time.
-- [harness/dataset-identity.md](harness/dataset-identity.md) — standard datasets and the union,
-  the dependency manifest, the machinery guard, and sample identity and determinism.
-- [harness/generation.md](harness/generation.md) — `generate:dataset`, `merge:dataset` and
-  `prune:stores`.
-- [harness/validation.md](harness/validation.md) — `validate:dataset`, the audits, the churn,
-  split and coverage reports, and `test:sample`.
-- [harness/targets-matching.md](harness/targets-matching.md) — `test:target`, `show:matching`,
-  the matching diff, target distinctness, the TODO listings and `check:standards-spec`.
-- [harness/checks.md](harness/checks.md) — `check`, `check:affected`, the individual static
-  checks, the label audits and `prune:temp`.
-- [harness/standards-explorer.md](harness/standards-explorer.md) — the coverage explorer, its
-  snapshots and the commands that build them.
-- [harness/release.md](harness/release.md) — CI, deployment and release workflows, the asset
-  index and the label-lens catalog.
-- [harness/harness-changes.md](harness/harness-changes.md) — what to run after changing shared
-  machinery: guard, graph rebuild or identity bump.
-
-## Open and deferred work
-
-The [remaining-work index](plan/README.md) tracks the generation-harness rollout, deferred coverage
-and content choices, and the downstream classifier handoff. The [held-out coverage plan](plan/held-out-coverage.md)
-defines a future investigation of missing validation evidence. CCSS implementation and ontology
-TODO exports are empty. The [classifier handoff](plan/classifier-lenses.md) describes work owned
-by edugraph-classify.
-
-## Project history
-
-The [history index](history/README.md) records major changes to architecture, design, structure
-and harness logic. Dataset and standards additions belong in release notes when they only extend
-coverage. Detailed working logs stay in Git; supporting artifacts remain separate from the chapters.
-
-Plans and history are consumers of the authoring rules, not local rule definitions. The
-documentation gate checks their links and rule citations recursively, alongside Markdown in
-skills. They do not require normative Audit sections.
-
-### Writing project history
-
-Name chapters `NNN-important-chunk-of-work.md`, starting at `001`, and order them by when the
-milestone landed. Include its date or date range in the chapter. Use Git and the implemented
-change to establish chronology, not the date a plan was written or archived. Keep numbering
-consecutive after additions or removals: renumber affected chapters and update their links
-together. Keep the history index in the same order; `README.md` and supporting artifacts are
-outside this sequence.
-
-Each chapter describes a lasting architectural, design, structural or harness change. Adding
-grades, standards, generators, views or exercises without such a change does not qualify; those
-additions are captured in release notes. For mixed work, record the enduring design decision,
-using content examples only where they explain it. Combine related plans and routine corrections
-into a coherent change rather than creating a chapter for every plan, commit or release.
-Use this simple structure, with short narrative paragraphs:
-
-1. **Before:** the previous state and the limitation that motivated the work.
-2. **After:** the resulting architecture, design, structure or harness behavior.
-3. **Important decisions:** the consequential work, choices and tradeoffs connecting those states.
-4. **Follow-up**, when needed: concrete unresolved work discovered along the way, linked to the
-   current backlog. Accepted limitations are decisions, not automatically new tasks.
-5. **Learnings**, when needed: specific lessons useful for future work.
-
-Keep chapters easy to read, usually about 150–300 words. Write a history, not an execution log:
-omit test-coverage statistics, validation runs and their results, retry diaries, sample inventories
-and routine implementation detail. Reference commits and files sparingly, only for code central
-to the change. Explain superseded decisions in their historical context rather than presenting
-them as current policy.
-
-The [`/archive-plan` skill](../.agents/skills/archive-plan/SKILL.md) converts completed design and
-architecture plans into this format. Preserve genuine unfinished work in [the backlog](plan/README.md)
-before removing a completed plan. Keep useful supporting artifacts under `history/artifacts/`;
-the numbered chapters should stand on their own without requiring readers to inspect those artifacts.
+Each standard builds a dataset under `out/dataset-<module>/`. Its dependency graph connects targets and source changes to the samples, visual QA judgments and coverage records they affect. Visual QA evaluates question and solution images separately against their checklists. The release merges eligible standards into `out/dataset/`. See [dataset identity](harness/dataset-identity.md) for what makes a sample reproducible and [validation](harness/validation.md) for how judgments are cached.
 
 ## Which files to load
 
-| Task                                          | Load                                                              |
-|-----------------------------------------------|-------------------------------------------------------------------|
-| Reasoning across targets, generators and views | `label-architecture.md`, then the affected role references       |
-| Planning competency targets from a standard  | `target-spec.md` + `target-spec-plan-template.md`                 |
-| Authoring competency targets in `src/spec/`   | `target-spec.md`                                                  |
-| Auditing or writing a generator `spec.ts`     | `spec-general.md` + `spec-generator.md`                           |
-| Auditing or writing a view `spec.ts`          | `spec-general.md` + `spec-view.md`                                |
-| Auditing or writing a view `checklist.md`     | `checklist-view.md`                                               |
-| Writing or reviewing `generator.ts`           | `implementation-general.md` + `implementation-generator.md`       |
-| Writing or reviewing `view.tsx`               | `implementation-general.md` + `implementation-view.md`            |
-| Full review of one generator module           | its spec, implementation, and tests + their references            |
-| Full review of one view module                | its spec, checklist, implementation + their references            |
-| Creating a new module from scratch            | `implementation-general.md` first, then the role's spec + impl    |
-| Changing shared types, schema resolution or annotations | `harness/concepts.md` + `harness/harness-changes.md` |
-| Changing matching | `harness/concepts.md` + `harness/dataset-identity.md` + `harness/targets-matching.md` + `harness/harness-changes.md` |
-| Changing generation, the manifest, the dependency graph, the merge or stores | `harness/dataset-identity.md` + `harness/generation.md` + `harness/harness-changes.md` |
-| Changing sample identity, seeding, splits or fingerprints | `harness/dataset-identity.md` + `harness/generation.md` + `harness/harness-changes.md` |
-| Changing or debugging VQA validation, the dataset or image audit, or a report | `harness/validation.md`; `harness/harness-changes.md` when changing it |
-| Debugging a target, a match or the TODO backlogs | `harness/targets-matching.md`                                  |
-| Changing or interpreting a static check, a label audit, the delta gate or the docs gate | `harness/checks.md`      |
-| Changing the standards explorer or coverage generation | `harness/standards-explorer.md`                         |
-| Releasing a dataset or changing a CI workflow | `harness/release.md`                                            |
-| Any other change under `src/lib`, `src/scripts`, `src/validation` or `src/types`, or to the build, test and render configuration (`vite.config.js`, `vite.node.config.js`, the renderer image, container scripts, `package-lock.json`) | `harness/harness-changes.md`, then the guide of the command it serves (`harness/checks.md` for gate and test configuration) |
+### Content authoring and review
+
+Generator modules live in `src/generators/<category>/<generator>/` and views in `src/visuals/views/<category>/<view>/`. When creating a module, start with the shared implementation rules, then read the spec and implementation references for its role. For a full module review, inspect the spec, implementation, generator tests and any view checklist that apply.
+
+| Task | Read |
+| --- | --- |
+| Plan or author competency targets | [Target spec rules](target-spec.md). For a new standard, use the [Pass 1 plan template](target-spec-plan-template.md) with [/create-spec-from-standard](../.agents/skills/spec-from-standard/SKILL.md). |
+| Resolve target TODOs or repair failing samples | Use [/implement-spec](../.agents/skills/implement-spec/SKILL.md) for implementation TODOs, [/update-ontology](../.agents/skills/update-ontology/SKILL.md) for ontology TODOs, or [/fix-spec](../.agents/skills/fix-spec/SKILL.md) with the [debugging guide](content-authoring.md#debugging) for existing matches that fail. |
+| Assign labels across a target, generator and view | [Label architecture](label-architecture.md) and the [interactive label policy](label-policy.html) for dependencies, activation, coverage exemptions and lens membership. |
+| Write or review `spec.ts` | [Shared spec rules](spec-general.md) plus the [generator](spec-generator.md) or [view](spec-view.md) spec rules. |
+| Write or review a view’s `checklist.md` | [Visual checklist rules](checklist-view.md). |
+| Implement or review `generator.ts` and its tests | [Shared implementation rules](implementation-general.md) and [generator implementation rules](implementation-generator.md). Use [/update-gen](../.agents/skills/update-generator/SKILL.md) or [/review-gen](../.agents/skills/review-generator/SKILL.md). |
+| Implement or review a view | [Shared implementation rules](implementation-general.md) and [view implementation rules](implementation-view.md). Use [/update-view](../.agents/skills/update-view/SKILL.md) or [/review-view](../.agents/skills/review-view/SKILL.md). |
+| Test a module or verify a completed change | [Test tiers](content-authoring.md#tests) and the [inner loop and completion gate](content-authoring.md#inner-loop-and-completion-gate). |
+
+### Harness guides
+
+Load the guides for the area you are changing or debugging. When changing shared machinery under `src/lib`, `src/scripts`, `src/validation` or `src/types`, or build, test and render configuration, also read [After changing the harness](harness/harness-changes.md). The [/update-harness skill](../.agents/skills/update-harness/SKILL.md) walks through the change and its verification.
+
+| Task | Read |
+| --- | --- |
+| Trace shared types, schema resolution or annotation assembly | [Problems, payloads and capabilities](harness/concepts.md) |
+| Debug a target, a match or outstanding target TODOs | [Targets and matching](harness/targets-matching.md). For changes to matching, also read [capability resolution](harness/concepts.md) and [dataset identity](harness/dataset-identity.md). |
+| Change generation, sample keys, seeds, splits, manifests, the union or stores | [Dataset identity](harness/dataset-identity.md) and [generation and storage](harness/generation.md) |
+| Debug VQA, audit images or datasets, or interpret churn, split and coverage reports | [Validation, audits and reports](harness/validation.md) |
+| Change a static check, a label audit, test configuration, the delta gate or the documentation gate | [Checks and repository tools](harness/checks.md) |
+| Change the standards explorer, coverage snapshots or their generation | [Standards explorer](harness/standards-explorer.md) |
+| Release a dataset or change CI or deployment | [Release guide](harness/release.md) and [/release-dataset](../.agents/skills/release-dataset/SKILL.md) |
 
 ## Rule IDs
 
-Every rule carries a stable ID so skills, reviews and findings can cite it without
-depending on document section numbers:
+Authoring references define rules in their **Rules** sections and end with an **Audit** section for reviews. Cite the stable ID in findings. IDs are append-only and retired IDs stay unused.
 
-| Prefix    | Scope                                    |
-|-----------|------------------------------------------|
-| `TSPEC-n` | competency target specs (`src/spec/`)    |
-| `SPEC-n`  | `spec.ts`, both roles                    |
-| `SPEC-Gn` | `spec.ts`, generators only               |
-| `SPEC-Vn` | `spec.ts`, views only                    |
-| `CHK-Vn`  | `checklist.md`, views only               |
-| `IMPL-n`  | module structure, both roles             |
-| `IMPL-Gn` | `generator.ts` and its tests             |
-| `IMPL-Vn` | `view.html` / `view.tsx`                 |
+| Applies to | ID prefixes |
+| --- | --- |
+| Competency targets | `TSPEC-n` |
+| Module specs | `SPEC-n` (shared), `SPEC-Gn` (generator), `SPEC-Vn` (view) |
+| Visual checklists | `CHK-Vn` |
+| Module structure and implementation | `IMPL-n` (shared), `IMPL-Gn` (generator and tests), `IMPL-Vn` (view) |
 
-IDs are append-only. If a rule is retired, leave its ID unused rather than renumbering.
+## Plans and history
 
-Each rule reference ends with an **Audit** section: the same rules restated as imperative,
-verifiable checks. Reviews work from the Audit section; authors work from the Rules
-section above it.
+The [backlog](plan/README.md) tracks open investigations, deferred work and the classifier handoff. The [history](history/README.md) records architectural and harness decisions. To archive a completed plan, follow the [chapter conventions](history/README.md#writing-project-history) and the [/archive-plan skill](../.agents/skills/archive-plan/SKILL.md).

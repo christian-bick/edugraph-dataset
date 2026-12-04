@@ -179,7 +179,7 @@ owner's mathematics and observable projection.
 - [ ] Run focused unit/integration suites, then the required repository checks and coverage
   workflow. Review matching and generation-plan changes before rendering.
 
-Use the documented [workflow](../../DOCS.md), including `npm run check`,
+Use the [content-authoring workflow](../content-authoring.md#inner-loop-and-completion-gate), including `npm run check`,
 `npm run test:coverage` and the relevant integration suites. Keep intermediate reports in
 `temp/`; do not hand-edit generated metadata or validation caches.
 
@@ -194,7 +194,7 @@ Use the documented [workflow](../../DOCS.md), including `npm run check`,
 - [ ] Record the final count of repaired owners, views and artifacts, with any remaining
   limitations tied to concrete contracts.
 
-Scoped regeneration and acceptance follow the current commands in DOCS.md. Measure the actual
+Follow the [command reference](../commands.md) for scoped regeneration and acceptance. Measure the actual
 closure after profile changes; do not assume the nine known classifier images are the entire
 regeneration scope.
 

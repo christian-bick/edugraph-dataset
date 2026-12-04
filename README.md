@@ -45,7 +45,7 @@ visualizes the current ontology-entity dependencies and their separate activatio
 the authored declarations. The [numeric annotation history](docs/history/012-numeric-annotation-consolidation.md)
 explains the shared lens policy, quantity contracts and generation-order decisions behind it.
 
-> **For a deep dive into the architecture, the dataset pipeline, and a step-by-step guide on how to add new generators and views, please read the [Technical Documentation (DOCS.md)](./DOCS.md).**
+The [contributor guide](docs/README.md) maps the generation pipeline and points to the documentation for each task.
 
 ## Label lenses for classifiers
 
@@ -348,7 +348,7 @@ previous release's browser or CDN cache entry.
 
 ## Contributing
 
-Contributions are welcome! Adding new generators and views is a great way to help grow the available labeled training data for open-source AI education models. Read [DOCS.md](./DOCS.md) to understand how to scaffold and register a new dataset module, and the reference library in [docs/](./docs/README.md) for the rules each module file must follow.
+To add a competency target, generator or view, follow the [content-authoring workflow](docs/content-authoring.md). Look up individual npm scripts in the [command reference](docs/commands.md).
 
 ## License & Attributions
 

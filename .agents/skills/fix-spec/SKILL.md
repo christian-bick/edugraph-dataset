@@ -105,10 +105,10 @@ Add or extend a unit test covering the defect whenever it is expressible as one 
 
 #### Step 5: Re-verify Scoped
 
-Keep the iteration loop cheap. **Batch all pixel-affecting changes before regenerating**: every regeneration plus validation cycle costs LLM calls for every changed image (see `DOCS.md § 6`).
+Keep the iteration loop cheap. **Batch all pixel-affecting changes before regenerating**: every regeneration plus validation cycle costs LLM calls for every changed image.
 
 This is the inner loop in
-[Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate), scoped to
+[Inner loop and completion gate](../../../docs/content-authoring.md#inner-loop-and-completion-gate), scoped to
 the `(generator, view)` group being fixed. Record `git rev-parse HEAD` before the first fix
 and pass it as the base: completed fixes are committed as they land (`AGENTS.md`), and without
 a base the delta gate sees only uncommitted files.
@@ -125,7 +125,7 @@ Confirm the fixed samples now pass **and** that churn is confined to the modules
 #### Step 6: Completion Gate
 
 Once the failure set is empty, run the completion gate in
-[Inner loop and completion gate](../../../DOCS.md#inner-loop-and-completion-gate) across the
+[Inner loop and completion gate](../../../docs/content-authoring.md#inner-loop-and-completion-gate) across the
 whole standard, in the listed order, with `--spec=<specModule>` on every command that takes a
 spec. It ends by rebuilding the union; the same section states when to skip `merge:dataset`.
 Do not substitute the delta gate for the full `npm run check -- --spec=<specModule>`.

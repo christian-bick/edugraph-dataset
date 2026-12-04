@@ -21,8 +21,8 @@
 Before executing any tasks always make yourself familiar with the project:
 
 - **ALWAYS read the README.md** to make yourself familiar with the artifact usage and general project context
-- **ALWAYS read the DOCS.md** to make yourself familiar with the architecture, the core concepts, the command table, and the development workflows
-- **ALWAYS load the relevant reference from `docs/`** before authoring or reviewing a `spec.ts`, a `checklist.md`, a generator/view implementation, or a competency target spec. `docs/README.md` indexes them and says which to load for which task. These references are the single source of truth for authoring rules, and every rule has a stable ID (`SPEC-3`, `CHK-V6`, `IMPL-G2`, `TSPEC-1`) — cite the ID when reporting a violation.
-- **Load the matching harness guide from `docs/harness/`** before changing or debugging shared machinery: generation, validation, matching, checks, the explorer or the release workflows. The same table in `docs/README.md` routes each task to its guides. They are not mandatory reading for module or target work.
+- **Always read the [contributor guide](docs/README.md)** for the architecture and use its task table to select further reading.
+- **Load the applicable authoring references** before writing or reviewing a module spec, view checklist, generator, view or competency target. Cite the stable rule ID when reporting a violation. Follow the [content-authoring workflow](docs/content-authoring.md) when changing modules or targets.
+- **Load the matching harness guide** before changing or debugging shared types, generation, validation, matching, checks, the explorer or release workflows.
 
-Update these documents after making larger changes to the project. A rule belongs in `docs/`. Architecture, the command table and workflows belong in `DOCS.md`, which stays short because every agent reads it. The mechanism behind a command belongs in its guide under `docs/harness/`. Do not restate one in another.
+Update the document that owns each change. Keep architecture and task routing in the contributor guide, authoring rules in their references, and the shared content workflow in the authoring guide. Document npm scripts in the [command reference](docs/commands.md) and their mechanisms in the relevant harness guide.

@@ -15,7 +15,7 @@ Read these files before acting; treat them as the source of truth when they diff
 this skill:
 
 - `README.md`, especially VQA audit and coverage-explorer behavior.
-- `DOCS.md`, especially the complete gate in Step 8.
+- [Release verification](../../../docs/content-authoring.md#release-verification) for the checks between content acceptance and tagging.
 - `docs/harness/release.md` for release automation, `docs/harness/validation.md` for dataset validation, `docs/harness/generation.md` for canonical generation, and `docs/harness/harness-changes.md` for the choice between a graph rebuild, a reset and `--force`.
 - `.github/workflows/release.yml` for gates, tag syntax, publication order, and outputs.
 - `.github/workflows/deploy.yaml` for the production explorer handoff.
