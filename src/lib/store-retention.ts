@@ -32,6 +32,20 @@ export interface StoreRetentionPlan {
     retainedExplorerSnapshots: string[];
     candidates: RetentionCandidate[];
     reclaimableBytes: number;
+    /**
+     * Generation execution logs that are missing, truncated or corrupt. The manifest alone governs
+     * reachability, so a damaged diagnostic log neither blocks cleanup nor protects its bundle.
+     */
+    damagedExecutionLogs: string[];
+}
+
+function decodes(bytes: Buffer): boolean {
+    try {
+        decodeDatasetExecutionLog(bytes);
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 function object(value: unknown, path: string): Json {
@@ -78,6 +92,7 @@ function buildPlan(options: StoreRetentionOptions, locked: boolean): StoreRetent
     const candidates: RetentionCandidate[] = [];
     const retainedGenerations: string[] = [];
     const retainedExplorerSnapshots: string[] = [];
+    const damagedExecutionLogs: string[] = [];
     const inspect = (path: string) => {
         safePath(root, path);
         const stat = lstatSync(path);
@@ -138,7 +153,9 @@ function buildPlan(options: StoreRetentionOptions, locked: boolean): StoreRetent
             if (!bundled && !/^[a-f\d]{64}\.json$/.test(name)) throw new Error(`Unknown generation entry: ${path}.`);
             const manifestPath = bundled ? resolve(path, 'manifest.json') : path;
             const sidecar = bundled ? resolve(path, 'execution.json') : null;
-            if (bundled && bundleFiles(path).length !== 2) throw new Error(`Incomplete dataset generation bundle: ${path}.`);
+            if (bundled && !bundleFiles(path).some(file => basename(file) === 'manifest.json')) {
+                throw new Error(`Incomplete dataset generation bundle: ${path}.`);
+            }
             return [{id: basename(path, '.json'), path, manifestPath, sidecar, stat: inspect(manifestPath)}];
         }).sort((a, b) => b.stat.mtimeMs - a.stat.mtimeMs || a.id.localeCompare(b.id));
         const keep = new Set([currentId, ...generations.slice(0, 2).map(item => item.id), ...(options.keepGenerations ?? [])]);
@@ -160,15 +177,16 @@ function buildPlan(options: StoreRetentionOptions, locked: boolean): StoreRetent
                 hash(object(value, generation.path).key, generation.path));
             let executionBytes = 0;
             if (generation.sidecar) {
-                const bytes = readFileSync(generation.sidecar);
-                const digest = digestContent(bytes);
-                const execution = object(data.execution, generation.sidecar);
-                if (hash(execution.sha256, generation.sidecar) !== digest.sha256 || execution.bytes !== digest.bytes) {
-                    throw new Error(`Execution log identity is corrupt: ${generation.sidecar}.`);
-                }
-                decodeDatasetExecutionLog(bytes);
-                inventory.push([relative(root, generation.sidecar), digest.sha256]);
-                executionBytes = digest.bytes;
+                const execution = object(data.execution, generation.manifestPath);
+                const expected = hash(execution.sha256, generation.manifestPath);
+                const bytes = existsSync(generation.sidecar) ? readFileSync(generation.sidecar) : null;
+                const digest = bytes ? digestContent(bytes) : null;
+                const intact = bytes !== null && digest!.sha256 === expected && digest!.bytes === execution.bytes
+                    && decodes(bytes);
+                const path = relative(root, generation.sidecar);
+                inventory.push([path, digest?.sha256 ?? null]);
+                if (!intact) damagedExecutionLogs.push(path.replaceAll('\\', '/'));
+                executionBytes = digest?.bytes ?? 0;
             }
             if (generation.id === currentId) {
                 const digest = digestContent(readFileSync(generation.manifestPath));
@@ -241,9 +259,11 @@ function buildPlan(options: StoreRetentionOptions, locked: boolean): StoreRetent
     candidates.sort((a, b) => a.path.localeCompare(b.path));
     retainedGenerations.sort();
     retainedExplorerSnapshots.sort();
-    const id = digestIdentity({root, days, retainedGenerations, retainedExplorerSnapshots, candidates, inventory});
+    damagedExecutionLogs.sort();
+    const id = digestIdentity({root, days, retainedGenerations, retainedExplorerSnapshots, candidates, inventory,
+        damagedExecutionLogs});
     return {id, retainDays: days, retainedGenerations, retainedExplorerSnapshots, candidates,
-        reclaimableBytes: candidates.reduce((sum, item) => sum + item.bytes, 0)};
+        reclaimableBytes: candidates.reduce((sum, item) => sum + item.bytes, 0), damagedExecutionLogs};
 }
 
 export const planStoreRetention = (options: StoreRetentionOptions): StoreRetentionPlan => buildPlan(options, false);

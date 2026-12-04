@@ -1,5 +1,5 @@
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync} from 'node:fs';
-import {resolve} from 'node:path';
+import {basename, resolve} from 'node:path';
 import {afterEach, describe, expect, it} from 'vitest';
 import {digestContent, digestIdentity} from './content-identity.ts';
 import {encodeDatasetExecutionLog} from './dataset-execution-log.ts';
@@ -147,16 +147,32 @@ describe('immutable store retention', () => {
         expect(planStoreRetention(f.options).candidates).toEqual([]);
     });
 
-    it('fails closed on missing or corrupt sidecars and unknown files in a generation bundle', () => {
-        const f = fixture(['retired']);
+    it('reports damaged execution logs without letting them block or protect cleanup', () => {
+        const f = fixture(['retired', 'current']);
+        const relativeLog = (path: string) => `out/.dataset-store/dataset-test/generations/${basename(path)}/execution.json`;
         const path = resolve(f.retired.path, 'execution.json');
         writeFileSync(path, f.retired.execution.replace('true', 'null'));
-        expect(() => planStoreRetention(f.options)).toThrow('Execution log identity is corrupt');
+        expect(planStoreRetention(f.options).damagedExecutionLogs).toEqual([relativeLog(f.retired.path)]);
         rmSync(path);
-        expect(() => planStoreRetention(f.options)).toThrow('Incomplete dataset generation bundle');
-        writeFileSync(path, f.retired.execution);
+        rmSync(resolve(f.current.path, 'execution.json'));
+        const plan = planStoreRetention(f.options);
+        expect(plan.damagedExecutionLogs).toEqual([relativeLog(f.retired.path), relativeLog(f.current.path)].sort());
+        expect(plan.retainedGenerations).toContain(f.current.id);
+        expect(plan.candidates[0]).toEqual({kind: 'generation',
+            path: `out/.dataset-store/dataset-test/generations/${f.retired.id}`, bytes: Buffer.byteLength(f.retired.content)});
+        applyStoreRetention(f.options, plan.id, true);
+        expect(existsSync(f.retired.path)).toBe(false);
+        expect(existsSync(resolve(f.shards, f.current.unique.key))).toBe(true);
+        expect(planStoreRetention(f.options).damagedExecutionLogs).toEqual([relativeLog(f.current.path)]);
+    });
+
+    it('fails closed on a bundle without its manifest and on unknown files in a generation bundle', () => {
+        const f = fixture(['retired']);
         writeFileSync(resolve(f.retired.path, 'unrecognized.json'), '{}');
         expect(() => planStoreRetention(f.options)).toThrow('Unknown files in dataset generation bundle');
+        rmSync(resolve(f.retired.path, 'unrecognized.json'));
+        rmSync(resolve(f.retired.path, 'manifest.json'));
+        expect(() => planStoreRetention(f.options)).toThrow('Incomplete dataset generation bundle');
     });
 
     it('retains the two newest generations even outside the age window, and protects young orphan shards', () => {
