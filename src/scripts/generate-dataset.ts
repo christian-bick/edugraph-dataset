@@ -33,7 +33,6 @@ import { normalizeAndValidateSpec } from '../lib/spec-validator.ts';
 import {GENERATION_CLI_OPTIONS, getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { datasetDirForSpec, datasetOutDir } from '../lib/dataset-paths.ts';
 import {
-    DatasetRow,
     finalizeDatasetMetadata,
     mergeModuleMetadata
 } from '../lib/dataset-output.ts';
@@ -56,7 +55,7 @@ import {
     radixSortUtf8,
     SourceContentIndex
 } from '../lib/content-identity.ts';
-import {beginDatasetStoreTransaction} from '../lib/dataset-store.ts';
+import {beginDatasetStoreTransaction, type StoredDatasetRow} from '../lib/dataset-store.ts';
 import {CONTAINER_GENERATION_VARIABLE} from '../lib/render-environment.ts';
 import {currentRendererEnvironment} from '../lib/render-environment.ts';
 import {assertGraphRebuildIsFullOnly} from '../lib/container-generation.ts';
@@ -161,7 +160,7 @@ function prepareRenderBatch(
     return {directory, samples, tasks};
 }
 
-function renderMetadata(sample: RenderSample, specName: string): DatasetRow {
+function renderMetadata(sample: RenderSample, specName: string): StoredDatasetRow {
     const {identity} = sample;
     return {
         file_name: sample.fileName,

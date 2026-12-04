@@ -8,7 +8,7 @@ import {spec as viewSpec, FractionsOperationModelViewSchema as viewSchema}
 import {planCompatibility} from './compatibility.ts';
 import {normalizeSchemaChoices} from './schema-choices.ts';
 import {generatePlannedDraw, resolvePlannedConfigurations} from './planned-generation.ts';
-import {resolvePairCapabilities, buildProblem} from './generation.ts';
+import {buildProblem} from './generation.ts';
 import {extractConfig, generateWithLabels} from './utils.ts';
 import {assertResolvedTargetCoverage} from './label-contracts.ts';
 import {finalizeAnnotationLabels} from './final-annotations.ts';
@@ -19,7 +19,7 @@ const requested = [Area.Addition, Scope.FractionNumbers, Scope.ProperFractions,
     Scope.CommonDenominator, Scope.NumbersSmaller10, Ability.ProcedureExecution];
 
 describe('fraction final annotations preserve the mathematical task', () => {
-    it('finalizes the direct pair only after raw choices have selected fraction arithmetic', () => {
+    it('finalizes the problem after raw choices have selected fraction arithmetic', () => {
         setSeed(19);
         const raw = extractConfig<ConfigSchema>(generator.schema, requested, {spec: generatorSpec, owner: 'generator'});
         expect(raw.config.task).toBe('fraction-operation');
@@ -27,19 +27,13 @@ describe('fraction final annotations preserve the mathematical task', () => {
         const config = structuredClone(raw.config), bindings = [...raw.resolvedLabels];
         setSeed(19);
         const stub = generateWithLabels(generator, requested, generatorSpec)!;
-        const pair = resolvePairCapabilities({targetLabels: requested,
-            generatorGeneralLabels: generatorSpec.generalLabels, generatorResolvedLabels: stub.labels,
-            generatorSpec, generatorSchema: generator.schema, viewGeneralLabels: viewSpec.generalLabels,
-            viewSchema, viewSpec, seed: 19});
-        expect(pair.labels).not.toContain(Scope.FractionNumbers);
-        expect(pair.labels).toContain(Scope.ProperFractions);
-        expect(() => assertResolvedTargetCoverage(pair.labels, requested, 'direct-fraction')).not.toThrow();
         expect(stub.labels).toEqual(expect.arrayContaining([Scope.FractionNumbers, Scope.ProperFractions]));
         expect(raw.config).toEqual(config);
         expect(raw.resolvedLabels).toEqual(bindings);
-        const problem = buildProblem({stub, type: generator.type, labels: pair.labels});
+        const problem = buildProblem({stub, type: generator.type, labels: stub.labels});
         expect(problem.data).toBe(stub.data);
-        expect(problem.labels).toEqual(pair.labels);
+        expect(problem.labels).not.toContain(Scope.FractionNumbers);
+        expect(problem.labels).toContain(Scope.ProperFractions);
         setSeed(19);
         expect(generateWithLabels(generator, requested, generatorSpec)).toEqual(stub);
     });

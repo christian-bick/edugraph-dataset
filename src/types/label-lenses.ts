@@ -3,7 +3,6 @@ export interface LabelLens {
     readonly id: string;
     /** Structural membership includes eligible specializations and constituents. */
     readonly root: string;
-    readonly completeness: 'owner-contract';
 }
 
 /** Portable family declarations; these never impose cross-lens coverage requirements. */

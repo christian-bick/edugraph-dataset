@@ -1,7 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts/generated';
 import type {GeneratorCatalogEntry, ViewCatalogEntry} from './generation.ts';
-import {computeSampleSeed, resolvePairCapabilities} from './generation.ts';
+import {computeSampleSeed} from './generation.ts';
 import {generateModuleSamples} from './generation-orchestration.ts';
 import {resolvePlannedConfigurations} from './planned-generation.ts';
 import {matchTargets} from './matching.ts';
@@ -80,20 +80,16 @@ describe('raw Area context across final projection', () => {
             .toEqual(evaluator.evaluate(samples[0]!.problem.labels, samples[0]!.resolvedAreas));
     });
 
-    it('retains an actually inferred broad Area in direct, planned and source resolution without inventing ancestors', () => {
+    it('retains an actually inferred broad Area in planned and source resolution without inventing ancestors', () => {
         const {entry, view, tuples} = fixture(true);
         const plan = tuples[0]!.plan;
         const sampleKey = 'first#area-context#area-context-view#train#question#inst:0';
         const resolved = resolvePlannedConfigurations({generatorSchema: entry.generator.schema, viewSchema: view.schema,
             generatorSpec: entry.spec, viewSpec: view.spec, plan, seed: computeSampleSeed(sampleKey, 1), attempt: 1,
             sampleKey});
-        const direct = resolvePairCapabilities({targetLabels: plan.targetLabels,
-            generatorGeneralLabels: plan.generatorLabels, generatorResolvedLabels: resolved.generatorLabels,
-            generatorSpec: entry.spec, generatorSchema: entry.generator.schema, viewGeneralLabels: plan.viewLabels,
-            viewSchema: view.schema, viewSpec: view.spec, seed: 9});
         const annotation = resolveDependencyAuditAnnotation({id: 'inferred-broad', plan,
             selection: enumerateDependencyAuditSelections(plan).selections[0]!, generator: entry, view});
-        for (const result of [resolved, direct, annotation]) {
+        for (const result of [resolved, annotation]) {
             expect(result.labels).not.toContain(Area.NumberNotation);
             expect(result.resolvedAreas).toEqual(expectedAreas);
             expect(evaluator.evaluate(result.labels, result.resolvedAreas).assessments).toHaveLength(1);

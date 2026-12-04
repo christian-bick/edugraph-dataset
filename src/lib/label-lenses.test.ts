@@ -13,6 +13,7 @@ describe('optional annotation lens membership', () => {
             ['numberKind', 26], ['numberRepresentation', 19], ['operandCount', 4], ['range', 20],
             ['referenceFrames', 3], ['sign', 3], ['smallestOperandDigits', 4], ['zero', 3]
         ]);
+        expect(registry.snapshot.lenses.every(lens => lens.completeness === 'owner-contract')).toBe(true);
         const members = registry.snapshot.lenses.flatMap(lens => lens.members);
         expect(new Set(members).size).toBe(members.length);
         expect(members.every(member => bundledContext.isLabelEligible(member))).toBe(true);
@@ -66,7 +67,6 @@ describe('optional annotation lens membership', () => {
         ['duplicate ID', (value: any) => {value.lenses.push(value.lenses[0]);}],
         ['unknown root', (value: any) => {value.lenses[0].root = 'unknown';}],
         ['Area root', (value: any) => {value.lenses[0].root = Area.Addition;}],
-        ['contract', (value: any) => {value.lenses[0].completeness = 'invent';}],
         ['overlap', (value: any) => {value.lenses.push({...value.lenses[0], id: 'overlapping'});}],
         ['empty conflict ID', (value: any) => {value.conflicts[0].id = '';}],
         ['duplicate conflict ID', (value: any) => {value.conflicts.push(value.conflicts[0]);}],
@@ -85,7 +85,7 @@ describe('optional annotation lens membership', () => {
         const base = [...bundledContext.statements.filter(item => item.sourceKind === 'schema'),
             ...['root', 'member'].map(name => statement(iri(name),
                 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type', 'http://edugraph.io/edu#Scope'))];
-        const catalog: LabelLensCatalog = {version: 1, lenses: [{id: 'fixture', root: iri('root'), completeness: 'owner-contract'}], conflicts: []};
+        const catalog: LabelLensCatalog = {version: 1, lenses: [{id: 'fixture', root: iri('root')}], conflicts: []};
         const before = createLabelLensRegistry(catalog, createOntologyContext(base));
         const linked = [...base, statement(iri('member'), RELATION_IRIS.partOf, iri('root'))];
         const after = createLabelLensRegistry(catalog, createOntologyContext(linked));
