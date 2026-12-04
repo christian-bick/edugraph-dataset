@@ -140,7 +140,7 @@ async function main() {
             return checkDatasets(snapshots,
                 ({spec, snapshot}) => runLabelDependencyAudit({spec, strict: true, snapshot}, output), output);
         }},
-        {name: 'ESLint', run: output => checkLint(PROJECT_ROOT, undefined, output)},
+        {name: 'Biome', run: output => checkLint(PROJECT_ROOT, undefined, output)},
     ];
     const runs = checks.map(runCheck);
     const failed: string[] = [];

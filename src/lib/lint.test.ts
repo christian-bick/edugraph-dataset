@@ -1,13 +1,11 @@
 import {execFileSync} from 'node:child_process';
 import {mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync} from 'node:fs';
-import {dirname, relative, resolve} from 'node:path';
+import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {ESLint} from 'eslint';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {checkLint, lintRepository} from './lint.ts';
+import {checkLint, isLintSource, lintPathBatches} from './lint.ts';
 
 const fixtures = fileURLToPath(new URL('../../temp/lint/runner/', import.meta.url));
-const config = new URL('../../eslint.config.mjs', import.meta.url).href;
 let root: string;
 
 function write(file: string, content = ''): void {
@@ -20,56 +18,72 @@ beforeEach(() => {
     mkdirSync(fixtures, {recursive: true});
     root = mkdtempSync(resolve(fixtures, 'repo-'));
     execFileSync('git', ['init', '-q'], {cwd: root});
-    write('eslint.config.mjs', `import config from ${JSON.stringify(config)};
-        export default [...config, {settings: {'edugraph/repositoryRoot': import.meta.dirname}}];`);
-    write('src/scripts/cli.ts');
-    write('scripts/launcher.mjs');
+    write('biome.json', JSON.stringify({vcs: {enabled: true, clientKind: 'git', useIgnoreFile: true},
+        linter: {rules: {preset: 'none', suspicious: {noDebugger: 'error'}}}}));
 });
 
 afterEach(() => rmSync(root, {recursive: true, force: true}));
 
-describe('repository ESLint runner', () => {
-    it('enforces the configured root through a nested flat config and an inline disable comment', async () => {
-        write('src/feature/eslint.config.mjs', "export {default} from '../../eslint.config.mjs';");
-        write('src/feature/use.ts', "// eslint-disable-next-line edugraph/no-script-imports\nimport '../scripts/cli.ts';");
-        const [result] = await new ESLint({cwd: resolve(root, 'src/feature')}).lintFiles(['use.ts']);
-        expect(result.messages).toContainEqual(expect.objectContaining({
-            ruleId: 'edugraph/no-script-imports', severity: 2, line: 2, column: 8,
-            message: 'Imports script src/scripts/cli.ts. Invoke the command or move the shared operation to src/lib/.',
-        }));
+describe('repository Biome runner', () => {
+    it('selects JS/TS sources across CommonJS, ESM, JSX and declarations', () => {
+        expect(['a.d.ts', 'a.d.mts', 'a.tsx', 'a.jsx', 'a.cjs', 'a.mjs', 'a.cts', 'a.js'].every(isLintSource)).toBe(true);
+        expect(['image.png', 'types.ts.txt', 'src/scripts/run.sh'].some(isLintSource)).toBe(false);
     });
 
-    it('lints tracked and unignored JS/TS, including root configs, tests and scripts', async () => {
+    it('bounds path arguments and preserves quoted, multibyte and option-like file names', () => {
+        expect(lintPathBatches([])).toEqual([]);
+        const files = ['-tool.js', 'a b.js', 'ñ語.js', 'extra.ts'];
+        const batches = lintPathBatches(files, 26);
+        expect(batches).toEqual([['./-tool.js', './a b.js'], ['./ñ語.js', './extra.ts']]);
+        const large = Array.from({length: 1000}, (_, n) => `src/fixtures/a long file name ${n}.ts`);
+        const largeBatches = lintPathBatches(large);
+        expect(largeBatches.length).toBeGreaterThan(1);
+        expect(largeBatches.flat()).toEqual(large.map(file => './' + file));
+        expect(largeBatches.every(batch => batch.reduce((n, arg) => n + Buffer.byteLength(arg) + 3, 0) <= 24_000)).toBe(true);
+    });
+
+    it('lints Git-tracked and unignored sources, and scopes with absolute or Windows paths', () => {
         write('.gitignore', 'out/\ntemp/\nnode_modules/\n');
-        write('out/bundle.js', "import '../scripts/launcher.mjs';");
-        write('out/tracked.js', "import '../scripts/launcher.mjs';");
-        write('src/temp/copy.ts', "import '../scripts/cli.ts';");
-        write('node_modules/pkg/index.js', "import '../../scripts/launcher.mjs';");
-        write('node_modules/pkg/tracked.js', "import '../../scripts/launcher.mjs';");
-        write('vite.config.js', "import './scripts/launcher.mjs';");
-        write('src/scripts/peer.cts', "require('./cli');");
-        write('src/use.test.tsx', "import './scripts/cli.ts';");
-        write('src/deleted.jsx', "import './scripts/cli.ts';");
-        execFileSync('git', ['add', '-f', '--', 'out/tracked.js', 'node_modules/pkg/tracked.js', 'src/deleted.jsx'], {cwd: root});
+        const bad = 'debugger;';
+        for (const file of ['out/bundle.js', 'out/tracked.js', 'src/temp/copy.ts', 'node_modules/pkg/index.js',
+            'vite.config.js', 'src/scripts/peer.cts', 'src/use.test.tsx', 'src/deleted.jsx']) write(file, bad);
+        execFileSync('git', ['add', '-f', '--', 'out/tracked.js', 'src/deleted.jsx'], {cwd: root});
         unlinkSync(resolve(root, 'src/deleted.jsx'));
-        const paths = async (files?: string[]) => (await lintRepository(root, files))
-            .filter(result => result.errorCount).map(result => relative(root, result.filePath).replaceAll('\\', '/')).sort();
-        expect(await paths()).toEqual(['node_modules/pkg/tracked.js', 'out/tracked.js', 'src/scripts/peer.cts', 'src/use.test.tsx', 'vite.config.js']);
-        const scoped = process.platform === 'win32' ? './src\\scripts\\PEER.cts' : './src\\scripts\\peer.cts';
-        expect(await paths([scoped, resolve(root, 'src/use.test.tsx')])).toEqual(['src/scripts/peer.cts', 'src/use.test.tsx']);
-        expect(await lintRepository(root, [])).toEqual([]);
+        const diagnostics = (files?: string[]) => {
+            const output = {log: vi.fn(), error: vi.fn()};
+            expect(checkLint(root, files, output)).toBe(false);
+            return output.error.mock.calls.map(([message]) => String(message).split(':1:1 ')[0]).sort();
+        };
+        expect(diagnostics()).toEqual(['out/tracked.js', 'src/scripts/peer.cts', 'src/use.test.tsx', 'vite.config.js']);
+        const path = process.platform === 'win32' ? './src\\scripts\\PEER.cts' : './src\\scripts\\peer.cts';
+        expect(diagnostics([path, resolve(root, 'src/use.test.tsx')])).toEqual(['src/scripts/peer.cts', 'src/use.test.tsx']);
+        const output = {log: vi.fn(), error: vi.fn()};
+        expect(checkLint(root, [], output)).toBe(true);
+        expect(output.log).toHaveBeenCalledWith('Biome passed (0 files).');
     });
 
-    it('reports native rule and parser diagnostics with a source path, line and column', async () => {
+    it('reports the source location for both rule violations and parser errors', () => {
         const output = {log: vi.fn(), error: vi.fn()};
-        expect(await checkLint(root, undefined, output)).toBe(true);
-        expect(output.log).toHaveBeenCalledWith('ESLint passed (3 files).');
-        write('src/use.ts', "import './scripts/cli.ts';");
-        write('src/broken.ts', 'const = ;');
-        write('src/warn.ts', '// eslint-disable-next-line edugraph/no-script-imports\nexport {};');
-        expect(await checkLint(root, ['src/use.ts', 'src/broken.ts', 'src/warn.ts'], output)).toBe(false);
-        expect(output.error).toHaveBeenCalledWith(expect.stringMatching(/^src\/use\.ts:1:8 Imports script src\/scripts\/cli\.ts.*\[edugraph\/no-script-imports\]$/));
-        expect(output.error).toHaveBeenCalledWith(expect.stringMatching(/^src\/broken\.ts:1:\d+ Parsing error:/));
-        expect(output.log).toHaveBeenCalledWith(expect.stringContaining('src/warn.ts:1:1'));
+        write('good.ts', 'export {};');
+        expect(checkLint(root, undefined, output)).toBe(true);
+        expect(output.log).toHaveBeenCalledWith('Biome passed (1 file).');
+        write('broken file.ts', 'const = ;');
+        write('-bad.js', 'debugger;');
+        expect(checkLint(root, undefined, output)).toBe(false);
+        expect(output.error).toHaveBeenCalledWith(expect.stringMatching(/^-bad\.js:1:1 \[lint\/suspicious\/noDebugger\]/));
+        expect(output.error).toHaveBeenCalledWith(expect.stringMatching(/^broken file\.ts:1:\d+ \[parse\]/));
+        write('biome.json', JSON.stringify({linter: {rules: {preset: 'none', suspicious: {noDebugger: 'warn'}}}}));
+        expect(checkLint(root, ['-bad.js'], output)).toBe(true);
+        expect(output.log).toHaveBeenCalledWith(expect.stringContaining('[lint/suspicious/noDebugger]'));
+    });
+
+    it('surfaces Biome configuration errors and unsupported tracked files', () => {
+        const output = {log: vi.fn(), error: vi.fn()};
+        write('node_modules/pkg/tracked.js', 'export {};');
+        execFileSync('git', ['add', '-f', '--', 'node_modules/pkg/tracked.js'], {cwd: root});
+        expect(checkLint(root, undefined, output)).toBe(false);
+        expect(output.error).toHaveBeenCalledWith(expect.stringContaining('node_modules/pkg/tracked.js'));
+        write('biome.json', '{');
+        expect(() => checkLint(root, undefined, output)).toThrow(/configuration|deserializ|biome\.json/i);
     });
 });

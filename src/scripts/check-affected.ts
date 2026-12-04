@@ -5,7 +5,6 @@ import {fileURLToPath} from 'node:url';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import {FULL_TEST_SUITE_FILES, generatorOutputContractChanged, planDevelopmentValidation, testPathReferences,
     type DevelopmentCheck, type DevelopmentValidationPlan} from '../lib/development-plan.ts';
-import {isScriptDirectoryFile} from '../lib/eslint/no-script-imports.ts';
 import {checkLint} from '../lib/lint.ts';
 import {listSpecModules, listUnionSpecs} from '../lib/spec-catalog.ts';
 
@@ -44,16 +43,6 @@ function comparisonRevision(): string | null {
     try {
         return execFileSync('git', ['merge-base', base, 'HEAD'], {cwd: PROJECT_ROOT, encoding: 'utf8'}).trim();
     } catch { return null; }
-}
-
-/** A newly resolvable script can turn an unchanged import into a violation. */
-function addedScriptFiles(files: readonly string[], baseline: string | null): string[] {
-    const scripts = files.filter(isScriptDirectoryFile);
-    if (!baseline || scripts.length === 0) return scripts;
-    try {
-        const tracked = new Set(gitPaths(['ls-tree', '-r', '-z', '--name-only', baseline, '--', 'src/scripts', 'scripts']));
-        return scripts.filter(file => !tracked.has(file.replaceAll('\\', '/').replace(/^\.\//, '')));
-    } catch { return scripts; }
 }
 
 /** Unknown or changed output contracts require structural validation. */
@@ -96,7 +85,7 @@ const runScript = (scriptArgs: string[]): boolean =>
         '-c', resolve(PROJECT_ROOT, 'vite.node.config.js'), ...scriptArgs
     ]);
 
-function runCheck(check: DevelopmentCheck, plan: DevelopmentValidationPlan): boolean | Promise<boolean> {
+function runCheck(check: DevelopmentCheck, plan: DevelopmentValidationPlan): boolean {
     const {changed_files: sourceFiles, test_files: testFiles} = plan;
     const generatorCoverageFiles = plan.reasons['generator-coverage'] ?? [];
     switch (check) {
@@ -160,8 +149,7 @@ async function main(): Promise<void> {
         changedGeneratorOutputTypes(files, baseline),
         testPathReferences(globSync('src/**/*.test.{ts,tsx}', {cwd: PROJECT_ROOT}).map(file => ({
             file, source: readFileSync(resolve(PROJECT_ROOT, file), 'utf8')
-        }))),
-        addedScriptFiles(files, baseline)
+        })))
     );
     console.log(JSON.stringify(plan, null, 2));
     if (args.flag('plan-only') || plan.changed_files.length === 0) return;
@@ -169,7 +157,7 @@ async function main(): Promise<void> {
     let passed = true;
     for (const check of plan.checks) {
         console.log(`\n--- Affected check: ${check} ---`);
-        if (!await runCheck(check, plan)) passed = false;
+        if (!runCheck(check, plan)) passed = false;
     }
     if (plan.specs.length > 0) {
         console.log(`\n--- Affected standard specs: ${plan.specs.join(', ')} ---`);
