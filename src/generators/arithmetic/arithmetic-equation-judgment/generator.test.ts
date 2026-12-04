@@ -7,7 +7,7 @@ import type {EquationJudgmentProblem} from '../../../types/problems.ts';
 import {ArithmeticEquationJudgmentGenerator} from './generator.ts';
 import {ArithmeticEquationJudgmentGeneratorSchema as schema, spec} from './spec.ts';
 import {judgmentDomain, judgmentQuantities} from './domain.ts';
-import {isCanonicalJudgment} from './claims.ts';
+import {isCanonicalJudgment} from '../../../types/problem-guards/equation-judgment.ts';
 
 afterEach(() => vi.restoreAllMocks());
 

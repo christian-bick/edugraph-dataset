@@ -1,5 +1,5 @@
 import {EquationJudgmentProblem} from '../../../../types/problems.ts';
-import {isCanonicalJudgment} from '../../../../generators/arithmetic/arithmetic-equation-judgment/claims.ts';
+import {isCanonicalJudgment} from '../../../../types/problem-guards/equation-judgment.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 
 export type EquationClaim = {

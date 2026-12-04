@@ -1,8 +1,10 @@
 import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../lib/errors.ts';
 import type {ExactNumericExpressionConstraints, ExactNumericalExpressionNode as Node} from '../../types/problems.ts';
-import {buildExactNumericCalculation as build, isExactNumericCalculation as valid, selectNextNumericReduction} from './exact-numeric-calculation-helpers.ts';
-import {buildNumericalPowerExpressionProblem, isNumericalPowerExpressionProblem} from './numerical-power-helpers.ts';
+import {isExactNumericCalculation as valid} from '../../types/problem-guards/exact-numeric-calculation.ts';
+import {isNumericalPowerExpressionProblem} from '../../types/problem-guards/numerical-power.ts';
+import {buildExactNumericCalculation as build, selectNextNumericReduction} from './exact-numeric-calculation-helpers.ts';
+import {buildNumericalPowerExpressionProblem} from './numerical-power-helpers.ts';
 
 const n = (id: string, numerator: number, denominator = 1): Extract<Node, {kind: 'number'}> => ({id, kind: 'number', value: {numerator, denominator},
     notation: denominator === 1 ? {kind: 'integer', numeral: String(numerator)} : {kind: 'fraction', numerator, denominator}});

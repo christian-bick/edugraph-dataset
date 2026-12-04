@@ -3,7 +3,7 @@ import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import type {ExactNumericalExpressionNode, SignedRational} from '../../../types/problems.ts';
-import {isNumericalPowerExpressionProblem} from '../numerical-power-helpers.ts';
+import {isNumericalPowerExpressionProblem} from '../../../types/problem-guards/numerical-power.ts';
 import {NumericalPowerExpressionsGenerator} from './generator.ts';
 
 type Fraction = readonly [bigint, bigint];
