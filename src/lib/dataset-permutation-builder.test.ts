@@ -7,6 +7,11 @@ import DatasetPermutationBuilder, {
 } from './dataset-permutation-builder.ts';
 
 describe('DatasetPermutationBuilder target mapping', () => {
+    it('preserves the published suffix when target labels arrive in a different order', () => {
+        expect(toTargets('demo', new DatasetPermutationBuilder().addLabels(['B', 'A']))[0].id)
+            .toBe('demo~c4a4e748');
+    });
+
     it('makes reviewed ranges equivalent to explicit variants before content-derived IDs', () => {
         const expanded = new DatasetPermutationBuilder()
             .addLabels([Scope.NumbersSmaller20, Scope.NumbersWithoutZero])

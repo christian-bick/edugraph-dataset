@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import * as labelIdentity from './label-set-identity.ts';
 import {
     extractConfig,
     findSchemaCoResolutionGroups,
@@ -6,6 +7,8 @@ import {
     findSchemaLabelResolutionIssues,
     findSchemaResolutionContractIssues,
     generateWithLabels,
+    labelSetHash,
+    labelSetKey,
     shortenLabel,
     formatLabelsKey
 } from './utils.ts';
@@ -21,6 +24,11 @@ import {compositionalResolver} from '../types/schema.ts';
 import type {GeneratorSpec} from '../types/generator-spec.ts';
 import {getRandomState, random, setSeed} from './random.ts';
 import {InferredLabelContractError} from './inferred-labels.ts';
+
+it('retains the shared label-set key and target hash for existing utility callers', () => {
+    expect(labelSetKey).toBe(labelIdentity.labelSetKey);
+    expect(labelSetHash).toBe(labelIdentity.labelSetHash);
+});
 
 describe('direct configuration inference', () => {
     const schema = {operation: [[Area.Addition], selectExactMatch],
