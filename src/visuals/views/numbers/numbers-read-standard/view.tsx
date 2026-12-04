@@ -9,7 +9,7 @@ import {
     presentMultiDigitWriting,
     validateMultiDigitWritingProblem
 } from '../writing-view-helpers.tsx';
-import {numberToEnglishName} from './helpers.ts';
+import {numberToEnglishName} from '../number-to-english-name.ts';
 import {NumbersReadStandardViewConfig, NumbersReadStandardViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 

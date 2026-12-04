@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {formatTime, getClockAngles, getTickMarks} from './helpers.ts';
+import {formatTime, getClockAngles, getTickMarks} from '../analog-clock.ts';
 
 describe('time-analog helpers', () => {
     it('formats time correctly based on interval', () => {

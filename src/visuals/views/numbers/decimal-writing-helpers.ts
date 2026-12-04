@@ -1,6 +1,6 @@
 import type {DecimalReadingRelationProblem, DecimalWritingProblem} from '../../../types/problems.ts';
 import {ViewValidationError} from '../../helpers/validation.ts';
-import {numberToEnglishName} from './numbers-read-standard/helpers.ts';
+import {numberToEnglishName} from './number-to-english-name.ts';
 
 type Precision = DecimalWritingProblem['fractionalPart']['precision'];
 

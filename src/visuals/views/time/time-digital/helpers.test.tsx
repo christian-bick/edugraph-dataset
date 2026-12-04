@@ -3,7 +3,7 @@ import {describe, expect, it} from 'vitest';
 import {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {TimeProblem} from '../../../../types/problems.ts';
 import {TimeDigitalView, TimeDigitalViewId} from '../time-digital-view.tsx';
-import {formatDigitalTime, formatTimeClue, validateDigitalTimeProblem} from './helpers.ts';
+import {formatDigitalTime, formatTimeClue, validateDigitalTimeProblem} from '../digital-time.ts';
 
 const payload = (
     viewId: TimeDigitalViewId,

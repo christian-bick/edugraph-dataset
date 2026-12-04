@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {formatMeasureAnswer, getRulerTicks} from './helpers.ts';
+import {formatMeasureAnswer, getRulerTicks} from '../ruler-scale.ts';
 
 describe('measure-length helpers', () => {
     it.each([1, 5, 10, 5.4, 19.9, 100])(

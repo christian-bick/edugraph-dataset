@@ -4,7 +4,7 @@ import {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {TimeIntervalWordProblem} from '../../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
-import {getClockAngles, getTickMarks} from '../time-analog/helpers.ts';
+import {getClockAngles, getTickMarks} from '../analog-clock.ts';
 import {
     TimeIntervalWordProblemViewConfig,
     TimeIntervalWordProblemViewSchema
