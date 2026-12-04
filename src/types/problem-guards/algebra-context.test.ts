@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import type {AlgebraicDomainRestriction, AlgebraicExpressionContext, AlgebraicQuantity, AlgebraicQuantityRelation,
-    AlgebraicSymbolDeclaration, AlgebraicUnit, ExactSymbolicExpressionNode as Node} from '../../types/problems.ts';
-import {isAlgebraicExpressionContext as valid, isAlgebraicUnitRelation} from './algebra-context-helpers.ts';
+    AlgebraicSymbolDeclaration, AlgebraicUnit, ExactSymbolicExpressionNode as Node} from '../problems.ts';
+import {isAlgebraicExpressionContext as valid, isAlgebraicUnitRelation} from './algebra-context.ts';
 
 let sequence = 0;
 const value = (numerator: number, denominator = 1) => ({numerator, denominator});
