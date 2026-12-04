@@ -24,6 +24,7 @@ Use the affected checks during development and the full checks for completion. [
 | Command | Purpose |
 | --- | --- |
 | `npm run lint [-- --files=<comma-separated-paths>]` | Run Biome on repository JavaScript and TypeScript to enforce the module dependency table and import syntax. |
+| `npm run review:policy [-- --base=<git-ref> --file=<path>]` | List changed policy files and the reason each needs human confirmation. Repeat `--file` to include proposed paths before editing. [Review procedure](harness/checks.md#human-approval-for-policy-changes) |
 | `npm run check [-- --spec=<module>]` | Run Biome and check types, module and target specs, labels, docs, split integrity and annotation dependencies. |
 | `npm run check:affected [-- --base=<git-ref>]` | Select and run checks and related tests for changed files. |
 | `npm run check:types` | Type-check the project without emitting files. |

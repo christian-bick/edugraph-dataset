@@ -16,6 +16,7 @@
     "test:all": "vitest --run",
     "test:coverage": "vitest run --coverage && npx vite-node -c vite.node.config.js src/scripts/check-generator-coverage.ts",
     "lint": "node src/scripts/lint.ts",
+    "review:policy": "node src/scripts/review-policy-changes.ts",
     "check": "vite-node -c vite.node.config.js src/scripts/check-all.ts",
     "check:affected": "vite-node -c vite.node.config.js src/scripts/check-affected.ts",
     "check:labels": "vite-node -c vite.node.config.js src/scripts/check-labels.ts",

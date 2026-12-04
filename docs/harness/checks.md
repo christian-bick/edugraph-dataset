@@ -5,6 +5,36 @@ cleanup. Load this before changing a check or when a gate reports something you 
 interpret. The gates to run, and when, are in
 [the content-authoring workflow](../content-authoring.md#inner-loop-and-completion-gate).
 
+## Human approval for policy changes
+
+Before changing how agents work or how the repository judges a contribution, describe the specific files, the proposed change, and what it would allow or reject. Obtain a human's explicit approval for that scope. A human request that already specifies the action is sufficient. If the proposed change grows beyond that decision, ask about the additional scope before editing.
+
+Start every review by identifying the base revision. For a PR use its target branch, and for work already merged to `main` use the commit before the change. Inspect the Git path lists below before executing code from the candidate. If the command, permissions, detector, classification rules or their dependencies have changed, run the previously approved detector from a trusted checkout while your working directory is the candidate repository:
+
+```sh
+node <trusted-checkout>/src/scripts/review-policy-changes.ts --base=<base-commit>
+```
+
+Otherwise run the inventory from the repository root as below. Use the whole change even for a review of a single generator or view. The default `HEAD` covers local edits only. Repeat `--file` to include proposed paths before editing, including a Git-ignored local agent instruction or permission file. Rerun the inventory if the diff changes.
+
+```sh
+npm run review:policy -- --base=origin/main
+npm run review:policy -- --file=lint/module-dependencies.config.js
+```
+
+The report lists each matching path and its reason. It covers the branch diff from the merge base, staged and unstaged changes, and untracked files visible to Git. Both sides of a rename are considered. For example, changing which modules may import each other requires approval of the [Biome dependency configuration](../../lint/module-dependencies.config.js). Other examples include agent skills and permissions, package scripts and dependencies, CI gates, authoring rules, and the checklists used to judge generated images. The [path inventory](../../src/lib/review-policy-files.ts) defines the deterministic matches. Also flag a change outside those paths if the diff itself weakens an acceptance criterion, such as removing a failing assertion to make a change pass.
+
+For independent inspection, use the four Git commands below. Disabling rename detection exposes both paths of a move. On first adoption, inspect these paths against the rule inventory and have a human confirm changes to the detector itself. Report any comparison you could not verify.
+
+```sh
+git diff --no-renames --name-status <base-commit>...HEAD
+git diff --no-renames --name-status --cached
+git diff --no-renames --name-status
+git ls-files --others --exclude-standard
+```
+
+In the review report, list each flagged action, its effect and the human decision or approval reference. Mark unresolved actions **pending human approval** and continue independent review work. A successful command only confirms the inventory ran. Record **no policy changes** when the inventory and diff support that conclusion. Reuse an existing approval for the same action across parent and leaf reviews.
+
 ## `src/scripts/check-all.ts`
 *   **Execution**: `npm run check [-- --spec=<spec_module>]`
 *   Checks TypeScript, [module imports](#module-imports), generator and view specs, label usage, documentation references, competency standard specs, dataset split integrity, and strict annotation dependencies. The `--spec` option selects target spec modules. The default checks all available modules. Split and annotation audits run only when a selected spec has a generated dataset.
