@@ -206,7 +206,9 @@ describe('development validation plan', () => {
         expect(plan.reasons).toEqual({'related-tests': ['vite.config.js']});
     });
 
-    it.each(['src/lib/spec-ownership.ts', 'src/lib/model-catalog.ts'])(
+    // matching.ts imports compatibility and model-compatibility; compatibility.ts uses the last two.
+    it.each(['src/lib/spec-ownership.ts', 'src/lib/model-catalog.ts', 'src/lib/compatibility.ts',
+        'src/lib/model-compatibility.ts', 'src/lib/target-policies.ts', 'src/lib/weighted-choice.ts'])(
         'keeps %s in affected module and standards gates', file => {
             const plan = planDevelopmentValidation([file], specs, ['ccss']);
             expect(plan.checks).toEqual(['types', 'related-tests', 'generator-view-specs', 'labels']);
