@@ -33,6 +33,10 @@ const targetLabels = new Map([
 ]);
 
 describe('buildAssetIndex', () => {
+    it('uses the canonical key for an unordered set of requested labels', () => {
+        expect(requestedLabelKey(['a|b', 'a', 'a'])).toBe('["a","a|b"]');
+    });
+
     it('groups independent question and solution rows by their requested labels', () => {
         const index = buildAssetIndex({
             rows: [

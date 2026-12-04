@@ -1,4 +1,4 @@
-import { labelSetKey } from './utils.ts';
+import {labelSetKey} from './label-set-identity.ts';
 import { capabilitySatisfies } from './ontology.ts';
 import {finalAnnotationIssues} from './final-annotations.ts';
 import { rowTargetAssociations, type MetadataRow } from './dataset-metadata.ts';
@@ -46,8 +46,7 @@ export const targetLookupKey = (spec: string, targetId: string): string =>
 export const canonicalLabels = (labels: readonly string[]): string[] =>
     [...new Set(labels)].sort();
 
-export const requestedLabelKey = (labels: readonly string[]): string =>
-    labelSetKey(canonicalLabels(labels));
+export const requestedLabelKey = labelSetKey;
 
 const EDU_PREFIX = 'http://edugraph.io/edu/';
 const ontologyLabel = (label: string): string =>

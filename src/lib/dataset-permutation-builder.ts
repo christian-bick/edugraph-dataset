@@ -6,7 +6,7 @@ import {
     ImplementationTodo,
     ModuleImplementation
 } from "../types/ml-engine.ts";
-import { labelSetHash } from "./utils.ts";
+import {labelSetHash} from './label-set-identity.ts';
 import { expandUpperRangeVariants, type ReviewedUpperRanges } from './target-range-variants.ts';
 
 /**
