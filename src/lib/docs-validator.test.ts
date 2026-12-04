@@ -308,6 +308,14 @@ describe('validateDocs', () => {
         }
     );
 
+    it('resolves a skill link whose directory ends in -docs without treating it as the docs root', () => {
+        const result = validateDocs(buildInput({
+            'docs/README.md': `${CLEAN_INDEX}\n[Review documentation](../.agents/skills/review-docs/SKILL.md)\n`,
+            '.agents/skills/review-docs/SKILL.md': '# Review documentation\n',
+        }));
+        expect(result.errors).toEqual([]);
+    });
+
     it('checks nested plain documentation paths without importing a plan as a rule source', () => {
         const result = validateDocs(buildInput({
             'docs/plan/current.md': '### SPEC-999 — Unrecognized rule\nSee docs/plan/nested/missing.md.\n',

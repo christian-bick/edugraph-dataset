@@ -19,7 +19,7 @@ const RULE_ID = new RegExp(String.raw`\b${RULE_ID_PATTERN}\b`, 'g');
 const RULE_HEADING = new RegExp(String.raw`^###\s+(${RULE_ID_PATTERN})\b`, 'gm');
 const HEADING = /^#{1,6} (.+)$/gm;
 const MARKDOWN_LINK = /\[[^\]]*\]\(([^)\s]+)\)/g;
-const DOCS_PATH_REF = /docs\/([a-z0-9_./-]+\.md)/gi;
+const DOCS_PATH_REF = /(?<![\w.-])docs\/([a-z0-9_./-]+\.md)/gi;
 const PROTOCOL = /^[a-z][a-z0-9+.-]*:/i;
 const EXTERNAL_URL = /(?:\b[a-z][a-z0-9+.-]*:\/\/|(?<![\w:/])\/\/)[^\s<>()[\]`"']+/gi;
 

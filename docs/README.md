@@ -11,6 +11,8 @@ Each standard builds a dataset under `out/dataset-<module>/`. Its dependency gra
 
 ## Which files to load
 
+Use [/review-docs](../.agents/skills/review-docs/SKILL.md) to review documentation structure, rule ownership and task routing.
+
 ### Content authoring and review
 
 Generator modules live in `src/generators/<category>/<generator>/` and views in `src/visuals/views/<category>/<view>/`. When creating a module, start with the shared implementation rules, then read the spec and implementation references for its role. For a full module review, inspect the spec, implementation, generator tests and any view checklist that apply.
