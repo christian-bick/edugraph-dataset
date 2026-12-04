@@ -6,8 +6,8 @@ import type {AffineQuantityContext, AlgebraCovariationBackbone, AlgebraicScalar,
 import {makeCoordinateAxis, makeCoordinateNotation} from '../coordinate/coordinate-helpers.ts';
 import {makeSignedRational} from '../number/signed-rational-helpers.ts';
 import {addAffineScalars, multiplyAffineScalars} from './algebra-affine-helpers.ts';
-import {buildAlgebraCovariationBackbone as build, isAlgebraCovariationBackbone as guard,
-    type CovariationBackboneInput} from './algebra-covariation-backbone-helpers.ts';
+import {buildAlgebraCovariationBackbone as build, type CovariationBackboneInput} from './algebra-covariation-backbone-helpers.ts';
+import {isAlgebraCovariationBackbone as guard} from '../../types/problem-guards/algebra-covariation-backbone.ts';
 
 const q = (n: number, d = 1): AlgebraicScalar => makeSignedRational(n, d);
 const notation = (value: AlgebraicScalar) => makeCoordinateNotation(value, value.denominator === 1 ? 'integer' : 'fraction');
@@ -207,9 +207,11 @@ describe('strict full common proof validation', () => {
             value => {value.domainImage.atMinimumInput.output = q(2);}];
         for (const edit of mutations) expect(guard(changed(data, edit))).toBe(false);
         for (const right of [n('constant', q(1)), binary('quadratic', 'multiplication', v('a'), v('b')),
-            binary('variable-divisor', 'division', n('one', q(1)), v()), {...v(), symbolId: 'result'}, {id: 'power', kind: 'power', base: v(), exponent: 1} as Node]) {
+            binary('variable-divisor', 'division', n('one', q(1)), v()), {id: 'power', kind: 'power', base: v(), exponent: 1} as Node]) {
             expect(() => build(fixture({right}))).toThrow(GeneratorValidationError);
         }
+        expect(() => build(fixture({right: {...v(), symbolId: 'result'}}))).toThrow(
+            new GeneratorValidationError('algebra-expressions', 'A variable must refer to a declared symbol.'));
     });
     it('rejects forged original-ID substitution, arithmetic, notation and incomplete row-point maps', () => {
         const data = build(fixture());

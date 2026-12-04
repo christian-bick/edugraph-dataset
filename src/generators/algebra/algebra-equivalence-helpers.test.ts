@@ -3,8 +3,8 @@ import type {AffineExpression, AlgebraExpressionEquivalenceProblem, ArithmeticOp
     ExactSymbolicExpressionNode as Node} from '../../types/problems.ts';
 import {buildExactNumericCalculation} from '../arithmetic/exact-numeric-calculation-helpers.ts';
 import {makeSignedRational} from '../number/signed-rational-helpers.ts';
-import {buildAlgebraExpressionEquivalenceProblem as build, isAlgebraExpressionEquivalenceProblem as valid,
-    type AffineRewriteDescriptor, type AlgebraEquivalenceBuildInput} from './algebra-equivalence-helpers.ts';
+import {buildAlgebraExpressionEquivalenceProblem as build, type AlgebraEquivalenceBuildInput} from './algebra-equivalence-helpers.ts';
+import {isAlgebraExpressionEquivalenceProblem as valid, type AffineRewriteDescriptor} from '../../types/problem-guards/algebra-equivalence.ts';
 
 const q = makeSignedRational;
 const n = (id: string, numerator: number, denominator = 1): Extract<Node, {kind: 'number'}> => ({id, kind: 'number', value: q(numerator, denominator), notation: {kind: 'fraction', numerator, denominator}});

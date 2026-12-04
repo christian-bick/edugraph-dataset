@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import {isAlgebraExpressionEquivalenceProblem} from '../../../../generators/algebra/algebra-equivalence-helpers.ts';
+import {isAlgebraExpressionEquivalenceProblem} from '../../../../types/problem-guards/algebra-equivalence.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';

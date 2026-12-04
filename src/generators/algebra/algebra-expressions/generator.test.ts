@@ -3,7 +3,7 @@ import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {setSeed} from '../../../lib/random.ts';
 import * as randomness from '../../../lib/random.ts';
 import type {AlgebraicExpressionProblem, AlgebraicScalar, ExactSymbolicExpressionNode} from '../../../types/problems.ts';
-import {isAlgebraicExpressionProblem} from '../algebra-expression-helpers.ts';
+import {isAlgebraicExpressionProblem} from '../../../types/problem-guards/algebra-expression.ts';
 import {AlgebraExpressionsGenerator} from './generator.ts';
 import type {AlgebraExpressionsGeneratorConfig} from './spec.ts';
 import {profilesForRelation} from './numeric-profiles.ts';

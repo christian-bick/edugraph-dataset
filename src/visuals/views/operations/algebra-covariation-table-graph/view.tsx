@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import {isAlgebraCovariationProblem} from '../../../../generators/algebra/algebra-covariation-helpers.ts';
+import {isAlgebraCovariationProblem} from '../../../../types/problem-guards/algebra-covariation.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';

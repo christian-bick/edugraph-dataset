@@ -2,7 +2,7 @@ import {createElement, type ComponentType} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts';
-import {isAlgebraicEquationProblem, isAlgebraicInequalityProblem} from '../../../generators/algebra/algebra-statement-helpers.ts';
+import {isAlgebraicEquationProblem, isAlgebraicInequalityProblem} from '../../../types/problem-guards/algebra-statement.ts';
 import type {AlgebraicInequalityProblem, ExactEquation, StatementAmbientDomain} from '../../../types/problems.ts';
 import {AlgebraEquationModelSolveBody, AlgebraInequalityInfiniteSolutionsBody, AlgebraInequalityModelBody, AlgebraInequalityNumberlineBody, AlgebraSolutionMeaningBody, AlgebraSubstitutionCheckBody} from './algebra-statement-view.tsx';
 import type {StatementProblem} from './algebra-statement-format.tsx';

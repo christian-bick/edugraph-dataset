@@ -2,7 +2,7 @@ import {createElement, type ComponentType} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts';
-import {isAlgebraCovariationProblem} from '../../../generators/algebra/algebra-covariation-helpers.ts';
+import {isAlgebraCovariationProblem} from '../../../types/problem-guards/algebra-covariation.ts';
 import type {AlgebraCovariationProblem as Problem} from '../../../types/problems.ts';
 import {AlgebraCovariationBody, type CovariationTask} from './algebra-covariation-view.tsx';
 import {CovariationGraph} from './algebra-covariation-graph.tsx';

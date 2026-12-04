@@ -3,8 +3,9 @@ import {GeneratorValidationError} from '../../lib/errors.ts';
 import type {AffineExpression, AffineNormalizationProof, AlgebraicScalar, ArithmeticOperation,
     CommonAffineDomain, ExactAffineNormalForm, ExactSymbolicExpressionNode as Node} from '../../types/problems.ts';
 import {addAffineScalars, affineCoefficientArithmetic, affineScalar, compareAffineScalars, divideAffineScalars,
-    equalAffineNormalForms, equalAffineScalars, isAffineExpression, isAffineNormalizationProof, isCommonAffineDomain,
-    isExactAffineNormalForm, multiplyAffineScalars, negateAffineScalar, normalizeAffineExpression, subtractAffineScalars} from './algebra-affine-helpers.ts';
+    equalAffineNormalForms, equalAffineScalars, multiplyAffineScalars, negateAffineScalar, normalizeAffineExpression,
+    subtractAffineScalars} from './algebra-affine-helpers.ts';
+import {isAffineExpression, isAffineNormalizationProof, isCommonAffineDomain, isExactAffineNormalForm} from '../../types/problem-guards/algebra-affine.ts';
 
 const q = (numerator: number, denominator = 1): AlgebraicScalar => affineScalar(BigInt(numerator), BigInt(denominator));
 const declaration = (symbolId: string): CommonAffineDomain['symbols'][number] => ({symbolId, symbol: symbolId,

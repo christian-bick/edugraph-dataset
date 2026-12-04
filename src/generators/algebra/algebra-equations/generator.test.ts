@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {setSeed} from '../../../lib/random.ts';
 import type {AlgebraicEquationProblem, AlgebraicScalar} from '../../../types/problems.ts';
-import {isAlgebraicEquationProblem} from '../algebra-statement-helpers.ts';
+import {isAlgebraicEquationProblem} from '../../../types/problem-guards/algebra-statement.ts';
 import {AlgebraEquationsGenerator} from './generator.ts';
 
 /** Independent cross-product truth test for the complete admitted elementary grammar. */

@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import {isAlgebraVariableMeaningProblem} from '../../../../generators/algebra/algebra-variable-meaning-helpers.ts';
+import {isAlgebraVariableMeaningProblem} from '../../../../types/problem-guards/algebra-variable-meaning.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';

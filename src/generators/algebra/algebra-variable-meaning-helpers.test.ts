@@ -4,8 +4,8 @@ import type {AlgebraicScalar, AlgebraVariableMeaningProblem, ArithmeticOperation
     VariableMeaningDomain, VariableMeaningQuantity} from '../../types/problems.ts';
 import {makeSignedRational} from '../number/signed-rational-helpers.ts';
 import {buildStatementAssignmentCheck} from './algebra-statement-core-helpers.ts';
-import {buildAlgebraVariableMeaningProblem as build, isAlgebraVariableMeaningProblem as guard,
-    type VariableMeaningBuildInput} from './algebra-variable-meaning-helpers.ts';
+import {buildAlgebraVariableMeaningProblem as build, type VariableMeaningBuildInput} from './algebra-variable-meaning-helpers.ts';
+import {isAlgebraVariableMeaningProblem as guard} from '../../types/problem-guards/algebra-variable-meaning.ts';
 
 const q = (numerator: number, denominator = 1): AlgebraicScalar => makeSignedRational(numerator, denominator);
 const number = (id: string, numerator: number, denominator = 1): Extract<Node, {kind: 'number'}> => ({id, kind: 'number', value: q(numerator, denominator),
@@ -158,7 +158,8 @@ describe('variable meaning from exact quantified relations', () => {
     it('accepts safe boundary values and rejects genuinely unsafe reduced roots', () => {
         const maximum = Number.MAX_SAFE_INTEGER, valid = build(input(variable(), number('maximum', maximum)));
         expect(particular(valid).uniqueValue).toEqual(q(maximum)); expect(guard(valid)).toBe(true);
-        expect(() => build(input(binary('half', 'multiplication', number('factor', 1, 2), variable()), number('maximum', maximum)))).toThrow(GeneratorValidationError);
+        expect(() => build(input(binary('half', 'multiplication', number('factor', 1, 2), variable()), number('maximum', maximum))))
+            .toThrow(new GeneratorValidationError('algebra-expression-equivalence', 'The reduced rational exceeds safe exact components.'));
         const denominator = group('denominator-group', binary('constant-one', 'addition', binary('cancel', 'subtraction', variable('a'), variable('b')), number('one', 1)));
         const constantDenominator = build(input(binary('quotient', 'division', variable('c'), denominator), variable('d'), 'arbitrary-generalized-number'));
         expect(guard(constantDenominator)).toBe(true);

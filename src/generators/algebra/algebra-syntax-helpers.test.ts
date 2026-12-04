@@ -1,8 +1,9 @@
 import {describe, expect, it} from 'vitest';
 import type {AlgebraicSymbolDeclaration, AlgebraicVariableDomain, ExactSymbolicExpressionNode as Node} from '../../types/problems.ts';
 import {makeSignedRational} from '../number/signed-rational-helpers.ts';
-import {algebraicChildren, inspectAlgebraicExpression, isAlgebraicDeclarations, isAlgebraicDomainMember,
-    isAlgebraicExpressionSyntax, isAlgebraicVariableDomain, sameAlgebraicSyntax} from './algebra-syntax-helpers.ts';
+import {inspectAlgebraicExpression} from './algebra-syntax-helpers.ts';
+import {algebraicChildren, isAlgebraicDeclarations, isAlgebraicDomainMember, isAlgebraicExpressionSyntax,
+    isAlgebraicVariableDomain, sameAlgebraicSyntax} from '../../types/problem-guards/algebra-syntax.ts';
 
 const q = makeSignedRational;
 const rational: AlgebraicVariableDomain = {kind: 'rational', lower: null, upper: null, excludedValues: []};

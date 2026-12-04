@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {setSeed} from '../../../lib/random.ts';
 import type {AffineExpression, AlgebraExpressionEquivalenceProblem, AlgebraicScalar, ExactSymbolicExpressionNode as Node} from '../../../types/problems.ts';
-import {isAlgebraExpressionEquivalenceProblem} from '../algebra-equivalence-helpers.ts';
+import {isAlgebraExpressionEquivalenceProblem} from '../../../types/problem-guards/algebra-equivalence.ts';
 import {AlgebraExpressionEquivalenceGenerator} from './generator.ts';
 
 type Fraction = readonly [bigint, bigint];

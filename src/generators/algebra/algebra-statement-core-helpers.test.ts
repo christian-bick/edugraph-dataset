@@ -3,9 +3,9 @@ import {GeneratorValidationError} from '../../lib/errors.ts';
 import type {AlgebraicScalar, AlgebraicUnit, ElementaryEquationContext, ElementaryEquationForm, ExactAlgebraicStatement,
     ExactEquation, ExactSymbolicExpressionNode as Node, StatementAmbientDomain, StatementBinding} from '../../types/problems.ts';
 import {makeSignedRational} from '../number/signed-rational-helpers.ts';
-import {buildStatementAssignmentCheck as build, isElementaryEquationContext as contextGuard,
-    isStatementAmbientDomain as domainGuard, isStatementAssignmentCheck as guard,
-    isStatementDomainMember as member, isStrictThresholdContext as thresholdGuard, statementDomainCardinality as cardinality} from './algebra-statement-core-helpers.ts';
+import {buildStatementAssignmentCheck as build, statementDomainCardinality as cardinality} from './algebra-statement-core-helpers.ts';
+import {isElementaryEquationContext as contextGuard, isStatementAmbientDomain as domainGuard,
+    isStatementAssignmentCheck as guard, isStatementDomainMember as member, isStrictThresholdContext as thresholdGuard} from '../../types/problem-guards/algebra-statement-core.ts';
 
 const q = (n: number, d = 1): AlgebraicScalar => makeSignedRational(n, d);
 const n = (id: string, numerator: number, denominator = 1): Extract<Node, {kind: 'number'}> => ({id, kind: 'number', value: q(numerator, denominator),

@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import {isAlgebraicInequalityProblem} from '../../../../generators/algebra/algebra-statement-helpers.ts';
+import {isAlgebraicInequalityProblem} from '../../../../types/problem-guards/algebra-statement.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';

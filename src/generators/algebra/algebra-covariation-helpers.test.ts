@@ -6,8 +6,8 @@ import type {AffineQuantityContext, AlgebraCovariationBackbone, AlgebraCovariati
 import {makeCoordinateAxis} from '../coordinate/coordinate-helpers.ts';
 import {makeSignedRational} from '../number/signed-rational-helpers.ts';
 import {buildAlgebraCovariationBackbone} from './algebra-covariation-backbone-helpers.ts';
-import {buildCovariationDependencyProof as dependency, buildCovariationOriginProof as origin,
-    isAlgebraCovariationProblem as guard} from './algebra-covariation-helpers.ts';
+import {buildCovariationDependencyProof as dependency, buildCovariationOriginProof as origin} from './algebra-covariation-helpers.ts';
+import {isAlgebraCovariationProblem as guard} from '../../types/problem-guards/algebra-covariation.ts';
 
 const q = (numerator: number, denominator = 1): AlgebraicScalar => makeSignedRational(numerator, denominator);
 const numeral = (id: string, value: AlgebraicScalar): Node => ({id, kind: 'number', value,
