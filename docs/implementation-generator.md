@@ -143,7 +143,12 @@ The generator entry point validates the resolved configuration and draws the pay
 
 ### IMPL-G10 — Test each domain at the appropriate scale
 
-Place focused examples, rejection cases and boundary tests beside the code in `<file>.test.ts`. Put properties that traverse a complete catalog or enumerated domain in `<file>.proof.test.ts` (or `.tsx` for render checks). Use `*.it.test.{ts,tsx}` for end-to-end resolution or projection across modules. Finish generator changes with `check:affected` or `test:all` so related proofs run. The generator coverage gate measures implementation, spec, domain, profile and shared helper sources across all tiers. The [test workflow](content-authoring.md#tests) defines when migration comparison proofs retire.
+Choose the test for each claim the generator makes.
+
+- **Boundary tests are enough for a local rule.** Use `<file>.test.ts` beside the code for representative inputs, edge cases and rejections. For example, the factor-pair generator must return exactly one pair, `(1, 1)`, for the smallest positive integer. Checking the result for 1 settles that boundary case. [Factor-pair unit test](../src/generators/arithmetic/factor-multiple-relations/generator.test.ts)
+- **Write an exhaustive proof when the claim depends on the whole finite domain.** Examples include a complete catalog, profiles that partition outcomes without gaps or duplicates, and exact sampling weights across the domain. Cover the full space in `<file>.proof.test.ts` (or `.tsx` for render checks). For example, the fraction-equivalence proof independently lists all eight expected combinations of fraction and scale factor. It checks that the range with upper bound 5 contains only `1/2 → 2/4` and the range with upper bound 10 contains exactly the other seven. Sampling seeds could miss an omitted combination. [Fraction-equivalence proof](../src/generators/fraction/fraction-equivalence/domain.proof.test.ts)
+
+Use `*.it.test.{ts,tsx}` for end-to-end resolution or projection across modules. Finish generator changes with `check:affected` or `test:all` so related proofs run. The generator coverage gate measures implementation, spec, domain, profile and shared helper sources across all tiers. The [test workflow](content-authoring.md#tests) defines when migration comparison proofs retire.
 
 ---
 
@@ -158,5 +163,5 @@ Place focused examples, rejection cases and boundary tests beside the code in `<
 - [ ] **IMPL-G7** — capability extensions preserve the payload contract; structurally different problem shapes use a separate generator and share a typed-union view where rendering remains simple.
 - [ ] **IMPL-G8** — the payload preserves the structured witnesses for its mathematical labels and semantic context, but contains no Ability-specific prompt, blank, hint, requested reasoning, or answer prose.
 - [ ] **IMPL-G9** — the entry point, domain and profile files each own their part of the mathematical contract, with shared logic at the common ownership level.
-- [ ] **IMPL-G10** — tests cover the domain's examples and boundaries, and exhaustive proofs run through the related or complete gate.
+- [ ] **IMPL-G10** — focused tests cover local rules and their boundaries. Each whole-domain claim has an exhaustive proof that runs through the related or complete gate.
 - [ ] `npm run test` and `npm run check:types` pass.

@@ -22,7 +22,7 @@ The reference library under `docs/` is authoritative. Load the references for th
 | `spec`   | `spec.ts`, `spec.test.ts`                     | `docs/spec-general.md` + `docs/spec-generator.md`                          |
 | `code`   | Generator, domain and profile sources with their unit and proof suites           | `docs/implementation-general.md` + `docs/implementation-generator.md`      |
 
-Without `--file`, review both aspects.
+Without `--file`, review both aspects. For code reviews, apply [IMPL-G10](../../../docs/implementation-generator.md#impl-g10--test-each-domain-at-the-appropriate-scale) to each claim. Check local rules against their boundary tests and whole-domain claims against the full space covered by their proofs.
 
 When the review traces capability ownership or consuming views across roles, also load
 `docs/label-architecture.md` as the conceptual map.
