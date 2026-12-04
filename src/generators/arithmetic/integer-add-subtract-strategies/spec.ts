@@ -5,6 +5,7 @@ import {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {ConfigFromSchema, exactResolver, withLabelChoices} from '../../../types/schema.ts';
 import {generatorLabelRule} from '../../compatibility-rules.ts';
 import {flexibleStrategyRows} from './domain.ts';
+import {integerStrategyLabels} from '../integer-strategy-labels.ts';
 
 const strategyProfiles = [
     [[Area.AdditionMakeTen, Scope.SingleDigitSmallestOperand], 'addition-make-ten'],
@@ -48,8 +49,7 @@ const resolveRange = withLabelChoices(exactResolver((labels: string[]) => {
 
 export const spec: GeneratorSpec = {
     generatorId: 'integer-add-subtract-strategies',
-    generalLabels: [Scope.TwoOperands, Scope.IntegerNumbers, Scope.Base10,
-        Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero],
+    generalLabels: integerStrategyLabels,
     compatibility: [generatorLabelRule('flexible-strategy-canonical-band', [...strategyLabels, ...rangeLabels], selected => {
         const labels = [...strategyLabels, ...rangeLabels].filter(selected);
         const range = resolveCanonicalRangeFromLabels(labels);

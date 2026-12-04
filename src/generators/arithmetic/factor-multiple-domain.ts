@@ -1,5 +1,5 @@
-import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
-import {hasCanonicalRangeWitness, type CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import {canonicalRangeProfiles} from '../../lib/canonical-range-labels.ts';
+import {hasCanonicalRangeWitness, type CanonicalNumericRange} from '../../lib/canonical-numeric-range.ts';
 
 const validRange = (range: CanonicalNumericRange): boolean => canonicalRangeProfiles.some(profile =>
     profile.range.max <= 100 && Object.entries(profile.range)

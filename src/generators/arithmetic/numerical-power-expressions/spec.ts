@@ -2,7 +2,7 @@ import {Area, Scope} from 'edugraph-ts';
 import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {type ConfigFromSchema, exactResolver, withLabelChoices} from '../../../types/schema.ts';
-import {numericProfileBundles, numericProfileLabels, resolveNumericProfile} from './numeric-profiles.ts';
+import {numericProfileBundles, numericProfileLabels, resolveNumericProfile} from '../numerical-power-profiles.ts';
 import {generatorLabelRule} from '../../compatibility-rules.ts';
 import {powerRangeLabels, powerRanges, resolvePowerRange, singlePowerRangeCandidates} from './range-profile.ts';
 

@@ -2,7 +2,7 @@ import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
-import {singlePowerCandidates} from '../../../../generators/arithmetic/numerical-power-expressions/numeric-profiles.ts';
+import {singlePowerCandidates} from '../../../../generators/arithmetic/numerical-power-profiles.ts';
 import {buildNumericalPowerExpressionProblem} from '../../../../generators/arithmetic/numerical-power-helpers.ts';
 import {buildNumericalPowerExpressionSyntaxProblem} from '../../../../generators/arithmetic/numerical-power-syntax-helpers.ts';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../../lib/canonical-numeric-range.ts';

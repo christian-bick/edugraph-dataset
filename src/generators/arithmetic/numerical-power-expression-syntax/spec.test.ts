@@ -1,7 +1,7 @@
 import {Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {extractConfig, findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
-import {numericProfileBundles} from '../numerical-power-expressions/numeric-profiles.ts';
+import {numericProfileBundles} from '../numerical-power-profiles.ts';
 import {NumericalPowerExpressionSyntaxGenerator} from './generator.ts';
 import {NumericalPowerExpressionSyntaxGeneratorSchema, spec} from './spec.ts';
 

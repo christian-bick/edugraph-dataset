@@ -9,7 +9,7 @@ import {sampleDecimalWritingInRange} from '../decimal-writing-values.ts';
 import {DecimalReadingRelationsGenerator} from '../decimal-reading-relations/generator.ts';
 import {DecimalReadingRelationsGeneratorSchema, spec as reading} from '../decimal-reading-relations/spec.ts';
 import {DecimalWritingGenerator} from './generator.ts';
-import {decimalValueRangeChoices, resolveDecimalValueRange} from './range-profile.ts';
+import {decimalValueRangeChoices, resolveDecimalValueRange} from '../decimal-value-range-profile.ts';
 import {DecimalWritingGeneratorSchema, spec as writing} from './spec.ts';
 
 afterEach(() => vi.restoreAllMocks());

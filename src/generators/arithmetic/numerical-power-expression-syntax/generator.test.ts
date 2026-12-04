@@ -1,7 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import * as rng from '../../../lib/random.ts';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
-import {singlePowerCandidates, type NumericProfile} from '../numerical-power-expressions/numeric-profiles.ts';
+import {singlePowerCandidates, type NumericProfile} from '../numerical-power-profiles.ts';
 import {isNumericalPowerExpressionSyntaxProblem} from '../numerical-power-syntax-helpers.ts';
 import {NumericalPowerExpressionSyntaxGenerator} from './generator.ts';
 

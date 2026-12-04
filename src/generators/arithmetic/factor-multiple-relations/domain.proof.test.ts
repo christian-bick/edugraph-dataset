@@ -1,7 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {hasCanonicalRangeWitness, createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import * as rng from '../../../lib/random.ts';
-import {factorMultipleRangeProfiles, factorPairNumbers, multipleTestCases} from './domain.ts';
+import {factorMultipleRangeProfiles, factorPairNumbers, multipleTestCases} from '../factor-multiple-domain.ts';
 import {FactorMultipleRelationsGenerator} from './generator.ts';
 
 const generator = new FactorMultipleRelationsGenerator();

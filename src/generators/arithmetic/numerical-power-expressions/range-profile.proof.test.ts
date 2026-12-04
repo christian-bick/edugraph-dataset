@@ -9,7 +9,7 @@ import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
 import {NumericalPowerExpressionsGenerator} from './generator.ts';
 import {NumericalPowerExpressionsGeneratorSchema, spec} from './spec.ts';
 import {spec as view, NumericalPowerExpressionEvaluateViewSchema as viewSchema} from '../../../visuals/views/operations/numerical-power-expression-evaluate/spec.ts';
-import {numericProfileBundles, singlePowerCandidates, sampleSinglePowerCandidate, type NumericProfile} from './numeric-profiles.ts';
+import {numericProfileBundles, singlePowerCandidates, sampleSinglePowerCandidate, type NumericProfile} from '../numerical-power-profiles.ts';
 import {isPowerRange, powerRangeLabels, powerRanges, powerValuesFitRange, resolvePowerRange, singlePowerRangeCandidates} from './range-profile.ts';
 
 afterEach(() => vi.restoreAllMocks());

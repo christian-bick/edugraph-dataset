@@ -3,7 +3,7 @@ import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../../
 import {selectExactLabelMap} from '../../../lib/resolvers.ts';
 import type {ExactNumericValue, NumericalPowerExpressionProblem} from '../../../types/problems.ts';
 import {exactResolver, withLabelChoices} from '../../../types/schema.ts';
-import {numericProfileBundles, numericProfileLabels, singlePowerCandidates, type NumericProfile} from './numeric-profiles.ts';
+import {numericProfileBundles, numericProfileLabels, singlePowerCandidates, type NumericProfile} from '../numerical-power-profiles.ts';
 
 export const powerRangeLabels = [Scope.NumbersSmaller5, Scope.NumbersSmaller10,
     Scope.NumbersSmaller20, Scope.NumbersSmaller100] as const;
