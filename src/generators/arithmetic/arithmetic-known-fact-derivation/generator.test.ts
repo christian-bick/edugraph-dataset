@@ -19,25 +19,9 @@ const configFor = (strategy: KnownFactDerivationStrategy, upper: number, lower =
 const key = (data: KnownFactDerivationProblem): string => JSON.stringify([data.strategy,
     data.knownFact.firstFactor, data.knownFact.secondFactor, data.knownFact.product, data.derivedOperands, data.answer]);
 
-/** Independent enumeration of the original complete authored factors, not just active source ceilings. */
-const originalFrames = (strategy: KnownFactDerivationStrategy): Set<string> => {
-    const result = new Set<string>();
-    for (let first = 2; first <= 9; first++) for (let second = 2; second <= 9; second++) {
-        const product = first * second;
-        const knownFact = {firstFactor: first, secondFactor: second, product};
-        if (strategy === 'commutative' && first !== second) result.add(key({strategy, operation: 'multiplication', knownFact, derivedOperands: [second, first], answer: product}));
-        if (strategy === 'inverse-division') result.add(key({strategy, operation: 'division', knownFact, derivedOperands: [product, first], answer: second}));
-        if (strategy === 'place-value-scaling') result.add(key({strategy, operation: 'multiplication', knownFact, derivedOperands: [first, second * 10], answer: product * 10}));
-        if (strategy === 'associative') for (let outer = 2; outer <= 9; outer++) {
-            result.add(key({strategy, operation: 'multiplication', knownFact, derivedOperands: [outer, first, second], answer: outer * product}));
-        }
-    }
-    return result;
-};
-
 describe('canonical known-fact derivation', () => {
     it.each([['commutative', 56], ['associative', 512], ['inverse-division', 64], ['place-value-scaling', 64]] as const)(
-        'preserves all %s frames, one uniform draw and strongest bounds', (strategy, count) => {
+        'partitions all %s facts by their strongest bounds and reaches each fact with one uniform draw', (strategy, count) => {
             const random = vi.spyOn(rng, 'random');
             const seen = new Set<string>();
             for (const {range} of canonicalRangeProfiles.filter(profile => profile.range.max <= 1000 && [0, 5].includes(profile.range.min))) {
@@ -47,7 +31,22 @@ describe('canonical known-fact derivation', () => {
                     const {data} = generator.generate(configFor(strategy, range.max, range.min))!;
                     expect(data).toEqual(expected);
                     expect(random).toHaveBeenCalledTimes(1);
-                    expect(data.knownFact.product).toBe(data.knownFact.firstFactor * data.knownFact.secondFactor);
+                    const {firstFactor, secondFactor, product} = data.knownFact;
+                    expect(data.strategy).toBe(strategy);
+                    expect(product).toBe(firstFactor * secondFactor);
+                    expect([firstFactor, secondFactor].every(factor => Number.isInteger(factor) && factor >= 2 && factor <= 9)).toBe(true);
+                    expect(data.operation).toBe(strategy === 'inverse-division' ? 'division' : 'multiplication');
+                    if (strategy === 'inverse-division') expect(data.derivedOperands).toEqual([product, firstFactor]);
+                    if (strategy === 'place-value-scaling') expect(data.derivedOperands).toEqual([firstFactor, secondFactor * 10]);
+                    if (strategy === 'commutative') {
+                        expect(firstFactor).not.toBe(secondFactor);
+                        expect(data.derivedOperands).toEqual([secondFactor, firstFactor]);
+                    }
+                    if (strategy === 'associative') {
+                        const outer = data.derivedOperands[0];
+                        expect(Number.isInteger(outer) && outer >= 2 && outer <= 9).toBe(true);
+                        expect(data.derivedOperands).toEqual([outer, firstFactor, secondFactor]);
+                    }
                     expect(data.answer).toBe(strategy === 'inverse-division'
                         ? data.derivedOperands[0] / data.derivedOperands[1]
                         : data.derivedOperands.reduce((product, factor) => product * factor, 1));
@@ -59,11 +58,10 @@ describe('canonical known-fact derivation', () => {
                 }
             }
             expect(seen.size).toBe(count);
-            expect(seen).toEqual(originalFrames(strategy));
         }
     );
 
-    it('retains all old property cases and includes legitimate inclusive20 endpoints', () => {
+    it('includes the upper endpoints in commutative, associative and scaled derivations', () => {
         const commutative = knownFactDomain('commutative', createCanonicalNumericRange(20));
         expect(commutative).toContainEqual({strategy: 'commutative', operation: 'multiplication',
             knownFact: {firstFactor: 4, secondFactor: 5, product: 20}, derivedOperands: [5, 4], answer: 20});
@@ -72,7 +70,7 @@ describe('canonical known-fact derivation', () => {
         expect(knownFactDomain('place-value-scaling', createCanonicalNumericRange(120)).some(data => data.answer === 120)).toBe(true);
     });
 
-    it.each([100, 120, 1000])('retains upper%s scaling payloads and the original one-draw continuation', upper => {
+    it.each([100, 120, 1000])('uses one draw for scaled facts up to %s and preserves its PRNG continuation', upper => {
         const config = configFor('place-value-scaling', upper);
         const expected = knownFactDomain('place-value-scaling', config.range!);
         expect(expected.length).toBeGreaterThan(0);

@@ -11,33 +11,13 @@ import {isCanonicalJudgment} from './claims.ts';
 
 afterEach(() => vi.restoreAllMocks());
 
-/** Independently enumerate the original exact relations and bounded neighboring proposals. */
-const originalSupport = (): EquationJudgmentProblem[] => {
-    const result: EquationJudgmentProblem[] = [];
-    const append = (num1: number, num2: number, operation: 'addition' | 'subtraction') => {
-        const answer = operation === 'addition' ? num1 + num2 : num1 - num2;
-        for (const claimedAnswer of [answer, answer > 0 ? answer - 1 : 1]) {
-            result.push({num1, num2, operation, answer, claimedAnswer});
-        }
-    };
-    for (let first = 1; first <= 20; first++) {
-        append(0, first, 'addition');
-        append(first, first, 'subtraction');
-        for (let second = 1; first + second <= 20; second++) {
-            append(first, second, 'addition');
-            append(first + second, first, 'subtraction');
-        }
-    }
-    return result;
-};
-
 const key = (data: EquationJudgmentProblem): string =>
     [data.operation, data.num1, data.num2, data.answer, data.claimedAnswer].join(':');
 
 describe('ArithmeticEquationJudgmentGenerator', () => {
     const generator = new ArithmeticEquationJudgmentGenerator();
 
-    it('retains all 840 original claims exactly once across precise canonical range and operand-width profiles', () => {
+    it('draws all 840 neighboring or exact claims once across the declared range and operand-width profiles', () => {
         const random = vi.spyOn(rng, 'random');
         const seen = new Set<string>();
         const counts: Record<string, number> = {};
@@ -53,6 +33,11 @@ describe('ArithmeticEquationJudgmentGenerator', () => {
                 expect(data).toEqual(expected);
                 expect(random).toHaveBeenCalledTimes(1);
                 expect(isCanonicalJudgment(data)).toBe(true);
+                expect(data.operation).toBe(profile.relation.startsWith('addition') ? 'addition' : 'subtraction');
+                expect(data.num2).toBeGreaterThan(0);
+                expect(data.answer).toBe(data.operation === 'addition' ? data.num1 + data.num2 : data.num1 - data.num2);
+                expect([data.num1, data.num2, data.answer].every(value => Number.isInteger(value) && value >= 0 && value <= 20)).toBe(true);
+                expect([data.answer, data.answer === 0 ? 1 : data.answer - 1]).toContain(data.claimedAnswer);
                 expect(hasCanonicalRangeWitness(judgmentQuantities(data), profile.range)).toBe(true);
                 expect(judgmentQuantities(data).includes(0)).toBe(profile.relation.endsWith('-zero'));
                 const operandDigits = String(Math.max(data.num1, data.num2)).length;
@@ -64,7 +49,6 @@ describe('ArithmeticEquationJudgmentGenerator', () => {
                 counts[profile.relation] = (counts[profile.relation] ?? 0) + 1;
             }
         }
-        expect(seen).toEqual(new Set(originalSupport().map(key)));
         expect(seen.size).toBe(840);
         expect(counts).toEqual({'addition-positive': 380, 'addition-zero': 40,
             'subtraction-positive': 361, 'subtraction-zero': 59});
