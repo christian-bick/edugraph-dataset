@@ -1,7 +1,7 @@
 import {posix} from 'node:path';
 import {radixSortUtf8} from './content-identity.ts';
 import {parseGeneratorProblemType} from './type-parser.ts';
-import {isScriptDirectoryFile, isScriptImportSource} from './script-imports.ts';
+import {isScriptDirectoryFile, isScriptImportSource} from './eslint/no-script-imports.ts';
 import {isGeneratorCoverageSource} from './generator-coverage.ts';
 
 /** Unknown declarations are structural changes until proven otherwise. */
@@ -20,7 +20,7 @@ export const DEVELOPMENT_CHECKS = [
     'labels',
     'docs',
     'generator-coverage',
-    'script-imports'
+    'lint'
 ] as const;
 
 export type DevelopmentCheck = typeof DEVELOPMENT_CHECKS[number];
@@ -31,7 +31,7 @@ export interface DevelopmentValidationPlan {
     /** Tests that use a changed file by path (spawned scripts, fixtures), absent from Vitest's static graph. */
     test_files: string[];
     /** A changed destination, resolution setting or ignore rule can affect unchanged importers. */
-    script_import_files: 'all' | string[];
+    lint_files: 'all' | string[];
     specs: string[];
     reasons: Record<string, string[]>;
     work: {
@@ -55,8 +55,8 @@ const DOCS_GATE_FILES: readonly string[] = [
     '.agents/config.json', 'package.json',
 ];
 
-const SCRIPT_IMPORT_CONFIG = new Set([
-    'src/lib/script-imports.ts', 'tsconfig.json', 'package-lock.json',
+const LINT_CONFIG = new Set([
+    'src/lib/lint.ts', 'package-lock.json',
     'vite.config.js', 'vite.node.config.js'
 ]);
 
@@ -118,7 +118,7 @@ export function planDevelopmentValidation(
     const missingFileSet = new Set(missingFiles.map(normalizedFile));
     const changedOutputTypes = new Set(changedGeneratorOutputTypes.map(normalizedFile));
     const addedScripts = new Set(newScriptFiles.map(normalizedFile));
-    let scanAllImports = false;
+    let lintAllFiles = false;
     let allSpecs = false;
     let classificationSteps = 0;
     const add = (key: DevelopmentCheck | `spec:${string}` | `test:${string}`, file: string): void => {
@@ -156,13 +156,14 @@ export function planDevelopmentValidation(
         const importSource = isScriptImportSource(file);
         const name = posix.basename(file);
         // Removing a candidate can expose another destination (for example a tsconfig paths fallback).
-        if (SCRIPT_IMPORT_CONFIG.has(file) || name === '.gitignore' || name === 'package.json'
+        if (LINT_CONFIG.has(file) || file.startsWith('src/lib/eslint/') || /^eslint\.config\.[cm]?[jt]s$/.test(name)
+            || /^tsconfig(?:\..+)?\.json$/.test(name) || name === '.gitignore' || name === 'package.json'
             || (removed && (importSource || file.endsWith('.json')))
             || (isScriptDirectoryFile(file) && (removed || addedScripts.has(file)))) {
-            scanAllImports = true;
-            addCheck('script-imports', file);
+            lintAllFiles = true;
+            addCheck('lint', file);
         } else if (importSource) {
-            addCheck('script-imports', file);
+            addCheck('lint', file);
         }
 
         classificationSteps++;
@@ -237,7 +238,7 @@ export function planDevelopmentValidation(
         changed_files: files,
         checks: checkList,
         test_files: radixSortUtf8([...testFiles]),
-        script_import_files: scanAllImports ? 'all' : [...reasons.get('script-imports') ?? []],
+        lint_files: lintAllFiles ? 'all' : [...reasons.get('lint') ?? []],
         specs: specList,
         reasons: Object.fromEntries(radixSortUtf8([...reasons.keys()])
             .map(key => [key, radixSortUtf8([...(reasons.get(key) ?? [])])])),
