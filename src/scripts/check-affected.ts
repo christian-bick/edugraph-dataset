@@ -107,7 +107,8 @@ function runCheck(check: DevelopmentCheck, sourceFiles: string[], generatorCover
             return (!allTests && relatedInputs.length === 0) || runNode('node_modules/vitest/vitest.mjs', [
                 ...(allTests ? ['run'] : ['related', '--run']), '--pool=threads', '--update=none',
                 ...(generatorCoverageFiles.length > 0
-                    ? ['--coverage', '--coverage.reporter=json-summary']
+                    ? ['--coverage', '--coverage.reporter=json-summary',
+                        ...generatorCoverageFiles.map(file => `--coverage.include=${file.slice('src/'.length)}`)]
                     : []),
                 ...(allTests ? [] : relatedInputs.map(file => resolve(PROJECT_ROOT, file)))
             ]);
@@ -151,9 +152,7 @@ async function main(): Promise<void> {
     if (args.flag('plan-only') || plan.changed_files.length === 0) return;
 
     let passed = true;
-    const generatorCoverageFiles = plan.changed_files.filter(file =>
-        /^src\/generators\/(?:[^/]+\/)?[^/]+\/generator\.ts$/.test(file)
-        && existsSync(resolve(PROJECT_ROOT, file)));
+    const generatorCoverageFiles = plan.reasons['generator-coverage'] ?? [];
     for (const check of plan.checks) {
         console.log(`\n--- Affected check: ${check} ---`);
         if (!runCheck(check, plan.changed_files, generatorCoverageFiles, plan.test_files)) passed = false;

@@ -1,6 +1,7 @@
 import {posix} from 'node:path';
 import {radixSortUtf8} from './content-identity.ts';
 import {parseGeneratorProblemType} from './type-parser.ts';
+import {isGeneratorCoverageSource} from './generator-coverage.ts';
 
 /** Unknown declarations are structural changes until proven otherwise. */
 export function generatorOutputContractChanged(previousSource: string | null,
@@ -145,13 +146,13 @@ export function planDevelopmentValidation(
         const moduleSpec = (generatorModule || viewModule) && file.endsWith('/spec.ts');
         const moduleImplementation = (generatorModule && file.endsWith('/generator.ts'))
             || (viewModule && file.endsWith('/view.tsx'));
+        if (!removed && isGeneratorCoverageSource(file)) addCheck('generator-coverage', file);
         if (moduleSpec) {
             addCheck('generator-view-specs', file);
             addCheck('labels', file);
             addAllSpecs(file);
         } else if (moduleImplementation) {
             addCheck('labels', file);
-            if (generatorModule && !removed) addCheck('generator-coverage', file);
             if (removed || changedOutputTypes.has(file)) {
                 addCheck('generator-view-specs', file);
                 addAllSpecs(file);
