@@ -1,10 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../lib/errors.ts';
 import type {StatisticalQuestionsProblem} from '../../types/problems.ts';
-import {
-    buildStatisticalQuestionsProblem, isStatisticalQuestionsProblem,
-    type StatisticalInvestigationInput
-} from './statistical-question-helpers.ts';
+import {buildStatisticalQuestionsProblem, type StatisticalInvestigationInput} from './statistical-question-helpers.ts';
+import {isStatisticalQuestionsProblem} from '../../types/problem-guards/statistical-questions.ts';
 
 const clone = <T>(value: T): T => structuredClone(value);
 const nonempty = <T>(values: T[]): [T, ...T[]] => [values[0], ...values.slice(1)];

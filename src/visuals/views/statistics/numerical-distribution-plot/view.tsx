@@ -1,7 +1,7 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
-import {isNumericalDataProblem} from '../../../../generators/statistics/numerical-data-helpers.ts';
+import {isNumericalDataProblem} from '../../../../types/problem-guards/numerical-data.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {NumericalDistributionConstruction} from '../numerical-distribution-construction-view.tsx';
 import {NumericalDistributionPlotViewSchema, type NumericalDistributionPlotViewConfig} from './spec.ts';

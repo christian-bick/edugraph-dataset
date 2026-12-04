@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import {isNumericalDataProblem} from '../../../../generators/statistics/numerical-data-helpers.ts';
+import {isNumericalDataProblem} from '../../../../types/problem-guards/numerical-data.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';

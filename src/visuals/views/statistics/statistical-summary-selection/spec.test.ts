@@ -7,7 +7,7 @@ import type {CompatibilityQueries} from '../../../../types/compatibility.ts';
 import {implementationTodos, spec as active} from '../../../../spec/ccss/grade-06.ts';
 import {NumericalDataGenerator} from '../../../../generators/statistics/numerical-data/generator.ts';
 import {NumericalDataGeneratorSchema, spec as producer} from '../../../../generators/statistics/numerical-data/spec.ts';
-import {isNumericalDataProblem} from '../../../../generators/statistics/numerical-data-helpers.ts';
+import {isNumericalDataProblem} from '../../../../types/problem-guards/numerical-data.ts';
 import {summarySelectionClaims, summarySelectionEvidence} from '../summary-selection-view-policy.ts';
 import {spec, StatisticalSummarySelectionViewSchema as schema} from './spec.ts';
 

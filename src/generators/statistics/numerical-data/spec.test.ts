@@ -8,7 +8,7 @@ import {findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib
 import {implementationTodos, spec as active} from '../../../spec/ccss/grade-06.ts';
 import {spec as description, DistributionDescriptionViewSchema as descriptionSchema} from '../../../visuals/views/statistics/distribution-description/spec.ts';
 import {spec as patterns, DistributionPatternsContextViewSchema as patternsSchema} from '../../../visuals/views/statistics/distribution-patterns-context/spec.ts';
-import {isNumericalDataProblem} from '../numerical-data-helpers.ts';
+import {isNumericalDataProblem} from '../../../types/problem-guards/numerical-data.ts';
 import {numericalRelationSets as sets} from '../numerical-data-inputs.ts';
 import {NumericalDataGenerator} from './generator.ts';
 import {NumericalDataGeneratorSchema as schema, spec} from './spec.ts';

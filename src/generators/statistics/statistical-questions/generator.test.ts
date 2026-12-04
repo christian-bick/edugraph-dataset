@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {getRandomState, random, setSeed} from '../../../lib/random.ts';
 import type {StatisticalInvestigation, StatisticalResponse} from '../../../types/problems.ts';
-import {isStatisticalQuestionsProblem} from '../statistical-question-helpers.ts';
+import {isStatisticalQuestionsProblem} from '../../../types/problem-guards/statistical-questions.ts';
 import {StatisticalQuestionsGenerator} from './generator.ts';
 import type {StatisticalQuestionsGeneratorConfig} from './spec.ts';
 

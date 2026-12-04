@@ -1,7 +1,8 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {Ability} from 'edugraph-ts';
-import {buildStatisticalQuestionsProblem, isStatisticalQuestionsProblem as valid} from '../../../generators/statistics/statistical-question-helpers.ts';
+import {buildStatisticalQuestionsProblem} from '../../../generators/statistics/statistical-question-helpers.ts';
+import {isStatisticalQuestionsProblem as valid} from '../../../types/problem-guards/statistical-questions.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
 import type {StatisticalInvestigation, StatisticalQuestionsProblem as Problem} from '../../../types/problems.ts';
 import {ViewValidationError} from '../../helpers/validation.ts';
