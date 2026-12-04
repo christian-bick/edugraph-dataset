@@ -18,14 +18,14 @@ export function createLabelLensRegistry(catalog: LabelLensCatalog = labelLenses,
         if (!lens.id.trim() || ids.has(lens.id)) fail(`invalid or duplicate lens ID '${lens.id}'.`);
         ids.add(lens.id);
         if (!context.lookupDescriptor(lens.root)?.dimensions.includes(scopeDimension)) fail(`unknown Scope root '${lens.root}'.`);
-        if (lens.completeness !== 'owner-contract') fail(`unsupported completeness contract for '${lens.id}'.`);
     }
     const descriptors = context.descriptors();
     const eligible = descriptors.filter(record => context.isLabelEligible(record.iri));
     const ancestry = new Map(eligible.map(record => [record.iri,
         new Set([record.iri, ...context.traverse(record.iri, RELATION_IRIS.structures)])]));
-    const membership = lenses.map(lens => ({...lens, members: eligible
-        .filter(record => ancestry.get(record.iri)!.has(lens.root)).map(record => record.iri).sort()}));
+    // Release schema 1 records the same owner contract for every family.
+    const membership = lenses.map(({id, root}) => ({id, root, completeness: 'owner-contract' as const, members: eligible
+        .filter(record => ancestry.get(record.iri)!.has(root)).map(record => record.iri).sort()}));
     const lensByLabel = new Map<string, string>();
     for (const lens of membership) for (const member of lens.members) {
         if (lensByLabel.has(member)) fail(`overlapping lenses for '${member}'.`);

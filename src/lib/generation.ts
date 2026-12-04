@@ -1,5 +1,5 @@
 import {measurementLinePlotIdentityData} from '../generators/statistics/measurement-line-plot-identity.ts';
-import {finalizeAnnotationLabels, resolvedAnnotationAreas} from './final-annotations.ts';
+import {finalizeAnnotationLabels} from './final-annotations.ts';
 import { createHash } from 'crypto';
 import { resolve, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -21,7 +21,6 @@ import type {GenerationPlan} from '../types/compatibility.ts';
 import type {GenerationReplay, PreparedViewConfiguration} from '../types/generation-plan.ts';
 import type {AnyModuleSpec} from '../types/module-spec.ts';
 import type {ViewSpec} from '../types/view-spec.ts';
-import {assertInferredPairOwnership} from './inferred-labels.ts';
 import {generatePlannedDraw, type PlannedGenerationDraw} from './planned-generation.ts';
 import {CompatibilityContractError, validateGenerationPlan} from './compatibility.ts';
 import {
@@ -516,57 +515,6 @@ export function resolveViewConfig<T extends ConfigSchema>(
     spec?: ViewSpec<T>
 ): ConfigFromSchema<T> {
     return resolveViewConfigWithLabels(schema, labels, seed, spec).config;
-}
-
-export interface ResolvePairCapabilitiesInput<T extends ConfigSchema> {
-    targetLabels: readonly string[];
-    generatorGeneralLabels: readonly string[];
-    generatorResolvedLabels: readonly string[];
-    generatorSpec?: AnyModuleSpec;
-    generatorSchema?: ConfigSchema;
-    viewGeneralLabels: readonly string[];
-    viewSchema: T;
-    viewSpec?: ViewSpec<T>;
-    seed: number;
-}
-
-export interface ResolvedPairCapabilities<T extends ConfigSchema> {
-    labels: string[];
-    resolvedAreas: string[];
-    viewConfig: ConfigFromSchema<T>;
-    viewResolvedLabels: string[];
-}
-
-/**
- * Resolves the exact positive capabilities realized by one generated pair.
- * Target labels select schema behavior but never enter the emitted set by themselves.
- * Applicability-only required/rejected labels are deliberately absent from this contract.
- */
-export function resolvePairCapabilities<T extends ConfigSchema>({
-    targetLabels,
-    generatorGeneralLabels,
-    generatorResolvedLabels,
-    generatorSpec,
-    generatorSchema,
-    viewGeneralLabels,
-    viewSchema,
-    viewSpec,
-    seed
-}: ResolvePairCapabilitiesInput<T>): ResolvedPairCapabilities<T> {
-    // Generator annotations are already resolved; this operation never inspects a payload
-    // or reruns generator inference. Supply declaration metadata when it is available.
-    assertInferredPairOwnership({generatorSchema: generatorSchema ?? {}, viewSchema,
-        generatorSpec: generatorSpec ?? {generalLabels: [...generatorGeneralLabels, ...generatorResolvedLabels]},
-        viewSpec: viewSpec ?? {generalLabels: viewGeneralLabels}});
-    const viewResolution = resolveViewConfigWithLabels(viewSchema, [...targetLabels], seed, viewSpec);
-    const rawLabels = [...generatorGeneralLabels, ...generatorResolvedLabels,
-        ...viewGeneralLabels, ...viewResolution.resolvedLabels];
-    return {
-        labels: finalizeAnnotationLabels(rawLabels),
-        resolvedAreas: resolvedAnnotationAreas(rawLabels),
-        viewConfig: viewResolution.config,
-        viewResolvedLabels: viewResolution.resolvedLabels
-    };
 }
 
 /**

@@ -20,7 +20,7 @@ export const labelLensSelections = {
 /** Number-kind includes fraction/decimal refinements; each operand-width role is independent. */
 export const labelLenses = {
     version: 1,
-    lenses: Object.entries(labelLensSelections).map(([id, {root}]) => ({id, root, completeness: 'owner-contract' as const})),
+    lenses: Object.entries(labelLensSelections).map(([id, {root}]) => ({id, root})),
     conflicts: [
         {id: 'LD-ZERO-CONFLICT-01', lensId: 'zero', labels: [Scope.NumbersWithZero, Scope.NumbersWithoutZero]},
         {id: 'LD-SIGN-CONFLICT-01', lensId: 'sign', labels: [Scope.NumbersWithNegatives, Scope.NumbersWithoutNegatives]},

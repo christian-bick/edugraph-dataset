@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { Ability, Area, Scope } from 'edugraph-ts';
@@ -19,7 +19,6 @@ import {
     computeTaskFingerprint,
     resolveViewConfig,
     resolveViewConfigWithLabels,
-    resolvePairCapabilities,
     isValTuple,
     DEFAULT_VAL_RATIO,
     buildRenderPayload,
@@ -598,55 +597,6 @@ describe('configured task identity', () => {
             config: {layout: 'row'},
             resolvedLabels: ['row']
         });
-    });
-});
-
-describe('resolved pair capabilities', () => {
-    it('retains already resolved generator inference and invokes only the view inference', () => {
-        const schema = {layout: ['row'] as const};
-        const generatorInfer = vi.fn(() => {throw new Error('generator inference must not repeat');});
-        const viewInfer = vi.fn(() => [Scope.ArabicNumerals]);
-        const result = resolvePairCapabilities({targetLabels: [], generatorGeneralLabels: [],
-            generatorResolvedLabels: [Scope.IntegerNumbers],
-            generatorSpec: {generalLabels: [], inferredLabels: [{produces: [Scope.IntegerNumbers], infer: generatorInfer}]},
-            viewGeneralLabels: [], viewSchema: schema,
-            viewSpec: {viewId: 'view', generalLabels: [], inferredLabels: [{produces: [Scope.ArabicNumerals], infer: viewInfer}]},
-            seed: 11});
-        expect(result.labels).toEqual([Scope.IntegerNumbers, Scope.ArabicNumerals, 'row'].sort());
-        expect(generatorInfer).not.toHaveBeenCalled();
-        expect(viewInfer).toHaveBeenCalledOnce();
-    });
-    it('emits only invariant and resolved positive capabilities from both roles', () => {
-        const result = resolvePairCapabilities({
-            targetLabels: ['TargetOnly', 'ViewChoice'],
-            generatorGeneralLabels: ['GeneratorGeneral'],
-            generatorResolvedLabels: ['GeneratorChoice'],
-            viewGeneralLabels: ['ViewGeneral'],
-            viewSchema: {choice: ['ViewChoice', 'ViewFallback'] as const},
-            seed: 11
-        });
-
-        expect(result).toEqual({
-            labels: ['GeneratorChoice', 'GeneratorGeneral', 'ViewChoice', 'ViewGeneral'],
-            resolvedAreas: [],
-            viewConfig: {choice: 'ViewChoice'},
-            viewResolvedLabels: ['ViewChoice']
-        });
-        expect(result.labels).not.toContain('TargetOnly');
-    });
-
-    it('includes a seeded view fallback as a realized capability', () => {
-        const result = resolvePairCapabilities({
-            targetLabels: ['TargetOnly'],
-            generatorGeneralLabels: [],
-            generatorResolvedLabels: [],
-            viewGeneralLabels: [],
-            viewSchema: {choice: ['ViewChoice', 'ViewFallback'] as const},
-            seed: 11
-        });
-
-        expect(result.labels).toEqual([result.viewConfig.choice]);
-        expect(result.viewResolvedLabels).toEqual([result.viewConfig.choice]);
     });
 });
 
