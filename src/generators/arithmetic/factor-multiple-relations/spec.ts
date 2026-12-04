@@ -4,7 +4,7 @@ import {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {ConfigFromSchema, exactResolver, withLabelChoices} from '../../../types/schema.ts';
 import {resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
 import {generatorLabelRule} from '../../compatibility-rules.ts';
-import {factorMultipleRangeProfiles} from './domain.ts';
+import {factorMultipleRangeProfiles} from '../factor-multiple-domain.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'factor-multiple-relations',

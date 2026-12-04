@@ -2,7 +2,7 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {NumericalPowerExpressionSyntaxProblem} from '../../../types/problems.ts';
 import {buildNumericalPowerExpressionSyntaxProblem} from '../numerical-power-syntax-helpers.ts';
-import {sampleSinglePower} from '../numerical-power-expressions/numeric-profiles.ts';
+import {sampleSinglePower} from '../numerical-power-profiles.ts';
 import {NumericalPowerExpressionSyntaxGeneratorSchema, type NumericalPowerExpressionSyntaxGeneratorConfig} from './spec.ts';
 
 const generatorId = 'numerical-power-expression-syntax';

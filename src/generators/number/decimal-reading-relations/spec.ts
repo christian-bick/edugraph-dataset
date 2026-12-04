@@ -1,7 +1,7 @@
 import {Area, Scope} from 'edugraph-ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
-import {decimalValueRangeChoices, decimalValueRangeLabels, resolveDecimalValueRange} from '../decimal-writing/range-profile.ts';
+import {decimalValueRangeChoices, decimalValueRangeLabels, resolveDecimalValueRange} from '../decimal-value-range-profile.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'decimal-reading-relations',

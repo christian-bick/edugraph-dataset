@@ -1,7 +1,7 @@
 import {Area, Scope} from 'edugraph-ts';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import * as rng from '../../../lib/random.ts';
-import {numericProfileBundles, resolveNumericProfile, sampleSinglePower, singlePowerCandidates} from './numeric-profiles.ts';
+import {numericProfileBundles, resolveNumericProfile, sampleSinglePower, singlePowerCandidates} from '../numerical-power-profiles.ts';
 
 afterEach(() => vi.restoreAllMocks());
 

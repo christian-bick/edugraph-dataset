@@ -3,7 +3,7 @@ import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
 import {generatorLabelRule} from '../../compatibility-rules.ts';
-import {numericProfileBundles, numericProfileLabels, resolveNumericProfile} from '../numerical-power-expressions/numeric-profiles.ts';
+import {numericProfileBundles, numericProfileLabels, resolveNumericProfile} from '../numerical-power-profiles.ts';
 
 const exponents = [[[], 'allow-zero'], [[Scope.PositiveExponent], 'positive']] as const;
 

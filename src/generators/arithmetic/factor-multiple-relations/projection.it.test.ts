@@ -3,7 +3,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it, vi} from 'vitest';
 import * as rng from '../../../lib/random.ts';
 import {NumbersFactorsMultiplesView} from '../../../visuals/views/numbers/factors-multiples-view.tsx';
-import {factorMultipleRangeProfiles, factorPairNumbers, multipleTestCases} from './domain.ts';
+import {factorMultipleRangeProfiles, factorPairNumbers, multipleTestCases} from '../factor-multiple-domain.ts';
 import {FactorMultipleRelationsGenerator} from './generator.ts';
 
 describe('canonical factor proof projections', () => {

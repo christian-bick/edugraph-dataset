@@ -3,17 +3,11 @@ import {Area, Scope} from 'edugraph-ts';
 import {ConfigFromSchema, withLabelChoices} from '../../../types/schema.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {selectExactLabelMap, selectExactLabelSetMap} from '../../../lib/resolvers.ts';
+import {countingStepLabels} from '../counting-step-labels.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'counting-inc-dec',
-    generalLabels: [
-        Area.NumerationWithIntegers,
-        Scope.StepsOf1,
-        Scope.IntegerNumbers,
-        Scope.Base10,
-        Scope.NumbersWithoutZero,
-        Scope.NumbersWithoutNegatives
-    ]
+    generalLabels: countingStepLabels(1)
 };
 
 const countingDirections = [

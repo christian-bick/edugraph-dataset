@@ -1,8 +1,8 @@
 import {Area, Scope} from 'edugraph-ts';
-import {exactResolver, withLabelChoices} from '../../../types/schema.ts';
-import {random} from '../../../lib/random.ts';
-import {makeSignedRational} from '../../number/signed-rational-helpers.ts';
-import type {SignedRational} from '../../../types/problems.ts';
+import {exactResolver, withLabelChoices} from '../../types/schema.ts';
+import {random} from '../../lib/random.ts';
+import {makeSignedRational} from '../number/signed-rational-helpers.ts';
+import type {SignedRational} from '../../types/problems.ts';
 
 export const numericProfileBundles = [
     [Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero],

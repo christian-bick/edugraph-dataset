@@ -2,7 +2,7 @@ import {random} from '../../lib/random.ts';
 import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../lib/canonical-numeric-range.ts';
 import {GeneratorValidationError} from '../../lib/errors.ts';
 import {FactorPairsProblem, OneDigitMultipleTestProblem, PrimeClassificationProblem, CompositeClassificationProblem, PositiveFactorEvidence, PositiveFactorPair} from '../../types/problems.ts';
-import {factorPairNumbers, multipleTestCases} from './factor-multiple-relations/domain.ts';
+import {factorPairNumbers, multipleTestCases} from './factor-multiple-domain.ts';
 
 const MINIMUM_CLASSIFICATION_NUMBER = 2;
 const MAXIMUM_NUMBER = 99;

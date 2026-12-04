@@ -5,7 +5,7 @@ import type {ArithmeticOperation, ExactNumericalExpressionNode, ExactNumericExpr
 import {makeSignedRational} from '../../number/signed-rational-helpers.ts';
 import {buildNumericalPowerExpressionProblem} from '../numerical-power-helpers.ts';
 import {NumericalPowerExpressionsGeneratorSchema, type NumericalPowerExpressionsGeneratorConfig} from './spec.ts';
-import {permitsNumericValues, sampleSinglePowerCandidate} from './numeric-profiles.ts';
+import {permitsNumericValues, sampleSinglePowerCandidate} from '../numerical-power-profiles.ts';
 import {isPowerRange, powerExpressionFitsRange, singlePowerRangeCandidates} from './range-profile.ts';
 
 const generatorId = 'numerical-power-expressions';

@@ -5,7 +5,7 @@ import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
 import {extractConfig, findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
 import {spec as reading} from '../../../visuals/views/numbers/numbers-decimal-numeral-reading/spec.ts';
-import {decimalValueRangeChoices} from '../decimal-writing/range-profile.ts';
+import {decimalValueRangeChoices} from '../decimal-value-range-profile.ts';
 import {DecimalReadingRelationsGenerator} from './generator.ts';
 import {DecimalReadingRelationsGeneratorSchema as schema, spec} from './spec.ts';
 
