@@ -124,15 +124,16 @@ the numbered chapters should stand on their own without requiring readers to ins
 | Full review of one generator module           | its spec, implementation, and tests + their references            |
 | Full review of one view module                | its spec, checklist, implementation + their references            |
 | Creating a new module from scratch            | `implementation-general.md` first, then the role's spec + impl    |
-| Changing shared types, matching, schema resolution or annotations | `harness/concepts.md` + `harness/harness-changes.md` |
+| Changing shared types, schema resolution or annotations | `harness/concepts.md` + `harness/harness-changes.md` |
+| Changing matching | `harness/concepts.md` + `harness/dataset-identity.md` + `harness/targets-matching.md` + `harness/harness-changes.md` |
 | Changing generation, the manifest, the dependency graph, the merge or stores | `harness/dataset-identity.md` + `harness/generation.md` + `harness/harness-changes.md` |
-| Changing sample identity, seeding or fingerprints | `harness/dataset-identity.md` + `harness/harness-changes.md` |
-| Changing or debugging VQA validation, an audit or a report | `harness/validation.md`; `harness/harness-changes.md` when changing it |
+| Changing sample identity, seeding, splits or fingerprints | `harness/dataset-identity.md` + `harness/generation.md` + `harness/harness-changes.md` |
+| Changing or debugging VQA validation, the dataset or image audit, or a report | `harness/validation.md`; `harness/harness-changes.md` when changing it |
 | Debugging a target, a match or the TODO backlogs | `harness/targets-matching.md`                                  |
-| Changing a static check, the delta gate or the docs gate | `harness/checks.md`                                     |
+| Changing or interpreting a static check, a label audit, the delta gate or the docs gate | `harness/checks.md`      |
 | Changing the standards explorer or coverage generation | `harness/standards-explorer.md`                         |
 | Releasing a dataset or changing a CI workflow | `harness/release.md`                                            |
-| Any other change under `src/lib`, `src/scripts`, `src/validation` or `src/types` | `harness/harness-changes.md`, then the guide of the command it serves |
+| Any other change under `src/lib`, `src/scripts`, `src/validation` or `src/types`, or to the build, test and render configuration (`vite.config.js`, `vite.node.config.js`, the renderer image, container scripts, `package-lock.json`) | `harness/harness-changes.md`, then the guide of the command it serves (`harness/checks.md` for gate and test configuration) |
 
 ## Rule IDs
 

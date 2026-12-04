@@ -318,7 +318,7 @@ identities and normally use independent deterministic draws; when the content sp
 second unique solution draw, generation may render the question content in solution mode. Any view
 configuration that changes the semantic task must therefore be deterministic and present in the
 resolved config used by the task fingerprint. Operational details live in
-[DOCS.md](harness/dataset-identity.md#sample-identity--determinism).
+[the dataset and identity guide](harness/dataset-identity.md#sample-identity--determinism).
 
 ## Review order
 

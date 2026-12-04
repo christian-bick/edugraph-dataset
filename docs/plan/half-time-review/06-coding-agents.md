@@ -40,10 +40,10 @@ load" table.
 unchanged, into nine guides under [`docs/harness/`](../../README.md#harness-guides).
 `DOCS.md` keeps a summary of the concepts and a table that names every npm script, and went
 from 136,855 to about 32,000 bytes. `README.md` lost the passages that restated the machinery.
-The mandatory reading is now about 59,000 bytes, down from 165,000: roughly 26,000 tokens less
+The mandatory reading is now about 60,000 bytes, down from 165,000: roughly 26,000 tokens less
 per session. The docs gate has a guide role without an Audit section, fails for a guide that
 [`docs/README.md`](../../README.md#which-files-to-load) does not link, and fails when the
-command table misses a script. The core is larger than the proposed 15 KB because it keeps the
+command table and `package.json` name different scripts. The core is larger than the proposed 15 KB because it keeps the
 step-by-step guide and the debugging workflows, which every module task uses.
 
 ## A2 · The skills predate the labelling rollout

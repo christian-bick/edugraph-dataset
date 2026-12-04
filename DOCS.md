@@ -43,13 +43,16 @@ harness guides under `docs/harness/`. Load the guide for the area you change; th
 - **Dependency graph.** The `manifest.json` of each standard records a dependency graph from
   targets, capabilities and source files down to images, VQA records and coverage records.
   `--affected` generation and live validation use it to execute only what a change reaches.
-  Build, matching, validation and cache machinery is outside that graph. After such a change a
-  guard stops the next run and asks for `--rebuild-graph`; some changes need an identity bump
-  instead. [After changing the harness](docs/harness/harness-changes.md)
+  Pipeline machinery, the runtime import closure of the generation and validation scripts, is
+  outside that graph. After such a change a guard stops the next run and asks for a full
+  `--rebuild-graph`. The rebuild re-executes only nodes whose identity changed, so a change that
+  alters rows or pixels of unchanged pairs also needs an identity bump. The guard does not watch
+  render configuration such as `vite.config.js`, or machinery files that are themselves graph
+  inputs. [After changing the harness](docs/harness/harness-changes.md)
 - **Sample identity.** A sample is identified by
-  `(target.id, generatorId, viewId, split, mode, instanceIdx)`, written as a sample key. Seeds,
-  filenames, fingerprints and validation-split membership are pure functions of that identity
-  (`src/lib/generation.ts`). A code change therefore invalidates only the samples whose identity
+  `(target.id, generatorId, viewId, split, mode, instanceIdx)`, written as a sample key. Seeds
+  (per recorded retry attempt), filenames and validation-split membership are pure functions of
+  that identity (`src/lib/generation.ts`). A code change therefore invalidates only the samples whose identity
   inputs it touches, and every sample can be replayed alone.
   [Details](docs/harness/dataset-identity.md#sample-identity--determinism)
 - **Visual QA.** `validate:dataset` has Gemini judge the question image and the solution image
@@ -102,8 +105,9 @@ When to run which gate: [inner loop and completion gate](#inner-loop-and-complet
 | `npm run audit:label-dependencies -- --spec=<module>` | Annotation dependency audit over generated selections. |
 | `npm run prune:temp` | Lists scratch entries in `temp/` and `src/temp/` untouched for 14 days; `-- --apply` deletes them. |
 
-`src/scripts/validate-implementation-contracts.ts` has no npm script. It runs as a step of
-`check` and `check:affected` and is described in the same guide.
+`src/scripts/validate-implementation-contracts.ts` has no npm script. `check:affected` runs it
+for the changed files, and `check` applies the same checks through the generator and view spec
+gate. The same guide describes it.
 
 **Targets and matching.** Guide: [docs/harness/targets-matching.md](docs/harness/targets-matching.md).
 
@@ -125,7 +129,7 @@ Concepts: [docs/harness/dataset-identity.md](docs/harness/dataset-identity.md).
 | `npm run generate:dataset -- --spec=<module> [--generator=X] [--view=Y] [--affected]` | Canonical generation in the pinned Docker renderer, into `out/dataset-<module>/`. `--rebuild-graph` and `--reset-graph` apply to full runs only. |
 | `npm run generate:dataset:internal` | The orchestrator inside the container. The wrapper invokes it; direct host execution is rejected. |
 | `npm run merge:dataset` | Builds the union dataset `out/dataset/` from every non-isolated standard. |
-| `npm run prune:stores -- --spec=<module>` | Previews the cleanup of old immutable generations, shards and explorer blobs. |
+| `npm run prune:stores -- [--spec=<module>] [--explorer]` | Previews the cleanup of old immutable generations and shards of one standard, of the explorer blob pool, or both. |
 
 **Validation, audits and reports.** Guide: [docs/harness/validation.md](docs/harness/validation.md).
 
@@ -146,7 +150,7 @@ describes the CI, deployment and release workflows.
 | Command | Purpose |
 | --- | --- |
 | `npm run generate:asset-index -- --revision=<tag> --output=<path>` | Writes the released asset index that maps target label sets to samples. |
-| `npm run validate:asset-index` | Validates that index, including a released sample for every exact target permutation. |
+| `npm run validate:asset-index [-- --spec=<module>]` | Validates that index against the merged dataset. With `--spec`, also requires a released sample for every exact target permutation. |
 | `npm run generate:label-lenses -- --output=<path> --revision=<tag>` | Writes the `label-lenses.json` catalog for a dataset revision. |
 | `npm run validate:label-lenses -- --catalog=<path> --revision=<tag>` | Reconstructs the expected catalog and rejects any difference. |
 
@@ -155,7 +159,7 @@ describes the CI, deployment and release workflows.
 | Command | Purpose |
 | --- | --- |
 | `npm run generate:standards-explorer` | Regenerates the coverage snapshot that the explorer reads. |
-| `npm run validate:coverage -- --coverage-dir=<path>` | Validates a coverage snapshot against the current checkout. CI passes `--rebuild-graph`. |
+| `npm run validate:coverage [-- --coverage-dir=<path>] [--rebuild-graph]` | Validates a coverage snapshot, by default `public/coverage/preview`, against the current checkout. CI passes `--rebuild-graph`. |
 | `npm run update:standards-source -- --revision=<sha>` | Compares the tracked CCSS standards tree with an upstream revision; `--apply` replaces it. |
 
 ## 4. Module Structure & Authoring Rules

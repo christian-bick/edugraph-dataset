@@ -134,12 +134,13 @@ After the first full shard baseline, let the dependency graph select exact chang
 ```bash
 npm run generate:dataset -- --spec=ccss --affected
 ```
-A run with nothing to do exits before Docker starts. Authored inputs change artifact identities
+An unscoped `--affected` run with nothing to do normally exits before Docker starts. Authored inputs change artifact identities
 automatically: targets, generator and view specs, module code and its imports, checklists, the
-VQA system prompt and the pinned ontology. Shared pipeline machinery does not. After such a
-change a guard stops the next run and names the changed files;
-[After changing the harness](docs/harness/harness-changes.md) says whether the change needs
-`--rebuild-graph`, an identity bump or `--reset-graph`. The
+VQA system prompt and the pinned ontology. Shared pipeline machinery does not. A guard stops the
+next run after most such changes and names the changed files, but it cannot see every change
+(render configuration such as `vite.config.js`, for one). Consult
+[After changing the harness](docs/harness/harness-changes.md) before the next run either way; it
+says whether the change needs `--rebuild-graph`, an identity bump or `--reset-graph`. The
 [generation guide](docs/harness/generation.md) and the
 [dataset and identity guide](docs/harness/dataset-identity.md) describe the mechanism,
 including the `out/dataset-<spec>/current.json` pointer to immutable shards under
