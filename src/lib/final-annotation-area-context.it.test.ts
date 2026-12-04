@@ -14,7 +14,7 @@ import * as coverage from './label-dependency-coverage.ts';
 // A supplied broad claim survives an ignore applied to the specific claim. This
 // cannot be reproduced by expanding every final Area into implicit ancestors.
 const evaluator = createLabelDependencyEvaluator({version: 1,
-    context: {allAreasWithin: [Area.FormalMathematics, Area.IntuitiveMathematics], requireArea: true},
+    context: {allAreasWithin: [Area.FormalMathematics, Area.IntuitiveMathematics]},
     facets: {zero: {root: Scope.NumericZero}},
     rules: [{id: 'explicit-notation', when: {areaWithin: {
         root: Area.NumberNotation, ignore: [Area.DigitNotation]}}, assess: ['zero']}]

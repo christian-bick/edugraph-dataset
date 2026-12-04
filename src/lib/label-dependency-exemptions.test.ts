@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {Area, Scope, bundledContext} from 'edugraph-ts/generated';
+import {Area, Scope} from 'edugraph-ts/generated';
 import {labelDependencies} from '../validation/label-dependencies.ts';
 import {labelDependencyActivation} from '../validation/label-dependency-activation.ts';
 import {compileLabelDependencyGraph, createLabelDependencyEvaluator} from './label-dependencies.ts';
@@ -74,7 +74,7 @@ describe('completeness exemptions', () => {
             rule.id === 'LD-SYMBOLIC-WIDTH-01' ? {...rule,
                 alternatives: [{inputs: [{source: 'areas' as const, selection: {root: Area.Inequality}}]}]}
                 : rule)};
-        const changedEvaluator = createLabelDependencyEvaluator(labelDependencies, bundledContext, changed);
+        const changedEvaluator = createLabelDependencyEvaluator(compileLabelDependencyGraph(labelDependencies, changed));
         expect(changedEvaluator.policyHash).not.toBe(evaluator.policyHash);
         const review = buildLabelDependencyReview({activation: changed});
         expect(review.entities.map(entity => entity.iri)).toContain(Area.Inequality);
@@ -89,7 +89,7 @@ describe('completeness exemptions', () => {
         [{id: 'test', alternatives: [{inputs: [{source: 'areas', selection: {root: Area.AlgebraicExpression}}]}], facets: ['unknown']}],
         [{id: 'LD-NUM-01', alternatives: [{inputs: [{source: 'areas', selection: {root: Area.AlgebraicExpression}}]}], facets: ['operandDigits']}]
     ].map(exemptions => [exemptions]))('rejects malformed authored exemptions: %j', exemptions => {
-        expect(() => compileLabelDependencyGraph(labelDependencies, {...labelDependencyActivation, exemptions} as never))
+        expect(() => createLabelDependencyEvaluator(compileLabelDependencyGraph(labelDependencies, {...labelDependencyActivation, exemptions} as never)))
             .toThrow('Label dependency graph:');
     });
 });

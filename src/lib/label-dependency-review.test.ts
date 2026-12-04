@@ -8,10 +8,11 @@ import {buildLabelDependencyReview, embedLabelDependencyReview} from './label-de
 const template = '<main>Authored review</main>\n<!-- label-dependency-review:start -->\nold data\n<!-- label-dependency-review:end -->\n<footer>Preserved</footer>';
 
 describe('source-derived dependency review', () => {
-    it('retains exact relation selectors, qualifiers, activation and exceptions', () => {
+    it('retains exact relation selectors, qualifiers, activation and exemptions', () => {
         const data = buildLabelDependencyReview();
         expect(data.graph).toEqual(labelDependencies);
         expect(data.activation).toEqual(labelDependencyActivation);
+        expect(data.activation.exemptions).toEqual(labelDependencyActivation.exemptions);
         expect(data.lenses).toEqual(labelLensRegistry.snapshot);
         expect(data.lenses).not.toBe(labelLensRegistry.snapshot);
         expect(data.lensPolicyHash).toBe(labelLensRegistry.policyHash);
