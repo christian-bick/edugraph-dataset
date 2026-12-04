@@ -1,37 +1,21 @@
 import {GeneratorValidationError} from '../../lib/errors.ts';
-import type {CoordinateLocationTag, FormattedSignedRationalLocation, RationalCoordinateAxes, RationalCoordinateAxis,
+import {coordinateLocationTag, decimalNumeral, isCoordinateNotation, isRationalCoordinateAxes, isRationalCoordinateAxis,
+    isValidDecimalScale} from '../../types/problem-guards/coordinate.ts';
+import {isRecord as record, isSafeInteger as integer} from '../../types/problem-guards/values.ts';
+import type {FormattedSignedRationalLocation, RationalCoordinateAxes, RationalCoordinateAxis,
     RationalCoordinatePoint, SignedRational, SignedRationalNotation} from '../../types/problems.ts';
 import {absoluteSignedRational, isCanonicalSignedRational, makeSignedRational} from '../number/signed-rational-helpers.ts';
-import {isSignedRationalAxis} from '../number/signed-rational-axis-helpers.ts';
+
+export {isCoordinateLocation, isCoordinateNotation, isRationalCoordinateAxes, isRationalCoordinateAxis,
+    isRationalCoordinatePoint} from '../../types/problem-guards/coordinate.ts';
 
 const helperId = 'rational-coordinates';
-const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
-const integer = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && !Object.is(value, -0);
-const same = (first: SignedRational, second: SignedRational): boolean => first.numerator === second.numerator && first.denominator === second.denominator;
-const validScale = (scale: unknown): scale is number => integer(scale) && scale >= 0 && scale <= 15;
-
-function decimalNumeral(coefficient: number, scale: number): string {
-    if (scale === 0) return String(coefficient);
-    const digits = String(Math.abs(coefficient)).padStart(scale + 1, '0');
-    return `${coefficient < 0 ? '-' : ''}${digits.slice(0, -scale)}.${digits.slice(-scale)}`;
-}
-
-/** A supplied form is checked for exact equivalence without reducing away its original notation. */
-export function isCoordinateNotation(value: SignedRational, notation: unknown): notation is SignedRationalNotation {
-    if (!isCanonicalSignedRational(value) || !record(notation)) return false;
-    if (notation.kind === 'integer') return value.denominator === 1 && notation.numeral === String(value.numerator);
-    if (notation.kind === 'fraction') return integer(notation.numerator) && integer(notation.denominator) && notation.denominator > 0
-        && BigInt(notation.numerator) * BigInt(value.denominator) === BigInt(value.numerator) * BigInt(notation.denominator);
-    return notation.kind === 'decimal' && integer(notation.coefficient) && validScale(notation.scale)
-        && notation.numeral === decimalNumeral(notation.coefficient, notation.scale)
-        && BigInt(notation.coefficient) * BigInt(value.denominator) === BigInt(value.numerator) * 10n ** BigInt(notation.scale);
-}
 
 export function makeCoordinateNotation(value: SignedRational, kind: SignedRationalNotation['kind'], decimalScale = 2): SignedRationalNotation {
     if (!isCanonicalSignedRational(value)) throw new GeneratorValidationError(helperId, 'A canonical signed rational is required.');
     if (kind === 'fraction') return {kind, numerator: value.numerator, denominator: value.denominator};
     if (kind === 'integer' && value.denominator === 1) return {kind, numeral: String(value.numerator)};
-    if (kind !== 'decimal' || !validScale(decimalScale)) throw new GeneratorValidationError(helperId, 'The selected exact numeric form is not representable.');
+    if (kind !== 'decimal' || !isValidDecimalScale(decimalScale)) throw new GeneratorValidationError(helperId, 'The selected exact numeric form is not representable.');
     const scaled = BigInt(value.numerator) * 10n ** BigInt(decimalScale);
     const denominator = BigInt(value.denominator);
     if (scaled % denominator !== 0n) throw new GeneratorValidationError(helperId, 'The selected decimal precision cannot represent this rational exactly.');
@@ -39,18 +23,6 @@ export function makeCoordinateNotation(value: SignedRational, kind: SignedRation
     if (!Number.isSafeInteger(coefficient)) throw new GeneratorValidationError(helperId, 'The exact decimal coefficient exceeds safe integer precision.');
     return {kind, coefficient, scale: decimalScale, numeral: decimalNumeral(coefficient, decimalScale)};
 }
-
-/** Validate the generic axis, including unequal or nonsymmetric frames and endpoint zero. */
-export function isRationalCoordinateAxis(value: unknown): value is RationalCoordinateAxis {
-    if (!isSignedRationalAxis(value)) return false;
-    const {tickNotations, stepNotation} = value as typeof value & Record<string, unknown>;
-    return Array.isArray(tickNotations) && tickNotations.length === value.ticks.length
-        && isCoordinateNotation(value.step, stepNotation)
-        && Array.from(tickNotations).every((notation, index) => isCoordinateNotation(value.ticks[index]!, notation));
-}
-
-export const isRationalCoordinateAxes = (value: unknown): value is RationalCoordinateAxes => record(value)
-    && isRationalCoordinateAxis(value.x) && isRationalCoordinateAxis(value.y);
 
 /** A small lattice constructor; the generic validator does not impose this sampling tick budget. */
 export function makeCoordinateAxis(step: SignedRational, firstTick: number, lastTick: number,
@@ -65,20 +37,6 @@ export function makeCoordinateAxis(step: SignedRational, firstTick: number, last
     return {minimum: ticks[0]!, maximum: ticks[ticks.length - 1]!, step: {...step}, ticks, zeroIndex: -firstTick || 0,
         tickNotations: ticks.map(value => makeCoordinateNotation(value, notationKind, decimalScale)),
         stepNotation: makeCoordinateNotation(step, notationKind, decimalScale)};
-}
-
-function locationTag(x: number, y: number): CoordinateLocationTag {
-    if (x === 0) return y === 0 ? 'origin' : 'y-axis';
-    if (y === 0) return 'x-axis';
-    return x > 0 ? y > 0 ? 'quadrant-I' : 'quadrant-IV' : y > 0 ? 'quadrant-II' : 'quadrant-III';
-}
-
-export function isCoordinateLocation(value: unknown, axis: RationalCoordinateAxis): value is FormattedSignedRationalLocation {
-    return isRationalCoordinateAxis(axis) && record(value) && isCanonicalSignedRational(value.value) && isCanonicalSignedRational(value.magnitude)
-        && integer(value.tickIndex) && value.tickIndex >= 0 && value.tickIndex < axis.ticks.length
-        && same(value.value, axis.ticks[value.tickIndex]!) && !Object.is(value.sign, -0) && value.sign === Math.sign(value.value.numerator)
-        && value.magnitude.numerator === Math.abs(value.value.numerator) && value.magnitude.denominator === value.value.denominator
-        && isCoordinateNotation(value.value, value.notation);
 }
 
 /** Locate one exact value without introducing an artificial second coordinate. */
@@ -96,11 +54,6 @@ export function makeCoordinateLocation(axis: RationalCoordinateAxis, tickIndex: 
         magnitude: absoluteSignedRational(value)};
 }
 
-export function isRationalCoordinatePoint(value: unknown, axes: RationalCoordinateAxes): value is RationalCoordinatePoint {
-    return isRationalCoordinateAxes(axes) && record(value) && typeof value.id === 'string' && value.id.length > 0 && value.id.trim() === value.id
-        && isCoordinateLocation(value.x, axes.x) && isCoordinateLocation(value.y, axes.y) && value.locationTag === locationTag(value.x.sign, value.y.sign);
-}
-
 export function makeCoordinatePoint(id: string, axes: RationalCoordinateAxes, xTickIndex: number, yTickIndex: number,
     notations?: {x: SignedRationalNotation; y: SignedRationalNotation}): RationalCoordinatePoint {
     if (!isRationalCoordinateAxes(axes) || typeof id !== 'string' || !id || id.trim() !== id
@@ -116,5 +69,5 @@ export function makeCoordinatePoint(id: string, axes: RationalCoordinateAxes, xT
     }
     const x = makeCoordinateLocation(axes.x, xTickIndex, selected.x);
     const y = makeCoordinateLocation(axes.y, yTickIndex, selected.y);
-    return {id, x, y, locationTag: locationTag(x.sign, y.sign)};
+    return {id, x, y, locationTag: coordinateLocationTag(x.sign, y.sign)};
 }

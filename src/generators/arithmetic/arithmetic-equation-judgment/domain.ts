@@ -1,7 +1,7 @@
 import {createCanonicalNumericRange, hasCanonicalRangeWitness, type CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import type {EquationJudgmentProblem} from '../../../types/problems.ts';
-import {adjacentFalseAnswer, type ExactJudgmentRelation} from './claims.ts';
+import {adjacentFalseAnswer, type ExactJudgmentRelation} from '../../../types/problem-guards/equation-judgment.ts';
 
 export type JudgmentRelation = 'addition-positive' | 'addition-zero' | 'subtraction-positive' | 'subtraction-zero';
 

@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import {isNumericalPowerExpressionSyntaxProblem} from '../../../../generators/arithmetic/numerical-power-syntax-helpers.ts';
+import {isNumericalPowerExpressionSyntaxProblem} from '../../../../types/problem-guards/numerical-power-syntax.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';

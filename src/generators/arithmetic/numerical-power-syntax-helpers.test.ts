@@ -1,7 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../lib/errors.ts';
 import type {NumericalPowerExpressionSyntaxProblem} from '../../types/problems.ts';
-import {buildNumericalPowerExpressionSyntaxProblem as build, isNumericalPowerExpressionSyntaxProblem as valid} from './numerical-power-syntax-helpers.ts';
+import {isNumericalPowerExpressionSyntaxProblem as valid} from '../../types/problem-guards/numerical-power-syntax.ts';
+import {buildNumericalPowerExpressionSyntaxProblem as build} from './numerical-power-syntax-helpers.ts';
 
 const expression = (): NumericalPowerExpressionSyntaxProblem['expression'] => ({id: 'power', kind: 'power', exponent: 3,
     base: {id: 'base', kind: 'number', value: {numerator: 3, denominator: 1}, notation: {kind: 'integer', numeral: '3'}}});

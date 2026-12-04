@@ -1,8 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import type {ArithmeticOperation, ExactNumericExpressionConstraints, ExactNumericNotation, ExactNumericalExpressionNode,
     NumericalPowerExpressionProblem, SignedRational} from '../../types/problems.ts';
-import {buildNumericalPowerExpressionProblem as build, isNumericalPowerExpressionProblem as valid,
-    selectNextNumericReduction as select} from './numerical-power-helpers.ts';
+import {isNumericalPowerExpressionProblem as valid} from '../../types/problem-guards/numerical-power.ts';
+import {buildNumericalPowerExpressionProblem as build, selectNextNumericReduction as select} from './numerical-power-helpers.ts';
 
 type Node = ExactNumericalExpressionNode;
 const q = (numerator: number, denominator = 1): SignedRational => ({numerator, denominator});

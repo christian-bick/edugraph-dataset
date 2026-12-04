@@ -1,6 +1,6 @@
 import {GeneratorValidationError} from '../../lib/errors.ts';
 import type {ExactNumericExpressionConstraints, ExactNumericalExpressionNode, NumericalPowerExpressionProblem} from '../../types/problems.ts';
-import {buildExactNumericCalculation, isExactNumericCalculation} from './exact-numeric-calculation-helpers.ts';
+import {buildExactNumericCalculation} from './exact-numeric-calculation-helpers.ts';
 
 export {selectNextNumericReduction} from './exact-numeric-calculation-helpers.ts';
 
@@ -16,14 +16,4 @@ export function buildNumericalPowerExpressionProblem(expression: ExactNumericalE
         powerFacts: calculation.powerFacts as NumericalPowerExpressionProblem['powerFacts'],
         reductions: calculation.reductions as NumericalPowerExpressionProblem['reductions'], finalValue: calculation.finalValue,
         precedenceWitness: calculation.precedenceWitness};
-}
-
-export function isNumericalPowerExpressionProblem(value: unknown): value is NumericalPowerExpressionProblem {
-    try {
-        // Complete generic power facts already imply a nonempty exact reduction trace.
-        return typeof value === 'object' && value !== null && 'kind' in value && value.kind === 'numerical-power-expression'
-            && isExactNumericCalculation(value) && value.powerFacts.length > 0;
-    } catch {
-        return false;
-    }
 }

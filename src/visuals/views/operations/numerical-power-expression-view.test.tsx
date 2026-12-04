@@ -2,7 +2,7 @@ import {createElement, type ComponentType} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts';
-import {isNumericalPowerExpressionProblem} from '../../../generators/arithmetic/numerical-power-helpers.ts';
+import {isNumericalPowerExpressionProblem} from '../../../types/problem-guards/numerical-power.ts';
 import {buildNumericalPowerExpressionSyntaxProblem} from '../../../generators/arithmetic/numerical-power-syntax-helpers.ts';
 import type {ExactNumericalExpressionNode as Node, NumericalPowerExpressionProblem} from '../../../types/problems.ts';
 import {ExactNumericExpression, PrescribedNumericCalculation} from './numerical-power-expression-format.tsx';
