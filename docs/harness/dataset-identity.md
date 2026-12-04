@@ -67,9 +67,10 @@ Within one spec dataset, every sample has a **structural identity**: the tuple `
 
 The consequence: a code change only invalidates the samples whose identity inputs it actually touches. Sample identity remains pipeline metadata and is not part of the generator payload.
 
-Family-specific identity projections carry an explicit version beside their owning implementation.
-`dataset-manifest.ts` incorporates that version into the generation-pair node's input hash for
-the declared problem type; unrelated families retain their existing hash inputs.
+The [payload identity registry](../../src/types/problem-identity.ts) records each family's
+problem type, payload kind, projection and version. Fingerprinting selects the projection by
+the root payload kind. The manifest looks up its version by the generator's declared problem
+type and includes it in the generation-pair node's input hash.
 After changing identity semantics, increment that family's identity version and regenerate with
 `--rebuild-graph` so authoritative graph construction detects the changed pair. A graph rebuild
 alone cannot detect unversioned changes to shared fingerprint machinery. Use

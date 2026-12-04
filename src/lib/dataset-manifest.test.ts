@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import * as beakerIdentity from '../generators/statistics/measurement-line-plot-identity.ts';
+import * as problemIdentity from '../types/problem-identity.ts';
 import {digestIdentity} from './content-identity.ts';
 import {mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -738,7 +738,7 @@ describe('updateDatasetManifest', () => {
 });
 
 describe('buildDatasetManifest', () => {
-    it('versions beaker multiset identity in pair and entry hashes without changing other families', () => {
+    it('invalidates only the owning family when its identity projection version changes', () => {
         const projectRoot = mkdtempSync(resolve(tmpdir(), 'edugraph-beaker-identity-'));
         const write = (file: string, content: string) => {
             const path = resolve(projectRoot, file);
@@ -771,12 +771,16 @@ describe('buildDatasetManifest', () => {
                 write(`src/visuals/views/${viewId}/spec.ts`, 'export const spec = {};');
                 write(`src/visuals/views/${viewId}/view.tsx`, 'export const view = {};');
             }
-            // Reconstruct the prior manifest policy, which had no family projection.
-            const policy = vi.spyOn(beakerIdentity, 'measurementLinePlotIdentityVersion').mockReturnValue(undefined);
-            let previous: DatasetManifestBuild;
-            try {previous = buildDatasetManifest(options);} finally {policy.mockRestore();}
-            const current = buildDatasetManifest(options);
+            const previous = buildDatasetManifest(options);
+            const lookup = problemIdentity.problemIdentityVersion;
+            const policy = vi.spyOn(problemIdentity, 'problemIdentityVersion').mockImplementation(type =>
+                type === 'MeasurementLinePlotFractionProblem' ? 'revised-projection' : lookup(type));
+            let current: DatasetManifestBuild;
+            try {current = buildDatasetManifest(options);} finally {policy.mockRestore();}
             const beakerPair = 'beakers#beaker-view', otherPair = 'lengths#length-view';
+            expect(previous.dependency_graph.nodes[`pair:${beakerPair}`].input_hash).toBe(digestIdentity({
+                pipeline: 'canonical-final-annotations-v1:beaker-observation-multiset-v1', renderer: 'canonical', pair: beakerPair
+            }));
             expect(current.dependency_graph.nodes[`pair:${beakerPair}`].input_hash)
                 .not.toBe(previous.dependency_graph.nodes[`pair:${beakerPair}`].input_hash);
             expect(current.entries[otherPair]).toEqual(previous.entries[otherPair]);

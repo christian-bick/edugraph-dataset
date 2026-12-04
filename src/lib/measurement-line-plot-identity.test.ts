@@ -8,7 +8,7 @@ import {matchTargets} from './matching.ts';
 import {getRandomState, setSeed} from './random.ts';
 import {MeasurementLinePlotProblemsGenerator} from '../generators/statistics/measurement-line-plot-problems/generator.ts';
 import {measurementLinePlotProfiles} from '../generators/statistics/measurement-line-plot-problems/profiles.ts';
-import {measurementLinePlotIdentityData, measurementLinePlotIdentityVersion} from '../generators/statistics/measurement-line-plot-identity.ts';
+import {projectProblemIdentityData, problemIdentityVersion} from '../types/problem-identity.ts';
 import {cases, fixtureFor} from '../visuals/views/data/measurement-line-plot-problems/fixtures.ts';
 import type {MeasurementLinePlotFractionProblem} from '../types/problems.ts';
 import type {ViewRenderPayload} from '../types/ml-engine.ts';
@@ -61,8 +61,8 @@ describe('beaker observation identity', () => {
             .not.toBe(computeContentFingerprint({...permuted, kind: 'ordered-measurements'}));
         expect(computeContentFingerprint({nested: original})).not.toBe(computeContentFingerprint({nested: permuted}));
         expect(computeContentFingerprint([1, 2])).not.toBe(computeContentFingerprint([2, 1]));
-        expect(measurementLinePlotIdentityVersion('MeasurementDataProblem')).toBeUndefined();
-        expect(measurementLinePlotIdentityVersion('MeasurementLinePlotFractionProblem')).toBe('beaker-observation-multiset-v1');
+        expect(problemIdentityVersion('MeasurementDataProblem')).toBeUndefined();
+        expect(problemIdentityVersion('MeasurementLinePlotFractionProblem')).toBe('beaker-observation-multiset-v1');
     });
 
     it('projects a copy without changing native shuffled draws or consuming entropy', () => {
@@ -72,7 +72,7 @@ describe('beaker observation identity', () => {
             setSeed(seed);
             const data = generator.generate({numberProfile: measurementLinePlotProfiles[seed % measurementLinePlotProfiles.length]!.profile}).data;
             const saved = structuredClone(data), state = getRandomState();
-            const projected = measurementLinePlotIdentityData(data);
+            const projected = projectProblemIdentityData(data) as MeasurementLinePlotFractionProblem;
             if (JSON.stringify(projected.observationNumerators) !== JSON.stringify(data.observationNumerators)) unsorted++;
             expect(projected).not.toBe(data);
             expect(projected.observationNumerators).not.toBe(data.observationNumerators);
