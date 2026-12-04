@@ -29,6 +29,10 @@ two shared files.
   change as long as the projection and its version string stay the same.
 - **Kind:** non-intrusive. **Effort:** S–M.
 
+**Cleanup implementation.** A registry beside the payload types declares each family's projection,
+discriminator and version together. The manifest and fingerprint paths use that registry.
+The line-plot version and existing fixture fingerprints are unchanged. [Sample identity](../../harness/dataset-identity.md#sample-identity--determinism)
+
 ## S2 · Two 950-line scripts hold load-bearing logic without tests
 
 **Confirmed by the verifier.** `src/scripts` contains no test file. `AGENTS.md` requires unit
@@ -109,8 +113,9 @@ strictly and independently, so that part of the duplication is intended.
 - **Kind:** non-intrusive. **Effort:** S–M.
 
 **Progress in PR #8.** Store and retention share the generation bundle version and
-execution-log format as part of the schema 10 migration. The API, row-type and lock
-cleanup proposed here remains open.
+execution-log format as part of the schema 10 migration. The cleanup branch retired the legacy transaction API and unified the
+generation writer's row type with the store's. The remaining proposed work covers row types
+and locks.
 
 ## S5 · Two "direct" code paths serve tests only
 

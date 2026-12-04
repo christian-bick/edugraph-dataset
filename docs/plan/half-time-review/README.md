@@ -8,8 +8,22 @@ with the adoption of the labelling rules on 2026-10-26 (history chapters 008 to 
 
 As of 2026-12-04, [PR #8](https://github.com/christian-bick/edugraph-dataset/pull/8) contains
 items **#1–9 and #22**, including the review follow-ups. The canonical CCSS regeneration and
-artifact checks are pending. Items **#10–21** remain in the [backlog](../README.md#half-time-harness-review).
+artifact checks are tracked separately. The cleanup branch addresses **#10–16**, and the contributor
+guides cover **#17**. Items **#18–21** remain in the [backlog](../README.md#half-time-harness-review).
 The implemented changes are summarized in [Safer, faster dataset generation and development checks](../../history/014-generation-safety-and-performance.md).
+
+### Migration cleanup verification
+
+The canonical CCSS rebuild rendered 208 images across 15 pairs. The changes reached the two
+triple generators, two numerical-expression generators whose proof reference changed, and
+fraction-tenths-equivalence. All 4,884 PNG digests matched the previous schema-10 snapshot.
+The only changed row field was the stored generation plan for 196 samples. Sample keys,
+annotations, seeds, attempts and VQA keys matched in both splits.
+
+Two algebra images already lacked current VQA records on the baseline. Fresh reviews for
+that question and solution passed. The strict cache audit covered all 4,884 samples,
+and the union merge and split checks passed. The split report found zero leakage and zero
+within-split task redundancy.
 
 ## Bottom line
 
@@ -94,13 +108,13 @@ carries one backlog entry per row.
 | 7 | Write the generation manifest as compact JSON | non-intrusive | S | Measured: indentation is 23% of 51 MB | [05](05-delta-generation.md) D3 | In PR with #9 |
 | 8 | Give problem-type membership an identity, then exclude runtime-inert files from the closures | **intrusive** (one full re-render and rematch) | M and M | 4,982 fewer closure references across 529 models; all 372 compatible pairs preserved | [08](08-intrusive-options.md) I1 | In PR · rollout pending |
 | 9 | Consolidate the manifest at the schema bump, once the freshness gate reports removed pairs and pairs without rows; land the two identity corrections and the cheap `spec.ts` imports with the same rebuild | **intrusive** (schema and capability hashes) | M | 33.26 MB projected generation record; legacy log round-tripped and CCSS match plans preserved | [08](08-intrusive-options.md) I2, I4; [04](04-gates-and-cli.md) G4 | In PR · rollout pending |
-| 10 | Memoise capability hashes during matching | non-intrusive | S | Confirmed | [04](04-gates-and-cli.md) G6 | Pending |
-| 11 | One selection-inspection function, one evaluation per subject, cached evaluator maps | non-intrusive | S–M | Partly confirmed; modest gain | [02](02-labelling-rollout.md) L1 | Pending |
-| 12 | Retire rollout scaffolding in one cleanup pass | non-intrusive | M | Confirmed | [02](02-labelling-rollout.md) L2 | Pending |
-| 13 | Drop the hand-maintained source list from the audit hash | non-intrusive | S | Corrected by the second verifier | [02](02-labelling-rollout.md) L5 | Pending |
-| 14 | A proof tier for catalog-wide tests, and a sunset rule for retention proofs | changes what `npm run test` means; decided | S–M | Measured | [08](08-intrusive-options.md) I3 | Pending |
-| 15 | Document the new module anatomy and widen the coverage gate to it | non-intrusive | S–M | Confirmed; dry-run the gate first | [02](02-labelling-rollout.md) L7 | Pending |
-| 16 | Replace the import of one generator's identity rule into the harness with a registry | non-intrusive | S–M | Confirmed | [01](01-harness-structure.md) S1 | Pending |
+| 10 | Memoise capability hashes during matching | non-intrusive | S | Confirmed | [04](04-gates-and-cli.md) G6 | Implemented |
+| 11 | One selection-inspection function, one evaluation per subject, cached evaluator maps | non-intrusive | S–M | Partly confirmed; modest gain | [02](02-labelling-rollout.md) L1 | Implemented |
+| 12 | Retire rollout scaffolding in one cleanup pass | non-intrusive | M | Confirmed | [02](02-labelling-rollout.md) L2 | Implemented |
+| 13 | Drop the hand-maintained source list from the audit hash | non-intrusive | S | Corrected by the second verifier | [02](02-labelling-rollout.md) L5 | Implemented |
+| 14 | A proof tier for catalog-wide tests, and a sunset rule for retention proofs | changes what `npm run test` means; decided | S–M | Measured | [08](08-intrusive-options.md) I3 | Implemented |
+| 15 | Document the new module anatomy and widen the coverage gate to it | non-intrusive | S–M | Confirmed; dry-run the gate first | [02](02-labelling-rollout.md) L7 | Implemented |
+| 16 | Replace the import of one generator's identity rule into the harness with a registry | non-intrusive | S–M | Confirmed | [01](01-harness-structure.md) S1 | Implemented |
 | 17 | Split the mandatory docs into a small core and routed references; update the skills for `check:affected` | non-intrusive | M | Confirmed for the docs; partly for the skills | [06](06-coding-agents.md) A1–A2 | Done |
 | 18 | One shared entropy rule for generators and views, cited by the scanner in place of IMPL-4 | changes a rule ID; decided | S | Confirmed | [04](04-gates-and-cli.md) G9 | Pending |
 | 19 | Wire `report:splits` into the release job; derive the `check:affected` mapping from import closures | non-intrusive | S–M | Confirmed | [04](04-gates-and-cli.md) G7–G8 | Pending |
@@ -161,6 +175,10 @@ operand-count labels that `arithmetic-patterns` infers should be requestable on 
 
 ## Rollout and remaining work
 
+The original rollout checklist for #1–9 and #22 is recorded below. A full schema-10 baseline
+was already available locally when the migration cleanup began. The cleanup comparison above
+covers the delta from that baseline.
+
 1. Finish reviewing [PR #8](https://github.com/christian-bick/edugraph-dataset/pull/8).
 2. Publish the schema-10 baseline with one unfiltered canonical generation across both splits
    (`npm run generate:dataset -- --spec=ccss`). This rolls out the dependency changes and page
@@ -169,5 +187,4 @@ operand-count labels that `arithmetic-patterns` infers should be requestable on 
    render inputs. Review VQA cache churn before release. A repeat full run on identical inputs
    should write zero shards.
 4. Continue with the remaining ranked items in the [plan index](../README.md#half-time-harness-review).
-   Rows 10–16 cover rollout cleanup and the proof tier. Rows 17–21 cover agent workflows, gates,
-   CI and the compiler trial.
+   Rows 18–21 cover the remaining gates, CI changes and compiler trial.

@@ -3,7 +3,7 @@
 Evidence levels are defined in the [index](README.md). Everything else in this review is
 incremental. The four items here each touch a contract: identity inputs, the manifest schema,
 a published hash, or an established procedure. [PR #8](https://github.com/christian-bick/edugraph-dataset/pull/8)
-implements I1, I2 and I4. Their canonical rebuild is pending. I3 remains planned.
+implements I1, I2 and I4. Their canonical rebuild is pending. The cleanup branch implements I3.
 
 ## I1 · Stop type-file edits from re-rendering the dataset
 
@@ -155,6 +155,11 @@ and D7.
   migration.
 - **Effort:** S–M.
 
+**Cleanup implementation.** `npm run test:proof` runs the exhaustive tier on its own.
+The unit, integration and proof tiers all run through `test:all` in CI and for tagged releases.
+The [test procedure](../../content-authoring.md#tests) describes when to delete a migration
+oracle and which current contracts its tests still need to cover.
+
 ## I4 · Two identity corrections to schedule with the same rebuild
 
 **Evidence:** Checked. The findings are in [01](01-harness-structure.md) S7.
@@ -191,8 +196,7 @@ both splits. The run covers these changes:
 
 The machinery guard in D2 and the golden graph in D9 are in place. The rollout will record the
 full render counters and check shard reuse and VQA cache churn. A repeated full run with identical
-inputs should write zero new shards. The [identity registry](01-harness-structure.md) S1 remains
-planned, with its version-string compatibility question still open.
+inputs should write zero new shards. The [identity registry](01-harness-structure.md) S1 preserves the existing family version and sample fingerprints.
 
 ## Considered and not recommended
 

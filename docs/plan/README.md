@@ -18,8 +18,7 @@ immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are im
 ## Half-time harness review
 
 The [half-time review](half-time-review/README.md) concluded on 2026-12-03.
-[PR #8](https://github.com/christian-bick/edugraph-dataset/pull/8) contains the checked items below
-(#1–9 and #22). The canonical CCSS rollout is a separate pending step. Each item links to its
+[PR #8](https://github.com/christian-bick/edugraph-dataset/pull/8) contains items #1–9 and #22. The cleanup branch addresses items #10–16. Each item links to its
 review finding.
 
 Safety and speed:
@@ -53,27 +52,28 @@ Code prepared for the combined canonical rollout:
   [D7](half-time-review/05-delta-generation.md) and [G4](half-time-review/04-gates-and-cli.md).
 - [x] **Count render work and reuse one page pool** across the run. The native fixture matched
   all 16 PNGs byte for byte. [D4](half-time-review/05-delta-generation.md#d4--rendering-creates-a-browser-context-for-almost-every-small-batch).
-- [ ] **Publish and verify the canonical CCSS baseline** after review. One unfiltered
-  generation across both splits will adopt schema 10. Check render counters, shard reuse and VQA
-  cache churn during the [rollout](half-time-review/README.md#rollout-and-remaining-work).
+- [ ] **Finish verifying the original schema-10 rollout.** The cleanup used an existing full
+  schema-10 CCSS baseline. The original rollout calls for a repeated unfiltered generation on
+  identical inputs and a check of its render and shard-reuse counters.
+  [Rollout checklist](half-time-review/README.md#rollout-and-remaining-work)
 
 Rollout cleanup and test procedure:
 
-- [ ] **Memoise capability hashes during matching**
+- [x] **Memoise capability hashes during matching**
   ([G6](half-time-review/04-gates-and-cli.md)).
-- [ ] **One selection-inspection function,** one evaluation per subject and cached evaluator
+- [x] **One selection-inspection function,** one evaluation per subject and cached evaluator
   maps ([L1](half-time-review/02-labelling-rollout.md)). The full `audit.json` stays.
-- [ ] **Retire the rollout scaffolding** in one pass
+- [x] **Retire the rollout scaffolding** in one pass
   ([L2](half-time-review/02-labelling-rollout.md)).
-- [ ] **Drop the hand-maintained source list from the audit hash:** nothing reads the hash,
-  and renaming a listed file makes audit, merge and validation throw
+- [x] **Drop the hand-maintained source list from the audit hash:** nothing reads the hash,
+  and the audit now binds provenance to the evaluator policy and locked ontology
   ([L5](half-time-review/02-labelling-rollout.md)).
-- [ ] **Introduce the proof tier and the sunset rule:** catalog-wide proofs leave
+- [x] **Introduce the proof tier and the sunset rule:** catalog-wide proofs leave
   `npm run test`; retention proofs are deleted after the first release that follows their
   migration ([I3](half-time-review/08-intrusive-options.md)).
-- [ ] **Document the new module anatomy** and widen the coverage gate to it
+- [x] **Document the new module anatomy** and widen the coverage gate to it
   ([L7](half-time-review/02-labelling-rollout.md)).
-- [ ] **Replace the harness import of one generator's identity rule** with a registry
+- [x] **Replace the harness import of one generator's identity rule** with a registry
   ([S1](half-time-review/01-harness-structure.md)).
 
 Gates, CI and agent ergonomics:
