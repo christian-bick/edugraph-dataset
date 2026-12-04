@@ -589,6 +589,10 @@ Old generation manifests are removed before their unreferenced shards so interru
 can be previewed again safely. Stale locks require inspection of the owning process; the command
 does not guess that a lock can be removed.
 
+### `src/scripts/prune-temp.ts`
+*   **Execution**: `npm run prune:temp -- [--days=14] [--apply] [--json]`
+*   **Function**: Age-based cleanup of scratch output. It looks at the top-level entries of `temp/` and `src/temp/` and lists an entry when the newest modification or creation time anywhere inside it is older than `--days`. Creation time counts so that a fresh copy with an old timestamp is kept. The default is a read-only preview that ends with the command to apply. `--apply` deletes the listed entries, after checking each one again; `--json` prints every entry with its status and reason. Harness caches, state and fixed test fixture roots are protected by name in `PROTECTED_TEMP_ENTRIES` (`src/lib/temp-retention.ts`); add a name there when code starts to keep something under `temp/`. An entry that contains a `.git` is protected too, because it is a clone or a worktree and may hold work; a bare clone has no `.git` entry and is not recognised. Links and junctions are never followed. A deletion that fails is reported, the rest continues, and the command exits non-zero.
+
 ### `src/scripts/test-sample.ts`
 *   **Execution**: `npm run test:sample -- --sample="<sample_key>" --spec=<spec_module> [--no-render] [--no-validate]`
 *   **Function**: Replays one exact sample draw from its identity, renders it natively to `out/retest/` (requires `npm run dev`), and compares the image hash against the committed VQA cache. Native replays never update the cache: perform cache-producing VQA by generating the relevant scope canonically and running `validate:dataset`. Pass `--no-validate` to suppress the live-validation check entirely, or `--no-render` to skip image rendering.

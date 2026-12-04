@@ -42,6 +42,7 @@
     "report:churn": "vite-node -c vite.node.config.js src/scripts/report-cache-churn.ts",
     "report:splits": "vite-node -c vite.node.config.js src/scripts/report-splits.ts",
     "prune:stores": "vite-node -c vite.node.config.js src/scripts/prune-stores.ts",
+    "prune:temp": "vite-node -c vite.node.config.js src/scripts/prune-temp.ts",
     "test:sample": "vite-node -c vite.node.config.js src/scripts/test-sample.ts",
     "test:target": "vite-node -c vite.node.config.js src/scripts/test-target.ts",
     "show:imp-todos": "vite-node -c vite.node.config.js src/scripts/show-implementation-todos.ts",

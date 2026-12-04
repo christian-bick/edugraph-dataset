@@ -36,6 +36,7 @@
       "command(npm run report:churn)",
       "command(npm run report:splits)",
       "command(npm run prune:stores)",
+      "command(npm run prune:temp)",
       "command(npm run test:sample)",
       "command(npm run test:target)",
       "command(npm run show:imp-todos)",
