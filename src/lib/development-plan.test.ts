@@ -14,7 +14,7 @@ describe('development validation plan', () => {
     });
 
     it.each(['src/lib/lint.ts', 'src/scripts/lint.ts', 'src/lib/development-plan.ts', 'src/scripts/check-affected.ts',
-        'lint/import-forms.js', 'lint/rule.grit',
+        'lint/import-forms.js', 'lint/module-dependencies.config.js', 'lint/rule.grit',
         'biome.json', 'nested/biome.jsonc', 'package.json', 'package-lock.json', '.gitignore', 'src/fixtures/.gitignore'])('checks every importer when %s changes', file => {
         const plan = planDevelopmentValidation([file, 'src/lib/ordinary.ts'], specs);
         expect(plan.lint_files).toBe('all');

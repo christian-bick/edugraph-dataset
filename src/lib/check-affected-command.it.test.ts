@@ -131,7 +131,7 @@ it('lints untracked importers and includes unchanged files after a lint configur
         expect(standalone.stderr.trim()).toBe(changed.stderr.trim());
 
         unlinkSync(untracked);
-        appendFileSync(resolve(root, 'biome.json'), '\n');
+        appendFileSync(resolve(root, 'lint/module-dependencies.config.js'), '\n');
         const full = check();
         expect(full.error).toBeUndefined();
         expect(full.status, full.stdout + full.stderr).toBe(1);

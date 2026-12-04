@@ -4,7 +4,7 @@ The harness must be able to discover a new target, generator or view without add
 
 ## What each module may reference
 
-Read each row from **importer** to **allowed dependency**. These are the intended directions for production code. The examples below identify places that still need to move.
+Read each row from **importer** to **allowed dependency**. Review or change the allowed imports, forbidden imports and public interfaces in the [module dependency configuration](../../lint/module-dependencies.config.js). Biome uses that file to enforce these directions.
 
 | Importer | Responsibility and allowed dependencies |
 | --- | --- |
@@ -29,10 +29,14 @@ Generated datasets, manifests and explorer snapshots cross the boundary as data 
 
 ## Static enforcement
 
-Biome checks imports and re-exports that point to `src/scripts/` or root `scripts/`, including type-only references and literal `import()` and `require()` calls. The check uses the written path and the importing file's location. For example, `check-all.ts` imports `checkLint` from `../lib/lint.ts`. Importing `./lint.ts` there would invoke a sibling command's entry point. [Full check](../../src/scripts/check-all.ts) · [Repository checks](checks.md#script-entry-points)
+An import is checked from the caller's role to the destination's role. For example, a generator may import `ProblemGenerator` from its contract. A static re-export of a particular generator from the harness crosses the boundary, even if the caller only wants a type. A target may use `DatasetPermutationBuilder` through its public authoring interface. Adding another helper under `src/lib/` does not expose it to targets or views. [Module dependency configuration](../../lint/module-dependencies.config.js)
+
+Biome checks static imports and re-exports, including type-only references and literal `import()` and `require()` calls. It uses the written path and the importing file's location. For example, `check-all.ts` imports `checkLint` from `../lib/lint.ts`. Importing `./lint.ts` there would invoke a sibling command's entry point. [Full check](../../src/scripts/check-all.ts) · [Repository checks](checks.md#module-imports)
 
 Use `import type {CheckOutput} from '../lib/check-subprocess.ts'` in TypeScript for a shared type, and `await import('../lib/lint.ts')` to load a known module lazily. Biome flags JSDoc type imports and fixed module paths wrapped in `import(new URL(..., import.meta.url))`, including the `.href` form. The generator and spec catalogs discover filenames at runtime, so their loaders use computed imports. [Generator loader](../../src/lib/generation.ts) · [Spec catalog](../../src/lib/spec-catalog.ts)
 
 Review computed module names and browser boundaries separately. The catalog loads a discovered generator by its path. For browser safety, trace runtime edges through re-exports and helpers to catch dependencies on Node built-ins. A type-only reference can violate source ownership without loading code in the browser. [Source index](../../src/lib/model-source-index.ts)
 
-For content boundaries, start with diagnostics on concrete imports. For example, the algebra expression view currently imports its payload guard from a generator helper. Moving that guard to the contract would keep the browser independent of future changes to the generator's imports. Account for existing edges before enabling a failing gate, and verify that the full and affected checks select it. [View import](../../src/visuals/views/operations/algebra-expression-model/view.tsx) · [Repository checks](checks.md)
+Put shared payload predicates in `src/types/problem-guards/<family>.ts`. A predicate takes an unknown value, checks the family's invariants and returns a type predicate. Keep its mathematical dependencies browser-safe. The generator builds the problem and reports generation errors. The view checks the received payload before rendering and reports view errors. Test the guard with a valid payload and a malformed one. For example, the algebra expression guard checks that a substitution accounts for every occurrence of each symbol. [Algebra expression view](../../src/visuals/views/operations/algebra-expression-model/view.tsx) · [Problem contracts](../../src/types/problems.ts)
+
+Use explicit source extensions for dependencies between view declarations and their renderer-free helpers so Biome can distinguish a TypeScript helper from a React component with the same basename. [Dependency configuration](../../lint/module-dependencies.config.js)

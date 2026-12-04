@@ -1,4 +1,5 @@
 import {ast, defineRule, registerDiagnostic} from '@biomejs/runtime/plugin';
+import {importFormRules} from './module-dependencies.config.js';
 
 function unwrap(expression) {
     while (expression?.kind === 'JS_PARENTHESIZED_EXPRESSION') expression = expression.expression;
@@ -8,6 +9,7 @@ function unwrap(expression) {
 export const noLiteralUrlImport = defineRule({
     query: ast('JS_IMPORT_CALL_EXPRESSION'),
     run(node) {
+        if (!importFormRules.noLiteralUrlImport) return;
         let value = unwrap(node.arguments?.args[0]);
         if (value?.kind === 'JS_STATIC_MEMBER_EXPRESSION' && value.member?.text === 'href') value = unwrap(value.object);
         if (value?.kind !== 'JS_NEW_EXPRESSION' || value.callee?.text !== 'URL') return;
@@ -83,6 +85,7 @@ function mightContainDocImport(text) {
 export const noJsdocTypeImport = defineRule({
     query: ast('JS_MODULE', 'JS_SCRIPT'),
     run(root) {
+        if (!importFormRules.noJsdocTypeImport) return;
         if (!mightContainDocImport(root.text)) {
             // A node's trimmed text omits its first token's leading and last token's trailing comments.
             root.leadingTrivia().forEach(checkComment);

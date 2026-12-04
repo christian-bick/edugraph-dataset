@@ -54,6 +54,11 @@ and [checklist-view.md](checklist-view.md) for the view `checklist.md`.
 
 ### IMPL-5 — Where shared code goes
 
+- **`src/types/problem-guards/<family>.ts`** owns runtime validation that a generator and a view share.
+  Export a browser-safe predicate such as `isAlgebraicExpressionProblem(value: unknown): value is AlgebraicExpressionProblem`.
+  The generator and view import it directly and report errors in their own terms. Keep builders and random draws
+  with the generator and rendering with the view. Test a valid payload and a malformed payload that violates a
+  family invariant. [Algebra expression guard](../src/types/problem-guards/algebra-expression.ts) · [Module dependencies](harness/module-dependencies.md)
 - **Parent category sources** — shared mathematical helpers or data structures common
   to sibling generators belong in their category. Use `helpers.ts` for general utilities
   or a named domain or profile module for shared mathematical contracts. The same applies to
