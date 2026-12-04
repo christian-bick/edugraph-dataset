@@ -78,8 +78,11 @@ Rollout cleanup and test procedure:
 
 Gates, CI and agent ergonomics:
 
-- [ ] **Split the mandatory docs** into a small core and routed references, and update the
-  skills for `check:affected` ([A1–A2](half-time-review/06-coding-agents.md)).
+- [ ] **Split the mandatory docs** into a small core and routed references
+  ([A1](half-time-review/06-coding-agents.md)).
+- [x] **Update the agent tooling:** skills use `check:affected` and one shared completion gate,
+  a harness-change table and skill, a checked permission list, `prune:temp`, corrected coverage
+  guidance and a tidied script list ([A2–A5, A8, A9](half-time-review/06-coding-agents.md)).
 - [ ] **One shared entropy rule** for generators and views, cited by the source scanner in
   place of IMPL-4 ([G9](half-time-review/04-gates-and-cli.md)).
 - [ ] **Wire `report:splits` into the release job** and derive the `check:affected` mapping

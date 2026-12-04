@@ -4,6 +4,9 @@ Evidence levels are defined in the [index](README.md). The verifier confirmed fi
 findings it examined in this area and partly confirmed A2; its corrections are applied. All
 proposals here are non-intrusive.
 
+As of 2026-12-04, A2 to A6, A8 and A9 are implemented. A1 is open, and A7 stays in the
+[gates backlog](04-gates-and-cli.md#g9--diagnostics-come-in-five-shapes-and-one-rule-id-is-wrong).
+
 ## A1 · About 34,000 tokens of mandatory reading before any task
 
 `AGENTS.md` tells every agent to read `README.md` and `DOCS.md` first. Together they are
@@ -57,8 +60,11 @@ Four skills (`fix-spec`, `implement-spec`, `update-gen`, `update-view`) were las
   `check:affected`.
 - **Effort:** S.
 
-PR #8 improves affected-check routing, including tests that name files by path. The skill
-updates and shared completion procedure remain open under item #17.
+**Implemented.** The four skills run `check:affected -- --base=<start-commit>` and scoped tests
+in their inner loops, and the completion block lives once in
+[`DOCS.md`](../../../DOCS.md#inner-loop-and-completion-gate). Seven skills cite SPEC-12 or
+SPEC-13 where a step deals with what the rule governs. A literal count found three mentions of
+the full `npm run check` in three skills, not sixteen in six; all three are completion steps.
 
 ## A3 · Nothing tells an agent what to do after changing the harness
 
@@ -71,8 +77,11 @@ skills are about content; none covers a change to shared machinery.
   walks through it, and the guard in [05](05-delta-generation.md) D2.
 - **Effort:** S.
 
-PR #8 adds the machinery guard, a full-rebuild diagnostic and guidance for identity bumps and
-graph resets. The shared agent guidance remains open. [Technical documentation](../../../DOCS.md#rules-that-keep-invalidation-minimal)
+**Implemented.** PR #8 added the machinery guard, a full-rebuild diagnostic and guidance for
+identity bumps and graph resets. The table is in
+[`DOCS.md`](../../../DOCS.md#after-changing-the-harness), and the `/update-harness` skill walks
+through it. The search found 22 named constants in 18 modules; the difference from the count
+above is `PLAYWRIGHT_VERSION`.
 
 ## A4 · The permission list is stale
 
@@ -83,6 +92,9 @@ them `check:affected`, `test:integration`, `test:all`, `audit:label-architecture
 
 - **Proposal:** regenerate the list from `package.json`, and let the docs gate fail when the
   two diverge. **Effort:** S.
+
+**Implemented.** The list names every script, by owner decision including the ones that delete
+or rewrite files, and `check:docs` fails when it and `package.json` diverge.
 
 ## A5 · Scratch files have a rule and no structure
 
@@ -98,6 +110,10 @@ Chromium.
 - **Proposal:** one folder per task, `temp/<task>/`; a note in `AGENTS.md` that tool paths
   given to Vitest resolve against `src`; an age-based `prune:temp` command.
 - **Effort:** S.
+
+**Implemented.** `AGENTS.md` carries the folder rule and the Vitest note. `npm run prune:temp`
+previews by default and deletes with `--apply`. The first preview listed 3,019 entries (4.5 GiB)
+as older than 14 days; nothing has been deleted yet.
 
 ## A6 · A mistyped flag changes the scope of an operation silently
 
@@ -124,6 +140,10 @@ remain covered by the [gates backlog](04-gates-and-cli.md#g9--diagnostics-come-i
 Actual test discipline in `src/lib` is good: 107 unit and 8 integration test files, and only
 six modules without a sibling test.
 
+**Implemented.** `AGENTS.md` says that `test:coverage` gates generators only and gives the scoped
+command for `lib` modules. The coverage check's hint names `test:coverage`. The CI statement is
+part of the [completion gate](../../../DOCS.md#inner-loop-and-completion-gate).
+
 ## A9 · The script list has aliases and orphans
 
 `package.json` has 46 scripts. `test:vqa` equals `validate:dataset`, and `map:standards` equals
@@ -131,6 +151,8 @@ six modules without a sibling test.
 `check:labels` are mentioned in no document or skill.
 
 - **Proposal:** remove or mark the aliases, and document or delete the orphans. **Effort:** S.
+
+**Implemented.** Both aliases are removed, and the three orphans are documented in `DOCS.md`.
 
 ## Deliberate choices to keep
 
