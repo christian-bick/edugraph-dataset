@@ -1,3 +1,4 @@
+import {finalAnnotationIssues} from './final-annotations.ts';
 import type {GenerationPlan, SelectedLabelChoice} from '../types/compatibility.ts';
 import type {LabelDependencyEvaluation} from '../types/label-dependencies.ts';
 import type {StoredDatasetRow} from './dataset-store.ts';
@@ -146,11 +147,16 @@ export interface DependencyAuditReportInput {
     evaluate: (labels: readonly string[], resolvedAreas?: readonly string[]) => LabelDependencyEvaluation;
 }
 
+/** Validate original annotations before order and duplicates are normalized for reporting. */
+export function evaluateDependencyAuditSubjects(rawSubjects: readonly DependencyAuditSubject[], evaluate: DependencyAuditReportInput['evaluate']) {
+    return [...rawSubjects].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+        .map(subject => ({...subject, labels: ordered(subject.labels), issues: ordered([...(subject.issues ?? []), ...finalAnnotationIssues(subject.labels)]),
+            evaluation: evaluate(subject.labels, subject.resolvedAreas)}));
+}
+
 /** Build one deterministic report without executing generators or changing annotations. */
 export function buildLabelDependencyAudit(input: DependencyAuditReportInput) {
-    const subjects = [...input.subjects].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-        .map(subject => ({...subject, labels: ordered(subject.labels), issues: ordered(subject.issues ?? []),
-            evaluation: input.evaluate(subject.labels, subject.resolvedAreas)}));
+    const subjects = evaluateDependencyAuditSubjects(input.subjects, input.evaluate);
     const selectionCoverage = [...input.selectionCoverage].sort((a, b) =>
         JSON.stringify([a.targetId, a.generatorId, a.viewId]).localeCompare(JSON.stringify([b.targetId, b.generatorId, b.viewId])));
     const summary = {

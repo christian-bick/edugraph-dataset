@@ -1,5 +1,5 @@
 import {finalizeAnnotationLabels} from './final-annotations.ts';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts/generated';
 import {labelDependencyCoverage} from '../validation/label-dependency-coverage.ts';
 import {createLabelDependencyEvaluator} from './label-dependencies.ts';
@@ -297,6 +297,16 @@ describe('strict annotation report summary', () => {
             evaluation: evaluator.evaluate(base.labels, base.resolvedAreas)};
     };
     const dataset = {status: 'available', generationId: 'immutable-generation'};
+
+    it('uses the evaluations already produced by the audit for strict enforcement', () => {
+        const subjects = [subject('stored', {labels: [Area.Addition, Scope.IntegerNumbers]})];
+        const evaluate = vi.spyOn(evaluator, 'evaluate');
+        try {
+            const result = summarizeLabelDependencyCoverage({dataset, subjects, selection_coverage: []});
+            expect(result.failures.some(item => item.code === 'missing')).toBe(true);
+            expect(evaluate).not.toHaveBeenCalled();
+        } finally { evaluate.mockRestore(); }
+    });
 
     it('counts every eligible sample as checked and distinguishes pre-draw selections', () => {
         const subjects = [subject('valid'), subject('invalid', {labels: []}), subject('outside', {labels: [Area.EquationSolving]}),

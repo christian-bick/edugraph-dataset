@@ -6,9 +6,8 @@ import {matchTargetsDelta, matchingPolicyInputHash} from './matching.ts';
 import {readDatasetManifest, datasetOntologyProvenanceHash} from './dataset-manifest.ts';
 import {datasetDirForSpec, datasetOutDir} from './dataset-paths.ts';
 import {DEPENDENCY_GRAPH_SCHEMA_VERSION, DEPENDENCY_PLANNER_EPOCH} from './dependency-planner.ts';
-import {enumerateDependencyAuditSelections} from './label-dependency-audit.ts';
 import {assertLabelDependencyCoverage} from './label-dependency-coverage.ts';
-import {resolveDependencyAuditAnnotation} from './label-dependency-annotation-resolution.ts';
+import {inspectDependencySelections} from './label-dependency-annotation-resolution.ts';
 
 export function readStandardsMatchingGraph(projectRoot: string, specName: string) {
     const manifest = readDatasetManifest(datasetOutDir(projectRoot, datasetDirForSpec(specName)));
@@ -43,22 +42,17 @@ export async function validateStandardContracts(specName: string,
     const viewsById = new Map(views.map(model => [model.viewId, model]));
     for (const tuple of matching.tuples) {
         try {
-            const selections = enumerateDependencyAuditSelections(tuple.plan);
-            if (selections.status !== 'complete') throw new Error('Admitted label selections exceed the dependency audit bound.');
+            const {subjects, coverage} = inspectDependencySelections(tuple, generatorsById.get(tuple.generatorId), viewsById.get(tuple.viewId));
+            if (coverage.status !== 'complete') throw new Error('Admitted label selections exceed the dependency audit bound.');
             const location = `${specName}:${tuple.target.id}:${tuple.generatorId}/${tuple.viewId}`;
-            for (const selection of selections.selections) {
-                const annotation = resolveDependencyAuditAnnotation({id: `${location}:${selection.variantHash}`,
-                    plan: tuple.plan, selection, generator: generatorsById.get(tuple.generatorId),
-                    view: viewsById.get(tuple.viewId)});
+            for (const annotation of subjects) {
                 if (annotation.annotationResolution.status === 'pending') {
                     const fields = annotation.annotationResolution.owners.flatMap(owner =>
                         owner.fields.map(field => `${owner.owner}.${field}`));
                     throw new Error(`${location}: Configuration inference coverage is pending for ${fields.join(', ')}; `
                         + 'potential outputs cannot establish source readiness.');
                 }
-                assertLabelDependencyCoverage({kind: 'selection', generatorId: tuple.generatorId,
-                    viewId: tuple.viewId, labels: annotation.labels, resolvedAreas: annotation.resolvedAreas,
-                    issues: annotation.issues}, location);
+                assertLabelDependencyCoverage(annotation, location);
             }
         } catch (error) {
             result.errors.push(`Label dependencies: ${error instanceof Error ? error.message : String(error)}`);

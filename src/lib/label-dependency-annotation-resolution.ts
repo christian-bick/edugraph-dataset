@@ -2,7 +2,8 @@ import {finalizeAnnotationLabels, resolvedAnnotationAreas} from './final-annotat
 import type {GenerationPlan} from '../types/compatibility.ts';
 import type {AnyModuleSpec} from '../types/module-spec.ts';
 import type {ConfigSchema} from '../types/schema.ts';
-import type {DependencyAuditSelection} from './label-dependency-audit.ts';
+import {enumerateDependencyAuditSelections, type DependencyAuditSelection, type DependencyAuditCoverage} from './label-dependency-audit.ts';
+import type {MatchTuple} from './matching.ts';
 import {assertInferredPairOwnership, resolveInferredLabels} from './inferred-labels.ts';
 import {validateInferredLabelDeclarations} from './label-contracts.ts';
 import {resolveStaticSchemaChoices} from './static-schema-resolution.ts';
@@ -71,4 +72,26 @@ export function resolveDependencyAuditAnnotation(input: {
         const reason = message(error);
         return {labels: finalizeAnnotationLabels(declaredLabels), resolvedAreas: resolvedAnnotationAreas(declaredLabels), declaredLabels, annotationResolution: {status: 'invalid', reason}, issues: [reason]};
     }
+}
+
+/** Inspect the same admitted assignments for the standards gate and the dataset audit. */
+export function inspectDependencySelections(tuple: MatchTuple, generator?: Model, view?: Model, limit?: number) {
+    const {plan, target, generatorId, viewId} = tuple;
+    const {selections, status, total} = enumerateDependencyAuditSelections(plan, limit);
+    const ref = {targetId: target.id, generatorId, viewId};
+    const prefix = JSON.stringify([target.id, generatorId, viewId]);
+    const annotationResolution: NonNullable<DependencyAuditCoverage['annotationResolution']> = {
+        status: 'complete', exhaustive: 0, pending: 0, invalid: 0
+    };
+    const subjects = selections.map(selection => {
+        const id = `selection:${prefix}:${selection.variantHash}`;
+        const annotation = resolveDependencyAuditAnnotation({id, plan, selection, generator, view});
+        const resolution = annotation.annotationResolution.status;
+        if (resolution !== 'not_required') annotationResolution[resolution]++;
+        return {...ref, kind: 'selection' as const, id, ...annotation, planHash: plan.hash, variantHash: selection.variantHash};
+    });
+    annotationResolution.status = annotationResolution.invalid ? 'invalid' : annotationResolution.pending ? 'pending' : 'complete';
+    const coverage: DependencyAuditCoverage = {...ref, status, total, checked: subjects.length, annotationResolution,
+        ...(status === 'limit_exceeded' ? {reason: 'Complete admitted space exceeds the audit bound; no representative sample is reported as exhaustive.'} : {})};
+    return {subjects, coverage};
 }

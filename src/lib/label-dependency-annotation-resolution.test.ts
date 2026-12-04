@@ -4,7 +4,7 @@ import type {ConfigSchema} from '../types/schema.ts';
 import type {ModuleSpec} from '../types/module-spec.ts';
 import {planCompatibility} from './compatibility.ts';
 import {enumerateDependencyAuditSelections, buildLabelDependencyAudit} from './label-dependency-audit.ts';
-import {resolveDependencyAuditAnnotation} from './label-dependency-annotation-resolution.ts';
+import {inspectDependencySelections, resolveDependencyAuditAnnotation} from './label-dependency-annotation-resolution.ts';
 import {createLabelDependencyEvaluator} from './label-dependencies.ts';
 import {summarizeLabelDependencyCoverage} from './label-dependency-coverage.ts';
 import {ontologyNeutral, selectExactMatch} from './resolvers.ts';
@@ -21,6 +21,19 @@ function fixture(schema: ConfigSchema) {
 }
 
 describe('configuration inference in the source dependency audit', () => {
+    it('links each inspected assignment to the tuple and its inferred configuration', () => {
+        const {plan} = fixture({});
+        const spec = {generalLabels: labels, inferredLabels: [{produces: [Scope.NumbersWithoutZero],
+            infer: () => [Scope.NumbersWithoutZero]}]};
+        const inspected = inspectDependencySelections({target: {id: 'target', labels}, generatorId: 'g', viewId: 'v', plan},
+            {spec, schema: {}});
+        const [subject] = inspected.subjects;
+        expect(subject.annotationResolution).toMatchObject({status: 'exhaustive', outcome: {parentSelectionId: subject.id}});
+        expect(subject.labels).toContain(Scope.NumbersWithoutZero);
+        expect(inspected.coverage).toMatchObject({status: 'complete', total: '1', checked: 1,
+            annotationResolution: {status: 'complete', exhaustive: 1, pending: 0, invalid: 0}});
+    });
+
     it('projects declared annotations while preserving the original correlated selection', () => {
         const input = fixture({});
         input.selection.labels.push(Scope.FractionNumbers, Scope.ProperFractions);

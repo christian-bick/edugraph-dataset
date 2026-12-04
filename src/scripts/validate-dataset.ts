@@ -55,8 +55,7 @@ import {resolveGraphExecutionMode} from '../lib/graph-execution-mode.ts';
 import {DEPENDENCY_PLANNER_EPOCH, DEPENDENCY_GRAPH_SCHEMA_VERSION} from '../lib/dependency-planner.ts';
 import {readSampleReplayRecord} from '../lib/sample-replay.ts';
 import {auditSnapshotImages} from '../lib/dataset-image-audit.ts';
-import {inspectLabelDependencies} from '../lib/label-dependency-inspection.ts';
-import {summarizeLabelDependencyCoverage} from '../lib/label-dependency-coverage.ts';
+import {inspectLabelDependencyCoverage} from '../lib/label-dependency-inspection.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -440,13 +439,9 @@ async function main() {
         );
     }
 
-    const dependencyInspection = await inspectLabelDependencies({
-        projectRoot: PROJECT_ROOT, spec: specName, snapshot: DATASET_SNAPSHOT});
-    const inDependencyScope = (subject: {generatorId: string; viewId: string}) =>
-        generatorIds.has(subject.generatorId) && viewIds.has(subject.viewId);
-    const dependencyCoverage = summarizeLabelDependencyCoverage({...dependencyInspection,
-        subjects: dependencyInspection.subjects.filter(inDependencyScope),
-        selection_coverage: dependencyInspection.selection_coverage.filter(inDependencyScope)});
+    const dependencyCoverage = await inspectLabelDependencyCoverage({
+        projectRoot: PROJECT_ROOT, spec: specName, snapshot: DATASET_SNAPSHOT},
+        ({generatorId, viewId}) => generatorIds.has(generatorId) && viewIds.has(viewId));
     console.log(`Annotation dependency gate: ${dependencyCoverage.failures.length} failure(s).`);
     if (dependencyCoverage.failures.length) {
         const details = dependencyCoverage.failures.map(failure => `${failure.subject}: ${failure.message}`).join('\n');

@@ -20,8 +20,7 @@ import {
 } from '../lib/dataset-merge.ts';
 import {readDatasetSnapshot, type DatasetSnapshot} from '../lib/dataset-store.ts';
 import {auditPublishedImages, formatDatasetImageAudit} from '../lib/dataset-image-audit.ts';
-import {inspectLabelDependencies} from '../lib/label-dependency-inspection.ts';
-import {summarizeLabelDependencyCoverage} from '../lib/label-dependency-coverage.ts';
+import {inspectLabelDependencyCoverage} from '../lib/label-dependency-inspection.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -127,8 +126,8 @@ async function main(): Promise<void> {
     const snapshots = new Map<string, DatasetSnapshot>();
     for (const specName of unionSpecs) {
         const snapshot = readDatasetSnapshot(datasetOutDir(PROJECT_ROOT, datasetDirForSpec(specName)));
-        const coverage = summarizeLabelDependencyCoverage(await inspectLabelDependencies({
-            projectRoot: PROJECT_ROOT, spec: specName, snapshot}));
+        const coverage = await inspectLabelDependencyCoverage({
+            projectRoot: PROJECT_ROOT, spec: specName, snapshot});
         if (coverage.failures.length) throw new Error(`Source ${specName} failed annotation dependencies:\n` +
             coverage.failures.map(failure => `${failure.subject}: ${failure.message}`).join('\n'));
         snapshots.set(specName, snapshot);

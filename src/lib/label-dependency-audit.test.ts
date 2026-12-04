@@ -141,6 +141,12 @@ describe('deterministic annotation reports', () => {
         expect(markdown).not.toMatch(/adapter|supplementary|replay|evidence/i);
         expect(markdown).toBe(formatLabelDependencyAudit(build([first, second])));
     });
+    it('retains annotation defects from each original row before normalizing report labels', () => {
+        const result = build([{...subject('repeated'), labels: [Area.Addition, Area.Addition]}]);
+        expect(result.subjects[0].labels).toEqual([Area.Addition]);
+        expect(result.subjects[0].issues).toContain('Final annotations contain duplicate labels.');
+        expect(result.summary.row_issues).toBe(1);
+    });
     it('uses all resolved Areas and retains invalid annotations and row issues', () => {
         const report = build([
             {...subject('outside'), resolvedAreas: [Area.EquationSolving]},
