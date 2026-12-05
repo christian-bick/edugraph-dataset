@@ -12,6 +12,7 @@ import {spec as wholeSpec} from '../../../visuals/views/fractions/fractions-whol
 import {spec as explanationSpec} from '../../../visuals/views/numbers/numbers-fraction-line-explanation/spec.ts';
 import {spec as formalizationSpec} from '../../../visuals/views/numbers/numbers-fraction-line-formalization/spec.ts';
 import {wholeFractionCandidates} from './domain.ts';
+import {wholeFractionProfiles} from './profiles.ts';
 import {FractionWholeEquivalenceGenerator} from './generator.ts';
 import {FractionWholeEquivalenceGeneratorSchema as schema, spec} from './spec.ts';
 
@@ -39,13 +40,19 @@ describe('whole-number equivalence numerator-count ranges', () => {
             const range = createCanonicalNumericRange(upper);
             const candidates = wholeFractionCandidates(range);
             counts.push(candidates.length);
-            for (const [index, pair] of candidates.entries()) {
+            for (const pair of candidates) {
                 const key = `${pair.wholeNumber}:${pair.denominator}`;
                 expect(expected.has(key)).toBe(true);
                 expect(seen.has(key)).toBe(false);
                 seen.add(key);
-                draw.mockClear().mockReturnValue((index + 0.5) / candidates.length);
-                const {data} = generator.generate({range});
+                const group = candidates.filter(other => other.denominator === pair.denominator);
+                const profile = wholeFractionProfiles.find(({value}) => value.range.max === upper && value.denominator === pair.denominator)!;
+                expect(profile.weight).toBe(group.length / candidates.length);
+                const named = {2: Scope.HalfFractions, 3: Scope.ThirdFractions, 4: Scope.QuarterFractions,
+                    6: Scope.SixthFractions, 8: Scope.EighthFractions};
+                expect(profile.labels).toContain(named[pair.denominator]);
+                draw.mockClear().mockReturnValue((group.indexOf(pair) + 0.5) / group.length);
+                const {data} = generator.generate({numberProfile: profile.value});
                 expect(draw).toHaveBeenCalledTimes(1);
                 expect(data).toEqual({task: 'represent-whole-as-fraction', wholeNumber: pair.wholeNumber,
                     fraction: {numerator: pair.wholeNumber * pair.denominator, denominator: pair.denominator}, relation: 'equal'});
@@ -59,14 +66,14 @@ describe('whole-number equivalence numerator-count ranges', () => {
     it('resolves every range and verifies all three actual question/solution consumers', () => {
         expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
         const generator = new FractionWholeEquivalenceGenerator();
-        for (const [label, upper] of bands) for (const [view, component] of [
+        for (const {labels: numberLabels, value} of wholeFractionProfiles) for (const [view, component] of [
             [wholeSpec, wholeView], [explanationSpec, explanationView], [formalizationSpec, formalizationView]
         ] as const) {
-            const labels = [...spec.generalLabels, ...view.generalLabels, label];
+            const labels = [...spec.generalLabels, ...view.generalLabels, ...numberLabels];
             const direct = extractConfig(schema, labels);
-            const planned = resolveSchemaChoices(schema, labels, {range: [label]});
+            const planned = resolveSchemaChoices(schema, labels, {numberProfile: numberLabels});
             expect(planned).toEqual(direct);
-            expect(direct.config.range).toEqual(createCanonicalNumericRange(upper));
+            expect(direct.config.numberProfile).toEqual(value);
             const target = {id: 'whole-fraction-band', labels};
             const match = planModelCompatibility(target, {generatorId: spec.generatorId, generalLabels: spec.generalLabels, schema, spec},
                 {viewId: view.viewId, generalLabels: view.generalLabels, schema: {}, spec: view});
@@ -75,7 +82,7 @@ describe('whole-number equivalence numerator-count ranges', () => {
             const input = {generator, generatorSpec: spec, viewSchema: {}, viewSpec: view, plan: match.plan,
                 sampleKey: `${target.id}#${spec.generatorId}#${view.viewId}#train#question#inst:0`, seed: 42, attempt: 1};
             const draw = generatePlannedDraw(input);
-            expect(draw.labels).toContain(label);
+            expect(draw.labels).toEqual(expect.arrayContaining([...numberLabels, Scope.ImproperFractions, Scope.IntegerNumbers]));
             expect(generatePlannedDraw({...input, replay: draw.replay})).toEqual(draw);
             const question = renderToStaticMarkup(React.createElement(component, {payload: {problem: {type: 'fraction', data: draw.stub!.data, labels: draw.labels},
                 viewId: view.viewId, targetLabels: labels, isSolutionView: false, seed: 42, preparedView: draw.view}}));
@@ -91,9 +98,10 @@ describe('whole-number equivalence numerator-count ranges', () => {
         const draw = vi.spyOn(random, 'random');
         for (const range of [null, createCanonicalNumericRange(120), createCanonicalNumericRange(10, 5),
             {...createCanonicalNumericRange(5), maximumAbove: 0}, {...createCanonicalNumericRange(5), minimumBelow: 10}])
-            expect(() => generator.generate({range} as never)).toThrow();
-        expect(() => generator.generate({})).toThrow(/range/);
-        expect(() => generator.generate({range: createCanonicalNumericRange(5), extra: true} as never)).toThrow(/Unexpected/);
+            expect(() => generator.generate({numberProfile: {range, denominator: 2}} as never)).toThrow();
+        expect(() => generator.generate({})).toThrow(/numberProfile/);
+        expect(() => generator.generate({numberProfile: {range: createCanonicalNumericRange(5), denominator: 8}})).toThrow(/Unsupported/);
+        expect(() => generator.generate({numberProfile: wholeFractionProfiles[0]!.value, extra: true} as never)).toThrow(/Unexpected/);
         expect(draw).not.toHaveBeenCalled();
     });
 });

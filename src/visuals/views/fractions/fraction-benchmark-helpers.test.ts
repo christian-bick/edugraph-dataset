@@ -7,7 +7,7 @@ import {formatBenchmarkFraction, formatQuarterTick, isValidFractionBenchmark} fr
 const generator = new FractionBenchmarkArithmeticGenerator();
 const sample = (operation: 'addition' | 'subtraction', approximationModel: 'bounds-only' | 'nearest-quarter') => {
     setSeed(`view-benchmark-${operation}-${approximationModel}`);
-    return generator.generate({operation, approximationModel}).data;
+    return generator.generate({numberProfile: {operation, approximationModel, groupIndex: 0}}).data;
 };
 
 describe('fraction benchmark view contract', () => {
@@ -15,7 +15,7 @@ describe('fraction benchmark view contract', () => {
         for (const approximationModel of ['bounds-only', 'nearest-quarter'] as const) {
             for (let seed = 0; seed < 30; seed++) {
                 setSeed(`view-${operation}-${approximationModel}-${seed}`);
-                expect(isValidFractionBenchmark(generator.generate({operation, approximationModel}).data)).toBe(true);
+                expect(isValidFractionBenchmark(generator.generate({numberProfile: {operation, approximationModel, groupIndex: 0}}).data)).toBe(true);
             }
         }
     });

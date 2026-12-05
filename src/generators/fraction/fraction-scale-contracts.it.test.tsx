@@ -4,7 +4,7 @@ import type {ReactElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts';
-import {createCanonicalNumericRange} from '../../lib/canonical-numeric-range.ts';
+import {scaleNumberLabels, scaleNumberProfiles} from './fraction-scale-number-profiles.ts';
 import {createGenerationSelectionReceipt} from '../../lib/compatibility.ts';
 import {loadGeneratorCatalog, loadViewCatalog, type GeneratorCatalogEntry, type ViewCatalogEntry} from '../../lib/generation.ts';
 import {enumerateDependencyAuditSelections} from '../../lib/label-dependency-audit.ts';
@@ -42,11 +42,11 @@ const profileLabels = {
     equal: [Area.NumericEquality, Scope.Equal, Scope.ImproperFractions]
 };
 const lineages = [
-    ['5.NF.B.5a-compare-product-factor~7e16305f', relationId, comparisonId, 3],
-    ['5.NF.B.5a-compare-product-factor~e44eb1d0', relationId, comparisonId, 2],
-    ['5.NF.B.5a-compare-product-factor~cd7ed5ec', relationId, comparisonId, 2],
-    ['5.NF.B.5b-explain-fraction-scaling~b6daacd2', analogyId, explanationId, 3],
-    ['5.NF.B.5b-explain-fraction-scaling~95e21c0d', analogyId, explanationId, 2]
+    ['5.NF.B.5a-compare-product-factor~7e16305f', relationId, comparisonId, 11],
+    ['5.NF.B.5a-compare-product-factor~e44eb1d0', relationId, comparisonId, 15],
+    ['5.NF.B.5a-compare-product-factor~cd7ed5ec', relationId, comparisonId, 8],
+    ['5.NF.B.5b-explain-fraction-scaling~b6daacd2', analogyId, explanationId, 11],
+    ['5.NF.B.5b-explain-fraction-scaling~95e21c0d', analogyId, explanationId, 20]
 ] as const;
 
 function fixture(q: number, a: number, b: number, analogy: boolean): Data {
@@ -133,7 +133,7 @@ describe('fraction scaling comparison and analogy contract integration', () => {
             .toEqual(families.map(({id, viewId}) => `${id}#${viewId}`).sort());
         expect(tuples.map(tuple => `${tuple.target.id}#${tuple.generatorId}#${tuple.viewId}`).sort())
             .toEqual(lineages.map(([target, generator, view]) => `${target}#${generator}#${view}`).sort());
-        expect(tuples.reduce((sum, tuple) => sum + enumerateDependencyAuditSelections(tuple.plan).selections.length, 0)).toBe(12);
+        expect(tuples.reduce((sum, tuple) => sum + enumerateDependencyAuditSelections(tuple.plan).selections.length, 0)).toBe(65);
     });
 
     it.each(families.flatMap(family => profiles.map(profile => ({...family, profile}))))
@@ -146,25 +146,35 @@ describe('fraction scaling comparison and analogy contract integration', () => {
         const random = vi.spyOn(randomModule, 'random');
         try {
             for (const upper of upperBounds) {
-                const cell = rows.filter(row => upperFor(row, analogy) === upper);
-                for (const row of cell) {
-                    const qRows = cell.filter(candidate => candidate.q === row.q);
-                    const bRows = qRows.filter(candidate => candidate.b === row.b);
-                    const intervals = [interval(cell, 'q', row.q), interval(qRows, 'b', row.b),
-                        ...(profile === 'equal' ? [] : [interval(bRows, 'a', row.a)])];
-                    const middle = intervals.map(([low, high]) => (low + high) / 2);
-                    // Interior and both ends of each conditional probability interval
-                    // expose denominator-weight regressions without random frequency tests.
-                    const draws = [middle, ...intervals.flatMap(([low, high], index) => [
-                        middle.map((point, i) => i === index ? low + (high - low) * 1e-7 : point),
-                        middle.map((point, i) => i === index ? high - (high - low) * 1e-7 : point)
-                    ])];
-                    for (const values of draws) {
-                        random.mockReset();
-                        for (const value of values) random.mockReturnValueOnce(value);
-                        expect(generator.generate({comparisonProfile: profile, range: createCanonicalNumericRange(upper)}).data)
-                            .toEqual(fixture(row.q, row.a, row.b, analogy));
-                        expect(random).toHaveBeenCalledTimes(profile === 'equal' ? 2 : 3);
+                const contract = analogy ? 'analogy' : 'comparison';
+                const band = rows.filter(row => upperFor(row, analogy) === upper);
+                for (const {value: numberProfile, labels, mass} of scaleNumberProfiles[contract].filter(({value}) =>
+                    value.shape === profile && value.upper === upper)) {
+                    const cell = band.filter(row => new Set([...profileLabels[profile], ...scaleNumberLabels(row, contract),
+                        Scope[`NumbersSmaller${upper}` as keyof typeof Scope]]).size === labels.length
+                        && scaleNumberLabels(row, contract).every(label => labels.includes(label)));
+                    expect(cell).toHaveLength(numberProfile.candidateIndices.length);
+                    expect(mass * upperBounds.length).toBeCloseTo(cell.reduce((sum, row) => sum + row.weight, 0)
+                        / band.reduce((sum, row) => sum + row.weight, 0));
+                    for (const row of cell) {
+                        const qRows = cell.filter(candidate => candidate.q === row.q);
+                        const bRows = qRows.filter(candidate => candidate.b === row.b);
+                        const intervals = [interval(cell, 'q', row.q), interval(qRows, 'b', row.b),
+                            ...(profile === 'equal' ? [] : [interval(bRows, 'a', row.a)])];
+                        const middle = intervals.map(([low, high]) => (low + high) / 2);
+                        // Interior and both ends of each conditional probability interval
+                        // expose denominator-weight regressions without random frequency tests.
+                        const draws = [middle, ...intervals.flatMap(([low, high], index) => [
+                            middle.map((point, i) => i === index ? low + (high - low) * 1e-7 : point),
+                            middle.map((point, i) => i === index ? high - (high - low) * 1e-7 : point)
+                        ])];
+                        for (const values of draws) {
+                            random.mockReset();
+                            for (const value of values) random.mockReturnValueOnce(value);
+                            expect(generator.generate({numberProfile}).data)
+                                .toEqual(fixture(row.q, row.a, row.b, analogy));
+                            expect(random).toHaveBeenCalledTimes(profile === 'equal' ? 2 : 3);
+                        }
                     }
                 }
             }

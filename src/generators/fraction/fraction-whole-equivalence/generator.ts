@@ -9,9 +9,11 @@ export class FractionWholeEquivalenceGenerator implements ProblemGenerator<Whole
     type: AbstractProblem['type'] = 'fraction';
     schema = FractionWholeEquivalenceGeneratorSchema;
     generate(config: FractionWholeEquivalenceGeneratorConfig): ProblemStub<WholeNumberFractionEquivalenceProblem> {
-        validateConfigFields('fraction-whole-equivalence', config, ['range']);
-        if (Object.keys(config).some(key => key !== 'range')) throw new GeneratorValidationError('fraction-whole-equivalence', 'Unexpected configuration field.');
-        const candidates = wholeFractionCandidates(config.range!);
+        validateConfigFields('fraction-whole-equivalence', config, ['numberProfile']);
+        if (Object.keys(config).some(key => key !== 'numberProfile')) throw new GeneratorValidationError('fraction-whole-equivalence', 'Unexpected configuration field.');
+        const profile = config.numberProfile!;
+        const candidates = wholeFractionCandidates(profile.range).filter(pair => pair.denominator === profile.denominator);
+        if (!candidates.length) throw new GeneratorValidationError('fraction-whole-equivalence', 'Unsupported denominator for the part-count range.');
         const {wholeNumber, denominator} = candidates[Math.floor(random() * candidates.length)]!;
         return {data: {
             task: 'represent-whole-as-fraction', wholeNumber,

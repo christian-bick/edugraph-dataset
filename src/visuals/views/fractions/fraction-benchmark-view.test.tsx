@@ -11,7 +11,7 @@ describe('fraction benchmark views', () => {
         for (const approximationModel of ['bounds-only', 'nearest-quarter'] as const) {
             it(`${operation} ${approximationModel} keeps each question open and explains both solutions`, () => {
                 setSeed(`view-render-${operation}-${approximationModel}`);
-                const data = generator.generate({operation, approximationModel}).data;
+                const data = generator.generate({numberProfile: {operation, approximationModel, groupIndex: 0}}).data;
                 const estimateQ = renderToStaticMarkup(<FractionBenchmarkBody data={data} task="estimate" isSolutionView={false} />);
                 const estimateS = renderToStaticMarkup(<FractionBenchmarkBody data={data} task="estimate" isSolutionView={true} />);
                 const judgmentQ = renderToStaticMarkup(<FractionBenchmarkBody data={data} task="reasonableness" isSolutionView={false} />);

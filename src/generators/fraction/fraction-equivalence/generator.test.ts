@@ -1,76 +1,51 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import {Area, Scope} from 'edugraph-ts';
 import * as rng from '../../../lib/random.ts';
-import {setSeed} from '../../../lib/random.ts';
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
-import {equivalentPairs} from './domain.ts';
 import {FractionEquivalenceGenerator} from './generator.ts';
+import {equivalentNumberProfiles as profiles} from './profiles.ts';
+import {nativeEquivalentPairs} from './domain.ts';
+
 afterEach(() => vi.restoreAllMocks());
 
-describe('proper-fraction equivalence', () => {
+describe('proper-fraction equivalence generation', () => {
     const generator = new FractionEquivalenceGenerator();
-    it('rejects missing or malformed constraints', () => {
-        expect(() => generator.generate({} as never)).toThrow();
-        expect(() => generator.generate({usesMultiplication: true} as never)).toThrow();
-        expect(() => generator.generate({usesMultiplication: 'yes', usesProportionalScaling: false, range: createCanonicalNumericRange(5)} as never)).toThrow();
-        expect(() => generator.generate({usesMultiplication: true, usesProportionalScaling: 'yes', range: createCanonicalNumericRange(5)} as never)).toThrow();
-        expect(() => generator.generate({usesMultiplication: false, usesProportionalScaling: false, range: createCanonicalNumericRange(20)})).toThrow();
+    it('rejects missing, inconsistent, or partial selections', () => {
+        for (const config of [{}, {numberProfile: profiles[0]!.value}, {numberProfile: profiles[0]!.value, usesProportionalScaling: 1},
+            ...[null, {}, {mode: 'recognition', candidateIndices: [0, 7]}].map(numberProfile => ({numberProfile, usesProportionalScaling: false}))])
+            expect(() => generator.generate(config as never)).toThrow();
     });
-    it.each([
-        {usesMultiplication: false, usesProportionalScaling: false},
-        {usesMultiplication: true, usesProportionalScaling: false},
-        {usesMultiplication: false, usesProportionalScaling: true},
-        {usesMultiplication: true, usesProportionalScaling: true}
-    ])('scales both fraction terms with exact unit multiplier for %o', config => {
-        const factors = new Set<number>();
-        for (let seed = 0; seed < 200; seed++) {
-            setSeed(seed);
-            const range = createCanonicalNumericRange(seed % 2 ? 10 : 5);
-            const data = generator.generate({...config, range}).data;
-            expect(data.first.numerator).toBeGreaterThan(0);
-            expect(data.first.numerator).toBeLessThan(data.first.denominator);
-            expect(data.second.numerator).toBe(data.first.numerator * data.scaleFactor);
-            expect(data.second.denominator).toBe(data.first.denominator * data.scaleFactor);
-            expect(data.unitMultiplier).toEqual({
-                numerator: data.scaleFactor,
-                denominator: data.scaleFactor,
-                value: 1
-            });
-            expect(data.first.numerator * data.second.denominator)
-                .toBe(data.second.numerator * data.first.denominator);
-            expect([2, 3, 4, 6, 8]).toContain(data.second.denominator);
-            factors.add(data.scaleFactor);
-            expect(data.second.denominator).toBeLessThanOrEqual(range.max);
-            expect(data.second.denominator).toBeGreaterThan(range.maximumAbove);
-        }
-        expect([...factors].sort()).toEqual([2, 3, 4]);
-    });
-    it.each([5, 10])('selects uniformly from every native outcome in upper%s with one draw', upper => {
-        const range = createCanonicalNumericRange(upper), pairs = equivalentPairs(range), draw = vi.spyOn(rng, 'random');
-        for (const usesMultiplication of [false, true]) for (const usesProportionalScaling of [false, true]) {
-            for (const [index, pair] of pairs.entries()) {
-                draw.mockReturnValueOnce((index + 0.5) / pairs.length);
-                const before = draw.mock.calls.length;
-                const stub = generator.generate({usesMultiplication, usesProportionalScaling, range});
-                expect(draw.mock.calls.length - before).toBe(1);
-                expect(Object.keys(stub)).toEqual(['data']);
-                expect(stub.data).toEqual({task: 'relate-equivalent-fractions',
-                    first: {numerator: pair.firstNumerator, denominator: pair.firstDenominator},
-                    second: {numerator: pair.firstNumerator * pair.scaleFactor, denominator: pair.firstDenominator * pair.scaleFactor},
-                    scaleFactor: pair.scaleFactor,
-                    unitMultiplier: {numerator: pair.scaleFactor, denominator: pair.scaleFactor, value: 1}, relation: 'equal'});
+    it('preserves every frame and its native mass for each projection and range', () => {
+        const draw = vi.spyOn(rng, 'random');
+        for (const mode of ['recognition', 'term-scaling', 'unit-scaling']) for (const upper of [5, 10]) {
+            const emitted = new Map<number, number>();
+            for (const profile of profiles.filter(item => item.value.mode === mode && item.upper === upper)) {
+                for (const [position, index] of profile.value.candidateIndices.entries()) {
+                    draw.mockReturnValue((position + 0.5) / profile.frames.length);
+                    const result = generator.generate({numberProfile: profile.value, usesProportionalScaling: false});
+                    expect(Object.keys(result)).toEqual(['data']);
+                    const {first, second, scaleFactor, unitMultiplier} = result.data;
+                    const frame = nativeEquivalentPairs[index]!;
+                    expect(first).toEqual({numerator: frame.firstNumerator, denominator: frame.firstDenominator});
+                    expect(scaleFactor).toBe(frame.scaleFactor);
+                    expect(second).toEqual({numerator: first.numerator * scaleFactor, denominator: first.denominator * scaleFactor});
+                    expect(unitMultiplier).toEqual({numerator: scaleFactor, denominator: scaleFactor, value: 1});
+                    const expected = new Set<string>([upper === 5 ? Scope.NumbersSmaller5 : Scope.NumbersSmaller10, Scope.NonUnitFractions]);
+                    if (first.numerator === 1) expected.add(Scope.UnitFractions);
+                    const denominators = [first.denominator, second.denominator, ...(mode === 'unit-scaling' ? [scaleFactor] : [])];
+                    for (const [d, label] of [[2, Scope.HalfFractions], [3, Scope.ThirdFractions], [4, Scope.QuarterFractions],
+                        [6, Scope.SixthFractions], [8, Scope.EighthFractions]] as const) if (denominators.includes(d)) expected.add(label);
+                    if (mode !== 'recognition') [Area.Multiplication, Scope.TwoOperands, Scope.IntegerNumbers].forEach(label => expected.add(label));
+                    if (mode === 'unit-scaling') expected.add(Scope.ImproperFractions);
+                    if (mode === 'recognition' || mode === 'unit-scaling' && first.denominator !== scaleFactor) expected.add(Scope.UnlikeDenominators);
+                    if (mode === 'unit-scaling' && first.numerator === scaleFactor) expected.add(Scope.CommonNumerator);
+                    expect(new Set(profile.labels)).toEqual(expected);
+                    expect(emitted.has(index)).toBe(false);
+                    emitted.set(index, profile.weight / profile.frames.length);
+                }
             }
+            const expected = upper === 5 ? [0] : [1, 2, 3, 4, 5, 6, 7];
+            expect([...emitted.keys()].sort()).toEqual(expected);
+            for (const mass of emitted.values()) expect(mass).toBeCloseTo(1 / expected.length, 13);
         }
-    });
-    it('replays the same mathematical relation for the same seed', () => {
-        setSeed('proper-equivalence');
-        const range = createCanonicalNumericRange(10);
-        const first = generator.generate({usesMultiplication: true, usesProportionalScaling: true, range});
-        const state = rng.getRandomState();
-        setSeed('proper-equivalence');
-        expect(generator.generate({usesMultiplication: true, usesProportionalScaling: true, range})).toEqual(first);
-        expect(rng.getRandomState()).toBe(state);
-        setSeed('proper-equivalence');
-        expect(generator.generate({usesMultiplication: false, usesProportionalScaling: false, range})).toEqual(first);
-        expect(rng.getRandomState()).toBe(state);
     });
 });

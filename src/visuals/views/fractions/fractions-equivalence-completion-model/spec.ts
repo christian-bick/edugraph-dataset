@@ -8,8 +8,9 @@ export const spec: ViewSpec = {
         Scope.ArabicNumerals, Scope.Base10, Scope.NumbersWithoutZero],
     compatibility: [{
         id: 'equivalence-completion-multiplication',
-        dependencies: [{scope: 'generator', label: Area.Multiplication}],
+        dependencies: [Area.Multiplication, Scope.NonUnitFractions, Scope.ImproperFractions].map(label => ({scope: 'generator' as const, label})),
         predicate: labels => labels.has('generator', Area.Multiplication)
+            && !(labels.exact('generator', Scope.NonUnitFractions) && labels.exact('generator', Scope.ImproperFractions))
     }]
 };
 export const FractionsEquivalenceCompletionModelViewSchema = {} as const;

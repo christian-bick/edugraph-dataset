@@ -1,11 +1,13 @@
-import {divisionFixtureRange} from './range-fixtures.ts';
-import {describe, expect, it} from 'vitest';
+import {divisionFixtureConfig, divisionFixtureSelection} from './range-fixtures.ts';
+import {afterEach, describe, expect, it, vi} from 'vitest';
+import * as rng from '../../../lib/random.ts';
 import {setSeed} from '../../../lib/random.ts';
 import type {FractionDivisionRelationProblem, FractionQuotientValue} from '../../../types/problems.ts';
 import {greatestCommonDivisor} from '../../ratio/helpers.ts';
 import {FractionDivisionRelationsGenerator} from './generator.ts';
 
 const generator = new FractionDivisionRelationsGenerator();
+afterEach(() => vi.restoreAllMocks());
 const operandProfiles = ['fraction-by-fraction', 'fraction-by-integer', 'integer-by-fraction'] as const;
 const productEquals = (first: FractionQuotientValue, second: FractionQuotientValue, product: FractionQuotientValue) => {
     expect(first.numerator * second.numerator * product.denominator)
@@ -21,18 +23,19 @@ const reduced = (value: FractionQuotientValue) => {
 
 describe('FractionDivisionRelationsGenerator', () => {
     it('requires all mathematical configuration fields without silent defaults', () => {
+        const valid = divisionFixtureConfig('fraction-by-fraction-proper', 'zero', true, true);
+        const profile = valid.numberProfile;
         for (const config of [
-            null, {}, {operandProfile: 'fraction-by-fraction-proper'},
-            {operandProfile: 'fraction-by-fraction-proper', withEquation: false},
-            {operandProfile: 'fraction-by-fraction-proper', withEquation: false, withMultiplication: false},
-            {operandProfile: 'fraction-by-fraction-proper', groupCountProfile: 'zero', withEquation: null, withMultiplication: false},
-            {operandProfile: 'fraction-by-fraction-proper', groupCountProfile: 'zero', withEquation: 'false', withMultiplication: false},
-            {operandProfile: 'fraction-by-fraction-proper', groupCountProfile: 'zero', withEquation: false, withMultiplication: 0},
-            {operandProfile: 'whole-by-whole', groupCountProfile: 'zero', withEquation: false, withMultiplication: false},
-            {operandProfile: 'toString', groupCountProfile: 'zero', withEquation: false, withMultiplication: false},
-            {operandProfile: 'fraction-by-fraction-proper', groupCountProfile: true, withEquation: false, withMultiplication: false},
-            {operandProfile: 'fraction-by-fraction-proper', groupCountProfile: 'unknown', withEquation: false, withMultiplication: false},
-            {operandProfile: 'fraction-by-integer-proper', groupCountProfile: 'positive', withEquation: false, withMultiplication: false}
+            null, {}, {numberProfile: profile}, {withEquation: false}, {...valid, withEquation: null},
+            {...valid, withEquation: 'false'}, ...[
+                {...profile, operandProfile: 'whole-by-whole'}, {...profile, operandProfile: 'toString'},
+                {...profile, groupCountProfile: true}, {...profile, groupCountProfile: 'unknown'},
+                {...profile, operandProfile: 'fraction-by-integer-proper', groupCountProfile: 'positive'},
+                {...profile, withMultiplication: 0}, {...profile, range: null},
+                {...profile, candidateIndices: []}, {...profile, candidateIndices: undefined},
+                {...profile, candidateIndices: [...profile.candidateIndices, 999]},
+                {...profile, candidateIndices: [999]}, {...profile, range: {...profile.range, minimumBelow: 10}}
+            ].map(numberProfile => ({numberProfile, withEquation: false}))
         ]) {
             expect(() => generator.generate(config as never)).toThrow();
         }
@@ -52,7 +55,7 @@ describe('FractionDivisionRelationsGenerator', () => {
             setSeed(seed);
             const selectedProfile = `${operandProfile}-${seed % 2 ? 'proper' : 'improper'}` as const;
             const groupCountProfile = selectedProfile === 'fraction-by-integer-proper' || seed % 3 === 0 ? 'zero' : 'positive';
-            const stub = generator.generate({range: divisionFixtureRange(selectedProfile, groupCountProfile), operandProfile: selectedProfile, groupCountProfile, withEquation: false, withMultiplication: false});
+            const stub = generator.generate(divisionFixtureConfig(selectedProfile, groupCountProfile, false, false));
             expect(Object.keys(stub)).toEqual(['data']);
             const {data} = stub;
             expect(data.kind).toBe('fraction-division-relation');
@@ -163,9 +166,13 @@ describe('FractionDivisionRelationsGenerator', () => {
                     setSeed(seed);
                     const selectedProfile = `${operandProfile}-${seed % 2 ? 'proper' : 'improper'}` as const;
                     const groupCountProfile = selectedProfile === 'fraction-by-integer-proper' || seed % 3 === 0 ? 'zero' : 'positive';
-                    const data = generator.generate({range: divisionFixtureRange(selectedProfile, groupCountProfile), operandProfile: selectedProfile, groupCountProfile, withEquation, withMultiplication}).data;
+                    const selected = divisionFixtureSelection(selectedProfile, groupCountProfile, withMultiplication);
+                    vi.spyOn(rng, 'random').mockReturnValueOnce(selected.draw);
+                    const data = generator.generate({numberProfile: selected.numberProfile, withEquation}).data;
                     setSeed(seed);
-                    const baseline = generator.generate({range: divisionFixtureRange(selectedProfile, groupCountProfile), operandProfile: selectedProfile, groupCountProfile, withEquation: false, withMultiplication: false}).data;
+                    const original = divisionFixtureSelection(selectedProfile, groupCountProfile, false);
+                    vi.spyOn(rng, 'random').mockReturnValueOnce(original.draw);
+                    const baseline = generator.generate({numberProfile: original.numberProfile, withEquation: false}).data;
                     const {equationWitness, multiplicationWitness, ...relation} = data;
                     expect(relation).toEqual(baseline);
                     expect(!!equationWitness).toBe(withEquation);
@@ -190,7 +197,7 @@ describe('FractionDivisionRelationsGenerator', () => {
     );
 
     it('replays identical original forms, physical context and model groups', () => {
-        const config = {range: divisionFixtureRange('fraction-by-fraction-proper', 'zero'), operandProfile: 'fraction-by-fraction-proper', groupCountProfile: 'zero', withEquation: true, withMultiplication: true} as const;
+        const config = divisionFixtureConfig('fraction-by-fraction-proper', 'zero', true, true);
         setSeed(123);
         const first: FractionDivisionRelationProblem = generator.generate(config).data;
         setSeed(123);

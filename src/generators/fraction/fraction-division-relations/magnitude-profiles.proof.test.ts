@@ -2,6 +2,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import * as rng from '../../../lib/random.ts';
 import {FractionDivisionRelationsGenerator} from './generator.ts';
+import {divisionFixtureRow} from './range-fixtures.ts';
 import {commonDivisionMaximum, divisionRangeRows} from './numeric-domain.ts';
 import {divisionOperandDistribution} from './operand-profiles.ts';
 
@@ -35,8 +36,6 @@ describe.each(roles)('complete finite division support for %s', role => {
                 const partition = new Set<typeof distribution[number]>();
                 for (const range of ranges) {
                     const rows = divisionRangeRows(profile, group, range);
-                    const total = rows.reduce((sum, row) => sum + row.weight, 0);
-                    let before = 0;
                     for (const row of rows) {
                         const {dividend, divisor, weight} = row;
                         const {numerator: a, denominator: b} = dividend, {numerator: c, denominator: d} = divisor;
@@ -56,11 +55,9 @@ describe.each(roles)('complete finite division support for %s', role => {
                         partition.add(row);
                         probabilityMass += weight;
                         magnitudeCount++;
-                        const draw = (before + weight / 2) / total;
-                        before += weight;
+                        const {numberProfile, draw} = divisionFixtureRow(row);
                         random.mockReset().mockReturnValueOnce(draw).mockReturnValueOnce(0);
-                        const data = generator.generate({range, operandProfile: profile, groupCountProfile: group,
-                            withEquation: false, withMultiplication: false}).data;
+                        const data = generator.generate({numberProfile, withEquation: false}).data;
                         expect(data.dividend).toEqual(dividend);
                         expect(data.divisor).toEqual(divisor);
                         expect(data.model.completeGroups === 0).toBe(group === 'zero');

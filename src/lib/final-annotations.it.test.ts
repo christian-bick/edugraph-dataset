@@ -1,5 +1,4 @@
 import {describe, expect, it} from 'vitest';
-import type {ConfigSchema} from '../types/schema.ts';
 import {Ability, Area, Scope} from 'edugraph-ts/generated';
 import {FractionArithmeticGenerator} from '../generators/fraction/fraction-arithmetic/generator.ts';
 import {spec as generatorSpec} from '../generators/fraction/fraction-arithmetic/spec.ts';
@@ -21,8 +20,8 @@ const requested = [Area.Addition, Scope.FractionNumbers, Scope.ProperFractions,
 describe('fraction final annotations preserve the mathematical task', () => {
     it('finalizes the problem after raw choices have selected fraction arithmetic', () => {
         setSeed(19);
-        const raw = extractConfig<ConfigSchema>(generator.schema, requested, {spec: generatorSpec, owner: 'generator'});
-        expect(raw.config.task).toBe('fraction-operation');
+        const raw = extractConfig(generator.schema, requested, {spec: {generalLabels: generatorSpec.generalLabels}, owner: 'generator'});
+        expect(raw.config.numberProfile?.task).toBe('fraction-operation');
         expect(raw.resolvedLabels).toEqual(expect.arrayContaining([Scope.FractionNumbers, Scope.ProperFractions]));
         const config = structuredClone(raw.config), bindings = [...raw.resolvedLabels];
         setSeed(19);
@@ -33,7 +32,8 @@ describe('fraction final annotations preserve the mathematical task', () => {
         const problem = buildProblem({stub, type: generator.type, labels: stub.labels});
         expect(problem.data).toBe(stub.data);
         expect(problem.labels).not.toContain(Scope.FractionNumbers);
-        expect(problem.labels).toContain(Scope.ProperFractions);
+        expect(() => assertResolvedTargetCoverage(problem.labels, requested.filter(label => label !== Ability.ProcedureExecution),
+            'direct-fraction')).not.toThrow();
         setSeed(19);
         expect(generateWithLabels(generator, requested, generatorSpec)).toEqual(stub);
     });
@@ -50,7 +50,7 @@ describe('fraction final annotations preserve the mathematical task', () => {
         const input = {generator, generatorSpec, viewSpec, viewSchema, plan, seed: 19, attempt: 1,
             sampleKey: 'fraction-finalization#fraction-arithmetic#fractions-operation-model#train#question#inst:0'};
         const resolved = resolvePlannedConfigurations({...input, generatorSchema: generator.schema});
-        expect(resolved.generatorConfig.task).toBe('fraction-operation');
+        expect(resolved.generatorConfig.numberProfile).toMatchObject({task: 'fraction-operation'});
         expect(resolved.generatorLabels).toEqual(expect.arrayContaining([Scope.FractionNumbers, Scope.ProperFractions]));
         setRandomState(resolved.generatorRandomState);
         const expected = generator.generate(resolved.generatorConfig as never);

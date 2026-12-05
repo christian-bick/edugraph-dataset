@@ -1,13 +1,18 @@
 import {Area, Scope} from 'edugraph-ts';
 import {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {ConfigFromSchema} from '../../../types/schema.ts';
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
-import {selectExactLabelMap} from '../../../lib/resolvers.ts';
-export const spec: GeneratorSpec = {generatorId: 'fraction-whole-equivalence', generalLabels: [Area.FractionEquivalence, Scope.Equal, Scope.ImproperFractions, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives]};
+import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
+import {targetLabelRule} from '../../compatibility-rules.ts';
+import {wholeFractionProfiles} from './profiles.ts';
+export const spec: GeneratorSpec = {
+    generatorId: 'fraction-whole-equivalence',
+    generalLabels: [Area.FractionEquivalence, Scope.Equal, Scope.ImproperFractions, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives],
+    compatibility: [targetLabelRule('whole-equivalence-single-fraction', [Scope.CommonDenominator, Scope.RelatedFractions],
+        requested => !requested(Scope.CommonDenominator) && !requested(Scope.RelatedFractions))],
+};
 export const FractionWholeEquivalenceGeneratorSchema = {
-    range: [[Scope.NumbersSmaller5, Scope.NumbersSmaller10, Scope.NumbersSmaller20, Scope.NumbersSmaller100], selectExactLabelMap([
-        [Scope.NumbersSmaller5, createCanonicalNumericRange(5)], [Scope.NumbersSmaller10, createCanonicalNumericRange(10)],
-        [Scope.NumbersSmaller20, createCanonicalNumericRange(20)], [Scope.NumbersSmaller100, createCanonicalNumericRange(100)]
-    ] as const)]
+    numberProfile: [[...new Set(wholeFractionProfiles.flatMap(profile => profile.labels))],
+        selectWeightedLabelSetMap(wholeFractionProfiles.map(({labels, value, weight}) => [labels, value, weight] as const)),
+        wholeFractionProfiles.map(profile => profile.labels)]
 } as const;
 export type FractionWholeEquivalenceGeneratorConfig = ConfigFromSchema<typeof FractionWholeEquivalenceGeneratorSchema>;

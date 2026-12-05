@@ -1,11 +1,10 @@
-import {divisionFixtureRange} from '../../../../generators/fraction/fraction-division-relations/range-fixtures.ts';
-import {quotientFixtureRange} from '../../../../generators/fraction/fraction-quotient-model/range-fixtures.ts';
+import {divisionFixtureConfig} from '../../../../generators/fraction/fraction-division-relations/range-fixtures.ts';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {Ability, Scope} from 'edugraph-ts';
 import {FractionDivisionRelationsGenerator} from '../../../../generators/fraction/fraction-division-relations/generator.ts';
-import {FractionQuotientModelGenerator} from '../../../../generators/fraction/fraction-quotient-model/generator.ts';
+import {generateQuotientFixture} from '../../../../generators/fraction/fraction-quotient-fixtures.ts';
 import {setSeed} from '../../../../lib/random.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import type {FractionDivisionRelationProblem, FractionQuotientProblem} from '../../../../types/problems.ts';
@@ -54,7 +53,7 @@ describe('general division execution split', () => {
         let draws = 0;
         for (const withEquation of [false, true]) for (const withMultiplication of [false, true]) for (let seed = 0; seed < 8; seed++) {
             setSeed(`general-execution-split-${operandProfile}-${withEquation}-${withMultiplication}-${seed}`);
-            const {data} = generator.generate({range: divisionFixtureRange(operandProfile, groupCountProfile), operandProfile, groupCountProfile, withEquation, withMultiplication});
+            const {data} = generator.generate(divisionFixtureConfig(operandProfile, groupCountProfile, withEquation, withMultiplication));
             expect(data.model.completeGroups === 0).toBe(groupCountProfile === 'zero');
             contexts.add(data.context.kind);
             dividends.add(data.dividend.numerator === 0 ? 'zero' : 'positive');
@@ -89,9 +88,8 @@ describe('general division execution split', () => {
         expect(new Set([...executionProofs.values()].flatMap(proof => proof.dividends))).toEqual(new Set(['zero', 'positive']));
     });
     it('rejects the other valid payload family statically and at runtime in both directions', () => {
-        const general = new FractionDivisionRelationsGenerator().generate({range: divisionFixtureRange('fraction-by-fraction-proper', 'zero'), operandProfile: 'fraction-by-fraction-proper',
-            groupCountProfile: 'zero', withEquation: false, withMultiplication: false}).data;
-        const quotient = new FractionQuotientModelGenerator().generate({range: quotientFixtureRange('unit-divisor-basic', 'zero'), relationProfile: 'unit-divisor-basic', numericProfile: 'zero'}).data;
+        const general = new FractionDivisionRelationsGenerator().generate(divisionFixtureConfig('fraction-by-fraction-proper', 'zero', false, false)).data;
+        const quotient = generateQuotientFixture('unit-divisor-basic', 'zero', 5).data;
         for (const solution of [false, true]) {
             // @ts-expect-error The new leaf accepts the named general relation, never a legacy quotient problem.
             const wrongGeneral = generalPayload(quotient, solution);

@@ -3,6 +3,8 @@ import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../li
 import * as randomModule from '../../../lib/random.ts';
 import {FractionQuotientModelGenerator} from './generator.ts';
 import {quotientRangePairs} from './numeric-domain.ts';
+import {quotientNumberProfiles} from './number-profiles.ts';
+import {Scope} from 'edugraph-ts';
 
 afterEach(() => vi.restoreAllMocks());
 const bounds = [5, 10, 20, 100];
@@ -49,10 +51,18 @@ describe('fraction quotient finite canonical pairs', () => {
             const range = createCanonicalNumericRange(upper), pairs = quotientRangePairs(role, profile, range);
             const relations = role === 'notation' ? ['fraction-as-quotient'] as const : role === 'whole-sharing'
                 ? ['whole-sharing-equation'] as const : ['unit-divisor-basic', 'unit-divisor-inverse', 'unit-divisor-equation'] as const;
-            for (const relationProfile of relations) for (const [index, [a, b]] of pairs.entries()) for (const material of [0.25, 0.75]) {
-                const inputs = [(index + 0.5) / pairs.length, material];
+            for (const relation of relations) for (const [a, b] of pairs) for (const material of [0.25, 0.75]) {
+                const profiles = quotientNumberProfiles.filter(({value}) => value.relation === relation && value.upper === upper
+                    && value.numericProfile === profile && value.pairs.some(pair => pair[0] === a && pair[1] === b));
+                expect(profiles).toHaveLength(1);
+                const [{value: numberProfile, labels, mass}] = profiles as [typeof profiles[number]];
+                expect(mass / numberProfile.pairs.length).toBeCloseTo(1 / pairs.length, 14);
+                const denominator = new Map([[2, Scope.HalfFractions], [3, Scope.ThirdFractions], [4, Scope.QuarterFractions], [6, Scope.SixthFractions]]);
+                expect(labels.filter(label => [...denominator.values()].includes(label as never))).toEqual(b === 5 || b === 1 ? [] : [denominator.get(b)]);
+                const index = numberProfile.pairs.findIndex(pair => pair[0] === a && pair[1] === b);
+                const inputs = [(index + 0.5) / numberProfile.pairs.length, material];
                 draw.mockReset().mockImplementation(() => inputs.shift()!);
-                const data = generator.generate({relationProfile, numericProfile: profile, range}).data;
+                const data = generator.generate({numberProfile}).data;
                 expect(data.dividend).toEqual({numerator: a, denominator: 1});
                 expect(data.divisor).toEqual(role === 'unit-divisor' ? {numerator: 1, denominator: b} : {numerator: b, denominator: 1});
                 expect(data.story.material).toBe(material < 0.5 ? 'ribbon' : 'rope');
@@ -70,10 +80,11 @@ describe('fraction quotient finite canonical pairs', () => {
 
     it('rejects malformed or empty canonical profiles before any draw', () => {
         const generator = new FractionQuotientModelGenerator(), draw = vi.spyOn(randomModule, 'random');
-        for (const range of [undefined, createCanonicalNumericRange(1000), createCanonicalNumericRange(10, 5),
-            {...createCanonicalNumericRange(5), maximumAbove: 0}, {...createCanonicalNumericRange(5), minimumBelow: 10}])
-            expect(() => generator.generate({relationProfile: 'unit-divisor-basic', numericProfile: 'zero', range})).toThrow();
-        expect(() => generator.generate({relationProfile: 'unit-divisor-basic', numericProfile: 'zero', range: createCanonicalNumericRange(10)})).toThrow(/No group-count/);
+        const valid = quotientNumberProfiles.find(({value}) => value.relation === 'unit-divisor-basic'
+            && value.numericProfile === 'zero')!.value;
+        for (const numberProfile of [undefined, {...valid, upper: 10}, {...valid, pairs: []},
+            {...valid, pairs: [[0, 9]]} as typeof valid])
+            expect(() => generator.generate({numberProfile})).toThrow();
         expect(() => quotientRangePairs('notation', 'zero', createCanonicalNumericRange(5))).toThrow();
         expect(draw).not.toHaveBeenCalled();
     });

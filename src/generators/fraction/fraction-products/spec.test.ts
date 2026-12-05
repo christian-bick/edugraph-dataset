@@ -43,17 +43,17 @@ describe('fraction-products schema integration', () => {
         (_target, requested, selected, productProfile) => {
             setSeed(17);
             const resolved = extractConfig(FractionProductsGeneratorSchema, [...requested]);
-            const selectedProfile = resolved.config.productProfile!;
+            const selectedProfile = resolved.config.numberProfile!.shape;
             expect(selectedProfile === 'mixed-equation' ? selectedProfile : selectedProfile.replace(/-(im)?proper$/, ''))
                 .toBe(productProfile);
             const expectedLabels = [...selected, selectedProfile.endsWith('-proper')
                 ? Scope.ProperFractions : Scope.ImproperFractions,
-                Scope[`NumbersSmaller${resolved.config.range!.max}` as keyof typeof Scope]];
-            expect(new Set(resolved.resolvedLabels)).toEqual(new Set<string>(expectedLabels));
+                Scope[`NumbersSmaller${resolved.config.numberProfile!.upper}` as keyof typeof Scope]];
+            expect(resolved.resolvedLabels).toEqual(expect.arrayContaining(expectedLabels));
 
             setSeed(17);
             const generated = generateWithLabels(new FractionProductsGenerator(), [...requested])!;
-            expect(new Set(generated.labels)).toEqual(new Set<string>(expectedLabels));
+            expect(new Set(generated.labels)).toEqual(new Set(resolved.resolvedLabels));
             expect(generated.data.equationWitness !== undefined)
                 .toBe(productProfile !== 'fraction-partition');
             expect(generated.data.operandForm === 'mixed-numbers')
@@ -62,7 +62,7 @@ describe('fraction-products schema integration', () => {
 
     it('does not complete a fraction-form target with mixed original operands', () => {
         const resolved = extractConfig(FractionProductsGeneratorSchema, fractionEquationLabels);
-        expect(resolved.config.productProfile).toMatch(/^fraction-equation-(im)?proper$/);
+        expect(resolved.config.numberProfile!.shape).toMatch(/^fraction-equation-(im)?proper$/);
         expect(resolved.resolvedLabels).not.toContain(Scope.MixedNumbers);
         expect(spec.compatibility?.map(rule => rule.id))
             .toContain('fraction-product-original-operand-form');

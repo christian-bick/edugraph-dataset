@@ -1,6 +1,5 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
-import type {CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import {
     FractionParts,
@@ -12,7 +11,8 @@ import {
     FractionEquivalenceGeneratorConfig,
     FractionEquivalenceGeneratorSchema
 } from './spec.ts';
-import {equivalentPairs} from './domain.ts';
+import type {EquivalentPair} from './domain.ts';
+import {equivalentNumberProfiles} from './profiles.ts';
 
 const SCALE_FACTORS = [2, 3, 4] as const;
 const UNIT_MULTIPLIERS = {
@@ -28,8 +28,7 @@ const toFractionValue = (numerator: number, denominator: FractionParts): Fractio
     denominator
 });
 
-const generateProperEquivalence = (range: CanonicalNumericRange): ProperFractionUnitScalingProblem => {
-    const pair = randomItem(equivalentPairs(range));
+const generateProperEquivalence = (pair: EquivalentPair): ProperFractionUnitScalingProblem => {
     const secondNumerator = pair.firstNumerator * pair.scaleFactor;
     const secondDenominator = pair.firstDenominator * pair.scaleFactor as FractionParts;
     const first = toFractionValue(pair.firstNumerator, pair.firstDenominator);
@@ -54,13 +53,16 @@ export class FractionEquivalenceGenerator implements ProblemGenerator<
     schema = FractionEquivalenceGeneratorSchema;
 
     generate(config: FractionEquivalenceGeneratorConfig): ProblemStub<ProperFractionUnitScalingProblem> {
-        validateConfigFields('fraction-equivalence', config, ['usesMultiplication', 'usesProportionalScaling', 'range']);
-        if (typeof config.usesMultiplication !== 'boolean') {
-            throw new GeneratorValidationError('fraction-equivalence', 'Expected a multiplication constraint.');
-        }
+        validateConfigFields('fraction-equivalence', config, ['usesProportionalScaling', 'numberProfile']);
         if (typeof config.usesProportionalScaling !== 'boolean') {
             throw new GeneratorValidationError('fraction-equivalence', 'Expected a proportional scaling constraint.');
         }
-        return {data: generateProperEquivalence(config.range!)};
+        const {numberProfile} = config;
+        const profile = equivalentNumberProfiles.find(({value}) => value.mode === numberProfile?.mode
+            && Array.isArray(numberProfile.candidateIndices)
+            && value.candidateIndices.length === numberProfile.candidateIndices.length
+            && value.candidateIndices.every((index, i) => index === numberProfile.candidateIndices[i]));
+        if (!profile) throw new GeneratorValidationError('fraction-equivalence', 'Choose an admitted equivalence profile.');
+        return {data: generateProperEquivalence(randomItem(profile.frames))};
     }
 }

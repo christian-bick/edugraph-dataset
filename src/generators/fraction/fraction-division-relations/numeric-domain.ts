@@ -1,9 +1,9 @@
 import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import type {FractionQuotientValue} from '../../../types/problems.ts';
+import {greatestCommonDivisor, rational} from '../../ratio/helpers.ts';
 import {divisionOperandDistribution, type DivisionGroupCountProfile, type DivisionOperandProfile, type WeightedDivisionOperands} from './operand-profiles.ts';
 
-const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;
 const cache = new Map<string, readonly WeightedDivisionOperands[]>();
 export const hasSharedDivisionRange = (profile: DivisionOperandProfile, group: DivisionGroupCountProfile): boolean =>
     divisionOperandDistribution(profile, group).length > 0;
@@ -11,15 +11,21 @@ export const hasSharedDivisionRange = (profile: DivisionOperandProfile, group: D
 /** The prescribed model assesses complete groups and the tick counts of a last
  * fractional group. Stored frame sizes and pure notation coefficients are not
  * standalone quantities. Numbered whole positions remain actual axis values. */
-export function commonDivisionMaximum(dividend: Readonly<FractionQuotientValue>, divisor: Readonly<FractionQuotientValue>): number {
-    const ticksPerWhole = dividend.denominator * divisor.denominator / gcd(dividend.denominator, divisor.denominator);
+export function divisionGroupMeasures(dividend: Readonly<FractionQuotientValue>, divisor: Readonly<FractionQuotientValue>) {
+    const ticksPerWhole = dividend.denominator * divisor.denominator / greatestCommonDivisor(dividend.denominator, divisor.denominator);
     const dividendTicks = dividend.numerator * ticksPerWhole / dividend.denominator;
     const divisorTicks = divisor.numerator * ticksPerWhole / divisor.denominator;
-    const completeGroups = Math.floor(dividendTicks / divisorTicks), remainder = dividendTicks % divisorTicks;
-    const coverage = Math.max(ticksPerWhole, divisorTicks, Math.ceil(dividendTicks / divisorTicks) * divisorTicks);
+    const completeGroups = Math.floor(dividendTicks / divisorTicks), remainderTicks = dividendTicks % divisorTicks;
+    const coverageTicks = Math.max(ticksPerWhole, divisorTicks, Math.ceil(dividendTicks / divisorTicks) * divisorTicks);
+    return {ticksPerWhole, dividendTicks, divisorTicks, completeGroups, remainderTicks,
+        fractionalGroup: rational(remainderTicks, divisorTicks), coverageTicks};
+}
+
+export function commonDivisionMaximum(dividend: Readonly<FractionQuotientValue>, divisor: Readonly<FractionQuotientValue>): number {
+    const {ticksPerWhole, dividendTicks, divisorTicks, completeGroups, coverageTicks, remainderTicks} = divisionGroupMeasures(dividend, divisor);
     return Math.max(dividend.numerator / dividend.denominator, divisor.numerator / divisor.denominator,
-        dividendTicks / divisorTicks, completeGroups, Math.floor(coverage / ticksPerWhole),
-        ...(remainder > 0 ? [remainder, divisorTicks] : []));
+        dividendTicks / divisorTicks, completeGroups, Math.floor(coverageTicks / ticksPerWhole),
+        ...(remainderTicks > 0 ? [remainderTicks, divisorTicks] : []));
 }
 
 export function divisionRangeRows(profile: DivisionOperandProfile, group: DivisionGroupCountProfile,
@@ -41,9 +47,7 @@ export function divisionRangeRows(profile: DivisionOperandProfile, group: Divisi
     return rows;
 }
 
-export function sampleDivisionRangeOperands(profile: DivisionOperandProfile, group: DivisionGroupCountProfile,
-    range: CanonicalNumericRange, draw: () => number): {dividend: FractionQuotientValue; divisor: FractionQuotientValue} {
-    const rows = divisionRangeRows(profile, group, range);
+export function sampleDivisionRows(rows: readonly WeightedDivisionOperands[], draw: () => number): {dividend: FractionQuotientValue; divisor: FractionQuotientValue} {
     if (!rows.length) throw new GeneratorValidationError('fraction-division-relations', 'No source operands support this shared model range.');
     let remaining = draw() * rows.reduce((sum, row) => sum + row.weight, 0);
     const selected = rows.find(row => (remaining -= row.weight) < 0) ?? rows[rows.length - 1]!;

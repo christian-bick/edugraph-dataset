@@ -14,9 +14,10 @@ export const spec: ViewSpec = {
     ],
     compatibility: [{
         id: 'equal-share-formalization-multiplication',
-        dependencies: [Scope.EqualShares, Area.Multiplication].map(label => ({scope: 'generator' as const, label})),
+        dependencies: [Scope.EqualShares, Area.Multiplication, Scope.NonUnitFractions, Scope.ImproperFractions].map(label => ({scope: 'generator' as const, label})),
         predicate: labels => !labels.has('generator', Scope.EqualShares)
             || labels.has('generator', Area.Multiplication)
+                && !(labels.exact('generator', Scope.NonUnitFractions) && labels.exact('generator', Scope.ImproperFractions))
     }]
 };
 

@@ -1,4 +1,4 @@
-import {quotientFixtureRange} from './range-fixtures.ts';
+import {quotientNumberProfiles} from './number-profiles.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {quotientRangePairs} from './numeric-domain.ts';
 import {Area, Scope} from 'edugraph-ts';
@@ -54,21 +54,22 @@ describe('fraction quotient finite numeric profiles', () => {
 
     it.each(requestCases)('preserves the original %s route in direct and planned resolution', (request, relation, numeric) => {
         const resolved = planned(request);
-        expect(new Set(resolved.map(item => item.config.relationProfile))).toEqual(new Set([relation]));
-        expect(new Set(resolved.map(item => item.config.numericProfile))).toEqual(new Set(numeric));
+        expect(new Set(resolved.map(item => item.config.numberProfile!.relation))).toEqual(new Set([relation]));
+        expect(new Set(resolved.map(item => item.config.numberProfile!.numericProfile))).toEqual(new Set(numeric));
         for (let seed = 0; seed < 32; seed++) {
             setSeed(seed);
             const direct = extractConfig(schema, [...request]);
-            expect(direct.config.relationProfile).toBe(relation);
-            expect(numeric).toContain(direct.config.numericProfile);
+            expect(direct.config.numberProfile!.relation).toBe(relation);
+            expect(numeric).toContain(direct.config.numberProfile!.numericProfile);
         }
     });
 
     it('retains all ten non-unit-dividend completions and twenty-three range bindings', () => {
         const resolved = planned([]);
-        expect(resolved).toHaveLength(23);
-        expect(new Set(resolved.map(item => `${item.config.relationProfile}:${item.config.numericProfile}`)).size).toBe(10);
-        expect(new Set(resolved.map(item => item.config.relationProfile)).size).toBe(5);
+        expect(new Set(resolved.map(({config: {numberProfile: profile}}) =>
+            `${profile!.relation}:${profile!.numericProfile}:${profile!.upper}`)).size).toBe(23);
+        expect(new Set(resolved.map(item => `${item.config.numberProfile!.relation}:${item.config.numberProfile!.numericProfile}`)).size).toBe(10);
+        expect(new Set(resolved.map(item => item.config.numberProfile!.relation)).size).toBe(5);
     });
 
     it('partitions every original notation pair exactly once with its original conditional probability', () => {
@@ -109,7 +110,12 @@ describe('fraction quotient finite numeric profiles', () => {
                     const pairs = quotientRangePairs(sharing ? 'whole-sharing' : 'unit-divisor', numericProfile, range);
                     const index = pairs.findIndex(pair => pair[0] === count && pair[1] === second);
                     expect(index).toBeGreaterThanOrEqual(0);
-                    const current = draw({relationProfile, numericProfile, range}, [(index + 0.5) / pairs.length, materialDraw]);
+                    const selection = quotientNumberProfiles.find(({value}) => value.relation === relationProfile
+                        && value.upper === range.max && value.numericProfile === numericProfile
+                        && value.pairs.some(([a, b]) => a === count && b === second))!;
+                    const profileIndex = selection.value.pairs.findIndex(([a, b]) => a === count && b === second);
+                    expect(selection.mass / selection.value.pairs.length).toBeCloseTo(1 / pairs.length, 14);
+                    const current = draw({numberProfile: selection.value}, [(profileIndex + 0.5) / selection.value.pairs.length, materialDraw]);
                     expect(current.dividend).toEqual({numerator: count, denominator: 1});
                     expect(current.divisor).toEqual(sharing
                         ? {numerator: second, denominator: 1} : {numerator: 1, denominator: second});
@@ -131,7 +137,7 @@ describe('fraction quotient finite numeric profiles', () => {
             for (let seed = 0; seed < 64; seed++) {
                 setSeed(seed);
                 const {data} = generator.generate(resolved.config);
-                const numeric = resolved.config.numericProfile;
+                const numeric = resolved.config.numberProfile!.numericProfile;
                 const involved = [data.dividend, data.divisor, data.quotient,
                     ...Object.values(data.inverse), ...Object.values(data.equationWitness ?? {}),
                     ...Object.values(data.multiplicationWitness ?? {})];
@@ -147,8 +153,8 @@ describe('fraction quotient finite numeric profiles', () => {
 
     it('rejects profile combinations that change original operand roles or make unsupported zero claims', () => {
         const generator = new FractionQuotientModelGenerator();
-        expect(() => generator.generate({range: quotientFixtureRange('fraction-as-quotient', 'zero'), relationProfile: 'fraction-as-quotient', numericProfile: 'zero'})).toThrow(/incompatible/);
-        expect(() => generator.generate({range: quotientFixtureRange('unit-dividend-basic', 'zero'), relationProfile: 'unit-dividend-basic', numericProfile: 'zero'} as never)).toThrow(/Unsupported relation profile/);
-        expect(() => generator.generate({range: quotientFixtureRange('unit-divisor-basic', 'proper'), relationProfile: 'unit-divisor-basic', numericProfile: 'proper'})).toThrow(/incompatible/);
+        const profile = quotientNumberProfiles[0]!.value;
+        expect(() => generator.generate({numberProfile: {...profile, numericProfile: 'zero'}})).toThrow(/admitted/);
+        expect(() => generator.generate({numberProfile: {...profile, relation: 'unit-dividend-basic'} as never})).toThrow(/admitted/);
     });
 });

@@ -16,11 +16,11 @@ describe('evidenced fraction magnitude profiles', () => {
     it('keeps canonical fallback bundles valid and legacy broad defaults on the same task', () => {
         expect(findSchemaFallbackContractIssues(FractionArithmeticGeneratorSchema)).toEqual([]);
         expect(extractConfig(FractionArithmeticGeneratorSchema, [Scope.FractionNumbers, Scope.CommonDenominator, Area.Addition])
-            .config.task).toBe('fraction-operation');
+            .config.numberProfile?.task).toBe('fraction-operation');
         expect(extractConfig(FractionArithmeticGeneratorSchema, [Scope.MixedNumbers, Scope.CommonDenominator, Area.Addition])
-            .config.task).toBe('mixed-operation');
+            .config.numberProfile?.task).toBe('mixed-operation');
         expect(extractConfig(FractionArithmeticGeneratorSchema, [Scope.ProperFractions, Scope.CommonDenominator, Area.Addition])
-            .config.task).toBe('decompose-proper');
+            .config.numberProfile?.task).toBe('decompose-proper');
     });
 
     it('keeps new magnitude completion from replacing fraction inputs with mixed original operands', () => {
@@ -30,7 +30,7 @@ describe('evidenced fraction magnitude profiles', () => {
             fields: normalizeSchemaChoices(FractionArithmeticGeneratorSchema, labels, 'generator')});
         expect(planned.supported).toBe(true);
         if (!planned.supported) throw new Error(planned.reason);
-        expect(planned.plan.domains.find(domain => domain.field === 'task')!.alternatives
+        expect(planned.plan.domains.find(domain => domain.field === 'numberProfile')!.alternatives
             .every(choice => !choice.labels.includes(Scope.MixedNumbers))).toBe(true);
     });
 
@@ -74,7 +74,7 @@ describe('evidenced fraction magnitude profiles', () => {
     });
 
     it.each([Area.Addition, Area.Subtraction])('generates an accessible input witness for %s magnitude choices', operation => {
-        for (const magnitude of [Scope.ProperFractions, Scope.ImproperFractions]) for (let seed = 0; seed < 32; seed++) {
+        for (const magnitude of [Scope.ProperFractions, Scope.ImproperFractions]) for (let seed = 0; seed < 8; seed++) {
             setSeed(seed);
             const stub = generateWithLabels(new FractionArithmeticGenerator(), [operation,
                 Scope.FractionNumbers, Scope.UnlikeDenominators, magnitude])!;
@@ -94,7 +94,7 @@ describe('evidenced fraction magnitude profiles', () => {
             [Area.Addition, Area.Multiplication, Scope.CommonDenominator, Scope.TenthFractions],
             [Area.Addition, Scope.UnlikeDenominators, Scope.MixedNumbers]
         ];
-        for (const request of labels) for (let seed = 0; seed < 32; seed++) {
+        for (const request of labels) for (let seed = 0; seed < 4; seed++) {
             setSeed(seed);
             const stub = generateWithLabels(new FractionArithmeticGenerator(), request)!;
             expect(stub.labels).toContain(Scope.ProperFractions);

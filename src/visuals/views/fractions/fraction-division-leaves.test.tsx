@@ -1,4 +1,4 @@
-import {divisionFixtureRange} from '../../../generators/fraction/fraction-division-relations/range-fixtures.ts';
+import {divisionFixtureConfig} from '../../../generators/fraction/fraction-division-relations/range-fixtures.ts';
 import {quotientFixtureRange} from '../../../generators/fraction/fraction-quotient-model/range-fixtures.ts';
 import {createElement, type ComponentType} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
@@ -83,8 +83,7 @@ beforeAll(() => {
         const {operandProfile, groupCountProfile, withEquation, withMultiplication} = choice;
         for (let seed = 0; seed < 12; seed++) {
             setSeed('general-leaf-' + operandProfile + '-' + withEquation + '-' + withMultiplication + '-' + seed);
-            const {data} = generator.generate({range: divisionFixtureRange(operandProfile, groupCountProfile), operandProfile,
-                groupCountProfile, withEquation, withMultiplication});
+            const {data} = generator.generate(divisionFixtureConfig(operandProfile, groupCountProfile, withEquation, withMultiplication));
             frames.push({data, randomState: getRandomState()});
         }
         fixtures.set(generalLeafKey(choice), frames);
@@ -159,9 +158,7 @@ describe('general fraction division leaf contracts', () => {
 
     it('rejects malformed general arithmetic, models, contexts, and optional witnesses in every leaf', () => {
         setSeed('general-fraction-invalid-leaf');
-        const {data} = new FractionDivisionRelationsGenerator().generate({range: divisionFixtureRange('fraction-by-fraction-proper', 'zero'),
-            operandProfile: 'fraction-by-fraction-proper', groupCountProfile: 'zero', withEquation: true, withMultiplication: true
-        });
+        const {data} = new FractionDivisionRelationsGenerator().generate(divisionFixtureConfig('fraction-by-fraction-proper', 'zero', true, true));
         for (const invalid of [
             undefined,
             {...data, divisor: {numerator: 0, denominator: 3}},

@@ -1,7 +1,6 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {extractConfig, findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {getRandomState, setSeed} from '../../../lib/random.ts';
 import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {FractionScalingGenerator} from './generator.ts';
@@ -35,10 +34,10 @@ describe('fraction-scaling schema integration', () => {
         (_target, requested, comparisonProfile, selected) => {
             const labels = [...invariant, ...requested, Ability.Interpretation];
             const resolved = extractConfig(FractionScalingGeneratorSchema, labels);
-            const upper = resolved.config.range!.max;
+            const upper = resolved.config.numberProfile!.upper;
             const expectedLabels = [...selected, Scope[`NumbersSmaller${upper}` as keyof typeof Scope]];
-            expect(resolved.config).toEqual({comparisonProfile, range: createCanonicalNumericRange(upper)});
-            expect(new Set(resolved.resolvedLabels)).toEqual(new Set<string>(expectedLabels));
+            expect(resolved.config.numberProfile).toMatchObject({shape: comparisonProfile, upper});
+            expect(resolved.resolvedLabels).toEqual(expect.arrayContaining(expectedLabels));
 
             setSeed(17);
             const generated = generateWithLabels(new FractionScalingGenerator(), labels)!;
@@ -61,10 +60,9 @@ describe('fraction-scaling schema integration', () => {
                 ...(comparisonProfile === 'greater' ? [[Scope.NumbersSmaller20, 20] as const] : [])] as const) {
                 const requested = [...selected, label];
                 setSeed(29); const direct = extractConfig(FractionScalingGeneratorSchema, requested), state = getRandomState();
-                expect(direct.config).toEqual({comparisonProfile, range: createCanonicalNumericRange(upper)});
-                setSeed(29);
+                expect(direct.config.numberProfile).toMatchObject({shape: comparisonProfile, upper});
                 const planned = resolveSchemaChoices(FractionScalingGeneratorSchema, requested,
-                    {comparisonProfile: [...selected], range: [label]});
+                    {numberProfile: direct.resolvedLabels});
                 expect(planned.config).toEqual(direct.config);
                 expect(new Set(planned.resolvedLabels)).toEqual(new Set(direct.resolvedLabels));
                 expect(getRandomState()).toBe(state);

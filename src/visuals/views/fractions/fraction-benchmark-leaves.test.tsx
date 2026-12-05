@@ -36,7 +36,7 @@ describe('fraction benchmark leaf participation', () => {
             for (const approximationModel of ['bounds-only', 'nearest-quarter'] as const) {
                 for (let seed = 0; seed < 15; seed++) {
                     setSeed(`benchmark-leaf-${operation}-${approximationModel}-${seed}`);
-                    const data = generator.generate({operation, approximationModel}).data;
+                    const data = generator.generate({numberProfile: {operation, approximationModel, groupIndex: 0}}).data;
                     for (const render of [renderEstimate, renderReasonableness]) {
                         expect(() => render(data, false)).not.toThrow();
                         expect(() => render(data, true)).not.toThrow();
@@ -48,7 +48,7 @@ describe('fraction benchmark leaf participation', () => {
 
     it('rejects a contradictory result bound in both leaves', () => {
         setSeed('benchmark-invalid-leaf');
-        const data = generator.generate({operation: 'addition', approximationModel: 'nearest-quarter'}).data;
+        const data = generator.generate({numberProfile: {operation: 'addition', approximationModel: 'nearest-quarter', groupIndex: 0}}).data;
         const invalid = {...data, resultBounds: {...data.resultBounds, lower: {numerator: 2, denominator: 1}}};
         for (const render of [renderEstimate, renderReasonableness]) {
             expect(() => render(invalid, false)).toThrow(/Validation Error/);

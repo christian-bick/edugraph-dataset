@@ -27,7 +27,6 @@ describe('FractionComparisonGenerator spec integration', () => {
         expect({generatorId: spec.generatorId, generalLabels: spec.generalLabels}).toEqual({
             generatorId: 'fraction-comparison',
             generalLabels: [
-                Scope.ProperFractions,
                 Scope.SingleFrameOfReference,
                 Scope.NumbersWithoutNegatives,
                 Scope.NumbersWithoutZero
@@ -37,9 +36,9 @@ describe('FractionComparisonGenerator spec integration', () => {
     });
 
     it('declares both part-count bands before generation and preserves standalone fallback contracts', () => {
-        const range = normalizeSchemaChoices(FractionComparisonGeneratorSchema, [], 'generator').find(field => field.field === 'range');
-        expect(new Set(range?.alternatives.map(alternative => JSON.stringify(alternative.labels))))
-            .toEqual(new Set([[Scope.NumbersSmaller5], [Scope.NumbersSmaller10]].map(labels => JSON.stringify(labels))));
+        const range = normalizeSchemaChoices(FractionComparisonGeneratorSchema, [], 'generator').find(field => field.field === 'numberProfile');
+        expect(new Set(range?.alternatives.flatMap(({labels}) => labels.filter(label =>
+            label === Scope.NumbersSmaller5 || label === Scope.NumbersSmaller10)))).toEqual(new Set([Scope.NumbersSmaller5, Scope.NumbersSmaller10]));
         expect(spec.generalLabels).not.toContain(Scope.NumbersSmaller5);
         expect(spec.generalLabels).not.toContain(Scope.NumbersSmaller10);
         expect(findSchemaFallbackContractIssues(FractionComparisonGeneratorSchema)).toEqual([]);
@@ -55,7 +54,7 @@ describe('FractionComparisonGenerator spec integration', () => {
     ] as const)('resolves both explicit part-count bands for %s / %s / %s', (strategy, family, relation) => {
         for (const [label, upper] of [[Scope.NumbersSmaller5, 5], [Scope.NumbersSmaller10, 10]] as const) {
             const resolved = extractConfig(FractionComparisonGeneratorSchema, [strategy, family, relation, label]);
-            expect(resolved.config.range).toEqual(createCanonicalNumericRange(upper));
+            expect(resolved.config.numberProfile!.range).toEqual(createCanonicalNumericRange(upper));
             expect(resolved.resolvedLabels).toContain(label);
             expect(generator.generate(resolved.config).data.relation).toBe(relation === Scope.Greater ? 'greater' : 'less');
         }
@@ -63,8 +62,8 @@ describe('FractionComparisonGenerator spec integration', () => {
 
     it('resolves equality only to upper10 and rejects contradictory range ownership', () => {
         const equality = [Area.NumericEquality, Area.FractionReferenceComparison, Scope.Equal];
-        expect(extractConfig(FractionComparisonGeneratorSchema, equality).config.range).toEqual(createCanonicalNumericRange(10));
-        expect(extractConfig(FractionComparisonGeneratorSchema, [...equality, Scope.NumbersSmaller10]).config.range)
+        expect(extractConfig(FractionComparisonGeneratorSchema, equality).config.numberProfile!.range).toEqual(createCanonicalNumericRange(10));
+        expect(extractConfig(FractionComparisonGeneratorSchema, [...equality, Scope.NumbersSmaller10]).config.numberProfile!.range)
             .toEqual(createCanonicalNumericRange(10));
         expect(() => extractConfig(FractionComparisonGeneratorSchema, [...equality, Scope.NumbersSmaller5])).toThrow();
         expect(() => extractConfig(FractionComparisonGeneratorSchema, [Scope.NumbersSmaller5, Scope.NumbersSmaller10])).toThrow();

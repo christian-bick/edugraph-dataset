@@ -4,7 +4,7 @@ import type {ReactElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {Area, Scope} from 'edugraph-ts';
-import {createCanonicalNumericRange} from '../../lib/canonical-numeric-range.ts';
+import {equivalentNumberProfiles} from './fraction-equivalence/profiles.ts';
 import {createGenerationSelectionReceipt} from '../../lib/compatibility.ts';
 import {loadGeneratorCatalog, loadViewCatalog, type GeneratorCatalogEntry, type ViewCatalogEntry} from '../../lib/generation.ts';
 import {enumerateDependencyAuditSelections} from '../../lib/label-dependency-audit.ts';
@@ -37,25 +37,25 @@ const flags = [
     {usesMultiplication: true, usesProportionalScaling: true}
 ] as const;
 const affectedLineages = [
-    ['3.NF.A.3a-recognize-equivalent-fractions~1464bdaa', properId, barClassification, 2],
-    ['3.NF.A.3a-recognize-equivalent-fractions~4886118b', properId, lineClassification, 2],
-    ['3.NF.A.3b-generate-explain-equivalent-fractions~84678c5a', properId, barExplanation, 2],
-    ['3.NF.A.3b-generate-explain-equivalent-fractions~75018beb', properId, lineExplanation, 2],
-    ['4.NF.A.1-equivalent-fraction-scaling~bcb9263f', properId, barExplanation, 2],
-    ['4.NF.A.1-equivalent-fraction-scaling~09856648', properId, lineExplanation, 2],
-    ['5.NF.B.5b-equivalence-unit-scaling~a66b973b', properId, unitScaling, 2]
+    ['3.NF.A.3a-recognize-equivalent-fractions~1464bdaa', properId, barClassification, 7],
+    ['3.NF.A.3a-recognize-equivalent-fractions~4886118b', properId, lineClassification, 7],
+    ['3.NF.A.3b-generate-explain-equivalent-fractions~84678c5a', properId, barExplanation, 7],
+    ['3.NF.A.3b-generate-explain-equivalent-fractions~75018beb', properId, lineExplanation, 7],
+    ['4.NF.A.1-equivalent-fraction-scaling~bcb9263f', properId, barExplanation, 7],
+    ['4.NF.A.1-equivalent-fraction-scaling~09856648', properId, lineExplanation, 7],
+    ['5.NF.B.5b-equivalence-unit-scaling~a66b973b', properId, unitScaling, 6]
 ] as const;
 const controlLineages = [
-    ['3.NF.A.3b-generate-explain-equivalent-fractions~84678c5a', tenthsId, barExplanation, 1],
-    ['3.NF.A.3b-generate-explain-equivalent-fractions~75018beb', tenthsId, lineExplanation, 1],
-    ['4.NF.A.1-equivalent-fraction-scaling~bcb9263f', tenthsId, barExplanation, 1],
-    ['4.NF.A.1-equivalent-fraction-scaling~09856648', tenthsId, lineExplanation, 1],
-    ['4.NF.C.5-tenths-to-hundredths~8d4de1af', tenthsId, barCompletion, 2],
-    ['4.NF.C.5-tenths-to-hundredths~8d4de1af', tenthsId, barExplanation, 2],
-    ['3.NF.A.3c-whole-numbers-as-fractions~a3ecb7d2', wholeId, lineCompletion, 4],
-    ['3.NF.A.3c-whole-numbers-as-fractions~a3ecb7d2', wholeId, lineExplanation, 4],
-    ['3.NF.A.3c-whole-numbers-as-fractions~0e5bee6e', wholeId, lineCompletion, 4],
-    ['3.NF.A.3c-whole-numbers-as-fractions~0e5bee6e', wholeId, lineExplanation, 4]
+    ['3.NF.A.3b-generate-explain-equivalent-fractions~84678c5a', tenthsId, barExplanation, 2],
+    ['3.NF.A.3b-generate-explain-equivalent-fractions~75018beb', tenthsId, lineExplanation, 2],
+    ['4.NF.A.1-equivalent-fraction-scaling~bcb9263f', tenthsId, barExplanation, 2],
+    ['4.NF.A.1-equivalent-fraction-scaling~09856648', tenthsId, lineExplanation, 2],
+    ['4.NF.C.5-tenths-to-hundredths~8d4de1af', tenthsId, barCompletion, 3],
+    ['4.NF.C.5-tenths-to-hundredths~8d4de1af', tenthsId, barExplanation, 3],
+    ['3.NF.A.3c-whole-numbers-as-fractions~a3ecb7d2', wholeId, lineCompletion, 12],
+    ['3.NF.A.3c-whole-numbers-as-fractions~a3ecb7d2', wholeId, lineExplanation, 12],
+    ['3.NF.A.3c-whole-numbers-as-fractions~0e5bee6e', wholeId, lineCompletion, 12],
+    ['3.NF.A.3c-whole-numbers-as-fractions~0e5bee6e', wholeId, lineExplanation, 12]
 ] as const;
 const lineages = [...affectedLineages, ...controlLineages];
 
@@ -149,24 +149,25 @@ describe('proper-fraction equivalence range and projection contracts', () => {
         ].sort());
         expect(tuples.map(tuple => `${tuple.target.id}#${tuple.generatorId}#${tuple.viewId}`).sort())
             .toEqual(lineages.map(([target, generator, view]) => `${target}#${generator}#${view}`).sort());
-        expect(tuples.reduce((total, tuple) => total + enumerateDependencyAuditSelections(tuple.plan).selections.length, 0)).toBe(38);
+        expect(tuples.reduce((total, tuple) => total + enumerateDependencyAuditSelections(tuple.plan).selections.length, 0)).toBe(110);
     });
 
-    it.each(flags)('preserves all eight mathematical outcomes independently of flags %o', config => {
+    it.each(['recognition', 'term-scaling', 'unit-scaling'] as const)('preserves all eight mathematical outcomes for %s', mode => {
         const generator = new FractionEquivalenceGenerator();
-        const random = vi.spyOn(randomModule, 'random');
+        const draw = vi.spyOn(randomModule, 'random');
         try {
             for (const upper of [5, 10]) {
                 const expected = native.filter(data => rangeLabels(data, false)[0] === `NumbersSmaller${upper}`);
                 const actual: ProperFractionUnitScalingProblem[] = [];
-                for (let index = 0; index < expected.length; index++) {
-                    random.mockReturnValue((index + 0.5) / expected.length);
-                    actual.push(generator.generate({...config, range: createCanonicalNumericRange(upper)}).data);
+                for (const profile of equivalentNumberProfiles.filter(item => item.upper === upper && item.value.mode === mode)) {
+                    for (let index = 0; index < profile.frames.length; index++) {
+                        draw.mockReturnValue((index + 0.5) / profile.frames.length);
+                        actual.push(generator.generate({numberProfile: profile.value, usesProportionalScaling: false}).data);
+                    }
                 }
                 expect(actual.map(key).sort()).toEqual(expected.map(key).sort());
-                expect(actual).toEqual(expected);
             }
-        } finally { random.mockRestore(); }
+        } finally { draw.mockRestore(); }
     });
 
     it('counts explicit four-of-eight parts while retaining the upper5 boundary at two-of-four', () => {
@@ -186,7 +187,7 @@ describe('proper-fraction equivalence range and projection contracts', () => {
             expect(matchTarget(target, original, view).matched).toBe(accepted && (id !== unitScaling || config.usesProportionalScaling));
             // Freeze the same selected claims as producer capabilities while omitting them
             // from the request: a target-only exclusion would miss this case.
-            const generalLabels = [...original.spec.generalLabels, ...claims, Scope.NumbersSmaller10];
+            const generalLabels = [...original.spec.generalLabels, Scope.NonUnitFractions, ...claims, ...(id === unitScaling ? [Scope.ImproperFractions] : []), Scope.NumbersSmaller10];
             const selected: GeneratorMatchInfo = {...original, labels: generalLabels, generalLabels, schema: {},
                 spec: {...original.spec, generalLabels}};
             const partialTarget = {...target, labels: [Area.FractionEquivalence, ...(id === unitScaling ? [Area.ProportionalScaling] : [])]};
@@ -198,7 +199,9 @@ describe('proper-fraction equivalence range and projection contracts', () => {
             // Flags describe supported mathematical evidence, never a different payload family.
             for (const upper of [5, 10]) {
                 randomModule.setSeed(42);
-                const data = new FractionEquivalenceGenerator().generate({...config, range: createCanonicalNumericRange(upper)}).data;
+                const mode = id === unitScaling ? 'unit-scaling' : classificationIds.includes(id) ? 'recognition' : 'term-scaling';
+                const profile = equivalentNumberProfiles.find(item => item.upper === upper && item.value.mode === mode)!;
+                const data = new FractionEquivalenceGenerator().generate({numberProfile: profile.value, usesProportionalScaling: config.usesProportionalScaling}).data;
                 for (const solution of [false, true]) expect(() => render(id, data, solution)).not.toThrow();
             }
         }

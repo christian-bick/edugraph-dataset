@@ -6,16 +6,12 @@ import {
     FractionQuotientModelGeneratorConfig,
     FractionQuotientModelGeneratorSchema
 } from './spec.ts';
-import {numericProfiles, type QuotientNumericProfile} from './numeric-profiles.ts';
-import {quotientRangePairs} from './numeric-domain.ts';
-import type {CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import type {QuotientRangePair} from './numeric-domain.ts';
+import {quotientNumberProfiles} from './number-profiles.ts';
 
-type Profile = FractionQuotientModelGeneratorConfig['relationProfile'];
 type Common = Pick<FractionQuotientProblem,
     'kind' | 'dividend' | 'divisor' | 'quotient' | 'inverse' | 'equationWitness' | 'multiplicationWitness'>;
 
-const integer = (minimum: number, maximum: number): number =>
-    minimum + Math.floor(random() * (maximum - minimum + 1));
 
 const value = (numerator: number, denominator = 1): FractionQuotientValue =>
     ({numerator, denominator});
@@ -55,10 +51,7 @@ function common(
     };
 }
 
-function wholeByWhole(withEquation: boolean, numericProfile: QuotientNumericProfile, range: CanonicalNumericRange): FractionQuotientProblem {
-    const pairs = quotientRangePairs(withEquation ? 'whole-sharing' : 'notation', numericProfile, range);
-    if (!pairs.length) throw new GeneratorValidationError('fraction-quotient-model', 'No sharing pairs support this numeric range.');
-    const [wholeUnitCount, recipientCount] = pairs[integer(0, pairs.length - 1)]!;
+function wholeByWhole(withEquation: boolean, [wholeUnitCount, recipientCount]: QuotientRangePair): FractionQuotientProblem {
     return {
         ...common(value(wholeUnitCount), value(recipientCount),
             value(wholeUnitCount, recipientCount), 'sharing', withEquation, false),
@@ -74,10 +67,7 @@ function wholeByWhole(withEquation: boolean, numericProfile: QuotientNumericProf
 }
 
 function wholeByUnitFraction(withEquation: boolean, withMultiplication: boolean,
-    numericProfile: QuotientNumericProfile, range: CanonicalNumericRange): FractionQuotientProblem {
-    const pairs = quotientRangePairs('unit-divisor', numericProfile, range);
-    if (!pairs.length) throw new GeneratorValidationError('fraction-quotient-model', 'No group-count pairs support this numeric range.');
-    const [wholeUnitCount, partsPerWhole] = pairs[integer(0, pairs.length - 1)]!;
+    [wholeUnitCount, partsPerWhole]: QuotientRangePair): FractionQuotientProblem {
     const groupCount = wholeUnitCount * partsPerWhole;
     return {
         ...common(value(wholeUnitCount), value(1, partsPerWhole),
@@ -88,11 +78,6 @@ function wholeByUnitFraction(withEquation: boolean, withMultiplication: boolean,
     };
 }
 
-const PROFILE_VALUES = [
-    'fraction-as-quotient', 'whole-sharing-equation',
-    'unit-divisor-basic', 'unit-divisor-inverse', 'unit-divisor-equation'
-] as const satisfies readonly Profile[];
-
 export class FractionQuotientModelGenerator implements ProblemGenerator<
     FractionQuotientProblem,
     FractionQuotientModelGeneratorConfig
@@ -101,25 +86,20 @@ export class FractionQuotientModelGenerator implements ProblemGenerator<
     schema = FractionQuotientModelGeneratorSchema;
 
     generate(config: FractionQuotientModelGeneratorConfig): ProblemStub<FractionQuotientProblem> {
-        validateConfigFields('fraction-quotient-model', config, ['relationProfile', 'numericProfile', 'range']);
-        if (!config.relationProfile || !PROFILE_VALUES.includes(config.relationProfile)) {
-            throw new GeneratorValidationError('fraction-quotient-model',
-                `Unsupported relation profile "${config.relationProfile}".`);
-        }
-        const numericProfile = config.numericProfile!;
-        if (!numericProfiles.some(([, value]) => value === numericProfile)
-            || (config.relationProfile === 'fraction-as-quotient'
-                ? numericProfile !== 'proper' && numericProfile !== 'improper'
-                : numericProfile !== 'zero' && numericProfile !== 'nonzero')) {
-            throw new GeneratorValidationError('fraction-quotient-model',
-                `Numeric profile "${numericProfile}" is incompatible with "${config.relationProfile}".`);
-        }
-        switch (config.relationProfile) {
-            case 'fraction-as-quotient': return {data: wholeByWhole(false, numericProfile, config.range!)};
-            case 'whole-sharing-equation': return {data: wholeByWhole(true, numericProfile, config.range!)};
-            case 'unit-divisor-basic': return {data: wholeByUnitFraction(false, false, numericProfile, config.range!)};
-            case 'unit-divisor-inverse': return {data: wholeByUnitFraction(false, true, numericProfile, config.range!)};
-            case 'unit-divisor-equation': return {data: wholeByUnitFraction(true, false, numericProfile, config.range!)};
+        validateConfigFields('fraction-quotient-model', config, ['numberProfile']);
+        const profile = config.numberProfile!;
+        const admitted = Array.isArray(profile.pairs) && quotientNumberProfiles.find(({value}) => value.relation === profile.relation
+            && value.numericProfile === profile.numericProfile && value.upper === profile.upper
+            && value.pairs.length === profile.pairs.length
+            && value.pairs.every(([first, second], index) => first === profile.pairs[index]?.[0] && second === profile.pairs[index]?.[1]));
+        if (!admitted) throw new GeneratorValidationError('fraction-quotient-model', 'Choose an admitted quotient number profile.');
+        const pair = admitted.value.pairs[Math.floor(random() * admitted.value.pairs.length)]!;
+        switch (admitted.value.relation) {
+            case 'fraction-as-quotient': return {data: wholeByWhole(false, pair)};
+            case 'whole-sharing-equation': return {data: wholeByWhole(true, pair)};
+            case 'unit-divisor-basic': return {data: wholeByUnitFraction(false, false, pair)};
+            case 'unit-divisor-inverse': return {data: wholeByUnitFraction(false, true, pair)};
+            case 'unit-divisor-equation': return {data: wholeByUnitFraction(true, false, pair)};
         }
     }
 }

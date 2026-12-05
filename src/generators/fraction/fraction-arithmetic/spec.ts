@@ -3,8 +3,11 @@ import {hasLabel, selectExactLabelMap, selectExactLabelSetMap} from '../../../li
 import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {ConfigFromSchema, exactResolver, withLabelChoices} from '../../../types/schema.ts';
-import type {GeneratorCompatibilityRule} from '../../../types/compatibility.ts';
 import {fractionArithmeticUpperBounds} from './numeric-domain.ts';
+import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
+import {fractionArithmeticCases} from './cases.ts';
+import {fractionArithmeticNumberLabels} from './number-claims.ts';
+import {targetLabelRule} from '../../compatibility-rules.ts';
 
 const fractionArithmeticTaskLabels = [
     Area.IteratedOperation,
@@ -180,62 +183,31 @@ const resolveArithmeticRange = withLabelChoices(exactResolver((labels: string[])
     return range && fractionArithmeticUpperBounds(task, operation).includes(range.max) ? range : undefined;
 }), {kind: 'alternatives', alternatives: rangeChoices, contextLabels: rangeContext, resolvedContext: true});
 
-import {generatorLabelRule} from '../../compatibility-rules.ts';
-
-// Preserve the old exact task routing when new canonical bundles expose more-specific
-// magnitude labels. A broad FractionNumbers request must not switch to mixed inputs.
-const originalFractionForm: GeneratorCompatibilityRule = {
-    id: 'fraction-arithmetic-original-number-form',
-    dependencies: [{scope: 'target', label: Scope.FractionNumbers},
-        {scope: 'target', label: Scope.MixedNumbers}, {scope: 'generator', label: Scope.MixedNumbers}],
-    predicate: labels => !(labels.exact('target', Scope.FractionNumbers)
-        && !labels.exact('target', Scope.MixedNumbers) && labels.exact('generator', Scope.MixedNumbers))
-};
-
-export const spec: GeneratorSpec = {
-    generatorId: 'fraction-arithmetic',
-    compatibility: [originalFractionForm, generatorLabelRule('fraction-task-operation', [
-        Area.Addition, Area.Subtraction, Area.Multiplication, Area.IteratedOperation,
-        Scope.IntegerNumbers, Scope.FractionNumbers, Scope.ProperFractions, Scope.ImproperFractions,
-        Scope.MixedNumbers, Scope.UnitFractions, Scope.TenthFractions, Scope.CommonDenominator,
-        Scope.UnlikeDenominators, Area.FractionEquivalence
-    ], selected => {
-        const addition = selected(Area.Addition);
-        const multiplication = selected(Area.Multiplication);
-        const iterated = selected(Area.IteratedOperation);
-        if (selected(Scope.UnlikeDenominators)) {
-            return !selected(Scope.CommonDenominator) && !iterated && !multiplication
-                && (selected(Scope.FractionNumbers) !== selected(Scope.MixedNumbers))
-                && (addition || selected(Area.Subtraction));
-        }
-        if (selected(Area.FractionEquivalence)) return false;
-        if (multiplication && !addition) {
-            return iterated && selected(Scope.IntegerNumbers) && (
-                selected(Scope.UnitFractions) || selected(Scope.ProperFractions) || selected(Scope.ImproperFractions));
-        }
-        if (!selected(Scope.CommonDenominator) || iterated) return false;
-        if (selected(Scope.TenthFractions)) return addition && multiplication;
-        if (multiplication) return false;
-        if (selected(Scope.ImproperFractions) && selected(Scope.MixedNumbers)) return addition;
-        if ((selected(Scope.ProperFractions) || selected(Scope.ImproperFractions))
-            && !selected(Scope.FractionNumbers) && !selected(Scope.MixedNumbers)) return addition;
-        return (selected(Scope.FractionNumbers) || selected(Scope.MixedNumbers))
+const permitsArithmeticCell = (selected: (label: string) => boolean): boolean => {
+    const addition = selected(Area.Addition);
+    const multiplication = selected(Area.Multiplication);
+    const iterated = selected(Area.IteratedOperation);
+    if (selected(Scope.UnlikeDenominators)) {
+        return !selected(Scope.CommonDenominator) && !iterated && !multiplication
+            && (selected(Scope.FractionNumbers) !== selected(Scope.MixedNumbers))
             && (addition || selected(Area.Subtraction));
-    }), generatorLabelRule('fraction-task-range', [...rangeContext, ...rangeLabels], selected => {
-        const task = resolveTask(rangeContext.filter(selected));
-        const upper = rangeMappings.find(([label]) => selected(label))?.[1];
-        const operation = selected(Area.Subtraction) ? 'subtraction' : 'addition';
-        return !!task && upper !== undefined && fractionArithmeticUpperBounds(task, operation).includes(upper);
-    })],
-    generalLabels: [
-        Scope.SingleFrameOfReference,
-        Scope.NumbersWithoutNegatives,
-        Scope.NumbersWithoutZero,
-        Scope.TwoOperands
-    ]
+    }
+    if (selected(Area.FractionEquivalence)) return false;
+    if (multiplication && !addition) {
+        return iterated && selected(Scope.IntegerNumbers) && (
+            selected(Scope.UnitFractions) || selected(Scope.ProperFractions) || selected(Scope.ImproperFractions));
+    }
+    if (!selected(Scope.CommonDenominator) || iterated) return false;
+    if (selected(Scope.TenthFractions)) return addition && multiplication;
+    if (multiplication) return false;
+    if (selected(Scope.ImproperFractions) && selected(Scope.MixedNumbers)) return addition;
+    if ((selected(Scope.ProperFractions) || selected(Scope.ImproperFractions))
+        && !selected(Scope.FractionNumbers) && !selected(Scope.MixedNumbers)) return addition;
+    return (selected(Scope.FractionNumbers) || selected(Scope.MixedNumbers))
+        && (addition || selected(Area.Subtraction));
 };
 
-export const FractionArithmeticGeneratorSchema = {
+export const FractionArithmeticNativeSchema = {
     task: [[...fractionArithmeticTaskLabels, Scope.ThreeOperands], resolveTask, canonicalTaskBundles],
     usesCommonDenominator: [
         [Scope.CommonDenominator],
@@ -258,6 +230,97 @@ export const FractionArithmeticGeneratorSchema = {
     range: [rangeLabels, resolveArithmeticRange, rangeChoices]
 } as const;
 
-export type FractionArithmeticGeneratorConfig = ConfigFromSchema<
-    typeof FractionArithmeticGeneratorSchema
->;
+type NativeConfig = ConfigFromSchema<typeof FractionArithmeticNativeSchema>;
+
+const arithmeticChoices = canonicalTaskBundles.flatMap(taskLabels =>
+    ([[Area.Addition], [Area.Subtraction], [Area.Multiplication], [Area.Addition, Area.Multiplication]] as const).flatMap(operationLabels => {
+        const operation = operationLabels.includes(Area.Subtraction as never) ? 'subtraction' : 'addition';
+        const task = resolveTask([...taskLabels, ...operationLabels]);
+        const common = !taskLabels.includes(Scope.UnlikeDenominators as never)
+            && !taskLabels.includes(Area.IteratedOperation as never);
+        const authored: string[] = [...taskLabels, ...operationLabels, ...(common ? [Scope.CommonDenominator] : [])];
+        // Use the existing owner constraints to enumerate exactly the old mathematical cells.
+        if (!task || !permitsArithmeticCell(label => authored.includes(label))) return [];
+        return rangeMappings.flatMap(([label, upper]) => {
+            if (!fractionArithmeticUpperBounds(task, operation).includes(upper)) return [];
+            const range = createCanonicalNumericRange(upper);
+            const rows = fractionArithmeticCases(task, operation, range);
+            const total = rows.reduce((mass, row) => mass + row.weight, 0);
+            const groups = new Map<string, {labels: string[]; rows: typeof rows; mass: number}>();
+            for (const row of rows) {
+                const labels = [...new Set([...authored, label, ...fractionArithmeticNumberLabels(row.data)])].sort();
+                const key = JSON.stringify(labels);
+                const entry = groups.get(key) ?? {labels, rows: [], mass: 0};
+                const mass = row.weight / total;
+                entry.rows.push({data: row.data, weight: mass});
+                entry.mass += mass;
+                groups.set(key, entry);
+            }
+            return [...groups.values()].map(({labels, rows: candidates, mass}) => ({
+                labels, value: {task, range, candidates}, mass
+            }));
+        });
+    })
+);
+
+// The same claim set can be reached through more than one weighted native path.
+const groupedArithmeticChoices = new Map<string, typeof arithmeticChoices[number]>();
+for (const choice of arithmeticChoices) {
+    const key = JSON.stringify(choice.labels), previous = groupedArithmeticChoices.get(key);
+    if (!previous) groupedArithmeticChoices.set(key, choice);
+    else {
+        previous.value.candidates.push(...choice.value.candidates);
+        previous.mass += choice.mass;
+    }
+}
+export const fractionArithmeticProfiles = [...groupedArithmeticChoices.values()];
+const operandRelations = [Scope.CommonDenominator, Scope.CommonNumerator, Scope.UnlikeDenominators];
+const requireFractionContext = targetLabelRule('fraction-arithmetic-original-operands',
+    [Scope.IntegerNumbers, Scope.ThreeOperands, ...fractionArithmeticTaskLabels, ...operandRelations],
+    selected => !(selected(Scope.IntegerNumbers) || selected(Scope.ThreeOperands))
+        || fractionArithmeticTaskLabels.some(label => label !== Scope.IntegerNumbers && selected(label)));
+export const spec: GeneratorSpec = {
+    generatorId: 'fraction-arithmetic',
+    generalLabels: [Scope.SingleFrameOfReference, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands],
+    compatibility: [requireFractionContext]
+};
+const resolver = selectWeightedLabelSetMap(fractionArithmeticProfiles.map(profile => [profile.labels, profile.value, profile.mass] as const), {
+    restrictions: [
+        ...operandRelations.map(label => ({whenAll: [label],
+            alternatives: fractionArithmeticProfiles.filter(profile => profile.labels.includes(label)).map(profile => profile.labels)})),
+        {whenAll: [Area.Addition, Area.Multiplication, Scope.TenthFractions],
+            alternatives: fractionArithmeticProfiles.filter(({value}) => value.task === 'tenths-hundredths-addition').map(profile => profile.labels)},
+        ...rangeMappings.map(([label]) => ({whenAll: [label],
+            alternatives: fractionArithmeticProfiles.filter(profile => profile.labels.includes(label)).map(profile => profile.labels)})),
+        {whenAll: [Scope.FractionNumbers], whenNone: [Scope.UnlikeDenominators, Scope.MixedNumbers],
+            alternatives: fractionArithmeticProfiles.filter(({value}) => value.task === 'fraction-operation').map(profile => profile.labels)},
+        {whenAll: [Scope.FractionNumbers, Scope.UnlikeDenominators], whenNone: [Scope.MixedNumbers],
+            alternatives: fractionArithmeticProfiles.filter(({value}) => value.task.startsWith('unlike-fraction-operation')).map(profile => profile.labels)},
+        ...([Scope.ProperFractions, Scope.ImproperFractions] as const).map((kind, index) => ({
+            whenAll: [Scope.FractionNumbers, Scope.UnlikeDenominators, kind], whenNone: [Scope.MixedNumbers],
+            alternatives: fractionArithmeticProfiles.filter(({value}) =>
+                value.task.includes(index === 0 ? '-proper' : '-improper')).map(profile => profile.labels)
+        })),
+        {whenAll: [Scope.MixedNumbers, Scope.UnlikeDenominators],
+            alternatives: fractionArithmeticProfiles.filter(({value}) => value.task.startsWith('unlike-mixed-operation')).map(profile => profile.labels)},
+        {whenAll: [Area.IteratedOperation, Scope.UnitFractions],
+            alternatives: fractionArithmeticProfiles.filter(({value}) => value.task === 'unit-fraction-multiple').map(profile => profile.labels)},
+        {whenAll: [Area.IteratedOperation, Scope.ProperFractions], whenNone: [Scope.UnitFractions, Scope.ImproperFractions],
+            alternatives: fractionArithmeticProfiles.filter(({value}) => value.task === 'whole-number-fraction-product-proper').map(profile => profile.labels)},
+        {whenAll: [Area.IteratedOperation, Scope.ImproperFractions], whenNone: [Scope.UnitFractions],
+            alternatives: fractionArithmeticProfiles.filter(({value}) => value.task === 'whole-number-fraction-product-improper').map(profile => profile.labels)},
+        {whenAll: [Scope.MixedNumbers, Scope.CommonDenominator], whenNone: [Scope.ImproperFractions],
+            alternatives: fractionArithmeticProfiles.filter(({value}) => value.task === 'mixed-operation').map(profile => profile.labels)},
+        {whenAll: [Scope.ProperFractions, Scope.CommonDenominator], whenNone: [Scope.FractionNumbers, Scope.MixedNumbers, Scope.TenthFractions],
+            alternatives: fractionArithmeticProfiles.filter(({value}) => value.task === 'decompose-proper').map(profile => profile.labels)},
+        {whenAll: [Scope.ImproperFractions, Scope.MixedNumbers, Scope.CommonDenominator],
+            alternatives: fractionArithmeticProfiles.filter(({value}) => value.task === 'decompose-mixed').map(profile => profile.labels)}
+    ]
+});
+
+export const FractionArithmeticGeneratorSchema = {
+    numberProfile: [[...new Set(fractionArithmeticProfiles.flatMap(profile => profile.labels))],
+        resolver, fractionArithmeticProfiles.map(profile => profile.labels)]
+} as const;
+
+export type FractionArithmeticGeneratorConfig = NativeConfig & ConfigFromSchema<typeof FractionArithmeticGeneratorSchema>;

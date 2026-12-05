@@ -41,7 +41,7 @@ describe('common-part division range projections', () => {
                 }
                 expect(matcher(labels).supported).toBe(true);
                 const resolved = extractConfig(schema, labels);
-                expect(resolved.config.range).toEqual(range);
+                expect(resolved.config.numberProfile!.range).toEqual(range);
                 const data = new FractionDivisionRelationsGenerator().generate(resolved.config).data;
                 for (const task of ['division-execution', 'division-interpretation', 'division-inverse-explanation',
                     'division-story-creation', 'division-word-problem', 'division-model-construction'] as const) {
@@ -67,7 +67,7 @@ describe('common-part division range projections', () => {
         for (const [roles, profile] of profiles) for (const group of ['zero', 'positive'] as const) {
             if (!hasSharedDivisionRange(profile, group)) continue;
             const result = extractConfig(schema, [...roles, group === 'zero' ? Scope.NumbersWithZero : Scope.NumbersWithoutZero]);
-            expect(result.config.range!.max).toBeLessThanOrEqual(100);
+            expect(result.config.numberProfile!.range.max).toBeLessThanOrEqual(100);
             expect(result.resolvedLabels.some(label => ranges.some(([upper]) => upper === label))).toBe(true);
         }
     });
@@ -76,9 +76,9 @@ describe('common-part division range projections', () => {
         const request = [Scope.FractionDividend, Scope.IntegerDivisor, Scope.ImproperFractions, Scope.NumbersSmaller100];
         for (let index = 0; index < 16; index++) {
             const result = extractConfig(schema, request);
-            expect(result.config.groupCountProfile).toBe('zero');
+            expect(result.config.numberProfile!.groupCountProfile).toBe('zero');
             expect(result.resolvedLabels).toContain(Scope.NumbersWithZero);
-            expect(result.config.range?.max).toBe(100);
+            expect(result.config.numberProfile!.range.max).toBe(100);
         }
     });
 });

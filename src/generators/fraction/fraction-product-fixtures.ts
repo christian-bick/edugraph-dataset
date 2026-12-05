@@ -1,6 +1,6 @@
 import {GeneratorValidationError, validateConfigFields} from '../../lib/errors.ts';
 import {random} from '../../lib/random.ts';
-import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../types/ml-engine.ts';
+import type {AbstractProblem, ProblemStub} from '../../types/ml-engine.ts';
 import type {
     FractionProductFractionOperand,
     FractionProductMixedOperand,
@@ -8,12 +8,9 @@ import type {
     FractionProductRelationProblem,
     FractionProductValue
 } from '../../types/problems.ts';
-import {
-    FractionProductsGeneratorSchema
-} from './fraction-products/spec.ts';
-import type {FractionProductsGeneratorConfig} from './fraction-products/spec.ts';
+import type {FractionProductProfile as ProductProfile} from './fraction-product-domain.ts';
 
-type ProductProfile = NonNullable<FractionProductsGeneratorConfig['productProfile']>;
+type FixtureConfig = {productProfile?: ProductProfile};
 
 /** Projects original native fixtures without rebuilding or correcting their mathematical evidence. */
 export function productRelationFixture(data: FractionProductProblem): FractionProductRelationProblem {
@@ -128,14 +125,10 @@ function sample(profile: ProductProfile): FractionProductProblem {
     };
 }
 
-export class FractionProductFixtureGenerator implements ProblemGenerator<
-    FractionProductProblem,
-    FractionProductsGeneratorConfig
-> {
+export class FractionProductFixtureGenerator {
     type: AbstractProblem['type'] = 'fraction';
-    schema = FractionProductsGeneratorSchema;
 
-    generate(config: FractionProductsGeneratorConfig): ProblemStub<FractionProductProblem> {
+    generate(config: FixtureConfig): ProblemStub<FractionProductProblem> {
         validateConfigFields('fraction-products', config, ['productProfile']);
         switch (config.productProfile) {
             case 'fraction-partition-proper':

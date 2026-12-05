@@ -6,6 +6,7 @@ import type {
     FractionBenchmarkRational
 } from '../../../types/problems.ts';
 import {FractionBenchmarkArithmeticGenerator} from './generator.ts';
+import {benchmarkProfiles} from './profiles.ts';
 
 const gcd = (a: number, b: number): number => b === 0 ? a : gcd(b, a % b);
 const compare = (a: FractionBenchmarkRational, b: FractionBenchmarkRational): number =>
@@ -106,6 +107,7 @@ describe('FractionBenchmarkArithmeticGenerator', () => {
         ['addition', 'bounds-only'], ['addition', 'nearest-quarter'],
         ['subtraction', 'bounds-only'], ['subtraction', 'nearest-quarter']
     ] as const)('generates exact %s / %s benchmark math across seeds', (operation, approximationModel) => {
+        const profiles = benchmarkProfiles.filter(p => p.value.operation === operation && p.value.approximationModel === approximationModel);
         const candidates = new Set<string>();
         const denominatorValues = new Set<number>();
         const operandPairs = new Set<string>();
@@ -114,7 +116,7 @@ describe('FractionBenchmarkArithmeticGenerator', () => {
         let observedEstimateDifferentFromExact = false;
         for (let seed = 0; seed < 360; seed++) {
             setSeed(`fraction-benchmark-${operation}-${approximationModel}-${seed}`);
-            const data = generator.generate({operation, approximationModel}).data;
+            const data = generator.generate({numberProfile: profiles[seed % profiles.length]!.value}).data;
             assertProblem(data, operation, approximationModel);
             candidates.add(data.candidate.judgment);
             denominatorValues.add(data.first.value.denominator);
@@ -129,7 +131,7 @@ describe('FractionBenchmarkArithmeticGenerator', () => {
                     === item.value.denominator);
             }
             setSeed(`fraction-benchmark-${operation}-${approximationModel}-${seed}`);
-            expect(generator.generate({operation, approximationModel}).data).toEqual(data);
+            expect(generator.generate({numberProfile: profiles[seed % profiles.length]!.value}).data).toEqual(data);
         }
         expect(candidates).toEqual(new Set(['reasonable', 'unreasonable']));
         expect(denominatorValues).toContain(5);
@@ -142,13 +144,11 @@ describe('FractionBenchmarkArithmeticGenerator', () => {
     });
 
     it('rejects missing or invalid mathematical configuration', () => {
-        expect(() => generator.generate({} as never)).toThrow('Required field "operation" is missing.');
-        expect(() => generator.generate({operation: 'addition'} as never))
-            .toThrow('Required field "approximationModel" is missing.');
-        expect(() => generator.generate({operation: 'product', approximationModel: 'bounds-only'} as never))
-            .toThrow('Unsupported operation');
-        expect(() => generator.generate({operation: 'addition', approximationModel: 'other'} as never))
-            .toThrow('Unsupported approximation model');
+        expect(() => generator.generate({} as never)).toThrow('Required field "numberProfile" is missing.');
+        for (const numberProfile of [{}, {operation: 'product', approximationModel: 'bounds-only', groupIndex: 0},
+            {operation: 'addition', approximationModel: 'other', groupIndex: 0},
+            {operation: 'addition', approximationModel: 'nearest-quarter', groupIndex: -1}])
+            expect(() => generator.generate({numberProfile} as never)).toThrow('admitted benchmark');
         expect(() => generator.generate(null as never)).toThrow('Configuration object is missing or null.');
     });
 });

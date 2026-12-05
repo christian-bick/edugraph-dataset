@@ -10,7 +10,7 @@ import {resolveParityConstraint} from '../generators/counting/helpers.ts';
 import {resolveComparisonRelation} from '../generators/comparison/helpers.ts';
 import {MeasurementDataGeneratorSchema} from '../generators/statistics/measurement-data/spec.ts';
 import {MeasurementLengthGeneratorSchema} from '../generators/measurement/measurement-length/spec.ts';
-import {FractionArithmeticGeneratorSchema} from '../generators/fraction/fraction-arithmetic/spec.ts';
+import {FractionArithmeticNativeSchema} from '../generators/fraction/fraction-arithmetic/spec.ts';
 import {MultiDigitDivisionGeneratorSchema} from '../generators/arithmetic/multi-digit-division/spec.ts';
 
 /** Keep only declarative metadata; any accidental value resolution fails the test. */
@@ -104,7 +104,7 @@ describe('catalog label choice contracts', () => {
     });
 
     it('declares fraction task conjunctions beyond the fallback and retains operation context', () => {
-        const schema = {task: FractionArithmeticGeneratorSchema.task};
+        const schema = {task: FractionArithmeticNativeSchema.task};
         const labels = [Scope.TenthFractions, Area.Addition, Area.Multiplication];
         const canonicalTenths = [Scope.TenthFractions, Scope.ProperFractions];
         expect(choices(schema, labels)[0].alternatives.map(choice => choice.labels)).toEqual([[...canonicalTenths].sort()]);

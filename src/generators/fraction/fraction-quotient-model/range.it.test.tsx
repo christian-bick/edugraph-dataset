@@ -34,11 +34,15 @@ describe('fraction quotient range integration', () => {
             expect(result.supported).toBe(true);
             if (!result.supported) throw new Error(result.reason);
             bindings++;
-            const selection = enumerateDependencyAuditSelections(result.plan).selections[0]!;
+            const direct = extractConfig(schema, labels);
+            const selection = enumerateDependencyAuditSelections(result.plan).selections.find(alternative =>
+                alternative.choices.some(choice => result.plan.domains.find(domain => domain.field === choice.field)!
+                    .alternatives.find(candidate => candidate.id === choice.alternativeId)!.labels
+                    .every(label => direct.resolvedLabels.includes(label))))!;
             const choices = Object.fromEntries(selection.choices.map(choice => [choice.field, result.plan.domains
                 .find(domain => domain.owner === choice.owner && domain.field === choice.field)!.alternatives
                 .find(alternative => alternative.id === choice.alternativeId)!.labels]));
-            const direct = extractConfig(schema, labels), planned = resolveSchemaChoices(schema, labels, choices);
+            const planned = resolveSchemaChoices(schema, labels, choices);
             expect(planned.config).toEqual(direct.config);
             expect(new Set(planned.resolvedLabels)).toEqual(new Set(direct.resolvedLabels));
             const generator = new FractionQuotientModelGenerator();
@@ -61,6 +65,6 @@ describe('fraction quotient range integration', () => {
             {generatorId: spec.generatorId, generalLabels: spec.generalLabels, schema, spec},
             {viewId: 'proof', generalLabels: [], schema: {}, spec: {viewId: 'proof', generalLabels: []}});
         expect(result.supported).toBe(false);
-        expect(schema.relationProfile[0]).not.toContain(Scope.FractionDividend);
+        expect(schema.numberProfile[0]).not.toContain(Scope.FractionDividend);
     });
 });

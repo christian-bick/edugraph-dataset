@@ -1,35 +1,24 @@
 import {Area, Scope} from 'edugraph-ts';
-import {selectExactLabelMap, selectExactLabelSetMap} from '../../../lib/resolvers.ts';
+import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
-
-const approximationModels = [
-    [[], 'bounds-only'],
-    [[Area.NumericApproximation], 'nearest-quarter']
-] as const;
-
-const resolveApproximationModel = selectExactLabelSetMap(approximationModels);
+import {benchmarkProfiles as profiles} from './profiles.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'fraction-benchmark-arithmetic',
-    generalLabels: [
-        Area.FractionReferenceComparison,
-        Scope.ProperFractions,
-        Scope.SingleFrameOfReference,
-        Scope.NumbersWithoutNegatives,
-        Scope.NumbersSmaller5
-    , Scope.TwoOperands]
+    generalLabels: [Area.FractionReferenceComparison, Scope.SingleFrameOfReference, Scope.NumbersWithoutNegatives,
+        Scope.NumbersSmaller5, Scope.TwoOperands]
 };
 
 export const FractionBenchmarkArithmeticGeneratorSchema = {
-    operation: [[Area.Addition, Area.Subtraction], selectExactLabelMap([
-        [Area.Addition, 'addition'],
-        [Area.Subtraction, 'subtraction']
-    ])],
-    approximationModel: [[Area.NumericApproximation],
-        resolveApproximationModel, approximationModels.map(([labels]) => labels)]
+    numberProfile: [[...new Set(profiles.flatMap(profile => profile.labels))],
+        selectWeightedLabelSetMap(profiles.map(({labels, value, mass}) => [labels, value, mass] as const), {
+            restrictions: [
+                {whenNone: [Area.NumericApproximation], alternatives: profiles.filter(profile => profile.value.approximationModel === 'bounds-only').map(profile => profile.labels)},
+                {whenAll: [Scope.CommonDenominator], alternatives: profiles.filter(profile => profile.commonDenominator).map(profile => profile.labels)},
+                {whenAll: [Scope.RelatedFractions], alternatives: profiles.filter(profile => profile.related).map(profile => profile.labels)}
+            ]
+        }), profiles.map(profile => profile.labels)]
 } as const;
 
-export type FractionBenchmarkArithmeticGeneratorConfig = ConfigFromSchema<
-    typeof FractionBenchmarkArithmeticGeneratorSchema
->;
+export type FractionBenchmarkArithmeticGeneratorConfig = ConfigFromSchema<typeof FractionBenchmarkArithmeticGeneratorSchema>;

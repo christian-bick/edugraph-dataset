@@ -7,6 +7,7 @@ import type {FractionScaleComparisonProblem, FractionScaleRational} from '../../
 import {FractionScalingGenerator} from './generator.ts';
 import type {FractionScalingGeneratorConfig} from './spec.ts';
 import {fractionScaleDomain, fractionScaleUpperBounds} from '../fraction-scale-domain.ts';
+import {scaleNumberProfiles} from '../fraction-scale-number-profiles.ts';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -16,7 +17,9 @@ type Profile = typeof profiles[number];
 
 const sample = (comparisonProfile: Profile, seed: string, upper: number): FractionScaleComparisonProblem => {
     setSeed(seed);
-    return generator.generate({comparisonProfile, range: createCanonicalNumericRange(upper)}).data;
+    const choices = scaleNumberProfiles.analogy.filter(({value}) => value.shape === comparisonProfile && value.upper === upper);
+    const numberProfile = choices[Math.floor(random() * choices.length)]!.value;
+    return generator.generate({numberProfile}).data;
 };
 
 const equal = (left: FractionScaleRational, right: FractionScaleRational): boolean =>
@@ -73,12 +76,12 @@ describe('fraction-scaling exact comparison model', () => {
         for (const profile of profiles) {
             expect(sample(profile, `replay-${profile}`, 5)).toEqual(sample(profile, `replay-${profile}`, 5));
         }
-        expect(() => generator.generate({} as FractionScalingGeneratorConfig))
-            .toThrow(/Required field "comparisonProfile"/);
-        expect(() => generator.generate({comparisonProfile: 'unknown', range: createCanonicalNumericRange(5)} as unknown as
-            FractionScalingGeneratorConfig)).toThrow(/Unsupported comparison profile/);
-        expect(() => generator.generate({comparisonProfile: 'less'})).toThrow(/Required field "range"/);
-        expect(() => generator.generate({comparisonProfile: 'less', range: createCanonicalNumericRange(20)})).toThrow();
+        expect(() => generator.generate({} as FractionScalingGeneratorConfig)).toThrow(/number.?profile/i);
+        const valid = scaleNumberProfiles.analogy[0]!.value;
+        for (const profile of [{...valid, candidateIndices: null}, {...valid, shape: 'unknown'}, {...valid, upper: 100}, {...valid, candidateIndices: []},
+            {...valid, candidateIndices: [valid.candidateIndices[0], -1]}]) {
+            expect(() => generator.generate({numberProfile: profile} as never)).toThrow(/number.?profile/i);
+        }
     });
 
     it.each(profiles)('preserves the %s draw count and continuation in every configured band', comparisonProfile => {
@@ -87,7 +90,8 @@ describe('fraction-scaling exact comparison model', () => {
             for (let i = 0; i < (comparisonProfile === 'equal' ? 2 : 3); i++) random();
             const expectedState = getRandomState();
             setSeed('scaling-continuation');
-            const result = generator.generate({comparisonProfile, range: createCanonicalNumericRange(upper)});
+            const result = generator.generate({numberProfile: scaleNumberProfiles.analogy.find(({value}) =>
+                value.shape === comparisonProfile && value.upper === upper)!.value});
             expect(Object.keys(result)).toEqual(['data']);
             expect(getRandomState()).toBe(expectedState);
             expect(Math.max(result.data.reference.numerator, result.data.scaleFactor.numerator,
@@ -97,20 +101,24 @@ describe('fraction-scaling exact comparison model', () => {
 
     it.each(profiles)('retains every %s native analogy-bearing outcome across canonical cells', comparisonProfile => {
         for (const upper of fractionScaleUpperBounds(comparisonProfile)) {
-            const range = createCanonicalNumericRange(upper), rows = fractionScaleDomain('analogy', comparisonProfile, range);
+            const range = createCanonicalNumericRange(upper), domain = fractionScaleDomain('analogy', comparisonProfile, range);
             const draw = vi.spyOn(rng, 'random');
-            const mass = (items: typeof rows) => items.reduce((sum, row) => sum + row.weight, 0);
-            for (const frame of rows) {
-                const qRows = rows.filter(row => row.q === frame.q), qbRows = qRows.filter(row => row.b === frame.b);
-                draw.mockReturnValueOnce((mass(rows.filter(row => row.q < frame.q)) + mass(qRows) / 2) / mass(rows));
-                draw.mockReturnValueOnce((mass(qRows.filter(row => row.b < frame.b)) + mass(qbRows) / 2) / mass(qRows));
-                if (comparisonProfile !== 'equal')
-                    draw.mockReturnValueOnce((mass(qbRows.filter(row => row.a < frame.a)) + frame.weight / 2) / mass(qbRows));
-                expect(generator.generate({comparisonProfile, range})).toEqual({data: {
-                    kind: 'fraction-scale-comparison', reference: {numerator: frame.q, denominator: 1},
-                    scaleFactor: {numerator: frame.a, denominator: frame.b}, product: {numerator: frame.q * frame.a, denominator: frame.b},
-                    relation: comparisonProfile, onePart: {numerator: frame.q, denominator: frame.b}, partDifferenceCount: frame.a - frame.b,
-                    wholeNumberAnalogy: {factor: 2, product: {numerator: 2 * frame.q, denominator: 1}}}});
+            const mass = (items: typeof domain) => items.reduce((sum, row) => sum + row.weight, 0);
+            const choices = scaleNumberProfiles.analogy.filter(({value}) => value.shape === comparisonProfile && value.upper === upper);
+            for (const {value: numberProfile} of choices) {
+                const rows = numberProfile.candidateIndices.map(index => domain[index]!);
+                for (const frame of rows) {
+                    const qRows = rows.filter(row => row.q === frame.q), qbRows = qRows.filter(row => row.b === frame.b);
+                    draw.mockReturnValueOnce((mass(rows.filter(row => row.q < frame.q)) + mass(qRows) / 2) / mass(rows));
+                    draw.mockReturnValueOnce((mass(qRows.filter(row => row.b < frame.b)) + mass(qbRows) / 2) / mass(qRows));
+                    if (comparisonProfile !== 'equal')
+                        draw.mockReturnValueOnce((mass(qbRows.filter(row => row.a < frame.a)) + frame.weight / 2) / mass(qbRows));
+                    expect(generator.generate({numberProfile})).toEqual({data: {
+                        kind: 'fraction-scale-comparison', reference: {numerator: frame.q, denominator: 1},
+                        scaleFactor: {numerator: frame.a, denominator: frame.b}, product: {numerator: frame.q * frame.a, denominator: frame.b},
+                        relation: comparisonProfile, onePart: {numerator: frame.q, denominator: frame.b}, partDifferenceCount: frame.a - frame.b,
+                        wholeNumberAnalogy: {factor: 2, product: {numerator: 2 * frame.q, denominator: 1}}}});
+                }
             }
             draw.mockRestore();
         }

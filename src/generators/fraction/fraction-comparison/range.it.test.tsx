@@ -44,7 +44,8 @@ describe('fraction comparison current-source range lineage', () => {
         if (!result.supported) throw new Error(result.reason);
         const enumeration = enumerateDependencyAuditSelections(result.plan);
         expect(enumeration.status).toBe('complete');
-        expect(enumeration.selections).toHaveLength(relation === Scope.Equal ? 1 : 2);
+        expect(enumeration.selections).toHaveLength(reference ? relation === Scope.Equal ? 3 : 6
+            : family === Scope.CommonDenominator ? 7 : 16);
         const uppers = new Set<number>();
         for (const selection of enumeration.selections) {
             const receipt = createGenerationSelectionReceipt(result.plan, selection.choices);
@@ -60,7 +61,7 @@ describe('fraction comparison current-source range lineage', () => {
                 const direct = generator.generate(complete);
                 const state = getRandomState(), continuation = random();
                 setRandomState(resolved.generatorRandomState);
-                for (let i = 0; i < (reference ? 1 : 3); i++) random();
+                random();
                 expect(getRandomState()).toBe(state);
                 expect(random()).toBe(continuation);
                 const planned = generatePlannedDraw(input);
@@ -68,7 +69,7 @@ describe('fraction comparison current-source range lineage', () => {
                 expect(getRandomState()).toBe(state);
                 expect(generatePlannedDraw(input)).toEqual(planned);
                 expect(getRandomState()).toBe(state);
-                const range = complete.range!;
+                const range = complete.numberProfile!.range;
                 uppers.add(range.max);
                 const data = direct.data;
                 const quantities = [data.first.numerator / data.first.denominator, data.second.numerator / data.second.denominator,

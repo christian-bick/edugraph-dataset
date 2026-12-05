@@ -2,7 +2,8 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import * as rng from '../../../lib/random.ts';
 import {FractionDivisionRelationsGenerator} from './generator.ts';
-import {commonDivisionMaximum, divisionRangeRows, hasSharedDivisionRange, sampleDivisionRangeOperands} from './numeric-domain.ts';
+import {commonDivisionMaximum, divisionRangeRows, hasSharedDivisionRange, sampleDivisionRows} from './numeric-domain.ts';
+import {divisionFixtureConfig, divisionFixtureRow} from './range-fixtures.ts';
 import {divisionOperandDistribution, divisionOperandProfiles} from './operand-profiles.ts';
 
 afterEach(() => vi.restoreAllMocks());
@@ -58,13 +59,11 @@ describe('shared common-part division finite ranges', () => {
                 if (!hasSharedDivisionRange(profile, group)) continue;
                 for (const upper of bounds) {
                     const range = createCanonicalNumericRange(upper), rows = divisionRangeRows(profile, group, range);
-                    const mass = rows.reduce((sum, row) => sum + row.weight, 0);
-                    let prior = 0;
                     for (const row of rows) {
-                        const inputs = [(prior + row.weight / 2) / mass, 0.25];
+                        const selected = divisionFixtureRow(row);
+                        const inputs = [selected.draw, 0.25];
                         draw.mockReset().mockImplementation(() => inputs.shift()!);
-                        const data = generator.generate({operandProfile: profile, groupCountProfile: group,
-                            withEquation: false, withMultiplication: false, range}).data;
+                        const data = generator.generate({numberProfile: selected.numberProfile, withEquation: false}).data;
                         expect([data.dividend, data.divisor]).toEqual([row.dividend, row.divisor]);
                         const model = data.model;
                         const values = [data.dividend.numerator / data.dividend.denominator,
@@ -77,7 +76,7 @@ describe('shared common-part division finite ranges', () => {
                         expect(hasCanonicalRangeWitness([...values, data.inverse.quotientFactor.numerator / data.inverse.quotientFactor.denominator,
                             data.inverse.divisorFactor.numerator / data.inverse.divisorFactor.denominator,
                             data.inverse.reconstructedDividend.numerator / data.inverse.reconstructedDividend.denominator], range)).toBe(true);
-                        expect(inputs).toEqual([]); prior += row.weight; count++;
+                        expect(inputs).toEqual([]); count++;
                     }
                 }
             }
@@ -89,11 +88,11 @@ describe('shared common-part division finite ranges', () => {
         expect(divisionRangeRows('fraction-by-integer-proper', 'positive', createCanonicalNumericRange(5))).toEqual([]);
         for (const range of [undefined, createCanonicalNumericRange(1000), createCanonicalNumericRange(10, 5),
             {...createCanonicalNumericRange(5), maximumAbove: 0}, {...createCanonicalNumericRange(5), minimumBelow: 10}])
-            expect(() => sampleDivisionRangeOperands('fraction-by-fraction-improper', 'positive', range as never, rng.random)).toThrow();
-        expect(() => sampleDivisionRangeOperands('fraction-by-integer-improper', 'positive', createCanonicalNumericRange(100), rng.random)).toThrow(/No source/);
+            expect(() => divisionRangeRows('fraction-by-fraction-improper', 'positive', range as never)).toThrow();
+        expect(() => sampleDivisionRows(divisionRangeRows('fraction-by-integer-improper', 'positive', createCanonicalNumericRange(100)), rng.random)).toThrow(/No source/);
         const generator = new FractionDivisionRelationsGenerator();
-        for (const withEquation of [null, 'false']) expect(() => generator.generate({operandProfile: 'fraction-by-integer-improper',
-            groupCountProfile: 'positive', range: createCanonicalNumericRange(5), withEquation: withEquation as never, withMultiplication: false})).toThrow(/withEquation|booleans/);
+        const config = divisionFixtureConfig('fraction-by-integer-improper', 'positive', true, false);
+        for (const withEquation of [null, 'false']) expect(() => generator.generate({...config, withEquation: withEquation as never})).toThrow(/withEquation|booleans/);
         expect(draw).not.toHaveBeenCalled();
     });
 
@@ -106,8 +105,7 @@ describe('shared common-part division finite ranges', () => {
                 if (!divisionRangeRows(profile, group, range).length) continue;
                 for (const boundary of [0, (2 ** 32 - 1) / 2 ** 32]) {
                     draw.mockReset().mockReturnValue(boundary);
-                    const data = generator.generate({operandProfile: profile, groupCountProfile: group,
-                        withEquation: true, withMultiplication: true, range}).data;
+                    const data = generator.generate(divisionFixtureConfig(profile, group, true, true, range)).data;
                     expect(commonDivisionMaximum(data.dividend, data.divisor)).toBeGreaterThan(range.maximumAbove);
                     expect(commonDivisionMaximum(data.dividend, data.divisor)).toBeLessThanOrEqual(range.max);
                     expect(data.model.completeGroups === 0).toBe(group === 'zero');

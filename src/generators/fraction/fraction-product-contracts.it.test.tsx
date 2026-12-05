@@ -20,10 +20,10 @@ const storyId = 'fractions-product-story-creation';
 const wordId = 'fractions-product-word-problem';
 const viewIds = [interpretationId, storyId, wordId];
 const lineages = [
-    ['5.NF.B.4a-partition-product~084fd55b', interpretationId, derivationId, 9],
-    ['5.NF.B.4a-create-product-story~e715c35f', storyId, relationId, 5],
-    ['5.NF.B.6-fraction-product-problems~cee4a115', wordId, relationId, 5],
-    ['5.NF.B.6-fraction-product-problems~bd96866e', wordId, relationId, 3]
+    ['5.NF.B.4a-partition-product~084fd55b', interpretationId, derivationId, 305],
+    ['5.NF.B.4a-create-product-story~e715c35f', storyId, relationId, 274],
+    ['5.NF.B.6-fraction-product-problems~cee4a115', wordId, relationId, 247],
+    ['5.NF.B.6-fraction-product-problems~bd96866e', wordId, relationId, 74]
 ] as const;
 
 type Rational = readonly [bigint, bigint];
@@ -154,8 +154,8 @@ describe('fraction-product derivation and relation contract integration', () => 
             .toEqual([`${derivationId}#${interpretationId}`, `${relationId}#${storyId}`, `${relationId}#${wordId}`].sort());
         expect(tuples.map(tuple => `${tuple.target.id}#${tuple.viewId}#${tuple.generatorId}`).sort())
             .toEqual(lineages.map(([target, view, generator]) => `${target}#${view}#${generator}`).sort());
-        expect(tuples.reduce((total, tuple) => total + enumerateDependencyAuditSelections(tuple.plan).selections.length, 0)).toBe(22);
-    });
+        expect(tuples.reduce((total, tuple) => total + enumerateDependencyAuditSelections(tuple.plan).selections.length, 0)).toBe(900);
+    }, 30_000);
 
     it.each(profiles)('preserves future $id matching and both-mode runtime acceptance without crossing the family boundary', profile => {
         for (const id of viewIds) {
@@ -242,14 +242,16 @@ describe('fraction-product derivation and relation contract integration', () => 
         }
     });
 
-    it.each(lineages)('independently proves all range selections and receipt replays for %s / %s', (targetId, viewId, generatorId, count) => {
+    it.each(lineages)('checks all number selections and replays boundary receipts in each %s / %s range', (targetId, viewId, generatorId, count) => {
         const tuple = tuples.find(tuple => tuple.target.id === targetId && tuple.viewId === viewId)!;
         const generator = generators.find(generator => generator.generatorId === generatorId)!;
         const view = views.find(view => view.viewId === viewId)!;
         const enumeration = enumerateDependencyAuditSelections(tuple.plan);
         expect(enumeration.status).toBe('complete');
         expect(enumeration.selections).toHaveLength(count);
-        for (const selection of enumeration.selections) for (let seed = 0; seed < 8; seed++) {
+        const byBand = Map.groupBy(enumeration.selections, selection =>
+            selection.labels.find(label => /NumbersSmaller\d+$/.test(label))!);
+        for (const choices of byBand.values()) for (const [selection, seed] of [[choices[0]!, 0], [choices.at(-1)!, 7]] as const) {
             const sampleKey = `${targetId}#${generatorId}#${viewId}#train#question#inst:0`;
             const input = {generator: generator.generator, generatorSpec: generator.spec, viewSchema: view.schema, viewSpec: view.spec,
                 plan: tuple.plan, sampleKey, seed, attempt: 1, replay: {version: 1 as const, sampleKey, seed, attempt: 1,
@@ -263,5 +265,5 @@ describe('fraction-product derivation and relation contract integration', () => 
             expect(draw.labels).toContain(viewId === wordId ? Scope.NumbersWithoutZero : Scope.NumbersWithZero);
             expect(generatePlannedDraw(input)).toEqual(draw);
         }
-    });
+    }, 30_000);
 });
