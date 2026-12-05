@@ -1,11 +1,24 @@
 import {random} from '../../lib/random.ts';
 import type {FractionPartitionQuotientProblem, FractionQuotientContent} from '../../types/problems.ts';
 import {FractionQuotientModelGenerator} from './fraction-quotient-model/generator.ts';
-import type {FractionQuotientModelGeneratorConfig} from './fraction-quotient-model/spec.ts';
+import {quotientNumberProfiles, type QuotientRelation} from './fraction-quotient-model/number-profiles.ts';
+import type {QuotientNumericProfile} from './fraction-quotient-model/numeric-profiles.ts';
 import {buildUnitPartitionProblem, type UnitSharingProfile} from './fraction-unit-sharing-domain.ts';
 
-type FixtureConfig = {relationProfile: FractionQuotientModelGeneratorConfig['relationProfile'] | UnitSharingProfile;
-    numericProfile: FractionQuotientModelGeneratorConfig['numericProfile']; range: unknown};
+type FixtureConfig = {relationProfile: QuotientRelation | UnitSharingProfile;
+    numericProfile: QuotientNumericProfile; range: {max: number}};
+
+export function quotientFixtureProfile(relation: QuotientRelation, numericProfile: QuotientNumericProfile, upper: number) {
+    const choices = quotientNumberProfiles.filter(({value}) => value.relation === relation
+        && value.numericProfile === numericProfile && value.upper === upper);
+    if (!choices.length) throw new Error('No matching quotient fixture profile.');
+    let remaining = random();
+    return (choices.find(({mass}) => (remaining -= mass) < 0) ?? choices.at(-1)!).value;
+}
+
+export function generateQuotientFixture(relation: QuotientRelation, numericProfile: QuotientNumericProfile, upper: number) {
+    return new FractionQuotientModelGenerator().generate({numberProfile: quotientFixtureProfile(relation, numericProfile, upper)});
+}
 /** Test fixtures retain the original unit draw law independently of canonical bands. */
 export class FractionQuotientFixtureGenerator {
     generate(config: FixtureConfig): {data: FractionPartitionQuotientProblem} {
@@ -13,7 +26,7 @@ export class FractionQuotientFixtureGenerator {
             const b = 2 + Math.floor(random() * 5), n = 2 + Math.floor(random() * 5);
             return {data: buildUnitPartitionProblem(b, n, config.relationProfile as UnitSharingProfile, random() < 0.5 ? 'ribbon' : 'rope')};
         }
-        return new FractionQuotientModelGenerator().generate(config as FractionQuotientModelGeneratorConfig);
+        return generateQuotientFixture(config.relationProfile as QuotientRelation, config.numericProfile, config.range.max);
     }
 }
 

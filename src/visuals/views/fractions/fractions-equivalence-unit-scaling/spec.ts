@@ -10,8 +10,8 @@ export const spec: ViewSpec = {
         requireTargetLabels('fraction-unit-scaling-request', [Area.ProportionalScaling]),
         {
             id: 'equivalence-unit-scaling-multiplication',
-            dependencies: [{scope: 'generator', label: Area.Multiplication}],
-            predicate: labels => labels.has('generator', Area.Multiplication)
+            dependencies: [Area.Multiplication, Scope.ImproperFractions].map(label => ({scope: 'generator' as const, label})),
+            predicate: labels => labels.has('generator', Area.Multiplication) && labels.exact('generator', Scope.ImproperFractions)
         }
     ]
 };

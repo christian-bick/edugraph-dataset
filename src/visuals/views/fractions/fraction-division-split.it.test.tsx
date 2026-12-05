@@ -1,12 +1,11 @@
-import {divisionFixtureRange} from '../../../generators/fraction/fraction-division-relations/range-fixtures.ts';
-import {quotientFixtureRange} from '../../../generators/fraction/fraction-quotient-model/range-fixtures.ts';
+import {divisionBindingSelections, divisionFixtureConfig} from '../../../generators/fraction/fraction-division-relations/range-fixtures.ts';
 import {fileURLToPath} from 'node:url';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
-import {Ability, Scope} from 'edugraph-ts';
+import {Ability, Area, Scope} from 'edugraph-ts';
 import {FractionDivisionRelationsGenerator} from '../../../generators/fraction/fraction-division-relations/generator.ts';
-import {FractionQuotientModelGenerator} from '../../../generators/fraction/fraction-quotient-model/generator.ts';
+import {generateQuotientFixture} from '../../../generators/fraction/fraction-quotient-fixtures.ts';
 import {createGenerationSelectionReceipt} from '../../../lib/compatibility.ts';
 import {enumerateDependencyAuditSelections} from '../../../lib/label-dependency-audit.ts';
 import {createLabelDependencyEvaluator} from '../../../lib/label-dependencies.ts';
@@ -109,7 +108,7 @@ describe('supplied general division model migrations', () => {
                     ? ['zero'] as const : ['zero', 'positive'] as const) for (const withEquation of [false, true]) {
                     for (const withMultiplication of [false, true]) for (let seed = 0; seed < 4; seed++) {
                         setSeed(`division-model-split-${operandProfile}-${withEquation}-${withMultiplication}-${seed}`);
-                        const {data} = new FractionDivisionRelationsGenerator().generate({range: divisionFixtureRange(operandProfile, groupCountProfile), operandProfile, groupCountProfile, withEquation, withMultiplication});
+                        const {data} = new FractionDivisionRelationsGenerator().generate(divisionFixtureConfig(operandProfile, groupCountProfile, withEquation, withMultiplication));
                         profileFixtures.push({data, groupCountProfile});
                     }
                 }
@@ -157,9 +156,8 @@ describe('supplied general division model migrations', () => {
     });
 
     it.each(cases)('$newId and $oldId reject the other valid named payload family in both modes', entry => {
-        const general = new FractionDivisionRelationsGenerator().generate({range: divisionFixtureRange('fraction-by-fraction-proper', 'zero'), operandProfile: 'fraction-by-fraction-proper',
-            groupCountProfile: 'zero', withEquation: false, withMultiplication: false}).data;
-        const quotient = new FractionQuotientModelGenerator().generate({range: quotientFixtureRange('unit-divisor-basic', 'zero'), relationProfile: 'unit-divisor-basic', numericProfile: 'zero'}).data;
+        const general = new FractionDivisionRelationsGenerator().generate(divisionFixtureConfig('fraction-by-fraction-proper', 'zero', false, false)).data;
+        const quotient = generateQuotientFixture('unit-divisor-basic', 'zero', 5).data;
         for (const solution of [false, true]) {
             // @ts-expect-error An adversarial legacy fixture violates the general-only adapter contract.
             expect(() => renderers[entry.newId].general(quotient, solution)).toThrow(/Validation Error/);
@@ -186,9 +184,10 @@ describe('supplied general division model migrations', () => {
             if (!result.matched) throw new Error(result.reason);
             const selections = enumerateDependencyAuditSelections(result.plan);
             expect(selections.status).toBe('complete');
-            expect(selections.selections).toHaveLength(target.labels.includes(Scope.IntegerDivisor) ? 11
+            const originalBindings = divisionBindingSelections(selections.selections);
+            expect(originalBindings).toHaveLength(target.labels.includes(Scope.IntegerDivisor) ? 11
                 : target.labels.includes(Scope.FractionDividend) ? 14 : 13);
-            for (const selection of selections.selections) {
+            for (const selection of originalBindings) {
                 checked++;
                 const evaluation = evaluator.evaluate(selection.labels);
                 expect(evaluation.conflicts).toEqual([]);
@@ -226,9 +225,14 @@ describe('supplied general division model migrations', () => {
                 tuples++;
                 const selections = enumerateDependencyAuditSelections(result.plan);
                 expect(selections.status).toBe('complete');
-                for (const selection of selections.selections) {
-                    withZero += Number(selection.labels.includes(Scope.NumbersWithZero));
-                    withoutZero += Number(selection.labels.includes(Scope.NumbersWithoutZero));
+                const originalBindings = new Map(selections.selections.map(({labels}) => [
+                    JSON.stringify(labels.filter(label => label === Area.Equation || label === Area.Multiplication
+                        || label === Scope.NumbersWithZero || label === Scope.NumbersWithoutZero || /NumbersSmaller\d+$/.test(label))),
+                    labels.includes(Scope.NumbersWithZero)
+                ]));
+                for (const zero of originalBindings.values()) {
+                    withZero += Number(zero);
+                    withoutZero += Number(!zero);
                 }
                 expect(matchTarget(target, generator, wrongView)).toEqual({matched: false, reason: 'incompatible-type'});
             }

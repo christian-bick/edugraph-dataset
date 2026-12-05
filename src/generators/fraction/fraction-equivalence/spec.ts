@@ -1,36 +1,24 @@
 import {Area, Scope} from 'edugraph-ts';
-import {hasLabel, selectExactLabelMap, selectExactLabelSetMap} from '../../../lib/resolvers.ts';
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
-import {GeneratorSpec} from '../../../types/generator-spec.ts';
-import {ConfigFromSchema, withLabelChoices} from '../../../types/schema.ts';
-
-const multiplicationChoices = [[], [Area.Multiplication, Scope.TwoOperands]];
-// Recognition supplies two fraction values, but no required operation. The existing
-// multiplication profile supplies the binary calculation used by scaling views.
-const resolveMultiplication = withLabelChoices(selectExactLabelSetMap([
-    [multiplicationChoices[0]!, false], [multiplicationChoices[1]!, true]
-] as const), {kind: 'alternatives', alternatives: multiplicationChoices});
+import {hasLabel} from '../../../lib/resolvers.ts';
+import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
+import type {GeneratorSpec} from '../../../types/generator-spec.ts';
+import type {ConfigFromSchema} from '../../../types/schema.ts';
+import {equivalentNumberProfiles as profiles} from './profiles.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'fraction-equivalence',
-    generalLabels: [
-        Area.FractionEquivalence,
-        Scope.Equal,
-        Scope.EqualShares,
-        Scope.ProperFractions,
-        Scope.NumbersWithoutNegatives
-    ]
+    generalLabels: [Area.FractionEquivalence, Scope.Equal, Scope.EqualShares, Scope.NumbersWithoutNegatives]
 };
 
 export const FractionEquivalenceGeneratorSchema = {
-    usesMultiplication: [[Area.Multiplication, Scope.TwoOperands], resolveMultiplication, multiplicationChoices],
-    usesProportionalScaling: [[Area.ProportionalScaling], hasLabel(Area.ProportionalScaling)],
-    range: [[Scope.NumbersSmaller5, Scope.NumbersSmaller10], selectExactLabelMap([
-        [Scope.NumbersSmaller5, createCanonicalNumericRange(5)],
-        [Scope.NumbersSmaller10, createCanonicalNumericRange(10)]
-    ])]
+    numberProfile: [[...new Set(profiles.flatMap(profile => profile.labels))],
+        selectWeightedLabelSetMap(profiles.map(({labels, value, weight}) => [labels, value, weight] as const), {
+            restrictions: [
+                {whenAll: [Scope.CommonDenominator], alternatives: profiles.filter(profile => profile.commonDenominator).map(profile => profile.labels)},
+                {whenAll: [Scope.RelatedFractions], alternatives: profiles.filter(profile => profile.related).map(profile => profile.labels)}
+            ]
+        }), profiles.map(profile => profile.labels)],
+    usesProportionalScaling: [[Area.ProportionalScaling], hasLabel(Area.ProportionalScaling)]
 } as const;
 
-export type FractionEquivalenceGeneratorConfig = ConfigFromSchema<
-    typeof FractionEquivalenceGeneratorSchema
->;
+export type FractionEquivalenceGeneratorConfig = ConfigFromSchema<typeof FractionEquivalenceGeneratorSchema>;

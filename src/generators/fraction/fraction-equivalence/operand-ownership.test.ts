@@ -36,7 +36,7 @@ describe('fraction equivalence operand ownership follows the required calculatio
         ['3.NF.A.3a-recognize-equivalent-fractions~4886118b', lineRecognition]
     ] as const)('does not turn recognition into an operation: %s', (target, view) => {
         const choices = selections(target, view);
-        expect(choices).toHaveLength(2);
+        expect(choices).toHaveLength(7);
         for (const {labels} of choices) {
             expect(labels).not.toContain(Scope.TwoOperands);
             expect(labels).not.toContain(Area.Multiplication);
@@ -64,7 +64,7 @@ describe('fraction equivalence operand ownership follows the required calculatio
         ['5.NF.B.5b-equivalence-unit-scaling~a66b973b', unitScaling]
     ] as const)('declares the binary calculation required by %s', (target, view) => {
         const choices = selections(target, view);
-        expect(choices).toHaveLength(2);
+        expect(choices).toHaveLength(view === unitScaling ? 6 : 7);
         for (const {labels} of choices) expect(labels).toEqual(expect.arrayContaining([Area.Multiplication, Scope.TwoOperands]));
     });
 
@@ -79,13 +79,13 @@ describe('fraction equivalence operand ownership follows the required calculatio
     it.each(['3.NF.A.3c-whole-numbers-as-fractions~a3ecb7d2', '3.NF.A.3c-whole-numbers-as-fractions~0e5bee6e'])(
         'preserves the separate whole-number explanation for %s', target => {
             const choices = selections(target, lineExplanation, wholeSpec, wholeSchema);
-            expect(choices).toHaveLength(4);
+            expect(choices).toHaveLength(12);
             for (const {labels} of choices) {
                 expect(labels).not.toContain(Area.Multiplication);
                 expect(labels).not.toContain(Scope.TwoOperands);
             }
             const formalization = selections(target, lineFormalization, wholeSpec, wholeSchema);
-            expect(formalization).toHaveLength(4);
+            expect(formalization).toHaveLength(12);
             for (const {labels} of formalization) {
                 expect(labels).not.toContain(Area.Multiplication);
                 expect(labels).not.toContain(Scope.TwoOperands);

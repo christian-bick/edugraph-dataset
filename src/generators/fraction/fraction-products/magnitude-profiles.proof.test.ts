@@ -1,5 +1,6 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {Area, Scope} from 'edugraph-ts';
+import {Scope} from 'edugraph-ts';
+import {productNumberProfiles} from '../fraction-product-number-profiles.ts';
 import * as rng from '../../../lib/random.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {generateWithLabels} from '../../../lib/utils.ts';
@@ -40,13 +41,15 @@ describe('fraction-product multiplier magnitude profiles', () => {
             && row.multiplier.numerator === 5 && row.multiplier.denominator === 6
             && row.quantity.numerator === 5 && row.quantity.denominator === 2);
         expect(index).toBeGreaterThanOrEqual(0);
-        const total = domain.reduce((sum, row) => sum + row.weight, 0);
-        const preceding = domain.slice(0, index).reduce((sum, row) => sum + row.weight, 0);
+        const profile = productNumberProfiles.derivation.find(({value}) => value.shape === 'fraction-equation-proper'
+            && value.upper === 20 && value.candidateIndices.includes(index))!;
+        const group = profile.value.candidateIndices.map(i => domain[i]!);
+        const total = group.reduce((sum, row) => sum + row.weight, 0);
+        const preceding = group.slice(0, group.indexOf(domain[index]!)).reduce((sum, row) => sum + row.weight, 0);
         vi.spyOn(rng, 'random').mockReturnValueOnce((preceding + domain[index]!.weight / 2) / total).mockReturnValueOnce(0);
-        const generated = generateWithLabels(new FractionProductsGenerator(), [
-            Area.Multiplication, Area.Equation, Scope.FractionNumbers,
-            Scope.SingleFrameOfReference, Scope.ProperFractions, Scope.NumbersSmaller20
-        ])!;
+        const generated = generateWithLabels(new FractionProductsGenerator(), profile.labels)!;
+        expect(generated.labels).toEqual(expect.arrayContaining([Scope.HalfFractions, Scope.SixthFractions,
+            Scope.CommonNumerator, Scope.UnlikeDenominators, Scope.ImproperFractions]));
         expect(generated.labels).toContain(Scope.ProperFractions);
         expect(generated.data.multiplierValue).toEqual({numerator: 5, denominator: 6});
         expect(generated.data.quantityValue).toEqual({numerator: 5, denominator: 2});

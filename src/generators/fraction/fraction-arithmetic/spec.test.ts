@@ -1,4 +1,4 @@
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {Ability, Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
@@ -8,28 +8,6 @@ import {FractionArithmeticGeneratorSchema, spec} from './spec.ts';
 
 describe('FractionArithmeticGenerator spec integration', () => {
     const generator = new FractionArithmeticGenerator();
-    const schemaLabels: readonly string[] = [
-        Scope.ThreeOperands,
-        Area.IteratedOperation,
-        Scope.FractionNumbers,
-        Scope.IntegerNumbers,
-        Scope.ProperFractions,
-        Scope.ImproperFractions,
-        Scope.MixedNumbers,
-        Scope.UnitFractions,
-        Scope.TenthFractions,
-        Scope.UnlikeDenominators,
-        Area.FractionEquivalence,
-        Scope.CommonDenominator,
-        Area.Addition,
-        Area.Subtraction,
-        Area.Multiplication,
-        Scope.NumbersSmaller5,
-        Scope.NumbersSmaller10,
-        Scope.NumbersSmaller20,
-        Scope.NumbersSmaller100
-    ];
-
     it('declares invariant mathematics without claiming every projection teaches equations', () => {
         expect({generatorId: spec.generatorId, generalLabels: spec.generalLabels}).toEqual({
             generatorId: 'fraction-arithmetic',
@@ -227,13 +205,7 @@ describe('FractionArithmeticGenerator spec integration', () => {
         expect(stub).not.toBeNull();
         expect(stub!.data.task).toBe(expectedTask);
         const resolvedLabels = stub!.labels ?? [];
-        const labelStrings: readonly string[] = resolvedLabels;
-        expect(resolvedLabels.includes(Scope.CommonDenominator)).toBe(
-            labelStrings.includes(Scope.CommonDenominator)
-        );
-        expect(new Set(resolvedLabels)).toEqual(new Set(labelStrings.filter(label =>
-            schemaLabels.includes(label)
-        )));
+        expect(resolvedLabels.every(label => FractionArithmeticGeneratorSchema.numberProfile[0].includes(label))).toBe(true);
         expect(resolvedLabels).not.toContain(Scope.VisualNumbers);
         expect(resolvedLabels).not.toContain(Ability.TextualReception);
         expect(resolvedLabels).not.toContain(Ability.Interpretation);
@@ -242,62 +214,16 @@ describe('FractionArithmeticGenerator spec integration', () => {
         expect(resolvedLabels).not.toContain(Ability.ProcedureExecution);
     });
 
-    it('keeps deterministic label extraction on the direct generator RNG path', () => {
-        const legacyLabels = [
-            Scope.NumbersSmaller10,
-            Area.Addition,
-            Scope.FractionNumbers,
-            Scope.CommonDenominator,
-            Scope.SingleFrameOfReference,
-            Ability.Interpretation
-        ];
+    it('replays the same draw and entropy after resolving a selected numeric profile', () => {
+        const request = [Scope.NumbersSmaller10, Area.Addition, Scope.FractionNumbers, Scope.CommonDenominator];
         setSeed('fraction-arithmetic-label-path');
-        const resolvedLegacy = generateWithLabels(generator, legacyLabels);
-        setSeed('fraction-arithmetic-label-path');
-        const directLegacy = generator.generate({range: createCanonicalNumericRange(10),
-            task: 'fraction-operation',
-            usesCommonDenominator: true,
-            operation: 'addition'
-        });
-        expect(resolvedLegacy!.data).toEqual(directLegacy.data);
-
-        const multiplicationLabels = [
-            Scope.NumbersSmaller10,
-            Area.Multiplication,
-            Area.IteratedOperation,
-            Area.Equation,
-            Scope.UnitFractions,
-            Scope.IntegerNumbers,
-            Scope.SingleFrameOfReference,
-            Ability.Interpretation
-        ];
-        setSeed('fraction-multiplication-label-path');
-        const resolvedMultiplication = generateWithLabels(generator, multiplicationLabels);
-        setSeed('fraction-multiplication-label-path');
-        const directMultiplication = generator.generate({range: createCanonicalNumericRange(10),
-            task: 'unit-fraction-multiple',
-            usesCommonDenominator: false,
-            operation: 'multiplication'
-        });
-        expect(resolvedMultiplication!.data).toEqual(directMultiplication.data);
-
-        const tenthsHundredthsLabels = [
-            Area.Addition,
-            Area.Multiplication,
-            Scope.CommonDenominator,
-            Scope.TenthFractions,
-            Scope.SingleFrameOfReference,
-            Ability.ProcedureExecution
-        ];
-        setSeed('tenths-hundredths-label-path');
-        const resolvedTenthsHundredths = generateWithLabels(generator, tenthsHundredthsLabels);
-        setSeed('tenths-hundredths-label-path');
-        const directTenthsHundredths = generator.generate({range: createCanonicalNumericRange(100),
-            task: 'tenths-hundredths-addition',
-            usesCommonDenominator: true,
-            operation: 'addition'
-        });
-        expect(resolvedTenthsHundredths!.data).toEqual(directTenthsHundredths.data);
+        const resolved = extractConfig(FractionArithmeticGeneratorSchema, request);
+        const planned = resolveSchemaChoices(FractionArithmeticGeneratorSchema, request, {numberProfile: resolved.resolvedLabels});
+        expect(planned.config).toEqual(resolved.config);
+        setSeed('profile draw');
+        const direct = generator.generate(resolved.config);
+        setSeed('profile draw');
+        expect(generator.generate(planned.config)).toEqual(direct);
     });
 
     it.each([

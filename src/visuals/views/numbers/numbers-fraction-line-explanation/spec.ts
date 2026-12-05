@@ -15,11 +15,12 @@ export const spec: ViewSpec = {
     ],
     compatibility: [{
         id: 'equal-share-explanation-multiplication',
-        dependencies: [Scope.EqualShares, Area.Multiplication].map(label => ({scope: 'generator' as const, label})),
+        dependencies: [Scope.EqualShares, Area.Multiplication, Scope.NonUnitFractions, Scope.ImproperFractions].map(label => ({scope: 'generator' as const, label})),
         // Equal-part renaming uses the displayed multiplication scaffold. The
         // separate whole-number equivalence task retains its original method.
         predicate: labels => !labels.has('generator', Scope.EqualShares)
             || labels.has('generator', Area.Multiplication)
+                && !(labels.exact('generator', Scope.NonUnitFractions) && labels.exact('generator', Scope.ImproperFractions))
     }]
 };
 

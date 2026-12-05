@@ -3,6 +3,7 @@ import * as rng from '../../../lib/random.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {fractionProductDomain, fractionProductUpperBounds} from '../fraction-product-domain.ts';
+import {productNumberProfiles} from '../fraction-product-number-profiles.ts';
 import type {FractionProductProblem, FractionProductValue} from '../../../types/problems.ts';
 import {FractionProductsGenerator} from './generator.ts';
 import type {FractionProductsGeneratorConfig} from './spec.ts';
@@ -17,7 +18,9 @@ const sample = (productProfile: Profile, seed: string): FractionProductProblem =
     setSeed(seed);
     const bounds = fractionProductUpperBounds('derivation', productProfile);
     const index = Number.parseInt(seed.split('-').at(-1)!, 10) || 0;
-    return generator.generate({productProfile, range: createCanonicalNumericRange(bounds[index % bounds.length]!)}).data;
+    const choices = productNumberProfiles.derivation.filter(({value}) =>
+        value.shape === productProfile && value.upper === bounds[index % bounds.length]);
+    return generator.generate({numberProfile: choices[Math.floor(rng.random() * choices.length)]!.value}).data;
 };
 
 const equals = (first: FractionProductValue, second: FractionProductValue): boolean =>
@@ -32,22 +35,26 @@ describe('fraction-products exact multiplication', () => {
     it.each(profiles)('%s honors every canonical cell and both material choices', productProfile => {
         const random = vi.spyOn(rng, 'random');
         for (const upper of fractionProductUpperBounds('derivation', productProfile)) {
-            const range = createCanonicalNumericRange(upper), rows = fractionProductDomain('derivation', productProfile, range);
-            for (const [draw, expected] of [[0, rows[0]!], [1 - Number.EPSILON, rows.at(-1)!]] as const) {
-                for (const material of [0.25, 0.75]) {
-                    random.mockReturnValueOnce(draw).mockReturnValueOnce(material);
-                    const stub = generator.generate({productProfile, range}), data = stub.data;
-                    expect(Object.keys(stub)).toEqual(['data']);
-                    expect(data.multiplier).toEqual(expected.multiplier);
-                    expect(data.quantity).toEqual(expected.quantity);
-                    expect(data).not.toHaveProperty('weight');
-                    expect(data.context.material).toBe(material < 0.5 ? 'ribbon' : 'rope');
-                    const {numerator: a, denominator: b} = data.multiplierValue, {numerator: q, denominator: c} = data.quantityValue;
-                    expect(data.partition.scaledQuantity).toEqual({numerator: a * q, denominator: c});
-                    const maximum = Math.max(a / b, q / c, a * q / (b * c), q / (b * c), a, b, Math.ceil(a / b), a * q / c);
-                    expect(maximum).toBeGreaterThan(range.maximumAbove);
-                    expect(maximum).toBeLessThanOrEqual(range.max);
-                }
+            const range = createCanonicalNumericRange(upper), domain = fractionProductDomain('derivation', productProfile, range);
+            const choices = productNumberProfiles.derivation.filter(({value}) => value.shape === productProfile && value.upper === upper);
+            for (const {value: numberProfile} of choices) {
+                const rows = numberProfile.candidateIndices.map(index => domain[index]!);
+                for (const [draw, expected] of [[0, rows[0]!], [1 - Number.EPSILON, rows.at(-1)!]] as const) {
+                    for (const material of [0.25, 0.75]) {
+                        random.mockReturnValueOnce(draw).mockReturnValueOnce(material);
+                        const stub = generator.generate({numberProfile}), data = stub.data;
+                        expect(Object.keys(stub)).toEqual(['data']);
+                        expect(data.multiplier).toEqual(expected.multiplier);
+                        expect(data.quantity).toEqual(expected.quantity);
+                        expect(data).not.toHaveProperty('weight');
+                        expect(data.context.material).toBe(material < 0.5 ? 'ribbon' : 'rope');
+                        const {numerator: a, denominator: b} = data.multiplierValue, {numerator: q, denominator: c} = data.quantityValue;
+                        expect(data.partition.scaledQuantity).toEqual({numerator: a * q, denominator: c});
+                        const maximum = Math.max(a / b, q / c, a * q / (b * c), q / (b * c), a, b, Math.ceil(a / b), a * q / c);
+                        expect(maximum).toBeGreaterThan(range.maximumAbove);
+                        expect(maximum).toBeLessThanOrEqual(range.max);
+                    }
+            }
             }
         }
     });
@@ -161,14 +168,10 @@ describe('fraction-products exact multiplication', () => {
         for (const profile of profiles) {
             expect(sample(profile, `replay-${profile}`)).toEqual(sample(profile, `replay-${profile}`));
         }
-        expect(() => generator.generate({} as FractionProductsGeneratorConfig))
-            .toThrow(/Required field "productProfile"/);
-        expect(() => generator.generate({productProfile: 'unknown', range: createCanonicalNumericRange(5)} as unknown as
-            FractionProductsGeneratorConfig)).toThrow(/supported.*profile/i);
-        for (const config of [null, undefined, {productProfile: 'mixed-equation'}, {range: createCanonicalNumericRange(5)},
-            {productProfile: 'fraction-equation-proper', range: createCanonicalNumericRange(100)},
-            {productProfile: 'mixed-equation', range: {...createCanonicalNumericRange(10), minimumBelow: 0}}]) {
-            expect(() => generator.generate(config as never)).toThrow();
+        const valid = productNumberProfiles.derivation[0]!.value;
+        for (const numberProfile of [undefined, {...valid, shape: 'unknown'}, {...valid, upper: 1000},
+            {...valid, candidateIndices: []}, {...valid, candidateIndices: [42, -1]}]) {
+            expect(() => generator.generate({numberProfile} as FractionProductsGeneratorConfig)).toThrow(/number.?profile/i);
         }
     });
 });

@@ -1,6 +1,5 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {getRandomState, setSeed} from '../../../lib/random.ts';
 import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {extractConfig, findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
@@ -25,17 +24,16 @@ describe('fraction scale relation capabilities', () => {
             ...(comparisonProfile === 'greater' ? [[Scope.NumbersSmaller20, 20] as const] : [])] as const) {
             const labels = [...profileLabels, label];
             setSeed(19); const direct = extractConfig(schema, labels), state = getRandomState();
-            expect(direct.config).toEqual({comparisonProfile, range: createCanonicalNumericRange(upper)});
-            expect(new Set(direct.resolvedLabels)).toEqual(new Set(labels));
-            setSeed(19);
-            const planned = resolveSchemaChoices(schema, labels, {comparisonProfile: [...profileLabels], range: [label]});
+            expect(direct.config.numberProfile).toMatchObject({shape: comparisonProfile, upper});
+            expect(direct.resolvedLabels).toEqual(expect.arrayContaining(labels));
+            const planned = resolveSchemaChoices(schema, labels, {numberProfile: direct.resolvedLabels});
             expect(planned.config).toEqual(direct.config);
             expect(new Set(planned.resolvedLabels)).toEqual(new Set(direct.resolvedLabels));
             expect(getRandomState()).toBe(state);
             const generated = generateWithLabels(new FractionScaleRelationsGenerator(), labels)!;
             expect(generated.data.relation).toBe(comparisonProfile);
             expect(generated.data).not.toHaveProperty('wholeNumberAnalogy');
-            expect(new Set(generated.labels)).toEqual(new Set(labels));
+            expect(generated.labels).toEqual(expect.arrayContaining(labels));
         }
     });
 

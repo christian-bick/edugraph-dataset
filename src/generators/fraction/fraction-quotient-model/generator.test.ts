@@ -1,8 +1,9 @@
-import {quotientFixtureRange} from './range-fixtures.ts';
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
 import type {FractionQuotientProblem, FractionQuotientValue} from '../../../types/problems.ts';
 import {FractionQuotientModelGenerator} from './generator.ts';
+import {generateQuotientFixture} from '../fraction-quotient-fixtures.ts';
+import {quotientNumberProfiles} from './number-profiles.ts';
 import type {FractionQuotientModelGeneratorConfig} from './spec.ts';
 
 const generator = new FractionQuotientModelGenerator();
@@ -15,8 +16,11 @@ const sample = (profile: typeof profiles[number], seed: string): FractionQuotien
     setSeed(seed);
     const alternate = Number(seed.match(/\d+$/)?.[0] ?? 0) % 2 === 0;
     const numericProfile = profile === 'fraction-as-quotient' ? alternate ? 'proper' : 'improper'
-        : profile.startsWith('unit-dividend-') ? 'nonzero' : alternate ? 'zero' : 'nonzero';
-    return generator.generate({range: quotientFixtureRange(profile, numericProfile), relationProfile: profile, numericProfile}).data;
+        : alternate ? 'zero' : 'nonzero';
+    const choices = quotientNumberProfiles.filter(({value}) =>
+        value.relation === profile && value.numericProfile === numericProfile);
+    const selection = choices[Number(seed.match(/\d+$/)?.[0] ?? 0) % choices.length]!.value;
+    return generateQuotientFixture(profile, numericProfile, selection.upper).data;
 };
 
 const equalValues = (first: FractionQuotientValue, second: FractionQuotientValue): boolean =>
@@ -134,8 +138,8 @@ describe('fraction-quotient-model exact division', () => {
             expect(sample(profile, `replay-${profile}`)).toEqual(sample(profile, `replay-${profile}`));
         }
         expect(() => generator.generate({} as FractionQuotientModelGeneratorConfig)).toThrow();
-        expect(() => generator.generate({range: quotientFixtureRange('unit-divisor-basic', undefined), relationProfile: 'unit-divisor-basic'})).toThrow(/numericProfile/);
-        expect(() => generator.generate({range: quotientFixtureRange('unknown', 'nonzero'), relationProfile: 'unknown', numericProfile: 'nonzero'} as unknown as
-            FractionQuotientModelGeneratorConfig)).toThrow(/Unsupported relation profile/);
+        const numberProfile = quotientNumberProfiles[0]!.value;
+        expect(() => generator.generate({numberProfile: {...numberProfile, pairs: [[9, 0]]}})).toThrow(/admitted/);
+        expect(() => generator.generate({numberProfile: {...numberProfile, upper: 1000}})).toThrow(/admitted/);
     });
 });

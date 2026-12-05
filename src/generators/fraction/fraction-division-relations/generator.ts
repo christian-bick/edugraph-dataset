@@ -1,21 +1,18 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {FractionDivisionContext, FractionDivisionRelationProblem, FractionQuotientValue} from '../../../types/problems.ts';
-import {greatestCommonDivisor, pick, rational} from '../../ratio/helpers.ts';
+import {pick, rational} from '../../ratio/helpers.ts';
 import {FractionDivisionRelationsGeneratorSchema, type FractionDivisionRelationsGeneratorConfig} from './spec.ts';
 import {random} from '../../../lib/random.ts';
 import {divisionOperandProfiles} from './operand-profiles.ts';
-import {sampleDivisionRangeOperands} from './numeric-domain.ts';
+import {divisionGroupMeasures} from './numeric-domain.ts';
+import {sampleDivisionNumberProfile} from './number-profiles.ts';
 
 function commonUnitModel(
     dividend: FractionQuotientValue, divisor: FractionQuotientValue
 ): FractionDivisionRelationProblem['model'] {
-    const ticksPerWhole = dividend.denominator * divisor.denominator
-        / greatestCommonDivisor(dividend.denominator, divisor.denominator);
-    const dividendTicks = dividend.numerator * ticksPerWhole / dividend.denominator;
-    const divisorTicks = divisor.numerator * ticksPerWhole / divisor.denominator;
-    const completeGroups = Math.floor(dividendTicks / divisorTicks);
-    const remainderTicks = dividendTicks % divisorTicks;
+    const measures = divisionGroupMeasures(dividend, divisor);
+    const {dividendTicks, divisorTicks, completeGroups, remainderTicks} = measures;
     const groupCount = completeGroups + (remainderTicks > 0 ? 1 : 0);
     const groups = Array.from({length: groupCount}, (_, index) => ({
         startTick: index * divisorTicks,
@@ -23,11 +20,7 @@ function commonUnitModel(
         filledTicks: Math.min(divisorTicks, dividendTicks - index * divisorTicks)
     }));
     return {
-        kind: 'common-unit-groups', ticksPerWhole, dividendTicks, divisorTicks,
-        completeGroups, remainderTicks,
-        fractionalGroup: rational(remainderTicks, divisorTicks),
-        coverageTicks: Math.max(ticksPerWhole, divisorTicks, groupCount * divisorTicks),
-        groups
+        kind: 'common-unit-groups', ...measures, groups
     };
 }
 
@@ -64,20 +57,13 @@ export class FractionDivisionRelationsGenerator implements ProblemGenerator<
     schema = FractionDivisionRelationsGeneratorSchema;
 
     generate(config: FractionDivisionRelationsGeneratorConfig): ProblemStub<FractionDivisionRelationProblem> {
-        validateConfigFields('fraction-division-relations', config, ['operandProfile', 'groupCountProfile', 'withEquation', 'withMultiplication', 'range']);
-        if (!Object.hasOwn(divisionOperandProfiles, config.operandProfile!)) {
-            throw new GeneratorValidationError('fraction-division-relations', 'Unsupported original operand profile.');
-        }
-        if (!['zero', 'positive'].includes(config.groupCountProfile!)
-            || config.operandProfile === 'fraction-by-integer-proper' && config.groupCountProfile === 'positive') {
-            throw new GeneratorValidationError('fraction-division-relations', 'Choose a feasible complete-group count profile.');
-        }
-        const selectedProfile = divisionOperandProfiles[config.operandProfile!];
-        if (typeof config.withEquation !== 'boolean' || typeof config.withMultiplication !== 'boolean') {
+        validateConfigFields('fraction-division-relations', config, ['numberProfile', 'withEquation']);
+        if (typeof config.withEquation !== 'boolean') {
             throw new GeneratorValidationError('fraction-division-relations', 'Mathematical witness choices must be resolved booleans.');
         }
-        const operandProfile = selectedProfile.kind;
-        const {dividend, divisor} = sampleDivisionRangeOperands(config.operandProfile!, config.groupCountProfile!, config.range!, random);
+        const profile = config.numberProfile!;
+        const {dividend, divisor} = sampleDivisionNumberProfile(profile, random);
+        const operandProfile = divisionOperandProfiles[profile.operandProfile].kind;
         const reciprocal = {numerator: divisor.denominator, denominator: divisor.numerator};
         const reciprocalProduct = {
             numerator: dividend.numerator * reciprocal.numerator,
@@ -93,7 +79,7 @@ export class FractionDivisionRelationsGenerator implements ProblemGenerator<
             inverse: {quotientFactor: quotient, divisorFactor: divisor, reconstructedDividend: dividend},
             model: commonUnitModel(dividend, divisor), context,
             ...(config.withEquation ? {equationWitness: {firstFactor, secondFactor, product: dividend}} : {}),
-            ...(config.withMultiplication ? {multiplicationWitness: {
+            ...(profile.withMultiplication ? {multiplicationWitness: {
                 unreducedProduct: {
                     numerator: quotient.numerator * divisor.numerator,
                     denominator: quotient.denominator * divisor.denominator

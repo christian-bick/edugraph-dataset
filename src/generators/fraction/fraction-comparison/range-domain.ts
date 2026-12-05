@@ -1,8 +1,5 @@
 import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
-import type {FractionParts} from '../../../types/problems.ts';
-
-const denominators = [2, 3, 4, 6, 8] as const satisfies readonly FractionParts[];
 
 /** Validate the complete preselected canonical contract before consuming entropy. */
 export function comparisonPartCountUpper(range: CanonicalNumericRange): 5 | 10 {
@@ -19,19 +16,3 @@ export const hasComparisonPartCountUpper = (first: number, second: number, upper
     const largest = Math.max(first, second);
     return largest <= upper && largest > (upper === 5 ? -1 : 5);
 };
-
-/** Condition the old uniform ordered-denominator-pair law, retaining its two draws. */
-export function sampleComparisonDenominators(upper: 5 | 10, draw: () => number): [FractionParts, FractionParts] {
-    const pairs = denominators.flatMap(first => denominators
-        .filter(second => first !== second && hasComparisonPartCountUpper(first, second, upper))
-        .map(second => ({first, second})));
-    const index = (length: number) => {
-        const value = draw();
-        if (!Number.isFinite(value) || value < 0 || value >= 1)
-            throw new GeneratorValidationError('fraction-comparison', 'A comparison draw must lie in the half-open unit interval.');
-        return Math.floor(value * length);
-    };
-    const first = pairs[index(pairs.length)]!.first;
-    const seconds = pairs.filter(pair => pair.first === first).map(pair => pair.second);
-    return [first, seconds[index(seconds.length)]!];
-}

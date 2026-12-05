@@ -3,8 +3,9 @@ import {describe, expect, it} from 'vitest';
 import {FractionEquivalenceGenerator} from '../../../generators/fraction/fraction-equivalence/generator.ts';
 import {FractionTenthsEquivalenceGenerator} from '../../../generators/fraction/fraction-tenths-equivalence/generator.ts';
 import {FractionWholeEquivalenceGenerator} from '../../../generators/fraction/fraction-whole-equivalence/generator.ts';
+import {wholeFractionProfiles} from '../../../generators/fraction/fraction-whole-equivalence/profiles.ts';
 import {setSeed} from '../../../lib/random.ts';
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import {equivalentNumberProfiles} from '../../../generators/fraction/fraction-equivalence/profiles.ts';
 import {AbstractProblem, RenderPayload} from '../../../types/ml-engine.ts';
 import {FractionEquivalenceView} from './fraction-equivalence-view.tsx';
 import {FractionLineView} from '../numbers/fraction-line-view.tsx';
@@ -17,12 +18,11 @@ describe('equivalence payload families', () => {
     it.each(Array.from({length: 20}, (_, seed) => seed))('renders every admitted scaling and whole-number family in both modes for seed%s', seed => {
         setSeed(seed);
         const proper = new FractionEquivalenceGenerator().generate({
-            usesMultiplication: true,
             usesProportionalScaling: false,
-            range: createCanonicalNumericRange(seed % 2 ? 10 : 5)
+            numberProfile: equivalentNumberProfiles[seed % equivalentNumberProfiles.length]!.value
         }).data;
-        const tenths = new FractionTenthsEquivalenceGenerator().generate({fractionMagnitude: 'proper'}).data;
-        const whole = new FractionWholeEquivalenceGenerator().generate({range: createCanonicalNumericRange([5, 10, 20, 100][seed % 4]!)}).data;
+        const tenths = new FractionTenthsEquivalenceGenerator().generate({fractionMagnitude: seed % 9 === 0 ? 'unit-tenth' : 'non-unit-tenths'}).data;
+        const whole = new FractionWholeEquivalenceGenerator().generate({numberProfile: wholeFractionProfiles[seed % wholeFractionProfiles.length]!.value}).data;
         for (const solution of [false, true]) {
             for (const mode of ['formalization', 'explanation'] as const) {
                 for (const data of [proper, tenths]) {

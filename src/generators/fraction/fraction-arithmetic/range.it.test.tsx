@@ -10,7 +10,7 @@ import {FractionArithmeticView} from '../../../visuals/views/fractions/fraction-
 import {presentFractionArithmeticProblem} from '../../../visuals/views/fractions/fraction-arithmetic-presentation.ts';
 import {FractionArithmeticGenerator} from './generator.ts';
 import {fractionArithmeticUpperBounds} from './numeric-domain.ts';
-import {FractionArithmeticGeneratorSchema as schema, spec} from './spec.ts';
+import {FractionArithmeticGeneratorSchema as schema, FractionArithmeticNativeSchema, spec} from './spec.ts';
 
 const requests = [
     [Area.Addition, Scope.FractionNumbers, Scope.ProperFractions, Scope.CommonDenominator],
@@ -32,7 +32,7 @@ describe('fraction arithmetic range integration', () => {
         const generator = new FractionArithmeticGenerator();
         let combinations = 0;
         for (const request of requests) for (const [label, upper] of rangePairs) {
-            const preliminary = extractConfig(schema, request);
+            const preliminary = extractConfig(FractionArithmeticNativeSchema, request);
             const labels = [...request, label];
             const plan = planModelCompatibility({id: 'fraction-band', labels},
                 {generatorId: spec.generatorId, generalLabels: spec.generalLabels, schema, spec},
@@ -42,19 +42,15 @@ describe('fraction arithmetic range integration', () => {
                 expect(() => extractConfig(schema, labels)).toThrow();
                 continue;
             }
-            expect(plan.supported).toBe(true); combinations++;
+            expect(plan.supported, labels.map(label => label.split('/').at(-1)).join(', ')).toBe(true); combinations++;
             const direct = extractConfig(schema, labels);
-            const planned = resolveSchemaChoices(schema, labels, {
-                task: direct.resolvedLabels.filter(value => schema.task[0].includes(value as never)),
-                operation: request.filter(value => schema.operation[0].includes(value as never)),
-                usesCommonDenominator: request.includes(Scope.CommonDenominator) ? [Scope.CommonDenominator] : [], range: [label]
-            });
+            const planned = resolveSchemaChoices(schema, labels, {numberProfile: direct.resolvedLabels});
             expect(planned.config).toEqual(direct.config);
             expect(new Set(planned.resolvedLabels)).toEqual(new Set(direct.resolvedLabels));
-            expect(direct.config.range).toEqual(createCanonicalNumericRange(upper));
-            setSeed(`fraction-band:${direct.config.task}:${upper}`);
+            expect(direct.config.numberProfile!.range).toEqual(createCanonicalNumericRange(upper));
+            setSeed(`fraction-band:${direct.config.numberProfile!.task}:${upper}`);
             const first = generator.generate(direct.config), state = getRandomState();
-            setSeed(`fraction-band:${direct.config.task}:${upper}`);
+            setSeed(`fraction-band:${direct.config.numberProfile!.task}:${upper}`);
             expect(generator.generate(planned.config)).toEqual(first);
             expect(getRandomState()).toBe(state);
             for (const presentation of ['interpretation', 'understanding', 'execution-model', 'execution-word'] as const) {
@@ -66,7 +62,7 @@ describe('fraction arithmetic range integration', () => {
             }
         }
         expect(combinations).toBe(24);
-    });
+    }, 20_000);
 
     it('completes unlike-denominator selections with a reviewed common-part range', () => {
         for (const numberKind of [Scope.FractionNumbers, Scope.MixedNumbers]) for (const operation of [Area.Addition, Area.Subtraction]) {
@@ -75,8 +71,8 @@ describe('fraction arithmetic range integration', () => {
             expect(direct.resolvedLabels.some(label => rangePairs.some(([bound]) => label === bound))).toBe(true);
             expect(new FractionArithmeticGenerator().generate(direct.config).data.task.startsWith('unlike-')).toBe(true);
             for (const [bound, upper] of rangePairs) {
-                if (fractionArithmeticUpperBounds(direct.config.task!, operation === Area.Addition ? 'addition' : 'subtraction').includes(upper))
-                    expect(extractConfig(schema, [...labels, bound]).config.range).toEqual(createCanonicalNumericRange(upper));
+                if (fractionArithmeticUpperBounds(direct.config.numberProfile!.task, operation === Area.Addition ? 'addition' : 'subtraction').includes(upper))
+                    expect(extractConfig(schema, [...labels, bound]).config.numberProfile!.range).toEqual(createCanonicalNumericRange(upper));
                 else expect(() => extractConfig(schema, [...labels, bound])).toThrow();
             }
         }

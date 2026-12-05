@@ -1,11 +1,10 @@
-import {divisionFixtureRange} from '../../../generators/fraction/fraction-division-relations/range-fixtures.ts';
-import {quotientFixtureRange} from '../../../generators/fraction/fraction-quotient-model/range-fixtures.ts';
+import {divisionBindingSelections, divisionFixtureConfig} from '../../../generators/fraction/fraction-division-relations/range-fixtures.ts';
 import {fileURLToPath} from 'node:url';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
-import {Ability, Scope} from 'edugraph-ts';
+import {Ability, Area, Scope} from 'edugraph-ts';
 import {FractionDivisionRelationsGenerator} from '../../../generators/fraction/fraction-division-relations/generator.ts';
-import {FractionQuotientModelGenerator} from '../../../generators/fraction/fraction-quotient-model/generator.ts';
+import {generateQuotientFixture} from '../../../generators/fraction/fraction-quotient-fixtures.ts';
 import {createGenerationSelectionReceipt} from '../../../lib/compatibility.ts';
 import {enumerateDependencyAuditSelections} from '../../../lib/label-dependency-audit.ts';
 import {createLabelDependencyEvaluator} from '../../../lib/label-dependencies.ts';
@@ -71,8 +70,7 @@ describe('fraction division word-problem family separation', () => {
                     ? ['zero'] as const : ['zero', 'positive'] as const)
                 for (const withMultiplication of [false, true]) for (let seed = 0; seed < 12; seed++) {
                     setSeed(`word-division-split-${operandProfile}-${withMultiplication}-${seed}`);
-                    const data = new FractionDivisionRelationsGenerator().generate({range: divisionFixtureRange(operandProfile, groupCountProfile), operandProfile, groupCountProfile,
-                        withEquation: true, withMultiplication}).data;
+                    const data = new FractionDivisionRelationsGenerator().generate(divisionFixtureConfig(operandProfile, groupCountProfile, true, withMultiplication)).data;
                     profileFixtures.push({data, groupCountProfile, withMultiplication, randomState: getRandomState()});
                 }
                 return [operandProfile, Object.freeze(profileFixtures)] as const;
@@ -138,9 +136,10 @@ describe('fraction division word-problem family separation', () => {
             if (!result.matched) throw new Error(result.reason);
             const selections = enumerateDependencyAuditSelections(result.plan);
             expect(selections.status).toBe('complete');
-            expect(selections.selections).toHaveLength(target.labels.includes(Scope.IntegerDivisor) ? 11
+            const originalBindings = divisionBindingSelections(selections.selections);
+            expect(originalBindings).toHaveLength(target.labels.includes(Scope.IntegerDivisor) ? 11
                 : target.labels.includes(Scope.FractionDividend) ? 14 : 13);
-            for (const selection of selections.selections) {
+            for (const selection of originalBindings) {
                 bindings++;
                 const evaluation = evaluator.evaluate(selection.labels);
                 expect(evaluation.conflicts).toEqual([]);
@@ -177,18 +176,22 @@ describe('fraction division word-problem family separation', () => {
             tuples++;
             const selections = enumerateDependencyAuditSelections(result.plan);
             expect(selections.status).toBe('complete');
-            for (const selection of selections.selections) {
-                withZero += Number(selection.labels.includes(Scope.NumbersWithZero));
-                withoutZero += Number(selection.labels.includes(Scope.NumbersWithoutZero));
+            const originalBindings = new Map(selections.selections.map(({labels}) => [
+                JSON.stringify(labels.filter(label => label === Area.Equation || label === Area.Multiplication
+                    || label === Scope.NumbersWithZero || label === Scope.NumbersWithoutZero || /NumbersSmaller\d+$/.test(label))),
+                labels.includes(Scope.NumbersWithZero)
+            ]));
+            for (const zero of originalBindings.values()) {
+                withZero += Number(zero);
+                withoutZero += Number(!zero);
             }
             expect(matchTarget(target, generator, generalView)).toEqual({matched: false, reason: 'incompatible-type'});
         }
         // The two unit-dividend word routes migrated to the sharing producer;
         // fraction-unit-sharing-contracts.it.test.tsx verifies those lineages.
         expect({tuples, withZero, withoutZero}).toEqual({tuples: 3, withZero: 4, withoutZero: 10});
-        const data = new FractionQuotientModelGenerator().generate({range: quotientFixtureRange('unit-divisor-equation', 'zero'), relationProfile: 'unit-divisor-equation', numericProfile: 'zero'}).data;
-        const generalData = new FractionDivisionRelationsGenerator().generate({range: divisionFixtureRange('fraction-by-fraction-proper', 'zero'), operandProfile: 'fraction-by-fraction-proper',
-            groupCountProfile: 'zero', withEquation: true, withMultiplication: false}).data;
+        const data = generateQuotientFixture('unit-divisor-equation', 'zero', 5).data;
+        const generalData = new FractionDivisionRelationsGenerator().generate(divisionFixtureConfig('fraction-by-fraction-proper', 'zero', true, false)).data;
         for (const isSolutionView of [false, true]) {
             expect(renderToStaticMarkup(quotientCore({payload: quotientPayload(data, isSolutionView)})))
                 .toBe(renderToStaticMarkup(<FractionQuotientBody data={data} task="division-word-problem" isSolutionView={isSolutionView} />));
