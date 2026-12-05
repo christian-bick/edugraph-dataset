@@ -1,11 +1,13 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
+import {isRightPrismMeasuresProblem} from '../../../../types/problem-guards/right-prism-measures.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {isValidRectangularPrismVolume} from '../volume-rectangular-prism-helpers.ts';
 import {RectangularPrismBody} from '../volume-rectangular-prism-view.tsx';
 import {FractionalRectangularPrismBody} from '../fractional-prism-view.tsx';
 import {validateFractionalPrismPresence} from '../fractional-prism-validation.ts';
+import {NonrectangularRightPrismBody} from '../nonrectangular-right-prism-view.tsx';
 import {VolumeFormulaExecutionViewConfig, VolumeFormulaExecutionViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 
@@ -17,6 +19,12 @@ interface CoreProps {
 
 export const VolumeFormulaExecutionCore = ({payload}: CoreProps) => {
     const data = payload.problem.data;
+    if (data?.kind === 'right-prism-measures') {
+        if (!isRightPrismMeasuresProblem(data) || data.task !== 'volume') {
+            throw new ViewValidationError(VIEW_ID, 'Expected a measured right prism and its exact volume.');
+        }
+        return <NonrectangularRightPrismBody data={data} story={false} isSolutionView={payload.isSolutionView} />;
+    }
     validateProblemData(VIEW_ID, data, [
         'kind', 'unitId', 'unitCubeEdgeLength', 'dimensions', 'occupiedCells',
         'heightLayers', 'baseAreaSquareUnits', 'cubeCount', 'volumeCubicUnits', 'measuredInput'
@@ -34,7 +42,7 @@ export const VolumeFormulaExecutionView = withConfig(
     VolumeFormulaExecutionViewSchema, VolumeFormulaExecutionCore
 );
 let root: ReturnType<typeof createRoot> | null = null;
-window.renderView = (payload: ViewRenderPayload<typeof VIEW_ID>) => {
+if (typeof window !== 'undefined') window.renderView = (payload: ViewRenderPayload<typeof VIEW_ID>) => {
     const container = document.getElementById('view');
     if (!container) return;
     if (!root) root = createRoot(container);

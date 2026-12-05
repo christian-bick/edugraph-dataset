@@ -756,22 +756,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const compositePrismVolumesPackage = defineImplementationPackage({
-    id: 'composite-prism-volumes',
-    description: 'Use base area and perpendicular height for a single right prism or sum disjoint component volumes for an assembly.',
-    generators: [
-        {module: 'right-prism-measures', strategy: 'new'},
-        {module: 'volume-composite-prisms', strategy: 'expand'},
-        {module: 'joined-prism-measures', strategy: 'new'}
-    ],
-    views: [
-        {module: 'volume-formula-execution', strategy: 'expand'},
-        {module: 'volume-formula-story', strategy: 'expand'},
-        {module: 'volume-composite-execution', strategy: 'expand'},
-        {module: 'volume-composite-story', strategy: 'expand'}
-    ]
-});
-
 const compositeSolidBoundariesPackage = defineImplementationPackage({
     id: 'composite-solid-boundaries',
     description: 'Calculate exterior area from prism faces, accounting for faces or face portions hidden at joins.',
@@ -1131,6 +1115,11 @@ export const spec: CompetencyTarget[] = [
         '7.G.B.6-measure-polygonal-area',
         compositePolygonalAreaBuilder,
         'Identify nonoverlapping pieces of a region, use the necessary dimensions to calculate each area, and add their areas in square units.'
+    ),
+    ...toTargets(
+        '7.G.B.6-measure-prism-volume',
+        prismVolumeBuilder,
+        'Find a nonrectangular base area and multiply by perpendicular height, or decompose a joined solid and add the component volumes.'
     )
 ];
 
@@ -1152,12 +1141,6 @@ export const implementationTodos: ImplementationTodo[] = [
         explainProportionalGraphPointsBuilder,
         proportionalQuantityRepresentationsPackage,
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-    ...toImplementationTodos(
-        '7.G.B.6-measure-prism-volume',
-        prismVolumeBuilder,
-        compositePrismVolumesPackage,
-        'Find a nonrectangular base area and multiply by perpendicular height, or decompose a joined solid and add the component volumes.'
     ),
     ...toImplementationTodos(
         '7.G.B.6-measure-exterior-surface-area',

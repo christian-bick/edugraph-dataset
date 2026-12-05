@@ -6106,6 +6106,49 @@ export type PolygonAreaDissectionProblem = Readonly<{
  */
 
 /** Maps each visual view identifier to its complete accepted mathematical payload. */
+export type RightPrismBase =
+    | Readonly<{kind: 'triangle'; width: number; height: number; slant: number}>
+    | Readonly<{kind: 'trapezoid'; lower: number; upper: number; height: number; slant: number}>;
+export type RightPrismMeasuresProblem = Readonly<{
+    kind: 'right-prism-measures';
+    task: 'volume' | 'surface';
+    base: RightPrismBase;
+    length: number;
+    unit: 'cm' | 'm';
+    baseArea: number;
+    /** Lateral face areas in perimeter order from the lower horizontal edge. */
+    lateralAreas: readonly number[];
+    volume: number;
+    surfaceArea: number;
+}>;
+
+export type PrismVolumeFormulaProblem = RectangularPrismVolumeProblem | RightPrismMeasuresProblem;
+
+export type JoinedPrismMeasuresProblem = Readonly<{
+    kind: 'joined-prism-measures';
+    task: 'volume' | 'surface';
+    unit: 'cm' | 'm';
+    componentVolumes: readonly [number, number];
+    componentSurfaceAreas: readonly [number, number];
+    contactArea: number;
+    totalVolume: number;
+    exteriorSurfaceArea: number;
+}> & (
+    | Readonly<{assembly: 'cubes'; lowerEdge: number; upperEdge: number}>
+    | Readonly<{
+        assembly: 'triangular-prisms';
+        leftWidth: number;
+        rightWidth: number;
+        commonHeight: number;
+        leftSlant: number;
+        rightSlant: number;
+        depth: number;
+        baseAreas: readonly [number, number];
+    }>
+);
+
+export type CompositeVolumeDecompositionProblem = CompositePrismVolumeProblem | JoinedPrismMeasuresProblem;
+
 export interface ViewTypeMap {
     'polygon-area-composition': PolygonAreaDissectionProblem;
     'polygon-area-composition-story': PolygonAreaDissectionProblem;
@@ -6353,11 +6396,13 @@ export interface ViewTypeMap {
     'volume-packing-product-explanation': RectangularPrismVolumeProblem;
     'volume-fractional-packing-count': RectangularPrismVolumeProblem;
     'volume-product-model': RectangularPrismVolumeProblem;
-    'volume-formula-execution': RectangularPrismVolumeProblem;
-    'volume-formula-story': RectangularPrismVolumeProblem;
+    'volume-formula-execution': PrismVolumeFormulaProblem;
+    'volume-formula-story': PrismVolumeFormulaProblem;
     'volume-additivity-explanation': CompositePrismVolumeProblem;
     'volume-composite-execution': CompositePrismVolumeProblem;
     'volume-composite-story': CompositePrismVolumeProblem;
+    'volume-composite-decomposition': CompositeVolumeDecompositionProblem;
+    'volume-composite-decomposition-story': CompositeVolumeDecompositionProblem;
     'measurement-word-problem-grade4': MeasurementWordProblemGrade4;
     'measurement-number-line': MeasurementNumberLineProblem;
     'data-picture-graph': StatisticalGraphProblem;

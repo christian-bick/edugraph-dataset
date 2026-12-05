@@ -1,0 +1,2 @@
+- **Identity:** Identify a decomposition of a joined solid into two disjoint prisms, calculate their volumes and add them.
+- **Modes:** The question shows an unpartitioned solid and leaves the partition, component volumes and total for the learner. The diagram supplies the required measurements. The solution reveals the partition, calculates the two component volumes and adds them in cubic units.
