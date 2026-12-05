@@ -7,6 +7,7 @@ import {makeSignedRationalAxis} from '../../number/signed-rational-axis-helpers.
 import {makeCoordinateNotation} from '../../coordinate/coordinate-helpers.ts';
 import {buildAlgebraicInequalityProblem} from '../algebra-statement-helpers.ts';
 import {AlgebraInequalitiesGeneratorSchema, type AlgebraInequalitiesGeneratorConfig} from './spec.ts';
+import {buildTwoStepInequalityProblem, inequalityFrames} from './two-step.ts';
 
 const generatorId = 'algebra-inequalities';
 const integer = (minimum: number, maximum: number): number => minimum + Math.floor(random() * (maximum - minimum + 1));
@@ -23,6 +24,10 @@ export class AlgebraInequalitiesGenerator implements ProblemGenerator<AlgebraicI
 
     generate(config: AlgebraInequalitiesGeneratorConfig): ProblemStub<AlgebraicInequalityProblem> {
         validateConfigFields(generatorId, config, ['relation', 'direction']);
+        if ((config.relation === 'two-step-model' || config.relation === 'two-step-graph' || config.relation === 'two-step-context')
+            && (config.direction === 'less' || config.direction === 'greater')) {
+            return {data: buildTwoStepInequalityProblem(config.direction, inequalityFrames[integer(0, inequalityFrames.length - 1)]!)};
+        }
         if (!config.relation || !['instantiated-predicate', 'finite-extension', 'rational-half-line', 'quantitative-threshold'].includes(config.relation)
             || !config.direction || !['less', 'greater'].includes(config.direction)) throw new GeneratorValidationError(generatorId, 'Choose an actual strict predicate/domain family and direction.');
         const quantitative = config.relation === 'quantitative-threshold', denominator = [1, 2, 4][integer(0, 2)]!;

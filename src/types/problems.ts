@@ -5292,7 +5292,17 @@ export type AlgebraicInequalityProblem = StatementBackbone & Readonly<{
     kind: 'algebra-inequalities'; statement: ExactStrictInequality;
     /** Left standalone declared variable; right exact literal; no compound expression sides. */
     bound: Readonly<{variableNodeId: string; value: AlgebraicScalar; notation: AlgebraicNotation; direction: 'less' | 'greater'}>;
-    solutionLine: InequalitySolutionLine; context: StrictThresholdContext
+    solutionLine: InequalitySolutionLine; context: StrictThresholdContext;
+    /** The solved strict bound above retains the original relation and its inverse steps. */
+    twoStep?: Readonly<{
+        original: ExactStrictInequality;
+        afterOffset: ExactStrictInequality;
+        coefficient: ExactNumericLiteral;
+        offset: ExactNumericLiteral;
+        threshold: ExactNumericLiteral;
+        reversesOperator: boolean;
+        story: Readonly<{kind: 'relative-elevation' | 'voucher-balance'}>;
+    }>;
 }>;
 
 /** Both candidate-checking and solution-meaning leaves accept every complete member. */
@@ -5824,6 +5834,8 @@ export interface ViewTypeMap {
     'algebra-two-step-equation-solve': AlgebraicEquationProblem;
     'algebra-arithmetic-method-comparison': AlgebraicEquationProblem;
     'algebra-inequality-numberline': AlgebraicInequalityProblem;
+    'algebra-inequality-model-solve': AlgebraicInequalityProblem;
+    'algebra-inequality-context-interpretation': AlgebraicInequalityProblem;
     'algebra-inequality-infinite-solutions': AlgebraicInequalityProblem;
     'algebra-inequality-model': AlgebraicInequalityProblem;
     'algebra-equivalent-expression-generate': AlgebraExpressionEquivalenceProblem;

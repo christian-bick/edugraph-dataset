@@ -1,0 +1,2 @@
+- **Identity:** Interpret the shown original and solved inequalities in terms of the allowable quantities, including the unit and any whole-voucher restriction.
+- **Modes:** The question gives the original condition, solved bound and domain and asks which values satisfy them and why the boundary is excluded. The solution states every allowed value or the complete strict range in context and distinguishes that set from the boundary.

@@ -756,17 +756,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const twoStepRationalInequalitiesPackage = defineImplementationPackage({
-    id: 'two-step-rational-inequalities',
-    description: 'Model and solve rational inequalities, graph their solution sets and interpret the permissible values in context.',
-    generators: [{module: 'algebra-inequalities', strategy: 'expand'}],
-    views: [
-        {module: 'algebra-inequality-model-solve', strategy: 'new'},
-        {module: 'algebra-inequality-numberline', strategy: 'expand'},
-        {module: 'algebra-inequality-context-interpretation', strategy: 'new'}
-    ]
-});
-
 const geometricScaleDrawingsPackage = defineImplementationPackage({
     id: 'geometric-scale-drawings',
     description: 'Relate lengths and areas to a drawing scale and reproduce a similar figure at a different scale.',
@@ -1083,6 +1072,21 @@ export const spec: CompetencyTarget[] = [
         '7.EE.B.4a-compare-solution-methods',
         compareSolutionMethodsBuilder,
         'Compare the order of operations in an algebraic solution with the arithmetic steps that undo the same relationship, and explain how the steps correspond.'
+    ),
+    ...toTargets(
+        '7.EE.B.4b-model-inequality',
+        modelInequalityBuilder,
+        'Use the situation to write and solve a two-step strict inequality. Explain the resulting bound in context and reverse the inequality when dividing by a negative coefficient.'
+    ),
+    ...toTargets(
+        '7.EE.B.4b-graph-inequality',
+        graphInequalityBuilder,
+        'Solve the two-step inequality and graph its solutions. Use an open endpoint and the correct ray for a continuous variable, or mark the allowed values for a count.'
+    ),
+    ...toTargets(
+        '7.EE.B.4b-interpret-inequality',
+        interpretInequalityBuilder,
+        'Use the supplied inequality and its solved bound to describe the feasible values in context, with units and any whole-number restriction.'
     )
 ];
 
@@ -1104,24 +1108,6 @@ export const implementationTodos: ImplementationTodo[] = [
         explainProportionalGraphPointsBuilder,
         proportionalQuantityRepresentationsPackage,
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-    ...toImplementationTodos(
-        '7.EE.B.4b-model-inequality',
-        modelInequalityBuilder,
-        twoStepRationalInequalitiesPackage,
-        'Use the situation to write and solve a two-step strict inequality. Explain the resulting bound in context and reverse the inequality when dividing by a negative coefficient.'
-    ),
-    ...toImplementationTodos(
-        '7.EE.B.4b-graph-inequality',
-        graphInequalityBuilder,
-        twoStepRationalInequalitiesPackage,
-        'Solve the two-step inequality and graph its solutions. Use an open endpoint and the correct ray for a continuous variable, or mark the allowed values for a count.'
-    ),
-    ...toImplementationTodos(
-        '7.EE.B.4b-interpret-inequality',
-        interpretInequalityBuilder,
-        twoStepRationalInequalitiesPackage,
-        'Use the supplied inequality and its solved bound to describe the feasible values in context, with units and any whole-number restriction.'
     ),
     ...toImplementationTodos(
         '7.G.A.1-actual-length-from-scale-drawing',

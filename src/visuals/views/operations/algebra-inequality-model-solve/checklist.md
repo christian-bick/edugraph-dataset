@@ -1,0 +1,2 @@
+- **Identity:** Translate a contextual strict threshold into a two-step inequality and solve for the admissible quantities and their units.
+- **Modes:** The question supplies the quantities, threshold and any whole-voucher restriction without giving a symbolic inequality or result. The solution defines the variable, shows the original inequality and both inverse steps, reverses the sign when dividing by a negative scale, and interprets the result in the situation.
