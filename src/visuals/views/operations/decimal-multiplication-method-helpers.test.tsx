@@ -156,6 +156,21 @@ describe('decimal multiplication method view', () => {
         expect(solution).toContain('one small cell represents 1/100 × 1/100 = 1/10,000');
     });
 
+    it('distinguishes the origin, the 9-by-7 rectangle and the two unit-fraction sides of one cell', () => {
+        const data = hundredthRectangle(9, 7);
+        const question = render(data, false), solution = render(data, true);
+        const grid = gridMarkup(question);
+        expect(gridCaption(grid, 'origin').text).toBe('Origin (0)');
+        expect(gridCaption(grid, 'horizontal-length').text).toBe('9 hundredths →');
+        expect(gridCaption(grid, 'row-count').text).toBe('↓ 7 hundredth rows');
+        expect(grid).toContain('aria-label="9 hundredth columns by 7 hundredth rows');
+        expect(visible(question)).toContain('0.09 × 0.07');
+        expect(visible(question)).toContain('1/100 × 1/100 = _____ square unit');
+        expect(question).not.toMatch(/1\/10,?000|ten-thousandth|0\.0001|0\.0063|63 cells/);
+        expect(visible(solution)).toContain('1/100 × 1/100 = 1/10,000 square unit');
+        expect(visible(solution)).toContain('63 cells = 0.0063');
+    });
+
     it('renders six disjoint regions in the 112-by-12 grid', () => {
         expect(() => assertDecimalMultiplication('test', multiRegion)).not.toThrow();
         const solution = render(multiRegion, true);
@@ -191,7 +206,7 @@ describe('decimal multiplication method view', () => {
         const origin = gridCaption(svg, 'origin');
         const horizontal = gridCaption(svg, 'horizontal-length');
         const vertical = gridCaption(svg, 'row-count');
-        expect(origin.text).toBe('0 hundredths');
+        expect(origin.text).toBe('Origin (0)');
         expect(horizontal.text).toBe(columns + ' hundredths →');
         expect(vertical.text).toBe('↓ ' + rows + ' hundredth rows');
         for (const caption of [origin, horizontal, vertical]) {

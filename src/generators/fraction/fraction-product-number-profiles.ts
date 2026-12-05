@@ -25,8 +25,7 @@ const operand = (value: FractionProductFractionOperand | FractionProductMixedOpe
     value.form === 'fraction' ? written(value.numerator, value.denominator)
         : {form: 'mixed', whole: value.whole, numerator: value.fractionNumerator, denominator: value.denominator};
 
-/** The original factors are assessed together. The requested product and explanation steps
- * keep their displayed notation but do not become additional comparison operands. */
+/** Keep the original factor notation and classify relations on the factors used in the task. */
 export function productNumberLabels(row: FractionProductOperands, contract: FractionProductContract) {
     const {multiplier, quantity} = row;
     const a = multiplier.form === 'mixed' ? multiplier.improperNumerator : multiplier.numerator;
@@ -36,11 +35,11 @@ export function productNumberLabels(row: FractionProductOperands, contract: Frac
     const quantities = [...factors, written(a * q, b * c), written(b, 1), written(a, 1)];
     if (contract === 'derivation') {
         quantities.push(written(q, b * c), written(a * q, c), written(a, b));
-    } else {
-        // The story explicitly gives the reference length as q/c, including mixed-number originals.
-        quantities.push(written(q, c));
+        return requiredNumberLabels(quantities, [factors]);
     }
-    return requiredNumberLabels(quantities, [factors]);
+    // The story gives q/c and the equation uses a/b × q/c, including for mixed factors.
+    const equationFactors = [written(a, b), written(q, c)];
+    return requiredNumberLabels([...quantities, ...equationFactors], [equationFactors]);
 }
 
 function choices(contract: FractionProductContract) {

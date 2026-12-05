@@ -5,15 +5,15 @@ import {isValidFractionScaleComparison} from './fraction-scale-comparison-helper
 import {FractionScaleComparisonBody} from './fraction-scale-comparison-view.tsx';
 
 const caseFor = (numerator: number, denominator: number,
-    relation: FractionScaleComparisonProblem['relation']): FractionScaleComparisonProblem => ({
+    relation: FractionScaleComparisonProblem['relation'], reference = 4): FractionScaleComparisonProblem => ({
     kind: 'fraction-scale-comparison',
-    reference: {numerator: 4, denominator: 1},
+    reference: {numerator: reference, denominator: 1},
     scaleFactor: {numerator, denominator},
-    product: {numerator: 4 * numerator, denominator},
+    product: {numerator: reference * numerator, denominator},
     relation,
-    onePart: {numerator: 4, denominator},
+    onePart: {numerator: reference, denominator},
     partDifferenceCount: numerator - denominator,
-    wholeNumberAnalogy: {factor: 2, product: {numerator: 8, denominator: 1}}
+    wholeNumberAnalogy: {factor: 2, product: {numerator: 2 * reference, denominator: 1}}
 });
 
 const comparisonFor = (data: FractionScaleComparisonProblem): FractionScaleRelationProblem => {
@@ -22,6 +22,31 @@ const comparisonFor = (data: FractionScaleComparisonProblem): FractionScaleRelat
 };
 
 describe('fraction scaling comparison views', () => {
+    it.each([
+        ['explanation', 1, 2, 'less', '&lt;'],
+        ['comparison', 4, 3, 'greater', '&gt;']
+    ] as const)('requires the one-part fraction for the %s before the learner compares', (task, a, b, relation, sign) => {
+        const data = caseFor(a, b, relation, 2);
+        const props = task === 'explanation' ? {task, data} : {task, data: comparisonFor(data)};
+        const question = renderToStaticMarkup(<FractionScaleComparisonBody {...props} isSolutionView={false} />);
+        const solution = renderToStaticMarkup(<FractionScaleComparisonBody {...props} isSolutionView />);
+        expect(question).toContain(`2 ÷ ${b} = ___/${b}`);
+        expect(question).toContain('Use that part to compare the number of parts');
+        expect(question).toContain(`2 × ${a}/${b} □ 2`);
+        expect(question).not.toContain(`2/${b}`);
+        expect(question).not.toContain(`2 × ${a}/${b} ${sign} 2`);
+        expect(solution).toContain(`2 ÷ ${b} = 2/${b}`);
+        expect(solution).toContain(`2 × ${a}/${b} ${sign} 2`);
+    });
+
+    it('answers in the requested denominator when the payload also supplies an equivalent part size', () => {
+        const data = {...caseFor(1, 2, 'less', 2), onePart: {numerator: 1, denominator: 1}};
+        expect(isValidFractionScaleComparison(data)).toBe(true);
+        const solution = renderToStaticMarkup(<FractionScaleComparisonBody task="explanation" data={data} isSolutionView />);
+        expect(solution).toContain('2 ÷ 2 = 2/2');
+        expect(solution).toContain('Every section is one equal part of 2: 1.');
+    });
+
     it.each([
         [5, 3, 'greater'], [2, 3, 'less'], [3, 3, 'equal']
     ] as const)('accepts the %i/%i %s witness and shows its relation only in Solution Mode', (a, b, relation) => {

@@ -7,9 +7,11 @@ export const spec: ViewSpec = {
     generalLabels: [Ability.TextualArticulation, Scope.ArabicNumerals, Scope.Base10],
     compatibility: [{
         id: 'fraction-division-story-relation',
-        description: 'Construct a division story without an additional quantity-equation task.',
-        dependencies: [{scope: 'generator', label: Area.Equation}],
+        description: 'Construct a division story. Only equal-share stories display the optional inverse relation.',
+        dependencies: [Area.Equation, Area.Multiplication, Scope.FractionDividend]
+            .map(label => ({scope: 'generator' as const, label})),
         predicate: labels => !labels.has('generator', Area.Equation)
+            && (!labels.has('generator', Area.Multiplication) || labels.exact('generator', Scope.FractionDividend))
     }]
 };
 

@@ -213,7 +213,7 @@ describe('supplied general division model migrations', () => {
         expect(checked).toBe(38);
     }, 30_000);
 
-    it('retains eight non-unit legacy routes with twelve zero and forty-eight nonzero range choices', () => {
+    it('retains eight non-unit legacy routes with nine zero and thirty-six nonzero range choices', () => {
         const generator = generators.find(entry => entry.generatorId === 'fraction-quotient-model')!;
         let withZero = 0, withoutZero = 0, tuples = 0;
         for (const entry of cases) {
@@ -239,8 +239,8 @@ describe('supplied general division model migrations', () => {
         }
         // Unit-dividend lineages now belong to their partition/sharing producers
         // and are verified in fraction-unit-sharing-contracts.it.test.tsx.
-        // Interpretation and story construction each retain basic/inverse choices;
-        // their unused Equation profile contributes one zero and four nonzero choices.
-        expect({tuples, withZero, withoutZero}).toEqual({tuples: 8, withZero: 12, withoutZero: 48});
+        // Each excluded inverse-only binding removes its one zero and four nonzero bands.
+        // The inverse explanation keeps those bindings because its prompt assesses the check.
+        expect({tuples, withZero, withoutZero}).toEqual({tuples: 8, withZero: 9, withoutZero: 36});
     });
 });

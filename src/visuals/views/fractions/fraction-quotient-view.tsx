@@ -236,7 +236,7 @@ function StoryCreationTask({data, isSolutionView}: Omit<Props, 'task'>) {
             <div className="text-sm text-slate-600">The same equal shares, written with multiplication:</div>
             <div className="mt-1 font-mono font-bold">
                 {isSolutionView ? displayedQuotient(data) : '______'} × {formatQuotientValue(data.divisor)}
-                {isSolutionView && <> = {formatOriginalFraction(data.multiplicationWitness.unreducedProduct)}</>}
+                {' = '}{formatOriginalFraction(data.multiplicationWitness.unreducedProduct)}
                 {' = '}{formatQuotientValue(data.multiplicationWitness.reconstructedDividend)}
             </div>
         </div>}
@@ -260,7 +260,9 @@ function InverseTask({data, isSolutionView}: Omit<Props, 'task'>) {
             <div className="mt-2">{data.orientation === 'whole-by-unit-fraction'
                 ? `${answerWithUnit(data)} of ${measure(data.divisor)} each rebuild ${measure(data.dividend)}.`
                 : `${data.divisor.numerator} equal shares of ${measure(data.quotient)} each rebuild ${measure(data.dividend)}.`}</div>
-        </Answer> : <Blank>{quotient} × {divisor} = ______ &nbsp; Why? ____________________</Blank>}
+        </Answer> : <Blank>{quotient} × {divisor}
+            {data.multiplicationWitness && <> = {formatOriginalFraction(data.multiplicationWitness.unreducedProduct)}</>}
+            {' = ______'} &nbsp; Why? ____________________</Blank>}
     </>;
 }
 

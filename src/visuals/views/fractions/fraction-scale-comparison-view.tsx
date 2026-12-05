@@ -53,7 +53,7 @@ function Solution({data, task}: TaskData) {
     return <div className="space-y-3">
         <EqualParts data={data} />
         <div className="rounded-xl border-2 border-emerald-300 bg-emerald-50 px-5 py-3 text-[17px] leading-relaxed text-emerald-950">
-            <div>{q} ÷ {b} = {formatScaleRational(data.onePart)}. The reference is {b} equal parts; multiplying by {factor} selects {a} of those same parts.</div>
+            <div>{q} ÷ {b} = {q}/{b}. The reference is {b} equal parts; multiplying by {factor} selects {a} of those same parts.</div>
             <div>{a} {symbol[data.relation]} {b}, so {factor} {symbol[data.relation]} 1.</div>
             <div className="font-bold">{q} × {factor} {symbol[data.relation]} {q}.</div>
             {task === 'explanation' && <div>Because {a} parts are {relationWords[data.relation]} {b} parts, multiplying {q} by {factor} makes a quantity {relationWords[data.relation]} {q}.</div>}
@@ -85,6 +85,9 @@ export function FractionScaleComparisonBody(props: Props) {
             {isSolutionView
                 ? <Solution {...props} />
                 : <div className="rounded-xl border-2 border-dashed border-slate-300 px-5 py-4 text-[17px] leading-relaxed text-slate-700">
+                    <p>Find the size of one equal part before simplifying:
+                        {' '}{q} ÷ {data.scaleFactor.denominator} = ___/{data.scaleFactor.denominator}.</p>
+                    <p>Use that part to compare the number of parts in the product and in the original quantity.</p>
                     {task === 'comparison'
                         ? 'Choose >, <, or =. Explain how the fraction factor compares with 1: ____________________'
                         : data.relation === 'equal'

@@ -41,7 +41,7 @@ function AreaGrid({data}: {data: DecimalMultiplicationProblem}) {
     const secondBoundaries = data.second.partitions.slice(0, -1).map(part => part.startInHundredths + part.valueInHundredths);
 
     return <svg className="mx-auto block" width={svgWidth} height={svgHeight} viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-        role="img" aria-label={`${width} hundredth columns by ${height} hundredth rows, each cell one ten-thousandth square unit`}>
+        role="img" aria-label={`${width} hundredth columns by ${height} hundredth rows, each cell 1/100 unit wide and 1/100 unit tall`}>
         <rect width={svgWidth} height={svgHeight} rx="12" fill="#f8fafc" />
         {grid.regions.map((region, index) => <rect key={index}
             data-region={index + 1}
@@ -61,8 +61,9 @@ function AreaGrid({data}: {data: DecimalMultiplicationProblem}) {
             x1={left - 3} x2={left + plotWidth + 3} y1={top + boundary * CELL} y2={top + boundary * CELL}
             stroke="#312e81" strokeWidth="2.5" />)}
         <rect x={left} y={top} width={plotWidth} height={plotHeight} fill="none" stroke="#1e293b" strokeWidth="2.5" />
-        <text data-grid-label="origin" x={left} y={top - 8} textAnchor="start"
-            className="fill-slate-600 text-[11px] font-bold">0 hundredths</text>
+        <line x1={left} y1={top} x2={left + 7} y2={top - 8} stroke="#475569" />
+        <text data-grid-label="origin" x={left + 9} y={top - 8} textAnchor="start"
+            className="fill-slate-600 text-[11px] font-bold">Origin (0)</text>
         <text data-grid-label="horizontal-length" x={left} y={top + plotHeight + 18} textAnchor="start"
             className="fill-slate-700 text-[11px] font-bold">{width} hundredths →</text>
         <text data-grid-label="row-count" x={left} y={top + plotHeight + 34} textAnchor="start"
@@ -137,9 +138,7 @@ export const OperationsDecimalMultiplicationMethodCore = ({payload}: {
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
             <AreaGrid data={data} />
             <div className="mt-2 text-center text-xs font-semibold text-slate-600">
-                {isSolution
-                    ? 'Each tiny square has side 0.01 by 0.01 unit and area 1/10,000 square unit.'
-                    : 'Each tiny square has side 0.01 unit in both directions.'}
+                Each tiny square is 1/100 unit wide and 1/100 unit tall.
             </div>
             <RegionLegend data={data} isSolution={isSolution} />
         </div>
@@ -152,7 +151,12 @@ export const OperationsDecimalMultiplicationMethodCore = ({payload}: {
                         Each side is measured in hundredths, so one small cell represents 1/100 × 1/100 = 1/10,000 square unit.
                         {' '}The disjoint regions contain {data.areaGrid.cellCount} cells altogether, giving {fourPlaceNumeral(data.product.valueInTenThousandths)} square unit, or {data.product.canonicalNumeral}.
                     </p>
-                    : <div className="mt-3"><p className="text-sm text-slate-500">Explain why the region areas add to the product.</p><div className="mt-5 space-y-5"><div className="border-b border-slate-300" /><div className="border-b border-slate-300" /></div></div>}
+                    : <div className="mt-3 space-y-2 text-sm text-slate-600">
+                        <p>Find the area of one tiny square.</p>
+                        <p className="font-mono font-bold">1/100 × 1/100 = _____ square unit</p>
+                        <p>Use that area to explain why the region areas add to the product.</p>
+                        <div className="mt-5 space-y-5"><div className="border-b border-slate-300" /><div className="border-b border-slate-300" /></div>
+                    </div>}
             </div>
         </div>
     </main>;

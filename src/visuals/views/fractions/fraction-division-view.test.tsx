@@ -135,13 +135,39 @@ describe('general fraction division task projections', () => {
         const question = render('division-inverse-explanation', false);
         const solution = render('division-inverse-explanation', true);
         expect(text(question)).toContain('(7/6) ÷ (3/4) = 14/9');
-        expect(text(question)).toContain('(14/9) × (3/4) =');
+        expect(text(question)).toContain('(14/9) × (3/4) = 42/36 =');
         expect(answerBlanks(question)).toBe(1);
         expect(question).not.toContain('28/18');
         expect(question).not.toContain('leaving a/b');
         expect(text(solution)).toContain('(a/b) ÷ (c/d) = (a × d)/(b × c)');
         expect(text(solution)).toContain('(14/9) × (3/4) = 42/36 = 7/6');
         expect(text(solution)).not.toContain('(7/6) × (4/3)');
+    });
+
+    it('shows the improper fraction needed to reconstruct four from eight half-size groups', () => {
+        const four = {numerator: 4, denominator: 1}, half = {numerator: 1, denominator: 2};
+        const eight = {numerator: 8, denominator: 1};
+        const problem: FractionDivisionRelationProblem = {
+            kind: 'fraction-division-relation', operandProfile: 'integer-by-fraction',
+            dividend: four, divisor: half, quotient: eight, reciprocal: {numerator: 2, denominator: 1},
+            reciprocalProduct: eight, inverse: {quotientFactor: eight, divisorFactor: half, reconstructedDividend: four},
+            model: {kind: 'common-unit-groups', ticksPerWhole: 2, dividendTicks: 8, divisorTicks: 1,
+                completeGroups: 8, remainderTicks: 0, fractionalGroup: {numerator: 0, denominator: 1}, coverageTicks: 8,
+                groups: Array.from({length: 8}, (_, tick) => ({startTick: tick, endTick: tick + 1, filledTicks: 1}))},
+            context: {kind: 'measured-groups', material: 'juice', measureUnit: 'liter', groupUnit: 'serving',
+                totalMeasure: four, groupCount: eight, measurePerGroup: half},
+            multiplicationWitness: {unreducedProduct: {numerator: 8, denominator: 2}, reconstructedDividend: four}
+        };
+        const question = render('division-inverse-explanation', false, problem);
+        expect(text(question)).toContain('8 × (1/2) = 8/2 =');
+        expect(text(question)).not.toContain('8/2 = 4');
+        expect(answerBlanks(question)).toBe(1);
+        expect(question).toContain('Why does this reconstruct the dividend? ____________________');
+        expect(text(render('division-inverse-explanation', true, problem))).toContain('8 × (1/2) = 8/2 = 4');
+        expect(render('division-inverse-explanation', false, {...problem, multiplicationWitness: undefined})).not.toContain('8/2');
+        const sameSpelling = {...exactPositive, multiplicationWitness: {
+            unreducedProduct: exactPositive.dividend, reconstructedDividend: exactPositive.dividend}};
+        expect(text(render('division-inverse-explanation', false, sameSpelling))).not.toContain('2 × (2/2) = 4/2');
     });
 
     it('uses the requested reconstruction instead of an optional reciprocal calculation at the former band boundary', () => {
@@ -195,10 +221,11 @@ describe('general fraction division task projections', () => {
             expect(question).toContain('aria-label="Unresolved value"');
             expect(question).toContain('display:inline-block;width:0.65em;height:0.65em;border:1px solid currentColor');
             expect(question).not.toContain('emerald');
-            expect(question).not.toContain('42/36');
         }
         expect(quotientQuestion).not.toContain('14/9');
         expect(factorQuestion).not.toContain('14/9');
+        expect(quotientQuestion).not.toContain('42/36');
+        expect(factorQuestion).not.toContain('42/36');
         expect(text(inverseQuestion)).toContain('(7/6) ÷ (3/4) = 14/9');
     });
 

@@ -2,7 +2,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
-import {Area} from 'edugraph-ts';
+import {Area, Scope} from 'edugraph-ts';
 import {FractionQuotientModelGenerator} from '../../../generators/fraction/fraction-quotient-model/generator.ts';
 import {FractionUnitPartitionModelGenerator} from '../../../generators/fraction/fraction-unit-partition-model/generator.ts';
 import {FractionUnitSharingRelationsGenerator} from '../../../generators/fraction/fraction-unit-sharing-relations/generator.ts';
@@ -47,6 +47,9 @@ describe('fraction quotient Equation projection boundaries', () => {
             const alternatives = enumerateDependencyAuditSelections(next.plan);
             expect(alternatives.status).toBe('complete');
             expect(alternatives.selections.every(selection => !selection.labels.includes(Area.Equation))).toBe(true);
+            if (next.viewId === 'fractions-division-interpretation' || next.target.labels.includes(Scope.IntegerDividend)) {
+                expect(alternatives.selections.every(selection => !selection.labels.includes(Area.Multiplication))).toBe(true);
+            }
             const original = enumerateDependencyAuditSelections(prior.plan);
             expect(original.status).toBe('complete');
             const view = views.find(view => view.viewId === prior.viewId)!;

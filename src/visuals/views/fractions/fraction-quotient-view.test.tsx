@@ -3,7 +3,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it, vi} from 'vitest';
 import * as randomModule from '../../../lib/random.ts';
 import {setSeed} from '../../../lib/random.ts';
-import {FractionQuotientFixtureGenerator as FractionQuotientModelGenerator} from '../../../generators/fraction/fraction-quotient-fixtures.ts';
+import {FractionQuotientFixtureGenerator as FractionQuotientModelGenerator, sharingFixture} from '../../../generators/fraction/fraction-quotient-fixtures.ts';
 import {FractionQuotientBody} from './fraction-quotient-view.tsx';
 import {formatQuotientValue} from './fraction-quotient-helpers.ts';
 
@@ -165,11 +165,13 @@ describe('fraction quotient task projections', () => {
 
     it('keeps story creation, interpretation, and inverse reasoning distinct', () => {
         const data = sample('unit-dividend-inverse');
-        const storyQ = visible(renderToStaticMarkup(<FractionQuotientBody data={data} task="division-story-creation" isSolutionView={false} />));
-        const storyS = visible(renderToStaticMarkup(<FractionQuotientBody data={data} task="division-story-creation" isSolutionView />));
+        const storyData = sharingFixture(data);
+        const storyQ = visible(renderToStaticMarkup(<FractionQuotientBody data={storyData} task="division-story-creation" isSolutionView={false} />));
+        const storyS = visible(renderToStaticMarkup(<FractionQuotientBody data={storyData} task="division-story-creation" isSolutionView />));
         expect(storyQ).toContain('My story:');
         expect(storyQ).toContain('= ______');
         expect(storyQ).not.toContain('Example story:');
+        expect(storyQ).toContain(`${data.multiplicationWitness!.unreducedProduct.numerator}/${data.multiplicationWitness!.unreducedProduct.denominator}`);
         expect(storyS).toContain('Example story:');
         expect(storyS).toContain('person');
         expect(storyS).not.toContain('= ______');
@@ -184,6 +186,7 @@ describe('fraction quotient task projections', () => {
         const inverseQ = visible(renderToStaticMarkup(<FractionQuotientBody data={data} task="division-inverse-explanation" isSolutionView={false} />));
         const inverseS = visible(renderToStaticMarkup(<FractionQuotientBody data={data} task="division-inverse-explanation" isSolutionView />));
         expect(inverseQ).toContain('Why? ____________________');
+        expect(inverseQ).toContain(`${data.multiplicationWitness!.unreducedProduct.numerator}/${data.multiplicationWitness!.unreducedProduct.denominator} = ______`);
         expect(inverseS).toContain('rebuild');
         expect(inverseS).toContain('×');
     });
