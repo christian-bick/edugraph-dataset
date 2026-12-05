@@ -34,7 +34,7 @@ function quotientNumberLabels(relation: QuotientRelation, [first, second]: Quoti
 }
 
 export const quotientNumberProfiles = relationProfiles.flatMap(({name: relation, role, labels: roleLabels}) =>
-    numericProfiles.flatMap(([, numericProfile]) => {
+    numericProfiles.flatMap(numericProfile => {
         const exactNotation = numericProfile === 'proper' || numericProfile === 'improper';
         if (exactNotation !== (role === 'notation')) return [];
         return quotientRangeMappings.flatMap(([range, upper]) => {

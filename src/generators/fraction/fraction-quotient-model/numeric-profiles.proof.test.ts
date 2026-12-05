@@ -11,7 +11,7 @@ import * as randomModule from '../../../lib/random.ts';
 import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {extractConfig, findSchemaFallbackContractIssues} from '../../../lib/utils.ts';
 import {FractionQuotientModelGenerator} from './generator.ts';
-import {fractionNotationPairs, numericProfiles, resolveNumericProfile} from './numeric-profiles.ts';
+import {fractionNotationPairs} from './numeric-profiles.ts';
 import {FractionQuotientModelGeneratorSchema as schema, spec} from './spec.ts';
 
 const unitDivisor = [Scope.IntegerDividend, Scope.FractionDivisor, Scope.UnitFractions,
@@ -45,10 +45,9 @@ const planned = (request: readonly string[]) => {
 
 describe('fraction quotient finite numeric profiles', () => {
     it('declares valid standalone fallback bundles without reading a payload or consuming randomness', () => {
-        expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
         setSeed('pure-numeric-profile');
         const state = getRandomState();
-        for (const [labels, value] of numericProfiles) expect(resolveNumericProfile([...labels])).toBe(value);
+        expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
         expect(getRandomState()).toBe(state);
     });
 

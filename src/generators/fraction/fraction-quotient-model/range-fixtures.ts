@@ -1,5 +1,6 @@
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
-import {originalQuotientRange} from './range-profile.ts';
+import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+
+const originalQuotientRange: CanonicalNumericRange = {min: 0, max: Number.MAX_SAFE_INTEGER, maximumAbove: -1, minimumBelow: 5};
 
 /** Explicit default profiles for pre-existing test fixtures. Production resolves
  * its mathematical range through the schema and never imports this helper. */
