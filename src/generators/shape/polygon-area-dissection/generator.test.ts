@@ -94,6 +94,31 @@ describe('complete polygon partitions and rigid copy assemblies',()=>{
         expect([...byMathematics.values()].every(seen=>seen.size===1)).toBe(true);
     });
 
+    it('adds two unequal triangle areas with an exact shared perpendicular height', () => {
+        const generator = new PolygonAreaDissectionGenerator();
+        const angleClasses = new Set<string>();
+        const shapes = new Set<string>();
+        for (let seed = 0; seed < 100; seed++) {
+            setSeed(seed);
+            const {data} = generator.generate({family: 'triangle-pieces'});
+            expect(isPolygonAreaDissectionProblem(data)).toBe(true);
+            expect(data.source.boundary).toHaveLength(3);
+            expect(data.source.cuts).toHaveLength(1);
+            expect(data.source.cells).toHaveLength(2);
+            const [first, second] = data.source.cells;
+            expect(first.height.measureId).toBe(second.height.measureId);
+            expect(same(q(first.area), q(second.area))).toBe(false);
+            expect(same(add(area(data, first.vertices), area(data, second.vertices)), area(data, data.source.boundary))).toBe(true);
+            expect(data.source.areaSum.additions).toHaveLength(1);
+            expect(data.source.areaSum.additions[0].result).toEqual(data.source.area);
+            angleClasses.add(data.source.shapeFacts.angles.some(angle => angle.kind === 'obtuse') ? 'obtuse' : 'acute');
+            shapes.add(JSON.stringify(data.source.shapeFacts.sides.map(side => side.squaredLength).sort((a, b) =>
+                a.numerator / a.denominator - b.numerator / b.denominator)));
+        }
+        expect(angleClasses).toEqual(new Set(['acute', 'obtuse']));
+        expect(shapes.size).toBeGreaterThanOrEqual(20);
+    });
+
     it('rejects missing, malformed and learner-action configurations',()=>{
         const generator=new PolygonAreaDissectionGenerator();
         for(const config of [null,undefined,{}, {family:[]},{family:false},{family:'compose'},{family:'decompose'},{family:'rectangle'}]) {

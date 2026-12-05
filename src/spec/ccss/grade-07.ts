@@ -756,20 +756,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const compositePolygonMeasurementPackage = defineImplementationPackage({
-    id: 'composite-polygon-measurement',
-    description: 'Supply measured polygonal regions whose area can be partitioned into identified pieces and added in square units.',
-    generators: [
-        {module: 'polygon-area-dissection', strategy: 'expand'},
-        {module: 'area-decomposition', strategy: 'reuse'},
-        {module: 'composite-polygon-measures', strategy: 'new'}
-    ],
-    views: [
-        {module: 'polygon-area-decomposition', strategy: 'expand'},
-        {module: 'polygon-area-decomposition-story', strategy: 'expand'}
-    ]
-});
-
 const compositePrismVolumesPackage = defineImplementationPackage({
     id: 'composite-prism-volumes',
     description: 'Use base area and perpendicular height for a single right prism or sum disjoint component volumes for an assembly.',
@@ -1140,6 +1126,11 @@ export const spec: CompetencyTarget[] = [
         '7.G.A.2-classify-triangle-solutions',
         triangleSolutionClassificationBuilder,
         'Use the positions of three given sides or angles to determine how many noncongruent triangles fit and justify the classification.'
+    ),
+    ...toTargets(
+        '7.G.B.6-measure-polygonal-area',
+        compositePolygonalAreaBuilder,
+        'Identify nonoverlapping pieces of a region, use the necessary dimensions to calculate each area, and add their areas in square units.'
     )
 ];
 
@@ -1161,12 +1152,6 @@ export const implementationTodos: ImplementationTodo[] = [
         explainProportionalGraphPointsBuilder,
         proportionalQuantityRepresentationsPackage,
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-    ...toImplementationTodos(
-        '7.G.B.6-measure-polygonal-area',
-        compositePolygonalAreaBuilder,
-        compositePolygonMeasurementPackage,
-        'Identify nonoverlapping pieces of a region, use the necessary dimensions to calculate each area, and add their areas in square units.'
     ),
     ...toImplementationTodos(
         '7.G.B.6-measure-prism-volume',

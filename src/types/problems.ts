@@ -6004,6 +6004,31 @@ export type PolygonAreaContext = Readonly<{
     dimensions: readonly [PolygonAreaDimensionRole, ...PolygonAreaDimensionRole[]];
 }>;
 
+export type CompositePolygonDimension = Readonly<{segment: PolygonAreaSegment; value: AlgebraicScalar}>;
+
+export type CompositePolygonMeasuresProblem = Readonly<{
+    kind: 'composite-polygon-measures';
+    points: readonly PolygonAreaPoint[];
+    boundary: PolygonAreaBoundary;
+    contact: PolygonAreaSegment;
+    units: Readonly<{length: 'meters'; area: 'square-meters'} | {length: 'centimeters'; area: 'square-centimeters'}>;
+    context: Readonly<{kind: 'garden-bed' | 'fabric-panel'; dimensionThroughText: 'extensionHeight'}>;
+    dimensions: Readonly<Record<'pentagonBase' | 'wallHeight' | 'roofRise' | 'extensionWidth' | 'extensionHeight', CompositePolygonDimension>>;
+    pentagon: Readonly<{
+        boundary: readonly [string, string, string, string, string];
+        rectangleArea: ExactCoefficientArithmetic;
+        doubledRoofArea: ExactCoefficientArithmetic;
+        roofArea: ExactCoefficientArithmetic;
+        area: ExactCoefficientArithmetic;
+    }>;
+    extension: Readonly<{boundary: readonly [string, string, string, string]; area: ExactCoefficientArithmetic}>;
+    totalArea: ExactCoefficientArithmetic;
+}>;
+
+export type PolygonAreaDecompositionProblem = PolygonAreaDissectionProblem | CompositePolygonMeasuresProblem;
+
+export type PolygonAreaDecompositionStoryProblem = PolygonAreaDecompositionProblem | AreaDecompositionProblem;
+
 export type PolygonAreaDissectionProblem = Readonly<{
     kind: 'polygon-area-dissection';
     /** Global exact geometry registry; IDs unique, equal coordinates may have distinct identities. */
@@ -6084,8 +6109,8 @@ export type PolygonAreaDissectionProblem = Readonly<{
 export interface ViewTypeMap {
     'polygon-area-composition': PolygonAreaDissectionProblem;
     'polygon-area-composition-story': PolygonAreaDissectionProblem;
-    'polygon-area-decomposition': PolygonAreaDissectionProblem;
-    'polygon-area-decomposition-story': PolygonAreaDissectionProblem;
+    'polygon-area-decomposition': PolygonAreaDecompositionProblem;
+    'polygon-area-decomposition-story': PolygonAreaDecompositionStoryProblem;
     'algebra-dependent-equation-model': AlgebraCovariationProblem;
     'algebra-covariation-interpretation': AlgebraCovariationProblem;
     'proportional-relationship-classification': ProportionalityClassificationProblem;
