@@ -51,8 +51,10 @@ describe('measurement canonical range profiles', () => {
     });
 
     it('resolves every statically admitted joint profile before generation without consuming randomness', () => {
-        for (const operation of operations) for (const numberKind of numberChoices) {
+        for (const operation of operations) for (const requestedKind of numberChoices) {
             let admitted = 0;
+            const numberBindings = normalizeSchemaChoices({numberKind: schema.numberKind}, [...requestedKind, operation], 'generator')[0]!.alternatives;
+            for (const {labels: numberKind} of numberBindings)
             for (const operandDigits of measurementWordProblemOperandDigitChoices) for (const range of measurementRangeChoices) {
                 const labels = [operation, ...numberKind, ...operandDigits, ...range];
                 const allowed = withoutRandomness(() => passes(labels));
@@ -69,8 +71,8 @@ describe('measurement canonical range profiles', () => {
                 expect(hasCanonicalRangeWitness(values, resolved.config.range!)).toBe(true);
             }
             expect(admitted).toBeGreaterThan(0);
-            if (!numberKind.includes(Scope.IntegerNumbers)) expect(admitted).toBe(
-                numberKind.includes(Scope.DecimalNumbers) && operation === Area.Addition ? 2 : 1
+            if (!requestedKind.includes(Scope.IntegerNumbers)) expect(admitted).toBe(
+                (requestedKind.includes(Scope.DecimalNumbers) && operation === Area.Addition ? 2 : 1) * numberBindings.length
             );
         }
     });
@@ -182,7 +184,8 @@ describe('measurement canonical range profiles', () => {
                 const rangeLabels = [Scope.NumbersSmaller5];
                 const range = createCanonicalNumericRange(5);
                 for (const planned of [false, true]) {
-                    const binding = {measurementKind, numberKind, operation: [operation], operandDigits};
+                    const binding = {measurementKind, operation: [operation], operandDigits,
+                        numberKind: normalizeSchemaChoices({numberKind: schema.numberKind}, labels, 'generator')[0]!.alternatives[0]!.labels};
                     setSeed(`noninteger-${planned}-${labels.join('|')}`);
                     const preceding = planned ? resolveSchemaChoices(precedingSchema, labels, binding)
                         : extractConfig(precedingSchema, labels);

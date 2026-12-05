@@ -1,8 +1,8 @@
 import {Area, Scope} from 'edugraph-ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
-import {selectExactLabelMap} from '../../../lib/resolvers.ts';
+import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
+import {decimalDivisionProfiles} from './profiles.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'decimal-division-model',
@@ -18,10 +18,9 @@ export const spec: GeneratorSpec = {
 };
 
 export const DecimalDivisionModelGeneratorSchema = {
-    range: [[Scope.NumbersSmaller100, Scope.NumbersSmaller120, Scope.NumbersSmaller1000], selectExactLabelMap([
-        [Scope.NumbersSmaller100, createCanonicalNumericRange(100)], [Scope.NumbersSmaller120, createCanonicalNumericRange(120)],
-        [Scope.NumbersSmaller1000, createCanonicalNumericRange(1000)]
-    ] as const)]
+    groupingProfile: [[...new Set(decimalDivisionProfiles.flatMap(({labels}) => labels))],
+        selectWeightedLabelSetMap(decimalDivisionProfiles.map(({labels, value, weight}) => [labels, value, weight] as const)),
+        decimalDivisionProfiles.map(({labels}) => labels)]
 } as const;
 
 export type DecimalDivisionModelGeneratorConfig = ConfigFromSchema<

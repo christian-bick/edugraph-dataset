@@ -2,6 +2,7 @@ import {Area, Scope} from 'edugraph-ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
 import {scalingRangeLabels, resolveScalingRange} from './range-profile.ts';
+import {targetLabelRule} from '../../compatibility-rules.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'decimal-place-value-scaling',
@@ -11,10 +12,18 @@ export const spec: GeneratorSpec = {
         Area.Multiplication,
         Area.Division,
         Scope.Base10,
-        Scope.DecimalNumbers,
+        Scope.ThousandthDecimals,
+        // Every solution supplies both directions of the adjacent-place scale: 10 and 1/10.
+        Scope.IntegerNumbers,
+        Scope.UnitFractions,
+        Scope.TenthFractions,
         Scope.NumbersWithoutNegatives,
-        Scope.NumbersWithoutZero
-    , Scope.TwoOperands]
+        Scope.NumbersWithoutZero,
+        Scope.TwoOperands
+    ],
+    compatibility: [targetLabelRule('decimal-scaling-independent-factors',
+        [Scope.CommonDenominator, Scope.RelatedFractions],
+        selected => !selected(Scope.CommonDenominator) && !selected(Scope.RelatedFractions))]
 };
 
 export const DecimalPlaceValueScalingGeneratorSchema = {

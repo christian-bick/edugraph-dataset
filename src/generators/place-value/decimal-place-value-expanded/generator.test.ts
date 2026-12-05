@@ -1,8 +1,9 @@
 import {describe, expect, it} from 'vitest';
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {setSeed} from '../../../lib/random.ts';
+import {extractConfig} from '../../../lib/utils.ts';
 import type {DecimalPlaceValueExpandedProblem} from '../../../types/problems.ts';
 import {createExpandedDecimal, DecimalPlaceValueExpandedGenerator} from './generator.ts';
+import {expandedRangePairs} from './range-profile.ts';
 
 const generator = new DecimalPlaceValueExpandedGenerator();
 const PLACE_NAMES = ['hundreds', 'tens', 'ones', 'tenths', 'hundredths', 'thousandths'];
@@ -10,7 +11,7 @@ const EXPONENTS = [2, 1, 0, -1, -2, -3];
 const UNIT_NUMERATORS = [100, 10, 1, 1, 1, 1];
 const UNIT_DENOMINATORS = [1, 1, 1, 10, 100, 1000];
 const THOUSANDTH_FACTORS = [100000, 10000, 1000, 100, 10, 1];
-const bounds = [5, 10, 20, 100, 120, 1000];
+const configForSeed = (seed: number) => extractConfig(generator.schema, [expandedRangePairs[seed % expandedRangePairs.length]![0]]).config;
 
 function verifyExactDecomposition(data: DecimalPlaceValueExpandedProblem): void {
     expect(data.kind).toBe('decimal-place-value-expanded');
@@ -84,7 +85,7 @@ describe('DecimalPlaceValueExpandedGenerator', () => {
         let zeroWholeThousandths = 0;
         for (let seed = 0; seed < 300; seed++) {
             setSeed(seed);
-            const data = generator.generate({range: createCanonicalNumericRange(bounds[seed % bounds.length]!)})!.data;
+            const data = generator.generate(configForSeed(seed))!.data;
             verifyExactDecomposition(data);
             expect(data.fractionalPrecision).toBe(3);
             expect(data.sumTerms.some(term => term.name === 'thousandths')).toBe(true);
@@ -99,16 +100,16 @@ describe('DecimalPlaceValueExpandedGenerator', () => {
 
     it('replays the exact same decomposition under one seed', () => {
         setSeed('decimal-expanded-form');
-        const first = generator.generate({range: createCanonicalNumericRange(1000)});
+        const first = generator.generate(configForSeed(5));
         setSeed('decimal-expanded-form');
-        expect(generator.generate({range: createCanonicalNumericRange(1000)})).toEqual(first);
+        expect(generator.generate(configForSeed(5))).toEqual(first);
     });
 
     it('keeps incidental zero glyphs and zero wholes while every assessed factor and term is positive', () => {
         const zeroStates = new Set<boolean>();
         for (let seed = 0; seed < 300; seed++) {
             setSeed(seed);
-            const data = generator.generate({range: createCanonicalNumericRange(bounds[seed % bounds.length]!)})!.data;
+            const data = generator.generate(configForSeed(seed))!.data;
             verifyExactDecomposition(data);
             zeroStates.add(data.places.some(place => place.digit === 0));
             expect(data.sumTerms.every(term => term.digit > 0 && term.unitNumerator > 0

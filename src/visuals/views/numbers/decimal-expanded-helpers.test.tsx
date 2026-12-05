@@ -61,7 +61,7 @@ describe('decimal expanded-form view', () => {
         const generator = new DecimalPlaceValueExpandedGenerator();
         for (const upper of [5, 10, 20, 100, 120, 1000]) {
             const range = createCanonicalNumericRange(upper);
-            const data = generator.generate({range})!.data;
+            const data = generator.generate({numberProfile: {range, hasTenthsTerm: true}})!.data;
             expect(hasCanonicalRangeWitness([data.valueInThousandths / 1000,
                 ...data.sumTerms.flatMap(term => [term.digit, term.unitNumerator / term.unitDenominator,
                     term.contributionInThousandths / 1000])], range)).toBe(true);

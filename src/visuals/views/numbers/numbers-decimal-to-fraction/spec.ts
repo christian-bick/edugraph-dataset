@@ -4,10 +4,14 @@ import {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'numbers-decimal-to-fraction',
+    compatibility: [{
+        id: 'numbers-decimal-to-fraction-notation',
+        dependencies: [{scope: 'generator', label: Scope.ProperFractions}],
+        predicate: labels => labels.has('generator', Scope.ProperFractions)
+    }],
     generalLabels: [
         Area.DecimalEquivalence,
         Area.FractionNotation,
-        Scope.ProperFractions,
         Scope.EqualShares,
         Scope.Equal,
         Scope.SingleFrameOfReference,

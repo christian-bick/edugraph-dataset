@@ -8,7 +8,6 @@ describe('numbers-decimal-to-fraction view spec', () => {
         expect(spec.generalLabels).toEqual([
             Area.DecimalEquivalence,
             Area.FractionNotation,
-            Scope.ProperFractions,
             Scope.EqualShares,
             Scope.Equal,
             Scope.SingleFrameOfReference,

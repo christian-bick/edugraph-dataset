@@ -1,3 +1,4 @@
+import {finalizeAnnotationLabels} from '../../lib/final-annotations.ts';
 import {beforeAll, describe, expect, it} from 'vitest';
 import {fileURLToPath} from 'node:url';
 import {Area, Scope} from 'edugraph-ts';
@@ -72,7 +73,7 @@ describe('measurement label declarations on existing competency targets', () => 
             expect(view.generalLabels).not.toContain(label);
         }
         expect(Object.keys(generator.schema!).sort()).toEqual(
-            generatorId === 'measurement-number-line' ? ['measurementKind', 'numberKind', 'range'] : ['numberKind', 'numericProfile', 'unitPair']
+            generatorId === 'measurement-number-line' ? ['numberProfile'] : ['numberKind', 'numericProfile', 'unitPair']
         );
         expect(view.schema).toEqual({});
     });
@@ -101,8 +102,7 @@ describe('measurement label declarations on existing competency targets', () => 
             const annotation = resolveDependencyAuditAnnotation({id: selection.variantHash, plan: matched.plan,
                 selection, generator, view});
             // LiquidVolumes specializes VolumeMeasurement; preserve the complete selected bundle for routing.
-            const expected = selection.labels.includes(Scope.LiquidVolumes)
-                ? selection.labels.filter(label => label !== Scope.VolumeMeasurement) : selection.labels;
+            const expected = finalizeAnnotationLabels(selection.labels);
             expect(annotation.labels).toEqual(expected);
             expect(selection).toEqual(before);
             expect(assessLabelDependencyCoverage({generatorId, viewId, ...annotation}).failures).toEqual([]);
@@ -116,8 +116,7 @@ describe('measurement label declarations on existing competency targets', () => 
                 sampleKey, attempt: 1, seed: computeSampleSeed(sampleKey, 1)});
             expect(draw.stub).not.toBeNull();
             const selected = selections.selections.find(item => item.variantHash === draw.replay.selection.variantHash)!;
-            const expected = selected.labels.includes(Scope.LiquidVolumes)
-                ? selected.labels.filter(label => label !== Scope.VolumeMeasurement) : selected.labels;
+            const expected = finalizeAnnotationLabels(selected.labels);
             expect(draw.labels).toEqual(expected);
             expect([...new Set([...matched.plan.generatorLabels, ...draw.stub!.labels,
                 ...matched.plan.viewLabels, ...draw.view.labels])].sort()).toEqual(selected.labels);

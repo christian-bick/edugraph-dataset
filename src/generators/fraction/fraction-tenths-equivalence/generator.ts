@@ -2,6 +2,7 @@ import {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-
 import {TenthsToHundredthsProblem} from '../../../types/problems.ts';
 import {FractionTenthsEquivalenceGeneratorConfig, FractionTenthsEquivalenceGeneratorSchema} from './spec.ts';
 import {random} from '../../../lib/random.ts';
+import {tenthsProfiles} from './profiles.ts';
 import {toDecimalFraction} from '../tenths-hundredths.ts';
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 
@@ -10,12 +11,9 @@ export class FractionTenthsEquivalenceGenerator implements ProblemGenerator<Tent
     schema = FractionTenthsEquivalenceGeneratorSchema;
     generate(config: FractionTenthsEquivalenceGeneratorConfig): ProblemStub<TenthsToHundredthsProblem> {
         validateConfigFields('fraction-tenths-equivalence', config, ['fractionMagnitude']);
-        if (config.fractionMagnitude !== 'proper' && config.fractionMagnitude !== 'equal-whole') {
-            throw new GeneratorValidationError('fraction-tenths-equivalence', 'Unsupported fraction magnitude.');
-        }
-        const first = config.fractionMagnitude === 'proper' ? 1 : 10;
-        const count = config.fractionMagnitude === 'proper' ? 9 : 1;
-        const numerator = first + Math.floor(random() * count);
+        const profile = tenthsProfiles.find(candidate => candidate.magnitude === config.fractionMagnitude);
+        if (!profile) throw new GeneratorValidationError('fraction-tenths-equivalence', 'Unsupported fraction magnitude.');
+        const numerator = profile.first + Math.floor(random() * profile.count);
         return {data: {
             task: 'tenths-to-hundredths',
             tenths: toDecimalFraction(numerator, 10),

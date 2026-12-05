@@ -67,7 +67,7 @@ describe('MeasurementWordProblemsGenerator spec integration', () => {
                         setSeed(`${measurementKind}-${numberKind}-${operation}`);
                         const resolved = resolveSchemaChoices(MeasurementWordProblemsGeneratorSchema, labels, {
                             measurementKind: [...resolvedMeasurementLabels],
-                            numberKind: numberKind === 'fraction' ? fractionLabels : [numberLabel],
+                            numberKind: normalizeSchemaChoices(numberSchema, labels, 'generator')[0]!.alternatives[0]!.labels,
                             operation: [operationLabel],
                             operandDigits: operandDigitBinding,
                             range: numberKind === 'integer' ? [operandDigitBinding.includes(Scope.TwoDigitLargestOperand)
@@ -146,7 +146,7 @@ describe('MeasurementWordProblemsGenerator spec integration', () => {
         });
         expect(configurations).toEqual([
             {value: 'integer', labels: [Scope.IntegerNumbers]},
-            {value: 'fraction', labels: fractionLabels},
+            {value: expect.objectContaining({kind: 'fraction'}), labels: expect.arrayContaining(fractionLabels)},
             {value: 'decimal', labels: [Scope.DecimalNumbers]}
         ]);
         expect(MeasurementWordProblemsGeneratorSchema.numberKind[1]([])).toBe('integer');
@@ -159,17 +159,18 @@ describe('MeasurementWordProblemsGenerator spec integration', () => {
     ])('resolves a %s to the same fraction configuration and mathematical draw', (_, requestedLabels) => {
         const labels = requestedLabels as string[];
         const [domain] = normalizeSchemaChoices(numberSchema, labels, 'generator');
-        expect(domain.alternatives).toHaveLength(1);
-        expect(domain.alternatives[0].labels).toEqual(fractionLabels);
-        expect(resolveSchemaChoices(numberSchema, labels, {numberKind: domain.alternatives[0].labels}))
-            .toEqual({config: {numberKind: 'fraction'}, resolvedLabels: fractionLabels});
-        expect(extractConfig(numberSchema, labels))
-            .toEqual({config: {numberKind: 'fraction'}, resolvedLabels: fractionLabels});
+        expect(domain.alternatives.length).toBeGreaterThan(1);
+        for (const choice of domain.alternatives) {
+            expect(choice.labels).toEqual(expect.arrayContaining(fractionLabels));
+            const resolved = resolveSchemaChoices(numberSchema, labels, {numberKind: choice.labels});
+            expect(resolved.config.numberKind).toEqual({kind: 'fraction', labels: choice.labels});
+        }
 
         const fixedLabels = [Scope.MeterScale, Area.Multiplication];
         const generateFraction = (requested: string[]) => {
             const resolved = resolveSchemaChoices(MeasurementWordProblemsGeneratorSchema, [...fixedLabels, ...requested], {
-                measurementKind: [Scope.MeterScale], numberKind: fractionLabels,
+                measurementKind: [Scope.MeterScale],
+                numberKind: normalizeSchemaChoices(numberSchema, [...fixedLabels, ...requested], 'generator')[0]!.alternatives[0]!.labels,
                 operation: [Area.Multiplication], operandDigits: [Scope.SingleDigitLargestOperand], range: [Scope.NumbersSmaller5]
             });
             return {data: generator.generate(resolved.config as MeasurementWordProblemsGeneratorConfig).data,
@@ -185,7 +186,6 @@ describe('MeasurementWordProblemsGenerator spec integration', () => {
     });
 
     it.each([
-        [Scope.FractionNumbers, Scope.IntegerNumbers],
         [Scope.ProperFractions, Scope.DecimalNumbers],
         [Scope.IntegerNumbers, Scope.DecimalNumbers]
     ])('rejects competing number-kind claims %s + %s', (...labels) => {

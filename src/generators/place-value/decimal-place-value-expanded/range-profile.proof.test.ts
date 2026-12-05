@@ -1,3 +1,4 @@
+import {Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {createGenerationSelectionReceipt} from '../../../lib/compatibility.ts';
@@ -9,16 +10,16 @@ import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {extractConfig} from '../../../lib/utils.ts';
 import {spec as viewSpec, NumbersDecimalExpandedFormViewSchema as viewSchema} from '../../../visuals/views/numbers/numbers-decimal-expanded-form/spec.ts';
 import {DecimalPlaceValueExpandedGenerator} from './generator.ts';
-import {expandedRangePairs, resolveExpandedRange} from './range-profile.ts';
+import {expandedNumberProfiles, expandedRangePairs} from './range-profile.ts';
 import {DecimalPlaceValueExpandedGeneratorSchema as schema, type DecimalPlaceValueExpandedGeneratorConfig, spec} from './spec.ts';
 
 describe('decimal-place-value-expanded range configurations', () => {
-    it.each(expandedRangePairs)('resolves %s identically in direct and planned paths', (bound, upper) => {
-        const direct = extractConfig(schema, [bound]), planned = resolveSchemaChoices(schema, [bound], {range: [bound]});
+    it.each(expandedNumberProfiles)('resolves $labels identically in direct and planned paths', ({labels, value}) => {
+        const direct = extractConfig(schema, labels), planned = resolveSchemaChoices(schema, labels, {numberProfile: labels});
         expect(planned).toEqual(direct);
-        expect(direct.config).toEqual({range: createCanonicalNumericRange(upper)});
+        expect(direct.config).toEqual({numberProfile: value});
         const data = new DecimalPlaceValueExpandedGenerator().generate(direct.config)!.data;
-        expect(hasCanonicalRangeWitness([data.valueInThousandths / 1000, ...data.sumTerms.flatMap(term => [term.digit, term.unitNumerator / term.unitDenominator, term.contributionInThousandths / 1000])], direct.config.range!)).toBe(true);
+        expect(hasCanonicalRangeWitness([data.valueInThousandths / 1000, ...data.sumTerms.flatMap(term => [term.digit, term.unitNumerator / term.unitDenominator, term.contributionInThousandths / 1000])], value.range)).toBe(true);
     });
 
     it('retains every broad-source range choice and current receipt replay', () => {
@@ -30,7 +31,12 @@ describe('decimal-place-value-expanded range configurations', () => {
         if (!match.supported) throw new Error(match.reason);
         const enumeration = enumerateDependencyAuditSelections(match.plan);
         expect(enumeration.status).toBe('complete');
-        expect(enumeration.selections).toHaveLength([5, 10, 20, 100, 120, 1000].length);
+        expect(enumeration.selections).toHaveLength(10);
+        const alternatives = match.plan.domains.find(domain => domain.field === 'numberProfile')!.alternatives;
+        for (const [label] of expandedRangePairs) {
+            const band = alternatives.filter(choice => choice.labels.includes(label));
+            expect(band.reduce((sum, choice) => sum + choice.weight!, 0)).toBeCloseTo(1, 14);
+        }
         const uppers = new Set<number>();
         for (const selection of enumeration.selections) {
             const sampleKey = `${target.id}#${spec.generatorId}#${viewSpec.viewId}#train#question#inst:0`;
@@ -40,7 +46,7 @@ describe('decimal-place-value-expanded range configurations', () => {
                     selection: createGenerationSelectionReceipt(match.plan, selection.choices)}};
             const resolved = resolvePlannedConfigurations(input), draw = generatePlannedDraw(input), state = getRandomState();
             const config: DecimalPlaceValueExpandedGeneratorConfig = resolved.generatorConfig;
-            const range = config.range;
+            const range = config.numberProfile?.range;
             if (!range) throw new Error('The planned expanded-decimal selection must resolve a range.');
             expect(range).toEqual(createCanonicalNumericRange(range.max));
             uppers.add(range.max);
@@ -51,10 +57,17 @@ describe('decimal-place-value-expanded range configurations', () => {
         expect(uppers).toEqual(new Set([5, 10, 20, 100, 120, 1000]));
     });
 
+    it.each([Scope.CommonDenominator, Scope.RelatedFractions])('does not use a written place unit to meet %s', relation => {
+        const target = {id: 'expanded-term-relation', labels: [...spec.generalLabels, ...viewSpec.generalLabels, relation]};
+        const match = planModelCompatibility(target, {...spec, spec, schema},
+            {...viewSpec, spec: viewSpec, schema: viewSchema});
+        expect(match.supported).toBe(false);
+    });
+
     it('rejects ambiguous bounds and leaves absent bounds to schema fallback', () => {
-        expect(resolveExpandedRange([])).toBeUndefined();
-        expect(() => resolveExpandedRange(expandedRangePairs.slice(0, 2).map(([label]) => label)))
-            .toThrow(/Ambiguous/);
-        expect([5, 10, 20, 100, 120, 1000]).toContain(extractConfig(schema, []).config.range!.max);
+        expect(schema.numberProfile[1]([])).toBeUndefined();
+        expect(() => schema.numberProfile[1](expandedRangePairs.slice(0, 2).map(([label]) => label)))
+            .toThrow(/Unsupported exact label combination/);
+        expect([5, 10, 20, 100, 120, 1000]).toContain(extractConfig(schema, []).config.numberProfile!.range.max);
     });
 });

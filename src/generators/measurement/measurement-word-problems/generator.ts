@@ -16,6 +16,7 @@ import {
     MeasurementWordProblemsGeneratorSchema
 } from './spec.ts';
 import {measurementIntegerTuples} from './integer-domain.ts';
+import {measurementFractionRows, measurementFractionRowsFor, type MeasurementFractionProfile} from './fraction-profiles.ts';
 
 type ExactValue = {numerator: number; denominator: number};
 
@@ -59,20 +60,6 @@ const integer = (value: number): ExactValue => ({numerator: value, denominator: 
 
 const pick = <T>(values: readonly T[]): T => values[Math.floor(random() * values.length)]!;
 
-const gcd = (a: number, b: number): number => {
-    let first = Math.abs(a);
-    let second = Math.abs(b);
-    while (second !== 0) {
-        [first, second] = [second, first % second];
-    }
-    return first;
-};
-
-const reduced = ({numerator, denominator}: ExactValue): ExactValue => {
-    const divisor = gcd(numerator, denominator);
-    return {numerator: numerator / divisor, denominator: denominator / divisor};
-};
-
 const decimalValue = (tenths: number, measurementKind: MeasurementWordProblemKind): ExactValue =>
     measurementKind === 'money'
         ? {numerator: tenths * 10, denominator: 100}
@@ -99,43 +86,6 @@ const sampleInteger = (
         return {operation, groupCount: first, measured: integer(second), answer: integer(answer)};
     }
     return {operation, total: integer(first), groupCount: second, answer: integer(answer)};
-};
-
-const sampleFraction = (operation: ArithmeticOperation): MathSample => {
-    if (operation === 'addition') {
-        const [first, second] = pick([[1, 2], [1, 6], [3, 2], [5, 2]] as const);
-        return {
-            operation,
-            first: reduced({numerator: first, denominator: 8}),
-            second: reduced({numerator: second, denominator: 8}),
-            answer: reduced({numerator: first + second, denominator: 8})
-        };
-    }
-    if (operation === 'subtraction') {
-        const [answer, second] = pick([[1, 2], [1, 6], [3, 2], [5, 2]] as const);
-        return {
-            operation,
-            first: reduced({numerator: answer + second, denominator: 8}),
-            second: reduced({numerator: second, denominator: 8}),
-            answer: reduced({numerator: answer, denominator: 8})
-        };
-    }
-    if (operation === 'multiplication') {
-        const [groupCount, numerator] = pick([[2, 2], [3, 2], [3, 1]] as const);
-        return {
-            operation,
-            groupCount,
-            measured: reduced({numerator, denominator: 8}),
-            answer: reduced({numerator: groupCount * numerator, denominator: 8})
-        };
-    }
-    const [groupCount, answerNumerator] = pick([[2, 1], [2, 2], [3, 1], [3, 2]] as const);
-    return {
-        operation,
-        total: reduced({numerator: groupCount * answerNumerator, denominator: 8}),
-        groupCount,
-        answer: reduced({numerator: answerNumerator, denominator: 8})
-    };
 };
 
 const sampleDecimal = (
@@ -187,10 +137,15 @@ const sampleMath = (
     operation: ArithmeticOperation,
     measurementKind: MeasurementWordProblemKind,
     range: CanonicalNumericRange,
-    largestOperandDigits?: 1 | 2
+    largestOperandDigits?: 1 | 2,
+    profile?: MeasurementFractionProfile
 ): MathSample => {
     if (numberKind === 'integer') return sampleInteger(operation, range, largestOperandDigits);
-    if (numberKind === 'fraction') return sampleFraction(operation);
+    if (numberKind === 'fraction') {
+        const candidates = profile ? measurementFractionRowsFor(operation, profile) : measurementFractionRows[operation];
+        if (!candidates.length) throw new GeneratorValidationError('measurement-word-problems', 'Choose an admitted fraction profile.');
+        return structuredClone(pick(candidates));
+    }
     return sampleDecimal(operation, measurementKind, range);
 };
 
@@ -260,8 +215,10 @@ export class MeasurementWordProblemsGenerator implements ProblemGenerator<
             || !['length', 'time', 'liquid-volume', 'weight', 'money'].includes(config.measurementKind)) {
             throw new GeneratorValidationError('measurement-word-problems', `Unsupported measurement kind "${config.measurementKind}".`);
         }
-        if (typeof config.numberKind !== 'string'
-            || !['integer', 'fraction', 'decimal'].includes(config.numberKind)) {
+        const profile = typeof config.numberKind === 'object' && config.numberKind.kind === 'fraction'
+            && Array.isArray(config.numberKind.labels) ? config.numberKind : undefined;
+        const numberKind = profile?.kind ?? config.numberKind;
+        if (typeof numberKind !== 'string' || !['integer', 'fraction', 'decimal'].includes(numberKind)) {
             throw new GeneratorValidationError('measurement-word-problems', `Unsupported number kind "${config.numberKind}".`);
         }
         const operation = operationNames[config.operation as keyof typeof operationNames];
@@ -270,7 +227,6 @@ export class MeasurementWordProblemsGenerator implements ProblemGenerator<
         }
 
         const measurementKind = config.measurementKind as MeasurementWordProblemKind;
-        const numberKind = config.numberKind as MeasurementWordProblemNumberKind;
         const range = config.range;
         const decimalAddition = numberKind === 'decimal' && operation === 'addition';
         if (!range || (numberKind === 'integer' ? ![5, 10, 20, 100].includes(range.max)
@@ -298,10 +254,10 @@ export class MeasurementWordProblemsGenerator implements ProblemGenerator<
             if (!valid) throw new GeneratorValidationError('measurement-word-problems', 'Unsupported operand digit choice.');
         }
         const data = buildProblem(
-            sampleMath(numberKind, operation, measurementKind, range,
-                operandDigits && operandDigits.role === 'largest' ? operandDigits.digits : undefined),
+            sampleMath(numberKind as MeasurementWordProblemNumberKind, operation, measurementKind, range,
+                operandDigits && operandDigits.role === 'largest' ? operandDigits.digits : undefined, profile),
             measurementKind,
-            numberKind
+            numberKind as MeasurementWordProblemNumberKind
         );
         return {data};
     }

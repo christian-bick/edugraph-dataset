@@ -1,3 +1,4 @@
+import {Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {createGenerationSelectionReceipt} from '../../../lib/compatibility.ts';
@@ -56,5 +57,12 @@ describe('decimal-place-value-scaling range configurations', () => {
         expect(() => resolveScalingRange(scalingRangePairs.slice(0, 2).map(([label]) => label)))
             .toThrow(/Ambiguous/);
         expect([10, 20, 100, 120, 1000]).toContain(extractConfig(schema, []).config.range!.max);
+    });
+
+    it.each([Scope.CommonDenominator, Scope.RelatedFractions])('rejects pairwise fraction relation %s', relation => {
+        const target = {id: 'scaling-factor-relation', labels: [...spec.generalLabels, ...viewSpec.generalLabels, relation]};
+        const match = planModelCompatibility(target, {...spec, spec, schema},
+            {...viewSpec, spec: viewSpec, schema: viewSchema});
+        expect(match.supported).toBe(false);
     });
 });

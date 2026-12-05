@@ -23,7 +23,7 @@ const generate = (seed: string): DecimalNotationProblem => {
     setSeed(seed);
     const upper = random() < 0.5 ? 10 : 100;
     setSeed(seed);
-    return generator.generate({range: createCanonicalNumericRange(upper)}).data;
+    return generator.generate({numberProfile: {range: createCanonicalNumericRange(upper), numeratorGroup: 'all'}}).data;
 };
 
 const findDecimal = (decimalNotation: string): DecimalNotationProblem => {

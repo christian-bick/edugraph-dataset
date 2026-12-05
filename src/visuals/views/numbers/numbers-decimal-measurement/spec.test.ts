@@ -8,7 +8,6 @@ describe('numbers-decimal-measurement view spec', () => {
         expect(spec.generalLabels).toEqual([
             Area.DecimalEquivalence,
             Area.FractionNotation,
-            Scope.ProperFractions,
             Scope.MeterScale,
             Scope.EqualShares,
             Scope.Equal,

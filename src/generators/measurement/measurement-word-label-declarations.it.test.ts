@@ -18,6 +18,7 @@ import * as randomSource from '../../lib/random.ts';
 import type {MeasurementWordProblemGrade4, MeasurementWordProblemValue} from '../../types/problems.ts';
 import {spec as grade4Targets} from '../../spec/ccss/grade-04.ts';
 import {MeasurementWordProblemsGenerator} from './measurement-word-problems/generator.ts';
+import {resolveMeasurementNumberKind} from './measurement-word-problems/range-profile.ts';
 import {buildMeasurementWordProblemPresentation, isValidMeasurementWordProblemGrade4} from '../../visuals/views/measurement/measurement-word-problem-grade4/helpers.ts';
 
 const generatorId = 'measurement-word-problems';
@@ -121,17 +122,36 @@ const expectPositiveQuantityPresentation = (data: MeasurementWordProblemGrade4, 
     }
 };
 
-/** These two reviewed redundant ancestors leave final annotations, never raw routing. */
+function numberKind(config: Record<string, unknown>) {
+    const value = config.numberKind;
+    if (typeof value === 'string') return value;
+    if (value && typeof value === 'object' && 'kind' in value && value.kind === 'fraction') return 'fraction';
+    throw new Error('Expected an integer, decimal, or resolved fraction profile.');
+}
+
+/** Final annotations retain written quantities and remove their redundant ancestors. */
 const expectFinalDeclaration = (
     draw: ReturnType<typeof generatePlannedDraw>, selectedLabels: readonly string[], config: Record<string, unknown>
 ) => {
+    const fraction = numberKind(config) === 'fraction';
     const removed = [
-        ...(config.numberKind === 'fraction' ? [Scope.FractionNumbers] : []),
+        ...(fraction ? [Scope.FractionNumbers, Scope.ProperFractions] : []),
         ...(config.measurementKind === 'liquid-volume' ? [Scope.VolumeMeasurement] : [])
     ].sort();
-    if (config.numberKind === 'fraction') {
+    if (fraction) {
         expect(selectedLabels).toEqual(expect.arrayContaining([Scope.FractionNumbers, Scope.ProperFractions]));
         expect(draw.stub!.labels).toEqual(expect.arrayContaining([Scope.FractionNumbers, Scope.ProperFractions]));
+        const data = draw.stub!.data as MeasurementWordProblemGrade4;
+        const operands = data.operands.flatMap(operand => operand.role === 'measured' ? [operand.value] : []);
+        const written = [...operands, data.answer];
+        for (const [denominator, label] of [[2, Scope.HalfFractions], [4, Scope.QuarterFractions], [8, Scope.EighthFractions]] as const) {
+            expect(draw.labels.includes(label)).toBe(written.some(value => value.denominator === denominator));
+        }
+        expect(draw.labels.includes(Scope.UnitFractions)).toBe(written.some(value => value.numerator === 1));
+        expect(draw.labels.includes(Scope.NonUnitFractions)).toBe(written.some(value => value.numerator > 1));
+        expect(draw.labels.includes(Scope.IntegerNumbers)).toBe(data.operands.some(operand => operand.role === 'group-count'));
+        expect(draw.labels.includes(Scope.UnlikeDenominators)).toBe(operands.length === 2 && operands[0]!.denominator !== operands[1]!.denominator);
+        expect(draw.labels.includes(Scope.CommonNumerator)).toBe(operands.length === 2 && operands[0]!.numerator === operands[1]!.numerator);
     }
     if (config.measurementKind === 'liquid-volume') {
         expect(selectedLabels).toEqual(expect.arrayContaining([Scope.VolumeMeasurement, Scope.LiquidVolumes]));
@@ -203,7 +223,14 @@ const expectIntegerAdditiveWidth = (labels: readonly string[], data: Measurement
 };
 
 const expectedSelectionCount = (labels: readonly string[]): number => {
-    if (!labels.includes(Scope.IntegerNumbers)) return labels.includes(Scope.DecimalNumbers) && labels.includes(Area.Addition) ? 2 : 1;
+    if (labels.includes(Scope.FractionNumbers)) {
+        // Four original additive pairs form two addition bundles and one subtraction bundle.
+        // The three multiplication and four division rows each have distinct number claims.
+        if (labels.includes(Area.Addition)) return 2;
+        if (labels.includes(Area.Subtraction)) return 1;
+        return labels.includes(Area.Multiplication) ? 3 : 4;
+    }
+    if (labels.includes(Scope.DecimalNumbers)) return labels.includes(Area.Addition) ? 2 : 1;
     const uppers = [Scope.NumbersSmaller5, Scope.NumbersSmaller10, Scope.NumbersSmaller20, Scope.NumbersSmaller100];
     const upperIndex = uppers.findIndex(label => labels.includes(label));
     expect(upperIndex).toBeGreaterThanOrEqual(0);
@@ -239,7 +266,7 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
         expect(view.schema).toEqual({});
     });
 
-    it('checks 200 source selections without unresolved dependency assessments', () => {
+    it('checks 230 source selections without unresolved dependency assessments', () => {
         const evaluator = createLabelDependencyEvaluator();
         const missingCounts = new Map<string, number>();
         let selectionCount = 0;
@@ -262,7 +289,7 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
                 }
             }
         }
-        expect(selectionCount).toBe(200);
+        expect(selectionCount).toBe(230);
         expect(Object.fromEntries(missingCounts)).toEqual({});
     });
 
@@ -270,18 +297,19 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
         {name: 'number kind and operation omitted', labels: [], count: 31},
         {name: 'multiplication with number kind omitted', labels: [Area.Multiplication], count: 5},
         {name: 'integer kind with operation omitted', labels: [Scope.IntegerNumbers], count: 31},
-        {name: 'fraction kind with operation omitted', labels: [Scope.FractionNumbers], count: 4},
+        {name: 'fraction kind with operation omitted', labels: [Scope.FractionNumbers], count: 10},
         {name: 'decimal kind with operation omitted', labels: [Scope.DecimalNumbers], count: 5}
     ])('preserves the complete semantic configuration set for $name', ({labels, count}) => {
+        const precedingKinds = [[Scope.IntegerNumbers], [Scope.FractionNumbers, Scope.ProperFractions], [Scope.DecimalNumbers]];
         const precedingSchema = {measurementKind: generator.schema!.measurementKind,
-            numberKind: generator.schema!.numberKind, operation: [arithmeticOperations, resolveDeclaredOperation] as const};
+            numberKind: [precedingKinds.flat(), resolveMeasurementNumberKind, precedingKinds] as const, operation: [arithmeticOperations, resolveDeclaredOperation] as const};
         const precedingGenerator = {...generator, schema: precedingSchema,
             labels: [...generator.generalLabels, ...extractSchemaLabels(precedingSchema)], compatibility: [],
             spec: {...generator.spec, compatibility: []}};
         const preceding = admittedConfigurations(labels, precedingGenerator);
         const current = admittedConfigurations(labels);
         const keys = (entries: typeof current.configurations) => [...new Set(entries.map(entry =>
-            JSON.stringify({measurementKind: entry.config.measurementKind, numberKind: entry.config.numberKind,
+            JSON.stringify({measurementKind: entry.config.measurementKind, numberKind: numberKind(entry.config),
                 operation: entry.config.operation})))].sort();
         expect(current.configurations).toHaveLength(count);
         expect(new Set(current.configurations.map(entry => JSON.stringify(entry.config))).size).toBe(count);
@@ -299,7 +327,7 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
                 expect(draw.stub).not.toBeNull();
                 expectFinalDeclaration(draw, entry.selection.labels, entry.config);
                 const data = draw.stub!.data as unknown as MeasurementWordProblemGrade4;
-                expect(data.numberKind).toBe(entry.config.numberKind);
+                expect(data.numberKind).toBe(numberKind(entry.config));
                 expectIntegerAdditiveWidth(draw.labels, data);
                 expectCanonicalRange(draw.labels, entry.config, data);
                 expectPositiveQuantityPresentation(data, mode);
@@ -315,7 +343,7 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
         {name: 'smallest width with omitted kind and operation', labels: [Scope.SingleDigitSmallestOperand], kinds: ['integer']}
     ])('admits the supported explicit role for $name', ({labels, kinds}) => {
         const current = admittedConfigurations(labels);
-        expect([...new Set(current.configurations.map(entry => entry.config.numberKind))].sort()).toEqual(kinds);
+        expect([...new Set(current.configurations.map(entry => numberKind(entry.config)))].sort()).toEqual(kinds);
         for (const entry of current.configurations) {
             expect(entry.config.operation).toBe(Area.Multiplication);
             expect(entry.selection.labels).toEqual(expect.arrayContaining(labels));
@@ -411,7 +439,9 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
                 expectFinalDeclaration(draw, selection.labels, config);
                 expect(draw.labels).toEqual(expect.arrayContaining([...quantityLabels, ...notationLabels]));
                 expect(draw.labels).not.toContain(Scope.NumbersWithZero);
-                expect(draw.labels.includes(Scope.ProperFractions)).toBe(target.labels.includes(Scope.FractionNumbers));
+                expect(draw.labels).not.toContain(Scope.ProperFractions);
+                expect(draw.labels.includes(Scope.UnitFractions) || draw.labels.includes(Scope.NonUnitFractions))
+                    .toBe(target.labels.includes(Scope.FractionNumbers));
                 expectOperationRoles(draw.labels, config);
                 const coverage = assessLabelDependencyCoverage({generatorId, viewId, kind: 'sample', labels: draw.labels});
                 expect(coverage.status).toBe('checked');

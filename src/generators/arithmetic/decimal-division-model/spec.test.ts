@@ -17,7 +17,7 @@ describe('DecimalDivisionModelGenerator spec', () => {
         Scope.TwoOperands,
         Scope.NumbersWithZero
     ]);
-        expect(Object.keys(DecimalDivisionModelGeneratorSchema)).toEqual(['range']);
+        expect(Object.keys(DecimalDivisionModelGeneratorSchema)).toEqual(['groupingProfile']);
         expect(spec.generalLabels).not.toContain(Ability.ProcedureExecution);
     });
 
@@ -39,7 +39,9 @@ describe('DecimalDivisionModelGenerator spec', () => {
         setSeed('decimal-division-target');
         const stub = generateWithLabels(generator, labels)!;
         expect(stub).not.toBeNull();
-        expect(stub.labels).toHaveLength(1);
+        const {grouping} = stub.data;
+        expect(stub.labels).toContain(grouping.remainderCells === 1 ? Scope.UnitFractions : Scope.NonUnitFractions);
+        expect(stub.labels.includes(Scope.EighthFractions)).toBe(grouping.cellsPerGroup === 8);
         expect(stub.data.kind).toBe('decimal-division-model');
         expect(stub.data.inverse.divisorTimesQuotientInMillionths)
             .toBe(stub.data.inverse.dividendInMillionths);

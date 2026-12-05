@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {MeasurementNumberLineGenerator} from '../../../../generators/measurement/measurement-number-line/generator.ts';
-import {setSeed} from '../../../../lib/random.ts';
-import {measurementLineRangeProfiles} from '../../../../generators/measurement/measurement-number-line/numeric-domain.ts';
+import {random, setSeed} from '../../../../lib/random.ts';
+import {measurementLineProfiles} from '../../../../generators/measurement/measurement-number-line/profiles.ts';
 import {
     MeasurementNumberLineKind,
     MeasurementNumberLineProblem
@@ -30,11 +30,9 @@ const problemFor = (
     seed = `${measurementKind}-${numberKind}`
 ): MeasurementNumberLineProblem => {
     setSeed(seed);
-    return generator.generate({
-        measurementKind,
-        numberKind,
-        range: measurementLineRangeProfiles[0]!.range
-    }).data;
+    const choices = measurementLineProfiles.filter(({value}) =>
+        value.measurementKind === measurementKind && value.numberKind === numberKind && value.range.max === 5);
+    return generator.generate({numberProfile: choices[Math.floor(random() * choices.length)]!.value}).data;
 };
 
 const variants = measurementKinds.flatMap(measurementKind =>

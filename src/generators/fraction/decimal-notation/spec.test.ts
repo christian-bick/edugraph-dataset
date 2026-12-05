@@ -1,10 +1,18 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
-import {setSeed} from '../../../lib/random.ts';
-import {generateWithLabels, labelSetHash} from '../../../lib/utils.ts';
+import {enumerateDependencyAuditSelections} from '../../../lib/label-dependency-audit.ts';
+import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
+import {createGenerationSelectionReceipt} from '../../../lib/compatibility.ts';
+import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
+import {labelSetHash} from '../../../lib/utils.ts';
 import {DecimalNotationGenerator} from './generator.ts';
-import {spec} from './spec.ts';
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import {DecimalNotationGeneratorSchema as schema, spec} from './spec.ts';
+import {spec as decimalToFraction} from '../../../visuals/views/numbers/numbers-decimal-to-fraction/spec.ts';
+import {spec as fractionToDecimal} from '../../../visuals/views/numbers/numbers-fraction-to-decimal/spec.ts';
+import {spec as line} from '../../../visuals/views/numbers/numbers-decimal-line/spec.ts';
+import {spec as measurement} from '../../../visuals/views/numbers/numbers-decimal-measurement/spec.ts';
+import type {DecimalNotationProblem} from '../../../types/problems.ts';
+
 
 const targets = [
     ['fraction to decimal', [
@@ -43,55 +51,51 @@ const targets = [
         Area.DecimalNotation,
         Area.DecimalEquivalence,
         Area.FractionNotation,
-        Area.MeasuringWithUnits,
         Scope.DecimalNumbers,
         Scope.FractionNumbers,
-        Scope.LengthMeasurement,
         Scope.MeterScale,
         Scope.EqualShares,
         Scope.Equal,
         Scope.SingleFrameOfReference,
         Ability.Formalization
-    ], '92d84139']
+    ], '663b6dcf']
 ] as const;
 
 describe('DecimalNotationGenerator spec integration', () => {
     const generator = new DecimalNotationGenerator();
 
-    it('keeps the invariant decimal capabilities separate from assessed part-count ranges', () => {
-        expect(spec).toEqual({
-            generatorId: 'decimal-notation',
-            generalLabels: [Area.DecimalNotation, Scope.DecimalNumbers, Scope.NumbersWithoutNegatives]
-        });
-    });
+    const views = {'fraction to decimal': fractionToDecimal, 'decimal to fraction': decimalToFraction,
+        'decimal number line': line, 'decimal measurement': measurement};
 
-    it.each(targets)('resolves the corrected %s target without consuming view labels', (
-        _name,
-        labels,
-        expectedHash
-    ) => {
+    it.each(targets)('replays all mathematical profiles of the original %s target', (name, labels, expectedHash) => {
         expect(labelSetHash([...labels])).toBe(expectedHash);
-        setSeed(expectedHash);
-        const stub = generateWithLabels(generator, [...labels]);
-        expect(stub).not.toBeNull();
-        expect(stub!.data.task).toBe('decimal-notation');
-        expect(stub!.labels).toEqual([stub!.data.value.denominator === 10 ? Scope.NumbersSmaller10 : Scope.NumbersSmaller100]);
+        const view = views[name];
+        const target = {id: 'decimal-notation~' + expectedHash, labels: [...labels]};
+        const planned = planModelCompatibility(target, {...spec, schema, spec}, {...view, schema: {}, spec: view});
+        expect(planned.supported).toBe(true);
+        if (!planned.supported) throw new Error(planned.reason);
+        const enumeration = enumerateDependencyAuditSelections(planned.plan);
+        expect(enumeration.status).toBe('complete');
+        expect(enumeration.selections).toHaveLength(view === line ? 2 : 4);
+        for (const selection of enumeration.selections) {
+            const sampleKey = [target.id, spec.generatorId, view.viewId, 'train', 'question', 'inst:0'].join('#');
+            const input = {generator, generatorSpec: spec, viewSchema: {}, viewSpec: view, plan: planned.plan,
+                sampleKey, seed: 163, attempt: 1, replay: {version: 1 as const, seed: 163, attempt: 1,
+                    sampleKey, selection: createGenerationSelectionReceipt(planned.plan, selection.choices)}};
+            const draw = generatePlannedDraw(input);
+            expect(generatePlannedDraw(input)).toEqual(draw);
+            const {value} = draw.stub!.data as DecimalNotationProblem;
+            expect(draw.labels).toContain(value.denominator === 10 ? Scope.TenthDecimals : Scope.HundredthDecimals);
+            expect(draw.labels.includes(Scope.UnitFractions)).toBe(view !== line && value.numerator === 1);
+            expect(draw.labels.includes(Scope.NonUnitFractions)).toBe(view !== line && value.numerator > 1);
+            expect(draw.labels.includes(Scope.TenthFractions)).toBe(view !== line && value.denominator === 10);
+        }
     });
-
-    it('keeps label-driven and direct generation on the identical RNG path', () => {
-        const labels = [...targets[0][1], Scope.NumbersSmaller10];
-        setSeed('decimal-notation-label-path');
-        const resolved = generateWithLabels(generator, labels);
-        setSeed('decimal-notation-label-path');
-        const direct = generator.generate({range: createCanonicalNumericRange(10)});
-        expect(resolved!.data).toEqual(direct.data);
-    });
-
-    it.each([10, 100] as const)('honors an explicit upper%s request', upper => {
-        const label = upper === 10 ? Scope.NumbersSmaller10 : Scope.NumbersSmaller100;
-        setSeed(`notation-profile-${upper}`);
-        const result = generateWithLabels(generator, [label]);
-        expect(result!.data.value.denominator).toBe(upper);
-        expect(result!.labels).toEqual([label]);
+    it('does not turn a single converted fraction into an operand relation', () => {
+        const match = (labels: string[]) => planModelCompatibility({id: 'decimal-scope', labels}, {...spec, schema, spec},
+            {...decimalToFraction, schema: {}, spec: decimalToFraction}).supported;
+        expect(match([Scope.CommonDenominator])).toBe(false);
+        expect(match([Scope.RelatedFractions])).toBe(false);
+        expect(match([Scope.TenthFractions])).toBe(true);
     });
 });
