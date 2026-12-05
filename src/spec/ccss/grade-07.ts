@@ -734,13 +734,6 @@ const rationalOperationPropertyStrategiesPackage = defineImplementationPackage({
     ]
 });
 
-const signedProductDerivationPackage = defineImplementationPackage({
-    id: 'signed-product-derivation',
-    description: 'Use distributivity and additive inverses to derive the signs of products with negative rational factors.',
-    generators: [{module: 'signed-distributive-products', strategy: 'new'}],
-    views: [{module: 'signed-product-rule-derivation', strategy: 'new'}]
-});
-
 const integerQuotientStructurePackage = defineImplementationPackage({
     id: 'integer-quotient-structure',
     description: 'Use integer ratios to explain the nonzero-divisor condition and the effect of moving a minus sign across the quotient.',
@@ -1004,6 +997,11 @@ export const spec: CompetencyTarget[] = [
         'Locate the two signed quantities described in the situation and use their absolute difference to find the distance between them in the given unit.'
     ),
     ...toTargets(
+        '7.NS.A.2a-derive-product-signs',
+        deriveProductSignsBuilder,
+        'Distribute a product over a zero-sum pair to derive a sign rule for rational multiplication, including why the product of two negative factors is positive.'
+    ),
+    ...toTargets(
         '7.G.B.6-add-quadrilateral-piece-areas',
         quadrilateralPieceAreaBuilder,
         'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
@@ -1034,12 +1032,6 @@ export const implementationTodos: ImplementationTodo[] = [
         applyAdditivePropertiesBuilder,
         rationalOperationPropertyStrategiesPackage,
         'Choose a property of addition, show the equivalent rearrangement or regrouping, and evaluate the signed rational expression. Rewrite subtraction as addition of the opposite when needed.'
-    ),
-    ...toImplementationTodos(
-        '7.NS.A.2a-derive-product-signs',
-        deriveProductSignsBuilder,
-        signedProductDerivationPackage,
-        'Distribute a product over a zero-sum pair to derive a sign rule for rational multiplication, including why the product of two negative factors is positive.'
     ),
     ...toImplementationTodos(
         '7.NS.A.2b-characterize-integer-quotients',

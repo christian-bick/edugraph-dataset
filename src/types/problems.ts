@@ -4044,6 +4044,23 @@ export type RationalOperationContextProblem = Readonly<{kind: 'rational-operatio
     }>
 );
 
+/** Both factored equations cancel to zero. The known positive product fixes the other two signs. */
+export type SignedDistributiveProductExample = Readonly<{
+    first: SignedRational;
+    second: SignedRational;
+    firstOpposite: SignedRational;
+    secondOpposite: SignedRational;
+    positiveProduct: SignedRational;
+    mixedProduct: SignedRational;
+    doubleNegativeProduct: SignedRational;
+}>;
+
+export type SignedDistributiveProductProblem = Readonly<{
+    kind: 'signed-distributive-products';
+    unitExample: SignedDistributiveProductExample;
+    rationalExample: SignedDistributiveProductExample;
+}>;
+
 export type SignedContextObservation = {
     id: string;
     value: SignedRational;
@@ -5689,6 +5706,7 @@ export interface ViewTypeMap {
     'rational-operation-context-interpretation': RationalOperationContextProblem;
     'rational-distance-rule-explanation': RationalLineRelationProblem;
     'rational-distance-context-problem': RationalLineRelationProblem;
+    'signed-product-rule-derivation': SignedDistributiveProductProblem;
     'numbers-zero-opposite': RationalOppositeRelationProblem;
     'coordinate-quadrant-interpretation': CoordinatePointsProblem;
     'coordinate-sign-reflection': CoordinateReflectionRelationProblem;
