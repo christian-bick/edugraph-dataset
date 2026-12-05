@@ -5618,6 +5618,25 @@ export type ProportionalityCandidateProblem = Readonly<{
 
 export type ProportionalityClassificationProblem = AlgebraCovariationProblem | ProportionalityCandidateProblem;
 
+export type ScaleDrawingDimensions = Readonly<{width: AlgebraicScalar; height: AlgebraicScalar}>;
+export type DrawingScale = Readonly<{
+    /** Centimeters in the drawing and corresponding meters on the actual site. */
+    drawingLength: AlgebraicScalar;
+    actualLength: AlgebraicScalar;
+    actualPerDrawingUnit: AlgebraicScalar;
+}>;
+export type ScaleDrawingFigureProblem = Readonly<{
+    kind: 'scale-drawing-figures';
+    context: 'park' | 'garden' | 'courtyard';
+    drawing: ScaleDrawingDimensions;
+    actual: ScaleDrawingDimensions;
+    scale: DrawingScale;
+}> & (
+    | Readonly<{profile: 'length'; measuredSide: 'width' | 'height'}>
+    | Readonly<{profile: 'area'; drawingArea: AlgebraicScalar; areaMultiplier: AlgebraicScalar; actualArea: AlgebraicScalar}>
+    | Readonly<{profile: 'reproduce'; newScale: DrawingScale; newDrawing: ScaleDrawingDimensions; drawingMultiplier: AlgebraicScalar}>
+);
+
 export type PolygonAreaPointId = string;
 /** Metric diagram geometry, structurally compatible with ExactCoordinateVertex; no axis/tick claim. */
 export type PolygonAreaPoint = Readonly<{id: PolygonAreaPointId; x: AlgebraicScalar; y: AlgebraicScalar}>;
@@ -6120,6 +6139,8 @@ export interface ViewTypeMap {
     'shape-square-array-story': UnitSquareGridProblem;
     'shape-square-array-understanding': UnitSquareGridProblem;
     'shape-rectangle-area': RectangleAreaProblem;
+    'scale-drawing-calculation': ScaleDrawingFigureProblem;
+    'scale-drawing-reproduction': ScaleDrawingFigureProblem;
     'shape-rectangle-area-story': RectangleAreaProblem;
     'shape-rectangle-area-inversion': RectangleAreaProblem;
     'area-distributive-model': AreaDecompositionProblem;

@@ -1,0 +1,2 @@
+- **Identity:** The learner draws the same figure at a different scale using the given original drawing and both scale keys.
+- **Modes:** The question shows the original outline and a blank drawing grid. The solution shows the completed new outline on the same size drawing grid and uses one exact multiplier for both corresponding dimensions.

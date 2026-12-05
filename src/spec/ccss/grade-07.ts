@@ -756,16 +756,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const geometricScaleDrawingsPackage = defineImplementationPackage({
-    id: 'geometric-scale-drawings',
-    description: 'Relate lengths and areas to a drawing scale and reproduce a similar figure at a different scale.',
-    generators: [{module: 'scale-drawing-figures', strategy: 'new'}],
-    views: [
-        {module: 'scale-drawing-calculation', strategy: 'new'},
-        {module: 'scale-drawing-reproduction', strategy: 'new'}
-    ]
-});
-
 const constrainedFigureConstructionPackage = defineImplementationPackage({
     id: 'constrained-figure-construction',
     description: 'Generate figures from given constraints and distinguish triangle realizations up to congruence.',
@@ -1087,6 +1077,21 @@ export const spec: CompetencyTarget[] = [
         '7.EE.B.4b-interpret-inequality',
         interpretInequalityBuilder,
         'Use the supplied inequality and its solved bound to describe the feasible values in context, with units and any whole-number restriction.'
+    ),
+    ...toTargets(
+        '7.G.A.1-actual-length-from-scale-drawing',
+        scaleDrawingLengthBuilder,
+        'Use the drawing length and the scale key to find the corresponding actual length with units.'
+    ),
+    ...toTargets(
+        '7.G.A.1-actual-area-from-scale-drawing',
+        scaleDrawingAreaBuilder,
+        'Find the actual area using the square of the linear scale factor or the scaled dimensions, and report square units.'
+    ),
+    ...toTargets(
+        '7.G.A.1-reproduce-scale-drawing',
+        scaleDrawingReproductionBuilder,
+        'Draw the same figure at a different scale, preserving corresponding angles and scaling every length consistently.'
     )
 ];
 
@@ -1108,24 +1113,6 @@ export const implementationTodos: ImplementationTodo[] = [
         explainProportionalGraphPointsBuilder,
         proportionalQuantityRepresentationsPackage,
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-    ...toImplementationTodos(
-        '7.G.A.1-actual-length-from-scale-drawing',
-        scaleDrawingLengthBuilder,
-        geometricScaleDrawingsPackage,
-        'Use the drawing length and the scale key to find the corresponding actual length with units.'
-    ),
-    ...toImplementationTodos(
-        '7.G.A.1-actual-area-from-scale-drawing',
-        scaleDrawingAreaBuilder,
-        geometricScaleDrawingsPackage,
-        'Find the actual area using the square of the linear scale factor or the scaled dimensions, and report square units.'
-    ),
-    ...toImplementationTodos(
-        '7.G.A.1-reproduce-scale-drawing',
-        scaleDrawingReproductionBuilder,
-        geometricScaleDrawingsPackage,
-        'Draw the same figure at a different scale, preserving corresponding angles and scaling every length consistently.'
     ),
     ...toImplementationTodos(
         '7.G.A.2-draw-constrained-figures',
