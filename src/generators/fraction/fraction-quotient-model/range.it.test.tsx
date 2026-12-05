@@ -8,7 +8,7 @@ import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {extractConfig} from '../../../lib/utils.ts';
 import {FractionQuotientBody} from '../../../visuals/views/fractions/fraction-quotient-view.tsx';
 import {FractionQuotientModelGenerator} from './generator.ts';
-import {quotientRangeMappings, quotientRangeRole, quotientUpperBounds} from './range-profile.ts';
+import {quotientRangeMappings} from './range-profile.ts';
 import {FractionQuotientModelGeneratorSchema as schema, spec} from './spec.ts';
 
 const notation = [Scope.FractionNumbers, Scope.NumbersWithoutNegatives];
@@ -25,7 +25,8 @@ describe('fraction quotient range integration', () => {
             const result = planModelCompatibility({id: 'quotient-range', labels},
                 {generatorId: spec.generatorId, generalLabels: spec.generalLabels, schema, spec},
                 {viewId: 'quotient-proof', generalLabels: [], schema: {}, spec: {viewId: 'quotient-proof', generalLabels: []}});
-            const supported = quotientUpperBounds(quotientRangeRole(request), numeric === Scope.NumbersWithZero).includes(upper);
+            const supported = request === notation || request === whole ? upper <= 10
+                : numeric !== Scope.NumbersWithZero || upper === 5;
             if (!supported) {
                 expect(result.supported).toBe(false);
                 expect(() => extractConfig(schema, labels)).toThrow();
