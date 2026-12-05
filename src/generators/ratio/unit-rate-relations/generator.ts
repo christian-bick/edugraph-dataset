@@ -3,7 +3,42 @@ import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../type
 import type {UnitRateRelationProblem} from '../../../types/problems.ts';
 import {pick, rational} from '../helpers.ts';
 import {UnitRateRelationsGeneratorSchema, type UnitRateRelationsGeneratorConfig} from './spec.ts';
-import {unitRateFramesForRange} from './numeric-domain.ts';
+import {fractionalUnitRateMeasures, unitRateFramesForRange} from './numeric-domain.ts';
+
+const fractionalMeasurementContexts = [
+    {
+        context: 'speed',
+        antecedent: {name: 'distance', unit: 'miles'},
+        consequent: {name: 'time', unit: 'hours'}
+    },
+    {
+        context: 'length',
+        antecedent: {name: 'blue ribbon', unit: 'meters'},
+        consequent: {name: 'red ribbon', unit: 'meters'}
+    },
+    {
+        context: 'area',
+        antecedent: {name: 'covered area', unit: 'square meters'},
+        consequent: {name: 'paint', unit: 'liters'}
+    }
+] as const;
+
+function fractionalUnitRate(): UnitRateRelationProblem {
+    const {context, antecedent, consequent} = pick(fractionalMeasurementContexts);
+    const first = pick(fractionalUnitRateMeasures);
+    const second = pick(fractionalUnitRateMeasures);
+    const scaleFactor = rational(second.denominator, second.numerator);
+    const unitRate = rational(first.numerator * scaleFactor.numerator, first.denominator * scaleFactor.denominator);
+    return {
+        kind: 'unit-rate',
+        context,
+        antecedent: {...antecedent, value: {...first}},
+        consequent: {...consequent, value: {...second}},
+        unitRate,
+        scaleFactor,
+        scaled: {antecedent: {...unitRate}, consequent: rational(1)}
+    };
+}
 
 export class UnitRateRelationsGenerator implements ProblemGenerator<UnitRateRelationProblem, UnitRateRelationsGeneratorConfig> {
     type: AbstractProblem['type'] = 'arithmetic';
@@ -11,6 +46,7 @@ export class UnitRateRelationsGenerator implements ProblemGenerator<UnitRateRela
 
     generate(config: UnitRateRelationsGeneratorConfig): ProblemStub<UnitRateRelationProblem> {
         validateConfigFields('unit-rate-relations', config, ['range']);
+        if (config.range === 'fractional-operands') return {data: fractionalUnitRate()};
         const frames = unitRateFramesForRange(config.range!);
         if (frames.length === 0) throw new GeneratorValidationError('unit-rate-relations', 'Unsupported canonical range.');
         const context = pick(['price', 'speed'] as const);

@@ -713,13 +713,6 @@ const probabilityModelDiscrepancyBuilder = new DatasetPermutationBuilder().addLa
     Ability.AbductiveReasoning
 ]);
 
-const fractionalQuantityUnitRatesPackage = defineImplementationPackage({
-    id: 'fractional-quantity-unit-rates',
-    description: 'Generate two fractional measurements and their equivalent per-one ratio for unit-rate calculations.',
-    generators: [{module: 'unit-rate-relations', strategy: 'expand'}],
-    views: [{module: 'fractional-unit-rate-computation', strategy: 'new'}]
-});
-
 const proportionalRelationshipClassificationPackage = defineImplementationPackage({
     id: 'proportional-relationship-classification',
     description: 'Generate tables and graphs for constant ratios, nonzero intercepts and nonlinear relationships through the origin.',
@@ -1002,6 +995,11 @@ const finiteChanceProcessesPackage = defineImplementationPackage({
 
 export const spec: CompetencyTarget[] = [
     ...toTargets(
+        '7.RP.A.1-fractional-unit-rate',
+        fractionalUnitRateBuilder,
+        'Divide two fractional measurements and express the equivalent rate per one unit of the second quantity.'
+    ),
+    ...toTargets(
         '7.G.B.6-add-quadrilateral-piece-areas',
         quadrilateralPieceAreaBuilder,
         'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
@@ -1009,12 +1007,6 @@ export const spec: CompetencyTarget[] = [
 ];
 
 export const implementationTodos: ImplementationTodo[] = [
-    ...toImplementationTodos(
-        '7.RP.A.1-fractional-unit-rate',
-        fractionalUnitRateBuilder,
-        fractionalQuantityUnitRatesPackage,
-        'Divide two fractional measurements and express the equivalent rate per one unit of the second quantity.'
-    ),
     ...toImplementationTodos(
         '7.RP.A.2a-classify-proportionality',
         classifyProportionalityBuilder,

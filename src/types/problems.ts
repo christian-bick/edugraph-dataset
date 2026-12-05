@@ -4270,7 +4270,7 @@ export type RatioRelationProblem = {
 /** Unit rate and a scaled equivalent pair are exact witnesses, never selected unknowns. */
 export type UnitRateRelationProblem = {
     kind: 'unit-rate';
-    context: 'price' | 'speed';
+    context: 'price' | 'speed' | 'length' | 'area';
     antecedent: RatioQuantity;
     consequent: RatioQuantity;
     unitRate: RatioRational;
@@ -5530,6 +5530,7 @@ export interface ViewTypeMap {
     'ratio-language': RatioRelationProblem;
     'unit-rate-language': UnitRateRelationProblem;
     'unit-rate-problem': UnitRateRelationProblem;
+    'fractional-unit-rate-computation': UnitRateRelationProblem;
     'ratio-coordinate-plotting': RatioTableProblem;
     'ratio-table-construction': RatioTableProblem;
     'ratio-table-missing-values': RatioTableProblem;
