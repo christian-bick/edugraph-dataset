@@ -1,0 +1,2 @@
+- **Identity:** The learner evaluates a given signed rational calculation, including a complex fraction when it is printed with a main fraction bar.
+- **Modes:** The question shows the operation and the original operands without its result. The solution gives the exact result. For a complex fraction it preserves both operand roles and shows the equivalent multiplication by the reciprocal.

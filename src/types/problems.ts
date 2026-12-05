@@ -4628,6 +4628,46 @@ export type RationalPropertyRelationProblem = Readonly<{
     }>;
 }>;
 
+export type ExactNumericLiteral = Extract<ExactNumericalExpressionNode, {kind: 'number'}>;
+
+/** Exact calculation with the evidence needed by the selected Grade 7 task. */
+export type RationalProblemCalculationProblem = Readonly<{
+    kind: 'rational-problem-calculations';
+    calculation: ExactNumericCalculation;
+}> & (
+    | (Readonly<{
+        profile: 'binary';
+        operands: readonly [ExactNumericLiteral, ExactNumericLiteral];
+        layout: 'infix' | 'stacked-fraction';
+        context: Extract<SignedRationalContextMetadata, {kind: 'temperature' | 'elevation'}>;
+    }> & (
+        | Readonly<{operation: 'division'; reciprocal: ExactNumericLiteral}>
+        | Readonly<{operation: Exclude<ArithmeticOperation, 'division'>}>
+    ))
+    | Readonly<{
+        profile: 'form';
+        conversion: Readonly<{kind: 'decimal' | 'percentage'; original: ExactNumericLiteral}>;
+        factor: ExactNumericLiteral;
+        reference: ExactNumericLiteral;
+        adjustment: ExactNumericLiteral;
+    }>
+    | Readonly<{
+        profile: 'tool';
+        axis: SignedRationalAxis;
+        positions: readonly [SignedRationalLocation, SignedRationalLocation, SignedRationalLocation];
+        displacements: readonly [ExactNumericLiteral, ExactNumericLiteral];
+    }>
+    | Readonly<{
+        profile: 'estimate';
+        /** Tenths bounds evaluated across the same two operations as the exact calculation. */
+        lower: ExactNumericCalculation;
+        upper: ExactNumericCalculation;
+        proposed: ExactNumericLiteral;
+    }>
+);
+
+export type AnswerReasonablenessProblem = ArithmeticEstimationProblem | RationalProblemCalculationProblem;
+
 export type AlgebraicScalar = ExactNumericValue;
 export type AlgebraicNotation = ExactNumericNotation;
 
@@ -5811,7 +5851,11 @@ export interface ViewTypeMap {
     'operations-properties-explanation': ArithmeticPropertyProblem;
     'operations-decompose': ArithmeticDecomposeProblem;
     'operations-equation-judgment': EquationJudgmentProblem;
-    'operations-answer-reasonableness': ArithmeticEstimationProblem;
+    'operations-answer-reasonableness': AnswerReasonablenessProblem;
+    'rational-mathematical-problem': RationalProblemCalculationProblem;
+    'rational-context-problem': RationalProblemCalculationProblem;
+    'rational-form-choice': RationalProblemCalculationProblem;
+    'rational-tool-choice': RationalProblemCalculationProblem;
     'operations-pattern-table': ArithmeticOperationTablePatternProblem;
     'operations-pattern-explanation': ArithmeticRecurrencePatternProblem;
     'operations-pattern-feature-explanation': ArithmeticRecurrencePatternProblem;

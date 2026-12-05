@@ -1,0 +1,2 @@
+- **Identity:** The learner chooses an equivalent number form, explains the choice, and uses the converted factor in a multiplication followed by a subtraction.
+- **Modes:** The question shows the original factor in the expression and leaves its equivalent form and result open. The solution shows the exact equivalence, explains why the chosen form helps, and uses the product in the subtraction.

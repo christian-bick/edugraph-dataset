@@ -724,19 +724,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const rationalProblemCalculationsPackage = defineImplementationPackage({
-    id: 'rational-problem-calculations',
-    description: 'Support exact rational calculations, equivalent forms, strategic tool use and estimates for checking an answer.',
-    generators: [{module: 'rational-problem-calculations', strategy: 'new'}],
-    views: [
-        {module: 'rational-mathematical-problem', strategy: 'new'},
-        {module: 'rational-context-problem', strategy: 'new'},
-        {module: 'rational-form-choice', strategy: 'new'},
-        {module: 'rational-tool-choice', strategy: 'new'},
-        {module: 'operations-answer-reasonableness', strategy: 'expand'}
-    ]
-});
-
 const rationalLinearExpressionRewritesPackage = defineImplementationPackage({
     id: 'rational-linear-expression-rewrites',
     description: 'Collect, factor and distribute rational coefficients, and explain what equivalent expressions reveal in context.',
@@ -1007,6 +994,26 @@ export const spec: CompetencyTarget[] = [
         'Classify a rational decimal expansion as terminating or eventually repeating and justify the classification from the sequence of remainders.'
     ),
     ...toTargets(
+        '7.NS.A.3-solve-rational-problems',
+        solveRationalProblemsBuilder,
+        'Solve a problem involving signed rational arithmetic. In a complex fraction, identify the dividend and divisor from the main bar. In a word problem, recover a necessary quantity or relationship from the narrative.'
+    ),
+    ...toTargets(
+        '7.EE.B.3-choose-form',
+        chooseFormBuilder,
+        'Choose an exact equivalent fraction, decimal or percentage, explain why the new form is useful, and use it in the next calculation.'
+    ),
+    ...toTargets(
+        '7.EE.B.3-select-tool',
+        selectToolBuilder,
+        'Choose a suitable tool, explain the choice, and demonstrate its use with a scaled number-line diagram or calculator inputs and an interpretation of the output.'
+    ),
+    ...toTargets(
+        '7.EE.B.3-assess-estimate',
+        assessEstimateBuilder,
+        'Use benchmarks, compatible numbers or rounding to estimate a multistep rational result and explain whether the proposed answer is reasonable.'
+    ),
+    ...toTargets(
         '7.G.B.6-add-quadrilateral-piece-areas',
         quadrilateralPieceAreaBuilder,
         'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
@@ -1033,12 +1040,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
     ),
     ...toImplementationTodos(
-        '7.NS.A.3-solve-rational-problems',
-        solveRationalProblemsBuilder,
-        rationalProblemCalculationsPackage,
-        'Solve a problem involving signed rational arithmetic. In a complex fraction, identify the dividend and divisor from the main bar. In a word problem, recover a necessary quantity or relationship from the narrative.'
-    ),
-    ...toImplementationTodos(
         '7.EE.A.1-combine-linear-expressions',
         combineLinearExpressionsBuilder,
         rationalLinearExpressionRewritesPackage,
@@ -1055,24 +1056,6 @@ export const implementationTodos: ImplementationTodo[] = [
         interpretEquivalentFormsBuilder,
         rationalLinearExpressionRewritesPackage,
         'Use the situation to explain what a coefficient or term in an equivalent form of the expression reveals about the quantities.'
-    ),
-    ...toImplementationTodos(
-        '7.EE.B.3-choose-form',
-        chooseFormBuilder,
-        rationalProblemCalculationsPackage,
-        'Choose an exact equivalent fraction, decimal or percentage, explain why the new form is useful, and use it in the next calculation.'
-    ),
-    ...toImplementationTodos(
-        '7.EE.B.3-select-tool',
-        selectToolBuilder,
-        rationalProblemCalculationsPackage,
-        'Choose a suitable tool, explain the choice, and demonstrate its use with a scaled number-line diagram or calculator inputs and an interpretation of the output.'
-    ),
-    ...toImplementationTodos(
-        '7.EE.B.3-assess-estimate',
-        assessEstimateBuilder,
-        rationalProblemCalculationsPackage,
-        'Use benchmarks, compatible numbers or rounding to estimate a multistep rational result and explain whether the proposed answer is reasonable.'
     ),
     ...toImplementationTodos(
         '7.EE.B.4a-model-equation',
