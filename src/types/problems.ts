@@ -5618,6 +5618,36 @@ export type ProportionalityCandidateProblem = Readonly<{
 
 export type ProportionalityClassificationProblem = AlgebraCovariationProblem | ProportionalityCandidateProblem;
 
+export type SectionCoordinate = Readonly<{x: AlgebraicScalar; y: AlgebraicScalar; z: AlgebraicScalar}>;
+export type SectionSolid = 'rectangular-prism' | 'rectangular-pyramid';
+export type SectionOrientation = 'horizontal' | 'vertical' | 'slanted';
+export type SectionShape = 'triangle' | 'rectangle' | 'trapezoid';
+export type SectionDimensions = Readonly<{width: AlgebraicScalar; depth: AlgebraicScalar; height: AlgebraicScalar}>;
+export type SectionCuttingPlane = Readonly<{normal: SectionCoordinate; constant: AlgebraicScalar}>;
+export type SectionPolyhedron = Readonly<{
+    vertices: readonly SectionCoordinate[];
+    edges: readonly (readonly [number, number])[];
+    faces: readonly (readonly number[])[];
+}>;
+export type SectionEdgeCrossing = Readonly<{edge: number; parameter: AlgebraicScalar; point: SectionCoordinate}>;
+export type SectionBoundaryProof = Readonly<{
+    crossings: readonly SectionEdgeCrossing[];
+    /** A cyclic list of indices into crossings. Every crossing occurs once. */
+    boundary: readonly number[];
+    shape: SectionShape;
+}>;
+export type SolidPlaneSectionProblem = Readonly<{
+    kind: 'solid-plane-sections';
+    solid: SectionSolid;
+    dimensions: SectionDimensions;
+    geometry: SectionPolyhedron;
+    orientation: SectionOrientation;
+    plane: SectionCuttingPlane;
+    /** A visible portion of the cutting plane whose boundary lies outside the section. */
+    sheet: readonly [SectionCoordinate, SectionCoordinate, SectionCoordinate, SectionCoordinate];
+    section: SectionBoundaryProof;
+}>;
+
 export type AngleEquationRelation = 'supplementary' | 'complementary' | 'vertical' | 'adjacent';
 export type AngleEquationRayLabel = 'A' | 'B' | 'C' | 'D';
 export type AngleEquationMarkedAngle = Readonly<{
@@ -6167,6 +6197,7 @@ export interface ViewTypeMap {
     'shape-rectangle-area': RectangleAreaProblem;
     'scale-drawing-calculation': ScaleDrawingFigureProblem;
     'scale-drawing-reproduction': ScaleDrawingFigureProblem;
+    'solid-section-description': SolidPlaneSectionProblem;
     'shape-rectangle-area-story': RectangleAreaProblem;
     'shape-rectangle-area-inversion': RectangleAreaProblem;
     'area-distributive-model': AreaDecompositionProblem;

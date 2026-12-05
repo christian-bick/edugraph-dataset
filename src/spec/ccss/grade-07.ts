@@ -767,13 +767,6 @@ const constrainedFigureConstructionPackage = defineImplementationPackage({
     ]
 });
 
-const solidPlaneSectionsPackage = defineImplementationPackage({
-    id: 'solid-plane-sections',
-    description: 'Intersect a right rectangular prism or pyramid with a plane so learners can describe the resulting polygon.',
-    generators: [{module: 'solid-plane-sections', strategy: 'new'}],
-    views: [{module: 'solid-section-description', strategy: 'new'}]
-});
-
 const circleMeasureFormulasPackage = defineImplementationPackage({
     id: 'circle-measure-formulas',
     description: 'Relate radius, diameter, circumference and area for formula recall, direct and inverse calculation, and derivation.',
@@ -1090,6 +1083,11 @@ export const spec: CompetencyTarget[] = [
         '7.G.B.5-model-and-solve-unknown-angle',
         unknownAngleEquationBuilder,
         'Use the marked angle relationship to write an equation, show the algebraic steps, and give the requested angle in degrees.'
+    ),
+    ...toTargets(
+        '7.G.A.3-describe-plane-sections',
+        planeSectionBuilder,
+        'Describe the figure formed by a plane cutting a right rectangular prism or a right rectangular pyramid and trace its boundary on the solid.'
     )
 ];
 
@@ -1123,12 +1121,6 @@ export const implementationTodos: ImplementationTodo[] = [
         triangleSolutionClassificationBuilder,
         constrainedFigureConstructionPackage,
         'Use the positions of three given sides or angles to determine how many noncongruent triangles fit and justify the classification.'
-    ),
-    ...toImplementationTodos(
-        '7.G.A.3-describe-plane-sections',
-        planeSectionBuilder,
-        solidPlaneSectionsPackage,
-        'Describe the figure formed by a plane cutting a right rectangular prism or a right rectangular pyramid and trace its boundary on the solid.'
     ),
     ...toImplementationTodos(
         '7.G.B.4-write-circle-area-formula',
