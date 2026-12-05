@@ -42,6 +42,7 @@ Load the guides for the area you are changing or debugging. Use [/review-harness
 | Change generation, sample keys, seeds, splits, manifests, the union or stores | [Dataset identity](harness/dataset-identity.md) and [generation and storage](harness/generation.md) |
 | Debug VQA, audit images or datasets, or interpret churn, split and coverage reports | [Validation, audits and reports](harness/validation.md) |
 | Change a static check, a label audit, test configuration, the delta gate or the documentation gate | [Checks and repository tools](harness/checks.md) |
+| Add or rename an agent skill, or change how Claude Code finds the skills in `.agents/skills/` | [Skill link for Claude Code](harness/checks.md#srcscriptslink-claude-skillsts) |
 | Change the standards explorer, coverage snapshots or their generation | [Standards explorer](harness/standards-explorer.md) |
 | Release a dataset or change CI or deployment | [Release guide](harness/release.md) and [/release-dataset](../.agents/skills/release-dataset/SKILL.md) |
 
