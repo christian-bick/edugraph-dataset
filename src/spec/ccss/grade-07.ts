@@ -724,16 +724,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const integerQuotientStructurePackage = defineImplementationPackage({
-    id: 'integer-quotient-structure',
-    description: 'Use integer ratios to explain the nonzero-divisor condition and the effect of moving a minus sign across the quotient.',
-    generators: [{module: 'integer-quotient-relations', strategy: 'new'}],
-    views: [
-        {module: 'integer-quotient-domain-explanation', strategy: 'new'},
-        {module: 'quotient-sign-explanation', strategy: 'new'}
-    ]
-});
-
 const rationalDecimalExpansionsPackage = defineImplementationPackage({
     id: 'rational-decimal-expansions',
     description: 'Trace quotient digits to the first zero or repeated remainder to distinguish terminating and recurring expansions.',
@@ -1007,6 +997,16 @@ export const spec: CompetencyTarget[] = [
         'Distribute a product over a zero-sum pair to derive a sign rule for rational multiplication, including why the product of two negative factors is positive.'
     ),
     ...toTargets(
+        '7.NS.A.2b-characterize-integer-quotients',
+        characterizeIntegerQuotientsBuilder,
+        'Distinguish integer quotients with a zero divisor from defined quotients and explain why each defined quotient is rational, even when it is not an integer.'
+    ),
+    ...toTargets(
+        '7.NS.A.2b-relocate-quotient-sign',
+        relocateQuotientSignBuilder,
+        'Use integer operands with a nonzero divisor to explain why negating the quotient, the dividend or the divisor gives the same value.'
+    ),
+    ...toTargets(
         '7.G.B.6-add-quadrilateral-piece-areas',
         quadrilateralPieceAreaBuilder,
         'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
@@ -1031,18 +1031,6 @@ export const implementationTodos: ImplementationTodo[] = [
         explainProportionalGraphPointsBuilder,
         proportionalQuantityRepresentationsPackage,
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-    ...toImplementationTodos(
-        '7.NS.A.2b-characterize-integer-quotients',
-        characterizeIntegerQuotientsBuilder,
-        integerQuotientStructurePackage,
-        'Distinguish integer quotients with a zero divisor from defined quotients and explain why each defined quotient is rational, even when it is not an integer.'
-    ),
-    ...toImplementationTodos(
-        '7.NS.A.2b-relocate-quotient-sign',
-        relocateQuotientSignBuilder,
-        integerQuotientStructurePackage,
-        'Use integer operands with a nonzero divisor to explain why negating the quotient, the dividend or the divisor gives the same value.'
     ),
     ...toImplementationTodos(
         '7.NS.A.2d-convert-with-long-division',

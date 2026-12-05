@@ -4465,6 +4465,26 @@ export type UnitDimensionRelationProblem = {
 export type ExactNumericValue = Readonly<SignedRational>;
 export type ExactNumericNotation = Readonly<SignedRationalNotation>;
 
+export type DefinedIntegerQuotient = Readonly<{dividend: number; divisor: number; value: SignedRational}>;
+
+/** Preserve integer operands and their written signs even when the exact result normalizes a negative denominator. */
+export type IntegerQuotientRelationProblem = Readonly<{kind: 'integer-quotient-relations'}> & (
+    | Readonly<{
+        relation: 'quotient-domain';
+        integer: DefinedIntegerQuotient;
+        noninteger: DefinedIntegerQuotient;
+        zeroDividend: DefinedIntegerQuotient;
+        zeroDivisor: Readonly<{dividend: number; divisor: 0}>;
+    }>
+    | Readonly<{
+        relation: 'relocate-sign';
+        dividend: number;
+        divisor: number;
+        positiveQuotient: SignedRational;
+        negativeQuotient: SignedRational;
+    }>
+);
+
 /** Numeric-only immutable syntax; genuine grouping retains its own occurrence identity. */
 export type ExactNumericalExpressionNode =
     | Readonly<{id: string; kind: 'number'; value: ExactNumericValue; notation: ExactNumericNotation}>
@@ -5724,6 +5744,8 @@ export interface ViewTypeMap {
     'rational-property-strategy': RationalPropertyRelationProblem;
     'rational-multistep-strategy-story': RationalPropertyRelationProblem;
     'signed-product-rule-derivation': SignedDistributiveProductProblem;
+    'integer-quotient-domain-explanation': IntegerQuotientRelationProblem;
+    'quotient-sign-explanation': IntegerQuotientRelationProblem;
     'numbers-zero-opposite': RationalOppositeRelationProblem;
     'coordinate-quadrant-interpretation': CoordinatePointsProblem;
     'coordinate-sign-reflection': CoordinateReflectionRelationProblem;

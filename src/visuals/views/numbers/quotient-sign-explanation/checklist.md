@@ -1,0 +1,2 @@
+- **Identity:** The learner rewrites the same integer ratio with the minus sign in different positions and explains which forms have the same value, including a comparison with two negative operands.
+- **Modes:** The question displays the raw sign positions without equalities or results. The solution preserves the positions in the worked comparisons, shows how multiplying numerator and denominator by −1 preserves the ratio, and explains why both negative operands give the positive quotient.
