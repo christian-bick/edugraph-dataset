@@ -7,6 +7,7 @@ describe('repository policies that can change how a contribution is judged', () 
             'AGENTS.md', 'src/spec/ccss/AGENTS.md', 'src/AGENTS.override.md', 'src/CLAUDE.md',
             '.agents/config.json', '.agents/skills/review-generator/SKILL.md',
             'src/.codex/config.toml', '.claude/settings.json', '.agents', 'src/lib/agent-permissions.ts',
+            'src/lib/claude-skills-link.ts', 'src/lib/claude-skills-link.test.ts', 'src/scripts/link-claude-skills.ts',
         ]],
         ['review ownership or CI', [
             'CODEOWNERS', 'docs/CODEOWNERS', '.github/CODEOWNERS', '.github/workflows/validate.yml',

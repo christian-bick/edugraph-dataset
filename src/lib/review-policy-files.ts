@@ -12,8 +12,10 @@ const reviewSurfaces: readonly ReviewSurface[] = [
         paths: [
             /(?:^|\/)(?:AGENTS(?:\.override)?|CLAUDE)\.md$/,
             /(?:^|\/)\.(?:agents|claude|codex)(?:\/|$)/,
+            // Run by the SessionStart hook in .claude/settings.json.
+            /^src\/scripts\/link-claude-skills\.ts$/,
         ],
-        libraries: ['agent-permissions'],
+        libraries: ['agent-permissions', 'claude-skills-link'],
     },
     {
         reason: 'Controls review ownership or CI execution.',

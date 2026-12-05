@@ -21,12 +21,12 @@ Generator modules live in `src/generators/<category>/<generator>/` and views in 
 
 | Task | Read |
 | --- | --- |
-| Plan or author competency targets | [Target spec rules](target-spec.md). For a new standard, use the [Pass 1 plan template](target-spec-plan-template.md) with [/create-spec-from-standard](../.agents/skills/spec-from-standard/SKILL.md). |
+| Plan or author competency targets | [Target spec rules](target-spec.md). For a new standard, use the [Pass 1 plan template](target-spec-plan-template.md) with [/create-spec-from-standard](../.agents/skills/create-spec-from-standard/SKILL.md). |
 | Resolve target TODOs or repair failing samples | Use [/implement-spec](../.agents/skills/implement-spec/SKILL.md) for implementation TODOs, [/update-ontology](../.agents/skills/update-ontology/SKILL.md) for ontology TODOs, or [/fix-spec](../.agents/skills/fix-spec/SKILL.md) with the [debugging guide](content-authoring.md#debugging) for existing matches that fail. |
 | Assign labels across a target, generator and view | [Label architecture](label-architecture.md) and the [interactive label policy](label-policy.html) for dependencies, activation, coverage exemptions and lens membership. |
 | Write or review `spec.ts` | [Shared spec rules](spec-general.md) plus the [generator](spec-generator.md) or [view](spec-view.md) spec rules. |
 | Write or review a view’s `checklist.md` | [Visual checklist rules](checklist-view.md). |
-| Implement or review `generator.ts` and its tests | [Shared implementation rules](implementation-general.md) and [generator implementation rules](implementation-generator.md). Use [/update-gen](../.agents/skills/update-generator/SKILL.md) or [/review-gen](../.agents/skills/review-generator/SKILL.md). |
+| Implement or review `generator.ts` and its tests | [Shared implementation rules](implementation-general.md) and [generator implementation rules](implementation-generator.md). Use [/update-generator](../.agents/skills/update-generator/SKILL.md) or [/review-generator](../.agents/skills/review-generator/SKILL.md). |
 | Implement or review a view | [Shared implementation rules](implementation-general.md) and [view implementation rules](implementation-view.md). Use [/update-view](../.agents/skills/update-view/SKILL.md) or [/review-view](../.agents/skills/review-view/SKILL.md). |
 | Test a module or verify a completed change | [Test tiers](content-authoring.md#tests) and the [inner loop and completion gate](content-authoring.md#inner-loop-and-completion-gate). |
 
@@ -42,6 +42,7 @@ Load the guides for the area you are changing or debugging. Use [/review-harness
 | Change generation, sample keys, seeds, splits, manifests, the union or stores | [Dataset identity](harness/dataset-identity.md) and [generation and storage](harness/generation.md) |
 | Debug VQA, audit images or datasets, or interpret churn, split and coverage reports | [Validation, audits and reports](harness/validation.md) |
 | Change a static check, a label audit, test configuration, the delta gate or the documentation gate | [Checks and repository tools](harness/checks.md) |
+| Add or rename an agent skill, or change how Claude Code finds the skills in `.agents/skills/` | [Skill link for Claude Code](harness/checks.md#srcscriptslink-claude-skillsts) |
 | Change the standards explorer, coverage snapshots or their generation | [Standards explorer](harness/standards-explorer.md) |
 | Release a dataset or change CI or deployment | [Release guide](harness/release.md) and [/release-dataset](../.agents/skills/release-dataset/SKILL.md) |
 

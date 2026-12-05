@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/src/scripts/link-claude-skills.ts"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

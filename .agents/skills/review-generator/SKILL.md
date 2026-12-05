@@ -1,6 +1,6 @@
 ---
-name: review-gen
-description: "/review-gen [{moduleName}] [--file=spec|code] - Unified review of generator module(s) under src/generators/ against the EduGraph reference library."
+name: review-generator
+description: "/review-generator [{moduleName}] [--file=spec|code] - Unified review of generator module(s) under src/generators/ against the EduGraph reference library."
 ---
 
 Perform a review of generator module(s) under `src/generators/` (identified by `spec.ts` and `generator.ts`). The goal is to enforce mathematical correctness, ontology spec separation of concerns, robust configuration validation, and unit-test coverage of generator behavior.
@@ -10,9 +10,9 @@ Perform a review of generator module(s) under `src/generators/` (identified by `
 Follow the [human approval procedure](../../../docs/harness/checks.md#human-approval-for-policy-changes) for the whole change, including delegated reviews. Inspect the Git paths first. If the detector or its execution path changed, use the trusted copy. Otherwise run `npm run review:policy -- --base=<base-commit>`. For changes such as editing the [import rules](../../../lint/module-dependencies.config.js) or [package manifest](../../../package.json), report the path, effect and specific human decision. Ask before editing or signing off on a pending action. Record when no policy changes were found.
 
 ## Scope Resolution
-- **Specific Leaf Module**: If `{moduleName}` matches a specific leaf module (e.g., `/review-gen arithmetic-ops-pairs`), restrict review to that module.
-- **Parent Category**: If `{moduleName}` matches a category directory (e.g., `/review-gen arithmetic`), review all leaf modules under that category.
-- **Macro Review (All Modules)**: If `{moduleName}` is omitted (e.g., `/review-gen`), discover and review all generator modules across `src/generators/`.
+- **Specific Leaf Module**: If `{moduleName}` matches a specific leaf module (e.g., `/review-generator arithmetic-ops-pairs`), restrict review to that module.
+- **Parent Category**: If `{moduleName}` matches a category directory (e.g., `/review-generator arithmetic`), review all leaf modules under that category.
+- **Macro Review (All Modules)**: If `{moduleName}` is omitted (e.g., `/review-generator`), discover and review all generator modules across `src/generators/`.
 - **Aspect Filter (`--file`)**: Optionally restrict focus to a single aspect across the selected scope.
 
 ---

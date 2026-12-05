@@ -1,6 +1,6 @@
 ---
 name: fix-spec
-description: "/fix-spec [{specModule}] [--generator=X] [--view=Y] - Autonomous orchestrator skill to drive an existing spec module to zero failures: collects generation, VQA and determinism failures, triages each to its owning file, fixes via /update-gen and /update-view, and verifies with scoped regeneration and churn reports."
+description: "/fix-spec [{specModule}] [--generator=X] [--view=Y] - Autonomous orchestrator skill to drive an existing spec module to zero failures: collects generation, VQA and determinism failures, triages each to its owning file, fixes via /update-generator and /update-view, and verifies with scoped regeneration and churn reports."
 ---
 
 Orchestrate resolving **existing failures** in a spec module (default `--spec=ccss`) until generation, rendering and Visual QA are clean.
@@ -97,9 +97,9 @@ Reproduce each representative failure before fixing it. Rendering requires `npm 
 #### Step 4: Fix Through the Module Skills
 
 Delegate the actual edit so the module's own review and validation workflow runs with it:
-- Generator defect $\rightarrow$ `/update-gen {moduleName}`
+- Generator defect $\rightarrow$ `/update-generator {moduleName}`
 - View or checklist defect $\rightarrow$ `/update-view {viewName}`
-- Verification only $\rightarrow$ `/review-gen {moduleName}` or `/review-view {viewName}`
+- Verification only $\rightarrow$ `/review-generator {moduleName}` or `/review-view {viewName}`
 
 Add or extend a unit test covering the defect whenever it is expressible as one (`IMPL-G5`) — a math failure that unit tests could have caught should not be re-verified through the image pipeline.
 

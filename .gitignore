@@ -16,7 +16,9 @@ examples
 *.local
 
 # Editor directories and files
-.claude/
+# Claude settings are shared; .claude/skills links to .agents/skills per checkout.
+.claude/*
+!.claude/settings.json
 .vscode/*
 !.vscode/extensions.json
 .idea
