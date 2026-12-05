@@ -724,16 +724,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const rationalDecimalExpansionsPackage = defineImplementationPackage({
-    id: 'rational-decimal-expansions',
-    description: 'Trace quotient digits to the first zero or repeated remainder to distinguish terminating and recurring expansions.',
-    generators: [{module: 'rational-decimal-expansions', strategy: 'new'}],
-    views: [
-        {module: 'operations-decimal-standard-division', strategy: 'expand'},
-        {module: 'rational-decimal-classification', strategy: 'new'}
-    ]
-});
-
 const rationalProblemCalculationsPackage = defineImplementationPackage({
     id: 'rational-problem-calculations',
     description: 'Support exact rational calculations, equivalent forms, strategic tool use and estimates for checking an answer.',
@@ -1007,6 +997,16 @@ export const spec: CompetencyTarget[] = [
         'Use integer operands with a nonzero divisor to explain why negating the quotient, the dividend or the divisor gives the same value.'
     ),
     ...toTargets(
+        '7.NS.A.2d-convert-with-long-division',
+        convertWithLongDivisionBuilder,
+        'Use long division to write the fraction as an exact decimal. Track remainders to identify termination or a repeating block and restore the sign for a negative input.'
+    ),
+    ...toTargets(
+        '7.NS.A.2d-characterize-decimal-behavior',
+        characterizeDecimalBehaviorBuilder,
+        'Classify a rational decimal expansion as terminating or eventually repeating and justify the classification from the sequence of remainders.'
+    ),
+    ...toTargets(
         '7.G.B.6-add-quadrilateral-piece-areas',
         quadrilateralPieceAreaBuilder,
         'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
@@ -1031,18 +1031,6 @@ export const implementationTodos: ImplementationTodo[] = [
         explainProportionalGraphPointsBuilder,
         proportionalQuantityRepresentationsPackage,
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-    ...toImplementationTodos(
-        '7.NS.A.2d-convert-with-long-division',
-        convertWithLongDivisionBuilder,
-        rationalDecimalExpansionsPackage,
-        'Use long division to write the fraction as an exact decimal. Track remainders to identify termination or a repeating block and restore the sign for a negative input.'
-    ),
-    ...toImplementationTodos(
-        '7.NS.A.2d-characterize-decimal-behavior',
-        characterizeDecimalBehaviorBuilder,
-        rationalDecimalExpansionsPackage,
-        'Classify a rational decimal expansion as terminating or eventually repeating and justify the classification from the sequence of remainders.'
     ),
     ...toImplementationTodos(
         '7.NS.A.3-solve-rational-problems',

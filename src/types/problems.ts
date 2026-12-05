@@ -468,6 +468,31 @@ export type DecimalStandardDivisionProblem = {
     steps: readonly DecimalStandardDivisionStep[];
 };
 
+export type RationalDecimalTraceEnd =
+    | Readonly<{kind: 'terminating'}>
+    | Readonly<{kind: 'recurring'; fractionalStart: number; cycleLength: number; repeatedRemainder: number}>;
+
+/** Proper fraction, with the magnitude worked in base ten and the original sign retained separately. */
+export type RationalDecimalTrace = Readonly<{
+    fraction: SignedRational;
+    sourceDigits: readonly number[];
+    decimalIndex: number;
+    quotientStartColumn: number;
+    quotientDigits: readonly [0, ...number[]];
+    steps: readonly [DecimalStandardDivisionStep, ...DecimalStandardDivisionStep[]];
+    end: RationalDecimalTraceEnd;
+}>;
+
+/** Each sign profile always displays one terminating expansion and one recurring expansion. */
+export type RationalDecimalExpansionProblem = Readonly<{
+    kind: 'rational-decimal-expansions';
+    base: 10;
+    terminating: RationalDecimalTrace & Readonly<{end: Extract<RationalDecimalTraceEnd, {kind: 'terminating'}>}>;
+    recurring: RationalDecimalTrace & Readonly<{end: Extract<RationalDecimalTraceEnd, {kind: 'recurring'}>}>;
+}>;
+
+export type DecimalDivisionWorkProblem = DecimalStandardDivisionProblem | RationalDecimalExpansionProblem;
+
 export type DivisionPlaceValuePart = {
     digit: number;
     placeValue: 1 | 10 | 100 | 1000;
@@ -5725,7 +5750,8 @@ export interface ViewTypeMap {
     'operations-division-standard-algorithm': StandardDivisionProblem;
     'operations-decimal-standard-add-subtract': DecimalStandardAddSubtractProblem;
     'operations-decimal-standard-multiplication': DecimalStandardMultiplicationProblem;
-    'operations-decimal-standard-division': DecimalStandardDivisionProblem;
+    'operations-decimal-standard-division': DecimalDivisionWorkProblem;
+    'rational-decimal-classification': RationalDecimalExpansionProblem;
     'operations-full-common-factor': FullCommonFactorDistributionProblem;
     'numbers-greatest-common-factor': CommonFactorMultipleProblem;
     'numbers-least-common-multiple': CommonFactorMultipleProblem;
