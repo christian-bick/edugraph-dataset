@@ -30,3 +30,26 @@ it('provides the exact mathematics and complete scoped annotations for the Grade
         expect(annotations.assessments.filter(item => item.status === 'missing')).toEqual([]);
     }
 });
+
+it('selects distance for both Grade 7 tasks through the exact labelled profile', () => {
+    const prefixes = ['7.NS.A.1c-show-distance-rule', '7.NS.A.1c-apply-distance-rule'];
+    const targets = [...activeTargets, ...implementationTodos].filter(target =>
+        prefixes.some(prefix => target.id.startsWith(prefix + '~')));
+    expect(targets).toHaveLength(2);
+    expect(schema.relation[2]).toEqual([
+        [Area.Addition, Area.AbsoluteNumberMagnitude],
+        [Area.Subtraction, Area.Addition, Area.InverseElement]
+    ]);
+    const evaluator = createLabelDependencyEvaluator();
+    for (const target of targets) {
+        expect(schema.relation[1](target.labels)).toBe('distance');
+        expect(normalizeSchemaChoices(schema, target.labels, 'generator')[0]?.alternatives).toHaveLength(1);
+        const sample = generateWithLabels(new RationalLineRelationsGenerator(), target.labels);
+        expect(sample?.data.relation).toBe('distance');
+        expect(sample?.labels).toEqual(expect.arrayContaining([Area.DistanceCalculation, Area.AbsoluteNumberMagnitude, Area.Subtraction]));
+        const annotations = evaluator.evaluate([...new Set([...target.labels, ...spec.generalLabels!, ...sample!.labels])]);
+        expect(annotations.errors).toEqual([]);
+        expect(annotations.conflicts).toEqual([]);
+        expect(annotations.assessments.filter(item => item.status === 'missing')).toEqual([]);
+    }
+});

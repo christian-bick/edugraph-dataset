@@ -32,4 +32,19 @@ describe('rational line relation guard', () => {
         expect(isRationalLineRelationProblem({...subtraction, inverse: subtraction.subtrahend})).toBe(false);
         expect(isRationalLineRelationProblem({...subtraction, subtrahend: {numerator: 0, denominator: 1}})).toBe(false);
     });
+
+    it('checks both ordered differences and their common positive distance', () => {
+        const distance = {
+            kind: 'rational-line-relations', axis, start, end,
+            relation: 'distance',
+            forwardDifference: relation.displacement,
+            reverseDifference: relation.magnitude,
+            distance: relation.magnitude,
+            context: {kind: 'elevation', reference: 'sea-level', unit: 'meters'}
+        } as const satisfies RationalLineRelationProblem;
+        expect(isRationalLineRelationProblem(distance)).toBe(true);
+        expect(isRationalLineRelationProblem({...distance, reverseDifference: relation.displacement})).toBe(false);
+        expect(isRationalLineRelationProblem({...distance, distance: relation.displacement})).toBe(false);
+        expect(isRationalLineRelationProblem({...distance, context: {...distance.context, unit: 'degrees-celsius'}})).toBe(false);
+    });
 });

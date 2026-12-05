@@ -724,16 +724,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const rationalLineDistancePackage = defineImplementationPackage({
-    id: 'rational-line-distance',
-    description: 'Use two rational positions on a signed scale to explain absolute difference and calculate a contextual distance.',
-    generators: [{module: 'rational-line-relations', strategy: 'new'}],
-    views: [
-        {module: 'rational-distance-rule-explanation', strategy: 'new'},
-        {module: 'rational-distance-context-problem', strategy: 'new'}
-    ]
-});
-
 const rationalOperationPropertyStrategiesPackage = defineImplementationPackage({
     id: 'rational-operation-property-strategies',
     description: 'Record exact rational rewrites so learners can choose and apply a law and carry its result into a later step.',
@@ -1004,6 +994,16 @@ export const spec: CompetencyTarget[] = [
         'Describe a rate or sharing situation for a signed rational quotient and explain the meaning and unit of the result.'
     ),
     ...toTargets(
+        '7.NS.A.1c-show-distance-rule',
+        showDistanceRuleBuilder,
+        'Use two marked rational values to explain why their distance is the absolute difference and stays the same when the points are reversed.'
+    ),
+    ...toTargets(
+        '7.NS.A.1c-apply-distance-rule',
+        applyDistanceRuleBuilder,
+        'Locate the two signed quantities described in the situation and use their absolute difference to find the distance between them in the given unit.'
+    ),
+    ...toTargets(
         '7.G.B.6-add-quadrilateral-piece-areas',
         quadrilateralPieceAreaBuilder,
         'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
@@ -1028,18 +1028,6 @@ export const implementationTodos: ImplementationTodo[] = [
         explainProportionalGraphPointsBuilder,
         proportionalQuantityRepresentationsPackage,
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-    ...toImplementationTodos(
-        '7.NS.A.1c-show-distance-rule',
-        showDistanceRuleBuilder,
-        rationalLineDistancePackage,
-        'Use two marked rational values to explain why their distance is the absolute difference and stays the same when the points are reversed.'
-    ),
-    ...toImplementationTodos(
-        '7.NS.A.1c-apply-distance-rule',
-        applyDistanceRuleBuilder,
-        rationalLineDistancePackage,
-        'Locate the two signed quantities described in the situation and use their absolute difference to find the distance between them in the given unit.'
     ),
     ...toImplementationTodos(
         '7.NS.A.1d-apply-additive-properties',

@@ -1,0 +1,2 @@
+- **Identity:** Two marked points and their joining segment appear on a signed number line. The learner explains why either order of subtraction gives the same distance after taking the absolute value.
+- **Modes:** The question shows the segment and its endpoints without the calculation. The solution compares both signed differences, their equal distances from zero, and the length of the segment.

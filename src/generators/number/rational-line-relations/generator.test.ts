@@ -15,7 +15,7 @@ describe('rational line relations', () => {
         expect(getRandomState()).toBe(state);
     });
 
-    it.each(['directed-sum', 'subtract-as-inverse'] as const)('replays %s and its random continuation', relation => {
+    it.each(['directed-sum', 'subtract-as-inverse', 'distance'] as const)('replays %s and its random continuation', relation => {
         const generator = new RationalLineRelationsGenerator();
         setSeed(31);
         const first = generator.generate({relation});
