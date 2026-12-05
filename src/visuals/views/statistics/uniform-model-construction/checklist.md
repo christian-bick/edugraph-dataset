@@ -1,0 +1,2 @@
+- **Identity:** Construct a uniform probability assignment for the complete set of equal spinner sections.
+- **Modes:** The question shows every equal section and asks for an assignment totaling one. The solution assigns the same fraction to each label and checks their sum.

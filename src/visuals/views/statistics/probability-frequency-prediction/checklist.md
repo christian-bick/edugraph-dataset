@@ -1,0 +1,2 @@
+- **Identity:** Use the assigned probability of a named event to predict an approximate future fraction and count for repeated trials of the same experiment.
+- **Modes:** The question gives the event, assigned probability and trial count without an expected count or trial results. The solution interprets the probability as a fraction of future trials, shows the trial-count multiplication and explains why random outcomes can produce a different count.

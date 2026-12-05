@@ -1,0 +1,2 @@
+- **Identity:** Build a probability model from all observed outcome counts and use it to answer an event question.
+- **Modes:** The question gives outcome counts and trial total without any assigned or computed probabilities. The solution divides each count by the same trial total, verifies the full assignment and uses the resulting model for the named event.

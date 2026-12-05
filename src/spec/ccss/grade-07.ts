@@ -834,23 +834,6 @@ const twoSampleComparisonsPackage = defineImplementationPackage({
     ]
 });
 
-const finiteChanceProcessesPackage = defineImplementationPackage({
-    id: 'finite-chance-processes',
-    description: 'Record model probabilities and observed or simulated outcomes for likelihood, frequency estimates and model comparisons.',
-    generators: [{module: 'chance-process', strategy: 'new'}],
-    views: [
-        {module: 'event-likelihood-interpretation', strategy: 'new'},
-        {module: 'event-likelihood-order', strategy: 'new'},
-        {module: 'frequency-probability-estimate', strategy: 'new'},
-        {module: 'probability-frequency-prediction', strategy: 'new'},
-        {module: 'uniform-model-construction', strategy: 'new'},
-        {module: 'uniform-event-probability', strategy: 'new'},
-        {module: 'empirical-model-construction', strategy: 'new'},
-        {module: 'probability-model-agreement', strategy: 'new'},
-        {module: 'probability-model-discrepancy', strategy: 'new'}
-    ]
-});
-
 export const spec: CompetencyTarget[] = [
     ...toTargets(
         '7.RP.A.1-fractional-unit-rate',
@@ -1101,6 +1084,51 @@ export const spec: CompetencyTarget[] = [
         '7.G.B.4-derive-circle-area-circumference-relation',
         circleAreaCircumferenceDerivationBuilder,
         'Explain how rearranged sectors approach a rectangle with base C/2 and height r, giving the circle area A = Cr/2.'
+    ),
+    ...toTargets(
+        '7.SP.C.5-interpret-event-likelihood',
+        eventLikelihoodInterpretationBuilder,
+        'Interpret an assigned probability as a likelihood for the named event, including chances close to zero, one half, or one.'
+    ),
+    ...toTargets(
+        '7.SP.C.5-order-event-likelihoods',
+        eventLikelihoodOrderingBuilder,
+        'Order named events by their assigned chances, preserving ties, and explain what that order means for their likelihoods.'
+    ),
+    ...toTargets(
+        '7.SP.C.6-estimate-event-probability',
+        eventProbabilityEstimationBuilder,
+        'Collect outcomes from repeated observations or a probability simulation and estimate the event probability using cumulative relative frequency.'
+    ),
+    ...toTargets(
+        '7.SP.C.6-predict-relative-frequency',
+        relativeFrequencyPredictionBuilder,
+        'Use a stated probability to predict the approximate relative frequency of an event over many trials and explain why the count can vary.'
+    ),
+    ...toTargets(
+        '7.SP.C.7a-develop-uniform-model',
+        uniformProbabilityModelBuilder,
+        'Assign equal probability to each elementary outcome of a finite sample space and show that the probabilities sum to one.'
+    ),
+    ...toTargets(
+        '7.SP.C.7a-use-uniform-model',
+        uniformEventProbabilityBuilder,
+        'Identify the favorable outcomes in an equiprobable sample space and find the fraction of all outcomes that satisfy the event.'
+    ),
+    ...toTargets(
+        '7.SP.C.7b-develop-empirical-model',
+        empiricalProbabilityModelBuilder,
+        'Assign probabilities to the outcomes from their observed relative frequencies, then use the model to answer an event question.'
+    ),
+    ...toTargets(
+        '7.SP.C.7b-assess-model-agreement',
+        probabilityModelAgreementBuilder,
+        'Compare the model probabilities with relative frequencies from a separate trial record and judge agreement in light of the number of trials.'
+    ),
+    ...toTargets(
+        '7.SP.C.7b-explain-model-discrepancy',
+        probabilityModelDiscrepancyBuilder,
+        'Use the model assumptions and the observed trial conditions to explain a plausible cause of a discrepancy.'
     )
 ];
 
@@ -1195,60 +1223,6 @@ export const implementationTodos: ImplementationTodo[] = [
         twoSampleComparisonsPackage,
         'Compare the centers and spreads of two random samples and draw a tentative conclusion about their populations.'
     ),
-    ...toImplementationTodos(
-        '7.SP.C.5-interpret-event-likelihood',
-        eventLikelihoodInterpretationBuilder,
-        finiteChanceProcessesPackage,
-        'Interpret an assigned probability as a likelihood for the named event, including chances close to zero, one half, or one.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.C.5-order-event-likelihoods',
-        eventLikelihoodOrderingBuilder,
-        finiteChanceProcessesPackage,
-        'Order named events by their assigned chances, preserving ties, and explain what that order means for their likelihoods.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.C.6-estimate-event-probability',
-        eventProbabilityEstimationBuilder,
-        finiteChanceProcessesPackage,
-        'Collect outcomes from repeated observations or a probability simulation and estimate the event probability using cumulative relative frequency.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.C.6-predict-relative-frequency',
-        relativeFrequencyPredictionBuilder,
-        finiteChanceProcessesPackage,
-        'Use a stated probability to predict the approximate relative frequency of an event over many trials and explain why the count can vary.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.C.7a-develop-uniform-model',
-        uniformProbabilityModelBuilder,
-        finiteChanceProcessesPackage,
-        'Assign equal probability to each elementary outcome of a finite sample space and show that the probabilities sum to one.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.C.7a-use-uniform-model',
-        uniformEventProbabilityBuilder,
-        finiteChanceProcessesPackage,
-        'Identify the favorable outcomes in an equiprobable sample space and find the fraction of all outcomes that satisfy the event.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.C.7b-develop-empirical-model',
-        empiricalProbabilityModelBuilder,
-        finiteChanceProcessesPackage,
-        'Assign probabilities to the outcomes from their observed relative frequencies, then use the model to answer an event question.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.C.7b-assess-model-agreement',
-        probabilityModelAgreementBuilder,
-        finiteChanceProcessesPackage,
-        'Compare the model probabilities with relative frequencies from a separate trial record and judge agreement in light of the number of trials.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.C.7b-explain-model-discrepancy',
-        probabilityModelDiscrepancyBuilder,
-        finiteChanceProcessesPackage,
-        'Use the model assumptions and the observed trial conditions to explain a plausible cause of a discrepancy.'
-    )
 ];
 
 export const ontologyTodos: OntologyTodo[] = [];

@@ -2510,6 +2510,52 @@ export type CompoundChanceProblem = Readonly<{kind: 'compound-chance'}> & (
     }>
 );
 
+export type ChanceSpinner = Readonly<{
+    kind: 'spinner';
+    outcomes: readonly Readonly<{id: string; label: string; probability: SignedRational}>[];
+}>;
+
+export type ChanceEventAssignment = Readonly<{
+    id: string;
+    label: string;
+    outcomeIndices: readonly number[];
+    probability: SignedRational;
+}>;
+
+export type ChanceLikelihood = 'impossible' | 'near-zero' | 'near-half' | 'near-one' | 'certain';
+
+export type ChanceEventSelection = Readonly<Omit<ChanceEventAssignment, 'probability'>>;
+export type ChanceNumberCube = Readonly<{kind: 'number-cube'; outcomes: readonly number[]}>;
+export type ChanceFrequencyLog = Readonly<{
+    outcomeIndices: readonly number[];
+    counts: readonly number[];
+    batches: readonly Readonly<{end: number; hits: number; estimate: SignedRational}>[];
+}>;
+
+export type UniformChanceRule = Readonly<{kind: 'even' | 'odd'}> | Readonly<{kind: 'below'; threshold: number}>;
+
+export type ChanceProcessProblem = Readonly<{kind: 'chance-process'}> & (
+    | Readonly<{profile: 'interpret-likelihood'; experiment: ChanceSpinner; assignment: ChanceEventAssignment; likelihood: ChanceLikelihood}>
+    | Readonly<{profile: 'order-likelihood'; experiment: ChanceSpinner; assignments: readonly ChanceEventAssignment[]; ascending: readonly (readonly string[])[]}>
+    | Readonly<{profile: 'estimate-observed'; experiment: ChanceNumberCube; event: ChanceEventSelection; log: ChanceFrequencyLog}>
+    | Readonly<{
+        profile: 'estimate-simulated'; experiment: ChanceNumberCube; assignment: ChanceEventAssignment; log: ChanceFrequencyLog;
+        simulation: Readonly<{digits: readonly number[]; outcomeIndexByDigit: readonly (number | null)[]}>;
+    }>
+    | Readonly<{
+        profile: 'model-and-frequencies'; experiment: ChanceSpinner; assignment: ChanceEventAssignment;
+        calibration: ChanceFrequencyLog; estimatedOutcomeProbabilities: readonly SignedRational[];
+        validation: ChanceFrequencyLog; validationExperiment: ChanceSpinner; validationCondition: 'same-spinner' | 'shifted-weights';
+        discrepancy: Readonly<{validation: ChanceFrequencyLog; experiment: ChanceSpinner}>;
+        prediction: Readonly<{trialCount: number; expectedHits: SignedRational}>;
+    }>
+    | Readonly<{profile: 'construct-uniform-model'; experiment: ChanceSpinner; uniformMass: SignedRational; totalProbability: SignedRational}>
+    | Readonly<{
+        profile: 'uniform-event-probability'; experiment: ChanceSpinner; rule: UniformChanceRule; assignment: ChanceEventAssignment;
+        countLaw: Readonly<{favorableCount: number; totalCount: number}>;
+    }>
+);
+
 export type StatisticalGraphProblem = {
     categories: readonly [StatisticalCategory, StatisticalCategory, StatisticalCategory];
     scale: 1 | 2 | 5 | 10;
@@ -6172,6 +6218,15 @@ export interface ViewTypeMap {
     'compound-event-identification': CompoundChanceProblem;
     'compound-simulation-design': CompoundChanceProblem;
     'compound-simulation-estimate': CompoundChanceProblem;
+    'event-likelihood-interpretation': ChanceProcessProblem;
+    'event-likelihood-order': ChanceProcessProblem;
+    'frequency-probability-estimate': ChanceProcessProblem;
+    'probability-frequency-prediction': ChanceProcessProblem;
+    'uniform-model-construction': ChanceProcessProblem;
+    'uniform-event-probability': ChanceProcessProblem;
+    'empirical-model-construction': ChanceProcessProblem;
+    'probability-model-agreement': ChanceProcessProblem;
+    'probability-model-discrepancy': ChanceProcessProblem;
 
     'shape-naming': ShapeNamingProblem;
     'shape-position': ShapePositionProblem;

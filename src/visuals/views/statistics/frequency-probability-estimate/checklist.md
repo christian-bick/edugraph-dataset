@@ -1,0 +1,3 @@
+- **Identity:** Estimate the probability of one event from cumulative relative frequencies in either an observed or a simulated record.
+- **Modes:** The question shows ordered observed faces or a simulation rule and raw digits. The solution marks hits, divides each cumulative hit count by the corresponding trial total and reports the final fraction as an estimate.
+- **Essential specifics:** The simulation solution decodes each digit and excludes skipped digits from all trial totals.
