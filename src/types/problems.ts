@@ -2992,6 +2992,24 @@ export type ShapeAttributeCountSpecificationProblem = {
 };
 
 export type ShapeConstructionProblem = ShapePolygonDefinitionProblem | ShapeAttributeCountSpecificationProblem;
+export type ConstrainedDrawingPoint = Readonly<{id: string; x: number; y: number}>;
+
+export type ConstrainedFigureDrawingProblem = Readonly<{
+    kind: 'constrained-figure';
+    profile: 'drawing';
+    unit: 'centimeters';
+} & (
+    | {form: 'triangle'; givens: Readonly<{base: number; height: number; includedAngle: 90}>;
+        frame: Readonly<{vertices: readonly [ConstrainedDrawingPoint, ConstrainedDrawingPoint, ConstrainedDrawingPoint]}>}
+    | {form: 'right-trapezoid'; givens: Readonly<{bottom: number; top: number; height: number; parallel: true; adjacentAngle: 90}>;
+        frame: Readonly<{vertices: readonly [ConstrainedDrawingPoint, ConstrainedDrawingPoint, ConstrainedDrawingPoint, ConstrainedDrawingPoint]}>}
+    | {form: 'circle'; givens: Readonly<{radius: number}>;
+        frame: Readonly<{center: ConstrainedDrawingPoint; radiusPoint: ConstrainedDrawingPoint}>}
+)>;
+
+export type ShapeMeasuredLinearDrawingProblem = ShapePolygonDefinitionProblem | ConstrainedFigureDrawingProblem;
+export type ShapeMeasuredCircularDrawingProblem = ShapeCircleDefinitionProblem | ConstrainedFigureDrawingProblem;
+
 export type ShapeDrawingDefinitionProblem = ShapePolygonDefinitionProblem | ShapeCircleDefinitionProblem;
 
 export type ShapeCompositionTargetId =
@@ -5728,6 +5746,54 @@ export type ProportionalityCandidateProblem = Readonly<{
 
 export type ProportionalityClassificationProblem = AlgebraCovariationProblem | ProportionalityCandidateProblem;
 
+export type TriangleDeterminationCriterion = 'sss' | 'aaa' | 'sas' | 'asa' | 'aas' | 'ssa';
+
+export type TriangleSsaIntersection = 'near' | 'tangent' | 'far';
+
+export type TriangleDeterminationCase =
+    | Readonly<{
+        kind: 'sss';
+        /** In order AB, AC, BC. */
+        sides: readonly [number, number, number];
+        longestSideIndex: 0 | 1 | 2;
+        shorterSideSum: number;
+        solutionCount: 0 | 1;
+    }>
+    | Readonly<{
+        kind: 'aaa';
+        /** In order at A, B, C. */
+        angles: readonly [number, number, number];
+        angleSum: number;
+        solutionCount: 0 | 'many';
+        /** When feasible, distinct equilateral side lengths witnessing noncongruence. */
+        equilateralSides: readonly [number, number] | null;
+    }>
+    | Readonly<{kind: 'sas'; ab: number; ac: number; angleA: 90; solutionCount: 1}>
+    | Readonly<{kind: 'asa'; bc: number; angleB: 45; angleC: 45; solutionCount: 1}>
+    | Readonly<{kind: 'aas'; ab: number; angleB: 45; angleC: 45; angleA: 90; solutionCount: 1}>
+    | Readonly<{
+        kind: 'ssa';
+        angleA: 30;
+        ac: number;
+        bc: number;
+        /** Put A at the ray origin and C above the ray. */
+        altitude: number;
+        /** The x-coordinate of the perpendicular foot is the positive square root. */
+        footDistanceSquared: number;
+        /** Squared horizontal displacement from the foot to an arc intersection. */
+        intersectionOffsetSquared: number;
+        intersections: readonly TriangleSsaIntersection[];
+        excludedPoint: 'origin' | 'behind-ray' | null;
+        solutionCount: 0 | 1 | 2;
+    }>;
+
+export type ConstrainedTriangleClassificationProblem = Readonly<{
+    kind: 'constrained-figure';
+    profile: 'triangle-classification';
+    criterion: TriangleDeterminationCriterion;
+    cases: readonly [TriangleDeterminationCase, ...TriangleDeterminationCase[]];
+}>;
+
 export type CircleMeasureRelationProblem = Readonly<{
     kind: 'circle-measure-relations';
     profile: 'area' | 'circumference' | 'area-circumference';
@@ -6354,6 +6420,7 @@ export interface ViewTypeMap {
     'geometry-angle-arithmetic-execution': AngleArithmeticProblem;
     'geometry-angle-arithmetic-inversion': AngleArithmeticProblem;
     'angle-relation-equation-solve': AngleEquationConfigurationProblem;
+    'triangle-determination-classification': ConstrainedTriangleClassificationProblem;
     'circle-formula-recall': CircleMeasureRelationProblem;
     'circle-measure-calculation': CircleMeasureRelationProblem;
     'circle-measure-inversion': CircleMeasureRelationProblem;
@@ -6398,9 +6465,9 @@ export interface ViewTypeMap {
     'numbers-decimal-line': DecimalNotationProblem;
     'numbers-decimal-measurement': DecimalNotationProblem;
     'numbers-decimal-comparison': DecimalComparisonProblem;
-    'shape-draw-circular-shape': ShapeCircleDefinitionProblem;
+    'shape-draw-circular-shape': ShapeMeasuredCircularDrawingProblem;
     'shape-draw-circular-rotation': ShapeCircleDefinitionProblem;
-    'shape-draw-linear-shape': ShapePolygonDefinitionProblem;
+    'shape-draw-linear-shape': ShapeMeasuredLinearDrawingProblem;
     'shape-draw-linear-rotation': ShapePolygonDefinitionProblem;
     'shape-draw-excluded-quadrilateral': ShapeExcludedQuadrilateralProblem;
     'solid-net-construction': PolyhedralNetProblem;

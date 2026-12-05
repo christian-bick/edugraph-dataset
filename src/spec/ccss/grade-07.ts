@@ -756,17 +756,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const constrainedFigureConstructionPackage = defineImplementationPackage({
-    id: 'constrained-figure-construction',
-    description: 'Generate figures from given constraints and distinguish triangle realizations up to congruence.',
-    generators: [{module: 'constrained-figure-geometry', strategy: 'new'}],
-    views: [
-        {module: 'shape-draw-linear-shape', strategy: 'expand'},
-        {module: 'shape-draw-circular-shape', strategy: 'expand'},
-        {module: 'triangle-determination-classification', strategy: 'new'}
-    ]
-});
-
 const compositePolygonMeasurementPackage = defineImplementationPackage({
     id: 'composite-polygon-measurement',
     description: 'Supply measured polygonal regions whose area can be partitioned into identified pieces and added in square units.',
@@ -1141,6 +1130,16 @@ export const spec: CompetencyTarget[] = [
         '7.SP.B.4-infer-population-difference',
         populationDifferenceInferenceBuilder,
         'Compare the centers and spreads of two random samples and draw a tentative conclusion about their populations.'
+    ),
+    ...toTargets(
+        '7.G.A.2-draw-constrained-figures',
+        constrainedFigureDrawingBuilder,
+        'Draw and label a figure that satisfies the stated measurements or parallelism conditions using the specified construction method.'
+    ),
+    ...toTargets(
+        '7.G.A.2-classify-triangle-solutions',
+        triangleSolutionClassificationBuilder,
+        'Use the positions of three given sides or angles to determine how many noncongruent triangles fit and justify the classification.'
     )
 ];
 
@@ -1162,18 +1161,6 @@ export const implementationTodos: ImplementationTodo[] = [
         explainProportionalGraphPointsBuilder,
         proportionalQuantityRepresentationsPackage,
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-    ...toImplementationTodos(
-        '7.G.A.2-draw-constrained-figures',
-        constrainedFigureDrawingBuilder,
-        constrainedFigureConstructionPackage,
-        'Draw and label a figure that satisfies the stated measurements or parallelism conditions using the specified construction method.'
-    ),
-    ...toImplementationTodos(
-        '7.G.A.2-classify-triangle-solutions',
-        triangleSolutionClassificationBuilder,
-        constrainedFigureConstructionPackage,
-        'Use the positions of three given sides or angles to determine how many noncongruent triangles fit and justify the classification.'
     ),
     ...toImplementationTodos(
         '7.G.B.6-measure-polygonal-area',

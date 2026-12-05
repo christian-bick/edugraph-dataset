@@ -1,7 +1,7 @@
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
-import {ViewRenderPayload} from '../../../types/ml-engine.ts';
+import type {AbstractProblem, RenderPayload} from '../../../types/ml-engine.ts';
 import {ShapeDrawingDefinitionProblem} from '../../../types/problems.ts';
 import {getTracePath} from './shape-drawing-helpers.ts';
 import {ShapeDrawingView} from './shape-drawing-view.tsx';
@@ -9,7 +9,7 @@ import {ShapeDrawingView} from './shape-drawing-view.tsx';
 function renderDrawing(isSolutionView: boolean, data: ShapeDrawingDefinitionProblem, seed = 27, mode: 'rotation' | 'attributes' = 'rotation') {
     const circular = data.target === 'circle';
     const viewId = circular ? 'shape-draw-circular-shape' : 'shape-draw-linear-shape';
-    const payload: ViewRenderPayload<typeof viewId> = {
+    const payload: RenderPayload<AbstractProblem<ShapeDrawingDefinitionProblem>> = {
         problem: {type: 'shape', data, labels: []},
         viewId,
         targetLabels: [],
