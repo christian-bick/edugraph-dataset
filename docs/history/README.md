@@ -21,6 +21,7 @@ follow [Writing project history](#writing-project-history).
 | December 1, 2026 | [012 · Numeric annotation consolidation](012-numeric-annotation-consolidation.md) |
 | December 2, 2026 | [013 · Retaining immutable artifacts deliberately](013-immutable-store-retention.md) |
 | December 3–4, 2026 · PR #8 | [014 · Safer, faster dataset generation and development checks](014-generation-safety-and-performance.md) |
+| December 5, 2026 · PR #12 | [015 · Complete fraction annotations](015-complete-fraction-annotations.md) |
 
 ## Supporting artifacts
 
