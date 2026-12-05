@@ -8,14 +8,11 @@ export class FractionNumberLineGenerator implements ProblemGenerator<FractionNum
     type: AbstractProblem['type'] = 'fraction';
     schema = FractionNumberLineGeneratorSchema;
     generate(config: FractionNumberLineGeneratorConfig): ProblemStub<FractionNumberLineProblem> {
-        validateConfigFields('fraction-number-line', config, ['fractionType', 'range']);
-        const fractionType = config.fractionType!;
-        if (!['unit', 'nonunit', 'improper'].includes(fractionType)) {
-            throw new GeneratorValidationError('fraction-number-line', `Unsupported fractionType "${fractionType}".`);
-        }
-        const candidates = fractionLineCandidates(fractionType, config.range!);
+        validateConfigFields('fraction-number-line', config, ['numberProfile']);
+        const {kind, range, denominator: selectedDenominator} = config.numberProfile!;
+        const candidates = fractionLineCandidates(kind, range).filter(pair => pair.denominator === selectedDenominator);
         if (!candidates.length)
-            throw new GeneratorValidationError('fraction-number-line', 'No values support the selected kind/range.');
+            throw new GeneratorValidationError('fraction-number-line', 'No values support the selected kind, range and denominator.');
         const { numerator, denominator } = candidates[Math.floor(random() * candidates.length)]!;
         return {
             data: {
