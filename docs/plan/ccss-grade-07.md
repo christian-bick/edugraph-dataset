@@ -1,6 +1,6 @@
 # CCSS Grade 7 Target-Spec Plan
 
-The December 5, 2026 approval covered the dispositions and the five-member `Scope.CompoundEvent` family in `compound-chance`. The revisions below incorporate subsequent source, label, matching and implementation-reuse review. This remains a Pass 1 plan.
+The revised plan was approved on December 5, 2026 after the source, labeling, matching and module reuse reviews. The [Grade 7 target spec](../../src/spec/ccss/grade-07.ts) implements the dispositions below, including the five proposed Scope members in `compound-chance`.
 
 ## Source Scope
 
