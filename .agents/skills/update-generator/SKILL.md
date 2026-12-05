@@ -1,12 +1,12 @@
 ---
-name: update-gen
-description: "/update-gen {moduleName} - Update a generator module to match its spec, create or update its spec test, adopt consuming views, and validate."
+name: update-generator
+description: "/update-generator {moduleName} - Update a generator module to match its spec, create or update its spec test, adopt consuming views, and validate."
 ---
 
 Update the generator module under `src/generators/[<category>/]{moduleName}` (identified by containing `spec.ts` and `generator.ts`) as follows:
 
 1. **Review Module Integrity**:
-   - Audit module structure, `spec.ts`, `generator.ts`, and their tests by invoking `/review-gen {moduleName}`.
+   - Audit module structure, `spec.ts`, `generator.ts`, and their tests by invoking `/review-generator {moduleName}`.
    - Core requirements: `docs/implementation-general.md` + `docs/implementation-generator.md`.
 
 2. **Tests & Specifications**:

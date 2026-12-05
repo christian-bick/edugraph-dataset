@@ -3,7 +3,7 @@ name: update-harness
 description: "/update-harness [{change}] - Change shared harness machinery (src/lib, src/scripts, src/validation, src/types, build or render configuration): classify the change, test it, choose identity bump or graph rebuild, and confirm the effect on every generated dataset."
 ---
 
-Change shared machinery under `src/lib`, `src/scripts`, `src/validation`, `src/types`, or the build and render configuration as follows. Generator and view modules belong to `/update-gen` and `/update-view`.
+Change shared machinery under `src/lib`, `src/scripts`, `src/validation`, `src/types`, or the build and render configuration as follows. Generator and view modules belong to `/update-generator` and `/update-view`.
 
 1. **Classify Before Editing**:
    - Load the guide for the area you change; [Which files to load](../../../docs/README.md#which-files-to-load) routes each kind of harness task to its guides under `docs/harness/`.

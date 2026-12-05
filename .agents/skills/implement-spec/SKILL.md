@@ -1,6 +1,6 @@
 ---
 name: implement-spec
-description: "/implement-spec [{specModule}] - Autonomous orchestrator skill to work through implementationTodos step-by-step, delegating to /update-gen and /update-view, debugging failing samples, and verifying with VQA cache and churn reports."
+description: "/implement-spec [{specModule}] - Autonomous orchestrator skill to work through implementationTodos step-by-step, delegating to /update-generator and /update-view, debugging failing samples, and verifying with VQA cache and churn reports."
 ---
 
 Orchestrate implementing the target gaps in `implementationTodos` for a spec module (default `--spec=ccss`) to achieve 100% error-free problem generation and rendering.
@@ -64,9 +64,9 @@ VQA evidence exists for every claim, not only the leaf Ability (`TSPEC-13`, `CHK
 
 #### Step 3: Delegate Module-Level Tasks & Reviews
 Delegate component updates and audits to specialized skills:
-- For generator work $\rightarrow$ Invoke `/update-gen {moduleName}`
+- For generator work $\rightarrow$ Invoke `/update-generator {moduleName}`
 - For view work $\rightarrow$ Invoke `/update-view {viewName}`
-- For module review $\rightarrow$ Invoke `/review-gen {moduleName}` or `/review-view {viewName}`
+- For module review $\rightarrow$ Invoke `/review-generator {moduleName}` or `/review-view {viewName}`
 
 #### Step 4: Targeted Debugging & Error Resolution
 Use the [debugging workflow](../../../docs/content-authoring.md#debugging) to inspect a target or sample.
