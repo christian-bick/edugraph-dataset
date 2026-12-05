@@ -4273,6 +4273,45 @@ export type MultistepRatioProblem = Readonly<{
     ];
 }>;
 
+/** One exact proportional step, with its reference amount and equivalent rate per hundred. */
+export type MultistepPercentRelation = Readonly<{
+    base: RatioRational;
+    factor: RatioRational;
+    percent: RatioRational;
+    amount: RatioRational;
+}>;
+
+export type LinkedPercentAdjustment = Readonly<{
+    rate: MultistepPercentRelation;
+    operation: 'increase' | 'decrease' | 'retain';
+    result: RatioRational;
+}>;
+
+export type MultistepPercentProblem =
+    | Readonly<{
+        kind: 'linked-percent-adjustments';
+        context: 'markdown-tax' | 'markup-discount' | 'gratuity-fee' | 'commission-fee';
+        first: LinkedPercentAdjustment;
+        /** The second step uses the result of the first as its base. */
+        second: LinkedPercentAdjustment;
+    }>
+    | Readonly<{
+        kind: 'simple-interest';
+        /** The principal remains the reference amount for each year. */
+        annual: MultistepPercentRelation;
+        years: number;
+        totalInterest: RatioRational;
+        finalBalance: RatioRational;
+    }>
+    | Readonly<{
+        kind: 'percent-change' | 'percent-error';
+        /** The base is the original or accepted value. The amount is the absolute gap. */
+        rate: MultistepPercentRelation;
+        observed: RatioRational;
+        comparison: 'above' | 'below';
+        unit: 'dollars' | 'meters';
+    }>;
+
 /** Ordered quantities retain the antecedent/consequent meanings independently of a task. */
 export type RatioRelationProblem = {
     kind: 'ratio-relation';
@@ -5570,6 +5609,7 @@ export interface ViewTypeMap {
     'unit-rate-language': UnitRateRelationProblem;
     'unit-rate-problem': UnitRateRelationProblem;
     'multistep-ratio-problem': MultistepRatioProblem;
+    'multistep-percent-problem': MultistepPercentProblem;
     'fractional-unit-rate-computation': UnitRateRelationProblem;
     'ratio-coordinate-plotting': RatioTableProblem;
     'ratio-table-construction': RatioTableProblem;

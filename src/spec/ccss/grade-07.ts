@@ -724,13 +724,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const multistepPercentProblemsPackage = defineImplementationPackage({
-    id: 'multistep-percent-problems',
-    description: 'Track the reference amount at each step of rate applications, percent change and absolute percent error.',
-    generators: [{module: 'multistep-percent-relations', strategy: 'new'}],
-    views: [{module: 'multistep-percent-problem', strategy: 'new'}]
-});
-
 const rationalAdditiveRelationsPackage = defineImplementationPackage({
     id: 'rational-additive-relations',
     description: 'Generate opposite pairs and signed number-line moves for zero sums, directed addition and subtraction by an opposite.',
@@ -993,6 +986,11 @@ export const spec: CompetencyTarget[] = [
         'Recover the ratio and quantities from the story, find an intermediate amount, and use it to scale a second quantity.'
     ),
     ...toTargets(
+        '7.RP.A.3-multistep-percent',
+        multistepPercentBuilder,
+        'Identify the reference amounts in a story and use linked calculations to apply a rate or determine percent change or absolute percent error.'
+    ),
+    ...toTargets(
         '7.G.B.6-add-quadrilateral-piece-areas',
         quadrilateralPieceAreaBuilder,
         'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
@@ -1017,12 +1015,6 @@ export const implementationTodos: ImplementationTodo[] = [
         explainProportionalGraphPointsBuilder,
         proportionalQuantityRepresentationsPackage,
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-    ...toImplementationTodos(
-        '7.RP.A.3-multistep-percent',
-        multistepPercentBuilder,
-        multistepPercentProblemsPackage,
-        'Identify the reference amounts in a story and use linked calculations to apply a rate or determine percent change or absolute percent error.'
     ),
     ...toImplementationTodos(
         '7.NS.A.1a-describe-cancelling-quantities',
