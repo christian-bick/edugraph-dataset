@@ -1,0 +1,2 @@
+- **Identity:** Recover a circle radius or diameter from a supplied area or circumference.
+- **Modes:** Question Mode supplies the original measure without giving the missing length. Solution Mode inverts the formula, uses the positive square root for area, and states the requested length with its unit.

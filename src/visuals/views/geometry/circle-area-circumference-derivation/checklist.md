@@ -1,0 +1,2 @@
+- **Identity:** Explain how rearranging equal circle sectors gives the relationship between area and circumference.
+- **Modes:** Question Mode shows the circle and asks what the rearrangement approaches. Solution Mode shows alternating sectors, explains how narrowing the sectors yields a rectangle with base half the circumference and height the radius, and derives the area formula.

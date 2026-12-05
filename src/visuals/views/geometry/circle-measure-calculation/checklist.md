@@ -1,0 +1,2 @@
+- **Identity:** Calculate the area or circumference of a circle from a supplied radius or diameter.
+- **Modes:** Question Mode supplies exactly the given length and requested measure. Solution Mode uses the correct circle formula, substitutes the corresponding radius or diameter, and states the exact multiple of π with the correct units.

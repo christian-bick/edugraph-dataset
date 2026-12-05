@@ -5618,6 +5618,18 @@ export type ProportionalityCandidateProblem = Readonly<{
 
 export type ProportionalityClassificationProblem = AlgebraCovariationProblem | ProportionalityCandidateProblem;
 
+export type CircleMeasureRelationProblem = Readonly<{
+    kind: 'circle-measure-relations';
+    profile: 'area' | 'circumference' | 'area-circumference';
+    site: 'garden' | 'fountain' | 'courtyard';
+    dimension: 'radius' | 'diameter';
+    radius: AlgebraicScalar;
+    diameter: AlgebraicScalar;
+    /** Exact coefficients, with Pi left symbolic. All lengths are in meters. */
+    areaPiCoefficient: AlgebraicScalar;
+    circumferencePiCoefficient: AlgebraicScalar;
+}>;
+
 export type SectionCoordinate = Readonly<{x: AlgebraicScalar; y: AlgebraicScalar; z: AlgebraicScalar}>;
 export type SectionSolid = 'rectangular-prism' | 'rectangular-pyramid';
 export type SectionOrientation = 'horizontal' | 'vertical' | 'slanted';
@@ -6216,6 +6228,10 @@ export interface ViewTypeMap {
     'geometry-angle-arithmetic-execution': AngleArithmeticProblem;
     'geometry-angle-arithmetic-inversion': AngleArithmeticProblem;
     'angle-relation-equation-solve': AngleEquationConfigurationProblem;
+    'circle-formula-recall': CircleMeasureRelationProblem;
+    'circle-measure-calculation': CircleMeasureRelationProblem;
+    'circle-measure-inversion': CircleMeasureRelationProblem;
+    'circle-area-circumference-derivation': CircleMeasureRelationProblem;
     'geometry-primitives-drawing': GeometryPrimitivesProblem;
     'geometry-primitives-identification': GeometryPrimitivesProblem;
     'fractions-equivalence-model': ProperFractionUnitScalingProblem;

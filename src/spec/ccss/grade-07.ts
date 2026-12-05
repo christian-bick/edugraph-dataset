@@ -767,18 +767,6 @@ const constrainedFigureConstructionPackage = defineImplementationPackage({
     ]
 });
 
-const circleMeasureFormulasPackage = defineImplementationPackage({
-    id: 'circle-measure-formulas',
-    description: 'Relate radius, diameter, circumference and area for formula recall, direct and inverse calculation, and derivation.',
-    generators: [{module: 'circle-measure-relations', strategy: 'new'}],
-    views: [
-        {module: 'circle-formula-recall', strategy: 'new'},
-        {module: 'circle-measure-calculation', strategy: 'new'},
-        {module: 'circle-measure-inversion', strategy: 'new'},
-        {module: 'circle-area-circumference-derivation', strategy: 'new'}
-    ]
-});
-
 const compositePolygonMeasurementPackage = defineImplementationPackage({
     id: 'composite-polygon-measurement',
     description: 'Supply measured polygonal regions whose area can be partitioned into identified pieces and added in square units.',
@@ -1088,6 +1076,31 @@ export const spec: CompetencyTarget[] = [
         '7.G.A.3-describe-plane-sections',
         planeSectionBuilder,
         'Describe the figure formed by a plane cutting a right rectangular prism or a right rectangular pyramid and trace its boundary on the solid.'
+    ),
+    ...toTargets(
+        '7.G.B.4-write-circle-area-formula',
+        circleAreaFormulaRecallBuilder,
+        'Write the equation for the area of a circle from memory and identify the meaning of its symbols.'
+    ),
+    ...toTargets(
+        '7.G.B.4-use-circle-area-formula',
+        circleAreaCalculationBuilder,
+        'Use the area equation to calculate a circle’s area from its dimensions or recover a missing dimension from its area.'
+    ),
+    ...toTargets(
+        '7.G.B.4-write-circle-circumference-formula',
+        circleCircumferenceFormulaRecallBuilder,
+        'Write an equation for a circle’s circumference from memory, identifying its radius or diameter.'
+    ),
+    ...toTargets(
+        '7.G.B.4-use-circle-circumference-formula',
+        circleCircumferenceCalculationBuilder,
+        'Use the circumference equation to find the distance around a circle or recover its radius or diameter.'
+    ),
+    ...toTargets(
+        '7.G.B.4-derive-circle-area-circumference-relation',
+        circleAreaCircumferenceDerivationBuilder,
+        'Explain how rearranged sectors approach a rectangle with base C/2 and height r, giving the circle area A = Cr/2.'
     )
 ];
 
@@ -1121,36 +1134,6 @@ export const implementationTodos: ImplementationTodo[] = [
         triangleSolutionClassificationBuilder,
         constrainedFigureConstructionPackage,
         'Use the positions of three given sides or angles to determine how many noncongruent triangles fit and justify the classification.'
-    ),
-    ...toImplementationTodos(
-        '7.G.B.4-write-circle-area-formula',
-        circleAreaFormulaRecallBuilder,
-        circleMeasureFormulasPackage,
-        'Write the equation for the area of a circle from memory and identify the meaning of its symbols.'
-    ),
-    ...toImplementationTodos(
-        '7.G.B.4-use-circle-area-formula',
-        circleAreaCalculationBuilder,
-        circleMeasureFormulasPackage,
-        'Use the area equation to calculate a circle’s area from its dimensions or recover a missing dimension from its area.'
-    ),
-    ...toImplementationTodos(
-        '7.G.B.4-write-circle-circumference-formula',
-        circleCircumferenceFormulaRecallBuilder,
-        circleMeasureFormulasPackage,
-        'Write an equation for a circle’s circumference from memory, identifying its radius or diameter.'
-    ),
-    ...toImplementationTodos(
-        '7.G.B.4-use-circle-circumference-formula',
-        circleCircumferenceCalculationBuilder,
-        circleMeasureFormulasPackage,
-        'Use the circumference equation to find the distance around a circle or recover its radius or diameter.'
-    ),
-    ...toImplementationTodos(
-        '7.G.B.4-derive-circle-area-circumference-relation',
-        circleAreaCircumferenceDerivationBuilder,
-        circleMeasureFormulasPackage,
-        'Explain how rearranged sectors approach a rectangle with base C/2 and height r, giving the circle area A = Cr/2.'
     ),
     ...toImplementationTodos(
         '7.G.B.6-measure-polygonal-area',
