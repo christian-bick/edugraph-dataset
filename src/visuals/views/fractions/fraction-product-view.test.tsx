@@ -16,6 +16,21 @@ const sample = (productProfile: typeof profiles[number]) => {
 const visible = (markup: string): string => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 
 describe('fraction product task projections', () => {
+    it('asks for fifths even when both measured lengths are whole numbers', () => {
+        const data = buildFractionProduct({operandForm: 'fractions', multiplier: {form: 'fraction', numerator: 4, denominator: 5},
+            quantity: {form: 'fraction', numerator: 5, denominator: 1}}, 'fraction-partition-proper', 'ribbon');
+        const question = visible(renderToStaticMarkup(<FractionProductBody data={data} task="partition-interpretation" isSolutionView={false} />));
+        const solution = visible(renderToStaticMarkup(<FractionProductBody data={data} task="partition-interpretation" isSolutionView />));
+        expect(question).toContain('Write both lengths as fractions before simplifying.');
+        expect(question).toContain('Length of one equal part: ___/5 m.');
+        expect(question).toContain('Total length of the selected parts: ___/5 m.');
+        expect(question).not.toMatch(/5\/5|20\/5/);
+        expect(question).toContain('Show both calculation orders');
+        expect(solution).toContain('One part is 5/5 meter');
+        expect(solution).toContain('4 × (5 ÷ 5) = 20/5');
+        expect(solution).toContain('(4 × 5) ÷ 5 = 20 ÷ 5 = 20/5');
+    });
+
     it('requires both interpretation orders while leaving the story at its equal-parts relation', () => {
         const data = buildFractionProduct({operandForm: 'fractions', multiplier: {form: 'fraction', numerator: 17, denominator: 6},
             quantity: {form: 'fraction', numerator: 6, denominator: 1}}, 'fraction-partition-improper', 'ribbon');

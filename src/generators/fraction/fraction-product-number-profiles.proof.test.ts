@@ -12,6 +12,7 @@ const value = ({numerator, denominator}: FractionProductValue): RequiredNumberQu
 const original = (operand: FractionProductFractionOperand | FractionProductMixedOperand): RequiredNumberQuantity =>
     operand.form === 'fraction' ? value(operand)
         : {form: 'mixed', whole: operand.whole, numerator: operand.fractionNumerator, denominator: operand.denominator};
+const fullNumerator = (operand: FractionProductMixedOperand) => operand.whole * operand.denominator + operand.fractionNumerator;
 
 const numberClaims = new Set<string>([Scope.IntegerNumbers, Scope.MixedNumbers, Scope.ImproperFractions,
     Scope.NonUnitFractions, Scope.UnitFractions, Scope.CommonNumerator, Scope.CommonDenominator,
@@ -35,13 +36,17 @@ describe.each(['derivation', 'relation'] as const)('complete %s product number p
                     const data = contract === 'relation' ? buildFractionProductRelation(row, shape, 'rope')
                         : buildFractionProduct(row, shape, 'rope');
                     const factors = [original(data.multiplier), original(data.quantity)];
-                    const quantities = [...factors, value(data.product),
+                    const assessedFactors = data.kind === 'fraction-product' ? factors
+                        : [value(data.multiplierValue), value(data.quantityValue)];
+                    const quantities = [...factors, ...assessedFactors, value(data.product),
                         {form: 'integer' as const, value: data.partition.equalPartsPerCopy},
                         {form: 'integer' as const, value: data.partition.selectedPartCount}];
                     if (data.kind === 'fraction-product') quantities.push(value(data.multiplierValue),
                         value(data.partition.onePartValue), value(data.partition.scaledQuantity));
-                    else quantities.push(value(data.quantityValue));
-                    expect(labels.filter(label => numberClaims.has(label))).toEqual(requiredNumberLabels(quantities, [factors]));
+                    expect(labels.filter(label => numberClaims.has(label))).toEqual(requiredNumberLabels(quantities, [assessedFactors]));
+                    if (data.kind === 'fraction-product-relation' && data.operandForm === 'mixed-numbers') {
+                        expect(labels.includes(Scope.CommonNumerator)).toBe(fullNumerator(data.multiplier) === fullNumerator(data.quantity));
+                    }
                 }
                 expect(mass * bounds.length).toBeCloseTo(weight / total, 12);
             }

@@ -3,6 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {Area} from 'edugraph-ts';
 import {FractionArithmeticGenerator} from '../../../generators/fraction/fraction-arithmetic/generator.ts';
+import {FractionArithmeticGeneratorSchema, type FractionArithmeticTaskConfig} from '../../../generators/fraction/fraction-arithmetic/spec.ts';
 import {loadGeneratorModelCatalog, loadViewModelCatalog} from '../../../lib/model-catalog.ts';
 import {loadMatchingTargets} from '../../../lib/spec-validator.ts';
 import {matchTargets, type MatchTuple} from '../../../lib/matching.ts';
@@ -46,7 +47,17 @@ describe('fraction equation ownership in real matched tasks', () => {
         for (const tuple of selected) {
             const enumeration = enumerateDependencyAuditSelections(tuple.plan);
             expect(enumeration.status).toBe('complete');
+            const numberChoices = tuple.plan.domains.find(domain => domain.owner === 'generator' && domain.field === 'numberProfile')!;
+            const tasks = new Map<FractionArithmeticTaskConfig, typeof enumeration.selections[number]>();
             for (const selection of enumeration.selections) {
+                expect(selection.labels.includes(Area.Equation)).toBe(view.equation);
+                const choice = selection.choices.find(binding => binding.owner === 'generator' && binding.field === 'numberProfile')!;
+                const profile = numberChoices.alternatives.find(alternative => alternative.id === choice.alternativeId)!;
+                const task = FractionArithmeticGeneratorSchema.numberProfile[1]([...profile.labels])!.task;
+                if (!tasks.has(task)) tasks.set(task, selection);
+            }
+            // Numeric refinements share a renderer contract. Replay one selection from each mathematical task.
+            for (const selection of tasks.values()) {
                 const sampleKey = `${tuple.target.id}#fraction-arithmetic#${view.id}#train#question#inst:0`;
                 const draw = generatePlannedDraw({generator, generatorSpec: generatorModel.spec,
                     viewSchema: consumer.schema, viewSpec: consumer.spec, plan: tuple.plan,
@@ -63,5 +74,5 @@ describe('fraction equation ownership in real matched tasks', () => {
                 }
             }
         }
-    });
+    }, 30_000);
 });

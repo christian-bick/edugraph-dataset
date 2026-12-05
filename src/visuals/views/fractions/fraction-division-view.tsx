@@ -131,6 +131,8 @@ function InterpretationTask({data, isSolutionView}: TaskProps) {
 }
 
 function InverseTask({data, isSolutionView}: TaskProps) {
+    const product = data.multiplicationWitness && originalDivisionFraction(data.multiplicationWitness.unreducedProduct);
+    const dividend = originalDivisionOperand(data.inverse.reconstructedDividend);
     return <>
         <p className="text-lg">Explain why multiplying the quotient by the original divisor reconstructs the dividend.</p>
         <DivisionExpression data={data} showQuotient={true} solution={false} />
@@ -139,11 +141,13 @@ function InverseTask({data, isSolutionView}: TaskProps) {
             <p className="font-mono font-semibold">(a/b) ÷ (c/d) = (a × d)/(b × c)</p>
             <p className="mt-2">Multiplying by c/d cancels the nonzero c and d factors, leaving a/b.</p>
             <p className="mt-2 font-mono font-semibold">{divisionFactor(data.inverse.quotientFactor)} × {divisionFactor(data.inverse.divisorFactor)}
-                {data.multiplicationWitness && <> = {originalDivisionFraction(data.multiplicationWitness.unreducedProduct)}</>}
-                {' '}= {originalDivisionOperand(data.inverse.reconstructedDividend)}</p>
+                {product && <> = {product}</>}
+                {' '}= {dividend}</p>
             <p className="mt-2">The exact quotient times the divisor is the original amount, including the last fractional group.</p>
             <ModelSummary data={data} />
-        </Answer> : <Blank><span className="font-mono">{divisionFactor(data.quotient)} × {divisionFactor(data.divisor)} = <AnswerBlank /></span>
+        </Answer> : <Blank><span className="font-mono">{divisionFactor(data.quotient)} × {divisionFactor(data.divisor)}
+                {product && product !== dividend && <> = {product}</>}
+                {' '}= <AnswerBlank /></span>
             <p className="mt-3">Why does this reconstruct the dividend? ____________________</p></Blank>}
     </>;
 }

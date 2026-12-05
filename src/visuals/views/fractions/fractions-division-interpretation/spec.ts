@@ -7,9 +7,9 @@ export const spec: ViewSpec = {
     generalLabels: [Ability.Interpretation, Scope.ArabicNumerals, Scope.Base10],
     compatibility: [{
         id: 'fraction-division-interpretation-relation',
-        description: 'Interpret the quotient model without an additional quantity-equation task.',
-        dependencies: [{scope: 'generator', label: Area.Equation}],
-        predicate: labels => !labels.has('generator', Area.Equation)
+        description: 'Interpret the quotient model without an additional equation or inverse check.',
+        dependencies: [Area.Equation, Area.Multiplication].map(label => ({scope: 'generator' as const, label})),
+        predicate: labels => !labels.has('generator', Area.Equation) && !labels.has('generator', Area.Multiplication)
     }]
 };
 

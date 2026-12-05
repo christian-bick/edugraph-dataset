@@ -23,7 +23,7 @@ const lineages = [
     ['5.NF.B.4a-partition-product~084fd55b', interpretationId, derivationId, 305],
     ['5.NF.B.4a-create-product-story~e715c35f', storyId, relationId, 274],
     ['5.NF.B.6-fraction-product-problems~cee4a115', wordId, relationId, 247],
-    ['5.NF.B.6-fraction-product-problems~bd96866e', wordId, relationId, 74]
+    ['5.NF.B.6-fraction-product-problems~bd96866e', wordId, relationId, 69]
 ] as const;
 
 type Rational = readonly [bigint, bigint];
@@ -154,7 +154,7 @@ describe('fraction-product derivation and relation contract integration', () => 
             .toEqual([`${derivationId}#${interpretationId}`, `${relationId}#${storyId}`, `${relationId}#${wordId}`].sort());
         expect(tuples.map(tuple => `${tuple.target.id}#${tuple.viewId}#${tuple.generatorId}`).sort())
             .toEqual(lineages.map(([target, view, generator]) => `${target}#${view}#${generator}`).sort());
-        expect(tuples.reduce((total, tuple) => total + enumerateDependencyAuditSelections(tuple.plan).selections.length, 0)).toBe(900);
+        expect(tuples.reduce((total, tuple) => total + enumerateDependencyAuditSelections(tuple.plan).selections.length, 0)).toBe(895);
     }, 30_000);
 
     it.each(profiles)('preserves future $id matching and both-mode runtime acceptance without crossing the family boundary', profile => {
@@ -220,6 +220,19 @@ describe('fraction-product derivation and relation contract integration', () => 
         expect(question).not.toMatch(/17\/12|Example story:|The answer is|Find the product|Solve the equation/);
         expect(solution).toContain('1/2 × 17/6 = 17/12');
         expect(solution).toContain('Example story:');
+    });
+
+    it.each([
+        [mixed(1, 1, 2), mixed(3, 1, 2), '1 1/2', '3/2 × 7/2 = 21/4'],
+        [mixed(2, 1, 2), mixed(1, 2, 3), '2 1/2', '5/2 × 5/3 = 25/6']
+    ] as const)('uses the full mixed-number multiplier in the measured product equation', (factor, reference, written, equation) => {
+        const {relation} = fixtures(factor, reference, true);
+        const question = visible(render(wordId, relation, false));
+        expect(question).toContain(`uses ${written} times that length`);
+        expect(question).toContain('Write the mixed-number multiplier as an improper fraction in your equation.');
+        expect(question).toContain('Equation: ____________________');
+        expect(question).not.toContain(equation);
+        expect(visible(render(wordId, relation, true))).toContain(equation);
     });
 
     it.each(profiles)('preserves product withholding, model tasks and units for $id', profile => {

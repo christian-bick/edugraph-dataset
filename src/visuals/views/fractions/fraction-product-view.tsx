@@ -91,7 +91,12 @@ function PartitionInterpretationTask({data, isSolutionView}: ModeProps<FractionP
         <ProductEquation data={data} isSolutionView={isSolutionView} />
         <div className="mt-3"><PartitionModel data={data} /></div>
         {isSolutionView ? <Answer><PartitionExplanation data={data} /></Answer>
-            : <Blank>Each equal part means ______. The selected parts mean ______. Why? ____________________</Blank>}
+            : <Blank>
+                <p>Write both lengths as fractions before simplifying.</p>
+                <p>Length of one equal part: ___/{data.partition.onePartValue.denominator} m.
+                    {' '}Total length of the selected parts: ___/{data.product.denominator} m.</p>
+                <p>Explain how the model shows both lengths: ____________________</p>
+            </Blank>}
     </>;
 }
 
@@ -128,7 +133,8 @@ function WordProblemTask({data, isSolutionView}: ModeProps<FractionProductRelati
     return <>
         <p className="rounded-xl bg-indigo-50 p-5 text-lg leading-relaxed text-indigo-950">{storyProblem(data)}</p>
         <p className="mt-3 text-base text-slate-700">Use an equal-parts bar model with a measured number line to solve the story.
-            {' '}Divide each full reference length into equal parts and use the selected parts to find the length.</p>
+            {' '}Divide each full reference length into equal parts and use the selected parts to find the length.
+            {!isSolutionView && data.operandForm === 'mixed-numbers' && ' Write the mixed-number multiplier as an improper fraction in your equation.'}</p>
         {isSolutionView ? <>
             <div className="mt-3"><PartitionModel data={data} showZeroReference={false} /></div>
             <Answer>

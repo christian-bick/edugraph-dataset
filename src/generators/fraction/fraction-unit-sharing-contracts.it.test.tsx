@@ -218,9 +218,9 @@ describe('unit-fraction partition and sharing contract integration', () => {
         const question = visible(questionMarkup), solution = visible(solutionMarkup);
         for (const markup of [questionMarkup, solutionMarkup]) expect(markup).toContain('data-evidence="story-multiplication-relation"');
         expect(question).toContain('Write a ribbon story that matches this division. Make the original quantities and the question clear.');
-        expect(question).toContain('______ × 6 = 1/6');
+        expect(question).toContain('______ × 6 = 6/36 = 1/6');
         expect(question).toContain('My story:');
-        expect(question).not.toMatch(/1\/36|6\/36|Example story:|Find the quotient|Explain why|Check by multiplication:/);
+        expect(question).not.toMatch(/1\/36|Example story:|Find the quotient|Explain why|Check by multiplication:/);
         expect(solution).toContain('1/36 × 6 = 6/36 = 1/6');
         expect(solution).toContain('Example story:');
         expect(solution).toContain('The answer is 1/36 meter');

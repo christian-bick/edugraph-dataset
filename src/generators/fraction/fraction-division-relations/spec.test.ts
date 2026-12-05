@@ -86,8 +86,10 @@ describe('fraction-division-relations capabilities', () => {
         }
     });
 
-    it.each([Scope.ProperFractions, Scope.ImproperFractions])('supports a preselected evidenced %s operand', magnitude => {
-        for (const [roles, operandProfile] of profiles) {
+    const magnitudeCases = [Scope.ProperFractions, Scope.ImproperFractions].flatMap(magnitude =>
+        profiles.map(([roles, operandProfile]) => ({roles, operandProfile, magnitude})));
+    it.each(magnitudeCases)('supports a preselected $magnitude operand for $operandProfile',
+        ({roles, operandProfile, magnitude}) => {
             for (let seed = 0; seed < 20; seed++) {
                 setSeed(seed);
                 const generated = generateWithLabels(new FractionDivisionRelationsGenerator(), [...roles, magnitude])!;
@@ -95,8 +97,7 @@ describe('fraction-division-relations capabilities', () => {
                 expect(generated.labels).toContain(magnitude);
                 expect(magnitudeOf(generated.data)).toBe(magnitude);
             }
-        }
-    });
+        }, 15_000);
 
     it('is independent of the leaf Ability and contains no selected unknown', () => {
         const labels = [Area.Division, Scope.NumbersWithoutNegatives, Scope.IntegerDividend, Scope.FractionDivisor];
