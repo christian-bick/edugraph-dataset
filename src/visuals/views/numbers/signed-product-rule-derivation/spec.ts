@@ -1,5 +1,6 @@
 import {Ability, Area} from 'edugraph-ts';
 import {requireTargetLabels} from '../../../../lib/target-policies.ts';
+import type {ConfigFromSchema} from '../../../../types/schema.ts';
 import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
@@ -9,3 +10,4 @@ export const spec: ViewSpec = {
 };
 
 export const SignedProductRuleDerivationViewSchema = {} as const;
+export type SignedProductRuleDerivationViewConfig = ConfigFromSchema<typeof SignedProductRuleDerivationViewSchema>;
