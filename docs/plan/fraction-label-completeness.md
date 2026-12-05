@@ -1,6 +1,6 @@
 # Fraction label completeness repair
 
-**Status: source and local dataset accepted. Tagged release and downstream handoff pending.**
+**Status: released and handed off on December 5, 2026.**
 
 **Created: 2026-12-03.**  
 **Owner: edugraph-dataset.**
@@ -140,6 +140,32 @@ Representative saved images were inspected in both modes. One Grade 3 solution l
 `2/6` by counting two `1/6` jumps. A Grade 6 inverse solution shows that `3/4 ÷ 2/3 = 9/8`
 and checks it using `18/24 = 3/4`. A Grade 4 conversion solution shows `7/10 = 0.7` on
 the corresponding equal-share grid.
+
+## Release and handoff record
+
+The December 5, 2026 release `v0.37.0-03` was built from source
+`29b7c13b057b85d503b6a0b54227d422dbd21409` on ontology `v0.37.0`. Release CI confirmed
+exact passing VQA coverage for all 4,884 images. The published split metadata matched the
+accepted local union, with 3,982 training and 902 validation rows. The production explorer
+served the verified release tag and source commit.
+[GitHub Release](https://github.com/christian-bick/edugraph-dataset/releases/tag/v0.37.0-03) ·
+[Release run](https://github.com/christian-bick/edugraph-dataset/actions/runs/47515812780) ·
+[Explorer deployment](https://github.com/christian-bick/edugraph-dataset/actions/runs/47517838928)
+
+Hugging Face tag `v0.37.0-03` resolves to dataset commit
+`09f592a3068b9ca3b086c260299d90e3abad1b12`. Its `label-lenses.json` matched the GitHub
+Release asset byte for byte. The catalog retained the 12 lenses, 101 members and conflict
+definitions from `v0.37.0-02`. Sorting ontology assertions by code unit accounts for the
+policy hash change. The file's SHA-256 is
+`56e405ed3d2b4e99ce449ad21f077017132fe4078782eab2e035b455c5360bde`.
+[Pinned dataset](https://huggingface.co/datasets/christian-bick/edugraph-exercises/tree/09f592a3068b9ca3b086c260299d90e3abad1b12) ·
+[Verified catalog](https://huggingface.co/datasets/christian-bick/edugraph-exercises/resolve/09f592a3068b9ca3b086c260299d90e3abad1b12/label-lenses.json)
+
+The handoff records the immutable revision, catalog checksum and correction summary.
+It carries forward gold-only lens activation, exact-set scoring, absent-lens masking and
+the independent operand-width roles. The epoch-one-through-four reports retain their
+original gold. The handoff requires a separate record for any corrected-gold rescoring and
+keeps the final assessment reserved for its intended evaluation. [edugraph-classify #7](https://github.com/christian-bick/edugraph-classify/issues/7)
 
 ## Scope inventory
 
@@ -293,12 +319,12 @@ regeneration scope.
 
 ### 6. Release and downstream handoff
 
-- [ ] Prepare a new dataset revision after acceptance, with release notes containing the
+- [x] Prepare a new dataset revision after acceptance, with release notes containing the
   corrected examples, affected owners and compatibility implications.
-- [ ] Export and validate the lens catalog from the same immutable dataset revision. Membership
+- [x] Export and validate the lens catalog from the same immutable dataset revision. Membership
   and ontology are expected to remain unchanged; provenance must identify the new release.
-- [ ] Hand off the immutable revision and a correction summary to edugraph-classify.
-- [ ] Preserve original epoch-one-through-four reports and their original gold annotations.
+- [x] Hand off the immutable revision and a correction summary to edugraph-classify.
+- [x] Preserve original epoch-one-through-four reports and their original gold annotations.
   Any corrected-gold rescoring must be separately identified; do not overwrite historical scores.
 
 The reserved classifier final assessment remains reserved for its intended evaluation.
