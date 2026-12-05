@@ -109,6 +109,12 @@ The [classifier handoff](classifier-lenses.md) specifies gold-presence activatio
 supervision, absent-family masking and ordinary unlensed supervision. The corrected `v0.37.0-03`
 dataset and catalog are available for adoption. [edugraph-classify #7](https://github.com/christian-bick/edugraph-classify/issues/7)
 
+## Deferred release follow-up
+
+- [ ] **Recheck Hugging Face Dataset Viewer previews:** the hosted row browser failed for
+  both CCSS splits while direct downloads worked. Revalidate when browser previews matter
+  or during a later release. [Investigation and recheck steps](huggingface-dataset-viewer.md)
+
 ## Accepted limitations
 
 The separate VQA accuracy benchmark is intentionally not pursued; the production LOW/HIGH
