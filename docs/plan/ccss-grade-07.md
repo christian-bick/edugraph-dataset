@@ -1,6 +1,6 @@
 # CCSS Grade 7 Target-Spec Plan
 
-The revised plan was approved on December 5, 2026 after the source, labeling, matching and module reuse reviews. The [Grade 7 target spec](../../src/spec/ccss/grade-07.ts) implements the dispositions below, including the five proposed Scope members in `compound-chance`.
+The revised plan was approved on December 5, 2026 after the source, labeling, matching and module reuse reviews. The [Grade 7 target spec](../../src/spec/ccss/grade-07.ts) records the current dispositions. The ontology preview supplies the trial and event-condition Scopes used by `compound-chance`. [Ontology preview](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.37.0-pre.1.f33553786208)
 
 ## Source Scope
 
@@ -74,15 +74,9 @@ The following parent requirements determine how their child tasks are interprete
 
 None.
 
-### Proposed Ontology TODOs
+### Ontology TODOs
 
-| Leaf / competency | Ontology package | Missing ontology distinction / proposal |
-| --- | --- | --- |
-| `7.SP.C.8a` Explain the favorable-outcomes rule for a compound event. | `compound-chance` | Use `Area.ClassicalProbability` and `Area.ProbabilityEvent`. For two distinguishable, independent fair dice, `Scope.FixedLengthJointTrial` describes the ordered pairs used to find the chance of a total of seven. For a single card that must be both red and a face card, use `Scope.CombinedEventConditions`. Ask why the fraction of favorable outcomes gives the event probability. The counted elementary outcomes must be equally likely. |
-| `7.SP.C.8b` Represent the sample space of a compound experiment. | `compound-chance` | Use `Area.SampleSpace` and `Area.ExhaustiveEnumeration` with `Scope.JointTrialOutcome` when the trial length is open. Use `Scope.FixedLengthJointTrial` for listing all ordered results of two coin tosses. A bounded stop rule, such as tossing until heads or until the second toss, uses `Scope.OutcomeDependentStoppingTrial`. The complete records are H, TH and TT. Even with a fair coin, these terminal records have different probabilities. A list, table or unweighted tree can show each record once. |
-| `7.SP.C.8b` Identify the outcomes that satisfy an everyday description of a compound event. | `compound-chance` | Use `Area.ProbabilityEvent` and `Area.SubsetIdentification`. “Double sixes” uses `Scope.FixedLengthJointTrial` for the two-die record and `Scope.CombinedEventConditions` when the learner must test both dice for a six. A one-card event such as “red or a face card” uses only `Scope.CombinedEventConditions` from this family. |
-| `7.SP.C.8c` Design a simulation for a compound event. | `compound-chance` | Use `Area.ProbabilityModel` and `Area.SamplingSimulation`. Ask for a random-input mapping, a complete-trial rule and a hit criterion. For the donor question, continue until the first type-A donor and test whether its position is at least four (`Scope.OutcomeDependentStoppingTrial`), or simulate exactly three donors and test whether all are non-A (`Scope.FixedLengthJointTrial`). An open prompt that leaves this design choice to the learner can request `Scope.JointTrialOutcome`. A one-card simulation combining color and rank uses `Scope.CombinedEventConditions`. |
-| `7.SP.C.8c` Run a compound-event simulation and use its frequency to estimate a probability. | `compound-chance` | Use `Area.SamplingSimulation`, `Area.RelativeFrequency`, `Area.MonteCarloEstimation` and `Scope.SimulationEvidence`. Follow the supplied `Scope.FixedLengthJointTrial` or `Scope.OutcomeDependentStoppingTrial` rule, record each complete trial and use qualifying trials divided by completed trials as the estimated probability. For the donor question, count at most one hit per completed trial. `Scope.CombinedEventConditions` applies when the event requires explicit tests in combination. For example, each simulated card draw is one trial and counts as a hit only when both the color and rank qualify. |
+The ontology preview resolves the five compound-chance entries. Their implementation definitions appear below. [Ontology issue #96](https://github.com/christian-bick/edugraph-ontology/issues/96), [merged Scope definitions](https://github.com/christian-bick/edugraph-ontology/pull/97)
 
 ### Proposed Implementation TODOs
 
@@ -158,18 +152,23 @@ Each row is one proposed builder. Shared claims use `addLabels`. Each indicated 
 | `7.SP.C.7b-develop-empirical-model` Construct an empirical model from observed frequencies for a chance process. | `addLabels` `Area.RelativeFrequency`, `Area.ProbabilityModel`, `Ability.ProcedureExecution`. | Provide trial records or counts for all outcomes. Ask for a probability assignment from their relative frequencies and use the resulting model to answer an event question. Permit unequal estimated masses. | `finite-chance-processes` | ＋ `chance-process` | ＋ `empirical-model-construction` |
 | `7.SP.C.7b-assess-model-agreement` Compare a model’s event probabilities with observed relative frequencies. | `addLabels` `Area.ProbabilityModel`, `Area.RelativeFrequency`, `Ability.HypothesisValidation`. | Supply model probabilities and a separate trial record. Ask whether the observed pattern agrees reasonably well, citing expected and observed proportions in light of the number of trials. | `finite-chance-processes` | ＋ `chance-process` | ＋ `probability-model-agreement` |
 | `7.SP.C.7b-explain-model-discrepancy` Explain plausible causes of poor agreement between model and observations. | `addLabels` `Area.ProbabilityModel`, `Area.RelativeFrequency`, `Ability.AbductiveReasoning`. | Show a mismatch and describe the assumed and actual trial conditions. Ask for a plausible explanation grounded in the setup, such as a biased device or the variability of a short run. | `finite-chance-processes` | ＋ `chance-process` | ＋ `probability-model-discrepancy` |
+| `7.SP.C.8a-explain-compound-probability` Explain the favorable-outcomes rule. | `Area.ClassicalProbability`, `Area.ProbabilityEvent`, `Ability.ProcedureUnderstanding`. Use `FixedLengthJointTrial` + `SingleEventCondition` or `SingleObservationTrial` + `CombinedEventConditions`. | Count a sum of seven on two distinguishable fair dice, or count red face cards from a standard deck. Explain why dividing favorable outcomes by all equally likely elementary outcomes gives the probability. | `compound-chance` | ＋ `compound-chance` | ＋ `compound-probability-explanation` |
+| `7.SP.C.8b-represent-compound-sample-space` Represent all complete trial records. | `Area.SampleSpace`, `Area.ExhaustiveEnumeration`, `Scope.ProbabilityRepresentation`, `Ability.VisualArticulation`. Use `FixedLengthJointTrial` or `OutcomeDependentStoppingTrial`. | Organize every outcome of two tosses, or list H, TH and TT when stopping at heads or after two tosses. The latter records have different probabilities. | `compound-chance` | ＋ `compound-chance` | ＋ `compound-sample-space` |
+| `7.SP.C.8b-identify-compound-event` Find the event subset in a supplied sample space. | `Area.ProbabilityEvent`, `Area.SubsetIdentification`, `Ability.ConceptClassification`, `Ability.TextualReception`. Use `CombinedEventConditions` with `FixedLengthJointTrial` or `SingleObservationTrial`. | Translate “double sixes” or “red or a face card” into event conditions and mark exactly the qualifying outcomes. | `compound-chance` | ＋ `compound-chance` | ＋ `compound-event-identification` |
+| `7.SP.C.8c-design-compound-simulation` Design the mapping, trial and scoring rule. | `Area.ProbabilityModel`, `Area.SamplingSimulation`, `Ability.ProcedureComposition`. Use `JointTrialOutcome` for an open joint protocol, or one of the three concrete scoring profiles below. | Model a first type-A donor arriving fourth or later. A fixed three-draw design tests all three classifications. An outcome-stopped design tests the first success position. A card design combines rank and color in one observation. | `compound-chance` | ＋ `compound-chance` | ＋ `compound-simulation-design` |
+| `7.SP.C.8c-estimate-compound-probability` Run an assigned simulation and estimate probability. | `Area.SamplingSimulation`, `Area.RelativeFrequency`, `Area.MonteCarloEstimation`, `Scope.SimulationEvidence`, `Ability.ProcedureExecution`. Use `FixedLengthJointTrial` + `CombinedEventConditions`, `OutcomeDependentStoppingTrial` + `SingleEventCondition`, or `SingleObservationTrial` + `CombinedEventConditions`. | Decode the supplied random inputs using the stated trial rule. Divide hits by completed trials, count at most one hit per trial, and exclude any unfinished suffix. | `compound-chance` | ＋ `compound-chance` | ＋ `compound-simulation-estimate` |
 
-### Disposition Summary
+### Planned Disposition After the Ontology Preview
 
 | Disposition | Definitions/entries | Permutations |
 | --- | ---: | ---: |
 | `spec` | 1 | 1 |
-| `implementationTodos` | 68 | 204 |
-| `ontologyTodos` | 5 | n/a |
+| `implementationTodos` | 73 | 217 |
+| `ontologyTodos` | 0 | n/a |
 | `beyondScope` | 1 | n/a |
 | `equivalentTargets` | 0 declarations | n/a |
 
-Coverage spans 37 exact source leaves. The 68 proposed implementation definitions use 27 packages. The five ontology entries share the `compound-chance` package. After implementation of the target spec, the expected active matching diff adds one target–generator–view pair and removes none.
+Coverage spans 37 exact source leaves. Five definitions with thirteen variants join the original implementation plan through the `compound-chance` package. The target spec records which definitions have since been implemented.
 
 ## Detailed Design Decisions
 
@@ -193,17 +192,18 @@ Coverage spans 37 exact source leaves. The 68 proposed implementation definition
 
 9. **Probability magnitude and order.** A stated chance for a named event is an assignment under `Area.ProbabilityModel`. `Scope.ProbabilityRepresentation` covers the visible symbolic, tabular or diagrammatic assignment. `Ability.Interpretation` asks what its size means. Ordering several event probabilities adds the mathematical work of `Area.NumericOrder`. The unit interval follows from probability itself. Generalizing a numeric-range Scope or adding a likelihood-band Scope would duplicate that information or impose arbitrary cutoffs for “near”. Use finite examples with positive mass on every possible elementary outcome when illustrating impossible and certain events.
 
-10. **Compound chance.** The `compound-chance` package proposes this Scope family under `Scope.ComplexityScope`, alongside `Scope.StepComplexity`. The generator owns the trial structure and event rule. Each task must show which components the learner needs to use. The five task mappings appear under [Proposed Ontology TODOs](#proposed-ontology-todos).
+10. **Compound chance.** The ontology places `Scope.ExperimentComplexity` under `Scope.ComplexityScope`, with separate `Scope.TrialComplexity` and `Scope.EventConditionComplexity` branches. The generator owns the trial structure and event rule. The five tasks use the specific members below. [Merged Scope definitions](https://github.com/christian-bick/edugraph-ontology/pull/97)
 
-    | Proposed Scope | Relation to parent | What the task establishes |
+    | Scope | Relation to parent | What the task establishes |
     | --- | --- | --- |
-    | `Scope.CompoundEvent` | `partOf` `Scope.ComplexityScope` | Within one trial, the task requires a joint result from component observations or a decision using explicitly combined event conditions. |
-    | `Scope.JointTrialOutcome` | `specializes` `Scope.CompoundEvent` | Component observations together determine one trial’s result. Use this member when the task establishes joint structure but leaves the trial length unspecified. |
+    | `Scope.SingleObservationTrial` | `partOf` `Scope.TrialComplexity` | A complete trial records one observation, such as one card draw. |
+    | `Scope.JointTrialOutcome` | `partOf` `Scope.TrialComplexity` | Component observations together determine one trial’s result. Use this member for an open design that requires joint structure. |
     | `Scope.FixedLengthJointTrial` | `specializes` `Scope.JointTrialOutcome` | The trial rule specifies a fixed number of at least two component observations. Two dice rolled together and two cards drawn without replacement both fit. |
     | `Scope.OutcomeDependentStoppingTrial` | `specializes` `Scope.JointTrialOutcome` | Observed outcomes determine when a trial ends, so its length can vary. A trial can finish on the first observation. |
-    | `Scope.CombinedEventConditions` | `specializes` `Scope.CompoundEvent` | Membership in the event depends on explicitly combining conditions, such as testing both the color and rank of one card. This member can also apply alongside a joint-trial member. |
+    | `Scope.SingleEventCondition` | `partOf` `Scope.EventConditionComplexity` | One condition defines membership, such as a specified sum on two dice or the position of the first type-A donor. |
+    | `Scope.CombinedEventConditions` | `partOf` `Scope.EventConditionComplexity` | Membership explicitly combines distinct tests, such as color and rank of one card or a six on each of two dice. |
 
-    Use the most specific member supported by the question or worked solution. Specialization supplies the broader claim. Pair a trial-structure member with `Scope.CombinedEventConditions` only when both the component observations and the combination of conditions matter. Repeating a single coin flip to estimate the chance of heads still uses one flip per trial (SPEC-11, ONT-S1, ONT-S2, ONT-E3).
+    Use the most specific member supported by the question and worked solution. Specialization supplies the broader claim. Expansion records progression between skills. An enumeration task needs a finite trial rule and can use a trial member on its own. An event task combines the relevant trial and condition members. Repeating a single coin flip to estimate the chance of heads still uses one observation per trial (SPEC-11, ONT-S1, ONT-S2, ONT-E3).
 
     Apply `Scope.MultiStep` only when the learner must carry out successive reasoning or calculation steps. A learner can read the chance of double sixes from one cell in a completed two-dice probability table. Both dice determine the event, so `Scope.FixedLengthJointTrial` fits that single lookup. The number of draws in a trial gives no basis on its own for adding `Scope.MultiStep`.
 
@@ -338,10 +338,20 @@ The generators own the mathematical quantities and relations. The named leaf vie
 | `7.SP.C.7b-assess-model-agreement` | `Ability.HypothesisValidation` | ＋ `probability-model-agreement` | The learner tests model predictions against observations, accounting for ordinary random variation. A calibrated cutoff or formal significance test is unnecessary. |
 | `7.SP.C.7b-explain-model-discrepancy` | `Area.ProbabilityModel`, `Area.RelativeFrequency` | ＋ `chance-process` | A chance process supplies the model’s assumptions, expected masses and discrepant observation counts with context for plausible causes. |
 | `7.SP.C.7b-explain-model-discrepancy` | `Ability.AbductiveReasoning` | ＋ `probability-model-discrepancy` | The learner uses the discrepancy and the trial conditions to support a possible cause while acknowledging uncertainty. |
+| `7.SP.C.8a-explain-compound-probability` | `Area.ClassicalProbability`, `Area.ProbabilityEvent`, trial and condition Scopes | ＋ `compound-chance` | Supply every equally likely elementary outcome, the event predicate, and the exact favorable-to-total ratio. |
+| `7.SP.C.8a-explain-compound-probability` | `Ability.ProcedureUnderstanding` | ＋ `compound-probability-explanation` | Require an explanation of the ratio using the supplied equal-likelihood mechanism. |
+| `7.SP.C.8b-represent-compound-sample-space` | `Area.SampleSpace`, `Area.ExhaustiveEnumeration`, trial Scope | ＋ `compound-chance` | Supply a finite protocol and verify its distinct complete records. |
+| `7.SP.C.8b-represent-compound-sample-space` | `Scope.ProbabilityRepresentation`, `Ability.VisualArticulation` | ＋ `compound-sample-space` | Ask the learner to organize the complete outcomes without leaving out or repeating a record. |
+| `7.SP.C.8b-identify-compound-event` | `Area.ProbabilityEvent`, `Area.SubsetIdentification`, trial and condition Scopes | ＋ `compound-chance` | Verify each selected record against the event and retain it inside the supplied whole sample space. |
+| `7.SP.C.8b-identify-compound-event` | `Ability.ConceptClassification`, `Ability.TextualReception` | ＋ `compound-event-identification` | Ask which given outcomes fit the everyday description and mark the subset in place in the solution. |
+| `7.SP.C.8c-design-compound-simulation` | `Area.ProbabilityModel`, `Area.SamplingSimulation`, trial and applicable condition Scope | ＋ `compound-chance` | Specify exact random-input probabilities, trial boundaries and the condition for counting a hit. For the open donor design, either procedure is valid. |
+| `7.SP.C.8c-design-compound-simulation` | `Ability.ProcedureComposition` | ＋ `compound-simulation-design` | The learner supplies a random-input mapping, completion rule and scoring rule. |
+| `7.SP.C.8c-estimate-compound-probability` | `Area.SamplingSimulation`, `Area.RelativeFrequency`, `Area.MonteCarloEstimation`, `Scope.SimulationEvidence`, trial and condition Scopes | ＋ `compound-chance` | Supply random digits and exact consumption boundaries. Each completed trial contributes one success or non-success and the final fraction uses completed trials only. |
+| `7.SP.C.8c-estimate-compound-probability` | `Ability.ProcedureExecution` | ＋ `compound-simulation-estimate` | Ask the learner to apply the protocol to the random input, record the results and compute the estimate. |
 
 #### Expected Active Matches
 
-The production matcher yields one active Grade 7 pair. `area-decomposition#area-rectilinear-decomposition` asks the learner to split a dimensioned L shape into rectangles, calculate both areas and add them in square units. The existing solution sample shows 2 × 5 and 2 × 2, then 10 + 4 = 14 square units. Rectangles satisfy the quadrilateral component requirement. An unqualified `Area.Polygon` would also match this pair. `Area.Pentagon` identifies the planned exercise that needs a piece with more than four sides. The 204 proposed backlog permutations have no current pair.
+The Pass 2 baseline had one active Grade 7 pair. `area-decomposition#area-rectilinear-decomposition` asks the learner to split a dimensioned L shape into rectangles, calculate both areas and add them in square units. The existing solution sample shows 2 × 5 and 2 × 2, then 10 + 4 = 14 square units. Rectangles satisfy the quadrilateral component requirement. An unqualified `Area.Polygon` would also match this pair. `Area.Pentagon` identifies the planned exercise that needs a piece with more than four sides. The live matching report tracks subsequent implementations.
 
 #### Matching-Diff Review
 

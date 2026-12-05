@@ -1,9 +1,7 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
     defineImplementationPackage,
-    defineOntologyPackage,
     toImplementationTodos,
-    toOntologyTodo,
     toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
@@ -713,6 +711,40 @@ const probabilityModelDiscrepancyBuilder = new DatasetPermutationBuilder().addLa
     Ability.AbductiveReasoning
 ]);
 
+// 7.SP.C.8 — Reason about the recorded outcomes and conditions in compound chance tasks.
+
+const compoundProbabilityBuilder = new DatasetPermutationBuilder()
+    .addLabels([Area.ClassicalProbability, Area.ProbabilityEvent, Ability.ProcedureUnderstanding])
+    .applyLabelVariants([
+        [Scope.FixedLengthJointTrial, Scope.SingleEventCondition],
+        [Scope.SingleObservationTrial, Scope.CombinedEventConditions]
+    ]);
+
+const compoundSampleSpaceBuilder = new DatasetPermutationBuilder()
+    .addLabels([Area.SampleSpace, Area.ExhaustiveEnumeration, Scope.ProbabilityRepresentation, Ability.VisualArticulation])
+    .applyLabelVariants([[Scope.FixedLengthJointTrial], [Scope.OutcomeDependentStoppingTrial]]);
+
+const compoundEventIdentificationBuilder = new DatasetPermutationBuilder()
+    .addLabels([Area.ProbabilityEvent, Area.SubsetIdentification, Ability.ConceptClassification, Ability.TextualReception])
+    .applyLabelVariants([
+        [Scope.FixedLengthJointTrial, Scope.CombinedEventConditions],
+        [Scope.SingleObservationTrial, Scope.CombinedEventConditions]
+    ]);
+
+const compoundScoringVariants = [
+    [Scope.FixedLengthJointTrial, Scope.CombinedEventConditions],
+    [Scope.OutcomeDependentStoppingTrial, Scope.SingleEventCondition],
+    [Scope.SingleObservationTrial, Scope.CombinedEventConditions]
+];
+
+const compoundSimulationDesignBuilder = new DatasetPermutationBuilder()
+    .addLabels([Area.ProbabilityModel, Area.SamplingSimulation, Ability.ProcedureComposition])
+    .applyLabelVariants([[Scope.JointTrialOutcome], ...compoundScoringVariants]);
+
+const compoundSimulationEstimationBuilder = new DatasetPermutationBuilder()
+    .addLabels([Area.SamplingSimulation, Area.RelativeFrequency, Area.MonteCarloEstimation, Scope.SimulationEvidence, Ability.ProcedureExecution])
+    .applyLabelVariants(compoundScoringVariants);
+
 const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     id: 'proportional-quantity-representations',
     description: 'Connect an exact proportional law to its unit rate, equation and graph, including the origin and the unit-rate point.',
@@ -874,6 +906,19 @@ const finiteChanceProcessesPackage = defineImplementationPackage({
         {module: 'empirical-model-construction', strategy: 'new'},
         {module: 'probability-model-agreement', strategy: 'new'},
         {module: 'probability-model-discrepancy', strategy: 'new'}
+    ]
+});
+
+const compoundChancePackage = defineImplementationPackage({
+    id: 'compound-chance',
+    description: 'Distinguish complete trial records from the conditions used for counting, identifying events, and simulating chance.',
+    generators: [{module: 'compound-chance', strategy: 'new'}],
+    views: [
+        {module: 'compound-probability-explanation', strategy: 'new'},
+        {module: 'compound-sample-space', strategy: 'new'},
+        {module: 'compound-event-identification', strategy: 'new'},
+        {module: 'compound-simulation-design', strategy: 'new'},
+        {module: 'compound-simulation-estimate', strategy: 'new'}
     ]
 });
 
@@ -1265,58 +1310,40 @@ export const implementationTodos: ImplementationTodo[] = [
         probabilityModelDiscrepancyBuilder,
         finiteChanceProcessesPackage,
         'Use the model assumptions and the observed trial conditions to explain a plausible cause of a discrepancy.'
+    ),
+    ...toImplementationTodos(
+        '7.SP.C.8a-explain-compound-probability',
+        compoundProbabilityBuilder,
+        compoundChancePackage,
+        'Explain why favorable outcomes divided by all outcomes gives the probability when every elementary outcome is equally likely. Count a sum of seven on two distinguishable dice or a red face card in a standard deck.'
+    ),
+    ...toImplementationTodos(
+        '7.SP.C.8b-represent-compound-sample-space',
+        compoundSampleSpaceBuilder,
+        compoundChancePackage,
+        'Represent every complete record for two coin tosses or for tossing until heads or a two-toss limit. Use a list, table or branching diagram, without treating unequally likely terminal records as equally likely.'
+    ),
+    ...toImplementationTodos(
+        '7.SP.C.8b-identify-compound-event',
+        compoundEventIdentificationBuilder,
+        compoundChancePackage,
+        'Select every outcome in a supplied sample space that satisfies an everyday event description, such as double sixes or a card that is red or a face card.'
+    ),
+    ...toImplementationTodos(
+        '7.SP.C.8c-design-compound-simulation',
+        compoundSimulationDesignBuilder,
+        compoundChancePackage,
+        'Specify the random-input mapping, the complete trial rule and the scoring condition. Model the first type-A donor arriving fourth or later with an open, fixed-length or outcome-stopped design, or combine rank and color in one simulated card draw.'
+    ),
+    ...toImplementationTodos(
+        '7.SP.C.8c-estimate-compound-probability',
+        compoundSimulationEstimationBuilder,
+        compoundChancePackage,
+        'Follow the supplied trial and scoring rules, then divide hits by completed trials. Count each trial at most once and exclude an unfinished suffix of the random sequence.'
     )
 ];
 
-const compoundChanceOntology = defineOntologyPackage({
-    id: 'compound-chance',
-    description: 'Place CompoundEvent in ComplexityScope alongside StepComplexity. JointTrialOutcome and CombinedEventConditions '
-        + 'specialize CompoundEvent and can apply together. JointTrialOutcome groups component observations into one trial. '
-        + 'Its FixedLengthJointTrial specialization requires a fixed number of at least two observations. '
-        + 'In OutcomeDependentStoppingTrial the observations determine when the trial ends. '
-        + 'CombinedEventConditions requires testing an explicit combination of conditions for event membership.',
-    changes: [{
-        dimension: 'Scope',
-        entities: [
-            'CompoundEvent',
-            'JointTrialOutcome',
-            'FixedLengthJointTrial',
-            'OutcomeDependentStoppingTrial',
-            'CombinedEventConditions'
-        ]
-    }]
-});
-
-export const ontologyTodos: OntologyTodo[] = [
-    toOntologyTodo(
-        '7.SP.C.8a', 'Explain a compound probability from equally likely outcomes', compoundChanceOntology,
-        'Explain why the favorable count divided by the total count gives the event probability when all elementary outcomes are equally likely. '
-            + 'Use FixedLengthJointTrial for the ordered outcomes of two independent fair dice, or CombinedEventConditions for a card that must be both red and a face card.'
-    ),
-    toOntologyTodo(
-        '7.SP.C.8b', 'Represent a compound sample space', compoundChanceOntology,
-        'List or diagram the complete trial records. Use JointTrialOutcome for unspecified length, FixedLengthJointTrial for two tosses, '
-            + 'or OutcomeDependentStoppingTrial when tossing until heads or a two-toss limit. The terminal records H, TH and TT have different probabilities.'
-    ),
-    toOntologyTodo(
-        '7.SP.C.8b', 'Identify the outcomes in a compound event', compoundChanceOntology,
-        'Select the outcomes satisfying an everyday description. Double sixes uses FixedLengthJointTrial and CombinedEventConditions. '
-            + 'Testing whether a single card is red or a face card uses CombinedEventConditions.'
-    ),
-    toOntologyTodo(
-        '7.SP.C.8c', 'Design a simulation for a compound event', compoundChanceOntology,
-        'Specify the random-input mapping, complete trial and hit rule. To model the first type-A donor arriving fourth or later, '
-            + 'draw three donors and test whether all are non-A (FixedLengthJointTrial), '
-            + 'or draw until the first A and test its position (OutcomeDependentStoppingTrial). '
-            + 'Use JointTrialOutcome if the design is left open, or CombinedEventConditions for combined tests on one draw.'
-    ),
-    toOntologyTodo(
-        '7.SP.C.8c', 'Run a compound simulation and estimate the event probability', compoundChanceOntology,
-        'Run the supplied FixedLengthJointTrial or OutcomeDependentStoppingTrial and divide the number of hits by the number of completed trials. '
-            + 'Use SamplingSimulation, RelativeFrequency, MonteCarloEstimation and SimulationEvidence for the estimate. '
-            + 'Add CombinedEventConditions when scoring each trial requires combining explicit tests.'
-    )
-];
+export const ontologyTodos: OntologyTodo[] = [];
 
 export const beyondScope: BeyondScopeEntry[] = [{
     standardId: '7.EE.B.3',
