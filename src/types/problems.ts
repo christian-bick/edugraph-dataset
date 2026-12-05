@@ -4260,6 +4260,19 @@ export type RatioRational = {numerator: number; denominator: number};
 
 export type RatioQuantity = {name: string; unit: string; value: RatioRational};
 
+/** One batch is split by a part-to-part ratio. Its exact amounts are then scaled together. */
+export type MultistepRatioProblem = Readonly<{
+    kind: 'multistep-ratio';
+    unit: 'cups' | 'liters';
+    firstBatchTotal: RatioRational;
+    firstBatchUnitPart: RatioRational;
+    secondBatchScale: RatioRational;
+    ingredients: readonly [
+        Readonly<{name: string; parts: number; firstBatchAmount: RatioRational; secondBatchAmount: RatioRational}>,
+        Readonly<{name: string; parts: number; firstBatchAmount: RatioRational; secondBatchAmount: RatioRational}>
+    ];
+}>;
+
 /** Ordered quantities retain the antecedent/consequent meanings independently of a task. */
 export type RatioRelationProblem = {
     kind: 'ratio-relation';
@@ -5556,6 +5569,7 @@ export interface ViewTypeMap {
     'ratio-language': RatioRelationProblem;
     'unit-rate-language': UnitRateRelationProblem;
     'unit-rate-problem': UnitRateRelationProblem;
+    'multistep-ratio-problem': MultistepRatioProblem;
     'fractional-unit-rate-computation': UnitRateRelationProblem;
     'ratio-coordinate-plotting': RatioTableProblem;
     'ratio-table-construction': RatioTableProblem;

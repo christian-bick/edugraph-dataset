@@ -724,13 +724,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const multistepRatioProblemsPackage = defineImplementationPackage({
-    id: 'multistep-ratio-problems',
-    description: 'Link two batches through a shared ratio so that a quantity recovered in the first step is needed in the second.',
-    generators: [{module: 'multistep-ratio-relations', strategy: 'new'}],
-    views: [{module: 'multistep-ratio-problem', strategy: 'new'}]
-});
-
 const multistepPercentProblemsPackage = defineImplementationPackage({
     id: 'multistep-percent-problems',
     description: 'Track the reference amount at each step of rate applications, percent change and absolute percent error.',
@@ -995,6 +988,11 @@ export const spec: CompetencyTarget[] = [
         'Decide from a table or graph whether the quantities have one constant ratio, including cases with a nonzero intercept or a curve through the origin.'
     ),
     ...toTargets(
+        '7.RP.A.3-multistep-ratio',
+        multistepRatioBuilder,
+        'Recover the ratio and quantities from the story, find an intermediate amount, and use it to scale a second quantity.'
+    ),
+    ...toTargets(
         '7.G.B.6-add-quadrilateral-piece-areas',
         quadrilateralPieceAreaBuilder,
         'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
@@ -1019,12 +1017,6 @@ export const implementationTodos: ImplementationTodo[] = [
         explainProportionalGraphPointsBuilder,
         proportionalQuantityRepresentationsPackage,
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-    ...toImplementationTodos(
-        '7.RP.A.3-multistep-ratio',
-        multistepRatioBuilder,
-        multistepRatioProblemsPackage,
-        'Recover the ratio and quantities from the story, find an intermediate amount, and use it to scale a second quantity.'
     ),
     ...toImplementationTodos(
         '7.RP.A.3-multistep-percent',
