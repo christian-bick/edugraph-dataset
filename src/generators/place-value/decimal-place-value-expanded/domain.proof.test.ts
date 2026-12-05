@@ -1,8 +1,10 @@
+import {Scope} from 'edugraph-ts';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import * as rng from '../../../lib/random.ts';
 import {expandedDecimalRangeBlocks} from './domain.ts';
 import {DecimalPlaceValueExpandedGenerator} from './generator.ts';
+import {expandedNumberProfiles, expandedRangePairs} from './range-profile.ts';
 
 afterEach(() => vi.restoreAllMocks());
 const bounds = [5, 10, 20, 100, 120, 1000];
@@ -53,10 +55,14 @@ describe('expanded decimal compact range domains', () => {
 
     it('reaches both ends of every compact block with no rejection or extra draw', () => {
         const draw = vi.spyOn(rng, 'random'), generator = new DecimalPlaceValueExpandedGenerator();
-        for (const upper of bounds) {
-            const range = createCanonicalNumericRange(upper), blocks = expandedDecimalRangeBlocks(range);
-            expect(expandedDecimalRangeBlocks(range)).toBe(blocks);
+        for (const {value, labels, mass} of expandedNumberProfiles) {
+            const {range, hasTenthsTerm} = value;
+            const allBlocks = expandedDecimalRangeBlocks(range);
+            expect(expandedDecimalRangeBlocks(range)).toBe(allBlocks);
+            const blocks = allBlocks.filter(block => block.digits[0].some(digit => digit > 0) === hasTenthsTerm);
             const total = blocks.reduce((sum, block) => sum + block.weight, 0);
+            expect(mass).toBe(total / allBlocks.reduce((sum, block) => sum + block.weight, 0));
+            const bound = expandedRangePairs.find(([, upper]) => upper === range.max)![0];
             let prior = 0;
             for (const block of blocks) {
                 for (const end of [0, 1]) {
@@ -64,9 +70,14 @@ describe('expanded decimal compact range domains', () => {
                         ...block.digits.filter(values => values.length > 1).map(() => end ? 1 - 1e-12 : 0)];
                     const expectedDraws = inputs.length;
                     draw.mockReset().mockImplementation(() => inputs.shift()!);
-                    const data = generator.generate({range})!.data;
+                    const data = generator.generate({numberProfile: value})!.data;
                     expect(data.wholePart).toBe(block.wholes[end ? block.wholes.length - 1 : 0]);
                     expect(data.fractionalDigits).toEqual(block.digits.map(values => values[end ? values.length - 1 : 0]));
+                    const expected = [bound, Scope.UnitFractions, Scope.IntegerNumbers];
+                    if (data.sumTerms.some(term => term.unitDenominator === 10)) expected.push(Scope.TenthFractions);
+                    expect([...labels].sort()).toEqual(expected.sort());
+                    expect(data.sumTerms.some(term => term.unitDenominator === 100)).toBe(data.fractionalDigits[1] !== 0);
+                    expect(data.sumTerms.some(term => term.unitDenominator === 1000)).toBe(true);
                     expect(inputs).toEqual([]);
                     expect(draw).toHaveBeenCalledTimes(expectedDraws);
                 }
@@ -79,7 +90,8 @@ describe('expanded decimal compact range domains', () => {
         const draw = vi.spyOn(rng, 'random'), generator = new DecimalPlaceValueExpandedGenerator();
         for (const range of [undefined, createCanonicalNumericRange(10000), createCanonicalNumericRange(10, 5),
             {...createCanonicalNumericRange(5), maximumAbove: 0}, {...createCanonicalNumericRange(5), minimumBelow: 10}])
-            expect(() => generator.generate({range: range as never})).toThrow();
+            expect(() => generator.generate({numberProfile: {range: range as never, hasTenthsTerm: false}})).toThrow();
+        expect(() => generator.generate({numberProfile: {range: createCanonicalNumericRange(1000), hasTenthsTerm: false}})).toThrow(/No expanded sum/);
         expect(draw).not.toHaveBeenCalled();
     });
 });

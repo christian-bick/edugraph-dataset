@@ -1,7 +1,8 @@
 import {Area, Scope} from 'edugraph-ts';
 import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import {GeneratorSpec} from '../../../types/generator-spec.ts';
-import {ConfigFromSchema} from '../../../types/schema.ts';
+import {ConfigFromSchema, exactResolver, withLabelChoices} from '../../../types/schema.ts';
+import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
 import {generatorLabelRule} from '../../compatibility-rules.ts';
 import {
     measurementWordProblemOperandDigitChoices,
@@ -13,11 +14,12 @@ import {
     measurementRangeContext,
     measurementRangeLabels,
     permitsMeasurementRange,
-    resolveMeasurementNumberKind,
     resolveMeasurementOperandDigits,
     resolveMeasurementRange
 } from './range-profile.ts';
 import {resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
+import {measurementFractionAreas, measurementFractionMass, measurementFractionProfiles, measurementFractionRowsFor}
+    from './fraction-profiles.ts';
 
 export const measurementWordProblemKinds = [
     Scope.MeterScale,
@@ -27,12 +29,23 @@ export const measurementWordProblemKinds = [
     Scope.Dollar
 ] as const;
 
-export const measurementWordProblemNumberKinds = [
-    Scope.IntegerNumbers,
-    Scope.FractionNumbers,
-    Scope.ProperFractions,
-    Scope.DecimalNumbers
+const numberProfiles = [
+    [[Scope.IntegerNumbers], 'integer', 1], [[Scope.DecimalNumbers], 'decimal', 1],
+    ...measurementFractionProfiles.map(profile => [profile.labels, profile, measurementFractionMass(profile)] as const)
 ] as const;
+export const measurementWordProblemNumberKinds = [...new Set(numberProfiles.flatMap(([labels]) => labels))];
+const chooseNumberProfile = selectWeightedLabelSetMap(numberProfiles, {
+    restrictions: measurementFractionAreas.map(([area, operation]) => ({
+        whenAll: [area],
+        alternatives: numberProfiles.filter(([, value]) =>
+            typeof value === 'string' || measurementFractionRowsFor(operation, value).length > 0).map(([labels]) => labels)
+    }))
+});
+const resolveNumberProfile = withLabelChoices(exactResolver((labels: string[]) =>
+    labels.some(label => measurementWordProblemNumberKinds.includes(label)) ? chooseNumberProfile(labels) : 'integer' as const), {
+    ...chooseNumberProfile.labelChoices!, kind: 'alternatives',
+    defaults: [{labels: [Scope.IntegerNumbers]}]
+});
 
 export const spec: GeneratorSpec = {
     generatorId: 'measurement-word-problems',
@@ -55,11 +68,12 @@ export const spec: GeneratorSpec = {
         Scope.TwoDigitLargestOperand,
         Scope.SingleDigitDivisor
     ], selected => {
+        const integer = selected(Scope.IntegerNumbers) && !selected(Scope.FractionNumbers);
         if (selected(Area.Division)) return selected(Scope.SingleDigitDivisor);
-        if (selected(Area.Multiplication)) return selected(Scope.IntegerNumbers)
+        if (selected(Area.Multiplication)) return integer
             ? selected(Scope.SingleDigitSmallestOperand)
             : selected(Scope.SingleDigitLargestOperand);
-        if ((selected(Area.Addition) || selected(Area.Subtraction)) && selected(Scope.IntegerNumbers)) return (
+        if ((selected(Area.Addition) || selected(Area.Subtraction)) && integer) return (
             selected(Scope.SingleDigitLargestOperand) || selected(Scope.TwoDigitLargestOperand)
         );
         return !selected(Scope.SingleDigitSmallestOperand)
@@ -72,7 +86,13 @@ export const spec: GeneratorSpec = {
         const labels = [...measurementRangeLabels, ...measurementRangeContext].filter(selected);
         const range = resolveCanonicalRangeFromLabels(labels);
         return range !== undefined && permitsMeasurementRange(labels, range);
-    })]
+    }), generatorLabelRule('measurement-fraction-profile',
+        [...measurementWordProblemNumberKinds, ...measurementFractionAreas.map(([area]) => area)], selected => {
+            if (!selected(Scope.FractionNumbers)) return true;
+            const operation = measurementFractionAreas.find(([label]) => selected(label))?.[1];
+            const labels = measurementWordProblemNumberKinds.filter(selected).sort();
+            return operation !== undefined && measurementFractionRowsFor(operation, {kind: 'fraction', labels}).length > 0;
+        })]
 };
 
 export const MeasurementWordProblemsGeneratorSchema = {
@@ -103,12 +123,8 @@ export const MeasurementWordProblemsGeneratorSchema = {
     ],
     numberKind: [
         measurementWordProblemNumberKinds,
-        resolveMeasurementNumberKind,
-        [
-            [Scope.IntegerNumbers],
-            [Scope.FractionNumbers, Scope.ProperFractions],
-            [Scope.DecimalNumbers]
-        ]
+        resolveNumberProfile,
+        numberProfiles.map(([labels]) => labels)
     ],
     operation: [
         [...new Set(measurementWordProblemOperationChoices.flat())],
@@ -127,6 +143,7 @@ export const MeasurementWordProblemsGeneratorSchema = {
     ]
 } as const;
 
-export type MeasurementWordProblemsGeneratorConfig = ConfigFromSchema<
-    typeof MeasurementWordProblemsGeneratorSchema
->;
+type PlannedConfig = ConfigFromSchema<typeof MeasurementWordProblemsGeneratorSchema>;
+export type MeasurementWordProblemsGeneratorConfig = Omit<PlannedConfig, 'numberKind'> & {
+    numberKind?: PlannedConfig['numberKind'] | 'fraction';
+};

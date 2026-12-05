@@ -1,13 +1,12 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
-import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import {chooseWeightedIndex} from '../../../lib/weighted-choice.ts';
+import {decimalDivisionProfiles, divisionSteps} from './profiles.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {
     DecimalDivisionGroupingBar,
     DecimalDivisionOperand,
-    DecimalDivisionPlace,
-    DecimalDivisionProblem,
-    DecimalDivisionStep
+    DecimalDivisionProblem
 } from '../../../types/problems.ts';
 import {
     DecimalDivisionModelGeneratorSchema,
@@ -15,9 +14,6 @@ import {
 } from './spec.ts';
 
 const QUOTIENT_SCALE = 10000;
-const PLACES: readonly DecimalDivisionPlace[] = [
-    'ones', 'tenths', 'hundredths', 'thousandths', 'ten-thousandths'
-];
 
 const operand = (valueInHundredths: number): DecimalDivisionOperand => {
     const fraction = String(valueInHundredths % 100).padStart(2, '0')
@@ -89,23 +85,6 @@ const grouping = (
     };
 };
 
-const divisionSteps = (
-    dividendInHundredths: number,
-    divisorInHundredths: number
-): DecimalDivisionStep[] => {
-    const steps: DecimalDivisionStep[] = [];
-    let remainder = dividendInHundredths;
-    for (const place of PLACES) {
-        const partialDividend = steps.length === 0 ? remainder : remainder * 10;
-        const quotientDigit = Math.floor(partialDividend / divisorInHundredths);
-        const subtrahend = divisorInHundredths * quotientDigit;
-        remainder = partialDividend - subtrahend;
-        steps.push({place, partialDividend, quotientDigit, subtrahend, remainder});
-        if (remainder === 0) break;
-    }
-    return steps;
-};
-
 /** Construct an exact finite quotient, its grouping bars, and its written trace. */
 export function createDecimalDivisionProblem(
     dividendInHundredths: number,
@@ -153,16 +132,14 @@ export class DecimalDivisionModelGenerator implements ProblemGenerator<
     schema = DecimalDivisionModelGeneratorSchema;
 
     generate(config: DecimalDivisionModelGeneratorConfig): ProblemStub<DecimalDivisionProblem> {
-        validateConfigFields('decimal-division-model', config, ['range']);
-        if (Object.keys(config).some(key => key !== 'range')) {
-            throw new GeneratorValidationError(
-                'decimal-division-model', 'The configuration contains an unexpected field.'
-            );
-        }
-        const candidates = decimalDivisionRangeCandidates(config.range!);
-        let remaining = random() * candidates.reduce((sum, candidate) => sum + candidate.weight, 0);
+        validateConfigFields('decimal-division-model', config, ['groupingProfile']);
+        const selected = config.groupingProfile!;
+        const group = decimalDivisionProfiles.find(({value}) => value.upper === selected.upper
+            && value.singleCellRemainder === selected.singleCellRemainder && value.cellsPerGroup === selected.cellsPerGroup);
+        if (!group || Object.keys(config).some(key => key !== 'groupingProfile'))
+            throw new GeneratorValidationError('decimal-division-model', 'Choose a complete grouping profile.');
         const {dividend: dividendInHundredths, divisor: divisorInHundredths} =
-            candidates.find(candidate => (remaining -= candidate.weight) < 0) ?? candidates[candidates.length - 1]!;
+            group.rows[chooseWeightedIndex(group.rows.map(row => row.weight), random)]!;
         // Powers-of-two divisors and odd remainders guarantee an exact quotient
         // whose minimal decimal precision is three or four places.
         const data = createDecimalDivisionProblem(
@@ -175,20 +152,4 @@ export class DecimalDivisionModelGenerator implements ProblemGenerator<
         }
         return {data};
     }
-}
-
-/** Explicit unit-count division, not scaled storage coefficients. */
-export function decimalDivisionRangeCandidates(range: CanonicalNumericRange) {
-    if (!range || range.min !== 0 || ![100, 120, 1000].includes(range.max)) throw new Error('Unsupported decimal grouping range.');
-    const expected = createCanonicalNumericRange(range.max);
-    if (range.maximumAbove !== expected.maximumAbove || range.minimumBelow !== expected.minimumBelow)
-        throw new Error('Invalid decimal grouping range witnesses.');
-    return [8, 16].flatMap(divisor => Array.from({length: 4}, (_, index) => index + 1).flatMap(full =>
-        Array.from({length: divisor / 2}, (_, index) => 2 * index + 1).flatMap(remainder => {
-            const dividend = full * divisor + remainder;
-            const maximum = Math.max(10, dividend, divisor, ...divisionSteps(dividend, divisor)
-                .flatMap(step => [step.partialDividend, step.quotientDigit, step.subtrahend, step.remainder]));
-            return maximum <= range.max && maximum > range.maximumAbove
-                ? [{dividend, divisor, weight: 1 / (4 * divisor)}] : [];
-        })));
 }

@@ -1,7 +1,8 @@
 import {Area, Scope} from 'edugraph-ts';
+import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
-import {expandedRangeLabels, resolveExpandedRange} from './range-profile.ts';
+import {expandedNumberProfiles} from './range-profile.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'decimal-place-value-expanded',
@@ -15,8 +16,14 @@ export const spec: GeneratorSpec = {
     ]
 };
 
+const choices = expandedNumberProfiles.map(({labels, value, mass}) => [labels, value, mass] as const);
+const resolver = selectWeightedLabelSetMap(choices, {restrictions: [
+    {whenAll: [Scope.CommonDenominator], alternatives: []},
+    {whenAll: [Scope.RelatedFractions], alternatives: []}
+]});
 export const DecimalPlaceValueExpandedGeneratorSchema = {
-    range: [expandedRangeLabels, resolveExpandedRange, expandedRangeLabels.map(label => [label])]
+    numberProfile: [[...new Set(expandedNumberProfiles.flatMap(profile => profile.labels))],
+        resolver, expandedNumberProfiles.map(profile => profile.labels)]
 } as const;
 
 export type DecimalPlaceValueExpandedGeneratorConfig = ConfigFromSchema<

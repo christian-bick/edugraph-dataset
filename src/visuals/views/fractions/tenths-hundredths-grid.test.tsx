@@ -39,7 +39,7 @@ const generateAddition = (
 const generateEquivalence = (seed = 'tenths-hundredths-equivalence-view',
     fractionMagnitude: 'proper' | 'equal-whole' = 'proper'): TenthsToHundredthsProblem => {
     setSeed(seed);
-    const data = new FractionTenthsEquivalenceGenerator().generate({fractionMagnitude}).data;
+    const data = new FractionTenthsEquivalenceGenerator().generate({fractionMagnitude: fractionMagnitude === 'proper' ? 'non-unit-tenths' : 'equal-whole'}).data;
     if (data.task !== 'tenths-to-hundredths') {
         throw new Error('Expected a tenths-to-hundredths payload.');
     }

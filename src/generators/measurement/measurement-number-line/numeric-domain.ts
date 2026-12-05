@@ -1,6 +1,9 @@
 import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
 import {hasCanonicalRangeWitness, type CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 
+import type {MeasurementNumberLineKind, MeasurementNumberLineProblem, MeasurementNumberLineUnitId,
+    MeasurementNumberLineValue} from '../../../types/problems.ts';
+
 type NumberKind = 'fraction' | 'decimal';
 const rows = {
     // Original fractions choose quarters/eighths equally, then choose a uniform interior index.
@@ -29,9 +32,62 @@ export function measurementLineFrameAt(numberKind: NumberKind, range: CanonicalN
         throw new RangeError('Unsupported measurement-line profile or case index.');
     }
     let offset = index;
-    for (const row of pool) {
-        if (offset < row.weight) return {tickCount: row.tickCount, targetIndex: row.targetIndex};
-        offset -= row.weight;
+    const row = pool.find(candidate => {
+        offset -= candidate.weight;
+        return offset < 0;
+    })!;
+    return {tickCount: row.tickCount, targetIndex: row.targetIndex};
+}
+
+const unitIds: Record<MeasurementNumberLineKind, MeasurementNumberLineUnitId> = {
+    length: 'meter',
+    time: 'hour',
+    'liquid-volume': 'liter',
+    weight: 'kilogram',
+    money: 'dollar'
+};
+
+const gcd = (a: number, b: number): number => {
+    let first = Math.abs(a);
+    let second = Math.abs(b);
+    while (second !== 0) {
+        [first, second] = [second, first % second];
     }
-    throw new RangeError('Measurement-line index exceeded its finite domain.');
+    return first;
+};
+
+const makeValue = (
+    numerator: number,
+    denominator: number,
+    numberKind: NumberKind
+): MeasurementNumberLineValue => {
+    if (numberKind === 'fraction') {
+        const divisor = gcd(numerator, denominator);
+        return numerator === 0
+            ? {numerator: 0, denominator: 1}
+            : {numerator: numerator / divisor, denominator: denominator / divisor};
+    }
+
+    return {numerator, denominator};
+};
+
+export function buildMeasurementLine(measurementKind: MeasurementNumberLineKind, numberKind: NumberKind,
+    {tickCount, targetIndex}: {tickCount: number; targetIndex: number}): MeasurementNumberLineProblem {
+    const denominator = numberKind === 'fraction'
+        ? tickCount
+        : measurementKind === 'money' ? 100 : 10;
+    const increment = numberKind === 'fraction'
+        ? 1
+        : measurementKind === 'money' ? 10 : 1;
+    const tickValues = Array.from(
+        {length: tickCount + 1},
+        (_, index) => makeValue(index * increment, denominator, numberKind)
+    );
+    return {
+        measurementKind,
+        numberKind,
+        unitId: unitIds[measurementKind],
+        tickValues,
+        targetIndex
+    };
 }

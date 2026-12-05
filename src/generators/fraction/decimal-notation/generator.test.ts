@@ -6,7 +6,7 @@ import {DecimalNotationProblem} from '../../../types/problems.ts';
 import {DecimalNotationGenerator} from './generator.ts';
 
 const generator = new DecimalNotationGenerator();
-const config = (upper: 10 | 100) => ({range: createCanonicalNumericRange(upper)});
+const config = (upper: 10 | 100) => ({numberProfile: {range: createCanonicalNumericRange(upper), numeratorGroup: 'all' as const}});
 afterEach(() => vi.restoreAllMocks());
 
 const expectCanonicalProblem = (problem: DecimalNotationProblem): void => {
@@ -40,7 +40,7 @@ describe('DecimalNotationGenerator', () => {
         expect(() => generator.generate({...config(10), unexpected: true} as never)).toThrow('unexpected field');
         for (const range of [createCanonicalNumericRange(5), createCanonicalNumericRange(100, 5),
             {...createCanonicalNumericRange(10), maximumAbove: 0}, {...createCanonicalNumericRange(10), extra: true}])
-            expect(() => generator.generate({range})).toThrow('canonical tenths or hundredths range');
+            expect(() => generator.generate({numberProfile: {range, numeratorGroup: 'all'}})).toThrow('canonical tenths or hundredths range');
         expect(draw).not.toHaveBeenCalled();
     });
 
@@ -80,7 +80,7 @@ describe('DecimalNotationGenerator', () => {
             expectCanonicalProblem(data);
             expect(data.value.numerator).toBe(numerator);
             expect(data.value.denominator).toBe(upper);
-            expect(hasCanonicalRangeWitness([numerator, upper, numerator / upper, 1], config(upper).range)).toBe(true);
+            expect(hasCanonicalRangeWitness([numerator, upper, numerator / upper, 1], config(upper).numberProfile.range)).toBe(true);
         }
         expect(draw).toHaveBeenCalledTimes(2 * numerators.length);
     });

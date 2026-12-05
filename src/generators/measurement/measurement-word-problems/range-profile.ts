@@ -42,7 +42,7 @@ const selectedOperation = (labels: readonly string[]): ArithmeticOperation | und
 
 /** No payload inspection: this checks the generator's authored, finite mathematical support. */
 export function permitsMeasurementRange(labels: readonly string[], range: CanonicalNumericRange): boolean {
-    const integer = labels.includes(Scope.IntegerNumbers);
+    const integer = labels.includes(Scope.IntegerNumbers) && !labels.includes(Scope.FractionNumbers);
     if (numberLabels.some(label => labels.includes(label)) && !integer) {
         const decimalAddition = labels.includes(Scope.DecimalNumbers) && selectedOperation(labels) === 'addition';
         return range.min === 0 && (range.max === 5 || decimalAddition && range.max === 10);
@@ -74,7 +74,7 @@ export const resolveMeasurementOperandDigits = withLabelChoices(exactResolver((l
     const operation = selectedOperation(labels);
     const hasNumberKind = numberLabels.some(label => labels.includes(label));
     if (!operation || !hasNumberKind) return digits;
-    const integer = labels.includes(Scope.IntegerNumbers);
+    const integer = labels.includes(Scope.IntegerNumbers) && !labels.includes(Scope.FractionNumbers);
     const valid = operation === 'division' ? digits && digits.role === 'divisor'
         : operation === 'multiplication' ? digits && digits.digits === 1 && digits.role === (integer ? 'smallest' : 'largest')
         : integer ? digits && digits.role === 'largest' : digits === false;

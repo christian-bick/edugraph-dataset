@@ -8,7 +8,8 @@ import {planModelCompatibility} from '../../lib/model-compatibility.ts';
 import {generatePlannedDraw} from '../../lib/planned-generation.ts';
 import {decimalMultiplicationRangePools, DecimalMultiplicationModelGenerator} from './decimal-multiplication-model/generator.ts';
 import {DecimalMultiplicationModelGeneratorSchema, spec as multiplication} from './decimal-multiplication-model/spec.ts';
-import {decimalDivisionRangeCandidates, DecimalDivisionModelGenerator} from './decimal-division-model/generator.ts';
+import {DecimalDivisionModelGenerator} from './decimal-division-model/generator.ts';
+import {decimalDivisionProfiles, decimalDivisionRangeCandidates} from './decimal-division-model/profiles.ts';
 import {DecimalDivisionModelGeneratorSchema, spec as division} from './decimal-division-model/spec.ts';
 import {spec as multiplicationView} from '../../visuals/views/operations/operations-decimal-multiplication-method/spec.ts';
 import {spec as divisionView} from '../../visuals/views/operations/operations-decimal-division-method/spec.ts';
@@ -83,30 +84,39 @@ describe('canonical decimal area/count domains', () => {
             const range = createCanonicalNumericRange(upper);
             const candidates = decimalDivisionRangeCandidates(range);
             const total = candidates.reduce((sum, candidate) => sum + candidate.weight, 0);
-            let preceding = 0;
-            for (const candidate of candidates) {
-                const key = `${candidate.dividend}:${candidate.divisor}`;
-                expect(expected.has(key)).toBe(true);
-                expect(seen.has(key)).toBe(false);
-                seen.add(key);
-                expect(candidate.weight).toBe(0.5 / 4 / (candidate.divisor / 2));
-                totalMass += candidate.weight;
-                draw.mockReset().mockReturnValueOnce((preceding + candidate.weight / 2) / total);
-                const data = generator.generate({range}).data;
-                expect(draw).toHaveBeenCalledTimes(1);
-                expect([data.dividend.valueInHundredths, data.divisor.valueInHundredths]).toEqual([candidate.dividend, candidate.divisor]);
-                const quantities = [candidate.dividend / 100, candidate.divisor / 100, data.quotient.valueInTenThousandths / 10000,
-                    .01, 1, 10, candidate.dividend, candidate.divisor, data.grouping.fullGroupCount, data.grouping.remainderCells];
-                let partial = candidate.dividend;
-                for (const step of data.divisionTrace.steps) {
-                    const digit = Math.floor(partial / candidate.divisor), product = candidate.divisor * digit, remainder = partial - product;
-                    expect(step).toMatchObject({partialDividend: partial, quotientDigit: digit, subtrahend: product, remainder});
-                    quantities.push(partial, digit, product, remainder);
-                    partial = remainder * 10;
+            for (const group of decimalDivisionProfiles.filter(({value}) => value.upper === upper)) {
+                let preceding = 0;
+                const groupMass = group.rows.reduce((sum, row) => sum + row.weight, 0);
+                expect(group.weight).toBeCloseTo(groupMass / total, 12);
+                for (const candidate of group.rows) {
+                    const key = `${candidate.dividend}:${candidate.divisor}`;
+                    expect(expected.has(key)).toBe(true);
+                    expect(seen.has(key)).toBe(false);
+                    seen.add(key);
+                    expect(candidate.weight).toBe(0.5 / 4 / (candidate.divisor / 2));
+                    totalMass += candidate.weight;
+                    draw.mockReset().mockReturnValueOnce((preceding + candidate.weight / 2) / groupMass);
+                    const data = generator.generate({groupingProfile: group.value}).data;
+                    expect(draw).toHaveBeenCalledTimes(1);
+                    expect([data.dividend.valueInHundredths, data.divisor.valueInHundredths]).toEqual([candidate.dividend, candidate.divisor]);
+                    const quantities = [candidate.dividend / 100, candidate.divisor / 100, data.quotient.valueInTenThousandths / 10000,
+                        .01, 1, 10, candidate.dividend, candidate.divisor, data.grouping.fullGroupCount, data.grouping.remainderCells];
+                    let partial = candidate.dividend;
+                    for (const step of data.divisionTrace.steps) {
+                        const digit = Math.floor(partial / candidate.divisor), product = candidate.divisor * digit, remainder = partial - product;
+                        expect(step).toMatchObject({partialDividend: partial, quotientDigit: digit, subtrahend: product, remainder});
+                        quantities.push(partial, digit, product, remainder);
+                        partial = remainder * 10;
+                    }
+                    expect(partial).toBe(0);
+                    expect(hasCanonicalRangeWitness(quantities, range)).toBe(true);
+                    const remainder = candidate.dividend % candidate.divisor;
+                    expect(group.labels.filter(label => !label.includes('NumbersSmaller'))).toEqual([
+                        ...(candidate.divisor === 8 ? [Scope.EighthFractions] : []),
+                        remainder === 1 ? Scope.UnitFractions : Scope.NonUnitFractions
+                    ].sort());
+                    preceding += candidate.weight;
                 }
-                expect(partial).toBe(0);
-                expect(hasCanonicalRangeWitness(quantities, range)).toBe(true);
-                preceding += candidate.weight;
             }
             counts.push(candidates.length);
         }
@@ -122,15 +132,20 @@ describe('canonical decimal area/count domains', () => {
         ] as const) {
             expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
             for (const [label, upper] of choices) {
-                const labels = [...spec.generalLabels, ...view.generalLabels, label];
+                // These are decimal-method targets. Supporting fractional grid or group work is supplied by the module.
+                const labels = [...spec.generalLabels, ...view.generalLabels.filter(value => ![
+                    Scope.UnitFractions, Scope.CommonDenominator, Scope.CommonNumerator
+                ].includes(value as never)), label];
                 const target = {id: 'decimal-model-range', labels};
                 const direct = extractConfig(schema, labels);
-                const planned = resolveSchemaChoices(schema, labels, {range: [label]});
+                const planned = resolveSchemaChoices(schema, labels,
+                    'groupingProfile' in schema ? {groupingProfile: direct.resolvedLabels} : {range: [label]});
                 expect(planned.config).toEqual(direct.config);
-                expect(direct.config.range).toEqual(createCanonicalNumericRange(upper));
+                if ('groupingProfile' in direct.config) expect(direct.config.groupingProfile!.upper).toBe(upper);
+                else expect(direct.config).toEqual({range: createCanonicalNumericRange(upper)});
                 const match = planModelCompatibility(target, {generatorId: spec.generatorId, generalLabels: spec.generalLabels, schema, spec},
                     {viewId: view.viewId, generalLabels: view.generalLabels, schema: {}, spec: view});
-                expect(match.supported).toBe(true);
+                expect(match.supported, match.supported ? undefined : `${spec.generatorId} ${upper}: ${JSON.stringify(match)}`).toBe(true);
                 if (!match.supported) throw new Error('Expected decimal method range match');
                 const input = {generator: instance, generatorSpec: spec, viewSchema: {}, viewSpec: view, plan: match.plan,
                     sampleKey: `${target.id}#${spec.generatorId}#${view.viewId}#train#question#inst:0`, seed: 42, attempt: 1};
@@ -147,7 +162,7 @@ describe('canonical decimal area/count domains', () => {
             for (const range of [null, createCanonicalNumericRange(100000), createCanonicalNumericRange(100, 5),
                 {...createCanonicalNumericRange(upper), maximumAbove: 0}, {...createCanonicalNumericRange(upper), minimumBelow: 10}])
                 expect(() => instance.generate({range} as never)).toThrow();
-            expect(() => instance.generate({})).toThrow(/range/);
+            expect(() => instance.generate({})).toThrow(/required field/i);
         }
         expect(draw).not.toHaveBeenCalled();
     });

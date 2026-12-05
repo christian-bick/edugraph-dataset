@@ -1,9 +1,12 @@
+import {Scope} from 'edugraph-ts';
 import {describe, expect, it, vi} from 'vitest';
 import * as rng from '../../../lib/random.ts';
 import {hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {isValidMeasurementNumberLineProblem, getMeasurementNumberLinePresentation} from '../../../visuals/views/measurement/measurement-number-line/helpers.ts';
 import {MeasurementNumberLineGenerator} from './generator.ts';
 import {measurementLineCaseCount, measurementLineFrameAt, measurementLineRangeProfiles} from './numeric-domain.ts';
+
+import {measurementLineProfiles} from './profiles.ts';
 
 const kinds = ['length', 'time', 'liquid-volume', 'weight', 'money'] as const;
 
@@ -22,11 +25,28 @@ describe('MeasurementNumberLineGenerator', () => {
             for (const measurementKind of kinds) for (const numberKind of ['fraction', 'decimal'] as const) {
                 for (const {range} of measurementLineRangeProfiles) {
                     const count = measurementLineCaseCount(numberKind, range);
-                    for (let index = 0; index < count; index++) {
-                        draw.mockClear().mockReturnValue((index + 0.5) / count);
-                        const {data} = generator.generate({measurementKind, numberKind, range});
+                    const choices = measurementLineProfiles.filter(({value}) => value.measurementKind === measurementKind
+                        && value.numberKind === numberKind && value.range.max === range.max);
+                    for (const {value: numberProfile, labels, mass} of choices) for (const [index] of numberProfile.tickets.entries()) {
+                        expect(mass).toBe(numberProfile.tickets.length / count);
+                        draw.mockClear().mockReturnValue((index + 0.5) / numberProfile.tickets.length);
+                        const {data} = generator.generate({numberProfile});
                         expect(isValidMeasurementNumberLineProblem(data)).toBe(true);
                         const tickCount = data.tickValues.length - 1;
+                        if (numberKind === 'fraction') {
+                            const interval = data.tickValues[1]!, target = data.tickValues[data.targetIndex]!;
+                            for (const [d, label] of [[2, Scope.HalfFractions], [4, Scope.QuarterFractions], [8, Scope.EighthFractions]] as const) {
+                                expect(labels.includes(label)).toBe(interval.denominator === d || target.denominator === d);
+                            }
+                            expect(labels).toContain(Scope.UnitFractions);
+                            expect(labels.includes(Scope.NonUnitFractions)).toBe(target.numerator > 1);
+                            expect(labels).not.toContain(Scope.CommonDenominator);
+                            expect(labels).not.toContain(Scope.UnlikeDenominators);
+                        } else {
+                            expect(labels).toContain(measurementKind === 'money' ? Scope.HundredthDecimals : Scope.TenthDecimals);
+                            expect(labels).not.toContain(Scope.TenthFractions);
+                        }
+                        expect(labels).toContain(Scope.IntegerNumbers);
                         const key = [measurementKind, numberKind, tickCount, data.targetIndex].join(':');
                         seen.set(key, (seen.get(key) ?? 0) + 1);
                         const values = data.tickValues.map(value => value.numerator / value.denominator);
@@ -56,6 +76,9 @@ describe('MeasurementNumberLineGenerator', () => {
                 {measurementKind: 'length', numberKind: 'fraction', range: {min: 0, max: 5}}]) {
                 expect(() => generator.generate(config as never)).toThrow();
             }
+            const valid = measurementLineProfiles[0]!.value;
+            for (const numberProfile of [{...valid, tickets: []}, {...valid, tickets: [-1]}, {...valid, range: {...valid.range, min: 5}}])
+                expect(() => generator.generate({numberProfile})).toThrow(/complete measurement-line number profile/);
             for (const index of [-1, 0.5, measurementLineCaseCount('fraction', range)]) {
                 expect(() => measurementLineFrameAt('fraction', range, index)).toThrow();
             }
@@ -66,7 +89,8 @@ describe('MeasurementNumberLineGenerator', () => {
 
     it('replays the selected line and random continuation exactly', () => {
         const generator = new MeasurementNumberLineGenerator();
-        const config = {measurementKind: 'money', numberKind: 'decimal', range: measurementLineRangeProfiles[1]!.range} as const;
+        const config = {numberProfile: measurementLineProfiles.find(({value}) => value.measurementKind === 'money'
+            && value.numberKind === 'decimal' && value.range.max === 10)!.value};
         rng.setSeed('measurement-line');
         const first = generator.generate(config), continuation = rng.random();
         rng.setSeed('measurement-line');

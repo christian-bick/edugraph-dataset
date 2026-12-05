@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {setSeed} from '../../../lib/random.ts';
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import {rationalLineProfiles} from './profiles.ts';
 import type {RationalCoordinateAxis, SignedRational} from '../../../types/problems.ts';
 import {isCoordinateLocation, isCoordinateNotation, isRationalCoordinateAxis, makeCoordinateAxis} from '../../coordinate/coordinate-helpers.ts';
 import {buildRationalNumberlineValuesProblem, RationalNumberlineValuesGenerator} from './generator.ts';
@@ -71,7 +71,8 @@ describe('configured numberline generation', () => {
         let unreduced = false;
         for (const signDomain of ['nonnegative', 'signed'] as const) for (let seed = 0; seed < 160; seed++) {
             setSeed(seed);
-            const {data} = generator.generate({numberKind, signDomain, range: createCanonicalNumericRange(5)});
+            const groups = rationalLineProfiles.filter(({value}) => value.numberKind === numberKind && value.signDomain === signDomain && value.upper === 5);
+            const {data} = generator.generate({numberProfile: groups[seed % groups.length]!.value});
             const {axis, point} = data;
             expect(Object.keys(data).sort()).toEqual(['axis', 'kind', 'point']);
             expect(data.kind).toBe('rational-numberline-values');
@@ -112,12 +113,13 @@ describe('configured numberline generation', () => {
     });
 
     it('replays all math from the same seed and validates every required configuration field', () => {
+        const numberProfile = rationalLineProfiles.find(({value}) => value.numberKind === 'decimal' && value.signDomain === 'signed')!.value;
         setSeed(73);
-        const first = generator.generate({numberKind: 'decimal', signDomain: 'signed', range: createCanonicalNumericRange(5)});
+        const first = generator.generate({numberProfile});
         setSeed(73);
-        expect(generator.generate({numberKind: 'decimal', signDomain: 'signed', range: createCanonicalNumericRange(5)})).toEqual(first);
+        expect(generator.generate({numberProfile})).toEqual(first);
         for (const config of [null, {}, {numberKind: 'integer'}, {signDomain: 'signed'}, {numberKind: '', signDomain: 'signed'},
-            {numberKind: 'other', signDomain: 'signed'}, {numberKind: 'integer', signDomain: 'other'}]) {
+            {numberKind: 'other', signDomain: 'signed'}, {numberKind: 'integer', signDomain: 'other'}, {numberProfile: {...numberProfile, partition: -1}}]) {
             expect(() => generator.generate(config as never)).toThrow(GeneratorValidationError);
         }
     });

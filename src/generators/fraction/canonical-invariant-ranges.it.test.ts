@@ -6,7 +6,7 @@ import { planModelCompatibility } from '../../lib/model-compatibility.ts';
 import { DecimalNotationGenerator } from './decimal-notation/generator.ts';
 import { DecimalComparisonGenerator } from '../number/decimal-comparison/generator.ts';
 import { DecimalComparisonGeneratorSchema, spec as decimalComparisonSpec } from '../number/decimal-comparison/spec.ts';
-import { FractionBenchmarkArithmeticGenerator } from './fraction-benchmark-arithmetic/generator.ts';
+import {benchmarkFrames} from './fraction-benchmark-arithmetic/domain.ts';
 import { FractionBenchmarkArithmeticGeneratorSchema, spec as benchmarkSpec } from './fraction-benchmark-arithmetic/spec.ts';
 afterEach(() => vi.restoreAllMocks());
 const range = createCanonicalNumericRange(5);
@@ -36,7 +36,7 @@ describe('invariant canonical ranges for bounded fractional values', () => {
             for (const [index, numerator] of numerators.entries()) {
                 random.mockReturnValueOnce(denominator === 10 ? 0.25 : 0.75).mockReturnValueOnce((index + 0.5) / numerators.length);
                 const profile = createCanonicalNumericRange(denominator);
-                const { data } = generator.generate({range: profile});
+                const { data } = generator.generate({numberProfile: {range: profile, numeratorGroup: 'all'}});
                 expect(data.value).toMatchObject({ numerator, denominator });
                 expect(hasCanonicalRangeWitness([rational(data.value), data.sharedWhole, numerator, denominator], profile)).toBe(true);
                 count++;
@@ -70,32 +70,10 @@ describe('invariant canonical ranges for bounded fractional values', () => {
             }
         expect(count).toBe(1638);
     });
-    it('covers every finite benchmark pair, approximation mode and proposal branch', () => {
-        const random = vi.spyOn(rng, 'random');
-        const generator = new FractionBenchmarkArithmeticGenerator();
-        const gcd = (a: number, b: number): number => b === 0 ? a : gcd(b, a % b);
-        const operands = [2, 3, 4, 5, 6, 8, 10, 12].flatMap(d => Array.from({ length: d - 1 }, (_, i) => i + 1).filter(n => gcd(n, d) === 1)
-            .map(n => ({ numerator: n, denominator: d, low: Math.floor(4 * n / d), high: Math.ceil(4 * n / d) })));
-        let count = 0;
-        for (const operation of ['addition', 'subtraction'] as const) {
-            const pairs = operands.flatMap(a => operands.map(b => ({ a, b }))).filter(({ a, b }) => (a.low !== a.high || b.low !== b.high)
-                && (operation === 'addition' || a.numerator * b.denominator >= b.numerator * a.denominator && a.low >= b.high));
-            for (const approximationModel of ['bounds-only', 'nearest-quarter'] as const)
-                for (const [index, pair] of pairs.entries()) {
-                    for (const proposal of [0.25, 0.75])
-                        for (const direction of [0.25, 0.75]) {
-                            random.mockReturnValueOnce((index + 0.5) / pairs.length).mockReturnValueOnce(proposal).mockReturnValueOnce(direction);
-                            const { data } = generator.generate({ operation, approximationModel });
-                            // Some candidate branches do not need a direction draw.
-                            random.mockReset();
-                            expect(data.first.value).toEqual({ numerator: pair.a.numerator, denominator: pair.a.denominator });
-                            check([rational(data.first.value), rational(data.second.value), rational(data.exactResult),
-                                rational(data.resultBounds.lower), rational(data.resultBounds.upper), rational(data.candidate.value), data.sharedWhole,
-                                ...(data.approximation ? [rational(data.approximation.estimatedResult)] : [])]);
-                            count++;
-                        }
-                }
-        }
-        expect(count).toBeGreaterThan(4000);
+    it('covers the invariant range for every benchmark operand, proposal, result and estimate', () => {
+        for (const frames of Object.values(benchmarkFrames)) for (const data of frames)
+            check([rational(data.first.value), rational(data.second.value), rational(data.exactResult),
+                rational(data.resultBounds.lower), rational(data.resultBounds.upper), rational(data.candidate.value),
+                data.sharedWhole, rational(data.approximation.estimatedResult)]);
     });
 });
