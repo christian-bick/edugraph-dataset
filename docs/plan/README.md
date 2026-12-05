@@ -85,7 +85,7 @@ Gates, CI and agent ergonomics:
 
 ## CCSS Grade 7
 
-The [approved CCSS Grade 7 target-spec plan](ccss-grade-07.md) maps the standard’s 37 leaves to proposed competencies and records the compound chance Scope family.
+The [CCSS Grade 7 target-spec plan](ccss-grade-07.md) maps 37 source leaves to proposed competencies and records the compound chance Scope family, verified production matches and module reuse decisions.
 
 ## Future coverage and content
 
