@@ -724,16 +724,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const rationalLinearExpressionRewritesPackage = defineImplementationPackage({
-    id: 'rational-linear-expression-rewrites',
-    description: 'Collect, factor and distribute rational coefficients, and explain what equivalent expressions reveal in context.',
-    generators: [{module: 'algebra-expression-equivalence', strategy: 'expand'}],
-    views: [
-        {module: 'algebra-equivalent-expression-generate', strategy: 'expand'},
-        {module: 'algebra-equivalent-form-interpretation', strategy: 'new'}
-    ]
-});
-
 const twoStepRationalEquationsPackage = defineImplementationPackage({
     id: 'two-step-rational-equations',
     description: 'Use rational two-step equations for contextual modeling, symbolic solving and comparison with arithmetic solutions.',
@@ -1014,6 +1004,21 @@ export const spec: CompetencyTarget[] = [
         'Use benchmarks, compatible numbers or rounding to estimate a multistep rational result and explain whether the proposed answer is reasonable.'
     ),
     ...toTargets(
+        '7.EE.A.1-combine-linear-expressions',
+        combineLinearExpressionsBuilder,
+        'Combine like terms in a sum or difference of linear expressions with rational coefficients, accounting for the sign of the whole subtrahend in a difference.'
+    ),
+    ...toTargets(
+        '7.EE.A.1-distribute-common-factor',
+        distributeCommonFactorBuilder,
+        'Rewrite a linear expression with rational coefficients by distributing a common scalar across a sum or factoring it out. Show how the coefficients change.'
+    ),
+    ...toTargets(
+        '7.EE.A.2-interpret-equivalent-forms',
+        interpretEquivalentFormsBuilder,
+        'Use the situation to explain what a coefficient or term in an equivalent form of the expression reveals about the quantities.'
+    ),
+    ...toTargets(
         '7.G.B.6-add-quadrilateral-piece-areas',
         quadrilateralPieceAreaBuilder,
         'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
@@ -1038,24 +1043,6 @@ export const implementationTodos: ImplementationTodo[] = [
         explainProportionalGraphPointsBuilder,
         proportionalQuantityRepresentationsPackage,
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-    ...toImplementationTodos(
-        '7.EE.A.1-combine-linear-expressions',
-        combineLinearExpressionsBuilder,
-        rationalLinearExpressionRewritesPackage,
-        'Combine like terms in a sum or difference of linear expressions with rational coefficients, accounting for the sign of the whole subtrahend in a difference.'
-    ),
-    ...toImplementationTodos(
-        '7.EE.A.1-distribute-common-factor',
-        distributeCommonFactorBuilder,
-        rationalLinearExpressionRewritesPackage,
-        'Rewrite a linear expression with rational coefficients by distributing a common scalar across a sum or factoring it out. Show how the coefficients change.'
-    ),
-    ...toImplementationTodos(
-        '7.EE.A.2-interpret-equivalent-forms',
-        interpretEquivalentFormsBuilder,
-        rationalLinearExpressionRewritesPackage,
-        'Use the situation to explain what a coefficient or term in an equivalent form of the expression reveals about the quantities.'
     ),
     ...toImplementationTodos(
         '7.EE.B.4a-model-equation',

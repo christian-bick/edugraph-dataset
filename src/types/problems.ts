@@ -5028,6 +5028,12 @@ export type AlgebraExpressionEquivalenceProblem = Readonly<{
                 sourceCoefficient: AlgebraicScalar; candidateCoefficient: AlgebraicScalar}>;
             counterexample: AffineCounterexample}>
     );
+    /** The source adds a scaled adjustment, using the offset and original score named here. */
+    scoreContext?: Readonly<{
+        scoreSymbolId: AffineSymbolId;
+        adjustmentMultiplier: AlgebraicScalar;
+        preliminaryOffset: AlgebraicScalar;
+    }>;
 }>;
 
 type StatementVariable = Readonly<Pick<AlgebraicSymbolDeclaration, 'symbolId' | 'symbol'>>;
@@ -5747,6 +5753,7 @@ export interface ViewTypeMap {
     'algebra-inequality-infinite-solutions': AlgebraicInequalityProblem;
     'algebra-inequality-model': AlgebraicInequalityProblem;
     'algebra-equivalent-expression-generate': AlgebraExpressionEquivalenceProblem;
+    'algebra-equivalent-form-interpretation': AlgebraExpressionEquivalenceProblem;
     'algebra-expression-equivalence-judge': AlgebraExpressionEquivalenceProblem;
     'numerical-power-expression-evaluate': NumericalPowerExpressionProblem;
     'numerical-power-expression-write': NumericalPowerExpressionSyntaxProblem;
