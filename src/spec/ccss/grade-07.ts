@@ -747,11 +747,9 @@ const compoundSimulationEstimationBuilder = new DatasetPermutationBuilder()
 
 const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     id: 'proportional-quantity-representations',
-    description: 'Connect an exact proportional law to its unit rate, equation and graph, including the origin and the unit-rate point.',
+    description: 'Interpret the origin, the unit-rate point and an ordinary point on a proportional graph.',
     generators: [{module: 'algebra-covariation', strategy: 'expand'}],
     views: [
-        {module: 'proportionality-constant-identification', strategy: 'new'},
-        {module: 'algebra-dependent-equation-model', strategy: 'expand'},
         {module: 'algebra-covariation-interpretation', strategy: 'expand'}
     ]
 });
@@ -1111,22 +1109,20 @@ export const spec: CompetencyTarget[] = [
         '7.G.B.6-measure-exterior-surface-area',
         exteriorSurfaceAreaBuilder,
         'Identify the exposed faces or face portions of the solid and sum their areas in square units, excluding any hidden contact surfaces.'
+    ),
+    ...toTargets(
+        '7.RP.A.2b-find-proportionality-constant',
+        findProportionalityConstantBuilder,
+        'Identify the output per unit of input from a table, graph, equation, strip diagram or verbal description.'
+    ),
+    ...toTargets(
+        '7.RP.A.2c-write-proportional-equation',
+        writeProportionalEquationBuilder,
+        'Write the general equation relating the two quantities and identify the meaning of its variables.'
     )
 ];
 
 export const implementationTodos: ImplementationTodo[] = [
-    ...toImplementationTodos(
-        '7.RP.A.2b-find-proportionality-constant',
-        findProportionalityConstantBuilder,
-        proportionalQuantityRepresentationsPackage,
-        'Identify the output per unit of input from a table, graph, equation, strip diagram or verbal description.'
-    ),
-    ...toImplementationTodos(
-        '7.RP.A.2c-write-proportional-equation',
-        writeProportionalEquationBuilder,
-        proportionalQuantityRepresentationsPackage,
-        'Write the general equation relating the two quantities and identify the meaning of its variables.'
-    ),
     ...toImplementationTodos(
         '7.RP.A.2d-explain-proportional-graph-points',
         explainProportionalGraphPointsBuilder,

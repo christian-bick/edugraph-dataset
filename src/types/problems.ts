@@ -5720,6 +5720,8 @@ export type AlgebraCovariationBackbone = Readonly<{
 export type AlgebraCovariationProblem = AlgebraCovariationBackbone & Readonly<{
     selectedRelations: CovariationSelectedRelations;
     proportionClassification?: ProportionClassificationEvidence;
+    /** A zero-offset law with visible table and graph witnesses at 0, 1, and an integer input greater than 1. */
+    directProportion?: Readonly<{originRowId: string; unitRowId: string; comparisonRowId: string}>;
 }>;
 
 /** Each check records output divided by input for a distinct, nonzero input row. */
@@ -6157,6 +6159,7 @@ export interface ViewTypeMap {
     'polygon-area-decomposition': PolygonAreaDecompositionProblem;
     'polygon-area-decomposition-story': PolygonAreaDecompositionStoryProblem;
     'algebra-dependent-equation-model': AlgebraCovariationProblem;
+    'proportionality-constant-identification': AlgebraCovariationProblem;
     'algebra-covariation-interpretation': AlgebraCovariationProblem;
     'proportional-relationship-classification': ProportionalityClassificationProblem;
     'algebra-covariation-table-graph': AlgebraCovariationProblem;

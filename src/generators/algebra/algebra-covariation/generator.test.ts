@@ -105,10 +105,55 @@ describe('one affine quantity correspondence with genuine selected relations', (
                 if (backbone===undefined) {backbone=common;state=after;next=continuation;} else {expect(common).toEqual(backbone);expect(after).toBe(state);expect(continuation).toBe(next);}
                 expect(first.data).not.toHaveProperty('relations');expect(first.data).not.toHaveProperty('task');
                 expect(first.data).not.toHaveProperty('proportionClassification');
+                expect(first.data).not.toHaveProperty('directProportion');
                 nodes(first.data.equation.right).forEach(node=>{if(node.kind==='number')spellings.add(node.notation.kind);});
             }
         }
         expect(spellings).toEqual(new Set(['integer','fraction','decimal']));
+    });
+
+    it('supplies a zero-offset law and all three proportional points in every direct profile frame', () => {
+        const generator = new AlgebraCovariationGenerator();
+        const draw = vi.spyOn(rng, 'random');
+        const contextKinds = ['constant-speed', 'rental-charge', 'item-purchase', 'constant-production'];
+        try {
+            for (const [family, contextKind] of contextKinds.entries()) {
+                for (let slopeNumerator = 1; slopeNumerator <= 12; slopeNumerator++) {
+                    for (const comparisonInput of [3, 4]) {
+                        const drawFrame = () => {
+                            setSeed(84);
+                            draw.mockReturnValueOnce((family + 0.5) / contextKinds.length)
+                                .mockReturnValueOnce((slopeNumerator - 0.5) / 12)
+                                .mockReturnValueOnce(comparisonInput === 3 ? 0.25 : 0.75);
+                            return generator.generate({relations: 'direct-proportion'}).data;
+                        };
+                        const data = drawFrame();
+                        expect(drawFrame()).toEqual(data);
+                        expect(isAlgebraCovariationProblem(data)).toBe(true);
+                        expect(data.context.kind).toBe(contextKind);
+                        expect(data.selectedRelations).toEqual([]);
+                        expect(data.equation.right).toMatchObject({kind: 'binary', operation: 'multiplication',
+                            left: {kind: 'number'}, right: {kind: 'variable', symbolId: data.input.symbolId}});
+                        expect(fraction(data.equation.intercept)).toEqual([0n, 1n]);
+                        const rate: Fraction = [BigInt(slopeNumerator), 2n];
+                        expect(equal(fraction(data.equation.slope), rate)).toBe(true);
+                        const {originRowId, unitRowId, comparisonRowId} = data.directProportion!;
+                        for (const [index, input] of [0, 1, comparisonInput].entries()) {
+                            const {rowId, value} = data.table[index]!;
+                            expect(rowId).toBe([originRowId, unitRowId, comparisonRowId][index]);
+                            const point = data.graph.tablePoints.find(point => point.rowId === rowId)!.point;
+                            expect(fraction(point.x.value)).toEqual([BigInt(input), 1n]);
+                            expect(equal(fraction(point.y.value), times(rate, [BigInt(input), 1n]))).toBe(true);
+                            checkValue(data, value);
+                        }
+                        expect(data.graph.geometry.kind).toBe(contextKind === 'item-purchase'
+                            ? 'discrete-points' : 'continuous-affine-segment');
+                    }
+                }
+            }
+        } finally {
+            draw.mockRestore();
+        }
     });
 
     it('uses zero and two distinct positive inputs across all affine classification frames', () => {

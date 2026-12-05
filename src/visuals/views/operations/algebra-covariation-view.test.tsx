@@ -205,11 +205,18 @@ describe('three fixed uniform leaves and complete selected evidence boundaries',
             {...purchase, graph: {...purchase.graph, geometry: {kind: 'discrete-points', visibleValues: []}}}];
         for (const data of invalid) for (let index = 0; index < 3; index++) expect(() => leaf(index, data, false)).toThrow('Validation Error');
     });
-    it('preserves exactly the reviewed invariant view ownership and empty fixed schemas', () => {
+    it('preserves invariant view ownership and separates the two equation presentations', () => {
         expect(modelSpec.spec.generalLabels).toEqual([Scope.ArabicNumerals, Ability.TextualReception, Ability.Formalization]);
         expect(interpretSpec.spec.generalLabels).toEqual([Scope.TabularAlgebraicRepresentation, Scope.GraphicalAlgebraicRepresentation, Scope.CartesianCoordinateSystem, Ability.Interpretation, Ability.VisualReception]);
         expect(constructSpec.spec.generalLabels).toEqual([Area.OrderedCoordinatePair, Area.PointPlotting, Scope.TabularAlgebraicRepresentation, Scope.GraphicalAlgebraicRepresentation, Scope.CartesianCoordinateSystem, Ability.Formalization, Ability.VisualArticulation]);
-        expect(modelSpec.AlgebraDependentEquationModelViewSchema).toEqual({}); expect(interpretSpec.AlgebraCovariationInterpretationViewSchema).toEqual({}); expect(constructSpec.AlgebraCovariationTableGraphViewSchema).toEqual({});
+        const proportionalLabels = [Area.ProportionExpression, Scope.SymbolicAlgebraicRepresentation];
+        const schema = modelSpec.AlgebraDependentEquationModelViewSchema;
+        expect(schema).toEqual({presentation: [proportionalLabels, expect.any(Function), [[]]]});
+        expect(schema.presentation[1]([])).toBe('quantitative-model');
+        expect(schema.presentation[1](proportionalLabels)).toBe('proportional-model');
+        expect(schema.presentation[1]([Area.ProportionExpression])).toBeUndefined();
+        expect(interpretSpec.AlgebraCovariationInterpretationViewSchema).toEqual({});
+        expect(constructSpec.AlgebraCovariationTableGraphViewSchema).toEqual({});
     });
     it('admits origin only for model, dependency without Modeling for interpretation, and no role extras for construction', () => {
         const target: readonly string[] = [...roleAreas, Area.PointPlotting];

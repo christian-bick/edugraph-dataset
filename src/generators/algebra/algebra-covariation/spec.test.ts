@@ -27,13 +27,30 @@ function plan(labels: readonly string[],view:typeof model,id='covariation',schem
         fields:[...normalizeSchemaChoices(AlgebraCovariationGeneratorSchema,labels,'generator'),...normalizeSchemaChoices(schema,labels,'view')]});
 }
 describe('covariation claim ownership and actual target plans', () => {
-    it('declares only the common function/equation and three complete material relation alternatives', () => {
+    it('preserves the common function/equation and three legacy fallback relations', () => {
         expect(spec.generalLabels).toEqual([Area.NumericFunction,Area.Equation]);expect(Object.keys(AlgebraCovariationGeneratorSchema)).toEqual(['relations']);
         expect(findSchemaFallbackContractIssues(AlgebraCovariationGeneratorSchema)).toEqual([]);
         expect(AlgebraCovariationGeneratorSchema.relations[2]).toEqual([[Area.AlgebraicModeling,Area.IndependentVariable,Area.DependentVariable],[Area.IndependentVariable,Area.DependentVariable],[]]);
         expect(AlgebraCovariationGeneratorSchema.relations[2].map(labels=>AlgebraCovariationGeneratorSchema.relations[1]([...labels])))
             .toEqual(['quantitative-origin','designated-dependency','numerical-correspondence']);
-        expect(leaves.map(([, ,schema])=>schema)).toEqual([{}, {}, {}]);
+    });
+
+    it('resolves the shared exact law for the Grade 7 unit-rate and symbolic model requests', () => {
+        const targets = [...grade7Targets, ...grade7Todos].filter(target =>
+            /^7\.RP\.A\.2[bc]-/.test(target.id));
+        expect(targets).toHaveLength(6);
+        for (const target of targets) {
+            const requested = [Area.DirectProportionalDependence];
+            const domain = normalizeSchemaChoices(AlgebraCovariationGeneratorSchema, target.labels, 'generator');
+            expect(domain).toHaveLength(1);
+            expect(domain[0]!.alternatives.map(alternative => [...alternative.labels].sort())).toEqual([[...requested].sort()]);
+            expect(AlgebraCovariationGeneratorSchema.relations[1](target.labels)).toBe('direct-proportion');
+            setSeed(12);
+            const draw = generateWithLabels(new AlgebraCovariationGenerator(), target.labels);
+            expect(draw?.data.directProportion).toBeDefined();
+            expect(draw?.labels).toEqual(expect.arrayContaining(requested));
+            expect(draw?.labels).not.toContain(Area.OrderedCoordinatePair);
+        }
     });
 
     it('executes all three actual reviewed target plans with precisely the authored emitted sets', () => {
@@ -41,7 +58,7 @@ describe('covariation claim ownership and actual target plans', () => {
         for (const [prefix,view,schema,proofCount] of leaves) {
             const selected=targets.filter(target=>target.id.startsWith(prefix));expect(selected).toHaveLength(1);
             for (const target of selected) {
-                const result=plan(target.labels,view,target.id);expect(result.supported).toBe(true);if(!result.supported)continue;
+                const result=plan(target.labels,view,target.id,schema);expect(result.supported).toBe(true);if(!result.supported)continue;
                 for (let seed=0;seed<8;seed++) {
                     const draw=generatePlannedDraw({generator:new AlgebraCovariationGenerator(),viewSchema:schema,plan:result.plan,
                         sampleKey:`${target.id}#${spec.generatorId}#${view.viewId}#train#question#inst:0`,seed,attempt:1});

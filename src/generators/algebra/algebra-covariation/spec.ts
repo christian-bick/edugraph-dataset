@@ -9,12 +9,16 @@ const legacyRelations = [
     [[], 'numerical-correspondence']
 ] as const;
 const classificationRelation = [[Area.ProportionIdentification], 'proportionality-candidate'] as const;
+const directRelation = [[Area.DirectProportionalDependence], 'direct-proportion'] as const;
 
 export const spec: GeneratorSpec = {generatorId: 'algebra-covariation', generalLabels: [Area.NumericFunction, Area.Equation]};
 export const AlgebraCovariationGeneratorSchema = {
     relations: [
-        [Area.AlgebraicModeling, Area.IndependentVariable, Area.DependentVariable, Area.ProportionIdentification],
-        selectExactLabelSetMap([...legacyRelations, classificationRelation]),
+        [
+            Area.AlgebraicModeling, Area.IndependentVariable, Area.DependentVariable, Area.ProportionIdentification,
+            Area.DirectProportionalDependence
+        ],
+        selectExactLabelSetMap([...legacyRelations, classificationRelation, directRelation]),
         legacyRelations.map(([labels]) => labels)
     ]
 } as const;

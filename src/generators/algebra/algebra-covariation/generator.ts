@@ -43,15 +43,22 @@ export class AlgebraCovariationGenerator implements ProblemGenerator<AlgebraCova
 
     generate(config: AlgebraCovariationGeneratorConfig): ProblemStub<AlgebraCovariationProblem> {
         validateConfigFields(generatorId, config, ['relations']);
-        if (!config.relations || !['quantitative-origin', 'designated-dependency', 'numerical-correspondence', 'proportionality-candidate'].includes(config.relations)) {
+        const {relations} = config;
+        if (!relations || ![
+            'quantitative-origin', 'designated-dependency', 'numerical-correspondence', 'proportionality-candidate',
+            'direct-proportion'
+        ].includes(relations)) {
             throw new GeneratorValidationError(generatorId, 'Choose a supported affine relationship profile.');
         }
-        const classifyProportion = config.relations === 'proportionality-candidate';
-        const family = integer(0, classifyProportion ? 1 : 3), slope = q([1, 2, 3, 4, 6][integer(0, 4)]!, 2);
+        const classifyProportion = relations === 'proportionality-candidate';
+        const directProportion = relations === 'direct-proportion';
+        const includeUnitPoint = classifyProportion || directProportion;
+        const family = integer(0, classifyProportion ? 1 : 3);
+        const slope = q(directProportion ? integer(1, 12) : [1, 2, 3, 4, 6][integer(0, 4)]!, 2);
         const yStep = multiplyAffineScalars(slope, q(1, 2));
-        const interceptTicks = family === 0 ? 0 : integer(classifyProportion ? 1 : 0, 2);
+        const interceptTicks = directProportion || family === 0 ? 0 : integer(classifyProportion ? 1 : 0, 2);
         const intercept = multiplyAffineScalars(yStep, q(interceptTicks));
-        const minimum = classifyProportion ? 0 : integer(0, 1), maximum = 4, visibleMaximum = integer(3, 4);
+        const minimum = includeUnitPoint ? 0 : integer(0, 1), maximum = 4, visibleMaximum = integer(3, 4);
         const inputId = 'input-quantity', outputId = 'output-quantity';
         const input: CovaryingInputQuantity = family === 2
             ? {quantityId: inputId, symbolId: 'input-symbol', symbol: 'n', unit: items, meaning: 'item-count', domain: {kind: 'integer', minimum: q(minimum), maximum: q(maximum)}}
@@ -71,21 +78,42 @@ export class AlgebraCovariationGenerator implements ProblemGenerator<AlgebraCova
             fixedCharge: intercept, fixedChargeNotation: spelling(intercept), itemPrice: slope, itemPriceNotation: spelling(slope), rateUnit: moneyPerItem, initialUnit: dollars};
         else context = {kind: 'constant-production', timeQuantityId: inputId, lengthQuantityId: outputId,
             initialLength: intercept, initialLengthNotation: spelling(intercept), lengthPerTime: slope, lengthPerTimeNotation: spelling(slope), rateUnit: lengthPerHour, initialUnit: meters};
-        const expressionFamily = integer(0, 2);
+        const expressionFamily = directProportion ? null : integer(0, 2);
         const scaled = () => product('law-product', number('law-rate', slope), variable('law-input'));
-        const right = expressionFamily === 0 ? add('law-sum', scaled(), number('law-initial', intercept))
-            : expressionFamily === 1 ? add('law-sum', number('law-initial', intercept), scaled())
-                : add('law-repeated-input', add('law-two-products',
+        let right: Node;
+        switch (expressionFamily) {
+            case null:
+                right = scaled();
+                break;
+            case 0:
+                right = add('law-sum', scaled(), number('law-initial', intercept));
+                break;
+            case 1:
+                right = add('law-sum', number('law-initial', intercept), scaled());
+                break;
+            default:
+                right = add('law-repeated-input', add('law-two-products',
                     product('law-first-product', number('law-first-rate', yStep), variable('law-first-input')),
                     product('law-second-product', number('law-second-rate', yStep), variable('law-second-input'))), number('law-initial', intercept));
-        const middleInput = classifyProportion ? q(1) : family === 2 ? q(minimum + 1) : q(minimum + visibleMaximum, 2);
+        }
+        const middleInput = includeUnitPoint ? q(1) : family === 2 ? q(minimum + 1) : q(minimum + visibleMaximum, 2);
         const tableInputs = [q(minimum), middleInput, q(visibleMaximum)]
             .map(value => ({input: value, inputNotation: spelling(value)})) as [
                 {input: AlgebraicScalar; inputNotation: AlgebraicNotation}, {input: AlgebraicScalar; inputNotation: AlgebraicNotation},
                 {input: AlgebraicScalar; inputNotation: AlgebraicNotation}];
-        const axes = {x: makeCoordinateAxis(q(1, family === 2 ? 1 : 2), 0, family === 2 ? maximum : maximum * 2, 'fraction'),
-            y: makeCoordinateAxis(yStep, 0, interceptTicks + visibleMaximum * 2, 'fraction')};
+        const integralAxis = directProportion || family === 2;
+        const axes = {x: makeCoordinateAxis(q(1, integralAxis ? 1 : 2), 0, integralAxis ? maximum : maximum * 2, 'fraction'),
+            y: makeCoordinateAxis(directProportion ? slope : yStep, 0,
+                directProportion ? visibleMaximum : interceptTicks + visibleMaximum * 2, 'fraction')};
         const backbone = buildAlgebraCovariationBackbone({input, output, context, right, tableInputs, axes});
+        if (directProportion) {
+            const [origin, unit, comparison] = backbone.table;
+            return {data: {
+                ...backbone,
+                selectedRelations: [],
+                directProportion: {originRowId: origin.rowId, unitRowId: unit.rowId, comparisonRowId: comparison!.rowId}
+            }};
+        }
         if (classifyProportion) {
             // Both rows after the zero input are positive and distinct, so each output/input quotient exists.
             return {data: {
@@ -97,8 +125,8 @@ export class AlgebraCovariationGenerator implements ProblemGenerator<AlgebraCova
                 }
             }};
         }
-        const selectedRelations: AlgebraCovariationProblem['selectedRelations'] = config.relations === 'numerical-correspondence' ? []
-            : config.relations === 'designated-dependency' ? [buildCovariationDependencyProof(backbone)]
+        const selectedRelations: AlgebraCovariationProblem['selectedRelations'] = relations === 'numerical-correspondence' ? []
+            : relations === 'designated-dependency' ? [buildCovariationDependencyProof(backbone)]
                 : [buildCovariationDependencyProof(backbone), buildCovariationOriginProof(backbone)];
         return {data: {...backbone, selectedRelations}};
     }
