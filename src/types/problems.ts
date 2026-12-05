@@ -4568,6 +4568,21 @@ export type ExactNumericCalculation = Readonly<{
     precedenceWitness: ExactNumericPrecedenceWitness | null;
 }>;
 
+export type RationalPropertyTransformation = 'commutative' | 'associative' | 'distributive' | 'add-opposite' | 'multiply-reciprocal';
+
+/** An original expression and exact, equivalent rewrites, followed by a separate adjustment when needed. */
+export type RationalPropertyRelationProblem = Readonly<{
+    kind: 'rational-property-relations';
+    original: ExactNumericCalculation;
+    rewrites: readonly [Readonly<{reason: RationalPropertyTransformation; calculation: ExactNumericCalculation}>,
+        ...Readonly<{reason: RationalPropertyTransformation; calculation: ExactNumericCalculation}>[]];
+    inverse?: Readonly<{operation: 'addition' | 'multiplication'; operand: ExactNumericValue; value: ExactNumericValue}>;
+    continuation?: Readonly<{
+        adjustment: Extract<ExactNumericalExpressionNode, {kind: 'number'}>;
+        result: ExactNumericValue;
+    }>;
+}>;
+
 export type AlgebraicScalar = ExactNumericValue;
 export type AlgebraicNotation = ExactNumericNotation;
 
@@ -5706,6 +5721,8 @@ export interface ViewTypeMap {
     'rational-operation-context-interpretation': RationalOperationContextProblem;
     'rational-distance-rule-explanation': RationalLineRelationProblem;
     'rational-distance-context-problem': RationalLineRelationProblem;
+    'rational-property-strategy': RationalPropertyRelationProblem;
+    'rational-multistep-strategy-story': RationalPropertyRelationProblem;
     'signed-product-rule-derivation': SignedDistributiveProductProblem;
     'numbers-zero-opposite': RationalOppositeRelationProblem;
     'coordinate-quadrant-interpretation': CoordinatePointsProblem;

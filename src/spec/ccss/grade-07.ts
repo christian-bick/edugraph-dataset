@@ -724,16 +724,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const rationalOperationPropertyStrategiesPackage = defineImplementationPackage({
-    id: 'rational-operation-property-strategies',
-    description: 'Record exact rational rewrites so learners can choose and apply a law and carry its result into a later step.',
-    generators: [{module: 'rational-property-relations', strategy: 'new'}],
-    views: [
-        {module: 'rational-property-strategy', strategy: 'new'},
-        {module: 'rational-multistep-strategy-story', strategy: 'new'}
-    ]
-});
-
 const integerQuotientStructurePackage = defineImplementationPackage({
     id: 'integer-quotient-structure',
     description: 'Use integer ratios to explain the nonzero-divisor condition and the effect of moving a minus sign across the quotient.',
@@ -997,6 +987,21 @@ export const spec: CompetencyTarget[] = [
         'Locate the two signed quantities described in the situation and use their absolute difference to find the distance between them in the given unit.'
     ),
     ...toTargets(
+        '7.NS.A.1d-apply-additive-properties',
+        applyAdditivePropertiesBuilder,
+        'Choose a property of addition, show the equivalent rearrangement or regrouping, and evaluate the signed rational expression. Rewrite subtraction as addition of the opposite when needed.'
+    ),
+    ...toTargets(
+        '7.NS.A.2c-apply-multiplicative-properties',
+        applyMultiplicativePropertiesBuilder,
+        'Choose a valid property to simplify a signed rational product or quotient, show the equivalent step and calculate the result. For division, justify multiplying by the reciprocal.'
+    ),
+    ...toTargets(
+        '7.EE.B.3-select-calculation-strategy',
+        selectCalculationStrategyBuilder,
+        'Choose an operation property, show the equivalent rewrite, and use the simplified result in a later step. Recover a necessary premise from the narrative in a word problem.'
+    ),
+    ...toTargets(
         '7.NS.A.2a-derive-product-signs',
         deriveProductSignsBuilder,
         'Distribute a product over a zero-sum pair to derive a sign rule for rational multiplication, including why the product of two negative factors is positive.'
@@ -1028,12 +1033,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
     ),
     ...toImplementationTodos(
-        '7.NS.A.1d-apply-additive-properties',
-        applyAdditivePropertiesBuilder,
-        rationalOperationPropertyStrategiesPackage,
-        'Choose a property of addition, show the equivalent rearrangement or regrouping, and evaluate the signed rational expression. Rewrite subtraction as addition of the opposite when needed.'
-    ),
-    ...toImplementationTodos(
         '7.NS.A.2b-characterize-integer-quotients',
         characterizeIntegerQuotientsBuilder,
         integerQuotientStructurePackage,
@@ -1044,12 +1043,6 @@ export const implementationTodos: ImplementationTodo[] = [
         relocateQuotientSignBuilder,
         integerQuotientStructurePackage,
         'Use integer operands with a nonzero divisor to explain why negating the quotient, the dividend or the divisor gives the same value.'
-    ),
-    ...toImplementationTodos(
-        '7.NS.A.2c-apply-multiplicative-properties',
-        applyMultiplicativePropertiesBuilder,
-        rationalOperationPropertyStrategiesPackage,
-        'Choose a valid property to simplify a signed rational product or quotient, show the equivalent step and calculate the result. For division, justify multiplying by the reciprocal.'
     ),
     ...toImplementationTodos(
         '7.NS.A.2d-convert-with-long-division',
@@ -1086,12 +1079,6 @@ export const implementationTodos: ImplementationTodo[] = [
         interpretEquivalentFormsBuilder,
         rationalLinearExpressionRewritesPackage,
         'Use the situation to explain what a coefficient or term in an equivalent form of the expression reveals about the quantities.'
-    ),
-    ...toImplementationTodos(
-        '7.EE.B.3-select-calculation-strategy',
-        selectCalculationStrategyBuilder,
-        rationalOperationPropertyStrategiesPackage,
-        'Choose an operation property, show the equivalent rewrite, and use the simplified result in a later step. Recover a necessary premise from the narrative in a word problem.'
     ),
     ...toImplementationTodos(
         '7.EE.B.3-choose-form',
