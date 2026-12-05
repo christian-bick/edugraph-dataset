@@ -14,13 +14,15 @@ export const rightPrismVolumeEvidence: ViewCompatibilityRule = {
             && (labels.exact('generator', Area.Triangle) || labels.exact('generator', Area.Trapezoid)))
 };
 
-export const nonrectangularPrismSurfaceEvidence: ViewCompatibilityRule = {
-    id: 'preserve-trapezoid-exterior-faces',
+export const compositePrismSurfaceEvidence: ViewCompatibilityRule = {
+    id: 'preserve-selected-exterior-faces',
     dependencies: [
-        {scope: 'generator', label: Area.SurfaceAreaCalculation},
-        {scope: 'generator', label: Area.Prism},
-        {scope: 'generator', label: Area.Trapezoid}
+        ...[Area.Triangle, Area.Trapezoid, Area.Prism, Area.Cube].map(label => ({scope: 'target' as const, label})),
+        ...[Area.Triangle, Area.Trapezoid, Area.Prism, Area.Cube, Area.SurfaceAreaCalculation].map(label => ({scope: 'generator' as const, label}))
     ],
     predicate: labels => labels.has('generator', Area.SurfaceAreaCalculation)
-        && labels.exact('generator', Area.Prism) && labels.exact('generator', Area.Trapezoid)
+        && (labels.exact('target', Area.Cube) ? labels.exact('generator', Area.Cube)
+            : labels.exact('target', Area.Prism) && labels.exact('generator', Area.Prism)
+                && labels.exact('target', Area.Triangle) === labels.exact('generator', Area.Triangle)
+                && labels.exact('target', Area.Trapezoid) === labels.exact('generator', Area.Trapezoid))
 };

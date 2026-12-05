@@ -756,20 +756,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const compositeSolidBoundariesPackage = defineImplementationPackage({
-    id: 'composite-solid-boundaries',
-    description: 'Calculate exterior area from prism faces, accounting for faces or face portions hidden at joins.',
-    generators: [
-        {module: 'polyhedral-nets', strategy: 'expand'},
-        {module: 'right-prism-measures', strategy: 'new'},
-        {module: 'joined-prism-measures', strategy: 'new'}
-    ],
-    views: [
-        {module: 'composite-surface-area', strategy: 'new'},
-        {module: 'composite-surface-area-story', strategy: 'new'}
-    ]
-});
-
 export const spec: CompetencyTarget[] = [
     ...toTargets(
         '7.RP.A.1-fractional-unit-rate',
@@ -1120,6 +1106,11 @@ export const spec: CompetencyTarget[] = [
         '7.G.B.6-measure-prism-volume',
         prismVolumeBuilder,
         'Find a nonrectangular base area and multiply by perpendicular height, or decompose a joined solid and add the component volumes.'
+    ),
+    ...toTargets(
+        '7.G.B.6-measure-exterior-surface-area',
+        exteriorSurfaceAreaBuilder,
+        'Identify the exposed faces or face portions of the solid and sum their areas in square units, excluding any hidden contact surfaces.'
     )
 ];
 
@@ -1141,12 +1132,6 @@ export const implementationTodos: ImplementationTodo[] = [
         explainProportionalGraphPointsBuilder,
         proportionalQuantityRepresentationsPackage,
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-    ...toImplementationTodos(
-        '7.G.B.6-measure-exterior-surface-area',
-        exteriorSurfaceAreaBuilder,
-        compositeSolidBoundariesPackage,
-        'Identify the exposed faces or face portions of the solid and sum their areas in square units, excluding any hidden contact surfaces.'
     ),
 ];
 

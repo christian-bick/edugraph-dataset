@@ -4,6 +4,8 @@ import {polygonPoints} from './volume-unit-cube-helpers.ts';
 
 type Point = {x: number; y: number};
 type Trapezoid = Extract<RightPrismBase, {kind: 'trapezoid'}>;
+type PrismOutline = {base: RightPrismBase; length: number};
+type PrismDimensionLabels = {length: string; width: string; height: string; slant?: string; upper?: string};
 const colors = {base: '#dbeafe', lateral: '#bfdbfe', outline: '#243c52'};
 const midpoint = (a: Point, b: Point): Point => ({x: (a.x + b.x) / 2, y: (a.y + b.y) / 2});
 const widthOf = (base: RightPrismBase): number => base.kind === 'triangle' ? base.width : base.lower;
@@ -20,8 +22,8 @@ function DiagramLabel({x, y, children, anchor = 'middle'}: Point & {children: Re
         fontWeight="600" paintOrder="stroke" stroke="#fff" strokeWidth="5" strokeLinejoin="round">{children}</text>;
 }
 
-function PrismSolid({data, hiddenLength}: {data: RightPrismMeasuresProblem; hiddenLength: boolean}) {
-    const {base, length, unit} = data;
+function PrismSolid({outline, lengthLabel, labelOffset}: {outline: PrismOutline; lengthLabel: string; labelOffset: number}) {
+    const {base, length} = outline;
     const scale = Math.min(284 / (widthOf(base) + length * 0.9), 147 / (base.height + length * 0.55));
     const dx = length * scale * 0.9;
     const dy = -length * scale * 0.55;
@@ -45,13 +47,12 @@ function PrismSolid({data, hiddenLength}: {data: RightPrismMeasuresProblem; hidd
             <polygon points={polygonPoints(front)} fill={colors.base} fillOpacity="0.9" stroke={colors.outline} strokeWidth="2" strokeLinejoin="round" />
             <path d={'M ' + a.x + ' ' + (a.y + 5) + ' l 8 14 ' + dx + ' ' + dy + ' l -8 -14'}
                 fill="none" stroke="#335374" strokeWidth="1.6" />
-            <DiagramLabel x={lengthPosition.x + 14} y={lengthPosition.y + 34}>{hiddenLength ? 'Prism length' : length + ' ' + unit}</DiagramLabel>
+            <DiagramLabel x={lengthPosition.x + 14} y={lengthPosition.y + labelOffset}>{lengthLabel}</DiagramLabel>
         </svg>
     </figure>;
 }
 
-function PrismBaseDiagram({data}: {data: RightPrismMeasuresProblem}) {
-    const {base, unit, task} = data;
+function PrismBaseDiagram({base, dimensions}: {base: RightPrismBase; dimensions: PrismDimensionLabels}) {
     const scale = Math.min(234 / widthOf(base), 137 / base.height);
     const left = (360 - widthOf(base) * scale) / 2;
     const bottom = (229 + base.height * scale) / 2;
@@ -63,12 +64,21 @@ function PrismBaseDiagram({data}: {data: RightPrismMeasuresProblem}) {
         <svg viewBox="0 0 360 229" className="w-full" role="img" aria-label="The measured polygon at either end of the prism.">
             <polygon points={polygonPoints(points)} fill={colors.base} stroke={colors.outline} strokeWidth="2" strokeLinejoin="round" />
             <path d={'M ' + left + ' ' + (bottom - 13) + ' h 13 v 13'} fill="none" stroke={colors.outline} strokeWidth="1.5" />
-            <DiagramLabel x={midpoint(a!, b!).x} y={bottom + 15}>{widthOf(base)} {unit}</DiagramLabel>
-            <DiagramLabel x={left - 12} y={midpoint(a!, d).y} anchor="end">{base.height} {unit}</DiagramLabel>
-            {base.kind === 'trapezoid' && <DiagramLabel x={midpoint(c!, d).x} y={d.y - 15}>{base.upper} {unit}</DiagramLabel>}
-            {task === 'surface' && <DiagramLabel x={slopeLabel.x + 11} y={slopeLabel.y} anchor="start">{base.slant} {unit}</DiagramLabel>}
+            <DiagramLabel x={midpoint(a!, b!).x} y={bottom + 15}>{dimensions.width}</DiagramLabel>
+            <DiagramLabel x={left - 12} y={midpoint(a!, d).y} anchor="end">{dimensions.height}</DiagramLabel>
+            {dimensions.upper && <DiagramLabel x={midpoint(c!, d).x} y={d.y - 15}>{dimensions.upper}</DiagramLabel>}
+            {dimensions.slant && <DiagramLabel x={slopeLabel.x + 11} y={slopeLabel.y} anchor="start">{dimensions.slant}</DiagramLabel>}
         </svg>
     </figure>;
+}
+
+export function RightPrismGivens({outline, dimensions, labelOffset = 43}: {
+    outline: PrismOutline; dimensions: PrismDimensionLabels; labelOffset?: number;
+}) {
+    return <div className="mt-3 grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-white p-3 sm:grid-cols-2">
+        <div><p className="text-center font-semibold">Right prism</p><PrismSolid outline={outline} lengthLabel={dimensions.length} labelOffset={labelOffset} /></div>
+        <div><p className="text-center font-semibold">One end face, viewed straight on</p><PrismBaseDiagram base={outline.base} dimensions={dimensions} /></div>
+    </div>;
 }
 
 function BaseWork({data}: {data: RightPrismMeasuresProblem}) {
@@ -121,6 +131,12 @@ export function NonrectangularRightPrismBody({data, story, isSolutionView}: {
     const surface = data.task === 'surface' && base.kind === 'trapezoid';
     const object = unit === 'cm' ? 'model' : 'display';
     const solid = base.kind === 'triangle' ? 'triangular' : 'trapezoidal';
+    const dimensions = {
+        length: story && !isSolutionView ? 'Prism length' : length + ' ' + unit,
+        width: widthOf(base) + ' ' + unit, height: base.height + ' ' + unit,
+        upper: base.kind === 'trapezoid' ? base.upper + ' ' + unit : undefined,
+        slant: surface ? base.slant + ' ' + unit : undefined
+    };
     return <main className="w-[760px] max-w-[96vw] rounded-xl border border-slate-200 bg-slate-50 p-6 text-lg text-slate-900">
         <h1 className="text-2xl font-semibold">{surface ? 'Find the exterior surface area' : 'Find the prism volume'}</h1>
         {story && <p className="mt-4 rounded-lg border-l-4 border-blue-500 bg-white p-3" data-role="right-prism-story">
@@ -132,10 +148,7 @@ export function NonrectangularRightPrismBody({data, story, isSolutionView}: {
             ? 'Use the prism drawing to identify its exterior faces. Find their areas and add them to find the total surface area.'
             : 'Find the area of one end face. Use it and the perpendicular prism length to calculate the volume.'}
         </p>
-        <div className="mt-3 grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-white p-3 sm:grid-cols-2">
-            <div><p className="text-center font-semibold">Right prism</p><PrismSolid data={data} hiddenLength={story && !isSolutionView} /></div>
-            <div><p className="text-center font-semibold">One end face, viewed straight on</p><PrismBaseDiagram data={data} /></div>
-        </div>
+        <RightPrismGivens outline={data} dimensions={dimensions} labelOffset={surface ? 43 : 34} />
         {isSolutionView && <section className="mt-4 space-y-3 rounded-lg border border-emerald-500 bg-white p-4" data-role="right-prism-work">
             <BaseWork data={data} />
             {surface ? <>

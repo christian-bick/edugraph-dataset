@@ -6149,6 +6149,8 @@ export type JoinedPrismMeasuresProblem = Readonly<{
 
 export type CompositeVolumeDecompositionProblem = CompositePrismVolumeProblem | JoinedPrismMeasuresProblem;
 
+export type CompositePrismSurfaceProblem = RightPrismMeasuresProblem | PolyhedralNetProblem | JoinedPrismMeasuresProblem;
+
 export interface ViewTypeMap {
     'polygon-area-composition': PolygonAreaDissectionProblem;
     'polygon-area-composition-story': PolygonAreaDissectionProblem;
@@ -6403,6 +6405,8 @@ export interface ViewTypeMap {
     'volume-composite-story': CompositePrismVolumeProblem;
     'volume-composite-decomposition': CompositeVolumeDecompositionProblem;
     'volume-composite-decomposition-story': CompositeVolumeDecompositionProblem;
+    'composite-surface-area': CompositePrismSurfaceProblem;
+    'composite-surface-area-story': CompositePrismSurfaceProblem;
     'measurement-word-problem-grade4': MeasurementWordProblemGrade4;
     'measurement-number-line': MeasurementNumberLineProblem;
     'data-picture-graph': StatisticalGraphProblem;
