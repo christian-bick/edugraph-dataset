@@ -6161,6 +6161,7 @@ export interface ViewTypeMap {
     'algebra-dependent-equation-model': AlgebraCovariationProblem;
     'proportionality-constant-identification': AlgebraCovariationProblem;
     'algebra-covariation-interpretation': AlgebraCovariationProblem;
+    'algebra-proportional-graph-interpretation': AlgebraCovariationProblem;
     'proportional-relationship-classification': ProportionalityClassificationProblem;
     'algebra-covariation-table-graph': AlgebraCovariationProblem;
     'algebra-variable-interpretation': AlgebraVariableMeaningProblem;

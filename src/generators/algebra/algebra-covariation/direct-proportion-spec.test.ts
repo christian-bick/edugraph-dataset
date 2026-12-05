@@ -7,12 +7,13 @@ import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import {inspectPositiveOwnership} from '../../../lib/spec-ownership.ts';
 import {requireTargetLabels} from '../../../lib/target-policies.ts';
 import {spec as grade6} from '../../../spec/ccss/grade-06.ts';
-import {implementationTodos, spec as grade7} from '../../../spec/ccss/grade-07.ts';
+import {spec as grade7} from '../../../spec/ccss/grade-07.ts';
 import type {AnyViewSpec} from '../../../types/view-spec.ts';
 import {type ConfigSchema, extractSchemaLabels} from '../../../types/schema.ts';
 import {AlgebraCovariationInterpretationViewSchema as interpretSchema, spec as interpret} from '../../../visuals/views/operations/algebra-covariation-interpretation/spec.ts';
 import {AlgebraCovariationTableGraphViewSchema as graphSchema, spec as graph} from '../../../visuals/views/operations/algebra-covariation-table-graph/spec.ts';
 import {AlgebraDependentEquationModelViewSchema as modelSchema, spec as model} from '../../../visuals/views/operations/algebra-dependent-equation-model/spec.ts';
+import {AlgebraProportionalGraphInterpretationViewSchema as proportionalGraphSchema, spec as proportionalGraph} from '../../../visuals/views/operations/algebra-proportional-graph-interpretation/spec.ts';
 import {ProportionalRelationshipClassificationViewSchema as classifySchema, spec as classify} from '../../../visuals/views/operations/proportional-relationship-classification/spec.ts';
 import {ProportionalityConstantIdentificationViewSchema as rateSchema, spec as rate} from '../../../visuals/views/operations/proportionality-constant-identification/spec.ts';
 import {AlgebraCovariationGenerator} from './generator.ts';
@@ -26,10 +27,10 @@ const makeView = (view: AnyViewSpec, viewSchema: ConfigSchema): ViewMatchInfo =>
     acceptedProblemTypes: [problemType], supportedLabels: [...(view.generalLabels ?? []), ...extractSchemaLabels(viewSchema)],
     schema: viewSchema, spec: view});
 const available = [makeView(interpret, interpretSchema), makeView(graph, graphSchema), makeView(model, modelSchema),
-    makeView(classify, classifySchema), makeView(rate, rateSchema)];
-const targets = [...grade7, ...implementationTodos].filter(({id}) => /^7\.RP\.A\.2[bcd]-/.test(id));
+    makeView(classify, classifySchema), makeView(rate, rateSchema), makeView(proportionalGraph, proportionalGraphSchema)];
+const targets = grade7.filter(({id}) => /^7\.RP\.A\.2[bcd]-/.test(id));
 
-it('matches only the five new rate representations and one equation target without cross-role ownership overlap', () => {
+it('matches each rate representation, the equation model and the proportional graph explanation without cross-role ownership overlap', () => {
     expect(targets).toHaveLength(7);
     expect(inspectPositiveOwnership({
         modules: [
@@ -39,15 +40,18 @@ it('matches only the five new rate representations and one equation target witho
         pairs: available.map(view => ({generatorId: spec.generatorId, viewId: view.viewId}))
     })).toEqual([]);
     const matches = matchTargets(targets, [makeGenerator(schema)], available).tuples;
-    expect(matches).toHaveLength(6);
+    expect(matches).toHaveLength(7);
     expect(matches.filter(({target, viewId}) => target.id.startsWith('7.RP.A.2b-') && viewId === rate.viewId)).toHaveLength(5);
     expect(matches.filter(({target, viewId}) => target.id.startsWith('7.RP.A.2c-') && viewId === model.viewId)).toHaveLength(1);
+    expect(matches.filter(({target, viewId}) => target.id.startsWith('7.RP.A.2d-') && viewId === proportionalGraph.viewId)).toHaveLength(1);
     for (const {target, plan, viewId} of matches) {
         const viewSchema = available.find(item => item.viewId === viewId)!.schema!;
         const draw = generatePlannedDraw({generator: new AlgebraCovariationGenerator(), viewSchema, plan, seed: 56, attempt: 1,
             sampleKey: `${target.id}#${spec.generatorId}#${viewId}#train#question#inst:0`});
         expect(draw.stub?.data.directProportion).toBeDefined();
-        expect(draw.labels).not.toContain(Area.OrderedCoordinatePair);
+        expect(draw.stub?.labels).not.toContain(Area.OrderedCoordinatePair);
+        expect(draw.labels.includes(Area.OrderedCoordinatePair)).toBe(viewId === proportionalGraph.viewId);
+        expect(plan.viewLabels.includes(Area.OrderedCoordinatePair)).toBe(viewId === proportionalGraph.viewId);
         expect(assessLabelDependencyCoverage({kind: 'sample', generatorId: spec.generatorId, viewId, labels: draw.labels,
             resolvedAreas: draw.resolvedAreas}).failures).toEqual([]);
     }
@@ -77,6 +81,9 @@ it('retains the Grade 6 and Grade 7 classification routes and their mathematical
     const key = ({target, viewId}: (typeof revised)[number]) => target.id + '#' + viewId;
     expect(original).toHaveLength(5);
     expect(revised.map(key).sort()).toEqual(original.map(key).sort());
+    const grade6Plot = revised.find(row => row.target.id.startsWith('6.EE.C.9-tabulate-and-graph-covariation'));
+    expect(grade6Plot?.viewId).toBe(graph.viewId);
+    expect(grade6Plot?.plan.viewLabels).toContain(Area.OrderedCoordinatePair);
     for (const previous of original) {
         const result = revised.find(row => key(row) === key(previous))!;
         expect(result.plan.domains.filter(domain => domain.owner === 'generator')).toEqual(previous.plan.domains.filter(domain => domain.owner === 'generator'));

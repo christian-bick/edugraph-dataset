@@ -1,9 +1,5 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
-import DatasetPermutationBuilder, {
-    defineImplementationPackage,
-    toImplementationTodos,
-    toTargets
-} from '../../lib/dataset-permutation-builder.ts';
+import DatasetPermutationBuilder, {toTargets} from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry,
     CompetencyTarget,
@@ -745,15 +741,6 @@ const compoundSimulationEstimationBuilder = new DatasetPermutationBuilder()
     .addLabels([Area.SamplingSimulation, Area.RelativeFrequency, Area.MonteCarloEstimation, Scope.SimulationEvidence, Ability.ProcedureExecution])
     .applyLabelVariants(compoundScoringVariants);
 
-const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
-    id: 'proportional-quantity-representations',
-    description: 'Interpret the origin, the unit-rate point and an ordinary point on a proportional graph.',
-    generators: [{module: 'algebra-covariation', strategy: 'expand'}],
-    views: [
-        {module: 'algebra-covariation-interpretation', strategy: 'expand'}
-    ]
-});
-
 export const spec: CompetencyTarget[] = [
     ...toTargets(
         '7.RP.A.1-fractional-unit-rate',
@@ -1119,17 +1106,15 @@ export const spec: CompetencyTarget[] = [
         '7.RP.A.2c-write-proportional-equation',
         writeProportionalEquationBuilder,
         'Write the general equation relating the two quantities and identify the meaning of its variables.'
+    ),
+    ...toTargets(
+        '7.RP.A.2d-explain-proportional-graph-points',
+        explainProportionalGraphPointsBuilder,
+        'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
     )
 ];
 
-export const implementationTodos: ImplementationTodo[] = [
-    ...toImplementationTodos(
-        '7.RP.A.2d-explain-proportional-graph-points',
-        explainProportionalGraphPointsBuilder,
-        proportionalQuantityRepresentationsPackage,
-        'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-];
+export const implementationTodos: ImplementationTodo[] = [];
 
 export const ontologyTodos: OntologyTodo[] = [];
 
