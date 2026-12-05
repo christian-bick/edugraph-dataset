@@ -811,19 +811,6 @@ const compositeSolidBoundariesPackage = defineImplementationPackage({
     ]
 });
 
-const populationSamplingPackage = defineImplementationPackage({
-    id: 'population-sampling',
-    description: 'Model a population, its sampling frame and selection rule for evaluating representativeness and comparing estimates.',
-    generators: [{module: 'population-samples', strategy: 'new'}],
-    views: [
-        {module: 'sample-population-explanation', strategy: 'new'},
-        {module: 'sample-representativeness', strategy: 'new'},
-        {module: 'random-sampling-explanation', strategy: 'new'},
-        {module: 'sample-population-inference', strategy: 'new'},
-        {module: 'repeated-sample-estimates', strategy: 'new'}
-    ]
-});
-
 const twoSampleComparisonsPackage = defineImplementationPackage({
     id: 'two-sample-comparisons',
     description: 'Compare aligned distributions in spread units and infer population differences from two documented random samples.',
@@ -1129,6 +1116,31 @@ export const spec: CompetencyTarget[] = [
         '7.SP.C.7b-explain-model-discrepancy',
         probabilityModelDiscrepancyBuilder,
         'Use the model assumptions and the observed trial conditions to explain a plausible cause of a discrepancy.'
+    ),
+    ...toTargets(
+        '7.SP.A.1-explain-sample-to-population-inference',
+        samplePopulationInferenceBuilder,
+        'Explain what a finding shows about the observed sample and what it suggests about the population from which it was drawn.'
+    ),
+    ...toTargets(
+        '7.SP.A.1-judge-representativeness',
+        sampleRepresentativenessBuilder,
+        'Compare sampling designs and explain which supports the population claim, identifying any group systematically missed.'
+    ),
+    ...toTargets(
+        '7.SP.A.1-explain-random-sampling',
+        randomSamplingExplanationBuilder,
+        'Explain how a simple random draw limits selection bias and why a particular sample can still be unbalanced.'
+    ),
+    ...toTargets(
+        '7.SP.A.2-infer-population-characteristic',
+        populationCharacteristicInferenceBuilder,
+        'Use a simple random sample to estimate a population mean or proportion and interpret that estimate in context.'
+    ),
+    ...toTargets(
+        '7.SP.A.2-generate-repeated-estimates',
+        repeatedSampleEstimatesBuilder,
+        'Draw or simulate several samples of equal size, compute the same statistic for each, and describe how the estimates vary.'
     )
 ];
 
@@ -1180,36 +1192,6 @@ export const implementationTodos: ImplementationTodo[] = [
         exteriorSurfaceAreaBuilder,
         compositeSolidBoundariesPackage,
         'Identify the exposed faces or face portions of the solid and sum their areas in square units, excluding any hidden contact surfaces.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.A.1-explain-sample-to-population-inference',
-        samplePopulationInferenceBuilder,
-        populationSamplingPackage,
-        'Explain what a finding shows about the observed sample and what it suggests about the population from which it was drawn.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.A.1-judge-representativeness',
-        sampleRepresentativenessBuilder,
-        populationSamplingPackage,
-        'Compare sampling designs and explain which supports the population claim, identifying any group systematically missed.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.A.1-explain-random-sampling',
-        randomSamplingExplanationBuilder,
-        populationSamplingPackage,
-        'Explain how a simple random draw limits selection bias and why a particular sample can still be unbalanced.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.A.2-infer-population-characteristic',
-        populationCharacteristicInferenceBuilder,
-        populationSamplingPackage,
-        'Use a simple random sample to estimate a population mean or proportion and interpret that estimate in context.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.A.2-generate-repeated-estimates',
-        repeatedSampleEstimatesBuilder,
-        populationSamplingPackage,
-        'Draw or simulate several samples of equal size, compute the same statistic for each, and describe how the estimates vary.'
     ),
     ...toImplementationTodos(
         '7.SP.B.3-assess-distribution-overlap',

@@ -1,0 +1,2 @@
+- **Identity:** The learner uses random inputs to make several samples of equal size, compute a statistic for each and describe how the estimates vary.
+- **Modes:** The question shows the roster or model, the sampling rule and an ungrouped digit stream. The solution shows the completed samples, their exact statistics and the observed spread. A model-based sample shows how the digits generated its responses.

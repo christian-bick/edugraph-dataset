@@ -2556,6 +2556,39 @@ export type ChanceProcessProblem = Readonly<{kind: 'chance-process'}> & (
     }>
 );
 
+export type SamplingTravelGroup = 'early-bus' | 'later-transport';
+export type SamplingClub = 'reading-club' | 'art-club' | 'puzzle-club';
+export type SamplingMember = Readonly<{id: number; group: SamplingTravelGroup}>;
+export type SamplingObservation = Readonly<{id: number; minutes: number; supports: boolean}>;
+export type SamplingStatistic = Readonly<{
+    kind: 'mean' | 'proportion';
+    count: number;
+    total: number;
+    value: AlgebraicScalar;
+}>;
+export type SamplingDigitRejection = Readonly<{position: number; reason: 'outside-frame' | 'duplicate'}>;
+export type SamplingRosterDraw = Readonly<{
+    start: number;
+    end: number;
+    accepted: readonly number[];
+    rejected: readonly SamplingDigitRejection[];
+}>;
+export type SamplingEstimateSpread = Readonly<{minimum: AlgebraicScalar; maximum: AlgebraicScalar; range: AlgebraicScalar}>;
+export type SamplingRosterEstimate = Readonly<{draw: SamplingRosterDraw; estimate: SamplingStatistic}>;
+export type SamplingModelEstimate = Readonly<{start: number; end: number; responses: readonly boolean[]; estimate: SamplingStatistic}>;
+export type PopulationSamplingProfile = 'explain' | 'compare' | 'random' | 'infer' | 'repeated-roster' | 'repeated-model';
+export type PopulationSamplingProblem = Readonly<{kind: 'population-samples'; club: SamplingClub; size: 4}> & (
+    | Readonly<{profile: 'explain'; roster: readonly SamplingMember[]; observations: readonly SamplingObservation[]; finding: SamplingStatistic}>
+    | Readonly<{profile: 'compare'; roster: readonly SamplingMember[]; fullFrame: readonly number[]; restrictedFrame: readonly number[]}>
+    | Readonly<{profile: 'random'; roster: readonly SamplingMember[]; possibleDraw: readonly number[]}>
+    | Readonly<{profile: 'infer'; roster: readonly SamplingMember[]; tape: readonly number[]; draw: SamplingRosterDraw;
+        observations: readonly SamplingObservation[]; estimate: SamplingStatistic}>
+    | Readonly<{profile: 'repeated-roster'; roster: readonly SamplingMember[]; observations: readonly SamplingObservation[];
+        tape: readonly number[]; samples: readonly SamplingRosterEstimate[]; spread: SamplingEstimateSpread; reference: SamplingStatistic}>
+    | Readonly<{profile: 'repeated-model'; supportingDigits: readonly number[]; probability: AlgebraicScalar;
+        tape: readonly number[]; samples: readonly SamplingModelEstimate[]; spread: SamplingEstimateSpread}>
+);
+
 export type StatisticalGraphProblem = {
     categories: readonly [StatisticalCategory, StatisticalCategory, StatisticalCategory];
     scale: 1 | 2 | 5 | 10;
@@ -6227,6 +6260,11 @@ export interface ViewTypeMap {
     'empirical-model-construction': ChanceProcessProblem;
     'probability-model-agreement': ChanceProcessProblem;
     'probability-model-discrepancy': ChanceProcessProblem;
+    'sample-population-explanation': PopulationSamplingProblem;
+    'sample-representativeness': PopulationSamplingProblem;
+    'random-sampling-explanation': PopulationSamplingProblem;
+    'sample-population-inference': PopulationSamplingProblem;
+    'repeated-sample-estimates': PopulationSamplingProblem;
 
     'shape-naming': ShapeNamingProblem;
     'shape-position': ShapePositionProblem;
