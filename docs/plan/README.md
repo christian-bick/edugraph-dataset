@@ -6,15 +6,6 @@ including Grade 6. Numeric-scope consolidation, the remaining parity and ordinar
 immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are implemented. See the
 [concise history](../history/README.md); old batch counts are not current backlogs.
 
-## Fraction annotation repair
-
-- [ ] **Complete fraction number-kind annotations:** follow the
-  [fraction completeness plan](fraction-label-completeness.md). The December 3 review confirmed
-  denominator omissions in seven generator owners and identified seven further audit candidates.
-  Start with number-line profiles, then repair related owners, validate affected artifacts and
-  prepare a corrected dataset revision. Implementation has not started; this is a concrete
-  follow-up to the completed consolidation, separate from coverage expansion.
-
 ## Half-time harness review
 
 The [half-time review](half-time-review/README.md) concluded on 2026-12-03.
@@ -115,8 +106,8 @@ domain and supervision expansions wait for a decision to broaden that coverage.
 
 Lens adoption belongs in **edugraph-classify** when it adopts the newer dataset contract.
 The [classifier handoff](classifier-lenses.md) specifies gold-presence activation, exact-set
-supervision, absent-family masking and unchanged unlensed supervision. Dataset-side catalog
-publication is complete; this repository carries the handoff, not the classifier implementation.
+supervision, absent-family masking and ordinary unlensed supervision. The corrected `v0.37.0-03`
+dataset and catalog are available for adoption. [edugraph-classify #7](https://github.com/christian-bick/edugraph-classify/issues/7)
 
 ## Accepted limitations
 

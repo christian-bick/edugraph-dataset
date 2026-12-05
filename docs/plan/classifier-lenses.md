@@ -1,12 +1,9 @@
 # Classifier lens adoption
 
-**Remaining downstream work in edugraph-classify.** Dataset-side annotation consolidation,
-quantity repairs, catalog export and the recorded `v0.37.0-02` release are complete; see the
-[consolidation history](../history/012-numeric-annotation-consolidation.md).
-
-This document is the upstream handoff. Track and implement the training/evaluation work in
-**edugraph-classify** when adopting the newer dataset contract; it is not an open implementation
-package for this repository.
+**Remaining downstream work in edugraph-classify.** The dataset-side fraction repair and
+catalog verification shipped in `v0.37.0-03`. Downstream adoption is tracked with the
+immutable revision and catalog checksum. [Fraction annotation history](../history/015-complete-fraction-annotations.md) ·
+[edugraph-classify #7](https://github.com/christian-bick/edugraph-classify/issues/7)
 
 ## Implementation contract
 
@@ -30,6 +27,9 @@ alone does not establish absent-family masking.
 - [ ] Test gold-only activation, inactive-family masking, complete-set errors, separate operand
   roles and unchanged unlensed supervision.
 - [ ] Verify revision/policy provenance and measure fine-tuning outcomes under this contract.
+- [ ] Preserve the epoch-one-through-four reports with their original gold annotations.
+  Record any corrected-gold rescoring separately and keep the final assessment reserved
+  for its intended evaluation.
 
 The dataset guarantee is [SPEC-13](../spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
 Geometry, algebra and analysis examples can extend competence selectively under the same
