@@ -724,21 +724,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const rationalAdditiveRelationsPackage = defineImplementationPackage({
-    id: 'rational-additive-relations',
-    description: 'Generate opposite pairs and signed number-line moves for zero sums, directed addition and subtraction by an opposite.',
-    generators: [
-        {module: 'rational-opposite-relations', strategy: 'expand'},
-        {module: 'rational-line-relations', strategy: 'new'}
-    ],
-    views: [
-        {module: 'opposite-quantity-story', strategy: 'new'},
-        {module: 'rational-directed-sum-explanation', strategy: 'new'},
-        {module: 'rational-inverse-demonstration', strategy: 'new'},
-        {module: 'subtraction-as-inverse-explanation', strategy: 'new'}
-    ]
-});
-
 const rationalOperationContextInterpretationPackage = defineImplementationPackage({
     id: 'rational-operation-context-interpretation',
     description: 'Supply signed operands with compatible units and a sum, product or quotient whose meaning the learner explains.',
@@ -991,6 +976,26 @@ export const spec: CompetencyTarget[] = [
         'Identify the reference amounts in a story and use linked calculations to apply a rate or determine percent change or absolute percent error.'
     ),
     ...toTargets(
+        '7.NS.A.1a-describe-cancelling-quantities',
+        describeCancellingQuantitiesBuilder,
+        'Describe a situation in which equal quantities with opposite signs have the same unit and combine to zero.'
+    ),
+    ...toTargets(
+        '7.NS.A.1b-explain-directed-sum',
+        explainDirectedSumBuilder,
+        'Use a scaled number line to explain how the magnitude and sign of an addend determine the distance and direction from the starting value to the sum.'
+    ),
+    ...toTargets(
+        '7.NS.A.1b-show-additive-inverses',
+        showAdditiveInversesBuilder,
+        'Show how a nonzero rational number and its opposite cancel, and use the example to explain why a + (−a) = 0.'
+    ),
+    ...toTargets(
+        '7.NS.A.1c-subtract-as-inverse-addition',
+        subtractAsInverseAdditionBuilder,
+        'Rewrite p − q as p + (−q) and explain why the two moves from p have the same endpoint.'
+    ),
+    ...toTargets(
         '7.G.B.6-add-quadrilateral-piece-areas',
         quadrilateralPieceAreaBuilder,
         'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
@@ -1017,34 +1022,10 @@ export const implementationTodos: ImplementationTodo[] = [
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
     ),
     ...toImplementationTodos(
-        '7.NS.A.1a-describe-cancelling-quantities',
-        describeCancellingQuantitiesBuilder,
-        rationalAdditiveRelationsPackage,
-        'Describe a situation in which equal quantities with opposite signs have the same unit and combine to zero.'
-    ),
-    ...toImplementationTodos(
-        '7.NS.A.1b-explain-directed-sum',
-        explainDirectedSumBuilder,
-        rationalAdditiveRelationsPackage,
-        'Use a scaled number line to explain how the magnitude and sign of an addend determine the distance and direction from the starting value to the sum.'
-    ),
-    ...toImplementationTodos(
-        '7.NS.A.1b-show-additive-inverses',
-        showAdditiveInversesBuilder,
-        rationalAdditiveRelationsPackage,
-        'Show how a nonzero rational number and its opposite cancel, and use the example to explain why a + (−a) = 0.'
-    ),
-    ...toImplementationTodos(
         '7.NS.A.1b-interpret-contextual-sum',
         interpretContextualSumBuilder,
         rationalOperationContextInterpretationPackage,
         'Describe a situation represented by the signed rational sum and explain what the result measures.'
-    ),
-    ...toImplementationTodos(
-        '7.NS.A.1c-subtract-as-inverse-addition',
-        subtractAsInverseAdditionBuilder,
-        rationalAdditiveRelationsPackage,
-        'Rewrite p − q as p + (−q) and explain why the two moves from p have the same endpoint.'
     ),
     ...toImplementationTodos(
         '7.NS.A.1c-show-distance-rule',

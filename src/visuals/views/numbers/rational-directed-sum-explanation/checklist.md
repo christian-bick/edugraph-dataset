@@ -1,0 +1,2 @@
+- **Identity:** Explain a signed rational sum as a move from a marked start on an evenly spaced signed number line including zero.
+- **Modes:** The question gives the start and signed addend and withholds the direction, movement length and endpoint. The solution uses the addend's sign for direction and its magnitude for distance. The arrow lands at the endpoint in the displayed sum.

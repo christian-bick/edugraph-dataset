@@ -4000,6 +4000,17 @@ export type SignedRationalLocation = {
     magnitude: SignedRational;
 };
 
+/** Directed movement on an exact signed rational lattice. Both operation forms share their endpoint. */
+export type RationalLineRelationProblem = Readonly<{
+    kind: 'rational-line-relations';
+    axis: SignedRationalAxis;
+    start: SignedRationalLocation;
+    end: SignedRationalLocation;
+}> & (
+    | Readonly<{relation: 'directed-sum'; displacement: SignedRational; magnitude: SignedRational}>
+    | Readonly<{relation: 'subtract-as-inverse'; subtrahend: SignedRational; inverse: SignedRational}>
+);
+
 export type SignedRationalContextMetadata =
     | {kind: 'temperature'; reference: 'celsius-zero'; unit: 'degrees-celsius'}
     | {kind: 'elevation'; reference: 'sea-level'; unit: 'meters'}
@@ -5644,6 +5655,10 @@ export interface ViewTypeMap {
     'numbers-signed-context-formalization': SignedRationalContextProblem;
     'numbers-double-opposite': RationalOppositeRelationProblem;
     'numbers-opposite-locations': RationalOppositeRelationProblem;
+    'opposite-quantity-story': RationalOppositeRelationProblem;
+    'rational-inverse-demonstration': RationalOppositeRelationProblem;
+    'rational-directed-sum-explanation': RationalLineRelationProblem;
+    'subtraction-as-inverse-explanation': RationalLineRelationProblem;
     'numbers-zero-opposite': RationalOppositeRelationProblem;
     'coordinate-quadrant-interpretation': CoordinatePointsProblem;
     'coordinate-sign-reflection': CoordinateReflectionRelationProblem;

@@ -91,6 +91,50 @@ describe('relation-aware finite opposite range profiles', () => {
         expect(paths).toBe(expectedPaths);
     });
 
+    it('checks every cancellation profile against the visible pair and the full axis bounds', () => {
+        const generator = new RationalOppositeRelationsGenerator();
+        const draw = vi.spyOn(random, 'random');
+        let drewThreeQuarters = false;
+        try {
+            for (const upper of [5, 10]) {
+                const range = createCanonicalNumericRange(upper);
+                const profiles = rationalOppositeRangeProfiles('additive-cancellation', range);
+                const expectedCount = [2, 3, 4, 5].reduce((count, radius) => {
+                    for (let numerator = 1; numerator * radius <= 10; numerator++) for (const denominator of [1, 2, 4]) {
+                        if (radius * numerator > upper * denominator) continue;
+                        for (let magnitude = 1; magnitude <= radius; magnitude++) {
+                            if (magnitude * numerator > range.maximumAbove * denominator) count += 2 * radius;
+                        }
+                    }
+                    return count;
+                }, 0);
+                expect(profiles).toHaveLength(expectedCount);
+                expect(expectedCount).toBeGreaterThan(0);
+                const totalWeight = profiles.reduce((sum, profile) => sum + profile.weight, 0);
+                let preceding = 0;
+                for (const profile of profiles) {
+                    draw.mockClear().mockReturnValueOnce((preceding + profile.weight / 2) / totalWeight)
+                        .mockReturnValueOnce(0).mockReturnValueOnce(0);
+                    const {data} = generator.generate({relation: 'additive-cancellation', range});
+                    const {negative, positive, commonMagnitude} = data.oppositePair;
+                    expect(positive.tickIndex - data.axis.zeroIndex).toBe(profile.oppositeMagnitudeTick);
+                    expect(data.axis.step).toEqual(profile.step);
+                    expect(data.original.tickIndex - data.axis.zeroIndex).toBe(profile.originalTick);
+                    expect(negative.value.numerator * positive.value.denominator
+                        + positive.value.numerator * negative.value.denominator).toBe(0);
+                    const pairMagnitude = commonMagnitude.numerator / commonMagnitude.denominator;
+                    expect(hasCanonicalRangeWitness([0, pairMagnitude], range)).toBe(true);
+                    expect(data.axis.ticks.every(tick => Math.abs(tick.numerator / tick.denominator) <= upper)).toBe(true);
+                    expect(data.zeroFixedPoint.value).toEqual({numerator: 0, denominator: 1});
+                    expect(draw).toHaveBeenCalledTimes(3);
+                    drewThreeQuarters ||= pairMagnitude === 0.75;
+                    preceding += profile.weight;
+                }
+            }
+        } finally { draw.mockRestore(); }
+        expect(drewThreeQuarters).toBe(true);
+    });
+
     it('partitions all14168 original lattice/point paths with an independent radius count', () => {
         let total = 0;
         for (const {relation, expectedPaths} of oppositePathPartitions) {

@@ -1,0 +1,2 @@
+- **Identity:** A signed sum shows two opposite quantities combining to zero. The learner writes a situation that gives meaning to both signed quantities and the zero result.
+- **Modes:** The question supplies the sum and leaves the situation open. The solution uses matching magnitudes and units with opposite effects, and explains what zero means in that situation.
