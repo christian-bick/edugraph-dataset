@@ -2,10 +2,11 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {AffineQuantityContext, AlgebraCovariationProblem, AlgebraicNotation, AlgebraicScalar, AlgebraicUnit,
-    CovaryingInputQuantity, CovaryingOutputQuantity, ExactSymbolicExpressionNode as Node} from '../../../types/problems.ts';
+    CovariationTableRow, CovaryingInputQuantity, CovaryingOutputQuantity, ExactSymbolicExpressionNode as Node,
+    ProportionRatioCheck} from '../../../types/problems.ts';
 import {makeCoordinateAxis, makeCoordinateNotation} from '../../coordinate/coordinate-helpers.ts';
 import {makeSignedRational} from '../../number/signed-rational-helpers.ts';
-import {addAffineScalars, multiplyAffineScalars} from '../algebra-affine-helpers.ts';
+import {addAffineScalars, divideAffineScalars, multiplyAffineScalars} from '../algebra-affine-helpers.ts';
 import {buildAlgebraCovariationBackbone} from '../algebra-covariation-backbone-helpers.ts';
 import {buildCovariationDependencyProof, buildCovariationOriginProof} from '../algebra-covariation-helpers.ts';
 import {AlgebraCovariationGeneratorSchema, type AlgebraCovariationGeneratorConfig} from './spec.ts';
@@ -33,19 +34,24 @@ const variable = (id: string): Node => ({id, kind: 'variable', symbolId: 'input-
 const add = (id: string, left: Node, right: Node): Node => ({id, kind: 'binary', operation: 'addition', left, right});
 const product = (id: string, left: Node, right: Node): Node => ({id, kind: 'binary', operation: 'multiplication', left, right});
 
+const ratioCheck = ({rowId, value}: CovariationTableRow): ProportionRatioCheck =>
+    ({rowId, ratio: divideAffineScalars(value.output, value.input)});
+
 export class AlgebraCovariationGenerator implements ProblemGenerator<AlgebraCovariationProblem, AlgebraCovariationGeneratorConfig> {
     type: AbstractProblem['type'] = 'arithmetic';
     schema = AlgebraCovariationGeneratorSchema;
 
     generate(config: AlgebraCovariationGeneratorConfig): ProblemStub<AlgebraCovariationProblem> {
         validateConfigFields(generatorId, config, ['relations']);
-        if (!config.relations || !['quantitative-origin', 'designated-dependency', 'numerical-correspondence'].includes(config.relations)) {
-            throw new GeneratorValidationError(generatorId, 'Choose a numerical correspondence or a checked quantity dependency/origin construction.');
+        if (!config.relations || !['quantitative-origin', 'designated-dependency', 'numerical-correspondence', 'proportionality-candidate'].includes(config.relations)) {
+            throw new GeneratorValidationError(generatorId, 'Choose a supported affine relationship profile.');
         }
-        const family = integer(0, 3), slope = q([1, 2, 3, 4, 6][integer(0, 4)]!, 2);
+        const classifyProportion = config.relations === 'proportionality-candidate';
+        const family = integer(0, classifyProportion ? 1 : 3), slope = q([1, 2, 3, 4, 6][integer(0, 4)]!, 2);
         const yStep = multiplyAffineScalars(slope, q(1, 2));
-        const interceptTicks = family === 0 ? 0 : integer(0, 2), intercept = multiplyAffineScalars(yStep, q(interceptTicks));
-        const minimum = integer(0, 1), maximum = 4, visibleMaximum = integer(3, 4);
+        const interceptTicks = family === 0 ? 0 : integer(classifyProportion ? 1 : 0, 2);
+        const intercept = multiplyAffineScalars(yStep, q(interceptTicks));
+        const minimum = classifyProportion ? 0 : integer(0, 1), maximum = 4, visibleMaximum = integer(3, 4);
         const inputId = 'input-quantity', outputId = 'output-quantity';
         const input: CovaryingInputQuantity = family === 2
             ? {quantityId: inputId, symbolId: 'input-symbol', symbol: 'n', unit: items, meaning: 'item-count', domain: {kind: 'integer', minimum: q(minimum), maximum: q(maximum)}}
@@ -72,13 +78,25 @@ export class AlgebraCovariationGenerator implements ProblemGenerator<AlgebraCova
                 : add('law-repeated-input', add('law-two-products',
                     product('law-first-product', number('law-first-rate', yStep), variable('law-first-input')),
                     product('law-second-product', number('law-second-rate', yStep), variable('law-second-input'))), number('law-initial', intercept));
-        const tableInputs = [q(minimum), family === 2 ? q(minimum + 1) : q(minimum + visibleMaximum, 2), q(visibleMaximum)]
+        const middleInput = classifyProportion ? q(1) : family === 2 ? q(minimum + 1) : q(minimum + visibleMaximum, 2);
+        const tableInputs = [q(minimum), middleInput, q(visibleMaximum)]
             .map(value => ({input: value, inputNotation: spelling(value)})) as [
                 {input: AlgebraicScalar; inputNotation: AlgebraicNotation}, {input: AlgebraicScalar; inputNotation: AlgebraicNotation},
                 {input: AlgebraicScalar; inputNotation: AlgebraicNotation}];
         const axes = {x: makeCoordinateAxis(q(1, family === 2 ? 1 : 2), 0, family === 2 ? maximum : maximum * 2, 'fraction'),
             y: makeCoordinateAxis(yStep, 0, interceptTicks + visibleMaximum * 2, 'fraction')};
         const backbone = buildAlgebraCovariationBackbone({input, output, context, right, tableInputs, axes});
+        if (classifyProportion) {
+            // Both rows after the zero input are positive and distinct, so each output/input quotient exists.
+            return {data: {
+                ...backbone,
+                selectedRelations: [],
+                proportionClassification: {
+                    kind: interceptTicks === 0 ? 'constant-ratio' : 'different-ratios',
+                    ratioChecks: [ratioCheck(backbone.table[1]), ratioCheck(backbone.table[2]!)]
+                }
+            }};
+        }
         const selectedRelations: AlgebraCovariationProblem['selectedRelations'] = config.relations === 'numerical-correspondence' ? []
             : config.relations === 'designated-dependency' ? [buildCovariationDependencyProof(backbone)]
                 : [buildCovariationDependencyProof(backbone), buildCovariationOriginProof(backbone)];

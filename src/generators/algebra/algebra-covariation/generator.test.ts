@@ -1,6 +1,7 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {getRandomState, random, setSeed} from '../../../lib/random.ts';
+import * as rng from '../../../lib/random.ts';
 import type {AlgebraCovariationProblem, AlgebraicScalar, CovariationValueWitness, ExactSymbolicExpressionNode as Node} from '../../../types/problems.ts';
 import {isAlgebraCovariationProblem} from '../../../types/problem-guards/algebra-covariation.ts';
 import {AlgebraCovariationGenerator} from './generator.ts';
@@ -103,10 +104,50 @@ describe('one affine quantity correspondence with genuine selected relations', (
                 const {selectedRelations,...common}=first.data;expect(selectedRelations).toHaveLength(variants.indexOf(relations));
                 if (backbone===undefined) {backbone=common;state=after;next=continuation;} else {expect(common).toEqual(backbone);expect(after).toBe(state);expect(continuation).toBe(next);}
                 expect(first.data).not.toHaveProperty('relations');expect(first.data).not.toHaveProperty('task');
+                expect(first.data).not.toHaveProperty('proportionClassification');
                 nodes(first.data.equation.right).forEach(node=>{if(node.kind==='number')spellings.add(node.notation.kind);});
             }
         }
         expect(spellings).toEqual(new Set(['integer','fraction','decimal']));
+    });
+
+    it('uses zero and two distinct positive inputs across all affine classification frames', () => {
+        const generator = new AlgebraCovariationGenerator();
+        const draw = vi.spyOn(rng, 'random');
+        const frames = [
+            {family: 0.25, interceptDraw: undefined, interceptTicks: 0},
+            {family: 0.75, interceptDraw: 0.25, interceptTicks: 1},
+            {family: 0.75, interceptDraw: 0.75, interceptTicks: 2}
+        ];
+        try {
+            for (const frame of frames) for (const [index, slopeNumerator] of [1, 2, 3, 4, 6].entries()) {
+                for (const visibleMaximum of [3, 4]) {
+                    setSeed(84);
+                    draw.mockReturnValueOnce(frame.family).mockReturnValueOnce((index + 0.5) / 5);
+                    if (frame.interceptDraw !== undefined) draw.mockReturnValueOnce(frame.interceptDraw);
+                    draw.mockReturnValueOnce(visibleMaximum === 3 ? 0.25 : 0.75);
+                    const {data} = generator.generate({relations: 'proportionality-candidate'});
+                    const {equation, graph, table, proportionClassification} = data;
+                    expect(isAlgebraCovariationProblem(data)).toBe(true);
+                    expect(data.selectedRelations).toEqual([]);
+                    expect(graph.geometry.kind).toBe('continuous-affine-segment');
+                    expect(table.map(row => fraction(row.value.input))).toEqual([[0n, 1n], [1n, 1n], [BigInt(visibleMaximum), 1n]]);
+                    expect(equal(fraction(equation.slope), [BigInt(slopeNumerator), 2n])).toBe(true);
+                    expect(equal(fraction(graph.tablePoints[0].point.y.value),
+                        [BigInt(slopeNumerator * frame.interceptTicks), 4n])).toBe(true);
+                    expect(proportionClassification?.kind).toBe(frame.interceptTicks === 0 ? 'constant-ratio' : 'different-ratios');
+                    expect(proportionClassification?.ratioChecks.map(check => check.rowId)).toEqual(table.slice(1).map(row => row.rowId));
+                    const [first, second] = proportionClassification!.ratioChecks;
+                    for (const [index, check] of [first, second].entries()) {
+                        const {input, output} = table[index + 1]!.value;
+                        expect(equal(times(fraction(check.ratio), fraction(input)), fraction(output))).toBe(true);
+                    }
+                    expect(equal(fraction(first.ratio), fraction(second.ratio))).toBe(frame.interceptTicks === 0);
+                }
+            }
+        } finally {
+            draw.mockRestore();
+        }
     });
 
     it('rejects missing, empty, malformed and learner-action configurations', () => {

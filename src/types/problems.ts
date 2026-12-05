@@ -5296,7 +5296,32 @@ export type AlgebraCovariationBackbone = Readonly<{
 }>;
 export type AlgebraCovariationProblem = AlgebraCovariationBackbone & Readonly<{
     selectedRelations: CovariationSelectedRelations;
+    proportionClassification?: ProportionClassificationEvidence;
 }>;
+
+/** Each check records output divided by input for a distinct, nonzero input row. */
+export type ProportionRatioCheck = Readonly<{rowId: string; ratio: AlgebraicScalar}>;
+export type ProportionClassificationEvidence = Readonly<{
+    kind: 'constant-ratio' | 'different-ratios';
+    ratioChecks: readonly [ProportionRatioCheck, ProportionRatioCheck];
+}>;
+
+/** Exact quadratic y = coefficient × x² on a closed interval beginning at the origin. */
+export type ProportionalityCandidateProblem = Readonly<{
+    kind: 'nonlinear-proportionality-candidate';
+    coefficient: AlgebraicScalar;
+    axes: RationalCoordinateAxes;
+    table: readonly [
+        Readonly<{rowId: string; point: RationalCoordinatePoint}>,
+        Readonly<{rowId: string; point: RationalCoordinatePoint}>,
+        Readonly<{rowId: string; point: RationalCoordinatePoint}>
+    ];
+    /** Quadratic Bézier controls in coordinate units, including both domain endpoints. */
+    curve: Readonly<{start: RationalCoordinatePoint; control: RationalCoordinatePoint; end: RationalCoordinatePoint}>;
+    proportionClassification: ProportionClassificationEvidence;
+}>;
+
+export type ProportionalityClassificationProblem = AlgebraCovariationProblem | ProportionalityCandidateProblem;
 
 export type PolygonAreaPointId = string;
 /** Metric diagram geometry, structurally compatible with ExactCoordinateVertex; no axis/tick claim. */
@@ -5505,6 +5530,7 @@ export interface ViewTypeMap {
     'polygon-area-decomposition-story': PolygonAreaDissectionProblem;
     'algebra-dependent-equation-model': AlgebraCovariationProblem;
     'algebra-covariation-interpretation': AlgebraCovariationProblem;
+    'proportional-relationship-classification': ProportionalityClassificationProblem;
     'algebra-covariation-table-graph': AlgebraCovariationProblem;
     'algebra-variable-interpretation': AlgebraVariableMeaningProblem;
     'algebra-substitution-check': AlgebraicStatementProblem;

@@ -713,16 +713,6 @@ const probabilityModelDiscrepancyBuilder = new DatasetPermutationBuilder().addLa
     Ability.AbductiveReasoning
 ]);
 
-const proportionalRelationshipClassificationPackage = defineImplementationPackage({
-    id: 'proportional-relationship-classification',
-    description: 'Generate tables and graphs for constant ratios, nonzero intercepts and nonlinear relationships through the origin.',
-    generators: [
-        {module: 'algebra-covariation', strategy: 'expand'},
-        {module: 'proportionality-candidates', strategy: 'new'}
-    ],
-    views: [{module: 'proportional-relationship-classification', strategy: 'new'}]
-});
-
 const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     id: 'proportional-quantity-representations',
     description: 'Connect an exact proportional law to its unit rate, equation and graph, including the origin and the unit-rate point.',
@@ -1000,6 +990,11 @@ export const spec: CompetencyTarget[] = [
         'Divide two fractional measurements and express the equivalent rate per one unit of the second quantity.'
     ),
     ...toTargets(
+        '7.RP.A.2a-classify-proportionality',
+        classifyProportionalityBuilder,
+        'Decide from a table or graph whether the quantities have one constant ratio, including cases with a nonzero intercept or a curve through the origin.'
+    ),
+    ...toTargets(
         '7.G.B.6-add-quadrilateral-piece-areas',
         quadrilateralPieceAreaBuilder,
         'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
@@ -1007,12 +1002,6 @@ export const spec: CompetencyTarget[] = [
 ];
 
 export const implementationTodos: ImplementationTodo[] = [
-    ...toImplementationTodos(
-        '7.RP.A.2a-classify-proportionality',
-        classifyProportionalityBuilder,
-        proportionalRelationshipClassificationPackage,
-        'Decide from a table or graph whether the quantities have one constant ratio, including cases with a nonzero intercept or a curve through the origin.'
-    ),
     ...toImplementationTodos(
         '7.RP.A.2b-find-proportionality-constant',
         findProportionalityConstantBuilder,
