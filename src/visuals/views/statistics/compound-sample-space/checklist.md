@@ -1,0 +1,2 @@
+- **Identity:** The learner completes an organized representation of all terminal records for a specified coin-toss trial.
+- **Modes:** The question shows the protocol and an incomplete list, table or tree. The solution shows every complete record exactly once and explains why none are missing. In the stopping trial a first heads ends the record immediately.

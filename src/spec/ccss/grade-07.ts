@@ -909,19 +909,6 @@ const finiteChanceProcessesPackage = defineImplementationPackage({
     ]
 });
 
-const compoundChancePackage = defineImplementationPackage({
-    id: 'compound-chance',
-    description: 'Distinguish complete trial records from the conditions used for counting, identifying events, and simulating chance.',
-    generators: [{module: 'compound-chance', strategy: 'new'}],
-    views: [
-        {module: 'compound-probability-explanation', strategy: 'new'},
-        {module: 'compound-sample-space', strategy: 'new'},
-        {module: 'compound-event-identification', strategy: 'new'},
-        {module: 'compound-simulation-design', strategy: 'new'},
-        {module: 'compound-simulation-estimate', strategy: 'new'}
-    ]
-});
-
 export const spec: CompetencyTarget[] = [
     ...toTargets(
         '7.RP.A.1-fractional-unit-rate',
@@ -1067,6 +1054,31 @@ export const spec: CompetencyTarget[] = [
         '7.G.B.6-add-quadrilateral-piece-areas',
         quadrilateralPieceAreaBuilder,
         'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
+    ),
+    ...toTargets(
+        '7.SP.C.8a-explain-compound-probability',
+        compoundProbabilityBuilder,
+        'Explain why favorable outcomes divided by all outcomes gives the probability when every elementary outcome is equally likely. Count a sum of seven on two distinguishable dice or a red face card in a standard deck.'
+    ),
+    ...toTargets(
+        '7.SP.C.8b-represent-compound-sample-space',
+        compoundSampleSpaceBuilder,
+        'Represent every complete record for two coin tosses or for tossing until heads or a two-toss limit. Use a list, table or branching diagram, without treating unequally likely terminal records as equally likely.'
+    ),
+    ...toTargets(
+        '7.SP.C.8b-identify-compound-event',
+        compoundEventIdentificationBuilder,
+        'Select every outcome in a supplied sample space that satisfies an everyday event description, such as double sixes or a card that is red or a face card.'
+    ),
+    ...toTargets(
+        '7.SP.C.8c-design-compound-simulation',
+        compoundSimulationDesignBuilder,
+        'Specify the random-input mapping, the complete trial rule and the scoring condition. Model the first type-A donor arriving fourth or later with an open, fixed-length or outcome-stopped design, or combine rank and color in one simulated card draw.'
+    ),
+    ...toTargets(
+        '7.SP.C.8c-estimate-compound-probability',
+        compoundSimulationEstimationBuilder,
+        'Follow the supplied trial and scoring rules, then divide hits by completed trials. Count each trial at most once and exclude an unfinished suffix of the random sequence.'
     )
 ];
 
@@ -1310,36 +1322,6 @@ export const implementationTodos: ImplementationTodo[] = [
         probabilityModelDiscrepancyBuilder,
         finiteChanceProcessesPackage,
         'Use the model assumptions and the observed trial conditions to explain a plausible cause of a discrepancy.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.C.8a-explain-compound-probability',
-        compoundProbabilityBuilder,
-        compoundChancePackage,
-        'Explain why favorable outcomes divided by all outcomes gives the probability when every elementary outcome is equally likely. Count a sum of seven on two distinguishable dice or a red face card in a standard deck.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.C.8b-represent-compound-sample-space',
-        compoundSampleSpaceBuilder,
-        compoundChancePackage,
-        'Represent every complete record for two coin tosses or for tossing until heads or a two-toss limit. Use a list, table or branching diagram, without treating unequally likely terminal records as equally likely.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.C.8b-identify-compound-event',
-        compoundEventIdentificationBuilder,
-        compoundChancePackage,
-        'Select every outcome in a supplied sample space that satisfies an everyday event description, such as double sixes or a card that is red or a face card.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.C.8c-design-compound-simulation',
-        compoundSimulationDesignBuilder,
-        compoundChancePackage,
-        'Specify the random-input mapping, the complete trial rule and the scoring condition. Model the first type-A donor arriving fourth or later with an open, fixed-length or outcome-stopped design, or combine rank and color in one simulated card draw.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.C.8c-estimate-compound-probability',
-        compoundSimulationEstimationBuilder,
-        compoundChancePackage,
-        'Follow the supplied trial and scoring rules, then divide hits by completed trials. Count each trial at most once and exclude an unfinished suffix of the random sequence.'
     )
 ];
 

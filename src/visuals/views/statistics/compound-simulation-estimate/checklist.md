@@ -1,0 +1,2 @@
+- **Identity:** Run a supplied random-digit simulation and estimate probability from hits per completed trial.
+- **Modes:** The question gives the digit tape and the mapping, trial and scoring rules. It withholds tape boundaries, outcomes, counts and estimate. The solution shows which digits close each trial, decodes and scores it, skips invalid card codes when applicable, excludes an unfinished suffix and divides hits by completed trials.

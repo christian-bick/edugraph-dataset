@@ -2447,6 +2447,69 @@ export type StatisticalCategory = {
     count: number;
 };
 
+export type CompoundCard = Readonly<{
+    suit: 'clubs' | 'diamonds' | 'hearts' | 'spades';
+    rank: number;
+}>;
+
+export type CompoundCardCondition = Readonly<{
+    kind: 'color-and-face' | 'color-or-face';
+    color: 'red' | 'black';
+}>;
+
+/** Indices preserve the event subset inside the ordered elementary sample space. */
+export type CompoundEventEvidence = Readonly<{matchingIndices: readonly number[]}> & (
+    | Readonly<{
+        kind: 'dice';
+        condition: Readonly<{kind: 'sum'; total: number}> | Readonly<{kind: 'both-dice'; face: number}>;
+        outcomes: readonly (readonly [number, number])[];
+    }>
+    | Readonly<{
+        kind: 'card';
+        condition: CompoundCardCondition;
+        outcomes: readonly CompoundCard[];
+    }>
+);
+
+type DonorDigitModel = Readonly<{
+    typeADigits: readonly number[];
+    otherDigits: readonly number[];
+    typeAProbability: SignedRational;
+}>;
+
+export type CompoundSimulationProcedure =
+    | Readonly<{kind: 'fixed-donors'; model: DonorDigitModel; trialLength: 3}>
+    | Readonly<{kind: 'stopped-donors'; model: DonorDigitModel; qualifyingPosition: 4}>
+    | Readonly<{kind: 'card'; deck: readonly CompoundCard[]; condition: CompoundCardCondition}>;
+
+/** Start and end are zero-based offsets into the random digit tape, with the end excluded. */
+export type CompoundSimulationTrial = Readonly<{start: number; end: number; hit: boolean}> & (
+    | Readonly<{kind: 'donors'; observations: readonly ('A' | 'non-A')[]}>
+    | Readonly<{kind: 'card'; cardIndex: number}>
+);
+
+export type CompoundChanceProblem = Readonly<{kind: 'compound-chance'}> & (
+    | Readonly<{profile: 'probability'; evidence: CompoundEventEvidence; probability: SignedRational}>
+    | Readonly<{profile: 'identify'; evidence: CompoundEventEvidence}>
+    | Readonly<{
+        profile: 'enumerate';
+        protocol: 'two-tosses' | 'heads-or-two';
+        records: readonly (readonly ('H' | 'T')[])[];
+    }>
+    | Readonly<{
+        profile: 'design';
+        /** Two donor procedures are present when the question leaves the protocol open. */
+        procedures: readonly [CompoundSimulationProcedure, ...CompoundSimulationProcedure[]];
+    }>
+    | Readonly<{
+        profile: 'estimate';
+        procedure: CompoundSimulationProcedure;
+        tape: readonly number[];
+        trials: readonly [CompoundSimulationTrial, ...CompoundSimulationTrial[]];
+        frequency: Readonly<{hits: number; completedTrials: number; estimate: SignedRational}>;
+    }>
+);
+
 export type StatisticalGraphProblem = {
     categories: readonly [StatisticalCategory, StatisticalCategory, StatisticalCategory];
     scale: 1 | 2 | 5 | 10;
@@ -5994,6 +6057,11 @@ export interface ViewTypeMap {
     'data-picture-graph-arithmetic': StatisticalGraphProblem;
     'data-picture-graph-classification': StatisticalGraphProblem;
     'data-picture-graph-interpretation': StatisticalGraphProblem;
+    'compound-probability-explanation': CompoundChanceProblem;
+    'compound-sample-space': CompoundChanceProblem;
+    'compound-event-identification': CompoundChanceProblem;
+    'compound-simulation-design': CompoundChanceProblem;
+    'compound-simulation-estimate': CompoundChanceProblem;
 
     'shape-naming': ShapeNamingProblem;
     'shape-position': ShapePositionProblem;

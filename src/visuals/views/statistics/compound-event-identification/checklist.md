@@ -1,0 +1,2 @@
+- **Identity:** An everyday event description asks the learner to identify all matching outcomes in a given sample space.
+- **Modes:** The question shows all outcomes without marking the event subset. The solution selects all and only the qualifying outcomes in place and explains how they satisfy the stated conditions.
