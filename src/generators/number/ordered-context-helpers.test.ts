@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../lib/errors.ts';
 import {setSeed} from '../../lib/random.ts';
 import type {SignedRational} from '../../types/problems.ts';
-import {buildOrderedContextPair, sampleOrderedContextPair} from './ordered-context-helpers.ts';
+import {buildOrderedContextPair, orderedContextMetadata, sampleOrderedContextPair} from './ordered-context-helpers.ts';
 
 const contexts = [
     ['temperature', 'celsius-zero', 'degrees-celsius'],
@@ -15,6 +15,12 @@ const compare = (first: SignedRational, second: SignedRational): number => {
 };
 
 describe('ordered contextual semantic facts and exact observations', () => {
+    it.each(contexts)('provides an independent %s datum and unit without requiring readings', (kind, reference, unit) => {
+        const context = orderedContextMetadata(kind);
+        expect(context).toEqual({kind, reference, unit});
+        expect(context).not.toBe(orderedContextMetadata(kind));
+    });
+
     it.each(contexts)('preserves the %s datum, unit, original order and exact magnitudes', (kind, reference, unit) => {
         const first = {numerator: -3, denominator: 2};
         const second = {numerator: 5, denominator: 4};

@@ -724,13 +724,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const rationalOperationContextInterpretationPackage = defineImplementationPackage({
-    id: 'rational-operation-context-interpretation',
-    description: 'Supply signed operands with compatible units and a sum, product or quotient whose meaning the learner explains.',
-    generators: [{module: 'rational-operation-contexts', strategy: 'new'}],
-    views: [{module: 'rational-operation-context-interpretation', strategy: 'new'}]
-});
-
 const rationalLineDistancePackage = defineImplementationPackage({
     id: 'rational-line-distance',
     description: 'Use two rational positions on a signed scale to explain absolute difference and calculate a contextual distance.',
@@ -996,6 +989,21 @@ export const spec: CompetencyTarget[] = [
         'Rewrite p − q as p + (−q) and explain why the two moves from p have the same endpoint.'
     ),
     ...toTargets(
+        '7.NS.A.1b-interpret-contextual-sum',
+        interpretContextualSumBuilder,
+        'Describe a situation represented by the signed rational sum and explain what the result measures.'
+    ),
+    ...toTargets(
+        '7.NS.A.2a-interpret-contextual-product',
+        interpretContextualProductBuilder,
+        'Describe a situation that gives both signed rational factors a meaning and interpret the product in its resulting unit.'
+    ),
+    ...toTargets(
+        '7.NS.A.2b-interpret-contextual-quotient',
+        interpretContextualQuotientBuilder,
+        'Describe a rate or sharing situation for a signed rational quotient and explain the meaning and unit of the result.'
+    ),
+    ...toTargets(
         '7.G.B.6-add-quadrilateral-piece-areas',
         quadrilateralPieceAreaBuilder,
         'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
@@ -1022,12 +1030,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
     ),
     ...toImplementationTodos(
-        '7.NS.A.1b-interpret-contextual-sum',
-        interpretContextualSumBuilder,
-        rationalOperationContextInterpretationPackage,
-        'Describe a situation represented by the signed rational sum and explain what the result measures.'
-    ),
-    ...toImplementationTodos(
         '7.NS.A.1c-show-distance-rule',
         showDistanceRuleBuilder,
         rationalLineDistancePackage,
@@ -1052,12 +1054,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'Distribute a product over a zero-sum pair to derive a sign rule for rational multiplication, including why the product of two negative factors is positive.'
     ),
     ...toImplementationTodos(
-        '7.NS.A.2a-interpret-contextual-product',
-        interpretContextualProductBuilder,
-        rationalOperationContextInterpretationPackage,
-        'Describe a situation that gives both signed rational factors a meaning and interpret the product in its resulting unit.'
-    ),
-    ...toImplementationTodos(
         '7.NS.A.2b-characterize-integer-quotients',
         characterizeIntegerQuotientsBuilder,
         integerQuotientStructurePackage,
@@ -1068,12 +1064,6 @@ export const implementationTodos: ImplementationTodo[] = [
         relocateQuotientSignBuilder,
         integerQuotientStructurePackage,
         'Use integer operands with a nonzero divisor to explain why negating the quotient, the dividend or the divisor gives the same value.'
-    ),
-    ...toImplementationTodos(
-        '7.NS.A.2b-interpret-contextual-quotient',
-        interpretContextualQuotientBuilder,
-        rationalOperationContextInterpretationPackage,
-        'Describe a rate or sharing situation for a signed rational quotient and explain the meaning and unit of the result.'
     ),
     ...toImplementationTodos(
         '7.NS.A.2c-apply-multiplicative-properties',

@@ -4017,6 +4017,25 @@ export type SignedRationalContextMetadata =
     | {kind: 'balance'; reference: 'settled-balance'; unit: 'dollars'}
     | {kind: 'charge'; reference: 'neutral-net-charge'; unit: 'coulombs'};
 
+/** Quantity roles identify the operand and result units of a supplied, exact equation. */
+export type RationalOperationContextProblem = Readonly<{kind: 'rational-operation-context'}> & (
+    | Readonly<{
+        operation: 'addition';
+        context: Extract<SignedRationalContextMetadata, {kind: 'temperature' | 'elevation' | 'balance'}>;
+        start: SignedRational;
+        change: SignedRational;
+        end: SignedRational;
+    }>
+    | Readonly<{
+        operation: 'multiplication' | 'division';
+        context: Extract<SignedRationalContextMetadata, {kind: 'temperature' | 'elevation'}>;
+        /** The change is in context units and the rate is in context units per hour. */
+        rate: SignedRational;
+        elapsedHours: SignedRational;
+        change: SignedRational;
+    }>
+);
+
 export type SignedContextObservation = {
     id: string;
     value: SignedRational;
@@ -5659,6 +5678,7 @@ export interface ViewTypeMap {
     'rational-inverse-demonstration': RationalOppositeRelationProblem;
     'rational-directed-sum-explanation': RationalLineRelationProblem;
     'subtraction-as-inverse-explanation': RationalLineRelationProblem;
+    'rational-operation-context-interpretation': RationalOperationContextProblem;
     'numbers-zero-opposite': RationalOppositeRelationProblem;
     'coordinate-quadrant-interpretation': CoordinatePointsProblem;
     'coordinate-sign-reflection': CoordinateReflectionRelationProblem;

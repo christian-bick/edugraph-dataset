@@ -7,28 +7,34 @@ const helperId = 'ordered-rational-contexts';
 export type OrderedContextKind = OrderedSignedContextMetadata['kind'];
 type OrderedContextPair = Omit<RationalOrderContextProblem, 'kind'>;
 const contexts: readonly OrderedContextKind[] = ['temperature', 'elevation', 'balance'];
-const metadata: {[Kind in OrderedContextKind]: Extract<OrderedSignedContextMetadata, {kind: Kind}>} = {
+const metadata = {
     temperature: {kind: 'temperature', reference: 'celsius-zero', unit: 'degrees-celsius'},
     elevation: {kind: 'elevation', reference: 'sea-level', unit: 'meters'},
     balance: {kind: 'balance', reference: 'settled-balance', unit: 'dollars'}
-};
+} as const satisfies {[Kind in OrderedContextKind]: Extract<OrderedSignedContextMetadata, {kind: Kind}>};
 const randomInteger = (minimum: number, maximum: number): number => minimum + Math.floor(random() * (maximum - minimum + 1));
 const observation = (id: string, value: SignedRational): SignedContextObservation => ({
     id, value: {...value}, magnitude: absoluteSignedRational(value),
     sign: value.numerator < 0 ? -1 : value.numerator > 0 ? 1 : 0
 });
 
-/** Preserve nominal observation roles and the shared physical datum; never sort the pair. */
-export function buildOrderedContextPair(context: OrderedContextKind, first: SignedRational, second: SignedRational): OrderedContextPair {
-    if (!Object.hasOwn(metadata, context)) {
+/** Return the units and physical reference that belong to the selected kind of quantity. */
+export function orderedContextMetadata<Kind extends OrderedContextKind>(kind: Kind): (typeof metadata)[Kind] {
+    if (!Object.hasOwn(metadata, kind)) {
         throw new GeneratorValidationError(helperId, 'Context must be temperature, elevation or balance.');
     }
+    return {...metadata[kind]};
+}
+
+/** Preserve nominal observation roles and the shared physical datum; never sort the pair. */
+export function buildOrderedContextPair(context: OrderedContextKind, first: SignedRational, second: SignedRational): OrderedContextPair {
+    const sharedContext = orderedContextMetadata(context);
     if (!isCanonicalSignedRational(first) || !isCanonicalSignedRational(second)) {
         throw new GeneratorValidationError(helperId, 'Both values must be canonical signed rationals.');
     }
     const comparison = compareSignedRationals(first, second);
     if (comparison === 0) throw new GeneratorValidationError(helperId, 'The two contextual values must be unequal.');
-    return {context: {...metadata[context]}, first: observation('A', first), second: observation('B', second),
+    return {context: sharedContext, first: observation('A', first), second: observation('B', second),
         relation: comparison < 0 ? 'less' : 'greater'};
 }
 
