@@ -1,59 +1,50 @@
-import { Area, Scope } from 'edugraph-ts';
-import { describe, expect, it } from 'vitest';
-import { setSeed } from '../../../lib/random.ts';
-import { extractConfig, generateWithLabels } from '../../../lib/utils.ts';
-import { resolveSchemaChoices } from '../../../lib/schema-choices.ts';
-import { createCanonicalNumericRange, hasCanonicalRangeWitness } from '../../../lib/canonical-numeric-range.ts';
-import { FractionNumberLineGenerator } from './generator.ts';
-import { spec, FractionNumberLineGeneratorSchema as schema } from './spec.ts';
-describe('FractionNumberLineGenerator spec integration', () => {
-    const generator = new FractionNumberLineGenerator();
-    it('declares exactly the invariant fraction numeration capabilities', () => {
+import {Area, Scope} from 'edugraph-ts';
+import {describe, expect, it} from 'vitest';
+import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import {capabilitySatisfies} from '../../../lib/ontology.ts';
+import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
+import {extractConfig} from '../../../lib/utils.ts';
+import {FractionNumberLineGeneratorSchema as schema, spec} from './spec.ts';
+
+describe('FractionNumberLineGenerator schema', () => {
+    it('keeps invariant mathematical ownership and resolves the constructed step and endpoint together', () => {
         expect(spec.generatorId).toBe('fraction-number-line');
-        expect(spec.generalLabels).toEqual([
-            Area.NumerationWithFractions,
-            Scope.NumbersWithoutNegatives
-        ]);
-    });
-    it.each([
-        Scope.UnitFractions,
-        Scope.NonUnitFractions,
-        Scope.ImproperFractions
-    ] as const)('resolves %s as the mathematical fraction type', fractionType => {
-        setSeed(fractionType);
-        const stub = generateWithLabels(generator, [
-            Area.NumerationWithFractions,
-            fractionType
-        ]);
-        expect(stub).not.toBeNull();
-        expect(stub!.labels).toContain(fractionType);
-        if (fractionType === Scope.UnitFractions) {
-            expect(stub!.data.numerator).toBe(1);
-        }
-        else if (fractionType === Scope.NonUnitFractions) {
-            expect(stub!.data.numerator).toBeGreaterThan(1);
-            expect(stub!.data.numerator).toBeLessThan(stub!.data.denominator);
-        }
-        else {
-            expect(stub!.data.numerator).toBeGreaterThan(stub!.data.denominator);
-            expect(stub!.data.numerator).toBeLessThan(2 * stub!.data.denominator);
+        expect(spec.generalLabels).toEqual([Area.NumerationWithFractions, Scope.NumbersWithoutNegatives]);
+        const cases = [
+            ['unit', Scope.NumbersSmaller10, 10, [Scope.UnitFractions, Scope.SixthFractions]],
+            ['nonunit', Scope.NumbersSmaller10, 10, [Scope.UnitFractions, Scope.NonUnitFractions, Scope.SixthFractions]],
+            ['improper', Scope.NumbersSmaller20, 20, [Scope.UnitFractions, Scope.ImproperFractions, Scope.SixthFractions]]
+        ] as const;
+        for (const [kind, band, upper, numberLabels] of cases) {
+            const labels = [band, ...numberLabels];
+            const direct = extractConfig(schema, labels);
+            expect(direct.config.numberProfile).toEqual({kind, range: createCanonicalNumericRange(upper), denominator: 6});
+            expect(direct.resolvedLabels.sort()).toEqual(labels.sort());
+            expect(resolveSchemaChoices(schema, labels, {numberProfile: labels})).toEqual(direct);
         }
     });
-    it('resolves every feasible count band through both paths and rejects upper20 for proper fractions', () => {
-        for (const [label, kind] of [[Scope.UnitFractions, 'unit'], [Scope.NonUnitFractions, 'nonunit'], [Scope.ImproperFractions, 'improper']] as const)
-            for (const [bound, upper] of [[Scope.NumbersSmaller5, 5], [Scope.NumbersSmaller10, 10], [Scope.NumbersSmaller20, 20]] as const) {
-                const labels = [label, bound];
-                if (kind !== 'improper' && upper === 20) {
-                    expect(() => extractConfig(schema, labels)).toThrow();
-                    continue;
-                }
-                const direct = extractConfig(schema, labels);
-                const planned = resolveSchemaChoices(schema, labels, { fractionType: [label], range: [bound] });
-                expect(direct.config).toEqual(planned.config);
-                expect(new Set(direct.resolvedLabels)).toEqual(new Set(planned.resolvedLabels));
-                expect(direct.config).toEqual({ fractionType: kind, range: createCanonicalNumericRange(upper) });
-                const { data } = generator.generate(direct.config);
-                expect(hasCanonicalRangeWitness([0, data.numerator, data.denominator, data.numerator / data.denominator], direct.config.range!)).toBe(true);
+
+    it('keeps the original endpoint requirement when a unit or proper fraction is requested', () => {
+        const choices = (labels: string[]) => normalizeSchemaChoices(schema, labels, 'generator')[0]!.alternatives;
+        const unit = choices([Scope.UnitFractions]);
+        expect(unit).toHaveLength(5);
+        expect(unit.every(({labels}) => !labels.includes(Scope.NonUnitFractions) && !labels.includes(Scope.ImproperFractions))).toBe(true);
+        expect(choices([Scope.ProperFractions])).toHaveLength(9);
+        expect(choices([Scope.ProperFractions]).every(({labels}) => !labels.includes(Scope.ImproperFractions))).toBe(true);
+        expect(choices([Scope.ImproperFractions])).toHaveLength(8);
+        expect(choices([Scope.UnitFractions, Scope.NumbersSmaller20])).toEqual([]);
+        expect(choices([Scope.NonUnitFractions, Scope.NumbersSmaller20])).toEqual([]);
+    });
+
+    it('admits a named written denominator while rejecting a request for a relationship between operands', () => {
+        const named = [Scope.SixthFractions, Scope.ImproperFractions, Scope.NumbersSmaller20];
+        expect(extractConfig(schema, named).config.numberProfile?.denominator).toBe(6);
+        for (const relation of [Scope.CommonDenominator, Scope.RelatedFractions]) {
+            expect(capabilitySatisfies(Scope.SixthFractions, relation)).toBe(true);
+            for (const labels of [[relation], [...named, relation]]) {
+                expect(normalizeSchemaChoices(schema, labels, 'generator')[0]!.alternatives).toEqual([]);
+                expect(() => extractConfig(schema, labels)).toThrow();
             }
+        }
     });
 });
