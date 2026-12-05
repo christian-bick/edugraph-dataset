@@ -8,6 +8,7 @@ import {makeCoordinateNotation} from '../../coordinate/coordinate-helpers.ts';
 import {addAffineScalars, divideAffineScalars, multiplyAffineScalars, subtractAffineScalars} from '../algebra-affine-helpers.ts';
 import {buildAlgebraicEquationProblem} from '../algebra-statement-helpers.ts';
 import {AlgebraEquationsGeneratorSchema, type AlgebraEquationsGeneratorConfig} from './spec.ts';
+import {buildTwoStepEquationProblem, storyFrames, symbolicFrames} from './two-step.ts';
 
 const generatorId = 'algebra-equations';
 const integer = (minimum: number, maximum: number): number => minimum + Math.floor(random() * (maximum - minimum + 1));
@@ -31,6 +32,10 @@ export class AlgebraEquationsGenerator implements ProblemGenerator<AlgebraicEqua
 
     generate(config: AlgebraEquationsGeneratorConfig): ProblemStub<AlgebraicEquationProblem> {
         validateConfigFields(generatorId, config, ['relation']);
+        if (config.relation === 'two-step-symbolic' || config.relation === 'two-step-model' || config.relation === 'two-step-comparison') {
+            const frames = config.relation === 'two-step-symbolic' ? symbolicFrames : storyFrames;
+            return {data: buildTwoStepEquationProblem(frames[integer(0, frames.length - 1)]!)};
+        }
         if (!config.relation || !['instantiated-predicate', 'finite-extension', 'nonnegative-sum-preimage', 'nonnegative-product-preimage'].includes(config.relation)) {
             throw new GeneratorValidationError(generatorId, 'Choose an actual elementary equation relation and domain.');
         }

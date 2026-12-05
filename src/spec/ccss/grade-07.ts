@@ -756,17 +756,6 @@ const proportionalQuantityRepresentationsPackage = defineImplementationPackage({
     ]
 });
 
-const twoStepRationalEquationsPackage = defineImplementationPackage({
-    id: 'two-step-rational-equations',
-    description: 'Use rational two-step equations for contextual modeling, symbolic solving and comparison with arithmetic solutions.',
-    generators: [{module: 'algebra-equations', strategy: 'expand'}],
-    views: [
-        {module: 'algebra-equation-model-solve', strategy: 'expand'},
-        {module: 'algebra-two-step-equation-solve', strategy: 'new'},
-        {module: 'algebra-arithmetic-method-comparison', strategy: 'new'}
-    ]
-});
-
 const twoStepRationalInequalitiesPackage = defineImplementationPackage({
     id: 'two-step-rational-inequalities',
     description: 'Model and solve rational inequalities, graph their solution sets and interpret the permissible values in context.',
@@ -1079,6 +1068,21 @@ export const spec: CompetencyTarget[] = [
         '7.SP.C.8c-estimate-compound-probability',
         compoundSimulationEstimationBuilder,
         'Follow the supplied trial and scoring rules, then divide hits by completed trials. Count each trial at most once and exclude an unfinished suffix of the random sequence.'
+    ),
+    ...toTargets(
+        '7.EE.B.4a-model-equation',
+        modelEquationBuilder,
+        'Define the unknown from a word problem, write a two-step equation of the form px + q = r or p(x + q) = r, and solve it in context.'
+    ),
+    ...toTargets(
+        '7.EE.B.4a-solve-equation',
+        solveEquationBuilder,
+        'Solve a supplied equation of the form px + q = r or p(x + q) = r using inverse operations, then check the result in the original equation.'
+    ),
+    ...toTargets(
+        '7.EE.B.4a-compare-solution-methods',
+        compareSolutionMethodsBuilder,
+        'Compare the order of operations in an algebraic solution with the arithmetic steps that undo the same relationship, and explain how the steps correspond.'
     )
 ];
 
@@ -1100,24 +1104,6 @@ export const implementationTodos: ImplementationTodo[] = [
         explainProportionalGraphPointsBuilder,
         proportionalQuantityRepresentationsPackage,
         'Explain what the origin, the unit-rate point and an ordinary point on a proportional graph mean in the situation.'
-    ),
-    ...toImplementationTodos(
-        '7.EE.B.4a-model-equation',
-        modelEquationBuilder,
-        twoStepRationalEquationsPackage,
-        'Define the unknown from a word problem, write a two-step equation of the form px + q = r or p(x + q) = r, and solve it in context.'
-    ),
-    ...toImplementationTodos(
-        '7.EE.B.4a-solve-equation',
-        solveEquationBuilder,
-        twoStepRationalEquationsPackage,
-        'Solve a supplied equation of the form px + q = r or p(x + q) = r using inverse operations, then check the result in the original equation.'
-    ),
-    ...toImplementationTodos(
-        '7.EE.B.4a-compare-solution-methods',
-        compareSolutionMethodsBuilder,
-        twoStepRationalEquationsPackage,
-        'Compare the order of operations in an algebraic solution with the arithmetic steps that undo the same relationship, and explain how the steps correspond.'
     ),
     ...toImplementationTodos(
         '7.EE.B.4b-model-inequality',

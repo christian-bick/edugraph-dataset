@@ -4,10 +4,12 @@ import {planCompatibility} from '../../../lib/compatibility.ts';
 import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
 import {matchTarget} from '../../../lib/matching.ts';
 import {setSeed} from '../../../lib/random.ts';
-import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
+import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {extractSchemaLabels, findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-06.ts';
+import {implementationTodos as gradeSevenTodos, spec as gradeSevenTargets} from '../../../spec/ccss/grade-07.ts';
 import type {AlgebraicEquationProblem} from '../../../types/problems.ts';
+import {isTwoStepEquationProblem} from '../../../types/problem-guards/algebra-two-step-equation.ts';
 import {spec as checkView, AlgebraSubstitutionCheckViewSchema} from '../../../visuals/views/operations/algebra-substitution-check/spec.ts';
 import {spec as meaningView, AlgebraSolutionMeaningViewSchema} from '../../../visuals/views/operations/algebra-solution-meaning/spec.ts';
 import {spec as modelView, AlgebraEquationModelSolveViewSchema} from '../../../visuals/views/operations/algebra-equation-model-solve/spec.ts';
@@ -28,6 +30,26 @@ describe('elementary equation mathematical capability ownership', () => {
         expect(AlgebraEquationsGeneratorSchema.relation[2]).toHaveLength(4);
         expect(AlgebraEquationsGeneratorSchema.relation[2].map(labels => AlgebraEquationsGeneratorSchema.relation[1]([...labels])))
             .toEqual(['instantiated-predicate', 'finite-extension', 'nonnegative-sum-preimage', 'nonnegative-product-preimage']);
+    });
+    it('resolves Grade 7 modeling, symbolic solving, and arithmetic comparison independently of their view claims', () => {
+        const targets = [...gradeSevenTargets, ...gradeSevenTodos].filter(({id}) => id.startsWith('7.EE.B.4a-'));
+        expect(targets).toHaveLength(3);
+        for (const {id, labels} of targets) {
+            const [field] = normalizeSchemaChoices(AlgebraEquationsGeneratorSchema, labels, 'generator');
+            expect(field?.alternatives, id).toHaveLength(1);
+            const {config, resolvedLabels} = resolveSchemaChoices(AlgebraEquationsGeneratorSchema, labels,
+                {relation: field!.alternatives[0]!.labels});
+            const kind = labels.includes(Area.AlgebraicModeling) ? 'two-step-model'
+                : labels.includes(Area.ArithmeticEvaluation) ? 'two-step-comparison' : 'two-step-symbolic';
+            expect(config.relation).toBe(kind);
+            expect(resolvedLabels).toContain(Scope.SingleVariable);
+            expect(resolvedLabels).toContain(Scope.MultiStep);
+            expect(resolvedLabels.includes(Area.AlgebraicModeling)).toBe(kind === 'two-step-model');
+            expect(resolvedLabels.includes(Area.ArithmeticEvaluation)).toBe(kind === 'two-step-comparison');
+            const {data} = new AlgebraEquationsGenerator().generate(config);
+            expect(isTwoStepEquationProblem(data)).toBe(true);
+            expect(!!data.twoStep?.story).toBe(kind !== 'two-step-symbolic');
+        }
     });
     it('executes all four authored equation plans with precisely their intended leaf and complete emitted claims', () => {
         const targets = [...activeTargets, ...implementationTodos].filter(target => target.labels.includes(Area.Equation)

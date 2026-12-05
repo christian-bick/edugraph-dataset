@@ -5269,7 +5269,16 @@ type StatementBackbone = Readonly<{
 }>;
 export type AlgebraicEquationProblem = StatementBackbone & Readonly<{
     kind: 'algebra-equations'; statement: ExactEquation; form: ElementaryEquationForm;
-    solutionWitness: ElementaryEquationSolutionWitness; context: ElementaryEquationContext
+    solutionWitness: ElementaryEquationSolutionWitness; context: ElementaryEquationContext;
+    /** The first inverse step reduces the original to the one-step statement above. */
+    twoStep?: Readonly<{
+        original: ExactEquation;
+        firstTransformation: Exclude<EquationTransformation, {kind: 'constant-comparison'}>;
+        arithmetic: ExactNumericCalculation;
+        originalCheck: StatementAssignmentCheck;
+        form: 'scaled-then-added' | 'added-then-scaled';
+        story?: Readonly<{kind: 'taxi-fare' | 'ticket-bundle'}>;
+    }>;
 }>;
 
 /** Every relevant supplied location agrees exactly with axis tick/index/sign/magnitude. */
@@ -5812,6 +5821,8 @@ export interface ViewTypeMap {
     'algebra-substitution-check': AlgebraicStatementProblem;
     'algebra-solution-meaning': AlgebraicStatementProblem;
     'algebra-equation-model-solve': AlgebraicEquationProblem;
+    'algebra-two-step-equation-solve': AlgebraicEquationProblem;
+    'algebra-arithmetic-method-comparison': AlgebraicEquationProblem;
     'algebra-inequality-numberline': AlgebraicInequalityProblem;
     'algebra-inequality-infinite-solutions': AlgebraicInequalityProblem;
     'algebra-inequality-model': AlgebraicInequalityProblem;
