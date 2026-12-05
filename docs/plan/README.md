@@ -43,10 +43,9 @@ Code prepared for the combined canonical rollout:
   [D7](half-time-review/05-delta-generation.md) and [G4](half-time-review/04-gates-and-cli.md).
 - [x] **Count render work and reuse one page pool** across the run. The native fixture matched
   all 16 PNGs byte for byte. [D4](half-time-review/05-delta-generation.md#d4--rendering-creates-a-browser-context-for-almost-every-small-batch).
-- [ ] **Finish verifying the original schema-10 rollout.** The cleanup used an existing full
-  schema-10 CCSS baseline. The original rollout calls for a repeated unfiltered generation on
-  identical inputs and a check of its render and shard-reuse counters.
-  [Rollout checklist](half-time-review/README.md#rollout-and-remaining-work)
+- [x] **Verify the original schema-10 rollout.** The identical-input CCSS replay rendered all
+  4,884 images and reused all 529 shards. It wrote zero new shards.
+  [Replay results](half-time-review/README.md#identical-input-ccss-replay)
 
 Rollout cleanup and test procedure:
 

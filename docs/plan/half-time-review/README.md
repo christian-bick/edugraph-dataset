@@ -188,3 +188,27 @@ covers the delta from that baseline.
    should write zero shards.
 4. Continue with the remaining ranked items in the [plan index](../README.md#half-time-harness-review).
    Rows 18–21 cover the remaining gates, CI changes and compiler trial.
+
+### Identical-input CCSS replay
+
+On 2026-12-05, `npm run generate:dataset -- --spec=ccss` ran without filters in the
+canonical Docker renderer at source `c44704f0`. It started from the complete schema-10
+baseline used for `v0.37.0-03`, generation
+`3a8a10de62e53abd5f9731ffdf939f22c7da2528b0dfad9e45a7cd5d312a96c6`. The input check
+confirmed identical graph inputs, and the renderer, ontology provenance and pipeline hashes
+matched the baseline. Matching reused all 2,024 tuples with zero target scans.
+
+| Measure | Result |
+| --- | --- |
+| Full render | 4,884 images, zero failures, 327.14 s reported generation time |
+| Render pool | 4 contexts, 4 pages and 346 render navigations, plus 337 preflight navigations |
+| Immutable store | 529 shards reused, zero new shards and zero image bytes added |
+| Physical inventory | The same 24,251 shard directories before and after the replay |
+| Output identities | Identical shard references and all 4,884 image digests and VQA input keys |
+| Split audit | 3,982 train and 902 validation rows, with no leakage or configured-task redundancy |
+| Strict VQA audit | 4,884 of 4,884 images had exact passing cache coverage |
+
+The local pointer advanced to `54dbde25578915433ef707cd6caf24dda5cc7167caffe440d1f215b797bc1715`.
+Its metadata records the replay time, source revision and execution plan. The dependency graph
+matched the baseline with zero changed roots and all 23,880 nodes reused. The split coverage
+warnings and the three same-label duplicate-image groups matched the existing baseline.
