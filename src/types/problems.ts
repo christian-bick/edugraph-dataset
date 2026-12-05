@@ -5618,6 +5618,32 @@ export type ProportionalityCandidateProblem = Readonly<{
 
 export type ProportionalityClassificationProblem = AlgebraCovariationProblem | ProportionalityCandidateProblem;
 
+export type AngleEquationRelation = 'supplementary' | 'complementary' | 'vertical' | 'adjacent';
+export type AngleEquationRayLabel = 'A' | 'B' | 'C' | 'D';
+export type AngleEquationMarkedAngle = Readonly<{
+    fromRay: AngleEquationRayLabel;
+    toRay: AngleEquationRayLabel;
+    expression: ExactSymbolicExpressionNode;
+    degrees: number;
+}>;
+export type AngleEquationProofStep =
+    | Readonly<{kind: 'collect'; equation: ExactEquation}>
+    | Readonly<{kind: 'subtract-variable' | 'subtract-constant' | 'divide'; amount: AlgebraicScalar; equation: ExactEquation}>;
+export type AngleEquationConfigurationProblem = Readonly<{
+    kind: 'angle-equation-configurations';
+    variable: Readonly<{symbolId: 'x'; symbol: 'x'}>;
+    rays: Readonly<{A: number; B: number; C: number; D?: number}>;
+    angles: readonly [AngleEquationMarkedAngle, AngleEquationMarkedAngle];
+    target: 0 | 1;
+    equation: ExactEquation;
+    steps: readonly [AngleEquationProofStep, AngleEquationProofStep, AngleEquationProofStep];
+    solution: AlgebraicScalar;
+    substitution: ExactNumericCalculation;
+}> & (
+    | Readonly<{profile: 'vertical'}>
+    | Readonly<{profile: Exclude<AngleEquationRelation, 'vertical'>; wholeDegrees: number}>
+);
+
 export type ScaleDrawingDimensions = Readonly<{width: AlgebraicScalar; height: AlgebraicScalar}>;
 export type DrawingScale = Readonly<{
     /** Centimeters in the drawing and corresponding meters on the actual site. */
@@ -6158,6 +6184,7 @@ export interface ViewTypeMap {
     'geometry-angle-arithmetic': AngleArithmeticProblem;
     'geometry-angle-arithmetic-execution': AngleArithmeticProblem;
     'geometry-angle-arithmetic-inversion': AngleArithmeticProblem;
+    'angle-relation-equation-solve': AngleEquationConfigurationProblem;
     'geometry-primitives-drawing': GeometryPrimitivesProblem;
     'geometry-primitives-identification': GeometryPrimitivesProblem;
     'fractions-equivalence-model': ProperFractionUnitScalingProblem;

@@ -786,13 +786,6 @@ const circleMeasureFormulasPackage = defineImplementationPackage({
     ]
 });
 
-const angleRelationEquationsPackage = defineImplementationPackage({
-    id: 'angle-relation-equations',
-    description: 'Combine marked angle relations and algebraic expressions in a figure so a learner can write and solve an equation.',
-    generators: [{module: 'angle-equation-configurations', strategy: 'new'}],
-    views: [{module: 'angle-relation-equation-solve', strategy: 'new'}]
-});
-
 const compositePolygonMeasurementPackage = defineImplementationPackage({
     id: 'composite-polygon-measurement',
     description: 'Supply measured polygonal regions whose area can be partitioned into identified pieces and added in square units.',
@@ -1092,6 +1085,11 @@ export const spec: CompetencyTarget[] = [
         '7.G.A.1-reproduce-scale-drawing',
         scaleDrawingReproductionBuilder,
         'Draw the same figure at a different scale, preserving corresponding angles and scaling every length consistently.'
+    ),
+    ...toTargets(
+        '7.G.B.5-model-and-solve-unknown-angle',
+        unknownAngleEquationBuilder,
+        'Use the marked angle relationship to write an equation, show the algebraic steps, and give the requested angle in degrees.'
     )
 ];
 
@@ -1161,12 +1159,6 @@ export const implementationTodos: ImplementationTodo[] = [
         circleAreaCircumferenceDerivationBuilder,
         circleMeasureFormulasPackage,
         'Explain how rearranged sectors approach a rectangle with base C/2 and height r, giving the circle area A = Cr/2.'
-    ),
-    ...toImplementationTodos(
-        '7.G.B.5-model-and-solve-unknown-angle',
-        unknownAngleEquationBuilder,
-        angleRelationEquationsPackage,
-        'Use the marked angle relationship to write an equation, show the algebraic steps, and give the requested angle in degrees.'
     ),
     ...toImplementationTodos(
         '7.G.B.6-measure-polygonal-area',
