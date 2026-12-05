@@ -811,16 +811,6 @@ const compositeSolidBoundariesPackage = defineImplementationPackage({
     ]
 });
 
-const twoSampleComparisonsPackage = defineImplementationPackage({
-    id: 'two-sample-comparisons',
-    description: 'Compare aligned distributions in spread units and infer population differences from two documented random samples.',
-    generators: [{module: 'comparative-samples', strategy: 'new'}],
-    views: [
-        {module: 'distribution-overlap', strategy: 'new'},
-        {module: 'comparative-population-inference', strategy: 'new'}
-    ]
-});
-
 export const spec: CompetencyTarget[] = [
     ...toTargets(
         '7.RP.A.1-fractional-unit-rate',
@@ -1141,6 +1131,16 @@ export const spec: CompetencyTarget[] = [
         '7.SP.A.2-generate-repeated-estimates',
         repeatedSampleEstimatesBuilder,
         'Draw or simulate several samples of equal size, compute the same statistic for each, and describe how the estimates vary.'
+    ),
+    ...toTargets(
+        '7.SP.B.3-assess-distribution-overlap',
+        distributionOverlapBuilder,
+        'Use aligned dot plots to assess overlap and express the distance between their centers in units of their common spread.'
+    ),
+    ...toTargets(
+        '7.SP.B.4-infer-population-difference',
+        populationDifferenceInferenceBuilder,
+        'Compare the centers and spreads of two random samples and draw a tentative conclusion about their populations.'
     )
 ];
 
@@ -1192,18 +1192,6 @@ export const implementationTodos: ImplementationTodo[] = [
         exteriorSurfaceAreaBuilder,
         compositeSolidBoundariesPackage,
         'Identify the exposed faces or face portions of the solid and sum their areas in square units, excluding any hidden contact surfaces.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.B.3-assess-distribution-overlap',
-        distributionOverlapBuilder,
-        twoSampleComparisonsPackage,
-        'Use aligned dot plots to assess overlap and express the distance between their centers in units of their common spread.'
-    ),
-    ...toImplementationTodos(
-        '7.SP.B.4-infer-population-difference',
-        populationDifferenceInferenceBuilder,
-        twoSampleComparisonsPackage,
-        'Compare the centers and spreads of two random samples and draw a tentative conclusion about their populations.'
     ),
 ];
 

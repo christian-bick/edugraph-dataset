@@ -1,0 +1,2 @@
+- **Identity:** Use centers and spreads from independent simple random samples to draw a tentative conclusion comparing two named populations.
+- **Modes:** The question describes drawing units at random without replacement from each complete frame and gives the sample summaries. The solution compares both centers and both spreads and connects them to a tentative conclusion about the populations.

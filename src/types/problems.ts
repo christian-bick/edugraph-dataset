@@ -2589,6 +2589,37 @@ export type PopulationSamplingProblem = Readonly<{kind: 'population-samples'; cl
         tape: readonly number[]; samples: readonly SamplingModelEstimate[]; spread: SamplingEstimateSpread}>
 );
 
+export type ComparativeSampleStatistics = 'mean-mad' | 'median-iqr';
+
+export type ComparativeSampleGroup = Omit<NumericalDataProblem, 'relations'>;
+
+export type ComparativeSampleFrame = Readonly<{
+    method: 'simple-random-without-replacement';
+    frame: readonly Readonly<{unitId: string; value: NumericalDataScalar}>[];
+    drawUnitIds: readonly string[];
+}>;
+
+export type ComparativeSamplesProblem = Readonly<{
+    kind: 'comparative-samples';
+    statistics: ComparativeSampleStatistics;
+    groups: readonly [ComparativeSampleGroup, ComparativeSampleGroup];
+}> & (
+    | Readonly<{
+        profile: 'spread-scaled-overlap';
+        commonSpread: NumericalDataScalar;
+        centerDifference: ExactCoefficientArithmetic;
+        gapInSpreads: ExactCoefficientArithmetic;
+        sharedRecordedValues: readonly NumericalDataScalar[];
+    }>
+    | Readonly<{
+        profile: 'independent-population-samples';
+        sampling: readonly [ComparativeSampleFrame, ComparativeSampleFrame];
+        centerOrder: -1 | 0 | 1;
+        spreadOrder: -1 | 0 | 1;
+        gapToSpreadOrders: readonly [-1 | 0 | 1, -1 | 0 | 1];
+    }>
+);
+
 export type StatisticalGraphProblem = {
     categories: readonly [StatisticalCategory, StatisticalCategory, StatisticalCategory];
     scale: 1 | 2 | 5 | 10;
@@ -6265,6 +6296,8 @@ export interface ViewTypeMap {
     'random-sampling-explanation': PopulationSamplingProblem;
     'sample-population-inference': PopulationSamplingProblem;
     'repeated-sample-estimates': PopulationSamplingProblem;
+    'distribution-overlap': ComparativeSamplesProblem;
+    'comparative-population-inference': ComparativeSamplesProblem;
 
     'shape-naming': ShapeNamingProblem;
     'shape-position': ShapePositionProblem;
