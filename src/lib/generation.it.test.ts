@@ -16,7 +16,7 @@ import { isProblemTypeCompatible } from './type-parser.ts';
 import {extractSchemaLabels} from './utils.ts';
 import {generatePlannedDraw} from './planned-generation.ts';
 
-const gradePrefixes = ['1.', '2.', '3.', '4.', '5.', '6.', '7.', 'K.'] as const;
+const gradePrefixes = ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', 'K.'] as const;
 let generatorCatalog: Awaited<ReturnType<typeof loadGeneratorCatalog>>;
 let viewCatalog: Awaited<ReturnType<typeof loadViewCatalog>>;
 let targets: Awaited<ReturnType<typeof loadTargets>>;

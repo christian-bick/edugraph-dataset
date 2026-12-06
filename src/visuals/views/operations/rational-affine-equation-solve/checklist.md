@@ -1,0 +1,2 @@
+- **Identity:** Solve a one-variable linear equation with rational coefficients.
+- **Modes:** The question shows the full original equation. The solution shows required distribution and collection when present, preserves equality at each step, isolates the variable and checks it in the original equation.

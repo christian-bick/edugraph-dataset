@@ -1,0 +1,2 @@
+- **Identity:** Solve two linear equations algebraically by the requested method.
+- **Modes:** The question presents both equations and asks for substitution or elimination. The solution shows the selected transformation, gives the joint solution set and checks a unique ordered pair in both equations.

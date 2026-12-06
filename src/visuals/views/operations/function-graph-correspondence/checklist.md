@@ -1,0 +1,2 @@
+- **Identity:** Explain membership of ordered pairs in a function graph using its rule.
+- **Modes:** Show the full finite rule and the corresponding unconnected points. The solution decides both candidates using the unique output at their common input.

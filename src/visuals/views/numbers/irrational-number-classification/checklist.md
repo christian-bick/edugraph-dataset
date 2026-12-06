@@ -1,0 +1,2 @@
+- **Identity:** Classify an exact number as rational or irrational from a complete rule for the digits or an exact square-root witness.
+- **Modes:** The question shows the exact number and any needed evidence without revealing the classification. The solution uses the growing gaps in the digit rule or the even-numerator and even-denominator contradiction for √2.

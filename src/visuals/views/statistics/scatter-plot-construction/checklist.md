@@ -1,0 +1,2 @@
+- **Identity:** Construct a scatter plot from paired quantitative observations.
+- **Modes:** The question shows labeled measurements and empty axes. The solution plots all original pairs with the correct scales and units.

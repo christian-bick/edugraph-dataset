@@ -1,0 +1,2 @@
+- **Identity:** Use the square-sum relation to find a missing hypotenuse in a planar or spatial diagram.
+- **Modes:** Question Mode withholds the hypotenuse. Solution Mode uses both legs and the positive root, with the floor diagonal calculation in spatial cases.

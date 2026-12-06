@@ -1,0 +1,23 @@
+import {Area, Scope} from 'edugraph-ts';
+import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
+import type {GeneratorSpec} from '../../../types/generator-spec.ts';
+import type {ConfigFromSchema} from '../../../types/schema.ts';
+
+const profiles = [
+    [[Area.NumericApproximation, Scope.PositiveExponent, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives], 'large'],
+    [[Area.NumericApproximation, Scope.NegativeExponent, Scope.RationalNumbers, Scope.NumbersWithNegatives], 'small'],
+    [[Area.NumericApproximation, Area.Division, Scope.RationalNumbers, Scope.NumbersWithoutNegatives], 'factor-large'],
+    [[Area.NumericApproximation, Area.Division, Scope.RationalNumbers, Scope.NumbersWithNegatives], 'factor-small'],
+    [[Area.Exponentiation, Scope.RationalNumbers, Scope.NumbersWithoutNegatives], 'calculator-positive'],
+    [[Area.Exponentiation, Scope.RationalNumbers, Scope.NumbersWithNegatives], 'calculator-negative']
+] as const;
+
+export const spec: GeneratorSpec = {
+    generatorId: 'scientific-notation-quantities',
+    generalLabels: [Scope.IntegerExponent, Scope.NumbersWithoutZero]
+};
+export const ScientificNotationQuantitiesGeneratorSchema = {
+    profile: [[...new Set(profiles.flatMap<string>(([labels]) => labels))],
+        selectExactLabelSetMap(profiles), profiles.map(([labels]) => labels)]
+} as const;
+export type ScientificNotationQuantitiesGeneratorConfig = ConfigFromSchema<typeof ScientificNotationQuantitiesGeneratorSchema>;

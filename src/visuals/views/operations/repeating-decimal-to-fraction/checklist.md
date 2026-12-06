@@ -1,0 +1,2 @@
+- **Identity:** Convert the given terminating and eventually repeating decimals to exact fractions. A bar marks only the recurring block.
+- **Modes:** The question shows both signed decimals with their digits and any recurring block intact, and leaves the fractions blank. The solution shows the exact power-of-ten shift for the terminating decimal and the shift and subtraction for the repeating decimal. It shows correct reduced fractions with their original signs.

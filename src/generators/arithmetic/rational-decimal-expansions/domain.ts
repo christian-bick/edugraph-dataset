@@ -1,5 +1,8 @@
 import {GeneratorValidationError} from '../../../lib/errors.ts';
-import type {DecimalStandardDivisionStep, RationalDecimalExpansionProblem, RationalDecimalTrace, SignedRational} from '../../../types/problems.ts';
+import type {
+    DecimalFractionConversion, DecimalStandardDivisionStep, RationalDecimalExpansionProblem,
+    RationalDecimalTrace, SignedRational
+} from '../../../types/problems.ts';
 import {makeSignedRational} from '../../number/signed-rational-helpers.ts';
 import {decimalDivisionStep} from '../decimal-division-step-helpers.ts';
 
@@ -49,4 +52,41 @@ export function buildRationalDecimalExpansion([finite, repeating]: FractionPair,
     }
     return {kind: 'rational-decimal-expansions', base: 10, terminating: {...terminating, end: terminating.end},
         recurring: {...recurring, end: recurring.end}};
+}
+
+export const fractionConversionPairs = [
+    [[1, 25], [1, 33]], [[3, 25], [1, 11]], [[1, 50], [1, 12]],
+    [[1, 100], [5, 6]], [[1, 4], [2, 33]], [[3, 4], [2, 15]]
+] as const satisfies readonly FractionPair[];
+
+function shiftingWitness(trace: RationalDecimalTrace): DecimalFractionConversion {
+    const {end, quotientDigits, fraction} = trace;
+    const multiplier = 10 ** (end.kind === 'terminating' ? quotientDigits.length - 1 : end.cycleLength);
+    const denominatorBeforeReduction = end.kind === 'terminating' ? multiplier : multiplier - 1;
+    const numerator = BigInt(fraction.numerator) * BigInt(denominatorBeforeReduction);
+    const denominator = BigInt(fraction.denominator);
+    // The chosen shift cancels the cycle, leaving an exact decimal with at most two fractional digits.
+    const hundredths = numerator * 100n / denominator;
+    if (numerator * 100n % denominator !== 0n) {
+        throw new GeneratorValidationError('rational-decimal-expansions', 'The shifted difference must terminate within two places.');
+    }
+    return {
+        multiplier,
+        numeratorBeforeReduction: (Number(hundredths) / 100).toString(),
+        denominatorBeforeReduction
+    };
+}
+
+export function buildFractionConversion([finite, repeating]: FractionPair, sign: 1 | -1): RationalDecimalExpansionProblem {
+    const terminating = traceFraction(makeSignedRational(sign * finite[0], finite[1]));
+    const recurring = traceFraction(makeSignedRational(sign * repeating[0], repeating[1]));
+    if (terminating.end.kind !== 'terminating' || recurring.end.kind !== 'recurring') {
+        throw new GeneratorValidationError('rational-decimal-expansions', 'Expected terminating and recurring expansions.');
+    }
+    return {
+        kind: 'rational-decimal-expansions', base: 10,
+        terminating: {...terminating, end: terminating.end},
+        recurring: {...recurring, end: recurring.end},
+        conversion: {terminating: shiftingWitness(terminating), recurring: shiftingWitness(recurring)}
+    };
 }

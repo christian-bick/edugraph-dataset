@@ -1,0 +1,2 @@
+- **Identity:** Sketch a function that follows verbally stated interval behavior.
+- **Modes:** The question shows the descriptions and empty axes. The solution shows a compatible continuous sketch with the stated directions and segment forms.

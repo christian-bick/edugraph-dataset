@@ -1,0 +1,2 @@
+- **Identity:** Use coordinates of a figure and a prescribed plane motion to explain the corresponding changes.
+- **Modes:** Question Mode shows the original vertices and specified motion. Solution Mode shows the image vertices and coordinate rule.

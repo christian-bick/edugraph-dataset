@@ -1,0 +1,2 @@
+- **Identity:** Compare the unit rates of two proportional relationships shown in different forms.
+- **Modes:** Keep the two selected forms and common units in both modes. The solution extracts each rate from its own representation and gives their comparison.

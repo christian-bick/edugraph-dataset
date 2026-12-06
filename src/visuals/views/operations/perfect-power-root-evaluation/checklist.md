@@ -1,0 +1,2 @@
+- **Identity:** Evaluate the given square or cube root of a small integer perfect power.
+- **Modes:** The question shows the radical alone. The solution gives the exact integer root, observes the principal square-root convention, and checks the value by raising it to the indicated power.

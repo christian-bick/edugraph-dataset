@@ -1,0 +1,2 @@
+- **Identity:** Read indispensable measurements from a contextual problem and use them to find the hypotenuse.
+- **Modes:** Question Mode states the givens in the story. Solution Mode computes the positive length and retains its units.

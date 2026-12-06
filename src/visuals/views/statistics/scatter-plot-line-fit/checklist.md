@@ -1,0 +1,2 @@
+- **Identity:** Fit a straight line informally to measured pairs with an approximately straight trend.
+- **Modes:** The question shows only the points. The solution draws a reasonable line through two well-separated positions and explains how it follows the cloud.

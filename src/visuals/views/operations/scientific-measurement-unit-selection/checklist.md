@@ -1,0 +1,2 @@
+- **Identity:** Choose a suitable unit for a physical measurement and express the converted rate in scientific notation.
+- **Modes:** Question Mode supplies the scale and candidate units. Solution Mode justifies the unit through its conversion and states an equivalent normalized scientific rate.

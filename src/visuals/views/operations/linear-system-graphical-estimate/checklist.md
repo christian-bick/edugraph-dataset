@@ -1,0 +1,2 @@
+- **Identity:** Draw both lines and estimate their common point from the grid.
+- **Modes:** The question gives the equations and an empty scaled grid. The solution draws both lines, marks their actual intersection and gives a coordinate estimate consistent with the graph.

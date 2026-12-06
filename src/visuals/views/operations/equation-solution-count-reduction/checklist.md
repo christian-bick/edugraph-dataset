@@ -1,0 +1,2 @@
+- **Identity:** Classify the solution set by successively simplifying one affine equation.
+- **Modes:** The question shows the original equation and asks for equivalent steps and the solution class. The solution shows the chain to an isolated variable, identity or false equality and classifies the original equation.

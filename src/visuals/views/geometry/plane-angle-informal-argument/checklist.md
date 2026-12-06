@@ -1,0 +1,2 @@
+- **Identity:** Explain a general relationship using the depicted geometric construction.
+- **Modes:** Question Mode gives the premises and diagram. Solution Mode gives a justified angle-sum, exterior-angle, transversal or angle-angle argument.

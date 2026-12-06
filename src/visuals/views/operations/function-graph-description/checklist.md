@@ -1,0 +1,2 @@
+- **Identity:** Use intervals on a graph to describe qualitative change.
+- **Modes:** Show a continuous multi-part graph. The solution identifies each interval and both its direction and its constant or changing steepness.

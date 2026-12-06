@@ -1,0 +1,2 @@
+- **Identity:** Recover one missing leg given the hypotenuse and remaining leg.
+- **Modes:** Question Mode leaves the leg unknown. Solution Mode shows the square difference, positive root and units.

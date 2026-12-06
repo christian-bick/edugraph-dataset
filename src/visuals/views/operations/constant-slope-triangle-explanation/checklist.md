@@ -1,0 +1,2 @@
+- **Identity:** Explain why right triangles from different point pairs on one nonvertical line give the same signed slope.
+- **Modes:** The question shows two right triangles on the same scaled line and asks learners to compare signed rise over run and justify the invariant ratio. The solution uses angle-angle similarity and equal corresponding ratios, preserves the rise sign, and handles horizontal lines separately.

@@ -1,0 +1,2 @@
+- **Identity:** Experiment with repeated original and transformed examples and explain whether observed geometry supports preservation. Angle trials include an explicit degree reference.
+- **Modes:** Question Mode exposes both trials and asks for measurements or geometric evidence. Solution Mode records the comparisons and a conclusion.

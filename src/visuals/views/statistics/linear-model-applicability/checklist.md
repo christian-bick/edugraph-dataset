@@ -1,0 +1,2 @@
+- **Identity:** Decide where a straight-line model is reasonable from contrastive scatter plots.
+- **Modes:** Render the paired measurements on comparable axes. The solution identifies and justifies the approximately straight cloud against the curved cloud.

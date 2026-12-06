@@ -1,2 +1,3 @@
-- **Identity:** The learner calculates the volume of a right prism from its measured edges, its base area and perpendicular length, or the measurements needed to find its base area. The story supplies a necessary measurement.
+- **Identity:** For a right prism, the learner calculates volume from its measured edges, its base area and perpendicular length, or the measurements needed to find its base area. The story supplies a necessary measurement for every solid.
 - **Modes:** Question Mode asks for the volume and leaves the work and answer unfinished. Solution Mode uses the story measurement, shows any required base calculation, and answers in cubic units.
+- **Curved solids:** For a cone, cylinder or sphere, the matching formula uses a necessary measurement supplied by the story. The answer is exact in terms of π. Height means the perpendicular distance and diameter is halved when supplied.

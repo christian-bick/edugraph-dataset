@@ -1,0 +1,2 @@
+- **Identity:** Derive the general equation of a nonvertical line through the origin from slope and a general point.
+- **Modes:** The question uses the origin and a general point (x,y) with slope m. The solution writes the slope ratio for x≠0, derives y=mx and verifies the origin separately.

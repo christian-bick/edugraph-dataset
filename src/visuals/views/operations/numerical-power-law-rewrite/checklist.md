@@ -1,0 +1,2 @@
+- **Identity:** Apply an integer exponent identity to rewrite a product, quotient, or power of a power with a nonzero base.
+- **Modes:** The question shows the original expression and withholds its rewrite and value. The solution shows the exponent operation, simplified exponent and exact value, including any reciprocal.

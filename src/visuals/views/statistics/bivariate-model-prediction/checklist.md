@@ -1,0 +1,2 @@
+- **Identity:** Predict a response with the displayed fitted equation.
+- **Modes:** Both modes retain the measured context and model notation. The solution substitutes the given input, shows the arithmetic and states the prediction and units.
