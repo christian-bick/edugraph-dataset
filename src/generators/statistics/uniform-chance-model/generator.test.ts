@@ -14,3 +14,9 @@ it('requires its profile and replays checked finite chance evidence', () => {
     setSeed(26);
     expect(generator.generate({profile: 'construct-uniform-model'}).data).toEqual(problem);
 });
+
+it('rejects the event-probability profile for model construction', () => {
+    const generator = new UniformChanceModelGenerator();
+    expect(() => generator.generate({profile: 'uniform-event-probability'} as never))
+        .toThrow('Choose the equal-likelihood model profile.');
+});
