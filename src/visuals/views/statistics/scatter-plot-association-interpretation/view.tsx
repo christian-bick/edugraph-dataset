@@ -1,7 +1,7 @@
 import {createRoot} from 'react-dom/client';
 import type {QualitativeAssociationCases} from '../../../../types/grade-08-functions-statistics.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isBivariateMeasurementsProblem} from '../../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isQualitativeBivariateMeasurementProblem} from '../../../../types/problem-guards/grade-08-functions-statistics.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {CoordinatePlot, ExerciseCard, WorkedAnswer} from '../../grade-08-quantitative-display.tsx';
@@ -29,7 +29,7 @@ function PatternExplanation({example}: {example: QualitativeAssociationCases[num
 
 export function ScatterPlotAssociationInterpretationCore({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) {
     const {data} = payload.problem;
-    if (!isBivariateMeasurementsProblem(data) || data.profile !== 'qualitative-association') {
+    if (!isQualitativeBivariateMeasurementProblem(data)) {
         throw new ViewValidationError(VIEW_ID, 'Expected paired observations with checked association patterns.');
     }
     const cases = data.cases.map((_, index) => data.cases[(index + (payload.seed >>> 0)) % data.cases.length]!);

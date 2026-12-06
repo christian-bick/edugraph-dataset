@@ -19,6 +19,8 @@ it('generates checked mathematical evidence in every profile', () => {
             differences.add(data.conditional.differs);
             matrices.add(data.counts.flat().join(','));
             expect(isBivariateCategoricalDataProblem({...data, total: data.total + 1})).toBe(false);
+            expect(isBivariateCategoricalDataProblem({...data, conditional: {...data.conditional,
+                proportions: [{numerator: 7, denominator: 11}, data.conditional.proportions[1]]}})).toBe(false);
         }
     }
     expect(orientations).toEqual(new Set(['row', 'column']));

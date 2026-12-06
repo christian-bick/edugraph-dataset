@@ -1,5 +1,5 @@
 import type {AffineEquationExpression, AffineEquationReduction, AffineEquationSyntax, SingleVariableAffineProblem} from '../../../types/grade-08-equations.ts';
-import {exactNumericValue} from './numerical-power-expression-format.tsx';
+import {ExactNumericExpression, exactNumericValue} from './numerical-power-expression-format.tsx';
 
 const outcomes = {
     one: 'exactly one solution',
@@ -57,10 +57,19 @@ export function SingleVariableAffineExercise({data, solved}: {data: SingleVariab
                     {stepText(step)}. <strong className="font-mono">{line(step.equation)}</strong>
                 </li>)}
             </ol>
-            {data.solution.kind === 'one' && data.substitution ? <p>
+            {data.solution.kind === 'one' && data.substitution ? data.profile === 'solve' ? <>
+                <p>There is one solution, <strong>x = {exactNumericValue(data.solution.value)}</strong>.</p>
+                <div className="space-y-1 border-t border-emerald-300 pt-2" data-role="original-equation-check">
+                    <p className="font-semibold">Check in the original equation</p>
+                    <p className="break-words font-mono">
+                        <ExactNumericExpression node={data.substitution.left.calculation.expression} /> = <ExactNumericExpression node={data.substitution.right.calculation.expression} />
+                    </p>
+                    <p>{exactNumericValue(data.substitution.comparison.leftValue)} = {exactNumericValue(data.substitution.comparison.rightValue)}, so both sides agree.</p>
+                </div>
+            </> : <p>
                 There is one solution, <strong>x = {exactNumericValue(data.solution.value)}</strong>.
-                Substituting it into the original equation gives {exactNumericValue(data.substitution.left)} on the left
-                and {exactNumericValue(data.substitution.right)} on the right.
+                Substituting it into the original equation gives {exactNumericValue(data.substitution.comparison.leftValue)} on the left
+                and {exactNumericValue(data.substitution.comparison.rightValue)} on the right.
             </p> : <p>{data.solution.kind === 'all'
                 ? 'The last statement is an identity with no variable left. Every real x is a solution.'
                 : 'The last statement is false with no variable left. No real x satisfies the equation.'}</p>}

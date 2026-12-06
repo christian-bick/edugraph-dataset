@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isBivariateMeasurementsProblem} from '../../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isBivariateResidualAssessmentProblem} from '../../../../types/problem-guards/grade-08-functions-statistics.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {CoordinatePlot, ExerciseCard, WorkedAnswer} from '../../grade-08-quantitative-display.tsx';
@@ -14,8 +14,7 @@ export function ScatterPlotFitAssessmentCore({payload}: {
     payload: ViewRenderPayload<typeof VIEW_ID>;
 }) {
     const {data} = payload.problem;
-    if (!isBivariateMeasurementsProblem(data)) throw new ViewValidationError(VIEW_ID, 'The problem data does not satisfy its mathematical contract.');
-    if (data.profile !== 'residuals') throw new ViewValidationError(VIEW_ID, 'Expected checked vertical differences.');
+    if (!isBivariateResidualAssessmentProblem(data)) throw new ViewValidationError(VIEW_ID, 'Expected checked vertical differences.');
     const xLabel = measurementLabel(data.input), yLabel = measurementLabel(data.output);
     const {above, below, largestGap} = data.fitEvidence;
     return <ExerciseCard title="How well does the line fit?">

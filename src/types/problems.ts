@@ -6247,7 +6247,9 @@ export type VolumeFormulaProblem = PrismVolumeFormulaProblem | CurvedSolidVolume
 export type FunctionCorrespondencesProblem = import('./grade-08-functions-statistics.ts').FunctionCorrespondencesProblem;
 export type PairedFunctionRelationsProblem = import('./grade-08-functions-statistics.ts').PairedFunctionRelationsProblem;
 export type FunctionGraphsProblem = import('./grade-08-functions-statistics.ts').FunctionGraphsProblem;
-export type BivariateMeasurementsProblem = import('./grade-08-functions-statistics.ts').BivariateMeasurementsProblem;
+export type BivariateModelObservationProblem = import('./grade-08-functions-statistics.ts').BivariateModelObservationProblem;
+export type BivariateResidualAssessmentProblem = import('./grade-08-functions-statistics.ts').BivariateResidualAssessmentProblem;
+export type QualitativeBivariateMeasurementProblem = import('./grade-08-functions-statistics.ts').QualitativeBivariateMeasurementProblem;
 export type BivariateCategoricalDataProblem = import('./grade-08-functions-statistics.ts').BivariateCategoricalDataProblem;
 
 export type SlopeTriangleProblem = import('./grade-08-equations.ts').SlopeTriangleProblem;
@@ -6311,13 +6313,13 @@ export interface ViewTypeMap {
     'nonlinear-function-example': FunctionGraphsProblem;
     'function-graph-description': FunctionGraphsProblem;
     'function-qualitative-sketch': FunctionGraphsProblem;
-    'scatter-plot-construction': BivariateMeasurementsProblem;
-    'scatter-plot-association-interpretation': BivariateMeasurementsProblem;
-    'linear-model-applicability': BivariateMeasurementsProblem;
-    'scatter-plot-line-fit': BivariateMeasurementsProblem;
-    'scatter-plot-fit-assessment': BivariateMeasurementsProblem;
-    'bivariate-model-prediction': BivariateMeasurementsProblem;
-    'bivariate-parameter-interpretation': BivariateMeasurementsProblem;
+    'scatter-plot-construction': BivariateModelObservationProblem;
+    'scatter-plot-association-interpretation': QualitativeBivariateMeasurementProblem;
+    'linear-model-applicability': BivariateModelObservationProblem;
+    'scatter-plot-line-fit': BivariateModelObservationProblem;
+    'scatter-plot-fit-assessment': BivariateResidualAssessmentProblem;
+    'bivariate-model-prediction': BivariateModelObservationProblem;
+    'bivariate-parameter-interpretation': BivariateModelObservationProblem;
     'two-way-table-construction': BivariateCategoricalDataProblem;
     'two-way-table-interpretation': BivariateCategoricalDataProblem;
     'conditional-association-interpretation': BivariateCategoricalDataProblem;

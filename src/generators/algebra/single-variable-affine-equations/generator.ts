@@ -2,9 +2,11 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import {random} from '../../../lib/random.ts';
 import type {AffineEquationExpression as Expr, AffineEquationReduction, AffineEquationSyntax, AffineEquationTerm} from '../../../types/grade-08-equations.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
-import {addAffineScalars as add, multiplyAffineScalars as multiply} from '../../../types/problem-guards/algebra-affine.ts';
+import {addAffineScalars as add, divideAffineScalars as divide, multiplyAffineScalars as multiply} from '../../../types/problem-guards/algebra-affine.ts';
+import {affineCoefficients, gradeEightAffineDomain, gradeEightAffineNotation, gradeEightAffineStatement, gradeEightAffineVariable} from '../../../types/problem-guards/grade-08-affine.ts';
 import type {SignedRational, SingleVariableAffineProblem} from '../../../types/problems.ts';
 import {makeSignedRational as q, negateSignedRational as negate} from '../../number/signed-rational-helpers.ts';
+import {buildStatementAssignmentCheck} from '../algebra-statement-core-helpers.ts';
 import {SingleVariableAffineEquationsGeneratorSchema, type SingleVariableAffineEquationsGeneratorConfig as Config} from './spec.ts';
 
 const id = 'single-variable-affine-equations';
@@ -18,21 +20,6 @@ const difference = (a: SignedRational, b: SignedRational) => add(a, negate(b));
 const linear = (a: SignedRational, b: SignedRational): Expr => sum(variable(a), constant(b));
 const simplified = (a: SignedRational, b: SignedRational): Expr => a.numerator === 0 ? constant(b) : b.numerator === 0 ? variable(a) : linear(a, b);
 const baseCoefficients = [-5, -4, -3, -2, 2, 3, 4, 5];
-
-export function affineCoefficients(expression: Expr): readonly [SignedRational, SignedRational] {
-    switch (expression.kind) {
-        case 'variable': return [expression.coefficient, z];
-        case 'constant': return [z, expression.coefficient];
-        case 'product': {
-            const [a, b] = affineCoefficients(expression.expression);
-            return [multiply(expression.factor, a), multiply(expression.factor, b)];
-        }
-        case 'sum': return expression.terms.reduce<readonly [SignedRational, SignedRational]>(([a, b], term) => {
-            const [da, db] = affineCoefficients(term);
-            return [add(a, da), add(b, db)];
-        }, [z, z]);
-    }
-}
 
 function expand(expression: Expr): AffineEquationTerm[] {
     switch (expression.kind) {
@@ -65,19 +52,19 @@ function drawClassificationEquation(both: boolean): AffineEquationSyntax {
 function buildEquation(config: Config): AffineEquationSyntax {
     if (config.profile === 'classify') return drawClassificationEquation(config.shape === 'both');
     const outcome = config.profile === 'solve' ? 'one' : pick(['one', 'none', 'all'] as const);
-    const denominator = config.profile === 'solve' ? pick([2, 3, 4, 5]) : 1;
+    const denominator = () => config.profile === 'solve' ? pick([2, 3, 4, 5]) : 1;
     const both = config.shape === 'both' || (config.shape === 'unrestricted' && pick([false, true]));
-    const leftCoefficient = q(outcome !== 'one' && !both ? 1 : pick(baseCoefficients), denominator);
-    const increment = q(pick([-3, -2, 2, 3]), denominator);
+    const leftCoefficient = q(outcome !== 'one' && !both ? 1 : pick(baseCoefficients), denominator());
+    const increment = q(pick([-3, -2, 2, 3]), denominator());
     const rightCoefficient = outcome === 'one'
         ? both ? add(leftCoefficient, increment).numerator !== 0
             ? add(leftCoefficient, increment) : negate(leftCoefficient)
             : z
         : leftCoefficient;
-    const leftConstant = outcome === 'all' && !both ? z : q(pick(baseCoefficients), denominator);
+    const leftConstant = outcome === 'all' && !both ? z : q(pick(baseCoefficients), denominator());
     const rightConstant = both && outcome === 'all' ? leftConstant
         : both && outcome === 'none' ? add(leftConstant, increment)
-        : both || outcome === 'one' ? q(pick(baseCoefficients), denominator) : z;
+        : both || outcome === 'one' ? q(pick(baseCoefficients), denominator()) : z;
     const right = both ? linear(rightCoefficient, rightConstant) : simplified(rightCoefficient, rightConstant);
     const distributing = config.rewrite === 'distribute' || config.rewrite === 'both';
     const collecting = config.rewrite === 'collect' || config.rewrite === 'both';
@@ -129,12 +116,12 @@ export class SingleVariableAffineEquationsGenerator implements ProblemGenerator<
         if (b.numerator !== 0) {
             reductions.push({kind: 'subtract-constant', operand: b, equation: {left: variable(coefficient), right: constant(rhs)}});
         }
-        const reciprocal = q(Math.sign(coefficient.numerator) * coefficient.denominator, Math.abs(coefficient.numerator));
-        const value = multiply(rhs, reciprocal);
+        const value = divide(rhs, coefficient);
         if (coefficient.numerator !== coefficient.denominator) {
             reductions.push({kind: 'divide-by-coefficient', operand: coefficient, equation: {left: variable(q1), right: constant(value)}});
         }
-        const substitution = {left: add(multiply(a, value), b), right: add(multiply(c, value), d)};
+        const substitution = buildStatementAssignmentCheck(gradeEightAffineStatement(equation), gradeEightAffineVariable, gradeEightAffineDomain,
+            {symbolId: gradeEightAffineVariable.symbolId, value, notation: gradeEightAffineNotation(value)});
         return {data: {kind: id, profile, shape, equation, reductions, solution: {kind: 'one', value}, substitution}};
     }
 }

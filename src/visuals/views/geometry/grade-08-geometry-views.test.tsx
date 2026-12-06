@@ -35,8 +35,39 @@ describe('Grade 8 geometry renderers', () => {
         const question = renderToStaticMarkup(<PlaneAngleArgument data={data} answer={false}/>);
         const solution = renderToStaticMarkup(<PlaneAngleArgument data={data} answer/>);
         expect(question).toContain('parallel to AB');
+        expect(question).toMatch(/data-parallel-mark="AB" d="M [\d.]+ 212 L [\d.]+ 218 L [\d.]+ 224"/);
+        for (const label of ['α', 'α′', 'β', 'β′', 'γ']) {
+            expect(question).toContain(`data-angle-mark="${label}"`);
+        }
         expect(question).not.toContain('alternate interior');
-        expect(solution).toContain('alternate interior');
+        expect(solution).toContain('Alternate interior angles give α = α′ and β = β′.');
+    });
+
+    it('marks the exterior and remote interior angles referred to in the proof', () => {
+        const {data} = new PlaneAngleTheoremRelationsGenerator().generate({theorem: 'exterior-angle'});
+        const question = renderToStaticMarkup(<PlaneAngleArgument data={data} answer={false}/>);
+        const solution = renderToStaticMarkup(<PlaneAngleArgument data={data} answer/>);
+        for (const label of ['α', 'β', 'γ', 'δ']) {
+            expect(question).toContain(`data-angle-mark="${label}"`);
+        }
+        expect(question).not.toContain('δ = α + γ');
+        expect(solution).toContain('δ = α + γ');
+    });
+
+    it.each(['corresponding', 'alternate', 'same-side'] as const)('marks the %s transversal angle pair', transversalAngles => {
+        const {data} = new PlaneAngleTheoremRelationsGenerator().generate({theorem: 'parallel-transversal'});
+        const question = renderToStaticMarkup(<PlaneAngleArgument data={{...data, transversalAngles}} answer={false}/>);
+        expect(question).toContain('data-angle-mark="α"');
+        expect(question).toContain('data-angle-mark="β"');
+        expect(question).toContain('data-parallel-mark="upper"');
+        expect(question).toContain('data-parallel-mark="lower"');
+    });
+
+    it('marks the same two angles inside each of the similar triangles', () => {
+        const {data} = new PlaneAngleTheoremRelationsGenerator().generate({theorem: 'aa'});
+        const question = renderToStaticMarkup(<PlaneAngleArgument data={data} answer={false}/>);
+        expect(question.match(/data-angle-mark="α"/g)).toHaveLength(2);
+        expect(question.match(/data-angle-mark="β"/g)).toHaveLength(2);
     });
 
     it('explains the converse using side congruence with an auxiliary right triangle', () => {

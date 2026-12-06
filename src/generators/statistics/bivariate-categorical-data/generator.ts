@@ -2,6 +2,7 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {BivariateCategoricalDataProblem} from '../../../types/problems.ts';
+import {compareSignedRationals, makeSignedRational} from '../../number/signed-rational-helpers.ts';
 import {BivariateCategoricalDataGeneratorSchema, type BivariateCategoricalDataGeneratorConfig} from './spec.ts';
 
 const generatorId = 'bivariate-categorical-data';
@@ -62,11 +63,12 @@ export class BivariateCategoricalDataGenerator implements ProblemGenerator<Bivar
         const orientation = randomInt(0, 1) === 1 ? 'row' : 'column';
         const numerators = orientation === 'row' ? [counts[0][0], counts[1][0]] as const : counts[0];
         const denominators = orientation === 'row' ? rowTotals : columnTotals;
+        const proportions = [makeSignedRational(numerators[0], denominators[0]), makeSignedRational(numerators[1], denominators[1])] as const;
         return {data: {
             kind: 'bivariate-categorical-data', measure, row: frame.row, column: frame.column,
             subjects, counts, rowTotals, columnTotals, total: subjects.length,
-            conditional: {orientation, numerators, denominators,
-                differs: numerators[0] * denominators[1] !== numerators[1] * denominators[0]}
+            conditional: {orientation, numerators, denominators, proportions,
+                differs: compareSignedRationals(proportions[0], proportions[1]) !== 0}
         }};
     }
 }

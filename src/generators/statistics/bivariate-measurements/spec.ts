@@ -6,10 +6,8 @@ import type {ConfigFromSchema} from '../../../types/schema.ts';
 const choices = [
     [[Area.OrderedCoordinatePair], 'paired'],
     [[Area.RegressionModel, Area.AffineExpressionDependence], 'linear-model'],
-    [[Area.RegressionModel, Area.AffineExpressionDependence, Area.RegressionResidual], 'residuals'],
     [[Area.RegressionModel, Area.AffineExpressionDependence, Area.Equation], 'prediction'],
-    [[Area.RegressionModel, Area.AffineExpressionDependence, Area.AverageRateOfChange, Area.ConstantTerm], 'parameters'],
-    [[Area.QualitativeBivariateAssociation], 'qualitative-association']
+    [[Area.RegressionModel, Area.AffineExpressionDependence, Area.AverageRateOfChange, Area.ConstantTerm], 'parameters']
 ] as const;
 const alternatives = choices.map(([labels]) => labels);
 

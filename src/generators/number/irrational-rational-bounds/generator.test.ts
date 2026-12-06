@@ -16,6 +16,17 @@ it('produces the exact mathematical witnesses across selectable profiles', () =>
                     expect(upper ** 2).toBeGreaterThan(radicand);
                 }
             }
+            if (data.kind === 'irrational-location') {
+                const {tenthsIndex, tickValues, hundredthsIndex} = data.zoom;
+                expect(tickValues).toHaveLength(11);
+                expect(tickValues[0]).toBeCloseTo(data.tickValues[tenthsIndex]!);
+                expect(tickValues[10]).toBeCloseTo(data.tickValues[tenthsIndex + 1]!);
+                expect(tickValues[hundredthsIndex]).toBe(data.root.bounds[2]!.lower);
+                expect(tickValues[hundredthsIndex + 1]).toBe(data.root.bounds[2]!.upper);
+                for (let index = 1; index < tickValues.length; index++) {
+                    expect(tickValues[index]! - tickValues[index - 1]!).toBeCloseTo(0.01);
+                }
+            }
             if (data.kind === 'irrational-comparison') {
                 const [less, greater] = data.order === '<' ? [data.left, data.right] : [data.right, data.left];
                 expect(less.root.bounds[1]!.lower + less.addend).toBeCloseTo(greater.root.bounds[1]!.lower + greater.addend);

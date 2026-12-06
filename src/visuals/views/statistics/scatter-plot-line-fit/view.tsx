@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isBivariateMeasurementsProblem} from '../../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isBivariateModelObservationProblem} from '../../../../types/problem-guards/grade-08-functions-statistics.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {CoordinatePlot, ExerciseCard, WorkedAnswer} from '../../grade-08-quantitative-display.tsx';
@@ -14,8 +14,7 @@ export function ScatterPlotLineFitCore({payload}: {
     payload: ViewRenderPayload<typeof VIEW_ID>;
 }) {
     const {data} = payload.problem;
-    if (!isBivariateMeasurementsProblem(data)) throw new ViewValidationError(VIEW_ID, 'The problem data does not satisfy its mathematical contract.');
-    if (data.profile !== 'linear-model') throw new ViewValidationError(VIEW_ID, 'Expected measurements with a straight-line trend.');
+    if (!isBivariateModelObservationProblem(data)) throw new ViewValidationError(VIEW_ID, 'The problem data does not satisfy its mathematical contract.');
     const xLabel = measurementLabel(data.input), yLabel = measurementLabel(data.output);
     const start = data.model.points[0]!, end = data.model.points.at(-1)!;
     return <ExerciseCard title="Fit a line by eye">

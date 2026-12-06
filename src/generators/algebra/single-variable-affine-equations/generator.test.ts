@@ -1,16 +1,22 @@
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
-import {isSingleVariableAffineProblem} from '../../../types/problem-guards/grade-08-affine.ts';
+import {affineCoefficients, isSingleVariableAffineProblem} from '../../../types/problem-guards/grade-08-affine.ts';
 import {compareAffineScalars, addAffineScalars, multiplyAffineScalars} from '../../../types/problem-guards/algebra-affine.ts';
-import type {AffineEquationSyntax} from '../../../types/grade-08-equations.ts';
+import type {AffineEquationExpression, AffineEquationSyntax} from '../../../types/grade-08-equations.ts';
 import {makeSignedRational} from '../../number/signed-rational-helpers.ts';
-import {affineCoefficients, SingleVariableAffineEquationsGenerator} from './generator.ts';
+import {SingleVariableAffineEquationsGenerator} from './generator.ts';
 
 function isSolution({left, right}: AffineEquationSyntax, x: number): boolean {
     const [a, b] = affineCoefficients(left);
     const [c, d] = affineCoefficients(right);
     const value = makeSignedRational(x, 1);
     return compareAffineScalars(addAffineScalars(multiplyAffineScalars(a, value), b), addAffineScalars(multiplyAffineScalars(c, value), d)) === 0;
+}
+
+function denominators(expression: AffineEquationExpression): number[] {
+    if (expression.kind === 'sum') return expression.terms.flatMap(denominators);
+    if (expression.kind === 'product') return [expression.factor.denominator, ...denominators(expression.expression)];
+    return [expression.coefficient.denominator];
 }
 
 describe('general one-variable affine equations', () => {
@@ -39,6 +45,7 @@ describe('general one-variable affine equations', () => {
     });
 
     it.each(['one', 'both'] as const)('executes each exact rewrite variant with %s composite sides', shape => {
+        let sawMixedDenominators = false;
         for (const rewrite of ['none', 'distribute', 'collect', 'both'] as const) {
             for (let seed = 0; seed < 40; seed++) {
                 setSeed(seed);
@@ -46,12 +53,32 @@ describe('general one-variable affine equations', () => {
                 expect(isSingleVariableAffineProblem(data)).toBe(true);
                 expect(data.equation.right.kind === 'sum').toBe(shape === 'both');
                 expect(data.solution.kind).toBe('one');
-                expect(data.substitution?.left).toEqual(data.substitution?.right);
+                expect(data.substitution?.comparison.truth).toBe(true);
+                expect(data.substitution?.left.replacements.length).toBeGreaterThan(0);
+                if (shape === 'both') expect(data.substitution?.right.replacements.length).toBeGreaterThan(0);
+                const nonintegral = [...denominators(data.equation.left), ...denominators(data.equation.right)].filter(value => value > 1);
+                sawMixedDenominators ||= new Set(nonintegral).size > 1;
                 const steps = data.reductions.map(step => step.kind);
                 expect(steps.includes('distribute')).toBe(rewrite === 'distribute' || rewrite === 'both');
                 expect(steps.includes('collect')).toBe(rewrite === 'collect' || rewrite === 'both');
             }
         }
+        expect(sawMixedDenominators).toBe(true);
+    });
+
+    it('rejects a wrong root, corrupted substitution and invalid transformation evidence', () => {
+        setSeed(42);
+        const {data} = generator.generate({profile: 'solve', shape: 'both', rewrite: 'both'});
+        const witness = data.substitution!;
+        expect(isSingleVariableAffineProblem(data)).toBe(true);
+        expect(isSingleVariableAffineProblem({...data, solution: {kind: 'one', value: makeSignedRational(99, 1)}})).toBe(false);
+        expect(isSingleVariableAffineProblem({...data, substitution: {...witness, comparison: {...witness.comparison, truth: false}}})).toBe(false);
+        expect(isSingleVariableAffineProblem({...data, substitution: {...witness, left: {...witness.left, replacements: []}}})).toBe(false);
+        const [first, ...rest] = data.reductions;
+        expect(isSingleVariableAffineProblem({...data, reductions: [{...first!, kind: 'collect'}, ...rest]})).toBe(false);
+        const dividing = data.reductions.find(step => step.kind === 'divide-by-coefficient')!;
+        expect(isSingleVariableAffineProblem({...data, reductions: data.reductions.map(step =>
+            step === dividing ? {...step, operand: makeSignedRational(0, 1)} : step)})).toBe(false);
     });
 
     it('rejects solving with an unrestricted original statement shape', () => {
