@@ -92,6 +92,15 @@ The [Grade 8 spec](../../src/spec/ccss/grade-08.ts) covers all 33 standard leave
 
 The spec activates 159 permutations, including scatter-plot association interpretation using [ontology v0.39.0](https://github.com/christian-bick/edugraph-ontology/releases/tag/v0.39.0), the mixed-sign exponent target added in review, and all four `8.F.B.4` parameter-determination representations. The Grade 8 pair view owns `Area.OrderedCoordinatePair` for explicitly written pairs. The Grade 6 covariation table-and-graph view retains its existing contract.
 
+## CCSS high school Functions
+
+These Pass 1 plans are ready for review. Together they cover all 40 Functions standard leaves and propose 68 competency definitions across 31 implementation packages. F-IF.A.1 also proposes an ontology addition for functions between arbitrary sets.
+
+- [F-IF — Interpreting Functions](ccss-highschool-f-if.md)
+- [F-BF — Building Functions](ccss-highschool-f-bf.md)
+- [F-LE — Linear, Quadratic, and Exponential Models](ccss-highschool-f-le.md)
+- [F-TF — Trigonometric Functions](ccss-highschool-f-tf.md)
+
 ## Future coverage and content
 
 These changes are explicitly deferred. The coverage investigation has its own future plan;
