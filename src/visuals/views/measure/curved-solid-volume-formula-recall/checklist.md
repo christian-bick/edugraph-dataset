@@ -1,0 +1,2 @@
+- **Identity:** Recall the volume formula of a named cone, cylinder or sphere.
+- **Modes:** Question Mode shows labeled dimensions and withholds the formula. Solution Mode names the solid and states the formula.

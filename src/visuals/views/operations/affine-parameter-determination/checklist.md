@@ -1,0 +1,2 @@
+- **Identity:** Determine the rate of change and initial value of a linear model from two observations in a table, coordinate graph, or written description.
+- **Modes:** Keep the two observations visible in both modes. The question leaves the parameters unknown. The solution finds the rate from the change in output divided by the change in input and uses an observation to find the output at zero.

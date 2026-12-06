@@ -1,0 +1,2 @@
+- **Identity:** Compare conditional relative frequencies to interpret possible association.
+- **Modes:** Keep the two-way counts and the requested groups visible. The solution uses the corresponding row or column totals as denominators and interprets the comparison in this sample.

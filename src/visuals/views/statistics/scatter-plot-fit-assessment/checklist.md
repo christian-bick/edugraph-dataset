@@ -1,0 +1,2 @@
+- **Identity:** Assess a proposed line from the observed-minus-predicted differences.
+- **Modes:** Show the same observed points, line and vertical gaps in both modes. The answer describes the size and pattern of those gaps.

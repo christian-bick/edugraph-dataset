@@ -1,0 +1,2 @@
+- **Identity:** Construct a two-way table from individual paired category records.
+- **Modes:** Keep the same records and labels in both modes. The solution shows the selected joint counts or shares of the whole and all correct margins.

@@ -1,0 +1,2 @@
+- **Identity:** Derive the general equation of a nonvertical line from slope and its vertical intercept.
+- **Modes:** The question uses (0,b) and a general point (x,y) with slope m. The solution forms the signed rise y−b, divides by run x for x≠0, derives y=mx+b, checks the intercept and shows the b=0 specialization.

@@ -1,2 +1,3 @@
-- **Identity:** The learner calculates the volume of a right prism from its measured edges, its base area and perpendicular length, or the measurements needed to find its base area.
+- **Identity:** For a right prism, the learner calculates volume from its measured edges, its base area and perpendicular length, or the measurements needed to find its base area.
 - **Modes:** Question Mode leaves the calculation and answer unfinished. Solution Mode shows any required base calculation, uses exact dimensions and answers in cubic units.
+- **Curved solids:** For a cone, cylinder or sphere, the matching formula uses the indicated dimensions. The answer is exact in terms of π. Height means the perpendicular distance and diameter is halved when supplied.

@@ -1,0 +1,2 @@
+- **Identity:** Find a radius from indispensable measurements provided by a story about a curved solid.
+- **Modes:** Question Mode gives the measurements in the narrative. Solution Mode rearranges the formula and shows the positive radius in length units.

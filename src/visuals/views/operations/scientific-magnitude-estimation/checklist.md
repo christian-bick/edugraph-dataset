@@ -1,0 +1,2 @@
+- **Identity:** Round a large or small measurement to one significant digit and write normalized scientific notation.
+- **Modes:** Question Mode shows the raw measurement. Solution Mode identifies the rounding place and shows the one-digit coefficient and integer exponent.

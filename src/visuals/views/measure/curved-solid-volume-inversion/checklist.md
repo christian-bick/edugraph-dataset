@@ -1,0 +1,2 @@
+- **Identity:** Use a known volume and the relevant other dimension to recover radius.
+- **Modes:** Question Mode gives the required volume and, where needed, perpendicular height. Solution Mode rearranges the formula and shows the positive radius in length units.

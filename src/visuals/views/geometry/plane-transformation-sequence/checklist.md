@@ -1,0 +1,2 @@
+- **Identity:** Describe a reproducible mapping between two figures using the available motions and their parameters.
+- **Modes:** Question Mode shows the endpoints and allowable motion kinds. Solution Mode gives a valid sequence and explains the length relationship.

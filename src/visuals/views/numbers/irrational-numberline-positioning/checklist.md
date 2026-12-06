@@ -1,0 +1,2 @@
+- **Identity:** Locate the exact irrational value approximately on a scaled number line by finding rational brackets.
+- **Modes:** The question shows the radical and scaled axes without marking its location. The solution gives verified tenths and hundredths brackets and marks the value inside the finer bracket.

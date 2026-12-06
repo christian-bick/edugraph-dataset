@@ -1,8 +1,8 @@
 # Remaining work
 
-Reviewed against source and the latest accepted records on **2026-12-02**.
-`show:imp-todos` and `show:ont-todos` report **zero CCSS implementation and ontology TODOs**,
-including Grade 6. Numeric-scope consolidation, the remaining parity and ordinary-range reviews,
+See [Grade 8](#ccss-grade-8) for the completed CCSS Grade 8 plan.
+`show:imp-todos` and `show:ont-todos` list the current authored packages.
+Numeric-scope consolidation, the remaining parity and ordinary-range reviews,
 immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are implemented. See the
 [concise history](../history/README.md); old batch counts are not current backlogs.
 
@@ -85,6 +85,12 @@ Gates, CI and agent ergonomics:
 ## CCSS Grade 7
 
 The [CCSS Grade 7 target-spec plan](ccss-grade-07.md) maps 37 source leaves to proposed competencies and records the compound chance Scope family, verified production matches and module reuse decisions.
+
+## CCSS Grade 8
+
+The [Grade 8 spec](../../src/spec/ccss/grade-08.ts) covers all 33 standard leaves. The [approved plan](ccss-grade-08.md) documents the required evidence and module ownership.
+
+The spec activates 158 permutations, including scatter-plot association interpretation from the [ontology preview](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.38.0-pre.1.e3900b79b8da) and all four `8.F.B.4` parameter-determination representations. The Grade 8 pair view owns `Area.OrderedCoordinatePair` for explicitly written pairs. The Grade 6 covariation table-and-graph view retains its existing contract.
 
 ## Future coverage and content
 

@@ -1,0 +1,109 @@
+export type FunctionPoint = Readonly<{x: number; y: number}>;
+
+export type FunctionCorrespondence = Readonly<{
+    inputs: readonly number[];
+    pairs: readonly FunctionPoint[];
+    missingInput: number | null;
+    conflictingInput: number | null;
+}>;
+
+export type FunctionCorrespondencesProblem = Readonly<{
+    kind: 'function-correspondences';
+    valid: FunctionCorrespondence;
+    alternatives: readonly [FunctionCorrespondence, FunctionCorrespondence];
+    membership: Readonly<{present: FunctionPoint; absent: FunctionPoint}>;
+}>;
+
+export type AffineRule = Readonly<{
+    slope: number;
+    intercept: number;
+    points: readonly FunctionPoint[];
+    direction: 'increasing' | 'decreasing' | 'constant';
+}>;
+
+export type PairedFunctionRelationsProblem = Readonly<{
+    kind: 'paired-function-relations';
+    property: 'rate' | 'monotonicity' | 'unit-rate';
+    first: AffineRule;
+    second: AffineRule;
+    comparison: -1 | 0 | 1;
+    interval: readonly [number, number];
+}>;
+
+export type FunctionSegment = Readonly<{
+    start: FunctionPoint;
+    end: FunctionPoint;
+    form: 'straight' | 'curved';
+    control?: FunctionPoint;
+    direction: AffineRule['direction'];
+}>;
+
+export type FunctionGraphsProblem = Readonly<{
+    kind: 'function-graphs';
+    relation:
+        | Readonly<{kind: 'affine'; rule: AffineRule}>
+        | Readonly<{kind: 'quadratic'; factor: number; points: readonly [FunctionPoint, FunctionPoint, FunctionPoint];
+            firstRate: number; secondRate: number}>
+        | Readonly<{kind: 'piecewise'; segments: readonly FunctionSegment[]}>;
+}>;
+
+export type MeasuredQuantity = Readonly<{name: string; unit: string}>;
+export type SignedAffineQuantityProblem = Readonly<{
+    kind: 'signed-affine-quantity';
+    source: 'signed-model' | 'signed-parameters';
+    input: MeasuredQuantity;
+    output: MeasuredQuantity;
+    relation: AffineRule;
+    parameterWitness: Readonly<{
+        first: FunctionPoint;
+        second: FunctionPoint;
+        inputDifference: number;
+        outputDifference: number;
+        initial: FunctionPoint;
+    }>;
+}>;
+
+export type BivariateModelObservationProblem = Readonly<{
+    kind: 'bivariate-measurements';
+    profile: 'paired' | 'linear-model' | 'residuals' | 'prediction' | 'parameters';
+    input: MeasuredQuantity;
+    output: MeasuredQuantity;
+    observations: readonly FunctionPoint[];
+    curvedComparison: readonly FunctionPoint[];
+    model: AffineRule;
+    residuals: readonly Readonly<{point: FunctionPoint; predicted: number; difference: number}>[];
+    prediction: Readonly<{input: number; output: number}>;
+}>;
+
+export type QualitativeAssociationCases = readonly [
+    Readonly<{kind: 'positive-linear'; points: readonly FunctionPoint[];
+        outlier: FunctionPoint; slope: number; intercept: number}>,
+    Readonly<{kind: 'decreasing-curved'; points: readonly FunctionPoint[]}>,
+    Readonly<{kind: 'two-clusters'; points: readonly FunctionPoint[];
+        first: readonly FunctionPoint[]; second: readonly FunctionPoint[]}>
+];
+
+export type QualitativeBivariateMeasurementProblem = Readonly<{
+    kind: 'bivariate-measurements';
+    profile: 'qualitative-association';
+    input: MeasuredQuantity;
+    output: MeasuredQuantity;
+    cases: QualitativeAssociationCases;
+}>;
+
+export type BivariateMeasurementsProblem = BivariateModelObservationProblem | QualitativeBivariateMeasurementProblem;
+
+export type CategoryPair = readonly [number, number];
+export type BivariateCategoricalDataProblem = Readonly<{
+    kind: 'bivariate-categorical-data';
+    measure: 'counts' | 'relative' | 'conditional';
+    row: Readonly<{name: string; levels: readonly [string, string]}>;
+    column: Readonly<{name: string; levels: readonly [string, string]}>;
+    subjects: readonly (readonly [0 | 1, 0 | 1])[];
+    counts: readonly [CategoryPair, CategoryPair];
+    rowTotals: CategoryPair;
+    columnTotals: CategoryPair;
+    total: number;
+    conditional: Readonly<{orientation: 'row' | 'column'; numerators: CategoryPair;
+        denominators: CategoryPair; differs: boolean}>;
+}>;

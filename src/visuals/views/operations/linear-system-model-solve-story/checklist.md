@@ -1,0 +1,2 @@
+- **Identity:** Form and solve a linear system from two receipts described in prose.
+- **Modes:** The story contains the quantities and totals needed for both equations. The solution defines the two price variables, formulates and solves the system, and interprets the result in dollars or explains why the prices cannot both be determined.

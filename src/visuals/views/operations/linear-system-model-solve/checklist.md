@@ -1,0 +1,2 @@
+- **Identity:** Form and solve a system for two lines described by ordered pairs.
+- **Modes:** The question gives two point pairs and asks where the lines meet. The solution forms both equations and interprets the resulting system as a unique intersection, a common line or no intersection.

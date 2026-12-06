@@ -4,6 +4,7 @@ import {ConfigFromSchema} from '../../../../types/schema.ts';
 import {ViewSpec} from '../../../../types/view-spec.ts';
 import {prismFormulaEvidence} from '../fractional-prism-view-policy.ts';
 import {rightPrismVolumeEvidence} from '../right-prism-measure-policy.ts';
+import {curvedSolidFormulaEvidence} from '../curved-solid-volume-policy.ts';
 
 export const spec: ViewSpec = {
     viewId: 'volume-formula-execution',
@@ -11,7 +12,8 @@ export const spec: ViewSpec = {
     compatibility: [
         requireTargetLabels('prism-volume-formula-request', [Area.VolumeCalculation]),
         prismFormulaEvidence,
-        rightPrismVolumeEvidence
+        rightPrismVolumeEvidence,
+        curvedSolidFormulaEvidence
     ]
 };
 

@@ -1,0 +1,2 @@
+- **Identity:** Interpret a calculator display containing a coefficient, E marker and signed exponent.
+- **Modes:** Question Mode asks for the meaning of the exponent and the decimal value. Solution Mode gives the equivalent power of ten and correctly scaled decimal.

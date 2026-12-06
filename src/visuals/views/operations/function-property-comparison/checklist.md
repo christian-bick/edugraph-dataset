@@ -1,0 +1,2 @@
+- **Identity:** Compare the selected property of two functions represented in different forms.
+- **Modes:** The question elicits average rate on the common interval or monotonic behavior. The solution grounds the comparison in both given representations.

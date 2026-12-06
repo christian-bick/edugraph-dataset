@@ -5,12 +5,13 @@ import type {ConfigFromSchema} from '../../../types/schema.ts';
 
 const facets = [
     [[Area.DecimalEquivalence, Area.DivisionStandardAlgorithm], 'long-division'],
-    [[Area.RationalNumberCharacterization], 'decimal-behavior']
+    [[Area.RationalNumberCharacterization], 'decimal-behavior'],
+    [[Area.DecimalEquivalence, Area.RationalNumberCharacterization], 'fraction-conversion']
 ] as const;
 const signs = [[Scope.NumbersWithoutNegatives, 1], [Scope.NumbersWithNegatives, -1]] as const;
 
 export const RationalDecimalExpansionsGeneratorSchema = {
-    facet: [facets.flatMap(([labels]) => labels), selectExactLabelSetMap(facets), facets.map(([labels]) => labels)],
+    facet: [[...new Set(facets.flatMap(([labels]) => labels))], selectExactLabelSetMap(facets), facets.map(([labels]) => labels)],
     sign: [signs.map(([label]) => label), selectExactLabelMap(signs)]
 } as const;
 export type RationalDecimalExpansionsGeneratorConfig = ConfigFromSchema<typeof RationalDecimalExpansionsGeneratorSchema>;

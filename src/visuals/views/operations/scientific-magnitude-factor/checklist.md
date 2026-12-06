@@ -1,0 +1,2 @@
+- **Identity:** Estimate two measurements in the same unit and determine an approximate multiplicative comparison.
+- **Modes:** Question Mode gives both raw measurements. Solution Mode shows both one-digit scientific estimates, the quotient and the approximate factor without units.

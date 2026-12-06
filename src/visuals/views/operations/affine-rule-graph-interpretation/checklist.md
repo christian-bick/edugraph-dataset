@@ -1,0 +1,2 @@
+- **Identity:** Connect an affine equation to a straight-line graph.
+- **Modes:** Show the affine equation and scaled line in both modes. The solution uses equal input steps to justify constant output change and identifies the intercept.

@@ -1,0 +1,2 @@
+- **Identity:** Find and interpret the signed unit rate as slope on a proportional graph.
+- **Modes:** The question shows the continuous graph with two marked points and asks how the signed rise divided by run gives the unit rate. The solution identifies the coordinate differences and interprets the quotient in context with appropriate units.

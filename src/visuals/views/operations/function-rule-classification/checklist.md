@@ -1,0 +1,2 @@
+- **Identity:** Classify finite input–output rules using the stated domain and exactly one output per input.
+- **Modes:** Show the same three rules in both modes. The solution explains the valid rule, a missing output and competing outputs.
