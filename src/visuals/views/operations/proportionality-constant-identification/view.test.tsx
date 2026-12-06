@@ -15,7 +15,7 @@ const unitRow = data.table.find(row => row.rowId === data.directProportion.unitR
 const comparison = data.table.find(row => row.rowId === data.directProportion.comparisonRowId)!.value;
 
 function renderRate(representation: ProportionalityConstantIdentificationViewConfig['representation'],
-    isSolutionView: boolean, problemData = data) {
+    isSolutionView: boolean, problemData: DirectProportionCovariationProblem = data) {
     const payload: ViewRenderPayload<typeof viewId> = {
         problem: {type: 'arithmetic', data: problemData, labels: []},
         viewId,

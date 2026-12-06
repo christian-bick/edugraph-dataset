@@ -1,0 +1,2 @@
+- **Identity:** Find the straight-line distance between two points using nonzero perpendicular coordinate differences.
+- **Modes:** Question Mode shows the two points and asks for their distance. Solution Mode marks the displacements and calculates the exact distance.

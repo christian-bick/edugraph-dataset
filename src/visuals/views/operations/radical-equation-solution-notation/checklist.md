@@ -1,0 +1,2 @@
+- **Identity:** Express the complete real solution set of a square or cube equation with a positive rational right side in radical notation.
+- **Modes:** The question gives the equation and withholds the solutions. The solution distinguishes both signed square-equation solutions from the principal radical and gives the single cube-equation solution.

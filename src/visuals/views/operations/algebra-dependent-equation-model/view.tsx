@@ -1,19 +1,21 @@
 import {createRoot} from 'react-dom/client';
 import {isAlgebraCovariationProblem} from '../../../../types/problem-guards/algebra-covariation.ts';
 import {hasDirectProportion} from '../../../../types/problem-guards/direct-proportion.ts';
+import {isSignedAffineQuantityProblem} from '../../../../types/problem-guards/grade-08-functions-statistics.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import type {DirectProportionCovariationProblem} from '../../../../types/problems.ts';
+import type {LegacyDirectProportionCovariationProblem} from '../../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {CovariationDomains, CovariationEquation, covariationQuantityName, CovariationRoles, CovariationSituation} from '../algebra-covariation-format.tsx';
 import {AlgebraCovariationBody} from '../algebra-covariation-view.tsx';
 import {exactNumericNotation} from '../numerical-power-expression-format.tsx';
+import {SignedAffineModel} from '../signed-affine-quantity-display.tsx';
 import {AlgebraDependentEquationModelViewSchema, type AlgebraDependentEquationModelViewConfig} from './spec.ts';
 import '../../../../tailwind.css';
 
 const VIEW_ID = 'algebra-dependent-equation-model';
 
-function ProportionalEquationModel({data, solved}: {data: DirectProportionCovariationProblem; solved: boolean}) {
+function ProportionalEquationModel({data, solved}: {data: LegacyDirectProportionCovariationProblem; solved: boolean}) {
     const {input, output} = data;
     return <main className="w-[800px] max-w-[96vw] rounded-2xl border border-slate-200 bg-white p-6 text-slate-900">
         <h1 className="text-xl font-semibold">Write a proportional equation</h1>
@@ -38,6 +40,12 @@ function ProportionalEquationModel({data, solved}: {data: DirectProportionCovari
 
 export const AlgebraDependentEquationModelCore = ({config, payload}: {config: AlgebraDependentEquationModelViewConfig; payload: ViewRenderPayload<typeof VIEW_ID>}) => {
     const data = payload.problem.data;
+    if (data?.kind === 'signed-affine-quantity') {
+        if (config.presentation !== 'quantitative-model' || data.source !== 'signed-model' || !isSignedAffineQuantityProblem(data)) {
+            throw new ViewValidationError(VIEW_ID, 'Expected a checked signed affine law for the quantitative model.');
+        }
+        return <SignedAffineModel data={data} solved={payload.isSolutionView} />;
+    }
     // selectedRelations and calculation work can validly be empty; the total guard checks them.
     validateProblemData(VIEW_ID, data, ['kind', 'input', 'output', 'context', 'equation', 'lawProof', 'domainImage', 'table', 'graph']);
     if (!isAlgebraCovariationProblem(data)) throw new ViewValidationError(VIEW_ID, 'The quantity law, full-domain witnesses or table/graph correspondences are inconsistent.');
@@ -49,9 +57,11 @@ export const AlgebraDependentEquationModelCore = ({config, payload}: {config: Al
 };
 export const AlgebraDependentEquationModel = withConfig(AlgebraDependentEquationModelViewSchema, AlgebraDependentEquationModelCore);
 let root: ReturnType<typeof createRoot> | null = null;
-window.renderView = (payload: ViewRenderPayload<typeof VIEW_ID>) => {
-    const container = document.getElementById('view');
-    if (!container) return;
-    if (!root) root = createRoot(container);
-    root.render(<AlgebraDependentEquationModel payload={payload} />);
-};
+if (typeof window !== 'undefined') {
+    window.renderView = (payload: ViewRenderPayload<typeof VIEW_ID>) => {
+        const container = document.getElementById('view');
+        if (!container) return;
+        if (!root) root = createRoot(container);
+        root.render(<AlgebraDependentEquationModel payload={payload} />);
+    };
+}

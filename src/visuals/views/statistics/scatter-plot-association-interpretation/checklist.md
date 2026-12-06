@@ -1,0 +1,2 @@
+- **Identity:** Describe visible association patterns in three sets of paired quantitative observations.
+- **Modes:** Keep the same scatter plots in both modes. The question asks about the direction, form and apparent strength of the patterns, including groups or departures. The solution explains the upward linear band and the unusual point, the decreasing curve, and the separated clusters without a clear directional trend.

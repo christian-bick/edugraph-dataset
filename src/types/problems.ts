@@ -484,11 +484,18 @@ export type RationalDecimalTrace = Readonly<{
 }>;
 
 /** Each sign profile always displays one terminating expansion and one recurring expansion. */
+export type DecimalFractionConversion = Readonly<{
+    multiplier: number;
+    numeratorBeforeReduction: string;
+    denominatorBeforeReduction: number;
+}>;
+
 export type RationalDecimalExpansionProblem = Readonly<{
     kind: 'rational-decimal-expansions';
     base: 10;
     terminating: RationalDecimalTrace & Readonly<{end: Extract<RationalDecimalTraceEnd, {kind: 'terminating'}>}>;
     recurring: RationalDecimalTrace & Readonly<{end: Extract<RationalDecimalTraceEnd, {kind: 'recurring'}>}>;
+    conversion?: Readonly<{terminating: DecimalFractionConversion; recurring: DecimalFractionConversion}>;
 }>;
 
 export type DecimalDivisionWorkProblem = DecimalStandardDivisionProblem | RationalDecimalExpansionProblem;
@@ -5770,12 +5777,17 @@ export type AlgebraCovariationProblem = AlgebraCovariationBackbone & Readonly<{
     proportionClassification?: ProportionClassificationEvidence;
 }>;
 
-export type DirectProportionCovariationProblem = AlgebraCovariationBackbone & Readonly<{
+export type LegacyDirectProportionCovariationProblem = AlgebraCovariationBackbone & Readonly<{
     selectedRelations: readonly [];
     /** A zero-offset law with visible table and graph witnesses at 0, 1, and an integer input greater than 1. */
     directProportion: Readonly<{originRowId: string; unitRowId: string; comparisonRowId: string}>;
 }>;
-export type DependentEquationCovariationProblem = AlgebraCovariationProblem | DirectProportionCovariationProblem;
+export type SignedProportionalLineProblem = import('./grade-08-equations.ts').SignedProportionalLineProblem;
+export type DirectProportionCovariationProblem = LegacyDirectProportionCovariationProblem | SignedProportionalLineProblem;
+
+export type SignedAffineQuantityProblem = import('./grade-08-functions-statistics.ts').SignedAffineQuantityProblem;
+export type AlgebraCovariationOutput = AlgebraCovariationProblem | SignedAffineQuantityProblem;
+export type DependentEquationCovariationProblem = AlgebraCovariationOutput | DirectProportionCovariationProblem;
 
 /** Each check records output divided by input for a distinct, nonzero input row. */
 export type ProportionRatioCheck = Readonly<{rowId: string; ratio: AlgebraicScalar}>;
@@ -6229,17 +6241,104 @@ export type CompositeVolumeDecompositionProblem = CompositePrismVolumeProblem | 
 
 export type CompositePrismSurfaceProblem = RightPrismMeasuresProblem | PolyhedralNetProblem | JoinedPrismMeasuresProblem;
 
+export type PlaneTransformationProblem = import('./grade-08-geometry.ts').PlaneTransformationProblem;
+export type PlaneAngleTheoremProblem = import('./grade-08-geometry.ts').PlaneAngleTheoremProblem;
+export type PythagoreanProofProblem = import('./grade-08-geometry.ts').PythagoreanProofProblem;
+export type PythagoreanLengthProblem = import('./grade-08-geometry.ts').PythagoreanLengthProblem;
+export type CurvedSolidVolumeProblem = import('./grade-08-geometry.ts').CurvedSolidVolumeProblem;
+export type VolumeFormulaProblem = PrismVolumeFormulaProblem | CurvedSolidVolumeProblem;
+export type FunctionCorrespondencesProblem = import('./grade-08-functions-statistics.ts').FunctionCorrespondencesProblem;
+export type PairedFunctionRelationsProblem = import('./grade-08-functions-statistics.ts').PairedFunctionRelationsProblem;
+export type FunctionGraphsProblem = import('./grade-08-functions-statistics.ts').FunctionGraphsProblem;
+export type BivariateMeasurementsProblem = import('./grade-08-functions-statistics.ts').BivariateMeasurementsProblem;
+export type BivariateCategoricalDataProblem = import('./grade-08-functions-statistics.ts').BivariateCategoricalDataProblem;
+
+export type SlopeTriangleProblem = import('./grade-08-equations.ts').SlopeTriangleProblem;
+export type SingleVariableAffineProblem = import('./grade-08-equations.ts').SingleVariableAffineProblem;
+export type PlanarLinearSystemProblem = import('./grade-08-equations.ts').PlanarLinearSystemProblem;
+
+export type RealNumberCharacterizationProblem = import('./grade-08-number.ts').RealNumberCharacterizationProblem;
+
+export type NumericalExponentIdentityProblem = import('./grade-08-number.ts').NumericalExponentIdentityProblem;
+export type ElementaryRadicalProblem = import('./grade-08-number.ts').ElementaryRadicalProblem;
+export type IrrationalRationalBoundsProblem = import('./grade-08-number.ts').IrrationalRationalBoundsProblem;
+export type ScientificNotationQuantitiesProblem = import('./grade-08-scientific.ts').ScientificNotationQuantitiesProblem;
+export type ScientificNotationArithmeticProblem = import('./grade-08-scientific.ts').ScientificNotationArithmeticProblem;
+export type ScientificMeasurementProblem = import('./grade-08-scientific.ts').ScientificMeasurementProblem;
+
 export interface ViewTypeMap {
+    'numerical-power-law-rewrite': NumericalExponentIdentityProblem;
+    'radical-equation-solution-notation': ElementaryRadicalProblem;
+    'perfect-power-root-evaluation': ElementaryRadicalProblem;
+    'irrational-bound-comparison': IrrationalRationalBoundsProblem;
+    'irrational-numberline-positioning': IrrationalRationalBoundsProblem;
+    'irrational-expression-estimation': IrrationalRationalBoundsProblem;
+    'scientific-magnitude-estimation': ScientificNotationQuantitiesProblem;
+    'scientific-magnitude-factor': ScientificNotationQuantitiesProblem;
+    'scientific-calculator-interpretation': ScientificNotationQuantitiesProblem;
+    'scientific-notation-calculation': ScientificNotationArithmeticProblem;
+    'scientific-measurement-unit-selection': ScientificMeasurementProblem;
+    'irrational-number-classification': RealNumberCharacterizationProblem;
+    'real-decimal-expansion-explanation': RealNumberCharacterizationProblem;
+    'constant-slope-triangle-explanation': SlopeTriangleProblem;
+    'origin-line-equation-derivation': SlopeTriangleProblem;
+    'intercept-line-equation-derivation': SlopeTriangleProblem;
+    'equation-solution-count-construction': SingleVariableAffineProblem;
+    'equation-solution-count-reduction': SingleVariableAffineProblem;
+    'rational-affine-equation-solve': SingleVariableAffineProblem;
+    'linear-system-intersection-explanation': PlanarLinearSystemProblem;
+    'linear-system-algebraic-solve': PlanarLinearSystemProblem;
+    'linear-system-graphical-estimate': PlanarLinearSystemProblem;
+    'linear-system-inspection': PlanarLinearSystemProblem;
+    'linear-system-model-solve': PlanarLinearSystemProblem;
+    'linear-system-model-solve-story': PlanarLinearSystemProblem;
+    'plane-transformation-experiment': PlaneTransformationProblem;
+    'plane-transformation-criterion': PlaneTransformationProblem;
+    'plane-transformation-sequence': PlaneTransformationProblem;
+    'plane-transformation-coordinate-effects': PlaneTransformationProblem;
+    'plane-angle-informal-argument': PlaneAngleTheoremProblem;
+    'pythagorean-proof-explanation': PythagoreanProofProblem;
+    'pythagorean-hypotenuse': PythagoreanLengthProblem;
+    'pythagorean-leg': PythagoreanLengthProblem;
+    'pythagorean-hypotenuse-story': PythagoreanLengthProblem;
+    'pythagorean-leg-story': PythagoreanLengthProblem;
+    'pythagorean-coordinate-distance': PythagoreanLengthProblem;
+    'curved-solid-volume-formula-recall': CurvedSolidVolumeProblem;
+    'curved-solid-volume-inversion': CurvedSolidVolumeProblem;
+    'curved-solid-volume-inversion-story': CurvedSolidVolumeProblem;
+    'function-rule-classification': FunctionCorrespondencesProblem;
+    'function-graph-correspondence': FunctionCorrespondencesProblem;
+    'proportional-rate-comparison': PairedFunctionRelationsProblem;
+    'function-property-comparison': PairedFunctionRelationsProblem;
+    'affine-rule-graph-interpretation': FunctionGraphsProblem;
+    'nonlinear-function-example': FunctionGraphsProblem;
+    'function-graph-description': FunctionGraphsProblem;
+    'function-qualitative-sketch': FunctionGraphsProblem;
+    'scatter-plot-construction': BivariateMeasurementsProblem;
+    'scatter-plot-association-interpretation': BivariateMeasurementsProblem;
+    'linear-model-applicability': BivariateMeasurementsProblem;
+    'scatter-plot-line-fit': BivariateMeasurementsProblem;
+    'scatter-plot-fit-assessment': BivariateMeasurementsProblem;
+    'bivariate-model-prediction': BivariateMeasurementsProblem;
+    'bivariate-parameter-interpretation': BivariateMeasurementsProblem;
+    'two-way-table-construction': BivariateCategoricalDataProblem;
+    'two-way-table-interpretation': BivariateCategoricalDataProblem;
+    'conditional-association-interpretation': BivariateCategoricalDataProblem;
+    'rational-decimal-periodicity-explanation': RationalDecimalExpansionProblem;
+    'repeating-decimal-to-fraction': RationalDecimalExpansionProblem;
     'polygon-area-composition': PolygonAreaDissectionProblem;
     'polygon-area-composition-story': PolygonAreaDissectionProblem;
     'polygon-area-decomposition': PolygonAreaDecompositionProblem;
     'polygon-area-decomposition-story': PolygonAreaDecompositionStoryProblem;
     'algebra-dependent-equation-model': DependentEquationCovariationProblem;
     'proportionality-constant-identification': DirectProportionCovariationProblem;
-    'algebra-covariation-interpretation': AlgebraCovariationProblem;
+    'algebra-covariation-interpretation': AlgebraCovariationOutput;
+    'affine-parameter-interpretation': AlgebraCovariationOutput;
     'algebra-proportional-graph-interpretation': DirectProportionCovariationProblem;
+    'proportional-line-graphing': DirectProportionCovariationProblem;
+    'proportional-unit-rate-slope': DirectProportionCovariationProblem;
     'proportional-relationship-classification': ProportionalityClassificationProblem;
-    'algebra-covariation-table-graph': AlgebraCovariationProblem;
+    'algebra-covariation-table-graph': AlgebraCovariationOutput;
     'algebra-variable-interpretation': AlgebraVariableMeaningProblem;
     'algebra-substitution-check': AlgebraicStatementProblem;
     'algebra-solution-meaning': AlgebraicStatementProblem;
@@ -6478,8 +6577,8 @@ export interface ViewTypeMap {
     'volume-packing-product-explanation': RectangularPrismVolumeProblem;
     'volume-fractional-packing-count': RectangularPrismVolumeProblem;
     'volume-product-model': RectangularPrismVolumeProblem;
-    'volume-formula-execution': PrismVolumeFormulaProblem;
-    'volume-formula-story': PrismVolumeFormulaProblem;
+    'volume-formula-execution': VolumeFormulaProblem;
+    'volume-formula-story': VolumeFormulaProblem;
     'volume-additivity-explanation': CompositePrismVolumeProblem;
     'volume-composite-execution': CompositePrismVolumeProblem;
     'volume-composite-story': CompositePrismVolumeProblem;

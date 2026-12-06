@@ -4,6 +4,8 @@
 
 This plan covers all Grade 8 mathematics leaves in the [tracked CCSS tree](../../public/coverage/ccss-tree.json). The review baseline is the merged Grade 7 catalog at `23e3eb6e`, with `edugraph-ts@0.38.0`. The source text for `8.G.A.1a–c` inherits the parent instruction “Verify experimentally the properties of rotations, reflections, and translations:” The quotations preserve the tree’s spelling of √2 as `Ö2` and its flattened superscripts.
 
+The disposition below records the approved planning baseline. The [Grade 8 spec](../../src/spec/ccss/grade-08.ts) tracks the current implementation.
+
 | Leaf | Source quotation |
 |---|---|
 | `8.NS.A.1` | “Know that numbers that are not rational are called irrational. Understand informally that every number has a decimal expansion; for rational numbers show that the decimal expansion repeats eventually, and convert a decimal expansion which repeats eventually into a rational number.” |
@@ -160,6 +162,8 @@ A bare module ID means reuse, △ means expand an existing module, and ＋ means
 6. **Association in paired measurements.** `Scope.ScatterPlot` identifies the display. `Area.PearsonCorrelation` concerns a coefficient, `Area.StatisticalOutlier` concerns an unusual observation, `Area.ContingencyAssociation` uses categorical subgroup frequencies and `Area.AssociationAndCausation` requires judging evidence about causation. The proposed `Area.QualitativeBivariateAssociation` covers the visual judgment in `8.SP.A.1` about direction, form, clusters and unusual observations, including a weak or absent pattern. The v0.38.0 additions concern probability and leave this gap open. The survey in `8.SP.A.4` illustrates a possible data source. Supplied, correctly paired records preserve the assessed task.
 
 ### Implementation Design Decisions
+
+The implementation adopts `Area.QualitativeBivariateAssociation` from ontology preview `0.38.0-pre.1.e3900b79b8da` for `8.SP.A.1`. The paired-measurement generator supplies the association patterns and their evidence. The `scatter-plot-association-interpretation` view owns `Scope.ScatterPlot` and `Ability.Interpretation`. The learner describes a pattern's direction, form and apparent strength from plotted observations and identifies clusters or outliers when they appear. [Ontology issue #98](https://github.com/christian-bick/edugraph-ontology/issues/98)
 
 Use each reviewed prefix with its own `DatasetPermutationBuilder`. The fixed labels form the conjunction for `addLabels`. Each independent set of alternatives is an `applyLabelVariants` dimension. Bracketed labels within one alternative stay together. An empty alternative adds no requirement. Other variation, such as a recurring decimal’s period or the number of solutions of a system, belongs to the mathematical draw. Define each implementation package once with its listed generator and view roles, and attach its rows with `toImplementationTodos`.
 

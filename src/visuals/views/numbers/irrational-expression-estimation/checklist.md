@@ -1,0 +1,2 @@
+- **Identity:** Estimate an arithmetic expression involving an irrational value by propagating rational bounds.
+- **Modes:** The question gives the expression and asks for a justified estimate. The solution shows valid square-root bounds, applies the operation consistently, and reports a result with an error bound supported by the interval.

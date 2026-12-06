@@ -1,0 +1,2 @@
+- **Identity:** Perform a scientific-notation calculation. When ordinary positional decimal input is selected, one operand visibly uses that format and the other uses scientific notation.
+- **Modes:** Question Mode leaves the calculation unfinished. Solution Mode shows any decimal conversion, arithmetic with the common or resulting power of ten and the normalized scientific result.

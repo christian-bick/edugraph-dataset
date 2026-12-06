@@ -1,0 +1,2 @@
+- **Identity:** Graph a continuous direct proportion using a given signed unit rate.
+- **Modes:** The question gives the equation and a scaled blank grid. The solution shows the continuous line segment through the origin and verifies a second labeled point using the given signed rate.

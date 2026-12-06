@@ -1,0 +1,2 @@
+- **Identity:** Interpret a joint cell and a row margin in context.
+- **Modes:** Show the complete table with a marked joint cell. If the values are relative frequencies, the solution identifies the total number of subjects as the denominator.

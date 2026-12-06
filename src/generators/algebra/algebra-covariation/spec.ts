@@ -8,12 +8,33 @@ const legacyRelations = [
     [[Area.IndependentVariable, Area.DependentVariable], 'designated-dependency'],
     [[], 'numerical-correspondence']
 ] as const;
-export const spec: GeneratorSpec = {generatorId: 'algebra-covariation', generalLabels: [Area.NumericFunction, Area.Equation]};
+const parameterLabels = [Area.AffineExpressionDependence, Area.AverageRateOfChange, Area.ConstantTerm] as const;
+const signedRelations = [
+    [[Area.AffineExpressionDependence, Area.AlgebraicModeling, Area.IndependentVariable, Area.DependentVariable], 'signed-model'],
+    [parameterLabels, 'signed-parameters']
+] as const;
+const profiles = [...legacyRelations, ...signedRelations] as const;
+const alternatives = profiles.map(([labels]) => labels);
+
+export type LegacyCovariationRelation = typeof legacyRelations[number][1];
+export const spec: GeneratorSpec = {
+    generatorId: 'algebra-covariation',
+    generalLabels: [Area.NumericFunction, Area.Equation],
+    compatibility: [{
+        id: 'preserve-legacy-affine-profile',
+        dependencies: [
+            {scope: 'target', label: Area.AffineExpressionDependence},
+            {scope: 'generator', label: Area.AffineExpressionDependence}
+        ],
+        predicate: labels => labels.exact('generator', Area.AffineExpressionDependence)
+            === labels.exact('target', Area.AffineExpressionDependence)
+    }]
+};
 export const AlgebraCovariationGeneratorSchema = {
     relations: [
-        [Area.AlgebraicModeling, Area.IndependentVariable, Area.DependentVariable],
-        selectExactLabelSetMap(legacyRelations),
-        legacyRelations.map(([labels]) => labels)
+        [...new Set(alternatives.flat())],
+        selectExactLabelSetMap(profiles),
+        alternatives
     ]
 } as const;
 export type AlgebraCovariationGeneratorConfig = ConfigFromSchema<typeof AlgebraCovariationGeneratorSchema>;

@@ -1,0 +1,123 @@
+import {useId} from 'react';
+import type {GradeEightPlaneMotion, GradeEightPlanePoint} from '../../../types/grade-08-geometry.ts';
+
+const pointName = (index: number) => 'ABCD'[index];
+const formatPoint = ([x, y]: GradeEightPlanePoint) => `(${x}, ${y})`;
+export const pointList = (points: readonly GradeEightPlanePoint[]) =>
+    points.map((point, index) => `${pointName(index)} ${formatPoint(point)}`).join(' · ');
+
+export function describeMotion(motion: GradeEightPlaneMotion): string {
+    switch (motion.kind) {
+        case 'translation': return `Translate by ${formatPoint(motion.offset)}`;
+        case 'rotation': return `Rotate ${90 * motion.quarterTurns}° counterclockwise about the origin`;
+        case 'reflection': return `Reflect across the ${motion.axis}-axis`;
+        case 'dilation': return `Dilate about the origin with scale factor ${motion.scale}`;
+    }
+}
+
+export function coordinateRule(motion: GradeEightPlaneMotion): string {
+    switch (motion.kind) {
+        case 'translation': return `(x, y) → (x + ${motion.offset[0]}, y − ${-motion.offset[1]})`;
+        case 'rotation': return motion.quarterTurns === 1 ? '(x, y) → (−y, x)'
+            : motion.quarterTurns === 2 ? '(x, y) → (−x, −y)' : '(x, y) → (y, −x)';
+        case 'reflection': return motion.axis === 'x' ? '(x, y) → (x, −y)' : '(x, y) → (−x, y)';
+        case 'dilation': return `(x, y) → (${motion.scale}x, ${motion.scale}y)`;
+    }
+}
+
+export function explainCoordinateEffect(motion: GradeEightPlaneMotion): string {
+    switch (motion.kind) {
+        case 'translation': return `Increase each x-coordinate by ${motion.offset[0]} and decrease each y-coordinate by ${-motion.offset[1]}.`;
+        case 'reflection': return motion.axis === 'x'
+            ? 'Keep the x-coordinate and reverse the sign of the y-coordinate.'
+            : 'Reverse the sign of the x-coordinate and keep the y-coordinate.';
+        case 'dilation': return `Multiply both coordinates by ${motion.scale}. The origin stays fixed.`;
+        case 'rotation':
+            if (motion.quarterTurns === 1) return 'The new x-coordinate is the opposite of the old y-coordinate. The new y-coordinate is the old x-coordinate.';
+            if (motion.quarterTurns === 2) return 'Reverse the sign of both coordinates.';
+            return 'The new x-coordinate is the old y-coordinate. The new y-coordinate is the opposite of the old x-coordinate.';
+    }
+}
+
+type Shape = 'line' | 'parallel' | 'segment' | 'angle' | 'polygon';
+
+export function MotionDiagram({points, shape, axes = true, unit = 8, label, names, showDegrees = false}: {
+    points: readonly GradeEightPlanePoint[];
+    shape: Shape;
+    axes?: boolean;
+    unit?: number;
+    label: string;
+    names?: readonly string[];
+    showDegrees?: boolean;
+}) {
+    const arrow = useId();
+    const project = ([x, y]: GradeEightPlanePoint) => [120 + x * unit, 120 - y * unit] as const;
+    const average = (axis: 0 | 1) => points.reduce((sum, point) => sum + point[axis], 0) / points.length;
+    const center = project([average(0), average(1)]);
+    const segments = shape === 'parallel' ? [[0, 1], [2, 3]]
+        : shape === 'angle' ? [[0, 1], [1, 2]]
+        : shape === 'line' || shape === 'segment' ? [[0, points.length - 1]]
+        : points.map((_, i) => [i, (i + 1) % points.length]);
+    const infinite = shape === 'line' || shape === 'parallel';
+    const stroke = '#1d4ed8';
+    return <figure className="min-w-0 flex-1 text-center">
+        <figcaption className="mb-1 font-semibold">{label}</figcaption>
+        <svg viewBox="0 -16 264 256" role="img" aria-label={label} className="w-full rounded-lg border border-slate-200 bg-slate-50">
+            <defs>
+                <marker id={arrow} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                    <path d="M0 0L8 4L0 8Z" fill={stroke}/>
+                </marker>
+            </defs>
+            {axes && Array.from({length: 2 * Math.floor(102 / unit) + 1}, (_, index) => {
+                const step = index - Math.floor(102 / unit);
+                const [x, y] = project([step, step]);
+                return <g key={step}>
+                    <line x1={x} y1="16" x2={x} y2="224" stroke="#cbd5e1" strokeWidth=".6"/>
+                    <line x1="18" y1={y} x2="224" y2={y} stroke="#cbd5e1" strokeWidth=".6"/>
+                    {step % (unit < 7 ? 4 : 2) === 0 && <>
+                        <text x={x} y="235" fontSize="9" textAnchor="middle" fill="#334155">{step}</text>
+                        <text x="15" y={y + 3} fontSize="9" textAnchor="end" fill="#334155">{step}</text>
+                    </>}
+                </g>;
+            })}
+            {axes && <g stroke="#334155" strokeWidth="1.6">
+                <path d="M18 120H240 M120 4V224"/>
+                <g fontSize="11" fontWeight="bold" stroke="none"><text x="246" y="124">x</text><text x="120" y="-3" textAnchor="middle">y</text></g>
+            </g>}
+            {showDegrees && (() => {
+                const [x, y] = project(points[1]!);
+                return <g>
+                    <circle cx={x} cy={y} r={32} fill="white" fillOpacity=".75" stroke="#64748b" strokeDasharray="2 2"/>
+                    {Array.from({length: 8}, (_, step) => {
+                        const theta = step * Math.PI / 4;
+                        const dx = Math.cos(theta), dy = -Math.sin(theta);
+                        return <g key={step}>
+                            <line x1={x + 25 * dx} y1={y + 25 * dy} x2={x + 32 * dx} y2={y + 32 * dy} stroke="#64748b"/>
+                            <text x={x + 43 * dx} y={y + 43 * dy + 3} fontSize="8" textAnchor="middle">{step * 45}°</text>
+                        </g>;
+                    })}
+                </g>;
+            })()}
+            {segments.map(([i, j]) => {
+                const start = project(points[i!]!), end = project(points[j!]!);
+                const dx = end[0] - start[0], dy = end[1] - start[1];
+                const extra = infinite ? 15 / Math.hypot(dx, dy) : 0;
+                return <line key={i + '-' + j} x1={start[0] - dx * extra} y1={start[1] - dy * extra}
+                    x2={end[0] + dx * extra} y2={end[1] + dy * extra} stroke={stroke} strokeWidth="2.7"
+                    markerStart={infinite ? `url(#${arrow})` : undefined} markerEnd={infinite ? `url(#${arrow})` : undefined}/>;
+            })}
+            {points.map((point, index) => {
+                const [x, y] = project(point);
+                const dx = x - center[0], dy = y - center[1];
+                const distance = Math.hypot(dx, dy);
+                const outwardX = distance > 0 ? dx / distance : 0, outwardY = distance > 0 ? dy / distance : -1;
+                return <g key={pointName(index)}>
+                    <circle cx={x} cy={y} r={3.5} fill={stroke}/>
+                    <text x={x + 12 * outwardX} y={y + 12 * outwardY + 4}
+                        textAnchor="middle" fontSize="12" fontWeight="bold" fill="#172554"
+                        paintOrder="stroke" stroke="#f8fafc" strokeWidth="3" strokeLinejoin="round">{names?.[index] ?? pointName(index)}</text>
+                </g>;
+            })}
+        </svg>
+    </figure>;
+}

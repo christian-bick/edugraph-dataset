@@ -1,0 +1,2 @@
+- **Identity:** Use a depicted sequence of motions to explain congruence or a sequence with a nonunit dilation to explain similarity.
+- **Modes:** Question Mode shows corresponding stages and tells the learner to explain the relation. Solution Mode identifies the preserved angles and the length relationship.

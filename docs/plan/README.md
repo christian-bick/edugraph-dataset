@@ -1,6 +1,6 @@
 # Remaining work
 
-The CCSS implementation and ontology TODOs are in [Grade 8](#ccss-grade-8).
+See [Grade 8](#ccss-grade-8) for the remaining CCSS content work.
 `show:imp-todos` and `show:ont-todos` list the current authored packages.
 Numeric-scope consolidation, the remaining parity and ordinary-range reviews,
 immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are implemented. See the
@@ -88,7 +88,11 @@ The [CCSS Grade 7 target-spec plan](ccss-grade-07.md) maps 37 source leaves to p
 
 ## CCSS Grade 8
 
-The [Grade 8 spec](../../src/spec/ccss/grade-08.ts) covers all 33 standard leaves. It records 71 implementation definitions across 24 packages and one ontology gap for describing patterns of association in a scatter plot. The [approved plan](ccss-grade-08.md) documents the required evidence and module ownership.
+The [Grade 8 spec](../../src/spec/ccss/grade-08.ts) covers all 33 standard leaves. The [approved plan](ccss-grade-08.md) documents the required evidence and module ownership.
+
+The spec activates 154 permutations, including scatter-plot association interpretation from the [ontology preview](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.38.0-pre.1.e3900b79b8da).
+
+The parameter-determination competency in `8.F.B.4` is awaiting a decision about capability ownership. The approved generator claim `Area.OrderedCoordinatePair` overlaps the Grade 6 covariation table-and-graph view's existing claim on a compatible payload.
 
 ## Future coverage and content
 

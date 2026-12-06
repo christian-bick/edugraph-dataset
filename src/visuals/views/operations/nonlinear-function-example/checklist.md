@@ -1,0 +1,2 @@
+- **Identity:** Give a nonlinear example and establish that it is a function.
+- **Modes:** The question permits any valid rule or table on the stated inputs. The worked example gives unequal secant slopes from its exact values.

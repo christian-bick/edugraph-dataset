@@ -1,0 +1,2 @@
+- **Identity:** Construct a one-variable linear equation with the requested solution class.
+- **Modes:** The question gives the desired number of solutions and any constraint about original side structure. The solution gives a valid example and checks whether exactly one, no, or every real value is allowed.

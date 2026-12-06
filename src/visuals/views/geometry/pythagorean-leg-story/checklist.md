@@ -1,0 +1,2 @@
+- **Identity:** Read indispensable measurements from a contextual problem and work backward to find a leg.
+- **Modes:** Question Mode states the givens in the story and asks for the leg. Solution Mode shows the square difference, positive root and units.

@@ -1,0 +1,2 @@
+- **Identity:** Compare two exact irrational values by bracketing each with rational bounds.
+- **Modes:** The question asks for the order and leaves it blank. The solution shows verified decimal bounds and uses disjoint intervals to justify the correct strict inequality.

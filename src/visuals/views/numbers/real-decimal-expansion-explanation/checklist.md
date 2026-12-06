@@ -1,0 +1,2 @@
+- **Identity:** Generalize a sequence of nested base-ten intervals to explain how a real number has a decimal expansion.
+- **Modes:** Both modes show a real value and accurate successive decimal bounds with included left endpoints. The question asks how refinement gives the next digit. The solution connects digits to subdivisions, explains the zero tail at an endpoint, and preserves the sign convention.

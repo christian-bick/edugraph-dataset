@@ -1,0 +1,2 @@
+- **Identity:** Explain the forward Pythagorean proof or its converse from the displayed geometric construction.
+- **Modes:** Question Mode asks for the reasoning. Solution Mode shows why equivalent remainder areas prove the theorem or why SSS transfers the right angle.

@@ -1,0 +1,2 @@
+- **Identity:** Interpret both parameters of an affine model from its graph or table and given context.
+- **Modes:** Show the selected display in both modes. The solution ties the rate to a change per input unit and the initial value to the output at zero, with units.

@@ -1,0 +1,2 @@
+- **Identity:** Explain the two-way correspondence between graph intersections and simultaneous solutions.
+- **Modes:** The question shows both equations and both scaled lines. The solution checks a marked point against both equations, explains both directions of the correspondence and interprets the actual system.

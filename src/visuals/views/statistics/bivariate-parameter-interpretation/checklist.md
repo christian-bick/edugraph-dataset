@@ -1,0 +1,2 @@
+- **Identity:** Interpret the slope and intercept of a fitted model in named measurement units.
+- **Modes:** Show the variables, equation and evidence of variation. The response describes predictions per input unit and at zero and states the limitation of extrapolation.

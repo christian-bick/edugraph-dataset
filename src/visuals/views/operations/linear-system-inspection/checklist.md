@@ -1,0 +1,2 @@
+- **Identity:** Infer the joint solution set from simple visible constraints.
+- **Modes:** The question shows both equations and asks for a conclusion from their structure. The solution cites the equality or incompatibility that implies the solution class and verifies an ordered pair when one exists.
