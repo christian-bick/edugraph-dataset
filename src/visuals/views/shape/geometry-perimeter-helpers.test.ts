@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {RectanglePerimeterProblem} from '../../../types/problems.ts';
 import {
-    isValidGrade4RectanglePerimeterProblem,
+    isValidRectanglePerimeterProblem,
     projectRectanglePerimeter,
     projectUnknownSideIndex
 } from './geometry-perimeter-helpers.ts';
@@ -15,15 +15,15 @@ const rectangle: RectanglePerimeterProblem = {
 
 describe('Grade 4 rectangle-perimeter view validation', () => {
     it('accepts complete maximum-size neutral rectangle evidence', () => {
-        expect(isValidGrade4RectanglePerimeterProblem(rectangle)).toBe(true);
+        expect(isValidRectanglePerimeterProblem(rectangle)).toBe(true);
     });
 
     it('rejects an inconsistent calculated perimeter', () => {
-        expect(isValidGrade4RectanglePerimeterProblem({...rectangle, perimeter: 33})).toBe(false);
+        expect(isValidRectanglePerimeterProblem({...rectangle, perimeter: 33})).toBe(false);
     });
 
     it('rejects dimensions outside the renderer capacity', () => {
-        expect(isValidGrade4RectanglePerimeterProblem({...rectangle, length: 13})).toBe(false);
+        expect(isValidRectanglePerimeterProblem({...rectangle, length: 13})).toBe(false);
     });
 
     it('derives both inverse directions from the view seed', () => {

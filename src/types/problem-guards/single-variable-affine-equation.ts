@@ -1,4 +1,4 @@
-import type {AffineEquationExpression, AffineEquationReduction, AffineEquationSyntax, SingleVariableAffineProblem} from '../grade-08-equations.ts';
+import type {AffineEquationExpression, AffineEquationReduction, AffineEquationSyntax, SingleVariableAffineProblem} from '../equations-and-slope.ts';
 import type {AlgebraicNotation, ExactAlgebraicStatement, ExactSymbolicExpressionNode, SignedRational, StatementAmbientDomain} from '../problems.ts';
 import {addAffineScalars, divideAffineScalars, equalAffineScalars, multiplyAffineScalars, subtractAffineScalars} from './algebra-affine.ts';
 import {isStatementAssignmentCheck} from './algebra-statement-core.ts';
@@ -10,23 +10,23 @@ type Coefficients = readonly [variable: SignedRational, constant: SignedRational
 const zero: SignedRational = {numerator: 0, denominator: 1};
 const one: SignedRational = {numerator: 1, denominator: 1};
 
-export const gradeEightAffineVariable = {symbolId: 'x', symbol: 'x'};
-export const gradeEightAffineDomain: StatementAmbientDomain = {
+export const affineEquationVariable = {symbolId: 'x', symbol: 'x'};
+export const affineEquationDomain: StatementAmbientDomain = {
     kind: 'numeric', values: {kind: 'rational', lower: null, upper: null, excludedValues: []}
 };
 
-export const gradeEightAffineNotation = (value: SignedRational): AlgebraicNotation => value.denominator === 1
+export const affineEquationNotation = (value: SignedRational): AlgebraicNotation => value.denominator === 1
     ? {kind: 'integer', numeral: String(value.numerator)}
     : {kind: 'fraction', numerator: value.numerator, denominator: value.denominator};
 
 function exactExpression(expression: AffineEquationExpression, id: string): ExactSymbolicExpressionNode {
     const number = (literalId: string, value: SignedRational): ExactSymbolicExpressionNode =>
-        ({id: literalId, kind: 'number', value, notation: gradeEightAffineNotation(value)});
+        ({id: literalId, kind: 'number', value, notation: affineEquationNotation(value)});
     switch (expression.kind) {
         case 'constant': return number(id, expression.coefficient);
         case 'variable': {
-            if (equalAffineScalars(expression.coefficient, one)) return {id, kind: 'variable', symbolId: gradeEightAffineVariable.symbolId};
-            const variable = {id: id + '-variable', kind: 'variable', symbolId: gradeEightAffineVariable.symbolId} as const;
+            if (equalAffineScalars(expression.coefficient, one)) return {id, kind: 'variable', symbolId: affineEquationVariable.symbolId};
+            const variable = {id: id + '-variable', kind: 'variable', symbolId: affineEquationVariable.symbolId} as const;
             if (expression.coefficient.numerator === -1 && expression.coefficient.denominator === 1) {
                 return {id, kind: 'negation', operand: variable};
             }
@@ -49,7 +49,7 @@ function exactExpression(expression: AffineEquationExpression, id: string): Exac
 }
 
 /** Adapt the original expression tree, preserving grouping and each variable occurrence. */
-export function gradeEightAffineStatement(equation: AffineEquationSyntax): ExactAlgebraicStatement {
+export function affineEquationStatement(equation: AffineEquationSyntax): ExactAlgebraicStatement {
     return {operator: 'equal', left: exactExpression(equation.left, 'left'), right: exactExpression(equation.right, 'right')};
 }
 
@@ -143,7 +143,7 @@ export function isSingleVariableAffineProblem(value: unknown): value is SingleVa
             const solution = value.solution.value;
             return equalAffineScalars(leftCoefficient, one) && equalAffineScalars(leftConstant, zero)
                 && isCanonicalSignedRational(solution) && equalAffineScalars(solution, rightConstant)
-                && isStatementAssignmentCheck(value.substitution, gradeEightAffineStatement(value.equation), gradeEightAffineVariable, gradeEightAffineDomain)
+                && isStatementAssignmentCheck(value.substitution, affineEquationStatement(value.equation), affineEquationVariable, affineEquationDomain)
                 && equalAffineScalars(solution, value.substitution.binding.value) && value.substitution.comparison.truth;
         }
         if (value.profile === 'solve' || value.substitution !== null || !equalAffineScalars(leftCoefficient, zero)) return false;

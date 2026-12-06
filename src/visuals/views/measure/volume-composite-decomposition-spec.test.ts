@@ -8,8 +8,8 @@ import {assessLabelDependencyCoverage} from '../../../lib/label-dependency-cover
 import {matchTargets, type GeneratorMatchInfo, type ViewMatchInfo} from '../../../lib/matching.ts';
 import {capabilitySatisfies} from '../../../lib/ontology.ts';
 import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
-import {spec as grade5} from '../../../spec/ccss/grade-05.ts';
-import {implementationTodos, spec as grade7} from '../../../spec/ccss/grade-07.ts';
+import {spec as rectangularVolumeSource} from '../../../spec/ccss/grade-05.ts';
+import {implementationTodos, spec as prismaticMeasureSource} from '../../../spec/ccss/grade-07.ts';
 import type {AnyGeneratorSpec} from '../../../types/generator-spec.ts';
 import {type ConfigSchema, extractSchemaLabels} from '../../../types/schema.ts';
 import type {AnyViewSpec} from '../../../types/view-spec.ts';
@@ -29,15 +29,15 @@ const oldViews = [viewModel(execution, VolumeCompositeExecutionViewSchema, recta
     viewModel(story, VolumeCompositeStoryViewSchema, rectangularType, [rectangularType])];
 const newViews = [viewModel(decomposition, VolumeCompositeDecompositionViewSchema, 'CompositeVolumeDecompositionProblem', [rectangularType, joinedType]),
     viewModel(decompositionStory, VolumeCompositeDecompositionStoryViewSchema, 'CompositeVolumeDecompositionProblem', [rectangularType, joinedType])];
-const volume = [...grade7, ...implementationTodos].filter(({id}) => id.startsWith('7.G.B.6-measure-prism-volume~'));
-const surface = [...grade7, ...implementationTodos].filter(({id}) => id.startsWith('7.G.B.6-measure-exterior-surface-area~'));
-const grade5Volume = grade5.filter(({id}) => id.startsWith('5.MD.C.5c-composite-volume~'));
+const volume = [...prismaticMeasureSource, ...implementationTodos].filter(({id}) => id.startsWith('7.G.B.6-measure-prism-volume~'));
+const surface = [...prismaticMeasureSource, ...implementationTodos].filter(({id}) => id.startsWith('7.G.B.6-measure-exterior-surface-area~'));
+const rectangularVolumeTargets = rectangularVolumeSource.filter(({id}) => id.startsWith('5.MD.C.5c-composite-volume~'));
 
 it('preserves both existing Grade 5 rectangular composite routes and the calculation evidence mode', () => {
-    expect(grade5Volume).toHaveLength(2);
-    const baseline = matchTargets(grade5Volume, [generators[0]!], oldViews).tuples;
+    expect(rectangularVolumeTargets).toHaveLength(2);
+    const baseline = matchTargets(rectangularVolumeTargets, [generators[0]!], oldViews).tuples;
     expect(baseline.map(row => row.viewId).sort()).toEqual([execution.viewId, story.viewId].sort());
-    const observed = matchTargets(grade5Volume, generators, [...oldViews, ...newViews]).tuples;
+    const observed = matchTargets(rectangularVolumeTargets, generators, [...oldViews, ...newViews]).tuples;
     expect(observed).toEqual(baseline);
     for (const {target, plan, viewId} of observed) {
         const viewSchema = oldViews.find(entry => entry.viewId === viewId)!.schema!;

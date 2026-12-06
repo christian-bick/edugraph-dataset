@@ -686,13 +686,12 @@ export type ArithmeticWordProblemRounding = {
     proposal: {proposedAnswer: number; roundedProposedAnswer: number};
 };
 
-export type ArithmeticWordProblemGrade4 =
+/** Shared contract for multi-step word problems. */
+export type ArithmeticWordProblemMultistep =
+    | ArithmeticWordProblemTwoStep
     | ArithmeticWordProblemInterpretedRemainder
     | ArithmeticWordProblemLetterEquation
     | ArithmeticWordProblemRounding;
-
-/** Generator contract shared by legacy and Grade 4 multi-step word problems. */
-export type ArithmeticWordProblemMultistep = ArithmeticWordProblemTwoStep | ArithmeticWordProblemGrade4;
 
 /** Shared payload accepted by the reusable one-step and multi-step word-problem view. */
 export type ArithmeticWordProblemWithin100 = ArithmeticPairProblem | ArithmeticWordProblemTwoStep;
@@ -1897,7 +1896,7 @@ export type MeasurementWordProblemDivision = MeasurementWordProblemBase & {
     operands: readonly [MeasurementWordProblemMeasuredOperand, MeasurementWordProblemGroupOperand];
 };
 
-export type MeasurementWordProblemGrade4 =
+export type MeasurementWordProblem =
     | MeasurementWordProblemAdditive
     | MeasurementWordProblemMultiplication
     | MeasurementWordProblemDivision;
@@ -5782,8 +5781,8 @@ export type DirectProportionCovariationProblem = AlgebraCovariationBackbone & Re
     /** A zero-offset law with visible table and graph witnesses at 0, 1, and an integer input greater than 1. */
     directProportion: Readonly<{originRowId: string; unitRowId: string; comparisonRowId: string}>;
 }>;
-export type SignedProportionalLineProblem = import('./grade-08-equations.ts').SignedProportionalLineProblem;
-export type SignedAffineQuantityProblem = import('./grade-08-functions-statistics.ts').SignedAffineQuantityProblem;
+export type SignedProportionalLineProblem = import('./equations-and-slope.ts').SignedProportionalLineProblem;
+export type SignedAffineQuantityProblem = import('./functions-and-bivariate-statistics.ts').SignedAffineQuantityProblem;
 export type DependentEquationCovariationProblem = AlgebraCovariationProblem | DirectProportionCovariationProblem;
 
 /** Each check records output divided by input for a distinct, nonzero input row. */
@@ -6238,32 +6237,32 @@ export type CompositeVolumeDecompositionProblem = CompositePrismVolumeProblem | 
 
 export type CompositePrismSurfaceProblem = RightPrismMeasuresProblem | PolyhedralNetProblem | JoinedPrismMeasuresProblem;
 
-export type PlaneTransformationProblem = import('./grade-08-geometry.ts').PlaneTransformationProblem;
-export type PlaneAngleTheoremProblem = import('./grade-08-geometry.ts').PlaneAngleTheoremProblem;
-export type PythagoreanProofProblem = import('./grade-08-geometry.ts').PythagoreanProofProblem;
-export type PythagoreanLengthProblem = import('./grade-08-geometry.ts').PythagoreanLengthProblem;
-export type CurvedSolidVolumeProblem = import('./grade-08-geometry.ts').CurvedSolidVolumeProblem;
+export type PlaneTransformationProblem = import('./geometry-problems.ts').PlaneTransformationProblem;
+export type PlaneAngleTheoremProblem = import('./geometry-problems.ts').PlaneAngleTheoremProblem;
+export type PythagoreanProofProblem = import('./geometry-problems.ts').PythagoreanProofProblem;
+export type PythagoreanLengthProblem = import('./geometry-problems.ts').PythagoreanLengthProblem;
+export type CurvedSolidVolumeProblem = import('./geometry-problems.ts').CurvedSolidVolumeProblem;
 export type VolumeFormulaProblem = PrismVolumeFormulaProblem | CurvedSolidVolumeProblem;
-export type FunctionCorrespondencesProblem = import('./grade-08-functions-statistics.ts').FunctionCorrespondencesProblem;
-export type PairedFunctionRelationsProblem = import('./grade-08-functions-statistics.ts').PairedFunctionRelationsProblem;
-export type FunctionGraphsProblem = import('./grade-08-functions-statistics.ts').FunctionGraphsProblem;
-export type BivariateModelObservationProblem = import('./grade-08-functions-statistics.ts').BivariateModelObservationProblem;
-export type BivariateResidualAssessmentProblem = import('./grade-08-functions-statistics.ts').BivariateResidualAssessmentProblem;
-export type QualitativeBivariateMeasurementProblem = import('./grade-08-functions-statistics.ts').QualitativeBivariateMeasurementProblem;
-export type BivariateCategoricalDataProblem = import('./grade-08-functions-statistics.ts').BivariateCategoricalDataProblem;
+export type FunctionCorrespondencesProblem = import('./functions-and-bivariate-statistics.ts').FunctionCorrespondencesProblem;
+export type PairedFunctionRelationsProblem = import('./functions-and-bivariate-statistics.ts').PairedFunctionRelationsProblem;
+export type FunctionGraphsProblem = import('./functions-and-bivariate-statistics.ts').FunctionGraphsProblem;
+export type BivariateModelObservationProblem = import('./functions-and-bivariate-statistics.ts').BivariateModelObservationProblem;
+export type BivariateResidualAssessmentProblem = import('./functions-and-bivariate-statistics.ts').BivariateResidualAssessmentProblem;
+export type QualitativeBivariateMeasurementProblem = import('./functions-and-bivariate-statistics.ts').QualitativeBivariateMeasurementProblem;
+export type BivariateCategoricalDataProblem = import('./functions-and-bivariate-statistics.ts').BivariateCategoricalDataProblem;
 
-export type SlopeTriangleProblem = import('./grade-08-equations.ts').SlopeTriangleProblem;
-export type SingleVariableAffineProblem = import('./grade-08-equations.ts').SingleVariableAffineProblem;
-export type PlanarLinearSystemProblem = import('./grade-08-equations.ts').PlanarLinearSystemProblem;
+export type SlopeTriangleProblem = import('./equations-and-slope.ts').SlopeTriangleProblem;
+export type SingleVariableAffineProblem = import('./equations-and-slope.ts').SingleVariableAffineProblem;
+export type PlanarLinearSystemProblem = import('./equations-and-slope.ts').PlanarLinearSystemProblem;
 
-export type RealNumberCharacterizationProblem = import('./grade-08-number.ts').RealNumberCharacterizationProblem;
+export type RealNumberCharacterizationProblem = import('./real-number-problems.ts').RealNumberCharacterizationProblem;
 
-export type NumericalExponentIdentityProblem = import('./grade-08-number.ts').NumericalExponentIdentityProblem;
-export type ElementaryRadicalProblem = import('./grade-08-number.ts').ElementaryRadicalProblem;
-export type IrrationalRationalBoundsProblem = import('./grade-08-number.ts').IrrationalRationalBoundsProblem;
-export type ScientificNotationQuantitiesProblem = import('./grade-08-scientific.ts').ScientificNotationQuantitiesProblem;
-export type ScientificNotationArithmeticProblem = import('./grade-08-scientific.ts').ScientificNotationArithmeticProblem;
-export type ScientificMeasurementProblem = import('./grade-08-scientific.ts').ScientificMeasurementProblem;
+export type NumericalExponentIdentityProblem = import('./real-number-problems.ts').NumericalExponentIdentityProblem;
+export type ElementaryRadicalProblem = import('./real-number-problems.ts').ElementaryRadicalProblem;
+export type IrrationalRationalBoundsProblem = import('./real-number-problems.ts').IrrationalRationalBoundsProblem;
+export type ScientificNotationQuantitiesProblem = import('./scientific-notation-problems.ts').ScientificNotationQuantitiesProblem;
+export type ScientificNotationArithmeticProblem = import('./scientific-notation-problems.ts').ScientificNotationArithmeticProblem;
+export type ScientificMeasurementProblem = import('./scientific-notation-problems.ts').ScientificMeasurementProblem;
 
 export interface ViewTypeMap {
     'numerical-power-law-rewrite': NumericalExponentIdentityProblem;
@@ -6588,7 +6587,7 @@ export interface ViewTypeMap {
     'volume-composite-decomposition-story': CompositeVolumeDecompositionProblem;
     'composite-surface-area': CompositePrismSurfaceProblem;
     'composite-surface-area-story': CompositePrismSurfaceProblem;
-    'measurement-word-problem-grade4': MeasurementWordProblemGrade4;
+    'measurement-word-problem-same-unit': MeasurementWordProblem;
     'measurement-number-line': MeasurementNumberLineProblem;
     'data-picture-graph': StatisticalGraphProblem;
     'data-bar-graph': StatisticalGraphProblem;

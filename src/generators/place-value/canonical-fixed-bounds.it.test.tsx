@@ -5,16 +5,16 @@ import {describe, expect, it} from 'vitest';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../lib/canonical-numeric-range.ts';
 import {getRandomState, random, setSeed} from '../../lib/random.ts';
 import {generateWithLabels} from '../../lib/utils.ts';
-import {spec as kindergarten} from '../../spec/ccss/kindergarten.ts';
-import {spec as gradeTwo} from '../../spec/ccss/grade-02.ts';
+import {spec as numeralWritingSource} from '../../spec/ccss/kindergarten.ts';
+import {spec as hundredsSource} from '../../spec/ccss/grade-02.ts';
 import {HundredsBundlesRenderer} from '../../visuals/views/place-value/hundreds-bundles-renderer.tsx';
 import {WritingGenerator} from '../writing/generator.ts';
 import {PlaceValueHundredsBundlesGenerator} from './place-value-hundreds-bundles/generator.ts';
 
 describe('source bounds for fixed numerical competencies', () => {
     it('uses the hundred leaf’s required1/10/100 quantities without narrowing the100–900 sibling', () => {
-        const fixed = gradeTwo.filter(target => target.id.startsWith('2.NBT.A.1a-ten-tens-make-hundred~'));
-        const broader = gradeTwo.filter(target => target.id.startsWith('2.NBT.A.1b-hundreds~'));
+        const fixed = hundredsSource.filter(target => target.id.startsWith('2.NBT.A.1a-ten-tens-make-hundred~'));
+        const broader = hundredsSource.filter(target => target.id.startsWith('2.NBT.A.1b-hundreds~'));
         expect(fixed).toHaveLength(2);
         expect(broader).toHaveLength(4);
         expect(new Set(fixed.flatMap(target => target.labels.filter(label =>
@@ -50,7 +50,7 @@ describe('source bounds for fixed numerical competencies', () => {
     });
 
     it('preserves the two upper5 zero sources alongside the reviewed positive writing bands', () => {
-        const family = kindergarten.filter(target => target.id.startsWith('K.CC.A.3-write-numerals~')
+        const family = numeralWritingSource.filter(target => target.id.startsWith('K.CC.A.3-write-numerals~')
             || target.id.startsWith('K.CC.A.3-represent-counts~'));
         expect(family).toHaveLength(8);
         const zeros = family.filter(target => target.labels.includes(Scope.NumbersWithZero));

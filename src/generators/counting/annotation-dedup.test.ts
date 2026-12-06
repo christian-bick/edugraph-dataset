@@ -4,9 +4,9 @@ import {extractSchemaLabels} from '../../lib/utils.ts';
 import {generateModuleSamples} from '../../lib/generation-orchestration.ts';
 import type {GeneratorCatalogEntry, ViewCatalogEntry} from '../../lib/generation.ts';
 import {matchTargets} from '../../lib/matching.ts';
-import {spec as kindergarten} from '../../spec/ccss/kindergarten.ts';
-import {spec as gradeOne} from '../../spec/ccss/grade-01.ts';
-import {spec as gradeTwo} from '../../spec/ccss/grade-02.ts';
+import {spec as countingSource} from '../../spec/ccss/kindergarten.ts';
+import {spec as additionSource} from '../../spec/ccss/grade-01.ts';
+import {spec as multiStepSource} from '../../spec/ccss/grade-02.ts';
 import type {ProblemGenerator} from '../../types/ml-engine.ts';
 import type {GeneratorSpec} from '../../types/generator-spec.ts';
 import type {ViewSpec} from '../../types/view-spec.ts';
@@ -38,7 +38,7 @@ function generate(targets: {id: string; labels: string[]}[], entry: GeneratorCat
     } finally { warning.mockRestore(); }
 }
 
-const productionTargets = [...kindergarten, ...gradeOne, ...gradeTwo];
+const productionTargets = [...countingSource, ...additionSource, ...multiStepSource];
 function target(id: string) {
     const result = productionTargets.find(item => item.id === id);
     expect(result, `Production target ${id}`).toBeDefined();

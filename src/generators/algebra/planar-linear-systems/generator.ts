@@ -1,7 +1,7 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
 import type {PlaneLine, PlaneLineGeometry, PlanePoint, PlaneSystemElimination, PlaneSystemSolution,
-    PlaneSystemSubstitution} from '../../../types/grade-08-equations.ts';
+    PlaneSystemSubstitution} from '../../../types/equations-and-slope.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import {addAffineScalars, multiplyAffineScalars} from '../../../types/problem-guards/algebra-affine.ts';
 import type {PlanarLinearSystemProblem, SignedRational} from '../../../types/problems.ts';

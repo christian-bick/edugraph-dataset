@@ -5,7 +5,7 @@ import {matchTarget, matchTargets, type GeneratorMatchInfo, type MatchTuple, typ
 import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
 import {getRandomState} from '../../../lib/random.ts';
 import {extractSchemaLabels, labelSetHash} from '../../../lib/utils.ts';
-import {spec as grade3Targets} from '../../../spec/ccss/grade-03.ts';
+import {spec as multiplicationSource} from '../../../spec/ccss/grade-03.ts';
 import type {KnownFactDerivationProblem} from '../../../types/problems.ts';
 import {spec as derivationSpec, OperationsKnownFactDerivationViewSchema} from '../../../visuals/views/operations/operations-known-fact-derivation/spec.ts';
 import {spec as inversionSpec, OperationsKnownFactInversionViewSchema} from '../../../visuals/views/operations/operations-known-fact-inversion/spec.ts';
@@ -18,7 +18,7 @@ const migrations = [
     ['a0353fc0', 'c0753c57', Scope.NumbersSmaller1000]
 ] as const;
 const prefix = '3.NBT.A.3-one-digit-times-multiple-of-ten';
-const sourceTargets = grade3Targets.filter(target => target.labels.some(label =>
+const sourceTargets = multiplicationSource.filter(target => target.labels.some(label =>
     label === Area.MultiplicationKnownFactDerivation || label === Area.DivisionKnownFactDerivation));
 const model: GeneratorMatchInfo = {generatorId: spec.generatorId, spec, schema,
     generalLabels: spec.generalLabels, labels: [...spec.generalLabels, ...extractSchemaLabels(schema)],

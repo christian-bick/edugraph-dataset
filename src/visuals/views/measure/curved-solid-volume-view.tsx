@@ -1,6 +1,6 @@
 import type {CurvedSolidVolumeProblem} from '../../../types/problems.ts';
 import {ViewValidationError} from '../../helpers/validation.ts';
-import {GeometryExercise} from '../geometry/grade-08-geometry-layout.tsx';
+import {GeometryExercise} from '../geometry/geometry-exercise-layout.tsx';
 
 const formulas = {cone: 'V = πr²h / 3', cylinder: 'V = πr²h', sphere: 'V = 4πr³ / 3'};
 const solids = {cone: 'cone', cylinder: 'cylinder', sphere: 'sphere'};

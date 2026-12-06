@@ -1,4 +1,4 @@
-import type {ScientificValue} from '../../types/grade-08-scientific.ts';
+import type {ScientificValue} from '../../types/scientific-notation-problems.ts';
 
 /** Shift an exact decimal coefficient in base ten without introducing binary rounding digits. */
 export function writeScaledDecimal(coefficient: number, exponent: number): string {

@@ -30,7 +30,7 @@ export const operandProfile = (
     return config.requireTwoDigitLargest ? null : 'general';
 };
 
-export const grade1AdditionPairs = (
+export const twoDigitAdditionPairs = (
     profile: PlaceValueArithmeticOperandProfile,
     minimum: number,
     maximum: number,
@@ -57,7 +57,7 @@ export const grade1AdditionPairs = (
     return pairs;
 };
 
-export const grade1SubtractionPairs = (
+export const wholeTensSubtractionPairs = (
     minimum: number,
     maximum: number,
     requireZero: boolean
@@ -85,10 +85,10 @@ export const hasNativePairs = (config: PlaceValueArithmeticGeneratorConfig): boo
         zeroResult: config.requireZero, coefficientZero: config.coefficientPresence,
         multipleOf10Presence: config.multipleOf10Presence}, width).length > 0;
     if (config.operation === Area.Addition) return !config.requireZero && config.coefficientPresence === true
-        && grade1AdditionPairs(profile, 1, maximum, config.requireRegrouping!)
+        && twoDigitAdditionPairs(profile, 1, maximum, config.requireRegrouping!)
             .some(([a, b]) => a + b > floor && matchesMultipleOf10Presence(a, b, config.multipleOf10Presence) && hasPrimaryWidth(a, b, width));
     return profile === 'multiples-of-ten' && !config.requireRegrouping
         && config.coefficientPresence === config.requireZero
-        && grade1SubtractionPairs(1, maximum, config.requireZero!)
+        && wholeTensSubtractionPairs(1, maximum, config.requireZero!)
             .some(([a, b]) => a > floor && matchesMultipleOf10Presence(a, b, config.multipleOf10Presence) && hasPrimaryWidth(a, b, width));
 };

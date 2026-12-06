@@ -1,6 +1,6 @@
-import type {AffineRule, PairedFunctionRelationsProblem} from '../../../types/grade-08-functions-statistics.ts';
-import {CoordinatePlot, equationText, ExerciseCard, NumberPairsTable, WorkedAnswer} from '../grade-08-quantitative-display.tsx';
-import type {FormPair, Representation} from './grade-08-paired-representations.ts';
+import type {AffineRule, PairedFunctionRelationsProblem} from '../../../types/functions-and-bivariate-statistics.ts';
+import {CoordinatePlot, equationText, ExerciseCard, NumberPairsTable, WorkedAnswer} from '../quantitative-display.tsx';
+import type {FormPair, Representation} from './paired-function-representations.ts';
 
 const quantityLabels = {
     general: {xLabel: 'Input x', yLabel: 'Output y'},

@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 import type {PlaneTransformationProblem} from '../../../types/problems.ts';
 import {ViewValidationError} from '../../helpers/validation.ts';
-import {GeometryExercise} from './grade-08-geometry-layout.tsx';
+import {GeometryExercise} from './geometry-exercise-layout.tsx';
 import {coordinateRule, describeMotion, explainCoordinateEffect, MotionDiagram, pointList} from './plane-motion-rendering.tsx';
 
 const round = (value: number) => Number(value.toFixed(2));

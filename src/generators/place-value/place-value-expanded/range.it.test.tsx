@@ -15,8 +15,8 @@ import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {extractConfig, extractSchemaLabels, findSchemaFallbackContractIssues} from '../../../lib/utils.ts';
 import type {PlaceValueExpandedProblem} from '../../../types/problems.ts';
 import {spec as viewSpec} from '../../../visuals/views/place-value/place-value-expanded-form/spec.ts';
-import {spec as gradeTwo} from '../../../spec/ccss/grade-02.ts';
-import {spec as gradeFour} from '../../../spec/ccss/grade-04.ts';
+import {spec as hundredsExpansionSource} from '../../../spec/ccss/grade-02.ts';
+import {spec as multiDigitExpansionSource} from '../../../spec/ccss/grade-04.ts';
 import {expandedNumbers} from './domain.ts';
 import {PlaceValueExpandedGenerator} from './generator.ts';
 import {PlaceValueExpandedGeneratorSchema as schema, spec, type PlaceValueExpandedGeneratorConfig} from './spec.ts';
@@ -36,7 +36,7 @@ const profiles = cells.flatMap(([upper, two, three]) => [
     ...two.map(lower => ({upper, lower, cardinality: Scope.TwoOperands, count: 2})),
     ...three.map(lower => ({upper, lower, cardinality: Scope.ThreeOperands, count: 3}))
 ]);
-const targets = [...gradeTwo, ...gradeFour].filter(target =>
+const targets = [...hundredsExpansionSource, ...multiDigitExpansionSource].filter(target =>
     target.id.startsWith('2.NBT.A.3-expanded-form~') || target.id.startsWith('4.NBT.A.2-expanded-form~'));
 const generatorModel = {generatorId: spec.generatorId, generalLabels: spec.generalLabels, schema, spec};
 const viewModel = {viewId: viewSpec.viewId, generalLabels: viewSpec.generalLabels, schema: {}, spec: viewSpec};

@@ -1,4 +1,4 @@
-import type {AffineEquationExpression, AffineEquationReduction, AffineEquationSyntax, SingleVariableAffineProblem} from '../../../types/grade-08-equations.ts';
+import type {AffineEquationExpression, AffineEquationReduction, AffineEquationSyntax, SingleVariableAffineProblem} from '../../../types/equations-and-slope.ts';
 import {ExactNumericExpression, exactNumericValue} from './numerical-power-expression-format.tsx';
 
 const outcomes = {

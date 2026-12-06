@@ -1,4 +1,4 @@
-import type {IntegerPlanePoint, SlopeTriangle} from '../grade-08-equations.ts';
+import type {IntegerPlanePoint, SlopeTriangle} from '../equations-and-slope.ts';
 import type {SlopeTriangleProblem} from '../problems.ts';
 import {isCanonicalSignedRational} from './signed-rational.ts';
 import {isRecord} from './values.ts';

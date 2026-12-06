@@ -15,15 +15,15 @@ import {assessLabelDependencyCoverage} from '../../lib/label-dependency-coverage
 import {resolveCanonicalRangeFromLabels} from '../../lib/canonical-range-labels.ts';
 import {hasCanonicalRangeWitness, type CanonicalNumericRange} from '../../lib/canonical-numeric-range.ts';
 import * as randomSource from '../../lib/random.ts';
-import type {MeasurementWordProblemGrade4, MeasurementWordProblemValue} from '../../types/problems.ts';
-import {spec as grade4Targets} from '../../spec/ccss/grade-04.ts';
+import type {MeasurementWordProblem, MeasurementWordProblemValue} from '../../types/problems.ts';
+import {spec as measurementStorySource} from '../../spec/ccss/grade-04.ts';
 import {MeasurementWordProblemsGenerator} from './measurement-word-problems/generator.ts';
 import {resolveMeasurementNumberKind} from './measurement-word-problems/range-profile.ts';
-import {buildMeasurementWordProblemPresentation, isValidMeasurementWordProblemGrade4} from '../../visuals/views/measurement/measurement-word-problem-grade4/helpers.ts';
+import {buildMeasurementWordProblemPresentation, isValidMeasurementWordProblem} from '../../visuals/views/measurement/measurement-word-problem-same-unit/helpers.ts';
 
 const generatorId = 'measurement-word-problems';
-const viewId = 'measurement-word-problem-grade4';
-const targets = grade4Targets.filter(target => target.id.startsWith('4.MD.A.2-measurement-word-problems~'));
+const viewId = 'measurement-word-problem-same-unit';
+const targets = measurementStorySource.filter(target => target.id.startsWith('4.MD.A.2-measurement-word-problems~'));
 const quantityLabels = [Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero];
 const notationLabels = [Scope.ArabicNumerals, Scope.Base10];
 let generator: Awaited<ReturnType<typeof loadGeneratorModelCatalog>>[number];
@@ -35,7 +35,7 @@ beforeAll(async () => {
             [generatorId, fileURLToPath(new URL('./measurement-word-problems/spec.ts', import.meta.url))]
         ])),
         loadViewModelCatalog(undefined, undefined, new Map([
-            [viewId, fileURLToPath(new URL('../../visuals/views/measurement/measurement-word-problem-grade4/spec.ts', import.meta.url))]
+            [viewId, fileURLToPath(new URL('../../visuals/views/measurement/measurement-word-problem-same-unit/spec.ts', import.meta.url))]
         ]))
     ]);
     generator = generators.find(entry => entry.generatorId === generatorId)!;
@@ -58,8 +58,8 @@ const expectSameQuantity = (actual: MeasurementWordProblemValue, expected: Measu
         .toBe(BigInt(expected.numerator) * BigInt(actual.denominator));
 };
 
-const expectPositiveQuantityPresentation = (data: MeasurementWordProblemGrade4, mode: 'question' | 'solution') => {
-    expect(isValidMeasurementWordProblemGrade4(data)).toBe(true);
+const expectPositiveQuantityPresentation = (data: MeasurementWordProblem, mode: 'question' | 'solution') => {
+    expect(isValidMeasurementWordProblem(data)).toBe(true);
     const quantities = data.operands.map(operand => operand.role === 'measured'
         ? operand.value : {numerator: operand.count, denominator: 1});
     for (const value of [...quantities, data.answer]) {
@@ -141,7 +141,7 @@ const expectFinalDeclaration = (
     if (fraction) {
         expect(selectedLabels).toEqual(expect.arrayContaining([Scope.FractionNumbers, Scope.ProperFractions]));
         expect(draw.stub!.labels).toEqual(expect.arrayContaining([Scope.FractionNumbers, Scope.ProperFractions]));
-        const data = draw.stub!.data as MeasurementWordProblemGrade4;
+        const data = draw.stub!.data as MeasurementWordProblem;
         const operands = data.operands.flatMap(operand => operand.role === 'measured' ? [operand.value] : []);
         const written = [...operands, data.answer];
         for (const [denominator, label] of [[2, Scope.HalfFractions], [4, Scope.QuarterFractions], [8, Scope.EighthFractions]] as const) {
@@ -215,7 +215,7 @@ const expectOperationRoles = (labels: readonly string[], config: Record<string, 
     expect(labels.includes(Scope.TwoDigitLargestOperand)).toBe(largestOperandDigits === 2);
 };
 
-const expectIntegerAdditiveWidth = (labels: readonly string[], data: MeasurementWordProblemGrade4) => {
+const expectIntegerAdditiveWidth = (labels: readonly string[], data: MeasurementWordProblem) => {
     if (data.numberKind !== 'integer' || (data.operation !== 'addition' && data.operation !== 'subtraction')) return;
     const largest = Math.max(...data.operands.map(operand => operand.value.numerator));
     expect(labels.includes(Scope.SingleDigitLargestOperand)).toBe(largest < 10);
@@ -241,7 +241,7 @@ const expectedSelectionCount = (labels: readonly string[]): number => {
 };
 
 const expectCanonicalRange = (
-    labels: readonly string[], config: Record<string, unknown>, data: MeasurementWordProblemGrade4
+    labels: readonly string[], config: Record<string, unknown>, data: MeasurementWordProblem
 ) => {
     expect(labels).not.toContain(Scope.NumbersLargerZero);
     const range = config.range as CanonicalNumericRange;
@@ -326,7 +326,7 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
                     replay: {version: 1, sampleKey, attempt: 1, seed, selection: entry.receipt}});
                 expect(draw.stub).not.toBeNull();
                 expectFinalDeclaration(draw, entry.selection.labels, entry.config);
-                const data = draw.stub!.data as unknown as MeasurementWordProblemGrade4;
+                const data = draw.stub!.data as unknown as MeasurementWordProblem;
                 expect(data.numberKind).toBe(numberKind(entry.config));
                 expectIntegerAdditiveWidth(draw.labels, data);
                 expectCanonicalRange(draw.labels, entry.config, data);
@@ -446,7 +446,7 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
                 const coverage = assessLabelDependencyCoverage({generatorId, viewId, kind: 'sample', labels: draw.labels});
                 expect(coverage.status).toBe('checked');
                 expect(coverage.failures).toEqual([]);
-                const data = draw.stub!.data as unknown as MeasurementWordProblemGrade4;
+                const data = draw.stub!.data as unknown as MeasurementWordProblem;
                 expectIntegerAdditiveWidth(draw.labels, data);
                 expectCanonicalRange(draw.labels, config, data);
                 expectPositiveQuantityPresentation(data, mode);

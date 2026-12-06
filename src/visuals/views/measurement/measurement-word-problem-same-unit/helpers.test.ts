@@ -4,13 +4,13 @@ import {MeasurementWordProblemsGenerator} from '../../../../generators/measureme
 import {createCanonicalNumericRange} from '../../../../lib/canonical-numeric-range.ts';
 import {setSeed} from '../../../../lib/random.ts';
 import {
-    MeasurementWordProblemGrade4,
+    MeasurementWordProblem,
     MeasurementWordProblemKind,
     MeasurementWordProblemNumberKind
 } from '../../../../types/problems.ts';
 import {
     buildMeasurementWordProblemPresentation,
-    isValidMeasurementWordProblemGrade4
+    isValidMeasurementWordProblem
 } from './helpers.ts';
 
 const generator = new MeasurementWordProblemsGenerator();
@@ -35,7 +35,7 @@ const generate = (
     numberKind: MeasurementWordProblemNumberKind,
     operation: typeof operations[number][0],
     operationArea: typeof operations[number][1]
-): MeasurementWordProblemGrade4 => {
+): MeasurementWordProblem => {
     setSeed(`${measurementKind}-${numberKind}-${operation}`);
     return generator.generate({
         measurementKind,
@@ -47,7 +47,7 @@ const generate = (
     }).data;
 };
 
-describe('measurement-word-problem-grade4 presentation', () => {
+describe('same-unit measurement word problem presentation', () => {
     it.each(variants)('projects coherent %s / %s / %s content', (
         measurementKind,
         numberKind,
@@ -55,7 +55,7 @@ describe('measurement-word-problem-grade4 presentation', () => {
         operationArea
     ) => {
         const data = generate(measurementKind, numberKind, operation, operationArea);
-        expect(isValidMeasurementWordProblemGrade4(data)).toBe(true);
+        expect(isValidMeasurementWordProblem(data)).toBe(true);
         const presentation = buildMeasurementWordProblemPresentation(data);
         expect(presentation).not.toBeNull();
         expect(presentation!.story.length).toBeGreaterThan(20);
@@ -126,8 +126,8 @@ describe('measurement-word-problem-grade4 presentation', () => {
         ['missing operands', () => ({...generate('length', 'integer', 'addition', Area.Addition), operands: []})],
         ['malformed answer', () => ({...generate('money', 'decimal', 'division', Area.Division), answer: undefined})]
     ])('rejects %s', (_description, build) => {
-        const data = build() as MeasurementWordProblemGrade4;
-        expect(isValidMeasurementWordProblemGrade4(data)).toBe(false);
+        const data = build() as MeasurementWordProblem;
+        expect(isValidMeasurementWordProblem(data)).toBe(false);
         expect(buildMeasurementWordProblemPresentation(data)).toBeNull();
     });
 });

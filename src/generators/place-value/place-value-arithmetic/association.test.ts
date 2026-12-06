@@ -5,15 +5,15 @@ import {assertResolvedTargetCoverage} from '../../../lib/label-contracts.ts';
 import {matchTargets} from '../../../lib/matching.ts';
 import {bindingsForSelection, selectionAdmittedByPlan} from '../../../lib/planned-generation.ts';
 import {extractSchemaLabels} from '../../../lib/utils.ts';
-import {spec as gradeOne} from '../../../spec/ccss/grade-01.ts';
+import {spec as tensArithmeticSource} from '../../../spec/ccss/grade-01.ts';
 import {spec as viewSpec, PlaceValueArithmeticModelViewSchema} from '../../../visuals/views/place-value/place-value-arithmetic-model/spec.ts';
 import {PlaceValueArithmeticGenerator} from './generator.ts';
 import {spec, PlaceValueArithmeticGeneratorSchema} from './spec.ts';
 
 describe('place-value target association', () => {
     it('lets the same whole-tens task cover an explicit subtraction target after duplicate exhaustion', () => {
-        const source = gradeOne.find(target => target.id === '1.NBT.B.2c-multiples-of-ten~322116ef')!;
-        const target = gradeOne.find(target => target.id === '1.NBT.C.6-concrete-place-value-subtraction~6d03556a')!;
+        const source = tensArithmeticSource.find(target => target.id === '1.NBT.B.2c-multiples-of-ten~322116ef')!;
+        const target = tensArithmeticSource.find(target => target.id === '1.NBT.C.6-concrete-place-value-subtraction~6d03556a')!;
         expect(source).toBeDefined();
         expect(target).toBeDefined();
         const generator: GeneratorCatalogEntry = {

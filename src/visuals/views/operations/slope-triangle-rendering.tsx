@@ -1,11 +1,11 @@
 import type {SlopeTriangleProblem} from '../../../types/problems.ts';
-import {GradeEightCoordinateGrid} from './grade-08-coordinate-grid.tsx';
+import {SquareCoordinateGrid} from './square-coordinate-grid.tsx';
 import {exactNumericValue} from './numerical-power-expression-format.tsx';
 
 function SlopeGraph({data, showTriangles}: {data: SlopeTriangleProblem; showTriangles: boolean}) {
     const [left, right] = data.triangles;
     const colors = ['#1d4ed8', '#a21caf'];
-    return <GradeEightCoordinateGrid extent={data.extent}>
+    return <SquareCoordinateGrid extent={data.extent}>
         {({x, y}) => <>
             <line x1={x(left.start.x)} y1={y(left.start.y)} x2={x(right.end.x)} y2={y(right.end.y)}
                 stroke="#0f172a" strokeWidth="2.5" />
@@ -20,7 +20,7 @@ function SlopeGraph({data, showTriangles}: {data: SlopeTriangleProblem; showTria
             <circle cx={x(0)} cy={y(data.intercept)} r="4.5" fill="#0f172a" />
             <circle cx={x(right.end.x)} cy={y(right.end.y)} r="4.5" fill="#0f172a" />
         </>}
-    </GradeEightCoordinateGrid>;
+    </SquareCoordinateGrid>;
 }
 
 export function ConstantSlopeExplanation({data, solved}: {data: SlopeTriangleProblem; solved: boolean}) {

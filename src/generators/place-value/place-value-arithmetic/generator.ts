@@ -11,7 +11,7 @@ import {
 } from '../../../types/problems.ts';
 import {PlaceValueArithmeticGeneratorConfig, PlaceValueArithmeticGeneratorSchema, spec} from './spec.ts';
 import {exactPrimaryWidths, hasPrimaryWidth, matchesMultipleOf10Presence, samplePrimaryWidth} from './width-domain.ts';
-import {grade1AdditionPairs, grade1SubtractionPairs, operandProfile} from './pair-domain.ts';
+import {twoDigitAdditionPairs, wholeTensSubtractionPairs, operandProfile} from './pair-domain.ts';
 import {maximumAbove} from './range-profile.ts';
 
 type OperandPair = readonly [number, number];
@@ -225,12 +225,12 @@ export class PlaceValueArithmeticGenerator implements ProblemGenerator<
             pair = profile === 'general'
                 ? samplePrimaryWidth({operation: 'addition', minimum, maximum, maximumAbove: floor, regrouping: requireRegrouping,
                     coefficientZero: coefficientPresence, multipleOf10Presence: config.multipleOf10Presence}, primaryWidth)
-                : coefficientPresence ? choose(grade1AdditionPairs(profile, minimum, maximum, requireRegrouping)
+                : coefficientPresence ? choose(twoDigitAdditionPairs(profile, minimum, maximum, requireRegrouping)
                     .filter(([a, b]) => a + b > floor && matchesMultipleOf10Presence(a, b, config.multipleOf10Presence) && hasPrimaryWidth(a, b, primaryWidth))) : null;
         } else if (profile === 'multiples-of-ten') {
             if (requireRegrouping) return null;
             if (coefficientPresence !== requireZero) return null;
-            pair = choose(grade1SubtractionPairs(minimum, maximum, requireZero)
+            pair = choose(wholeTensSubtractionPairs(minimum, maximum, requireZero)
                 .filter(([a, b]) => a > floor && matchesMultipleOf10Presence(a, b, config.multipleOf10Presence) && hasPrimaryWidth(a, b, primaryWidth)));
         } else if (profile === 'general') {
             if (requireZero && requireRegrouping) return null;

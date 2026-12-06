@@ -9,8 +9,8 @@ import {generatePlannedDraw, resolvePlannedConfigurations} from '../../../lib/pl
 import * as rng from '../../../lib/random.ts';
 import type {CompetencyTarget, ViewRenderPayload} from '../../../types/ml-engine.ts';
 import type {PlaceValueArithmeticProblem} from '../../../types/problems.ts';
-import {spec as gradeOne} from '../../../spec/ccss/grade-01.ts';
-import {spec as gradeTwo} from '../../../spec/ccss/grade-02.ts';
+import {spec as withinHundredSource} from '../../../spec/ccss/grade-01.ts';
+import {spec as withinThousandSource} from '../../../spec/ccss/grade-02.ts';
 import {spec as concrete} from '../../../visuals/views/place-value/place-value-arithmetic-model/spec.ts';
 import {spec as written} from '../../../visuals/views/place-value/place-value-arithmetic-written-method/spec.ts';
 import {spec as explanation} from '../../../visuals/views/place-value/place-value-arithmetic-explanation/spec.ts';
@@ -62,8 +62,8 @@ describe('width refinement preserves actual task lineages and all three consumer
             expect(draw.stub!.data.regrouping.kind).toBe(regrouping ? 'decompose-ten' : 'none');
         });
     it('gives the two identical16+4 source lineages the same exact width annotation before drawing', () => {
-        const oldTarget = gradeOne.find(target => target.id === '1.NBT.C.4-model-to-written-method~808d2df5')!;
-        const broadTarget = gradeTwo.find(target => target.id === '2.NBT.B.7-model-to-written-method~d14c5358')!;
+        const oldTarget = withinHundredSource.find(target => target.id === '1.NBT.C.4-model-to-written-method~808d2df5')!;
+        const broadTarget = withinThousandSource.find(target => target.id === '2.NBT.B.7-model-to-written-method~d14c5358')!;
         const legacy = planned(oldTarget, views[1]!).find(choice => choice.resolved.generatorConfig.largestOperandProfile === '21')!;
         const general = planned(broadTarget, views[1]!).find(choice => choice.resolved.generatorConfig.largestOperandProfile === '21')!;
         expect(legacy.resolved.labels).toEqual(general.resolved.labels);
@@ -493,7 +493,7 @@ const currentSourceLineages = [
 ] as const;
 
 it.each(currentSourceLineages)('$viewId preserves $id with $count semantic selections and replay', ({id, viewId, count}) => {
-    const target = [...gradeOne, ...gradeTwo].find(candidate => candidate.id === id)!;
+    const target = [...withinHundredSource, ...withinThousandSource].find(candidate => candidate.id === id)!;
     expect(target).toBeDefined();
     const view = views.find(candidate => candidate.viewId === viewId)!;
     const choices = planned(target, view);

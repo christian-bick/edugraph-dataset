@@ -6,7 +6,7 @@ import {setSeed} from '../../../lib/random.ts';
 import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-06.ts';
-import {implementationTodos as gradeSevenTodos, spec as gradeSevenTargets} from '../../../spec/ccss/grade-07.ts';
+import {implementationTodos as pendingEquivalenceTargets, spec as equivalenceSource} from '../../../spec/ccss/grade-07.ts';
 import type {AlgebraExpressionEquivalenceProblem} from '../../../types/problems.ts';
 import {isAlgebraScoreContextProblem} from '../../../types/problem-guards/algebra-score-context.ts';
 import {spec as generateView, AlgebraEquivalentExpressionGenerateViewSchema} from '../../../visuals/views/operations/algebra-equivalent-expression-generate/spec.ts';
@@ -39,7 +39,7 @@ describe('affine identity ownership and exact production planning', () => {
 
     it('resolves each approved Grade 7 rewrite or contextual identity to one producer bundle', () => {
         const prefixes = ['7.EE.A.1-combine-linear-expressions', '7.EE.A.1-distribute-common-factor'];
-        const targets = [...gradeSevenTargets, ...gradeSevenTodos].filter(({id}) => prefixes.some(prefix => id.startsWith(`${prefix}~`)));
+        const targets = [...equivalenceSource, ...pendingEquivalenceTargets].filter(({id}) => prefixes.some(prefix => id.startsWith(`${prefix}~`)));
         expect(targets).toHaveLength(3);
         for (const {id, labels} of targets) {
             const [field] = normalizeSchemaChoices(AlgebraExpressionEquivalenceGeneratorSchema, labels, 'generator');

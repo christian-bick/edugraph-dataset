@@ -1,6 +1,6 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
-import {spec as gradeTwo} from '../../../../spec/ccss/grade-02.ts';
+import {spec as equalAddendsSource} from '../../../../spec/ccss/grade-02.ts';
 import {ArithmeticOpsPairsGeneratorSchema, spec as pairs} from '../../../../generators/arithmetic/arithmetic-ops-pairs/spec.ts';
 import {enumerateDependencyAuditSelections} from '../../../../lib/label-dependency-audit.ts';
 import {matchTarget} from '../../../../lib/matching.ts';
@@ -28,7 +28,7 @@ describe('equal-addends equation writing contract', () => {
     it.each([
         ['88f610cb', 2], ['a15286b6', 2], ['b9f35014', 1]
     ] as const)('preserves the complete real Grade2 target %s and its %s mathematical selections', (suffix, count) => {
-        const target = gradeTwo.find(target => target.id === `2.OA.C.3-even-equal-addends~${suffix}`)!;
+        const target = equalAddendsSource.find(target => target.id === `2.OA.C.3-even-equal-addends~${suffix}`)!;
         expect(target).toBeDefined();
         const result = matchTarget(target, generator, consumer);
         expect(result.matched).toBe(true);
@@ -49,7 +49,7 @@ describe('equal-addends equation writing contract', () => {
     });
 
     it('requires the stronger writing task and rejects a different nominal payload family', () => {
-        const target = gradeTwo.find(target => target.id === '2.OA.C.3-even-equal-addends~b9f35014')!;
+        const target = equalAddendsSource.find(target => target.id === '2.OA.C.3-even-equal-addends~b9f35014')!;
         expect(matchTarget({...target, labels: target.labels.filter(label => label !== Ability.Formalization)},
             generator, consumer).matched).toBe(false);
         expect(matchTarget(target, {...generator, problemType: 'ArithmeticTripleProblem'}, consumer))

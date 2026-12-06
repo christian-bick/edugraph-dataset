@@ -1,5 +1,5 @@
 import type {SignedProportionalLineProblem} from '../../../types/problems.ts';
-import {GradeEightCoordinateGrid} from './grade-08-coordinate-grid.tsx';
+import {SquareCoordinateGrid} from './square-coordinate-grid.tsx';
 import {exactNumericValue} from './numerical-power-expression-format.tsx';
 
 function DisplacementGraph({data, visible, graphing, markRise}: {
@@ -8,7 +8,7 @@ function DisplacementGraph({data, visible, graphing, markRise}: {
     const {origin, comparison, slopeTriangle} = data;
     const points = graphing ? [origin, comparison] : [slopeTriangle.start, slopeTriangle.end];
     const {start, corner, end, rise} = slopeTriangle;
-    return <GradeEightCoordinateGrid extent={data.extent} xLabel="Time t (seconds)" yLabel="Displacement d (meters)">
+    return <SquareCoordinateGrid extent={data.extent} xLabel="Time t (seconds)" yLabel="Displacement d (meters)">
         {({x, y}) => visible && <>
             <line x1={x(origin.x)} y1={y(origin.y)} x2={x(comparison.x)} y2={y(comparison.y)} stroke="#1d4ed8" strokeWidth="3" />
             {markRise && <>
@@ -24,7 +24,7 @@ function DisplacementGraph({data, visible, graphing, markRise}: {
                 </text>
             </g>)}
         </>}
-    </GradeEightCoordinateGrid>;
+    </SquareCoordinateGrid>;
 }
 
 export function ProportionalLineExercise({data, solved, graphing}: {

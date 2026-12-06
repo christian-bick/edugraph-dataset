@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
-import {isPlanarLinearSystemProblem} from '../../../types/problem-guards/grade-08-systems.ts';
-import type {PlaneLine, PlanePoint} from '../../../types/grade-08-equations.ts';
+import {isPlanarLinearSystemProblem} from '../../../types/problem-guards/planar-linear-system.ts';
+import type {PlaneLine, PlanePoint} from '../../../types/equations-and-slope.ts';
 import {PlanarLinearSystemsGenerator} from './generator.ts';
 
 function isOnLine(point: PlanePoint, line: PlaneLine): boolean {

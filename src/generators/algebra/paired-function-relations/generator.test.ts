@@ -1,6 +1,6 @@
 import {expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
-import {isPairedFunctionRelationsProblem} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isPairedFunctionRelationsProblem} from '../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {PairedFunctionRelationsGenerator} from './generator.ts';
 
 it('generates checked mathematical evidence in every profile', () => {

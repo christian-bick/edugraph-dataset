@@ -1,8 +1,8 @@
 import {getTargetPolicyLabels} from '../../../../lib/compatibility.ts';
 import {planModelCompatibility} from '../../../../lib/model-compatibility.ts';
 import {WholeNumberLengthsGeneratorSchema, spec as lengthSpec} from '../../../../generators/number/whole-number-lengths/spec.ts';
-import {spec as gradeTwoTargets} from '../../../../spec/ccss/grade-02.ts';
-import {implementationTodos, spec as gradeSixTargets} from '../../../../spec/ccss/grade-06.ts';
+import {spec as boundedNumberLineSource} from '../../../../spec/ccss/grade-02.ts';
+import {implementationTodos, spec as rationalNumberLineSource} from '../../../../spec/ccss/grade-06.ts';
 import type {CompetencyTarget} from '../../../../types/ml-engine.ts';
 import type {ViewSpec} from '../../../../types/view-spec.ts';
 import {Ability, Scope} from 'edugraph-ts';
@@ -32,7 +32,7 @@ describe('operations-number-line-representation view spec', () => {
     });
 
     it('admits every reviewed smaller Grade 2 source band while retaining the explicit bound precondition', () => {
-        const family = gradeTwoTargets.filter(target => target.id.startsWith('2.MD.B.6-number-line-representation~'));
+        const family = boundedNumberLineSource.filter(target => target.id.startsWith('2.MD.B.6-number-line-representation~'));
         expect(family).toHaveLength(4);
         for (const target of family) {
             expect(planModelCompatibility(target, generator, view(spec)).supported).toBe(true);
@@ -40,7 +40,7 @@ describe('operations-number-line-representation view spec', () => {
     });
 
     it('admits the unchanged bounded Grade 2 target with its rooted relation producer', () => {
-        const target = actualTarget(gradeTwoTargets, '2.MD.B.6-number-line-representation~5cfb1e4b');
+        const target = actualTarget(boundedNumberLineSource, '2.MD.B.6-number-line-representation~5cfb1e4b');
         expect(target.labels).toContain(Scope.NumbersSmaller100);
         const previous = planModelCompatibility(target, generator, view(unguarded));
         const guarded = planModelCompatibility(target, generator, view(spec));
@@ -52,7 +52,7 @@ describe('operations-number-line-representation view spec', () => {
     });
 
     it('excludes the actual unbounded Grade 6 target from this bounded legacy view', () => {
-        const target = actualTarget([...gradeSixTargets, ...implementationTodos],
+        const target = actualTarget([...rationalNumberLineSource, ...implementationTodos],
             '6.NS.C.6c-rational-numberline-positioning~97edc36e');
         expect(target.labels).not.toContain(Scope.NumbersSmaller100);
         expect(planModelCompatibility(target, generator, view(unguarded)).supported).toBe(true);

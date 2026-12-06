@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
-import {isSlopeTriangleProblem} from '../../../types/problem-guards/grade-08-slope.ts';
+import {isSlopeTriangleProblem} from '../../../types/problem-guards/slope-triangle.ts';
 import {SlopeTriangleConfigurationsGenerator} from './generator.ts';
 
 describe('slope triangle configurations', () => {

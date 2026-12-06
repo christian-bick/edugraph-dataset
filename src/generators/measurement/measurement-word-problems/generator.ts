@@ -4,7 +4,7 @@ import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../../
 import {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import {
     ArithmeticOperation,
-    MeasurementWordProblemGrade4,
+    MeasurementWordProblem,
     MeasurementWordProblemKind,
     MeasurementWordProblemNumberKind,
     MeasurementWordProblemValue,
@@ -163,7 +163,7 @@ const buildProblem = (
     sample: MathSample,
     measurementKind: MeasurementWordProblemKind,
     numberKind: MeasurementWordProblemNumberKind
-): MeasurementWordProblemGrade4 => {
+): MeasurementWordProblem => {
     const common = {
         measurementKind,
         numberKind,
@@ -198,13 +198,13 @@ const buildProblem = (
 };
 
 export class MeasurementWordProblemsGenerator implements ProblemGenerator<
-    MeasurementWordProblemGrade4,
+    MeasurementWordProblem,
     MeasurementWordProblemsGeneratorConfig
 > {
     type: AbstractProblem['type'] = 'arithmetic';
     schema = MeasurementWordProblemsGeneratorSchema;
 
-    generate(config: MeasurementWordProblemsGeneratorConfig): ProblemStub<MeasurementWordProblemGrade4> {
+    generate(config: MeasurementWordProblemsGeneratorConfig): ProblemStub<MeasurementWordProblem> {
         validateConfigFields('measurement-word-problems', config, [
             'measurementKind',
             'numberKind',

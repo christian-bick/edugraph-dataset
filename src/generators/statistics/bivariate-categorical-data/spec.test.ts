@@ -2,7 +2,7 @@ import {expect, it} from 'vitest';
 import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {findSchemaFallbackContractIssues} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-08.ts';
-import {isBivariateCategoricalDataProblem} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isBivariateCategoricalDataProblem} from '../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {BivariateCategoricalDataGenerator} from './generator.ts';
 import {BivariateCategoricalDataGeneratorSchema as schema} from './spec.ts';
 

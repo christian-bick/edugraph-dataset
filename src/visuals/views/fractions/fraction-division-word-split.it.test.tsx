@@ -12,8 +12,8 @@ import {matchTarget} from '../../../lib/matching.ts';
 import {loadGeneratorModelCatalog, loadViewModelCatalog} from '../../../lib/model-catalog.ts';
 import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
 import {getRandomState, setRandomState, setSeed} from '../../../lib/random.ts';
-import {spec as grade5Targets} from '../../../spec/ccss/grade-05.ts';
-import {spec as grade6Targets} from '../../../spec/ccss/grade-06.ts';
+import {spec as unitFractionDivisionSource} from '../../../spec/ccss/grade-05.ts';
+import {spec as generalFractionDivisionSource} from '../../../spec/ccss/grade-06.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
 import type {FractionDivisionRelationProblem, FractionQuotientProblem} from '../../../types/problems.ts';
 import {FractionQuotientBody} from './fraction-quotient-view.tsx';
@@ -125,7 +125,7 @@ describe('fraction division word-problem family separation', () => {
         const generator = generators.find(candidate => candidate.generatorId === 'fraction-division-relations')!;
         const generalView = views.find(candidate => candidate.viewId === generalId)!;
         const quotientView = views.find(candidate => candidate.viewId === quotientId)!;
-        const targets = grade6Targets.filter(target => target.id.startsWith('6.NS.A.1-fraction-division-word-problems~'));
+        const targets = generalFractionDivisionSource.filter(target => target.id.startsWith('6.NS.A.1-fraction-division-word-problems~'));
         expect(targets).toHaveLength(3);
         const evaluator = createLabelDependencyEvaluator();
         let bindings = 0;
@@ -170,7 +170,7 @@ describe('fraction division word-problem family separation', () => {
         const quotientView = views.find(candidate => candidate.viewId === quotientId)!;
         expect(quotientView.problemType).toBe('FractionSharingQuotientProblem');
         let tuples = 0, withZero = 0, withoutZero = 0;
-        for (const target of [...grade5Targets, ...grade6Targets]) {
+        for (const target of [...unitFractionDivisionSource, ...generalFractionDivisionSource]) {
             const result = matchTarget(target, generator, quotientView);
             if (!result.matched) continue;
             tuples++;

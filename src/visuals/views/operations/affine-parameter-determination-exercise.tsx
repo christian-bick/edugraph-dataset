@@ -1,8 +1,8 @@
-import type {SignedAffineQuantityProblem} from '../../../types/grade-08-functions-statistics.ts';
+import type {SignedAffineQuantityProblem} from '../../../types/functions-and-bivariate-statistics.ts';
 import type {AbstractProblem, RenderPayload} from '../../../types/ml-engine.ts';
-import {isSignedAffineQuantityProblem} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isSignedAffineQuantityProblem} from '../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {ViewValidationError} from '../../helpers/validation.ts';
-import {CoordinatePlot, ExerciseCard, NumberPairsTable, WorkedAnswer} from '../grade-08-quantitative-display.tsx';
+import {CoordinatePlot, ExerciseCard, NumberPairsTable, WorkedAnswer} from '../quantitative-display.tsx';
 
 type Representation = 'table' | 'graph' | 'description' | 'pairs';
 

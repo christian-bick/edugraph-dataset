@@ -1,4 +1,4 @@
-import type {PlaneLine, PlanePoint, PlanarLinearSystemProblem} from '../grade-08-equations.ts';
+import type {PlaneLine, PlanePoint, PlanarLinearSystemProblem} from '../equations-and-slope.ts';
 import {isCanonicalSignedRational} from './signed-rational.ts';
 import {isRecord} from './values.ts';
 

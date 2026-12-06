@@ -2,7 +2,7 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {IrrationalRationalBoundsProblem} from '../../../types/problems.ts';
-import type {RationalSquareRootBounds} from '../../../types/grade-08-number.ts';
+import type {RationalSquareRootBounds} from '../../../types/real-number-problems.ts';
 import {IrrationalRationalBoundsGeneratorSchema, type IrrationalRationalBoundsGeneratorConfig} from './spec.ts';
 
 const ID = 'irrational-rational-bounds';

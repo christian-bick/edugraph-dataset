@@ -9,8 +9,8 @@ import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
 import * as rng from '../../../lib/random.ts';
 import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {extractConfig, findSchemaFallbackContractIssues} from '../../../lib/utils.ts';
-import {spec as gradeThree} from '../../../spec/ccss/grade-03.ts';
-import {spec as gradeFour} from '../../../spec/ccss/grade-04.ts';
+import {spec as withinThousandSource} from '../../../spec/ccss/grade-03.ts';
+import {spec as multiDigitSource} from '../../../spec/ccss/grade-04.ts';
 import {ArithmeticWordProblemWithin100View} from '../../../visuals/views/operations/arithmetic-word-problem-within-100-view.tsx';
 import {spec as viewSpec} from '../../../visuals/views/operations/operations-word-problem-reasoning/spec.ts';
 import {roundingDomain, roundingOperationProfiles, roundingRangeProfiles} from './domain.ts';
@@ -88,7 +88,7 @@ describe('canonical rounding-story integration', () => {
     });
 
     it('retains all eight old high-band source identities and validates every one of the150 width-partitioned actual source bindings', () => {
-        const targets = [...gradeThree, ...gradeFour].filter(t => t.id.startsWith('3.OA.D.8-answer-reasonableness~') || t.id.startsWith('4.OA.A.3-answer-reasonableness~'));
+        const targets = [...withinThousandSource, ...multiDigitSource].filter(t => t.id.startsWith('3.OA.D.8-answer-reasonableness~') || t.id.startsWith('4.OA.A.3-answer-reasonableness~'));
         expect(targets).toHaveLength(51);
         const generator = new ArithmeticWordProblemsRoundingGenerator();
         let routes = 0, bindings = 0;

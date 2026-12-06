@@ -2,7 +2,7 @@ import type {
     AffineRule, BivariateCategoricalDataProblem, BivariateFitEvidence, BivariateModelObservationProblem,
     BivariateResidualAssessmentProblem, FunctionCorrespondence, FunctionCorrespondencesProblem, FunctionGraphsProblem,
     FunctionPoint, FunctionSegment, PairedFunctionRelationsProblem, QualitativeBivariateMeasurementProblem, SignedAffineQuantityProblem
-} from '../grade-08-functions-statistics.ts';
+} from '../functions-and-bivariate-statistics.ts';
 import {compareSignedRationals, isCanonicalSignedRational} from './signed-rational.ts';
 import {isDenseArray, isRecord, isSafeInteger, isTrimmedNonemptyString} from './values.ts';
 

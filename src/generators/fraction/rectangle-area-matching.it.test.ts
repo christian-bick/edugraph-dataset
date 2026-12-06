@@ -3,7 +3,7 @@ import {describe, expect, it} from 'vitest';
 import {loadGeneratorCatalog, loadViewCatalog} from '../../lib/generation.ts';
 import {matchTargets, matchTarget} from '../../lib/matching.ts';
 import {generatePlannedDraw} from '../../lib/planned-generation.ts';
-import {spec as gradeFiveTargets, implementationTodos} from '../../spec/ccss/grade-05.ts';
+import {spec as fractionalAreaSource, implementationTodos} from '../../spec/ccss/grade-05.ts';
 import {rectangleNumberProfiles} from './rectangle-area-profiles.ts';
 
 const root=resolve(import.meta.dirname,'../../..');
@@ -17,7 +17,7 @@ describe('rectangle relation routing and authoritative profile plans', () => {
             loadGeneratorCatalog(undefined,undefined,new Map(producers.map(id=>[id,resolve(root,'src/generators/fraction',id,'spec.ts')]))),
             loadViewCatalog(undefined,undefined,new Map(views.map(id=>[id,resolve(root,'src/visuals/views/fractions',id,'spec.ts')])))
         ]);
-        const targets=[...gradeFiveTargets,...implementationTodos];
+        const targets=[...fractionalAreaSource,...implementationTodos];
         const tuples=matchTargets(targets,gs,vs).tuples;
         expect(tuples.map(t=>[t.target.id.split('~')[0],t.generatorId,t.viewId]).sort()).toEqual([
             ['5.NF.B.4b-calculate-fractional-area',producers[0],views[0]],

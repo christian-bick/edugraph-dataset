@@ -24,7 +24,7 @@ interface CoreProps {
 const VIEW_ID = 'place-value-expanded-form';
 const numberFormatter = new Intl.NumberFormat('en-US');
 
-function isGrade4(data: PlaceValueExpandedProblem): data is MultiDigitPlaceValueExpandedProblem {
+function isMultiDigitExpansion(data: PlaceValueExpandedProblem): data is MultiDigitPlaceValueExpandedProblem {
     return 'task' in data && data.task === 'multi-digit-expanded-form';
 }
 
@@ -75,7 +75,7 @@ function PlaceStrip({data}: {data: MultiDigitPlaceValueExpandedProblem}) {
     );
 }
 
-function Grade4ExpandedForm({data, isSolutionView}: {
+function MultiDigitExpandedForm({data, isSolutionView}: {
     data: MultiDigitPlaceValueExpandedProblem;
     isSolutionView: boolean;
 }) {
@@ -108,12 +108,12 @@ const PlaceValueExpandedFormCore = ({config: _config, payload}: CoreProps) => {
     const data = problem.data;
     validateProblemData(VIEW_ID, data, ['number', 'terms']);
 
-    if (isGrade4(data)) {
+    if (isMultiDigitExpansion(data)) {
         validateProblemData(VIEW_ID, data, ['task', 'placeValues']);
         if (!isValidMultiDigitExpandedProblem(data)) {
             throw new ViewValidationError(VIEW_ID, 'Expected a complete multi-digit numeral and its supplied non-zero place-value terms.');
         }
-        return <Grade4ExpandedForm data={data} isSolutionView={isSolutionView} />;
+        return <MultiDigitExpandedForm data={data} isSolutionView={isSolutionView} />;
     }
 
     if (!isValidLegacyExpandedProblem(data)) {

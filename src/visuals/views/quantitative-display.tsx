@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import type {FunctionPoint, FunctionSegment} from '../../types/grade-08-functions-statistics.ts';
+import type {FunctionPoint, FunctionSegment} from '../../types/functions-and-bivariate-statistics.ts';
 
 export function ExerciseCard({title, children}: {title: string; children: ReactNode}) {
     return <main className="w-[760px] max-w-[96vw] rounded-xl border border-slate-200 bg-white p-5 text-lg leading-snug text-slate-900">

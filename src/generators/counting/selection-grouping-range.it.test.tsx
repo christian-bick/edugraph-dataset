@@ -9,8 +9,8 @@ import {matchTargets} from '../../lib/matching.ts';
 import {loadGeneratorModelCatalog, loadViewModelCatalog} from '../../lib/model-catalog.ts';
 import {generatePlannedDraw, resolvePlannedConfigurations} from '../../lib/planned-generation.ts';
 import {extractConfig} from '../../lib/utils.ts';
-import {spec as kindergarten} from '../../spec/ccss/kindergarten.ts';
-import {spec as gradeTwo} from '../../spec/ccss/grade-02.ts';
+import {spec as countingSource} from '../../spec/ccss/kindergarten.ts';
+import {spec as groupingSource} from '../../spec/ccss/grade-02.ts';
 import {CountingObjectsCountOutCore} from '../../visuals/views/counting/counting-objects-count-out/view.tsx';
 import {CountingObjectsParityCore} from '../../visuals/views/counting/counting-objects-parity/view.tsx';
 import {countingSupplyRows, groupingCountingProfiles, groupingCountsForRange, selectionCountingProfiles} from './canonical-counting-domains.ts';
@@ -85,7 +85,7 @@ describe('selection and grouping canonical quantity contracts', () => {
         expect(selectionProjections + groupingProjections).toBe(1282);
     });
     it('retains old source support through reviewed fine bands and validates every admitted annotation selection', async () => {
-        const targets = [...kindergarten, ...gradeTwo].filter(target => target.id.startsWith('K.CC.B.5-how-many~')
+        const targets = [...countingSource, ...groupingSource].filter(target => target.id.startsWith('K.CC.B.5-how-many~')
             || target.id.startsWith('2.OA.C.3-object-group-parity~'));
         expect(targets).toHaveLength(16);
         const [generators, views] = await Promise.all([

@@ -103,14 +103,14 @@ export function countOptions(data: ShapeCountClassificationProblem, seed: number
     return withOptionIds(data.options, seed);
 }
 
-type Grade4Problem =
+type LineAndAngleClassificationProblem =
     | ShapeLineRelationClassificationProblem
     | ShapeAngleClassificationProblem
     | RightTriangleCategoryProblem;
 
-export function grade4Presentation(data: Grade4Problem, seed: number) {
-    const options = withOptionIds<Grade4Problem['options'][number]>(
-        data.options as readonly Grade4Problem['options'][number][],
+export function lineAndAnglePresentation(data: LineAndAngleClassificationProblem, seed: number) {
+    const options = withOptionIds<LineAndAngleClassificationProblem['options'][number]>(
+        data.options as readonly LineAndAngleClassificationProblem['options'][number][],
         seed
     );
     const answerIds = options.filter(option => option.satisfies).map(option => option.id);

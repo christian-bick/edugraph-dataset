@@ -1,7 +1,7 @@
 import {resolve} from 'node:path';
 import {Scope} from 'edugraph-ts';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
-import {spec as gradeFourTargets} from '../spec/ccss/grade-04.ts';
+import {spec as shapeClassificationSource} from '../spec/ccss/grade-04.ts';
 import {buildAssetIndex, missingTargetAssetEvidence, publishedLabelsCoverRequested, targetLookupKey} from './asset-index.ts';
 import {validateGenerationSelectionReceipt} from './compatibility.ts';
 import type {MetadataRow} from './dataset-metadata.ts';
@@ -37,7 +37,7 @@ describe('Grade 4 shape classification asset associations', () => {
         const recognitionId = `4.G.A.1-identify-geometric-primitives~${recognitionHash}`;
         const classificationId = `4.G.A.2-${classificationSuffix}`;
         const targets = [recognitionId, classificationId].map(id => {
-            const target = gradeFourTargets.find(candidate => candidate.id === id);
+            const target = shapeClassificationSource.find(candidate => candidate.id === id);
             if (!target) throw new Error(`Missing production regression target: ${id}`);
             return target;
         });

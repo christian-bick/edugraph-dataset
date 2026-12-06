@@ -1,16 +1,16 @@
-export type GradeEightPlanePoint = readonly [x: number, y: number];
-export type GradeEightReflectionAxis = 'x' | 'y' | 'y=x' | 'y=-x';
+export type PlaneCoordinatePair = readonly [x: number, y: number];
+export type PlaneReflectionAxis = 'x' | 'y' | 'y=x' | 'y=-x';
 
-export type GradeEightPlaneMotion =
+export type PlaneMotion =
     | Readonly<{kind: 'rotation'; quarterTurns: 1 | 2 | 3}>
-    | Readonly<{kind: 'reflection'; axis: GradeEightReflectionAxis}>
-    | Readonly<{kind: 'translation'; offset: GradeEightPlanePoint}>
+    | Readonly<{kind: 'reflection'; axis: PlaneReflectionAxis}>
+    | Readonly<{kind: 'translation'; offset: PlaneCoordinatePair}>
     | Readonly<{kind: 'dilation'; scale: 0.5 | 2}>;
 
 /** Source geometry followed by one image per motion, with point order establishing correspondence. */
 export type PlaneMotionTrial = Readonly<{
-    motions: readonly GradeEightPlaneMotion[];
-    stages: readonly (readonly GradeEightPlanePoint[])[];
+    motions: readonly PlaneMotion[];
+    stages: readonly (readonly PlaneCoordinatePair[])[];
     correspondingMeasures: readonly number[];
 }>;
 
@@ -23,7 +23,7 @@ export type PlaneTransformationProblem = Readonly<{
 export type PlaneAngleTheoremProblem = Readonly<{
     kind: 'plane-angle-theorem-relations';
     theorem: 'angle-sum' | 'exterior-angle' | 'parallel-transversal' | 'aa';
-    triangle: readonly [GradeEightPlanePoint, GradeEightPlanePoint, GradeEightPlanePoint];
+    triangle: readonly [PlaneCoordinatePair, PlaneCoordinatePair, PlaneCoordinatePair];
     dilation: number;
     transversalAngles: 'corresponding' | 'alternate' | 'same-side';
 }>;
@@ -42,8 +42,8 @@ export type PythagoreanLengthProblem = Readonly<{
     secondLeg: number;
     hypotenuseSquared: number;
     hypotenuse: number;
-    start: GradeEightPlanePoint;
-    end: GradeEightPlanePoint;
+    start: PlaneCoordinatePair;
+    end: PlaneCoordinatePair;
     floorEdges: readonly [number, number];
 }>;
 

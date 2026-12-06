@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import {isPlanarLinearSystemProblem} from '../../../../types/problem-guards/grade-08-systems.ts';
+import {isPlanarLinearSystemProblem} from '../../../../types/problem-guards/planar-linear-system.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';

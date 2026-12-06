@@ -1,8 +1,8 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect, it} from 'vitest';
-import type {PairedFunctionRelationsProblem} from '../../../types/grade-08-functions-statistics.ts';
-import {affineRule} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
-import {FunctionPropertyComparison, ProportionalRateComparison} from './grade-08-function-comparison.tsx';
+import type {PairedFunctionRelationsProblem} from '../../../types/functions-and-bivariate-statistics.ts';
+import {affineRule} from '../../../types/problem-guards/functions-and-bivariate-statistics.ts';
+import {FunctionPropertyComparison, ProportionalRateComparison} from './paired-function-comparison.tsx';
 
 const rule = affineRule(4, 0, [0, 1, 2, 5]);
 const data: PairedFunctionRelationsProblem = {

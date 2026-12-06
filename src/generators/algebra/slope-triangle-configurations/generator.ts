@@ -1,6 +1,6 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
-import type {SlopeTriangle} from '../../../types/grade-08-equations.ts';
+import type {SlopeTriangle} from '../../../types/equations-and-slope.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {SlopeTriangleProblem} from '../../../types/problems.ts';
 import {makeSignedRational} from '../../number/signed-rational-helpers.ts';

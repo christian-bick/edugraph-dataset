@@ -1,10 +1,10 @@
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
-import type {GradeEightPlanePoint} from '../../../types/grade-08-geometry.ts';
+import type {PlaneCoordinatePair} from '../../../types/geometry-problems.ts';
 import {PlaneTransformationRelationsGenerator, transformPoint} from './generator.ts';
 
 const generator = new PlaneTransformationRelationsGenerator();
-const distance = (p: GradeEightPlanePoint, q: GradeEightPlanePoint) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+const distance = (p: PlaneCoordinatePair, q: PlaneCoordinatePair) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 
 describe('PlaneTransformationRelationsGenerator', () => {
     it('can transform a point through each canonical motion exactly', () => {
@@ -21,7 +21,7 @@ describe('PlaneTransformationRelationsGenerator', () => {
 
     it.each(['line', 'segment', 'angle', 'parallel'] as const)('supplies repeated nondegenerate %s trials', relation => {
         const distinctSources = new Set<string>();
-        const polygons = (points: readonly GradeEightPlanePoint[]) => points.map(point => point.join(',')).sort();
+        const polygons = (points: readonly PlaneCoordinatePair[]) => points.map(point => point.join(',')).sort();
         for (const kind of ['reflection', 'rotation', 'translation'] as const) {
             const settings = new Set<string>();
             for (let seed = 0; seed < 32; seed++) {

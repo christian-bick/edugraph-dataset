@@ -9,7 +9,7 @@ import {matchTargets} from '../../../lib/matching.ts';
 import {loadGeneratorModelCatalog, loadViewModelCatalog} from '../../../lib/model-catalog.ts';
 import {generatePlannedDraw, resolvePlannedConfigurations} from '../../../lib/planned-generation.ts';
 import {extractConfig} from '../../../lib/utils.ts';
-import {spec as gradeTwo} from '../../../spec/ccss/grade-02.ts';
+import {spec as hundredsSource} from '../../../spec/ccss/grade-02.ts';
 import {HundredsBundlesRenderer} from '../../../visuals/views/place-value/hundreds-bundles-renderer.tsx';
 import {PlaceValueHundredsBundlesGenerator} from './generator.ts';
 import {hundredsBundleRangeProfiles, hundredsBundleRows} from './numeric-domain.ts';
@@ -39,7 +39,7 @@ describe('hundred flats and ten-tens model contracts', () => {
         expect(projections).toBe(40);
     });
     it('keeps all source competencies and validates every resolved model/range binding', async () => {
-        const targets = gradeTwo.filter(target => target.id.startsWith('2.NBT.A.1a-ten-tens-make-hundred~')
+        const targets = hundredsSource.filter(target => target.id.startsWith('2.NBT.A.1a-ten-tens-make-hundred~')
             || target.id.startsWith('2.NBT.A.1b-hundreds~'));
         expect(targets).toHaveLength(6);
         const [generators, views] = await Promise.all([

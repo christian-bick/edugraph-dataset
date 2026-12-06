@@ -1,5 +1,5 @@
 import type {PlaneAngleTheoremProblem} from '../../../types/problems.ts';
-import {GeometryExercise} from './grade-08-geometry-layout.tsx';
+import {GeometryExercise} from './geometry-exercise-layout.tsx';
 import {counterclockwiseAngleArc, pointOnAngleCircle, type GeometryPoint} from './helpers.ts';
 import {ViewValidationError} from '../../helpers/validation.ts';
 

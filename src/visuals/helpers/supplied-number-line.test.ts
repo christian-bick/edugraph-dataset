@@ -1,13 +1,13 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {planModelCompatibility} from '../../lib/model-compatibility.ts';
-import {spec as gradeThree} from '../../spec/ccss/grade-03.ts';
+import {spec as fractionNumberLineSource} from '../../spec/ccss/grade-03.ts';
 import {spec as measurement, MeasurementNumberLineGeneratorSchema} from '../../generators/measurement/measurement-number-line/spec.ts';
 import {spec as rational, RationalNumberlineValuesGeneratorSchema} from '../../generators/number/rational-numberline-values/spec.ts';
 import {spec as measuringView} from '../views/measurement/measurement-number-line/spec.ts';
 import {spec as positioningView} from '../views/numbers/numbers-rational-line-positioning/spec.ts';
 
-const constructionTargets = gradeThree.filter(target => /^3\.NF\.A\.2[ab]-/.test(target.id));
+const constructionTargets = fractionNumberLineSource.filter(target => /^3\.NF\.A\.2[ab]-/.test(target.id));
 
 describe.each([
     [measurement, MeasurementNumberLineGeneratorSchema, measuringView, Scope.MeterScale],

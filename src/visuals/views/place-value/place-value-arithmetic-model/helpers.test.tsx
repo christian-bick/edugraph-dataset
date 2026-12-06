@@ -37,7 +37,7 @@ const generate = (
     return stub.data;
 };
 
-const grade1SingleDigit = (requireRegrouping: boolean): PlaceValueArithmeticProblem =>
+const singleDigitAddition = (requireRegrouping: boolean): PlaceValueArithmeticProblem =>
     generate(`single-${requireRegrouping}`, {
         requireRegrouping,
         requireSingleDigitSmallest: true,
@@ -45,14 +45,14 @@ const grade1SingleDigit = (requireRegrouping: boolean): PlaceValueArithmeticProb
         range: {min: 0, max: 100}
     });
 
-const grade1MultipleAddition = (): PlaceValueArithmeticProblem =>
+const multipleOfTenAddition = (): PlaceValueArithmeticProblem =>
     generate('multiple-addition', {
         requireTwoDigitLargest: true,
         requireMultipleOf10: true,
         range: {min: 0, max: 100}
     });
 
-const grade1TensSubtraction = (requireZero: boolean): PlaceValueArithmeticProblem =>
+const wholeTensSubtraction = (requireZero: boolean): PlaceValueArithmeticProblem =>
     generate(`tens-subtraction-${requireZero}`, {
         operation: Area.Subtraction,
         requireMultipleOf10: true,
@@ -155,11 +155,11 @@ const changed = (
 describe('place-value arithmetic shared validation', () => {
     it('accepts every Grade 1 profile and the existing upper-grade general profile', () => {
         const supported = [
-            grade1SingleDigit(false),
-            grade1SingleDigit(true),
-            grade1MultipleAddition(),
-            grade1TensSubtraction(false),
-            grade1TensSubtraction(true),
+            singleDigitAddition(false),
+            singleDigitAddition(true),
+            multipleOfTenAddition(),
+            wholeTensSubtraction(false),
+            wholeTensSubtraction(true),
             generalRegrouping(Area.Addition),
             generalRegrouping(Area.Subtraction)
         ];
@@ -169,7 +169,7 @@ describe('place-value arithmetic shared validation', () => {
     });
 
     it('rejects contradictory arithmetic, digits, regrouping, profiles, and step records', () => {
-        const source = grade1SingleDigit(true);
+        const source = singleDigitAddition(true);
         const mutations: Array<(value: PlaceValueArithmeticProblem) => void> = [
             value => { value.answer -= 1; },
             value => { value.operands[0].ones = (value.operands[0].ones + 1) % 10; },
@@ -188,7 +188,7 @@ describe('place-value arithmetic shared validation', () => {
 
 describe('place-value arithmetic model modes', () => {
     it('withholds compose-ten evidence and the result in Question Mode, then reveals the exact exchange', () => {
-        const data = grade1SingleDigit(true);
+        const data = singleDigitAddition(true);
         const question = renderToStaticMarkup(<PlaceValueArithmeticModelCore mode="blocks" payload={payload(data, false)} viewId="place-value-arithmetic-model" />);
         const solution = renderToStaticMarkup(<PlaceValueArithmeticModelCore mode="blocks" payload={payload(data, true)} viewId="place-value-arithmetic-model" />);
 
@@ -206,8 +206,8 @@ describe('place-value arithmetic model modes', () => {
     });
 
     it('shows direct combination for no-regroup and multiple-of-ten addition', () => {
-        const noRegroupData = grade1SingleDigit(false);
-        const multipleData = grade1MultipleAddition();
+        const noRegroupData = singleDigitAddition(false);
+        const multipleData = multipleOfTenAddition();
         const noRegroup = renderToStaticMarkup(
             <PlaceValueArithmeticModelCore mode="blocks" payload={payload(noRegroupData, true)} viewId="place-value-arithmetic-model" />
         );
@@ -222,8 +222,8 @@ describe('place-value arithmetic model modes', () => {
     });
 
     it('matches and removes exact tens, including equal operands that produce zero', () => {
-        const differenceData = grade1TensSubtraction(false);
-        const zeroData = grade1TensSubtraction(true);
+        const differenceData = wholeTensSubtraction(false);
+        const zeroData = wholeTensSubtraction(true);
         const difference = renderToStaticMarkup(
             <PlaceValueArithmeticModelCore mode="blocks" payload={payload(differenceData, true)} viewId="place-value-arithmetic-model" />
         );
@@ -247,7 +247,7 @@ describe('place-value arithmetic model modes', () => {
     });
 
     it('aligns the same quantities vertically and reveals the written result only in Solution Mode', () => {
-        const data = grade1SingleDigit(true);
+        const data = singleDigitAddition(true);
         const question = renderToStaticMarkup(<PlaceValueArithmeticModelCore mode="written-method" payload={payload(data, false)} viewId="place-value-arithmetic-written-method" />);
         const solution = renderToStaticMarkup(<PlaceValueArithmeticModelCore mode="written-method" payload={payload(data, true)} viewId="place-value-arithmetic-written-method" />);
 
@@ -260,7 +260,7 @@ describe('place-value arithmetic model modes', () => {
     });
 
     it('uses a complete tens-unit vertical method for positive whole-tens subtraction', () => {
-        const data = grade1TensSubtraction(false);
+        const data = wholeTensSubtraction(false);
         const question = renderToStaticMarkup(<PlaceValueArithmeticModelCore mode="written-method" payload={payload(data, false)} viewId="place-value-arithmetic-written-method" />);
         const solution = renderToStaticMarkup(<PlaceValueArithmeticModelCore mode="written-method" payload={payload(data, true)} viewId="place-value-arithmetic-written-method" />);
 

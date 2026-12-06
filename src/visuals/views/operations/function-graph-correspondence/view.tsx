@@ -1,9 +1,9 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isFunctionCorrespondencesProblem} from '../../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isFunctionCorrespondencesProblem} from '../../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
-import {CoordinatePlot, ExerciseCard, NumberPairsTable, WorkedAnswer} from '../../grade-08-quantitative-display.tsx';
+import {CoordinatePlot, ExerciseCard, NumberPairsTable, WorkedAnswer} from '../../quantitative-display.tsx';
 import {FunctionGraphCorrespondenceViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 

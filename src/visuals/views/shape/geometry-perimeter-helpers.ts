@@ -3,8 +3,6 @@ import {
     RectanglePerimeterProblem
 } from '../../../types/problems.ts';
 
-export type Grade4RectanglePerimeterProblem = RectanglePerimeterProblem;
-
 export type RectanglePerimeterProjection = {
     unknownDimension: 'length' | 'width';
     knownDimension: 'length' | 'width';
@@ -13,12 +11,12 @@ export type RectanglePerimeterProjection = {
     knownSideTotal: number;
 };
 
-export const isGrade4RectanglePerimeterProblem = (
+export const isRectanglePerimeterProblem = (
     data: GeometryPerimeterProblem
-): data is Grade4RectanglePerimeterProblem => data.shape === 'rectangle';
+): data is RectanglePerimeterProblem => data.shape === 'rectangle';
 
-export const isValidGrade4RectanglePerimeterProblem = (
-    data: Grade4RectanglePerimeterProblem
+export const isValidRectanglePerimeterProblem = (
+    data: RectanglePerimeterProblem
 ): boolean => {
     if (data.shape !== 'rectangle'
         || !Number.isSafeInteger(data.length)
@@ -34,7 +32,7 @@ export const isValidGrade4RectanglePerimeterProblem = (
 };
 
 export const projectRectanglePerimeter = (
-    data: Grade4RectanglePerimeterProblem,
+    data: RectanglePerimeterProblem,
     seed: number
 ): RectanglePerimeterProjection => {
     const unknownDimension = Math.abs(Math.trunc(seed)) % 2 === 0 ? 'length' : 'width';

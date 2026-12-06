@@ -1,6 +1,6 @@
 import {expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
-import {isSignedProportionalLineProblem} from '../../../types/problem-guards/grade-08-proportional-line.ts';
+import {isSignedProportionalLineProblem} from '../../../types/problem-guards/signed-proportional-line.ts';
 import {SignedProportionalLineGenerator} from './generator.ts';
 
 it('draws exact signed and horizontal proportional line segments', () => {

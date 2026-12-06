@@ -1,6 +1,6 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
-import type {GradeEightPlaneMotion, GradeEightPlanePoint, PlaneMotionTrial} from '../../../types/grade-08-geometry.ts';
+import type {PlaneMotion, PlaneCoordinatePair, PlaneMotionTrial} from '../../../types/geometry-problems.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {PlaneTransformationProblem} from '../../../types/problems.ts';
 import {
@@ -11,7 +11,7 @@ import {
 const id = 'plane-transformation-relations';
 type Relation = PlaneTransformationProblem['relation'];
 
-export function transformPoint([x, y]: GradeEightPlanePoint, motion: GradeEightPlaneMotion): GradeEightPlanePoint {
+export function transformPoint([x, y]: PlaneCoordinatePair, motion: PlaneMotion): PlaneCoordinatePair {
     switch (motion.kind) {
         case 'dilation': return [motion.scale * x, motion.scale * y];
         case 'translation': return [x + motion.offset[0], y + motion.offset[1]];
@@ -29,15 +29,15 @@ export function transformPoint([x, y]: GradeEightPlanePoint, motion: GradeEightP
     }
 }
 
-const distance = (a: GradeEightPlanePoint, b: GradeEightPlanePoint) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const distance = (a: PlaneCoordinatePair, b: PlaneCoordinatePair) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const integer = (low: number, high: number) => low + Math.floor(random() * (high - low + 1));
 const choose = <T>(values: readonly T[]): T => values[integer(0, values.length - 1)]!;
-const add = ([x, y]: GradeEightPlanePoint, [a, b]: GradeEightPlanePoint, scale = 1): GradeEightPlanePoint =>
+const add = ([x, y]: PlaneCoordinatePair, [a, b]: PlaneCoordinatePair, scale = 1): PlaneCoordinatePair =>
     [x + a * scale, y + b * scale];
 const directions = [[2, 1], [1, 2], [2, -1], [1, -2]] as const;
 const rayDirections = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]] as const;
 
-function sourcePoints(relation: Relation): readonly GradeEightPlanePoint[] {
+function sourcePoints(relation: Relation): readonly PlaneCoordinatePair[] {
     switch (relation) {
         case 'line': {
             const middle = [integer(-2, 2), integer(-2, 2)] as const;
@@ -72,7 +72,7 @@ function sourcePoints(relation: Relation): readonly GradeEightPlanePoint[] {
     }
 }
 
-function drawMotion(kind: GradeEightPlaneMotion['kind']): GradeEightPlaneMotion {
+function drawMotion(kind: PlaneMotion['kind']): PlaneMotion {
     switch (kind) {
         case 'dilation': return {kind, scale: random() < 0.5 ? 0.5 : 2};
         case 'translation': return {kind, offset: [choose([-4, -3, -2, -1, 1, 2, 3, 4]), integer(-4, 4)]};
@@ -81,19 +81,19 @@ function drawMotion(kind: GradeEightPlaneMotion['kind']): GradeEightPlaneMotion 
     }
 }
 
-function crossFrom([x, y]: GradeEightPlanePoint, [a, b]: GradeEightPlanePoint, [c, d]: GradeEightPlanePoint): number {
+function crossFrom([x, y]: PlaneCoordinatePair, [a, b]: PlaneCoordinatePair, [c, d]: PlaneCoordinatePair): number {
     return (a - x) * (d - y) - (b - y) * (c - x);
 }
 
-function samePointSet(a: readonly GradeEightPlanePoint[], b: readonly GradeEightPlanePoint[]): boolean {
+function samePointSet(a: readonly PlaneCoordinatePair[], b: readonly PlaneCoordinatePair[]): boolean {
     return a.every(([x, y]) => b.some(([u, v]) => x === u && y === v));
 }
 
-function sameLine(a: GradeEightPlanePoint, b: GradeEightPlanePoint, c: GradeEightPlanePoint, d: GradeEightPlanePoint): boolean {
+function sameLine(a: PlaneCoordinatePair, b: PlaneCoordinatePair, c: PlaneCoordinatePair, d: PlaneCoordinatePair): boolean {
     return crossFrom(a, b, c) === 0 && crossFrom(a, b, d) === 0;
 }
 
-function usableTrial(relation: Relation, source: readonly GradeEightPlanePoint[], image: readonly GradeEightPlanePoint[]): boolean {
+function usableTrial(relation: Relation, source: readonly PlaneCoordinatePair[], image: readonly PlaneCoordinatePair[]): boolean {
     if (samePointSet(source, image)) return false;
     if (relation === 'line') return !sameLine(source[0]!, source[2]!, image[0]!, image[2]!);
     if (relation === 'parallel') {
@@ -106,7 +106,7 @@ function usableTrial(relation: Relation, source: readonly GradeEightPlanePoint[]
     return true;
 }
 
-function measure(relation: Relation, points: readonly GradeEightPlanePoint[]): number {
+function measure(relation: Relation, points: readonly PlaneCoordinatePair[]): number {
     const [a, b, c] = points;
     if (relation !== 'angle') return distance(a!, b!);
     const dot = (a![0] - b![0]) * (c![0] - b![0]) + (a![1] - b![1]) * (c![1] - b![1]);

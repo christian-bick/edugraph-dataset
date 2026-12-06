@@ -57,8 +57,8 @@ export class StatisticalGraphsGenerator implements ProblemGenerator<StatisticalG
             throw new GeneratorValidationError('statistical-graphs', 'A graph question cannot require both addition and subtraction.');
         }
         const organizeData = config.useObjectSorting;
-        const selectedGrade1Tasks = Number(organizeData) + Number(config.requireThreeOperands);
-        if (selectedGrade1Tasks > 1) {
+        const selectedCategoricalTasks = Number(organizeData) + Number(config.requireThreeOperands);
+        if (selectedCategoricalTasks > 1) {
             throw new GeneratorValidationError(
                 'statistical-graphs',
                 'Only one categorical-data task can be selected.'
@@ -86,7 +86,7 @@ export class StatisticalGraphsGenerator implements ProblemGenerator<StatisticalG
                 'Finding the total requires three-category addition without legacy step flags.'
             );
         }
-        if (selectedGrade1Tasks > 0 && config.scale !== 1) {
+        if (selectedCategoricalTasks > 0 && config.scale !== 1) {
             throw new GeneratorValidationError(
                 'statistical-graphs',
                 'Grade 1 categorical-data tasks require a scale of one.'

@@ -6,7 +6,7 @@ import * as rng from '../../../lib/random.ts';
 import {extractConfig, generateWithLabels} from '../../../lib/utils.ts';
 import {PlaceValueArithmeticGenerator} from './generator.ts';
 import {PlaceValueArithmeticGeneratorSchema, spec, type PlaceValueArithmeticGeneratorConfig} from './spec.ts';
-import {grade1AdditionPairs, grade1SubtractionPairs} from './pair-domain.ts';
+import {twoDigitAdditionPairs, wholeTensSubtractionPairs} from './pair-domain.ts';
 import {exactPrimaryWidths, matchesMultipleOf10Presence, primaryWidthRows} from './width-domain.ts';
 
 const bounds = [5, 10, 20, 100, 120, 1000] as const;
@@ -79,7 +79,7 @@ describe('both-primary-operand multiples of ten', () => {
         const config: PlaceValueArithmeticGeneratorConfig = {operation: Area.Addition, requireRegrouping: false,
             requireSingleDigitSmallest: false, requireTwoDigitLargest: true, requireMultipleOf10: true,
             requireZero: false, range: {min: 0, max: 100}, largestOperandProfile: '22', coefficientPresence: true};
-        const old = grade1AdditionPairs('two-digit-multiple-of-ten', 1, 100, false).filter(([a, b]) => a + b > 20);
+        const old = twoDigitAdditionPairs('two-digit-multiple-of-ten', 1, 100, false).filter(([a, b]) => a + b > 20);
         const index = old.findIndex(([a, b]) => a === 34 && b === 20);
         const spy = vi.spyOn(rng, 'random');
         try {
@@ -112,7 +112,7 @@ describe('both-primary-operand multiples of ten', () => {
         expect(rng.getRandomState()).toBe(19);
     });
     it('keeps every old whole-tens equality and positive pair in the true arm', () => {
-        for (const zero of [false, true]) for (const [a, b] of grade1SubtractionPairs(1, 100, zero)) {
+        for (const zero of [false, true]) for (const [a, b] of wholeTensSubtractionPairs(1, 100, zero)) {
             expect(matchesMultipleOf10Presence(a, b, true)).toBe(true);
         }
     });

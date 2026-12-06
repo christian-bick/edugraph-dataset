@@ -12,8 +12,8 @@ import {generatePlannedDraw, resolvePlannedConfigurations} from '../../lib/plann
 import * as rng from '../../lib/random.ts';
 import {normalizeSchemaChoices} from '../../lib/schema-choices.ts';
 import {extractConfig} from '../../lib/utils.ts';
-import {spec as gradeOne} from '../../spec/ccss/grade-01.ts';
-import {spec as kindergarten} from '../../spec/ccss/kindergarten.ts';
+import {spec as tenAndOnesSource} from '../../spec/ccss/grade-01.ts';
+import {spec as compositionSource} from '../../spec/ccss/kindergarten.ts';
 import {PlaceValueTeenGenerator} from './place-value-teen/generator.ts';
 import {spec as teenSpec} from './place-value-teen/spec.ts';
 import {teenRangeProfiles, teenRowsForRange} from './place-value-teen/numeric-domain.ts';
@@ -84,7 +84,7 @@ describe('teen and tens-bundle canonical ranges', () => {
     it('keeps all old source routes and covers every old multiple-of-ten case through the reviewed bands', async () => {
         const prefixes = ['K.NBT.A.1-compose-teen-numbers~', 'K.NBT.A.1-decompose-teen-numbers~', '1.NBT.B.2b-teen-numbers~',
             '1.NBT.B.2a-ten-bundle~', '1.NBT.B.2c-multiples-of-ten~'];
-        const targets = [...kindergarten, ...gradeOne].filter(target => prefixes.some(prefix => target.id.startsWith(prefix)));
+        const targets = [...compositionSource, ...tenAndOnesSource].filter(target => prefixes.some(prefix => target.id.startsWith(prefix)));
         expect(targets).toHaveLength(7);
         const [generators, views] = await Promise.all([
             loadGeneratorModelCatalog(undefined, undefined, new Map([

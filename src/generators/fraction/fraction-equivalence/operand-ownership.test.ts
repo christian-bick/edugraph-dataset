@@ -2,9 +2,9 @@ import {Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
 import {enumerateDependencyAuditSelections} from '../../../lib/label-dependency-audit.ts';
-import {spec as gradeThree} from '../../../spec/ccss/grade-03.ts';
-import {spec as gradeFour} from '../../../spec/ccss/grade-04.ts';
-import {spec as gradeFive} from '../../../spec/ccss/grade-05.ts';
+import {spec as equivalentFractionSource} from '../../../spec/ccss/grade-03.ts';
+import {spec as comparisonSource} from '../../../spec/ccss/grade-04.ts';
+import {spec as arithmeticSource} from '../../../spec/ccss/grade-05.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ViewSpec} from '../../../types/view-spec.ts';
 import type {ConfigSchema} from '../../../types/schema.ts';
@@ -19,7 +19,7 @@ import {spec as unitScaling} from '../../../visuals/views/fractions/fractions-eq
 import {spec as modelCompletion} from '../../../visuals/views/fractions/fractions-equivalence-completion-model/spec.ts';
 import {spec as lineFormalization} from '../../../visuals/views/numbers/numbers-fraction-line-formalization/spec.ts';
 
-const targets = [...gradeThree, ...gradeFour, ...gradeFive];
+const targets = [...equivalentFractionSource, ...comparisonSource, ...arithmeticSource];
 function selections(targetId: string, view: ViewSpec, generatorSpec: GeneratorSpec = spec, generatorSchema: ConfigSchema = schema) {
     const target = targets.find(item => item.id === targetId);
     expect(target, `Production target ${targetId}`).toBeDefined();

@@ -26,7 +26,7 @@ interface CoreProps {
 const VIEW_ID = 'numbers-compare';
 const numberFormatter = new Intl.NumberFormat('en-US');
 
-function isGrade4(data: ComparisonProblem): data is MultiDigitComparisonProblem {
+function isMultiDigitComparison(data: ComparisonProblem): data is MultiDigitComparisonProblem {
     return 'task' in data && data.task === 'multi-digit-place-value-comparison';
 }
 
@@ -76,7 +76,7 @@ function FirstDifferenceEvidence({
     );
 }
 
-function Grade4Comparison({data, isSolutionView}: {
+function MultiDigitComparison({data, isSolutionView}: {
     data: MultiDigitComparisonProblem;
     isSolutionView: boolean;
 }) {
@@ -118,7 +118,7 @@ const NumbersCompareCore = ({config: _config, payload}: CoreProps) => {
     const data = problem.data;
     validateProblemData(VIEW_ID, data, ['num1', 'num2', 'relation']);
 
-    if (isGrade4(data)) {
+    if (isMultiDigitComparison(data)) {
         validateProblemData(VIEW_ID, data, [
             'task',
             'evidence'
@@ -126,7 +126,7 @@ const NumbersCompareCore = ({config: _config, payload}: CoreProps) => {
         if (!isValidMultiDigitComparisonProblem(data)) {
             throw new ViewValidationError(VIEW_ID, 'Expected a coherent multi-digit comparison with supplied place-value evidence.');
         }
-        return <Grade4Comparison data={data} isSolutionView={isSolutionView} />;
+        return <MultiDigitComparison data={data} isSolutionView={isSolutionView} />;
     }
 
     if (!isValidLegacyComparisonProblem(data)) {

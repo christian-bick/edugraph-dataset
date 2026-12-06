@@ -5,8 +5,8 @@ import {extractConfig, generateWithLabels} from '../../../lib/utils.ts';
 import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {createLabelDependencyEvaluator} from '../../../lib/label-dependencies.ts';
 import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
-import {spec as gradeSix} from '../../../spec/ccss/grade-06.ts';
-import {implementationTodos as gradeSevenTodos, spec as gradeSeven} from '../../../spec/ccss/grade-07.ts';
+import {spec as unitRateSource} from '../../../spec/ccss/grade-06.ts';
+import {implementationTodos as pendingProportionalRateTargets, spec as proportionalRateSource} from '../../../spec/ccss/grade-07.ts';
 import type {ViewSpec} from '../../../types/view-spec.ts';
 import {UnitRateRelationsGenerator} from './generator.ts';
 import {UnitRateRelationsGeneratorSchema as schema, spec} from './spec.ts';
@@ -74,7 +74,7 @@ describe('unit-rate-relations capabilities', () => {
         ['6.RP.A.3b-unit-rate-problems~f4428816', problemSpec, true],
         ['7.RP.A.1-fractional-unit-rate~b52128d5', fractionalRateSpec, true]
     ] as const)('checks the rate relation path for %s', (id, view: ViewSpec, expected) => {
-        const target = [...gradeSix, ...gradeSeven, ...gradeSevenTodos].find(candidate => candidate.id === id);
+        const target = [...unitRateSource, ...proportionalRateSource, ...pendingProportionalRateTargets].find(candidate => candidate.id === id);
         expect(target).toBeDefined();
         const result = planModelCompatibility(target!, {...spec, schema, spec}, {...view, schema: {}, spec: view});
         expect(result.supported).toBe(expected);

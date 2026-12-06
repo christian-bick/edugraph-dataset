@@ -2,7 +2,7 @@ import {Ability, Area} from 'edugraph-ts';
 import {requireTargetLabels} from '../../../../lib/target-policies.ts';
 import type {ConfigFromSchema} from '../../../../types/schema.ts';
 import type {ViewSpec} from '../../../../types/view-spec.ts';
-import {pairedRepresentations} from '../grade-08-paired-representations.ts';
+import {pairedRepresentations} from '../paired-function-representations.ts';
 
 const capabilities = [Ability.Interpretation];
 export const spec: ViewSpec = {

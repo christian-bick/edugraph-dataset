@@ -9,7 +9,7 @@ import {
     multiDigitRoundingPresentation
 } from './helpers.ts';
 
-const gradeFourProblem: MultiDigitIntegerRoundingProblem = {
+const multiDigitRoundingProblem: MultiDigitIntegerRoundingProblem = {
     task: 'multi-digit-integer-rounding',
     number: 347650,
     roundingPlace: 10000,
@@ -43,9 +43,9 @@ describe('numbers-rounding-line helpers', () => {
     });
 
     it('validates the complete Grade 4 payload and derives its presentation', () => {
-        expect(isValidMultiDigitRoundingProblem(gradeFourProblem)).toBe(true);
-        expect(isValidLegacyRoundingProblem(gradeFourProblem)).toBe(false);
-        expect(multiDigitRoundingPresentation(gradeFourProblem)).toEqual({
+        expect(isValidMultiDigitRoundingProblem(multiDigitRoundingProblem)).toBe(true);
+        expect(isValidLegacyRoundingProblem(multiDigitRoundingProblem)).toBe(false);
+        expect(multiDigitRoundingPresentation(multiDigitRoundingProblem)).toEqual({
             prompt: 'Round 347,650 to the nearest ten thousand.',
             questionEquation: '347,650 → ?',
             solutionEquation: '347,650 → 350,000',
@@ -73,8 +73,8 @@ describe('numbers-rounding-line helpers', () => {
     });
 
     it.each([
-        ['wrong midpoint', {...gradeFourProblem, midpoint: 346000}],
-        ['wrong rounded value', {...gradeFourProblem, roundedValue: 340000}]
+        ['wrong midpoint', {...multiDigitRoundingProblem, midpoint: 346000}],
+        ['wrong rounded value', {...multiDigitRoundingProblem, roundedValue: 340000}]
     ])('rejects %s', (_description, invalid) => {
         expect(isValidMultiDigitRoundingProblem(invalid as MultiDigitIntegerRoundingProblem)).toBe(false);
     });

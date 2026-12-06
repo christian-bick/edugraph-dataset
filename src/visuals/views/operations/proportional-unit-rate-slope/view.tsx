@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import {isSignedProportionalLineProblem} from '../../../../types/problem-guards/grade-08-proportional-line.ts';
+import {isSignedProportionalLineProblem} from '../../../../types/problem-guards/signed-proportional-line.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';

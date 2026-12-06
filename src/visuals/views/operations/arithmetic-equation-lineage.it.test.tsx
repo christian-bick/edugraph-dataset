@@ -1,9 +1,9 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts';
-import {spec as gradeOne} from '../../../spec/ccss/grade-01.ts';
-import {spec as gradeTwo} from '../../../spec/ccss/grade-02.ts';
-import {spec as gradeThree} from '../../../spec/ccss/grade-03.ts';
+import {spec as additionPropertiesSource} from '../../../spec/ccss/grade-01.ts';
+import {spec as equalAddendsSource} from '../../../spec/ccss/grade-02.ts';
+import {spec as distributivePropertySource} from '../../../spec/ccss/grade-03.ts';
 import {ArithmeticOpsPairsGenerator} from '../../../generators/arithmetic/arithmetic-ops-pairs/generator.ts';
 import {spec as pairSpec} from '../../../generators/arithmetic/arithmetic-ops-pairs/spec.ts';
 import {ArithmeticOpsTriplesGenerator} from '../../../generators/arithmetic/arithmetic-ops-triples/generator.ts';
@@ -32,7 +32,7 @@ const lawCases = [
 ] as const;
 const writerCases = [['2.OA.C.3-even-equal-addends~88f610cb', 2],
     ['2.OA.C.3-even-equal-addends~a15286b6', 2], ['2.OA.C.3-even-equal-addends~b9f35014', 1]] as const;
-const targets = [...gradeOne, ...gradeTwo, ...gradeThree];
+const targets = [...additionPropertiesSource, ...equalAddendsSource, ...distributivePropertySource];
 const pairs = new ArithmeticOpsPairsGenerator(), triples = new ArithmeticOpsTriplesGenerator();
 
 describe('real equation task lineage and replay', () => {

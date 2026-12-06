@@ -1,4 +1,4 @@
-import type {SignedProportionalLineProblem} from '../grade-08-equations.ts';
+import type {SignedProportionalLineProblem} from '../equations-and-slope.ts';
 import {isCanonicalSignedRational} from './signed-rational.ts';
 import {isRecord} from './values.ts';
 

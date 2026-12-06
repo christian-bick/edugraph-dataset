@@ -1,5 +1,5 @@
-import type {AffineRule, SignedAffineQuantityProblem} from '../../../types/grade-08-functions-statistics.ts';
-import {CoordinatePlot, equationText, ExerciseCard, NumberPairsTable, WorkedAnswer} from '../grade-08-quantitative-display.tsx';
+import type {AffineRule, SignedAffineQuantityProblem} from '../../../types/functions-and-bivariate-statistics.ts';
+import {CoordinatePlot, equationText, ExerciseCard, NumberPairsTable, WorkedAnswer} from '../quantitative-display.tsx';
 
 export function SignedAffineModel({data, solved}: {data: SignedAffineQuantityProblem; solved: boolean}) {
     const {input, output, relation} = data;

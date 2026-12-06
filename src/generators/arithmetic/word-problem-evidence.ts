@@ -9,7 +9,7 @@ type Values = Pick<
 
 type NamedOperations = readonly [ArithmeticOperation, ArithmeticOperation];
 
-const MAX_GRADE4_VALUE = 999_999;
+const MAX_WORD_PROBLEM_VALUE = 999_999;
 
 type RoundingPlace = ArithmeticWordProblemRounding['roundingPlace'];
 
@@ -30,7 +30,7 @@ export function generateInterpretedRemainder(
     minimum: number,
     requestedMaximum: number
 ): ProblemStub<ArithmeticWordProblemInterpretedRemainder> | null {
-    const maximum = Math.min(MAX_GRADE4_VALUE, requestedMaximum);
+    const maximum = Math.min(MAX_WORD_PROBLEM_VALUE, requestedMaximum);
     const divisor = randomInteger(Math.max(2, minimum), Math.min(12, maximum - 1));
     if (divisor === null) return null;
     const largestQuotient = Math.min(100, Math.floor((maximum - 1) / divisor));

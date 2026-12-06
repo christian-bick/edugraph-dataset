@@ -146,7 +146,7 @@ const twoDigitDivisorDivisionBuilder = new DatasetPermutationBuilder()
 
 // The conjunction admits exponent zero and excludes negative exponents in this
 // nonnegative Grade 5 domain; Base10 alone would not constrain a power's base.
-const grade5WholeNumberPowerContext = [
+const wholeNumberPowerContext = [
     Scope.PowersOf10,
     Scope.IntegerExponent,
     Scope.NumbersWithoutNegatives,
@@ -158,7 +158,7 @@ const explainPowerTenZeroPatternsBuilder = new DatasetPermutationBuilder().addLa
     Area.PlaceValue,
     Area.Multiplication,
     Area.Exponentiation,
-    ...grade5WholeNumberPowerContext,
+    ...wholeNumberPowerContext,
     Scope.IntegerNumbers,
     Scope.ArabicNumerals,
     Ability.ProcedureUnderstanding,
@@ -171,7 +171,7 @@ const explainDecimalPowerTenPatternsBuilder = new DatasetPermutationBuilder()
         Area.PlaceValue,
         Area.ProportionalScaling,
         Area.Exponentiation,
-        ...grade5WholeNumberPowerContext,
+        ...wholeNumberPowerContext,
         Scope.DecimalNumbers,
         Scope.ArabicNumerals,
         Ability.ProcedureUnderstanding,
@@ -181,7 +181,7 @@ const explainDecimalPowerTenPatternsBuilder = new DatasetPermutationBuilder()
 
 const formalizePowersOfTenBuilder = new DatasetPermutationBuilder().addLabels([
     Area.Exponentiation,
-    ...grade5WholeNumberPowerContext,
+    ...wholeNumberPowerContext,
     Scope.IntegerNumbers,
     Scope.ArabicNumerals,
     Ability.Formalization
@@ -189,7 +189,7 @@ const formalizePowersOfTenBuilder = new DatasetPermutationBuilder().addLabels([
 
 // These are cumulative input precision bounds, not exact digit counts.
 // Preserve cases that require the thousandths place as well as coarser values.
-const grade5DecimalWritingContext = [
+const decimalWritingContext = [
     Scope.ThousandthDecimals,
     Scope.Base10,
     Scope.NumbersWithoutNegatives
@@ -197,28 +197,28 @@ const grade5DecimalWritingContext = [
 
 const readDecimalNumeralsBuilder = new DatasetPermutationBuilder().addLabels([
     Area.DecimalNotation,
-    ...grade5DecimalWritingContext,
+    ...decimalWritingContext,
     Scope.ArabicNumerals,
     Ability.TextualReception
 ]);
 
 const writeDecimalNumeralsBuilder = new DatasetPermutationBuilder().addLabels([
     Area.DecimalNotation,
-    ...grade5DecimalWritingContext,
+    ...decimalWritingContext,
     Scope.ArabicNumerals,
     Ability.VisualArticulation
 ]);
 
 const writeDecimalNumberNamesBuilder = new DatasetPermutationBuilder().addLabels([
     Area.NumberNameNotation,
-    ...grade5DecimalWritingContext,
+    ...decimalWritingContext,
     Ability.TextualArticulation
 ]);
 
 const writeDecimalExpandedFormBuilder = new DatasetPermutationBuilder().addLabels([
     Area.PlaceValue,
     Area.Sum,
-    ...grade5DecimalWritingContext,
+    ...decimalWritingContext,
     Scope.ArabicNumerals,
     Ability.Formalization
 ]);
@@ -226,7 +226,7 @@ const writeDecimalExpandedFormBuilder = new DatasetPermutationBuilder().addLabel
 const compareDecimalsThroughThousandthsBuilder = new DatasetPermutationBuilder()
     .addLabels([
         Area.PlaceValue,
-        ...grade5DecimalWritingContext,
+        ...decimalWritingContext,
         Scope.TwoOperands,
         Scope.ArabicNumerals,
         Ability.ProcedureExecution
@@ -239,7 +239,7 @@ const compareDecimalsThroughThousandthsBuilder = new DatasetPermutationBuilder()
 
 // HundredthDecimals constrains the operands. Intermediate quantities and results
 // retain their exact precision, including products/quotients beyond hundredths.
-const grade5DecimalArithmeticLabels = [
+const decimalArithmeticLabels = [
     Area.PlaceValue,
     Scope.HundredthDecimals,
     Scope.Base10,
@@ -254,27 +254,27 @@ const grade5DecimalArithmeticLabels = [
 
 const addDecimalsWithModelsBuilder = new DatasetPermutationBuilder().addLabels([
     Area.Addition,
-    ...grade5DecimalArithmeticLabels
+    ...decimalArithmeticLabels
 ]);
 
 const subtractDecimalsWithModelsBuilder = new DatasetPermutationBuilder().addLabels([
     Area.Subtraction,
-    ...grade5DecimalArithmeticLabels
+    ...decimalArithmeticLabels
 ]);
 
 const multiplyDecimalsWithModelsBuilder = new DatasetPermutationBuilder().addLabels([
     Area.Multiplication,
-    ...grade5DecimalArithmeticLabels
+    ...decimalArithmeticLabels
 ]);
 
 const divideDecimalsWithModelsBuilder = new DatasetPermutationBuilder().addLabels([
     Area.Division,
-    ...grade5DecimalArithmeticLabels
+    ...decimalArithmeticLabels
 ]);
 
 // Measurement and Data (5.MD)
 
-const grade5MeasurementUnitPairs = [
+const measurementUnitPairs = [
     [Area.UnitMagnitudeScaling, Scope.KilometerScale, Scope.MeterScale],
     [Area.UnitMagnitudeScaling, Scope.MeterScale, Scope.CentimeterScale],
     [Area.UnitMagnitudeScaling, Scope.KilogramScale, Scope.GramScale],
@@ -284,15 +284,15 @@ const grade5MeasurementUnitPairs = [
     [Area.UnitFactorScaling, Scope.MinuteIntervals, Scope.SecondIntervals]
 ];
 
-const grade5MeasurementNumberKinds = [[Scope.IntegerNumbers], [Scope.DecimalNumbers]];
+const measurementNumberKinds = [[Scope.IntegerNumbers], [Scope.DecimalNumbers]];
 
-const grade5LinePlotDenominators = [
+const fractionalLinePlotDenominators = [
     [Scope.HalfFractions],
     [Scope.QuarterFractions],
     [Scope.EighthFractions]
 ];
 
-const grade5LinePlotLabels = [
+const fractionalLinePlotLabels = [
     Area.FrequencyDistribution,
     Scope.ProvidedMeasurement,
     Scope.LinePlot,
@@ -303,8 +303,8 @@ const convertWithinSystemBuilder = new DatasetPermutationBuilder()
     .addLabels([
         Ability.ProcedureExecution
     ])
-    .applyLabelVariants(grade5MeasurementUnitPairs)
-    .applyLabelVariants(grade5MeasurementNumberKinds);
+    .applyLabelVariants(measurementUnitPairs)
+    .applyLabelVariants(measurementNumberKinds);
 
 const multistepConversionProblemsBuilder = new DatasetPermutationBuilder()
     .addLabels([
@@ -313,23 +313,23 @@ const multistepConversionProblemsBuilder = new DatasetPermutationBuilder()
         Ability.TextualReception,
         Ability.ProcedureExecution
     ])
-    .applyLabelVariants(grade5MeasurementUnitPairs)
-    .applyLabelVariants(grade5MeasurementNumberKinds);
+    .applyLabelVariants(measurementUnitPairs)
+    .applyLabelVariants(measurementNumberKinds);
 
-const constructGrade5FractionalLinePlotBuilder = new DatasetPermutationBuilder()
+const constructFractionalLinePlotBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        ...grade5LinePlotLabels,
+        ...fractionalLinePlotLabels,
         Ability.VisualArticulation
     ])
-    .applyLabelVariants(grade5LinePlotDenominators);
+    .applyLabelVariants(fractionalLinePlotDenominators);
 
 const linePlotFractionProblemsBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        ...grade5LinePlotLabels,
+        ...fractionalLinePlotLabels,
         Ability.ProcedureExecution,
         Ability.TextualReception
     ])
-    .applyLabelVariants(grade5LinePlotDenominators)
+    .applyLabelVariants(fractionalLinePlotDenominators)
     .applyLabelVariants([
         [Area.Addition],
         [Area.Subtraction],
@@ -483,7 +483,7 @@ const classifyShapeHierarchyBuilder = new DatasetPermutationBuilder()
 // Number and Operations—Fractions (5.NF)
 // ==========================================
 
-const grade5FractionArithmeticNumberKinds = [
+const fractionArithmeticNumberKinds = [
     [Scope.FractionNumbers],
     [Scope.MixedNumbers]
 ];
@@ -495,9 +495,9 @@ const unlikeDenominatorArithmeticBuilder = new DatasetPermutationBuilder()
         Ability.ProcedureExecution
     ])
     .applyLabelVariants([[Area.Addition], [Area.Subtraction]])
-    .applyLabelVariants(grade5FractionArithmeticNumberKinds);
+    .applyLabelVariants(fractionArithmeticNumberKinds);
 
-const grade5FractionArithmeticWordProblemsBuilder = new DatasetPermutationBuilder()
+const fractionArithmeticWordProblemsBuilder = new DatasetPermutationBuilder()
     .addLabels([
         Scope.SingleFrameOfReference,
         Ability.TextualReception,
@@ -505,7 +505,7 @@ const grade5FractionArithmeticWordProblemsBuilder = new DatasetPermutationBuilde
     ])
     .applyLabelVariants([[Area.Addition], [Area.Subtraction]])
     .applyLabelVariants([[Scope.CommonDenominator], [Scope.UnlikeDenominators]])
-    .applyLabelVariants(grade5FractionArithmeticNumberKinds);
+    .applyLabelVariants(fractionArithmeticNumberKinds);
 
 const wholeNumberFractionQuotientProblemsBuilder = new DatasetPermutationBuilder().addLabels([
     Area.Division,
@@ -722,7 +722,7 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('5.NBT.B.6-two-digit-divisor-division', twoDigitDivisorDivisionBuilder),
     ...toTargets('5.MD.A.1-convert-within-system', convertWithinSystemBuilder),
     ...toTargets('5.MD.A.1-multistep-conversion-problems', multistepConversionProblemsBuilder),
-    ...toTargets('5.MD.B.2-construct-fractional-line-plot', constructGrade5FractionalLinePlotBuilder),
+    ...toTargets('5.MD.B.2-construct-fractional-line-plot', constructFractionalLinePlotBuilder),
     ...toTargets('5.MD.B.2-line-plot-fraction-problems', linePlotFractionProblemsBuilder),
     ...toTargets('5.MD.C.3a-unit-cube', unitCubeSpecificationBuilder),
     ...toTargets('5.MD.C.3b-volume-from-packing', volumeFromPackingBuilder),
@@ -739,7 +739,7 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('5.G.B.3-inherited-shape-attributes', inheritedShapeAttributesBuilder),
     ...toTargets('5.G.B.4-classify-shape-hierarchy', classifyShapeHierarchyBuilder),
     ...toTargets('5.NF.A.1-unlike-denominator-arithmetic', unlikeDenominatorArithmeticBuilder),
-    ...toTargets('5.NF.A.2-fraction-word-problems', grade5FractionArithmeticWordProblemsBuilder),
+    ...toTargets('5.NF.A.2-fraction-word-problems', fractionArithmeticWordProblemsBuilder),
     ...toTargets('5.NF.A.2-benchmark-estimate', fractionBenchmarkEstimateBuilder),
     ...toTargets('5.NF.A.2-benchmark-reasonableness', fractionBenchmarkReasonablenessBuilder),
     ...toTargets('5.NF.B.3-interpret-quotient', fractionQuotientInterpretationBuilder),

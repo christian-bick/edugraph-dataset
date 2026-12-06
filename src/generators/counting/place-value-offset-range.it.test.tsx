@@ -10,8 +10,8 @@ import {matchTargets} from '../../lib/matching.ts';
 import {loadGeneratorModelCatalog, loadViewModelCatalog} from '../../lib/model-catalog.ts';
 import {generatePlannedDraw, resolvePlannedConfigurations} from '../../lib/planned-generation.ts';
 import {extractConfig} from '../../lib/utils.ts';
-import {spec as gradeOne} from '../../spec/ccss/grade-01.ts';
-import {spec as gradeTwo} from '../../spec/ccss/grade-02.ts';
+import {spec as withinHundredSource} from '../../spec/ccss/grade-01.ts';
+import {spec as withinThousandSource} from '../../spec/ccss/grade-02.ts';
 import {CountingPlaceValueOffsetView} from '../../visuals/views/counting/counting-place-value-offset-view.tsx';
 import {buildCountingOffsetProblem, countingOffsetStarts} from './counting-offset.ts';
 import {placeValueOffsetQuantities, placeValueOffsetStarts} from './place-value-offset-domain.ts';
@@ -91,7 +91,7 @@ describe('place-value offset source correction', () => {
     });
     it('retains all six source competencies with truthful zero absence and complete annotations', async () => {
         const prefixes = ['1.NBT.C.5-ten-more-less~', '2.NBT.B.8-place-value-offsets~'];
-        const targets = [...gradeOne, ...gradeTwo].filter(target => prefixes.some(prefix => target.id.startsWith(prefix)));
+        const targets = [...withinHundredSource, ...withinThousandSource].filter(target => prefixes.some(prefix => target.id.startsWith(prefix)));
         expect(targets).toHaveLength(6);
         expect(targets.map(target => target.id).sort()).toEqual([
             '1.NBT.C.5-ten-more-less~efc0f0d6', '1.NBT.C.5-ten-more-less~e20d23b2',
