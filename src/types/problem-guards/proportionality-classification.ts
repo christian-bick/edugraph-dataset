@@ -29,15 +29,17 @@ function samePosition(first: RationalCoordinatePoint, second: RationalCoordinate
     return equalAffineScalars(first.x.value, second.x.value) && equalAffineScalars(first.y.value, second.y.value);
 }
 
-function isQuadraticCandidate(data: Record<string, unknown>): boolean {
-    const {axes, coefficient, table, curve} = data;
-    if (!isRationalCoordinateAxes(axes) || !isCanonicalSignedRational(coefficient)
+function isPowerCandidate(data: Record<string, unknown>): boolean {
+    const {axes, coefficient, table, curve, exponent} = data;
+    if ((exponent !== 1 && exponent !== 2) || !isRationalCoordinateAxes(axes) || !isCanonicalSignedRational(coefficient)
         || coefficient.numerator <= 0 || !isDenseArray(table) || table.length !== 3 || !isRecord(curve)) return false;
     const {start, control, end} = curve;
     if (!isRationalCoordinatePoint(start, axes) || !isRationalCoordinatePoint(control, axes)
         || !isRationalCoordinatePoint(end, axes) || start.x.value.numerator !== 0 || start.y.value.numerator !== 0
-        || end.x.value.numerator <= 0 || control.y.value.numerator !== 0
+        || end.x.value.numerator <= 0
         || !equalAffineScalars(multiplyAffineScalars(control.x.value, {numerator: 2, denominator: 1}), end.x.value)) return false;
+    if (exponent === 1 ? !equalAffineScalars(multiplyAffineScalars(control.y.value, {numerator: 2, denominator: 1}), end.y.value)
+        : control.y.value.numerator !== 0) return false;
 
     const rows: RatioRow[] = [];
     for (const [index, row] of table.entries()) {
@@ -48,12 +50,12 @@ function isQuadraticCandidate(data: Record<string, unknown>): boolean {
         if ((index === 0 && !samePosition(start, row.point))
             || (index === table.length - 1 && !samePosition(end, row.point))
             || (previous && compareAffineScalars(input, previous.input) <= 0)
-            || !equalAffineScalars(multiplyAffineScalars(coefficient, multiplyAffineScalars(input, input)), output)) {
+            || !equalAffineScalars(multiplyAffineScalars(coefficient, exponent === 1 ? input : multiplyAffineScalars(input, input)), output)) {
             return false;
         }
         rows.push({rowId: row.rowId, input, output});
     }
-    return checksAgree(data.proportionClassification, rows, 'different-ratios');
+    return checksAgree(data.proportionClassification, rows, exponent === 1 ? 'constant-ratio' : 'different-ratios');
 }
 
 /** Validate the displayed relationship and the two exact quotients before rendering. */
@@ -61,7 +63,7 @@ export function isProportionalityClassificationProblem(data: unknown):
     data is ProportionalityClassificationProblem & {proportionClassification: ProportionClassificationEvidence} {
     if (!isRecord(data)) return false;
     try {
-        if (data.kind === 'nonlinear-proportionality-candidate') return isQuadraticCandidate(data);
+        if (data.kind === 'proportionality-candidate') return isPowerCandidate(data);
         if (!isAlgebraCovariationProblem(data) || data.graph.geometry.kind !== 'continuous-affine-segment'
             || data.graph.window.minimumInput.numerator !== 0) return false;
         const kind = data.equation.intercept.numerator === 0 ? 'constant-ratio' : 'different-ratios';

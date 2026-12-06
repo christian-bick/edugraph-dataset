@@ -4,7 +4,7 @@ import {isCircleMeasureRelationProblem} from '../../../types/problem-guards/circ
 import {CircleMeasureRelationsGenerator} from './generator.ts';
 
 const generator = new CircleMeasureRelationsGenerator();
-const profiles = ['area', 'circumference', 'area-circumference'] as const;
+const profiles = ['area', 'circumference'] as const;
 
 it.each(profiles)('generates exact circle dimensions and Pi coefficients for %s', profile => {
     const dimensions = new Set<string>();

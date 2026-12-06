@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
 import {comparativeStatistics} from '../../../types/problem-guards/comparative-samples.ts';
-import type {ComparativeSamplesProblem} from '../../../types/problems.ts';
+import type {ComparativeSamplesProblem, DistributionOverlapProblem} from '../../../types/problems.ts';
 import {distributionUnit, distributionValue} from './numerical-distribution-format.tsx';
 
 const measures = {
@@ -40,7 +40,7 @@ export function ComparisonSummaries({data}: {data: ComparativeSamplesProblem}) {
     </table>;
 }
 
-export function AlignedSampleDotPlots({data}: {data: Extract<ComparativeSamplesProblem, {profile: 'spread-scaled-overlap'}>}) {
+export function AlignedSampleDotPlots({data}: {data: DistributionOverlapProblem}) {
     const {ticks} = data.groups[0].plots.valueAxis;
     const {attribute, unit} = comparisonPresentation(data);
     const width = 704;

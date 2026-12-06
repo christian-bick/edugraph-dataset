@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isScaleDrawingFigureProblem} from '../../../../types/problem-guards/scale-drawing-figure.ts';
+import {isScaleDrawingCalculationProblem} from '../../../../types/problem-guards/scale-drawing-figure.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {LinearScaleNormalization, MeasuredScaleRectangle, ScaleDrawingKey, scaleValue} from '../scale-drawing-presentation.tsx';
@@ -12,7 +12,7 @@ const VIEW_ID = 'scale-drawing-calculation';
 export function ScaleDrawingCalculationCore({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) {
     const {data} = payload.problem;
     validateProblemData(VIEW_ID, data, ['kind', 'context', 'profile', 'drawing', 'actual', 'scale']);
-    if (!isScaleDrawingFigureProblem(data) || data.profile === 'reproduce') {
+    if (!isScaleDrawingCalculationProblem(data)) {
         throw new ViewValidationError(VIEW_ID, 'Expected a scale drawing with an exact actual length or area.');
     }
 

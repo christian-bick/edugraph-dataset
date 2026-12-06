@@ -50,8 +50,8 @@ function renderEstimate(data: typeof fixedExample | typeof stoppedExample | type
 }
 
 it.each([
-    [[fixed, stopped], 'Choose a trial rule', ['Fixed three-donor trial', 'Stop at the first type A']],
-    [[fixed], 'exactly three donor observations', ['donor 1, donor 2 and donor 3 are all non-A']],
+    [[fixed, stopped], 'Choose a trial rule', ['Fixed trial of 3 donors', 'Stop at the first type A']],
+    [[fixed], 'exactly 3 donor observations', ['donor 1, donor 2 and donor 3 are all non-A']],
     [[stopped], 'trial must stop at the first type-A donor', ['position 4 or later']],
     [[card], 'Every completed trial must produce one card', ['00–12', 'Skip pairs from 52 through 99']]
 ] as const)('supplies the design constraints and withholds mapping and scoring in Question Mode', (procedures, clue, solutionEvidence) => {
@@ -66,6 +66,21 @@ it.each([
         expect(solution).toContain(clue);
     }
     for (const evidence of solutionEvidence) expect(solution).toContain(evidence);
+});
+
+it('projects both valid trial rules for a changed donor model and four pre-threshold observations', () => {
+    const model = {typeADigits: [2, 5, 8], otherDigits: [0, 1, 3, 4, 6, 7, 9], typeAProbability: {numerator: 3, denominator: 10}} as const;
+    const procedures = [{kind: 'fixed-donors', model, trialLength: 4}, {kind: 'stopped-donors', model, qualifyingPosition: 5}] as const;
+    const question = renderDesign(procedures, false);
+    expect(question).toContain('probability 3/10');
+    expect(question).toContain('position 5 or later');
+    expect(question).not.toContain('data-role="donor-digit-map"');
+    const solution = renderDesign(procedures, true);
+    expect(solution.match(/data-role="donor-digit-map"/g)).toHaveLength(2);
+    expect(solution).toContain('2 5 8');
+    expect(solution).toContain('0 1 3 4 6 7 9');
+    expect(solution).toContain('donor 1, donor 2, donor 3 and donor 4 are all non-A');
+    expect(solution).toContain('that A occurs at position 5 or later');
 });
 
 it.each([

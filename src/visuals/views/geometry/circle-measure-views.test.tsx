@@ -11,8 +11,8 @@ const diameter = {numerator: 7, denominator: 1};
 const base = {kind: 'circle-measure-relations', dimension: 'diameter', site: 'garden', radius, diameter,
     areaPiCoefficient: {numerator: 49, denominator: 4}, circumferencePiCoefficient: diameter} as const;
 const payload = <View extends Parameters<typeof CircleFormulaRecallCore>[0]['payload']['viewId'] | Parameters<typeof CircleMeasureCalculationCore>[0]['payload']['viewId']
-    | Parameters<typeof CircleMeasureInversionCore>[0]['payload']['viewId'] | Parameters<typeof CircleAreaCircumferenceDerivationCore>[0]['payload']['viewId']>(viewId: View,
-    profile: CircleMeasureRelationProblem['profile'], isSolutionView: boolean) =>
+    | Parameters<typeof CircleMeasureInversionCore>[0]['payload']['viewId'] | Parameters<typeof CircleAreaCircumferenceDerivationCore>[0]['payload']['viewId'],
+    Profile extends CircleMeasureRelationProblem['profile']>(viewId: View, profile: Profile, isSolutionView: boolean) =>
     ({viewId, isSolutionView, seed: 1, targetLabels: [], problem: {type: 'shape' as const, labels: [], data: {...base, profile}}});
 
 it.each([['area', 'A = πr²', '(49/4)π m²'], ['circumference', 'C = 2πr = πd', '7π m']] as const)(

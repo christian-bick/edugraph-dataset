@@ -38,22 +38,22 @@ describe('affine identity ownership and exact production planning', () => {
     });
 
     it('resolves each approved Grade 7 rewrite or contextual identity to one producer bundle', () => {
-        const prefixes = ['7.EE.A.1-combine-linear-expressions', '7.EE.A.1-distribute-common-factor', '7.EE.A.2-interpret-equivalent-forms'];
+        const prefixes = ['7.EE.A.1-combine-linear-expressions', '7.EE.A.1-distribute-common-factor'];
         const targets = [...gradeSevenTargets, ...gradeSevenTodos].filter(({id}) => prefixes.some(prefix => id.startsWith(`${prefix}~`)));
-        expect(targets).toHaveLength(4);
+        expect(targets).toHaveLength(3);
         for (const {id, labels} of targets) {
             const [field] = normalizeSchemaChoices(AlgebraExpressionEquivalenceGeneratorSchema, labels, 'generator');
             expect(field?.alternatives, id).toHaveLength(1);
             const selected = field!.alternatives[0]!.labels;
             const {config, resolvedLabels} = resolveSchemaChoices(AlgebraExpressionEquivalenceGeneratorSchema, labels, {relation: selected});
             const expected = labels.includes(Area.Addition) ? 'grouped-addition' : labels.includes(Area.Subtraction) ? 'grouped-subtraction'
-                : labels.includes(Area.DistributingLinearCombinations) ? 'rational-distribution' : 'normalization';
+                : 'rational-distribution';
             expect(config.relation).toBe(expected);
-            expect(resolvedLabels.includes(Scope.RationalNumbers)).toBe(expected !== 'normalization');
+            expect(resolvedLabels).toContain(Scope.RationalNumbers);
             expect(resolvedLabels).not.toContain(Scope.SymbolicAlgebraicRepresentation);
             expect(resolvedLabels).not.toContain(Scope.VerbalAlgebraicRepresentation);
             const data = new AlgebraExpressionEquivalenceGenerator().generate(config).data;
-            expect(isAlgebraScoreContextProblem(data)).toBe(expected === 'normalization');
+            expect(isAlgebraScoreContextProblem(data)).toBe(false);
         }
     });
 

@@ -43,6 +43,22 @@ it.each(['cube-volume', 'prism-volume'] as const)('leaves the partition and sum 
     expect(s).toContain(`${data.componentVolumes.join(' + ')} = ${data.totalVolume} ${data.unit}³`);
 });
 
+it.each(['prism-volume', 'prism-surface'] as const)('shows the front triangle and right slant face of the %s solid', profile => {
+    const data = draw(profile);
+    const question = profile === 'prism-volume' ? execution(data, false) : surface(data, false);
+    const solution = profile === 'prism-volume' ? execution(data, true) : surface(data, true);
+    const shapePoints = (html: string, face: string) =>
+        html.match(new RegExp(`data-solid-face="${face}" points="([^"]+)"`))?.[1]?.split(' ');
+    const front = shapePoints(question, 'joined-front'), right = shapePoints(question, 'right-slanted-side');
+    expect(front).toHaveLength(3);
+    expect(right).toHaveLength(4);
+    expect(right?.slice(0, 2)).toEqual(front?.slice(1, 3));
+    expect(right?.[3]).not.toBe(right?.[0]);
+    expect(shapePoints(solution, 'right-slanted-side')).toEqual(right);
+    expect(question).not.toContain('left-slanted-side');
+    expect(solution).not.toContain('left-slanted-side');
+});
+
 it.each(['cube-volume', 'prism-volume'] as const)('gives a necessary measurement only in the %s story question', profile => {
     const data = draw(profile), q = story(data, false), s = story(data, true);
     const given = data.assembly === 'cubes' ? 'Small edge' : 'Prism depth';

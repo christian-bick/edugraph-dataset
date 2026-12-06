@@ -9,23 +9,21 @@ import {CompoundSimulationDesignViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 
 const VIEW_ID = 'compound-simulation-design';
-const procedureNames: Record<CompoundSimulationProcedure['kind'], string> = {
-    'fixed-donors': 'Fixed three-donor trial',
-    'stopped-donors': 'Stop at the first type A',
-    card: 'One accepted card per trial'
-};
+const procedureName = (procedure: CompoundSimulationProcedure): string => procedure.kind === 'fixed-donors'
+    ? `Fixed trial of ${procedure.trialLength} donors` : procedure.kind === 'stopped-donors'
+        ? 'Stop at the first type A' : 'One accepted card per trial';
 
 export function CompoundSimulationDesignCore({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) {
     const data = payload.problem.data;
     validateProblemData(VIEW_ID, data, ['kind', 'profile', 'procedures']);
-    if (!isCompoundChanceProblem(data) || data.profile !== 'design') {
+    if (!isCompoundChanceProblem(data, 'design')) {
         throw new ViewValidationError(VIEW_ID, 'Expected one or more valid simulation designs for the same event.');
     }
     const {procedures} = data;
     const [sample] = procedures;
     const open = procedures.length > 1;
     const trialRequirement = open ? 'Choose a trial rule that can use observations from several donors.'
-        : sample.kind === 'fixed-donors' ? 'Use exactly three donor observations in every trial. Check the classification at all three positions.'
+        : sample.kind === 'fixed-donors' ? `Use exactly ${sample.trialLength} donor observations in every trial. Check the classification at every position.`
             : sample.kind === 'stopped-donors' ? 'Each trial must stop at the first type-A donor. Use that donor’s position to score the trial.'
                 : 'Use pairs of digits to represent a card. Every completed trial must produce one card, and all cards must be equally likely.';
 
@@ -39,7 +37,7 @@ export function CompoundSimulationDesignCore({payload}: {payload: ViewRenderPayl
             <p>Explain how to map the digits, when a trial ends and what earns one hit.</p>
         </> : <div className="space-y-3" data-role="completed-simulation-design">
             {procedures.map(procedure => <section key={procedure.kind} className="space-y-2 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
-                <h2 className="text-lg font-semibold">{procedureNames[procedure.kind]}</h2>
+                <h2 className="text-lg font-semibold">{procedureName(procedure)}</h2>
                 <SimulationProtocol procedure={procedure} />
             </section>)}
         </div>}

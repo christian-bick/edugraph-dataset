@@ -1,4 +1,4 @@
-import type {AlgebraicScalar, CircleMeasureRelationProblem} from '../problems.ts';
+import type {AlgebraicScalar, CircleAreaCircumferenceProblem, CircleMeasureRelationProblem, CircleSingleMeasureProblem} from '../problems.ts';
 import {isCanonicalSignedRational} from './signed-rational.ts';
 import {isRecord} from './values.ts';
 
@@ -17,4 +17,12 @@ export function isCircleMeasureRelationProblem(value: unknown): value is CircleM
         && value.diameter.numerator === value.circumferencePiCoefficient.numerator
         && value.diameter.denominator === value.circumferencePiCoefficient.denominator
         && BigInt(value.areaPiCoefficient.numerator) * denominator ** 2n === numerator ** 2n * BigInt(value.areaPiCoefficient.denominator);
+}
+
+export function isCircleSingleMeasureProblem(value: unknown): value is CircleSingleMeasureProblem {
+    return isCircleMeasureRelationProblem(value) && value.profile !== 'area-circumference';
+}
+
+export function isCircleAreaCircumferenceProblem(value: unknown): value is CircleAreaCircumferenceProblem {
+    return isCircleMeasureRelationProblem(value) && value.profile === 'area-circumference';
 }

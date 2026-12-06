@@ -22,6 +22,19 @@ it('requires consistent angles and genuinely different lengths for the two AAA w
     expect(isConstrainedTriangleClassificationProblem(problem('aaa', [angleTriple([60, 50, 60], [5, 10])]))).toBe(false);
 });
 
+it('allows varied unique triangle givens and rejects degenerate or inconsistent measurements', () => {
+    const sas = {kind: 'sas', ab: 5, ac: 7, angleA: 110, solutionCount: 1} as const;
+    const asa = {kind: 'asa', bc: 8, angleB: 45, angleC: 70, solutionCount: 1} as const;
+    const aas = {kind: 'aas', ab: 5, angleB: 35, angleC: 65, angleA: 80, solutionCount: 1} as const;
+    expect(isConstrainedTriangleClassificationProblem(problem('sas', [sas]))).toBe(true);
+    expect(isConstrainedTriangleClassificationProblem(problem('asa', [asa]))).toBe(true);
+    expect(isConstrainedTriangleClassificationProblem(problem('aas', [aas]))).toBe(true);
+    expect(isConstrainedTriangleClassificationProblem(problem('sas', [{...sas, ac: 0}]))).toBe(false);
+    expect(isConstrainedTriangleClassificationProblem(problem('sas', [{...sas, angleA: 180}]))).toBe(false);
+    expect(isConstrainedTriangleClassificationProblem(problem('asa', [{...asa, angleB: 110}]))).toBe(false);
+    expect(isConstrainedTriangleClassificationProblem(problem('aas', [{...aas, angleA: 90}]))).toBe(false);
+});
+
 it('rejects mismatched classification branches and nonpositive SSA ray candidates', () => {
     const ssa = ssaCase(10, 10);
     expect(isConstrainedTriangleClassificationProblem(problem('ssa', [ssa]))).toBe(true);

@@ -5,8 +5,7 @@ import type {ConfigFromSchema} from '../../../types/schema.ts';
 
 const profiles = [
     [[Area.AreaCalculation], 'area'],
-    [[Area.CircumferenceCalculation], 'circumference'],
-    [[Area.AreaCalculation, Area.CircumferenceCalculation], 'area-circumference']
+    [[Area.CircumferenceCalculation], 'circumference']
 ] as const;
 
 export const spec: GeneratorSpec = {

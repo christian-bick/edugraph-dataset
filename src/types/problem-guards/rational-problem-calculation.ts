@@ -74,6 +74,24 @@ export function isRationalProblemCalculationProblem(value: unknown): value is Ra
             && isOperand(initial.right, first) && isOperand(expression.right, second)
             && isSum(start.value, first.value, middle.value) && isSum(middle.value, second.value, end.value) && sameValue(end.value, finalValue);
     }
+    if (value.profile === 'calculator-tool') {
+        const {positions, displacements} = value;
+        if (!Array.isArray(positions) || positions.length !== 4 || !Array.isArray(displacements) || displacements.length !== 3) return false;
+        const [start, afterFirst, afterSecond, end] = positions;
+        const [first, second, third] = displacements;
+        const firstTwo = expression.left.kind === 'group' ? expression.left.expression : null;
+        const firstMove = firstTwo?.kind === 'binary' && firstTwo.left.kind === 'group' ? firstTwo.left.expression : null;
+        return isCanonicalSignedRational(start) && isCanonicalSignedRational(afterFirst)
+            && isCanonicalSignedRational(afterSecond) && isCanonicalSignedRational(end)
+            && isLiteral(first) && isLiteral(second) && isLiteral(third)
+            && first.notation.kind === 'decimal' && second.notation.kind === 'decimal' && third.notation.kind === 'decimal'
+            && expression.operation === 'addition' && firstTwo?.kind === 'binary' && firstTwo.operation === 'addition'
+            && firstMove?.kind === 'binary' && firstMove.operation === 'addition'
+            && firstMove.left.kind === 'number' && sameValue(firstMove.left.value, start)
+            && isOperand(firstMove.right, first) && isOperand(firstTwo.right, second) && isOperand(expression.right, third)
+            && isSum(start, first.value, afterFirst) && isSum(afterFirst, second.value, afterSecond)
+            && isSum(afterSecond, third.value, end) && sameValue(end, finalValue);
+    }
     if (value.profile !== 'estimate') return false;
     const {lower, upper, proposed} = value;
     return isExactNumericCalculation(lower) && isExactNumericCalculation(upper) && isLiteral(proposed)

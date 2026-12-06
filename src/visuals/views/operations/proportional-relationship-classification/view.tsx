@@ -12,8 +12,8 @@ import '../../../../tailwind.css';
 
 const VIEW_ID = 'proportional-relationship-classification';
 
-function NonlinearGraph({data}: {data: ProportionalityCandidateProblem}) {
-    const {axes, table, curve} = data;
+function CandidateGraph({data}: {data: ProportionalityCandidateProblem}) {
+    const {axes, table, curve, exponent} = data;
     const xLabels = axes.x.tickNotations.map(exactNumericNotation);
     const yLabels = axes.y.tickNotations.map(exactNumericNotation);
     const left = Math.max(54, 18 + Math.max(...yLabels.map(label => label.length)) * 8);
@@ -47,8 +47,8 @@ function NonlinearGraph({data}: {data: ProportionalityCandidateProblem}) {
             {tick !== axes.y.zeroIndex && <text x={originX - 10} y={y(tick) + 5} textAnchor="end"
                 fill="#334155" fontSize="14">{label}</text>}
         </g>)}
-        <path d={`M ${pixel(curve.start)} Q ${pixel(curve.control)} ${pixel(curve.end)}`}
-            stroke="#3730a3" strokeWidth="3" fill="none" data-role="proportionality-curve" />
+        <path d={`M ${pixel(curve.start)} ${exponent === 1 ? 'L' : `Q ${pixel(curve.control)}`} ${pixel(curve.end)}`}
+            stroke="#3730a3" strokeWidth="3" fill="none" data-role="proportionality-path" />
         {table.map(({rowId, point}) => <circle key={rowId} cx={x(point.x.tickIndex)} cy={y(point.y.tickIndex)}
             r="4.5" fill="#3730a3" stroke="white" strokeWidth="1.5" />)}
     </svg>;
@@ -90,7 +90,7 @@ export function ProportionalRelationshipClassificationCore({config, payload}: {
             : 'Use the values in the table and explain how their ratios support your decision.'}</p>
         {usesGraph ? data.kind === 'algebra-covariation'
             ? <CovariationGraph data={data} visible solutionGeometry={false} highlightedRowId={null} seed={payload.seed} />
-            : <NonlinearGraph data={data} />
+            : <CandidateGraph data={data} />
             : <table className="mt-4 w-full border-collapse bg-white text-center" data-role="proportionality-table">
                 <thead className="bg-slate-100"><tr>
                     <th scope="col" className="border border-slate-300 p-3">{inputLabel}</th>
@@ -104,10 +104,9 @@ export function ProportionalRelationshipClassificationCore({config, payload}: {
         {payload.isSolutionView && <section className="mt-4 space-y-3 rounded-lg border border-emerald-500 bg-white p-4"
             data-role="proportionality-decision">
             <p className="font-semibold">{proportional ? 'Proportional' : 'Nonproportional'}</p>
-            {usesGraph && <p>{data.kind === 'nonlinear-proportionality-candidate'
-                ? 'The curve passes through the origin, but it bends instead of following a straight line.'
-                : proportional ? 'The plotted relationship follows a straight line through the origin.'
-                    : `The line meets the vertical axis at ${exactNumericValue(data.equation.intercept)} instead of zero.`}</p>}
+            {usesGraph && <p>{proportional ? 'The plotted relationship follows a straight line through the origin.'
+                : data.kind === 'proportionality-candidate' ? 'The curve bends as it rises from the origin.'
+                    : `The line meets the vertical axis at ${exactNumericValue(data.equation.intercept)}.`}</p>}
             <div className="flex flex-wrap gap-x-6 gap-y-1">
                 {evidence.ratioChecks.map(({rowId, ratio}) => {
                     // The shared guard has verified that each row exists and has a nonzero input.

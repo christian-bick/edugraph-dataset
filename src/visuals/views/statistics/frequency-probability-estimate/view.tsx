@@ -1,7 +1,7 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {isChanceProcessProblem} from '../../../../types/problem-guards/chance-process.ts';
-import type {ChanceFrequencyLog, ChanceProcessProblem} from '../../../../types/problems.ts';
+import type {ChanceFrequencyLog, ObservedChanceFrequencyEstimateProblem, SimulatedChanceFrequencyEstimateProblem} from '../../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {probabilityText} from '../event-likelihood-view.tsx';
@@ -9,8 +9,6 @@ import {type FrequencyProbabilityEstimateViewConfig, FrequencyProbabilityEstimat
 import '../../../../tailwind.css';
 
 const VIEW_ID = 'frequency-probability-estimate';
-type Observed = Extract<ChanceProcessProblem, {profile: 'estimate-observed'}>;
-type Simulated = Extract<ChanceProcessProblem, {profile: 'estimate-simulated'}>;
 
 const center = [[12, 12]];
 const corners = [[6, 6], [18, 18]];
@@ -27,7 +25,7 @@ function DiceFace({face, hit}: {face: number; hit: boolean}) {
     </svg>;
 }
 
-function ObservedRolls({data, solved}: {data: Observed; solved: boolean}) {
+function ObservedRolls({data, solved}: {data: ObservedChanceFrequencyEstimateProblem; solved: boolean}) {
     return <section className="space-y-2" aria-label="Observed rolls" data-role="observed-rolls">
         {data.log.batches.map(({end}, batchIndex) => {
             const start = batchIndex === 0 ? 0 : data.log.batches[batchIndex - 1].end;
@@ -40,7 +38,7 @@ function ObservedRolls({data, solved}: {data: Observed; solved: boolean}) {
     </section>;
 }
 
-function SimulationRules({data}: {data: Simulated}) {
+function SimulationRules({data}: {data: SimulatedChanceFrequencyEstimateProblem}) {
     const {outcomeIndexByDigit} = data.simulation;
     const skipped = outcomeIndexByDigit.flatMap((outcome, digit) => outcome === null ? [digit] : []);
     return <div className="space-y-2" data-role="digit-rule">
@@ -55,7 +53,7 @@ function SimulationRules({data}: {data: Simulated}) {
     </div>;
 }
 
-function DigitTape({data, solved}: {data: Simulated; solved: boolean}) {
+function DigitTape({data, solved}: {data: SimulatedChanceFrequencyEstimateProblem; solved: boolean}) {
     const {digits, outcomeIndexByDigit} = data.simulation;
     return <section className="space-y-1" aria-label="Random digits in order" data-role="digit-tape">
         <h2 className="text-base font-semibold">Random digits</h2>

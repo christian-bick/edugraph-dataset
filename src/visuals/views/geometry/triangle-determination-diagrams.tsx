@@ -21,9 +21,11 @@ export function TriangleWitness({corners, sides, angles, scaleLimit}: {
     scaleLimit?: number;
 }) {
     const width = 250, height = 170;
-    const extentX = Math.max(...corners.map(([x]) => x)), extentY = Math.max(...corners.map(([, y]) => y));
+    const xs = corners.map(([x]) => x), ys = corners.map(([, y]) => y);
+    const minX = Math.min(...xs), minY = Math.min(...ys);
+    const extentX = Math.max(...xs) - minX, extentY = Math.max(...ys) - minY;
     const scale = Math.min((width - 100) / extentX, (height - 75) / extentY, scaleLimit ?? Infinity);
-    const polygon = corners.map(([x, y]): Point => [width / 2 + (x - extentX / 2) * scale, height / 2 - (y - extentY / 2) * scale]);
+    const polygon = corners.map(([x, y]): Point => [width / 2 + (x - minX - extentX / 2) * scale, height / 2 - (y - minY - extentY / 2) * scale]);
     const centroid: Point = [polygon.reduce((sum, point) => sum + point[0], 0) / 3, polygon.reduce((sum, point) => sum + point[1], 0) / 3];
     return <svg viewBox={`0 0 ${width} ${height}`} className="w-full max-w-[250px]" role="img" aria-label="A triangle satisfying the given measurements"
         data-role="triangle-witness">
@@ -48,8 +50,20 @@ export function TriangleWitness({corners, sides, angles, scaleLimit}: {
 }
 
 export const rightLegCorners = (ab: number, ac: number): Corners => [[0, 0], [ab, 0], [0, ac]];
-export const hypotenuseCorners = (bc: number): Corners => [[bc / 2, bc / 2], [0, 0], [bc, 0]];
 export const equilateralCorners = (side: number): Corners => [[0, 0], [side, 0], [side / 2, side * Math.sqrt(3) / 2]];
+const radians = (degrees: number): number => degrees * Math.PI / 180;
+const pointOnRay = (distance: number, angle: number): Point =>
+    [distance * Math.cos(angle), distance * Math.sin(angle)];
+
+export function includedAngleCorners(ab: number, ac: number, angleA: number): Corners {
+    return [[0, 0], [ab, 0], pointOnRay(ac, radians(angleA))];
+}
+
+/** Place the included side on the horizontal axis and intersect its two angle rays. */
+export function adjacentAngleCorners(length: number, leftAngle: number, rightAngle: number): Corners {
+    const distance = length * Math.sin(radians(rightAngle)) / Math.sin(radians(180 - leftAngle - rightAngle));
+    return [[0, 0], [length, 0], pointOnRay(distance, radians(leftAngle))];
+}
 
 export function OpenSideChain({row}: {row: Extract<TriangleDeterminationCase, {kind: 'sss'}>}) {
     const otherSides = row.sides.flatMap((length, index) => index === row.longestSideIndex ? [] : [{length, name: sideNames[index]}]);

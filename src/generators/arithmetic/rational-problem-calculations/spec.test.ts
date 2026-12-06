@@ -8,12 +8,11 @@ import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/gra
 import {calculationProfiles, RationalProblemCalculationsGeneratorSchema as schema, spec} from './spec.ts';
 
 it('resolves all approved targets precisely without owning a projection, tool, or learner ability', () => {
-    const prefixes = ['7.NS.A.3-solve-rational-problems', '7.EE.B.3-choose-form', '7.EE.B.3-select-tool', '7.EE.B.3-assess-estimate'];
-    const targets = [...activeTargets, ...implementationTodos].filter(({id}) => prefixes.some(prefix => id.startsWith(`${prefix}~`)));
+    const targets = [...activeTargets, ...implementationTodos].filter(({id}) => id.startsWith('7.NS.A.3-solve-rational-problems~'));
     const projection = new Set<string>([...Object.values(Ability), Scope.ConversionRepresentation, Scope.Numberline, Scope.NumericalCalculator]);
     const evaluator = createLabelDependencyEvaluator();
     const profiles = new Set<string>();
-    expect(targets).toHaveLength(19);
+    expect(targets).toHaveLength(14);
     expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
     for (const [bundle] of calculationProfiles) {
         expect(bundle.every(label => !projection.has(label))).toBe(true);
@@ -23,10 +22,6 @@ it('resolves all approved targets precisely without owning a projection, tool, o
         expect(field?.alternatives, id).toHaveLength(1);
         const {config, resolvedLabels} = resolveSchemaChoices(schema, labels, {profile: field!.alternatives[0]!.labels});
         const producer = [...spec.generalLabels, ...resolvedLabels];
-        expect(config.profile === 'tool').toBe(id.includes('select-tool'));
-        expect(config.profile === 'estimate').toBe(id.includes('assess-estimate'));
-        expect(config.profile === 'decimal-form').toBe(labels.includes(Area.DecimalEquivalence));
-        expect(config.profile === 'percentage-form').toBe(labels.includes(Area.PercentageEquivalence));
         expect(config.profile?.includes('-over-') ?? false).toBe(labels.includes(Area.FractionNotation));
         for (const label of labels.filter(label => !projection.has(label))) {
             expect(producer.some(candidate => capabilitySatisfies(candidate, label)), label).toBe(true);
@@ -37,5 +32,5 @@ it('resolves all approved targets precisely without owning a projection, tool, o
         expect(annotations.assessments.filter(item => item.status === 'missing')).toEqual([]);
         profiles.add(config.profile!);
     }
-    expect(profiles.size).toBe(11);
+    expect(profiles.size).toBe(7);
 });

@@ -18,19 +18,21 @@ export class ProportionalityCandidatesGenerator implements
         validateConfigFields('proportionality-candidates', config, []);
         const coefficient = coefficients[Math.floor(random() * coefficients.length)]!;
         const halves = endpointHalves[Math.floor(random() * endpointHalves.length)]!;
-        const lastYTick = halves * halves;
+        const exponent = random() < 0.5 ? 1 : 2;
+        const lastYTick = exponent === 1 ? 2 * halves : halves * halves;
         const axes = {
             x: makeCoordinateAxis(makeSignedRational(1, 4), 0, 2 * halves, 'decimal'),
-            y: makeCoordinateAxis(makeSignedRational(coefficient, 4), 0, lastYTick, 'decimal')
+            y: makeCoordinateAxis(makeSignedRational(coefficient, 4), 0, halves * halves, 'decimal')
         };
         const start = makeCoordinatePoint('origin', axes, 0, 0);
-        const halfInput = makeCoordinatePoint('half-input', axes, 2, 1);
+        const halfInput = makeCoordinatePoint('half-input', axes, 2, exponent === 1 ? 2 : 1);
         const end = makeCoordinatePoint('last-input', axes, 2 * halves, lastYTick);
-        // The middle control at (endpoint/2, 0) parameterizes (endpoint × t, coefficient × endpoint² × t²).
-        const control = makeCoordinatePoint('control', axes, halves, 0);
+        // A straight line uses its midpoint. For x², the middle control lies on the horizontal axis.
+        const control = makeCoordinatePoint('control', axes, halves, exponent === 1 ? halves : 0);
         return {data: {
-            kind: 'nonlinear-proportionality-candidate',
+            kind: 'proportionality-candidate',
             coefficient: makeSignedRational(coefficient, 1),
+            exponent,
             axes,
             table: [
                 {rowId: start.id, point: start},
@@ -39,10 +41,10 @@ export class ProportionalityCandidatesGenerator implements
             ],
             curve: {start, control, end},
             proportionClassification: {
-                kind: 'different-ratios',
+                kind: exponent === 1 ? 'constant-ratio' : 'different-ratios',
                 ratioChecks: [
-                    {rowId: halfInput.id, ratio: makeSignedRational(coefficient, 2)},
-                    {rowId: end.id, ratio: makeSignedRational(coefficient * halves, 2)}
+                    {rowId: halfInput.id, ratio: makeSignedRational(coefficient, exponent === 1 ? 1 : 2)},
+                    {rowId: end.id, ratio: makeSignedRational(coefficient * (exponent === 1 ? 1 : halves), exponent === 1 ? 1 : 2)}
                 ]
             }
         }};

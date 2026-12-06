@@ -1,4 +1,5 @@
-import type {CompoundCard, CompoundChanceProblem, CompoundEventEvidence} from '../../../types/problems.ts';
+import type {CompoundCard, CompoundEventEvidence, CompoundEventIdentificationProblem, CompoundProbabilityProblem,
+    CompoundTrialEnumerationProblem} from '../../../types/problems.ts';
 
 const faces = [1, 2, 3, 4, 5, 6];
 const diceOutcomes = faces.flatMap(red => faces.map(blue => [red, blue] as const));
@@ -33,17 +34,32 @@ const redOrFace: CompoundEventEvidence = {
     matchingIndices: [10, 11, 12, ...Array.from({length: 26}, (_, index) => index + 13), 49, 50, 51]
 };
 
-export const diceProbability: CompoundChanceProblem = {
+export const diceProbability: CompoundProbabilityProblem = {
     kind: 'compound-chance', profile: 'probability', evidence: sumOfSeven, probability: {numerator: 1, denominator: 6}
 };
-export const cardProbability: CompoundChanceProblem = {
+export const cardProbability: CompoundProbabilityProblem = {
     kind: 'compound-chance', profile: 'probability', evidence: redFace, probability: {numerator: 3, denominator: 26}
 };
-export const diceIdentification: CompoundChanceProblem = {kind: 'compound-chance', profile: 'identify', evidence: doubles};
-export const cardIdentification: CompoundChanceProblem = {kind: 'compound-chance', profile: 'identify', evidence: redOrFace};
-export const fixedEnumeration: CompoundChanceProblem = {
-    kind: 'compound-chance', profile: 'enumerate', protocol: 'two-tosses', records: [['H', 'H'], ['H', 'T'], ['T', 'H'], ['T', 'T']]
+export const blackAceProbability: CompoundProbabilityProblem = {
+    kind: 'compound-chance', profile: 'probability', probability: {numerator: 1, denominator: 26},
+    evidence: {kind: 'card', condition: {kind: 'color-and-rank', color: 'black', rankGroup: 'aces'}, outcomes: deck, matchingIndices: [0, 39]}
 };
-export const stoppingEnumeration: CompoundChanceProblem = {
-    kind: 'compound-chance', profile: 'enumerate', protocol: 'heads-or-two', records: [['H'], ['T', 'H'], ['T', 'T']]
+export const diceIdentification: CompoundEventIdentificationProblem = {kind: 'compound-chance', profile: 'identify', evidence: doubles};
+export const cardIdentification: CompoundEventIdentificationProblem = {kind: 'compound-chance', profile: 'identify', evidence: redOrFace};
+export const redOrAceIdentification: CompoundEventIdentificationProblem = {
+    kind: 'compound-chance', profile: 'identify',
+    evidence: {kind: 'card', condition: {kind: 'color-or-rank', color: 'red', rankGroup: 'aces'}, outcomes: deck,
+        matchingIndices: [0, ...Array.from({length: 26}, (_, index) => index + 13), 39]}
+};
+export const fixedEnumeration: CompoundTrialEnumerationProblem = {
+    kind: 'compound-chance', profile: 'enumerate', experiment: 'coin',
+    protocol: {kind: 'fixed', rounds: 2}, records: [[0, 0], [0, 1], [1, 0], [1, 1]]
+};
+export const stoppingEnumeration: CompoundTrialEnumerationProblem = {
+    kind: 'compound-chance', profile: 'enumerate', experiment: 'coin',
+    protocol: {kind: 'stopped', maximumRounds: 2, stopOn: 0}, records: [[0], [1, 0], [1, 1]]
+};
+export const stoppingSpinnerEnumeration: CompoundTrialEnumerationProblem = {
+    kind: 'compound-chance', profile: 'enumerate', experiment: 'number-spinner',
+    protocol: {kind: 'stopped', maximumRounds: 4, stopOn: 1}, records: [[0, 0, 0, 0], [0, 0, 0, 1], [0, 0, 1], [0, 1], [1]]
 };

@@ -46,15 +46,31 @@ it('checks the angle sum and uses different scaled witnesses only when AAA can b
     expect(bad).not.toContain('triangle-witness');
 });
 
-it('derives the missing angle for AAS while ASA and SAS use the included measure directly', () => {
-    const sas = render('sas', [{kind: 'sas', ab: 5, ac: 5, angleA: 90, solutionCount: 1}], true);
-    const asa = render('asa', [{kind: 'asa', bc: 8, angleB: 45, angleC: 45, solutionCount: 1}], true);
-    const aas = [{kind: 'aas', ab: 5, angleB: 45, angleC: 45, angleA: 90, solutionCount: 1}] as const;
+function witnessAngles(html: string): number[] {
+    const points = html.match(/<polygon points="([^"]+)"/)?.[1];
+    if (!points) throw new Error('Missing triangle witness polygon');
+    const vertices = points.split(' ').map(point => point.split(',').map(Number) as [number, number]);
+    return vertices.map(([x, y], i) => {
+        const [x1, y1] = vertices[(i + 1) % 3]!, [x2, y2] = vertices[(i + 2) % 3]!;
+        const first = [x1 - x, y1 - y] as const, second = [x2 - x, y2 - y] as const;
+        const cosine = (first[0] * second[0] + first[1] * second[1]) / (Math.hypot(...first) * Math.hypot(...second));
+        return Math.acos(cosine) * 180 / Math.PI;
+    });
+}
+
+it('draws the measured angles and derives the missing AAS angle only in the solution', () => {
+    const sas = render('sas', [{kind: 'sas', ab: 5, ac: 7, angleA: 110, solutionCount: 1}], true);
+    const asa = render('asa', [{kind: 'asa', bc: 8, angleB: 45, angleC: 70, solutionCount: 1}], true);
+    const aas = [{kind: 'aas', ab: 5, angleB: 35, angleC: 65, angleA: 80, solutionCount: 1}] as const;
+    const aasSolution = render('aas', aas, true);
     expect(sas).toContain('side–angle–side');
     expect(asa).toContain('BC is the side between ∠B and ∠C');
-    expect(render('aas', aas, false)).not.toContain('∠A = 90°');
-    expect(render('aas', aas, true)).toContain('∠A = 180° − 45° − 45° = 90°.');
-    expect(render('aas', aas, true)).toContain('AB is between ∠A and ∠B');
+    expect(render('aas', aas, false)).not.toContain('∠A = 80°');
+    expect(aasSolution).toContain('∠A = 180° − 35° − 65° = 80°.');
+    expect(aasSolution).toContain('AB is between ∠A and ∠B');
+    expect(witnessAngles(sas)[0]).toBeCloseTo(110);
+    expect(witnessAngles(asa).map(Math.round)).toEqual([65, 45, 70]);
+    expect(witnessAngles(aasSolution).map(Math.round)).toEqual([80, 35, 65]);
 });
 
 it.each([[4, 0, null], [5, 1, null], [7, 2, null], [10, 1, 'origin'], [11, 1, 'behind-ray']] as const)

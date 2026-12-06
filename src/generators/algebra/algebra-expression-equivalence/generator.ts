@@ -1,11 +1,11 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
-import type {AffineExpression, AlgebraExpressionEquivalenceProblem, AlgebraicScalar, ArithmeticOperation,
-    CommonAffineDomain, ExactSymbolicExpressionNode as Node} from '../../../types/problems.ts';
+import type {AffineExpression, AlgebraExpressionEquivalenceProblem, AlgebraicScalar, ExactSymbolicExpressionNode as Node} from '../../../types/problems.ts';
 import {makeSignedRational, negateSignedRational} from '../../number/signed-rational-helpers.ts';
 import {buildAlgebraExpressionEquivalenceProblem} from '../algebra-equivalence-helpers.ts';
-import {type AffineRewriteDescriptor} from '../../../types/problem-guards/algebra-equivalence.ts';
+import {binary, buildIdentity, buildScoreNormalization, domain, group, type MathematicalIdentity, number, product, q, sum, term,
+    variable} from '../algebra-equivalence-draw.ts';
 import {AlgebraExpressionEquivalenceGeneratorSchema, type AlgebraExpressionEquivalenceGeneratorConfig} from './spec.ts';
 
 const generatorId = 'algebra-expression-equivalence';
@@ -14,23 +14,6 @@ const scalar = (nonzero = false): AlgebraicScalar => {
     const numerator = integer(nonzero ? 1 : 0, 6) * (random() < 0.5 ? -1 : 1);
     return makeSignedRational(numerator, integer(1, 3));
 };
-const q = (value: number): AlgebraicScalar => makeSignedRational(value, 1);
-const product = (a: AlgebraicScalar, b: AlgebraicScalar): AlgebraicScalar => makeSignedRational(a.numerator * b.numerator, a.denominator * b.denominator);
-const sum = (a: AlgebraicScalar, b: AlgebraicScalar): AlgebraicScalar => makeSignedRational(a.numerator * b.denominator + b.numerator * a.denominator, a.denominator * b.denominator);
-const number = (id: string, value: AlgebraicScalar): Node => ({id, kind: 'number', value,
-    notation: value.denominator === 1 ? {kind: 'integer', numeral: String(value.numerator)} : {kind: 'fraction', ...value}});
-const variable = (id: string, symbolId = 'x'): Node => ({id, kind: 'variable', symbolId});
-const group = (id: string, expression: Node): Node => ({id, kind: 'group', expression});
-const binary = (id: string, operation: ArithmeticOperation, left: Node, right: Node): Node => ({id, kind: 'binary', operation, left, right});
-const term = (id: string, coefficient: AlgebraicScalar, atom: Node): Node => binary(id, 'multiplication', number(`${id}-coefficient`, coefficient), atom);
-const declaration = (symbolId: string): CommonAffineDomain['symbols'][number] => ({symbolId, symbol: symbolId,
-    domain: {kind: 'rational', lower: null, upper: null, excludedValues: []}});
-const domain = (names: readonly [string, ...string[]]): CommonAffineDomain => ({domainId: 'independent-rationals', kind: 'independent-rational-variables',
-    symbols: [declaration(names[0]), ...names.slice(1).map(declaration)]});
-type MathematicalIdentity = {source: Node; rewritten: Node; symbols: readonly [string, ...string[]]; descriptor: Pick<AffineRewriteDescriptor, 'kind'> &
-    {direction?: 'factored-to-expanded' | 'expanded-to-factored' | 'left-to-right' | 'right-to-left'};
-    scoreContext?: AlgebraExpressionEquivalenceProblem['scoreContext']};
-
 function distribution(k = scalar(true), a = scalar(true), b = scalar(true), expand?: boolean): MathematicalIdentity {
     const x = variable('x-atom'), y = variable('y-atom', 'y');
     const factored = binary('factored-product', 'multiplication', number('scalar', k), group('linear-group', binary('linear-sum', 'addition',
@@ -71,31 +54,6 @@ function commutation(): MathematicalIdentity {
         : term('second-term', scalar(true), variable('y-atom', 'y'));
     return {source: binary('source-root', operation, first, second), rewritten: binary('rewritten-root', operation, second, first),
         symbols: multiplication ? ['x'] : ['x', 'y'], descriptor: {kind: 'commutation'}};
-}
-
-function normalization(): MathematicalIdentity {
-    const a = scalar(), b = scalar();
-    const source = binary('source-sum', 'addition', binary('source-product', 'multiplication', number('multiplier', a),
-        group('source-group', binary('source-inner', 'addition', variable('first-x'), number('offset', b)))), variable('second-x'));
-    const rewritten = binary('rewritten-sum', 'addition', term('rewritten-term', sum(a, q(1)), variable('first-x')), number('rewritten-constant', product(a, b)));
-    return {source, rewritten, symbols: ['x'], descriptor: {kind: 'coefficient-normalization'},
-        scoreContext: {scoreSymbolId: 'x', adjustmentMultiplier: a, preliminaryOffset: b}};
-}
-
-function buildIdentity(identity: MathematicalIdentity, allowCounterexample: boolean): AlgebraExpressionEquivalenceProblem {
-    const common = domain(identity.symbols);
-    const source: AffineExpression = {expressionId: 'source', domainId: common.domainId, root: identity.source};
-    const rewritten: AffineExpression = {expressionId: 'rewritten', domainId: common.domainId, root: identity.rewritten};
-    const expressions: [AffineExpression, AffineExpression, ...AffineExpression[]] = [source, rewritten];
-    const invalidCandidate = allowCounterexample && random() < 0.5;
-    if (invalidCandidate) expressions.push({expressionId: 'candidate', domainId: common.domainId,
-        root: binary('candidate-root', 'addition', structuredClone(identity.rewritten), random() < 0.5
-            ? number('candidate-shift', q(1)) : variable('candidate-shift', identity.symbols[0]))});
-    const descriptor = {...identity.descriptor, beforeExpressionId: source.expressionId, afterExpressionId: rewritten.expressionId,
-        beforeSubtreeId: identity.source.id, afterSubtreeId: identity.rewritten.id} as AffineRewriteDescriptor;
-    const data = buildAlgebraExpressionEquivalenceProblem({domain: common, expressions, sourceExpressionId: source.expressionId,
-        equivalentExpressionId: rewritten.expressionId, rewriteSteps: [descriptor], candidateExpressionId: invalidCandidate ? 'candidate' : rewritten.expressionId});
-    return identity.scoreContext ? {...data, scoreContext: identity.scoreContext} : data;
 }
 
 const fractions = (pairs: readonly (readonly [number, number])[]): AlgebraicScalar[] =>
@@ -165,11 +123,12 @@ export class AlgebraExpressionEquivalenceGenerator implements ProblemGenerator<A
             const frame = collectionFrames[integer(0, collectionFrames.length - 1)]!;
             return {data: buildGroupedCollection(relation === 'grouped-addition' ? 'addition' : 'subtraction', frame)};
         }
-        if (!relation || !['distribution', 'collection', 'association', 'commutation', 'normalization'].includes(relation)) {
+        if (relation === 'normalization') return {data: buildScoreNormalization(scalar(), scalar(), true)};
+        if (!relation || !['distribution', 'collection', 'association', 'commutation'].includes(relation)) {
             throw new GeneratorValidationError(generatorId, 'Choose an actual affine expression identity relation.');
         }
         const identity = relation === 'distribution' ? distribution() : relation === 'collection' ? collection()
-            : relation === 'association' ? association() : relation === 'commutation' ? commutation() : normalization();
+            : relation === 'association' ? association() : commutation();
         return {data: buildIdentity(identity, true)};
     }
 }

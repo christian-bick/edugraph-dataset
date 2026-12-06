@@ -27,6 +27,26 @@ it('draws the exact certified cases for all six criteria with deterministic repl
     ]));
 });
 
+it.each(['sas', 'asa', 'aas'] as const)('draws multiple shapes from the %s givens', criterion => {
+    const shapes = new Set<string>();
+    let hasScaleneNonRightExample = false;
+    for (let seed = 0; seed <= 40; seed++) {
+        setSeed(seed);
+        const [row] = generator.generate({criterion}).data.cases;
+        if (row.kind === 'sas') {
+            shapes.add(`${row.angleA},${row.ab / row.ac}`);
+            // Unequal sides adjoining an obtuse angle make a scalene triangle.
+            hasScaleneNonRightExample ||= row.angleA > 90 && row.ab !== row.ac;
+        } else if (row.kind === 'asa' || row.kind === 'aas') {
+            shapes.add(`${row.angleB},${row.angleC}`);
+            const angles = new Set([row.angleB, row.angleC, 180 - row.angleB - row.angleC]);
+            hasScaleneNonRightExample ||= angles.size === 3 && !angles.has(90);
+        }
+    }
+    expect(shapes.size).toBeGreaterThan(3);
+    expect(hasScaleneNonRightExample).toBe(true);
+});
+
 it.each([
     [4, [], null], [5, ['tangent'], null], [7, ['near', 'far'], null], [10, ['far'], 'origin'], [11, ['far'], 'behind-ray']
 ] as const)('certifies correctly located SSA intersections with radius %s', (radius, intersections, excludedPoint) => {

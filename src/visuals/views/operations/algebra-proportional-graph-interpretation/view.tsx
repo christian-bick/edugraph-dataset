@@ -1,6 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import {isAlgebraCovariationProblem} from '../../../../types/problem-guards/algebra-covariation.ts';
-import {hasDirectProportion} from '../../../../types/problem-guards/direct-proportion.ts';
+import {isDirectProportionCovariationProblem} from '../../../../types/problem-guards/direct-proportion.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import type {AlgebraCovariationProblem, AlgebraicNotation, AlgebraicScalar, CovariationValueWitness} from '../../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
@@ -41,7 +40,7 @@ function pointMeaning(data: AlgebraCovariationProblem, value: CovariationValueWi
 export function AlgebraProportionalGraphInterpretationCore({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) {
     const {data} = payload.problem;
     validateProblemData(VIEW_ID, data, ['kind', 'input', 'output', 'context', 'table', 'graph', 'equation', 'lawProof', 'domainImage', 'directProportion']);
-    if (!isAlgebraCovariationProblem(data) || !hasDirectProportion(data)) {
+    if (!isDirectProportionCovariationProblem(data)) {
         throw new ViewValidationError(VIEW_ID, 'Expected a direct proportion with checked origin, unit-rate and other points.');
     }
 

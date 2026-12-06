@@ -49,6 +49,8 @@ function isSelection(value: unknown, outcomeCount: number): value is ChanceEvent
 }
 
 export const uniformCubeDigitMap = [0, 1, 2, 3, 4, 5, null, null, null, null] as const;
+export const modelAgreementRunSize = 40;
+export const modelDiscrepancyRunSize = 45;
 const cubeOutcomes = [1, 2, 3, 4, 5, 6] as const;
 const sameSequence = (value: unknown, expected: readonly unknown[]): boolean => isDenseArray(value)
     && value.length === expected.length && expected.every((item, index) => item === value[index]);
@@ -103,16 +105,17 @@ function validDiscrepancy(value: unknown, experiment: ChanceSpinner, assignment:
         || !isFrequencyLog(value.validation, assignment, experiment.outcomes.length)) return false;
     const replacement = value.experiment;
     const last = value.validation.batches.at(-1)!;
-    return last.end === 45 && last.hits >= 14 && compareSignedRationals(assignment.probability, {numerator: 3, denominator: 20}) <= 0
+    return last.end === modelDiscrepancyRunSize && last.hits >= 14 && compareSignedRationals(assignment.probability, {numerator: 3, denominator: 20}) <= 0
         && compareSignedRationals(replacement.outcomes[0]!.probability, assignment.probability) > 0;
 }
 
 function visibleAgreement(log: ChanceFrequencyLog, experiment: ChanceSpinner, sameModel: boolean): boolean {
     const last = log.batches.at(-1)!;
-    if (!sameModel) return last.end === 45 && last.hits >= 14;
-    return last.end === 40 && experiment.outcomes.every(({probability}, index) => {
+    // Historical shifted-spinner records contain 45 spins. New agreement records always contain 40.
+    if (!sameModel) return (last.end === modelAgreementRunSize || last.end === 45) && last.hits >= 14;
+    return last.end === modelAgreementRunSize && experiment.outcomes.every(({probability}, index) => {
         const denominator = BigInt(probability.denominator);
-        const difference = BigInt(log.counts[index]!) * denominator - 40n * BigInt(probability.numerator);
+        const difference = BigInt(log.counts[index]!) * denominator - BigInt(last.end) * BigInt(probability.numerator);
         return difference >= -3n * denominator && difference <= 3n * denominator;
     });
 }

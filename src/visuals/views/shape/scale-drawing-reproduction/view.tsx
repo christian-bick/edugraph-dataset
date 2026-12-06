@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isScaleDrawingFigureProblem} from '../../../../types/problem-guards/scale-drawing-figure.ts';
+import {isScaleDrawingReproductionProblem} from '../../../../types/problem-guards/scale-drawing-figure.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {ScaleDrawingGrid, ScaleDrawingKey, scaleValue} from '../scale-drawing-presentation.tsx';
@@ -12,7 +12,7 @@ const VIEW_ID = 'scale-drawing-reproduction';
 export function ScaleDrawingReproductionCore({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) {
     const {data} = payload.problem;
     validateProblemData(VIEW_ID, data, ['kind', 'context', 'profile', 'drawing', 'scale', 'newScale', 'newDrawing', 'drawingMultiplier']);
-    if (!isScaleDrawingFigureProblem(data) || data.profile !== 'reproduce') {
+    if (!isScaleDrawingReproductionProblem(data)) {
         throw new ViewValidationError(VIEW_ID, 'Expected two exact drawing scales and corresponding similar drawings.');
     }
 

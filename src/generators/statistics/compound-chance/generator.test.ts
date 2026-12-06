@@ -3,13 +3,13 @@ import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {random, setSeed} from '../../../lib/random.ts';
 import {isCompoundChanceProblem} from '../../../types/problem-guards/compound-chance.ts';
 import {CompoundChanceGenerator} from './generator.ts';
-import {compoundChanceProfiles} from './spec.ts';
+import {compoundEstimateProfiles} from '../compound-chance-profiles.ts';
 
-it('replays all thirteen profiles and validates their complete evidence', () => {
+it('replays all three estimate profiles and validates their complete evidence', () => {
     const generator = new CompoundChanceGenerator();
     expect(() => generator.generate({})).toThrow(GeneratorValidationError);
     expect(() => generator.generate({profile: 'probability' as never})).toThrow(GeneratorValidationError);
-    for (const [, profile] of compoundChanceProfiles) {
+    for (const [, profile] of compoundEstimateProfiles) {
         setSeed(70);
         const first = generator.generate({profile});
         expect(first, profile).not.toBeNull();

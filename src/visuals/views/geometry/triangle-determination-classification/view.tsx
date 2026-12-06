@@ -4,7 +4,7 @@ import {isConstrainedTriangleClassificationProblem} from '../../../../types/prob
 import type {TriangleDeterminationCase} from '../../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
-import {equilateralCorners, hypotenuseCorners, OpenSideChain, rightLegCorners, SsaDiagram, TriangleWitness} from '../triangle-determination-diagrams.tsx';
+import {adjacentAngleCorners, equilateralCorners, includedAngleCorners, OpenSideChain, rightLegCorners, SsaDiagram, TriangleWitness} from '../triangle-determination-diagrams.tsx';
 import {TriangleDeterminationClassificationViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 
@@ -83,16 +83,19 @@ function DeterminationWork({row}: {row: TriangleDeterminationCase}) {
         case 'ssa': return <SsaWork row={row} />;
         case 'sas': return <>
             <p>∠A is between AB and AC. Two sides with the same included angle determine one triangle up to congruence by the side–angle–side rule.</p>
-            <TriangleWitness corners={rightLegCorners(row.ab, row.ac)} sides={[String(row.ab), String(row.ac)]} angles={[row.angleA]} />
+            <TriangleWitness corners={includedAngleCorners(row.ab, row.ac, row.angleA)} sides={[String(row.ab), String(row.ac)]} angles={[row.angleA]} />
         </>;
-        case 'asa': return <>
-            <p>BC is the side between ∠B and ∠C. Two angles and that included side determine one triangle up to congruence by the angle–side–angle rule.</p>
-            <TriangleWitness corners={hypotenuseCorners(row.bc)} sides={[undefined, undefined, String(row.bc)]} angles={[undefined, row.angleB, row.angleC]} />
-        </>;
+        case 'asa': {
+            const [b, c, a] = adjacentAngleCorners(row.bc, row.angleB, row.angleC);
+            return <>
+                <p>BC is the side between ∠B and ∠C. Two angles and that included side determine one triangle up to congruence by the angle–side–angle rule.</p>
+                <TriangleWitness corners={[a, b, c]} sides={[undefined, undefined, String(row.bc)]} angles={[undefined, row.angleB, row.angleC]} />
+            </>;
+        }
         case 'aas': return <>
             <p data-role="derived-angle">∠A = 180° − {row.angleB}° − {row.angleC}° = {row.angleA}°.</p>
             <p>AB is between ∠A and ∠B. Once ∠A is known, the angle–side–angle rule determines one triangle up to congruence.</p>
-            <TriangleWitness corners={rightLegCorners(row.ab, row.ab)} sides={[String(row.ab)]} angles={[row.angleA, row.angleB, row.angleC]} />
+            <TriangleWitness corners={adjacentAngleCorners(row.ab, row.angleA, row.angleB)} sides={[String(row.ab)]} angles={[row.angleA, row.angleB, row.angleC]} />
         </>;
     }
 }

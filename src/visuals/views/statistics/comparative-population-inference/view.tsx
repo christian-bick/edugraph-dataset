@@ -1,7 +1,7 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {comparativeStatistics, isComparativeSamplesProblem} from '../../../../types/problem-guards/comparative-samples.ts';
-import type {ComparativeSamplesProblem} from '../../../../types/problems.ts';
+import type {IndependentPopulationComparisonProblem} from '../../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {ComparisonCard, comparisonPresentation, ComparisonSummaries} from '../comparative-samples-view.tsx';
@@ -10,9 +10,8 @@ import {ComparativePopulationInferenceViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 
 const VIEW_ID = 'comparative-population-inference';
-type PopulationComparison = Extract<ComparativeSamplesProblem, {profile: 'independent-population-samples'}>;
 
-function SamplingEvidence({data}: {data: PopulationComparison}) {
+function SamplingEvidence({data}: {data: IndependentPopulationComparisonProblem}) {
     return <section className="space-y-2" data-role="simple-random-sample-evidence">
         <p>For each group, put one labeled slip for every member in a bag. Mix each bag and draw slips without putting them back.</p>
         <ul className="ml-5 list-disc">
@@ -23,7 +22,7 @@ function SamplingEvidence({data}: {data: PopulationComparison}) {
     </section>;
 }
 
-function PopulationComparisonWork({data}: {data: PopulationComparison}) {
+function PopulationComparisonWork({data}: {data: IndependentPopulationComparisonProblem}) {
     const {center, spread, unit, attribute} = comparisonPresentation(data);
     const [left, right] = data.groups.map(group => comparativeStatistics(group, data.statistics));
     const first = data.groups[0].study.populationName;
@@ -32,16 +31,19 @@ function PopulationComparisonWork({data}: {data: PopulationComparison}) {
     const higherSpread = data.spreadOrder < 0 ? second : first;
     const smallerThanBothSpreads = data.gapToSpreadOrders.every(order => order < 0);
     const atLeastBothSpreads = data.gapToSpreadOrders.every(order => order >= 0);
-    const variation = smallerThanBothSpreads ? 'The center gap is small beside both sample spreads.'
+    const variation = smallerThanBothSpreads ? 'The center gap is smaller than both sample spreads.'
         : atLeastBothSpreads ? 'The center gap is at least as large as both sample spreads.'
             : 'The gap between centers is smaller than the larger sample spread.';
+    const conclusion = atLeastBothSpreads && data.centerOrder !== 0
+        ? `The samples suggest that ${attribute.toLowerCase()} tends to be higher for ${higherCenter}.`
+        : 'There is no clear evidence from these samples that either population tends to have larger values.';
     return <section className="space-y-2 rounded-xl bg-emerald-50 p-4" data-role="population-conclusion">
         <p>The sample {center}s are {distributionValue(left.center)} and {distributionValue(right.center)} {unit}, respectively.
             {data.centerOrder === 0 ? ' They are equal.' : ` The sample from ${higherCenter} has the higher center.`}</p>
         <p>The sample {spread}s are {distributionValue(left.spread)} and {distributionValue(right.spread)} {unit}, respectively.
             {data.spreadOrder === 0 ? ' The two samples have the same spread.' : ` The sample from ${higherSpread} is more variable by this measure.`}</p>
         <p>{data.centerOrder === 0 ? 'The equal sample centers give no clear direction for which population tends to have larger values.'
-            : `${variation} The samples suggest that ${attribute.toLowerCase()} tends to be higher for ${higherCenter}.`}
+            : `${variation} ${conclusion}`}
             {' '}The samples were drawn at random, so they give evidence about their full groups. Another draw can give different results.</p>
     </section>;
 }

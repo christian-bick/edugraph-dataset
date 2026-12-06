@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isCircleMeasureRelationProblem} from '../../../../types/problem-guards/circle-measure-relation.ts';
+import {isCircleAreaCircumferenceProblem} from '../../../../types/problem-guards/circle-measure-relation.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {CircleMeasureDerivationBody} from '../circle-sector-derivation.tsx';
@@ -11,7 +11,7 @@ const VIEW_ID = 'circle-area-circumference-derivation';
 
 export function CircleAreaCircumferenceDerivationCore({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) {
     const data = payload.problem.data;
-    if (!isCircleMeasureRelationProblem(data) || data.profile !== 'area-circumference') {
+    if (!isCircleAreaCircumferenceProblem(data)) {
         throw new ViewValidationError(VIEW_ID, 'Expected the exact area and circumference of a common circle.');
     }
     return <CircleMeasureDerivationBody data={data} isSolutionView={payload.isSolutionView} />;

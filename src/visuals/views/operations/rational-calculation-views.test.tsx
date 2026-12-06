@@ -1,15 +1,15 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
-import {binaryFrames, buildBinary, buildForm, formFrames} from '../../../generators/arithmetic/rational-problem-calculations/domain.ts';
+import {binaryFrames, buildBinary, buildForm, formFrames} from '../../../generators/arithmetic/rational-calculation-domain.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
-import type {RationalProblemCalculationProblem} from '../../../types/problems.ts';
+import type {ViewTypeMap} from '../../../types/problems.ts';
 import {RationalContextProblemCore} from './rational-context-problem/view.tsx';
 import {RationalFormChoiceCore} from './rational-form-choice/view.tsx';
 import {RationalMathematicalProblemCore} from './rational-mathematical-problem/view.tsx';
 
 type ViewId = 'rational-mathematical-problem' | 'rational-context-problem' | 'rational-form-choice';
 
-function payload<T extends ViewId>(viewId: T, isSolutionView: boolean, data: RationalProblemCalculationProblem): ViewRenderPayload<T> {
+function payload<T extends ViewId>(viewId: T, isSolutionView: boolean, data: ViewTypeMap[T]): ViewRenderPayload<T> {
     return {viewId, isSolutionView, problem: {type: 'arithmetic', data, labels: []}, targetLabels: [], seed: 1};
 }
 
@@ -56,16 +56,17 @@ describe('rational mathematical and story calculations', () => {
 });
 
 describe('rational form choice', () => {
-    it('shows a decimal conversion to complete, then uses the exact decimal factor and product', () => {
+    it('leaves the form open, then uses the place-value shortcut of the exact decimal factor', () => {
         const data = buildForm('decimal', formFrames.decimal[0]);
         const question = renderToStaticMarkup(<RationalFormChoiceCore payload={payload('rational-form-choice', false, data)} />);
         const solution = renderToStaticMarkup(<RationalFormChoiceCore payload={payload('rational-form-choice', true, data)} />);
         expect(question).toContain('data-role="rational-form-conversion"');
-        expect(question).toContain('3/4');
-        expect(question).not.toContain('0.75');
-        expect(solution).toContain('0.75');
-        expect(solution).toContain('18.6');
-        expect(solution).toContain('17.25');
+        expect(question).toContain('3/16');
+        expect(question).toContain('Choose whether to use the fraction or its exact decimal form');
+        expect(question).not.toContain('0.1875');
+        expect(solution).toContain('0.1875');
+        expect(solution).toContain('40 = 4 × 10');
+        expect(solution).toContain('6.15');
     });
 
     it('offers an equivalent form for the percentage and shows how a unit fraction helps', () => {

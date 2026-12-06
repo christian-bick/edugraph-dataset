@@ -6,13 +6,10 @@ import {setSeed} from '../../../lib/random.ts';
 import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
 import {findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-06.ts';
-import {implementationTodos as grade7Todos, spec as grade7Targets} from '../../../spec/ccss/grade-07.ts';
 import type {ConfigSchema} from '../../../types/schema.ts';
 import {AlgebraDependentEquationModelViewSchema, spec as model} from '../../../visuals/views/operations/algebra-dependent-equation-model/spec.ts';
 import {AlgebraCovariationInterpretationViewSchema, spec as interpretation} from '../../../visuals/views/operations/algebra-covariation-interpretation/spec.ts';
 import {AlgebraCovariationTableGraphViewSchema, spec as construction} from '../../../visuals/views/operations/algebra-covariation-table-graph/spec.ts';
-import {ProportionalRelationshipClassificationViewSchema as classificationSchema,
-    spec as classification} from '../../../visuals/views/operations/proportional-relationship-classification/spec.ts';
 import {AlgebraCovariationGenerator} from './generator.ts';
 import {AlgebraCovariationGeneratorSchema, spec} from './spec.ts';
 
@@ -33,24 +30,6 @@ describe('covariation claim ownership and actual target plans', () => {
         expect(AlgebraCovariationGeneratorSchema.relations[2]).toEqual([[Area.AlgebraicModeling,Area.IndependentVariable,Area.DependentVariable],[Area.IndependentVariable,Area.DependentVariable],[]]);
         expect(AlgebraCovariationGeneratorSchema.relations[2].map(labels=>AlgebraCovariationGeneratorSchema.relations[1]([...labels])))
             .toEqual(['quantitative-origin','designated-dependency','numerical-correspondence']);
-    });
-
-    it('resolves the shared exact law for the Grade 7 unit-rate and symbolic model requests', () => {
-        const targets = [...grade7Targets, ...grade7Todos].filter(target =>
-            /^7\.RP\.A\.2[bc]-/.test(target.id));
-        expect(targets).toHaveLength(6);
-        for (const target of targets) {
-            const requested = [Area.DirectProportionalDependence];
-            const domain = normalizeSchemaChoices(AlgebraCovariationGeneratorSchema, target.labels, 'generator');
-            expect(domain).toHaveLength(1);
-            expect(domain[0]!.alternatives.map(alternative => [...alternative.labels].sort())).toEqual([[...requested].sort()]);
-            expect(AlgebraCovariationGeneratorSchema.relations[1](target.labels)).toBe('direct-proportion');
-            setSeed(12);
-            const draw = generateWithLabels(new AlgebraCovariationGenerator(), target.labels);
-            expect(draw?.data.directProportion).toBeDefined();
-            expect(draw?.labels).toEqual(expect.arrayContaining(requested));
-            expect(draw?.labels).not.toContain(Area.OrderedCoordinatePair);
-        }
     });
 
     it('executes all three actual reviewed target plans with precisely the authored emitted sets', () => {
@@ -76,26 +55,4 @@ describe('covariation claim ownership and actual target plans', () => {
         }
     });
 
-    it('selects the affine classification profile for both Grade 7 representations', () => {
-        const targets = [...grade7Targets, ...grade7Todos].filter(target =>
-            target.id.startsWith('7.RP.A.2a-classify-proportionality~'));
-        expect(targets).toHaveLength(2);
-        for (const target of targets) {
-            const requested = AlgebraCovariationGeneratorSchema.relations[1](target.labels);
-            expect(requested).toBe('proportionality-candidate');
-            const draw = generateWithLabels(new AlgebraCovariationGenerator(), target.labels);
-            expect(draw?.labels).toContain(Area.ProportionIdentification);
-            expect(draw?.data.proportionClassification).toBeDefined();
-            const result = plan(target.labels, classification, target.id, classificationSchema);
-            expect(result.supported).toBe(true);
-            if (!result.supported) continue;
-            const planned = generatePlannedDraw({generator: new AlgebraCovariationGenerator(),
-                viewSchema: classificationSchema, plan: result.plan,
-                sampleKey: `${target.id}#${spec.generatorId}#${classification.viewId}#train#question#inst:0`,
-                seed: 12, attempt: 1});
-            expect(new Set(planned.labels)).toEqual(new Set([...target.labels, Area.NumericFunction, Area.Equation]));
-            expect(planned.stub?.data.proportionClassification).toBeDefined();
-            for (const [, view] of leaves) expect(plan(target.labels, view, target.id).supported).toBe(false);
-        }
-    });
 });

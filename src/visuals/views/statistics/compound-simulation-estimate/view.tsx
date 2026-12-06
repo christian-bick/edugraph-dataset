@@ -12,7 +12,7 @@ const VIEW_ID = 'compound-simulation-estimate';
 export function CompoundSimulationEstimateCore({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) {
     const data = payload.problem.data;
     validateProblemData(VIEW_ID, data, ['kind', 'profile', 'procedure', 'tape', 'trials', 'frequency']);
-    if (!isCompoundChanceProblem(data) || data.profile !== 'estimate') {
+    if (!isCompoundChanceProblem(data, 'estimate')) {
         throw new ViewValidationError(VIEW_ID, 'Expected a digit tape and the exact simulation trials it completes.');
     }
     return <SimulationCard title="Estimate probability from a simulation">

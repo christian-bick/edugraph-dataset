@@ -18,5 +18,5 @@ it('provides a proportion classification candidate without selecting a represent
     }).failures).toEqual([]);
     const problem = generateWithLabels(new ProportionalityCandidatesGenerator(), [Area.ProportionIdentification]);
     expect(problem?.labels).toEqual([]);
-    expect(problem?.data.proportionClassification.kind).toBe('different-ratios');
+    expect(problem?.data.kind).toBe('proportionality-candidate');
 });

@@ -1,79 +1,101 @@
-import type {CompoundChanceProblem} from '../../../types/problems.ts';
+import type {CompoundBinaryOutcome, CompoundTrialEnumerationProblem} from '../../../types/problems.ts';
 
-type CoinData = Extract<CompoundChanceProblem, {profile: 'enumerate'}>;
-type CoinRecord = CoinData['records'][number];
-export type CoinRepresentation = 'list' | 'table' | 'tree';
+type TrialRecord = CompoundTrialEnumerationProblem['records'][number];
+export type TrialRepresentation = 'list' | 'table' | 'tree';
+type Symbols = readonly [string, string];
 
-const firstTosses = ['H', 'T'] as const;
+const outcomes = [0, 1] as const;
 const response = <span className="inline-block h-5 min-w-32 border-b-2 border-dotted border-slate-400 align-middle" aria-label="Write records here" />;
+const recordText = (record: TrialRecord, symbols: Symbols) => record.map(outcome => symbols[outcome]).join('');
 
-function CoinRecords({records}: {records: readonly CoinRecord[]}) {
-    return records.map((record, index) => <span className="inline-block rounded bg-slate-100 px-2 py-0.5 font-mono font-semibold"
-        key={index} data-role="compound-terminal-record">{record.join('')}</span>);
+function TrialRecords({records, symbols}: {records: readonly TrialRecord[]; symbols: Symbols}) {
+    return records.map(record => <span className="inline-block rounded bg-slate-100 px-2 py-0.5 font-mono font-semibold"
+        key={record.join('')} data-role="compound-terminal-record">{recordText(record, symbols)}</span>);
 }
 
-function CoinRecordTree({records, showRecords}: {records: CoinData['records']; showRecords: boolean}) {
-    const leafRows = showRecords ? firstTosses.flatMap(toss => records.filter(record => record[0] === toss))
-        .map((record, index) => ({record, y: 55 + index * 38})) : [];
-    const groups = firstTosses.map((toss, index) => {
-        const leaves = leafRows.filter(({record}) => record[0] === toss);
-        const y = leaves.length > 0 ? (leaves[0]!.y + leaves[leaves.length - 1]!.y) / 2 : 65 + index * 56;
-        return {toss, leaves, y};
-    });
-    const startY = (groups[0]!.y + groups[1]!.y) / 2;
-    const height = showRecords ? leafRows[leafRows.length - 1]!.y + 22 : 150;
-    return <svg viewBox={`0 0 520 ${height}`} className="w-full max-w-[620px]" role="img"
-        aria-label={showRecords ? 'Completed coin toss outcome tree' : 'Coin toss tree with space for branches and complete records'}
+type TreeNode = {x: number; y: number; terminal: boolean; prefix: readonly CompoundBinaryOutcome[]};
+
+function completedTree(records: readonly TrialRecord[], x: (depth: number) => number): Map<string, TreeNode> {
+    const prefixes = new Map<string, {prefix: TrialRecord; first: number; last: number; terminal: boolean}>();
+    for (const [row, record] of records.entries()) {
+        for (let depth = 0; depth <= record.length; depth++) {
+            const prefix = record.slice(0, depth);
+            const key = prefix.join('');
+            const previous = prefixes.get(key);
+            if (previous) previous.last = row;
+            else prefixes.set(key, {prefix, first: row, last: row, terminal: depth === record.length});
+        }
+    }
+    return new Map([...prefixes].map(([key, {prefix, first, last, terminal}]) =>
+        [key, {x: x(prefix.length), y: 58 + 28 * (first + last) / 2, terminal, prefix}]));
+}
+
+function TrialRecordTree({records, roundLimit, symbols, showRecords}: {
+    records: readonly TrialRecord[];
+    roundLimit: number;
+    symbols: Symbols;
+    showRecords: boolean;
+}) {
+    const x = (depth: number) => 57 + depth * 434 / roundLimit;
+    const orderedRecords = [...records].sort();
+    const nodes = showRecords ? completedTree(orderedRecords, x) : new Map<string, TreeNode>([
+        ['', {x: x(0), y: 90, terminal: false, prefix: []}],
+        ['0', {x: x(1), y: 59, terminal: false, prefix: [0]}],
+        ['1', {x: x(1), y: 121, terminal: false, prefix: [1]}]
+    ]);
+    const height = showRecords ? 84 + 28 * (records.length - 1) : 150;
+    return <svg viewBox={`0 0 587 ${height}`} className="w-full max-w-[650px]" role="img"
+        aria-label={showRecords ? 'Completed trial outcome tree' : 'Starter outcome tree with space to finish the branches'}
         data-role="compound-coin-tree">
-        <text x="167" y="24" textAnchor="middle" fill="#334155" fontSize="16" fontWeight="600">First toss</text>
-        <text x="335" y="24" textAnchor="middle" fill="#334155" fontSize="16" fontWeight="600">Second toss, if needed</text>
-        <text x="46" y={startY + 5} textAnchor="middle" fill="#0f172a" fontSize="17">Start</text>
-        {groups.map(({toss, leaves, y}) => <g key={toss}>
-            <path d={`M72 ${startY} L190 ${y}`} fill="none" stroke="#64748b" strokeWidth="2" />
-            <circle cx="190" cy={y} r="4" fill="#0f172a" />
-            <text x="130" y={(startY + y) / 2 - 7} textAnchor="middle" fill="#0f172a" fontSize="17" fontWeight="600">{toss}</text>
-            {leaves.map(({record, y: leafY}) => record.length === 1
-                ? <text key={record.join('')} x="210" y={leafY + 5} fill="#065f46" fontSize="17" data-role="compound-terminal-record">End: {record.join('')}</text>
-                : <g key={record.join('')}>
-                    <path d={`M190 ${y} L391 ${leafY}`} fill="none" stroke="#64748b" strokeWidth="2" />
-                    <circle cx="391" cy={leafY} r="4" fill="#0f172a" />
-                    <text x="297" y={(y + leafY) / 2 - 7} textAnchor="middle" fill="#0f172a" fontSize="17" fontWeight="600">{record[1]}</text>
-                    <text x="405" y={leafY + 5} fill="#065f46" fontSize="17" data-role="compound-terminal-record">End: {record.join('')}</text>
-                </g>)}
-        </g>)}
+        {Array.from({length: roundLimit}, (_, index) => <text key={index} x={x(index + 1)} y="23" textAnchor="middle" fill="#334155"
+            fontSize="15" fontWeight="600">Step {index + 1}</text>)}
         {!showRecords && <g>
-            <rect x="232" y="43" width="270" height="93" rx="8" fill="#f8fafc" stroke="#94a3b8" strokeDasharray="5 4" />
-            <text x="367" y="85" textAnchor="middle" fill="#334155" fontSize="15">Add branches where needed.</text>
-            <text x="367" y="107" textAnchor="middle" fill="#334155" fontSize="15">Label every complete record.</text>
+            <rect x={x(1) + 32} y="44" width={560 - x(1) - 32} height="91" rx="8" fill="#f8fafc" stroke="#94a3b8" strokeDasharray="5 4" />
+            <text x={(x(1) + 592) / 2} y="82" textAnchor="middle" fill="#334155" fontSize="15">Add branches where needed.</text>
+            <text x={(x(1) + 592) / 2} y="107" textAnchor="middle" fill="#334155" fontSize="15">Label every complete record.</text>
         </g>}
+        <text x={nodes.get('')!.x - 9} y={nodes.get('')!.y + 5} textAnchor="end" fill="#0f172a" fontSize="16">Start</text>
+        {[...nodes].flatMap(([key, node]) => {
+            if (!key) return [];
+            const parent = nodes.get(key.slice(0, -1))!;
+            return [<path key={key} d={`M${parent.x} ${parent.y} L${node.x} ${node.y}`} fill="none" stroke="#64748b" strokeWidth="2" />];
+        })}
+        {[...nodes].map(([key, {x: nodeX, y: nodeY, terminal, prefix}]) => <g key={key}>
+            <circle cx={nodeX} cy={nodeY} r="3.5" fill="#0f172a" />
+            {key && <text x={nodeX - 20} y={nodeY - 5} textAnchor="middle" fill="#0f172a" fontSize="15" fontWeight="600"
+                stroke="#fff" strokeWidth="4" paintOrder="stroke">{symbols[prefix.at(-1)!]}</text>}
+            {terminal && <text x={nodeX + 8} y={nodeY + 5} fill="#065f46" fontSize="15" data-role="compound-terminal-record">End: {recordText(prefix, symbols)}</text>}
+        </g>)}
     </svg>;
 }
 
-export function CoinSampleSpace({records, representation, showRecords}: {
-    records: CoinData['records'];
-    representation: CoinRepresentation;
+export function CompoundTrialSampleSpace({records, representation, showRecords, roundLimit, symbols}: {
+    records: CompoundTrialEnumerationProblem['records'];
+    representation: TrialRepresentation;
     showRecords: boolean;
+    roundLimit: number;
+    symbols: Symbols;
 }) {
-    const groups = firstTosses.map(toss => ({toss, records: showRecords ? records.filter(record => record[0] === toss) : []}));
-    if (representation === 'tree') return <CoinRecordTree records={records} showRecords={showRecords} />;
+    const groups = outcomes.map(outcome => ({symbol: symbols[outcome], records: records.filter(record => record[0] === outcome)}));
+    if (representation === 'tree') return <TrialRecordTree records={records} roundLimit={roundLimit} symbols={symbols} showRecords={showRecords} />;
     if (representation === 'table') return <table className="w-full border-collapse text-left" data-role="compound-coin-table">
         <thead className="bg-slate-100">
             <tr>
-                <th scope="col" className="w-1/3 p-2">First toss</th>
+                <th scope="col" className="w-1/3 p-2">First result</th>
                 <th scope="col" className="p-2">Complete records</th>
             </tr>
         </thead>
         <tbody>
-            {groups.map(({toss, records: rowRecords}) => <tr key={toss} className="border-t border-slate-200">
-                <th scope="row" className="p-2">{toss}</th>
-                <td className="p-2"><span className="flex flex-wrap gap-2">{showRecords ? <CoinRecords records={rowRecords} /> : response}</span></td>
+            {groups.map(({symbol, records: rowRecords}) => <tr key={symbol} className="border-t border-slate-200">
+                <th scope="row" className="p-2">{symbol}</th>
+                <td className="p-2"><span className="flex flex-wrap gap-2">{showRecords ? <TrialRecords records={rowRecords} symbols={symbols} /> : response}</span></td>
             </tr>)}
         </tbody>
     </table>;
     return <ul className="space-y-3 px-2" data-role="compound-coin-list">
-        {groups.map(({toss, records: rowRecords}) => <li key={toss} className="flex flex-wrap items-baseline gap-2">
-            <strong>First toss {toss}</strong>
-            {showRecords ? <CoinRecords records={rowRecords} /> : response}
+        {groups.map(({symbol, records: rowRecords}) => <li key={symbol} className="flex flex-wrap items-baseline gap-2">
+            <strong>First result {symbol}</strong>
+            {showRecords ? <TrialRecords records={rowRecords} symbols={symbols} /> : response}
         </li>)}
     </ul>;
 }

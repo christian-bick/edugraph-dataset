@@ -530,15 +530,6 @@ const unknownAngleEquationBuilder = new DatasetPermutationBuilder()
 
 // 7.G.B.6 — Plane area, prism volume and exterior surface area.
 
-const quadrilateralPieceAreaBuilder = new DatasetPermutationBuilder().addLabels([
-    Area.AreaCalculation,
-    Area.ShapeDecomposition,
-    Area.Addition,
-    Area.Quadrilateral,
-    Ability.VisualDecomposition,
-    Ability.ProcedureExecution
-]);
-
 const compositePolygonalAreaBuilder = new DatasetPermutationBuilder()
     .addLabels([
         Area.AreaCalculation,
@@ -550,6 +541,7 @@ const compositePolygonalAreaBuilder = new DatasetPermutationBuilder()
     .applyLabelVariants([
         [Area.Triangle],
         [Area.Triangle, Ability.TextualReception],
+        [Area.Trapezoid, Area.ParallelismRelation],
         [Area.Quadrilateral, Ability.TextualReception],
         [Area.Pentagon],
         [Area.Pentagon, Ability.TextualReception]
@@ -881,11 +873,6 @@ export const spec: CompetencyTarget[] = [
         '7.EE.A.2-interpret-equivalent-forms',
         interpretEquivalentFormsBuilder,
         'Use the situation to explain what a coefficient or term in an equivalent form of the expression reveals about the quantities.'
-    ),
-    ...toTargets(
-        '7.G.B.6-add-quadrilateral-piece-areas',
-        quadrilateralPieceAreaBuilder,
-        'Decompose a dimensioned region into quadrilateral pieces, calculate their areas and add them in square units.'
     ),
     ...toTargets(
         '7.SP.C.8a-explain-compound-probability',

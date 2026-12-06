@@ -1,4 +1,4 @@
-import type {CompoundCard, CompoundEventEvidence} from '../../../types/problems.ts';
+import type {CompoundCard, CompoundCardCondition, CompoundEventEvidence} from '../../../types/problems.ts';
 
 const faces = [1, 2, 3, 4, 5, 6];
 const faceNames = ['ones', 'twos', 'threes', 'fours', 'fives', 'sixes'];
@@ -10,6 +10,10 @@ const suits = [
     {key: 'spades', label: 'Spades', color: 'Black'}
 ] as const satisfies readonly {key: CompoundCard['suit']; label: string; color: string}[];
 
+export function compoundCardRankName(condition: CompoundCardCondition): string {
+    return !('rankGroup' in condition) ? 'a face card' : condition.rankGroup === 'aces' ? 'an ace' : 'a card numbered 2 through 10';
+}
+
 export function compoundEventDescription(evidence: CompoundEventEvidence): string {
     const {condition} = evidence;
     switch (condition.kind) {
@@ -17,6 +21,8 @@ export function compoundEventDescription(evidence: CompoundEventEvidence): strin
         case 'both-dice': return `You roll double ${faceNames[condition.face - 1]}.`;
         case 'color-and-face': return `You draw a ${condition.color} face card.`;
         case 'color-or-face': return `You draw a ${condition.color} card or a face card, including a card that is both.`;
+        case 'color-and-rank': return `You draw a ${condition.color} card that is also ${compoundCardRankName(condition)}.`;
+        case 'color-or-rank': return `You draw a ${condition.color} card or ${compoundCardRankName(condition)}, including a card that is both.`;
     }
 }
 
@@ -27,6 +33,8 @@ export function compoundEventRule(evidence: CompoundEventEvidence): string {
         case 'both-dice': return `In each highlighted pair, the red die is ${condition.face} and the blue die is ${condition.face}.`;
         case 'color-and-face': return `Each highlighted card is ${condition.color} and has rank J, Q, or K.`;
         case 'color-or-face': return `A card qualifies if it is ${condition.color} or its rank is J, Q, or K. A card meeting both conditions is marked once.`;
+        case 'color-and-rank': return `Each highlighted card is ${condition.color} and is ${compoundCardRankName(condition)}.`;
+        case 'color-or-rank': return `A card qualifies if it is ${condition.color} or is ${compoundCardRankName(condition)}. A card meeting both conditions is marked once.`;
     }
 }
 

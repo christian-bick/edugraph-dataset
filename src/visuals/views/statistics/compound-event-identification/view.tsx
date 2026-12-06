@@ -12,7 +12,7 @@ const VIEW_ID = 'compound-event-identification';
 export function CompoundEventIdentificationCore({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) {
     const {data} = payload.problem;
     validateProblemData(VIEW_ID, data, ['kind', 'profile', 'evidence']);
-    if (!isCompoundChanceProblem(data) || data.profile !== 'identify') {
+    if (!isCompoundChanceProblem(data, 'identify')) {
         throw new ViewValidationError(VIEW_ID, 'Expected a known sample space and its qualifying event outcomes.');
     }
 

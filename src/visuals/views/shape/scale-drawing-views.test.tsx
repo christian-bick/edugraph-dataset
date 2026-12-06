@@ -1,14 +1,14 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
-import type {ScaleDrawingFigureProblem} from '../../../types/problems.ts';
+import type {ViewTypeMap} from '../../../types/problems.ts';
 import {ScaleDrawingCalculationCore} from './scale-drawing-calculation/view.tsx';
 import {ScaleDrawingReproductionCore} from './scale-drawing-reproduction/view.tsx';
 import {scaleAreaProblem, scaleEnlargement, scaleLengthProblem, scaleReduction} from './scale-drawing-view-fixtures.ts';
 
 type ViewId = 'scale-drawing-calculation' | 'scale-drawing-reproduction';
 
-function payload<T extends ViewId>(viewId: T, isSolutionView: boolean, data: ScaleDrawingFigureProblem): ViewRenderPayload<T> {
+function payload<T extends ViewId>(viewId: T, isSolutionView: boolean, data: ViewTypeMap[T]): ViewRenderPayload<T> {
     return {viewId, isSolutionView, problem: {type: 'shape', data, labels: []}, targetLabels: [], seed: 1};
 }
 

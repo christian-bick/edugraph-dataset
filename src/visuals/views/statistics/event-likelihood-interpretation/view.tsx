@@ -1,7 +1,7 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {isChanceProcessProblem} from '../../../../types/problem-guards/chance-process.ts';
-import type {ChanceProcessProblem} from '../../../../types/problems.ts';
+import type {ChanceLikelihoodInterpretationProblem} from '../../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {EventProbabilities, LikelihoodCard, ProbabilityScale} from '../event-likelihood-view.tsx';
@@ -9,15 +9,14 @@ import {EventLikelihoodInterpretationViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 
 const VIEW_ID = 'event-likelihood-interpretation';
-type Interpretation = Extract<ChanceProcessProblem, {profile: 'interpret-likelihood'}>;
-const meanings: Record<Exclude<Interpretation['likelihood'], 'near-half'>, string> = {
+const meanings: Record<Exclude<ChanceLikelihoodInterpretationProblem['likelihood'], 'near-half'>, string> = {
     impossible: 'The probability is 0. The event cannot occur in this experiment.',
     'near-zero': 'The probability is close to 0 and is greater than 0. The event is unlikely, but it can occur.',
     'near-one': 'The probability is close to 1 and is less than 1. The event is likely, but it can still fail to occur.',
     certain: 'The probability is 1. The event is certain in this experiment.'
 };
 
-function meaning({likelihood, assignment}: Interpretation): string {
+function meaning({likelihood, assignment}: ChanceLikelihoodInterpretationProblem): string {
     if (likelihood !== 'near-half') return meanings[likelihood];
     const {numerator, denominator} = assignment.probability;
     return 2n * BigInt(numerator) === BigInt(denominator)

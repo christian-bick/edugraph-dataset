@@ -1,14 +1,22 @@
+import {requireTargetLabels} from '../../../../lib/target-policies.ts';
 import {Ability, Area, Scope} from 'edugraph-ts';
-import type {ConfigFromSchema} from '../../../../types/schema.ts';
-import type {ViewSpec} from '../../../../types/view-spec.ts';
-import {measuredDrawingCompatibility, measuredShapeDrawingSchema} from '../measured-shape-drawing-schema.ts';
+import {ConfigFromSchema} from '../../../../types/schema.ts';
+import {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'shape-draw-circular-shape',
-    compatibility: [measuredDrawingCompatibility('circular')],
-    generalLabels: [Area.CircularShapeDrawing, Ability.VisualArticulation]
+    compatibility: [
+        requireTargetLabels('shape-classification-request', [Area.ShapeClassification])
+    ],
+    generalLabels: [
+        Area.ShapeClassification,
+        Scope.ShapeAttributes,
+        Area.CircularShapeDrawing,
+        Ability.ConceptSpecification,
+        Ability.VisualArticulation
+    ]
 };
 
-export const ShapeDrawCircularShapeViewSchema = measuredShapeDrawingSchema(Scope.Compass);
+export const ShapeDrawCircularShapeViewSchema = {} as const;
 
 export type ShapeDrawCircularShapeViewConfig = ConfigFromSchema<typeof ShapeDrawCircularShapeViewSchema>;

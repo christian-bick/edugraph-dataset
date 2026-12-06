@@ -3,7 +3,7 @@ import {Ability, Area, Scope} from 'edugraph-ts';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {ArithmeticEstimationGenerator} from '../../../../generators/arithmetic/arithmetic-estimation/generator.ts';
 import {ArithmeticEstimationGeneratorSchema, spec as generatorSpec} from '../../../../generators/arithmetic/arithmetic-estimation/spec.ts';
-import {buildEstimate} from '../../../../generators/arithmetic/rational-problem-calculations/domain.ts';
+import {buildEstimate} from '../../../../generators/arithmetic/rational-calculation-domain.ts';
 import {planModelCompatibility} from '../../../../lib/model-compatibility.ts';
 import {generatePlannedDraw} from '../../../../lib/planned-generation.ts';
 import type {ArithmeticEstimationProblem} from '../../../../types/problems.ts';

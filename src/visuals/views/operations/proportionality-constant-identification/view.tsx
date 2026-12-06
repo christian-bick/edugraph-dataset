@@ -1,7 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isAlgebraCovariationProblem} from '../../../../types/problem-guards/algebra-covariation.ts';
-import {hasDirectProportion} from '../../../../types/problem-guards/direct-proportion.ts';
+import {isDirectProportionCovariationProblem} from '../../../../types/problem-guards/direct-proportion.ts';
 import type {AlgebraCovariationProblem, CovariationValueWitness} from '../../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
@@ -94,7 +93,7 @@ export function ProportionalityConstantIdentificationCore({config, payload}: {
 }) {
     const {data} = payload.problem;
     validateProblemData(VIEW_ID, data, ['kind', 'input', 'output', 'context', 'table', 'graph', 'equation', 'lawProof', 'directProportion']);
-    if (!isAlgebraCovariationProblem(data) || !hasDirectProportion(data)) {
+    if (!isDirectProportionCovariationProblem(data)) {
         throw new ViewValidationError(VIEW_ID, 'Expected a direct proportion with its origin, input-one and comparison values.');
     }
     const {representation} = config;

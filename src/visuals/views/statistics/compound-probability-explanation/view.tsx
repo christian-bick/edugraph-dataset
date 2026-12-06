@@ -13,7 +13,7 @@ const VIEW_ID = 'compound-probability-explanation';
 export function CompoundProbabilityExplanationCore({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) {
     const {data} = payload.problem;
     validateProblemData(VIEW_ID, data, ['kind', 'profile', 'evidence', 'probability']);
-    if (!isCompoundChanceProblem(data) || data.profile !== 'probability') {
+    if (!isCompoundChanceProblem(data, 'probability')) {
         throw new ViewValidationError(VIEW_ID, 'Expected a finite uniform sample space, event and exact probability.');
     }
 

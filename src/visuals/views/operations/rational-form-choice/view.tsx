@@ -27,11 +27,13 @@ export function RationalFormChoiceCore({payload}: {payload: ViewRenderPayload<ty
         ? <span>{exactNumericNotation(conversion.original.notation)}%</span>
         : <ExactNumericExpression node={conversion.original} atomic />;
     const productText = rationalCalculationValueText(product);
+    const tens = reference.value.denominator === 1 && reference.value.numerator % 10 === 0
+        ? reference.value.numerator / 10 : null;
 
     return <main className="w-[720px] max-w-[96vw] rounded-xl border border-slate-200 bg-slate-50 p-6 text-lg text-slate-900">
         <h1 className="text-2xl font-semibold">Choose a number form</h1>
         <p className="mt-4">{percentage ? 'Choose a fraction or decimal equal to the percent.'
-            : 'Write the factor as an exact decimal and decide which form makes the multiplication easier.'}
+            : 'Choose whether to use the fraction or its exact decimal form for the multiplication.'}
             {' '}Show the equivalence, explain your choice, and find the exact value.</p>
         <p className="mt-3 rounded-lg border border-slate-300 bg-white p-3 text-center text-2xl font-semibold"
             data-role="rational-form-original-expression">
@@ -41,7 +43,7 @@ export function RationalFormChoiceCore({payload}: {payload: ViewRenderPayload<ty
             {original} <span>=</span>
             {payload.isSolutionView
                 ? <ExactNumericExpression node={factor} />
-                : <span className="rounded border border-dashed border-slate-400 px-2 py-1 text-base">{percentage ? 'Fraction or decimal' : 'Decimal'}</span>}
+                : <span className="rounded border border-dashed border-slate-400 px-2 py-1 text-base">{percentage ? 'Fraction or decimal' : 'Equivalent multiplier'}</span>}
         </p>
         {payload.isSolutionView && <section className="mt-4 space-y-3 rounded-lg border border-emerald-500 bg-white p-4">
             {percentage
@@ -49,7 +51,10 @@ export function RationalFormChoiceCore({payload}: {payload: ViewRenderPayload<ty
                     {factor.notation.kind === 'fraction' && factor.notation.numerator === 1
                         ? ` Its fraction form takes one of ${factor.notation.denominator} equal parts, so the multiplication is one division.`
                         : ' Use that equivalent multiplier to find the product.'}</p>
-                : <p>The decimal factor lets us multiply two decimals and use the exact decimal product in the subtraction.</p>}
+                : <p>{tens === null
+                    ? <>Using {exactNumericNotation(factor.notation)} gives an exact decimal product of {productText} for the subtraction.</>
+                    : <>{rationalCalculationValueText(reference.value)} = {tens} × 10. With the decimal multiplier, multiply by {tens}
+                        {' '}and move the decimal point one place to the right. The product is ready for the decimal subtraction.</>}</p>}
             <p data-role="rational-form-product">
                 <ExactNumericExpression node={factor} atomic /> × <ExactNumericExpression node={reference} atomic /> = {productText}
             </p>

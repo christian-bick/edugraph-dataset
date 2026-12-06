@@ -1,8 +1,17 @@
 import {Scope} from 'edugraph-ts';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
+import {drawPopulationSample} from '../../../generators/statistics/population-sampling-draw.ts';
 import {PopulationSamplesGenerator} from '../../../generators/statistics/population-samples/generator.ts';
-import {PopulationSamplesGeneratorSchema, spec as producer} from '../../../generators/statistics/population-samples/spec.ts';
+import {spec as repeatedProducer} from '../../../generators/statistics/population-samples/spec.ts';
+import {PopulationSampleObservationsGenerator} from '../../../generators/statistics/population-sample-observations/generator.ts';
+import {spec as explainProducer} from '../../../generators/statistics/population-sample-observations/spec.ts';
+import {PopulationSamplingFramesGenerator} from '../../../generators/statistics/population-sampling-frames/generator.ts';
+import {spec as compareProducer} from '../../../generators/statistics/population-sampling-frames/spec.ts';
+import {SimpleRandomRosterSamplesGenerator} from '../../../generators/statistics/simple-random-roster-samples/generator.ts';
+import {spec as randomProducer} from '../../../generators/statistics/simple-random-roster-samples/spec.ts';
+import {SampleParameterEstimatesGenerator} from '../../../generators/statistics/sample-parameter-estimates/generator.ts';
+import {spec as inferProducer} from '../../../generators/statistics/sample-parameter-estimates/spec.ts';
 import {planCompatibility} from '../../../lib/compatibility.ts';
 import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
 import {setSeed} from '../../../lib/random.ts';
@@ -10,7 +19,7 @@ import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-07.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
 import {isPopulationSamplingProblem} from '../../../types/problem-guards/population-sampling.ts';
-import type {PopulationSamplingProblem, PopulationSamplingProfile} from '../../../types/problems.ts';
+import type {PopulationSamplingProblem, PopulationSamplingProfile, ViewTypeMap} from '../../../types/problems.ts';
 import {RandomSamplingExplanationViewSchema, spec as randomView} from './random-sampling-explanation/spec.ts';
 import {RandomSamplingExplanationCore} from './random-sampling-explanation/view.tsx';
 import {RepeatedSampleEstimatesViewSchema, spec as repeatedView} from './repeated-sample-estimates/spec.ts';
@@ -23,32 +32,36 @@ import {SampleRepresentativenessViewSchema, spec as compareView} from './sample-
 import {SampleRepresentativenessCore} from './sample-representativeness/view.tsx';
 
 const rows = [
-    {target: '7.SP.A.1-explain-sample-to-population-inference', view: explainView, schema: SamplePopulationExplanationViewSchema, profiles: ['explain']},
-    {target: '7.SP.A.1-judge-representativeness', view: compareView, schema: SampleRepresentativenessViewSchema, profiles: ['compare']},
-    {target: '7.SP.A.1-explain-random-sampling', view: randomView, schema: RandomSamplingExplanationViewSchema, profiles: ['random']},
-    {target: '7.SP.A.2-infer-population-characteristic', view: inferView, schema: SamplePopulationInferenceViewSchema, profiles: ['infer']},
-    {target: '7.SP.A.2-generate-repeated-estimates', view: repeatedView, schema: RepeatedSampleEstimatesViewSchema, profiles: ['repeated-roster', 'repeated-model']}
+    {target: '7.SP.A.1-explain-sample-to-population-inference', view: explainView, schema: SamplePopulationExplanationViewSchema,
+        profiles: ['explain'], generator: new PopulationSampleObservationsGenerator(), producer: explainProducer},
+    {target: '7.SP.A.1-judge-representativeness', view: compareView, schema: SampleRepresentativenessViewSchema,
+        profiles: ['compare'], generator: new PopulationSamplingFramesGenerator(), producer: compareProducer},
+    {target: '7.SP.A.1-explain-random-sampling', view: randomView, schema: RandomSamplingExplanationViewSchema,
+        profiles: ['random'], generator: new SimpleRandomRosterSamplesGenerator(), producer: randomProducer},
+    {target: '7.SP.A.2-infer-population-characteristic', view: inferView, schema: SamplePopulationInferenceViewSchema,
+        profiles: ['infer'], generator: new SampleParameterEstimatesGenerator(), producer: inferProducer},
+    {target: '7.SP.A.2-generate-repeated-estimates', view: repeatedView, schema: RepeatedSampleEstimatesViewSchema,
+        profiles: ['repeated-roster', 'repeated-model'], generator: new PopulationSamplesGenerator(), producer: repeatedProducer}
 ] as const;
 const targets = [...implementationTodos, ...activeTargets].filter(target => rows.some(row => row.target === target.id.split('~')[0]));
-const generator = new PopulationSamplesGenerator();
 
 export function samplingFixture(profile: PopulationSamplingProfile, seed: string | number = 'sample-view'): PopulationSamplingProblem {
     setSeed(seed);
-    return generator.generate({profile}).data;
+    return drawPopulationSample(profile).data;
 }
 
 export function samplingMarkup(data: PopulationSamplingProblem, isSolutionView: boolean, seed = 2): string {
-    const payload: ViewRenderPayload<'sample-population-explanation'> = {
-        viewId: 'sample-population-explanation', problem: {type: 'statistics', data, labels: []}, targetLabels: [], seed, isSolutionView
-    };
+    const payload = <View extends keyof ViewTypeMap>(viewId: View, data: ViewTypeMap[View]): ViewRenderPayload<View> => ({
+        viewId, problem: {type: 'statistics', data, labels: []}, targetLabels: [], seed, isSolutionView
+    });
     switch (data.profile) {
-        case 'explain': return renderToStaticMarkup(<SamplePopulationExplanationCore payload={payload} />);
-        case 'compare': return renderToStaticMarkup(<SampleRepresentativenessCore payload={{...payload, viewId: 'sample-representativeness'}} />);
-        case 'random': return renderToStaticMarkup(<RandomSamplingExplanationCore payload={{...payload, viewId: 'random-sampling-explanation'}} />);
-        case 'infer': return renderToStaticMarkup(<SamplePopulationInferenceCore payload={{...payload, viewId: 'sample-population-inference'}} />);
+        case 'explain': return renderToStaticMarkup(<SamplePopulationExplanationCore payload={payload('sample-population-explanation', data)} />);
+        case 'compare': return renderToStaticMarkup(<SampleRepresentativenessCore payload={payload('sample-representativeness', data)} />);
+        case 'random': return renderToStaticMarkup(<RandomSamplingExplanationCore payload={payload('random-sampling-explanation', data)} />);
+        case 'infer': return renderToStaticMarkup(<SamplePopulationInferenceCore payload={payload('sample-population-inference', data)} />);
         case 'repeated-roster':
         case 'repeated-model': return renderToStaticMarkup(<RepeatedSampleEstimatesCore config={{simulated: data.profile === 'repeated-model'}}
-            payload={{...payload, viewId: 'repeated-sample-estimates'}} />);
+            payload={payload('repeated-sample-estimates', data)} />);
     }
 }
 
@@ -56,19 +69,20 @@ describe('population sampling matching and question evidence', () => {
     it('matches each of the six approved variants only to its authored view and evidence source', () => {
         expect(targets).toHaveLength(6);
         for (const row of rows) {
+            const {producer, generator} = row;
             const profiles = new Set<string>();
             for (const target of targets) {
                 const result = planCompatibility({
                     identity: {targetId: target.id, generatorId: producer.generatorId, viewId: row.view.viewId},
                     targetLabels: target.labels, generatorLabels: producer.generalLabels, viewLabels: row.view.generalLabels,
                     viewRules: row.view.compatibility,
-                    fields: [...normalizeSchemaChoices(PopulationSamplesGeneratorSchema, target.labels, 'generator'),
+                    fields: [...normalizeSchemaChoices(generator.schema, target.labels, 'generator'),
                         ...normalizeSchemaChoices(row.schema, target.labels, 'view')]
                 });
                 expect(result.supported, target.id).toBe(target.id.split('~')[0] === row.target);
                 if (!result.supported) continue;
                 const draw = generatePlannedDraw({generator, viewSchema: row.schema, plan: result.plan,
-                    sampleKey: target.id + '#population-samples#' + row.view.viewId + '#train#question#inst:0', seed: 6, attempt: 1});
+                    sampleKey: `${target.id}#${producer.generatorId}#${row.view.viewId}#train#question#inst:0`, seed: 6, attempt: 1});
                 const data: unknown = draw.stub?.data;
                 if (!isPopulationSamplingProblem(data)) throw Error('A planned draw must supply complete sampling evidence.');
                 expect(new Set(draw.labels)).toEqual(new Set(target.labels));

@@ -67,8 +67,7 @@ export function AlgebraEquivalentFormInterpretationCore({payload}: {payload: Vie
             <span aria-label="equals">=</span>
             <span data-role="score-form-second"><AlgebraExpression node={equivalent.root} symbols={domain.symbols} /></span>
         </div>
-        <p className="mt-4">What do the multiplier of <i>{symbol}</i> and the fixed amount in the second form tell you about the final score?
-            If either part is missing, explain what that means.</p>
+        <p className="mt-4">What do the multiplier of <i>{symbol}</i> and the fixed amount in the second form tell you about the final score?</p>
         {payload.isSolutionView && <ScoreInterpretation coefficient={coefficient} constant={constant} />}
     </main>;
 }

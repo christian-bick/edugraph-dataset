@@ -1,9 +1,7 @@
-import type {AlgebraExpressionEquivalenceProblem, AlgebraicScalar, ExactSymbolicExpressionNode} from '../problems.ts';
+import type {AlgebraScoreContextProblem, AlgebraicScalar, ExactSymbolicExpressionNode} from '../problems.ts';
 import {isAlgebraExpressionEquivalenceProblem} from './algebra-equivalence.ts';
 import {compareSignedRationals, isCanonicalSignedRational} from './signed-rational.ts';
 import {isRecord, isTrimmedNonemptyString} from './values.ts';
-
-export type AlgebraScoreContextProblem = AlgebraExpressionEquivalenceProblem & Required<Pick<AlgebraExpressionEquivalenceProblem, 'scoreContext'>>;
 
 const isValue = (node: ExactSymbolicExpressionNode, value: AlgebraicScalar): boolean =>
     node.kind === 'number' && compareSignedRationals(node.value, value) === 0;

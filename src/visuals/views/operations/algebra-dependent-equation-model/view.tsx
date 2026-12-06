@@ -2,7 +2,7 @@ import {createRoot} from 'react-dom/client';
 import {isAlgebraCovariationProblem} from '../../../../types/problem-guards/algebra-covariation.ts';
 import {hasDirectProportion} from '../../../../types/problem-guards/direct-proportion.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import type {AlgebraCovariationProblem} from '../../../../types/problems.ts';
+import type {DirectProportionCovariationProblem} from '../../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {CovariationDomains, CovariationEquation, covariationQuantityName, CovariationRoles, CovariationSituation} from '../algebra-covariation-format.tsx';
@@ -13,7 +13,7 @@ import '../../../../tailwind.css';
 
 const VIEW_ID = 'algebra-dependent-equation-model';
 
-function ProportionalEquationModel({data, solved}: {data: AlgebraCovariationProblem; solved: boolean}) {
+function ProportionalEquationModel({data, solved}: {data: DirectProportionCovariationProblem; solved: boolean}) {
     const {input, output} = data;
     return <main className="w-[800px] max-w-[96vw] rounded-2xl border border-slate-200 bg-white p-6 text-slate-900">
         <h1 className="text-xl font-semibold">Write a proportional equation</h1>

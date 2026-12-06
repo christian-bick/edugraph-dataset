@@ -1,4 +1,5 @@
-import type {AlgebraicScalar, DrawingScale, ScaleDrawingDimensions, ScaleDrawingFigureProblem} from '../problems.ts';
+import type {AlgebraicScalar, DrawingScale, ScaleDrawingCalculationProblem, ScaleDrawingDimensions, ScaleDrawingFigureProblem,
+    ScaleDrawingReproductionProblem} from '../problems.ts';
 import {compareAffineScalars, equalAffineScalars} from './algebra-affine.ts';
 import {isCanonicalSignedRational} from './signed-rational.ts';
 import {isRecord} from './values.ts';
@@ -7,6 +8,14 @@ const positive = (value: unknown): value is AlgebraicScalar => isCanonicalSigned
 function productEquals(first: AlgebraicScalar, second: AlgebraicScalar, result: AlgebraicScalar): boolean {
     return BigInt(first.numerator) * BigInt(second.numerator) * BigInt(result.denominator)
         === BigInt(result.numerator) * BigInt(first.denominator) * BigInt(second.denominator);
+}
+
+export function isScaleDrawingCalculationProblem(value: unknown): value is ScaleDrawingCalculationProblem {
+    return isScaleDrawingFigureProblem(value) && value.profile !== 'reproduce';
+}
+
+export function isScaleDrawingReproductionProblem(value: unknown): value is ScaleDrawingReproductionProblem {
+    return isScaleDrawingFigureProblem(value) && value.profile === 'reproduce';
 }
 function dimensions(value: unknown): value is ScaleDrawingDimensions {
     return isRecord(value) && positive(value.width) && positive(value.height);

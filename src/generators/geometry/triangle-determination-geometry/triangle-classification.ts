@@ -7,6 +7,9 @@ const feasibleSides = [[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 
 const inconsistentAngles = [[40, 50, 80], [50, 70, 80], [60, 60, 55], [25, 70, 90]] as const;
 const sizes = [4, 5, 6, 7, 8, 10, 12];
 const ssaRadii = [4, 5, 7, 10, 11];
+const includedSidePairs = [[4, 6], [5, 7], [5, 5], [6, 9], [8, 5]] as const;
+const includedAngles = [40, 60, 75, 90, 110] as const;
+const knownAnglePairs = [[35, 40], [40, 60], [45, 45], [45, 70], [60, 70]] as const;
 
 export function sideTriple(sides: readonly [number, number, number]): Extract<TriangleDeterminationCase, {kind: 'sss'}> {
     const longest = Math.max(...sides);
@@ -39,11 +42,17 @@ function classificationCases(criterion: TriangleDeterminationCriterion): Constra
             return [angleTriple([60, 60, 60], [side, 2 * side])];
         }
         case 'sas': {
-            const leg = pick(sizes);
-            return [{kind: criterion, ab: leg, ac: leg, angleA: 90, solutionCount: 1}];
+            const [ab, ac] = pick(includedSidePairs);
+            return [{kind: criterion, ab, ac, angleA: pick(includedAngles), solutionCount: 1}];
         }
-        case 'asa': return [{kind: criterion, bc: pick(sizes), angleB: 45, angleC: 45, solutionCount: 1}];
-        case 'aas': return [{kind: criterion, ab: pick(sizes), angleA: 90, angleB: 45, angleC: 45, solutionCount: 1}];
+        case 'asa': {
+            const [angleB, angleC] = pick(knownAnglePairs);
+            return [{kind: criterion, bc: pick(sizes), angleB, angleC, solutionCount: 1}];
+        }
+        case 'aas': {
+            const [angleB, angleC] = pick(knownAnglePairs);
+            return [{kind: criterion, ab: pick(sizes), angleB, angleC, angleA: 180 - angleB - angleC, solutionCount: 1}];
+        }
         case 'ssa': return [ssaCase(10, pick(ssaRadii))];
     }
 }

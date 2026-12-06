@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
-import type {ChanceEventAssignment, ChanceProcessProblem, SignedRational} from '../../../types/problems.ts';
+import type {ChanceEventAssignment, ChanceLikelihoodInterpretationProblem, ChanceLikelihoodOrderProblem, SignedRational} from '../../../types/problems.ts';
 
-type LikelihoodProblem = Extract<ChanceProcessProblem, {profile: 'interpret-likelihood' | 'order-likelihood'}>;
+type LikelihoodProblem = ChanceLikelihoodInterpretationProblem | ChanceLikelihoodOrderProblem;
 
 export const probabilityText = ({numerator, denominator}: SignedRational): string => denominator === 1 ? String(numerator) : `${numerator}/${denominator}`;
 

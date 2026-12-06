@@ -1,9 +1,9 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect, it} from 'vitest';
-import {modelAndFrequencies} from '../../../generators/statistics/chance-process/frequency-domain.ts';
-import {constructUniformModel, uniformEventProbability} from '../../../generators/statistics/chance-process/uniform-domain.ts';
+import {modelAndFrequencies} from '../../../generators/statistics/chance-frequency-domain.ts';
+import {constructUniformModel, uniformEventProbability} from '../../../generators/statistics/chance-uniform-domain.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
-import type {ChanceProcessProblem} from '../../../types/problems.ts';
+import type {ViewTypeMap} from '../../../types/problems.ts';
 import {EmpiricalModelConstructionCore} from './empirical-model-construction/view.tsx';
 import {ProbabilityModelAgreementCore} from './probability-model-agreement/view.tsx';
 import {ProbabilityModelDiscrepancyCore} from './probability-model-discrepancy/view.tsx';
@@ -13,13 +13,13 @@ import {UniformModelConstructionCore} from './uniform-model-construction/view.ts
 type ModelView = 'uniform-model-construction' | 'uniform-event-probability' | 'empirical-model-construction' |
     'probability-model-agreement' | 'probability-model-discrepancy';
 
-function payload<View extends ModelView>(viewId: View, data: ChanceProcessProblem, isSolutionView: boolean): ViewRenderPayload<View> {
+function payload<View extends ModelView>(viewId: View, data: ViewTypeMap[View], isSolutionView: boolean): ViewRenderPayload<View> {
     return {viewId, isSolutionView, seed: 1, targetLabels: [], problem: {type: 'statistics', data, labels: []}};
 }
 
 const outcomes = (...counts: readonly number[]) => counts.flatMap((count, outcome) => Array<number>(count).fill(outcome));
 const modelFixture = (shifted: boolean) => modelAndFrequencies([2, 3, 5, 10], 0, shifted, outcomes(6, 9, 10, 5),
-    shifted ? outcomes(19, 7, 12, 7) : outcomes(4, 6, 10, 20), 240, outcomes(24, 6, 10, 5));
+    shifted ? outcomes(19, 7, 8, 6) : outcomes(4, 6, 10, 20), 240, outcomes(24, 6, 10, 5));
 
 it('shows the full equal spinner and reserves all assigned masses and the sum check for the solution', () => {
     const model = constructUniformModel(5, 0);
@@ -63,12 +63,12 @@ it('uses only calibration counts to construct a complete empirical model and ans
 
 it.each([
     [false, '4/40', 'supports the model for this event'],
-    [true, '19/45', 'reason to question the fit']
+    [true, '19/40', 'reason to question the fit']
 ] as const)('compares the assigned model to independent records, including a visibly poor fit', (shifted, observed, conclusion) => {
     const model = modelFixture(shifted);
     const question = renderToStaticMarkup(<ProbabilityModelAgreementCore payload={payload('probability-model-agreement', model, false)} />);
     const solution = renderToStaticMarkup(<ProbabilityModelAgreementCore payload={payload('probability-model-agreement', model, true)} />);
-    expect(question).toContain('A separate set');
+    expect(question).toContain('A separate set of 40 spins');
     expect(question).toContain('Model probability');
     expect(question).not.toContain('Observed fraction');
     expect(question).not.toContain('model-agreement-explanation');

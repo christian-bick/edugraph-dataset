@@ -8,11 +8,12 @@ type Figure = CompositePrismVolumeProblem | JoinedPrismMeasuresProblem;
 type Project = (coord: Coord) => Point;
 const colors = {front: '#dbeafe', top: '#eef2ff', side: '#a5b4fc', first: '#bfdbfe', second: '#fde68a',
     firstSide: '#93c5fd', secondSide: '#fbbf24', outline: '#243c52'};
+const depthAxis = {run: 0.62, rise: 0.45};
 
 function projection(width: number, height: number, depth: number): Project {
-    const scale = Math.min(344 / (width + depth * 0.62), 153 / (height + depth * 0.45));
-    const startX = (500 - (width + depth * 0.62) * scale) / 2;
-    return ([x, y, z]) => ({x: startX + (x + y * 0.62) * scale, y: 198 - (z + y * 0.45) * scale});
+    const scale = Math.min(344 / (width + depth * depthAxis.run), 153 / (height + depth * depthAxis.rise));
+    const startX = (500 - (width + depth * depthAxis.run) * scale) / 2;
+    return ([x, y, z]) => ({x: startX + (x + y * depthAxis.run) * scale, y: 198 - (z + y * depthAxis.rise) * scale});
 }
 
 function ProjectionFaces({faces, project}: {faces: readonly Face[]; project: Project}) {
@@ -57,9 +58,16 @@ function TriangularJoin({data, partitioned, story}: {
     const {leftWidth: left, rightWidth: right, commonHeight: high, leftSlant, rightSlant, depth, unit} = data;
     const width = left + right;
     const project = projection(width, high, depth);
-    const faces: Face[] = [
-        {key: 'visible-slanted-side', fill: colors.top, coords: [[0, 0, 0], [left, 0, high], [left, depth, high], [0, depth, 0]]}
-    ];
+    const faces: Face[] = [];
+    // The left face is visible only when the projected depth axis rises more steeply than the left slant.
+    if (left * depthAxis.rise > high * depthAxis.run) faces.push({
+        key: 'left-slanted-side', fill: partitioned ? colors.firstSide : colors.top,
+        coords: [[0, 0, 0], [left, 0, high], [left, depth, high], [0, depth, 0]]
+    });
+    faces.push({
+        key: 'right-slanted-side', fill: partitioned ? colors.secondSide : colors.side,
+        coords: [[left, 0, high], [width, 0, 0], [width, depth, 0], [left, depth, high]]
+    });
     if (partitioned) faces.push(
         {key: 'left-front', fill: colors.first, coords: [[0, 0, 0], [left, 0, high], [left, 0, 0]]},
         {key: 'right-front', fill: colors.second, coords: [[left, 0, 0], [left, 0, high], [width, 0, 0]]});

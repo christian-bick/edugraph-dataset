@@ -1,13 +1,13 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import type {AlgebraExpressionEquivalenceProblem, ExactSymbolicExpressionNode} from '../../../../types/problems.ts';
+import type {AlgebraScoreContextProblem, ExactSymbolicExpressionNode} from '../../../../types/problems.ts';
 import {buildEquivalenceViewFixture, equivalenceBinary, equivalenceGroup, equivalenceNumber, equivalenceVariable} from '../algebra-equivalence-fixtures.ts';
 import {AlgebraEquivalentFormInterpretationCore} from './view.tsx';
 
 type Value = readonly [numerator: number, denominator: number];
 
-function scoreProblem(multiplier: Value, offset: Value, equivalent: ExactSymbolicExpressionNode): AlgebraExpressionEquivalenceProblem {
+function scoreProblem(multiplier: Value, offset: Value, equivalent: ExactSymbolicExpressionNode): AlgebraScoreContextProblem {
     const source = equivalenceBinary('final-score', 'addition',
         equivalenceBinary('adjustment', 'multiplication', equivalenceNumber('multiplier', ...multiplier),
             equivalenceGroup('adjustment-group', equivalenceBinary('adjusted-score', 'addition',
@@ -29,7 +29,7 @@ function combined(coefficient: Value, constant: Value) {
         equivalenceNumber('constant', ...constant));
 }
 
-function render(data: AlgebraExpressionEquivalenceProblem, isSolutionView: boolean) {
+function render(data: AlgebraScoreContextProblem, isSolutionView: boolean) {
     const payload: ViewRenderPayload<'algebra-equivalent-form-interpretation'> = {
         viewId: 'algebra-equivalent-form-interpretation',
         problem: {type: 'arithmetic', data, labels: []}, targetLabels: [], seed: 1, isSolutionView

@@ -1,17 +1,18 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
-import {AlgebraCovariationGenerator} from '../../../../generators/algebra/algebra-covariation/generator.ts';
+import {DirectProportionRelationsGenerator} from '../../../../generators/algebra/direct-proportion-relations/generator.ts';
 import {setSeed} from '../../../../lib/random.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
+import type {DirectProportionCovariationProblem} from '../../../../types/problems.ts';
 import {exactNumericNotation, exactNumericValue} from '../numerical-power-expression-format.tsx';
 import type {ProportionalityConstantIdentificationViewConfig} from './spec.ts';
 import {ProportionalityConstantIdentificationCore} from './view.tsx';
 
 const viewId = 'proportionality-constant-identification';
 setSeed(8);
-const {data} = new AlgebraCovariationGenerator().generate({relations: 'direct-proportion'});
-const unitRow = data.table.find(row => row.rowId === data.directProportion!.unitRowId)!.value;
-const comparison = data.table.find(row => row.rowId === data.directProportion!.comparisonRowId)!.value;
+const {data} = new DirectProportionRelationsGenerator().generate({relations: 'direct-proportion'});
+const unitRow = data.table.find(row => row.rowId === data.directProportion.unitRowId)!.value;
+const comparison = data.table.find(row => row.rowId === data.directProportion.comparisonRowId)!.value;
 
 function renderRate(representation: ProportionalityConstantIdentificationViewConfig['representation'],
     isSolutionView: boolean, problemData = data) {
@@ -60,6 +61,7 @@ describe('constant of proportionality', () => {
     });
 
     it('rejects a relation without the required direct-proportion witnesses', () => {
-        expect(() => renderRate('table', false, {...data, directProportion: undefined})).toThrow('directProportion');
+        const invalid = {...data, directProportion: undefined} as unknown as DirectProportionCovariationProblem;
+        expect(() => renderRate('table', false, invalid)).toThrow('directProportion');
     });
 });

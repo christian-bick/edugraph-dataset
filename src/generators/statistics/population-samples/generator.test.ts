@@ -3,12 +3,13 @@ import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {estimateSpread, isPopulationSamplingProblem, replayModelEstimates, replayRosterDraws, replayRosterEstimates} from '../../../types/problem-guards/population-sampling.ts';
 import type {PopulationSamplingProblem, PopulationSamplingProfile} from '../../../types/problems.ts';
+import {drawPopulationSample} from '../population-sampling-draw.ts';
 import {PopulationSamplesGenerator} from './generator.ts';
 
 const generator = new PopulationSamplesGenerator();
 function fixture<Profile extends PopulationSamplingProfile>(profile: Profile, seed: string | number = 'sample-proof') {
     setSeed(seed);
-    return generator.generate({profile}).data as Extract<PopulationSamplingProblem, {profile: Profile}>;
+    return drawPopulationSample(profile).data as Extract<PopulationSamplingProblem, {profile: Profile}>;
 }
 
 describe('population sampling', () => {

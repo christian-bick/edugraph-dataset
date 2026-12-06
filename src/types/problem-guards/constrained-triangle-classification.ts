@@ -59,9 +59,11 @@ function isCase(value: unknown): value is TriangleDeterminationCase {
     switch (value.kind) {
         case 'sss': return isSideTriple(value);
         case 'aaa': return isAngleTriple(value);
-        case 'sas': return value.solutionCount === 1 && positiveMeasure(value.ab) && value.ac === value.ab && value.angleA === 90;
-        case 'asa': return value.solutionCount === 1 && positiveMeasure(value.bc) && value.angleB === 45 && value.angleC === 45;
-        case 'aas': return value.solutionCount === 1 && positiveMeasure(value.ab) && value.angleB === 45 && value.angleC === 45 && value.angleA === 90;
+        case 'sas': return value.solutionCount === 1 && positiveMeasure(value.ab) && positiveMeasure(value.ac) && positiveAngle(value.angleA);
+        case 'asa': return value.solutionCount === 1 && positiveMeasure(value.bc) && positiveAngle(value.angleB)
+            && positiveAngle(value.angleC) && value.angleB + value.angleC < 180;
+        case 'aas': return value.solutionCount === 1 && positiveMeasure(value.ab) && positiveAngle(value.angleB)
+            && positiveAngle(value.angleC) && positiveAngle(value.angleA) && value.angleB + value.angleC + value.angleA === 180;
         case 'ssa': return provesSsa(value);
         default: return false;
     }

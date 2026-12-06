@@ -1,11 +1,12 @@
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
 import {isScaleDrawingFigureProblem} from '../../../types/problem-guards/scale-drawing-figure.ts';
+import {drawScaleDrawing} from '../scale-drawing-draw.ts';
 import {ScaleDrawingFiguresGenerator} from './generator.ts';
 import type {ScaleDrawingFiguresGeneratorConfig} from './spec.ts';
 
 const generator = new ScaleDrawingFiguresGenerator();
-const profiles = ['length', 'area', 'reproduce'] as const;
+const profiles = ['length', 'area'] as const;
 
 describe('scale-drawing figures', () => {
     it.each(profiles)('produces exact corresponding dimensions for %s', profile => {
@@ -27,7 +28,7 @@ describe('scale-drawing figures', () => {
         for (let seed = 0; seed < 40; seed++) {
             setSeed(seed);
             const area = generator.generate({profile: 'area'}).data;
-            const reproduction = generator.generate({profile: 'reproduce'}).data;
+            const reproduction = drawScaleDrawing('reproduce');
             const length = generator.generate({profile: 'length'}).data;
             if (area.profile !== 'area' || reproduction.profile !== 'reproduce' || length.profile !== 'length') throw new Error('Wrong profile.');
             expect(isScaleDrawingFigureProblem({...area, areaMultiplier: area.scale.actualPerDrawingUnit})).toBe(false);

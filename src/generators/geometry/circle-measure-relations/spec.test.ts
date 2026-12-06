@@ -5,7 +5,7 @@ import {CircleMeasureRelationsGenerator} from './generator.ts';
 import {CircleMeasureRelationsGeneratorSchema, spec, type CircleMeasureRelationsGeneratorConfig} from './spec.ts';
 
 const generator = new CircleMeasureRelationsGenerator();
-const profiles = ['area', 'circumference', 'area-circumference'] as const;
+const profiles = ['area', 'circumference'] as const;
 
 it('separates the generator-owned measure bundles from the view abilities', () => {
     expect(spec.generalLabels).toEqual([Area.Circle, Area.Pi, Area.Equation]);

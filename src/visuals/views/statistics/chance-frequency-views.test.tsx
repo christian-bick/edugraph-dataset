@@ -1,9 +1,9 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect, it} from 'vitest';
-import {event, spinner} from '../../../generators/statistics/chance-process/domain.ts';
-import {cubeEvents, estimateObserved, estimateSimulated, frequencyLog} from '../../../generators/statistics/chance-process/frequency-domain.ts';
+import {cubeEvents, estimateObserved, estimateSimulated, frequencyLog} from '../../../generators/statistics/chance-frequency-domain.ts';
+import {event, spinner} from '../../../generators/statistics/chance-process-domain.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
-import type {ChanceProcessProblem} from '../../../types/problems.ts';
+import type {ViewTypeMap} from '../../../types/problems.ts';
 import {FrequencyProbabilityEstimateCore} from './frequency-probability-estimate/view.tsx';
 import {ProbabilityFrequencyPredictionCore} from './probability-frequency-prediction/view.tsx';
 
@@ -17,7 +17,7 @@ const observed = estimateObserved(cubeEvents[0], outcomes);
 const simulated = estimateSimulated(cubeEvents[0], digits);
 
 function payload<View extends 'frequency-probability-estimate' | 'probability-frequency-prediction'>(viewId: View,
-    data: ChanceProcessProblem, isSolutionView: boolean): ViewRenderPayload<View> {
+    data: ViewTypeMap[View], isSolutionView: boolean): ViewRenderPayload<View> {
     return {viewId, isSolutionView, seed: 1, targetLabels: [], problem: {type: 'statistics', data, labels: []}};
 }
 

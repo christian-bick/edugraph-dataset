@@ -2,7 +2,8 @@ import {expect, it} from 'vitest';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {isRationalProblemCalculationProblem} from '../../../types/problem-guards/rational-problem-calculation.ts';
 import type {ExactNumericCalculation, ExactNumericLiteral, ExactNumericValue, ExactNumericalExpressionNode as Node} from '../../../types/problems.ts';
-import {binaryFrames, buildBinary, buildEstimate, buildForm, buildTool, estimateFrames, formFrames, metricContexts, toolFrames} from './domain.ts';
+import {binaryFrames, buildBinary, buildCalculatorTool, buildEstimate, buildForm, buildTool, calculatorFrames,
+    estimateFrames, formFrames, metricContexts, toolFrames} from '../rational-calculation-domain.ts';
 import type {BinaryProfile} from './spec.ts';
 
 const magnitude = (value: ExactNumericValue): number => value.numerator / value.denominator;
@@ -61,10 +62,26 @@ it('proves every form choice preserves the same factor and uses it in a genuine 
             const original = data.conversion.original;
             expect(original.notation.kind).toBe(kind === 'decimal' ? 'fraction' : 'integer');
             expect(data.factor.notation.kind).toBe(kind === 'decimal' ? 'decimal' : 'fraction');
+            if (kind === 'decimal') {
+                expect(data.reference.value.denominator).toBe(1);
+                expect(data.reference.value.numerator % 10).toBe(0);
+                expect(data.reference.value.numerator % original.value.denominator).not.toBe(0);
+            }
             const values = [original, data.reference, data.adjustment].map(({value}) => magnitude(value));
             checkRange(values, 100, false, false);
             checkRange([...values, ...numericValues(data.calculation)], 100, false, false);
         }
+    }
+});
+
+it('proves each calculator frame has three millimeter-scale changes and preserves the exact running heights', () => {
+    for (const frame of calculatorFrames) {
+        const data = buildCalculatorTool(frame);
+        expect(isRationalProblemCalculationProblem(data)).toBe(true);
+        expect(data.positions.map(magnitude)).toEqual([0, frame[0] / 1000, (frame[0] + frame[1]) / 1000,
+            (frame[0] + frame[1] + frame[2]) / 1000]);
+        expect(literals(data.calculation.expression).map(({value}) => magnitude(value))).toEqual([0, ...frame.map(change => change / 1000)]);
+        checkRange(numericValues(data.calculation), 5, true, true);
     }
 });
 

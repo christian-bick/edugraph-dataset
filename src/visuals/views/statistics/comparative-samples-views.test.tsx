@@ -1,13 +1,13 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect, it} from 'vitest';
-import {comparisonScenes, overlapComparison, populationComparison} from '../../../generators/statistics/comparative-samples/domain.ts';
+import {comparisonScenes, overlapComparison, populationComparison} from '../../../generators/statistics/comparative-samples-domain.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
-import type {ComparativeSamplesProblem} from '../../../types/problems.ts';
+import type {IndependentPopulationComparisonProblem, ViewTypeMap} from '../../../types/problems.ts';
 import {ComparativePopulationInferenceCore} from './comparative-population-inference/view.tsx';
 import {DistributionOverlapCore} from './distribution-overlap/view.tsx';
 
 function payload<View extends 'distribution-overlap' | 'comparative-population-inference'>(viewId: View,
-    data: ComparativeSamplesProblem, isSolutionView: boolean): ViewRenderPayload<View> {
+    data: ViewTypeMap[View], isSolutionView: boolean): ViewRenderPayload<View> {
     return {viewId, isSolutionView, seed: 1, targetLabels: [], problem: {type: 'statistics', data, labels: []}};
 }
 
@@ -55,5 +55,29 @@ it('keeps equal centers inconclusive and rejects descriptive cases as population
     const solution = renderToStaticMarkup(<ComparativePopulationInferenceCore payload={payload('comparative-population-inference', equal, true)} />);
     expect(solution).toContain('equal sample centers give no clear direction');
     expect(() => renderToStaticMarkup(<ComparativePopulationInferenceCore
-        payload={payload('comparative-population-inference', descriptive, true)} />)).toThrow('Required field "sampling"');
+        payload={payload('comparative-population-inference', descriptive as unknown as IndependentPopulationComparisonProblem, true)} />)).toThrow('Required field "sampling"');
+});
+
+it.each(['mean-mad', 'median-iqr'] as const)('leaves unequal centers inconclusive when the %s gap is below both spreads', statistics => {
+    const otherDraws = statistics === 'mean-mad' ? [0, 0, 0, 0, 0, 0, 0, 1] : Array<number>(8).fill(2);
+    const draws = [...Array<number>(8).fill(0), ...otherDraws];
+    const data = populationComparison(comparisonScenes[2]!, statistics, 0, false, () => draws.shift()!);
+    expect(data.centerOrder).toBe(-1);
+    expect(data.gapToSpreadOrders).toEqual([-1, -1]);
+    const solution = renderToStaticMarkup(<ComparativePopulationInferenceCore payload={payload('comparative-population-inference', data, true)} />);
+    expect(solution).toContain('The center gap is smaller than both sample spreads.');
+    expect(solution).toContain('There is no clear evidence');
+    expect(solution).not.toContain('tends to be higher for');
+});
+
+it('requires the center gap to reach the larger spread and includes equality at the boundary', () => {
+    const draws = [...Array<number>(8).fill(0), 0, 0, 0, 0, 2, 2, 8, 8];
+    const unclear = populationComparison(comparisonScenes[2]!, 'mean-mad', 0, false, () => draws.shift()!);
+    const boundary = populationComparison(comparisonScenes[2]!, 'mean-mad', 1, false, () => 0);
+    expect(unclear.gapToSpreadOrders).toEqual([1, -1]);
+    expect(boundary.gapToSpreadOrders).toEqual([0, 0]);
+    const renderSolution = (data: IndependentPopulationComparisonProblem) =>
+        renderToStaticMarkup(<ComparativePopulationInferenceCore payload={payload('comparative-population-inference', data, true)} />);
+    expect(renderSolution(unclear)).toContain('The gap between centers is smaller than the larger sample spread. There is no clear evidence');
+    expect(renderSolution(boundary)).toContain('The center gap is at least as large as both sample spreads. The samples suggest that word length tends to be higher for Words on List B.');
 });

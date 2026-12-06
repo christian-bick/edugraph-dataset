@@ -19,10 +19,11 @@ it('requires a complete counting universe, exact membership and reduced favorabl
 });
 
 it('rejects duplicate or nonterminal coin records while allowing a different listing order', () => {
-    const data = {kind: 'compound-chance', profile: 'enumerate', protocol: 'heads-or-two', records: [['T', 'T'], ['H'], ['T', 'H']]};
+    const data = {kind: 'compound-chance', profile: 'enumerate', experiment: 'coin',
+        protocol: {kind: 'stopped', maximumRounds: 2, stopOn: 0}, records: [[1, 1], [0], [1, 0]]};
     expect(isCompoundChanceProblem(data)).toBe(true);
-    expect(isCompoundChanceProblem({...data, records: [['T', 'T'], ['H'], ['H']]})).toBe(false);
-    expect(isCompoundChanceProblem({...data, records: [['T', 'T'], ['H', 'H'], ['T', 'H']]})).toBe(false);
+    expect(isCompoundChanceProblem({...data, records: [[1, 1], [0], [0]]})).toBe(false);
+    expect(isCompoundChanceProblem({...data, records: [[1, 1], [0, 0], [1, 0]]})).toBe(false);
 });
 
 it('requires the complete uniform code mapping, including canonical card codes', () => {
@@ -32,7 +33,8 @@ it('requires the complete uniform code mapping, including canonical card codes',
     const incompatible = {...model, typeADigits: [1, 2, 3, 4], otherDigits: [0, 5, 6, 7, 8, 9]};
     expect(isCompoundChanceProblem({...design, procedures: [fixed, {...stopped, model: incompatible}]})).toBe(false);
     expect(isCompoundChanceProblem({...design, procedures: [{...fixed, model: {...model, otherDigits: [3, 5, 6, 7, 8, 9]}}]})).toBe(false);
-    expect(isCompoundChanceProblem({...design, procedures: [{...stopped, qualifyingPosition: 3}]})).toBe(false);
+    expect(isCompoundChanceProblem({...design, procedures: [fixed, {...stopped, qualifyingPosition: 3}]})).toBe(false);
+    expect(isCompoundChanceProblem({...design, procedures: [{...stopped, qualifyingPosition: 2}]})).toBe(false);
     expect(isCompoundChanceProblem({...design, procedures: [{kind: 'card', deck, condition}]})).toBe(true);
     expect(isCompoundChanceProblem({...design, procedures: [{kind: 'card', deck: [...deck.slice(1), deck[0]], condition}]})).toBe(false);
 });

@@ -1,15 +1,15 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect, it} from 'vitest';
-import {AlgebraCovariationGenerator} from '../../../../generators/algebra/algebra-covariation/generator.ts';
+import {DirectProportionRelationsGenerator} from '../../../../generators/algebra/direct-proportion-relations/generator.ts';
 import {setSeed} from '../../../../lib/random.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import type {AlgebraCovariationProblem} from '../../../../types/problems.ts';
+import type {DirectProportionCovariationProblem} from '../../../../types/problems.ts';
 import {exactNumericNotation, exactNumericValue} from '../numerical-power-expression-format.tsx';
 import {AlgebraProportionalGraphInterpretationCore} from './view.tsx';
 
 const viewId = 'algebra-proportional-graph-interpretation';
 
-function render(data: AlgebraCovariationProblem, isSolutionView: boolean): string {
+function render(data: DirectProportionCovariationProblem, isSolutionView: boolean): string {
     const payload: ViewRenderPayload<typeof viewId> = {
         viewId, isSolutionView, seed: 1, targetLabels: [], problem: {type: 'arithmetic', data, labels: []}
     };
@@ -17,7 +17,7 @@ function render(data: AlgebraCovariationProblem, isSolutionView: boolean): strin
 }
 
 it('projects three ordered pairs in each supported context and withholds their contextual meanings in the question', () => {
-    const generator = new AlgebraCovariationGenerator();
+    const generator = new DirectProportionRelationsGenerator();
     const contexts = new Set<string>();
     for (let seed = 0; seed < 36; seed++) {
         setSeed(seed);
@@ -33,7 +33,7 @@ it('projects three ordered pairs in each supported context and withholds their c
         expect(question).not.toContain(data.context.rateUnit.name);
         expect(question).not.toContain('data-role="covariation-table"');
         expect(question).not.toContain('data-role="covariation-equation"');
-        const proof = data.directProportion!;
+        const proof = data.directProportion;
         for (const [index, rowId] of [proof.originRowId, proof.unitRowId, proof.comparisonRowId].entries()) {
             const row = data.table.find(candidate => candidate.rowId === rowId)!;
             expect(question).toContain(`>P${index + 1}</text>`);
@@ -47,10 +47,11 @@ it('projects three ordered pairs in each supported context and withholds their c
 });
 
 it('rejects a missing or misidentified direct-proportion witness before rendering', () => {
-    const generator = new AlgebraCovariationGenerator();
+    const generator = new DirectProportionRelationsGenerator();
     setSeed(12);
     const {data} = generator.generate({relations: 'direct-proportion'});
-    expect(() => render({...data, directProportion: undefined}, false)).toThrow('directProportion');
-    const proof = data.directProportion!;
+    const invalid = {...data, directProportion: undefined} as unknown as DirectProportionCovariationProblem;
+    expect(() => render(invalid, false)).toThrow('directProportion');
+    const proof = data.directProportion;
     expect(() => render({...data, directProportion: {...proof, unitRowId: proof.comparisonRowId}}, true)).toThrow('checked origin');
 });

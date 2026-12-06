@@ -9,7 +9,13 @@ const tools = [[Scope.Numberline, 'numberline'], [Scope.NumericalCalculator, 'ca
 export const spec: ViewSpec = {
     viewId: 'rational-tool-choice',
     generalLabels: [Scope.ArabicNumerals, Ability.ProcedureExecution, Ability.ProcedureApplicability],
-    compatibility: [requireTargetLabels('choose-tool-for-linked-calculation', [Scope.MultiStep, Ability.ProcedureApplicability])]
+    compatibility: [requireTargetLabels('choose-tool-for-linked-calculation', [Scope.MultiStep, Ability.ProcedureApplicability]), {
+        id: 'tool-for-signed-change-count',
+        dependencies: [{scope: 'view', label: Scope.Numberline},
+            {scope: 'generator', label: Scope.ThreeOperands}, {scope: 'generator', label: Scope.FourOperands}],
+        predicate: labels => labels.exact('view', Scope.Numberline)
+            ? labels.exact('generator', Scope.ThreeOperands) : labels.exact('generator', Scope.FourOperands)
+    }]
 };
 
 export const RationalToolChoiceViewSchema = {

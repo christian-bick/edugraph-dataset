@@ -1,26 +1,11 @@
 import {expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
 import {isComparativeSamplesProblem} from '../../../types/problem-guards/comparative-samples.ts';
-import {comparisonScenes, drawUnits, overlapComparison, overlapShifts} from './domain.ts';
+import {drawUnits} from '../comparative-samples-domain.ts';
 import {ComparativeSamplesGenerator} from './generator.ts';
 
 const statisticsPairs = ['mean-mad', 'median-iqr'] as const;
 const generator = new ComparativeSamplesGenerator();
-
-it('covers every authored overlap case with exact compatible summaries and aligned axes', () => {
-    const sharedValues = new Set<number>();
-    for (const scene of comparisonScenes) for (const statistics of statisticsPairs) for (const shift of overlapShifts) {
-        for (const shape of [0, 1] as const) for (const firstHigher of [false, true]) {
-            const problem = overlapComparison(scene, statistics, shift, shape, firstHigher);
-            expect(isComparativeSamplesProblem(problem)).toBe(true);
-            expect(problem.centerDifference.result).toEqual({numerator: shift * scene.multiplier, denominator: 1});
-            expect(problem.groups[0].plots.valueAxis).toEqual(problem.groups[1].plots.valueAxis);
-            for (const {plots, summary} of problem.groups) expect(plots.dots).toHaveLength(summary.count);
-            sharedValues.add(problem.sharedRecordedValues.length);
-        }
-    }
-    expect(sharedValues).toEqual(new Set([0, 1, 2, 3, 4]));
-});
 
 it('gives each same-size subset the same number of ordered draw paths', () => {
     const counts = new Map<string, number>();
@@ -64,10 +49,8 @@ it('samples independently from two frames and replays the same seeded draws unde
     expect(observedOrders).toEqual(new Set([-1, 0, 1]));
 });
 
-it('draws overlap scenarios and rejects malformed configs', () => {
-    setSeed(23);
-    expect(generator.generate({comparison: {profile: 'spread-scaled-overlap', statistics: 'mean-mad'}}).data.profile).toBe('spread-scaled-overlap');
+it('rejects malformed or descriptive comparison profiles', () => {
     expect(() => generator.generate({} as never)).toThrow('comparison');
-    expect(() => generator.generate({comparison: {profile: 'overlap', statistics: 'mean-mad'}} as never)).toThrow('supported comparison');
-    expect(() => generator.generate({comparison: {profile: 'spread-scaled-overlap', statistics: 'mean-iqr'}} as never)).toThrow('supported comparison');
+    expect(() => generator.generate({comparison: {profile: 'spread-scaled-overlap', statistics: 'mean-mad'}} as never)).toThrow('independent sample comparison');
+    expect(() => generator.generate({comparison: {profile: 'independent-population-samples', statistics: 'mean-iqr'}} as never)).toThrow('center-spread pairing');
 });

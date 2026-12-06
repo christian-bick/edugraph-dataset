@@ -1,8 +1,10 @@
 import type {ReactNode} from 'react';
-import type {CompoundCard, CompoundChanceProblem, CompoundSimulationProcedure, CompoundSimulationTrial} from '../../../types/problems.ts';
+import {isCompoundCardConjunction} from '../../../types/problem-guards/compound-chance.ts';
+import type {CompoundCard, CompoundSimulationEstimateProblem, CompoundSimulationProcedure, CompoundSimulationTrial} from '../../../types/problems.ts';
+import {compoundCardRankName} from './compound-outcome-grid.tsx';
 
 type CardProcedure = Extract<CompoundSimulationProcedure, {kind: 'card'}>;
-type EstimateProblem = Extract<CompoundChanceProblem, {profile: 'estimate'}>;
+const lengthWords = {2: 'two', 3: 'three', 4: 'four'} as const;
 
 export function SimulationCard({title, children}: {title: string; children: ReactNode}) {
     return <main className="w-[900px] max-w-[96vw] space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-lg text-slate-900">
@@ -12,14 +14,20 @@ export function SimulationCard({title, children}: {title: string; children: Reac
 
 export function SimulationEvent({procedure}: {procedure: CompoundSimulationProcedure}) {
     if (procedure.kind === 'card') {
-        const {color, kind} = procedure.condition;
+        const {color} = procedure.condition;
+        if ('rankGroup' in procedure.condition) {
+            return <p>One card is drawn at random from a standard deck. The event is drawing a {color} card
+                {' '}{isCompoundCardConjunction(procedure.condition) ? 'that is also' : 'or'} {compoundCardRankName(procedure.condition)}.</p>;
+        }
+        const {kind} = procedure.condition;
         return <p>One card is drawn at random from a standard deck. The event is drawing a card that is {kind === 'color-and-face'
             ? <><strong>{color}</strong> and a <strong>face card</strong></>
             : <><strong>{color}</strong> or a <strong>face card</strong>, including cards that are both</>}.</p>;
     }
     const {numerator, denominator} = procedure.model.typeAProbability;
+    const position = procedure.kind === 'fixed-donors' ? procedure.trialLength + 1 : procedure.qualifyingPosition;
     return <p>Each donor independently has probability {numerator}/{denominator} of having type A blood ({100 * numerator / denominator}%).
-        {' '}The event is finding the first type-A donor at position 4 or later.</p>;
+        {' '}The event is finding the first type-A donor at position {position} or later.</p>;
 }
 
 const code = (index: number) => String(index).padStart(2, '0');
@@ -38,20 +46,23 @@ function CardDigitMapping({procedure}: {procedure: CardProcedure}) {
         </div>
         <p>Within each block, the cards are A, 2 through 10, J, Q, K in order. J, Q and K are the face cards. Hearts and diamonds are red. Clubs and spades are black.</p>
         <p>Read nonoverlapping pairs from left to right. Skip pairs from 52 through 99. Each accepted pair gives one card and completes one trial.</p>
-        <p>{procedure.condition.kind === 'color-and-face'
-            ? `Count a hit only when the card is both ${procedure.condition.color} and a face card.`
-            : `Count a hit when the card is ${procedure.condition.color}, a face card, or both. Count each card at most once.`}</p>
+        <p>{isCompoundCardConjunction(procedure.condition)
+            ? `Count a hit only when the card is both ${procedure.condition.color} and ${compoundCardRankName(procedure.condition)}.`
+            : `Count a hit when the card is ${procedure.condition.color}, ${compoundCardRankName(procedure.condition)}, or both. Count each card at most once.`}</p>
     </>;
 }
 
 export function SimulationProtocol({procedure}: {procedure: CompoundSimulationProcedure}) {
     if (procedure.kind === 'card') return <div className="space-y-2" data-role="simulation-protocol"><CardDigitMapping procedure={procedure} /></div>;
+    const donorList = procedure.kind === 'fixed-donors'
+        ? Array.from({length: procedure.trialLength - 1}, (_, index) => `donor ${index + 1}`).join(', ') + ` and donor ${procedure.trialLength}`
+        : '';
     return <div className="space-y-2" data-role="simulation-protocol">
         <dl className="flex flex-wrap gap-3" data-role="donor-digit-map">
             <div className="rounded border border-slate-200 bg-white p-2"><dt className="font-semibold">Type A</dt><dd className="font-mono">{procedure.model.typeADigits.join(' ')}</dd></div>
             <div className="rounded border border-slate-200 bg-white p-2"><dt className="font-semibold">Not type A</dt><dd className="font-mono">{procedure.model.otherDigits.join(' ')}</dd></div>
         </dl>
-        {procedure.kind === 'fixed-donors' ? <p>Use exactly {procedure.trialLength} consecutive digits per trial. Count one hit if donor 1, donor 2 and donor 3 are all non-A.</p>
+        {procedure.kind === 'fixed-donors' ? <p>Use exactly {procedure.trialLength} consecutive digits per trial. Count one hit if {donorList} are all non-A.</p>
             : <p>Read one digit per donor until the first A completes the trial. Count one hit if that A occurs at position {procedure.qualifyingPosition} or later.</p>}
     </div>;
 }
@@ -71,7 +82,10 @@ function TrialReadout({procedure, trial, tape}: {procedure: CompoundSimulationPr
     if (procedure.kind === 'card' && trial.kind === 'card') {
         const card = procedure.deck[trial.cardIndex]!;
         const color = card.suit === 'hearts' || card.suit === 'diamonds' ? 'red' : 'black';
-        return <><CardCodes digits={digits} accepted /><span>{cardName(card)} ({color}, {card.rank >= 11 ? 'face card' : 'not a face card'})</span></>;
+        const rank = 'rankGroup' in procedure.condition
+            ? card.rank >= 11 ? 'face card' : card.rank === 1 ? 'ace' : 'numbered card'
+            : card.rank >= 11 ? 'face card' : 'not a face card';
+        return <><CardCodes digits={digits} accepted /><span>{cardName(card)} ({color}, {rank})</span></>;
     }
     if (procedure.kind !== 'card' && trial.kind === 'donors') {
         return <><span className="font-mono">{digits.join(' ')} → {trial.observations.join(', ')}</span>
@@ -80,7 +94,7 @@ function TrialReadout({procedure, trial, tape}: {procedure: CompoundSimulationPr
     throw new Error('The recorded trial does not match the supplied simulation procedure.');
 }
 
-export function SimulationTrialWork({data}: {data: EstimateProblem}) {
+export function SimulationTrialWork({data}: {data: CompoundSimulationEstimateProblem}) {
     const {procedure, tape, trials, frequency} = data;
     const tail = tape.slice(trials.at(-1)!.end);
     const {hits, completedTrials, estimate} = frequency;
@@ -96,7 +110,7 @@ export function SimulationTrialWork({data}: {data: EstimateProblem}) {
         </table>
         {tail.length > 0 && <p className="rounded border border-amber-300 bg-amber-50 p-2" data-role="unfinished-simulation-tail">
             <strong>Unfinished tape:</strong>{' '}{procedure.kind === 'card' ? <CardCodes digits={tail} accepted={false} /> : <span className="font-mono">{tail.join(' ')}</span>}.
-            {' '}{procedure.kind === 'fixed-donors' ? 'Fewer than three digits remain.' : procedure.kind === 'stopped-donors'
+            {' '}{procedure.kind === 'fixed-donors' ? `Fewer than ${lengthWords[procedure.trialLength]} digits remain.` : procedure.kind === 'stopped-donors'
                 ? 'There is no type A in these remaining digits.' : 'No accepted card code remains.'} Exclude this suffix from the count.
         </p>}
         <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-900" data-role="simulation-relative-frequency">

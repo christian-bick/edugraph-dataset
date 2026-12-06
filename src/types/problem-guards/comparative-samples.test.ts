@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {comparisonScenes, overlapComparison, populationComparison} from '../../generators/statistics/comparative-samples/domain.ts';
+import {comparisonScenes, overlapComparison, populationComparison} from '../../generators/statistics/comparative-samples-domain.ts';
 import {isComparativeSamplesProblem} from './comparative-samples.ts';
 
 const overlap = overlapComparison(comparisonScenes[2]!, 'mean-mad', 2, 0, false);
