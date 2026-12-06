@@ -9,8 +9,11 @@ export function PairedSubjectRecords({data}: {data: BivariateCategoricalDataProb
     </ol>;
 }
 
-export function TwoWayTable({data, artwork = 'filled', highlight}: {
-    data: BivariateCategoricalDataProblem; artwork?: 'filled' | 'blank'; highlight?: TwoWayTableCell;
+export function TwoWayTable({data, artwork = 'filled', highlight, showRelativeFrequencies = data.measure === 'relative'}: {
+    data: BivariateCategoricalDataProblem;
+    artwork?: 'filled' | 'blank';
+    highlight?: TwoWayTableCell;
+    showRelativeFrequencies?: boolean;
 }) {
     const values = [...data.counts.map((row, index) => [...row, data.rowTotals[index]!]), [...data.columnTotals, data.total]];
     return <table className="border-collapse bg-white text-center">
@@ -23,7 +26,7 @@ export function TwoWayTable({data, artwork = 'filled', highlight}: {
             <th className="border border-slate-300 bg-slate-100 px-3 py-1" scope="row">{data.row.levels[index] ?? 'Total'}</th>
             {row.map((count, column) => <td className={highlight && index === highlight[0] && (column === highlight[1] || column === 2)
                 ? 'border border-indigo-400 bg-indigo-50 px-3 py-1 font-semibold' : 'border border-slate-300 px-3 py-1'} key={column}>
-                {artwork === 'blank' ? '____' : data.measure === 'relative' ? index === 2 && column === 2 ? '1' : `${count}/${data.total}` : count}
+                {artwork === 'blank' ? '____' : showRelativeFrequencies ? index === 2 && column === 2 ? '1' : `${count}/${data.total}` : count}
             </td>)}
         </tr>)}</tbody>
     </table>;

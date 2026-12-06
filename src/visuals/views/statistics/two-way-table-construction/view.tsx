@@ -15,7 +15,6 @@ export function TwoWayTableConstructionCore({payload}: {
 }) {
     const {data} = payload.problem;
     if (!isBivariateCategoricalDataProblem(data)) throw new ViewValidationError(VIEW_ID, 'The problem data does not satisfy its mathematical contract.');
-    if (data.measure === 'conditional') throw new ViewValidationError(VIEW_ID, 'Expected joint counts or relative frequencies.');
     return <ExerciseCard title="Construct a two-way table">
         <p>Each numbered record gives both categories for one person. Complete the table with {data.measure === 'relative' ? 'fractions of all people' : 'counts of people'}, including the row and column totals.</p>
         <PairedSubjectRecords data={data} />

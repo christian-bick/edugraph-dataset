@@ -1,8 +1,9 @@
 import type {
-    AffineRule, BivariateCategoricalDataProblem, BivariateFitEvidence, BivariateMeasurementsProblem, FunctionCorrespondence,
-    FunctionCorrespondencesProblem, FunctionGraphsProblem, FunctionPoint, FunctionSegment, PairedFunctionRelationsProblem,
-    SignedAffineQuantityProblem
+    AffineRule, BivariateCategoricalDataProblem, BivariateFitEvidence, BivariateModelObservationProblem,
+    BivariateResidualAssessmentProblem, FunctionCorrespondence, FunctionCorrespondencesProblem, FunctionGraphsProblem,
+    FunctionPoint, FunctionSegment, PairedFunctionRelationsProblem, QualitativeBivariateMeasurementProblem, SignedAffineQuantityProblem
 } from '../grade-08-functions-statistics.ts';
+import {compareSignedRationals, isCanonicalSignedRational} from './signed-rational.ts';
 import {isDenseArray, isRecord, isSafeInteger, isTrimmedNonemptyString} from './values.ts';
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -139,11 +140,16 @@ function isAssociationCases(value: unknown): boolean {
         && new Set(first.map(point => point.y)).size >= 3 && covarianceNumerator === 0;
 }
 
-export function isBivariateMeasurementsProblem(value: unknown): value is BivariateMeasurementsProblem {
+export function isQualitativeBivariateMeasurementProblem(value: unknown): value is QualitativeBivariateMeasurementProblem {
+    return isRecord(value) && value.kind === 'bivariate-measurements' && value.profile === 'qualitative-association'
+        && isQuantity(value.input) && isQuantity(value.output) && isAssociationCases(value.cases);
+}
+
+function isNumericalBivariateMeasurementProblem(value: unknown):
+    value is BivariateModelObservationProblem | BivariateResidualAssessmentProblem {
     if (!isRecord(value) || value.kind !== 'bivariate-measurements') return false;
     const {input, output, observations, curvedComparison, model, residuals, prediction, profile} = value;
     if (!isQuantity(input) || !isQuantity(output)) return false;
-    if (profile === 'qualitative-association') return isAssociationCases(value.cases);
     if (!['paired', 'linear-model', 'residuals', 'prediction', 'parameters'].some(entry => entry === profile)
         || !isDenseArray(observations) || !observations.every(isPoint)
         || !isDenseArray(curvedComparison) || !curvedComparison.every(isPoint) || !isAffineRule(model)
@@ -165,6 +171,14 @@ export function isBivariateMeasurementsProblem(value: unknown): value is Bivaria
     const expected = summarizeBivariateFit(primaryObservations.map((point, index) => point.y - model.points[index]!.y));
     return isRecord(fitEvidence) && fitEvidence.above === expected.above && fitEvidence.below === expected.below
         && fitEvidence.largestGap === expected.largestGap;
+}
+
+export function isBivariateModelObservationProblem(value: unknown): value is BivariateModelObservationProblem {
+    return isNumericalBivariateMeasurementProblem(value) && value.profile !== 'residuals';
+}
+
+export function isBivariateResidualAssessmentProblem(value: unknown): value is BivariateResidualAssessmentProblem {
+    return isNumericalBivariateMeasurementProblem(value) && value.profile === 'residuals';
 }
 
 export function summarizeBivariateFit(differences: readonly number[]): BivariateFitEvidence {
@@ -198,9 +212,15 @@ export function isBivariateCategoricalDataProblem(value: unknown): value is Biva
     if (conditional.orientation !== 'row' && conditional.orientation !== 'column') return false;
     const numerators = conditional.orientation === 'row' ? [observed[0][0]!, observed[1][0]!] : observed[0];
     const denominators = conditional.orientation === 'row' ? rows : columns;
-    return total === subjects.length && rows.every(n => n > 0) && columns.every(n => n > 0)
+    const {proportions} = conditional;
+    if (!isDenseArray(proportions) || proportions.length !== 2) return false;
+    const [first, second] = proportions;
+    return isCanonicalSignedRational(first) && isCanonicalSignedRational(second)
+        && [first, second].every(({numerator, denominator}, index) =>
+            BigInt(numerator) * BigInt(denominators[index]!) === BigInt(denominator) * BigInt(numerators[index]!))
+        && total === subjects.length && rows.every(n => n > 0) && columns.every(n => n > 0)
         && counts.every((count, index) => equalCounts(count, observed[index]!))
         && equalCounts(rowTotals, rows) && equalCounts(columnTotals, columns)
         && equalCounts(conditional.numerators, numerators) && equalCounts(conditional.denominators, denominators)
-        && conditional.differs === (numerators[0]! * denominators[1]! !== numerators[1]! * denominators[0]!);
+        && conditional.differs === (compareSignedRationals(first, second) !== 0);
 }

@@ -1,3 +1,5 @@
+import type {SignedRational} from './problems.ts';
+
 export type FunctionPoint = Readonly<{x: number; y: number}>;
 
 export type FunctionCorrespondence = Readonly<{
@@ -69,7 +71,7 @@ export type BivariateFitEvidence = Readonly<{
     largestGap: number;
 }>;
 
-export type BivariateModelObservationProblem = Readonly<{
+type BivariateModelEvidence = Readonly<{
     kind: 'bivariate-measurements';
     input: MeasuredQuantity;
     output: MeasuredQuantity;
@@ -78,10 +80,16 @@ export type BivariateModelObservationProblem = Readonly<{
     model: AffineRule;
     residuals: readonly Readonly<{point: FunctionPoint; predicted: number; difference: number}>[];
     prediction: Readonly<{input: number; output: number}>;
-}> & (
-    | Readonly<{profile: 'residuals'; fitEvidence: BivariateFitEvidence}>
-    | Readonly<{profile: 'paired' | 'linear-model' | 'prediction' | 'parameters'}>
-);
+}>;
+
+export type BivariateModelObservationProblem = BivariateModelEvidence & Readonly<{
+    profile: 'paired' | 'linear-model' | 'prediction' | 'parameters';
+}>;
+
+export type BivariateResidualAssessmentProblem = BivariateModelEvidence & Readonly<{
+    profile: 'residuals';
+    fitEvidence: BivariateFitEvidence;
+}>;
 
 export type QualitativeAssociationCases = readonly [
     Readonly<{kind: 'positive-linear'; points: readonly FunctionPoint[];
@@ -99,8 +107,6 @@ export type QualitativeBivariateMeasurementProblem = Readonly<{
     cases: QualitativeAssociationCases;
 }>;
 
-export type BivariateMeasurementsProblem = BivariateModelObservationProblem | QualitativeBivariateMeasurementProblem;
-
 export type CategoryPair = readonly [number, number];
 export type BivariateCategoricalDataProblem = Readonly<{
     kind: 'bivariate-categorical-data';
@@ -113,5 +119,5 @@ export type BivariateCategoricalDataProblem = Readonly<{
     columnTotals: CategoryPair;
     total: number;
     conditional: Readonly<{orientation: 'row' | 'column'; numerators: CategoryPair;
-        denominators: CategoryPair; differs: boolean}>;
+        denominators: CategoryPair; proportions: readonly [SignedRational, SignedRational]; differs: boolean}>;
 }>;

@@ -1,4 +1,4 @@
-import type {SignedRational} from './problems.ts';
+import type {SignedRational, StatementAssignmentCheck} from './problems.ts';
 
 export type IntegerPlanePoint = Readonly<{x: number; y: number}>;
 
@@ -11,6 +11,7 @@ export type SignedProportionalLineProblem = Readonly<{
     rise: number;
     run: number;
     extent: number;
+    slopeTriangle: SlopeTriangle;
 }>;
 
 export type SlopeTriangle = Readonly<{
@@ -62,7 +63,7 @@ export type SingleVariableAffineProblem = Readonly<{
     equation: AffineEquationSyntax;
     reductions: readonly AffineEquationReduction[];
     solution: AffineEquationSolution;
-    substitution: Readonly<{left: SignedRational; right: SignedRational}> | null;
+    substitution: StatementAssignmentCheck | null;
 }>;
 
 export type PlanePoint = Readonly<{x: SignedRational; y: SignedRational}>;

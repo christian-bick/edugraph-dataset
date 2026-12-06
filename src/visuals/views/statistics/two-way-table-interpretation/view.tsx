@@ -16,7 +16,6 @@ export function TwoWayTableInterpretationCore({payload, config}: {
 }) {
     const {data} = payload.problem;
     if (!isBivariateCategoricalDataProblem(data)) throw new ViewValidationError(VIEW_ID, 'The problem data does not satisfy its mathematical contract.');
-    if (data.measure === 'conditional') throw new ViewValidationError(VIEW_ID, 'Expected joint counts or relative frequencies.');
     if (!config.cell) throw new ViewValidationError(VIEW_ID, 'Expected a selected joint cell.');
     const [row, column] = config.cell;
     const rowCategory = data.row.levels[row], columnCategory = data.column.levels[column];

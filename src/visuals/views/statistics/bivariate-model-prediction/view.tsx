@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isBivariateMeasurementsProblem} from '../../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isBivariateModelObservationProblem} from '../../../../types/problem-guards/grade-08-functions-statistics.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {equationText, ExerciseCard, WorkedAnswer} from '../../grade-08-quantitative-display.tsx';
@@ -14,8 +14,7 @@ export function BivariateModelPredictionCore({payload}: {
     payload: ViewRenderPayload<typeof VIEW_ID>;
 }) {
     const {data} = payload.problem;
-    if (!isBivariateMeasurementsProblem(data)) throw new ViewValidationError(VIEW_ID, 'The problem data does not satisfy its mathematical contract.');
-    if (data.profile !== 'prediction') throw new ViewValidationError(VIEW_ID, 'Expected a checked prediction.');
+    if (!isBivariateModelObservationProblem(data)) throw new ViewValidationError(VIEW_ID, 'The problem data does not satisfy its mathematical contract.');
     const {input, output} = data.prediction;
     return <ExerciseCard title="Predict a measurement">
         <MeasurementModelEvidence data={data} />

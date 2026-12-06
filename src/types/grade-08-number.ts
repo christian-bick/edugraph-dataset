@@ -1,12 +1,17 @@
+import type {RationalDecimalTraceEnd} from './problems.ts';
+
+type DecimalInterval = Readonly<{lower: string; upper: string; digit: number}>;
+
 export type RealNumberCharacterizationProblem =
     | Readonly<{kind: 'nonperiodic-decimal'; displayedDigits: string; firstRunLength: number}>
     | Readonly<{kind: 'root-rationality'; radicand: 2; representation: 'radical' | 'equation' | 'diagonal'}>
-    | Readonly<{
-        kind: 'real-decimal-intervals';
-        representation: 'radical' | 'fraction';
-        value: string;
-        intervals: readonly {lower: string; upper: string; digit: number}[];
-    }>;
+    | (Readonly<{kind: 'real-decimal-intervals'; value: string; intervals: readonly DecimalInterval[]}> & (
+        | Readonly<{representation: 'radical'}>
+        | Readonly<{representation: 'fraction'; division: Readonly<{
+            remainders: readonly number[];
+            end: RationalDecimalTraceEnd;
+        }>}>
+    ));
 
 export type NumericalExponentIdentityProblem = Readonly<{
     kind: 'numerical-exponent-identity';
@@ -32,5 +37,10 @@ export type BoundedIrrationalExpression = Readonly<{root: RationalSquareRootBoun
 
 export type IrrationalRationalBoundsProblem =
     | Readonly<{kind: 'irrational-comparison'; left: BoundedIrrationalExpression; right: BoundedIrrationalExpression; order: '<' | '>'}>
-    | Readonly<{kind: 'irrational-location'; root: RationalSquareRootBounds; tickValues: readonly number[]}>
+    | Readonly<{
+        kind: 'irrational-location';
+        root: RationalSquareRootBounds;
+        tickValues: readonly number[];
+        zoom: Readonly<{tenthsIndex: number; tickValues: readonly number[]; hundredthsIndex: number}>;
+    }>
     | Readonly<{kind: 'irrational-expression'; root: RationalSquareRootBounds; addend: number; lower: number; upper: number}>;

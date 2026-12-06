@@ -33,6 +33,14 @@ export function RealDecimalExpansionExplanation({payload}: {payload: ViewRenderP
                 the next digit. Every real magnitude belongs to exactly one piece at each step when
                 the left endpoint is included. The widths tend to zero. A value on the left endpoint
                 then has only zeros to follow, as in 0 = 0.000…. Keep the minus sign for negative values.</p>
+            {data.representation === 'fraction' && <p className="mt-2" data-role="decimal-remainders">
+                In long division of the magnitude, the remainders after the whole-number place and the
+                first three decimal places are {data.division.remainders.join(', ')}.
+                {data.division.end.kind === 'terminating'
+                    ? ' The remainder reaches zero, so this nonzero magnitude sits at a left endpoint from that place onward.'
+                    : ' The remainder ' + data.division.end.repeatedRemainder + ' recurs. From that remainder, long division repeats the same block of '
+                        + data.division.end.cycleLength + (data.division.end.cycleLength === 1 ? ' digit.' : ' digits.')}
+            </p>}
         </div>}
     </main>;
 }

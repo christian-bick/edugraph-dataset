@@ -49,8 +49,15 @@ export class IrrationalRationalBoundsGenerator implements ProblemGenerator<Irrat
         const root = squareRootBounds(radicand);
         if (config.profile === 'location') {
             const left = root.bounds[0]!.lower;
+            const tenths = Math.round(root.bounds[1]!.lower * 100);
+            const hundredths = Math.round(root.bounds[2]!.lower * 100);
             const tickValues = Array.from({length: 11}, (_, index) => left + index / 10);
-            return {data: {kind: 'irrational-location', root, tickValues}};
+            const zoom = {
+                tenthsIndex: tenths / 10 - left * 10,
+                tickValues: Array.from({length: 11}, (_, index) => (tenths + index) / 100),
+                hundredthsIndex: hundredths - tenths
+            };
+            return {data: {kind: 'irrational-location', root, tickValues, zoom}};
         }
         if (config.profile === 'expression') {
             const addend = pick([1, 2, 3, 4, 5]);
