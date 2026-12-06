@@ -102,6 +102,14 @@ The four plans are ready for review. They cover all 31 Algebra leaves in the tra
 | [Arithmetic with Polynomials and Rational Expressions (A-APR)](ccss-highschool-a-apr.md) | 7 | 19 | 0 |
 | [Creating Equations (A-CED)](ccss-highschool-a-ced.md) | 4 | 5 | 2 |
 | [Reasoning with Equations and Inequalities (A-REI)](ccss-highschool-a-rei.md) | 13 | 23 | 2 |
+## CCSS high school Functions
+
+These Pass 1 plans are ready for review. Together they cover all 40 Functions standard leaves and propose 68 competency definitions across 31 implementation packages. F-IF.A.1 also proposes an ontology addition for functions between arbitrary sets.
+
+- [F-IF — Interpreting Functions](ccss-highschool-f-if.md)
+- [F-BF — Building Functions](ccss-highschool-f-bf.md)
+- [F-LE — Linear, Quadratic, and Exponential Models](ccss-highschool-f-le.md)
+- [F-TF — Trigonometric Functions](ccss-highschool-f-tf.md)
 
 ## Future coverage and content
 
