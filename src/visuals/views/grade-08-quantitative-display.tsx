@@ -36,9 +36,18 @@ function axis(values: readonly number[], showOrigin = true) {
     return {min, max, ticks: Array.from({length: Math.round((max - min) / step) + 1}, (_, index) => min + index * step)};
 }
 
+function tickMarkings(ticks: readonly number[], marked: readonly number[], position: (n: number) => number) {
+    const additional = [...new Set(marked)].filter(value => !ticks.includes(value));
+    return [
+        ...ticks.map(value => ({value, guide: false, labeled: marked.includes(value)
+            || additional.every(mark => Math.abs(position(value) - position(mark)) >= 15)})),
+        ...additional.map(value => ({value, guide: true, labeled: true}))
+    ];
+}
+
 export function CoordinatePlot({
     scalePoints, points = [], line = [], segments = [], gaps = [], labeledPoints = [], markedEndpoints = [],
-    xLabel = 'Input x', yLabel = 'Output y'
+    includeMarkedTicks = false, xLabel = 'Input x', yLabel = 'Output y'
 }: {
     scalePoints: readonly FunctionPoint[];
     points?: readonly FunctionPoint[];
@@ -47,6 +56,7 @@ export function CoordinatePlot({
     gaps?: readonly Readonly<{point: FunctionPoint; predicted: number}>[];
     labeledPoints?: readonly FunctionPoint[];
     markedEndpoints?: readonly FunctionPoint[];
+    includeMarkedTicks?: boolean;
     xLabel?: string;
     yLabel?: string;
 }) {
@@ -55,6 +65,8 @@ export function CoordinatePlot({
     const left = 60, right = 412, top = 14, bottom = 184;
     const x = (n: number) => left + (n - xAxis.min) * (right - left) / (xAxis.max - xAxis.min);
     const y = (n: number) => bottom - (n - yAxis.min) * (bottom - top) / (yAxis.max - yAxis.min);
+    const xTicks = tickMarkings(xAxis.ticks, includeMarkedTicks ? markedEndpoints.map(point => point.x) : [], x);
+    const yTicks = tickMarkings(yAxis.ticks, includeMarkedTicks ? markedEndpoints.map(point => point.y) : [], y);
     const plotPoint = (p: FunctionPoint) => `${x(p.x)},${y(p.y)}`;
     const multiplicities = new Map<string, {point: FunctionPoint; count: number}>();
     for (const point of points) {
@@ -66,10 +78,12 @@ export function CoordinatePlot({
     const tickLabel = (n: number) => Number(n.toFixed(5));
     return <svg viewBox="0 0 442 226" className="h-auto w-full max-w-[500px] rounded-md border border-slate-200 bg-white"
         role="img" aria-label={`Coordinate graph of ${yLabel} against ${xLabel}`}>
-        {xAxis.ticks.map(tick => <g key={tick}><line x1={x(tick)} x2={x(tick)} y1={top} y2={bottom} stroke="#cbd5e1" />
-            <text x={x(tick)} y={bottom + 15} textAnchor="middle" fontSize="12">{tickLabel(tick)}</text></g>)}
-        {yAxis.ticks.map(tick => <g key={tick}><line x1={left} x2={right} y1={y(tick)} y2={y(tick)} stroke="#cbd5e1" />
-            <text x={left - 7} y={y(tick) + 4} textAnchor="end" fontSize="12">{tickLabel(tick)}</text></g>)}
+        {xTicks.map(({value, guide, labeled}) => <g key={value}>
+            <line x1={x(value)} x2={x(value)} y1={top} y2={bottom} stroke={guide ? '#64748b' : '#cbd5e1'} strokeDasharray={guide ? '3 3' : undefined} />
+            {labeled && <text x={x(value)} y={bottom + 15} textAnchor="middle" fontSize="12">{tickLabel(value)}</text>}</g>)}
+        {yTicks.map(({value, guide, labeled}) => <g key={value}>
+            <line x1={left} x2={right} y1={y(value)} y2={y(value)} stroke={guide ? '#64748b' : '#cbd5e1'} strokeDasharray={guide ? '3 3' : undefined} />
+            {labeled && <text x={left - 7} y={y(value) + 4} textAnchor="end" fontSize="12">{tickLabel(value)}</text>}</g>)}
         <line x1={x(0)} x2={x(0)} y1={top} y2={bottom} stroke="#334155" strokeWidth="1.5" />
         <line x1={left} x2={right} y1={y(Math.min(yAxis.max, Math.max(yAxis.min, 0)))}
             y2={y(Math.min(yAxis.max, Math.max(yAxis.min, 0)))} stroke="#334155" strokeWidth="1.5" />

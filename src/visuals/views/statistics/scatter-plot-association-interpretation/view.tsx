@@ -21,8 +21,8 @@ function PatternExplanation({example}: {example: QualitativeAssociationCases[num
             The points fall as the input increases and the drop gets smaller. This clear negative association follows a curve.
         </>;
         case 'two-clusters': return <>
-            Small input values form one cluster and large input values form another. Their outputs cover similar ranges,
-            so the data show little overall increase or decrease.
+            Small input values form one cluster and large input values form another. Both clusters have
+            the same mix of low, middle, and high outputs, so there is no overall increase or decrease.
         </>;
     }
 }

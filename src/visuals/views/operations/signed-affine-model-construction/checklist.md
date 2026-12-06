@@ -1,0 +1,2 @@
+- **Identity:** Write an affine equation relating two named quantities from a signed initial value and a constant rate or an unchanged quantity, and identify the variables and time interval.
+- **Modes:** The question supplies the starting value, rate information and observation duration. The solution uses the signed slope and initial value in the equation and defines the variables, units and interval.

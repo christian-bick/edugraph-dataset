@@ -1,25 +1,19 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
-import type {AlgebraCovariationOutput, AlgebraCovariationProblem} from '../../../types/problems.ts';
+import type {AlgebraCovariationProblem} from '../../../types/problems.ts';
 import {drawCovariationBackbone} from '../algebra-covariation-draw.ts';
 import {buildCovariationDependencyProof, buildCovariationOriginProof} from '../algebra-covariation-helpers.ts';
-import {drawSignedAffineQuantity} from './signed-affine-draw.ts';
-import {AlgebraCovariationGeneratorSchema, type AlgebraCovariationGeneratorConfig, type LegacyCovariationRelation} from './spec.ts';
+import {AlgebraCovariationGeneratorSchema, type AlgebraCovariationGeneratorConfig} from './spec.ts';
 
 const generatorId = 'algebra-covariation';
 
-export class AlgebraCovariationGenerator implements ProblemGenerator<AlgebraCovariationOutput, AlgebraCovariationGeneratorConfig> {
+export class AlgebraCovariationGenerator implements ProblemGenerator<AlgebraCovariationProblem, AlgebraCovariationGeneratorConfig> {
     type: AbstractProblem['type'] = 'arithmetic';
     schema = AlgebraCovariationGeneratorSchema;
 
-    generate(config: {relations: LegacyCovariationRelation}): ProblemStub<AlgebraCovariationProblem>;
-    generate(config: AlgebraCovariationGeneratorConfig): ProblemStub<AlgebraCovariationOutput>;
-    generate(config: AlgebraCovariationGeneratorConfig): ProblemStub<AlgebraCovariationOutput> {
+    generate(config: AlgebraCovariationGeneratorConfig): ProblemStub<AlgebraCovariationProblem> {
         validateConfigFields(generatorId, config, ['relations']);
         const {relations} = config;
-        if (relations === 'signed-model' || relations === 'signed-parameters') {
-            return {data: drawSignedAffineQuantity(relations)};
-        }
         if (!relations || ![
             'quantitative-origin', 'designated-dependency', 'numerical-correspondence'
         ].includes(relations)) {

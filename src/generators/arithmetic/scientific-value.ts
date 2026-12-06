@@ -6,8 +6,8 @@ export function writeScaledDecimal(coefficient: number, exponent: number): strin
     const digits = whole! + fraction;
     const point = whole!.length + exponent;
     if (point <= 0) return '0.' + '0'.repeat(-point) + digits;
-    if (point >= digits.length) return digits + '0'.repeat(point - digits.length);
-    return digits.slice(0, point) + '.' + digits.slice(point);
+    const shifted = point >= digits.length ? digits.padEnd(point, '0') : digits.slice(0, point) + '.' + digits.slice(point);
+    return shifted.replace(/^0+(?=\d)/, '');
 }
 
 export function scientificValue(coefficient: number, exponent: number): ScientificValue {

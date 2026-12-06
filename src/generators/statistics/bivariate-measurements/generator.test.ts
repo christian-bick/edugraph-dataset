@@ -5,7 +5,7 @@ import {BivariateMeasurementsGenerator} from './generator.ts';
 
 it('generates checked mathematical evidence in every profile', () => {
     const generator = new BivariateMeasurementsGenerator();
-    for (const profile of ['paired', 'linear-model', 'residuals', 'prediction', 'parameters'] as const) {
+    for (const profile of ['paired', 'linear-model', 'prediction', 'parameters'] as const) {
         for (let seed = 0; seed < 80; seed++) {
             setSeed(seed);
             const {data} = generator.generate({profile});
@@ -21,8 +21,31 @@ it('generates checked mathematical evidence in every profile', () => {
     }
 });
 
-it('draws paired observations with a detached point, curved decrease, and two clusters with the same output range', () => {
+it('draws balanced small residuals and large gaps on either side of a biased line', () => {
     const generator = new BivariateMeasurementsGenerator();
+    const verdicts = new Set<string>();
+    for (let seed = 0; seed < 80; seed++) {
+        setSeed(seed);
+        const {data} = generator.generate({profile: 'residuals'});
+        if (data.profile !== 'residuals') throw new Error('Expected fit-assessment data.');
+        expect(isBivariateMeasurementsProblem(data)).toBe(true);
+        const {above, below, largestGap} = data.fitEvidence;
+        if (above === 0 || below === 0) {
+            expect(above + below).toBe(8);
+            expect(largestGap).toBeGreaterThanOrEqual(7);
+            verdicts.add(above === 0 ? 'overpredicts' : 'underpredicts');
+        } else {
+            expect(largestGap).toBeLessThanOrEqual(2);
+            verdicts.add('close');
+        }
+        expect(isBivariateMeasurementsProblem({...data, fitEvidence: {...data.fitEvidence, largestGap: 0}})).toBe(false);
+    }
+    expect(verdicts).toEqual(new Set(['close', 'overpredicts', 'underpredicts']));
+});
+
+it('draws varied contexts with a detached point, curved decrease, and clusters with no overall directional trend', () => {
+    const generator = new BivariateMeasurementsGenerator();
+    const contexts = new Set<string>(), outlierGaps = new Set<number>();
     for (let seed = 0; seed < 80; seed++) {
         setSeed(seed);
         const {data} = generator.generate({profile: 'qualitative-association'});
@@ -30,13 +53,22 @@ it('draws paired observations with a detached point, curved decrease, and two cl
         if (data.profile !== 'qualitative-association') throw new Error('Expected qualitative association data.');
         const [linear, curved, clustered] = data.cases;
         const ordinary = linear.points.filter(point => point !== linear.outlier);
-        expect(linear.outlier.y - (linear.intercept + linear.slope * linear.outlier.x)).toBeGreaterThan(10);
+        contexts.add(data.input.name);
+        const outlierGap = linear.outlier.y - (linear.intercept + linear.slope * linear.outlier.x);
+        outlierGaps.add(outlierGap);
+        expect(outlierGap).toBeGreaterThanOrEqual(9);
         expect(ordinary.every(({x, y}) => Math.abs(y - (linear.slope * x + linear.intercept)) <= 1)).toBe(true);
         const changes = curved.points.slice(1).map((right, index) => right.y - curved.points[index]!.y);
         expect(changes.every((change, index) => change < 0 && (index === 0 || change > changes[index - 1]!))).toBe(true);
         expect(clustered.first.map(point => point.y)).toEqual(clustered.second.map(point => point.y));
+        const sumX = clustered.points.reduce((sum, point) => sum + point.x, 0);
+        const sumY = clustered.points.reduce((sum, point) => sum + point.y, 0);
+        const sumXY = clustered.points.reduce((sum, point) => sum + point.x * point.y, 0);
+        expect(clustered.points.length * sumXY - sumX * sumY).toBe(0);
         expect(isBivariateMeasurementsProblem({...data, cases: [{...linear, outlier: ordinary[0]}, curved, clustered]})).toBe(false);
     }
+    expect(contexts.size).toBe(3);
+    expect(outlierGaps.size).toBeGreaterThan(5);
 });
 
 it('rejects missing and unrecognized profiles', () => {

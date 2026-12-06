@@ -12,11 +12,8 @@ function RepresentationCard({rule, form, proportional}: {rule: AffineRule; form:
     switch (form) {
         case 'graph': {
             const first = rule.points[0]!, last = rule.points.at(-1)!;
-            return <div>
-                <CoordinatePlot scalePoints={rule.points} points={rule.points} line={rule.points}
-                    markedEndpoints={[first, last]} {...labels} />
-                <p className="mt-1 text-sm text-slate-700">Square markers at ({first.x}, {first.y}) and ({last.x}, {last.y}).</p>
-            </div>;
+            return <CoordinatePlot scalePoints={rule.points} points={rule.points} line={rule.points}
+                markedEndpoints={[first, last]} includeMarkedTicks {...labels} />;
         }
         case 'table': return <NumberPairsTable points={rule.points} {...labels} />;
         case 'equation': return <p className="text-xl">{equationText(rule.slope, rule.intercept)}</p>;

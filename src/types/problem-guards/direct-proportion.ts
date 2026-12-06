@@ -1,10 +1,10 @@
-import type {AlgebraCovariationProblem, LegacyDirectProportionCovariationProblem} from '../problems.ts';
+import type {AlgebraCovariationProblem, DirectProportionCovariationProblem} from '../problems.ts';
 import {equalAffineScalars} from './algebra-affine.ts';
 import {isAlgebraCovariationProblem} from './algebra-covariation.ts';
 import {isRecord} from './values.ts';
 
 /** Validate the three named witnesses after the shared covariation backbone has been checked. */
-export function hasDirectProportion(data: AlgebraCovariationProblem): data is LegacyDirectProportionCovariationProblem {
+export function hasDirectProportion(data: AlgebraCovariationProblem): data is DirectProportionCovariationProblem {
     const proof = 'directProportion' in data ? data.directProportion : undefined;
     if (!isRecord(proof) || data.selectedRelations.length !== 0 || data.equation.intercept.numerator !== 0) return false;
     const origin = data.table.find(row => row.rowId === proof.originRowId);
@@ -19,6 +19,6 @@ export function hasDirectProportion(data: AlgebraCovariationProblem): data is Le
         && data.graph.tablePoints.some(point => point.rowId === comparison.rowId);
 }
 
-export function isDirectProportionCovariationProblem(value: unknown): value is LegacyDirectProportionCovariationProblem {
+export function isDirectProportionCovariationProblem(value: unknown): value is DirectProportionCovariationProblem {
     return isAlgebraCovariationProblem(value) && hasDirectProportion(value);
 }

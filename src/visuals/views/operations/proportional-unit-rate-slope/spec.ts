@@ -7,12 +7,7 @@ export const spec: ViewSpec = {
     viewId: 'proportional-unit-rate-slope',
     generalLabels: [Scope.CartesianCoordinateSystem, Scope.GraphicalAlgebraicRepresentation, Ability.Interpretation, Ability.VisualReception],
     compatibility: [
-        requireTargetLabels('proportional-unit-rate-slope-task', [Area.Slope, Area.DirectProportionalDependence]),
-        {
-            id: 'proportional-unit-rate-slope-slope-witness',
-            dependencies: [{scope: 'generator', label: Area.Slope}],
-            predicate: labels => labels.exact('generator', Area.Slope)
-        }
+        requireTargetLabels('proportional-unit-rate-slope-task', [Area.Slope, Area.DirectProportionalDependence])
     ]
 };
 export const ProportionalUnitRateSlopeViewSchema = {} as const;

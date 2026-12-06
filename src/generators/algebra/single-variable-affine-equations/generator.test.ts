@@ -24,6 +24,12 @@ describe('general one-variable affine equations', () => {
             const {data} = generator.generate({profile, shape, rewrite: 'none'});
             expect(isSingleVariableAffineProblem(data)).toBe(true);
             kinds.add(data.solution.kind);
+            if (profile === 'classify') {
+                expect(data.equation.left).toMatchObject({kind: 'sum', terms: [{kind: 'product'}, {kind: 'constant'}]});
+                expect(data.equation.right.kind === 'sum').toBe(shape === 'both');
+                expect(data.reductions.slice(0, 2).map(step => step.kind)).toEqual(['distribute', 'collect']);
+                expect(data.equation.left).not.toEqual(data.equation.right);
+            }
             for (const x of [-10, -1, 0, 1, 10]) {
                 for (const reduction of data.reductions) expect(isSolution(reduction.equation, x)).toBe(isSolution(data.equation, x));
                 if (data.solution.kind !== 'one') expect(isSolution(data.equation, x)).toBe(data.solution.kind === 'all');

@@ -2,7 +2,7 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {FunctionGraphsProblem} from '../../../types/problems.ts';
-import type {FunctionPoint} from '../../../types/grade-08-functions-statistics.ts';
+import type {FunctionPoint, FunctionSegment} from '../../../types/grade-08-functions-statistics.ts';
 import {affineRule} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
 import {FunctionGraphsGeneratorSchema, type FunctionGraphsGeneratorConfig} from './spec.ts';
 
@@ -37,19 +37,23 @@ export class FunctionGraphsGenerator implements ProblemGenerator<FunctionGraphsP
             }}};
         }
 
-        const rise = randomInt(2, 5);
-        const fall = randomInt(1, 4);
-        const ascending = randomInt(0, 1) === 1;
-        const first: FunctionPoint = {x: 0, y: startingHeight};
-        const second: FunctionPoint = {x: 2, y: startingHeight + (ascending ? rise : -fall)};
-        const third: FunctionPoint = {x: 4, y: second.y};
-        const fourth: FunctionPoint = {x: 7, y: third.y + (ascending ? -fall : rise)};
-        return {data: {kind: 'function-graphs', relation: {kind: 'piecewise', segments: [
-            {start: first, end: second, form: 'straight', direction: ascending ? 'increasing' : 'decreasing'},
-            {start: second, end: third, form: 'straight', direction: 'constant'},
-            {start: third, end: fourth, form: 'curved', control: {x: 5.5, y: third.y},
-                direction: ascending ? 'decreasing' : 'increasing'}
-        ]}}};
+        const moving = randomInt(0, 1) === 0 ? ['increasing', 'decreasing'] as const : ['decreasing', 'increasing'] as const;
+        const directions: FunctionSegment['direction'][] = [...moving];
+        directions.splice(randomInt(0, directions.length), 0, 'constant');
+        const curved = moving[randomInt(0, 1)];
+        const segments: FunctionSegment[] = [];
+        let start: FunctionPoint = {x: 0, y: startingHeight};
+        for (const direction of directions) {
+            const end = {x: start.x + randomInt(2, 4), y: start.y + (direction === 'constant'
+                ? 0
+                : randomInt(2, 5) * (direction === 'increasing' ? 1 : -1))};
+            const shape = direction === curved
+                ? {form: 'curved' as const, control: {x: (start.x + end.x) / 2, y: randomInt(0, 1) === 0 ? start.y : end.y}}
+                : {form: 'straight' as const};
+            segments.push({start, end, direction, ...shape});
+            start = end;
+        }
+        return {data: {kind: 'function-graphs', relation: {kind: 'piecewise', segments}}};
     }
 }
 

@@ -62,7 +62,8 @@ const rewriteIntegerPowersBuilder = new DatasetPermutationBuilder()
         Scope.IntegerExponent,
         Ability.ProcedureExecution
     ])
-    .applyLabelVariants([[], [Scope.PositiveExponent], [Scope.NegativeExponent]]);
+    .applyLabelVariants([[], [Scope.PositiveExponent], [Scope.NegativeExponent],
+        [Scope.PositiveExponent, Scope.NegativeExponent]]);
 
 const recognizeRootTwoIrrationalBuilder = new DatasetPermutationBuilder().addLabels([
     Area.Root, Area.RationalNumberCharacterization,

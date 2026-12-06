@@ -43,7 +43,27 @@ function expand(expression: Expr): AffineEquationTerm[] {
     }
 }
 
+function drawClassificationEquation(both: boolean): AffineEquationSyntax {
+    const factor = pick([2, 3, 4]);
+    const innerCoefficient = pick([-3, -2, -1, 1, 2, 3]);
+    const innerConstant = pick([-3, -2, -1, 1, 2, 3]);
+    const outcome = pick(['one', 'none', 'all'] as const);
+    const outerConstant = !both && outcome === 'all'
+        ? -factor * innerConstant
+        : Math.sign(innerConstant) * pick([1, 2, 3]);
+    const a = factor * innerCoefficient;
+    const b = factor * innerConstant + outerConstant;
+    const left = sum({kind: 'product', factor: q(factor, 1), expression: linear(q(innerCoefficient, 1), q(innerConstant, 1))},
+        constant(q(outerConstant, 1)));
+    if (!both) return {left, right: outcome === 'one' ? constant(q(pick(baseCoefficients), 1)) : variable(q(a, 1))};
+
+    const c = outcome === 'one' ? a + Math.sign(a) * pick([1, 2, 3]) : a;
+    const d = outcome === 'all' ? b : b + Math.sign(b) * pick([1, 2, 3]);
+    return {left, right: linear(q(c, 1), q(d, 1))};
+}
+
 function buildEquation(config: Config): AffineEquationSyntax {
+    if (config.profile === 'classify') return drawClassificationEquation(config.shape === 'both');
     const outcome = config.profile === 'solve' ? 'one' : pick(['one', 'none', 'all'] as const);
     const denominator = config.profile === 'solve' ? pick([2, 3, 4, 5]) : 1;
     const both = config.shape === 'both' || (config.shape === 'unrestricted' && pick([false, true]));
@@ -92,12 +112,13 @@ export class SingleVariableAffineEquationsGenerator implements ProblemGenerator<
         const coefficient = difference(a, c);
         const rhs = difference(d, b);
         const reductions: AffineEquationReduction[] = [];
-        if (equation.left.kind === 'product') {
+        if (equation.left.kind === 'product' || profile === 'classify') {
             const [first, second, ...rest] = expand(equation.left);
             reductions.push({kind: 'distribute', equation: {left: sum(first!, second!, ...rest), right: equation.right}});
         }
-        if (rewrite === 'collect' || rewrite === 'both') {
-            reductions.push({kind: 'collect', equation: {left: linear(a, b), right: equation.right}});
+        if (rewrite === 'collect' || rewrite === 'both' || profile === 'classify') {
+            const left = profile === 'classify' ? simplified(a, b) : linear(a, b);
+            reductions.push({kind: 'collect', equation: {left, right: equation.right}});
         }
         if (c.numerator !== 0) {
             reductions.push({kind: 'subtract-variable-term', operand: c, equation: {left: simplified(coefficient, b), right: constant(d)}});

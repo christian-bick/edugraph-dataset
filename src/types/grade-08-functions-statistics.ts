@@ -63,9 +63,14 @@ export type SignedAffineQuantityProblem = Readonly<{
     }>;
 }>;
 
+export type BivariateFitEvidence = Readonly<{
+    above: number;
+    below: number;
+    largestGap: number;
+}>;
+
 export type BivariateModelObservationProblem = Readonly<{
     kind: 'bivariate-measurements';
-    profile: 'paired' | 'linear-model' | 'residuals' | 'prediction' | 'parameters';
     input: MeasuredQuantity;
     output: MeasuredQuantity;
     observations: readonly FunctionPoint[];
@@ -73,7 +78,10 @@ export type BivariateModelObservationProblem = Readonly<{
     model: AffineRule;
     residuals: readonly Readonly<{point: FunctionPoint; predicted: number; difference: number}>[];
     prediction: Readonly<{input: number; output: number}>;
-}>;
+}> & (
+    | Readonly<{profile: 'residuals'; fitEvidence: BivariateFitEvidence}>
+    | Readonly<{profile: 'paired' | 'linear-model' | 'prediction' | 'parameters'}>
+);
 
 export type QualitativeAssociationCases = readonly [
     Readonly<{kind: 'positive-linear'; points: readonly FunctionPoint[];

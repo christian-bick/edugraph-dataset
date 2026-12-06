@@ -28,7 +28,9 @@ export type RationalSquareRootBounds = Readonly<{
     bounds: readonly {lower: number; upper: number; places: number}[];
 }>;
 
+export type BoundedIrrationalExpression = Readonly<{root: RationalSquareRootBounds; addend: number}>;
+
 export type IrrationalRationalBoundsProblem =
-    | Readonly<{kind: 'irrational-comparison'; left: RationalSquareRootBounds; right: RationalSquareRootBounds; order: '<' | '>'}>
+    | Readonly<{kind: 'irrational-comparison'; left: BoundedIrrationalExpression; right: BoundedIrrationalExpression; order: '<' | '>'}>
     | Readonly<{kind: 'irrational-location'; root: RationalSquareRootBounds; tickValues: readonly number[]}>
     | Readonly<{kind: 'irrational-expression'; root: RationalSquareRootBounds; addend: number; lower: number; upper: number}>;

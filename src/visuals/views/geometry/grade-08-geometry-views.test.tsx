@@ -11,7 +11,7 @@ import {PythagoreanLengthExercise} from './pythagorean-length-exercise.tsx';
 
 describe('Grade 8 geometry renderers', () => {
     it('shows a degree guide in both trials and adds the measured conclusion only in solutions', () => {
-        const {data} = new PlaneTransformationRelationsGenerator().generate({relation: 'angle', motionKinds: ['rotation']});
+        const {data} = new PlaneTransformationRelationsGenerator().generate({relation: 'angle', motionKinds: ['rotation']})!;
         const question = renderToStaticMarkup(<PlaneMotionExercise data={data} answer={false} mode="experiment" degreeReference/>);
         const solution = renderToStaticMarkup(<PlaneMotionExercise data={data} answer mode="experiment" degreeReference/>);
         expect(question).toContain('Trial 2');
@@ -22,7 +22,7 @@ describe('Grade 8 geometry renderers', () => {
 
     it('exhibits intermediate stages and the nonunit factor for similarity', () => {
         const {data} = new PlaneTransformationRelationsGenerator().generate({relation: 'similarity',
-            motionKinds: ['dilation', 'rotation', 'reflection', 'translation']});
+            motionKinds: ['dilation', 'rotation', 'reflection', 'translation']})!;
         const question = renderToStaticMarkup(<PlaneMotionExercise data={data} answer={false} mode="criterion"/>);
         const solution = renderToStaticMarkup(<PlaneMotionExercise data={data} answer mode="criterion"/>);
         expect(question).toContain('Stage 4');

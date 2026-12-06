@@ -6,6 +6,8 @@ import {scientificValue, writeScaledDecimal} from '../scientific-value.ts';
 import {ScientificNotationQuantitiesGeneratorSchema, type ScientificNotationQuantitiesGeneratorConfig} from './spec.ts';
 
 const ID = 'scientific-notation-quantities';
+const factorCoefficients = [2, 3, 4, 5, 6, 7, 8, 9];
+const factorDivisors = [2, 4, 5, 8];
 
 export class ScientificNotationQuantitiesGenerator implements ProblemGenerator<ScientificNotationQuantitiesProblem, ScientificNotationQuantitiesGeneratorConfig> {
     type: AbstractProblem['type'] = 'arithmetic';
@@ -30,15 +32,20 @@ export class ScientificNotationQuantitiesGenerator implements ProblemGenerator<S
             }
             case 'factor-large':
             case 'factor-small': {
-                const leftCoefficient = random() < 0.5 ? 5 : 7;
-                const rightCoefficient = random() < 0.5 ? 2 : 4;
-                const leftExponent = config.profile === 'factor-large' ? magnitude + 1 : -magnitude + 1;
+                const leftCoefficient = factorCoefficients[Math.floor(random() * factorCoefficients.length)]!;
+                const divisors = factorDivisors.filter(value => leftCoefficient % value !== 0);
+                const rightCoefficient = divisors[Math.floor(random() * divisors.length)]!;
+                // A coefficient ratio below one lowers the normalized exponent by one.
+                const minimumGap = leftCoefficient < rightCoefficient ? 2 : 1;
+                const gap = minimumGap + Math.floor(random() * (4 - minimumGap));
+                const leftExponent = config.profile === 'factor-large' ? magnitude + gap : -magnitude + 1;
+                const rightExponent = leftExponent - gap;
                 return {data: {kind: 'scientific-factor',
                     leftRaw: writeScaledDecimal(leftCoefficient + 0.3, leftExponent),
-                    rightRaw: writeScaledDecimal(rightCoefficient - 0.2, leftExponent - 1),
+                    rightRaw: writeScaledDecimal(rightCoefficient - 0.2, rightExponent),
                     left: scientificValue(leftCoefficient, leftExponent),
-                    right: scientificValue(rightCoefficient, leftExponent - 1),
-                    factor: scientificValue(leftCoefficient / rightCoefficient, 1)}};
+                    right: scientificValue(rightCoefficient, rightExponent),
+                    factor: scientificValue(leftCoefficient / rightCoefficient, gap)}};
             }
             case 'calculator-positive':
             case 'calculator-negative':

@@ -15,7 +15,9 @@ export class PythagoreanProofRelationsGenerator implements ProblemGenerator<Pyth
     generate(config: PythagoreanProofRelationsGeneratorConfig): ProblemStub<PythagoreanProofProblem> {
         validateConfigFields(id, config, ['direction']);
         if (!config.direction || !supported.includes(config.direction)) throw new GeneratorValidationError(id, 'Unsupported direction.');
-        const firstLeg = 3 + draw(4), secondLeg = 5 + draw(3);
+        const firstLeg = 3 + draw(4);
+        const candidate = 3 + draw(4);
+        const secondLeg = candidate >= firstLeg ? candidate + 1 : candidate;
         return {data: {kind: id, direction: config.direction, firstLeg, secondLeg}};
     }
 }

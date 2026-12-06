@@ -5777,17 +5777,14 @@ export type AlgebraCovariationProblem = AlgebraCovariationBackbone & Readonly<{
     proportionClassification?: ProportionClassificationEvidence;
 }>;
 
-export type LegacyDirectProportionCovariationProblem = AlgebraCovariationBackbone & Readonly<{
+export type DirectProportionCovariationProblem = AlgebraCovariationBackbone & Readonly<{
     selectedRelations: readonly [];
     /** A zero-offset law with visible table and graph witnesses at 0, 1, and an integer input greater than 1. */
     directProportion: Readonly<{originRowId: string; unitRowId: string; comparisonRowId: string}>;
 }>;
 export type SignedProportionalLineProblem = import('./grade-08-equations.ts').SignedProportionalLineProblem;
-export type DirectProportionCovariationProblem = LegacyDirectProportionCovariationProblem | SignedProportionalLineProblem;
-
 export type SignedAffineQuantityProblem = import('./grade-08-functions-statistics.ts').SignedAffineQuantityProblem;
-export type AlgebraCovariationOutput = AlgebraCovariationProblem | SignedAffineQuantityProblem;
-export type DependentEquationCovariationProblem = AlgebraCovariationOutput | DirectProportionCovariationProblem;
+export type DependentEquationCovariationProblem = AlgebraCovariationProblem | DirectProportionCovariationProblem;
 
 /** Each check records output divided by input for a distinct, nonzero input row. */
 export type ProportionRatioCheck = Readonly<{rowId: string; ratio: AlgebraicScalar}>;
@@ -6332,15 +6329,16 @@ export interface ViewTypeMap {
     'polygon-area-decomposition-story': PolygonAreaDecompositionStoryProblem;
     'algebra-dependent-equation-model': DependentEquationCovariationProblem;
     'proportionality-constant-identification': DirectProportionCovariationProblem;
-    'algebra-covariation-interpretation': AlgebraCovariationOutput;
-    'affine-parameter-determination': AlgebraCovariationOutput;
-    'affine-parameter-determination-from-pairs': AlgebraCovariationOutput;
-    'affine-parameter-interpretation': AlgebraCovariationOutput;
+    'algebra-covariation-interpretation': AlgebraCovariationProblem;
+    'signed-affine-model-construction': SignedAffineQuantityProblem;
+    'affine-parameter-determination': SignedAffineQuantityProblem;
+    'affine-parameter-determination-from-pairs': SignedAffineQuantityProblem;
+    'affine-parameter-interpretation': SignedAffineQuantityProblem;
     'algebra-proportional-graph-interpretation': DirectProportionCovariationProblem;
-    'proportional-line-graphing': DirectProportionCovariationProblem;
-    'proportional-unit-rate-slope': DirectProportionCovariationProblem;
+    'proportional-line-graphing': SignedProportionalLineProblem;
+    'proportional-unit-rate-slope': SignedProportionalLineProblem;
     'proportional-relationship-classification': ProportionalityClassificationProblem;
-    'algebra-covariation-table-graph': AlgebraCovariationOutput;
+    'algebra-covariation-table-graph': AlgebraCovariationProblem;
     'algebra-variable-interpretation': AlgebraVariableMeaningProblem;
     'algebra-substitution-check': AlgebraicStatementProblem;
     'algebra-solution-meaning': AlgebraicStatementProblem;

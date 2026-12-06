@@ -8,12 +8,18 @@ import {LinearSystemModelSolveStoryViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 
 const id = 'linear-system-model-solve-story';
+const receiptItems = [
+    [{singular: 'notebook', plural: 'notebooks'}, {singular: 'folder', plural: 'folders'}],
+    [{singular: 'muffin', plural: 'muffins'}, {singular: 'cookie', plural: 'cookies'}],
+    [{singular: 'box of pears', plural: 'boxes of pears'}, {singular: 'box of peaches', plural: 'boxes of peaches'}]
+] as const;
+
 export function LinearSystemModelSolveStoryCore({payload}: {payload: ViewRenderPayload<typeof id>}) {
     const {data} = payload.problem;
     if (!isPlanarLinearSystemProblem(data) || (data.profile !== 'model')) {
         throw new ViewValidationError(id, 'The system does not supply the required evidence.');
     }
-    return <PlanarSystemExercise data={data} solved={payload.isSolutionView} story />;
+    return <PlanarSystemExercise data={data} solved={payload.isSolutionView} items={receiptItems[payload.seed % receiptItems.length]!} />;
 }
 const View = withConfig(LinearSystemModelSolveStoryViewSchema, LinearSystemModelSolveStoryCore);
 

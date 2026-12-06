@@ -17,13 +17,16 @@ export function ScatterPlotFitAssessmentCore({payload}: {
     if (!isBivariateMeasurementsProblem(data)) throw new ViewValidationError(VIEW_ID, 'The problem data does not satisfy its mathematical contract.');
     if (data.profile !== 'residuals') throw new ViewValidationError(VIEW_ID, 'Expected checked vertical differences.');
     const xLabel = measurementLabel(data.input), yLabel = measurementLabel(data.output);
+    const {above, below, largestGap} = data.fitEvidence;
     return <ExerciseCard title="How well does the line fit?">
         <p>Judge the fit from the vertical gaps between observations and predictions at the same input. Describe their sizes and whether they appear mostly above or below the line.</p>
         <CoordinatePlot scalePoints={[...data.observations, ...data.model.points]} points={data.observations} line={data.model.points}
             gaps={data.residuals} xLabel={xLabel} yLabel={yLabel} />
         {payload.isSolutionView && <WorkedAnswer>
-            The largest gap shown is {Math.max(...data.residuals.map(record => Math.abs(record.difference)))} {data.output.unit}.
-            Positive and negative gaps occur on both parts of the line, so the line follows the cloud fairly closely across the displayed range.
+            <p>The largest gap shown is {largestGap} {data.output.unit}. There are {above} observations above the line and {below} below it.</p>
+            <p>{above === 0 || below === 0
+                ? `The line is a poor fit. It consistently ${below === 0 ? 'underpredicts' : 'overpredicts'} the observations.`
+                : 'The gaps are small and appear on both sides across the range, so the line follows the cloud fairly closely.'}</p>
         </WorkedAnswer>}
     </ExerciseCard>;
 }

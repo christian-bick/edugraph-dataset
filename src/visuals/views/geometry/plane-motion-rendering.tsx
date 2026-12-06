@@ -1,36 +1,50 @@
 import {useId} from 'react';
-import type {GradeEightPlaneMotion, GradeEightPlanePoint} from '../../../types/grade-08-geometry.ts';
+import type {GradeEightPlaneMotion, GradeEightPlanePoint, GradeEightReflectionAxis} from '../../../types/grade-08-geometry.ts';
 
 const pointName = (index: number) => 'ABCD'[index];
 const formatPoint = ([x, y]: GradeEightPlanePoint) => `(${x}, ${y})`;
 export const pointList = (points: readonly GradeEightPlanePoint[]) =>
     points.map((point, index) => `${pointName(index)} ${formatPoint(point)}`).join(' · ');
 
+const reflectionLabels: Record<GradeEightReflectionAxis, string> = {
+    x: 'the x-axis', y: 'the y-axis', 'y=x': 'the line y = x', 'y=-x': 'the line y = −x'
+};
+const reflectionRules: Record<GradeEightReflectionAxis, string> = {
+    x: '(x, −y)', y: '(−x, y)', 'y=x': '(y, x)', 'y=-x': '(−y, −x)'
+};
+const reflectionEffects: Record<GradeEightReflectionAxis, string> = {
+    x: 'Keep the x-coordinate and reverse the sign of the y-coordinate.',
+    y: 'Reverse the sign of the x-coordinate and keep the y-coordinate.',
+    'y=x': 'Swap the x- and y-coordinates.',
+    'y=-x': 'Swap the x- and y-coordinates and reverse both signs.'
+};
+
 export function describeMotion(motion: GradeEightPlaneMotion): string {
     switch (motion.kind) {
         case 'translation': return `Translate by ${formatPoint(motion.offset)}`;
         case 'rotation': return `Rotate ${90 * motion.quarterTurns}° counterclockwise about the origin`;
-        case 'reflection': return `Reflect across the ${motion.axis}-axis`;
+        case 'reflection': return `Reflect across ${reflectionLabels[motion.axis]}`;
         case 'dilation': return `Dilate about the origin with scale factor ${motion.scale}`;
     }
 }
 
+const offsetCoordinate = (axis: 'x' | 'y', change: number) => change === 0 ? axis
+    : `${axis} ${change > 0 ? '+' : '−'} ${Math.abs(change)}`;
+
 export function coordinateRule(motion: GradeEightPlaneMotion): string {
     switch (motion.kind) {
-        case 'translation': return `(x, y) → (x + ${motion.offset[0]}, y − ${-motion.offset[1]})`;
+        case 'translation': return `(x, y) → (${offsetCoordinate('x', motion.offset[0])}, ${offsetCoordinate('y', motion.offset[1])})`;
         case 'rotation': return motion.quarterTurns === 1 ? '(x, y) → (−y, x)'
             : motion.quarterTurns === 2 ? '(x, y) → (−x, −y)' : '(x, y) → (y, −x)';
-        case 'reflection': return motion.axis === 'x' ? '(x, y) → (x, −y)' : '(x, y) → (−x, y)';
+        case 'reflection': return `(x, y) → ${reflectionRules[motion.axis]}`;
         case 'dilation': return `(x, y) → (${motion.scale}x, ${motion.scale}y)`;
     }
 }
 
 export function explainCoordinateEffect(motion: GradeEightPlaneMotion): string {
     switch (motion.kind) {
-        case 'translation': return `Increase each x-coordinate by ${motion.offset[0]} and decrease each y-coordinate by ${-motion.offset[1]}.`;
-        case 'reflection': return motion.axis === 'x'
-            ? 'Keep the x-coordinate and reverse the sign of the y-coordinate.'
-            : 'Reverse the sign of the x-coordinate and keep the y-coordinate.';
+        case 'translation': return `Add the horizontal offset ${motion.offset[0]} to x and the vertical offset ${motion.offset[1]} to y.`;
+        case 'reflection': return reflectionEffects[motion.axis];
         case 'dilation': return `Multiply both coordinates by ${motion.scale}. The origin stays fixed.`;
         case 'rotation':
             if (motion.quarterTurns === 1) return 'The new x-coordinate is the opposite of the old y-coordinate. The new y-coordinate is the old x-coordinate.';
@@ -41,7 +55,7 @@ export function explainCoordinateEffect(motion: GradeEightPlaneMotion): string {
 
 type Shape = 'line' | 'parallel' | 'segment' | 'angle' | 'polygon';
 
-export function MotionDiagram({points, shape, axes = true, unit = 8, label, names, showDegrees = false}: {
+export function MotionDiagram({points, shape, axes = true, unit = 8, label, names, showDegrees = false, mirror}: {
     points: readonly GradeEightPlanePoint[];
     shape: Shape;
     axes?: boolean;
@@ -49,6 +63,7 @@ export function MotionDiagram({points, shape, axes = true, unit = 8, label, name
     label: string;
     names?: readonly string[];
     showDegrees?: boolean;
+    mirror?: GradeEightReflectionAxis;
 }) {
     const arrow = useId();
     const project = ([x, y]: GradeEightPlanePoint) => [120 + x * unit, 120 - y * unit] as const;
@@ -84,16 +99,22 @@ export function MotionDiagram({points, shape, axes = true, unit = 8, label, name
                 <path d="M18 120H240 M120 4V224"/>
                 <g fontSize="11" fontWeight="bold" stroke="none"><text x="246" y="124">x</text><text x="120" y="-3" textAnchor="middle">y</text></g>
             </g>}
+            {(mirror === 'y=x' || mirror === 'y=-x') && <path
+                d={mirror === 'y=x' ? 'M18 222L222 18' : 'M18 18L222 222'}
+                fill="none" stroke="#a16207" strokeWidth="1.75" strokeDasharray="5 4"/>}
             {showDegrees && (() => {
                 const [x, y] = project(points[1]!);
                 return <g>
-                    <circle cx={x} cy={y} r={32} fill="white" fillOpacity=".75" stroke="#64748b" strokeDasharray="2 2"/>
+                    <circle cx={x} cy={y} r={34} fill="white" fillOpacity=".75" stroke="#64748b" strokeDasharray="2 2"/>
                     {Array.from({length: 8}, (_, step) => {
                         const theta = step * Math.PI / 4;
                         const dx = Math.cos(theta), dy = -Math.sin(theta);
+                        // Keep the numbers near their ticks and clear of rays drawn along those ticks.
+                        const labelAngle = theta + Math.PI / 14;
                         return <g key={step}>
-                            <line x1={x + 25 * dx} y1={y + 25 * dy} x2={x + 32 * dx} y2={y + 32 * dy} stroke="#64748b"/>
-                            <text x={x + 43 * dx} y={y + 43 * dy + 3} fontSize="8" textAnchor="middle">{step * 45}°</text>
+                            <line x1={x + 26 * dx} y1={y + 26 * dy} x2={x + 34 * dx} y2={y + 34 * dy} stroke="#64748b"/>
+                            <text x={x + 45 * Math.cos(labelAngle)} y={y - 45 * Math.sin(labelAngle) + 3}
+                                fontSize="8" textAnchor="middle" paintOrder="stroke" stroke="#f8fafc" strokeWidth="2">{step * 45}°</text>
                         </g>;
                     })}
                 </g>;

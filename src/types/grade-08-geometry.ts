@@ -1,8 +1,9 @@
 export type GradeEightPlanePoint = readonly [x: number, y: number];
+export type GradeEightReflectionAxis = 'x' | 'y' | 'y=x' | 'y=-x';
 
 export type GradeEightPlaneMotion =
     | Readonly<{kind: 'rotation'; quarterTurns: 1 | 2 | 3}>
-    | Readonly<{kind: 'reflection'; axis: 'x' | 'y'}>
+    | Readonly<{kind: 'reflection'; axis: GradeEightReflectionAxis}>
     | Readonly<{kind: 'translation'; offset: GradeEightPlanePoint}>
     | Readonly<{kind: 'dilation'; scale: 0.5 | 2}>;
 

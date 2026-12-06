@@ -7,12 +7,7 @@ export const spec: ViewSpec = {
     viewId: 'proportional-line-graphing',
     generalLabels: [Area.LineGraphing, Scope.CartesianCoordinateSystem, Ability.VisualArticulation],
     compatibility: [
-        requireTargetLabels('proportional-line-graphing-task', [Area.LineGraphing, Area.DirectProportionalDependence]),
-        {
-            id: 'proportional-line-graphing-slope-witness',
-            dependencies: [{scope: 'generator', label: Area.Slope}],
-            predicate: labels => labels.exact('generator', Area.Slope)
-        }
+        requireTargetLabels('proportional-line-graphing-task', [Area.LineGraphing, Area.DirectProportionalDependence])
     ]
 };
 export const ProportionalLineGraphingViewSchema = {} as const;

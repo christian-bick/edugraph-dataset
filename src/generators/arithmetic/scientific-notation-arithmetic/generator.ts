@@ -6,6 +6,34 @@ import {scientificValue} from '../scientific-value.ts';
 import {ScientificNotationArithmeticGeneratorSchema, type ScientificNotationArithmeticGeneratorConfig} from './spec.ts';
 
 const ID = 'scientific-notation-arithmetic';
+const pick = <T>(values: readonly T[]): T => values[Math.floor(random() * values.length)]!;
+const coefficients = [2, 3, 4, 5, 6, 7, 8, 9];
+const divisionPairs = [[2, 4], [3, 4], [5, 8], [6, 8], [7, 2], [8, 5], [9, 2], [9, 5]] as const;
+const exactDecimal = (coefficient: number): number => Number(coefficient.toFixed(7));
+
+function drawOperands(operation: ScientificNotationArithmeticProblem['operation']) {
+    const leftExponent = pick([-4, -3, -2]);
+    if (operation === '−') {
+        const rightCoefficient = pick(coefficients);
+        if (random() < 0.6) {
+            // Equal powers and nearby significands force a downward renormalization.
+            const leftCoefficient = rightCoefficient + pick([2, 4, 6, 8]) / 10;
+            return {leftCoefficient, rightCoefficient, leftExponent, rightExponent: leftExponent};
+        }
+        return {leftCoefficient: pick(coefficients), rightCoefficient, leftExponent, rightExponent: leftExponent - pick([1, 2, 3])};
+    }
+
+    if (operation === '÷') {
+        const [leftCoefficient, rightCoefficient] = pick(divisionPairs);
+        const rightExponent = random() < 0.5 ? pick([1, 2, 3]) : leftExponent - pick([2, 3, 4]);
+        return {leftCoefficient, rightCoefficient, leftExponent, rightExponent};
+    }
+
+    const rightExponent = random() < 0.5
+        ? operation === '×' ? -leftExponent + pick([1, 2]) : pick([1, 2, 3])
+        : pick([-4, -3, -2].filter(exponent => exponent !== leftExponent));
+    return {leftCoefficient: pick(coefficients), rightCoefficient: pick(coefficients), leftExponent, rightExponent};
+}
 
 export class ScientificNotationArithmeticGenerator implements ProblemGenerator<ScientificNotationArithmeticProblem, ScientificNotationArithmeticGeneratorConfig> {
     type: AbstractProblem['type'] = 'arithmetic';
@@ -14,35 +42,29 @@ export class ScientificNotationArithmeticGenerator implements ProblemGenerator<S
     generate(config: ScientificNotationArithmeticGeneratorConfig): ProblemStub<ScientificNotationArithmeticProblem> {
         validateConfigFields(ID, config, ['operation']);
         const {operation} = config;
-        const leftCoefficient = 6 + Math.floor(random() * 4);
-        const isInverse = operation === '÷';
-        const rightCoefficient = isInverse ? leftCoefficient : 2 + Math.floor(random() * 4);
-        const leftExponent = random() < 0.5 ? -2 : -1;
-        // Distinct negative input exponents guarantee a signed, nonzero exponent in the question
-        // and avoid a zero intermediate exponent when subtracting exponents for division.
-        const rightExponents = operation === '−' ? [leftExponent - 1, leftExponent - 2]
-            : [-1, -2, -3].filter(exponent => exponent !== leftExponent);
-        const rightExponent = rightExponents[Math.floor(random() * rightExponents.length)]!;
+        if (!operation || !['+', '−', '×', '÷'].includes(operation)) {
+            throw new GeneratorValidationError(ID, 'Expected a supported arithmetic operation.');
+        }
+        const {leftCoefficient, rightCoefficient, leftExponent, rightExponent} = drawOperands(operation);
         const left = scientificValue(leftCoefficient, leftExponent);
         const right = scientificValue(rightCoefficient, rightExponent);
-        const alignedRightCoefficient = rightCoefficient * 10 ** (rightExponent - leftExponent);
+        const alignedRightCoefficient = exactDecimal(rightCoefficient * 10 ** (rightExponent - leftExponent));
         let result;
         switch (operation) {
             case '+':
-                result = scientificValue(Number((leftCoefficient + alignedRightCoefficient).toFixed(4)), leftExponent);
+                result = scientificValue(exactDecimal(leftCoefficient + alignedRightCoefficient), leftExponent);
                 break;
             case '−':
-                result = scientificValue(Number((leftCoefficient - alignedRightCoefficient).toFixed(4)), leftExponent);
+                result = scientificValue(exactDecimal(leftCoefficient - alignedRightCoefficient), leftExponent);
                 break;
             case '×':
                 result = scientificValue(leftCoefficient * rightCoefficient, leftExponent + rightExponent);
                 break;
             case '÷':
-                result = scientificValue(1, leftExponent - rightExponent);
+                result = scientificValue(leftCoefficient / rightCoefficient, leftExponent - rightExponent);
                 break;
-            default: throw new GeneratorValidationError(ID, 'Expected a supported arithmetic operation.');
         }
         return {data: {kind: 'scientific-notation-arithmetic', operation, left, right, result,
-            alignedRightCoefficient: Number(alignedRightCoefficient.toFixed(4))}};
+            alignedRightCoefficient}};
     }
 }

@@ -1,4 +1,5 @@
 import type {BivariateCategoricalDataProblem} from '../../../types/grade-08-functions-statistics.ts';
+import type {TwoWayTableCell} from './two-way-table-focus.ts';
 
 export function PairedSubjectRecords({data}: {data: BivariateCategoricalDataProblem}) {
     return <ol className="grid grid-cols-4 gap-1.5" aria-label="Individual subjects">
@@ -8,8 +9,8 @@ export function PairedSubjectRecords({data}: {data: BivariateCategoricalDataProb
     </ol>;
 }
 
-export function TwoWayTable({data, artwork = 'filled', highlight = false}: {
-    data: BivariateCategoricalDataProblem; artwork?: 'filled' | 'blank'; highlight?: boolean;
+export function TwoWayTable({data, artwork = 'filled', highlight}: {
+    data: BivariateCategoricalDataProblem; artwork?: 'filled' | 'blank'; highlight?: TwoWayTableCell;
 }) {
     const values = [...data.counts.map((row, index) => [...row, data.rowTotals[index]!]), [...data.columnTotals, data.total]];
     return <table className="border-collapse bg-white text-center">
@@ -20,7 +21,7 @@ export function TwoWayTable({data, artwork = 'filled', highlight = false}: {
         </tr></thead>
         <tbody>{values.map((row, index) => <tr key={index}>
             <th className="border border-slate-300 bg-slate-100 px-3 py-1" scope="row">{data.row.levels[index] ?? 'Total'}</th>
-            {row.map((count, column) => <td className={highlight && index === 0 && column === 0
+            {row.map((count, column) => <td className={highlight && index === highlight[0] && (column === highlight[1] || column === 2)
                 ? 'border border-indigo-400 bg-indigo-50 px-3 py-1 font-semibold' : 'border border-slate-300 px-3 py-1'} key={column}>
                 {artwork === 'blank' ? '____' : data.measure === 'relative' ? index === 2 && column === 2 ? '1' : `${count}/${data.total}` : count}
             </td>)}

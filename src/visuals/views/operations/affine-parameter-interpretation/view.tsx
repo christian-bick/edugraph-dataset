@@ -11,7 +11,7 @@ import '../../../../tailwind.css';
 const VIEW_ID = 'affine-parameter-interpretation';
 export function AffineParameterInterpretationCore({config, payload}: {config: AffineParameterInterpretationViewConfig; payload: ViewRenderPayload<typeof VIEW_ID>}) {
     const {data} = payload.problem;
-    if (!isSignedAffineQuantityProblem(data) || data.source !== 'signed-parameters' || !config.representation) {
+    if (!isSignedAffineQuantityProblem(data) || !config.representation) {
         throw new ViewValidationError(VIEW_ID, 'Expected a signed affine relationship with table or graph evidence.');
     }
     const {relation, input, output, parameterWitness: {first, second}} = data;

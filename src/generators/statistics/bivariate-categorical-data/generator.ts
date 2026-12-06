@@ -16,12 +16,19 @@ const frames = [
         column: {name: 'Arrival', levels: ['Before bell', 'After bell']}}
 ] as const;
 
-const matrices = [
-    [[6, 2], [3, 5]],
-    [[2, 6], [5, 3]],
-    [[4, 4], [3, 3]],
-    [[2, 4], [3, 6]]
-] as const;
+function drawCounts() {
+    if (randomInt(0, 1) === 0) {
+        // Independently vary group sizes while keeping exactly equal rates.
+        const left = randomInt(1, 3), right = randomInt(1, 3);
+        const firstSize = randomInt(1, 3), secondSize = randomInt(1, 3);
+        return [[firstSize * left, firstSize * right], [secondSize * left, secondSize * right]] as const;
+    }
+
+    // Opposite majorities yield genuinely unequal conditional proportions.
+    const leftMajority = [randomInt(4, 8), randomInt(1, 3)] as const;
+    const rightMajority = [randomInt(1, 3), randomInt(4, 8)] as const;
+    return randomInt(0, 1) === 0 ? [leftMajority, rightMajority] as const : [rightMajority, leftMajority] as const;
+}
 
 export class BivariateCategoricalDataGenerator implements ProblemGenerator<BivariateCategoricalDataProblem, BivariateCategoricalDataGeneratorConfig> {
     type: AbstractProblem['type'] = 'statistics';
@@ -34,7 +41,7 @@ export class BivariateCategoricalDataGenerator implements ProblemGenerator<Bivar
             throw new GeneratorValidationError(generatorId, 'Choose a supported measure.');
         }
         const frame = frames[randomInt(0, frames.length - 1)]!;
-        const template = matrices[randomInt(0, matrices.length - 1)]!;
+        const template = drawCounts();
         const transpose = randomInt(0, 1) === 1;
         const counts = transpose
             ? [[template[0][0], template[1][0]], [template[0][1], template[1][1]]] as const

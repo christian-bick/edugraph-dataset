@@ -3,7 +3,6 @@ import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {getRandomState, random, setSeed} from '../../../lib/random.ts';
 import type {AlgebraCovariationProblem, AlgebraicScalar, CovariationValueWitness, ExactSymbolicExpressionNode as Node} from '../../../types/problems.ts';
 import {isAlgebraCovariationProblem} from '../../../types/problem-guards/algebra-covariation.ts';
-import {isSignedAffineQuantityProblem} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
 import {AlgebraCovariationGenerator} from './generator.ts';
 
 type Fraction = readonly [bigint, bigint];
@@ -39,28 +38,6 @@ function checkValue(data: AlgebraCovariationProblem, value: CovariationValueWitn
 }
 
 describe('one affine quantity correspondence with genuine selected relations', () => {
-    it.each(['signed-model', 'signed-parameters'] as const)('builds exact signed %s witnesses', relations => {
-        const producer = new AlgebraCovariationGenerator();
-        const directions = new Set<string>();
-        const interceptSigns = new Set<number>();
-        for (let seed = 0; seed < 80; seed++) {
-            setSeed(seed);
-            const {data} = producer.generate({relations});
-            expect(isSignedAffineQuantityProblem(data)).toBe(true);
-            if (data.kind !== 'signed-affine-quantity') throw new Error('Expected the signed profile.');
-            expect(data.source).toBe(relations);
-            directions.add(data.relation.direction);
-            interceptSigns.add(Math.sign(data.parameterWitness.initial.y));
-            const {first, second, inputDifference, outputDifference, initial} = data.parameterWitness;
-            expect((second.y - first.y) / (second.x - first.x)).toBe(data.relation.slope);
-            expect(initial.y).toBe(first.y - data.relation.slope * first.x);
-            expect(outputDifference / inputDifference).toBe(data.relation.slope);
-            expect(isSignedAffineQuantityProblem({...data, parameterWitness: {...data.parameterWitness, inputDifference: 0}}))
-                .toBe(false);
-        }
-        expect(directions).toEqual(new Set(['increasing', 'decreasing', 'constant']));
-        expect(interceptSigns).toEqual(new Set([-1, 1]));
-    });
     it.each(variants)('constructs complete %s models across real and count domains', relations => {
         const generator=new AlgebraCovariationGenerator(),contexts=new Set<string>(),forms=new Set<string>(),boundaries=new Set<string>();
         let proportional=false,nonproportional=false,nonintegral=false,positiveMinimum=false;

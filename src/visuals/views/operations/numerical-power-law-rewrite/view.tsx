@@ -17,12 +17,13 @@ export function NumericalPowerLawRewrite({payload}: {payload: ViewRenderPayload<
         ? <span>({power(first)})<sup>{second}</sup></span>
         : <span>{power(first)} {operation === 'product' ? '×' : '÷'} {power(second)}</span>;
     const exponentWork = operation === 'power' ? ' × ' : operation === 'product' ? ' + ' : ' − ';
+    const rightExponent = second < 0 ? `(${second})` : second;
     return <main className="w-[660px] max-w-[96vw] space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-5 text-lg">
         <h1 className="text-2xl font-semibold">Rewrite using one power</h1>
         <p>Use an exponent law, show the exponent arithmetic, and give the exact value.</p>
         <p className="text-3xl">{operand}</p>
         {solution && <div className="rounded border border-emerald-500 bg-white p-3 text-emerald-900">
-            <p>{operand} = {base}<sup>({first}{exponentWork}{second})</sup> = {power(combined)}
+            <p>{operand} = {base}<sup>({first}{exponentWork}{rightExponent})</sup> = {power(combined)}
                 {' '}= {denominator === 1 ? numerator : numerator + '/' + denominator}</p>
             <p>The base is nonzero, so negative exponents and division by a power are defined.</p>
         </div>}

@@ -15,8 +15,9 @@ export function FunctionGraphCorrespondenceCore({payload}: {
     const {data} = payload.problem;
     if (!isFunctionCorrespondencesProblem(data)) throw new ViewValidationError(VIEW_ID, 'The problem data does not satisfy its mathematical contract.');
     const {present, absent} = data.membership;
+    const [first, second] = (payload.seed & 1) === 0 ? [present, absent] : [absent, present];
     return <ExerciseCard title="What belongs on this function graph?">
-        <p>The table gives the complete rule for the allowed inputs. Which of ({present.x}, {present.y}) and ({absent.x}, {absent.y}) belongs on the graph? Explain how the rule and graph tell you.</p>
+        <p>The table gives the complete rule for the allowed inputs. Which of ({first.x}, {first.y}) and ({second.x}, {second.y}) belongs on the graph? Explain how the rule and graph tell you.</p>
         <div className="grid grid-cols-[auto_1fr] items-start gap-4">
             <NumberPairsTable points={data.valid.pairs} />
             <CoordinatePlot scalePoints={[...data.valid.pairs, absent]} points={data.valid.pairs} />

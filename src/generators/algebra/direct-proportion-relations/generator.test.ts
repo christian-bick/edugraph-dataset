@@ -2,7 +2,6 @@ import {expect, it, vi} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
 import * as rng from '../../../lib/random.ts';
 import {isDirectProportionCovariationProblem} from '../../../types/problem-guards/direct-proportion.ts';
-import {isSignedProportionalLineProblem} from '../../../types/problem-guards/grade-08-proportional-line.ts';
 import {DirectProportionRelationsGenerator} from './generator.ts';
 
 it('supplies a checked zero-offset law and all three proportional points in every frame', () => {
@@ -53,18 +52,4 @@ it('rejects missing and legacy relation profiles', () => {
     const generator = new DirectProportionRelationsGenerator();
     expect(() => generator.generate({})).toThrow('relations');
     expect(() => generator.generate({relations: 'quantitative-origin'} as never)).toThrow('direct proportion');
-});
-
-it('draws exact signed and horizontal proportional line segments', () => {
-    const generator = new DirectProportionRelationsGenerator();
-    const signs = new Set<number>();
-    for (let seed = 0; seed < 80; seed++) {
-        setSeed(seed);
-        const {data} = generator.generate({relations: 'signed-proportional-line'});
-        if (!isSignedProportionalLineProblem(data)) throw new Error('Expected the signed line payload');
-        expect(data.rise * data.slope.denominator).toBe(data.run * data.slope.numerator);
-        expect(data.run).toBeGreaterThan(0);
-        signs.add(Math.sign(data.slope.numerator));
-    }
-    expect(signs).toEqual(new Set([-1, 0, 1]));
 });

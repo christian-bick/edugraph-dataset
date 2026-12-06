@@ -39,23 +39,29 @@ export function PlaneMotionExercise({data, answer, mode, degreeReference = false
         return <GeometryExercise prompt={`${claim} ${method} State whether the trials support the claim.`}
             solution={answer && <p>{solution}</p>}>
             <div className="space-y-3">
-                {trials.map(({motions, stages, correspondingMeasures}, index) =>
-                    <section key={index} className="space-y-2 rounded-lg border border-slate-200 p-2 text-sm">
-                        <h2 className="font-semibold">Trial {index + 1} · {describeMotion(motions[0]!)}</h2>
+                {trials.map(({motions, stages, correspondingMeasures}, index) => {
+                    const [motion] = motions;
+                    const [before, after] = stages;
+                    const maxCoordinate = Math.max(1, ...[...before!, ...after!].flat().map(Math.abs));
+                    const maxVertex = degreeReference ? Math.max(1, ...[before![1]!, after![1]!].flat().map(Math.abs)) : 1;
+                    const unit = Math.min(14, 86 / maxCoordinate, 57 / maxVertex);
+                    const mirror = motion!.kind === 'reflection' ? motion!.axis : undefined;
+                    return <section key={index} className="space-y-2 rounded-lg border border-slate-200 p-2 text-sm">
+                        <h2 className="font-semibold">Trial {index + 1} · {describeMotion(motion!)}</h2>
                         <div className="mx-auto flex max-w-[480px] gap-4">
-                            <MotionDiagram points={stages[0]!} shape={relation} label="Before" unit={13} showDegrees={degreeReference}/>
-                            <MotionDiagram points={stages[1]!} shape={relation} label="After" unit={13} showDegrees={degreeReference}/>
+                            <MotionDiagram points={before!} shape={relation} label="Before" unit={unit} mirror={mirror} showDegrees={degreeReference}/>
+                            <MotionDiagram points={after!} shape={relation} label="After" unit={unit} mirror={mirror} showDegrees={degreeReference}/>
                         </div>
                         {answer && (relation === 'segment' || relation === 'angle') && <p>
                             Original {round(correspondingMeasures[0]!)}{relation === 'angle' ? '°' : ' units'}
                             {' = '} image {round(correspondingMeasures[1]!)}{relation === 'angle' ? '°' : ' units'}
                         </p>}
                         {(relation === 'line' || relation === 'parallel') && <div className="grid grid-cols-2 gap-4">
-                            <p><strong>Before.</strong> {pointList(stages[0]!)}</p>
-                            <p><strong>After.</strong> {pointList(stages[1]!)}</p>
+                            <p><strong>Before.</strong> {pointList(before!)}</p>
+                            <p><strong>After.</strong> {pointList(after!)}</p>
                         </div>}
                     </section>
-                )}
+                })}
             </div>
         </GeometryExercise>;
     }

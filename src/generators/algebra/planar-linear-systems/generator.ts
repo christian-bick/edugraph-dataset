@@ -16,13 +16,35 @@ const exact = (numerator: number, denominator = 1): SignedRational =>
 const amount = ({numerator, denominator}: SignedRational) => numerator / denominator;
 const approximate = (number: SignedRational) => (Math.round(amount(number) * 10) / 10).toFixed(1);
 const qpoint = (x: number, y: number): PlanePoint => ({x: exact(x), y: exact(y)});
-const linesForModel = (caseKind: 'one' | 'none' | 'all-on-line'): readonly [PlaneLine, PlaneLine] => {
-    const x = choose([1, 2, 3]);
-    const y = choose([1, 2]);
-    const first = {a: 1, b: 1, c: x + y};
-    if (caseKind === 'one') return [first, {a: 2, b: 1, c: 2 * x + y}];
-    return [first, {a: 1, b: 1, c: x + y + (caseKind === 'none' ? 1 : 0)}];
-};
+const signedCoefficients = [-3, -2, -1, 1, 2, 3];
+const modelCoefficients = [1, 2, 3, 4].flatMap(a => [1, 2, 3].map(b => ({a, b})));
+
+function drawAlgebraicLines(profile: 'model' | 'substitution' | 'elimination'): readonly [PlaneLine, PlaneLine] {
+    // Keep distinct parallel and coincident cases while emphasizing actual solution of two unknowns.
+    const outcome = choose(['one', 'one', 'one', 'none', 'all-on-line'] as const);
+    const coordinates = profile === 'model' ? [1, 2, 3, 4] : [-2, -1, 0, 1, 2];
+    const x = choose(coordinates);
+    const y = choose(coordinates);
+    const throughPoint = ({a, b}: Pick<PlaneLine, 'a' | 'b'>): PlaneLine => ({a, b, c: a * x + b * y});
+    const first = throughPoint(profile === 'model' ? choose(modelCoefficients) : profile === 'substitution'
+        ? {a: choose(signedCoefficients), b: 1} : {a: choose([-3, -1, 1, 3]), b: 2});
+
+    if (outcome !== 'one') {
+        const scale = choose([2, 3]);
+        const offset = outcome === 'none' ? first.b * choose([-1, 1]) : 0;
+        return [first, {a: scale * first.a, b: scale * first.b, c: scale * (first.c + offset)}];
+    }
+    if (profile === 'model') {
+        const other = choose(modelCoefficients.filter(({a, b}) => a * first.b !== first.a * b));
+        return [first, throughPoint(other)];
+    }
+    if (profile === 'substitution') {
+        const b = choose([2, 3]);
+        const a = choose(signedCoefficients.filter(candidate => candidate !== first.a * b));
+        return [first, throughPoint({a, b})];
+    }
+    return [first, throughPoint({a: choose([-4, -2, 2, 4]), b: 3})];
+}
 
 function drawLines(profile: NonNullable<Config['profile']>): readonly [PlaneLine, PlaneLine] {
     if (profile === 'estimate') {
@@ -32,8 +54,8 @@ function drawLines(profile: NonNullable<Config['profile']>): readonly [PlaneLine
         const difference = choose(gap === 2 ? [-3, -1, 1, 3] : [-2, -1, 1, 2]);
         return [{a, b: 1, c}, {a: a + gap, b: 1, c: c + difference}];
     }
+    if (profile === 'model' || profile === 'substitution' || profile === 'elimination') return drawAlgebraicLines(profile);
     const caseKind = choose(['one', 'none', 'all-on-line'] as const);
-    if (profile === 'model') return linesForModel(caseKind);
     const a = choose([-2, -1, 1, 2]);
     const c = choose([-2, -1, 0, 1, 2]);
     const first = {a, b: 1, c};
@@ -41,7 +63,7 @@ function drawLines(profile: NonNullable<Config['profile']>): readonly [PlaneLine
         const scale = choose([1, 2]);
         return [first, {a: a * scale, b: scale, c: c * scale + (caseKind === 'none' ? choose([-1, 1]) * scale : 0)}];
     }
-    if ((profile === 'correspondence' || profile === 'inspection') && choose([false, true])) {
+    if (choose([false, true])) {
         const x = choose([-1, 0, 1]);
         return [first, {a: 1, b: 0, c: x}];
     }
@@ -54,7 +76,12 @@ function geometry(line: PlaneLine): PlaneLineGeometry {
         const x = c / a;
         return {endpoints: [qpoint(x, -extent), qpoint(x, extent)], definingPoints: [{x, y: 0}, {x, y: 1}]};
     }
-    const definingPoints = [{x: 0, y: c / b}, {x: 1, y: (c - a) / b}] as const;
+    const slope = exact(a, b);
+    const anchor = Array.from({length: slope.denominator}, (_, x) => x).find(x => (c - a * x) % b === 0);
+    if (anchor === undefined) throw new GeneratorValidationError(id, 'The line does not have a defining lattice point.');
+    const anchorY = (c - a * anchor) / b;
+    const definingPoints = [{x: anchor, y: anchorY},
+        {x: anchor + slope.denominator, y: anchorY - slope.numerator}] as const;
     const onVertical = [-extent, extent].map(x => ({x: exact(x), y: exact(c - a * x, b)})).filter(({y}) => Math.abs(amount(y)) <= extent);
     const onHorizontal = a === 0 ? [] : [-extent, extent].map(y => ({x: exact(c - b * y, a), y: exact(y)})).filter(({x}) => Math.abs(amount(x)) <= extent);
     const endpoints = [...new Map([...onVertical, ...onHorizontal].map(point =>
@@ -106,9 +133,11 @@ export class PlanarLinearSystemsGenerator implements ProblemGenerator<PlanarLine
         }
         const [first, second] = drawLines(profile);
         const answer = solution(first, second);
-        const point = answer.kind === 'one' ? answer.point : qpoint(0, first.c);
+        const firstGeometry = geometry(first);
+        const firstPoint = firstGeometry.definingPoints[0];
+        const point = answer.kind === 'one' ? answer.point : qpoint(firstPoint.x, firstPoint.y);
         const evaluate = ({a, b}: PlaneLine) => addAffineScalars(multiplyAffineScalars(exact(a), point.x), multiplyAffineScalars(exact(b), point.y));
-        return {data: {kind: id, profile, lines: [first, second], geometry: [geometry(first), geometry(second)],
+        return {data: {kind: id, profile, lines: [first, second], geometry: [firstGeometry, geometry(second)],
             extent, solution: answer, witness: {point, leftValues: [evaluate(first), evaluate(second)]},
             elimination: elimination(first, second), substitution: profile === 'substitution' ? substitution(first, second) : null}};
     }

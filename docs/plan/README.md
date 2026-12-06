@@ -90,7 +90,7 @@ The [CCSS Grade 7 target-spec plan](ccss-grade-07.md) maps 37 source leaves to p
 
 The [Grade 8 spec](../../src/spec/ccss/grade-08.ts) covers all 33 standard leaves. The [approved plan](ccss-grade-08.md) documents the required evidence and module ownership.
 
-The spec activates 158 permutations, including scatter-plot association interpretation from the [ontology preview](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.38.0-pre.1.e3900b79b8da) and all four `8.F.B.4` parameter-determination representations. The Grade 8 pair view owns `Area.OrderedCoordinatePair` for explicitly written pairs. The Grade 6 covariation table-and-graph view retains its existing contract.
+The spec activates 159 permutations, including scatter-plot association interpretation from the [ontology preview](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.38.0-pre.1.e3900b79b8da), the mixed-sign exponent target added in review, and all four `8.F.B.4` parameter-determination representations. The Grade 8 pair view owns `Area.OrderedCoordinatePair` for explicitly written pairs. The Grade 6 covariation table-and-graph view retains its existing contract.
 
 ## Future coverage and content
 

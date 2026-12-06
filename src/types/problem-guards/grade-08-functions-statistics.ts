@@ -1,5 +1,5 @@
 import type {
-    AffineRule, BivariateCategoricalDataProblem, BivariateMeasurementsProblem, FunctionCorrespondence,
+    AffineRule, BivariateCategoricalDataProblem, BivariateFitEvidence, BivariateMeasurementsProblem, FunctionCorrespondence,
     FunctionCorrespondencesProblem, FunctionGraphsProblem, FunctionPoint, FunctionSegment, PairedFunctionRelationsProblem,
     SignedAffineQuantityProblem
 } from '../grade-08-functions-statistics.ts';
@@ -43,7 +43,7 @@ export function isFunctionCorrespondencesProblem(value: unknown): value is Funct
     const {present, absent} = membership;
     return alternatives[0]!.missingInput !== null && alternatives[0]!.conflictingInput === null
         && alternatives[1]!.missingInput === null && alternatives[1]!.conflictingInput !== null
-        && valid.pairs.some(point => samePoint(point, present)) && absent.x === present.x
+        && valid.pairs.some(point => samePoint(point, present)) && valid.inputs.includes(absent.x)
         && !valid.pairs.some(point => samePoint(point, absent));
 }
 
@@ -64,7 +64,7 @@ function isSegment(value: unknown): value is FunctionSegment {
     return start.x < end.x && value.direction === direction(end.y - start.y)
         && (value.form === 'straight' ? control === undefined
             : value.form === 'curved' && isPoint(control) && start.x < control.x && control.x < end.x
-                && control.y === start.y && start.y !== end.y);
+                && (control.y === start.y || control.y === end.y) && start.y !== end.y);
 }
 
 export function isFunctionGraphsProblem(value: unknown): value is FunctionGraphsProblem {
@@ -127,11 +127,16 @@ function isAssociationCases(value: unknown): boolean {
     if (!changes.every((change, index) => index === 0 || change > changes[index - 1]!)) return false;
     const {first, second} = clustered;
     const joined = [...first, ...second];
+    const sum = (points: readonly FunctionPoint[], term: (point: FunctionPoint) => number) =>
+        points.reduce((total, point) => total + term(point), 0);
+    const covarianceNumerator = joined.length * sum(joined, point => point.x * point.y)
+        - sum(joined, point => point.x) * sum(joined, point => point.y);
     return clustered.points.length === joined.length
         && clustered.points.every((point, index) => samePoint(point, joined[index]!))
         && Math.max(...first.map(p => p.x)) + 2 < Math.min(...second.map(p => p.x))
         && first.length === second.length
-        && first.every((p, index) => p.y === second[index]!.y);
+        && first.every((p, index) => p.y === second[index]!.y)
+        && new Set(first.map(point => point.y)).size >= 3 && covarianceNumerator === 0;
 }
 
 export function isBivariateMeasurementsProblem(value: unknown): value is BivariateMeasurementsProblem {
@@ -147,13 +152,27 @@ export function isBivariateMeasurementsProblem(value: unknown): value is Bivaria
         || !isRecord(prediction) || !isNumber(prediction.input)) return false;
     const primaryObservations = observations.filter((point, index) => index === 0 || !samePoint(point, observations[index - 1]!));
     if (primaryObservations.length !== residuals.length) return false;
-    return residuals.every((residual, index) => {
+    const validResiduals = residuals.every((residual, index) => {
         const point = primaryObservations[index]!;
         const projected = model.points[index]!;
         return isRecord(residual) && isPoint(residual.point) && samePoint(point, residual.point)
             && projected.x === point.x && residual.predicted === projected.y && residual.difference === point.y - projected.y;
-    }) && residuals.some(entry => isRecord(entry) && entry.difference !== 0)
-        && prediction.output === model.slope * prediction.input + model.intercept;
+    });
+    if (!validResiduals || !residuals.some(entry => isRecord(entry) && entry.difference !== 0)
+        || prediction.output !== model.slope * prediction.input + model.intercept) return false;
+    if (profile !== 'residuals') return true;
+    const {fitEvidence} = value;
+    const expected = summarizeBivariateFit(primaryObservations.map((point, index) => point.y - model.points[index]!.y));
+    return isRecord(fitEvidence) && fitEvidence.above === expected.above && fitEvidence.below === expected.below
+        && fitEvidence.largestGap === expected.largestGap;
+}
+
+export function summarizeBivariateFit(differences: readonly number[]): BivariateFitEvidence {
+    return {
+        above: differences.filter(difference => difference > 0).length,
+        below: differences.filter(difference => difference < 0).length,
+        largestGap: Math.max(...differences.map(Math.abs))
+    };
 }
 
 const isAxis = (value: unknown): boolean => isRecord(value) && isTrimmedNonemptyString(value.name)

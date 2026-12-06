@@ -19,13 +19,19 @@ it('derives equal trip rates from the assigned table and verbal sources in both 
     expect(render(0)).toContain('The rates are equal.');
 });
 
-it('grounds a graph-versus-equation comparison in the labeled points and written coefficient', () => {
+it('makes the marked graph endpoints readable from the axes and reserves the quotient for the solution', () => {
     const dec = affineRule(-2, 3, [0, 1, 2, 5]);
     const functions = {...data, property: 'rate', first: dec, comparison: -1} as const;
-    const solution = renderToStaticMarkup(
-        <FunctionPropertyComparison data={functions} forms={['graph', 'equation']} seed={0} solved />
+    const render = (solved: boolean) => renderToStaticMarkup(
+        <FunctionPropertyComparison data={functions} forms={['graph', 'equation']} seed={0} solved={solved} />
     );
-    expect(solution).toContain('Square markers at (0, 3) and (5, -7).');
+    const question = render(false);
+    const solution = render(true);
+    expect(question.match(/<rect /g)).toHaveLength(2);
+    expect(question).toContain('>-7</text>');
+    expect(question).toContain('>3</text>');
+    expect(question).not.toContain('(5, -7)');
+    expect(question).not.toContain('rise ÷ run');
     expect(solution).toContain('Function 1. <span>Using the marked endpoints, rise ÷ run = (-7 − 3) ÷ (5 − 0) = -2.');
     expect(solution).toContain('Function 2. <span>The equation has a constant rate of 4, the coefficient of x.');
     expect(solution).toContain('Function 2 has the greater average rate.');

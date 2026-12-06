@@ -20,12 +20,19 @@ export class FunctionCorrespondencesGenerator implements ProblemGenerator<Functi
         const start = randomInt(-4, 2);
         const inputs = [start, start + 1, start + 2, start + 3];
         const offset = randomInt(-3, 5);
-        // Repeated outputs are intentional: uniqueness applies per input.
-        const pairs = inputs.map((x, index) => ({x, y: offset + [0, 1, 0, 2][index]!}));
+        // Every draw has repeated outputs, but their values and positions vary.
+        const outputs = [offset, offset, offset + randomInt(1, 4), offset - randomInt(1, 4)];
+        for (let index = outputs.length - 1; index > 0; index--) {
+            const other = randomInt(0, index);
+            [outputs[index], outputs[other]] = [outputs[other]!, outputs[index]!];
+        }
+        const pairs = inputs.map((x, index) => ({x, y: outputs[index]!}));
         const missingInput = inputs[randomInt(0, inputs.length - 1)]!;
         const conflictingInput = inputs[randomInt(0, inputs.length - 1)]!;
-        const conflictingPair = {x: conflictingInput, y: offset + 3};
+        const conflictingPair = {x: conflictingInput, y: Math.max(...outputs) + randomInt(1, 3)};
         const present = pairs[randomInt(0, pairs.length - 1)]!;
+        const distractor = pairs[randomInt(0, pairs.length - 1)]!;
+        const displacement = randomInt(1, 3) * (randomInt(0, 1) === 0 ? -1 : 1);
         return {data: {
             kind: 'function-correspondences',
             valid: {inputs, pairs, missingInput: null, conflictingInput: null},
@@ -33,7 +40,7 @@ export class FunctionCorrespondencesGenerator implements ProblemGenerator<Functi
                 {inputs, pairs: pairs.filter(pair => pair.x !== missingInput), missingInput, conflictingInput: null},
                 {inputs, pairs: [...pairs, conflictingPair], missingInput: null, conflictingInput}
             ],
-            membership: {present, absent: {x: present.x, y: present.y + 1}}
+            membership: {present, absent: {x: distractor.x, y: distractor.y + displacement}}
         }};
     }
 }

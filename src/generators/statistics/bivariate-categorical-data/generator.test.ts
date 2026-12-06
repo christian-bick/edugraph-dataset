@@ -7,6 +7,7 @@ it('generates checked mathematical evidence in every profile', () => {
     const generator = new BivariateCategoricalDataGenerator();
     const orientations = new Set<string>();
     const differences = new Set<boolean>();
+    const matrices = new Set<string>();
     for (const measure of ['counts', 'relative', 'conditional'] as const) {
         for (let seed = 0; seed < 80; seed++) {
             setSeed(seed);
@@ -16,11 +17,13 @@ it('generates checked mathematical evidence in every profile', () => {
             expect(data.columnTotals[0] + data.columnTotals[1]).toBe(data.total);
             orientations.add(data.conditional.orientation);
             differences.add(data.conditional.differs);
+            matrices.add(data.counts.flat().join(','));
             expect(isBivariateCategoricalDataProblem({...data, total: data.total + 1})).toBe(false);
         }
     }
     expect(orientations).toEqual(new Set(['row', 'column']));
     expect(differences).toEqual(new Set([true, false]));
+    expect(matrices.size).toBeGreaterThan(40);
 });
 
 it('rejects missing and unrecognized profiles', () => {

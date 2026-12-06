@@ -2,7 +2,7 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {BivariateMeasurementsProblem} from '../../../types/problems.ts';
-import {affineRule} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {affineRule, summarizeBivariateFit} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
 import {drawQualitativeAssociation} from './qualitative-association.ts';
 import {BivariateMeasurementsGeneratorSchema, type BivariateMeasurementsGeneratorConfig} from './spec.ts';
 
@@ -30,12 +30,17 @@ export class BivariateMeasurementsGenerator implements ProblemGenerator<Bivariat
         const slope = context.slope + randomInt(-1, 1) / 2;
         const intercept = context.intercept + randomInt(0, 4);
         const inputs = [1, 2, 3, 4, 5, 6, 7, 8];
-        const model = affineRule(slope, intercept, inputs);
+        const fitOffset = profile === 'residuals' && randomInt(0, 1) === 1
+            ? randomInt(7, 11) * (randomInt(0, 1) === 0 ? -1 : 1)
+            : 0;
+        const model = affineRule(slope, intercept + fitOffset, inputs);
         const scatter = randomInt(0, 1) ? 1 : 2;
         const variation = randomInt(0, 1) === 1 ? 1 : -1;
-        const residualPattern = [0, 1, -1, 0, 0, -1, 1, 0];
+        const residualPattern = profile === 'residuals'
+            ? [variation, 0, -variation, 0, randomInt(-1, 1), -variation, variation, randomInt(-1, 1)]
+            : [0, 1, -1, 0, 0, -1, 1, 0];
         const residuals = model.points.map((prediction, index) => {
-            const difference = scatter * variation * residualPattern[index]!;
+            const difference = scatter * variation * residualPattern[index]! - fitOffset;
             return {point: {x: prediction.x, y: prediction.y + difference}, predicted: prediction.y, difference};
         });
         const curvedComparison = inputs.map(x => ({x, y: intercept + (x - 4.5) ** 2 * 2}));
@@ -45,11 +50,14 @@ export class BivariateMeasurementsGenerator implements ProblemGenerator<Bivariat
             const index = randomInt(0, observations.length - 1);
             observations.splice(index, 0, observations[index]!);
         }
-        return {data: {
-            kind: 'bivariate-measurements', profile, input: context.input, output: context.output,
+        const data = {
+            kind: 'bivariate-measurements' as const, input: context.input, output: context.output,
             observations, curvedComparison, model, residuals,
-            prediction: {input: predictionInput, output: slope * predictionInput + intercept}
-        }};
+            prediction: {input: predictionInput, output: slope * predictionInput + model.intercept}
+        };
+        return {data: profile === 'residuals'
+            ? {...data, profile, fitEvidence: summarizeBivariateFit(residuals.map(record => record.difference))}
+            : {...data, profile}};
     }
 }
 
