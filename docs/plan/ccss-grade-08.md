@@ -250,7 +250,7 @@ The generator and view lines in each cell correspond in order. The claims listed
 
 #### Expected Active Matches
 
-None. The current generator/view catalog yields no pair for any proposed implementation permutation. Pass 2 should add no active pairs and remove no active pairs. Each implementation TODO remains outside production until its reviewed content supports the full competency.
+None. Pass 2 verified the [authored Grade 8 spec](../../src/spec/ccss/grade-08.ts) against the K–7 baseline. Every Grade 8 implementation permutation has an empty match list. The existing active targets, generator/view pairs and generation plans are unchanged.
 
 #### Matching-Diff Review
 
@@ -266,7 +266,7 @@ None. The current generator/view catalog yields no pair for any proposed impleme
 - The classification of √2 in `8.EE.A.2` adds `Area.Root` to the general irrational-number classification in `8.NS.A.1`. The scientific-notation factor comparison in `8.EE.A.3` adds approximation evidence to a division also seen in `8.EE.A.4`. Check these one-label neighbors. A classification of one constant and an approximate multiplicative comparison each serve a narrower purpose.
 - Compare `8.EE.B.5` with `8.F.A.2` for proportional versus general functions, and `8.F.B.4` with `8.SP.A.3` for an exact dependence versus an empirical prediction. A common formula or a shared generator does not imply the complete tasks are equivalent.
 - Check the distinction between preserved lengths and a common nonunit length ratio in the transformation tasks, between the Pythagorean theorem and its converse, and between general right-triangle lengths and coordinate distance. The grade-specific similarity tasks require observable scaling. Compare the new distance definition with the Grade 6 axis-aligned distance exercises.
-- These predictions guide the Pass 2 review of `target-distinctness.md`. Inspect the actual identical, contained, overlapping and neighboring definitions after authoring the approved target file.
+- Pass 2 confirmed the two Grade 8 neighbors described above. Neither pair shares a permutation. There were no identical, contained, overlapping or cross-grade findings involving a Grade 8 definition.
 
 ## Open Questions
 

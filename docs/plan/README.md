@@ -1,8 +1,8 @@
 # Remaining work
 
-Reviewed against source and the latest accepted records on **2026-12-02**.
-`show:imp-todos` and `show:ont-todos` report **zero CCSS implementation and ontology TODOs**,
-including Grade 6. Numeric-scope consolidation, the remaining parity and ordinary-range reviews,
+The CCSS implementation and ontology TODOs are in [Grade 8](#ccss-grade-8).
+`show:imp-todos` and `show:ont-todos` list the current authored packages.
+Numeric-scope consolidation, the remaining parity and ordinary-range reviews,
 immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are implemented. See the
 [concise history](../history/README.md); old batch counts are not current backlogs.
 
@@ -88,7 +88,7 @@ The [CCSS Grade 7 target-spec plan](ccss-grade-07.md) maps 37 source leaves to p
 
 ## CCSS Grade 8
 
-The [CCSS Grade 8 target-spec plan](ccss-grade-08.md) is ready for review. It maps all 33 standard leaves to proposed competencies and identifies a gap in the vocabulary for describing association in scatter plots.
+The [Grade 8 spec](../../src/spec/ccss/grade-08.ts) covers all 33 standard leaves. It records 71 implementation definitions across 24 packages and one ontology gap for describing patterns of association in a scatter plot. The [approved plan](ccss-grade-08.md) documents the required evidence and module ownership.
 
 ## Future coverage and content
 
