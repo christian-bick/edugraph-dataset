@@ -110,6 +110,21 @@ These Pass 1 plans are ready for review. Together they cover all 40 Functions st
 - [F-BF — Building Functions](ccss-highschool-f-bf.md)
 - [F-LE — Linear, Quadratic, and Exponential Models](ccss-highschool-f-le.md)
 - [F-TF — Trigonometric Functions](ccss-highschool-f-tf.md)
+## CCSS high school Geometry
+
+These six plans are awaiting review. They cover all 44 high school Geometry leaves in the [tracked CCSS tree](../../public/coverage/ccss-tree.json). The matching baseline is commit `9e622378` with `edugraph-ts@0.39.0`.
+
+| Domain plan | Source leaves | Proposed active competencies | Implementation TODOs | Ontology TODOs |
+|---|---:|---:|---:|---:|
+| [G-CO · Congruence](ccss-highschool-geometry/highschool-g-co.md) | 13 | 1 | 31 | 8 |
+| [G-SRT · Similarity, right triangles, and trigonometry](ccss-highschool-geometry/highschool-g-srt.md) | 12 | 0 | 20 | 0 |
+| [G-C · Circles](ccss-highschool-geometry/highschool-g-c.md) | 5 | 0 | 13 | 0 |
+| [G-GPE · Expressing geometric properties with equations](ccss-highschool-geometry/highschool-g-gpe.md) | 7 | 0 | 11 | 0 |
+| [G-GMD · Geometric measurement and dimension](ccss-highschool-geometry/highschool-g-gmd.md) | 4 | 4 | 8 | 0 |
+| [G-MG · Modeling with geometry](ccss-highschool-geometry/highschool-g-mg.md) | 3 | 0 | 1 | 3 |
+| **Total** | **44** | **5** | **84** | **11** |
+
+The five proposed active competencies reuse existing Grade 7 and 8 tasks for rigid-motion sequences, the circle-area derivation, and volume problems for cylinders, cones, and spheres. All 17 active permutations already have production matches. The 147 proposed implementation permutations have none.
 
 ## Future coverage and content
 
