@@ -1,14 +1,17 @@
-import {Ability, Area} from 'edugraph-ts';
+import {Ability, Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {planCompatibility} from '../../../lib/compatibility.ts';
+import {finalizeAnnotationLabels} from '../../../lib/final-annotations.ts';
 import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
 import {findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-06.ts';
-import {implementationTodos as grade8Todos, spec as grade8Targets} from '../../../spec/ccss/grade-08.ts';
+import {spec as grade8Targets} from '../../../spec/ccss/grade-08.ts';
 import {isSignedAffineQuantityProblem} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
 import type {ConfigSchema} from '../../../types/schema.ts';
+import {AffineParameterDeterminationViewSchema, spec as determination} from '../../../visuals/views/operations/affine-parameter-determination/spec.ts';
+import {AffineParameterDeterminationFromPairsViewSchema, spec as fromPairs} from '../../../visuals/views/operations/affine-parameter-determination-from-pairs/spec.ts';
 import {AffineParameterInterpretationViewSchema, spec as parameters} from '../../../visuals/views/operations/affine-parameter-interpretation/spec.ts';
 import {AlgebraDependentEquationModelViewSchema, spec as model} from '../../../visuals/views/operations/algebra-dependent-equation-model/spec.ts';
 import {AlgebraCovariationInterpretationViewSchema, spec as interpretation} from '../../../visuals/views/operations/algebra-covariation-interpretation/spec.ts';
@@ -51,6 +54,8 @@ describe('covariation claim ownership and actual target plans', () => {
                     if (draw.stub?.data.kind === 'algebra-covariation') expect(draw.stub.data.selectedRelations).toHaveLength(proofCount);
                 }
                 for (const [,other] of leaves) if(other.viewId!==view.viewId) expect(plan(target.labels,other).supported).toBe(false);
+                expect(plan(target.labels, determination, target.id, AffineParameterDeterminationViewSchema).supported).toBe(false);
+                expect(plan(target.labels, fromPairs, target.id, AffineParameterDeterminationFromPairsViewSchema).supported).toBe(false);
             }
         }
     });
@@ -62,7 +67,7 @@ describe('covariation claim ownership and actual target plans', () => {
         ] as const;
         const generator = new AlgebraCovariationGenerator();
         for (const [prefix, view, schema, source, count] of routes) {
-            const targets = [...grade8Targets, ...grade8Todos].filter(({id}) => id.startsWith(prefix));
+            const targets = grade8Targets.filter(({id}) => id.startsWith(prefix));
             expect(targets).toHaveLength(count);
             for (const target of targets) {
                 const match = plan(target.labels, view, target.id, schema);
@@ -72,6 +77,40 @@ describe('covariation claim ownership and actual target plans', () => {
                 expect(isSignedAffineQuantityProblem(draw.stub?.data)).toBe(true);
                 expect(draw.stub?.data).toHaveProperty('source', source);
             }
+        }
+    });
+
+    it('matches each active Grade 8 parameter determination to its intended view', () => {
+        const routes = [
+            [Area.OrderedCoordinatePair, fromPairs, AffineParameterDeterminationFromPairsViewSchema, {}],
+            [Scope.TabularAlgebraicRepresentation, determination, AffineParameterDeterminationViewSchema, {representation: 'table'}],
+            [Scope.GraphicalAlgebraicRepresentation, determination, AffineParameterDeterminationViewSchema, {representation: 'graph'}],
+            [Scope.VerbalAlgebraicRepresentation, determination, AffineParameterDeterminationViewSchema, {representation: 'description'}]
+        ] as const;
+        const targets = grade8Targets.filter(({id}) => id.startsWith('8.F.B.4-determine-rate-and-initial-value~'));
+        const generator = new AlgebraCovariationGenerator();
+        expect(targets).toHaveLength(routes.length);
+        for (const [sourceLabel, view, schema, viewConfig] of routes) {
+            const selected = targets.filter(({labels}) => labels.includes(sourceLabel));
+            expect(selected).toHaveLength(1);
+            const target = selected[0]!;
+            const match = plan(target.labels, view, target.id, schema);
+            if (!match.supported) throw new Error(`Missing route for ${target.id}`);
+            const draw = generatePlannedDraw({generator, viewSchema: schema, plan: match.plan, seed: 56, attempt: 1,
+                sampleKey: `${target.id}#${spec.generatorId}#${view.viewId}#train#question#inst:0`});
+            expect(draw.view.config).toEqual(viewConfig);
+            expect(draw.labels).toEqual(finalizeAnnotationLabels([...target.labels, Area.Equation]));
+            const data = draw.stub?.data;
+            if (!isSignedAffineQuantityProblem(data)) throw new Error(`Missing affine witnesses for ${target.id}`);
+            expect(data.source).toBe('signed-parameters');
+            expect(data.parameterWitness.first.x).toBeGreaterThan(0);
+            expect(data.parameterWitness.second.x).toBeGreaterThan(data.parameterWitness.first.x);
+
+            const other = view === fromPairs
+                ? [determination, AffineParameterDeterminationViewSchema] as const
+                : [fromPairs, AffineParameterDeterminationFromPairsViewSchema] as const;
+            expect(plan(target.labels, other[0], target.id, other[1]).supported).toBe(false);
+            expect(plan(target.labels, parameters, target.id, AffineParameterInterpretationViewSchema).supported).toBe(false);
         }
     });
 

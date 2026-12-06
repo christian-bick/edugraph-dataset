@@ -6333,6 +6333,8 @@ export interface ViewTypeMap {
     'algebra-dependent-equation-model': DependentEquationCovariationProblem;
     'proportionality-constant-identification': DirectProportionCovariationProblem;
     'algebra-covariation-interpretation': AlgebraCovariationOutput;
+    'affine-parameter-determination': AlgebraCovariationOutput;
+    'affine-parameter-determination-from-pairs': AlgebraCovariationOutput;
     'affine-parameter-interpretation': AlgebraCovariationOutput;
     'algebra-proportional-graph-interpretation': DirectProportionCovariationProblem;
     'proportional-line-graphing': DirectProportionCovariationProblem;

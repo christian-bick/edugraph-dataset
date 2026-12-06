@@ -1,0 +1,2 @@
+- **Identity:** Determine the rate of change and initial value of a linear model from two written ordered pairs whose first and second coordinates give the input and output.
+- **Modes:** Keep the ordered pairs visible in both modes. The question leaves the parameters unknown. The solution finds the rate from the differences of corresponding coordinates and uses one pair to find the output at zero.

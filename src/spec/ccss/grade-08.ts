@@ -1,9 +1,5 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
-import DatasetPermutationBuilder, {
-    defineImplementationPackage,
-    toImplementationTodos,
-    toTargets
-} from '../../lib/dataset-permutation-builder.ts';
+import DatasetPermutationBuilder, {toTargets} from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry,
     CompetencyTarget,
@@ -547,19 +543,6 @@ const assessConditionalAssociationBuilder = new DatasetPermutationBuilder().addL
     Ability.ProcedureExecution, Ability.ResultInterpretation
 ]);
 
-// Implementation packages shared by the competencies below.
-
-const affineQuantityModelsPackage = defineImplementationPackage({
-    id: 'affine-quantity-models',
-    description: 'Construct an affine quantity model and determine or interpret its rate of change and initial value.',
-    generators: [{module: 'algebra-covariation', strategy: 'expand'}],
-    views: [
-        {module: 'algebra-dependent-equation-model', strategy: 'expand'},
-        {module: 'affine-parameter-determination', strategy: 'new'},
-        {module: 'affine-parameter-interpretation', strategy: 'new'}
-    ]
-});
-
 export const spec: CompetencyTarget[] = [
     ...toTargets(
         '8.NS.A.1-classify-irrational-numbers', classifyIrrationalNumbersBuilder,
@@ -796,6 +779,12 @@ export const spec: CompetencyTarget[] = [
         + ' cases, including a negative intercept where meaningful.'
     ),
     ...toTargets(
+        '8.F.B.4-determine-rate-and-initial-value', determineRateAndInitialValueBuilder,
+        'Find the rate and initial value in y = mx + b from two observations in a pair list, table,'
+        + ' graph or description. Use the differences to determine the rate and substitute an'
+        + ' observation to recover the output at x = 0.'
+    ),
+    ...toTargets(
         '8.F.B.4-interpret-rate-and-initial-value', interpretRateAndInitialValueBuilder,
         'A situation, a named affine model and its chosen display support a statement of change per'
         + ' input unit and the contextual meaning and units of the output at zero. Locate both meanings in'
@@ -979,14 +968,7 @@ export const spec: CompetencyTarget[] = [
     )
 ];
 
-export const implementationTodos: ImplementationTodo[] = [
-    ...toImplementationTodos(
-        '8.F.B.4-determine-rate-and-initial-value', determineRateAndInitialValueBuilder, affineQuantityModelsPackage,
-        'Request m and b in y = mx + b. From two values, compute m using differences and recover b even'
-        + ' when x = 0 is absent. From a description, use its quantitative constraints. Show that b gives'
-        + ' the output at zero.'
-    )
-];
+export const implementationTodos: ImplementationTodo[] = [];
 
 export const ontologyTodos: OntologyTodo[] = [];
 
