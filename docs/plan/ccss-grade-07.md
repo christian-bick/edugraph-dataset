@@ -1,6 +1,6 @@
 # CCSS Grade 7 Target-Spec Plan
 
-The revised plan was approved on December 5, 2026 after the source, labeling, matching and module reuse reviews. The [Grade 7 target spec](../../src/spec/ccss/grade-07.ts) records the current dispositions. The ontology preview supplies the trial and event-condition Scopes used by `compound-chance`. [Ontology preview](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.37.0-pre.1.f33553786208)
+The revised plan was approved on December 5, 2026 after the source, labeling, matching and module reuse reviews. The [Grade 7 target spec](../../src/spec/ccss/grade-07.ts) records the current dispositions. Ontology `0.38.0` supplies the trial and event-condition Scopes used by `compound-chance`. [Ontology release](https://github.com/christian-bick/edugraph-ontology/releases/tag/v0.38.0)
 
 ## Source Scope
 
@@ -76,7 +76,7 @@ None.
 
 ### Ontology TODOs
 
-The ontology preview resolves the five compound-chance entries. Their implementation definitions appear below. [Ontology issue #96](https://github.com/christian-bick/edugraph-ontology/issues/96), [merged Scope definitions](https://github.com/christian-bick/edugraph-ontology/pull/97)
+Ontology `0.38.0` supplies the Scopes for all five compound-chance entries. Their implementation definitions appear below. [Ontology issue #96](https://github.com/christian-bick/edugraph-ontology/issues/96), [merged Scope definitions](https://github.com/christian-bick/edugraph-ontology/pull/97)
 
 ### Proposed Implementation TODOs
 
