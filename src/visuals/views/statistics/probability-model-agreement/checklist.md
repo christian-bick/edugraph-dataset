@@ -1,0 +1,2 @@
+- **Identity:** Assess whether a supplied probability model reasonably fits an independent record of outcomes.
+- **Modes:** The question provides the model and separate observed counts. The solution cites expected and observed proportions and explains why an exact match is unnecessary in a finite run. A close record supports the model tentatively and a visibly mismatched record gives reason to question its fit.

@@ -103,6 +103,8 @@ describe('one affine quantity correspondence with genuine selected relations', (
                 const {selectedRelations,...common}=first.data;expect(selectedRelations).toHaveLength(variants.indexOf(relations));
                 if (backbone===undefined) {backbone=common;state=after;next=continuation;} else {expect(common).toEqual(backbone);expect(after).toBe(state);expect(continuation).toBe(next);}
                 expect(first.data).not.toHaveProperty('relations');expect(first.data).not.toHaveProperty('task');
+                expect(first.data).not.toHaveProperty('proportionClassification');
+                expect(first.data).not.toHaveProperty('directProportion');
                 nodes(first.data.equation.right).forEach(node=>{if(node.kind==='number')spellings.add(node.notation.kind);});
             }
         }

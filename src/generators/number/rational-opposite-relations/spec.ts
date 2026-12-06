@@ -10,11 +10,12 @@ export const spec: GeneratorSpec = {
 };
 
 export const RationalOppositeRelationsGeneratorSchema = {
-    relation: [[Area.RulesOfSigns, Area.Zero], selectExactLabelSetMap([
+    relation: [[Area.RulesOfSigns, Area.Zero, Area.Addition, Area.InverseElement], selectExactLabelSetMap([
         [[], 'nonzero-opposition'],
         [[Area.RulesOfSigns], 'iterated-negation'],
-        [[Area.Zero], 'zero-fixed-point']
-    ] as const)],
+        [[Area.Zero], 'zero-fixed-point'],
+        [[Area.Addition, Area.Zero, Area.InverseElement], 'additive-cancellation']
+    ] as const), [[], [Area.RulesOfSigns], [Area.Zero], [Area.Addition, Area.Zero, Area.InverseElement]]],
     range: [[Scope.NumbersSmaller5, Scope.NumbersSmaller10], selectExactLabelMap([
         [Scope.NumbersSmaller5, createCanonicalNumericRange(5)], [Scope.NumbersSmaller10, createCanonicalNumericRange(10)]
     ] as const)]

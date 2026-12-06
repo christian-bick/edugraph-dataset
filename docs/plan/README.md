@@ -82,6 +82,10 @@ Gates, CI and agent ergonomics:
 - [ ] **Try the native TypeScript compiler** for `check:types` in a one-hour trial
   ([external tools](half-time-review/07-external-tools.md)).
 
+## CCSS Grade 7
+
+The [CCSS Grade 7 target-spec plan](ccss-grade-07.md) maps 37 source leaves to proposed competencies and records the compound chance Scope family, verified production matches and module reuse decisions.
+
 ## Future coverage and content
 
 These changes are explicitly deferred. The coverage investigation has its own future plan;

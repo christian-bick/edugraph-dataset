@@ -1,0 +1,2 @@
+- **Identity:** A mixture story gives a ratio for two ingredients, the first batch total and a fractional size multiplier for the second batch. The task asks for each ingredient amount in both batches.
+- **Modes:** The question supplies those givens in prose and withholds the amounts. The solution finds the size of one ratio part, finds the first-batch amounts, then scales both amounts by the same factor. The ingredient order and units agree across both batches.

@@ -1,0 +1,2 @@
+- **Identity:** A complete calculation shows signed rational quantities, their units and the result. The learner writes a situation that fits the calculation and explains the result’s sign and unit.
+- **Modes:** The question leaves the situation and interpretation open. The solution gives a situation that fits both operands and explains whether the result is a final reading, a total change or a change per hour.

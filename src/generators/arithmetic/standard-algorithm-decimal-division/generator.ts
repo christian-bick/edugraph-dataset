@@ -2,6 +2,7 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {DecimalStandardDivisionProblem, DecimalStandardDivisionStep} from '../../../types/problems.ts';
+import {decimalDivisionStep} from '../decimal-division-step-helpers.ts';
 import {alignedDecimalCoefficient, decimalPowerOfTen, exactDecimal, parseExactDecimal} from '../standard-decimal-helpers.ts';
 import {standardDecimalDivisionCases} from './domain.ts';
 import {StandardAlgorithmDecimalDivisionGeneratorSchema, type StandardAlgorithmDecimalDivisionGeneratorConfig} from './spec.ts';
@@ -52,19 +53,11 @@ export function buildDecimalStandardDivisionProblem(dividendNumeral: string, div
     const steps: DecimalStandardDivisionStep[] = [];
     let previousRemainder = 0n;
     const finalColumn = decimalIndex - 1 + quotientScale;
+    const digits = {sourceDigits, decimalIndex, firstColumn, divisor: BigInt(divisor.coefficient)};
     for (let endColumnIndex = firstColumn; endColumnIndex <= finalColumn; endColumnIndex++) {
-        const broughtDownDigits = endColumnIndex === firstColumn ? sourceDigits.slice(0, firstColumn + 1)
-            : [endColumnIndex < sourceDigits.length ? sourceDigits[endColumnIndex]! : 0];
-        const partial = previousRemainder * 10n ** BigInt(broughtDownDigits.length) + BigInt(broughtDownDigits.join(''));
-        const quotientDigit = partial / BigInt(divisor.coefficient);
-        const product = BigInt(divisor.coefficient) * quotientDigit;
-        const remainder = partial - product;
-        steps.push({endColumnIndex, quotientPlaceExponent: decimalIndex - 1 - endColumnIndex,
-            source: endColumnIndex < sourceDigits.length ? 'original' : 'extension-zero',
-            previousRemainder: safeNumber(previousRemainder), broughtDownDigits,
-            partialDividend: safeNumber(partial), quotientDigit: Number(quotientDigit),
-            product: safeNumber(product), remainder: safeNumber(remainder)});
-        previousRemainder = remainder;
+        const step = decimalDivisionStep(digits, endColumnIndex, previousRemainder, safeNumber);
+        steps.push(step);
+        previousRemainder = BigInt(step.remainder);
     }
     return {kind: 'decimal-standard-division', base: 10, dividend, divisor, quotient,
         normalization: {shiftPlaces, powerOfTen, dividend: normalized, divisor: divisor.coefficient},

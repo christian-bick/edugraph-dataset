@@ -1,2 +1,2 @@
-- **Identity:** A rectangular prism supplies either three measured edges or a measured base area and height, and asks for a volume calculation.
-- **Modes:** Question Mode leaves formula substitution and volume unfinished. Solution Mode substitutes exactly the supplied quantities into the matching volume formula and gives the result in cubic units.
+- **Identity:** The learner calculates the volume of a right prism from its measured edges, its base area and perpendicular length, or the measurements needed to find its base area.
+- **Modes:** Question Mode leaves the calculation and answer unfinished. Solution Mode shows any required base calculation, uses exact dimensions and answers in cubic units.

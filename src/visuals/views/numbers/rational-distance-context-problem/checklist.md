@@ -1,0 +1,2 @@
+- **Identity:** A story gives two signed readings on one scale. The task asks the learner to mark both and use the absolute difference to find their separation with units.
+- **Modes:** The question supplies an unmarked numerical scale and leaves the separation open. The solution marks the readings and their joining segment, shows an ordered subtraction and its absolute value, and states the separation in the same units as the givens.

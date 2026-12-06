@@ -1,0 +1,2 @@
+- **Identity:** Explain what an assigned probability says about the likelihood of one named event in a specified chance experiment.
+- **Modes:** The question shows the event and assigned probability without a verbal interpretation. The solution relates the probability to zero, one half or one and states what this means for the event. An event near zero can still occur and an event near one can still fail to occur.

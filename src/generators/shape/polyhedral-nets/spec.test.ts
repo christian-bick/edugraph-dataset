@@ -35,7 +35,9 @@ describe('polyhedral-net capability ownership and exact production plans', () =>
         expect(Object.keys(PolyhedralNetsGeneratorSchema)).toEqual(['solidFamily', 'mathematicalRelation']);
         expect(findSchemaFallbackContractIssues(PolyhedralNetsGeneratorSchema)).toEqual([]);
         expect(PolyhedralNetsGeneratorSchema.solidFamily[2]).toEqual(families.map(([labels]) => labels));
-        expect(PolyhedralNetsGeneratorSchema.mathematicalRelation[2]).toEqual([[], [Area.SurfaceAreaCalculation]]);
+        expect(PolyhedralNetsGeneratorSchema.mathematicalRelation[2]).toEqual([
+            [], [Area.SurfaceAreaCalculation], [Area.SurfaceAreaCalculation, Area.Addition]
+        ]);
         expect(leaves.map(([, schema]) => schema)).toEqual([{}, {}, {}, {}]);
     });
 

@@ -1,0 +1,2 @@
+- **Identity:** The learner uses an observed simple random sample to estimate a characteristic of a named population and interpret that estimate.
+- **Modes:** The question shows the population, selection method and recorded sample values while the estimate is unknown. The solution obtains the sample mean or proportion and uses it to give a tentative population conclusion.

@@ -11,6 +11,16 @@ vi.mock('node:child_process', async importOriginal => ({
     ...await importOriginal<typeof import('node:child_process')>(), execFileSync: vi.fn()
 }));
 
+// Match the installed package reported to the synthetic stable-release lock below.
+vi.mock('node:module', async importOriginal => {
+    const actual = await importOriginal<typeof import('node:module')>();
+    return {...actual, createRequire: (filename: string | URL) => new Proxy(actual.createRequire(filename), {
+        apply(require, receiver, args) {
+            return args[0] === 'edugraph-ts/package.json' ? {version: '0.37.0'} : Reflect.apply(require, receiver, args);
+        }
+    })};
+});
+
 const sourceSha = 'a'.repeat(40);
 const dependency = 'https://github.com/christian-bick/edugraph-ontology/releases/download/v0.37.0/edugraph-ts.tgz';
 let projectRoot: string, head: string, status: string;

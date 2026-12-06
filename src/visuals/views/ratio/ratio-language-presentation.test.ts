@@ -69,4 +69,20 @@ describe('ratio language presentation', () => {
         expect(rateRequest(speed)).toContain('distance traveled in 9 hours');
         expect(scaledRateAnswer(speed)).toContain('9 hours, the traveler covers 45/2 kilometers');
     });
+
+    it('keeps the names and units of both quantities in a measured-area rate', () => {
+        const area: UnitRateRelationProblem = {
+            ...rate, context: 'area',
+            antecedent: {name: 'covered area', unit: 'square meters', value: rational(3, 4)},
+            consequent: {name: 'paint', unit: 'liters', value: rational(1, 4)},
+            unitRate: rational(3),
+            scaleFactor: rational(4),
+            scaled: {antecedent: rational(3), consequent: rational(1)}
+        };
+        expect(isUnitRateRelation(area)).toBe(true);
+        expect(rateStory(area)).toBe('3/4 square meters of covered area corresponds to 1/4 liters of paint at a constant rate.');
+        expect(rateInterpretation(area)).toBe('For every 1 liter of paint, the corresponding covered area measures 3 square meters.');
+        expect(rateRequest(area)).toContain('covered area per liter of paint');
+        expect(scaledRateAnswer(area)).toBe('1 liter of paint corresponds to 3 square meters of covered area.');
+    });
 });

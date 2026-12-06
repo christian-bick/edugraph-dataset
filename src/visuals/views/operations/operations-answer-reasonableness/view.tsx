@@ -1,5 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import {ViewRenderPayload} from '../../../../types/ml-engine.ts';
+import {isRationalProblemCalculationProblem} from '../../../../types/problem-guards/rational-problem-calculation.ts';
 import {ArithmeticOperation} from '../../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
@@ -8,6 +9,7 @@ import {
     OperationsAnswerReasonablenessViewSchema
 } from './spec.ts';
 import {resolveEstimationClaim} from './helpers.ts';
+import {RationalEstimate} from './rational-estimate.tsx';
 import '../../../../tailwind.css';
 
 interface CoreProps {
@@ -32,6 +34,12 @@ function applyOperation(left: number, right: number, operation: ArithmeticOperat
 const OperationsAnswerReasonablenessCore = ({config: _config, payload}: CoreProps) => {
     const {problem, isSolutionView} = payload;
     const data = problem.data;
+    if (data && 'kind' in data) {
+        if (!isRationalProblemCalculationProblem(data) || data.profile !== 'estimate') {
+            throw new ViewValidationError('operations-answer-reasonableness', 'Expected an exact linked estimate with lower and upper bounds.');
+        }
+        return <RationalEstimate data={data} solved={isSolutionView} />;
+    }
     validateProblemData('operations-answer-reasonableness', data, [
         'numberDomain',
         'num1',

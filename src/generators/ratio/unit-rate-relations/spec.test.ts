@@ -1,16 +1,45 @@
-import {Ability, Scope} from 'edugraph-ts';
+import {Ability, Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
 import {extractConfig, generateWithLabels} from '../../../lib/utils.ts';
-import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
+import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {createLabelDependencyEvaluator} from '../../../lib/label-dependencies.ts';
+import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
+import {spec as gradeSix} from '../../../spec/ccss/grade-06.ts';
+import {implementationTodos as gradeSevenTodos, spec as gradeSeven} from '../../../spec/ccss/grade-07.ts';
+import type {ViewSpec} from '../../../types/view-spec.ts';
 import {UnitRateRelationsGenerator} from './generator.ts';
 import {UnitRateRelationsGeneratorSchema as schema, spec} from './spec.ts';
 import {unitRateFramesForRange, unitRateRangeProfiles} from './numeric-domain.ts';
+import {spec as fractionalRateSpec} from '../../../visuals/views/ratio/fractional-unit-rate-computation/spec.ts';
 import {spec as languageSpec} from '../../../visuals/views/ratio/unit-rate-language/spec.ts';
 import {spec as problemSpec} from '../../../visuals/views/ratio/unit-rate-problem/spec.ts';
 
 describe('unit-rate-relations capabilities', () => {
+    it('admits both fractional operand roles together and retains the original default range choices', () => {
+        const operandLabels = [Scope.FractionDividend, Scope.FractionDivisor];
+        const admittedChoices = (labels: string[]) =>
+            normalizeSchemaChoices(schema, labels, 'generator')[0]!.alternatives.map(choice => choice.labels);
+        const ratioLabels = [Area.RatioEquivalence, ...operandLabels];
+        const generated = generateWithLabels(new UnitRateRelationsGenerator(), ratioLabels);
+
+        expect(extractConfig(schema, ratioLabels).config.range).toBe('fractional-operands');
+        expect(generated?.labels).toEqual(operandLabels);
+        for (const labels of [ratioLabels, [Area.RatioEquivalence, Scope.FractionDividend], [Area.RatioEquivalence, Scope.FractionDivisor]]) {
+            const choices = admittedChoices(labels);
+            expect(choices).toHaveLength(1);
+            expect(new Set(choices[0])).toEqual(new Set(operandLabels));
+            const resolution = resolveSchemaChoices(schema, labels, {range: choices[0]!});
+            expect(resolution.config.range).toBe('fractional-operands');
+            expect(new Set(resolution.resolvedLabels)).toEqual(new Set(operandLabels));
+        }
+        expect(new Set(admittedChoices([]).map(labels => labels.join()))).toEqual(
+            new Set(unitRateRangeProfiles.map(({labels}) => labels.join()))
+        );
+        expect(admittedChoices([...ratioLabels, Scope.NumbersSmaller100])).toEqual([]);
+        expect(admittedChoices(operandLabels)).toEqual([]);
+    });
+
     it('resolves all four finite bands directly and through planned choices for both consumers', () => {
         expect(unitRateRangeProfiles.map(({range}) => [range.min, range.max])).toEqual([[0, 5], [0, 10], [0, 20], [0, 100]]);
         expect(unitRateRangeProfiles.map(({range}) => unitRateFramesForRange(range).length)).toEqual([22, 74, 144, 1027]);
@@ -35,5 +64,19 @@ describe('unit-rate-relations capabilities', () => {
         const interpreted = generateWithLabels(new UnitRateRelationsGenerator(), [Scope.NumbersSmaller100, Ability.Interpretation]);
         setSeed(19);
         expect(generateWithLabels(new UnitRateRelationsGenerator(), [Scope.NumbersSmaller100, Ability.ProcedureExecution])).toEqual(interpreted);
+    });
+
+    it.each([
+        ['6.NS.A.1-fraction-division-execution~72b2ca86', fractionalRateSpec, false],
+        ['6.NS.A.1-fraction-division-interpretation~9e277231', languageSpec, false],
+        ['6.NS.A.1-fraction-division-story-creation~45259c35', languageSpec, false],
+        ['6.RP.A.2-unit-rate-language~de60f255', languageSpec, true],
+        ['6.RP.A.3b-unit-rate-problems~f4428816', problemSpec, true],
+        ['7.RP.A.1-fractional-unit-rate~b52128d5', fractionalRateSpec, true]
+    ] as const)('checks the rate relation path for %s', (id, view: ViewSpec, expected) => {
+        const target = [...gradeSix, ...gradeSeven, ...gradeSevenTodos].find(candidate => candidate.id === id);
+        expect(target).toBeDefined();
+        const result = planModelCompatibility(target!, {...spec, schema, spec}, {...view, schema: {}, spec: view});
+        expect(result.supported).toBe(expected);
     });
 });

@@ -31,12 +31,14 @@ function plan(labels: readonly string[],view:typeof composition,id='polygon-area
         fields:[...normalizeSchemaChoices(PolygonAreaDissectionGeneratorSchema,labels,'generator'),...normalizeSchemaChoices({},labels,'view')]});
 }
 describe('polygon-area ownership, complete alternatives and actual reviewed plans',()=>{
-    it('declares eight exact correlated source-shape/method alternatives with complete fallbacks',()=>{
+    it('declares exact correlated source-shape/method alternatives with complete fallbacks',()=>{
         expect(spec.generalLabels).toEqual([Area.AreaCalculation]);expect(Object.keys(PolygonAreaDissectionGeneratorSchema)).toEqual(['family']);
         expect(findSchemaFallbackContractIssues(PolygonAreaDissectionGeneratorSchema)).toEqual([]);
-        expect(PolygonAreaDissectionGeneratorSchema.family[2]).toEqual(families.map(([shape,method])=>[shape,method]));
+        expect(PolygonAreaDissectionGeneratorSchema.family[2]).toEqual([
+            ...families.map(([shape,method])=>[shape,method]), [Area.Triangle, Area.ShapeDecomposition, Area.Addition]
+        ]);
         expect(PolygonAreaDissectionGeneratorSchema.family[2].map(labels=>PolygonAreaDissectionGeneratorSchema.family[1]([...labels])))
-            .toEqual(families.map(([, ,family])=>family));
+            .toEqual([...families.map(([, ,family])=>family), 'triangle-pieces']);
         expect(leaves.map(([,schema])=>schema)).toEqual([{}, {}, {}, {}]);
     });
 

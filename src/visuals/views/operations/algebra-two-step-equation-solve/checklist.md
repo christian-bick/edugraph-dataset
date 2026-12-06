@@ -1,0 +1,2 @@
+- **Identity:** Solve the shown rational two-step equation and check the value in that original equation.
+- **Modes:** The question shows the original equation with any grouping intact and hides both inverse steps and the solution. The solution shows the two inverse actions in order, the genuine intermediate equation, the isolated variable and exact substitution into the original equation.

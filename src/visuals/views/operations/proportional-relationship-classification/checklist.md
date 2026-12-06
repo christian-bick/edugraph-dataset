@@ -1,0 +1,2 @@
+- **Identity:** A table of corresponding values or a scaled Cartesian graph asks whether the quantities are proportional and requests evidence from the displayed representation.
+- **Modes:** The question supplies the relationship without its classification. The solution gives the classification and compares two output-to-input ratios at distinct nonzero inputs. A graph solution explains whether the points or curve lie on a straight line through the origin.

@@ -17,7 +17,7 @@ describe('opposite relation capability ownership', () => {
     it('keeps always-present zero/negative reference values invariant and claims no learner action', () => {
         expect(spec.generalLabels).toEqual(invariants);
         for (const label of Object.values(Ability)) expect(spec.generalLabels).not.toContain(label);
-        expect(RationalOppositeRelationsGeneratorSchema.relation[0]).toEqual([Area.RulesOfSigns, Area.Zero]);
+        expect(RationalOppositeRelationsGeneratorSchema.relation[0]).toEqual([Area.RulesOfSigns, Area.Zero, Area.Addition, Area.InverseElement]);
     });
 
     it.each(targets)('resolves the real 6.NS.C.6a-%s target without a magnitude label', (_name, target, relation, selected) => {
@@ -48,6 +48,19 @@ describe('opposite relation capability ownership', () => {
             expect(required.numerator / required.denominator).toBeGreaterThan(max === 5 ? -1 : 5);
         }
     );
+
+    it.each([Ability.TextualArticulation, Ability.ProcedureUnderstanding])('resolves cancellation for %s', ability => {
+        const bundle = [Area.Addition, Area.Zero, Area.InverseElement];
+        const request = [...invariants, ...bundle, ability, Scope.NumbersSmaller10];
+        expect(extractConfig(RationalOppositeRelationsGeneratorSchema, request).config).toEqual({
+            relation: 'additive-cancellation', range: createCanonicalNumericRange(10)
+        });
+        const generated = generateWithLabels(new RationalOppositeRelationsGenerator(), request)!;
+        expect(new Set(generated.labels)).toEqual(new Set([...bundle, Scope.NumbersSmaller10]));
+        expect(generated.data.oppositePair.commonMagnitude.numerator / generated.data.oppositePair.commonMagnitude.denominator)
+            .toBeGreaterThan(5);
+        expect(generated.data.zeroFixedPoint.value).toEqual({numerator: 0, denominator: 1});
+    });
 
     it('supports the explicit accounted no-Area fallback and rejects competing Area bundles', () => {
         expect(RationalOppositeRelationsGeneratorSchema.relation[1]([])).toBe('nonzero-opposition');

@@ -1,0 +1,2 @@
+- **Identity:** The learner compares two ways of choosing the same size sample and decides which better supports a conclusion about that population.
+- **Modes:** The question shows the population and both eligibility lists. The solution identifies the missed group and explains how leaving it out could distort the population conclusion.

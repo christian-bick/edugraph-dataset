@@ -180,27 +180,36 @@ function DecimalDivisionQuestion({data}: {data: DecimalStandardDivisionProblem})
     </WorkFrame>;
 }
 
-function DecimalDivisionSolution({data}: {data: DecimalStandardDivisionProblem}) {
-    const normalized = data.normalization;
+type DecimalDivisionGridData = Pick<DecimalStandardDivisionProblem, 'sourceDigits' | 'decimalIndex' | 'quotientStartColumn' | 'quotientDigits' | 'steps'>;
+
+export function DecimalDivisionGrid({data, divisor, hasPoint, quotientHasPoint, trackRemainders = false, repeatingFromColumn}: {
+    data: DecimalDivisionGridData;
+    divisor: number;
+    hasPoint: boolean;
+    quotientHasPoint: boolean;
+    trackRemainders?: boolean;
+    repeatingFromColumn?: number;
+}) {
     const extensions = data.steps.filter(step => step.source === 'extension-zero').map(step => step.broughtDownDigits[0]!);
     const source = [...data.sourceDigits, ...extensions];
     const columns = source.length;
     const pointWidth = 12;
-    const hasPoint = normalized.dividend.scale > 0 || extensions.length > 0;
-    const gutterWidth = Math.max(72, String(normalized.divisor).length * 13 + 18);
+    const gutterWidth = Math.max(72, String(divisor).length * 13 + 18);
     const cellWidth = Math.min(40, Math.max(14, (700 - gutterWidth - pointWidth) / columns));
     const x = (column: number): number => column * cellWidth + (hasPoint && column >= data.decimalIndex ? pointWidth : 0);
     const areaWidth = columns * cellWidth + (hasPoint ? pointWidth : 0);
 
-    function Cells({values, point = false, minusAt, bringAt, extension = false}: {
+    function Cells({values, point = false, minusAt, bringAt, extension = false, overlineFrom}: {
         values: readonly (number | null)[]; point?: boolean; minusAt?: number; bringAt?: number; extension?: boolean;
+        overlineFrom?: number;
     }) {
         return <div className="relative flex items-center">
             {values.map((value, column) => <div key={column} className="flex items-center">
                 <Cell width={cellWidth} green={true}>
                     {minusAt === column && <span className="absolute -left-2 text-lg">−</span>}
                     {bringAt === column && <span className="absolute -top-3 text-base leading-none">↓</span>}
-                    <span className={extension && column >= data.sourceDigits.length ? 'border-b border-dashed border-emerald-600' : ''}>{value}</span>
+                    <span className={extension && column >= data.sourceDigits.length ? 'border-b border-dashed border-emerald-600'
+                        : overlineFrom !== undefined && column >= overlineFrom ? 'overline' : ''}>{value}</span>
                 </Cell>
                 {hasPoint && column + 1 === data.decimalIndex && <Cell width={pointWidth} green={true}>{point ? '.' : null}</Cell>}
             </div>)}
@@ -218,18 +227,14 @@ function DecimalDivisionSolution({data}: {data: DecimalStandardDivisionProblem})
         </div>;
     }
 
-    return <>
-        <Answer solution={true}>
-            <div data-role="normalization-dividend"><span className={NEUTRAL}>{data.dividend.numeral}</span> × {normalized.powerOfTen} = {normalized.dividend.numeral}</div>
-            <div data-role="normalization-divisor"><span className={NEUTRAL}>{data.divisor.numeral}</span> × {normalized.powerOfTen} = {normalized.divisor}</div>
-        </Answer>
-        <div className="mt-4"><WorkFrame>
+    return <div className="mt-4"><WorkFrame>
             <div className="flex items-center" data-role="decimal-quotient">
                 <div style={{width: gutterWidth}} className="shrink-0" />
-                <Cells values={source.map((_, column) => column >= data.quotientStartColumn ? data.quotientDigits[column - data.quotientStartColumn]! : null)} point={data.quotient.scale > 0} />
+                <Cells values={source.map((_, column) => column >= data.quotientStartColumn ? data.quotientDigits[column - data.quotientStartColumn]! : null)}
+                    point={quotientHasPoint} overlineFrom={repeatingFromColumn} />
             </div>
             <div className="flex items-center" data-role="normalized-source">
-                <div className="shrink-0 pr-3 text-right font-mono text-xl font-bold text-emerald-800" style={{width: gutterWidth}}>{normalized.divisor}</div>
+                <div className="shrink-0 pr-3 text-right font-mono text-xl font-bold text-emerald-800" style={{width: gutterWidth}}>{divisor}</div>
                 <div className="relative">
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-tl-md border-l-2 border-t-2 border-emerald-700" />
                     <Cells values={source} point={hasPoint} extension={true} />
@@ -240,16 +245,28 @@ function DecimalDivisionSolution({data}: {data: DecimalStandardDivisionProblem})
                 const start = step.endColumnIndex + 1 - String(step.partialDividend).length;
                 const endX = x(step.endColumnIndex) + cellWidth;
                 return <div key={step.endColumnIndex} data-role="decimal-division-step" data-source={step.source}>
-                    <WorkRow value={step.product} end={step.endColumnIndex} minus={true} role="division-product" note={<>{normalized.divisor} × {step.quotientDigit}</>} />
+                    <WorkRow value={step.product} end={step.endColumnIndex} minus={true} role="division-product" note={<>{divisor} × {step.quotientDigit}</>} />
                     <div style={{width: areaWidth + gutterWidth}}>
                         <div className="border-t-2 border-emerald-700" data-role="subtraction-rule" style={{marginLeft: gutterWidth + x(start), width: endX - x(start)}} />
                     </div>
                     {next ? <WorkRow value={next.partialDividend} end={next.endColumnIndex} bring={true} role="next-partial"
-                        note={next.source === 'extension-zero' ? 'Append 0' : <>Bring down {next.broughtDownDigits[0]} (original)</>} />
+                        note={<>{trackRemainders && <>Remainder {step.remainder}. </>}
+                            {next.source === 'extension-zero' ? 'Append 0' : <>Bring down {next.broughtDownDigits[0]} (original)</>}</>} />
                         : <WorkRow value={step.remainder} end={step.endColumnIndex} role="exact-remainder" note="Remainder" />}
                 </div>;
             })}
-        </WorkFrame></div>
+        </WorkFrame></div>;
+}
+
+function DecimalDivisionSolution({data}: {data: DecimalStandardDivisionProblem}) {
+    const normalized = data.normalization;
+    return <>
+        <Answer solution={true}>
+            <div data-role="normalization-dividend"><span className={NEUTRAL}>{data.dividend.numeral}</span> × {normalized.powerOfTen} = {normalized.dividend.numeral}</div>
+            <div data-role="normalization-divisor"><span className={NEUTRAL}>{data.divisor.numeral}</span> × {normalized.powerOfTen} = {normalized.divisor}</div>
+        </Answer>
+        <DecimalDivisionGrid data={data} divisor={normalized.divisor} quotientHasPoint={data.quotient.scale > 0}
+            hasPoint={normalized.dividend.scale > 0 || data.steps.some(step => step.source === 'extension-zero')} />
     </>;
 }
 

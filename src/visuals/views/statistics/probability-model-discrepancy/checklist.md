@@ -1,0 +1,2 @@
+- **Identity:** Propose a cause for poor agreement between model and observed frequencies using the actual trial conditions.
+- **Modes:** The question presents an assigned model, the replacement spinner conditions and separate observed counts. The solution shows the numerical mismatch and connects a possible cause to the change in equipment without claiming to have established the cause.

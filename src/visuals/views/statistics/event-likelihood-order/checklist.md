@@ -1,0 +1,2 @@
+- **Identity:** Order named events by their assigned probabilities and explain what the ordering says about likelihood.
+- **Modes:** The question shows the events and probabilities without marking an order or ties. The solution orders the visible probabilities from least to greatest, groups every equal-probability event at the same rank and relates increasing probability to increasing likelihood.
