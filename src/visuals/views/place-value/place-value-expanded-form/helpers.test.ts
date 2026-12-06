@@ -7,7 +7,7 @@ import {
     isValidMultiDigitExpandedProblem
 } from './helpers.ts';
 
-const grade4Problem: MultiDigitPlaceValueExpandedProblem = {
+const multiDigitProblem: MultiDigitPlaceValueExpandedProblem = {
     task: 'multi-digit-expanded-form',
     number: 405032,
     terms: [400000, 5000, 30, 2],
@@ -28,8 +28,8 @@ describe('expanded-form validation', () => {
     });
 
     it('accepts a complete Grade 4 place-value decomposition', () => {
-        expect(isValidMultiDigitExpandedProblem(grade4Problem)).toBe(true);
-        expect(formatExpandedEquation(grade4Problem.number, grade4Problem.terms))
+        expect(isValidMultiDigitExpandedProblem(multiDigitProblem)).toBe(true);
+        expect(formatExpandedEquation(multiDigitProblem.number, multiDigitProblem.terms))
             .toBe('405,032 = 400,000 + 5,000 + 30 + 2');
     });
 
@@ -52,16 +52,16 @@ describe('expanded-form validation', () => {
 
     it('rejects missing zero places, reordered terms, and inconsistent values', () => {
         expect(isValidMultiDigitExpandedProblem({
-            ...grade4Problem,
-            placeValues: grade4Problem.placeValues.filter(place => place.digit !== 0)
+            ...multiDigitProblem,
+            placeValues: multiDigitProblem.placeValues.filter(place => place.digit !== 0)
         })).toBe(false);
         expect(isValidMultiDigitExpandedProblem({
-            ...grade4Problem,
+            ...multiDigitProblem,
             terms: [5000, 400000, 30, 2]
         })).toBe(false);
         expect(isValidMultiDigitExpandedProblem({
-            ...grade4Problem,
-            placeValues: grade4Problem.placeValues.map(place => (
+            ...multiDigitProblem,
+            placeValues: multiDigitProblem.placeValues.map(place => (
                 place.name === 'thousands' ? {...place, value: 500} : place
             ))
         })).toBe(false);

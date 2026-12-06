@@ -6,7 +6,7 @@ import {extractConfig, findSchemaFallbackContractIssues, generateWithLabels} fro
 import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
 import {enumerateDependencyAuditSelections} from '../../../lib/label-dependency-audit.ts';
 import {resolveDependencyAuditAnnotation} from '../../../lib/label-dependency-annotation-resolution.ts';
-import {spec as gradeOne} from '../../../spec/ccss/grade-01.ts';
+import {spec as placeValueArithmeticSource} from '../../../spec/ccss/grade-01.ts';
 import {spec as modelView} from '../../../visuals/views/place-value/place-value-arithmetic-model/spec.ts';
 import {spec as explanationView} from '../../../visuals/views/place-value/place-value-arithmetic-explanation/spec.ts';
 import {spec as writtenView} from '../../../visuals/views/place-value/place-value-arithmetic-written-method/spec.ts';
@@ -60,7 +60,7 @@ describe('Grade-1 coefficient-zero/result-zero separation', () => {
     });
 
     it('preserves exhaustive zero declarations across both Grade-1 source bands', () => {
-        const targets = gradeOne.filter(target => target.id.startsWith('1.NBT.C.4-')
+        const targets = placeValueArithmeticSource.filter(target => target.id.startsWith('1.NBT.C.4-')
             && target.labels.includes(Area.AdditionPlaceValuePartitioning)
             && target.labels.includes(Scope.TwoDigitLargestOperand));
         expect(targets).toHaveLength(18);

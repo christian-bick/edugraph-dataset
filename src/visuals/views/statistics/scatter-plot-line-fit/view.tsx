@@ -1,9 +1,9 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isBivariateModelObservationProblem} from '../../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isBivariateModelObservationProblem} from '../../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
-import {CoordinatePlot, ExerciseCard, WorkedAnswer} from '../../grade-08-quantitative-display.tsx';
+import {CoordinatePlot, ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
 import {measurementLabel} from '../bivariate-measurement-display.tsx';
 import {ScatterPlotLineFitViewSchema} from './spec.ts';
 import '../../../../tailwind.css';

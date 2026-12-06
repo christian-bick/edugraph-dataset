@@ -9,7 +9,7 @@ import {generatePlannedDraw, resolvePlannedConfigurations} from '../../../lib/pl
 import * as rng from '../../../lib/random.ts';
 import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
 import {extractConfig} from '../../../lib/utils.ts';
-import {spec as gradeSix} from '../../../spec/ccss/grade-06.ts';
+import {spec as expressionSource} from '../../../spec/ccss/grade-06.ts';
 import type {AlgebraicExpressionProblem, ExactSymbolicExpressionNode as Node} from '../../../types/problems.ts';
 import {AlgebraExpressionPartsBody, AlgebraSubexpressionBody} from '../../../visuals/views/operations/algebra-expression-view.tsx';
 import {spec as parts} from '../../../visuals/views/operations/algebra-expression-parts/spec.ts';
@@ -40,7 +40,7 @@ const plan = (id: string, labels: readonly string[], view: typeof parts | typeof
 });
 
 describe('structural numeric range source and consumer contracts', () => {
-    const numericTargets = gradeSix.filter(target => target.id.startsWith('6.EE.A.2b-') && target.labels.includes(Area.ArithmeticExpression));
+    const numericTargets = expressionSource.filter(target => target.id.startsWith('6.EE.A.2b-') && target.labels.includes(Area.ArithmeticExpression));
     const observedNumericSelections = new Map<string, number>();
     afterAll(() => {
         expect(numericTargets).toHaveLength(6);
@@ -90,7 +90,7 @@ describe('structural numeric range source and consumer contracts', () => {
     });
 
     it('keeps all eight unbound symbolic and writing selections unranged without a domain prohibition', () => {
-        const targets = gradeSix.filter(target => (target.id.startsWith('6.EE.A.2a-') || target.id.startsWith('6.EE.A.2b-'))
+        const targets = expressionSource.filter(target => (target.id.startsWith('6.EE.A.2a-') || target.id.startsWith('6.EE.A.2b-'))
             && target.labels.includes(Area.AlgebraicExpression));
         expect(targets).toHaveLength(8);
         const evaluator = createLabelDependencyEvaluator();

@@ -2,14 +2,14 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Area, Scope} from 'edugraph-ts';
 import {beforeAll, describe, expect, it} from 'vitest';
-import {spec as gradeThree} from '../spec/ccss/grade-03.ts';
+import {spec as multiplicationFactsSource} from '../spec/ccss/grade-03.ts';
 import {matchTarget} from './matching.ts';
 import {loadGeneratorModelCatalog, loadViewModelCatalog, type GeneratorModelDescriptor, type ViewModelDescriptor} from './model-catalog.ts';
 import {findLeafModules} from './module-resolver.ts';
 import {labelSetHash} from './utils.ts';
 
 const prefix = '3.OA.C.7-compute-within-100';
-const targets = gradeThree.filter(target => target.id.startsWith(`${prefix}~`));
+const targets = multiplicationFactsSource.filter(target => target.id.startsWith(`${prefix}~`));
 const integerPairs = [
     ['arithmetic-ops-pairs', 'operations-boxes'],
     ['arithmetic-ops-pairs', 'operations-boxes-inversion'],

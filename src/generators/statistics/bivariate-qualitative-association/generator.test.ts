@@ -1,6 +1,6 @@
 import {expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
-import {isQualitativeBivariateMeasurementProblem} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isQualitativeBivariateMeasurementProblem} from '../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {BivariateQualitativeAssociationGenerator} from './generator.ts';
 
 it('draws varied contexts with a detached point, curved decrease, and clusters with no overall directional trend', () => {

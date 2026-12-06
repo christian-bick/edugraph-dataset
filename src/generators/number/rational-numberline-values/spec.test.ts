@@ -15,7 +15,7 @@ import {rationalLineProfiles} from './profiles.ts';
 import {requiredNumberLabels, type RequiredNumberQuantity} from '../../../lib/fraction-claims.ts';
 import {finalizeAnnotationLabels} from '../../../lib/final-annotations.ts';
 import type {SignedRationalNotation} from '../../../types/problems.ts';
-import {implementationTodos, spec as activeGradeSixTargets} from '../../../spec/ccss/grade-06.ts';
+import {implementationTodos, spec as activeRationalLineSource} from '../../../spec/ccss/grade-06.ts';
 import {RationalNumberlineValuesGenerator} from './generator.ts';
 import {RationalNumberlineValuesGeneratorSchema, spec} from './spec.ts';
 
@@ -93,7 +93,7 @@ describe('numberline mathematical capabilities and complete correlated numeric f
     });
 
     it('executes authoritative production plans for all twelve actual authored Grade6 targets', () => {
-        const targets = [...activeGradeSixTargets, ...implementationTodos].filter(target =>
+        const targets = [...activeRationalLineSource, ...implementationTodos].filter(target =>
             target.id.startsWith('6.NS.C.6c-rational-numberline-positioning~') || target.id.startsWith('6.NS.C.6c-rational-numberline-reading~'));
         expect(targets).toHaveLength(12);
         expect(targets.every(target => [Scope.NumbersWithNegatives, Scope.NumbersWithoutNegatives]

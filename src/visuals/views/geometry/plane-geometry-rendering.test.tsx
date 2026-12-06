@@ -9,7 +9,7 @@ import {PlaneAngleArgument} from './plane-angle-argument.tsx';
 import {PythagoreanProof} from './pythagorean-proof.tsx';
 import {PythagoreanLengthExercise} from './pythagorean-length-exercise.tsx';
 
-describe('Grade 8 geometry renderers', () => {
+describe('Plane geometry renderers', () => {
     it('shows a degree guide in both trials and adds the measured conclusion only in solutions', () => {
         const {data} = new PlaneTransformationRelationsGenerator().generate({relation: 'angle', motionKinds: ['rotation']})!;
         const question = renderToStaticMarkup(<PlaneMotionExercise data={data} answer={false} mode="experiment" degreeReference/>);

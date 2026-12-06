@@ -3,7 +3,7 @@ import {expect, it} from 'vitest';
 import {buildCompatibleModulePairIndex, matchesTarget, matchTargets} from '../../lib/matching.ts';
 import {loadGeneratorModelCatalog, loadViewModelCatalog} from '../../lib/model-catalog.ts';
 import {isProblemTypeCompatible} from '../../lib/type-parser.ts';
-import {spec as grade7} from '../../spec/ccss/grade-07.ts';
+import {spec as comparativeChanceSource} from '../../spec/ccss/grade-07.ts';
 
 const routes = [
     ['7.SP.B.3-assess-distribution-overlap', 'sample-distribution-overlap', 'distribution-overlap', 'DistributionOverlapProblem'],
@@ -31,7 +31,7 @@ it('matches only the exact mathematical contracts and retains every Grade 7 targ
     expect(pairs.orderedPairs.map(({generator, view}) => `${generator.generatorId}#${view.viewId}`).sort())
         .toEqual(routes.map(([, generator, view]) => `${generator}#${view}`).sort());
 
-    const targets = grade7.filter(target => routes.some(([prefix]) => target.id.startsWith(`${prefix}~`)));
+    const targets = comparativeChanceSource.filter(target => routes.some(([prefix]) => target.id.startsWith(`${prefix}~`)));
     expect(targets).toHaveLength(14);
     const matched = matchTargets(targets, generators, views).tuples;
     expect(matched).toHaveLength(targets.length);

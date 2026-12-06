@@ -1,5 +1,5 @@
 import {
-    MeasurementWordProblemGrade4,
+    MeasurementWordProblem,
     MeasurementWordProblemKind,
     MeasurementWordProblemNumberKind,
     MeasurementWordProblemUnit,
@@ -85,8 +85,8 @@ const sameRational = (
 ): boolean => BigInt(leftNumerator) * BigInt(right.denominator)
     === BigInt(right.numerator) * BigInt(leftDenominator);
 
-export const isValidMeasurementWordProblemGrade4 = (
-    data: MeasurementWordProblemGrade4
+export const isValidMeasurementWordProblem = (
+    data: MeasurementWordProblem
 ): boolean => {
     const expectedUnit = UNIT_BY_KIND[data.measurementKind];
     if (!expectedUnit
@@ -179,7 +179,7 @@ const presentValue = (
 
 const context = (
     measurementKind: MeasurementWordProblemKind,
-    operation: MeasurementWordProblemGrade4['operation'],
+    operation: MeasurementWordProblem['operation'],
     first: string,
     second: string,
     groupCount?: number
@@ -215,7 +215,7 @@ const context = (
 };
 
 const explanation = (
-    operation: MeasurementWordProblemGrade4['operation'],
+    operation: MeasurementWordProblem['operation'],
     solutionEquation: string
 ): string => {
     if (operation === 'addition') return `Add the two measured amounts: ${solutionEquation}.`;
@@ -225,13 +225,13 @@ const explanation = (
 };
 
 export const buildMeasurementWordProblemPresentation = (
-    data: MeasurementWordProblemGrade4
+    data: MeasurementWordProblem
 ): MeasurementWordProblemPresentation | null => {
-    if (!isValidMeasurementWordProblemGrade4(data)) return null;
+    if (!isValidMeasurementWordProblem(data)) return null;
     const unit = UNIT_BY_KIND[data.measurementKind];
     const labels = OPERAND_LABELS[data.operation];
     const presentOperand = (
-        operand: MeasurementWordProblemGrade4['operands'][number],
+        operand: MeasurementWordProblem['operands'][number],
         index: 0 | 1
     ): MeasurementWordProblemPresentation['operands'][number] => {
         if (operand.role === 'group-count') {

@@ -1,5 +1,5 @@
 import type {PythagoreanProofProblem} from '../../../types/problems.ts';
-import {GeometryExercise} from './grade-08-geometry-layout.tsx';
+import {GeometryExercise} from './geometry-exercise-layout.tsx';
 import {ViewValidationError} from '../../helpers/validation.ts';
 
 const colors = ['#93c5fd', '#99f6e4', '#fcd34d', '#ddd6fe'];

@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
-import {isSignedAffineQuantityProblem} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isSignedAffineQuantityProblem} from '../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {SignedAffineQuantityGenerator} from './generator.ts';
 
 describe('signed affine quantity evidence', () => {

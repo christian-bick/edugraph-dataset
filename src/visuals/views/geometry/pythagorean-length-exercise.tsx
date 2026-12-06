@@ -1,6 +1,6 @@
 import type {PythagoreanLengthProblem} from '../../../types/problems.ts';
 import {ViewValidationError} from '../../helpers/validation.ts';
-import {GeometryExercise} from './grade-08-geometry-layout.tsx';
+import {GeometryExercise} from './geometry-exercise-layout.tsx';
 import {MotionDiagram} from './plane-motion-rendering.tsx';
 
 type LengthTask = 'hypotenuse' | 'leg' | 'coordinate';

@@ -5,7 +5,7 @@ import {hasStaticResolution} from '../../../lib/static-resolvers.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {generateWithLabels} from '../../../lib/utils.ts';
 import {primaryWidthRows} from './width-domain.ts';
-import {grade1AdditionPairs, grade1SubtractionPairs} from './pair-domain.ts';
+import {twoDigitAdditionPairs, wholeTensSubtractionPairs} from './pair-domain.ts';
 import {maximumAbove, resolvePlaceValueRange} from './range-profile.ts';
 import {PlaceValueArithmeticGenerator} from './generator.ts';
 
@@ -64,16 +64,16 @@ describe('canonical place-value arithmetic domains', () => {
     it('retains every original fixed-width addition and whole-tens subtraction across the bands', () => {
         for (const profile of ['two-digit-single-digit', 'two-digit-multiple-of-ten'] as const) {
             for (const regrouping of [false, true]) {
-                const old = grade1AdditionPairs(profile, 1, 999, regrouping).map(pair => pair.join(','));
-                const current = uppers.flatMap(upper => grade1AdditionPairs(profile, 1, Math.min(999, upper), regrouping)
+                const old = twoDigitAdditionPairs(profile, 1, 999, regrouping).map(pair => pair.join(','));
+                const current = uppers.flatMap(upper => twoDigitAdditionPairs(profile, 1, Math.min(999, upper), regrouping)
                     .filter(([a, b]) => a + b > maximumAbove(upper)).map(pair => pair.join(',')));
                 expect(new Set(current)).toEqual(new Set(old));
                 expect(current.length).toBe(old.length);
             }
         }
         for (const equality of [false, true]) {
-            const old = grade1SubtractionPairs(1, 999, equality).map(pair => pair.join(','));
-            const current = uppers.flatMap(upper => grade1SubtractionPairs(1, Math.min(999, upper), equality)
+            const old = wholeTensSubtractionPairs(1, 999, equality).map(pair => pair.join(','));
+            const current = uppers.flatMap(upper => wholeTensSubtractionPairs(1, Math.min(999, upper), equality)
                 .filter(([a]) => a > maximumAbove(upper)).map(pair => pair.join(',')));
             expect(new Set(current)).toEqual(new Set(old));
             for (const pair of current) {

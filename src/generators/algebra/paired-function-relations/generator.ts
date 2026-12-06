@@ -2,7 +2,7 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {PairedFunctionRelationsProblem} from '../../../types/problems.ts';
-import {affineRule} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {affineRule} from '../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {PairedFunctionRelationsGeneratorSchema, type PairedFunctionRelationsGeneratorConfig} from './spec.ts';
 
 const generatorId = 'paired-function-relations';

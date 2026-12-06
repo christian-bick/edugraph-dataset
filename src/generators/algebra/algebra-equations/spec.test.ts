@@ -7,7 +7,7 @@ import {setSeed} from '../../../lib/random.ts';
 import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {extractSchemaLabels, findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-06.ts';
-import {implementationTodos as gradeSevenTodos, spec as gradeSevenTargets} from '../../../spec/ccss/grade-07.ts';
+import {implementationTodos as pendingEquationTargets, spec as equationSource} from '../../../spec/ccss/grade-07.ts';
 import type {AlgebraicEquationProblem} from '../../../types/problems.ts';
 import {isTwoStepEquationProblem} from '../../../types/problem-guards/algebra-two-step-equation.ts';
 import {spec as checkView, AlgebraSubstitutionCheckViewSchema} from '../../../visuals/views/operations/algebra-substitution-check/spec.ts';
@@ -32,7 +32,7 @@ describe('elementary equation mathematical capability ownership', () => {
             .toEqual(['instantiated-predicate', 'finite-extension', 'nonnegative-sum-preimage', 'nonnegative-product-preimage']);
     });
     it('resolves Grade 7 modeling, symbolic solving, and arithmetic comparison independently of their view claims', () => {
-        const targets = [...gradeSevenTargets, ...gradeSevenTodos].filter(({id}) => id.startsWith('7.EE.B.4a-'));
+        const targets = [...equationSource, ...pendingEquationTargets].filter(({id}) => id.startsWith('7.EE.B.4a-'));
         expect(targets).toHaveLength(3);
         for (const {id, labels} of targets) {
             const [field] = normalizeSchemaChoices(AlgebraEquationsGeneratorSchema, labels, 'generator');

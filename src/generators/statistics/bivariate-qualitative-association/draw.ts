@@ -1,5 +1,5 @@
 import {random} from '../../../lib/random.ts';
-import type {QualitativeBivariateMeasurementProblem} from '../../../types/grade-08-functions-statistics.ts';
+import type {QualitativeBivariateMeasurementProblem} from '../../../types/functions-and-bivariate-statistics.ts';
 
 const integer = (low: number, high: number) => low + Math.floor(random() * (high - low + 1));
 

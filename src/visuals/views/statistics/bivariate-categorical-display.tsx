@@ -1,4 +1,4 @@
-import type {BivariateCategoricalDataProblem} from '../../../types/grade-08-functions-statistics.ts';
+import type {BivariateCategoricalDataProblem} from '../../../types/functions-and-bivariate-statistics.ts';
 import type {TwoWayTableCell} from './two-way-table-focus.ts';
 
 export function PairedSubjectRecords({data}: {data: BivariateCategoricalDataProblem}) {

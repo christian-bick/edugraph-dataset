@@ -1,5 +1,5 @@
-import type {BivariateModelObservationProblem, MeasuredQuantity} from '../../../types/grade-08-functions-statistics.ts';
-import {NumberPairsTable} from '../grade-08-quantitative-display.tsx';
+import type {BivariateModelObservationProblem, MeasuredQuantity} from '../../../types/functions-and-bivariate-statistics.ts';
+import {NumberPairsTable} from '../quantitative-display.tsx';
 
 export function measurementLabel(quantity: MeasuredQuantity) {
     return `${quantity.name} (${quantity.unit})`;

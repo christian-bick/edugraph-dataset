@@ -12,10 +12,10 @@ import * as rng from '../../lib/random.ts';
 import {resolveSchemaChoices} from '../../lib/schema-choices.ts';
 import {extractConfig, findSchemaFallbackContractIssues, extractSchemaLabels} from '../../lib/utils.ts';
 import {matchTarget} from '../../lib/matching.ts';
-import {spec as kindergarten} from '../../spec/ccss/kindergarten.ts';
-import {spec as gradeOne} from '../../spec/ccss/grade-01.ts';
-import {spec as gradeTwo} from '../../spec/ccss/grade-02.ts';
-import {spec as gradeFour} from '../../spec/ccss/grade-04.ts';
+import {spec as numeralWritingSource} from '../../spec/ccss/kindergarten.ts';
+import {spec as teenNumberSource} from '../../spec/ccss/grade-01.ts';
+import {spec as hundredsWritingSource} from '../../spec/ccss/grade-02.ts';
+import {spec as multiDigitWritingSource} from '../../spec/ccss/grade-04.ts';
 import {spec as nameViewSpec} from '../../visuals/views/numbers/numbers-write-name/spec.ts';
 import {spec as readingViewSpec} from '../../visuals/views/numbers/numbers-read-standard/spec.ts';
 import {spec as standardViewSpec} from '../../visuals/views/numbers/numbers-write-standard/spec.ts';
@@ -36,7 +36,7 @@ beforeAll(async () => {
 afterAll(() => vi.unstubAllGlobals());
 
 const model = {generatorId: spec.generatorId, generalLabels: spec.generalLabels, schema, spec};
-const allSources = [...kindergarten, ...gradeOne, ...gradeTwo, ...gradeFour];
+const allSources = [...numeralWritingSource, ...teenNumberSource, ...hundredsWritingSource, ...multiDigitWritingSource];
 
 describe('scalar name canonical profiles and fixed-zero isolation', () => {
     it('preserves every nonthreshold scalar in the complete old inclusive1m corpus, plus the explicit zero competency', () => {

@@ -5,9 +5,9 @@ import {finalizeAnnotationLabels} from '../../../lib/final-annotations.ts';
 import {buildCompatibleModulePairIndex, matchTargets} from '../../../lib/matching.ts';
 import {loadGeneratorModelCatalog, loadViewModelCatalog} from '../../../lib/model-catalog.ts';
 import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
-import {spec as grade8} from '../../../spec/ccss/grade-08.ts';
-import {isSignedAffineQuantityProblem} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
-import {isSignedProportionalLineProblem} from '../../../types/problem-guards/grade-08-proportional-line.ts';
+import {spec as affineModelSource} from '../../../spec/ccss/grade-08.ts';
+import {isSignedAffineQuantityProblem} from '../../../types/problem-guards/functions-and-bivariate-statistics.ts';
+import {isSignedProportionalLineProblem} from '../../../types/problem-guards/signed-proportional-line.ts';
 import {SignedProportionalLineGenerator} from '../signed-proportional-line/generator.ts';
 import {SignedAffineQuantityGenerator} from './generator.ts';
 
@@ -41,7 +41,7 @@ it('routes every signed Grade 8 affine or proportional target without exposing i
         ...signedAffineViews.map(id => `${affineId}#${id}`), ...signedProportionalViews.map(id => `${proportionalId}#${id}`)
     ].sort());
 
-    const targets = grade8.filter(({id}) => id.startsWith('8.F.B.4-')
+    const targets = affineModelSource.filter(({id}) => id.startsWith('8.F.B.4-')
         || /^8\.EE\.B\.5-(graph-proportions|interpret-unit-rate-as-slope)~/.test(id));
     expect(targets).toHaveLength(9);
     const {tuples} = matchTargets(targets, generators, views);

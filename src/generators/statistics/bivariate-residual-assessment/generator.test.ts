@@ -1,6 +1,6 @@
 import {expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
-import {isBivariateResidualAssessmentProblem} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isBivariateResidualAssessmentProblem} from '../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {BivariateResidualAssessmentGenerator} from './generator.ts';
 
 it('draws balanced small residuals and large gaps on either side of a biased line', () => {

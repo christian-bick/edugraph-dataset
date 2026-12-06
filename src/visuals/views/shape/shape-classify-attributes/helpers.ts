@@ -8,7 +8,7 @@ import {
     ShapeLineRelationClassificationProblem
 } from '../../../../types/problems.ts';
 
-type Grade4ClassificationProblem =
+type LineAndAngleClassificationProblem =
     | ShapeLineRelationClassificationProblem
     | ShapeAngleClassificationProblem
     | RightTriangleCategoryProblem;
@@ -298,7 +298,7 @@ const angleMarkerMatchesEvidence = (
         ? marker.kind === 'right-angle' && rightMarkerMatches(marker, evidence)
         : marker.kind === 'angle-arc' && angleArcMatches(marker, evidence));
 
-const answerPartitionIsValid = (data: Grade4ClassificationProblem): boolean => {
+const answerPartitionIsValid = (data: LineAndAngleClassificationProblem): boolean => {
     if (!Array.isArray(data.options)
         || data.options.length !== 4
         || data.options.some(option => typeof option !== 'object' || option === null)) {
@@ -351,8 +351,8 @@ const isValidRightTriangleProblem = (data: RightTriangleCategoryProblem): boolea
     && data.category === 'triangle'
     && data.options.every(option => option.figure.vertices.length === 3 && angleOptionIsValid(option, 'right'));
 
-export const isValidGrade4ShapeClassificationProblem = (
-    data: Grade4ClassificationProblem
+export const isValidLineAndAngleClassificationProblem = (
+    data: LineAndAngleClassificationProblem
 ): boolean => {
     if (data.task === 'classify-line-relation') return isValidLineRelationProblem(data);
     if (data.task === 'classify-angle-size') return isValidAngleClassificationProblem(data);

@@ -11,7 +11,7 @@ import {loadGeneratorModelCatalog, loadViewModelCatalog} from '../../lib/model-c
 import {generatePlannedDraw, resolvePlannedConfigurations} from '../../lib/planned-generation.ts';
 import {normalizeSchemaChoices} from '../../lib/schema-choices.ts';
 import {extractConfig} from '../../lib/utils.ts';
-import {spec as kindergarten} from '../../spec/ccss/kindergarten.ts';
+import {spec as classificationSource} from '../../spec/ccss/kindergarten.ts';
 import {buildCategoryCountRelations} from './category-count-relations.ts';
 import {classificationRangeProfiles, classificationRows} from './canonical-classification-domains.ts';
 import {CountingClassifyCountGenerator} from './counting-classify-count/generator.ts';
@@ -76,7 +76,7 @@ describe('classification canonical quantity projections', () => {
         expect(projections).toBe(94);
     });
     it('uses reviewed category-count bands for all old source allocations and validates every native selection', async () => {
-        const targets = kindergarten.filter(target => ['K.MD.B.3-classify-count~', 'K.MD.B.3-sort-by-count~',
+        const targets = classificationSource.filter(target => ['K.MD.B.3-classify-count~', 'K.MD.B.3-sort-by-count~',
             'K.MD.B.3-select-by-count~'].some(prefix => target.id.startsWith(prefix)));
         expect(targets).toHaveLength(10);
         const [generators, views] = await Promise.all([

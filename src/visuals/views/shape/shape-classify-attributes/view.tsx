@@ -26,12 +26,12 @@ import {
     ShapeClassifyAttributesViewConfig,
     ShapeClassifyAttributesViewSchema
 } from './spec.ts';
-import {isValidGrade4ShapeClassificationProblem} from './helpers.ts';
+import {isValidLineAndAngleClassificationProblem} from './helpers.ts';
 import {
     countOptions,
     definingAttributeMatches,
     definingOptions,
-    grade4Presentation,
+    lineAndAnglePresentation,
     PresentedOption,
     RECTANGULAR_PRISM_NET_FACES,
     subsumptionOptions,
@@ -180,11 +180,11 @@ function ClassificationFigure({
     );
 }
 
-type CanonicalGrade4Option =
+type CanonicalLineAndAngleOption =
     | ShapeLineRelationClassificationProblem['options'][number]
     | ShapeAngleClassificationProblem['options'][number]
     | RightTriangleCategoryProblem['options'][number];
-type Grade4Option = PresentedOption<CanonicalGrade4Option>;
+type LineAndAngleOption = PresentedOption<CanonicalLineAndAngleOption>;
 
 function MembershipOption({
     option,
@@ -194,7 +194,7 @@ function MembershipOption({
     negativeLabel,
     isSolutionView
 }: {
-    option: Grade4Option;
+    option: LineAndAngleOption;
     evidence: [ShapeClassificationStroke, ShapeClassificationStroke];
     marker: ShapeClassificationMarker | null;
     positiveLabel: string;
@@ -245,7 +245,7 @@ function MembershipOption({
     );
 }
 
-function Grade4ClassificationLayout({
+function LineAndAngleClassificationLayout({
     data,
     isSolutionView,
     seed
@@ -255,8 +255,8 @@ function Grade4ClassificationLayout({
     seed: number;
 }) {
     const isRightTriangle = data.task === 'classify-right-triangle-category';
-    const presentation = grade4Presentation(data, seed);
-    const options: readonly Grade4Option[] = presentation.options;
+    const presentation = lineAndAnglePresentation(data, seed);
+    const options: readonly LineAndAngleOption[] = presentation.options;
     return (
         <div className="w-[700px] rounded-2xl bg-white p-6 font-sans shadow-[0_10px_30px_rgba(0,0,0,0.06)]">
             <div className="flex min-h-[54px] items-center justify-center px-4 text-center text-[1.2rem] font-extrabold leading-snug text-slate-700">
@@ -630,13 +630,13 @@ const ShapeClassifyAttributesCore = ({payload}: CoreProps) => {
         validateProblemData('shape-classify-attributes', data, data.task === 'classify-right-triangle-category'
             ? [...requiredFields, 'category']
             : [...requiredFields, 'criterion']);
-        if (!isValidGrade4ShapeClassificationProblem(data)) {
+        if (!isValidLineAndAngleClassificationProblem(data)) {
             throw new ViewValidationError(
                 'shape-classify-attributes',
                 'Grade 4 classification geometry, evidence, membership, and prose must agree.'
             );
         }
-        return <Grade4ClassificationLayout data={data} isSolutionView={isSolutionView} seed={seed} />;
+        return <LineAndAngleClassificationLayout data={data} isSolutionView={isSolutionView} seed={seed} />;
     }
 
     if (data.task === 'classify-quadrilateral-subcategory') {

@@ -2,7 +2,7 @@ import {expect, it} from 'vitest';
 import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
 import {findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-08.ts';
-import {isFunctionCorrespondencesProblem} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isFunctionCorrespondencesProblem} from '../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {FunctionCorrespondencesGenerator} from './generator.ts';
 import {FunctionCorrespondencesGeneratorSchema as schema} from './spec.ts';
 

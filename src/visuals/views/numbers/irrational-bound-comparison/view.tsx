@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client';
-import type {BoundedIrrationalExpression} from '../../../../types/grade-08-number.ts';
+import type {BoundedIrrationalExpression} from '../../../../types/real-number-problems.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';

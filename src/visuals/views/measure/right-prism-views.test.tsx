@@ -10,8 +10,8 @@ import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
 import {requireTargetLabels} from '../../../lib/target-policies.ts';
-import {spec as gradeFive} from '../../../spec/ccss/grade-05.ts';
-import {spec as gradeSix} from '../../../spec/ccss/grade-06.ts';
+import {spec as wholeNumberVolumeSource} from '../../../spec/ccss/grade-05.ts';
+import {spec as fractionalVolumeSource} from '../../../spec/ccss/grade-06.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-07.ts';
 import {isRightPrismMeasuresProblem} from '../../../types/problem-guards/right-prism-measures.ts';
 import {spec as surfaceView} from './composite-surface-area/spec.ts';
@@ -69,7 +69,7 @@ describe('right prism label and view evidence', () => {
     });
 
     it('preserves rectangular volume matching for the Grade 5 and Grade 6 target rows', () => {
-        const targets = [...gradeFive, ...gradeSix].filter(target => target.labels.includes(Area.VolumeCalculation));
+        const targets = [...wholeNumberVolumeSource, ...fractionalVolumeSource].filter(target => target.labels.includes(Area.VolumeCalculation));
         let legacyMatches = 0;
         for (const target of targets) for (const [view, story] of [[volumeView, false], [volumeStoryView, true]] as const) {
             const base = {

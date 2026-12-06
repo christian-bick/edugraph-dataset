@@ -4,14 +4,14 @@ import {validateProblemData, ViewValidationError} from '../../../helpers/validat
 import {withConfig} from '../../withConfig.tsx';
 import {buildMeasurementWordProblemPresentation} from './helpers.ts';
 import {
-    MeasurementWordProblemGrade4ViewConfig,
-    MeasurementWordProblemGrade4ViewSchema
+    MeasurementWordProblemViewConfig,
+    MeasurementWordProblemSameUnitViewSchema
 } from './spec.ts';
 import '../../../../tailwind.css';
 
 interface CoreProps {
-    config: MeasurementWordProblemGrade4ViewConfig;
-    payload: ViewRenderPayload<'measurement-word-problem-grade4'>;
+    config: MeasurementWordProblemViewConfig;
+    payload: ViewRenderPayload<'measurement-word-problem-same-unit'>;
 }
 
 const titleCase = (value: string): string => value
@@ -19,10 +19,10 @@ const titleCase = (value: string): string => value
     .map(part => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
 
-const MeasurementWordProblemGrade4Core = ({payload}: CoreProps) => {
+const MeasurementWordProblemCore = ({payload}: CoreProps) => {
     const {problem, isSolutionView} = payload;
     const data = problem.data;
-    validateProblemData('measurement-word-problem-grade4', data, [
+    validateProblemData('measurement-word-problem-same-unit', data, [
         'measurementKind',
         'numberKind',
         'unitId',
@@ -33,8 +33,8 @@ const MeasurementWordProblemGrade4Core = ({payload}: CoreProps) => {
     const presentation = buildMeasurementWordProblemPresentation(data);
     if (!presentation) {
         throw new ViewValidationError(
-            'measurement-word-problem-grade4',
-            'Expected a coherent same-unit Grade 4 measurement word problem.'
+            'measurement-word-problem-same-unit',
+            'Expected a coherent same-unit measurement word problem.'
         );
     }
 
@@ -119,15 +119,15 @@ const MeasurementWordProblemGrade4Core = ({payload}: CoreProps) => {
     );
 };
 
-export const MeasurementWordProblemGrade4View = withConfig(
-    MeasurementWordProblemGrade4ViewSchema,
-    MeasurementWordProblemGrade4Core
+export const MeasurementWordProblemView = withConfig(
+    MeasurementWordProblemSameUnitViewSchema,
+    MeasurementWordProblemCore
 );
 
 let root: ReturnType<typeof createRoot> | null = null;
-window.renderView = (payload: ViewRenderPayload<'measurement-word-problem-grade4'>) => {
+window.renderView = (payload: ViewRenderPayload<'measurement-word-problem-same-unit'>) => {
     const container = document.getElementById('view');
     if (!container) return;
     if (!root) root = createRoot(container);
-    root.render(<MeasurementWordProblemGrade4View payload={payload} />);
+    root.render(<MeasurementWordProblemView payload={payload} />);
 };

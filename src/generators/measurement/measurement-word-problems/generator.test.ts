@@ -5,7 +5,7 @@ import {setSeed} from '../../../lib/random.ts';
 import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {
-    MeasurementWordProblemGrade4,
+    MeasurementWordProblem,
     MeasurementWordProblemKind,
     MeasurementWordProblemNumberKind,
     MeasurementWordProblemValue
@@ -20,7 +20,7 @@ const measurementKinds: readonly MeasurementWordProblemKind[] = [
 ];
 const numberKinds: readonly MeasurementWordProblemNumberKind[] = ['integer', 'fraction', 'decimal'];
 const operations = [Area.Addition, Area.Subtraction, Area.Multiplication, Area.Division] as const;
-const operationNames: Record<ArithmeticOperationLabel, MeasurementWordProblemGrade4['operation']> = {
+const operationNames: Record<ArithmeticOperationLabel, MeasurementWordProblem['operation']> = {
     [Area.Addition]: 'addition',
     [Area.Subtraction]: 'subtraction',
     [Area.Multiplication]: 'multiplication',
@@ -63,10 +63,10 @@ const expectValueKind = (
 };
 
 const expectConsistent = (
-    problem: MeasurementWordProblemGrade4,
+    problem: MeasurementWordProblem,
     measurementKind: MeasurementWordProblemKind,
     numberKind: MeasurementWordProblemNumberKind,
-    operation: MeasurementWordProblemGrade4['operation']
+    operation: MeasurementWordProblem['operation']
 ): void => {
     expect(problem.measurementKind).toBe(measurementKind);
     expect(problem.numberKind).toBe(numberKind);

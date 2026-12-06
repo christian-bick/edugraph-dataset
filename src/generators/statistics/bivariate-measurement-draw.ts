@@ -1,6 +1,6 @@
 import {random} from '../../lib/random.ts';
 import type {BivariateModelObservationProblem, BivariateResidualAssessmentProblem} from '../../types/problems.ts';
-import {affineRule, summarizeBivariateFit} from '../../types/problem-guards/grade-08-functions-statistics.ts';
+import {affineRule, summarizeBivariateFit} from '../../types/problem-guards/functions-and-bivariate-statistics.ts';
 
 const randomInt = (min: number, max: number) => min + Math.floor(random() * (max - min + 1));
 

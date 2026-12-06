@@ -1,6 +1,6 @@
-import type {PlaneLine, PlanarLinearSystemProblem} from '../../../types/grade-08-equations.ts';
+import type {PlaneLine, PlanarLinearSystemProblem} from '../../../types/equations-and-slope.ts';
 import type {SignedRational} from '../../../types/problems.ts';
-import {GradeEightCoordinateGrid} from './grade-08-coordinate-grid.tsx';
+import {SquareCoordinateGrid} from './square-coordinate-grid.tsx';
 import {exactNumericValue} from './numerical-power-expression-format.tsx';
 
 const colors = ['#1d4ed8', '#be185d'] as const;
@@ -26,14 +26,14 @@ function Equations({data}: {data: PlanarLinearSystemProblem}) {
 }
 
 function Graph({data, drawLines}: {data: PlanarLinearSystemProblem; drawLines: boolean}) {
-    return <GradeEightCoordinateGrid extent={data.extent}>
+    return <SquareCoordinateGrid extent={data.extent}>
         {({x, y}) => drawLines && <>
             {data.geometry.map(({endpoints: [start, end]}, index) => <line key={index}
                 x1={x(amount(start.x))} y1={y(amount(start.y))} x2={x(amount(end.x))} y2={y(amount(end.y))}
                 stroke={colors[index]} strokeWidth={index === 0 ? '4' : '2.5'} strokeDasharray={index === 1 ? '6 5' : undefined} />)}
             <circle cx={x(amount(data.witness.point.x))} cy={y(amount(data.witness.point.y))} r="4" fill="#0f172a" stroke="white" />
         </>}
-    </GradeEightCoordinateGrid>;
+    </SquareCoordinateGrid>;
 }
 
 function Answer({data, approximate = false, items}: {

@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import type {ScientificValue} from '../../../types/grade-08-scientific.ts';
+import type {ScientificValue} from '../../../types/scientific-notation-problems.ts';
 import type {
     ScientificMeasurementProblem, ScientificNotationArithmeticProblem, ScientificNotationQuantitiesProblem
 } from '../../../types/problems.ts';

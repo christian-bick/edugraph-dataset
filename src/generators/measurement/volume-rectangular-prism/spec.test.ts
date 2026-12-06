@@ -6,8 +6,8 @@ import {generatePlannedDraw, resolvePlannedConfigurations} from '../../../lib/pl
 import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {capabilitySatisfies} from '../../../lib/ontology.ts';
 import {setSeed} from '../../../lib/random.ts';
-import {spec as gradeFive} from '../../../spec/ccss/grade-05.ts';
-import {spec as gradeSix, implementationTodos} from '../../../spec/ccss/grade-06.ts';
+import {spec as wholeNumberVolumeSource} from '../../../spec/ccss/grade-05.ts';
+import {spec as fractionalVolumeSource, implementationTodos} from '../../../spec/ccss/grade-06.ts';
 import type {ViewSpec} from '../../../types/view-spec.ts';
 import {spec as packingCount} from '../../../visuals/views/measure/volume-fractional-packing-count/spec.ts';
 import {spec as packingExplanation} from '../../../visuals/views/measure/volume-packing-product-explanation/spec.ts';
@@ -57,8 +57,8 @@ describe('volume-rectangular-prism precise profile integration', () => {
         expect(plan([...commonLabels, Scope.CubeScale, Scope.TwoOperands], {viewId: 'bad-profile', generalLabels: []}).supported).toBe(false);
     });
     it('executes all thirteen authored target routes only through their compatible leaf', () => {
-        const old = gradeFive.filter(target => target.id.startsWith('5.MD.C.5a-') || target.id.startsWith('5.MD.C.5b-'));
-        const fresh = [...gradeSix, ...implementationTodos].filter(target => target.id.startsWith('6.G.A.2-fractional-'));
+        const old = wholeNumberVolumeSource.filter(target => target.id.startsWith('5.MD.C.5a-') || target.id.startsWith('5.MD.C.5b-'));
+        const fresh = [...fractionalVolumeSource, ...implementationTodos].filter(target => target.id.startsWith('6.G.A.2-fractional-'));
         expect(old).toHaveLength(7); expect(fresh).toHaveLength(6);
         for (const target of [...old, ...fresh]) {
             const expected = target.labels.includes(Ability.VisualArticulation) ? productModel

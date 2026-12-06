@@ -3,13 +3,13 @@ import {expect, it} from 'vitest';
 import {sampleGenerationPlan} from '../../../lib/compatibility.ts';
 import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
 import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
-import {spec as gradeThree} from '../../../spec/ccss/grade-03.ts';
-import {spec as gradeSix} from '../../../spec/ccss/grade-06.ts';
+import {spec as unitFractionSource} from '../../../spec/ccss/grade-03.ts';
+import {spec as rationalNumberSource} from '../../../spec/ccss/grade-06.ts';
 import {NumbersFractionLineViewSchema, spec as viewSpec} from '../../../visuals/views/numbers/numbers-fraction-line/spec.ts';
 import {FractionNumberLineGeneratorSchema as schema, spec} from './spec.ts';
 
 it('retains the three Grade 3 endpoint routes and equal probability of each feasible count band', () => {
-    const targets = gradeThree.filter(target => target.id.startsWith('3.NF.A.2a-unit-fractions-number-line~')
+    const targets = unitFractionSource.filter(target => target.id.startsWith('3.NF.A.2a-unit-fractions-number-line~')
         || target.id.startsWith('3.NF.A.2b-iterated-fractions-number-line~'));
     expect(targets).toHaveLength(3);
     for (const target of targets) {
@@ -39,7 +39,7 @@ it('retains the three Grade 3 endpoint routes and equal probability of each feas
 });
 
 it('retains all seven equally likely kind/range cells for the Grade 6 rational-positioning target', () => {
-    const target = gradeSix.find(target => target.id.startsWith('6.NS.C.6c-rational-numberline-positioning~')
+    const target = rationalNumberSource.find(target => target.id.startsWith('6.NS.C.6c-rational-numberline-positioning~')
         && target.labels.includes(Scope.FractionNumbers) && target.labels.includes(Scope.NumbersWithoutNegatives))!;
     const result = planModelCompatibility(target, {...spec, spec, schema},
         {...viewSpec, spec: viewSpec, schema: NumbersFractionLineViewSchema});

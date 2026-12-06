@@ -2,14 +2,14 @@ import {AbstractProblem, RenderPayload} from '../../../types/ml-engine.ts';
 import {
     GeometryPerimeterProblem,
     PolygonPerimeterProblem,
-    PolygonVertex
+    PolygonVertex,
+    RectanglePerimeterProblem
 } from '../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../helpers/validation.ts';
 import {
-    Grade4RectanglePerimeterProblem,
     RectanglePerimeterProjection,
-    isGrade4RectanglePerimeterProblem,
-    isValidGrade4RectanglePerimeterProblem,
+    isRectanglePerimeterProblem,
+    isValidRectanglePerimeterProblem,
     projectRectanglePerimeter,
     projectUnknownSideIndex
 } from './geometry-perimeter-helpers.ts';
@@ -50,7 +50,7 @@ function RectanglePerimeterDiagram({
     isSolutionView,
     isInverse
 }: {
-    data: Grade4RectanglePerimeterProblem;
+    data: RectanglePerimeterProblem;
     projection: RectanglePerimeterProjection;
     isSolutionView: boolean;
     isInverse: boolean;
@@ -88,7 +88,7 @@ function RectanglePerimeterFormulaTask({
     isSolutionView,
     isInverse
 }: {
-    data: Grade4RectanglePerimeterProblem;
+    data: RectanglePerimeterProblem;
     projection: RectanglePerimeterProjection;
     isSolutionView: boolean;
     isInverse: boolean;
@@ -250,12 +250,12 @@ export const GeometryPerimeterView = ({
         'perimeter'
     ]);
     const isInverse = mode === 'inversion';
-    if (isGrade4RectanglePerimeterProblem(data)) {
+    if (isRectanglePerimeterProblem(data)) {
         validateProblemData(viewId, data, [
             'length',
             'width'
         ]);
-        if (!isValidGrade4RectanglePerimeterProblem(data)) {
+        if (!isValidRectanglePerimeterProblem(data)) {
             throw new ViewValidationError(
                 viewId,
                 'The rectangle dimensions, perimeter formula, and supplied equations must be consistent.'

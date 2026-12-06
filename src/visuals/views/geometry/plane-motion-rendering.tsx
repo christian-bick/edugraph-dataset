@@ -1,25 +1,25 @@
 import {useId} from 'react';
-import type {GradeEightPlaneMotion, GradeEightPlanePoint, GradeEightReflectionAxis} from '../../../types/grade-08-geometry.ts';
+import type {PlaneMotion, PlaneCoordinatePair, PlaneReflectionAxis} from '../../../types/geometry-problems.ts';
 
 const pointName = (index: number) => 'ABCD'[index];
-const formatPoint = ([x, y]: GradeEightPlanePoint) => `(${x}, ${y})`;
-export const pointList = (points: readonly GradeEightPlanePoint[]) =>
+const formatPoint = ([x, y]: PlaneCoordinatePair) => `(${x}, ${y})`;
+export const pointList = (points: readonly PlaneCoordinatePair[]) =>
     points.map((point, index) => `${pointName(index)} ${formatPoint(point)}`).join(' · ');
 
-const reflectionLabels: Record<GradeEightReflectionAxis, string> = {
+const reflectionLabels: Record<PlaneReflectionAxis, string> = {
     x: 'the x-axis', y: 'the y-axis', 'y=x': 'the line y = x', 'y=-x': 'the line y = −x'
 };
-const reflectionRules: Record<GradeEightReflectionAxis, string> = {
+const reflectionRules: Record<PlaneReflectionAxis, string> = {
     x: '(x, −y)', y: '(−x, y)', 'y=x': '(y, x)', 'y=-x': '(−y, −x)'
 };
-const reflectionEffects: Record<GradeEightReflectionAxis, string> = {
+const reflectionEffects: Record<PlaneReflectionAxis, string> = {
     x: 'Keep the x-coordinate and reverse the sign of the y-coordinate.',
     y: 'Reverse the sign of the x-coordinate and keep the y-coordinate.',
     'y=x': 'Swap the x- and y-coordinates.',
     'y=-x': 'Swap the x- and y-coordinates and reverse both signs.'
 };
 
-export function describeMotion(motion: GradeEightPlaneMotion): string {
+export function describeMotion(motion: PlaneMotion): string {
     switch (motion.kind) {
         case 'translation': return `Translate by ${formatPoint(motion.offset)}`;
         case 'rotation': return `Rotate ${90 * motion.quarterTurns}° counterclockwise about the origin`;
@@ -31,7 +31,7 @@ export function describeMotion(motion: GradeEightPlaneMotion): string {
 const offsetCoordinate = (axis: 'x' | 'y', change: number) => change === 0 ? axis
     : `${axis} ${change > 0 ? '+' : '−'} ${Math.abs(change)}`;
 
-export function coordinateRule(motion: GradeEightPlaneMotion): string {
+export function coordinateRule(motion: PlaneMotion): string {
     switch (motion.kind) {
         case 'translation': return `(x, y) → (${offsetCoordinate('x', motion.offset[0])}, ${offsetCoordinate('y', motion.offset[1])})`;
         case 'rotation': return motion.quarterTurns === 1 ? '(x, y) → (−y, x)'
@@ -41,7 +41,7 @@ export function coordinateRule(motion: GradeEightPlaneMotion): string {
     }
 }
 
-export function explainCoordinateEffect(motion: GradeEightPlaneMotion): string {
+export function explainCoordinateEffect(motion: PlaneMotion): string {
     switch (motion.kind) {
         case 'translation': return `Add the horizontal offset ${motion.offset[0]} to x and the vertical offset ${motion.offset[1]} to y.`;
         case 'reflection': return reflectionEffects[motion.axis];
@@ -56,17 +56,17 @@ export function explainCoordinateEffect(motion: GradeEightPlaneMotion): string {
 type Shape = 'line' | 'parallel' | 'segment' | 'angle' | 'polygon';
 
 export function MotionDiagram({points, shape, axes = true, unit = 8, label, names, showDegrees = false, mirror}: {
-    points: readonly GradeEightPlanePoint[];
+    points: readonly PlaneCoordinatePair[];
     shape: Shape;
     axes?: boolean;
     unit?: number;
     label: string;
     names?: readonly string[];
     showDegrees?: boolean;
-    mirror?: GradeEightReflectionAxis;
+    mirror?: PlaneReflectionAxis;
 }) {
     const arrow = useId();
-    const project = ([x, y]: GradeEightPlanePoint) => [120 + x * unit, 120 - y * unit] as const;
+    const project = ([x, y]: PlaneCoordinatePair) => [120 + x * unit, 120 - y * unit] as const;
     const average = (axis: 0 | 1) => points.reduce((sum, point) => sum + point[axis], 0) / points.length;
     const center = project([average(0), average(1)]);
     const segments = shape === 'parallel' ? [[0, 1], [2, 3]]

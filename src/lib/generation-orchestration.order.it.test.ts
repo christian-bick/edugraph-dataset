@@ -1,6 +1,6 @@
 import {resolve} from 'node:path';
 import {beforeAll, describe, expect, it} from 'vitest';
-import {spec as gradeThreeTargets} from '../spec/ccss/grade-03.ts';
+import {spec as arithmeticSource} from '../spec/ccss/grade-03.ts';
 import {createDependencyGraphSnapshot} from './dependency-planner.ts';
 import {loadGeneratorCatalog, loadViewCatalog, type GeneratorCatalogEntry,
     type ViewCatalogEntry} from './generation.ts';
@@ -25,7 +25,7 @@ beforeAll(async () => {
 
 describe('persisted matching sample order', () => {
     it('preserves collision-sensitive fraction samples through the incremental restoration path', () => {
-        const targets = gradeThreeTargets.filter(target =>
+        const targets = arithmeticSource.filter(target =>
             target.id.startsWith('3.NF.A.3c-whole-numbers-as-fractions~'));
         expect(targets.map(target => target.id.split('~')[1])).toEqual(['a3ecb7d2', '0e5bee6e']);
         const pairIndex = buildCompatibleModulePairIndex([generator], views);

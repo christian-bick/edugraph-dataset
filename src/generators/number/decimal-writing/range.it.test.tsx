@@ -11,8 +11,8 @@ import {getRandomState} from '../../../lib/random.ts';
 import {extractSchemaLabels} from '../../../lib/utils.ts';
 import type {PreparedViewConfiguration} from '../../../types/generation-plan.ts';
 import type {DecimalReadingRelationProblem, DecimalWritingProblem} from '../../../types/problems.ts';
-import {spec as gradeTwo} from '../../../spec/ccss/grade-02.ts';
-import {spec as gradeFive} from '../../../spec/ccss/grade-05.ts';
+import {spec as integerWritingSource} from '../../../spec/ccss/grade-02.ts';
+import {spec as decimalWritingSource} from '../../../spec/ccss/grade-05.ts';
 import {spec as nameSpec} from '../../../visuals/views/numbers/numbers-decimal-name-writing/spec.ts';
 import {spec as numeralSpec} from '../../../visuals/views/numbers/numbers-decimal-numeral-writing/spec.ts';
 import {spec as readingSpec} from '../../../visuals/views/numbers/numbers-decimal-numeral-reading/spec.ts';
@@ -36,7 +36,7 @@ const models = {
 const viewModel = (viewId: DecimalViewId) => ({viewId, generalLabels: viewSpecs[viewId].generalLabels,
     supportedLabels: [...viewSpecs[viewId].generalLabels], schema: {}, spec: viewSpecs[viewId],
     problemType: viewId === 'numbers-decimal-numeral-reading' ? 'DecimalReadingRelationProblem' : 'DecimalWritingProblem'});
-const sourceTargets = [...gradeTwo, ...gradeFive];
+const sourceTargets = [...integerWritingSource, ...decimalWritingSource];
 const routes = [
     {targetId: '2.NBT.A.3-number-names~64737390', producer: 'writing', viewId: 'numbers-decimal-name-writing', uppers: [5]},
     {targetId: '2.NBT.A.3-number-names~fe3a0c16', producer: 'writing', viewId: 'numbers-decimal-name-writing', uppers: [10]},

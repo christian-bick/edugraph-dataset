@@ -1,6 +1,6 @@
 import {expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
-import {isBivariateModelObservationProblem} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isBivariateModelObservationProblem} from '../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {BivariateMeasurementsGenerator} from './generator.ts';
 
 it('generates checked mathematical evidence in every profile', () => {

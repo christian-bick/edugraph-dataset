@@ -11,7 +11,7 @@ import {loadGeneratorModelCatalog, loadViewModelCatalog} from '../../../lib/mode
 import {generatePlannedDraw, resolvePlannedConfigurations} from '../../../lib/planned-generation.ts';
 import {getRandomState, setSeed} from '../../../lib/random.ts';
 import {extractConfig} from '../../../lib/utils.ts';
-import {spec as gradeSix} from '../../../spec/ccss/grade-06.ts';
+import {spec as percentSource} from '../../../spec/ccss/grade-06.ts';
 import type {PercentQuantityProblem} from '../../../types/problems.ts';
 import {PercentOfQuantityBody, PercentWholeInversionBody} from '../../../visuals/views/ratio/percent-quantity-view.tsx';
 import {PercentQuantityRelationsGenerator} from './generator.ts';
@@ -27,7 +27,7 @@ describe('native percent range plans and their observable quantities', () => {
                 ['percent-whole-inversion', fileURLToPath(new URL('../../../visuals/views/ratio/percent-whole-inversion/spec.ts', import.meta.url))]
             ]))
         ]);
-        const targets = gradeSix.filter(target => target.id.startsWith('6.RP.A.3c-'));
+        const targets = percentSource.filter(target => target.id.startsWith('6.RP.A.3c-'));
         expect(targets.map(target => target.id).sort()).toEqual([
             '6.RP.A.3c-percent-of-quantity~86ad85ea', '6.RP.A.3c-whole-from-percent~bfdb1b5d'
         ]);

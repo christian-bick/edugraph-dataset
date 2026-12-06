@@ -1,7 +1,7 @@
 import {Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
-import {spec as kindergarten} from '../spec/ccss/kindergarten.ts';
-import {spec as gradeTwo} from '../spec/ccss/grade-02.ts';
+import {spec as withinTenSource} from '../spec/ccss/kindergarten.ts';
+import {spec as threeDigitSource} from '../spec/ccss/grade-02.ts';
 import {ComparisonGenerator} from '../generators/comparison/generator.ts';
 import {ComparisonGeneratorSchema, spec as integerSpec} from '../generators/comparison/spec.ts';
 import {DecimalPlaceComparisonGeneratorSchema, spec as decimalSpec} from '../generators/number/decimal-place-comparison/spec.ts';
@@ -14,8 +14,8 @@ import {generatePlannedDraw} from './planned-generation.ts';
 import {getRandomState} from './random.ts';
 
 const families = [
-    ['K.CC.C.7-compare-numerals', kindergarten, 6],
-    ['2.NBT.A.4-compare-three-digit', gradeTwo, 8]
+    ['K.CC.C.7-compare-numerals', withinTenSource, 6],
+    ['2.NBT.A.4-compare-three-digit', threeDigitSource, 8]
 ] as const;
 const targets = families.flatMap(([prefix, spec]) => spec.filter(target => target.id.startsWith(prefix + '~')));
 
@@ -55,9 +55,9 @@ describe('CCSS integer comparison source precision', () => {
             expect(first.stub).not.toBeNull();
             const {num1, num2} = first.stub!.data;
             expect(Number.isInteger(num1) && Number.isInteger(num2)).toBe(true);
-            const kindergartenTarget = target.id.startsWith('K.');
-            expect(Math.min(num1, num2)).toBeGreaterThanOrEqual(kindergartenTarget ? 1 : 100);
-            expect(Math.max(num1, num2)).toBeLessThanOrEqual(kindergartenTarget ? 10 : 999);
+            const withinTenTarget = target.id.startsWith('K.');
+            expect(Math.min(num1, num2)).toBeGreaterThanOrEqual(withinTenTarget ? 1 : 100);
+            expect(Math.max(num1, num2)).toBeLessThanOrEqual(withinTenTarget ? 10 : 999);
             expect(first.labels).toContain(Scope.IntegerNumbers);
             expect(generatePlannedDraw({...input, replay: first.replay})).toEqual(first);
             expect(getRandomState()).toBe(continuation);

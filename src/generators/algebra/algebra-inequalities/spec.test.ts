@@ -6,7 +6,7 @@ import {setSeed} from '../../../lib/random.ts';
 import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-06.ts';
-import {implementationTodos as gradeSevenTodos, spec as gradeSevenTargets} from '../../../spec/ccss/grade-07.ts';
+import {implementationTodos as pendingInequalityTargets, spec as inequalitySource} from '../../../spec/ccss/grade-07.ts';
 import {isTwoStepInequalityProblem} from '../../../types/problem-guards/algebra-two-step-inequality.ts';
 import {spec as checkView, AlgebraSubstitutionCheckViewSchema} from '../../../visuals/views/operations/algebra-substitution-check/spec.ts';
 import {spec as meaningView, AlgebraSolutionMeaningViewSchema} from '../../../visuals/views/operations/algebra-solution-meaning/spec.ts';
@@ -34,7 +34,7 @@ describe('strict inequality mathematical capability ownership', () => {
         expect(AlgebraInequalitiesGeneratorSchema.direction[2]).toEqual([[Scope.Less], [Scope.Greater]]);
     });
     it('resolves all six Grade 7 tasks using the originally requested strict relation', () => {
-        const targets = [...gradeSevenTargets, ...gradeSevenTodos].filter(({id}) => id.startsWith('7.EE.B.4b-'));
+        const targets = [...inequalitySource, ...pendingInequalityTargets].filter(({id}) => id.startsWith('7.EE.B.4b-'));
         expect(targets).toHaveLength(6);
         for (const {id, labels} of targets) {
             const fields = normalizeSchemaChoices(AlgebraInequalitiesGeneratorSchema, labels, 'generator');

@@ -4,7 +4,7 @@ import {setSeed} from '../../../../lib/random.ts';
 import {ShapeClassifyAttributesGenerator} from '../../../../generators/shape/shape-classify-attributes/generator.ts';
 import {
     definingOptions,
-    grade4Presentation,
+    lineAndAnglePresentation,
     RECTANGULAR_PRISM_NET_FACES,
     subsumptionOptions,
     withOptionIds
@@ -66,7 +66,7 @@ describe('shape classification presentation', () => {
         })!.data;
         if (data.task !== 'classify-line-relation') throw new Error('Expected line classification.');
 
-        const presentation = grade4Presentation(data, 11);
+        const presentation = lineAndAnglePresentation(data, 11);
         expect(presentation.prompt).toContain('parallel sides');
         expect(presentation.answerIds).toHaveLength(2);
         expect(presentation.options.filter(option => option.satisfies).map(option => option.id))

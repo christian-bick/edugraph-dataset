@@ -6,7 +6,7 @@ import {extractConfig, findSchemaFallbackContractIssues, generateWithLabels} fro
 import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
 import {enumerateDependencyAuditSelections} from '../../../lib/label-dependency-audit.ts';
 import {resolveDependencyAuditAnnotation} from '../../../lib/label-dependency-annotation-resolution.ts';
-import {spec as gradeTwo} from '../../../spec/ccss/grade-02.ts';
+import {spec as placeValueArithmeticSource} from '../../../spec/ccss/grade-02.ts';
 import {PlaceValueArithmeticGenerator} from './generator.ts';
 import {PlaceValueArithmeticGeneratorSchema, spec} from './spec.ts';
 import {primaryWidthRows, samplePrimaryWidth, WidthDomain} from './width-domain.ts';
@@ -116,7 +116,7 @@ describe('reviewed owner-specific resolver contract', () => {
         ['2.NBT.B.7-concrete-regrouping~f5125172', concrete, 5],
         ['2.NBT.B.7-model-to-written-method~3cfc3d3f', written, 5]
     ] as const)('closes the real planned width omission without pending inference: %s', (id, view, count) => {
-        const target = gradeTwo.find(candidate => candidate.id === id)!;
+        const target = placeValueArithmeticSource.find(candidate => candidate.id === id)!;
         expect(target).toBeDefined();
         const model = {generatorId: spec.generatorId, generalLabels: spec.generalLabels,
             schema: PlaceValueArithmeticGeneratorSchema, spec};

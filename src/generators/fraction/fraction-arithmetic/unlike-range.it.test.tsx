@@ -6,7 +6,7 @@ import {enumerateDependencyAuditSelections} from '../../../lib/label-dependency-
 import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
 import * as rng from '../../../lib/random.ts';
 import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
-import {spec as gradeFive} from '../../../spec/ccss/grade-05.ts';
+import {spec as unlikeDenominatorSource} from '../../../spec/ccss/grade-05.ts';
 import type {UnlikeFractionOperationProblem, UnlikeMixedOperationProblem} from '../../../types/problems.ts';
 import {FractionArithmeticView} from '../../../visuals/views/fractions/fraction-arithmetic-view.tsx';
 import {presentFractionArithmeticProblem} from '../../../visuals/views/fractions/fraction-arithmetic-presentation.ts';
@@ -116,7 +116,7 @@ describe('prescribed common-part fraction ranges', () => {
     });
 
     it('retains all eight real Grade5 routes and validates every resolved canonical choice and native continuation', () => {
-        const targets = gradeFive.filter(t => t.labels.includes(Scope.UnlikeDenominators)
+        const targets = unlikeDenominatorSource.filter(t => t.labels.includes(Scope.UnlikeDenominators)
             && (t.id.startsWith('5.NF.A.1-unlike-denominator-arithmetic~') || t.id.startsWith('5.NF.A.2-fraction-word-problems~')));
         const generator = new FractionArithmeticGenerator();
         let routes = 0, selections = 0;

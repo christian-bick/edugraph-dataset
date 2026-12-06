@@ -1,9 +1,9 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
-import type {AffineEquationExpression as Expr, AffineEquationReduction, AffineEquationSyntax, AffineEquationTerm} from '../../../types/grade-08-equations.ts';
+import type {AffineEquationExpression as Expr, AffineEquationReduction, AffineEquationSyntax, AffineEquationTerm} from '../../../types/equations-and-slope.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import {addAffineScalars as add, divideAffineScalars as divide, multiplyAffineScalars as multiply} from '../../../types/problem-guards/algebra-affine.ts';
-import {affineCoefficients, gradeEightAffineDomain, gradeEightAffineNotation, gradeEightAffineStatement, gradeEightAffineVariable} from '../../../types/problem-guards/grade-08-affine.ts';
+import {affineCoefficients, affineEquationDomain, affineEquationNotation, affineEquationStatement, affineEquationVariable} from '../../../types/problem-guards/single-variable-affine-equation.ts';
 import type {SignedRational, SingleVariableAffineProblem} from '../../../types/problems.ts';
 import {makeSignedRational as q, negateSignedRational as negate} from '../../number/signed-rational-helpers.ts';
 import {buildStatementAssignmentCheck} from '../algebra-statement-core-helpers.ts';
@@ -120,8 +120,8 @@ export class SingleVariableAffineEquationsGenerator implements ProblemGenerator<
         if (coefficient.numerator !== coefficient.denominator) {
             reductions.push({kind: 'divide-by-coefficient', operand: coefficient, equation: {left: variable(q1), right: constant(value)}});
         }
-        const substitution = buildStatementAssignmentCheck(gradeEightAffineStatement(equation), gradeEightAffineVariable, gradeEightAffineDomain,
-            {symbolId: gradeEightAffineVariable.symbolId, value, notation: gradeEightAffineNotation(value)});
+        const substitution = buildStatementAssignmentCheck(affineEquationStatement(equation), affineEquationVariable, affineEquationDomain,
+            {symbolId: affineEquationVariable.symbolId, value, notation: affineEquationNotation(value)});
         return {data: {kind: id, profile, shape, equation, reductions, solution: {kind: 'one', value}, substitution}};
     }
 }

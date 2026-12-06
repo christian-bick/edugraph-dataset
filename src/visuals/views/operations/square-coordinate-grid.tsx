@@ -3,7 +3,7 @@ import type {ReactNode} from 'react';
 type Positions = Readonly<{x: (coordinate: number) => number; y: (coordinate: number) => number}>;
 
 /** Project coordinate values supplied by the payload onto a square, equally scaled grid. */
-export function GradeEightCoordinateGrid({extent, children, xLabel = 'x', yLabel = 'y'}: {
+export function SquareCoordinateGrid({extent, children, xLabel = 'x', yLabel = 'y'}: {
     extent: number;
     children?: (position: Positions) => ReactNode;
     xLabel?: string;

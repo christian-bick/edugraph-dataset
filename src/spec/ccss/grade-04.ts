@@ -237,7 +237,7 @@ const compareMultiDigitNumbersBuilder = new DatasetPermutationBuilder()
         [Area.NumericInequality, Scope.Greater, Scope.NumbersLarger100000, Scope.NumbersSmaller1000000]
     ]);
 
-const grade4IntegerRoundingBuilder = new DatasetPermutationBuilder()
+const integerRoundingBuilder = new DatasetPermutationBuilder()
     .addLabels([
         Area.IntegerRounding,
         Scope.ArabicNumerals,
@@ -266,7 +266,7 @@ const standardAlgorithmAddSubtractBuilder = new DatasetPermutationBuilder()
         [Area.SubtractionStandardAlgorithm]
     ]);
 
-const grade4MultiDigitMultiplicationBuilder = new DatasetPermutationBuilder()
+const multiDigitMultiplicationBuilder = new DatasetPermutationBuilder()
     .addLabels([
         Area.MultiplicationPartialProducts,
         Scope.TwoOperands,
@@ -286,7 +286,7 @@ const grade4MultiDigitMultiplicationBuilder = new DatasetPermutationBuilder()
         [Scope.TwoDigitSmallestOperand, Scope.TwoDigitLargestOperand]
     ]);
 
-const grade4MultiDigitDivisionBuilder = new DatasetPermutationBuilder()
+const multiDigitDivisionBuilder = new DatasetPermutationBuilder()
     .addLabels([
         Area.DivisionPartialQuotients,
         Area.Modulo,
@@ -341,7 +341,7 @@ const measurementKinds = [
     [Scope.Dollar]
 ];
 
-const grade4MeasurementWordProblemsBuilder = new DatasetPermutationBuilder()
+const measurementWordProblemsBuilder = new DatasetPermutationBuilder()
     .addLabels([Scope.SingleStep, Scope.TwoOperands, Ability.TextualReception])
     .applyLabelVariants(measurementKinds)
     .applyLabelVariants([
@@ -354,7 +354,7 @@ const grade4MeasurementWordProblemsBuilder = new DatasetPermutationBuilder()
     ])
     .applyLabelVariants([[Area.Addition], [Area.Subtraction], [Area.Multiplication], [Area.Division]]);
 
-const grade4MeasurementNumberLinesBuilder = new DatasetPermutationBuilder()
+const measurementNumberLinesBuilder = new DatasetPermutationBuilder()
     .addLabels([Scope.Numberline, Ability.VisualArticulation])
     .applyLabelVariants(measurementKinds)
     .applyLabelVariants([
@@ -729,15 +729,15 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('4.NBT.A.2-write-number-names', writeNumberNamesBuilder),
     ...toTargets('4.NBT.A.2-expanded-form', writeExpandedFormBuilder),
     ...toTargets('4.NBT.A.2-compare-multi-digit-numbers', compareMultiDigitNumbersBuilder),
-    ...toTargets('4.NBT.A.3-round-to-any-place', grade4IntegerRoundingBuilder),
+    ...toTargets('4.NBT.A.3-round-to-any-place', integerRoundingBuilder),
     ...toTargets('4.NBT.B.4-standard-algorithm-add-subtract', standardAlgorithmAddSubtractBuilder),
-    ...toTargets('4.NBT.B.5-multi-digit-multiplication', grade4MultiDigitMultiplicationBuilder),
-    ...toTargets('4.NBT.B.6-multi-digit-division', grade4MultiDigitDivisionBuilder),
+    ...toTargets('4.NBT.B.5-multi-digit-multiplication', multiDigitMultiplicationBuilder),
+    ...toTargets('4.NBT.B.6-multi-digit-division', multiDigitDivisionBuilder),
     ...toTargets('4.MD.A.1-relative-unit-sizes', relativeUnitSizesBuilder),
     ...toTargets('4.MD.A.1-convert-larger-to-smaller', convertLargerToSmallerUnitsBuilder),
     ...toTargets('4.MD.A.1-two-column-tables', twoColumnConversionTableBuilder),
-    ...toTargets('4.MD.A.2-measurement-word-problems', grade4MeasurementWordProblemsBuilder),
-    ...toTargets('4.MD.A.2-measurement-number-lines', grade4MeasurementNumberLinesBuilder),
+    ...toTargets('4.MD.A.2-measurement-word-problems', measurementWordProblemsBuilder),
+    ...toTargets('4.MD.A.2-measurement-number-lines', measurementNumberLinesBuilder),
     ...toTargets('4.MD.A.3-rectangle-area-formula', rectangleAreaFormulaBuilder),
     ...toTargets('4.MD.A.3-rectangle-perimeter-formula', rectanglePerimeterFormulaBuilder),
     ...toTargets('4.MD.A.3-unknown-rectangle-dimension', unknownRectangleDimensionBuilder),

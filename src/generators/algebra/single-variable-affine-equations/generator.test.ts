@@ -1,8 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
-import {affineCoefficients, isSingleVariableAffineProblem} from '../../../types/problem-guards/grade-08-affine.ts';
+import {affineCoefficients, isSingleVariableAffineProblem} from '../../../types/problem-guards/single-variable-affine-equation.ts';
 import {compareAffineScalars, addAffineScalars, multiplyAffineScalars} from '../../../types/problem-guards/algebra-affine.ts';
-import type {AffineEquationExpression, AffineEquationSyntax} from '../../../types/grade-08-equations.ts';
+import type {AffineEquationExpression, AffineEquationSyntax} from '../../../types/equations-and-slope.ts';
 import {makeSignedRational} from '../../number/signed-rational-helpers.ts';
 import {SingleVariableAffineEquationsGenerator} from './generator.ts';
 

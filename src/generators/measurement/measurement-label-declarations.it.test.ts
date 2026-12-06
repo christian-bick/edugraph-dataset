@@ -10,18 +10,18 @@ import {enumerateDependencyAuditSelections} from '../../lib/label-dependency-aud
 import {resolveDependencyAuditAnnotation} from '../../lib/label-dependency-annotation-resolution.ts';
 import {assessLabelDependencyCoverage} from '../../lib/label-dependency-coverage.ts';
 import type {MeasurementConversionStoryProblem, MeasurementNumberLineProblem} from '../../types/problems.ts';
-import {spec as grade4Targets} from '../../spec/ccss/grade-04.ts';
-import {spec as grade2Targets} from '../../spec/ccss/grade-02.ts';
-import {spec as grade5Targets} from '../../spec/ccss/grade-05.ts';
-import {spec as grade6Targets} from '../../spec/ccss/grade-06.ts';
+import {spec as measurementLineSource} from '../../spec/ccss/grade-04.ts';
+import {spec as additionStorySource} from '../../spec/ccss/grade-02.ts';
+import {spec as conversionStorySource} from '../../spec/ccss/grade-05.ts';
+import {spec as rationalLineSource} from '../../spec/ccss/grade-06.ts';
 import {MeasurementNumberLineGenerator} from './measurement-number-line/generator.ts';
 import {MeasurementConversionProblemsGenerator} from './measurement-conversion-problems/generator.ts';
 import {formatMeasurementNumberLineValue, isValidMeasurementNumberLineProblem} from '../../visuals/views/measurement/measurement-number-line/helpers.ts';
 import {buildMeasurementConversionStoryPresentation, isValidMeasurementConversionStory} from '../../visuals/views/measurement/measure-conversion-problems/helpers.ts';
 
-const lineTargets = grade4Targets.filter(target => target.id.startsWith('4.MD.A.2-measurement-number-lines~'));
-const storyTargets = grade5Targets.filter(target => target.id.startsWith('5.MD.A.1-multistep-conversion-problems~'));
-const rationalLineTargets = grade6Targets.filter(target => target.id.startsWith('6.NS.C.6c-rational-numberline-positioning~')
+const lineTargets = measurementLineSource.filter(target => target.id.startsWith('4.MD.A.2-measurement-number-lines~'));
+const storyTargets = conversionStorySource.filter(target => target.id.startsWith('5.MD.A.1-multistep-conversion-problems~'));
+const rationalLineTargets = rationalLineSource.filter(target => target.id.startsWith('6.NS.C.6c-rational-numberline-positioning~')
     && target.labels.includes(Scope.NumbersWithoutNegatives)
     && (target.labels.includes(Scope.FractionNumbers) || target.labels.includes(Scope.DecimalNumbers)));
 const formats = [Scope.ArabicNumerals, Scope.Base10];
@@ -49,7 +49,7 @@ describe('measurement label declarations on existing competency targets', () => 
     it('requires the conversion competency instead of admitting a generic Grade 2 addition story', () => {
         const generator = generators.find(entry => entry.generatorId === 'measurement-conversion-problems')!;
         const view = views.find(entry => entry.viewId === 'measure-conversion-problems')!;
-        const target = grade2Targets.find(target => target.id.startsWith('2.OA.A.1-two-step-word-problems~')
+        const target = additionStorySource.find(target => target.id.startsWith('2.OA.A.1-two-step-word-problems~')
             && target.labels.includes(Area.Addition) && !target.labels.includes(Area.Subtraction)
             && target.labels.includes(Scope.NumbersSmaller100))!;
         const rules = (view.compatibility ?? view.spec.compatibility ?? []).filter(rule => rule.id !== 'conversion-story-request');

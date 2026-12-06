@@ -1,9 +1,9 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isBivariateCategoricalDataProblem} from '../../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isBivariateCategoricalDataProblem} from '../../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
-import {ExerciseCard, WorkedAnswer} from '../../grade-08-quantitative-display.tsx';
+import {ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
 import {TwoWayTable} from '../bivariate-categorical-display.tsx';
 import {probabilityText} from '../event-likelihood-view.tsx';
 import {ConditionalAssociationInterpretationViewSchema} from './spec.ts';

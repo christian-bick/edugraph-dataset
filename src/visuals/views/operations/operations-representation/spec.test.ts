@@ -10,9 +10,9 @@ import {getTargetPolicyLabels} from '../../../../lib/target-policies.ts';
 import {extractSchemaLabels} from '../../../../types/schema.ts';
 import type {ArithmeticPairProblem} from '../../../../types/problems.ts';
 import type {GeneratorSpec} from '../../../../types/generator-spec.ts';
-import {spec as kindergarten} from '../../../../spec/ccss/kindergarten.ts';
-import {spec as gradeOne} from '../../../../spec/ccss/grade-01.ts';
-import {spec as gradeThree} from '../../../../spec/ccss/grade-03.ts';
+import {spec as objectAdditionSource} from '../../../../spec/ccss/kindergarten.ts';
+import {spec as boundedArithmeticSource} from '../../../../spec/ccss/grade-01.ts';
+import {spec as factsWithinHundredSource} from '../../../../spec/ccss/grade-03.ts';
 import {spec as verticalSpec, OperationsVerticalViewSchema} from '../operations-vertical/spec.ts';
 import {spec, OperationsRepresentationViewSchema as schema} from './spec.ts';
 
@@ -103,7 +103,7 @@ describe('object operation representation compatibility', () => {
         ['1.OA.C.6-fluency~2853da02', 2], ['1.OA.C.6-fluency~4b33287e', 1],
         ['1.OA.C.6-fluency~ea8845c2', 1], ['1.OA.C.6-fluency~ece10e8a', 3]
     ])('preserves source lineage%s and all%s selections', (targetId, count) => {
-        const target = [...kindergarten, ...gradeOne].find(target => target.id === targetId)!;
+        const target = [...objectAdditionSource, ...boundedArithmeticSource].find(target => target.id === targetId)!;
         expect(target).toBeDefined();
         const matched = matchTarget(target, realGenerator, consumer);
         expect(matched.matched).toBe(true);
@@ -115,7 +115,7 @@ describe('object operation representation compatibility', () => {
 
     it.each(['f554dddd', '9e855884', '56bebfc0', '11b29337'])(
         'retires the unsupported Grade3 object route%s while retaining its numeric execution route', suffix => {
-            const target = gradeThree.find(target => target.id === `3.OA.C.7-compute-within-100~${suffix}`)!;
+            const target = factsWithinHundredSource.find(target => target.id === `3.OA.C.7-compute-within-100~${suffix}`)!;
             expect(target).toBeDefined();
             expect(matchTarget(target, realGenerator, consumer)).toMatchObject({matched: false});
             expect(matchTarget(target, realGenerator, {viewId: verticalSpec.viewId, generalLabels: verticalSpec.generalLabels,

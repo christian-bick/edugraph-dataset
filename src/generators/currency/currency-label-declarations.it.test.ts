@@ -10,7 +10,7 @@ import {generatePlannedDraw, resolvePlannedConfigurations} from '../../lib/plann
 import {getRandomState} from '../../lib/random.ts';
 import {selectExactLabelSetMap} from '../../lib/resolvers.ts';
 import {extractSchemaLabels} from '../../lib/utils.ts';
-import {spec as grade2Targets} from '../../spec/ccss/grade-02.ts';
+import {spec as currencySource} from '../../spec/ccss/grade-02.ts';
 import type {GeneratorCompatibilityRule} from '../../types/compatibility.ts';
 import type {CurrencyArithmeticProblem} from '../../types/problems.ts';
 import {currencyStory, formatCurrency} from '../../visuals/views/currency/currency-word-problem/helpers.ts';
@@ -19,7 +19,7 @@ import {coinDenominations} from './currency-arithmetic/spec.ts';
 
 const generatorId = 'currency-arithmetic';
 const viewId = 'currency-word-problem';
-const targets = grade2Targets.filter(target => target.id.startsWith('2.MD.C.8-currency-word-problems~'));
+const targets = currencySource.filter(target => target.id.startsWith('2.MD.C.8-currency-word-problems~'));
 const quantityLabels = [Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero];
 const notationLabels = [Scope.ArabicNumerals, Scope.Base10, Scope.DecimalNumbers];
 const integerLabels = [Scope.IntegerNumbers, Scope.SingleDigitLargestOperand,

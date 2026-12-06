@@ -2,8 +2,8 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {FunctionGraphsProblem} from '../../../types/problems.ts';
-import type {FunctionPoint, FunctionSegment} from '../../../types/grade-08-functions-statistics.ts';
-import {affineRule} from '../../../types/problem-guards/grade-08-functions-statistics.ts';
+import type {FunctionPoint, FunctionSegment} from '../../../types/functions-and-bivariate-statistics.ts';
+import {affineRule} from '../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {FunctionGraphsGeneratorSchema, type FunctionGraphsGeneratorConfig} from './spec.ts';
 
 const generatorId = 'function-graphs';

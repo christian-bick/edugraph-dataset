@@ -1,9 +1,9 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {isSignedAffineQuantityProblem} from '../../../../types/problem-guards/grade-08-functions-statistics.ts';
+import {isSignedAffineQuantityProblem} from '../../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
-import {ExerciseCard, WorkedAnswer} from '../../grade-08-quantitative-display.tsx';
+import {ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
 import {AffineQuantityLabels, SignedAffineSource, describeRate} from '../signed-affine-quantity-display.tsx';
 import {AffineParameterInterpretationViewSchema, type AffineParameterInterpretationViewConfig} from './spec.ts';
 import '../../../../tailwind.css';

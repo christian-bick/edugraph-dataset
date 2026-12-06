@@ -8,8 +8,8 @@ import {matchTargets} from '../../../lib/matching.ts';
 import {loadGeneratorModelCatalog, loadViewModelCatalog} from '../../../lib/model-catalog.ts';
 import {generatePlannedDraw, resolvePlannedConfigurations} from '../../../lib/planned-generation.ts';
 import {extractConfig} from '../../../lib/utils.ts';
-import {spec as gradeFive} from '../../../spec/ccss/grade-05.ts';
-import {spec as gradeSix} from '../../../spec/ccss/grade-06.ts';
+import {spec as patternTableSource} from '../../../spec/ccss/grade-05.ts';
+import {spec as ratioTableSource} from '../../../spec/ccss/grade-06.ts';
 import {RatioTableView} from '../../../visuals/views/ratio/ratio-table-view.tsx';
 import {ratioQuantities, ratioTable} from '../helpers.ts';
 import {RatioTablesGenerator} from './generator.ts';
@@ -62,7 +62,7 @@ describe('ratio-table required mathematical models', () => {
     it('retains the four existing targets and validates every admitted range selection', async () => {
         const ids = ['5.OA.B.3-graph-pattern-pairs~e639c9f8', '6.RP.A.3a-ratio-coordinate-plotting~480f996f',
             '6.RP.A.3a-ratio-table-construction~8e7d1da7', '6.RP.A.3a-ratio-table-missing-values~e60644ec'];
-        const targets = [...gradeFive, ...gradeSix].filter(target => ids.includes(target.id));
+        const targets = [...patternTableSource, ...ratioTableSource].filter(target => ids.includes(target.id));
         expect(targets).toHaveLength(4);
         const [generators, views] = await Promise.all([
             loadGeneratorModelCatalog(undefined, undefined, new Map([['ratio-tables', fileURLToPath(new URL('./spec.ts', import.meta.url))]])),
