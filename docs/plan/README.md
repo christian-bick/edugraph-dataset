@@ -92,6 +92,15 @@ The [Grade 8 spec](../../src/spec/ccss/grade-08.ts) covers all 33 standard leave
 
 The spec activates 159 permutations, including scatter-plot association interpretation using [ontology v0.39.0](https://github.com/christian-bick/edugraph-ontology/releases/tag/v0.39.0), the mixed-sign exponent target added in review, and all four `8.F.B.4` parameter-determination representations. The Grade 8 pair view owns `Area.OrderedCoordinatePair` for explicitly written pairs. The Grade 6 covariation table-and-graph view retains its existing contract.
 
+## CCSS high-school Statistics and Probability
+
+The four proposed target-spec plans cover all 34 leaves in the high-school Statistics and Probability domain group. They are ready for review before the target files are authored.
+
+- [S-ID — Interpreting Categorical and Quantitative Data](ccss-highschool-s-id.md)
+- [S-IC — Making Inferences and Justifying Conclusions](ccss-highschool-s-ic.md)
+- [S-CP — Conditional Probability and the Rules of Probability](ccss-highschool-s-cp.md)
+- [S-MD — Using Probability to Make Decisions](ccss-highschool-s-md.md)
+
 ## Future coverage and content
 
 These changes are explicitly deferred. The coverage investigation has its own future plan;
