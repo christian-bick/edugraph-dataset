@@ -355,7 +355,7 @@ To add a competency target, generator or view, follow the [content-authoring wor
 
 ## License & Attributions
 
-This project is licensed under the Apache 2.0 License. See the [LICENSE](./LICENSE) file for details.
+EduGraph’s original software is licensed under the [Apache License, Version 2.0](./LICENSE). Third-party standards text, data, and fonts are subject to the terms listed below.
 
 ### Third-Party Data Attributions
 
