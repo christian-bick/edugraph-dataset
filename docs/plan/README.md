@@ -82,6 +82,10 @@ Gates, CI and agent ergonomics:
 - [ ] **Try the native TypeScript compiler** for `check:types` in a one-hour trial
   ([external tools](half-time-review/07-external-tools.md)).
 
+## CCSS Grade 8
+
+The [CCSS Grade 8 target-spec plan](ccss-grade-08.md) is ready for review. It maps all 33 standard leaves to proposed competencies and identifies a gap in the vocabulary for describing association in scatter plots.
+
 ## Future coverage and content
 
 These changes are explicitly deferred. The coverage investigation has its own future plan;
