@@ -135,6 +135,14 @@ The four draft target-spec plans cover all 30 Number and Quantity leaves. They a
 | [N-Q · Quantities](ccss-highschool-n-q.md) | `highschool-n-q.ts` |
 | [N-CN · The Complex Number System](ccss-highschool-n-cn.md) | `highschool-n-cn.ts` |
 | [N-VM · Vector and Matrix Quantities](ccss-highschool-n-vm.md) | `highschool-n-vm.ts` |
+## CCSS high-school Statistics and Probability
+
+The four proposed target-spec plans cover all 34 leaves in the high-school Statistics and Probability domain group. They are ready for review before the target files are authored.
+
+- [S-ID — Interpreting Categorical and Quantitative Data](ccss-highschool-s-id.md)
+- [S-IC — Making Inferences and Justifying Conclusions](ccss-highschool-s-ic.md)
+- [S-CP — Conditional Probability and the Rules of Probability](ccss-highschool-s-cp.md)
+- [S-MD — Using Probability to Make Decisions](ccss-highschool-s-md.md)
 
 ## Future coverage and content
 
