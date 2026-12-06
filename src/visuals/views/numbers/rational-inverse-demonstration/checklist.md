@@ -1,0 +1,2 @@
+- **Identity:** An exact signed sum and a scaled number line ask why adding two rational opposites gives zero, and why this holds for any rational number.
+- **Modes:** The question leaves the motion and argument to the learner. The solution draws equal moves in opposite directions, starts and ends at zero, and connects those moves to the general additive inverse identity.

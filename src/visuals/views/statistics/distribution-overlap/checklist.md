@@ -1,0 +1,2 @@
+- **Identity:** Compare two aligned dot-plot distributions by describing their overlap and expressing the gap between their centers in units of the common positive spread.
+- **Modes:** The question shows both aligned plots and the paired center and spread summaries. The solution subtracts the centers, divides the gap by the common spread and points to the overlap or separation shown by the dots.

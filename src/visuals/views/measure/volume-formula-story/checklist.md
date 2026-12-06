@@ -1,2 +1,2 @@
-- **Identity:** A brief crate story is the only source of the measurements needed to calculate rectangular-prism volume.
-- **Modes:** Question Mode asks for the volume and leaves the formula, substitution, and answer unfinished. Solution Mode extracts the story quantities, applies the matching formula, and answers in cubic units.
+- **Identity:** The learner calculates the volume of a right prism from its measured edges, its base area and perpendicular length, or the measurements needed to find its base area. The story supplies a necessary measurement.
+- **Modes:** Question Mode asks for the volume and leaves the work and answer unfinished. Solution Mode uses the story measurement, shows any required base calculation, and answers in cubic units.

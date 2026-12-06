@@ -1,0 +1,2 @@
+- **Identity:** The learner explains why a specified fixed-size random draw gives all eligible subsets an equal chance and why one sample can still be unbalanced.
+- **Modes:** The question shows the complete roster and the draw rules. The solution connects equal chances and selection without replacement and gives a possible same-group result.

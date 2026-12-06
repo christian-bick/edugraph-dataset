@@ -1,0 +1,2 @@
+- **Identity:** Two fractional measurements are given in order. The task asks for the first quantity per one unit of the second.
+- **Modes:** The question shows both givens and leaves the calculation open. The solution divides both parts by the second amount and reports the equivalent per-one rate with units.

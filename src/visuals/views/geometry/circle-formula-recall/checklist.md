@@ -1,0 +1,2 @@
+- **Identity:** Recall the circle area or circumference formula using the labeled radius or diameter.
+- **Modes:** Question Mode names the requested measure and any diagram variables without revealing the formula. Solution Mode gives the correct formula and identifies its symbols.

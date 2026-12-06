@@ -1,0 +1,2 @@
+- **Identity:** Design a random-digit simulation by specifying the input mapping, what completes one trial and how to count one hit.
+- **Modes:** The question supplies the probability or card population, target event and any required trial restriction. It withholds the digit mapping and scoring design. The solution gives a valid mapping, completion rule and scoring rule. For an open donor design it shows both the fixed-length and first-A methods. It keeps design separate from running trials and estimating their frequency.

@@ -1,0 +1,2 @@
+- **Identity:** Calculate a named event’s probability using a spinner with equal sections.
+- **Modes:** The question gives the uniform model and the event condition without marking qualifying sections. The solution identifies every favorable section and uses their count and the total count to find the event probability.

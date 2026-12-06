@@ -13,9 +13,16 @@ export const spec: GeneratorSpec = {
     ]
 };
 const rangeChoices = unitRateRangeProfiles.map(profile => profile.labels);
+const fractionalOperands = [Scope.FractionDividend, Scope.FractionDivisor];
+const profileChoices = [...rangeChoices, fractionalOperands];
 export const UnitRateRelationsGeneratorSchema = {
-    range: [[...new Set(rangeChoices.flat())], withLabelChoices(selectExactLabelSetMap(
-        unitRateRangeProfiles.map(profile => [profile.labels, profile.range] as const)
-    ), {kind: 'alternatives', alternatives: rangeChoices, relation: 'capability'}), rangeChoices]
+    range: [[...new Set(profileChoices.flat())], withLabelChoices(selectExactLabelSetMap([
+        ...unitRateRangeProfiles.map(profile => [profile.labels, profile.range] as const),
+        [fractionalOperands, 'fractional-operands']
+    ] as const), {
+        kind: 'alternatives', alternatives: profileChoices, relation: 'capability',
+        // The extra profile asks for a per-one equivalent ratio, beyond applying fraction division in isolation.
+        restrictions: [{whenNone: [Area.RatioEquivalence], alternatives: rangeChoices, relation: 'capability'}]
+    }), rangeChoices]
 } as const;
 export type UnitRateRelationsGeneratorConfig = ConfigFromSchema<typeof UnitRateRelationsGeneratorSchema>;

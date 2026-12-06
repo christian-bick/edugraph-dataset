@@ -1,0 +1,3 @@
+- **Identity:** A table, scaled graph, equation, labeled strip diagram or verbal description supplies a proportional relationship. The task asks for the output per unit of input.
+- **Modes:** The question supplies the evidence in the displayed representation and leaves the rate for the learner to identify. The solution traces the rate to the coefficient, the input-one value or the output divided by the corresponding input. The rate keeps the output and input units in order.
+- **Strip model:** Equal input units and their matching equal output shares align across two strips. The given output total spans all the output shares.

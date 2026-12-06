@@ -9,6 +9,7 @@ export type PolygonAreaSamplerFamily = 'right-triangle' | 'acute-triangle' | 'ob
     | 'parallelogram' | 'rhombus' | 'trapezoid' | 'kite' | 'polygon';
 export type PolygonAreaSamplerVariant = 'convex' | 'star' | 'nonstar';
 export type PolygonAreaSamplerScale = 0 | 1 | 2 | 3;
+export type TriangleDissectionFrame = Readonly<{left: number; right: number; height: number}>;
 type Pair = readonly [number, number];
 type Cell = Readonly<{id: string; vertices: readonly [string, string, string];
     base: readonly [string, string, number]; height: readonly [string, string, number]}>;
@@ -29,16 +30,16 @@ const atLeastTwo = <T>(rows: readonly T[]): readonly [T, T, ...T[]] => {
     const [first, second, ...rest] = rows; if (first === undefined || second === undefined) throw Error('Literal blueprint requires at least two rows.'); return [first, second, ...rest];
 };
 
-function triangle(family: 'right-triangle' | 'acute-triangle' | 'obtuse-triangle'): Literal {
+function triangle(family: 'right-triangle' | 'acute-triangle' | 'obtuse-triangle', frame?: TriangleDissectionFrame): Literal {
     if (family === 'right-triangle') return {
         points: {A: [0, 0], B: [4, 0], C: [0, 3], P: [2, 0]}, boundary: ['A', 'B', 'C'],
         cells: [cell('t1', ['A', 'P', 'C'], ['A', 'P', 2], ['C', 'A', 3]),
             cell('t2', ['P', 'B', 'C'], ['P', 'B', 2], ['C', 'A', 3])], assembly: 'right-doubling',
     };
-    const height = family === 'acute-triangle' ? 4 : 1;
-    return {points: {A: [0, 0], B: [6, 0], C: [3, height], H: [3, 0]}, boundary: ['A', 'B', 'C'],
-        cells: [cell('t1', ['A', 'H', 'C'], ['A', 'H', 3], ['C', 'H', height]),
-            cell('t2', ['H', 'B', 'C'], ['H', 'B', 3], ['C', 'H', height])], assembly: 'identity'};
+    const {left, right, height} = frame ?? {left: 3, right: 3, height: family === 'acute-triangle' ? 4 : 1};
+    return {points: {A: [0, 0], B: [left + right, 0], C: [left, height], H: [left, 0]}, boundary: ['A', 'B', 'C'],
+        cells: [cell('t1', ['A', 'H', 'C'], ['A', 'H', left], ['C', 'H', height]),
+            cell('t2', ['H', 'B', 'C'], ['H', 'B', right], ['C', 'H', height])], assembly: 'identity'};
 }
 
 function parallelogram(): Literal {
@@ -102,9 +103,9 @@ function nonstarPolygon(): Literal {
             cell('t6', ['M', 'C', 'D'], ['M', 'D', 5], ['C', 'D', 2])], assembly: 'identity'};
 }
 
-function literal(family: PolygonAreaSamplerFamily, variant: PolygonAreaSamplerVariant): Literal {
+function literal(family: PolygonAreaSamplerFamily, variant: PolygonAreaSamplerVariant, frame?: TriangleDissectionFrame): Literal {
     switch (family) {
-        case 'right-triangle': case 'acute-triangle': case 'obtuse-triangle': return triangle(family);
+        case 'right-triangle': case 'acute-triangle': case 'obtuse-triangle': return triangle(family, frame);
         case 'parallelogram': return parallelogram();
         case 'rhombus': case 'kite': return diamond(family);
         case 'trapezoid': return trapezoid();
@@ -121,6 +122,7 @@ export function makePolygonAreaSamplerBlueprint(
     scaleIndex: PolygonAreaSamplerScale,
     contextKind: PolygonAreaContext['kind'],
     polygonVariant: PolygonAreaSamplerVariant,
+    triangleFrame?: TriangleDissectionFrame,
 ): PolygonAreaBuildInput {
     if (!['right-triangle', 'acute-triangle', 'obtuse-triangle', 'parallelogram', 'rhombus', 'trapezoid', 'kite', 'polygon'].includes(family)
         || !['floor-region', 'garden-bed', 'fabric-panel'].includes(contextKind)
@@ -130,7 +132,7 @@ export function makePolygonAreaSamplerBlueprint(
     const scales = [rational(1, 2), rational(1), rational(3, 2), rational(2)] as const;
     const scale = scales[scaleIndex];
     if (!scale) throw new GeneratorValidationError('polygon-area-dissection', 'Unknown literal sampler scale.');
-    const template = literal(family, polygonVariant), scaled = (n: number) => multiplyAffineScalars(rational(n), scale);
+    const template = literal(family, polygonVariant, triangleFrame), scaled = (n: number) => multiplyAffineScalars(rational(n), scale);
     const measures: PolygonAreaLengthInput[] = [], dimensions: PolygonAreaContext['dimensions'][number][] = [];
     const sourceSegments = new Map<string, {id: string; literalLength: number}>();
     const sourceMeasure = (first: string, second: string, length: number, meaning: 'base-span' | 'perpendicular-height') => {

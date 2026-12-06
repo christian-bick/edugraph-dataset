@@ -1,0 +1,2 @@
+- **Identity:** Explain what the origin, the input-one point and another point on a proportional graph mean in a real situation.
+- **Modes:** The question shows the situation, the labeled axes and three labeled points. It asks for the meaning of the coordinates in order, with units, and what the input-one point says about the rate. The solution gives the three ordered pairs and explains what both coordinates mean in context, including the unit rate.

@@ -1,0 +1,2 @@
+- **Identity:** A story supplies the givens for a linked percent calculation and asks for a final amount or rate.
+- **Modes:** The question withholds the result. The solution identifies each reference amount and shows the linked calculations with units. Adjustments use the preceding subtotal, simple interest uses the starting principal each year, percent change uses the original amount and direction, and percent error uses an absolute gap divided by the accepted amount.

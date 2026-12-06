@@ -468,6 +468,31 @@ export type DecimalStandardDivisionProblem = {
     steps: readonly DecimalStandardDivisionStep[];
 };
 
+export type RationalDecimalTraceEnd =
+    | Readonly<{kind: 'terminating'}>
+    | Readonly<{kind: 'recurring'; fractionalStart: number; cycleLength: number; repeatedRemainder: number}>;
+
+/** Proper fraction, with the magnitude worked in base ten and the original sign retained separately. */
+export type RationalDecimalTrace = Readonly<{
+    fraction: SignedRational;
+    sourceDigits: readonly number[];
+    decimalIndex: number;
+    quotientStartColumn: number;
+    quotientDigits: readonly [0, ...number[]];
+    steps: readonly [DecimalStandardDivisionStep, ...DecimalStandardDivisionStep[]];
+    end: RationalDecimalTraceEnd;
+}>;
+
+/** Each sign profile always displays one terminating expansion and one recurring expansion. */
+export type RationalDecimalExpansionProblem = Readonly<{
+    kind: 'rational-decimal-expansions';
+    base: 10;
+    terminating: RationalDecimalTrace & Readonly<{end: Extract<RationalDecimalTraceEnd, {kind: 'terminating'}>}>;
+    recurring: RationalDecimalTrace & Readonly<{end: Extract<RationalDecimalTraceEnd, {kind: 'recurring'}>}>;
+}>;
+
+export type DecimalDivisionWorkProblem = DecimalStandardDivisionProblem | RationalDecimalExpansionProblem;
+
 export type DivisionPlaceValuePart = {
     digit: number;
     placeValue: 1 | 10 | 100 | 1000;
@@ -2422,6 +2447,215 @@ export type StatisticalCategory = {
     count: number;
 };
 
+export type CompoundCard = Readonly<{
+    suit: 'clubs' | 'diamonds' | 'hearts' | 'spades';
+    rank: number;
+}>;
+
+export type CompoundCardCondition = Readonly<{color: 'red' | 'black'}> & (
+    | Readonly<{kind: 'color-and-face' | 'color-or-face'}>
+    | Readonly<{kind: 'color-and-rank' | 'color-or-rank'; rankGroup: 'numbered' | 'aces'}>
+);
+
+/** Indices preserve the event subset inside the ordered elementary sample space. */
+export type CompoundEventEvidence = Readonly<{matchingIndices: readonly number[]}> & (
+    | Readonly<{
+        kind: 'dice';
+        condition: Readonly<{kind: 'sum'; total: number}> | Readonly<{kind: 'both-dice'; face: number}>;
+        outcomes: readonly (readonly [number, number])[];
+    }>
+    | Readonly<{
+        kind: 'card';
+        condition: CompoundCardCondition;
+        outcomes: readonly CompoundCard[];
+    }>
+);
+
+type DonorDigitModel = Readonly<{
+    typeADigits: readonly number[];
+    otherDigits: readonly number[];
+    typeAProbability: SignedRational;
+}>;
+
+export type CompoundSimulationProcedure =
+    | Readonly<{kind: 'fixed-donors'; model: DonorDigitModel; trialLength: 2 | 3 | 4}>
+    | Readonly<{kind: 'stopped-donors'; model: DonorDigitModel; qualifyingPosition: 3 | 4 | 5}>
+    | Readonly<{kind: 'card'; deck: readonly CompoundCard[]; condition: CompoundCardCondition}>;
+
+/** Start and end are zero-based offsets into the random digit tape, with the end excluded. */
+export type CompoundSimulationTrial = Readonly<{start: number; end: number; hit: boolean}> & (
+    | Readonly<{kind: 'donors'; observations: readonly ('A' | 'non-A')[]}>
+    | Readonly<{kind: 'card'; cardIndex: number}>
+);
+
+export type CompoundBinaryOutcome = 0 | 1;
+export type CompoundBinaryProtocol =
+    | Readonly<{kind: 'fixed'; rounds: 2 | 3}>
+    | Readonly<{kind: 'stopped'; maximumRounds: 2 | 3 | 4; stopOn: CompoundBinaryOutcome}>;
+
+type CompoundChanceKind = Readonly<{kind: 'compound-chance'}>;
+export type CompoundProbabilityProblem = CompoundChanceKind & Readonly<{
+    profile: 'probability'; evidence: CompoundEventEvidence; probability: SignedRational;
+}>;
+export type CompoundEventIdentificationProblem = CompoundChanceKind & Readonly<{
+    profile: 'identify'; evidence: CompoundEventEvidence;
+}>;
+export type CompoundTrialEnumerationProblem = CompoundChanceKind & Readonly<{
+    profile: 'enumerate';
+    experiment: 'coin' | 'color-spinner' | 'number-spinner';
+    protocol: CompoundBinaryProtocol;
+    records: readonly (readonly CompoundBinaryOutcome[])[];
+}>;
+export type CompoundSimulationDesignProblem = CompoundChanceKind & Readonly<{
+    profile: 'design';
+    /** Two donor procedures are present when the question leaves the protocol open. */
+    procedures: readonly [CompoundSimulationProcedure, ...CompoundSimulationProcedure[]];
+}>;
+export type CompoundSimulationEstimateProblem = CompoundChanceKind & Readonly<{
+    profile: 'estimate';
+    procedure: CompoundSimulationProcedure;
+    tape: readonly number[];
+    trials: readonly [CompoundSimulationTrial, ...CompoundSimulationTrial[]];
+    frequency: Readonly<{hits: number; completedTrials: number; estimate: SignedRational}>;
+}>;
+
+export type CompoundChanceProblem = CompoundProbabilityProblem | CompoundEventIdentificationProblem | CompoundTrialEnumerationProblem
+    | CompoundSimulationDesignProblem | CompoundSimulationEstimateProblem;
+
+export type ChanceSpinner = Readonly<{
+    kind: 'spinner';
+    outcomes: readonly Readonly<{id: string; label: string; probability: SignedRational}>[];
+}>;
+
+export type ChanceEventAssignment = Readonly<{
+    id: string;
+    label: string;
+    outcomeIndices: readonly number[];
+    probability: SignedRational;
+}>;
+
+export type ChanceLikelihood = 'impossible' | 'near-zero' | 'near-half' | 'near-one' | 'certain';
+
+export type ChanceEventSelection = Readonly<Omit<ChanceEventAssignment, 'probability'>>;
+export type ChanceNumberCube = Readonly<{kind: 'number-cube'; outcomes: readonly number[]}>;
+export type ChanceFrequencyLog = Readonly<{
+    outcomeIndices: readonly number[];
+    counts: readonly number[];
+    batches: readonly Readonly<{end: number; hits: number; estimate: SignedRational}>[];
+}>;
+
+export type UniformChanceRule = Readonly<{kind: 'even' | 'odd'}> | Readonly<{kind: 'below'; threshold: number}>;
+
+type ChanceProcessKind = Readonly<{kind: 'chance-process'}>;
+export type ChanceLikelihoodInterpretationProblem = ChanceProcessKind & Readonly<{
+    profile: 'interpret-likelihood'; experiment: ChanceSpinner; assignment: ChanceEventAssignment; likelihood: ChanceLikelihood;
+}>;
+export type ChanceLikelihoodOrderProblem = ChanceProcessKind & Readonly<{
+    profile: 'order-likelihood'; experiment: ChanceSpinner; assignments: readonly ChanceEventAssignment[]; ascending: readonly (readonly string[])[];
+}>;
+export type ObservedChanceFrequencyEstimateProblem = ChanceProcessKind & Readonly<{
+    profile: 'estimate-observed'; experiment: ChanceNumberCube; event: ChanceEventSelection; log: ChanceFrequencyLog;
+}>;
+export type SimulatedChanceFrequencyEstimateProblem = ChanceProcessKind & Readonly<{
+    profile: 'estimate-simulated'; experiment: ChanceNumberCube; assignment: ChanceEventAssignment; log: ChanceFrequencyLog;
+    simulation: Readonly<{digits: readonly number[]; outcomeIndexByDigit: readonly (number | null)[]}>;
+}>;
+export type ChanceFrequencyEstimateProblem = ObservedChanceFrequencyEstimateProblem | SimulatedChanceFrequencyEstimateProblem;
+export type ChanceModelFrequencyProblem = ChanceProcessKind & Readonly<{
+    profile: 'model-and-frequencies'; experiment: ChanceSpinner; assignment: ChanceEventAssignment;
+    calibration: ChanceFrequencyLog; estimatedOutcomeProbabilities: readonly SignedRational[];
+    validation: ChanceFrequencyLog; validationExperiment: ChanceSpinner; validationCondition: 'same-spinner' | 'shifted-weights';
+    discrepancy: Readonly<{validation: ChanceFrequencyLog; experiment: ChanceSpinner}>;
+    prediction: Readonly<{trialCount: number; expectedHits: SignedRational}>;
+}>;
+export type UniformChanceModelProblem = ChanceProcessKind & Readonly<{
+    profile: 'construct-uniform-model'; experiment: ChanceSpinner; uniformMass: SignedRational; totalProbability: SignedRational;
+}>;
+export type UniformChanceEventProbabilityProblem = ChanceProcessKind & Readonly<{
+    profile: 'uniform-event-probability'; experiment: ChanceSpinner; rule: UniformChanceRule; assignment: ChanceEventAssignment;
+    countLaw: Readonly<{favorableCount: number; totalCount: number}>;
+}>;
+export type ChanceProcessProblem = ChanceLikelihoodInterpretationProblem | ChanceLikelihoodOrderProblem | ChanceFrequencyEstimateProblem
+    | ChanceModelFrequencyProblem | UniformChanceModelProblem | UniformChanceEventProbabilityProblem;
+
+export type SamplingTravelGroup = 'early-bus' | 'later-transport';
+export type SamplingClub = 'reading-club' | 'art-club' | 'puzzle-club';
+export type SamplingMember = Readonly<{id: number; group: SamplingTravelGroup}>;
+export type SamplingObservation = Readonly<{id: number; minutes: number; supports: boolean}>;
+export type SamplingStatistic = Readonly<{
+    kind: 'mean' | 'proportion';
+    count: number;
+    total: number;
+    value: AlgebraicScalar;
+}>;
+export type SamplingDigitRejection = Readonly<{position: number; reason: 'outside-frame' | 'duplicate'}>;
+export type SamplingRosterDraw = Readonly<{
+    start: number;
+    end: number;
+    accepted: readonly number[];
+    rejected: readonly SamplingDigitRejection[];
+}>;
+export type SamplingEstimateSpread = Readonly<{minimum: AlgebraicScalar; maximum: AlgebraicScalar; range: AlgebraicScalar}>;
+export type SamplingRosterEstimate = Readonly<{draw: SamplingRosterDraw; estimate: SamplingStatistic}>;
+export type SamplingModelEstimate = Readonly<{start: number; end: number; responses: readonly boolean[]; estimate: SamplingStatistic}>;
+type PopulationSamplingBase = Readonly<{kind: 'population-samples'; club: SamplingClub; size: 4}>;
+export type SamplePopulationObservationProblem = PopulationSamplingBase & Readonly<{
+    profile: 'explain'; roster: readonly SamplingMember[]; observations: readonly SamplingObservation[]; finding: SamplingStatistic;
+}>;
+export type PopulationSamplingFrameProblem = PopulationSamplingBase & Readonly<{
+    profile: 'compare'; roster: readonly SamplingMember[]; fullFrame: readonly number[]; restrictedFrame: readonly number[];
+}>;
+export type SimpleRandomRosterProblem = PopulationSamplingBase & Readonly<{
+    profile: 'random'; roster: readonly SamplingMember[]; possibleDraw: readonly number[];
+}>;
+export type SampleParameterEstimateProblem = PopulationSamplingBase & Readonly<{
+    profile: 'infer'; roster: readonly SamplingMember[]; tape: readonly number[]; draw: SamplingRosterDraw;
+    observations: readonly SamplingObservation[]; estimate: SamplingStatistic;
+}>;
+export type RepeatedRosterEstimateProblem = PopulationSamplingBase & Readonly<{
+    profile: 'repeated-roster'; roster: readonly SamplingMember[]; observations: readonly SamplingObservation[];
+    tape: readonly number[]; samples: readonly SamplingRosterEstimate[]; spread: SamplingEstimateSpread; reference: SamplingStatistic;
+}>;
+export type RepeatedModelEstimateProblem = PopulationSamplingBase & Readonly<{
+    profile: 'repeated-model'; supportingDigits: readonly number[]; probability: AlgebraicScalar;
+    tape: readonly number[]; samples: readonly SamplingModelEstimate[]; spread: SamplingEstimateSpread;
+}>;
+export type RepeatedSamplingEstimateProblem = RepeatedRosterEstimateProblem | RepeatedModelEstimateProblem;
+export type PopulationSamplingProblem = SamplePopulationObservationProblem | PopulationSamplingFrameProblem
+    | SimpleRandomRosterProblem | SampleParameterEstimateProblem | RepeatedSamplingEstimateProblem;
+export type PopulationSamplingProfile = PopulationSamplingProblem['profile'];
+
+export type ComparativeSampleStatistics = 'mean-mad' | 'median-iqr';
+
+export type ComparativeSampleGroup = Omit<NumericalDataProblem, 'relations'>;
+
+export type ComparativeSampleFrame = Readonly<{
+    method: 'simple-random-without-replacement';
+    frame: readonly Readonly<{unitId: string; value: NumericalDataScalar}>[];
+    drawUnitIds: readonly string[];
+}>;
+
+type ComparativeSamplesSummary = Readonly<{
+    kind: 'comparative-samples';
+    statistics: ComparativeSampleStatistics;
+    groups: readonly [ComparativeSampleGroup, ComparativeSampleGroup];
+}>;
+export type DistributionOverlapProblem = ComparativeSamplesSummary & Readonly<{
+    profile: 'spread-scaled-overlap';
+    commonSpread: NumericalDataScalar;
+    centerDifference: ExactCoefficientArithmetic;
+    gapInSpreads: ExactCoefficientArithmetic;
+    sharedRecordedValues: readonly NumericalDataScalar[];
+}>;
+export type IndependentPopulationComparisonProblem = ComparativeSamplesSummary & Readonly<{
+    profile: 'independent-population-samples';
+    sampling: readonly [ComparativeSampleFrame, ComparativeSampleFrame];
+    centerOrder: -1 | 0 | 1;
+    spreadOrder: -1 | 0 | 1;
+    gapToSpreadOrders: readonly [-1 | 0 | 1, -1 | 0 | 1];
+}>;
+export type ComparativeSamplesProblem = DistributionOverlapProblem | IndependentPopulationComparisonProblem;
+
 export type StatisticalGraphProblem = {
     categories: readonly [StatisticalCategory, StatisticalCategory, StatisticalCategory];
     scale: 1 | 2 | 5 | 10;
@@ -2794,6 +3028,21 @@ export type ShapeAttributeCountSpecificationProblem = {
 };
 
 export type ShapeConstructionProblem = ShapePolygonDefinitionProblem | ShapeAttributeCountSpecificationProblem;
+export type ConstrainedDrawingPoint = Readonly<{id: string; x: number; y: number}>;
+
+export type ConstrainedFigureDrawingProblem = Readonly<{
+    kind: 'constrained-figure';
+    profile: 'drawing';
+    unit: 'centimeters';
+} & (
+    | {form: 'triangle'; givens: Readonly<{base: number; height: number; includedAngle: 90}>;
+        frame: Readonly<{vertices: readonly [ConstrainedDrawingPoint, ConstrainedDrawingPoint, ConstrainedDrawingPoint]}>}
+    | {form: 'right-trapezoid'; givens: Readonly<{bottom: number; top: number; height: number; parallel: true; adjacentAngle: 90}>;
+        frame: Readonly<{vertices: readonly [ConstrainedDrawingPoint, ConstrainedDrawingPoint, ConstrainedDrawingPoint, ConstrainedDrawingPoint]}>}
+    | {form: 'circle'; givens: Readonly<{radius: number}>;
+        frame: Readonly<{center: ConstrainedDrawingPoint; radiusPoint: ConstrainedDrawingPoint}>}
+)>;
+
 export type ShapeDrawingDefinitionProblem = ShapePolygonDefinitionProblem | ShapeCircleDefinitionProblem;
 
 export type ShapeCompositionTargetId =
@@ -4000,11 +4249,66 @@ export type SignedRationalLocation = {
     magnitude: SignedRational;
 };
 
+/** An exact signed movement or distance between two marked positions on a uniform scale. */
+export type RationalLineRelationProblem = Readonly<{
+    kind: 'rational-line-relations';
+    axis: SignedRationalAxis;
+    start: SignedRationalLocation;
+    end: SignedRationalLocation;
+}> & (
+    | Readonly<{relation: 'directed-sum'; displacement: SignedRational; magnitude: SignedRational}>
+    | Readonly<{relation: 'subtract-as-inverse'; subtrahend: SignedRational; inverse: SignedRational}>
+    | Readonly<{
+        relation: 'distance';
+        /** The signed differences are end minus start and start minus end respectively. */
+        forwardDifference: SignedRational;
+        reverseDifference: SignedRational;
+        distance: SignedRational;
+        context: Extract<SignedRationalContextMetadata, {kind: 'temperature' | 'elevation'}>;
+    }>
+);
+
 export type SignedRationalContextMetadata =
     | {kind: 'temperature'; reference: 'celsius-zero'; unit: 'degrees-celsius'}
     | {kind: 'elevation'; reference: 'sea-level'; unit: 'meters'}
     | {kind: 'balance'; reference: 'settled-balance'; unit: 'dollars'}
     | {kind: 'charge'; reference: 'neutral-net-charge'; unit: 'coulombs'};
+
+/** Quantity roles identify the operand and result units of a supplied, exact equation. */
+export type RationalOperationContextProblem = Readonly<{kind: 'rational-operation-context'}> & (
+    | Readonly<{
+        operation: 'addition';
+        context: Extract<SignedRationalContextMetadata, {kind: 'temperature' | 'elevation' | 'balance'}>;
+        start: SignedRational;
+        change: SignedRational;
+        end: SignedRational;
+    }>
+    | Readonly<{
+        operation: 'multiplication' | 'division';
+        context: Extract<SignedRationalContextMetadata, {kind: 'temperature' | 'elevation'}>;
+        /** The change is in context units and the rate is in context units per hour. */
+        rate: SignedRational;
+        elapsedHours: SignedRational;
+        change: SignedRational;
+    }>
+);
+
+/** Both factored equations cancel to zero. The known positive product fixes the other two signs. */
+export type SignedDistributiveProductExample = Readonly<{
+    first: SignedRational;
+    second: SignedRational;
+    firstOpposite: SignedRational;
+    secondOpposite: SignedRational;
+    positiveProduct: SignedRational;
+    mixedProduct: SignedRational;
+    doubleNegativeProduct: SignedRational;
+}>;
+
+export type SignedDistributiveProductProblem = Readonly<{
+    kind: 'signed-distributive-products';
+    unitExample: SignedDistributiveProductExample;
+    rationalExample: SignedDistributiveProductExample;
+}>;
 
 export type SignedContextObservation = {
     id: string;
@@ -4260,6 +4564,58 @@ export type RatioRational = {numerator: number; denominator: number};
 
 export type RatioQuantity = {name: string; unit: string; value: RatioRational};
 
+/** One batch is split by a part-to-part ratio. Its exact amounts are then scaled together. */
+export type MultistepRatioProblem = Readonly<{
+    kind: 'multistep-ratio';
+    unit: 'cups' | 'liters';
+    firstBatchTotal: RatioRational;
+    firstBatchUnitPart: RatioRational;
+    secondBatchScale: RatioRational;
+    ingredients: readonly [
+        Readonly<{name: string; parts: number; firstBatchAmount: RatioRational; secondBatchAmount: RatioRational}>,
+        Readonly<{name: string; parts: number; firstBatchAmount: RatioRational; secondBatchAmount: RatioRational}>
+    ];
+}>;
+
+/** One exact proportional step, with its reference amount and equivalent rate per hundred. */
+export type MultistepPercentRelation = Readonly<{
+    base: RatioRational;
+    factor: RatioRational;
+    percent: RatioRational;
+    amount: RatioRational;
+}>;
+
+export type LinkedPercentAdjustment = Readonly<{
+    rate: MultistepPercentRelation;
+    operation: 'increase' | 'decrease' | 'retain';
+    result: RatioRational;
+}>;
+
+export type MultistepPercentProblem =
+    | Readonly<{
+        kind: 'linked-percent-adjustments';
+        context: 'markdown-tax' | 'markup-discount' | 'gratuity-fee' | 'commission-fee';
+        first: LinkedPercentAdjustment;
+        /** The second step uses the result of the first as its base. */
+        second: LinkedPercentAdjustment;
+    }>
+    | Readonly<{
+        kind: 'simple-interest';
+        /** The principal remains the reference amount for each year. */
+        annual: MultistepPercentRelation;
+        years: number;
+        totalInterest: RatioRational;
+        finalBalance: RatioRational;
+    }>
+    | Readonly<{
+        kind: 'percent-change' | 'percent-error';
+        /** The base is the original or accepted value. The amount is the absolute gap. */
+        rate: MultistepPercentRelation;
+        observed: RatioRational;
+        comparison: 'above' | 'below';
+        unit: 'dollars' | 'meters';
+    }>;
+
 /** Ordered quantities retain the antecedent/consequent meanings independently of a task. */
 export type RatioRelationProblem = {
     kind: 'ratio-relation';
@@ -4270,7 +4626,7 @@ export type RatioRelationProblem = {
 /** Unit rate and a scaled equivalent pair are exact witnesses, never selected unknowns. */
 export type UnitRateRelationProblem = {
     kind: 'unit-rate';
-    context: 'price' | 'speed';
+    context: 'price' | 'speed' | 'length' | 'area';
     antecedent: RatioQuantity;
     consequent: RatioQuantity;
     unitRate: RatioRational;
@@ -4357,6 +4713,26 @@ export type UnitDimensionRelationProblem = {
 
 export type ExactNumericValue = Readonly<SignedRational>;
 export type ExactNumericNotation = Readonly<SignedRationalNotation>;
+
+export type DefinedIntegerQuotient = Readonly<{dividend: number; divisor: number; value: SignedRational}>;
+
+/** Preserve integer operands and their written signs even when the exact result normalizes a negative denominator. */
+export type IntegerQuotientRelationProblem = Readonly<{kind: 'integer-quotient-relations'}> & (
+    | Readonly<{
+        relation: 'quotient-domain';
+        integer: DefinedIntegerQuotient;
+        noninteger: DefinedIntegerQuotient;
+        zeroDividend: DefinedIntegerQuotient;
+        zeroDivisor: Readonly<{dividend: number; divisor: 0}>;
+    }>
+    | Readonly<{
+        relation: 'relocate-sign';
+        dividend: number;
+        divisor: number;
+        positiveQuotient: SignedRational;
+        negativeQuotient: SignedRational;
+    }>
+);
 
 /** Numeric-only immutable syntax; genuine grouping retains its own occurrence identity. */
 export type ExactNumericalExpressionNode =
@@ -4460,6 +4836,74 @@ export type ExactNumericCalculation = Readonly<{
     finalValue: ExactNumericValue;
     precedenceWitness: ExactNumericPrecedenceWitness | null;
 }>;
+
+export type RationalPropertyTransformation = 'commutative' | 'associative' | 'distributive' | 'add-opposite' | 'multiply-reciprocal';
+
+/** An original expression and exact, equivalent rewrites, followed by a separate adjustment when needed. */
+export type RationalPropertyRelationProblem = Readonly<{
+    kind: 'rational-property-relations';
+    original: ExactNumericCalculation;
+    rewrites: readonly [Readonly<{reason: RationalPropertyTransformation; calculation: ExactNumericCalculation}>,
+        ...Readonly<{reason: RationalPropertyTransformation; calculation: ExactNumericCalculation}>[]];
+    inverse?: Readonly<{operation: 'addition' | 'multiplication'; operand: ExactNumericValue; value: ExactNumericValue}>;
+    continuation?: Readonly<{
+        adjustment: Extract<ExactNumericalExpressionNode, {kind: 'number'}>;
+        result: ExactNumericValue;
+    }>;
+}>;
+
+export type ExactNumericLiteral = Extract<ExactNumericalExpressionNode, {kind: 'number'}>;
+
+type RationalCalculationBase = Readonly<{
+    kind: 'rational-problem-calculations';
+    calculation: ExactNumericCalculation;
+}>;
+
+export type RationalBinaryCalculationProblem = RationalCalculationBase & Readonly<{
+        profile: 'binary';
+        operands: readonly [ExactNumericLiteral, ExactNumericLiteral];
+        layout: 'infix' | 'stacked-fraction';
+        context: Extract<SignedRationalContextMetadata, {kind: 'temperature' | 'elevation'}>;
+}> & (
+    | Readonly<{operation: 'division'; reciprocal: ExactNumericLiteral}>
+    | Readonly<{operation: Exclude<ArithmeticOperation, 'division'>}>
+);
+
+export type RationalFormCalculationProblem = RationalCalculationBase & Readonly<{
+        profile: 'form';
+        conversion: Readonly<{kind: 'decimal' | 'percentage'; original: ExactNumericLiteral}>;
+        factor: ExactNumericLiteral;
+        reference: ExactNumericLiteral;
+        adjustment: ExactNumericLiteral;
+}>;
+
+export type RationalLineCalculationProblem = RationalCalculationBase & Readonly<{
+        profile: 'tool';
+        axis: SignedRationalAxis;
+        positions: readonly [SignedRationalLocation, SignedRationalLocation, SignedRationalLocation];
+        displacements: readonly [ExactNumericLiteral, ExactNumericLiteral];
+}>;
+
+export type RationalCalculatorCalculationProblem = RationalCalculationBase & Readonly<{
+    profile: 'calculator-tool';
+    positions: readonly [ExactNumericValue, ExactNumericValue, ExactNumericValue, ExactNumericValue];
+    displacements: readonly [ExactNumericLiteral, ExactNumericLiteral, ExactNumericLiteral];
+}>;
+
+export type RationalToolCalculationProblem = RationalLineCalculationProblem | RationalCalculatorCalculationProblem;
+
+export type RationalEstimateCalculationProblem = RationalCalculationBase & Readonly<{
+        profile: 'estimate';
+        /** Tenths bounds evaluated across the same two operations as the exact calculation. */
+        lower: ExactNumericCalculation;
+        upper: ExactNumericCalculation;
+        proposed: ExactNumericLiteral;
+}>;
+
+export type RationalProblemCalculationProblem = RationalBinaryCalculationProblem | RationalFormCalculationProblem
+    | RationalToolCalculationProblem | RationalEstimateCalculationProblem;
+
+export type AnswerReasonablenessProblem = ArithmeticEstimationProblem | RationalEstimateCalculationProblem;
 
 export type AlgebraicScalar = ExactNumericValue;
 export type AlgebraicNotation = ExactNumericNotation;
@@ -4821,7 +5265,15 @@ export type AlgebraExpressionEquivalenceProblem = Readonly<{
                 sourceCoefficient: AlgebraicScalar; candidateCoefficient: AlgebraicScalar}>;
             counterexample: AffineCounterexample}>
     );
+    /** The source adds a scaled adjustment, using the offset and original score named here. */
+    scoreContext?: Readonly<{
+        scoreSymbolId: AffineSymbolId;
+        adjustmentMultiplier: AlgebraicScalar;
+        preliminaryOffset: AlgebraicScalar;
+    }>;
 }>;
+
+export type AlgebraScoreContextProblem = AlgebraExpressionEquivalenceProblem & Required<Pick<AlgebraExpressionEquivalenceProblem, 'scoreContext'>>;
 
 type StatementVariable = Readonly<Pick<AlgebraicSymbolDeclaration, 'symbolId' | 'symbol'>>;
 type StatementRationalDomain = Readonly<Omit<AlgebraicVariableDomain, 'kind'> & {kind: 'rational'}>;
@@ -4993,7 +5445,16 @@ type StatementBackbone = Readonly<{
 }>;
 export type AlgebraicEquationProblem = StatementBackbone & Readonly<{
     kind: 'algebra-equations'; statement: ExactEquation; form: ElementaryEquationForm;
-    solutionWitness: ElementaryEquationSolutionWitness; context: ElementaryEquationContext
+    solutionWitness: ElementaryEquationSolutionWitness; context: ElementaryEquationContext;
+    /** The first inverse step reduces the original to the one-step statement above. */
+    twoStep?: Readonly<{
+        original: ExactEquation;
+        firstTransformation: Exclude<EquationTransformation, {kind: 'constant-comparison'}>;
+        arithmetic: ExactNumericCalculation;
+        originalCheck: StatementAssignmentCheck;
+        form: 'scaled-then-added' | 'added-then-scaled';
+        story?: Readonly<{kind: 'taxi-fare' | 'ticket-bundle'}>;
+    }>;
 }>;
 
 /** Every relevant supplied location agrees exactly with axis tick/index/sign/magnitude. */
@@ -5007,7 +5468,17 @@ export type AlgebraicInequalityProblem = StatementBackbone & Readonly<{
     kind: 'algebra-inequalities'; statement: ExactStrictInequality;
     /** Left standalone declared variable; right exact literal; no compound expression sides. */
     bound: Readonly<{variableNodeId: string; value: AlgebraicScalar; notation: AlgebraicNotation; direction: 'less' | 'greater'}>;
-    solutionLine: InequalitySolutionLine; context: StrictThresholdContext
+    solutionLine: InequalitySolutionLine; context: StrictThresholdContext;
+    /** The solved strict bound above retains the original relation and its inverse steps. */
+    twoStep?: Readonly<{
+        original: ExactStrictInequality;
+        afterOffset: ExactStrictInequality;
+        coefficient: ExactNumericLiteral;
+        offset: ExactNumericLiteral;
+        threshold: ExactNumericLiteral;
+        reversesOperator: boolean;
+        story: Readonly<{kind: 'relative-elevation' | 'voucher-balance'}>;
+    }>;
 }>;
 
 /** Both candidate-checking and solution-meaning leaves accept every complete member. */
@@ -5296,7 +5767,186 @@ export type AlgebraCovariationBackbone = Readonly<{
 }>;
 export type AlgebraCovariationProblem = AlgebraCovariationBackbone & Readonly<{
     selectedRelations: CovariationSelectedRelations;
+    proportionClassification?: ProportionClassificationEvidence;
 }>;
+
+export type DirectProportionCovariationProblem = AlgebraCovariationBackbone & Readonly<{
+    selectedRelations: readonly [];
+    /** A zero-offset law with visible table and graph witnesses at 0, 1, and an integer input greater than 1. */
+    directProportion: Readonly<{originRowId: string; unitRowId: string; comparisonRowId: string}>;
+}>;
+export type DependentEquationCovariationProblem = AlgebraCovariationProblem | DirectProportionCovariationProblem;
+
+/** Each check records output divided by input for a distinct, nonzero input row. */
+export type ProportionRatioCheck = Readonly<{rowId: string; ratio: AlgebraicScalar}>;
+export type ProportionClassificationEvidence = Readonly<{
+    kind: 'constant-ratio' | 'different-ratios';
+    ratioChecks: readonly [ProportionRatioCheck, ProportionRatioCheck];
+}>;
+
+export type AffineProportionalityCandidateProblem = AlgebraCovariationProblem & Readonly<{
+    proportionClassification: ProportionClassificationEvidence;
+}>;
+
+/** Exact linear or quadratic law on a closed interval beginning at the origin. */
+export type ProportionalityCandidateProblem = Readonly<{
+    kind: 'proportionality-candidate';
+    coefficient: AlgebraicScalar;
+    exponent: 1 | 2;
+    axes: RationalCoordinateAxes;
+    table: readonly [
+        Readonly<{rowId: string; point: RationalCoordinatePoint}>,
+        Readonly<{rowId: string; point: RationalCoordinatePoint}>,
+        Readonly<{rowId: string; point: RationalCoordinatePoint}>
+    ];
+    /** Quadratic Bézier controls in coordinate units, including both domain endpoints. */
+    curve: Readonly<{start: RationalCoordinatePoint; control: RationalCoordinatePoint; end: RationalCoordinatePoint}>;
+    proportionClassification: ProportionClassificationEvidence;
+}>;
+
+export type ProportionalityClassificationProblem = AffineProportionalityCandidateProblem | ProportionalityCandidateProblem;
+
+export type TriangleDeterminationCriterion = 'sss' | 'aaa' | 'sas' | 'asa' | 'aas' | 'ssa';
+
+export type TriangleSsaIntersection = 'near' | 'tangent' | 'far';
+
+export type TriangleDeterminationCase =
+    | Readonly<{
+        kind: 'sss';
+        /** In order AB, AC, BC. */
+        sides: readonly [number, number, number];
+        longestSideIndex: 0 | 1 | 2;
+        shorterSideSum: number;
+        solutionCount: 0 | 1;
+    }>
+    | Readonly<{
+        kind: 'aaa';
+        /** In order at A, B, C. */
+        angles: readonly [number, number, number];
+        angleSum: number;
+        solutionCount: 0 | 'many';
+        /** When feasible, distinct equilateral side lengths witnessing noncongruence. */
+        equilateralSides: readonly [number, number] | null;
+    }>
+    | Readonly<{kind: 'sas'; ab: number; ac: number; angleA: number; solutionCount: 1}>
+    | Readonly<{kind: 'asa'; bc: number; angleB: number; angleC: number; solutionCount: 1}>
+    | Readonly<{kind: 'aas'; ab: number; angleB: number; angleC: number; angleA: number; solutionCount: 1}>
+    | Readonly<{
+        kind: 'ssa';
+        angleA: 30;
+        ac: number;
+        bc: number;
+        /** Put A at the ray origin and C above the ray. */
+        altitude: number;
+        /** The x-coordinate of the perpendicular foot is the positive square root. */
+        footDistanceSquared: number;
+        /** Squared horizontal displacement from the foot to an arc intersection. */
+        intersectionOffsetSquared: number;
+        intersections: readonly TriangleSsaIntersection[];
+        excludedPoint: 'origin' | 'behind-ray' | null;
+        solutionCount: 0 | 1 | 2;
+    }>;
+
+export type ConstrainedTriangleClassificationProblem = Readonly<{
+    kind: 'constrained-figure';
+    profile: 'triangle-classification';
+    criterion: TriangleDeterminationCriterion;
+    cases: readonly [TriangleDeterminationCase, ...TriangleDeterminationCase[]];
+}>;
+
+type CircleMeasureRelationBase = Readonly<{
+    kind: 'circle-measure-relations';
+    site: 'garden' | 'fountain' | 'courtyard';
+    dimension: 'radius' | 'diameter';
+    radius: AlgebraicScalar;
+    diameter: AlgebraicScalar;
+    /** Exact coefficients, with Pi left symbolic. All lengths are in meters. */
+    areaPiCoefficient: AlgebraicScalar;
+    circumferencePiCoefficient: AlgebraicScalar;
+}>;
+
+export type CircleSingleMeasureProblem = CircleMeasureRelationBase & Readonly<{profile: 'area' | 'circumference'}>;
+export type CircleAreaCircumferenceProblem = CircleMeasureRelationBase & Readonly<{profile: 'area-circumference'}>;
+export type CircleMeasureRelationProblem = CircleSingleMeasureProblem | CircleAreaCircumferenceProblem;
+
+export type SectionCoordinate = Readonly<{x: AlgebraicScalar; y: AlgebraicScalar; z: AlgebraicScalar}>;
+export type SectionSolid = 'rectangular-prism' | 'rectangular-pyramid';
+export type SectionOrientation = 'horizontal' | 'vertical' | 'slanted';
+export type SectionShape = 'triangle' | 'rectangle' | 'trapezoid';
+export type SectionDimensions = Readonly<{width: AlgebraicScalar; depth: AlgebraicScalar; height: AlgebraicScalar}>;
+export type SectionCuttingPlane = Readonly<{normal: SectionCoordinate; constant: AlgebraicScalar}>;
+export type SectionPolyhedron = Readonly<{
+    vertices: readonly SectionCoordinate[];
+    edges: readonly (readonly [number, number])[];
+    faces: readonly (readonly number[])[];
+}>;
+export type SectionEdgeCrossing = Readonly<{edge: number; parameter: AlgebraicScalar; point: SectionCoordinate}>;
+export type SectionBoundaryProof = Readonly<{
+    crossings: readonly SectionEdgeCrossing[];
+    /** A cyclic list of indices into crossings. Every crossing occurs once. */
+    boundary: readonly number[];
+    shape: SectionShape;
+}>;
+export type SolidPlaneSectionProblem = Readonly<{
+    kind: 'solid-plane-sections';
+    solid: SectionSolid;
+    dimensions: SectionDimensions;
+    geometry: SectionPolyhedron;
+    orientation: SectionOrientation;
+    plane: SectionCuttingPlane;
+    /** A visible portion of the cutting plane whose boundary lies outside the section. */
+    sheet: readonly [SectionCoordinate, SectionCoordinate, SectionCoordinate, SectionCoordinate];
+    section: SectionBoundaryProof;
+}>;
+
+export type AngleEquationRelation = 'supplementary' | 'complementary' | 'vertical' | 'adjacent';
+export type AngleEquationRayLabel = 'A' | 'B' | 'C' | 'D';
+export type AngleEquationMarkedAngle = Readonly<{
+    fromRay: AngleEquationRayLabel;
+    toRay: AngleEquationRayLabel;
+    expression: ExactSymbolicExpressionNode;
+    degrees: number;
+}>;
+export type AngleEquationProofStep =
+    | Readonly<{kind: 'collect'; equation: ExactEquation}>
+    | Readonly<{kind: 'subtract-variable' | 'subtract-constant' | 'divide'; amount: AlgebraicScalar; equation: ExactEquation}>;
+export type AngleEquationConfigurationProblem = Readonly<{
+    kind: 'angle-equation-configurations';
+    variable: Readonly<{symbolId: 'x'; symbol: 'x'}>;
+    rays: Readonly<{A: number; B: number; C: number; D?: number}>;
+    angles: readonly [AngleEquationMarkedAngle, AngleEquationMarkedAngle];
+    target: 0 | 1;
+    equation: ExactEquation;
+    steps: readonly [AngleEquationProofStep, AngleEquationProofStep, AngleEquationProofStep];
+    solution: AlgebraicScalar;
+    substitution: ExactNumericCalculation;
+}> & (
+    | Readonly<{profile: 'vertical'}>
+    | Readonly<{profile: Exclude<AngleEquationRelation, 'vertical'>; wholeDegrees: number}>
+);
+
+export type ScaleDrawingDimensions = Readonly<{width: AlgebraicScalar; height: AlgebraicScalar}>;
+export type DrawingScale = Readonly<{
+    /** Centimeters in the drawing and corresponding meters on the actual site. */
+    drawingLength: AlgebraicScalar;
+    actualLength: AlgebraicScalar;
+    actualPerDrawingUnit: AlgebraicScalar;
+}>;
+type ScaleDrawingFigureBase = Readonly<{
+    kind: 'scale-drawing-figures';
+    context: 'park' | 'garden' | 'courtyard';
+    drawing: ScaleDrawingDimensions;
+    actual: ScaleDrawingDimensions;
+    scale: DrawingScale;
+}>;
+export type ScaleDrawingCalculationProblem = ScaleDrawingFigureBase & (
+    | Readonly<{profile: 'length'; measuredSide: 'width' | 'height'}>
+    | Readonly<{profile: 'area'; drawingArea: AlgebraicScalar; areaMultiplier: AlgebraicScalar; actualArea: AlgebraicScalar}>
+);
+export type ScaleDrawingReproductionProblem = ScaleDrawingFigureBase & Readonly<{
+    profile: 'reproduce'; newScale: DrawingScale; newDrawing: ScaleDrawingDimensions; drawingMultiplier: AlgebraicScalar;
+}>;
+export type ScaleDrawingFigureProblem = ScaleDrawingCalculationProblem | ScaleDrawingReproductionProblem;
 
 export type PolygonAreaPointId = string;
 /** Metric diagram geometry, structurally compatible with ExactCoordinateVertex; no axis/tick claim. */
@@ -5421,6 +6071,42 @@ export type PolygonAreaContext = Readonly<{
     dimensions: readonly [PolygonAreaDimensionRole, ...PolygonAreaDimensionRole[]];
 }>;
 
+export type CompositePolygonDimension = Readonly<{segment: PolygonAreaSegment; value: AlgebraicScalar}>;
+
+export type CompositePolygonMeasuresProblem = Readonly<{
+    kind: 'composite-polygon-measures';
+    points: readonly PolygonAreaPoint[];
+    boundary: PolygonAreaBoundary;
+    contact: PolygonAreaSegment;
+    units: Readonly<{length: 'meters'; area: 'square-meters'} | {length: 'centimeters'; area: 'square-centimeters'}>;
+    context: Readonly<{kind: 'garden-bed' | 'fabric-panel'; dimensionThroughText: 'extensionHeight'}>;
+    dimensions: Readonly<Record<'pentagonBase' | 'wallHeight' | 'roofRise' | 'extensionWidth' | 'extensionHeight', CompositePolygonDimension>>;
+    pentagon: Readonly<{
+        boundary: readonly [string, string, string, string, string];
+        rectangleArea: ExactCoefficientArithmetic;
+        doubledRoofArea: ExactCoefficientArithmetic;
+        roofArea: ExactCoefficientArithmetic;
+        area: ExactCoefficientArithmetic;
+    }>;
+    extension: Readonly<{boundary: readonly [string, string, string, string]; area: ExactCoefficientArithmetic}>;
+    totalArea: ExactCoefficientArithmetic;
+}>;
+
+export type TrapezoidAreaDecompositionProblem = Readonly<{
+    kind: 'trapezoid-area-decomposition';
+    unit: 'cm' | 'm';
+    /** Perpendicular distances between successive parallel segments. */
+    widths: readonly [number, number];
+    /** Lengths of the left edge, the marked parallel cut, and the right edge. */
+    heights: readonly [number, number, number];
+    pieceAreas: readonly [AlgebraicScalar, AlgebraicScalar];
+    totalArea: AlgebraicScalar;
+}>;
+
+export type PolygonAreaDecompositionProblem = PolygonAreaDissectionProblem | CompositePolygonMeasuresProblem | TrapezoidAreaDecompositionProblem;
+
+export type PolygonAreaDecompositionStoryProblem = PolygonAreaDissectionProblem | CompositePolygonMeasuresProblem | AreaDecompositionProblem;
+
 export type PolygonAreaDissectionProblem = Readonly<{
     kind: 'polygon-area-dissection';
     /** Global exact geometry registry; IDs unique, equal coordinates may have distinct identities. */
@@ -5498,22 +6184,75 @@ export type PolygonAreaDissectionProblem = Readonly<{
  */
 
 /** Maps each visual view identifier to its complete accepted mathematical payload. */
+export type RightPrismBase =
+    | Readonly<{kind: 'triangle'; width: number; height: number; slant: number}>
+    | Readonly<{kind: 'trapezoid'; lower: number; upper: number; height: number; slant: number}>;
+export type RightPrismMeasuresProblem = Readonly<{
+    kind: 'right-prism-measures';
+    task: 'volume' | 'surface';
+    base: RightPrismBase;
+    length: number;
+    unit: 'cm' | 'm';
+    baseArea: number;
+    /** Lateral face areas in perimeter order from the lower horizontal edge. */
+    lateralAreas: readonly number[];
+    volume: number;
+    surfaceArea: number;
+}>;
+
+export type PrismVolumeFormulaProblem = RectangularPrismVolumeProblem | RightPrismMeasuresProblem;
+
+export type JoinedPrismMeasuresProblem = Readonly<{
+    kind: 'joined-prism-measures';
+    task: 'volume' | 'surface';
+    unit: 'cm' | 'm';
+    componentVolumes: readonly [number, number];
+    componentSurfaceAreas: readonly [number, number];
+    contactArea: number;
+    totalVolume: number;
+    exteriorSurfaceArea: number;
+}> & (
+    | Readonly<{assembly: 'cubes'; lowerEdge: number; upperEdge: number}>
+    | Readonly<{
+        assembly: 'triangular-prisms';
+        leftWidth: number;
+        rightWidth: number;
+        commonHeight: number;
+        leftSlant: number;
+        rightSlant: number;
+        depth: number;
+        baseAreas: readonly [number, number];
+    }>
+);
+
+export type CompositeVolumeDecompositionProblem = CompositePrismVolumeProblem | JoinedPrismMeasuresProblem;
+
+export type CompositePrismSurfaceProblem = RightPrismMeasuresProblem | PolyhedralNetProblem | JoinedPrismMeasuresProblem;
+
 export interface ViewTypeMap {
     'polygon-area-composition': PolygonAreaDissectionProblem;
     'polygon-area-composition-story': PolygonAreaDissectionProblem;
-    'polygon-area-decomposition': PolygonAreaDissectionProblem;
-    'polygon-area-decomposition-story': PolygonAreaDissectionProblem;
-    'algebra-dependent-equation-model': AlgebraCovariationProblem;
+    'polygon-area-decomposition': PolygonAreaDecompositionProblem;
+    'polygon-area-decomposition-story': PolygonAreaDecompositionStoryProblem;
+    'algebra-dependent-equation-model': DependentEquationCovariationProblem;
+    'proportionality-constant-identification': DirectProportionCovariationProblem;
     'algebra-covariation-interpretation': AlgebraCovariationProblem;
+    'algebra-proportional-graph-interpretation': DirectProportionCovariationProblem;
+    'proportional-relationship-classification': ProportionalityClassificationProblem;
     'algebra-covariation-table-graph': AlgebraCovariationProblem;
     'algebra-variable-interpretation': AlgebraVariableMeaningProblem;
     'algebra-substitution-check': AlgebraicStatementProblem;
     'algebra-solution-meaning': AlgebraicStatementProblem;
     'algebra-equation-model-solve': AlgebraicEquationProblem;
+    'algebra-two-step-equation-solve': AlgebraicEquationProblem;
+    'algebra-arithmetic-method-comparison': AlgebraicEquationProblem;
     'algebra-inequality-numberline': AlgebraicInequalityProblem;
+    'algebra-inequality-model-solve': AlgebraicInequalityProblem;
+    'algebra-inequality-context-interpretation': AlgebraicInequalityProblem;
     'algebra-inequality-infinite-solutions': AlgebraicInequalityProblem;
     'algebra-inequality-model': AlgebraicInequalityProblem;
     'algebra-equivalent-expression-generate': AlgebraExpressionEquivalenceProblem;
+    'algebra-equivalent-form-interpretation': AlgebraScoreContextProblem;
     'algebra-expression-equivalence-judge': AlgebraExpressionEquivalenceProblem;
     'numerical-power-expression-evaluate': NumericalPowerExpressionProblem;
     'numerical-power-expression-write': NumericalPowerExpressionSyntaxProblem;
@@ -5530,6 +6269,9 @@ export interface ViewTypeMap {
     'ratio-language': RatioRelationProblem;
     'unit-rate-language': UnitRateRelationProblem;
     'unit-rate-problem': UnitRateRelationProblem;
+    'multistep-ratio-problem': MultistepRatioProblem;
+    'multistep-percent-problem': MultistepPercentProblem;
+    'fractional-unit-rate-computation': UnitRateRelationProblem;
     'ratio-coordinate-plotting': RatioTableProblem;
     'ratio-table-construction': RatioTableProblem;
     'ratio-table-missing-values': RatioTableProblem;
@@ -5554,7 +6296,8 @@ export interface ViewTypeMap {
     'operations-division-standard-algorithm': StandardDivisionProblem;
     'operations-decimal-standard-add-subtract': DecimalStandardAddSubtractProblem;
     'operations-decimal-standard-multiplication': DecimalStandardMultiplicationProblem;
-    'operations-decimal-standard-division': DecimalStandardDivisionProblem;
+    'operations-decimal-standard-division': DecimalDivisionWorkProblem;
+    'rational-decimal-classification': RationalDecimalExpansionProblem;
     'operations-full-common-factor': FullCommonFactorDistributionProblem;
     'numbers-greatest-common-factor': CommonFactorMultipleProblem;
     'numbers-least-common-multiple': CommonFactorMultipleProblem;
@@ -5563,6 +6306,18 @@ export interface ViewTypeMap {
     'numbers-signed-context-formalization': SignedRationalContextProblem;
     'numbers-double-opposite': RationalOppositeRelationProblem;
     'numbers-opposite-locations': RationalOppositeRelationProblem;
+    'opposite-quantity-story': RationalOppositeRelationProblem;
+    'rational-inverse-demonstration': RationalOppositeRelationProblem;
+    'rational-directed-sum-explanation': RationalLineRelationProblem;
+    'subtraction-as-inverse-explanation': RationalLineRelationProblem;
+    'rational-operation-context-interpretation': RationalOperationContextProblem;
+    'rational-distance-rule-explanation': RationalLineRelationProblem;
+    'rational-distance-context-problem': RationalLineRelationProblem;
+    'rational-property-strategy': RationalPropertyRelationProblem;
+    'rational-multistep-strategy-story': RationalPropertyRelationProblem;
+    'signed-product-rule-derivation': SignedDistributiveProductProblem;
+    'integer-quotient-domain-explanation': IntegerQuotientRelationProblem;
+    'quotient-sign-explanation': IntegerQuotientRelationProblem;
     'numbers-zero-opposite': RationalOppositeRelationProblem;
     'coordinate-quadrant-interpretation': CoordinatePointsProblem;
     'coordinate-sign-reflection': CoordinateReflectionRelationProblem;
@@ -5602,7 +6357,11 @@ export interface ViewTypeMap {
     'operations-properties-explanation': ArithmeticPropertyProblem;
     'operations-decompose': ArithmeticDecomposeProblem;
     'operations-equation-judgment': EquationJudgmentProblem;
-    'operations-answer-reasonableness': ArithmeticEstimationProblem;
+    'operations-answer-reasonableness': AnswerReasonablenessProblem;
+    'rational-mathematical-problem': RationalBinaryCalculationProblem;
+    'rational-context-problem': RationalBinaryCalculationProblem;
+    'rational-form-choice': RationalFormCalculationProblem;
+    'rational-tool-choice': RationalToolCalculationProblem;
     'operations-pattern-table': ArithmeticOperationTablePatternProblem;
     'operations-pattern-explanation': ArithmeticRecurrencePatternProblem;
     'operations-pattern-feature-explanation': ArithmeticRecurrencePatternProblem;
@@ -5719,11 +6478,15 @@ export interface ViewTypeMap {
     'volume-packing-product-explanation': RectangularPrismVolumeProblem;
     'volume-fractional-packing-count': RectangularPrismVolumeProblem;
     'volume-product-model': RectangularPrismVolumeProblem;
-    'volume-formula-execution': RectangularPrismVolumeProblem;
-    'volume-formula-story': RectangularPrismVolumeProblem;
+    'volume-formula-execution': PrismVolumeFormulaProblem;
+    'volume-formula-story': PrismVolumeFormulaProblem;
     'volume-additivity-explanation': CompositePrismVolumeProblem;
     'volume-composite-execution': CompositePrismVolumeProblem;
     'volume-composite-story': CompositePrismVolumeProblem;
+    'volume-composite-decomposition': CompositeVolumeDecompositionProblem;
+    'volume-composite-decomposition-story': CompositeVolumeDecompositionProblem;
+    'composite-surface-area': CompositePrismSurfaceProblem;
+    'composite-surface-area-story': CompositePrismSurfaceProblem;
     'measurement-word-problem-grade4': MeasurementWordProblemGrade4;
     'measurement-number-line': MeasurementNumberLineProblem;
     'data-picture-graph': StatisticalGraphProblem;
@@ -5734,6 +6497,27 @@ export interface ViewTypeMap {
     'data-picture-graph-arithmetic': StatisticalGraphProblem;
     'data-picture-graph-classification': StatisticalGraphProblem;
     'data-picture-graph-interpretation': StatisticalGraphProblem;
+    'compound-probability-explanation': CompoundProbabilityProblem;
+    'compound-sample-space': CompoundTrialEnumerationProblem;
+    'compound-event-identification': CompoundEventIdentificationProblem;
+    'compound-simulation-design': CompoundSimulationDesignProblem;
+    'compound-simulation-estimate': CompoundSimulationEstimateProblem;
+    'event-likelihood-interpretation': ChanceLikelihoodInterpretationProblem;
+    'event-likelihood-order': ChanceLikelihoodOrderProblem;
+    'frequency-probability-estimate': ChanceFrequencyEstimateProblem;
+    'probability-frequency-prediction': ChanceModelFrequencyProblem;
+    'uniform-model-construction': UniformChanceModelProblem;
+    'uniform-event-probability': UniformChanceEventProbabilityProblem;
+    'empirical-model-construction': ChanceModelFrequencyProblem;
+    'probability-model-agreement': ChanceModelFrequencyProblem;
+    'probability-model-discrepancy': ChanceModelFrequencyProblem;
+    'sample-population-explanation': SamplePopulationObservationProblem;
+    'sample-representativeness': PopulationSamplingFrameProblem;
+    'random-sampling-explanation': SimpleRandomRosterProblem;
+    'sample-population-inference': SampleParameterEstimateProblem;
+    'repeated-sample-estimates': RepeatedSamplingEstimateProblem;
+    'distribution-overlap': DistributionOverlapProblem;
+    'comparative-population-inference': IndependentPopulationComparisonProblem;
 
     'shape-naming': ShapeNamingProblem;
     'shape-position': ShapePositionProblem;
@@ -5769,6 +6553,9 @@ export interface ViewTypeMap {
     'shape-square-array-story': UnitSquareGridProblem;
     'shape-square-array-understanding': UnitSquareGridProblem;
     'shape-rectangle-area': RectangleAreaProblem;
+    'scale-drawing-calculation': ScaleDrawingCalculationProblem;
+    'scale-drawing-reproduction': ScaleDrawingReproductionProblem;
+    'solid-section-description': SolidPlaneSectionProblem;
     'shape-rectangle-area-story': RectangleAreaProblem;
     'shape-rectangle-area-inversion': RectangleAreaProblem;
     'area-distributive-model': AreaDecompositionProblem;
@@ -5786,6 +6573,12 @@ export interface ViewTypeMap {
     'geometry-angle-arithmetic': AngleArithmeticProblem;
     'geometry-angle-arithmetic-execution': AngleArithmeticProblem;
     'geometry-angle-arithmetic-inversion': AngleArithmeticProblem;
+    'angle-relation-equation-solve': AngleEquationConfigurationProblem;
+    'triangle-determination-classification': ConstrainedTriangleClassificationProblem;
+    'circle-formula-recall': CircleSingleMeasureProblem;
+    'circle-measure-calculation': CircleSingleMeasureProblem;
+    'circle-measure-inversion': CircleSingleMeasureProblem;
+    'circle-area-circumference-derivation': CircleAreaCircumferenceProblem;
     'geometry-primitives-drawing': GeometryPrimitivesProblem;
     'geometry-primitives-identification': GeometryPrimitivesProblem;
     'fractions-equivalence-model': ProperFractionUnitScalingProblem;
@@ -5829,6 +6622,7 @@ export interface ViewTypeMap {
     'shape-draw-circular-shape': ShapeCircleDefinitionProblem;
     'shape-draw-circular-rotation': ShapeCircleDefinitionProblem;
     'shape-draw-linear-shape': ShapePolygonDefinitionProblem;
+    'shape-construct-measured-figure': ConstrainedFigureDrawingProblem;
     'shape-draw-linear-rotation': ShapePolygonDefinitionProblem;
     'shape-draw-excluded-quadrilateral': ShapeExcludedQuadrilateralProblem;
     'solid-net-construction': PolyhedralNetProblem;

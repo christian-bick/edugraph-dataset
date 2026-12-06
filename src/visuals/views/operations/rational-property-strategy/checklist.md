@@ -1,0 +1,3 @@
+- **Identity:** A numerical expression asks the learner to choose a property, show an equivalent rewrite, and find the exact result. A separate adjustment is applied to that result when supplied.
+- **Modes:** The question shows the original expression and any required adjustment without naming the property or supplying the rewrite or answer. The solution names each property and shows its equivalent expression and the resulting calculation.
+- **Inverse rewrites:** An opposite combines under addition to make zero. A reciprocal combines under multiplication to make one. The replacement preserves the value of the original subtraction or division.

@@ -3,6 +3,7 @@ import {Ability, Area, Scope} from 'edugraph-ts';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {ArithmeticEstimationGenerator} from '../../../../generators/arithmetic/arithmetic-estimation/generator.ts';
 import {ArithmeticEstimationGeneratorSchema, spec as generatorSpec} from '../../../../generators/arithmetic/arithmetic-estimation/spec.ts';
+import {buildEstimate} from '../../../../generators/arithmetic/rational-calculation-domain.ts';
 import {planModelCompatibility} from '../../../../lib/model-compatibility.ts';
 import {generatePlannedDraw} from '../../../../lib/planned-generation.ts';
 import type {ArithmeticEstimationProblem} from '../../../../types/problems.ts';
@@ -131,4 +132,35 @@ describe('answer reasonableness domain rendering', () => {
         payload.problem.data = {...payload.problem.data, ...overrides} as ArithmeticEstimationProblem;
         expect(() => renderToStaticMarkup(<OperationsAnswerReasonableness payload={payload} />)).toThrow(expectedError);
     });
+});
+
+describe('linked rational estimate rendering', () => {
+    function renderEstimate(solved: boolean, reasonable: boolean) {
+        const data = buildEstimate([-642, 176, 58, -520, 520], reasonable);
+        const payload = prepare();
+        return renderToStaticMarkup(<OperationsAnswerReasonableness payload={{...payload, isSolutionView: solved,
+            problem: {...payload.problem, data}}} />);
+    }
+
+    it('shows the signed two-step calculation and proposal while withholding both bounds, verdict and result', () => {
+        const question = renderEstimate(false, true);
+        expect(question).toContain('data-role="original-rational-estimate"');
+        expect(question).toContain('data-role="rational-estimate-proposal"');
+        expect(text(question)).toContain('Use tenths to bound the inputs.');
+        expect(question).not.toContain('data-role="rational-estimate-work"');
+        expect(question).not.toContain('data-role="rational-estimate-verdict"');
+        expect(question).not.toContain('data-role="rational-estimate-result"');
+    });
+
+    it.each([[true, 'inside', 'Reasonable.'], [false, 'outside', 'Not reasonable.']] as const)(
+        'evaluates both tenths bounds and shows the verdict for a %s in-range claim', (reasonable, relation, verdict) => {
+            const solution = renderEstimate(true, reasonable);
+            expect(solution).toContain('Lower bound');
+            expect(solution).toContain('Upper bound');
+            expect(text(solution)).toContain('= −5.4 °C');
+            expect(text(solution)).toContain('= −5.1 °C');
+            expect(text(solution)).toContain(`${verdict} ${reasonable ? '−5.20' : '5.20'} °C is ${relation} the range from −5.4 to −5.1 °C.`);
+            expect(solution).toContain('data-role="rational-estimate-result">The exact temperature is <strong>−5.24 °C</strong>.');
+        }
+    );
 });

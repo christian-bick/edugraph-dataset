@@ -1,0 +1,2 @@
+- **Identity:** A score rule and two equivalent expressions ask the learner what the starting-score coefficient and fixed amount in the second form mean in the game.
+- **Modes:** The question shows both exact expressions and leaves their contextual interpretation unanswered. The solution explains the effect of a one-point increase in the starting score and the fixed addition or deduction. It accounts for any missing coefficient or constant.

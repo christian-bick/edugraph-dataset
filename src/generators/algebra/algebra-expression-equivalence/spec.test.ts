@@ -3,10 +3,12 @@ import {describe, expect, it} from 'vitest';
 import {planCompatibility} from '../../../lib/compatibility.ts';
 import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
 import {setSeed} from '../../../lib/random.ts';
-import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
+import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-06.ts';
+import {implementationTodos as gradeSevenTodos, spec as gradeSevenTargets} from '../../../spec/ccss/grade-07.ts';
 import type {AlgebraExpressionEquivalenceProblem} from '../../../types/problems.ts';
+import {isAlgebraScoreContextProblem} from '../../../types/problem-guards/algebra-score-context.ts';
 import {spec as generateView, AlgebraEquivalentExpressionGenerateViewSchema} from '../../../visuals/views/operations/algebra-equivalent-expression-generate/spec.ts';
 import {spec as judgeView, AlgebraExpressionEquivalenceJudgeViewSchema} from '../../../visuals/views/operations/algebra-expression-equivalence-judge/spec.ts';
 import {AlgebraExpressionEquivalenceGenerator} from './generator.ts';
@@ -20,7 +22,7 @@ function plan(labels: readonly string[], entry: typeof views[number], id = 'affi
 }
 
 describe('affine identity ownership and exact production planning', () => {
-    it('declares precisely one invariant and five genuine complete mathematical bundles', () => {
+    it('keeps the existing invariant and five direct fallback bundles', () => {
         expect(spec.generalLabels).toEqual([Area.AlgebraicExpression]);
         expect(Object.keys(AlgebraExpressionEquivalenceGeneratorSchema)).toEqual(['relation']);
         expect(AlgebraExpressionEquivalenceGeneratorSchema.relation[2]).toEqual([[Area.DistributingLinearCombinations], [Area.CollectingLinearTerms],
@@ -33,6 +35,26 @@ describe('affine identity ownership and exact production planning', () => {
             expect(new AlgebraExpressionEquivalenceGenerator().generate({relation}).data.validIdentity.steps.length).toBeGreaterThan(0);
         }
         expect(configs.size).toBe(5);
+    });
+
+    it('resolves each approved Grade 7 rewrite or contextual identity to one producer bundle', () => {
+        const prefixes = ['7.EE.A.1-combine-linear-expressions', '7.EE.A.1-distribute-common-factor'];
+        const targets = [...gradeSevenTargets, ...gradeSevenTodos].filter(({id}) => prefixes.some(prefix => id.startsWith(`${prefix}~`)));
+        expect(targets).toHaveLength(3);
+        for (const {id, labels} of targets) {
+            const [field] = normalizeSchemaChoices(AlgebraExpressionEquivalenceGeneratorSchema, labels, 'generator');
+            expect(field?.alternatives, id).toHaveLength(1);
+            const selected = field!.alternatives[0]!.labels;
+            const {config, resolvedLabels} = resolveSchemaChoices(AlgebraExpressionEquivalenceGeneratorSchema, labels, {relation: selected});
+            const expected = labels.includes(Area.Addition) ? 'grouped-addition' : labels.includes(Area.Subtraction) ? 'grouped-subtraction'
+                : 'rational-distribution';
+            expect(config.relation).toBe(expected);
+            expect(resolvedLabels).toContain(Scope.RationalNumbers);
+            expect(resolvedLabels).not.toContain(Scope.SymbolicAlgebraicRepresentation);
+            expect(resolvedLabels).not.toContain(Scope.VerbalAlgebraicRepresentation);
+            const data = new AlgebraExpressionEquivalenceGenerator().generate(config).data;
+            expect(isAlgebraScoreContextProblem(data)).toBe(false);
+        }
     });
 
     it('executes all five authored target plans with exact emitted labels and only the reviewed task', () => {

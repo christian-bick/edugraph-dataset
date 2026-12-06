@@ -1,0 +1,2 @@
+- **Identity:** The learner uses the complete space of equally likely elementary outcomes to find a compound event probability and explain the favorable-over-total rule.
+- **Modes:** The question shows the event, experiment and unmarked outcomes. The solution marks the favorable outcomes within the whole sample space, gives the exact fraction, and explains why equal chances justify using the counts.

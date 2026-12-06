@@ -1,0 +1,2 @@
+- **Identity:** Choose and justify a number line or calculator for consecutive signed changes in height, then use it to find and interpret the final height relative to 0 m.
+- **Modes:** The question gives the starting height and changes, and shows both tools without marking one as correct or showing completed work. The solution explains why the tool suits the given changes. It shows either two labeled jumps on a common scale or the calculator key entries and running height for three decimal changes, then interprets the final signed height.

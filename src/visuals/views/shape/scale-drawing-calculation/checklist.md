@@ -1,0 +1,2 @@
+- **Identity:** The learner uses the original scale and the labeled drawing to find an actual length or area of the corresponding figure.
+- **Modes:** The question shows the linear scale, drawing dimensions and target measure without the actual answer. The solution shows the conversion in the correct direction with units. An area calculation uses the square of the linear factor and reports square units.

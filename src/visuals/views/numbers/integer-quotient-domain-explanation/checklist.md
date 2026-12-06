@@ -1,0 +1,2 @@
+- **Identity:** Four integer ratios ask the learner to classify each quotient with a reason and state the general condition for rationality.
+- **Modes:** The question shows only the four ratios and the classification request. The solution distinguishes an integer, a rational noninteger, zero as an integer, and an undefined quotient. It explains how a nonzero divisor makes the quotient rational and contrasts zero as the dividend with zero as the divisor.

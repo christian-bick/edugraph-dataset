@@ -70,11 +70,12 @@ describe('Grade 3 multiplication and division fact domain', () => {
             }
             for (const [generatorId, viewId] of fractionalPairs) {
                 const generator = generators.get(generatorId)!, view = views.get(viewId)!;
-                // This view previously had no participation boundary. Mixed integer/fraction
-                // profiles can satisfy IntegerNumbers through the whole-number operand alone.
-                const previousView = viewId === 'fractions-operation-model'
+                // Recreate the historical view declarations before the current task boundaries.
+                const previouslyUnrestricted = viewId === 'fractions-operation-model' || viewId === 'unit-rate-problem';
+                const previousView = previouslyUnrestricted
                     ? {...view, matchingSourceHash: undefined, spec: {...view.spec, compatibility: []}}
                     : view;
+                // Mixed integer/fraction profiles can satisfy IntegerNumbers through the whole-number operand alone.
                 const previousTarget = viewId === 'fractions-operation-model' ? target : original;
                 if (matchTarget(previousTarget, generator, previousView).matched) newlyExposedFractionalRoutes++;
                 expect(matchTarget(target, generator, view).matched, `${target.id} at ${generatorId}/${viewId}`).toBe(false);

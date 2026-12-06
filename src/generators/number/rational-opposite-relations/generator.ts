@@ -66,7 +66,7 @@ export class RationalOppositeRelationsGenerator implements ProblemGenerator<
     generate(config: RationalOppositeRelationsGeneratorConfig): ProblemStub<RationalOppositeRelationProblem> {
         validateConfigFields(generatorId, config, ['relation', 'range']);
         const {relation, range} = config;
-        if (!['iterated-negation', 'nonzero-opposition', 'zero-fixed-point'].includes(relation!)) {
+        if (!['iterated-negation', 'nonzero-opposition', 'zero-fixed-point', 'additive-cancellation'].includes(relation!)) {
             throw new GeneratorValidationError(generatorId, 'Unsupported mathematical relation.');
         }
         const profiles = rationalOppositeRangeProfiles(relation!, range!);

@@ -56,7 +56,7 @@ export const UnitRateLanguageBody = ({data, isSolutionView}: {data: UnitRateRela
     </TaskCard>;
 
 export const UnitRateProblemBody = ({data, isSolutionView}: {data: UnitRateRelationProblem; isSolutionView: boolean}) =>
-    <TaskCard title={data.context === 'price' ? 'Unit price problem' : 'Constant speed problem'}>
+    <TaskCard title={unitRateProblemTitles[data.context]}>
         <section className={card}>
             <p>{rateStory(data)}</p>
             <p className="mt-3 font-semibold">{rateRequest(data)}</p>
@@ -74,3 +74,10 @@ export const UnitRateProblemBody = ({data, isSolutionView}: {data: UnitRateRelat
             <p className="mt-3">Answer with units: __________________</p>
         </section>}
     </TaskCard>;
+
+const unitRateProblemTitles: Record<UnitRateRelationProblem['context'], string> = {
+    price: 'Unit price problem',
+    speed: 'Constant speed problem',
+    length: 'Length rate problem',
+    area: 'Area rate problem'
+};

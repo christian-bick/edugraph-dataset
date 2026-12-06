@@ -1,0 +1,2 @@
+- **Identity:** Rewrite subtraction of a signed rational as addition of its opposite and explain the shared endpoint on a signed number line with equal steps and a labeled zero.
+- **Modes:** The question gives the subtraction and the marked start. It withholds the rewrite and endpoint. The solution shows the equivalent sum and endpoint, then shows that adding the original subtrahend reverses the move because the two addends sum to zero.

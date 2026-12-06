@@ -3,9 +3,11 @@ import {describe, expect, it} from 'vitest';
 import {planCompatibility} from '../../../lib/compatibility.ts';
 import {generatePlannedDraw} from '../../../lib/planned-generation.ts';
 import {setSeed} from '../../../lib/random.ts';
-import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
+import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-06.ts';
+import {implementationTodos as gradeSevenTodos, spec as gradeSevenTargets} from '../../../spec/ccss/grade-07.ts';
+import {isTwoStepInequalityProblem} from '../../../types/problem-guards/algebra-two-step-inequality.ts';
 import {spec as checkView, AlgebraSubstitutionCheckViewSchema} from '../../../visuals/views/operations/algebra-substitution-check/spec.ts';
 import {spec as meaningView, AlgebraSolutionMeaningViewSchema} from '../../../visuals/views/operations/algebra-solution-meaning/spec.ts';
 import {spec as lineView, AlgebraInequalityNumberlineViewSchema} from '../../../visuals/views/operations/algebra-inequality-numberline/spec.ts';
@@ -23,12 +25,34 @@ function plan(labels: readonly string[], entry: typeof views[number], id = 'stri
 }
 describe('strict inequality mathematical capability ownership', () => {
     it('declares four genuine domain families and one real strict direction', () => {
-        expect(spec.generalLabels).toEqual([Area.Inequality, Scope.NoExpressions]);
+        expect(spec.generalLabels).toEqual([Area.Inequality]);
         expect(Object.keys(AlgebraInequalitiesGeneratorSchema)).toEqual(['relation', 'direction']);
         expect(findSchemaFallbackContractIssues(AlgebraInequalitiesGeneratorSchema)).toEqual([]);
         expect(AlgebraInequalitiesGeneratorSchema.relation[2].map(labels => AlgebraInequalitiesGeneratorSchema.relation[1]([...labels])))
             .toEqual(['instantiated-predicate', 'finite-extension', 'rational-half-line', 'quantitative-threshold']);
+        expect(AlgebraInequalitiesGeneratorSchema.relation[2].every(labels => labels.includes(Scope.NoExpressions))).toBe(true);
         expect(AlgebraInequalitiesGeneratorSchema.direction[2]).toEqual([[Scope.Less], [Scope.Greater]]);
+    });
+    it('resolves all six Grade 7 tasks using the originally requested strict relation', () => {
+        const targets = [...gradeSevenTargets, ...gradeSevenTodos].filter(({id}) => id.startsWith('7.EE.B.4b-'));
+        expect(targets).toHaveLength(6);
+        for (const {id, labels} of targets) {
+            const fields = normalizeSchemaChoices(AlgebraInequalitiesGeneratorSchema, labels, 'generator');
+            for (const field of fields) expect(field.alternatives, id).toHaveLength(1);
+            const {config, resolvedLabels} = resolveSchemaChoices(AlgebraInequalitiesGeneratorSchema, labels,
+                Object.fromEntries(fields.map(field => [field.field, field.alternatives[0]!.labels])));
+            expect(config.relation).toBe(id.includes('model-inequality') ? 'two-step-model'
+                : id.includes('graph-inequality') ? 'two-step-graph' : 'two-step-context');
+            expect(resolvedLabels).not.toContain(Scope.NoExpressions);
+            expect(resolvedLabels).not.toContain(Scope.Numberline);
+            expect(resolvedLabels).toContain(Scope.MultiStep);
+            for (let seed = 0; seed < 16; seed++) {
+                setSeed(seed);
+                const {data} = new AlgebraInequalitiesGenerator().generate(config);
+                if (!isTwoStepInequalityProblem(data)) throw new Error('Expected evidence for a two-step inequality.');
+                expect(data.twoStep.original.operator).toBe(labels.includes(Scope.Less) ? 'less' : 'greater');
+            }
+        }
     });
     it('executes all eight authored inequality targets with the intended task and no hidden fallback Areas', () => {
         const prefixes = ['6.EE.B.5-check-substitution~', '6.EE.B.5-interpret-solution-process~', '6.EE.B.8-graph-inequality-solutions~',

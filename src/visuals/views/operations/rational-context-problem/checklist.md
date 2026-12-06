@@ -1,0 +1,2 @@
+- **Identity:** A story supplies a necessary quantity for a signed rational calculation and asks for the result in its stated units.
+- **Modes:** The question leaves the result unknown and gives the necessary quantity only in the prose. In a complex quotient the main bar and the fractional operands remain visible, with a slot for the story premise. The solution uses the given values in their correct roles, finds the exact result, and reports what it measures with units.

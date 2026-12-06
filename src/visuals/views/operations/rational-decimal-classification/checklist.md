@@ -1,0 +1,2 @@
+- **Identity:** The learner classifies two rational decimal expansions from their displayed quotient digits and remainders.
+- **Modes:** Both modes show the fractions and all supplied steps, beginning with a zero ones digit. The question leaves the classifications and repeating block unmarked. The solution connects termination to the first zero remainder and recurrence to the first repeated remainder. It writes the exact decimals, overlines only the repeating digits after the prefix, and states the general rule.

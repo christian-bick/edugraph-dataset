@@ -174,7 +174,7 @@ function normal(statement: ExactEquation, variable: StatementVariable, side: 'le
     const domain = statementDeclaration(variable);
     return normalizeAffineExpression({expressionId: side, domainId: domain.domainId, root: statement[side]}, domain).rootNormalForm;
 }
-function validTransformations(value: unknown, statement: ExactEquation, variable: StatementVariable, root: AlgebraicScalar): boolean {
+export function validTransformations(value: unknown, statement: ExactEquation, variable: StatementVariable, root: AlgebraicScalar): boolean {
     if (!isDenseArray(value) || value.length === 0) return false;
     let previous = statement;
     for (const step of value) {

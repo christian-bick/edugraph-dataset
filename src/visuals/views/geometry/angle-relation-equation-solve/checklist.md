@@ -1,0 +1,2 @@
+- **Identity:** The learner uses the geometric relation between two marked angles to write an equation, solve for the variable, and find the named angle in degrees.
+- **Modes:** The question shows the rays, geometric marks and corresponding angle expressions with no model equation or numeric answer. The solution uses the specific angle relation to justify the equation, shows the exact solving steps, and substitutes the solved variable into the requested angle expression.

@@ -1,0 +1,2 @@
+- **Identity:** Classify the number of noncongruent triangles satisfying three specific side or angle measurements.
+- **Modes:** The question shows exactly which side or vertex receives each given measurement and asks for the number of triangle solutions and a reason. The solution checks closure, compares angle totals, applies the matching congruence criterion, or verifies the arc–ray intersections. Infeasible sets do not show a completed triangle. Multiple solutions exhibit distinct lengths, and an SSA point at the ray’s start or behind it is excluded.

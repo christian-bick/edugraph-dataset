@@ -1,0 +1,2 @@
+- **Identity:** The learner identifies the exterior faces of the solid and adds their calculated areas. The story supplies a necessary length.
+- **Modes:** Question Mode shows the solid and measured premises without the face areas or total. Solution Mode shows how the exposed faces contribute the total in square units. For joined pieces, it identifies the two contact regions and excludes both from the exterior total.

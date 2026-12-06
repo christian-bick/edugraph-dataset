@@ -27,3 +27,9 @@ export function unitRateFramesForRange(range: CanonicalNumericRange) {
     );
     return profile ? rateFrames.filter(frame => hasCanonicalRangeWitness(rateFrameValues(frame), profile.range)) : [];
 }
+
+/** Positive nonintegral measurements keep both fraction roles visible after reduction. */
+export const fractionalUnitRateMeasures = [
+    rational(1, 4), rational(1, 3), rational(1, 2), rational(2, 3),
+    rational(3, 4), rational(5, 4), rational(3, 2)
+] as const;

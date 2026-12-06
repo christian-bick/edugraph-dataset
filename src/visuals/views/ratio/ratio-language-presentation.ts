@@ -28,7 +28,7 @@ const productEquals = (left: RatioRational, right: RatioRational, product: Ratio
     === BigInt(product.numerator) * BigInt(left.denominator) * BigInt(right.denominator);
 
 export const isUnitRateRelation = (data: unknown): data is UnitRateRelationProblem => {
-    if (!isRecord(data) || data.kind !== 'unit-rate' || !['price', 'speed'].includes(String(data.context))
+    if (!isRecord(data) || data.kind !== 'unit-rate' || !['price', 'speed', 'length', 'area'].includes(String(data.context))
         || !isQuantity(data.antecedent) || !isQuantity(data.consequent)
         || data.consequent.value.numerator === 0 || !isRatioRational(data.unitRate)
         || !isRatioRational(data.scaleFactor) || data.scaleFactor.numerator === 0 || !isRecord(data.scaled)
@@ -47,6 +47,11 @@ const singularUnit = (unit: string): string => {
         case 'hours': return 'hour';
         case 'dollars': return 'dollar';
         case 'kilometers': return 'kilometer';
+        case 'miles': return 'mile';
+        case 'meters': return 'meter';
+        case 'centimeters': return 'centimeter';
+        case 'square meters': return 'square meter';
+        case 'square feet': return 'square foot';
         case 'beads': return 'bead';
         case 'apples': return 'apple';
         case 'oranges': return 'orange';
@@ -69,18 +74,50 @@ export const ratioQuantityMeasure = ({name, unit, value}: RatioQuantity): string
     return `${ratioMeasure(value, unit)} of ${name}`;
 };
 
-export const rateStory = (data: UnitRateRelationProblem): string => data.context === 'price'
-    ? `A purchase of ${ratioMeasure(data.consequent.value, data.consequent.unit)} of ${data.consequent.name} costs ${ratioMeasure(data.antecedent.value, data.antecedent.unit)}. The price per ${singularUnit(data.consequent.unit)} stays constant.`
-    : `A traveler covers ${ratioMeasure(data.antecedent.value, data.antecedent.unit)} in ${ratioMeasure(data.consequent.value, data.consequent.unit)} at a constant speed.`;
+export const rateStory = (data: UnitRateRelationProblem): string => {
+    const {antecedent, consequent} = data;
+    switch (data.context) {
+        case 'price':
+            return `A purchase of ${ratioMeasure(consequent.value, consequent.unit)} of ${consequent.name} costs ${ratioMeasure(antecedent.value, antecedent.unit)}. The price per ${singularUnit(consequent.unit)} stays constant.`;
+        case 'speed':
+            return `A traveler covers ${ratioMeasure(antecedent.value, antecedent.unit)} in ${ratioMeasure(consequent.value, consequent.unit)} at a constant speed.`;
+        default:
+            return `${ratioQuantityMeasure(antecedent)} corresponds to ${ratioQuantityMeasure(consequent)} at a constant rate.`;
+    }
+};
 
-export const rateInterpretation = (data: UnitRateRelationProblem): string => data.context === 'price'
-    ? `For every 1 ${singularUnit(data.consequent.unit)} of ${data.consequent.name}, the cost is ${ratioMeasure(data.unitRate, data.antecedent.unit)}.`
-    : `For every 1 ${singularUnit(data.consequent.unit)} of travel, the distance is ${ratioMeasure(data.unitRate, data.antecedent.unit)}.`;
+export const rateInterpretation = (data: UnitRateRelationProblem): string => {
+    const {antecedent, consequent, unitRate} = data;
+    switch (data.context) {
+        case 'price':
+            return `For every 1 ${singularUnit(consequent.unit)} of ${consequent.name}, the cost is ${ratioMeasure(unitRate, antecedent.unit)}.`;
+        case 'speed':
+            return `For every 1 ${singularUnit(consequent.unit)} of travel, the distance is ${ratioMeasure(unitRate, antecedent.unit)}.`;
+        default:
+            return `For every 1 ${singularUnit(consequent.unit)} of ${consequent.name}, the corresponding ${antecedent.name} measures ${ratioMeasure(unitRate, antecedent.unit)}.`;
+    }
+};
 
-export const rateRequest = (data: UnitRateRelationProblem): string => data.context === 'price'
-    ? `Find the cost per ${singularUnit(data.consequent.unit)} and the cost of ${ratioMeasure(data.scaled.consequent, data.consequent.unit)} of ${data.consequent.name}.`
-    : `Find the distance traveled per ${singularUnit(data.consequent.unit)} and the distance traveled in ${ratioMeasure(data.scaled.consequent, data.consequent.unit)}.`;
+export const rateRequest = (data: UnitRateRelationProblem): string => {
+    const {antecedent, consequent, scaled} = data;
+    switch (data.context) {
+        case 'price':
+            return `Find the cost per ${singularUnit(consequent.unit)} and the cost of ${ratioMeasure(scaled.consequent, consequent.unit)} of ${consequent.name}.`;
+        case 'speed':
+            return `Find the distance traveled per ${singularUnit(consequent.unit)} and the distance traveled in ${ratioMeasure(scaled.consequent, consequent.unit)}.`;
+        default:
+            return `Find the ${antecedent.name} per ${singularUnit(consequent.unit)} of ${consequent.name}, then find it for ${ratioMeasure(scaled.consequent, consequent.unit)}.`;
+    }
+};
 
-export const scaledRateAnswer = (data: UnitRateRelationProblem): string => data.context === 'price'
-    ? `The cost of ${ratioMeasure(data.scaled.consequent, data.consequent.unit)} of ${data.consequent.name} is ${ratioMeasure(data.scaled.antecedent, data.antecedent.unit)}.`
-    : `In ${ratioMeasure(data.scaled.consequent, data.consequent.unit)}, the traveler covers ${ratioMeasure(data.scaled.antecedent, data.antecedent.unit)}.`;
+export const scaledRateAnswer = (data: UnitRateRelationProblem): string => {
+    const {antecedent, consequent, scaled} = data;
+    switch (data.context) {
+        case 'price':
+            return `The cost of ${ratioMeasure(scaled.consequent, consequent.unit)} of ${consequent.name} is ${ratioMeasure(scaled.antecedent, antecedent.unit)}.`;
+        case 'speed':
+            return `In ${ratioMeasure(scaled.consequent, consequent.unit)}, the traveler covers ${ratioMeasure(scaled.antecedent, antecedent.unit)}.`;
+        default:
+            return `${ratioMeasure(scaled.consequent, consequent.unit)} of ${consequent.name} corresponds to ${ratioMeasure(scaled.antecedent, antecedent.unit)} of ${antecedent.name}.`;
+    }
+};

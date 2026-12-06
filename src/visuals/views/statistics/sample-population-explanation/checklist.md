@@ -1,0 +1,2 @@
+- **Identity:** The learner distinguishes what was observed in a named sample from what that finding can suggest about its parent population.
+- **Modes:** The question supplies the sample finding and identifies both groups. The solution states the observed finding for the sample and a tentative interpretation for the whole population.

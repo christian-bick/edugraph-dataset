@@ -1,0 +1,2 @@
+- **Identity:** A score is given by a numerical expression and then adjusted by a premise in the story. The learner chooses and uses a property to find the running score, then applies the story adjustment to find the final score.
+- **Modes:** The question gives the adjustment only in prose and withholds the property, working and answers. The solution names the property, shows its equivalent rewrite, evaluates the running score, and applies the correctly signed adjustment.

@@ -47,12 +47,12 @@ function NormalForm({data, form}: {data: Problem; form: ExactAffineNormalForm}) 
     </div>;
 }
 
-function CoefficientCalculations({data, proof}: {data: Problem; proof: AffineNormalizationProof}) {
+function CoefficientCalculations({data, proof, nodeId}: {data: Problem; proof: AffineNormalizationProof; nodeId?: string}) {
     const original = getExpression(data, proof.expressionId);
-    const steps = proof.steps.filter(step => 'components' in step);
+    const steps = proof.steps.filter(step => 'components' in step && (nodeId === undefined || step.nodeId === nodeId));
     if (steps.length === 0) return null;
     return <div className="mt-3 space-y-3" data-role="affine-coefficient-calculations">{steps.map(step => 'components' in step && <div key={step.nodeId} className="border-t border-emerald-200 pt-2">
-        <p>For <AlgebraExpression node={algebraNode(original.root, step.nodeId)} symbols={data.domain.symbols} />:</p>
+        {nodeId === undefined && <p>For <AlgebraExpression node={algebraNode(original.root, step.nodeId)} symbols={data.domain.symbols} />:</p>}
         {step.components.map(component => <p className="ml-3" key={component.symbolId ?? 'constant'}>{component.symbolId === null ? 'Constant' : <>Coefficient of <i>{algebraSymbol(data.domain.symbols, component.symbolId)}</i></>}: <Arithmetic calculation={component.arithmetic} /></p>)}
     </div>)}</div>;
 }
@@ -71,6 +71,16 @@ const rewriteInstruction = (step: AffineRewriteStep): string => step.kind === 'd
             : step.kind === 'commutation' ? `Use commutation of ${step.operation} to change operand order.`
                 : step.kind === 'constant-arithmetic' ? 'Simplify the constant arithmetic.' : 'Write an equivalent expression by combining its constant and variable coefficients.';
 
+function groupedOperation(root: Node) {
+    return root.kind === 'binary' && root.left.kind === 'group' && root.right.kind === 'group'
+        && (root.operation === 'addition' || root.operation === 'subtraction') ? root.operation : undefined;
+}
+
+function groupedInstruction(operation: NonNullable<ReturnType<typeof groupedOperation>>) {
+    return operation === 'subtraction' ? 'Subtract the entire second expression, then combine like terms and constants.'
+        : 'Add the two expressions, then combine like terms and constants.';
+}
+
 function RewriteEvidence({data, step}: {data: Problem; step: AffineRewriteStep}) {
     const before = getExpression(data, step.beforeExpressionId);
     if (step.kind === 'distribution') return <><p>The common multiplier is {exactNumericValue(step.scalar)}. Distribution {step.direction === 'factored-to-expanded' ? 'multiplies each addend' : 'extracts the same multiplier from each indicated product'}.</p>
@@ -80,13 +90,21 @@ function RewriteEvidence({data, step}: {data: Problem; step: AffineRewriteStep})
     if (step.kind === 'association') return <p>The operand order stays {step.orderedOperandNodeIds.map((id, index) => <span key={id}>{index > 0 && ', '}<AlgebraExpression node={algebraNode(before.root, id)} symbols={data.domain.symbols} /></span>)}. Only the {step.operation} grouping changes.</p>;
     if (step.kind === 'commutation') return <p>The operands <AlgebraExpression node={algebraNode(before.root, step.operandNodeIds[0])} symbols={data.domain.symbols} /> and <AlgebraExpression node={algebraNode(before.root, step.operandNodeIds[1])} symbols={data.domain.symbols} /> swap positions under {step.operation}.</p>;
     if (step.kind === 'constant-arithmetic') return <p><Arithmetic calculation={step.arithmetic} /></p>;
+    const groupOperation = groupedOperation(before.root);
+    if (groupOperation) return <div data-role="grouped-affine-work">
+        <p>{groupOperation === 'subtraction' ? 'The minus sign applies to every term in the second group, including the constant.'
+            : 'Add the matching variable coefficients and add the constants.'}</p>
+        <CoefficientCalculations data={data} proof={step.proof.leftNormalization} nodeId={before.root.id} />
+    </div>;
     return <><p>Combine the constant and each variable coefficient in the two expressions.</p>
         <CoefficientCalculations data={data} proof={step.proof.leftNormalization} /><CoefficientCalculations data={data} proof={step.proof.rightNormalization} /></>;
 }
 
 export function AlgebraEquivalenceGenerateBody({data, isSolutionView}: {data: Problem; isSolutionView: boolean}) {
     const source = getExpression(data, data.validIdentity.sourceExpressionId);
-    return <Card><h1 className="mb-4 text-2xl font-bold">Generate an equivalent expression</h1><p>{rewriteInstruction(data.validIdentity.steps[0])} Give an expression that agrees for every admissible assignment.</p>
+    const groupOperation = groupedOperation(source.root);
+    const instruction = groupOperation ? groupedInstruction(groupOperation) : rewriteInstruction(data.validIdentity.steps[0]);
+    return <Card><h1 className="mb-4 text-2xl font-bold">Generate an equivalent expression</h1><p>{instruction} Give an expression that agrees for every admissible assignment.</p>
         <Given><CommonDomain data={data} /><div data-role="equivalence-source"><MathLine><Expression data={data} expression={source} /></MathLine></div></Given>
         {isSolutionView ? <Answer><h2 className="text-lg font-semibold">Equivalent rewrite</h2><ol className="space-y-4">{data.validIdentity.steps.map((step, index) => <li key={index} data-role="affine-rewrite-step">
             <p className="mt-3 font-medium">Step {index + 1}: {rewriteInstruction(step)}</p><MathLine><Expression data={data} expression={getExpression(data, step.beforeExpressionId)} /> = <Expression data={data} expression={getExpression(data, step.afterExpressionId)} /></MathLine><RewriteEvidence data={data} step={step} />

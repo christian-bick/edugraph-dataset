@@ -1,0 +1,2 @@
+- **Identity:** Compare worked algebra and arithmetic solutions of the same situation by identifying the corresponding two operations and explaining their order.
+- **Modes:** The question shows the original equation and both sequences without giving their correspondence or the reason for their order. The solution connects each inverse action on both sides to its numerical counterpart and explains why that first operation undoes the outermost operation in the original equation.

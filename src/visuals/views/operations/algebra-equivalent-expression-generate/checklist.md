@@ -1,2 +1,3 @@
 - **Identity:** A given letter expression over a named common rational domain asks for an equivalent expression using the stated operation property.
 - **Modes:** Question Mode withholds the equivalent result and all worked rewrites. Solution Mode shows the valid rewrite chain, its actual property and coefficient evidence, and why the resulting expression agrees for every admissible assignment.
+- **Two grouped expressions:** When both operands are grouped, combine like terms and constants. In a difference, the solution applies subtraction to every term in the second group and shows the separate coefficient and constant calculations.

@@ -1,0 +1,2 @@
+- **Identity:** The learner describes the two-dimensional section made by one shown plane slicing a right rectangular prism or pyramid.
+- **Modes:** The question shows the solid and the exact cutting plane without tracing, naming or isolating the section. The solution traces the boundary where the plane meets the solid, shows the section viewed face-on, and describes its defining features.
