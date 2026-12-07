@@ -297,7 +297,7 @@ the details.
 
 ### Number and Quantity
 
-- N-CN.C keeps one own generator instead of four. N-CN.C.7 is equivalent to A-REI.B.4b.
+- N-CN.C.8 and the N-CN.C.9 theorem-statement task share `complex-polynomial-identity-relations` with separate prompts for rewriting an identity and stating the theorem. The N-CN.C.9 quadratic proof uses `quadratic-equations` (O1). N-CN.C.7 shares its complex-root solution target with A-REI.B.4b.
 - N-VM has one entrywise and one product producer with shape profiles, and 23 new views
   instead of 32.
 - The display scale of N-Q.A.1 is expressible with `Scope.StepMagnitude`. The origin stays an

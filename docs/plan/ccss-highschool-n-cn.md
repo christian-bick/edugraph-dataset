@@ -128,7 +128,7 @@ The generator and view columns of each implementation row identify the positive 
 Module ownership across plans (O1, O11):
 
 - `quadratic-equations` and `quadratic-complex-roots` belong to the A-REI plan. This plan no longer proposes `real-quadratic-root-relations`, `complex-quadratic-solve` or `quadratic-root-proof-relations`. The quadratic proof uses the general-coefficient profile behind `A-REI.B.4a-derive-quadratic-formula`. That profile must admit complex coefficients and the repeated-root case.
-- The theorem statement shares `complex-polynomial-identity-relations` with C.8. A polynomial with its complete linear factorization over ℂ is both the result of a complex identity rewrite and the witness that the statement describes. `polynomial-root-theorem-statements` is no longer proposed.
+- C.8 and the C.9 theorem-statement task share `complex-polynomial-identity-relations`. Each example supplies a nonconstant polynomial in one variable over ℂ, an identity that rewrites it, its degree and its complete linear factorization with multiplicities. The C.8 prompt asks the learner to apply the identity and may stop at an intermediate factorization. The C.9 prompt shows the factored example and asks the learner to state the theorem for every nonconstant complex polynomial.
 - N-CN.B.6 keeps `complex-plane-segments` for the complex representation. The coordinate-segment payloads of G-GPE.B (`directed-segment-ratios`, `coordinate-polygons`) and the live `pythagorean-coordinate-distance` family stay with Geometry.
 
 #### Expected Active Matches
@@ -156,4 +156,4 @@ The expected matching diff adds and removes no active generator/view pairs. Each
 
 ## Open Questions
 
-1. Should the Fundamental Theorem statement share `complex-polynomial-identity-relations` with N-CN.C.8, as proposed, or keep a producer of its own?
+None.
