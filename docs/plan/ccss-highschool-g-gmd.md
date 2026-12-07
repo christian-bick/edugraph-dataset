@@ -93,7 +93,7 @@ A bare module id means reuse, △ means expand and ＋ means new. Each list give
 
 #### Expected Active Matches
 
-The active table names all expected paths. The normalized Grade 7 circle-area and Grade 8 curved-volume targets already provide these permutations and paths. Expect zero added and zero removed active pairs in the production-normalized diff. Raw matching should preserve every new source prefix. Two of the seven permutations of `G-GMD.B.4-identify-plane-sections` equal the permutations of `7.G.A.3-describe-plane-sections` and resolve to the live pair `solid-plane-sections#solid-section-description`. The competency stays one implementation TODO until the other five have a path (`TSPEC-3`). The remaining implementation TODOs should have no genuine production path until their planned modules are available.
+The active table names all expected paths. The normalized Grade 7 circle-area and Grade 8 curved-volume targets already provide these permutations and paths. Expect zero added and zero removed active pairs in the production-normalized diff. Raw matching should preserve every new source prefix. Two of the seven permutations of `G-GMD.B.4-identify-plane-sections` equal the permutations of `7.G.A.3-describe-plane-sections` and resolve to the live pair `solid-plane-sections#solid-section-description`. Record this as partial coverage. Identifying a plane section is the same learner task for all seven solid variants, so keep one implementation TODO until the generator and view cover the full range of solids (C3, `TSPEC-3`). The remaining implementation TODOs should have no genuine production path until their planned modules are available.
 
 #### Matching-Diff Review
 
@@ -109,5 +109,4 @@ The active table names all expected paths. The normalized Grade 7 circle-area an
 
 ## Open Questions
 
-1. Should the two B.4 permutations that already match the Grade 7 pair stay inside the implementation TODO (`TSPEC-3`), or become an active definition of their own?
-2. Should the pyramid inversions expand `curved-solid-volume-inversion` and its story leaf (C5) instead of adding two pyramid leaves?
+1. Should the pyramid inversions expand `curved-solid-volume-inversion` and its story leaf (C5) instead of adding two pyramid leaves?
