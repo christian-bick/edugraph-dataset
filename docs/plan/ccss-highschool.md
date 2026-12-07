@@ -222,7 +222,7 @@ remain in the domain plans.
 | P3 | `Scope.MultipleVariables` | `multivariable-constraint-cardinality` | No plan lists the package any more, because A-CED.A.2 no longer waits for it. If adopted, it applies to every two-variable target: A-CED.A.2, A.3, A-REI.C.5–C.7, D.10, D.12 and G-GPE.A.1–A.3. |
 | P4 | Reference value of a quantitative display | `quantitative-display-calibration` (N-Q.A.1), proposing `Area.DisplayReferenceValue` | Narrowed to the choice and effect of the origin. The two scale competencies are implementation TODOs with `Scope.StepMagnitude`, as `3.MD.B.3` uses it. |
 | P5 | Construction results | `euclidean-bisection-constructions` (G-CO.D.12), `inscribed-regular-polygon-construction` (G-CO.D.13), `regular-polygon-geometry` (G-CO.A.3) | `Area.PerpendicularBisectorConstruction` is dropped (C4). |
-| P6 | Single-category packages | `mixed-linear-quadratic-systems` (A-REI.C.7), `plane-metric-preservation` (G-CO.A.2), `game-of-chance-payoffs` (S-MD.B.5a) | `statistical-study-design-types` (S-IC.B.3) was dropped because existing labels cover all three study types. G-CO.A.2 pairs the proposed `Area.EuclideanIsometry` with `Scope.TwoDimensional`. [Isometry proposal #104](https://github.com/christian-bick/edugraph-ontology/issues/104) |
+| P6 | Single-category packages | `mixed-linear-quadratic-systems` (A-REI.C.7), `plane-metric-preservation` (G-CO.A.2), `game-of-chance-payoffs` (S-MD.B.5a) | S-IC.B.3 can proceed with existing labels. The narrower proposal places `Area.SampleSurvey` under `Area.StudyDesign` for tasks that ask learners to recognize a sample survey. G-CO.A.2 pairs the proposed `Area.EuclideanIsometry` with `Scope.TwoDimensional`. [Sample survey proposal #105](https://github.com/christian-bick/edugraph-ontology/issues/105) · [Isometry proposal #104](https://github.com/christian-bick/edugraph-ontology/issues/104) |
 
 The review found no ontology gap for the growth factor of F-LE.B.5: `Area.PowerBase` names
 the base of the exponential term and `Area.Coefficient` the initial amount.
@@ -313,8 +313,10 @@ the details.
   family-choice definition no longer bundles three Grade 8 competencies.
 - `S-IC.B.4-estimate-survey-parameter` is active and equivalent to
   `7.SP.A.2-infer-population-characteristic`. S-IC.A.1 drops the stratified variant.
-- S-IC.B.3 recognition is an implementation TODO with existing labels. The ontology package
-  `statistical-study-design-types` is dropped.
+- Both S-IC.B.3 targets are implementation TODOs. Recognition asks which design features
+  apply to each study. A sample survey may also be observational. The explanation asks
+  whether randomization governed selection, treatment assignment, both or neither, and what
+  conclusions the design supports. Collection methods remain context.
 - One generator `study-design-cases` serves S-ID.C.9, S-IC.B.3 and B.6 (O14).
 
 ### Review points not applied
