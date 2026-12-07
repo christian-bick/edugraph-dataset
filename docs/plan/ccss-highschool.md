@@ -111,8 +111,8 @@ Every high school competency is checked against the live Grade 6–8 targets.
 
 When a Grade 8 task covers part of a broader competency, the plan records the overlap
 in the matching review. F-BF.A.1a uses one target for writing an explicit rule from a
-context. Its affine case shares the Grade 8 labels and pair. Quadratic and exponential
-rules are variants of the same target. A recurrence needs an initial condition and update
+context. Its affine case shares the Grade 8 labels and pair. Quadratic, exponential and
+rational rules are variants of the same target. A recurrence needs an initial condition and update
 rule. An ordered calculation asks for a procedure. Each has a separate target (decision 5).
 
 F-IF.A.1 keeps classification of assignments between sets as one ontology TODO. The
@@ -185,7 +185,7 @@ A consuming plan lists the owner's id as its generator and names the owning plan
 | O12 | Circle and conic equations | `＋ coordinate-conic-relations` (G-GPE.A) | The circle instances of A-REI.D.10 and the line–circle example of A-REI.C.7 reuse its equation type. |
 | O13 | Bivariate observations with a fitted model | △ `bivariate-measurements` (S-ID) | S-ID.B.6 and C.8 (was `＋ bivariate-fitted-functions`, `＋ bivariate-linear-correlation`). Function-family labels follow O4. |
 | O14 | Study narratives: design, randomization and reported evidence | `＋ study-design-cases` (S-ID.C.9) | S-IC.B.3 and B.6 (was `＋ association-causation-studies`, `＋ study-design-cases`, `＋ statistical-report-evidence` as three generators) |
-| O15 | Explicit rule for a dependent quantity from a described situation, beyond the affine family | △ `algebra-covariation` with △ `algebra-dependent-equation-model` (A-CED.A.2). `growth-model-laws` (O4) supplies the exponential contexts. | The quadratic and exponential explicit rules of F-BF.A.1a and the described exponential function of F-LE.A.2 carry the same label sets and deduplicate (was `＋ context-function-rules` with `＋ context-explicit-function`). `＋ context-function-rules` keeps the calculation steps of F-BF.A.1a. |
+| O15 | Explicit rule for a dependent quantity from a described situation, beyond the affine family | △ `algebra-covariation` with △ `algebra-dependent-equation-model` (A-CED.A.2). `growth-model-laws` (O4) supplies the exponential contexts. | A-CED.A.2 and F-BF.A.1a share the quadratic and exponential cases. F-LE.A.2 shares the described exponential rule. F-BF.A.1a also uses O15 for a rational rule with an input-dependent denominator and an explicit admissible domain. The proposed `context-function-rules` generator supplies the separate calculation-steps task. |
 | O16 | Exponential and logarithmic inverse pair | `＋ exponential-logarithm-relations` (F-BF.B.5) | F-LE.A.4 with a model-equation profile |
 
 ## Cross-Category Twins
