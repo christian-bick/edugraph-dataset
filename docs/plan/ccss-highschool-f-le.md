@@ -36,7 +36,6 @@ The tracked high school Functions tree assigns these leaves to `highschool-f-le.
 | Definition pair | Reason |
 |---|---|
 | `F-LE.A.2-construct-linear-model` ↔ `8.F.B.4-construct-linear-model` | Both write a linear function for two named quantities from a described relationship, with the identical builder (C3). Arithmetic sequences and exponential rules remain separate F-LE.A.2 definitions. |
-| `F-LE.A.2-construct-linear-model` ↔ `F-BF.A.1a-construct-linear-model` | The affine case of deriving an explicit rule from a context is the same complete competency. The non-affine families of F-BF.A.1a remain a separate definition. |
 | `F-LE.A.2-determine-linear-rate-and-initial-value` ↔ `8.F.B.4-determine-rate-and-initial-value` | Both complete y = mx + b from two observations given as pairs, a table, a graph or a description, with the identical builder (C3). |
 
 ### Proposed Ontology TODOs
@@ -70,7 +69,7 @@ A bare module id means reuse, △ means expand and ＋ means new. New module nam
 | `implementationTodos` | 10 | 23 |
 | `ontologyTodos` | 0 | n/a |
 | `beyondScope` | 0 | n/a |
-| `equivalentTargets` | 3 declarations | n/a |
+| `equivalentTargets` | 2 declarations | n/a |
 
 ## Detailed Design Decisions
 
@@ -120,12 +119,13 @@ The two active targets add five active permutations on the pairs that serve thei
 1. Confirm that the two active targets match exactly the pairs of `8.F.B.4-construct-linear-model` and `8.F.B.4-determine-rate-and-initial-value`, and that every pre-existing Grade 8 pair remains available. Inspect `signed-affine-quantity#affine-parameter-interpretation` against the affine profile of F-LE.B.5. The live view interprets the rate and initial value from a table or graph. The proposed profile displays the rule in symbols and stays without a pair until the view has that profile.
 2. Inspect `paired-function-relations#function-property-comparison` for accidental matches. Its current payload compares affine rates or monotonicity on a finite interval. F-LE.A.3 needs an exponential, a polynomial and long-run behavior.
 3. Check percent and power-law exercise matches. Computing a percent once, recognizing proportionality through the origin or simplifying a numerical power would leave the model-family claim unsupported.
-4. Check the three permutations that deliberately equal a permutation of an F-BF definition: the description source of the arithmetic and geometric sequences (F-BF.A.2 modeling) and of the exponential function (F-BF.A.1a explicit rule). The distinctness report lists them as overlap. They must match the same pair in both plans.
+4. Check the four shared permutations for rules constructed from a description. F-BF.A.1a shares the affine and exponential function rules. Its affine permutation should match the same live pair as `F-LE.A.2-construct-linear-model` and `8.F.B.4-construct-linear-model`. Verify that the exponential permutation reaches the same O15 pair once implemented. F-BF.A.2 shares the arithmetic and geometric sequence rules. Check each against the same indexed-sequence generator and modeling view in both plans.
 5. Check that `Area.Coefficient` and `Area.PowerBase` on the exponential profile of F-LE.B.5 admit no exponent-arithmetic or term-structure view that lacks the contextual model.
 
 #### Distinctness Review
 
-- F-LE.A.1 asks learners to prove a law or recognize a process in context. F-LE.A.2 asks them to recover a symbolic rule. Its two linear-function definitions are declared equivalent to `8.F.B.4-construct-linear-model` and `8.F.B.4-determine-rate-and-initial-value`, and the first also to `F-BF.A.1a-construct-linear-model`. F-BF.A.2 also uses indexed sequences and separately requires recursive/explicit translations and their use in modeling. The description source of the two sequence cases shares its label set with the F-BF.A.2 modeling definition, and the description source of the exponential function with the F-BF.A.1a explicit-rule definition. These overlaps are intended and deduplicate. The explicit alternatives of `A-CED.A.2-model-quantity-relationship` carry the label sets of the described linear and exponential function as well. That definition also covers implicit relations, so no equivalence is declared.
+- F-LE.A.1 asks learners to prove a law or recognize a process in context. F-LE.A.2 asks them to recover a symbolic rule. Its two linear-function definitions are declared equivalent to `8.F.B.4-construct-linear-model` and `8.F.B.4-determine-rate-and-initial-value`, respectively.
+- The F-BF.A.1a explicit-rule definition contains the single permutation of `F-LE.A.2-construct-linear-model`. Its exponential permutation also overlaps with the description source of `F-LE.A.2-construct-multiplicative-rule`. F-BF.A.1a includes a quadratic family, so neither F-LE definition is equivalent to the whole explicit-rule target (`TSPEC-8`). The described affine and exponential rules also share label sets with the explicit alternatives of `A-CED.A.2-model-quantity-relationship`, which also covers implicit relations. The described arithmetic and geometric sequences share their label sets with the F-BF.A.2 modeling definition. These exact permutations should deduplicate when active.
 - F-LE.A.3 asks about eventual order for a pair of named families. F-IF.C.9 compares properties across representations. F-IF.C.8b rewrites exponentials to expose and interpret growth or decay. F-LE.B.5 interprets given parameter roles.
 - F-BF.B.5 uses the inverse relationship between exponentials and logarithms. F-LE.A.4 requires a logarithmic solution for a specified model family, followed by numerical tool evaluation. The algebraic solution and calculator tasks have separately observable outcomes.
 - The affine and exponential members of F-LE.B.5 share one parameter-interpretation action. Their union remains in a single implementation definition pending coverage of both. The affine member is adjacent to `8.F.B.4-interpret-rate-and-initial-value`. It shares the Areas and the Ability and adds `Scope.SymbolicAlgebraicRepresentation` where Grade 8 uses a table or a graph. S-ID.B.6 fits the same function families to data and follows these family labels (O13). Review every identity, overlap and containment in `target-distinctness.md` during Pass 2.

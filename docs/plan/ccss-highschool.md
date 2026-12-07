@@ -34,8 +34,8 @@ total counts the two cross-category pairs twice.
 | 3 | [A-REI · Reasoning with Equations and Inequalities](ccss-highschool-a-rei.md) | 13 | 2 | 21 | 2 | 3 |
 | 3 | [A-CED · Creating Equations](ccss-highschool-a-ced.md) | 4 | 0 | 7 | 0 | 0 |
 | 4 | [F-IF · Interpreting Functions](ccss-highschool-f-if.md) | 14 | 0 | 24 | 1 | 1 |
-| 4 | [F-BF · Building Functions](ccss-highschool-f-bf.md) | 10 | 1 | 20 | 0 | 1 |
-| 5 | [F-LE · Linear, Quadratic, and Exponential Models](ccss-highschool-f-le.md) | 7 | 2 | 10 | 0 | 3 |
+| 4 | [F-BF · Building Functions](ccss-highschool-f-bf.md) | 10 | 0 | 20 | 0 | 0 |
+| 5 | [F-LE · Linear, Quadratic, and Exponential Models](ccss-highschool-f-le.md) | 7 | 2 | 10 | 0 | 2 |
 | 6 | [N-CN · The Complex Number System](ccss-highschool-n-cn.md) | 9 | 0 | 25 | 0 | 1 |
 | 6 | [N-VM · Vector and Matrix Quantities](ccss-highschool-n-vm.md) | 15 | 0 | 34 | 0 | 0 |
 | 7 | [G-CO · Congruence](ccss-highschool-g-co.md) | 13 | 1 | 32 | 7 | 1 |
@@ -49,11 +49,11 @@ total counts the two cross-category pairs twice.
 | 11 | [S-CP · Conditional Probability and the Rules of Probability](ccss-highschool-s-cp.md) | 9 | 2 | 14 | 0 | 1 |
 | 12 | [S-IC · Making Inferences and Justifying Conclusions](ccss-highschool-s-ic.md) | 6 | 1 | 8 | 0 | 1 |
 | 12 | [S-MD · Using Probability to Make Decisions](ccss-highschool-s-md.md) | 8 | 0 | 10 | 2 | 0 |
-| | **Total** | **179** | **17** | **326** | **18** | **17** |
+| | **Total** | **179** | **16** | **326** | **18** | **15** |
 
-Compared with the five original branches, the set holds 17 active definitions instead of 11,
+Compared with the five original branches, the set holds 16 active definitions instead of 11,
 326 implementation TODOs instead of 322, 18 ontology entries in 12 packages instead of 22 in
-14, and 17 equivalence declarations instead of 6. It proposes 77 new generators instead of 94
+14, and 15 equivalence declarations instead of 6. It proposes 77 new generators instead of 94
 and 205 new views instead of 240, and it expands 24 live generators instead of 17. The domain
 plans originally raised 29 questions.
 
@@ -109,13 +109,11 @@ Every high school competency is checked against the live Grade 6–8 targets.
    and views. Permutations that render the same task then carry one label set.
 3. No row gives a live artifact a second, different label set.
 
-The plans realize rule 2 in two forms where a single permutation of a high school competency
-is live in Grade 8. The Functions plans split out an active definition with a declared
-equivalence (F-LE.A.2, F-BF.A.1a), because an implementation TODO should show no
-pair in the matching diff (`TSPEC-7`). A-CED.A.2 and `S-ID.B.6a-solve-with-fitted-function`
-keep the competency whole as an implementation TODO whose live permutation deduplicates,
-because `TSPEC-3` forbids a split at the support boundary.
-[Open Decision 5](#open-decisions) asks which form applies.
+When a Grade 8 task covers part of a broader competency, the plan records the overlap
+in the matching review. F-BF.A.1a uses one target for writing an explicit rule from a
+context. Its affine case shares the Grade 8 labels and pair. Quadratic and exponential
+rules are variants of the same target. A recurrence needs an initial condition and update
+rule. An ordered calculation asks for a procedure. Each has a separate target (decision 5).
 
 F-IF.A.1 keeps classification of assignments between sets as one ontology TODO. The
 single-output criterion applies equally to numeric and nonnumeric assignments. Grade 8
@@ -202,7 +200,7 @@ A consuming plan lists the owner's id as its generator and names the owning plan
 | G-C.B.5 radian definition ↔ F-TF.A.1 | Adjacent | Distinct. Both carry `Scope.RadianScale`. No shared module. |
 | N-RN.A.2 ↔ the `Scope.FractionExponent` variant of A-SSE.B.3c | Adjacent | Distinct. N-RN lands first. |
 | A-APR.C.5 ↔ S-CP.B.9 | Adjacent through `Area.BinomialCoefficient` | Distinct. No shared module. |
-| F-LE.A.2, F-BF.A.1a ↔ `8.F.B.4` | Same complete competency for the linear cases | Active definitions with declared equivalences (C3): `F-LE.A.2-construct-linear-model` and `F-BF.A.1a-construct-linear-model` ↔ `8.F.B.4-construct-linear-model`, `F-LE.A.2-determine-linear-rate-and-initial-value` ↔ `8.F.B.4-determine-rate-and-initial-value`. F-LE.B.5 is adjacent to `8.F.B.4-interpret-rate-and-initial-value`. |
+| F-LE.A.2 ↔ `8.F.B.4` | Same complete competency for the linear cases | The two F-LE definitions for constructing a linear model and determining its rate and initial value are equivalent to their Grade 8 counterparts. F-BF.A.1a overlaps the linear-model target through its affine explicit-rule variant. F-LE.B.5 is adjacent to `8.F.B.4-interpret-rate-and-initial-value`. |
 | F-IF.A.1 ↔ `8.F.A.1-recognize-single-output-rule` | Partial overlap | Grade 8 classifies numeric correspondences. F-IF.A.1 applies the same criterion to assignments between arbitrary sets and waits for P2. |
 | A-REI.C.6 ↔ `8.EE.C.8b`, S-IC.B.4 ↔ `7.SP.A.2` | Same complete competency | Active definitions with declared equivalences (C3) |
 | S-ID.B.6 ↔ `8.SP.A.1`–`A.3` | Live Grade 8 tasks | C3. Only the affine solve permutation is identical to a Grade 8 permutation. `8.SP.A.2` is contained in the family-choice definition. |
@@ -275,8 +273,9 @@ the details.
 
 ### Functions
 
-- The linear cases of F-LE.A.2 and F-BF.A.1a are active definitions equivalent to `8.F.B.4`
-  targets. The F-IF.A.1 classification target covers arbitrary sets and waits for P2.
+- F-LE.A.2 has two active definitions equivalent to `8.F.B.4` targets. F-BF.A.1a shares
+  the affine model as one variant of its explicit-rule target. The F-IF.A.1 classification
+  target covers arbitrary sets and waits for P2.
 - F-LE.B.5 no longer uses `Area.Parameter`. Affine models use `Area.AverageRateOfChange` and
   `Area.ConstantTerm`. Exponential models use `Area.Coefficient` and `Area.PowerBase`. The
   review comment had assumed that a growth-factor descriptor was missing.
@@ -328,7 +327,7 @@ the details.
 2. Should a construction be labelled with the theorem it applies (C4), which makes the perpendicular-bisector construction implementable now?
 3. Should the modeling descriptors be proposed to the ontology as one family (P1)?
 4. Should `Scope.MultipleVariables` be proposed at all, now that no competency waits for it (P3)?
-5. Where one permutation of a high school competency is live in Grade 8, should the plan split out an active definition with a declared equivalence, as the Functions plans do, or keep the competency whole as an implementation TODO, as A-CED.A.2 and S-ID.B.6a do (C3)?
+5. **Decided.** Give each leaf targets for its distinct learner tasks. Declare an equivalence when two complete targets coincide. Record partial Grade 8 coverage within the broader target (C3).
 6. Should this branch replace PRs #20–#24?
 
 Each domain plan lists its remaining open questions.
