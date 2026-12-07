@@ -292,7 +292,8 @@ the details.
 - Constructions share one contract (C4). The perpendicular-bisector construction moves from
   the ontology TODOs to the implementation TODOs.
 - Every *prove* row carries the proof profile (C1). One view `euclidean-theorem-proof`
-  replaces six proof views.
+  replaces six proof views. G-SRT.A.3 also uses it to establish AA by a written direct
+  proof explaining why the aligned angle rays fix the third vertex.
 - G-GMD.B.4 keeps the `7.G.A.3` labels on △ `solid-section-description`. G-MG.A.2 expands
   `unit-dimension-relations`. G-CO.A.1 expands `geometry-primitives`.
 
@@ -320,7 +321,7 @@ the details.
 
 - The A-CED.A.2 graph uses a sibling leaf `＋ algebra-relation-scaled-graph`. The live
   `algebra-covariation-table-graph` keeps its Grade 6 contract.
-- G-SRT.A.3 (*establish*), N-RN.A.1 and N-CN.B.4 (*explain*) and F-TF.A.4 take no
+- N-RN.A.1 and N-CN.B.4 (*explain*) and F-TF.A.4 take no
   proof-method Scope.
 - S-CP views with the same Abilities on different payloads stay separate.
 
