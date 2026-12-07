@@ -1,5 +1,7 @@
 # CCSS High School S-MD Target-Spec Plan
 
+Part of the [consolidated high school plan](ccss-highschool.md), step 12 of its suggested order.
+
 ## Source Scope
 
 The proposed file is `src/spec/ccss/highschool-s-md.ts`. The source is High School → Statistics & Probability → S-MD in `public/coverage/ccss-tree.json`. The B.5 parent introduces probability-weighted payoffs for its two leaf standards.
@@ -33,8 +35,8 @@ None.
 
 | Leaf / competency | Ontology package | Missing ontology distinction / proposal |
 |---|---|---|
-| `S-MD.B.5a` — Find the expected payoff of a game of chance | `game-of-chance-payoffs` | Propose **Scope.GameOfChancePayoff** as a specialization of `Scope.ProbabilityRepresentation` for games that pair outcomes with player payoffs and their probabilities. An entry fee, when specified, makes net winnings observable. Payoffs may be points, cash or other stated units. The weighting operation is already `Area.ExpectedValue`. |
-| `S-MD.B.7` — Analyze a decision using the probabilities of its consequences | `probability-based-decisions` | Propose **Area.ProbabilityBasedDecisionAnalysis** in probability methods. Relate an action to possible consequences and their probabilities. Assess it against a benchmark or compare strategies using a stated criterion. For example, weigh the chance of tying a game against the extra chance of conceding under each strategy. The criterion may be the probability of reaching a goal. |
+| `S-MD.B.5a` — Find the expected payoff of a game of chance | `game-of-chance-payoffs` | Propose **Scope.GameOfChancePayoff** as a specialization of `Scope.ProbabilityRepresentation` for games that pair outcomes with player payoffs and their probabilities. An entry fee, when specified, makes net winnings observable. Payoffs may be points, cash or other stated units. The weighting operation is already `Area.ExpectedValue`. This is a single-category package (P6 of the consolidated plan). |
+| `S-MD.B.7` — Analyze a decision using the probabilities of its consequences | `probability-based-decisions` | Propose **Area.ProbabilityBasedDecisionAnalysis** in probability methods. Relate an action to possible consequences and their probabilities. Assess it against a benchmark or compare strategies using a stated criterion. For example, weigh the chance of tying a game against the extra chance of conceding under each strategy. The criterion may be the probability of reaching a goal. File this package with the joint modeling proposal P1 of the consolidated plan, together with `descriptive-model-quantities` (N-Q.A.2), `geometric-idealization` (G-MG.A.1) and `constrained-geometric-design` (G-MG.A.3). P1 asks the ontology whether the modeling stages are domain-specific Areas or one family next to `Area.AlgebraicModeling`. The disposition of S-MD.B.7 does not depend on the answer. |
 
 ### Proposed Implementation TODOs
 
@@ -71,6 +73,8 @@ A bare module id means reuse, △ means expand, and ＋ means new. New module na
 2. **The source of the weights matters.** A.3 starts from a specified chance model, which may have unequal elementary probabilities. A.4 starts from observed frequencies. Preserve that provenance in both distribution construction and the ensuing expectation. A.2 also permits a fully supplied distribution, so its general calculation needs neither provenance claim. The multiple-choice test and household examples illustrate these distinctions.
 3. **Expected payoff and decision analysis.** `edugraph-ts` 0.39.0 has `ExpectedValue`, `ProbabilityModel` and descriptors for monetary representations. A game’s payoff schedule assigns a consequence to each outcome. Neither a currency symbol nor a generic weighted mean identifies that setting. For B.5b the expected-value ordering and the learner’s evaluation already give an explicit decision criterion. B.7 allows decisions based directly on outcome probabilities and requires analyzing the actions and their consequences. Merely evaluating the adequacy of a probability model would elicit different work.
 4. **Fairness concerns the assignment.** For B.6 the uniform law applies to the final recipients. A fair device alone leaves open how its outcomes map to candidates. A static exercise can show this mapping and a draw and elicit the actual decision.
+5. **Decision analysis is a modeling stage (P1).** Three categories proposed separate Areas for stages of modeling: defining quantities in N-Q.A.2, idealizing and designing in G-MG.A.1 and A.3, and analyzing decisions here. The consolidated plan files them as one proposal. `Area.ProbabilityBasedDecisionAnalysis` remains the name this plan proposes. If the ontology adopts a shared family, S-MD.B.7 takes the family member for decisions and keeps its probability labels.
+6. **Interpretation Abilities (C2).** `S-MD.A.2-interpret-expectation` keeps `Ability.ResultInterpretation`. The expected value is the result of the weighted-mean calculation in the sibling definition, and the learner explains what it means for repeated plays of the model. No S-MD row uses `Ability.Interpretation`.
 
 ### Implementation Design Decisions
 

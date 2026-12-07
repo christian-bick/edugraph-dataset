@@ -1,5 +1,7 @@
 # CCSS High School S-CP Target-Spec Plan
 
+Part of the [consolidated high school plan](ccss-highschool.md), step 11 of its suggested order.
+
 ## Source Scope
 
 The tracked CCSS tree places these leaves under High School → Statistics & Probability → S-CP. Cluster A addresses independence, conditional probability and data. Cluster B specifies a uniform probability model. The proposed file is `src/spec/ccss/highschool-s-cp.ts`.
@@ -78,6 +80,8 @@ A bare module id means reuse, △ means expand and ＋ means new. Each row gives
 2. **Uniform elementary outcomes.** Cluster B makes uniformity part of the task. B.6 and the B.9 probability task use `Area.ClassicalProbability` because favorable and total outcomes are counted. The addition and multiplication tasks explicitly establish the uniform model and use the respective rule. A.3 also works for unequal outcome masses and requires the positive conditioning probability. The reverse conditional in A.5 is a change of reference group. Bayes' formula adds a procedure the leaf does not require.
 3. **Choosing a counting method.** Use `Area.OrderedSelectionWithoutRepetition` for a partial ranking, its specialization `Area.PermutationCounting` when every member is arranged, and `Area.BinomialCoefficient` for a fixed-size subset of distinct members. Record order sensitivity and the no-replacement or distinct-member condition in the artifact. B.9's probability calculation and applied counting problem have different observable results. The counting problems remain in the domain of arrangements or selections in chance experiments.
 4. **Observable learner action.** A.1 elicits a description that specifies membership, whether by a characteristic or a set operation. The Grade 7 identification view supplies the rule and asks learners to mark members. A.2 couples a numerical check with a classification. A.3 explains the definition and the unchanged conditional chances. A.5 requires recognition and an everyday written explanation, which the proposed leaf can assess directly.
+5. **Interpretation Abilities (C2).** `Ability.Interpretation` explains given information: the highlighted cell and margin of the A.4 count table, which copies the count permutation of `8.SP.A.4-interpret-two-way-table`, and the meaning of unchanged conditional probabilities in A.3. `Ability.ResultInterpretation` explains a value that the task computes: the conditional estimate of A.4 and the probabilities of B.6, B.7 and B.8, where the source says “interpret the answer in terms of the model”. The review changed no S-CP Ability.
+6. **Reuse of Grade 8 targets (C3).** Both active builders are single permutations of live Grade 8 builders and keep their labels and production pairs. Each Grade 8 builder also has a relative-frequency variant, so no equivalence with Grade 8 is declared.
 
 ### Implementation Design Decisions
 
@@ -120,6 +124,9 @@ A bare module id means reuse, △ means expand and ＋ means new. Each row gives
 - The count-table builders are each contained in the corresponding Grade 8 builder, which also includes relative frequencies. Those broader Grade 8 definitions stay distinct. The S-ID table-construction declaration above covers only the complete shared count-building competency.
 - A.2's product test, A.3's meaning of unchanged conditional probabilities, A.4's table-based decision and A.5's informal classification share the independence area. Their required mathematical inputs and learner actions distinguish the complete definitions.
 - In the B.9 count and probability definitions, adding `Area.ClassicalProbability` marks the additional favorable-over-total step. Numeric answers, outcome membership and the ratio's common counting basis make the difference visible.
+- The B.9 builders are adjacent to `A-APR.C.5` in the [A-APR plan](ccss-highschool-a-apr.md) through `Area.BinomialCoefficient`. A-APR expands a binomial power. S-CP counts fixed-size subsets of distinct members. The definitions stay distinct and share no module (consolidated plan, cross-category twins).
+- `S-CP.A.4-interpret-two-way-frequency-table` is contained in `S-ID.B.5-interpret-two-way-relative-frequencies`, which adds `Area.ConditionalRelativeFrequency` and asks for the joint, marginal and conditional denominators. Both use the view `two-way-table-interpretation`. The S-ID plan expands it with a profile for the three denominators.
+- A.2 and the A.4 independence decision elicit the same two Abilities on different payloads, exact probabilities and a table of counts. The same holds for B.6 and the A.4 conditional estimate. Each pair keeps separate leaf views because the response is formed from a different representation. Pass 2 may merge them under C5 if the rendered tasks turn out to differ only by profile.
 - Review actual normalized matches and `target-distinctness.md` in Pass 2. These predictions are inputs to that review.
 
 ## Open Questions
