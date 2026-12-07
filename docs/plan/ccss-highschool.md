@@ -53,7 +53,7 @@ total counts the two cross-category pairs twice.
 
 Compared with the five original branches, the set holds 16 active definitions instead of 11,
 326 implementation TODOs instead of 322, 18 ontology entries in 12 packages instead of 22 in
-14, and 15 equivalence declarations instead of 6. It proposes 77 new generators instead of 94
+14, and 15 equivalence declarations instead of 6. It proposes 76 new generators instead of 94
 and 205 new views instead of 240, and it expands 24 live generators instead of 17. The domain
 plans originally raised 29 questions.
 
@@ -185,7 +185,7 @@ A consuming plan lists the owner's id as its generator and names the owning plan
 | O12 | Circle and conic equations | `＋ coordinate-conic-relations` (G-GPE.A) | The circle instances of A-REI.D.10 and the line–circle example of A-REI.C.7 reuse its equation type. |
 | O13 | Bivariate observations with a fitted model | △ `bivariate-measurements` (S-ID) | S-ID.B.6 and C.8 (was `＋ bivariate-fitted-functions`, `＋ bivariate-linear-correlation`). Function-family labels follow O4. |
 | O14 | Study narratives: design, randomization and reported evidence | `＋ study-design-cases` (S-ID.C.9) | S-IC.B.3 and B.6 (was `＋ association-causation-studies`, `＋ study-design-cases`, `＋ statistical-report-evidence` as three generators) |
-| O15 | Explicit rule for a dependent quantity from a described situation, beyond the affine family | △ `algebra-covariation` with △ `algebra-dependent-equation-model` (A-CED.A.2). `growth-model-laws` (O4) supplies the exponential contexts. | A-CED.A.2 and F-BF.A.1a share the quadratic and exponential cases. F-LE.A.2 shares the described exponential rule. F-BF.A.1a also uses O15 for a rational rule with an input-dependent denominator and an explicit admissible domain. The proposed `context-function-rules` generator supplies the separate calculation-steps task. |
+| O15 | Explicit rule for a dependent quantity from a described situation, beyond the affine family | Proposed △ `algebra-covariation` with △ `algebra-dependent-equation-model` (A-CED.A.2). `growth-model-laws` (O4) supplies the exponential contexts. | A-CED.A.2 and F-BF.A.1a share the quadratic and exponential cases. F-LE.A.2 shares the described exponential rule. F-BF.A.1a also uses O15 for a rational rule with an input-dependent denominator and an explicit admissible domain. Its separate calculation-steps view can use the existing affine output. The [F-BF open question](ccss-highschool-f-bf.md#open-questions) considers a separate generator for the nonlinear output. |
 | O16 | Exponential and logarithmic inverse pair | `＋ exponential-logarithm-relations` (F-BF.B.5) | F-LE.A.4 with a model-equation profile |
 
 ## Cross-Category Twins

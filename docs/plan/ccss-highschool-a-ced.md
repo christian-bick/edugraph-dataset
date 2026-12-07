@@ -115,3 +115,4 @@ The expected change is zero added and zero removed active pairs. No definition i
 ## Open Questions
 
 1. Should the explicit affine rule of A-CED.A.2 be authored as its own active definition, equivalent to `8.F.B.4-construct-linear-model`, instead of as a variant of the implementation TODO?
+2. The [F-BF assessment of O15](ccss-highschool-f-bf.md#open-questions) found that widening the declared output of `algebra-covariation` affects the three Grade 6 views. Resolve the nonlinear generator choice there before implementing the expansion proposed here.
