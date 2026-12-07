@@ -53,7 +53,7 @@ total counts the two cross-category pairs twice.
 
 Compared with the five original branches, the set holds 16 active definitions instead of 11,
 326 implementation TODOs instead of 322, 18 ontology entries in 12 packages instead of 22 in
-14, and 15 equivalence declarations instead of 6. It proposes 76 new generators instead of 94
+14, and 15 equivalence declarations instead of 6. It proposes 77 new generators instead of 94
 and 205 new views instead of 240, and it expands 24 live generators instead of 17. The domain
 plans originally raised 29 questions.
 
@@ -174,7 +174,7 @@ A consuming plan lists the owner's id as its generator and names the owning plan
 | O1 | Quadratic in one variable with standard, factored and completed-square form, discriminant, real or complex roots | `＋ quadratic-equations` (A-REI.B.4) | A-SSE.B.3a/b (was `＋ polynomial-forms`), F-IF.C.8a (was △ `function-graphs`), N-CN.C.7 (was `＋ real-quadratic-root-relations`), N-CN.C.9 quadratic case (was `＋ quadratic-root-proof-relations`), and the quadratic case of A-CED.A.1. The owner also supplies a contextual profile with quantities, units and an admissible domain for F-IF.C.8a. |
 | O2 | Factored polynomial of higher degree with zeros and end behavior | `＋ polynomial-forms` (A-APR.B.3) | F-IF.C.7c graphs from this producer. `function-graphs` gets no second factored-polynomial payload. The owner also supplies polynomials without a usable factorization for the end-behavior variant. |
 | O3 | Exponential expression in equivalent forms | `＋ exponential-function-forms` (A-SSE.B.3c) | F-IF.C.8b (was △ `function-graphs`). One view `exponential-form-interpretation`, owned by A-SSE. |
-| O4 | Linear and exponential growth laws, situations and parameters | `＋ growth-model-laws` (F-LE), with live `signed-affine-quantity` for affine models | F-LE.A.1, A.2, B.5, the affine case of F-BF.A.1a and the exponential case of A-CED.A.1. Affine rows reuse the Grade 8 views (C3). |
+| O4 | Linear and exponential growth laws, situations and parameters | `＋ growth-model-laws` (F-LE), with live `signed-affine-quantity` for affine models | F-LE.A.1, A.2 and B.5. The described exponential rules in F-BF.A.1a and A-CED.A.2 use `growth-model-laws` with the O15 equation view. A-CED.A.1 also uses its exponential contexts. Affine model construction reuses the Grade 8 pair (C3). |
 | O5 | Function graphs and their features | △ `function-graphs` (F-IF) | Keeps graphing and feature reading. Equivalent-form algebra moves to O1–O3. |
 | O6 | Sinusoid with amplitude, period and midline | `＋ sinusoidal-model-relations` (F-TF.B.5) | F-IF.C.7e trigonometric graph |
 | O7 | Function with a restricted invertible branch | `＋ invertible-function-relations` (F-BF.B.4) | F-TF.B.6 as a trigonometric profile (was `＋ trigonometric-branch-relations`) |
@@ -185,7 +185,7 @@ A consuming plan lists the owner's id as its generator and names the owning plan
 | O12 | Circle and conic equations | `＋ coordinate-conic-relations` (G-GPE.A) | The circle instances of A-REI.D.10 and the line–circle example of A-REI.C.7 reuse its equation type. |
 | O13 | Bivariate observations with a fitted model | △ `bivariate-measurements` (S-ID) | S-ID.B.6 and C.8 (was `＋ bivariate-fitted-functions`, `＋ bivariate-linear-correlation`). Function-family labels follow O4. |
 | O14 | Study narratives: design, randomization and reported evidence | `＋ study-design-cases` (S-ID.C.9) | S-IC.B.3 and B.6 (was `＋ association-causation-studies`, `＋ study-design-cases`, `＋ statistical-report-evidence` as three generators) |
-| O15 | Explicit rule for a dependent quantity from a described situation, beyond the affine family | Proposed △ `algebra-covariation` with △ `algebra-dependent-equation-model` (A-CED.A.2). `growth-model-laws` (O4) supplies the exponential contexts. | A-CED.A.2 and F-BF.A.1a share the quadratic and exponential cases. F-LE.A.2 shares the described exponential rule. F-BF.A.1a also uses O15 for a rational rule with an input-dependent denominator and an explicit admissible domain. Its separate calculation-steps view can use the existing affine output. The [F-BF open question](ccss-highschool-f-bf.md#open-questions) considers a separate generator for the nonlinear output. |
+| O15 | Quadratic and rational rules for a dependent quantity in a described situation | ＋ `quadratic-rational-contexts` (A-CED.A.2). Both views use its named quantities, admissible inputs, explicit rule and a checked example. | △ `algebra-dependent-equation-model` asks for the equation. ＋ `context-function-calculation-steps` (F-BF.A.1a) asks for an ordered procedure. F-BF uses both families in both views. A-CED.A.2 shares the quadratic equation task. A rational rule retains its original domain restrictions and has an input-dependent denominator after simplification. Affine steps use `algebra-covariation`, and affine explicit rules use the Grade 8 pair (C3). The equation view also accepts exponential contexts from O4. |
 | O16 | Exponential and logarithmic inverse pair | `＋ exponential-logarithm-relations` (F-BF.B.5) | F-LE.A.4 with a model-equation profile |
 
 ## Cross-Category Twins
@@ -205,7 +205,7 @@ A consuming plan lists the owner's id as its generator and names the owning plan
 | A-REI.C.6 ↔ `8.EE.C.8b`, S-IC.B.4 ↔ `7.SP.A.2` | Same complete competency | Active definitions with declared equivalences (C3) |
 | S-ID.B.6 ↔ `8.SP.A.1`–`A.3` | Live Grade 8 tasks | C3. Only the affine solve permutation is identical to a Grade 8 permutation. `8.SP.A.2` is contained in the family-choice definition. |
 | G-CO.A.2 ↔ N-VM.C.11, C.12 | Adjacent | Distinct. Both are consumers of P2. |
-| `A-CED.A.2-model-quantity-relationship` ↔ F-BF.A.1a, F-LE.A.2 | Overlapping permutations | Distinct definitions. The explicit affine permutation equals `8.F.B.4-construct-linear-model`. The explicit quadratic and exponential permutations are shared and have one owner (O15). |
+| `A-CED.A.2-model-quantity-relationship` ↔ F-BF.A.1a, F-LE.A.2 | Overlapping permutations | Distinct definitions. The explicit affine permutation equals `8.F.B.4-construct-linear-model`. A-CED and F-BF share the quadratic equation task from O15 and the exponential equation task from O4. F-LE also shares the exponential task. |
 | `A-CED.A.2-graph-quantity-relationship` ↔ F-IF.C.7 | Adjacent | Distinct. In `algebra-relation-scaled-graph` the learner assigns axes and scales. `symbolic-function-graphing` marks function features. |
 
 ## Ontology Proposals
@@ -241,7 +241,7 @@ lead time.
 | 1 | N-RN, N-Q | Small and independent. N-RN supplies the rational-exponent rewriting that A-SSE.B.3c builds on. | The origin entries of N-Q.A.1 wait for P4, and N-Q.A.2 waits for P1. |
 | 2 | A-SSE, A-APR | Expression owners O2 and O3 | A-SSE.B.3a/b wait for O1 in step 3. A-SSE.B.4 waits for O8, and the A-APR.B.3 sketch for the graphing view, in step 4. |
 | 3 | A-REI, A-CED | Owners O1 and O15. Linear equations, systems and models reuse Grade 6–8 modules (C3). | The exponential cases of A-CED.A.1 and A.2 wait for O4 in step 5. A-REI.C.8 and C.9 wait for O9 in step 6. The circle instances of A-REI.C.7 and D.10 wait for O12 in step 9. |
-| 4 | F-IF, F-BF | `function-graphs` consumes O1–O3. Owners O5, O7, O8 and O16. | The exponential explicit rule of F-BF.A.1a waits for O4 in step 5. The trigonometric graph of F-IF.C.7e waits for O6 in step 10. |
+| 4 | F-IF, F-BF | `function-graphs` consumes O1–O3. F-BF.A.1a uses O15 from step 3 for its quadratic and rational equation and calculation-steps tasks. Owners O5, O7, O8 and O16. | The exponential explicit rule of F-BF.A.1a waits for O4 in step 5. The trigonometric graph of F-IF.C.7e waits for O6 in step 10. |
 | 5 | F-LE | Owner O4, built on the Grade 8 affine modules | — |
 | 6 | N-CN, N-VM | N-CN consumes O1. N-VM owns O9 and releases the matrix rows of A-REI. | — |
 | 7 | G-CO | Largest use of C1 and C4. Owns the transformation payload. | D.12 bisections and D.13 wait for P5. |
