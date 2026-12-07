@@ -54,7 +54,7 @@ total counts the two cross-category pairs twice.
 Compared with the five original branches, the set holds 15 active definitions instead of 11,
 327 implementation TODOs instead of 322, 18 ontology entries in 12 packages instead of 22 in
 14, and 14 equivalence declarations instead of 6. It proposes 77 new generators instead of 94
-and 205 new views instead of 240, and it expands 24 live generators instead of 17. The domain
+and 207 new views instead of 240, and it expands 24 live generators instead of 17. The domain
 plans originally raised 29 questions.
 
 ## Why Consolidate
@@ -143,8 +143,9 @@ Consequences:
 
 ### C5. One leaf view per task
 
-A leaf view belongs to an Ability-driven task and its response format, not to a row
-(`SPEC-V6`). Rows that differ only in an Area or Scope variant share one view with profiles.
+A leaf view belongs to an Ability-driven task and its response format (`SPEC-V6`). Rows
+with the same action and response format can share a view when their Area or Scope labels
+distinguish the variants.
 `scientific-notation-calculation` is the catalog precedent. In Geometry, one view
 `euclidean-theorem-proof`, owned by G-CO, serves the named-theorem proofs of G-CO, G-SRT and
 G-C.
@@ -298,8 +299,9 @@ the details.
 ### Number and Quantity
 
 - N-CN.C.8 and the N-CN.C.9 theorem-statement task share `complex-polynomial-identity-relations` with separate prompts for rewriting an identity and stating the theorem. The N-CN.C.9 quadratic proof uses `quadratic-equations` (O1). N-CN.C.7 shares its complex-root solution target with A-REI.B.4b.
-- N-VM has one entrywise and one product producer with shape profiles, and 23 new views
-  instead of 32.
+- N-VM has one entrywise and one product producer with shape profiles, and 25 proposed views.
+  The three vector constructions share a drawing view. The scalar-multiple tasks share a
+  generator and have separate views for components, magnitude and direction.
 - The display scale of N-Q.A.1 is expressible with `Scope.StepMagnitude`. The origin stays an
   ontology TODO (P4).
 - The N-RN.B.3 proofs carry proof-method Scopes (C1).
