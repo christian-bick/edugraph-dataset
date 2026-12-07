@@ -55,7 +55,7 @@ Compared with the five original branches, the set holds 18 active definitions in
 326 implementation TODOs instead of 322, 18 ontology entries in 12 packages instead of 22 in
 14, and 18 equivalence declarations instead of 6. It proposes 77 new generators instead of 94
 and 205 new views instead of 240, and it expands 24 live generators instead of 17. The domain
-plans hold 29 open questions.
+plans originally raised 29 questions.
 
 ## Why Consolidate
 
@@ -326,4 +326,4 @@ the details.
 5. Where one permutation of a high school competency is live in Grade 8, should the plan split out an active definition with a declared equivalence, as the Functions plans do, or keep the competency whole as an implementation TODO, as A-CED.A.2 and S-ID.B.6a do (C3)?
 6. Should this branch replace PRs #20–#24?
 
-The domain plans list their own 29 open questions.
+Each domain plan lists its remaining open questions.
