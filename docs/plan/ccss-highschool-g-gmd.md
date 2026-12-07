@@ -1,5 +1,7 @@
 # CCSS High School G-GMD Target-Spec Plan
 
+Part of the [consolidated high school plan](ccss-highschool.md), step 9 of its suggested order.
+
 ## Source Scope
 
 | Leaf | Source quotation |
@@ -48,7 +50,7 @@ A bare module id means reuse, △ means expand and ＋ means new. Each list give
 | `G-GMD.A.1-derive-cone-volume` | Cone, Pyramid, CavalieriPrinciple, VolumeCalculation, Pi, Equation, `Ability.ProcedureDerivation` | Compare a cone with a pyramid of equal height and equal base area. At each height the parallel sections have equal area by the same squared similarity factor. Transfer the known pyramid formula and substitute B=πr². | `solid-volume-arguments` | ＋ `solid-volume-argument-relations` | ＋ `solid-volume-formula-derivation` |
 | `G-GMD.A.2-justify-volumes-by-cavalieri` | CavalieriPrinciple, VolumeCalculation, Equation, `Ability.ProcedureDerivation`. Vary [Sphere, Pi] / Prism / Pyramid / Cylinder / Cone. | Supply a known comparison solid of equal height. Prove matching section areas at every level and transfer a volume formula. For a hemisphere use a cylinder minus a cone, whose section has area π(r²−z²), then double. Include other solids with justified comparison bodies. | `solid-volume-arguments` | ＋ `solid-volume-argument-relations` | ＋ `solid-volume-formula-derivation` |
 | `G-GMD.A.3-use-pyramid-volume` | Pyramid, VolumeCalculation, Equation; apply volume variants. | Determine the polygonal base area B from the supplied data as needed, distinguish perpendicular from slant height, and use V=Bh/3 to find the volume or recover height or base area. Give units and check the result. | `pyramid-volume-problems` | ＋ `pyramid-volume-relations` | △ `volume-formula-execution`, △ `volume-formula-story`, ＋ `pyramid-volume-inversion`, ＋ `pyramid-volume-inversion-story` |
-| `G-GMD.B.4-identify-plane-sections` | Plane, IntersectionRelation, `Ability.SpatialInterpretation`, `Ability.ConceptClassification`. Vary Prism / Pyramid / Cylinder / Cone / Sphere. | From the solid and cutting plane, infer and classify the section by its defining features. Include slices across curved boundaries, oblique cuts and different plane orientations in polyhedra. Use nondegenerate cuts and distinguish a face-on section from its perspective projection. | `identify-plane-sections` | △ `solid-plane-sections` | ＋ `solid-section-identification` |
+| `G-GMD.B.4-identify-plane-sections` | Plane, IntersectionRelation, `Ability.SpatialInterpretation`. Vary RectangularPrism / [Pyramid, Rectangle] / Prism / Pyramid / Cylinder / Cone / Sphere. | From the solid and cutting plane, infer the section and describe it by its defining features. Include slices across curved boundaries, oblique cuts and different plane orientations in polyhedra. Use nondegenerate cuts and distinguish a face-on section from its perspective projection. | `identify-plane-sections` | △ `solid-plane-sections` | △ `solid-section-description` |
 | `G-GMD.B.4-identify-solids-of-revolution` | SolidOfRevolution, Rotation, `Ability.SpatialInterpretation` | Given a filled plane region, a specified coplanar axis and a full turn, identify the resulting solid. Show how a different axis can change the solid, including a hole for a region separated from its axis. | `identify-solids-of-revolution` | ＋ `region-revolution-relations` | ＋ `solid-revolution-identification` |
 
 ### Disposition Summary
@@ -56,7 +58,7 @@ A bare module id means reuse, △ means expand and ＋ means new. Each list give
 | Disposition | Definitions/entries | Permutations |
 |---|---:|---:|
 | `spec` | 4 | 13 |
-| `implementationTodos` | 8 | 19 |
+| `implementationTodos` | 8 | 21 |
 | `ontologyTodos` | 0 | n/a |
 | `beyondScope` | 0 | n/a |
 | `equivalentTargets` | 1 declaration | n/a |
@@ -67,7 +69,7 @@ A bare module id means reuse, △ means expand and ＋ means new. Each list give
 
 1. **Argument methods.** Dissection, section comparison and informal limits play different roles in A.1. The circle-area task uses equal-sector dissection and a limiting shape. The circumference argument uses scaling and perimeter refinement. The solid arguments use comparisons at every parallel level, and the pyramid argument also uses dissection. A.2 makes Cavalieri's principle mandatory and names the sphere, with other solid figures included. Diagrams at representative heights must be accompanied by reasoning for an arbitrary height.
 2. **Volume formulas.** A.3 names independently applicable formulas. Each solid gets its own definition under the same forward/inverse and story/diagram design, whether currently supported or pending. A cylinder has constant-area sections, a cone combines the circular base with the one-third factor, a pyramid starts from a polygonal base, and a sphere depends on a cubed radius. A.3 requires using each formula; the work of deriving the formulas remains in A.1–2. The existing curved-solid payload includes oblique cylinders and cones with a marked perpendicular height.
-3. **Sections and rotations.** The pinned ontology represents sections through `Plane` and `IntersectionRelation` with the generating solid. `SolidOfRevolution` describes a bounded plane region swept through a full turn around a line in its plane. A labeled static diagram and appropriate prompt can expose each learner action. The section competency includes the full planned variety of curved and polyhedral objects in one definition.
+3. **Sections and rotations.** The pinned ontology represents sections through `Plane` and `IntersectionRelation` with the generating solid. `SolidOfRevolution` describes a bounded plane region swept through a full turn around a line in its plane. A labeled static diagram and appropriate prompt can expose each learner action. The section competency includes the full planned variety of curved and polyhedral objects in one definition. The Grade 7 target `7.G.A.3-describe-plane-sections` already asks for the resulting figure of a right rectangular prism and a rectangular pyramid. Identifying the shape of a section is the same learner action, so the definition claims `Ability.SpatialInterpretation` alone and keeps the Grade 7 labels for those two solids (C3). `Area.Prism` and `Area.Pyramid` alone label the other prisms and pyramids.
 
 ### Implementation Design Decisions
 
@@ -84,27 +86,28 @@ A bare module id means reuse, △ means expand and ＋ means new. Each list give
 | Volume problems | `Area.Cylinder`, `Area.Cone`, `Area.Sphere` or `Area.Pyramid`; `Area.VolumeCalculation`, `Area.Equation`; `Area.Pi` in the curved-solid variants | `curved-solid-volume-relations` or `pyramid-volume-relations` | True dimensions and exact volume relation for the selected solid and base. |
 | Volume problems | `Ability.ProcedureExecution` / `Ability.ProcedureInversion` | `volume-formula-execution` or `volume-formula-story` / the corresponding curved-solid or pyramid inversion leaves above | Compute the volume / recover an input from the given volume. |
 | Volume problems | `Ability.TextualReception` on story variants | `volume-formula-story`, `curved-solid-volume-inversion-story` or `pyramid-volume-inversion-story` | Data or the requested result must be read from the narrative. |
-| Plane sections | `Area.Plane`, `Area.IntersectionRelation` and selected `Area.Prism`, `Area.Pyramid`, `Area.Cylinder`, `Area.Cone` or `Area.Sphere` | `solid-plane-sections` | Verified solid/plane intersection, cut orientation and true geometry of the section. |
-| Plane sections | `Ability.SpatialInterpretation`, `Ability.ConceptClassification` | `solid-section-identification` | Read the spatial cut, then identify the resulting planar class from its defining features. |
+| Plane sections | `Area.Plane`, `Area.IntersectionRelation` and selected `Area.RectangularPrism`, `Area.Pyramid` with `Area.Rectangle`, `Area.Prism`, `Area.Pyramid`, `Area.Cylinder`, `Area.Cone` or `Area.Sphere` | `solid-plane-sections` | Verified solid/plane intersection, cut orientation and true geometry of the section. |
+| Plane sections | `Ability.SpatialInterpretation` | `solid-section-description` | Read the spatial cut and describe the resulting planar figure by its defining features. |
 | Solids of revolution | `Area.SolidOfRevolution`, `Area.Rotation` | `region-revolution-relations` | Profile, axis and the cross-sectional sweep defining the whole solid. |
 | Solids of revolution | `Ability.SpatialInterpretation` | `solid-revolution-identification` | Infer the solid from the profile and axis. |
 
 #### Expected Active Matches
 
-The active table names all expected paths. The normalized Grade 7 circle-area and Grade 8 curved-volume targets already provide these permutations and paths. Expect zero added and zero removed active pairs in the production-normalized diff. Raw matching should preserve every new source prefix. The implementation TODOs should have no genuine production path until their planned modules are available.
+The active table names all expected paths. The normalized Grade 7 circle-area and Grade 8 curved-volume targets already provide these permutations and paths. Expect zero added and zero removed active pairs in the production-normalized diff. Raw matching should preserve every new source prefix. Two of the seven permutations of `G-GMD.B.4-identify-plane-sections` equal the permutations of `7.G.A.3-describe-plane-sections` and resolve to the live pair `solid-plane-sections#solid-section-description`. The competency stays one implementation TODO until the other five have a path (`TSPEC-3`). The remaining implementation TODOs should have no genuine production path until their planned modules are available.
 
 #### Matching-Diff Review
 
 1. Check that the already matched sector-rearrangement view still asks for the limiting rectangle and supports the full circle-area derivation. Its prompt starts with a circle and its circumference; it cannot establish the circumference formula itself.
 2. Check both direct and inverse volume routes and their story variants against Grade 8. A single computed volume cannot supply an informal formula argument. The pyramid route must require the polygonal base-area dependency.
-3. `solid-plane-sections#solid-section-description` currently describes sections of right rectangular prisms and pyramids. Inspect any proposed B.4 match for the classification action and the expanded range of solids. A static silhouette of a solid cannot establish which region and axis generate it.
+3. `solid-plane-sections#solid-section-description` currently describes sections of right rectangular prisms and pyramids. Confirm that the rectangular-prism and rectangular-pyramid permutations of B.4 resolve to that pair with the Grade 7 labels, and that the expanded solids reach the same view. A static silhouette of a solid cannot establish which region and axis generate it.
 
 #### Distinctness Review
 
 - The active circle-area definition is intentionally identical to the Grade 7 sector argument named above. Recheck that both derivations explicitly use the same limiting rectangle and known circumference relation.
 - Each active A.3 formula definition is strictly contained in `8.G.C.9-use-solid-volume-formulas`, which covers several solids. Preserve the overlapping raw definitions and existing production representatives. A whole-definition equivalence with any individual solid would be incorrect.
-- A.1 cylinder, pyramid and cone proofs overlap the cases available under A.2. A.1 selects the target formula and its comparison or dissection. A.2 specifically requires the all-heights method for a sphere and other solids. Grade 7's section descriptions supply part of B.4's domain and do not exhaust its possible shapes. Review these predictions against `target-distinctness.md` in Pass 2.
+- A.1 cylinder, pyramid and cone proofs overlap the cases available under A.2. A.1 selects the target formula and its comparison or dissection. A.2 specifically requires the all-heights method for a sphere and other solids. `7.G.A.3-describe-plane-sections` is contained in `G-GMD.B.4-identify-plane-sections`: its two permutations are two of the seven here, with identical labels (C3). No equivalence is declared, because B.4 covers further solids. Review these predictions against `target-distinctness.md` in Pass 2.
 
 ## Open Questions
 
-None.
+1. Should the two B.4 permutations that already match the Grade 7 pair stay inside the implementation TODO (`TSPEC-3`), or become an active definition of their own?
+2. Should the pyramid inversions expand `curved-solid-volume-inversion` and its story leaf (C5) instead of adding two pyramid leaves?
