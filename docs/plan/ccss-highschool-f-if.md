@@ -29,9 +29,7 @@ The parent of F-IF.C.7a–e specifies “Graph functions expressed symbolically 
 
 ### Proposed Active Targets
 
-| Prefix / competency | Builder dimensions (permutations) | Required artifact evidence | Expected production matches |
-|---|---|---|---|
-| `F-IF.A.1-recognize-single-output-rule` — Classify numeric correspondences by the single-output criterion | `Area.NumericFunction`, `Ability.ConceptClassification` (1) | Candidate input–output rules on a declared domain. Check each declared input for a missing or conflicting output. Different inputs may share an output. Include a valid function alongside counterexamples. | `function-correspondences#function-rule-classification` |
+None.
 
 ### Proposed Beyond-Scope Entries
 
@@ -43,14 +41,13 @@ The parent of F-IF.C.7a–e specifies “Graph functions expressed symbolically 
 
 | Definition pair | Reason |
 |---|---|
-| `F-IF.A.1-recognize-single-output-rule` ↔ `8.F.A.1-recognize-single-output-rule` | Both classify numeric correspondences by exactly one output for each declared input, with the identical builder (C3). The arbitrary-set criterion, function notation, domain and range, and the graph of y = f(x) remain separate F-IF.A.1 definitions. |
 | `F-IF.C.8b-interpret-exponential-forms` ↔ `A-SSE.B.3c-rewrite-exponential-function` | Both rewrite an exponential expression with the exponent laws and explain what the new form reveals, with the identical builder of the consolidated twin table. The contextual reading of given parameters in F-LE.B.5 remains separate. The A-SSE plan lists the same pair, and it is one declaration. |
 
 ### Proposed Ontology TODOs
 
 | Leaf / competency | Ontology package | Missing ontology distinction / proposal |
 |---|---|---|
-| `F-IF.A.1` — Determine whether an assignment between arbitrary sets, including nonnumerical sets, defines a function. | `set-function-correspondence` | Propose `Area.SetFunction` in the function-structure family. Each element of a declared domain has exactly one assigned element of the target set. Repeated outputs and unused target elements are allowed. Omitted inputs and conflicting assignments violate the rule. Use the existing domain, codomain and range descriptors for the distinct sets involved. The numeric case is active as `F-IF.A.1-recognize-single-output-rule`, so this entry covers nonnumerical sets. The package also serves `G-CO.A.2-describe-point-function` and N-VM.C.11, C.12 (P2). |
+| `F-IF.A.1` — Determine whether an assignment between two sets defines a function. | `set-function-correspondence` | Propose `Area.SetFunction` in the function-structure family. Each element of a declared domain has exactly one assigned element of the target set. Repeated outputs and unused target elements are allowed. Omitted inputs and conflicting assignments violate the rule. Use the existing domain, codomain and range descriptors for the distinct sets involved. The learner uses `Ability.ConceptClassification` for both numeric and nonnumeric assignments. The Grade 8 target `8.F.A.1-recognize-single-output-rule` already covers numeric correspondences. The package also serves `G-CO.A.2-describe-point-function` and N-VM.C.11, C.12 (P2). |
 
 ### Proposed Implementation TODOs
 
@@ -87,17 +84,17 @@ Legend: a bare module id has strategy `reuse`, `△` has strategy `expand`, and 
 
 | Disposition | Definitions/entries | Permutations |
 |---|---:|---:|
-| `spec` | 1 | 1 |
+| `spec` | 0 | 0 |
 | `implementationTodos` | 24 | 106 |
 | `ontologyTodos` | 1 | n/a |
 | `beyondScope` | 0 | n/a |
-| `equivalentTargets` | 2 declarations | n/a |
+| `equivalentTargets` | 1 declaration | n/a |
 
 ## Detailed Design Decisions
 
 ### Ontology Design Decisions
 
-1. **Functions on arbitrary sets.** The v0.39.0 definition of `Area.NumericFunction` requires numerical inputs and outputs. The first clause of F-IF.A.1 permits arbitrary sets. `Area.FunctionDomain`, `Area.FunctionCodomain` and `Area.FunctionRange` express the roles of the sets. `Area.FunctionStructure` is an ineligible organizational descriptor with domain, codomain and range as constituent children. A general single-valued correspondence is the missing mathematical object. An exercise could use a finite arrow diagram with words or shapes and ask whether every domain element has exactly one image. The source calls the second set the “range.” Use “codomain” for a declared target set in examples where some elements are unattained, and “range” for the actual outputs. The numeric case does not wait for the ontology (C3). Classifying numeric correspondences is the complete competency of `8.F.A.1-recognize-single-output-rule` and becomes an active target with a declared equivalence. Naming the domain and the range of a numeric function uses `Area.FunctionDomain` and `Area.FunctionRange` and becomes an implementation TODO. The package `set-function-correspondence` is proposal P2 of the consolidated plan. It also serves the point functions of G-CO.A.2 and the matrix maps of N-VM.C.11 and C.12. The proposal should ask whether the new descriptor is the general concept that `Area.NumericFunction` specializes.
+1. **Functions on arbitrary sets.** The v0.39.0 definition of `Area.NumericFunction` requires numerical inputs and outputs. The first clause of F-IF.A.1 permits arbitrary sets. `Area.FunctionDomain`, `Area.FunctionCodomain` and `Area.FunctionRange` express the roles of the sets. `Area.FunctionStructure` is an ineligible organizational descriptor with domain, codomain and range as constituent children. A general single-valued correspondence is the missing mathematical object. An exercise could use a finite arrow diagram with words or shapes and ask whether every domain element has exactly one image. The source calls the second set the “range.” Use “codomain” for a declared target set in examples where some elements are unattained, and “range” for the actual outputs. A numeric input–output table and a student-to-homeroom assignment require the same classification. The learner checks that every declared input has exactly one output. The general target stays in the ontology TODO. Grade 8 covers its numeric cases (C3). Naming the domain and the range of a numeric function uses `Area.FunctionDomain` and `Area.FunctionRange` and becomes an implementation TODO. The package `set-function-correspondence` is proposal P2 of the consolidated plan. It also serves the point functions of G-CO.A.2 and the matrix maps of N-VM.C.11 and C.12. The proposal should ask whether the new descriptor is the general concept that `Area.NumericFunction` specializes.
 2. **Notation and graph membership.** F-IF.A.1 teaches the meanings of f and f(x), and of the equation y = f(x). F-IF.A.2 asks learners to produce notation, find a value, or recover the meaning of a symbolic statement in a situation. These actions have different success criteria. The numerical tasks can use the existing function-notation, coordinate-pair and relation-satisfaction descriptors.
 3. **Function features.** The pinned catalog contains eligible descriptors for function domain, sign, zeros, monotonicity, extrema, symmetry, end behavior, periodicity and asymptotes. An x-intercept is an admissible input with output zero, so `Area.FunctionZeros` names it in a graph, a table or a rule. `Area.IntersectionRelation` relates geometric entities and identifies the two-line system tasks, so intercepts do not use it. A table has no geometric entities that could evidence it (`TSPEC-13`). A y-intercept is the output at input zero. For an affine rule the Grade 8 precedent `8.F.B.4` names it `Area.ConstantTerm`, and the affine graphing profile follows that precedent. [Ontology issue #103](https://github.com/christian-bick/edugraph-ontology/issues/103) proposes `Area.FunctionValueAtZero` for graphs, tables and formulas wherever the domain contains zero. A sequence’s integer index domain does not constrain the number system of its terms. `Area.Sequence` and `Area.RecursiveSequence` supply the indexed and initialized cases.
 4. **Graph families and forms.** The graphing profiles identify the mathematical relationship independently of the learner action. The index and real-root convention identify square and cube roots even in shifted examples. The pinned catalog has no named square-root function, cube-root function or step function. The existing root-index and branch descriptors express the requested graph features. Constant values on branch intervals identify steps, while the piecewise interpretation of absolute value accounts for the corner. Preserve the domain before cancelling any rational expression. Restrict an amplitude/midline demand to bounded oscillations with attained extrema. Tool evidence can be shown with labeled settings, a plotting window, and a requested tool-produced graph. This supports a static question and worked solution.
@@ -113,8 +110,6 @@ An expanded `function-graphs` owns single-function rules, their graphs and their
 
 | Target family | Claim / dimension | Expected capability owner | Required artifact evidence |
 |---|---|---|---|
-| `recognize-single-output-rule` | `Area.NumericFunction` | `function-correspondences` | A finite correspondence with a declared domain, including a missing output and competing outputs as counterexamples. |
-| `recognize-single-output-rule` | `Ability.ConceptClassification` | `function-rule-classification` | Classify each candidate rule by exactly one output for every declared input. |
 | `read-function-notation` | `Area.NumericFunction` | `function-correspondences` | A finite correspondence supplies the allowed inputs and the output paired with each input. The view assigns the function name. |
 | `read-function-notation` | `Area.FunctionNotation`, `Scope.SymbolicAlgebraicRepresentation`, `Ability.Interpretation` | `function-notation-reading` | Distinguish f, the function, from f(x), its output for the argument x. Ask the learner to explain that distinction using a displayed correspondence. |
 | `graph-as-equation` | `Area.NumericFunction`, `Area.OrderedCoordinatePair`, `Area.Equation`, `Area.RelationSatisfaction` | `function-correspondences` | The rule and stated domain determine membership for candidate ordered pairs, including correct and incorrect ordinates and inputs outside the domain. |
@@ -166,13 +161,11 @@ An expanded `function-graphs` owns single-function rules, their graphs and their
 
 #### Expected Active Matches
 
-- `F-IF.A.1-recognize-single-output-rule` → `function-correspondences#function-rule-classification`.
-
-One active target is added on a pair that already serves `8.F.A.1`. No pair is removed. The six rate-comparison permutations of F-IF.C.9 already have a Grade 8 counterpart. Check their expected match separately from the other proposed comparison profiles. The Pass 1 probe of the original labels returned no pairs. The revised labels were not probed again.
+Expect zero added or removed active matches. Grade 8 retains its existing numeric classification pair. The six rate-comparison permutations of F-IF.C.9 already have a Grade 8 counterpart. Check their expected match separately from the other proposed comparison profiles. The Pass 1 probe of the original labels returned no pairs. The revised labels were not probed again.
 
 #### Matching-Diff Review
 
-1. Confirm that `function-correspondences#function-rule-classification` is the only pair of the active target and that it does not match `F-IF.A.1-identify-domain-and-range`, which also requires the two sets. Check `function-correspondences#function-graph-correspondence` against the graph-equation task. It shows a finite table and points and does not display the identity y = f(x). Neither pair fulfills the general set assignment.
+1. Confirm that `function-correspondences#function-rule-classification` still serves `8.F.A.1-recognize-single-output-rule`. Check `F-IF.A.1-identify-domain-and-range` separately because it asks for the two sets. The general classification competency waits for P2. Check `function-correspondences#function-graph-correspondence` against the graph-equation task. Its finite table and points omit the identity y = f(x).
 2. Check existing affine-parameter views and `function-graphs#nonlinear-function-example` against F-IF.B.6. Recovering a slope and intercept together, comparing the rates of two rules, and giving a nonlinear example differ from computing or estimating a single interval rate. Check `function-graphs#function-qualitative-sketch` against F-IF.B.4. Its present payload selects slope and monotonicity and omits the broader contextual feature profiles.
 3. In Pass 2, verify that `paired-function-relations#function-property-comparison` matches the six interval-rate permutations, one for each pair of representations, as it does for `8.F.A.2-compare-function-properties`. The current generator draws two affine functions. For profiles that specify a function family, check that a representation establishes it, for example a quadratic formula when comparing maxima.
 4. Confirm each graphing scenario admits hand and tool renderings with actual evidence. Keep current grade-level images and routes unchanged when reviewing the Pass 2 matching diff against `matching-before.json`.
@@ -182,7 +175,7 @@ One active target is added on a pair that already serves `8.F.A.1`. No pair is r
 
 #### Distinctness Review
 
-- `F-IF.A.1-recognize-single-output-rule` is declared equivalent to `8.F.A.1-recognize-single-output-rule`. `F-IF.A.1-identify-domain-and-range` is adjacent to both and adds the two sets. `8.F.A.1-interpret-function-graph` is contained in `F-IF.A.1-graph-as-equation`, whose graph-equation task makes the symbolic equation itself part of the mathematical work. The arbitrary-set criterion stays an ontology TODO.
+- `8.F.A.1-recognize-single-output-rule` covers only the numeric subset of the general F-IF.A.1 classification competency. This is partial coverage under `TSPEC-8`. `F-IF.A.1-identify-domain-and-range` asks the learner to state the sets. `8.F.A.1-interpret-function-graph` is contained in `F-IF.A.1-graph-as-equation`, whose graph-equation task makes the symbolic equation itself part of the mathematical work. The arbitrary-set criterion stays an ontology TODO.
 - The six interval-rate permutations of F-IF.C.9 use the Grade 8 labels because both tasks ask learners to compare average rates from two representations. The complete definitions differ under TSPEC-8. `8.F.A.2-compare-function-properties` covers rate and monotonicity, while F-IF.C.9 also includes quadratic extrema and other properties.
 - The F-IF.B.4 and C.7 exercises can feature the same curve. Decoding its meaning in context, sketching from words, and graphing from an equation differ in input and required response. F-IF.C.8a can share the same zeros or vertex as C.7a while requiring an equivalent algebraic form and contextual explanation. F-IF.B.6 asks about an interval rate and F-IF.C.9 compares distinct functions.
 - `A-CED.A.2-graph-quantity-relationship` is adjacent to `F-IF.C.7a-graph-linear-quadratic` and to the exponential profile of `F-IF.C.7e-graph-exponential-logarithmic`. All draw a graph with `Ability.VisualArticulation`. The A-CED definition graphs the equation of a quantity relationship on axes the learner labels and scales. It carries `Area.Equation` and `Area.OrderedCoordinatePair` and uses the view `algebra-relation-scaled-graph`. The F-IF definitions graph a function from its symbolic rule and mark its features. They carry `Area.NumericFunction`, `Scope.SymbolicAlgebraicRepresentation` and the feature Areas. Neither label set contains the other.
@@ -191,4 +184,4 @@ One active target is added on a pair that already serves `8.F.A.1`. No pair is r
 
 ## Open Questions
 
-1. Should the numeric classification of F-IF.A.1 be an active target equivalent to `8.F.A.1-recognize-single-output-rule` as proposed, although the arbitrary-set case of the same leaf waits for the ontology?
+None.

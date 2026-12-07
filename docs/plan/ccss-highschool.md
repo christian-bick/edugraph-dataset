@@ -33,7 +33,7 @@ total counts the two cross-category pairs twice.
 | 2 | [A-APR · Arithmetic with Polynomials and Rational Expressions](ccss-highschool-a-apr.md) | 7 | 0 | 19 | 0 | 0 |
 | 3 | [A-REI · Reasoning with Equations and Inequalities](ccss-highschool-a-rei.md) | 13 | 2 | 21 | 2 | 3 |
 | 3 | [A-CED · Creating Equations](ccss-highschool-a-ced.md) | 4 | 0 | 7 | 0 | 0 |
-| 4 | [F-IF · Interpreting Functions](ccss-highschool-f-if.md) | 14 | 1 | 24 | 1 | 2 |
+| 4 | [F-IF · Interpreting Functions](ccss-highschool-f-if.md) | 14 | 0 | 24 | 1 | 1 |
 | 4 | [F-BF · Building Functions](ccss-highschool-f-bf.md) | 10 | 1 | 20 | 0 | 1 |
 | 5 | [F-LE · Linear, Quadratic, and Exponential Models](ccss-highschool-f-le.md) | 7 | 2 | 10 | 0 | 3 |
 | 6 | [N-CN · The Complex Number System](ccss-highschool-n-cn.md) | 9 | 0 | 25 | 0 | 1 |
@@ -49,11 +49,11 @@ total counts the two cross-category pairs twice.
 | 11 | [S-CP · Conditional Probability and the Rules of Probability](ccss-highschool-s-cp.md) | 9 | 2 | 14 | 0 | 1 |
 | 12 | [S-IC · Making Inferences and Justifying Conclusions](ccss-highschool-s-ic.md) | 6 | 1 | 8 | 0 | 1 |
 | 12 | [S-MD · Using Probability to Make Decisions](ccss-highschool-s-md.md) | 8 | 0 | 10 | 2 | 0 |
-| | **Total** | **179** | **18** | **326** | **18** | **18** |
+| | **Total** | **179** | **17** | **326** | **18** | **17** |
 
-Compared with the five original branches, the set holds 18 active definitions instead of 11,
+Compared with the five original branches, the set holds 17 active definitions instead of 11,
 326 implementation TODOs instead of 322, 18 ontology entries in 12 packages instead of 22 in
-14, and 18 equivalence declarations instead of 6. It proposes 77 new generators instead of 94
+14, and 17 equivalence declarations instead of 6. It proposes 77 new generators instead of 94
 and 205 new views instead of 240, and it expands 24 live generators instead of 17. The domain
 plans originally raised 29 questions.
 
@@ -111,11 +111,15 @@ Every high school competency is checked against the live Grade 6–8 targets.
 
 The plans realize rule 2 in two forms where a single permutation of a high school competency
 is live in Grade 8. The Functions plans split out an active definition with a declared
-equivalence (F-IF.A.1, F-LE.A.2, F-BF.A.1a), because an implementation TODO should show no
+equivalence (F-LE.A.2, F-BF.A.1a), because an implementation TODO should show no
 pair in the matching diff (`TSPEC-7`). A-CED.A.2 and `S-ID.B.6a-solve-with-fitted-function`
 keep the competency whole as an implementation TODO whose live permutation deduplicates,
 because `TSPEC-3` forbids a split at the support boundary.
 [Open Decision 5](#open-decisions) asks which form applies.
+
+F-IF.A.1 keeps classification of assignments between sets as one ontology TODO. The
+single-output criterion applies equally to numeric and nonnumeric assignments. Grade 8
+already covers the numeric part of this broader target.
 
 ### C4. Constructions
 
@@ -198,7 +202,8 @@ A consuming plan lists the owner's id as its generator and names the owning plan
 | G-C.B.5 radian definition ↔ F-TF.A.1 | Adjacent | Distinct. Both carry `Scope.RadianScale`. No shared module. |
 | N-RN.A.2 ↔ the `Scope.FractionExponent` variant of A-SSE.B.3c | Adjacent | Distinct. N-RN lands first. |
 | A-APR.C.5 ↔ S-CP.B.9 | Adjacent through `Area.BinomialCoefficient` | Distinct. No shared module. |
-| F-LE.A.2, F-BF.A.1a, F-IF.A.1 ↔ `8.F.B.4`, `8.F.A.1` | Same complete competency for the linear and numeric cases | Active definitions with declared equivalences (C3): `F-LE.A.2-construct-linear-model` and `F-BF.A.1a-construct-linear-model` ↔ `8.F.B.4-construct-linear-model`, `F-LE.A.2-determine-linear-rate-and-initial-value` ↔ `8.F.B.4-determine-rate-and-initial-value`, `F-IF.A.1-recognize-single-output-rule` ↔ `8.F.A.1-recognize-single-output-rule`. F-LE.B.5 is adjacent to `8.F.B.4-interpret-rate-and-initial-value`. |
+| F-LE.A.2, F-BF.A.1a ↔ `8.F.B.4` | Same complete competency for the linear cases | Active definitions with declared equivalences (C3): `F-LE.A.2-construct-linear-model` and `F-BF.A.1a-construct-linear-model` ↔ `8.F.B.4-construct-linear-model`, `F-LE.A.2-determine-linear-rate-and-initial-value` ↔ `8.F.B.4-determine-rate-and-initial-value`. F-LE.B.5 is adjacent to `8.F.B.4-interpret-rate-and-initial-value`. |
+| F-IF.A.1 ↔ `8.F.A.1-recognize-single-output-rule` | Partial overlap | Grade 8 classifies numeric correspondences. F-IF.A.1 applies the same criterion to assignments between arbitrary sets and waits for P2. |
 | A-REI.C.6 ↔ `8.EE.C.8b`, S-IC.B.4 ↔ `7.SP.A.2` | Same complete competency | Active definitions with declared equivalences (C3) |
 | S-ID.B.6 ↔ `8.SP.A.1`–`A.3` | Live Grade 8 tasks | C3. Only the affine solve permutation is identical to a Grade 8 permutation. `8.SP.A.2` is contained in the family-choice definition. |
 | G-CO.A.2 ↔ N-VM.C.11, C.12 | Adjacent | Distinct. Both are consumers of P2. |
@@ -214,7 +219,7 @@ remain in the domain plans.
 | ID | Proposal | Packages and consumers | Change from the original plans |
 |---|---|---|---|
 | P1 | Modeling stages as one family next to `Area.AlgebraicModeling` | `descriptive-model-quantities` (N-Q.A.2), `geometric-idealization` (G-MG.A.1), `constrained-geometric-design` (G-MG.A.3), `probability-based-decisions` (S-MD.B.7) | Three categories proposed five domain-specific Areas. The joint proposal asks whether the stages are domain-specific or shared. Dispositions are unchanged. |
-| P2 | Functions between arbitrary sets | `set-function-correspondence` (F-IF.A.1), consumed by `G-CO.A.2-describe-point-function` and N-VM.C.11, C.12 | The package names all three consumers. The numeric case of F-IF.A.1 no longer waits for it (C3, `8.F.A.1`). |
+| P2 | Functions between arbitrary sets | `set-function-correspondence` (F-IF.A.1), consumed by `G-CO.A.2-describe-point-function` and N-VM.C.11, C.12 | The package covers the full F-IF.A.1 classification competency, including its numeric cases already covered by Grade 8. |
 | P3 | `Scope.MultipleVariables` | `multivariable-constraint-cardinality` | No plan lists the package any more, because A-CED.A.2 no longer waits for it. If adopted, it applies to every two-variable target: A-CED.A.2, A.3, A-REI.C.5–C.7, D.10, D.12 and G-GPE.A.1–A.3. |
 | P4 | Reference value of a quantitative display | `quantitative-display-calibration` (N-Q.A.1), proposing `Area.DisplayReferenceValue` | Narrowed to the choice and effect of the origin. The two scale competencies are implementation TODOs with `Scope.StepMagnitude`, as `3.MD.B.3` uses it. |
 | P5 | Construction results | `euclidean-bisection-constructions` (G-CO.D.12), `inscribed-regular-polygon-construction` (G-CO.D.13), `regular-polygon-geometry` (G-CO.A.3) | `Area.PerpendicularBisectorConstruction` is dropped (C4). |
@@ -270,8 +275,8 @@ the details.
 
 ### Functions
 
-- The linear cases of F-LE.A.2 and F-BF.A.1a and the numeric case of F-IF.A.1 are active
-  definitions, equivalent to `8.F.B.4` and `8.F.A.1` targets.
+- The linear cases of F-LE.A.2 and F-BF.A.1a are active definitions equivalent to `8.F.B.4`
+  targets. The F-IF.A.1 classification target covers arbitrary sets and waits for P2.
 - F-LE.B.5 no longer uses `Area.Parameter`. Affine models use `Area.AverageRateOfChange` and
   `Area.ConstantTerm`. Exponential models use `Area.Coefficient` and `Area.PowerBase`. The
   review comment had assumed that a growth-factor descriptor was missing.
