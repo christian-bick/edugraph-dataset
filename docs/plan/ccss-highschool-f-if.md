@@ -161,13 +161,13 @@ An expanded `function-graphs` owns single-function rules, their graphs and their
 
 #### Expected Active Matches
 
-Expect zero added or removed active matches. Grade 8 retains its existing numeric classification pair. The six rate-comparison permutations of F-IF.C.9 already have a Grade 8 counterpart. Check their expected match separately from the other proposed comparison profiles. The Pass 1 probe of the original labels returned no pairs. The revised labels were not probed again.
+Pass 2 preserved the Grade 8 numeric classification pair. The six interval-rate permutations of F-IF.C.9 match the Grade 8 comparison task. All other F-IF implementation permutations remain unmatched.
 
 #### Matching-Diff Review
 
 1. Confirm that `function-correspondences#function-rule-classification` still serves `8.F.A.1-recognize-single-output-rule`. Check `F-IF.A.1-identify-domain-and-range` separately because it asks for the two sets. The general classification competency waits for P2. Check `function-correspondences#function-graph-correspondence` against the graph-equation task. Its finite table and points omit the identity y = f(x).
 2. Check existing affine-parameter views and `function-graphs#nonlinear-function-example` against F-IF.B.6. Recovering a slope and intercept together, comparing the rates of two rules, and giving a nonlinear example differ from computing or estimating a single interval rate. Check `function-graphs#function-qualitative-sketch` against F-IF.B.4. Its present payload selects slope and monotonicity and omits the broader contextual feature profiles.
-3. In Pass 2, verify that `paired-function-relations#function-property-comparison` matches the six interval-rate permutations, one for each pair of representations, as it does for `8.F.A.2-compare-function-properties`. The current generator draws two affine functions. For profiles that specify a function family, check that a representation establishes it, for example a quadratic formula when comparing maxima.
+3. Pass 2 confirmed that `paired-function-relations#function-property-comparison` matches all six interval-rate permutations, one for each pair of representations, as it does for `8.F.A.2-compare-function-properties`. The current generator draws two affine functions. Future profiles that specify a function family need a representation that establishes it, for example a quadratic formula when comparing maxima.
 4. Confirm each graphing scenario admits hand and tool renderings with actual evidence. Keep current grade-level images and routes unchanged when reviewing the Pass 2 matching diff against `matching-before.json`.
 5. Check the rows that consume modules of other plans: `quadratic-equations` (O1), `polynomial-forms` (O2), `exponential-function-forms` (O3), `sinusoidal-model-relations` (O6) and `indexed-sequences` (O8). They stay without a pair until the owning plan has delivered the module. `F-IF.C.8b` must then match the same pair as `A-SSE.B.3c`.
 6. Check that `Area.FunctionZeros` on the feature and graphing targets admits neither an equation-solving view nor the two-line system views, which require `Area.IntersectionRelation`.

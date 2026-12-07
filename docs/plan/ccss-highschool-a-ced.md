@@ -98,7 +98,7 @@ During implementation, verify producer coverage for two A-CED.A.2 cases. Check w
 
 #### Expected Active Matches
 
-No definition in this plan is proposed as active, so the expected change is zero added and zero removed active pairs. The explicit affine permutation of `A-CED.A.2-model-quantity-relationship` has the labels and pair of `8.F.B.4-construct-linear-model`, `signed-affine-quantity#signed-affine-model-construction`. Record that partial match while the broader target is an implementation TODO. The shared permutation deduplicates in production when the high-school definition becomes active (C3). Recheck the other implementation permutations in the full Pass 2 matching diff.
+Pass 2 found one match across the 23 implementation permutations. The explicit affine case of `A-CED.A.2-model-quantity-relationship` shares the Grade 8 pair `signed-affine-quantity#signed-affine-model-construction`. All three graphing permutations remain unmatched. The live planar-system producer requires two lines. The future constraint producer needs one implicit relation among two or three quantities, and the nonlinear graph producers need named quantities, units, admissible inputs and sufficient data to plot the relation.
 
 #### Matching-Diff Review
 

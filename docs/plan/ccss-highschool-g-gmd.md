@@ -95,7 +95,7 @@ For G-GMD.A.3, `pyramid-volume-relations` supplies the polygonal base, perpendic
 
 #### Expected Active Matches
 
-The active table names all expected paths. The normalized Grade 7 circle-area and Grade 8 curved-volume targets already provide these permutations and paths. Expect zero added and zero removed active pairs in the production-normalized diff. Raw matching should preserve every new source prefix. Two of the seven permutations of `G-GMD.B.4-identify-plane-sections` equal the permutations of `7.G.A.3-describe-plane-sections` and resolve to the live pair `solid-plane-sections#solid-section-description`. Record this as partial coverage. Identifying a plane section is the same learner task for all seven solid variants, so keep one implementation TODO until the generator and view cover the full range of solids (C3, `TSPEC-3`). The remaining implementation TODOs should have no genuine production path until their planned modules are available.
+The Grade 7 circle-area and Grade 8 curved-volume tasks supply all 13 active permutations. Pass 2 confirmed that all four high school prefixes resolve to the expected paths and the normalized production matches stay unchanged. Four of the seven permutations of `G-GMD.B.4-identify-plane-sections` match `solid-plane-sections#solid-section-description`. The rectangular-prism and rectangular-pyramid label sets equal the two Grade 7 permutations. Those same examples also satisfy the general prism and pyramid labels by specialization. The generator and view still need examples of the other solids and cuts, so all seven variants stay in one implementation TODO (C3, `TSPEC-3`).
 
 #### Matching-Diff Review
 

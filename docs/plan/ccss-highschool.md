@@ -12,9 +12,9 @@ and revised here after a review of each branch and of the five branches together
 This document owns the decisions that span categories and the suggested order of work. Each
 domain plan owns its dispositions, labels and module rows, and cites the decisions below by ID.
 
-Pass 1 is complete. The plans use commit `9e622378` and `edugraph-ts@0.39.0` as their baseline.
-The domain plans identify the matches tested against the pinned catalog. Pass 2 will verify the
-combined matching diff and target distinctness after the reviewed targets are authored.
+Passes 1 and 2 are complete. The domain plans used commit `9e622378` and `edugraph-ts@0.39.0`
+as their planning baseline. The [Pass 2 results](#pass-2-results) compare the authored targets
+against the production matcher on the same ontology pin.
 
 [PR #25](https://github.com/christian-bick/edugraph-dataset/pull/25) is the consolidated review
 and merge PR. Close the five category PRs as superseded after it merges.
@@ -54,7 +54,9 @@ total counts the two cross-category pairs twice.
 The 25 ontology entries share 13 packages. The five original branches had 11 active
 definitions, 322 implementation TODOs, 22 ontology entries in 14 packages, and 6 equivalence
 declarations. The reviewed implementation rows propose 77 new generators and 205 new views,
-with expansions to 24 live generators. The original plans proposed 94, 240 and 17 respectively.
+with expansions to 22 live generators and two generators introduced by the plans
+(`study-design-cases` and `sampling-error-simulations`). The original plans proposed
+94 new generators, 240 new views and 17 generator expansions.
 
 ## Why Consolidate
 
@@ -334,16 +336,40 @@ the details.
   proof-method Scope.
 - S-CP views with the same Abilities on different payloads stay separate.
 
-## Pass 2 handoff
+## Pass 2 results
 
-The six shared decisions and the domain planning questions are settled. In Pass 2, capture
-the matching baseline before authoring, then compare the combined catalog and inspect the
-distinctness report, especially the declared equivalences and partially supported targets.
+The [22 high school spec modules](../../src/spec/ccss/) cover all 179 standard leaves.
+They contain 16 active definitions (38 label permutations), 320 implementation definitions
+(590 permutations in 141 packages), and 25 ontology TODOs in 13 packages. Every leaf has
+a disposition. All 13 distinct equivalences have identical complete permutation sets. Their
+learner actions, mathematical domains and required responses were checked against the standards.
+Two declarations join implementation TODOs (exponential rewriting and complex quadratic roots).
+The active-target validator reports their endpoints as unknown until activation. Both pairs
+were verified against the combined active and TODO definitions.
+The [proposal table](#ontology-proposals) links all twelve issues for the packages and refinements.
 
-In A-CED.A.2, verify whether the constraint generator supports one implicit relation among
-two or three quantities and whether the nonlinear graph producers
-supply units, admissible inputs and enough data to draw the locus. For A-REI.B.4b, verify
-whether the quadratic-by-inspection task can share its solving view. For N-Q.A.1, the existing
-bar-graph view matches the scale-interpretation labels but asks only for a category count.
-Verify that the high school view elicits the meaning of the interval. The proposal table above
-tracks the outstanding ontology work.
+The 38 active permutations match 39 generator/view combinations before deduplication. Every
+one already has a Grade 6–8 representative. Compared with the pre-authoring baseline, the
+production matcher preserves every existing pair and generation plan. It reports 14 additional
+matches, all on implementation TODOs. Each row below counts matches between a target permutation
+and a generator/view pair.
+
+| Target | Matches | Evidence available today |
+|---|---:|---|
+| A-CED.A.2 and F-BF.A.1a | 2 | Each can reuse the Grade 8 signed-affine rule task. Their other relation families remain open. |
+| F-IF.C.9 | 6 | The Grade 8 comparison task covers six pairs of input representations for affine functions. |
+| G-GMD.B.4 | 4 | The existing sections of rectangular prisms and rectangular pyramids match both the specific and the corresponding general solid labels. Other solids and cuts need new examples. |
+| N-Q.A.1 | 1 | The bar chart asks for a category count. The planned view asks what an interval means and how to read a marked position. |
+| S-ID.B.6a | 1 | The affine prediction task accepts the fitted rule. The high school target also requires an exponential case. |
+
+The distinctness report flags 44 comparisons involving high school definitions. All 13
+identical pairs have declarations. The 12 containments, six overlaps and 13 one-label
+adjacencies preserve differences in the learner's task or its domain.
+
+Two implementation questions can be tested once their proposed modules exist. For A-CED.A.2,
+the planned constraint producer needs one implicit relation among two or three quantities.
+The graph producers need named quantities, units, admissible inputs and sufficient data for
+a learner to choose a scale and plot a continuous locus or discrete points. For A-REI.B.4b,
+the planned solving view can share inspection with the other methods if it elicits a method
+choice, its justification and all roots in each profile. The current catalog supplies neither
+high school task. Ontology-dependent competencies await the corresponding upstream decisions.
