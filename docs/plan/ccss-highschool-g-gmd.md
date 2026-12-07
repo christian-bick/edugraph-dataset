@@ -15,7 +15,7 @@ Part of the [consolidated high school plan](ccss-highschool.md), step 9 of its s
 
 ### Proposed Active Targets
 
-**Volume variants** in both disposition tables means `.applyLabelVariants([[Ability.ProcedureExecution], [Ability.ProcedureInversion]])` followed by `.applyLabelVariants([[], [Ability.TextualReception]])`. The latter variant makes narrative data necessary. The volume generator is `curved-solid-volume-relations`; its leaves are `volume-formula-execution`, `volume-formula-story`, `curved-solid-volume-inversion` and `curved-solid-volume-inversion-story`, respectively for forward/diagram, forward/story, inverse/diagram and inverse/story. Each listed match pairs that producer with the leaf for its variant.
+**Volume variants** in both disposition tables means `.applyLabelVariants([[Ability.ProcedureExecution], [Ability.ProcedureInversion]])` followed by `.applyLabelVariants([[], [Ability.TextualReception]])`. The story variant makes narrative data necessary. In the active table, `curved-solid-volume-relations` supplies the cylinder, cone and sphere tasks. Their four views are `volume-formula-execution`, `volume-formula-story`, `curved-solid-volume-inversion` and `curved-solid-volume-inversion-story`, respectively for forward/diagram, forward/story, inverse/diagram and inverse/story. The pyramid row names its planned generator and views.
 
 | Prefix / competency | Builder dimensions (permutations) | Required artifact evidence | Expected production matches |
 |---|---|---|---|
@@ -73,6 +73,8 @@ A bare module id means reuse, △ means expand and ＋ means new. Each list give
 
 ### Implementation Design Decisions
 
+For G-GMD.A.3, `pyramid-volume-relations` supplies the polygonal base, perpendicular height and volume. The two dedicated inversion views ask learners to recover height or base area from V = Bh/3. In `pyramid-volume-inversion`, a labeled diagram supplies the measurements. In `pyramid-volume-inversion-story`, the learner must obtain a required measurement or identify the requested quantity from the narrative. Both views require a length unit for height and a square unit for base area.
+
 #### Label Ownership
 
 | Target family | Claim / dimension | Expected capability owner | Required artifact evidence |
@@ -109,4 +111,4 @@ The active table names all expected paths. The normalized Grade 7 circle-area an
 
 ## Open Questions
 
-1. Should the pyramid inversions expand `curved-solid-volume-inversion` and its story leaf (C5) instead of adding two pyramid leaves?
+None.
