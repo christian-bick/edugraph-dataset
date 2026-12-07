@@ -12,12 +12,12 @@ and revised here after a review of each branch and of the five branches together
 This document owns the decisions that span categories and the suggested order of work. Each
 domain plan owns its dispositions, labels and module rows, and cites the decisions below by ID.
 
-Baseline: commit `9e622378` with `edugraph-ts@0.39.0`. Module reuse was judged by reading the
-current specs. The production matcher was not re-run, so every statement about matches is a
-prediction that Pass 2 must verify.
+Pass 1 is complete. The plans use commit `9e622378` and `edugraph-ts@0.39.0` as their baseline.
+The domain plans identify the matches tested against the pinned catalog. Pass 2 will verify the
+combined matching diff and target distinctness after the reviewed targets are authored.
 
-Status: awaiting review. [Open Decisions](#open-decisions) lists what needs approval before
-Pass 2 starts.
+[PR #25](https://github.com/christian-bick/edugraph-dataset/pull/25) is the consolidated review
+and merge PR. Close the five category PRs as superseded after it merges.
 
 ## Domain Plans
 
@@ -30,8 +30,8 @@ total counts the two cross-category pairs twice.
 | 1 | [N-RN · The Real Number System](ccss-highschool-n-rn.md) | 3 | 0 | 6 | 0 | 0 |
 | 1 | [N-Q · Quantities](ccss-highschool-n-q.md) | 3 | 0 | 6 | 3 | 0 |
 | 2 | [A-SSE · Seeing Structure in Expressions](ccss-highschool-a-sse.md) | 7 | 0 | 8 | 0 | 1 |
-| 2 | [A-APR · Arithmetic with Polynomials and Rational Expressions](ccss-highschool-a-apr.md) | 7 | 0 | 19 | 0 | 0 |
-| 3 | [A-REI · Reasoning with Equations and Inequalities](ccss-highschool-a-rei.md) | 13 | 2 | 21 | 2 | 3 |
+| 2 | [A-APR · Arithmetic with Polynomials and Rational Expressions](ccss-highschool-a-apr.md) | 7 | 0 | 12 | 7 | 0 |
+| 3 | [A-REI · Reasoning with Equations and Inequalities](ccss-highschool-a-rei.md) | 13 | 3 | 21 | 2 | 4 |
 | 3 | [A-CED · Creating Equations](ccss-highschool-a-ced.md) | 4 | 0 | 7 | 0 | 0 |
 | 4 | [F-IF · Interpreting Functions](ccss-highschool-f-if.md) | 14 | 0 | 24 | 1 | 1 |
 | 4 | [F-BF · Building Functions](ccss-highschool-f-bf.md) | 10 | 0 | 20 | 0 | 0 |
@@ -49,13 +49,12 @@ total counts the two cross-category pairs twice.
 | 11 | [S-CP · Conditional Probability and the Rules of Probability](ccss-highschool-s-cp.md) | 9 | 2 | 14 | 0 | 1 |
 | 12 | [S-IC · Making Inferences and Justifying Conclusions](ccss-highschool-s-ic.md) | 6 | 1 | 8 | 0 | 1 |
 | 12 | [S-MD · Using Probability to Make Decisions](ccss-highschool-s-md.md) | 8 | 0 | 10 | 2 | 0 |
-| | **Total** | **179** | **15** | **327** | **18** | **14** |
+| | **Total** | **179** | **16** | **320** | **25** | **15** |
 
-Compared with the five original branches, the set holds 15 active definitions instead of 11,
-327 implementation TODOs instead of 322, 18 ontology entries in 12 packages instead of 22 in
-14, and 14 equivalence declarations instead of 6. It proposes 77 new generators instead of 94
-and 207 new views instead of 240, and it expands 24 live generators instead of 17. The domain
-plans originally raised 29 questions.
+The 25 ontology entries share 13 packages. The five original branches had 11 active
+definitions, 322 implementation TODOs, 22 ontology entries in 14 packages, and 6 equivalence
+declarations. The reviewed implementation rows propose 77 new generators and 205 new views,
+with expansions to 24 live generators. The original plans proposed 94, 240 and 17 respectively.
 
 ## Why Consolidate
 
@@ -71,20 +70,17 @@ sets.
 
 ### C1. Proof profile
 
-A competency whose source verb is *prove* carries the Area labels of the claim,
-`Ability.DeductiveReasoning`, `Ability.TextualArticulation` and one descendant of
-`Scope.ProofMethod`. Use `Scope.DirectProof` unless the task fixes another method, such as
-`Scope.ProofByContradiction` for the mixed rational and irrational operands of N-RN.B.3 or
-`Scope.DisproofByCounterexample` in N-VM.C.9.
+When the task requires a complete proof, use the Areas of the claim, `Ability.DeductiveReasoning`
+and a descendant of `Scope.ProofMethod`. Add `Ability.TextualArticulation` only when the learner
+must explain the reasoning in natural language. A chain of symbolic equalities can establish an
+identity without a prose response.
 
-The proof-method Scope separates a formal proof from the Grade 8 informal arguments, which
-carry the theorem Area with `DeductiveReasoning` and `TextualArticulation` (for example
-`8.G.A.5`). A competency whose verb is *derive*, *explain why*, *show* or *verify* keeps the
-Ability that fits its response. It takes a proof-method Scope only when the artifact demands
-a complete proof.
-
-The original plans used five profiles across 46 proof rows. G-CO already follows C1. The
-*prove* rows of A-APR, A-REI, F-LE, F-TF, G-SRT, G-C, G-GPE, N-RN and N-CN are aligned to it.
+Use the method specified by the task or inferable from its argument. Use `Scope.DirectProof`
+when no other method is evident. The auxiliary-parallel argument for a triangle's angle sum
+is direct. The mixed rational–irrational cases of N-RN.B.3 use `Scope.ProofByContradiction`
+even though the source says *explain*. Refuting a universal claim with one witness uses
+`Scope.DisproofByCounterexample`, as in N-VM.C.9. The Grade 8 informal angle argument and
+the informal volume arguments of G-GMD.A.1 use the Abilities their responses require.
 
 ### C2. Interpretation Abilities
 
@@ -101,7 +97,8 @@ Ability that the context requires.
 
 ### C3. Reuse of Grade 6–8 targets
 
-Every high school competency is checked against the live Grade 6–8 targets.
+Give each standard leaf targets for its distinct learner tasks. Compare each complete authored
+target with the live Grade 6–8 definitions and the other high school plans.
 
 1. Where the complete competency is identical, the plan proposes an active target with the
    same builder and declares the equivalence (`TSPEC-8`).
@@ -113,7 +110,7 @@ When a Grade 8 task covers part of a broader competency, the plan records the ov
 in the matching review. F-BF.A.1a uses one target for writing an explicit rule from a
 context. Its affine case shares the Grade 8 labels and pair. Quadratic, exponential and
 rational rules are variants of the same target. A recurrence needs an initial condition and update
-rule. An ordered calculation asks for a procedure. Each has a separate target (decision 5).
+rule. An ordered calculation asks for a procedure. Each has a separate target.
 
 F-IF.A.1 keeps classification of assignments between sets as one ontology TODO. The
 single-output criterion applies equally to numeric and nonnumeric assignments. Grade 8
@@ -121,17 +118,21 @@ already covers the numeric part of this broader target.
 
 ### C4. Constructions
 
-Construction targets share one contract for the view `euclidean-construction-drawing`:
-`Ability.ProcedureExecution` and `Ability.VisualArticulation`, crossed with the construction
-method. This follows `7.G.A.2-draw-constrained-figures`.
+The `euclidean-construction-drawing` view requires `Ability.ProcedureExecution` and
+`Ability.VisualArticulation`, following `7.G.A.2-draw-constrained-figures`. The construction
+method is an Area. The tools and materials the learner uses are reusable Scopes.
+
+- Physical straightedge-and-compass work pairs `Area.StraightedgeAndCompassConstruction`
+  with `Scope.Straightedge` and `Scope.Compass`.
+- Exact straightedge-and-compass operations in software use the same Area with `Scope.DigitalGeometryTool`.
+- Folding uses `Area.FoldingConstruction`. A reusable Scope for paper supplied for geometric
+  folding is agreed for proposal. Folding targets can use the existing Area while that Scope is pending.
 
 The result is labelled with the most specific eligible descriptor of the constructed
 configuration. A theorem label is truthful where the construction applies that theorem and
 the artifact shows its configuration. `Area.TriangleCircumcenterTheorem` is defined as the
 concurrency of the perpendicular bisectors at the circumcircle's center, which is what the
 circumcircle construction produces.
-
-Consequences:
 
 - G-C.A.3 and A.4 keep their theorem labels and adopt the method dimension and the shared
   Ability contract. They use only the straightedge-and-compass methods, because folding cannot
@@ -184,7 +185,7 @@ A consuming plan lists the owner's id as its generator and names the owning plan
 | O10 | Right triangle with side ratios | `＋ right-triangle-ratio-relations` (G-SRT.C) | F-TF.A.3 special angles as a profile (was `＋ special-right-triangle-relations`) |
 | O11 | Coordinate segments and polygons | live `pythagorean-coordinate-distance` family, `＋ directed-segment-ratios`, △ `coordinate-polygons` (G-GPE.B) | N-CN.B.6 keeps `＋ complex-plane-segments` for the complex representation, with one view for distance and midpoint (C5). |
 | O12 | Circle and conic equations | `＋ coordinate-conic-relations` (G-GPE.A) | The circle instances of A-REI.D.10 and the line–circle example of A-REI.C.7 reuse its equation type. |
-| O13 | Bivariate observations with a fitted model | △ `bivariate-measurements` (S-ID) | S-ID.B.6 and C.8 (was `＋ bivariate-fitted-functions`, `＋ bivariate-linear-correlation`). Function-family labels follow O4. |
+| O13 | Bivariate observations with a fitted model | △ `bivariate-measurements` (S-ID) | Shared by S-ID.B.6a, B.6c and C.8. S-ID.B.6b expands the live `bivariate-residual-assessment` generator for its residual plot. Function-family labels follow O4. |
 | O14 | Study narratives: design, randomization and reported evidence | `＋ study-design-cases` (S-ID.C.9) | S-IC.B.3 and B.6 (was `＋ association-causation-studies`, `＋ study-design-cases`, `＋ statistical-report-evidence` as three generators) |
 | O15 | Quadratic and rational rules for a dependent quantity in a described situation | ＋ `quadratic-rational-contexts` (A-CED.A.2). Both views use its named quantities, admissible inputs, explicit rule and a checked example. | △ `algebra-dependent-equation-model` asks for the equation. ＋ `context-function-calculation-steps` (F-BF.A.1a) asks for an ordered procedure. F-BF uses both families in both views. A-CED.A.2 shares the quadratic equation task. A rational rule retains its original domain restrictions and has an input-dependent denominator after simplification. Affine steps use `algebra-covariation`, and affine explicit rules use the Grade 8 pair (C3). The equation view also accepts exponential contexts from O4. |
 | O16 | Exponential and logarithmic inverse pair | `＋ exponential-logarithm-relations` (F-BF.B.5) | F-LE.A.4 with a model-equation profile |
@@ -203,49 +204,49 @@ A consuming plan lists the owner's id as its generator and names the owning plan
 | A-APR.C.5 ↔ S-CP.B.9 | Adjacent through `Area.BinomialCoefficient` | Distinct. No shared module. |
 | F-LE.A.2 ↔ `8.F.B.4` | One equivalent target and one partial overlap | Writing an affine rule from a described relationship is equivalent to `8.F.B.4-construct-linear-model` and also appears in F-BF.A.1a. Given two observations, F-LE.A.2 requires the learner to write the resulting equation. Grade 8 supplies the parameter calculation in `8.F.B.4-determine-rate-and-initial-value`. F-LE.B.5 is adjacent to the separate Grade 8 interpretation task. |
 | F-IF.A.1 ↔ `8.F.A.1-recognize-single-output-rule` | Partial overlap | Grade 8 classifies numeric correspondences. F-IF.A.1 applies the same criterion to assignments between arbitrary sets and waits for P2. |
-| A-REI.C.6 ↔ `8.EE.C.8b`, S-IC.B.4 ↔ `7.SP.A.2` | Same complete competency | Active definitions with declared equivalences (C3) |
+| A-REI.B.3 ↔ `8.EE.C.7b`, A-REI.C.6 ↔ `8.EE.C.8b`, S-IC.B.4 ↔ `7.SP.A.2` | Same complete competencies | Active definitions with declared equivalences (C3). A-REI.B.3 shares the given-rational-coefficient equation task. A-REI.C.6 shares the exact and graphical solution tasks for two equations in two unknowns. |
 | S-ID.B.6 ↔ `8.SP.A.1`–`A.3` | Live Grade 8 tasks | C3. Only the affine solve permutation is identical to a Grade 8 permutation. `8.SP.A.2` is contained in the family-choice definition. |
-| G-CO.A.2 ↔ N-VM.C.11, C.12 | Adjacent | Distinct. Both are consumers of P2. |
+| G-CO.A.2 ↔ N-VM.C.11, C.12 | Adjacent | The matrix tasks ask how a matrix acts on a vector or the plane. Revisit P2 when the task elicits the input–output correspondence. |
 | `A-CED.A.2-model-quantity-relationship` ↔ F-BF.A.1a, F-LE.A.2 | Overlapping permutations | Distinct definitions. The explicit affine permutation equals `8.F.B.4-construct-linear-model`. A-CED and F-BF share the quadratic equation task from O15 and the exponential equation task from O4. F-LE also shares the exponential task. |
 | `A-CED.A.2-graph-quantity-relationship` ↔ F-IF.C.7 | Adjacent | Distinct. In `algebra-relation-scaled-graph` the learner assigns axes and scales. `symbolic-function-graphing` marks function features. |
 
 ## Ontology Proposals
 
-The original plans held 14 ontology packages. Eight of them belong to three themes that span
-categories. File each theme as one proposal so the ontology decides it once. Twelve packages
-remain in the domain plans.
+The domain plans use 13 ontology packages for competencies that depend on new descriptors.
+The table also tracks proposed refinements to competencies already expressible on the current pin.
 
-| ID | Proposal | Packages and consumers | Change from the original plans |
+| ID | Proposal | Packages and consumers | Status and authoring decision |
 |---|---|---|---|
-| P1 | Modeling stages as one family next to `Area.AlgebraicModeling` | `descriptive-model-quantities` (N-Q.A.2), `geometric-idealization` (G-MG.A.1), `constrained-geometric-design` (G-MG.A.3), `probability-based-decisions` (S-MD.B.7) | Three categories proposed five domain-specific Areas. The joint proposal asks whether the stages are domain-specific or shared. Dispositions are unchanged. |
-| P2 | Functions between arbitrary sets | `set-function-correspondence` (F-IF.A.1), consumed by `G-CO.A.2-describe-point-function` and N-VM.C.11, C.12 | The package covers the full F-IF.A.1 classification competency, including its numeric cases already covered by Grade 8. |
-| P3 | `Scope.MultipleVariables` | `multivariable-constraint-cardinality` | No plan lists the package any more, because A-CED.A.2 no longer waits for it. If adopted, it applies to every two-variable target: A-CED.A.2, A.3, A-REI.C.5–C.7, D.10, D.12 and G-GPE.A.1–A.3. |
-| P4 | Reference value of a quantitative display | `quantitative-display-calibration` (N-Q.A.1), proposing `Area.DisplayReferenceValue` | Narrowed to the choice and effect of the origin. The two scale competencies are implementation TODOs with `Scope.StepMagnitude`, as `3.MD.B.3` uses it. |
-| P5 | Construction results | `euclidean-bisection-constructions` (G-CO.D.12), `inscribed-regular-polygon-construction` (G-CO.D.13), `regular-polygon-geometry` (G-CO.A.3) | `Area.PerpendicularBisectorConstruction` is dropped (C4). |
-| P6 | Single-category packages | `mixed-linear-quadratic-systems` (A-REI.C.7), `plane-metric-preservation` (G-CO.A.2), `game-of-chance-payoffs` (S-MD.B.5a) | S-IC.B.3 can proceed with existing labels. The narrower proposal places `Area.SampleSurvey` under `Area.StudyDesign` for tasks that ask learners to recognize a sample survey. G-CO.A.2 pairs the proposed `Area.EuclideanIsometry` with `Scope.TwoDimensional`. [Sample survey proposal #105](https://github.com/christian-bick/edugraph-ontology/issues/105) · [Isometry proposal #104](https://github.com/christian-bick/edugraph-ontology/issues/104) |
+| P1 | Modeling across domains | `descriptive-model-quantities` (N-Q.A.2), `geometric-idealization` (G-MG.A.1), `constrained-geometric-design` (G-MG.A.3), `probability-based-decisions` (S-MD.B.7) | One proposal covers defining a measurable quantity, idealizing an object, producing a feasible design, establishing an optimum, and choosing a strategy under uncertainty. The ontology discussion will determine which Areas and Abilities can be reused across domains, including whether to add `Ability.ModelFormulation`. [Modeling proposal #100](https://github.com/christian-bick/edugraph-ontology/issues/100) |
+| P2 | Functions between arbitrary sets | `set-function-correspondence` (F-IF.A.1) | Proposal to file. The whole classification task waits for the descriptor. Grade 8 covers its numeric cases. G-CO.A.2 and N-VM.C.11–C.12 can proceed with current labels and revisit the descriptor for prompts that elicit a function between sets. |
+| P3 | `Scope.MultipleVariables` | Optional refinement across Algebra and Geometry | Filed. If adopted, use it when the question designates at least two inputs or unknowns. Asking for an explicit rule in one input has one designated input. Asking for all admissible pairs can designate two unknowns in the same equation. Fixed parameters and determined outputs do not count. [Variable-cardinality proposal #101](https://github.com/christian-bick/edugraph-ontology/issues/101) |
+| P4 | Display reference value | `quantitative-display-calibration` (N-Q.A.1) | Proposal to file for choosing and interpreting a display's origin. Choosing and interpreting its tick increment use `Scope.StepMagnitude` on the current pin. |
+| P5 | Construction results | `euclidean-bisection-constructions` (G-CO.D.12), `inscribed-regular-polygon-construction` (G-CO.D.13), `regular-polygon-geometry` (G-CO.A.3) | Area proposal to file for the bisection and polygon descriptors. The perpendicular bisector can use the existing theorem Area. The C4 material Scope for folding paper is a separate proposal to file. |
+| P6 | Systems, plane isometries, and payoffs | `mixed-linear-quadratic-systems` (A-REI.C.7), `plane-metric-preservation` (G-CO.A.2), `game-of-chance-payoffs` (S-MD.B.5a) | The mixed-system and game-payoff proposals remain to be filed. For G-CO.A.2 use the proposed `Area.EuclideanIsometry` with `Scope.TwoDimensional` once available. [Isometry proposal #104](https://github.com/christian-bick/edugraph-ontology/issues/104) |
+| P7 | Operations on algebraic expressions | `algebraic-expression-operations` (A-APR.A.1 and D.7) | Seven ontology entries share one package. Three require adding, subtracting or multiplying polynomials. Four require adding, subtracting, multiplying or dividing rational expressions on their admissible domains. The proposed Areas are `AlgebraicExpressionAddition`, `AlgebraicExpressionSubtraction`, `AlgebraicExpressionMultiplication` and `AlgebraicExpressionDivision`. Both closure competencies remain implementation TODOs with `Area.OperationClosure`. [Algebraic-expression proposal #102](https://github.com/christian-bick/edugraph-ontology/issues/102) |
 
-The review found no ontology gap for the growth factor of F-LE.B.5: `Area.PowerBase` names
-the base of the exponential term and `Area.Coefficient` the initial amount.
-
-A descriptor for the output of a function at input zero is a candidate proposal. F-IF labels
-the y-intercept only in its affine profile, with `Area.ConstantTerm`, and asks the question in
-its plan.
+Two further proposals refine tasks that can proceed on the current pin. F-IF uses
+`Area.FunctionZeros` for zeros and the Grade 8 `Area.ConstantTerm` convention in its affine
+profile. The proposed `Area.FunctionValueAtZero` identifies the same feature on a graph, in a
+table or in a formula, when zero lies in the domain. For S-IC.B.3 the proposed
+`Area.SampleSurvey` belongs under `Area.StudyDesign` and applies when the prompt elicits the
+survey design. [Function value at zero #103](https://github.com/christian-bick/edugraph-ontology/issues/103) · [Sample survey #105](https://github.com/christian-bick/edugraph-ontology/issues/105)
 
 ## Suggested Order
 
-Owners land before consumers. Step 0 runs first because an ontology release has the longest
-lead time.
+The order puts shared generators before their consumers where possible. Record ontology
+dependencies in Pass 2. Activating those competencies requires their descriptors to be available.
 
 | Step | Plans | Reason | Rows that wait for a later step |
 |---:|---|---|---|
-| 0 | Decisions and ontology | Approve C1–C6. File P1–P5. | — |
+| 0 | Ontology follow-up | Track filed proposals and prepare the outstanding proposals listed above. | Author the reviewed ontology TODOs on the current pin. |
 | 1 | N-RN, N-Q | Small and independent. N-RN supplies the rational-exponent rewriting that A-SSE.B.3c builds on. | The origin entries of N-Q.A.1 wait for P4, and N-Q.A.2 waits for P1. |
-| 2 | A-SSE, A-APR | Expression owners O2 and O3 | A-SSE.B.3a/b wait for O1 in step 3. A-SSE.B.4 waits for O8, and the A-APR.B.3 sketch for the graphing view, in step 4. |
-| 3 | A-REI, A-CED | Owners O1 and O15. Linear equations, systems and models reuse Grade 6–8 modules (C3). | The exponential cases of A-CED.A.1 and A.2 wait for O4 in step 5. A-REI.C.8 and C.9 wait for O9 in step 6. The circle instances of A-REI.C.7 and D.10 wait for O12 in step 9. |
-| 4 | F-IF, F-BF | `function-graphs` consumes O1–O3. F-BF.A.1a uses O15 from step 3 for its quadratic and rational equation and calculation-steps tasks. Owners O5, O7, O8 and O16. | The exponential explicit rule of F-BF.A.1a waits for O4 in step 5. The trigonometric graph of F-IF.C.7e waits for O6 in step 10. |
+| 2 | A-SSE, A-APR | Expression owners O2 and O3 | Seven A-APR operations wait for P7. A-SSE.B.3a/b wait for O1 in step 3. A-SSE.B.4 waits for O8, and the A-APR.B.3 sketch for the graphing view, in step 4. |
+| 3 | A-REI, A-CED | Owners O1 and O15. Linear equations, systems and models reuse Grade 6–8 modules (C3). | The exponential cases of A-CED.A.1 and A.2 wait for O4 in step 5. A-REI.C.8 and C.9 wait for O9 in step 6. A-REI.C.7 awaits the mixed-system Area in P6. Its circle cases and those of D.10 reuse O12 in step 9. |
+| 4 | F-IF, F-BF | F-IF graphing consumes O2, and its equivalent-form views consume O1 and O3. F-BF.A.1a uses O15 from step 3 for its quadratic and rational equation and calculation-steps tasks. Owners O5, O7, O8 and O16. | F-IF.A.1 classification awaits P2. The exponential explicit rule of F-BF.A.1a waits for O4 in step 5. The trigonometric graph of F-IF.C.7e waits for O6 in step 10. |
 | 5 | F-LE | Owner O4, built on the Grade 8 affine modules | — |
 | 6 | N-CN, N-VM | N-CN consumes O1. N-VM owns O9 and releases the matrix rows of A-REI. | — |
-| 7 | G-CO | Largest use of C1 and C4. Owns the transformation payload. | D.12 bisections and D.13 wait for P5. |
+| 7 | G-CO | Largest use of C1 and C4. Owns the transformation payload. | A.2 metric preservation waits for P6. A.3 regular polygons, the D.12 bisections and D.13 wait for P5. |
 | 8 | G-SRT, G-C | Owner O10. Arc and sector measures. | — |
 | 9 | G-GPE, G-GMD, G-MG | Owners O11 and O12 | G-MG.A.1 and A.3 wait for P1. |
 | 10 | F-TF | Consumes O7 and O10. Owner O6. | — |
@@ -259,14 +260,17 @@ the details.
 
 ### Algebra
 
-- A-REI.C.6 is active: two definitions on live `planar-linear-systems`, equivalent to the
-  `8.EE.C.8b` targets. `＋ finite-linear-systems` and its two views are dropped. An open
-  question asks whether larger systems are required.
-- A-CED.A.2 moves from two ontology TODOs to two implementation TODOs with current labels (P3).
+- A-REI.B.3 has separate targets for solving equations with given rational coefficients,
+  solving equations with letter coefficients, and solving inequalities. The first is active
+  through its Grade 8 equivalence.
+- A-REI.C.6 uses two active targets on `planar-linear-systems` for two equations in two
+  unknowns. Learners solve exactly by substitution or elimination, or estimate from a graph.
+- A-CED.A.2 keeps the explicit affine case in its broader equation target and records the
+  partial Grade 8 overlap. Its graphing target includes `Scope.StepMagnitude` for the
+  increment the learner chooses on each axis.
 - A-REI.A.1 expands live `single-variable-affine-equations` instead of adding
   `＋ equation-derivations`.
-- A-APR.A.1 and D.7 tell the operations apart with the operation Areas of `7.EE.A.1`, with an
-  open question.
+- A-APR.A.1 and D.7 use the single ontology package P7 for the seven operations on expressions.
 - A-CED.A.1 uses live `algebra-equations` for the affine case, and sibling leaf views instead
   of expanding live leaf views.
 - The quadratic payload has one owner (O1). A-SSE.B.3c and A-REI.B.4b declare their
@@ -281,8 +285,7 @@ the details.
 - F-LE.B.5 no longer uses `Area.Parameter`. Affine models use `Area.AverageRateOfChange` and
   `Area.ConstantTerm`. Exponential models use `Area.Coefficient` and `Area.PowerBase`. The
   review comment had assumed that a growth-factor descriptor was missing.
-- x-intercepts use `Area.FunctionZeros` instead of `Area.IntersectionRelation`. The label for
-  a y-intercept is an open question.
+- F-IF uses `Area.FunctionZeros` for x-intercepts and tracks `Area.FunctionValueAtZero` for the value at input zero.
 - `function-graphs` keeps graphing and feature reading. Equivalent-form algebra, sinusoids,
   restricted branches and special triangles go to their owners (O1–O3, O6, O7, O10).
 - Sequence, identity and calculator views are merged (C5, C6).
@@ -291,11 +294,13 @@ the details.
 
 - Constructions share one contract (C4). The perpendicular-bisector construction moves from
   the ontology TODOs to the implementation TODOs.
-- Every *prove* row carries the proof profile (C1). One view `euclidean-theorem-proof`
-  replaces six proof views. G-SRT.A.3 also uses it to establish AA by a written direct
-  proof explaining why the aligned angle rays fix the third vertex.
-- G-GMD.B.4 keeps the `7.G.A.3` labels on △ `solid-section-description`. G-MG.A.2 expands
-  `unit-dimension-relations`. G-CO.A.1 expands `geometry-primitives`.
+- G-SRT.A.3 uses `euclidean-theorem-proof` for a written direct proof of AA that explains why
+  the aligned angle rays fix the third vertex. G-GPE.B.4 uses direct proof for the supplied
+  points. A counterexample belongs to a prompt asking the learner to refute a general claim.
+- G-GMD.A.3 uses dedicated diagram and story views for pyramid-volume inversion. G-GMD.B.4
+  keeps its seven section variants in one target, with partial Grade 7 coverage.
+- G-MG.A.2 expands `unit-dimension-relations`. G-CO.A.1 keeps its five definitions in
+  `geometry-primitives`. Its Grade 4 consumers still require only the selected primitive.
 
 ### Number and Quantity
 
@@ -303,14 +308,16 @@ the details.
 - N-VM has one entrywise and one product producer with shape profiles, and 25 proposed views.
   The three vector constructions share a drawing view. The scalar-multiple tasks share a
   generator and have separate views for components, magnitude and direction.
-- The display scale of N-Q.A.1 is expressible with `Scope.StepMagnitude`. The origin stays an
-  ontology TODO (P4).
-- The N-RN.B.3 proofs carry proof-method Scopes (C1).
+- Choosing a display scale in N-Q.A.1 requires learners to deduce a tick increment from
+  constraints using `Ability.LogicalInference`. Interpreting a supplied scale is a separate
+  task. Choosing and interpreting the origin are two further tasks awaiting P4.
+- The two N-RN.B.3 mixed-operand proofs use contradiction (C1).
 
 ### Statistics and Probability
 
-- S-ID.B.6 and C.8 expand live `bivariate-measurements` instead of adding two generators. The
-  family-choice definition no longer bundles three Grade 8 competencies.
+- S-ID.B.6 gives the scatter-plot context. Its five high school targets belong to 6a–6c.
+  The affine fitted-function solve overlaps Grade 8 within the broader target. The family
+  choice, model fit and residual assessment have separate learner responses.
 - `S-IC.B.4-estimate-survey-parameter` is active and equivalent to
   `7.SP.A.2-infer-population-characteristic`. S-IC.A.1 drops the stratified variant.
 - Both S-IC.B.3 targets are implementation TODOs. Recognition asks which design features
@@ -327,13 +334,16 @@ the details.
   proof-method Scope.
 - S-CP views with the same Abilities on different payloads stay separate.
 
-## Open Decisions
+## Pass 2 handoff
 
-1. Should formal proofs carry `Scope.DirectProof` with `Ability.DeductiveReasoning` and `Ability.TextualArticulation` (C1)?
-2. Should a construction be labelled with the theorem it applies (C4), which makes the perpendicular-bisector construction implementable now?
-3. Should the modeling descriptors be proposed to the ontology as one family (P1)?
-4. Should `Scope.MultipleVariables` be proposed at all, now that no competency waits for it (P3)?
-5. **Decided.** Give each leaf targets for its distinct learner tasks. Declare an equivalence when two complete targets coincide. Record partial Grade 8 coverage within the broader target (C3).
-6. Should this branch replace PRs #20–#24?
+The six shared decisions and the domain planning questions are settled. In Pass 2, capture
+the matching baseline before authoring, then compare the combined catalog and inspect the
+distinctness report, especially the declared equivalences and partially supported targets.
 
-Each domain plan lists its remaining open questions.
+In A-CED.A.2, verify whether the constraint generator supports one implicit relation among
+two or three quantities and whether the nonlinear graph producers
+supply units, admissible inputs and enough data to draw the locus. For A-REI.B.4b, verify
+whether the quadratic-by-inspection task can share its solving view. For N-Q.A.1, the existing
+bar-graph view matches the scale-interpretation labels but asks only for a category count.
+Verify that the high school view elicits the meaning of the interval. The proposal table above
+tracks the outstanding ontology work.

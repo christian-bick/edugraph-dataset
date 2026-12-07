@@ -106,7 +106,7 @@ Module ownership after review: each variant of S-IC.B.6 takes its payload from t
 
 - `S-IC.B.4-estimate-survey-parameter` → `sample-parameter-estimates#sample-population-inference`.
 
-The expected S-IC change in production-normalized active pairs is +0/−0. The Grade 7 definition already supplies the one active permutation. In Pass 1 the production matcher (`matchTargets`) returned an empty set of generator/view pairs for every implementation permutation of the original plan. The review added `S-IC.B.3-recognize-study-types` and reduced A.1 to one permutation, and those two label sets were not probed. Pass 2 must confirm that no implementation permutation has a genuine production path before its package supplies the reviewed evidence.
+The expected S-IC change in production-normalized active pairs is +0/−0. The Grade 7 definition already supplies the active B.4 permutation, and a read-only probe confirmed `sample-parameter-estimates#sample-population-inference`. Against the same v0.39.0 production catalogs, all 13 reviewed implementation permutations returned zero generator/view pairs, including the two B.3 study tasks and the revised A.1 inference explanation. Recheck these results against the authored definitions in Pass 2.
 
 #### Matching-Diff Review
 

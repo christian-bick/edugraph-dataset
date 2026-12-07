@@ -94,9 +94,9 @@ The spec activates 159 permutations, including scatter-plot association interpre
 
 ## CCSS High School
 
-The [consolidated high school plan](ccss-highschool.md) combines 22 Pass 1 target-spec plans for the five conceptual categories. They cover all 179 high school leaves in the [tracked CCSS tree](../../public/coverage/ccss-tree.json) and await review.
+The [consolidated high school plan](ccss-highschool.md) records the completed Pass 1 review of all 22 domain plans. Together they cover all 179 high school leaves in the [tracked CCSS tree](../../public/coverage/ccss-tree.json).
 
-The consolidated plan owns the shared label conventions, the payload ownership map, the joint ontology proposals, the suggested order and the decisions that need approval before Pass 2. It also holds the counts for each domain plan.
+The consolidated plan owns the shared label conventions, payload ownership, ontology proposals and disposition counts by domain. Its [Pass 2 handoff](ccss-highschool.md#pass-2-handoff) identifies the remaining implementation and matching checks.
 
 | Category | Leaves | Domain plans |
 |---|---:|---|

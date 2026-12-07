@@ -34,7 +34,7 @@ None.
 
 A bare module ID means reuse, △ means expand, and ＋ means new. Each row gives the labels to add to one builder. A module id followed by a plan in parentheses is proposed and owned by that plan; this plan consumes it.
 
-**Construction methods** is the variant dimension defined in the G-CO plan. These rows use its two straightedge-and-compass alternatives: {`Area.StraightedgeAndCompassConstruction`, `Scope.Compass`, `Scope.Straightedge` / `Area.StraightedgeAndCompassConstruction`, `Scope.DigitalGeometryTool`}.
+**Construction methods** follow C4 in the G-CO plan. All three circle constructions use `Area.StraightedgeAndCompassConstruction`. The physical variant adds `Scope.Compass` and `Scope.Straightedge`. The software variant adds `Scope.DigitalGeometryTool`.
 
 | Leaf / competency | Proposed labels and dimensions | Evidence required from a future artifact | Implementation TODO | Generator | View |
 |---|---|---|---|---|---|
@@ -80,7 +80,7 @@ The cross-domain package `euclidean-construction-drawing` is owned by the G-CO p
 | Target family | Claim / dimension | Expected capability owner | Required artifact evidence |
 |---|---|---|---|
 | `G-C.A.1` Prove all circles are similar | `Area.Circle`, `Area.SimilarityRelation`, `Area.Translation`, `Area.Dilation` | `circle-similarity-relations` generator | Arbitrary centers and radii determine a center-to-center translation and a dilation onto the target circle. |
-| `G-C.A.1` Prove all circles are similar | `Scope.DirectProof`, `Ability.DeductiveReasoning`, `Ability.TextualArticulation` | `euclidean-theorem-proof` view (G-CO) | Ask for a written proof that arbitrary circles map onto each other. |
+| `G-C.A.1` Prove all circles are similar | `Scope.DirectProof`, `Ability.DeductiveReasoning`, `Ability.TextualArticulation` | `euclidean-theorem-proof` view (G-CO) | Ask learners to explain in words why the image of every point on the first circle lies on the second, and why every point of the second is reached. |
 | `G-C.A.2` Relate a chord to the radius perpendicular to it | `Area.ChordCenterRelation` | `circle-theorem-relations` generator | Chord, midpoint and perpendicular radius satisfy the theorem. |
 | `G-C.A.2` Relate a chord to the radius perpendicular to it | `Ability.SpatialInterpretation`, `Ability.TextualArticulation` | `circle-relationship-description` view | Have the learner locate and describe the equal chord segments on the marked diagram. |
 | `G-C.A.2` Relate central and inscribed angles | `Area.InscribedAngleTheorem` | `circle-theorem-relations` generator | Vertex, intercepted arc and correctly measured central and inscribed angles correspond. |
@@ -96,7 +96,7 @@ The cross-domain package `euclidean-construction-drawing` is owned by the G-CO p
 | `G-C.A.3` Construct the circumcircle of a triangle | `Area.TriangleCircumcenterTheorem`, `Area.LocusIntersectionConstruction`, `Area.StraightedgeAndCompassConstruction` | `euclidean-construction-relations` generator (G-CO) | Perpendicular bisectors intersect at equal distance from all vertices. |
 | `G-C.A.3` Construct the circumcircle of a triangle | `Ability.ProcedureExecution`, `Ability.VisualArticulation`, `Scope.Compass`, `Scope.Straightedge`, `Scope.DigitalGeometryTool` | `euclidean-construction-drawing` view (G-CO) | Require a constructed circumcircle with retained perpendicular-bisector marks. |
 | `G-C.A.3` Prove the cyclic-quadrilateral angle property | `Area.CyclicQuadrilateralAngleTheorem`, `Area.InscribedAngleTheorem` | `circle-theorem-relations` generator | Opposite inscribed angles intercept arcs forming a complete turn. |
-| `G-C.A.3` Prove the cyclic-quadrilateral angle property | `Scope.DirectProof`, `Ability.DeductiveReasoning`, `Ability.TextualArticulation` | `euclidean-theorem-proof` view (G-CO) | Require the learner to write a proof that opposite angles are supplementary. |
+| `G-C.A.3` Prove the cyclic-quadrilateral angle property | `Scope.DirectProof`, `Ability.DeductiveReasoning`, `Ability.TextualArticulation` | `euclidean-theorem-proof` view (G-CO) | Ask learners to explain why the intercepted arcs together make a full turn and how their half-measures give supplementary opposite angles. |
 | `G-C.A.4` Construct a tangent from an exterior point | `Area.TangentRadiusRelation`, `Area.DiameterAngleTheorem`, `Area.LocusIntersectionConstruction`, `Area.StraightedgeAndCompassConstruction` | `euclidean-construction-relations` generator (G-CO) | The auxiliary circle meets the given circle at valid tangent-contact points. |
 | `G-C.A.4` Construct a tangent from an exterior point | `Ability.ProcedureExecution`, `Ability.VisualArticulation`, `Scope.Compass`, `Scope.Straightedge`, `Scope.DigitalGeometryTool` | `euclidean-construction-drawing` view (G-CO) | Require construction of a valid contact point and the resulting tangent from the external point. |
 | `G-C.B.5` Derive arc-length proportionality by similarity | `Area.ArcSectorProportionality`, `Area.SimilarityRelation`, `Area.Dilation` | `arc-sector-measures` generator | Equal central angles and a dilation scale both intercepted arcs and radii. |
@@ -128,4 +128,4 @@ The original plan reported no production pairs for its implementation permutatio
 
 ## Open Questions
 
-1. Should the incircle, circumcircle and tangent constructions keep their theorem labels under C4, the convention that also decides the perpendicular bisector of G-CO.D.12?
+None.
