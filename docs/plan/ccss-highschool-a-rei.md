@@ -51,7 +51,7 @@ The tracked High School Algebra tree supplies the following terminal standards f
 
 | Leaf / competency | Ontology package | Missing ontology distinction / proposal |
 |---|---|---|
-| `A-REI.C.7` — Solve a mixed linear–quadratic system algebraically | `mixed-linear-quadratic-systems` | Add `Area.LinearQuadraticSystem` as a specialization of `Area.SystemOfEquations` for exactly one affine relation of degree one and one relation of total degree two in the same two unknowns. Substitute or eliminate, solve the resulting polynomial and check every ordered pair in both original equations. |
+| `A-REI.C.7` — Solve a mixed linear–quadratic system algebraically | `mixed-linear-quadratic-systems` | Add `Area.LinearQuadraticSystem` as a specialization of `Area.SystemOfEquations` for exactly one affine relation of degree one and one relation of total degree two in the same two unknowns. Substitute or eliminate, solve the resulting polynomial and check every ordered pair in both original equations. [Mixed-system proposal #110](https://github.com/christian-bick/edugraph-ontology/issues/110) |
 | `A-REI.C.7` — Solve a mixed linear–quadratic system graphically | `mixed-linear-quadratic-systems` | Use the same proposed Area for the line and quadratic locus whose common points are required. The learner graphs both relations on common axes and identifies their entire intersection, including tangency or an empty intersection. |
 
 ### Proposed Implementation TODOs
