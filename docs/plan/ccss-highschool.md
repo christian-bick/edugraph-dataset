@@ -35,7 +35,7 @@ total counts the two cross-category pairs twice.
 | 3 | [A-CED · Creating Equations](ccss-highschool-a-ced.md) | 4 | 0 | 7 | 0 | 0 |
 | 4 | [F-IF · Interpreting Functions](ccss-highschool-f-if.md) | 14 | 0 | 24 | 1 | 1 |
 | 4 | [F-BF · Building Functions](ccss-highschool-f-bf.md) | 10 | 0 | 20 | 0 | 0 |
-| 5 | [F-LE · Linear, Quadratic, and Exponential Models](ccss-highschool-f-le.md) | 7 | 2 | 10 | 0 | 2 |
+| 5 | [F-LE · Linear, Quadratic, and Exponential Models](ccss-highschool-f-le.md) | 7 | 1 | 11 | 0 | 1 |
 | 6 | [N-CN · The Complex Number System](ccss-highschool-n-cn.md) | 9 | 0 | 25 | 0 | 1 |
 | 6 | [N-VM · Vector and Matrix Quantities](ccss-highschool-n-vm.md) | 15 | 0 | 34 | 0 | 0 |
 | 7 | [G-CO · Congruence](ccss-highschool-g-co.md) | 13 | 1 | 32 | 7 | 1 |
@@ -49,11 +49,11 @@ total counts the two cross-category pairs twice.
 | 11 | [S-CP · Conditional Probability and the Rules of Probability](ccss-highschool-s-cp.md) | 9 | 2 | 14 | 0 | 1 |
 | 12 | [S-IC · Making Inferences and Justifying Conclusions](ccss-highschool-s-ic.md) | 6 | 1 | 8 | 0 | 1 |
 | 12 | [S-MD · Using Probability to Make Decisions](ccss-highschool-s-md.md) | 8 | 0 | 10 | 2 | 0 |
-| | **Total** | **179** | **16** | **326** | **18** | **15** |
+| | **Total** | **179** | **15** | **327** | **18** | **14** |
 
-Compared with the five original branches, the set holds 16 active definitions instead of 11,
-326 implementation TODOs instead of 322, 18 ontology entries in 12 packages instead of 22 in
-14, and 15 equivalence declarations instead of 6. It proposes 77 new generators instead of 94
+Compared with the five original branches, the set holds 15 active definitions instead of 11,
+327 implementation TODOs instead of 322, 18 ontology entries in 12 packages instead of 22 in
+14, and 14 equivalence declarations instead of 6. It proposes 77 new generators instead of 94
 and 205 new views instead of 240, and it expands 24 live generators instead of 17. The domain
 plans originally raised 29 questions.
 
@@ -200,7 +200,7 @@ A consuming plan lists the owner's id as its generator and names the owning plan
 | G-C.B.5 radian definition ↔ F-TF.A.1 | Adjacent | Distinct. Both carry `Scope.RadianScale`. No shared module. |
 | N-RN.A.2 ↔ the `Scope.FractionExponent` variant of A-SSE.B.3c | Adjacent | Distinct. N-RN lands first. |
 | A-APR.C.5 ↔ S-CP.B.9 | Adjacent through `Area.BinomialCoefficient` | Distinct. No shared module. |
-| F-LE.A.2 ↔ `8.F.B.4` | Same complete competency for the linear cases | The two F-LE definitions for constructing a linear model and determining its rate and initial value are equivalent to their Grade 8 counterparts. F-BF.A.1a overlaps the linear-model target through its affine explicit-rule variant. F-LE.B.5 is adjacent to `8.F.B.4-interpret-rate-and-initial-value`. |
+| F-LE.A.2 ↔ `8.F.B.4` | One equivalent target and one partial overlap | Writing an affine rule from a described relationship is equivalent to `8.F.B.4-construct-linear-model` and also appears in F-BF.A.1a. Given two observations, F-LE.A.2 requires the learner to write the resulting equation. Grade 8 supplies the parameter calculation in `8.F.B.4-determine-rate-and-initial-value`. F-LE.B.5 is adjacent to the separate Grade 8 interpretation task. |
 | F-IF.A.1 ↔ `8.F.A.1-recognize-single-output-rule` | Partial overlap | Grade 8 classifies numeric correspondences. F-IF.A.1 applies the same criterion to assignments between arbitrary sets and waits for P2. |
 | A-REI.C.6 ↔ `8.EE.C.8b`, S-IC.B.4 ↔ `7.SP.A.2` | Same complete competency | Active definitions with declared equivalences (C3) |
 | S-ID.B.6 ↔ `8.SP.A.1`–`A.3` | Live Grade 8 tasks | C3. Only the affine solve permutation is identical to a Grade 8 permutation. `8.SP.A.2` is contained in the family-choice definition. |
@@ -273,8 +273,9 @@ the details.
 
 ### Functions
 
-- F-LE.A.2 has two active definitions equivalent to `8.F.B.4` targets. F-BF.A.1a shares
-  the affine model as one variant of its explicit-rule target. The F-IF.A.1 classification
+- F-LE.A.2 reuses the Grade 8 target for writing a linear model from a described relationship.
+  Writing the rule from observations is an implementation TODO with partial Grade 8 coverage.
+  F-BF.A.1a shares the contextual affine model as one variant of its explicit-rule target. The F-IF.A.1 classification
   target covers arbitrary sets and waits for P2.
 - F-LE.B.5 no longer uses `Area.Parameter`. Affine models use `Area.AverageRateOfChange` and
   `Area.ConstantTerm`. Exponential models use `Area.Coefficient` and `Area.PowerBase`. The
