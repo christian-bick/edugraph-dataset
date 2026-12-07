@@ -92,57 +92,19 @@ The [Grade 8 spec](../../src/spec/ccss/grade-08.ts) covers all 33 standard leave
 
 The spec activates 159 permutations, including scatter-plot association interpretation using [ontology v0.39.0](https://github.com/christian-bick/edugraph-ontology/releases/tag/v0.39.0), the mixed-sign exponent target added in review, and all four `8.F.B.4` parameter-determination representations. The Grade 8 pair view owns `Area.OrderedCoordinatePair` for explicitly written pairs. The Grade 6 covariation table-and-graph view retains its existing contract.
 
-## CCSS High School Algebra
+## CCSS High School
 
-The four plans are ready for review. They cover all 31 Algebra leaves in the tracked CCSS tree.
+The [consolidated high school plan](ccss-highschool.md) combines 22 Pass 1 target-spec plans for the five conceptual categories. They cover all 179 high school leaves in the [tracked CCSS tree](../../public/coverage/ccss-tree.json) and await review.
 
-| Domain plan | CCSS leaves | Implementation TODOs | Ontology TODOs |
-|---|---:|---:|---:|
-| [Seeing Structure in Expressions (A-SSE)](ccss-highschool-a-sse.md) | 7 | 8 | 0 |
-| [Arithmetic with Polynomials and Rational Expressions (A-APR)](ccss-highschool-a-apr.md) | 7 | 19 | 0 |
-| [Creating Equations (A-CED)](ccss-highschool-a-ced.md) | 4 | 5 | 2 |
-| [Reasoning with Equations and Inequalities (A-REI)](ccss-highschool-a-rei.md) | 13 | 23 | 2 |
-## CCSS high school Functions
+The consolidated plan owns the shared label conventions, the payload ownership map, the joint ontology proposals, the suggested order and the decisions that need approval before Pass 2. It also holds the counts for each domain plan.
 
-These Pass 1 plans are ready for review. Together they cover all 40 Functions standard leaves and propose 68 competency definitions across 31 implementation packages. F-IF.A.1 also proposes an ontology addition for functions between arbitrary sets.
-
-- [F-IF — Interpreting Functions](ccss-highschool-f-if.md)
-- [F-BF — Building Functions](ccss-highschool-f-bf.md)
-- [F-LE — Linear, Quadratic, and Exponential Models](ccss-highschool-f-le.md)
-- [F-TF — Trigonometric Functions](ccss-highschool-f-tf.md)
-## CCSS high school Geometry
-
-These six plans are awaiting review. They cover all 44 high school Geometry leaves in the [tracked CCSS tree](../../public/coverage/ccss-tree.json). The matching baseline is commit `9e622378` with `edugraph-ts@0.39.0`.
-
-| Domain plan | Source leaves | Proposed active competencies | Implementation TODOs | Ontology TODOs |
-|---|---:|---:|---:|---:|
-| [G-CO · Congruence](ccss-highschool-g-co.md) | 13 | 1 | 31 | 8 |
-| [G-SRT · Similarity, right triangles, and trigonometry](ccss-highschool-g-srt.md) | 12 | 0 | 20 | 0 |
-| [G-C · Circles](ccss-highschool-g-c.md) | 5 | 0 | 13 | 0 |
-| [G-GPE · Expressing geometric properties with equations](ccss-highschool-g-gpe.md) | 7 | 0 | 11 | 0 |
-| [G-GMD · Geometric measurement and dimension](ccss-highschool-g-gmd.md) | 4 | 4 | 8 | 0 |
-| [G-MG · Modeling with geometry](ccss-highschool-g-mg.md) | 3 | 0 | 1 | 3 |
-| **Total** | **44** | **5** | **84** | **11** |
-
-The five proposed active competencies reuse existing Grade 7 and 8 tasks for rigid-motion sequences, the circle-area derivation, and volume problems for cylinders, cones, and spheres. All 17 active permutations already have production matches. The 147 proposed implementation permutations have none.
-## CCSS High School Number and Quantity
-
-The four draft target-spec plans cover all 30 Number and Quantity leaves. They are ready for review before the target files are authored.
-
-| Domain plan | Proposed target file |
-|---|---|
-| [N-RN · The Real Number System](ccss-highschool-n-rn.md) | `highschool-n-rn.ts` |
-| [N-Q · Quantities](ccss-highschool-n-q.md) | `highschool-n-q.ts` |
-| [N-CN · The Complex Number System](ccss-highschool-n-cn.md) | `highschool-n-cn.ts` |
-| [N-VM · Vector and Matrix Quantities](ccss-highschool-n-vm.md) | `highschool-n-vm.ts` |
-## CCSS high-school Statistics and Probability
-
-The four proposed target-spec plans cover all 34 leaves in the high-school Statistics and Probability domain group. They are ready for review before the target files are authored.
-
-- [S-ID — Interpreting Categorical and Quantitative Data](ccss-highschool-s-id.md)
-- [S-IC — Making Inferences and Justifying Conclusions](ccss-highschool-s-ic.md)
-- [S-CP — Conditional Probability and the Rules of Probability](ccss-highschool-s-cp.md)
-- [S-MD — Using Probability to Make Decisions](ccss-highschool-s-md.md)
+| Category | Leaves | Domain plans |
+|---|---:|---|
+| Number and Quantity | 30 | [N-RN](ccss-highschool-n-rn.md), [N-Q](ccss-highschool-n-q.md), [N-CN](ccss-highschool-n-cn.md), [N-VM](ccss-highschool-n-vm.md) |
+| Algebra | 31 | [A-SSE](ccss-highschool-a-sse.md), [A-APR](ccss-highschool-a-apr.md), [A-CED](ccss-highschool-a-ced.md), [A-REI](ccss-highschool-a-rei.md) |
+| Functions | 40 | [F-IF](ccss-highschool-f-if.md), [F-BF](ccss-highschool-f-bf.md), [F-LE](ccss-highschool-f-le.md), [F-TF](ccss-highschool-f-tf.md) |
+| Geometry | 44 | [G-CO](ccss-highschool-g-co.md), [G-SRT](ccss-highschool-g-srt.md), [G-C](ccss-highschool-g-c.md), [G-GPE](ccss-highschool-g-gpe.md), [G-GMD](ccss-highschool-g-gmd.md), [G-MG](ccss-highschool-g-mg.md) |
+| Statistics and Probability | 34 | [S-ID](ccss-highschool-s-id.md), [S-IC](ccss-highschool-s-ic.md), [S-CP](ccss-highschool-s-cp.md), [S-MD](ccss-highschool-s-md.md) |
 
 ## Future coverage and content
 
