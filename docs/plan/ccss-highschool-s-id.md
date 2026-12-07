@@ -20,7 +20,7 @@ The tracked CCSS tree places these leaves in High School Mathematics, Statistics
 | `S-ID.C.8` | “Compute (using technology) and interpret the correlation coefficient of a linear fit.” |
 | `S-ID.C.9` | “Distinguish between correlation and causation.” |
 
-The parent `S-ID.B.6` supplies the common setting, “Represent data on two quantitative variables on a scatter plot, and describe how the variables are related.” Its child plans use paired quantitative measurements. The stem is not a tracked leaf. Its two actions are the live `8.SP.A.1-construct-bivariate-scatter-plot` and `8.SP.A.1-interpret-bivariate-association` competencies, so no S-ID definition repeats them (C3). The model-selection task starts from a given scatter plot.
+The parent `S-ID.B.6` supplies the common setting, “Represent data on two quantitative variables on a scatter plot, and describe how the variables are related.” Author the high school targets on the three tracked leaves. In 6a learners fit and use models, in 6b they assess fit with residuals, and in 6c they fit a linear function to a scatter plot. The parent’s plotting and interpretation tasks are already covered by `8.SP.A.1-construct-bivariate-scatter-plot` and `8.SP.A.1-interpret-bivariate-association` (C3). The model-selection task starts from a given scatter plot.
 
 ## Proposed Disposition
 
@@ -182,4 +182,4 @@ The review changed four implementation label sets, and the revised sets were not
 
 ## Open Questions
 
-1. Should the stem of S-ID.B.6, which asks to represent two quantitative variables on a scatter plot and describe how they are related, get two active S-ID definitions that are equivalent to `8.SP.A.1-construct-bivariate-scatter-plot` and `8.SP.A.1-interpret-bivariate-association`, although the stem is not a tracked leaf?
+None.
