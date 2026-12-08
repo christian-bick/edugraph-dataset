@@ -16,7 +16,8 @@ import { isProblemTypeCompatible } from './type-parser.ts';
 import {extractSchemaLabels} from './utils.ts';
 import {generatePlannedDraw} from './planned-generation.ts';
 
-const gradePrefixes = ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', 'K.'] as const;
+// In catalog file order: numbered grades, high school conceptual categories, kindergarten.
+const ccssPrefixes = ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', 'A-', 'F-', 'G-', 'N-', 'S-', 'K.'] as const;
 let generatorCatalog: Awaited<ReturnType<typeof loadGeneratorCatalog>>;
 let viewCatalog: Awaited<ReturnType<typeof loadViewCatalog>>;
 let targets: Awaited<ReturnType<typeof loadTargets>>;
@@ -76,11 +77,11 @@ describe('catalogs and end-to-end matching', () => {
         ]));
     }, 90000);
 
-    it('loads complete catalogs and an exact grade partition of CCSS targets', () => {
+    it('loads complete catalogs and an exact partition of CCSS targets', () => {
         expect(generatorCatalog.length).toBeGreaterThan(0);
         expect(viewCatalog.length).toBeGreaterThan(0);
         expect(targets.length).toBeGreaterThan(0);
-        expect(gradePrefixes.flatMap(prefix => targets.filter(target => target.id.startsWith(prefix))))
+        expect(ccssPrefixes.flatMap(prefix => targets.filter(target => target.id.startsWith(prefix))))
             .toEqual(targets);
 
         for (const view of viewCatalog) {
@@ -96,7 +97,7 @@ describe('catalogs and end-to-end matching', () => {
         }
     }, 60000);
 
-    it.each(gradePrefixes)('checks every compatible pair and rejection for grade %s', prefix => {
+    it.each(ccssPrefixes)('checks every compatible pair and rejection for CCSS prefix %s', prefix => {
         const gradeTargets = targets.filter(target => target.id.startsWith(prefix));
         const {tuples, rejections} = diagnoseTargetMatches(gradeTargets, generatorCatalog, viewCatalog);
 
