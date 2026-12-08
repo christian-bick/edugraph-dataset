@@ -1,9 +1,7 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
     defineImplementationPackage,
-    defineOntologyPackage,
     toImplementationTodos,
-    toOntologyTodo,
     toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
@@ -116,13 +114,27 @@ const writeComplexQuadraticRootsBuilder = new DatasetPermutationBuilder().addLab
     Scope.ComplexNumbers, Scope.SingleVariable, Ability.ProcedureExecution
 ]);
 
+const mixedSystemLabels = [
+    Area.SystemOfEquations, Area.SystemSolving, Area.AffineExpressionDependence,
+    Area.QuadraticExpressionDependence, Scope.TwoVariables
+];
+
+const solveMixedSystemAlgebraicallyBuilder = new DatasetPermutationBuilder().addLabels([
+    ...mixedSystemLabels, Scope.SymbolicAlgebraicRepresentation, Ability.ProcedureExecution
+]);
+
+const solveMixedSystemGraphicallyBuilder = new DatasetPermutationBuilder().addLabels([
+    ...mixedSystemLabels, Area.IntersectionRelation, Scope.CartesianCoordinateSystem,
+    Scope.GraphicalAlgebraicRepresentation, Ability.VisualArticulation
+]);
+
 const proveEquationReplacementBuilder = new DatasetPermutationBuilder().addLabels([
     Area.SystemOfEquations, Area.SolutionSet, Area.ConstraintTransformationLogic, Area.SystemRewriting,
     Scope.DirectProof, Ability.DeductiveReasoning
 ]);
 
 const encodeMatrixEquationBuilder = new DatasetPermutationBuilder().addLabels([
-    Area.SystemOfEquations, Area.MatrixSystemRepresentation, Area.MatrixNotation,
+    Scope.MultipleVariables, Area.SystemOfEquations, Area.MatrixSystemRepresentation, Area.MatrixNotation,
     Scope.SymbolicAlgebraicRepresentation, Ability.Formalization
 ]);
 
@@ -134,13 +146,13 @@ const findMatrixInverseBuilder = new DatasetPermutationBuilder()
 
 const solveByMatrixInverseBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        Area.MatrixInverse, Area.MatrixSystemRepresentation, Area.SystemSolving,
+        Scope.MultipleVariables, Area.MatrixInverse, Area.MatrixSystemRepresentation, Area.SystemSolving,
         Area.LinearSystemSolutionSet, Area.MatrixNotation, Ability.ProcedureExecution
     ])
     .applyLabelVariants(matrixTechnology);
 
 const interpretEquationLocusBuilder = new DatasetPermutationBuilder().addLabels([
-    Area.Equation, Area.SolutionSet, Area.RelationSatisfaction, Area.OrderedCoordinatePair,
+    Scope.TwoVariables, Area.Equation, Area.SolutionSet, Area.RelationSatisfaction, Area.OrderedCoordinatePair,
     Scope.CartesianCoordinateSystem, Scope.GraphicalAlgebraicRepresentation, Ability.Interpretation,
     Ability.VisualReception
 ]);
@@ -163,12 +175,12 @@ const approximateFunctionEqualityBuilder = new DatasetPermutationBuilder()
     ]);
 
 const graphLinearInequalityBuilder = new DatasetPermutationBuilder().addLabels([
-    Area.AffineExpressionDependence, Area.InequalitySolving, Area.OrderedCoordinatePair,
+    Scope.TwoVariables, Area.AffineExpressionDependence, Area.InequalitySolving, Area.OrderedCoordinatePair,
     Scope.CartesianCoordinateSystem, Scope.GraphicalAlgebraicRepresentation, Ability.VisualArticulation
 ]);
 
 const graphSystemOfLinearInequalitiesBuilder = new DatasetPermutationBuilder().addLabels([
-    Area.AffineExpressionDependence, Area.SystemOfInequalities, Area.SystemSolving,
+    Scope.TwoVariables, Area.AffineExpressionDependence, Area.SystemOfInequalities, Area.SystemSolving,
     Area.SetIntersection, Area.OrderedCoordinatePair, Scope.CartesianCoordinateSystem,
     Scope.GraphicalAlgebraicRepresentation, Ability.VisualArticulation
 ]);
@@ -226,6 +238,19 @@ const quadraticEquationMethodsImplementation = defineImplementationPackage({
         {module: 'quadratic-method-solve', strategy: 'new'},
         {module: 'quadratic-root-classification', strategy: 'new'},
         {module: 'quadratic-complex-roots', strategy: 'new'}
+    ]
+});
+
+const mixedLinearQuadraticSystemsImplementation = defineImplementationPackage({
+    id: 'mixed-linear-quadratic-systems',
+    description: 'Solve simultaneous affine and quadratic equations in the plane. Reuse the'
+        + ' G-GPE conic equation type for circles.',
+    generators: [
+        {module: 'mixed-linear-quadratic-systems', strategy: 'new'}
+    ],
+    views: [
+        {module: 'mixed-system-algebraic-solve', strategy: 'new'},
+        {module: 'mixed-system-graphical-solve', strategy: 'new'}
     ]
 });
 
@@ -292,13 +317,6 @@ const planarInequalityGraphsImplementation = defineImplementationPackage({
     ]
 });
 
-const mixedLinearQuadraticSystemsOntology = defineOntologyPackage({
-    id: 'mixed-linear-quadratic-systems',
-    description: 'Identify a system in two unknowns in which one relation has degree one and the'
-        + ' other has total degree two.',
-    changes: [{dimension: 'Area', entities: ['LinearQuadraticSystem']}]
-});
-
 export const spec: CompetencyTarget[] = [
     ...toTargets(
         'A-REI.B.3-solve-rational-affine-equations',
@@ -323,6 +341,20 @@ export const spec: CompetencyTarget[] = [
 ];
 
 export const implementationTodos: ImplementationTodo[] = [
+    ...toImplementationTodos(
+        'A-REI.C.7-solve-mixed-system-algebraically',
+        solveMixedSystemAlgebraicallyBuilder,
+        mixedLinearQuadraticSystemsImplementation,
+        'Find every real ordered pair satisfying one line and one quadratic equation. Substitute or'
+        + ' eliminate, solve the resulting polynomial and check the candidates in both original equations.'
+    ),
+    ...toImplementationTodos(
+        'A-REI.C.7-solve-mixed-system-graphically',
+        solveMixedSystemGraphicallyBuilder,
+        mixedLinearQuadraticSystemsImplementation,
+        'Graph the line and quadratic locus on common axes and identify the complete intersection.'
+        + ' Include a secant, a tangent and a disjoint line, and allow vertical lines or a circle.'
+    ),
     ...toImplementationTodos(
         'A-REI.A.1-explain-equation-steps',
         explainEquationStepsBuilder,
@@ -426,7 +458,7 @@ export const implementationTodos: ImplementationTodo[] = [
         'A-REI.C.8-encode-matrix-equation',
         encodeMatrixEquationBuilder,
         linearSystemMatrixAlgebraImplementation,
-        'Give scalar equations and ask for Ax = b with a stated variable order. Preserve'
+        'Give a linear system with at least two scalar unknowns and ask for Ax = b in a stated order. Preserve'
         + ' coefficients, including zeros, and right-hand sides. Verify by expanding a row.'
     ),
     ...toImplementationTodos(
@@ -441,7 +473,7 @@ export const implementationTodos: ImplementationTodo[] = [
         'A-REI.C.9-solve-by-matrix-inverse',
         solveByMatrixInverseBuilder,
         linearSystemMatrixAlgebraImplementation,
-        'Supply an invertible A and a vector b. Form A⁻¹b in that order and check Ax = b. For order'
+        'Supply an invertible A of order at least two and b. Find the unknowns from A⁻¹b and check Ax = b. For order'
         + ' at least three use a visible CAS input and result, including the matrix dimensions.'
     ),
     ...toImplementationTodos(
@@ -486,20 +518,7 @@ export const implementationTodos: ImplementationTodo[] = [
     )
 ];
 
-export const ontologyTodos: OntologyTodo[] = [
-    toOntologyTodo(
-        'A-REI.C.7', 'Solve a mixed linear–quadratic system algebraically',
-        mixedLinearQuadraticSystemsOntology,
-        'Given one line and one quadratic locus in the same two unknowns, substitute or eliminate,'
-        + ' solve the resulting polynomial and check every ordered pair in both original equations.'
-    ),
-    toOntologyTodo(
-        'A-REI.C.7', 'Solve a mixed linear–quadratic system graphically',
-        mixedLinearQuadraticSystemsOntology,
-        'Graph a line and a quadratic locus on common axes and identify their entire intersection,'
-        + ' including tangency or an empty intersection.'
-    )
-];
+export const ontologyTodos: OntologyTodo[] = [];
 
 export const beyondScope: BeyondScopeEntry[] = [];
 

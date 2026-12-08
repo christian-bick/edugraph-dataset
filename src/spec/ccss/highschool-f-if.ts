@@ -1,9 +1,7 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
     defineImplementationPackage,
-    defineOntologyPackage,
-    toImplementationTodos,
-    toOntologyTodo
+    toImplementationTodos
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry,
@@ -15,6 +13,7 @@ import type {
 
 const functionFeatures = [
     [Area.FunctionZeros],
+    [Area.FunctionValueAtZero],
     [Area.FunctionMonotonicity],
     [Area.FunctionSign],
     [Area.FunctionExtrema],
@@ -34,6 +33,10 @@ const representations = [
 const representationPairs = representations.flatMap((first, index) =>
     representations.slice(index + 1).map(second => [first, second])
 );
+
+const classifySetCorrespondenceBuilder = new DatasetPermutationBuilder().addLabels([
+    Area.FunctionCorrespondence, Area.FunctionDomain, Area.FunctionCodomain, Ability.ConceptClassification
+]);
 
 const readFunctionNotationBuilder = new DatasetPermutationBuilder().addLabels([
     Area.NumericFunction, Scope.SymbolicAlgebraicRepresentation, Ability.Interpretation,
@@ -123,12 +126,12 @@ const estimateRateFromGraphBuilder = new DatasetPermutationBuilder().addLabels([
 
 const graphLinearQuadraticBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        Area.NumericFunction, Area.FunctionZeros, Scope.SymbolicAlgebraicRepresentation,
+        Area.NumericFunction, Area.FunctionZeros, Area.FunctionValueAtZero, Scope.SymbolicAlgebraicRepresentation,
         Scope.GraphicalAlgebraicRepresentation, Scope.CartesianCoordinateSystem,
         Ability.VisualArticulation
     ])
     .applyLabelVariants([
-        [Area.AffineExpressionDependence, Area.LineGraphing, Area.ConstantTerm],
+        [Area.AffineExpressionDependence, Area.LineGraphing],
         [Area.QuadraticExpressionDependence, Area.FunctionExtrema]
     ])
     .applyLabelVariants(graphingTechnology);
@@ -174,7 +177,7 @@ const graphRationalFunctionsBuilder = new DatasetPermutationBuilder()
 
 const graphExponentialLogarithmicBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        Area.FunctionZeros, Area.FunctionEndBehavior, Scope.SymbolicAlgebraicRepresentation,
+        Area.FunctionZeros, Area.FunctionValueAtZero, Area.FunctionEndBehavior, Scope.SymbolicAlgebraicRepresentation,
         Scope.GraphicalAlgebraicRepresentation, Scope.CartesianCoordinateSystem,
         Ability.VisualArticulation
     ])
@@ -225,6 +228,13 @@ const compareRepresentedFunctionsBuilder = new DatasetPermutationBuilder()
         [Area.TrigonometricFunction, Area.FunctionPeriodicity]
     ])
     .applyLabelVariants(representationPairs);
+
+const setFunctionCorrespondenceImplementation = defineImplementationPackage({
+    id: 'set-function-correspondence',
+    description: 'Classify assignments between declared finite sets, including nonnumeric elements.',
+    generators: [{module: 'function-correspondences', strategy: 'expand'}],
+    views: [{module: 'function-rule-classification', strategy: 'expand'}]
+});
 
 const functionNotationUseImplementation = defineImplementationPackage({
     id: 'function-notation-use',
@@ -371,16 +381,17 @@ const compareFunctionFamiliesImplementation = defineImplementationPackage({
     ]
 });
 
-const setFunctionCorrespondenceOntology = defineOntologyPackage({
-    id: 'set-function-correspondence',
-    description: 'Describe a function on arbitrary sets by the assignment of exactly one codomain'
-        + ' element to each domain element.',
-    changes: [{dimension: 'Area', entities: ['SetFunction']}]
-});
-
 export const spec: CompetencyTarget[] = [];
 
 export const implementationTodos: ImplementationTodo[] = [
+    ...toImplementationTodos(
+        'F-IF.A.1-classify-set-correspondence',
+        classifySetCorrespondenceBuilder,
+        setFunctionCorrespondenceImplementation,
+        'Give the domain, codomain and proposed assignments, including sets of words or shapes. Decide'
+        + ' which assignments define functions and identify the witness: each input needs exactly one image'
+        + ' in the codomain. Repeated outputs and unused codomain elements are allowed.'
+    ),
     ...toImplementationTodos(
         'F-IF.A.1-read-function-notation',
         readFunctionNotationBuilder,
@@ -437,15 +448,16 @@ export const implementationTodos: ImplementationTodo[] = [
         contextualFunctionFeaturesImplementation,
         'Ask what the displayed feature means for the named quantities. A zero appears as an'
         + ' x-intercept of the graph or as a table row with output zero. A table must contain enough'
-        + ' information to establish the assertion. A short table of samples alone cannot prove what'
-        + ' happens arbitrarily far away.'
+        + ' information to establish the assertion. Interpret the output at input zero, or explain'
+        + ' why the domain excludes zero. Sampled end behavior requires further supporting information.'
     ),
     ...toImplementationTodos(
         'F-IF.B.4-sketch-contextual-features',
         sketchContextualFeaturesBuilder,
         contextualFunctionFeaturesImplementation,
         'Ask the learner to sketch a possible graph from the verbal account on labeled axes. Show a'
-        + ' valid example and explain the required feature. Accept all graphs meeting the description.'
+        + ' valid example and explain the required feature, including the value at zero or its absence'
+        + ' when specified. Accept all graphs meeting the description.'
     ),
     ...toImplementationTodos(
         'F-IF.B.5-relate-domain-to-graph',
@@ -480,8 +492,8 @@ export const implementationTodos: ImplementationTodo[] = [
         graphLinearQuadraticBuilder,
         symbolicFunctionGraphingImplementation,
         'Construct the graph on scaled axes and label its zeros as x-intercepts, its y-intercept and'
-        + ' any applicable maximum or minimum. In the affine profile the y-intercept is the constant'
-        + ' term of the displayed rule. Include an explicit answer when a requested feature is absent.'
+        + ' any applicable maximum or minimum. Explain when the domain excludes zero or a requested'
+        + ' feature is absent.'
     ),
     ...toImplementationTodos(
         'F-IF.C.7b-graph-root-functions',
@@ -517,7 +529,7 @@ export const implementationTodos: ImplementationTodo[] = [
         graphExponentialLogarithmicBuilder,
         symbolicFunctionGraphingImplementation,
         'Construct the graph. Mark its zero as the x-intercept, or state why it has none. Mark the'
-        + ' y-intercept where the domain contains zero. Indicate the behavior toward each unbounded end'
+        + ' y-intercept or explain why zero lies outside the domain. Indicate behavior at each unbounded end'
         + ' and respect finite domain boundaries and asymptotes.'
     ),
     ...toImplementationTodos(
@@ -559,16 +571,7 @@ export const implementationTodos: ImplementationTodo[] = [
     )
 ];
 
-export const ontologyTodos: OntologyTodo[] = [
-    toOntologyTodo(
-        'F-IF.A.1', 'Determine whether an assignment between two sets defines a function',
-        setFunctionCorrespondenceOntology,
-        'Classify numeric and nonnumeric assignments using a declared domain and codomain. Every'
-        + ' domain element must have exactly one assigned output. Repeated outputs and unused codomain'
-        + ' elements are allowed. A missing input assignment or conflicting outputs violate the'
-        + ' condition. Grade 8 covers the numeric part of this broader classification task.'
-    )
-];
+export const ontologyTodos: OntologyTodo[] = [];
 
 export const beyondScope: BeyondScopeEntry[] = [];
 

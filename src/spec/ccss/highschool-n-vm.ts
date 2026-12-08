@@ -210,12 +210,14 @@ const applyMatrixColumnBuilder = new DatasetPermutationBuilder().addLabels([
 
 const interpretVectorMapBuilder = new DatasetPermutationBuilder().addLabels([
     Area.MatrixRepresentationOfLinearMap,
+    Area.FunctionCorrespondence,
     Area.VectorComponents,
     Ability.Interpretation
 ]);
 
 const transformPlaneBuilder = new DatasetPermutationBuilder().addLabels([
     Area.MatrixRepresentationOfLinearMap,
+    Area.FunctionCorrespondence,
     Scope.TwoDimensional,
     Scope.CartesianCoordinateSystem,
     Ability.VisualArticulation
@@ -529,13 +531,15 @@ export const implementationTodos: ImplementationTodo[] = [
     ),
     ...toImplementationTodos(
         'N-VM.C.11-interpret-vector-map', interpretVectorMapBuilder, matrixLinearTransformations,
-        'Use the images of basis vectors encoded in the columns to explain the transformation of a'
-        + ' supplied vector in those bases.'
+        'Use the columns as images of the input basis to explain how the matrix assigns each input'
+        + ' vector one vector in the output space. Show how that rule determines the image of the'
+        + ' supplied vector in the stated bases.'
     ),
     ...toImplementationTodos(
         'N-VM.C.12-transform-plane', transformPlaneBuilder, matrixLinearTransformations,
-        'Show axes and a 2 × 2 matrix. Map points or the vertices of a figure and draw the'
-        + ' corresponding image in the plane, including non-isometric cases.'
+        'Show axes and a 2 × 2 matrix. Apply the same rule to every labeled point or vertex, identify'
+        + ' its corresponding image, and draw the image in the plane. Include non-isometries and'
+        + ' singular maps for which distinct inputs can have the same image.'
     ),
     ...toImplementationTodos(
         'N-VM.C.12-interpret-area-factor', interpretAreaFactorBuilder, matrixLinearTransformations,

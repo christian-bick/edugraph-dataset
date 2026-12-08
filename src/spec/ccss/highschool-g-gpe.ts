@@ -65,7 +65,7 @@ const coordinatePolygonMeasuresImplementation = defineImplementationPackage({
 const deriveCircleEquationBuilder = new DatasetPermutationBuilder()
     .addLabels([
         Area.Circle, Area.CoordinateDistance, Area.PythagoreanTheorem, Area.Equation,
-        Scope.CartesianCoordinateSystem, Ability.ProcedureDerivation
+        Scope.CartesianCoordinateSystem, Scope.TwoVariables, Ability.ProcedureDerivation
     ]);
 
 const recoverCircleCenterRadiusBuilder = new DatasetPermutationBuilder()
@@ -76,20 +76,20 @@ const recoverCircleCenterRadiusBuilder = new DatasetPermutationBuilder()
 
 const deriveParabolaEquationBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        Area.Parabola, Area.ConicFocus, Area.ConicDirectrix, Area.Equation, Scope.CartesianCoordinateSystem,
+        Area.Parabola, Area.ConicFocus, Area.ConicDirectrix, Area.Equation, Scope.CartesianCoordinateSystem, Scope.TwoVariables,
         Ability.ProcedureDerivation
     ]);
 
 const deriveEllipseEquationBuilder = new DatasetPermutationBuilder()
     .addLabels([
         Area.Ellipse, Area.ConicFocus, Area.CoordinateDistance, Area.Equation,
-        Scope.CartesianCoordinateSystem, Ability.ProcedureDerivation
+        Scope.CartesianCoordinateSystem, Scope.TwoVariables, Ability.ProcedureDerivation
     ]);
 
 const deriveHyperbolaEquationBuilder = new DatasetPermutationBuilder()
     .addLabels([
         Area.Hyperbola, Area.ConicFocus, Area.CoordinateDistance, Area.Equation,
-        Scope.CartesianCoordinateSystem, Ability.ProcedureDerivation
+        Scope.CartesianCoordinateSystem, Scope.TwoVariables, Ability.ProcedureDerivation
     ]);
 
 const proveCoordinateGeometryClaimsBuilder = new DatasetPermutationBuilder()
@@ -149,7 +149,7 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos(
         'G-GPE.A.1-derive-circle-equation', deriveCircleEquationBuilder,
         coordinateConicEquationsImplementation,
-        'For variable point P on the circle, use coordinate displacements from (h,k) as legs and fixed r as hypotenuse. Obtain (x−h)²+(y−k)²=r² and explain why it characterizes the locus.'
+        'Seek all coordinate pairs (x, y) on the circle. For a variable point P, use coordinate displacements from (h,k) as legs and fixed r as hypotenuse. Obtain (x−h)²+(y−k)²=r² and explain why it characterizes the locus.'
     ),
     ...toImplementationTodos(
         'G-GPE.A.1-recover-circle-center-radius', recoverCircleCenterRadiusBuilder,
@@ -159,17 +159,17 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos(
         'G-GPE.A.2-derive-parabola-equation', deriveParabolaEquationBuilder,
         coordinateConicEquationsImplementation,
-        'Mark a focus off the directrix. Equate distance to the focus with perpendicular distance to the directrix for an arbitrary point. Obtain the equation and explain why each solution has that property. Include different axis orientations.'
+        'Mark a focus off the directrix. Ask for the equation satisfied by all coordinate pairs (x, y) of the locus. Equate distance to the focus with perpendicular distance to the directrix for an arbitrary point. Obtain the equation and explain why each solution has that property. Include different axis orientations.'
     ),
     ...toImplementationTodos(
         'G-GPE.A.3-derive-ellipse-equation', deriveEllipseEquationBuilder,
         coordinateConicEquationsImplementation,
-        'Supply foci and a constant sum greater than focal separation. Write both distances, derive the equation with reversible steps or check extraneous solutions, and recover the original constant-sum locus.'
+        'Supply foci and a constant sum greater than focal separation. Ask for the equation satisfied by all coordinate pairs (x, y) of the locus. Write both distances, derive the equation with reversible steps or check extraneous solutions, and recover the original constant-sum locus.'
     ),
     ...toImplementationTodos(
         'G-GPE.A.3-derive-hyperbola-equation', deriveHyperbolaEquationBuilder,
         coordinateConicEquationsImplementation,
-        'Supply distinct foci and a positive constant smaller than focal separation. Derive the locus from the absolute difference, keep both branches and explain any squaring restrictions.'
+        'Supply distinct foci and a positive constant smaller than focal separation. Ask for the equation satisfied by all coordinate pairs (x, y) of the locus. Derive the locus from the absolute difference, keep both branches and explain any squaring restrictions.'
     ),
     ...toImplementationTodos(
         'G-GPE.B.4-prove-coordinate-geometry-claims', proveCoordinateGeometryClaimsBuilder,

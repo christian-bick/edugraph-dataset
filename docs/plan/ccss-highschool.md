@@ -14,7 +14,8 @@ domain plan owns its dispositions, labels and module rows, and cites the decisio
 
 Passes 1 and 2 are complete. The domain plans used commit `9e622378` and `edugraph-ts@0.39.0`
 as their planning baseline. The [Pass 2 results](#pass-2-results) compare the authored targets
-against the production matcher on the same ontology pin.
+against the production matcher on that pin. The [preview integration](#preview-integration) records
+how the released descriptors change those results.
 
 [PR #25](https://github.com/christian-bick/edugraph-dataset/pull/25) is the consolidated review
 and merge PR. Close the five category PRs as superseded after it merges.
@@ -28,35 +29,33 @@ total counts the two cross-category pairs twice.
 | Step | Domain plan | Leaves | Active definitions | Implementation TODOs | Ontology TODOs | Equivalences |
 |---:|---|---:|---:|---:|---:|---:|
 | 1 | [N-RN · The Real Number System](ccss-highschool-n-rn.md) | 3 | 0 | 6 | 0 | 0 |
-| 1 | [N-Q · Quantities](ccss-highschool-n-q.md) | 3 | 0 | 6 | 3 | 0 |
+| 1 | [N-Q · Quantities](ccss-highschool-n-q.md) | 3 | 0 | 9 | 0 | 0 |
 | 2 | [A-SSE · Seeing Structure in Expressions](ccss-highschool-a-sse.md) | 7 | 0 | 8 | 0 | 1 |
-| 2 | [A-APR · Arithmetic with Polynomials and Rational Expressions](ccss-highschool-a-apr.md) | 7 | 0 | 12 | 7 | 0 |
-| 3 | [A-REI · Reasoning with Equations and Inequalities](ccss-highschool-a-rei.md) | 13 | 3 | 21 | 2 | 4 |
+| 2 | [A-APR · Arithmetic with Polynomials and Rational Expressions](ccss-highschool-a-apr.md) | 7 | 0 | 19 | 0 | 0 |
+| 3 | [A-REI · Reasoning with Equations and Inequalities](ccss-highschool-a-rei.md) | 13 | 3 | 23 | 0 | 4 |
 | 3 | [A-CED · Creating Equations](ccss-highschool-a-ced.md) | 4 | 0 | 7 | 0 | 0 |
-| 4 | [F-IF · Interpreting Functions](ccss-highschool-f-if.md) | 14 | 0 | 24 | 1 | 1 |
+| 4 | [F-IF · Interpreting Functions](ccss-highschool-f-if.md) | 14 | 0 | 25 | 0 | 1 |
 | 4 | [F-BF · Building Functions](ccss-highschool-f-bf.md) | 10 | 0 | 20 | 0 | 0 |
 | 5 | [F-LE · Linear, Quadratic, and Exponential Models](ccss-highschool-f-le.md) | 7 | 1 | 11 | 0 | 1 |
 | 6 | [N-CN · The Complex Number System](ccss-highschool-n-cn.md) | 9 | 0 | 25 | 0 | 1 |
 | 6 | [N-VM · Vector and Matrix Quantities](ccss-highschool-n-vm.md) | 15 | 0 | 34 | 0 | 0 |
-| 7 | [G-CO · Congruence](ccss-highschool-g-co.md) | 13 | 1 | 32 | 7 | 1 |
+| 7 | [G-CO · Congruence](ccss-highschool-g-co.md) | 13 | 1 | 39 | 0 | 1 |
 | 8 | [G-SRT · Similarity, Right Triangles, and Trigonometry](ccss-highschool-g-srt.md) | 12 | 0 | 20 | 0 | 0 |
 | 8 | [G-C · Circles](ccss-highschool-g-c.md) | 5 | 0 | 13 | 0 | 0 |
 | 9 | [G-GPE · Expressing Geometric Properties with Equations](ccss-highschool-g-gpe.md) | 7 | 0 | 11 | 0 | 0 |
 | 9 | [G-GMD · Geometric Measurement and Dimension](ccss-highschool-g-gmd.md) | 4 | 4 | 8 | 0 | 1 |
-| 9 | [G-MG · Modeling with Geometry](ccss-highschool-g-mg.md) | 3 | 0 | 1 | 3 | 0 |
+| 9 | [G-MG · Modeling with Geometry](ccss-highschool-g-mg.md) | 3 | 0 | 4 | 0 | 0 |
 | 10 | [F-TF · Trigonometric Functions](ccss-highschool-f-tf.md) | 9 | 0 | 15 | 0 | 0 |
 | 11 | [S-ID · Interpreting Categorical and Quantitative Data](ccss-highschool-s-id.md) | 11 | 4 | 14 | 0 | 3 |
 | 11 | [S-CP · Conditional Probability and the Rules of Probability](ccss-highschool-s-cp.md) | 9 | 2 | 14 | 0 | 1 |
 | 12 | [S-IC · Making Inferences and Justifying Conclusions](ccss-highschool-s-ic.md) | 6 | 1 | 8 | 0 | 1 |
-| 12 | [S-MD · Using Probability to Make Decisions](ccss-highschool-s-md.md) | 8 | 0 | 10 | 2 | 0 |
-| | **Total** | **179** | **16** | **320** | **25** | **15** |
+| 12 | [S-MD · Using Probability to Make Decisions](ccss-highschool-s-md.md) | 8 | 0 | 12 | 0 | 0 |
+| | **Total** | **179** | **16** | **345** | **0** | **15** |
 
-The 25 ontology entries share 13 packages. The five original branches had 11 active
-definitions, 322 implementation TODOs, 22 ontology entries in 14 packages, and 6 equivalence
-declarations. The reviewed implementation rows propose 77 new generators and 205 new views,
-with expansions to 22 live generators and two generators introduced by the plans
-(`study-design-cases` and `sampling-error-simulations`). The original plans proposed
-94 new generators, 240 new views and 17 generator expansions.
+The preview resolves all 25 former ontology entries across 13 packages. The implementation
+rows now propose 81 new generators and 217 new views. At the original Pass 2 baseline
+they proposed 77 and 205. The five original branches had 11 active definitions, 322
+implementation TODOs, 22 ontology entries in 14 packages, and six equivalence declarations.
 
 ## Why Consolidate
 
@@ -114,9 +113,9 @@ context. Its affine case shares the Grade 8 labels and pair. Quadratic, exponent
 rational rules are variants of the same target. A recurrence needs an initial condition and update
 rule. An ordered calculation asks for a procedure. Each has a separate target.
 
-F-IF.A.1 keeps classification of assignments between sets as one ontology TODO. The
-single-output criterion applies equally to numeric and nonnumeric assignments. Grade 8
-already covers the numeric part of this broader target.
+F-IF.A.1 keeps classification of assignments between sets as one implementation TODO using
+`Area.FunctionCorrespondence`. The single-output criterion applies equally to numeric and
+nonnumeric assignments. Grade 8 covers its numeric cases.
 
 ### C4. Constructions
 
@@ -127,8 +126,8 @@ method is an Area. The tools and materials the learner uses are reusable Scopes.
 - Physical straightedge-and-compass work pairs `Area.StraightedgeAndCompassConstruction`
   with `Scope.Straightedge` and `Scope.Compass`.
 - Exact straightedge-and-compass operations in software use the same Area with `Scope.DigitalGeometryTool`.
-- Folding uses `Area.FoldingConstruction`. A reusable Scope for paper supplied for geometric
-  folding is proposed in [the folding-paper issue #109](https://github.com/christian-bick/edugraph-ontology/issues/109). Folding targets can use the existing Area while that Scope is pending.
+- Folding a supplied sheet to align features or form a crease uses `Area.FoldingConstruction`
+  and `Scope.FoldingPaper`. A printed drawing alone supplies no folding evidence. [Folding paper #109](https://github.com/christian-bick/edugraph-ontology/issues/109)
 
 The result is labelled with the most specific eligible descriptor of the constructed
 configuration. A theorem label is truthful where the construction applies that theorem and
@@ -141,8 +140,8 @@ circumcircle construction produces.
   draw the circle.
 - The perpendicular-bisector construction of G-CO.D.12 becomes an implementation TODO with
   `Area.PerpendicularBisectorTheorem`, `Area.PerpendicularityRelation` and `Area.LineSegment`.
-- Segment bisection, angle bisection and the inscriptions of G-CO.D.13 remain ontology TODOs.
-  No eligible descriptor names a bisected result or a regular inscription.
+- Segment and angle bisection use `Area.SegmentBisection` and `Area.AngleBisection`.
+  G-CO.D.13 uses `Area.InscribedRegularPolygonConstruction` with the requested polygon.
 
 ### C5. One leaf view per task
 
@@ -214,46 +213,43 @@ A consuming plan lists the owner's id as its generator and names the owning plan
 
 ## Ontology Proposals
 
-The domain plans use 13 ontology packages for competencies that depend on new descriptors.
-The table also tracks proposed refinements to competencies already expressible on the current pin.
+The twelve linked issues are closed. The preview supplies the following mappings for the
+13 original ontology packages and the refinements to existing targets.
 
-| ID | Proposal | Packages and consumers | Status and authoring decision |
-|---|---|---|---|
-| P1 | Modeling across domains | `descriptive-model-quantities` (N-Q.A.2), `geometric-idealization` (G-MG.A.1), `constrained-geometric-design` (G-MG.A.3), `probability-based-decisions` (S-MD.B.7) | One proposal covers defining a measurable quantity, idealizing an object, producing a feasible design, establishing an optimum, and choosing a strategy under uncertainty. The ontology discussion will determine which Areas and Abilities can be reused across domains, including whether to add `Ability.ModelFormulation`. [Modeling proposal #100](https://github.com/christian-bick/edugraph-ontology/issues/100) |
-| P2 | Functions between arbitrary sets | `set-function-correspondence` (F-IF.A.1) | The whole classification task waits for the descriptor. Grade 8 covers its numeric cases. G-CO.A.2 and N-VM.C.11–C.12 can proceed with current labels and revisit the descriptor for prompts that elicit a function between sets. [Set-function proposal #106](https://github.com/christian-bick/edugraph-ontology/issues/106) |
-| P3 | `Scope.MultipleVariables` | Optional refinement across Algebra and Geometry | Filed. If adopted, use it when the question designates at least two inputs or unknowns. Asking for an explicit rule in one input has one designated input. Asking for all admissible pairs can designate two unknowns in the same equation. Fixed parameters and determined outputs do not count. [Variable-cardinality proposal #101](https://github.com/christian-bick/edugraph-ontology/issues/101) |
-| P4 | Display reference value | `quantitative-display-calibration` (N-Q.A.1) | The proposal covers choosing and interpreting a display's origin. Choosing and interpreting its tick increment use `Scope.StepMagnitude` on the current pin. [Display reference value proposal #107](https://github.com/christian-bick/edugraph-ontology/issues/107) |
-| P5 | Construction results | `euclidean-bisection-constructions` (G-CO.D.12), `inscribed-regular-polygon-construction` (G-CO.D.13), `regular-polygon-geometry` (G-CO.A.3) | One Area issue covers the bisection and polygon descriptors. The perpendicular bisector uses the existing theorem Area. A separate C4 proposal covers paper supplied for folding. [Construction results proposal #108](https://github.com/christian-bick/edugraph-ontology/issues/108) · [Folding-paper proposal #109](https://github.com/christian-bick/edugraph-ontology/issues/109) |
-| P6 | Systems, plane isometries, and payoffs | `mixed-linear-quadratic-systems` (A-REI.C.7), `plane-metric-preservation` (G-CO.A.2), `game-of-chance-payoffs` (S-MD.B.5a) | Separate proposals cover the mixed-system Area and game-payoff Scope. For G-CO.A.2 use the proposed `Area.EuclideanIsometry` with `Scope.TwoDimensional` once available. [Mixed-system proposal #110](https://github.com/christian-bick/edugraph-ontology/issues/110) · [Isometry proposal #104](https://github.com/christian-bick/edugraph-ontology/issues/104) · [Game-payoff proposal #111](https://github.com/christian-bick/edugraph-ontology/issues/111) |
-| P7 | Operations on algebraic expressions | `algebraic-expression-operations` (A-APR.A.1 and D.7) | Seven ontology entries share one package. Three require adding, subtracting or multiplying polynomials. Four require adding, subtracting, multiplying or dividing rational expressions on their admissible domains. The proposed Areas are `AlgebraicExpressionAddition`, `AlgebraicExpressionSubtraction`, `AlgebraicExpressionMultiplication` and `AlgebraicExpressionDivision`. Both closure competencies remain implementation TODOs with `Area.OperationClosure`. [Algebraic-expression proposal #102](https://github.com/christian-bick/edugraph-ontology/issues/102) |
+| ID | Consumers | Released descriptors and task evidence |
+|---|---|---|
+| P1 | N-Q.A.2, G-MG.A.1, G-MG.A.3, S-MD.B.7 | Defining a measurable quantity and choosing a geometric idealization use `Area.OperationalQuantityDefinition` and `Area.GeometricIdealization`, respectively. Both require specification and an evaluation of relevance. A feasible design must satisfy its constraints. An optimum also requires `Area.ConstrainedOptimization` and an argument over all admissible alternatives. A decision under uncertainty uses `Area.ProbabilisticDecisionAnalysis` and evaluates strategies against a stated criterion. [Five-task mapping #100](https://github.com/christian-bick/edugraph-ontology/issues/100) |
+| P2 | F-IF.A.1, G-CO.A.2, N-VM.C.11–12 | `Area.FunctionCorrespondence` applies when the learner uses a mapping between sets. Checking that each member of a declared domain receives exactly one output also covers nonnumeric sets. Matrix and transformation tasks claim it when the question elicits the mapping. [Functions between sets #106](https://github.com/christian-bick/edugraph-ontology/issues/106) |
+| P3 | Algebra and Geometry | Count the variables the question designates as inputs or unknowns. Use `Scope.TwoVariables` or `Scope.ThreeVariables` for the corresponding exact count. `Scope.MultipleVariables` expresses a general count of at least two. A fixed parameter or a quantity designated solely as an output adds nothing to that count. [Variable cardinality #101](https://github.com/christian-bick/edugraph-ontology/issues/101) |
+| P4 | N-Q.A.1 | Choosing and interpreting an axis reference use `Area.DisplayReferenceValue`. The two increment tasks use `Scope.StepMagnitude`. [Display calibration #107](https://github.com/christian-bick/edugraph-ontology/issues/107) |
+| P5 | G-CO.A.3, D.12–13 | `Area.RegularPolygon`, `Area.SegmentBisection`, `Area.AngleBisection` and `Area.InscribedRegularPolygonConstruction` describe the relevant objects and constructions. `Scope.FoldingPaper` identifies the supplied folding medium. [Construction results #108](https://github.com/christian-bick/edugraph-ontology/issues/108) · [Folding paper #109](https://github.com/christian-bick/edugraph-ontology/issues/109) |
+| P6 | A-REI.C.7, G-CO.A.2, S-MD.B.5a | A mixed system has one affine and one quadratic equation in the same two unknowns. The degree of each equation is the degree of its residual after collecting terms. For example, a line and a circle have degrees one and two, respectively. Plane distance preservation uses `Area.EuclideanIsometry` with `Scope.TwoDimensional`. A stated game-payoff schedule uses `Scope.GameOfChancePayoff`. [Mixed systems #110](https://github.com/christian-bick/edugraph-ontology/issues/110) · [Isometries #104](https://github.com/christian-bick/edugraph-ontology/issues/104) · [Payoffs #111](https://github.com/christian-bick/edugraph-ontology/issues/111) |
+| P7 | A-APR.A.1, D.7 | The four `Area.AlgebraicExpression…` operations give seven targets covering addition, subtraction and multiplication for polynomials and the same three plus division for rational expressions. The two closure tasks retain `Area.OperationClosure`. [Algebraic-expression operations #102](https://github.com/christian-bick/edugraph-ontology/issues/102) |
 
-Two further proposals refine tasks that can proceed on the current pin. F-IF uses
-`Area.FunctionZeros` for zeros and the Grade 8 `Area.ConstantTerm` convention in its affine
-profile. The proposed `Area.FunctionValueAtZero` identifies the same feature on a graph, in a
-table or in a formula, when zero lies in the domain. For S-IC.B.3 the proposed
-`Area.SampleSurvey` belongs under `Area.StudyDesign` and applies when the prompt elicits the
-survey design. [Function value at zero #103](https://github.com/christian-bick/edugraph-ontology/issues/103) · [Sample survey #105](https://github.com/christian-bick/edugraph-ontology/issues/105)
+`Area.FunctionValueAtZero` applies when the learner identifies or interprets the value at input
+zero from a graph, table or formula, or explains its absence when zero is outside the domain. In S-IC.B.3, `Area.SampleSurvey`
+identifies a study design. Collection methods remain context. [Function value at zero #103](https://github.com/christian-bick/edugraph-ontology/issues/103) · [Sample survey #105](https://github.com/christian-bick/edugraph-ontology/issues/105)
 
 ## Suggested Order
 
-The order puts shared generators before their consumers where possible. Record ontology
-dependencies in Pass 2. Activating those competencies requires their descriptors to be available.
+This order puts shared generators before their consumers where possible. The final column
+identifies the cross-domain dependencies for implementing the target specs.
 
 | Step | Plans | Reason | Rows that wait for a later step |
 |---:|---|---|---|
-| 0 | Ontology follow-up | All twelve proposals are filed. Track the open issues listed above. | Author the reviewed ontology TODOs on the current pin. |
-| 1 | N-RN, N-Q | Small and independent. N-RN supplies the rational-exponent rewriting that A-SSE.B.3c builds on. | The origin entries of N-Q.A.1 wait for P4, and N-Q.A.2 waits for P1. |
-| 2 | A-SSE, A-APR | Expression owners O2 and O3 | Seven A-APR operations wait for P7. A-SSE.B.3a/b wait for O1 in step 3. A-SSE.B.4 waits for O8, and the A-APR.B.3 sketch for the graphing view, in step 4. |
-| 3 | A-REI, A-CED | Owners O1 and O15. Linear equations, systems and models reuse Grade 6–8 modules (C3). | The exponential cases of A-CED.A.1 and A.2 wait for O4 in step 5. A-REI.C.8 and C.9 wait for O9 in step 6. A-REI.C.7 awaits the mixed-system Area in P6. Its circle cases and those of D.10 reuse O12 in step 9. |
-| 4 | F-IF, F-BF | F-IF graphing consumes O2, and its equivalent-form views consume O1 and O3. F-BF.A.1a uses O15 from step 3 for its quadratic and rational equation and calculation-steps tasks. Owners O5, O7, O8 and O16. | F-IF.A.1 classification awaits P2. The exponential explicit rule of F-BF.A.1a waits for O4 in step 5. The trigonometric graph of F-IF.C.7e waits for O6 in step 10. |
+| 0 | Ontology follow-up | All twelve proposals are resolved in the pinned preview. | — |
+| 1 | N-RN, N-Q | Small and independent. N-RN supplies the rational-exponent rewriting that A-SSE.B.3c builds on. | — |
+| 2 | A-SSE, A-APR | Expression owners O2 and O3 | A-SSE.B.3a/b wait for O1 in step 3. A-SSE.B.4 waits for O8, and the A-APR.B.3 sketch for the graphing view, in step 4. |
+| 3 | A-REI, A-CED | Owners O1 and O15. Linear equations, systems and models reuse Grade 6–8 modules (C3). | The exponential cases of A-CED.A.1 and A.2 wait for O4 in step 5. A-REI.C.8 and C.9 wait for O9 in step 6. The circle cases of A-REI.C.7 and D.10 reuse O12 in step 9. |
+| 4 | F-IF, F-BF | F-IF graphing consumes O2, and its equivalent-form views consume O1 and O3. F-BF.A.1a uses O15 from step 3 for its quadratic and rational equation and calculation-steps tasks. Owners O5, O7, O8 and O16. | The exponential explicit rule of F-BF.A.1a waits for O4 in step 5. The trigonometric graph of F-IF.C.7e waits for O6 in step 10. |
 | 5 | F-LE | Owner O4, built on the Grade 8 affine modules | — |
 | 6 | N-CN, N-VM | N-CN consumes O1. N-VM owns O9 and releases the matrix rows of A-REI. | — |
-| 7 | G-CO | Largest use of C1 and C4. Owns the transformation payload. | A.2 metric preservation waits for P6. A.3 regular polygons, the D.12 bisections and D.13 wait for P5. |
+| 7 | G-CO | Largest use of C1 and C4. Owns the transformation payload. | — |
 | 8 | G-SRT, G-C | Owner O10. Arc and sector measures. | — |
-| 9 | G-GPE, G-GMD, G-MG | Owners O11 and O12 | G-MG.A.1 and A.3 wait for P1. |
+| 9 | G-GPE, G-GMD, G-MG | Owners O11 and O12 | — |
 | 10 | F-TF | Consumes O7 and O10. Owner O6. | — |
 | 11 | S-ID, S-CP | S-ID fits the function families of O4 and owns O13 and O14. Both build on Grade 6–8 targets. | — |
-| 12 | S-IC, S-MD | Study design and decisions | S-MD.B.5a waits for P6 and S-MD.B.7 for P1. |
+| 12 | S-IC, S-MD | Study design and decisions | — |
 
 ## Changes After Review
 
@@ -272,7 +268,7 @@ the details.
   increment the learner chooses on each axis.
 - A-REI.A.1 expands live `single-variable-affine-equations` instead of adding
   `＋ equation-derivations`.
-- A-APR.A.1 and D.7 use the single ontology package P7 for the seven operations on expressions.
+- A-APR.A.1 and D.7 use the four released algebraic-expression operation Areas across seven learner tasks (P7).
 - A-CED.A.1 uses live `algebra-equations` for the affine case, and sibling leaf views instead
   of expanding live leaf views.
 - The quadratic payload has one owner (O1). A-SSE.B.3c and A-REI.B.4b declare their
@@ -283,11 +279,11 @@ the details.
 - F-LE.A.2 reuses the Grade 8 target for writing a linear model from a described relationship.
   Writing the rule from observations is an implementation TODO with partial Grade 8 coverage.
   F-BF.A.1a shares the contextual affine model as one variant of its explicit-rule target. The F-IF.A.1 classification
-  target covers arbitrary sets and waits for P2.
+  target covers arbitrary sets using the correspondence descriptor from P2.
 - F-LE.B.5 no longer uses `Area.Parameter`. Affine models use `Area.AverageRateOfChange` and
   `Area.ConstantTerm`. Exponential models use `Area.Coefficient` and `Area.PowerBase`. The
   review comment had assumed that a growth-factor descriptor was missing.
-- F-IF uses `Area.FunctionZeros` for x-intercepts and tracks `Area.FunctionValueAtZero` for the value at input zero.
+- F-IF uses `Area.FunctionZeros` for x-intercepts and uses `Area.FunctionValueAtZero` for the value at input zero.
 - `function-graphs` keeps graphing and feature reading. Equivalent-form algebra, sinusoids,
   restricted branches and special triangles go to their owners (O1–O3, O6, O7, O10).
 - Sequence, identity and calculator views are merged (C5, C6).
@@ -312,7 +308,7 @@ the details.
   generator and have separate views for components, magnitude and direction.
 - Choosing a display scale in N-Q.A.1 requires learners to deduce a tick increment from
   constraints using `Ability.LogicalInference`. Interpreting a supplied scale is a separate
-  task. Choosing and interpreting the origin are two further tasks awaiting P4.
+  task. Choosing and interpreting the origin are separate reference-value tasks (P4).
 - The two N-RN.B.3 mixed-operand proofs use contradiction (C1).
 
 ### Statistics and Probability
@@ -338,7 +334,7 @@ the details.
 
 ## Pass 2 results
 
-The [22 high school spec modules](../../src/spec/ccss/) cover all 179 standard leaves.
+At the stable 0.39.0 baseline the [22 high school spec modules](../../src/spec/ccss/) cover all 179 standard leaves.
 They contain 16 active definitions (38 label permutations), 320 implementation definitions
 (590 permutations in 141 packages), and 25 ontology TODOs in 13 packages. Every leaf has
 a disposition. All 13 distinct equivalences have identical complete permutation sets. Their
@@ -372,4 +368,29 @@ The graph producers need named quantities, units, admissible inputs and sufficie
 a learner to choose a scale and plot a continuous locus or discrete points. For A-REI.B.4b,
 the planned solving view can share inspection with the other methods if it elicits a method
 choice, its justification and all roots in each profile. The current catalog supplies neither
-high school task. Ontology-dependent competencies await the corresponding upstream decisions.
+high school task.
+
+## Preview integration
+
+The [pinned preview](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.39.0-pre.12.92424e8bb9f8)
+resolves all 25 competencies that awaited ontology decisions. They now have implementation
+targets with named generators, views and required learner evidence. The 22 domain modules
+cover all 179 leaves with 16 active definitions (38 permutations) and 345 implementation
+definitions (642 permutations in 151 packages).
+
+The mapping for G-MG.A.3 uses the released `Ability.DeductiveReasoning` for establishing
+that a feasible design attains a global optimum. S-MD.B.7 uses `Ability.Evaluation` for
+judging a strategy, `Ability.ProcedureExecution` when the learner computes its probability
+or expected payoff, and `Area.NumericOrder` when the learner ranks outcomes. These are
+the released terms for the actions described as justification, calculation and comparison
+in the [five-task issue comment](https://github.com/christian-bick/edugraph-ontology/issues/100#issuecomment-7532868762).
+For A-REI.C.7, `Area.SystemOfEquations`, `Area.AffineExpressionDependence`,
+`Area.QuadraticExpressionDependence` and `Scope.TwoVariables` identify the two
+residuals and their shared unknowns. Algebraic solving and graphical solving have
+separate targets. [Mixed-system issue comment](https://github.com/christian-bick/edugraph-ontology/issues/110#issuecomment-7529379311)
+
+All 1,924 normalized active permutations retain their production pairs and generation plans.
+The same 14 partially supported TODO permutations match the same pairs. The 13 high school
+equivalences retain identical full permutation sets. The only new one-label adjacency compares
+calculating an expected value with calculating it from a game's stated payoff schedule.
+The 25 newly expressible competencies still require implementation before they can supply exercises.

@@ -55,12 +55,13 @@ const modelQuantityRelationshipBuilder = new DatasetPermutationBuilder()
             Area.ExponentialExpressionDependence, Area.NumericFunction, Area.IndependentVariable,
             Area.DependentVariable
         ],
-        [Area.AffineExpressionDependence, Area.VaryingVariable]
+        [Area.AffineExpressionDependence, Area.VaryingVariable, Scope.TwoVariables],
+        [Area.AffineExpressionDependence, Area.VaryingVariable, Scope.ThreeVariables]
     ]);
 
 const graphQuantityRelationshipBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        Area.Equation, Area.OrderedCoordinatePair, Scope.CartesianCoordinateSystem,
+        Area.Equation, Area.OrderedCoordinatePair, Scope.TwoVariables, Scope.CartesianCoordinateSystem,
         Scope.GraphicalAlgebraicRepresentation, Scope.StepMagnitude, Ability.VisualArticulation
     ])
     .applyLabelVariants([
@@ -200,7 +201,7 @@ export const implementationTodos: ImplementationTodo[] = [
         quantityRelationshipGraphsImplementation,
         'Give the equation and its quantities. The learner assigns a quantity and unit to each axis,'
         + ' chooses and labels a tick increment for each axis so the scales show the admissible domain,'
-        + ' and draws the complete locus on that domain. A whole-item restriction yields separate'
+        + ' and draws all ordered pairs that satisfy the equation. A whole-item restriction yields separate'
         + ' points.'
     ),
     ...toImplementationTodos(

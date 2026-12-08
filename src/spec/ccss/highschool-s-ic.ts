@@ -36,8 +36,8 @@ const assessGeneratingModelBuilder = new DatasetPermutationBuilder().addLabels([
     [Area.SamplingSimulation, Scope.SimulationEvidence]
 ]);
 
-// Issue #105 proposes a survey Area. The reviewed v0.39.0 study-design tasks already have eligible labels.
 const recognizeStudyTypesBuilder = new DatasetPermutationBuilder().addLabels([
+    Area.SampleSurvey,
     Area.SamplingDesign,
     Area.RandomizedExperiment,
     Area.ObservationalStudy,

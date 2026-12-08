@@ -34,7 +34,7 @@ None.
 
 A bare module ID means reuse, △ means expand, and ＋ means new. Each row gives the labels to add to one builder. A module id followed by a plan in parentheses is proposed and owned by that plan; this plan consumes it.
 
-**Construction methods** follow C4 in the G-CO plan. All three circle constructions use `Area.StraightedgeAndCompassConstruction`. The physical variant adds `Scope.Compass` and `Scope.Straightedge`. The software variant adds `Scope.DigitalGeometryTool`.
+**Construction methods** follow C4 in the G-CO plan. All three circle constructions use `Area.StraightedgeAndCompassConstruction`. The physical variant adds `Scope.Compass` and `Scope.Straightedge`. The software variant adds `Scope.DigitalGeometryTool`. `Scope.FoldingPaper` applies when the learner uses supplied paper to construct by folding. These three circle constructions require drawing circles with a physical or digital compass.
 
 | Leaf / competency | Proposed labels and dimensions | Evidence required from a future artifact | Implementation TODO | Generator | View |
 |---|---|---|---|---|---|
@@ -108,7 +108,7 @@ The cross-domain package `euclidean-construction-drawing` is owned by the G-CO p
 
 #### Expected Active Matches
 
-The original plan reported no production pairs for its implementation permutations under ontology 0.39.0. The matcher was not re-run after the label changes of this revision (C1 and C4). No active generator/view pair additions or removals are expected. Recheck each TODO in the matching diff after authoring.
+The preview 12 production matcher found no generator/view pair for any of the 16 implementation permutations. These competencies remain implementation TODOs.
 
 #### Matching-Diff Review
 

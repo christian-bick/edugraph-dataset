@@ -1,9 +1,7 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
     defineImplementationPackage,
-    defineOntologyPackage,
     toImplementationTodos,
-    toOntologyTodo,
     toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
@@ -114,31 +112,24 @@ const rigidMotionTriangleCongruenceProofsImplementation = defineImplementationPa
     ]
 });
 
-const planeMetricPreservationOntology = defineOntologyPackage({
+const planeMetricPreservationImplementation = defineImplementationPackage({
     id: 'plane-metric-preservation',
-    description: 'Identify plane maps that preserve every pairwise distance and explain their effect on angle measures. Ontology issue #104.',
-    changes: [{dimension: 'Area', entities: ['EuclideanIsometry']}]
+    description: 'Classify plane transformations by preservation of every pairwise distance and explain their angle behavior.',
+    generators: [{module: 'plane-transformation-relations', strategy: 'expand'}],
+    views: [{module: 'plane-isometry-classification', strategy: 'new'}]
 });
 
-const regularPolygonGeometryOntology = defineOntologyPackage({
-    id: 'regular-polygon-geometry',
-    description: 'Describe the symmetries of a regular polygon with any number of sides. Ontology issue #108.',
-    changes: [{dimension: 'Area', entities: ['RegularPolygon']}]
+const polygonSymmetriesImplementation = defineImplementationPackage({
+    id: 'polygon-symmetries',
+    description: 'Describe every rotation and reflection that maps a given polygon onto itself.',
+    generators: [{module: 'plane-transformation-relations', strategy: 'expand'}],
+    views: [{module: 'polygon-symmetry-description', strategy: 'new'}]
 });
 
-const euclideanBisectionConstructionsOntology = defineOntologyPackage({
-    id: 'euclidean-bisection-constructions',
-    description: 'Construct the midpoint of a given segment or the interior bisector of a given angle. Ontology issue #108.',
-    changes: [{dimension: 'Area', entities: ['SegmentBisection', 'AngleBisection']}]
-});
-
-const inscribedRegularPolygonConstructionOntology = defineOntologyPackage({
-    id: 'inscribed-regular-polygon-construction',
-    description: 'Construct a specified regular polygon in a given circle with all vertices on its circumference. Ontology issue #108.',
-    changes: [{dimension: 'Area', entities: ['InscribedRegularPolygonConstruction']}]
-});
-
-const constructionMethods = [...straightedgeAndCompassMethods, [Area.FoldingConstruction]];
+const constructionMethods = [
+    ...straightedgeAndCompassMethods,
+    [Area.FoldingConstruction, Scope.FoldingPaper]
+];
 
 const rigidMotions = [[Area.Rotation], [Area.Reflection], [Area.Translation]];
 
@@ -187,9 +178,18 @@ const representPlaneMapBuilder = new DatasetPermutationBuilder()
 
 const describePointFunctionBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        Area.GeometricTransformations, Area.FunctionDomain, Area.FunctionCodomain, Scope.TwoDimensional,
-        Ability.TextualArticulation
+        Area.GeometricTransformations, Area.FunctionCorrespondence, Area.FunctionDomain,
+        Area.FunctionCodomain, Scope.TwoDimensional, Ability.TextualArticulation
     ]);
+
+const classifyPlaneIsometriesBuilder = new DatasetPermutationBuilder().addLabels([
+    Area.EuclideanIsometry, Scope.TwoDimensional, Ability.ConceptClassification
+]);
+
+const describePolygonSymmetriesBuilder = new DatasetPermutationBuilder()
+    .addLabels([Area.SymmetryRelation, Area.Rotation, Area.Reflection, Ability.SpatialInterpretation,
+        Ability.TextualArticulation])
+    .applyLabelVariants([[Area.Rectangle], [Area.Parallelogram], [Area.Trapezoid], [Area.RegularPolygon]]);
 
 const defineRotationBuilder = new DatasetPermutationBuilder()
     .addLabels([
@@ -351,6 +351,31 @@ const constructPerpendicularBisectorBuilder = new DatasetPermutationBuilder()
     ])
     .applyLabelVariants(constructionMethods);
 
+const bisectSegmentBuilder = new DatasetPermutationBuilder()
+    .addLabels([Area.SegmentBisection, Area.LineSegment,
+        Ability.ProcedureExecution, Ability.VisualArticulation])
+    .applyLabelVariants(constructionMethods);
+
+const bisectAngleBuilder = new DatasetPermutationBuilder()
+    .addLabels([Area.AngleBisection, Area.Angle,
+        Ability.ProcedureExecution, Ability.VisualArticulation])
+    .applyLabelVariants(constructionMethods);
+
+const inscribeEquilateralTriangleBuilder = new DatasetPermutationBuilder()
+    .addLabels([Area.InscribedRegularPolygonConstruction, Area.EquilateralTriangle,
+        Ability.ProcedureExecution, Ability.VisualArticulation])
+    .applyLabelVariants(constructionMethods);
+
+const inscribeSquareBuilder = new DatasetPermutationBuilder()
+    .addLabels([Area.InscribedRegularPolygonConstruction, Area.Square,
+        Ability.ProcedureExecution, Ability.VisualArticulation])
+    .applyLabelVariants(constructionMethods);
+
+const inscribeRegularHexagonBuilder = new DatasetPermutationBuilder()
+    .addLabels([Area.InscribedRegularPolygonConstruction, Area.Hexagon,
+        Ability.ProcedureExecution, Ability.VisualArticulation])
+    .applyLabelVariants(constructionMethods);
+
 export const spec: CompetencyTarget[] = [
     ...toTargets(
         'G-CO.A.5-specify-rigid-motion-sequence', specifyRigidMotionSequenceBuilder,
@@ -395,6 +420,20 @@ export const implementationTodos: ImplementationTodo[] = [
         'G-CO.A.2-describe-point-function', describePointFunctionBuilder, planeMapFunctionsImplementation,
         'State the plane as both domain and target set. Use an arbitrary point P and its uniquely'
         + ' specified image T(P), including the rule for an unmarked point.'
+    ),
+    ...toImplementationTodos(
+        'G-CO.A.2-classify-plane-isometries', classifyPlaneIsometriesBuilder,
+        planeMetricPreservationImplementation,
+        'Compare a translation, a nonunit dilation and a horizontal stretch. Decide which maps'
+        + ' preserve distance for every pair of points. Explain the effect on angles, including a'
+        + ' dilation that preserves angles but changes lengths.'
+    ),
+    ...toImplementationTodos(
+        'G-CO.A.3-describe-polygon-symmetries', describePolygonSymmetriesBuilder,
+        polygonSymmetriesImplementation,
+        'Describe every rotation modulo a full turn and every reflection carrying the given polygon'
+        + ' onto itself. Specify centers and axes as applicable, and include figures with no'
+        + ' reflection symmetry. Use the actual dimensions and side count.'
     ),
     ...toImplementationTodos(
         'G-CO.A.4-define-rotation', defineRotationBuilder, rigidMotionDefinitionsImplementation,
@@ -537,53 +576,42 @@ export const implementationTodos: ImplementationTodo[] = [
         'Use equal-radius arcs or their digital equivalent to construct two points equidistant from'
         + ' the endpoints and join them. For folding, bring the endpoints together and mark the crease.'
         + ' Retain the construction trace and mark the right angle.'
+    ),
+    ...toImplementationTodos(
+        'G-CO.D.12-bisect-segment', bisectSegmentBuilder,
+        euclideanConstructionDrawingImplementation,
+        'Construct the midpoint of the given segment and mark the two equal lengths. Show the'
+        + ' compass arcs, software dependencies or creases that locate it.'
+    ),
+    ...toImplementationTodos(
+        'G-CO.D.12-bisect-angle', bisectAngleBuilder,
+        euclideanConstructionDrawingImplementation,
+        'Construct the interior bisector of the given angle. Mark the equal angles and retain the'
+        + ' arc intersections, software dependencies or fold aligning the two rays.'
+    ),
+    ...toImplementationTodos(
+        'G-CO.D.13-inscribe-equilateral-triangle', inscribeEquilateralTriangleBuilder,
+        euclideanConstructionDrawingImplementation,
+        'Starting with a given circle, construct three equally spaced vertices on its circumference'
+        + ' and join them in cyclic order. Show how the permitted operations determine their'
+        + ' locations.'
+    ),
+    ...toImplementationTodos(
+        'G-CO.D.13-inscribe-square', inscribeSquareBuilder,
+        euclideanConstructionDrawingImplementation,
+        'Starting with a given circle, construct the endpoints of perpendicular diameters, or'
+        + ' equivalent exact vertices, and join them in cyclic order. Retain the construction trace.'
+    ),
+    ...toImplementationTodos(
+        'G-CO.D.13-inscribe-regular-hexagon', inscribeRegularHexagonBuilder,
+        euclideanConstructionDrawingImplementation,
+        'Construct six equally spaced vertices on a given circumference, join successive vertices'
+        + ' and retain the construction trace. With a compass use chords equal to the radius. On'
+        + ' paper use folds to locate the vertices and crease the sides.'
     )
 ];
 
-export const ontologyTodos: OntologyTodo[] = [
-    toOntologyTodo(
-        'G-CO.A.2', 'Compare transformations by preservation of distance and angle',
-        planeMetricPreservationOntology,
-        'Compare the preservation of all pairwise distances and angle measures under translations,'
-        + ' dilations and stretches.'
-    ),
-    toOntologyTodo(
-        'G-CO.A.3', 'Describe rotations and reflections carrying a given polygon onto itself',
-        regularPolygonGeometryOntology,
-        'Determine which rotations and reflections preserve the polygon. Specify the rotation centers,'
-        + ' angles and reflection axes, including polygons with no reflection symmetry.'
-    ),
-    toOntologyTodo(
-        'G-CO.D.12', 'Bisect a segment',
-        euclideanBisectionConstructionsOntology,
-        'Construct the midpoint of the given segment and mark the equal subsegments using the'
-        + ' permitted operations.'
-    ),
-    toOntologyTodo(
-        'G-CO.D.12', 'Bisect an angle',
-        euclideanBisectionConstructionsOntology,
-        'Construct the interior bisector from the vertex of a given angle and show that the two'
-        + ' resulting angles are equal.'
-    ),
-    toOntologyTodo(
-        'G-CO.D.13', 'Inscribe an equilateral triangle in a given circle',
-        inscribedRegularPolygonConstructionOntology,
-        'Construct three equally spaced vertices on the given circumference, join them and retain the'
-        + ' construction marks.'
-    ),
-    toOntologyTodo(
-        'G-CO.D.13', 'Inscribe a square in a given circle',
-        inscribedRegularPolygonConstructionOntology,
-        'Construct perpendicular diameters of the given circle and join their endpoints in cyclic'
-        + ' order, or use another exact construction.'
-    ),
-    toOntologyTodo(
-        'G-CO.D.13', 'Inscribe a regular hexagon in a given circle',
-        inscribedRegularPolygonConstructionOntology,
-        'Step the radius as a chord around the circumference, or use another exact construction. Show'
-        + ' that the six vertices close a regular hexagon.'
-    )
-];
+export const ontologyTodos: OntologyTodo[] = [];
 
 export const beyondScope: BeyondScopeEntry[] = [];
 

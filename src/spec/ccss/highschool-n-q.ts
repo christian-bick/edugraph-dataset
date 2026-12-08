@@ -1,9 +1,7 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
     defineImplementationPackage,
-    defineOntologyPackage,
-    toImplementationTodos,
-    toOntologyTodo
+    toImplementationTodos
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry,
@@ -50,6 +48,32 @@ const interpretDisplayScaleBuilder = new DatasetPermutationBuilder().addLabels([
     [Area.FrequencyDistribution, Scope.BarGraph]
 ]);
 
+const chooseDisplayReferenceBuilder = new DatasetPermutationBuilder().addLabels([
+    Area.DisplayReferenceValue,
+    Ability.Evaluation
+]).applyLabelVariants([
+    [Area.CoordinateAxes, Scope.CartesianCoordinateSystem],
+    [Area.FrequencyDistribution, Scope.BarGraph]
+]);
+
+const interpretDisplayReferenceBuilder = new DatasetPermutationBuilder().addLabels([
+    Area.DisplayReferenceValue,
+    Ability.Interpretation
+]).applyLabelVariants([
+    [Area.CoordinateAxes, Scope.CartesianCoordinateSystem],
+    [Area.FrequencyDistribution, Scope.BarGraph]
+]);
+
+const defineModelQuantityBuilder = new DatasetPermutationBuilder().addLabels([
+    Area.OperationalQuantityDefinition,
+    Ability.ConceptSpecification,
+    Ability.RelevanceEvaluation
+]).applyLabelVariants([
+    [],
+    [Area.RatioAntecedentInterpretation, Area.RatioConsequentInterpretation],
+    [Area.UnitDimensionality]
+]);
+
 const chooseMeasurementReportingPrecisionBuilder = new DatasetPermutationBuilder().addLabels([
     Area.NumericApproximation,
     Area.DecimalPrecision,
@@ -93,26 +117,21 @@ const measurementReportingPrecision = defineImplementationPackage({
     views: [{module: 'measurement-precision-choice', strategy: 'new'}]
 });
 
-const quantitativeDisplayCalibration = defineOntologyPackage({
+const quantitativeDisplayCalibration = defineImplementationPackage({
     id: 'quantitative-display-calibration',
-    description:
-        'Ontology issue #107 concerns the value at which a quantitative axis or scale begins and how its placement affects'
-        + ' the interpretation of a display.',
-    changes: [
-        {dimension: 'Area', entities: ['DisplayReferenceValue']}
+    description: 'Choose or interpret reference values on axes with a stated tick increment.',
+    generators: [{module: 'quantitative-display-scales', strategy: 'expand'}],
+    views: [
+        {module: 'display-reference-choice', strategy: 'new'},
+        {module: 'display-scale-interpretation', strategy: 'expand'}
     ]
 });
 
-const descriptiveModelQuantities = defineOntologyPackage({
+const descriptiveModelQuantities = defineImplementationPackage({
     id: 'descriptive-model-quantities',
-    description:
-        'Identify the Area and learner action for defining a reproducible measure suited to a purpose.'
-        + ' Ontology issue #100 considers the original Area proposal and possible reuse of modeling'
-        + ' Abilities.',
-    changes: [
-        {dimension: 'Area', entities: ['DescriptiveModelQuantityDefinition']},
-        {dimension: 'Ability', entities: ['ModelFormulation']}
-    ]
+    description: 'Define a reproducible measure and justify the observations that matter to its purpose.',
+    generators: [{module: 'operational-quantity-contexts', strategy: 'new'}],
+    views: [{module: 'model-quantity-definition', strategy: 'new'}]
 });
 
 export const spec: CompetencyTarget[] = [];
@@ -151,6 +170,25 @@ export const implementationTodos: ImplementationTodo[] = [
         + ' increments. Reading one category count alone supplies only part of the task.'
     ),
     ...toImplementationTodos(
+        'N-Q.A.1-choose-display-reference-value', chooseDisplayReferenceBuilder, quantitativeDisplayCalibration,
+        'Given the data, comparison goal and tick increment, choose and label a reference value.'
+        + ' Explain how it supports the comparison. Include a zero baseline for comparing bar lengths'
+        + ' and a nonzero reference for showing change from a named point in time.'
+    ),
+    ...toImplementationTodos(
+        'N-Q.A.1-interpret-display-reference-value', interpretDisplayReferenceBuilder, quantitativeDisplayCalibration,
+        'Read the stated reference value and fixed tick spacing. Explain the offset of a marked value'
+        + ' from that baseline and how a different baseline would affect the visual comparison.'
+    ),
+    ...toImplementationTodos(
+        'N-Q.A.2-define-model-quantity', defineModelQuantityBuilder, descriptiveModelQuantities,
+        'Choose observations relevant to a stated purpose and define a measure that another observer'
+        + ' could reproduce. Specify what counts, the observation period and any denominator. A crowding'
+        + ' measure can use an observed passenger count or a rate per usable floor area. For a ratio,'
+        + ' explain each quantity and what one unit of the ratio means. For a dimensional task, derive'
+        + ' the units of the chosen measure from its component quantities.'
+    ),
+    ...toImplementationTodos(
         'N-Q.A.3-choose-measurement-reporting-precision', chooseMeasurementReportingPrecisionBuilder, measurementReportingPrecision,
         'Read a depicted instrument or use a recorded value. Judge candidate reports against the stated'
         + ' measurement limitation, then give and justify an appropriately rounded value in units. For a'
@@ -160,23 +198,7 @@ export const implementationTodos: ImplementationTodo[] = [
     )
 ];
 
-export const ontologyTodos: OntologyTodo[] = [
-    toOntologyTodo(
-        'N-Q.A.1', 'Choose the origin of a quantitative display', quantitativeDisplayCalibration,
-        'Given data, a display purpose and a fixed increment, select and label a zero or nonzero'
-        + ' reference value and justify its effect on the comparison.'
-    ),
-    toOntologyTodo(
-        'N-Q.A.1', 'Interpret the origin of a quantitative display', quantitativeDisplayCalibration,
-        'Read a supplied zero or nonzero reference value, then explain the meaning of a position or an'
-        + ' apparent difference relative to that origin.'
-    ),
-    toOntologyTodo(
-        'N-Q.A.2', 'Define quantities for a descriptive model', descriptiveModelQuantities,
-        'Specify what to count or measure, its unit or reference population and the time interval or'
-        + ' normalization that makes the measure reproducible for the stated purpose.'
-    )
-];
+export const ontologyTodos: OntologyTodo[] = [];
 
 export const beyondScope: BeyondScopeEntry[] = [];
 

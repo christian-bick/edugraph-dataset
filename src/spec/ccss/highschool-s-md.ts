@@ -1,9 +1,7 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
     defineImplementationPackage,
-    defineOntologyPackage,
-    toImplementationTodos,
-    toOntologyTodo
+    toImplementationTodos
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry,
@@ -102,6 +100,23 @@ const expectedValueStrategyComparison = defineImplementationPackage({
     views: [{module: 'expected-strategy-comparison', strategy: 'new'}]
 });
 
+const expectedGamePayoffBuilder = new DatasetPermutationBuilder().addLabels([
+    Area.ExpectedValue,
+    Scope.GameOfChancePayoff,
+    Ability.ProcedureExecution
+]);
+
+const analyzeDecisionBuilder = new DatasetPermutationBuilder().addLabels([
+    Area.ProbabilisticDecisionAnalysis,
+    Area.NumericOrder,
+    Ability.Evaluation
+]).applyLabelVariants([
+    [Area.ProbabilityEvent],
+    [Area.ConditionalProbability, Ability.ProcedureExecution],
+    [Area.AdditionProbabilityRule, Ability.ProcedureExecution],
+    [Area.ExpectedValue, Ability.ProcedureExecution]
+]);
+
 const fairRandomDecisions = defineImplementationPackage({
     id: 'fair-random-decisions',
     description:
@@ -111,25 +126,18 @@ const fairRandomDecisions = defineImplementationPackage({
     views: [{module: 'fair-decision-procedure', strategy: 'new'}]
 });
 
-const gameOfChancePayoffs = defineOntologyPackage({
+const gameOfChancePayoffs = defineImplementationPackage({
     id: 'game-of-chance-payoffs',
-    description:
-        'Ontology issue #111 covers games of chance that assign payoffs to outcomes, including net'
-        + ' winnings when an entry fee applies.',
-    changes: [
-        {dimension: 'Scope', entities: ['GameOfChancePayoff']}
-    ]
+    description: 'Pair chance outcomes with player payoffs and calculate the expected net return.',
+    generators: [{module: 'decision-payoff-model', strategy: 'expand'}],
+    views: [{module: 'finite-expectation-calculation', strategy: 'expand'}]
 });
 
-const probabilityBasedDecisions = defineOntologyPackage({
+const probabilityBasedDecisions = defineImplementationPackage({
     id: 'probability-based-decisions',
-    description:
-        'Identify the Area and learner action for assessing strategies by the probabilities of their'
-        + ' consequences under a stated objective. Ontology issue #100 considers whether existing'
-        + ' probability Areas and Evaluation suffice.',
-    changes: [
-        {dimension: 'Area', entities: ['ProbabilityBasedDecisionAnalysis']}
-    ]
+    description: 'Judge alternatives by the probabilities of their consequences and a stated objective.',
+    generators: [{module: 'decision-payoff-model', strategy: 'expand'}],
+    views: [{module: 'probability-decision-judgment', strategy: 'new'}]
 });
 
 export const spec: CompetencyTarget[] = [];
@@ -182,6 +190,12 @@ export const implementationTodos: ImplementationTodo[] = [
         + ' State the empirical basis and report the mean in the original units.'
     ),
     ...toImplementationTodos(
+        'S-MD.B.5a-find-expected-game-payoff', expectedGamePayoffBuilder, gameOfChancePayoffs,
+        'Give the chances and payoffs in a game. Subtract the entry fee from gross returns when'
+        + ' applicable, weight every net gain or loss by its probability, and report the expected'
+        + ' payoff per play in money, points or the stated units.'
+    ),
+    ...toImplementationTodos(
         'S-MD.B.5b-compare-expected-values', compareExpectedValuesBuilder, expectedValueStrategyComparison,
         'Identify the alternatives, their payoff schedules and the outcome probabilities. Ask for a'
         + ' choice justified by comparing expected returns or expected costs with the correct units and'
@@ -192,21 +206,17 @@ export const implementationTodos: ImplementationTodo[] = [
         'Show candidate allocation rules and their random source. Ask which rule gives every candidate'
         + ' the same chance and use it with a supplied draw to make the decision. Include a plausible rule'
         + ' that gives equal chances to the drawn numbers but unequal chances to the candidates.'
+    ),
+    ...toImplementationTodos(
+        'S-MD.B.7-analyze-probabilistic-decision', analyzeDecisionBuilder, probabilityBasedDecisions,
+        'Link each action to the chances of its outcomes. Order the probabilities of meeting a goal,'
+        + ' or the expected costs, including the benchmark where one is given. Justify the decision.'
+        + ' Use given event probabilities directly or require the calculation of a conditional'
+        + ' probability, the probability of a union or an expectation in the corresponding profile.'
     )
 ];
 
-export const ontologyTodos: OntologyTodo[] = [
-    toOntologyTodo(
-        'S-MD.B.5a', 'Find the expected payoff of a game of chance', gameOfChancePayoffs,
-        'Use the probabilities and player payoffs of a specified game to compute expected winnings in'
-        + ' the stated units. Include any entry fee in the net payoff.'
-    ),
-    toOntologyTodo(
-        'S-MD.B.7', 'Analyze a decision using the probabilities of its consequences', probabilityBasedDecisions,
-        'For each action identify the probabilities of its consequences. Choose a strategy or assess it'
-        + ' against a benchmark using a stated objective, such as the probability of tying a game.'
-    )
-];
+export const ontologyTodos: OntologyTodo[] = [];
 
 export const beyondScope: BeyondScopeEntry[] = [];
 

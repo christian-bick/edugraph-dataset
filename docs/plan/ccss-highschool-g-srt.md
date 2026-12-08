@@ -144,7 +144,7 @@ Views are shared where the Ability and the response are the same (C5). The simil
 
 #### Expected Active Matches
 
-The original plan reported no production pairs for its implementation permutations under ontology 0.39.0. The matcher was not re-run after the label changes of this revision (C1 and the aligned similarity decision). No active generator/view pair additions or removals are expected. Recheck each TODO in the matching diff after authoring.
+The preview 12 production matcher found no generator/view pair for any of the 48 implementation permutations. These competencies remain implementation TODOs.
 
 #### Matching-Diff Review
 

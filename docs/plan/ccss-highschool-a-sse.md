@@ -71,6 +71,8 @@ A bare module id means reuse, △ means expand, and ＋ means new. New module id
 
 ### Ontology Design Decisions
 
+The A.2 and B.3 structural rewriting tasks ask learners to select a useful form or explain what it reveals. A-APR separately asks for a prescribed outer operation on supplied expressions and uses the released operation Areas.
+
 1. **Part roles and composite quantities.** `Term`, `Factor`, and `Coefficient` describe different structural roles. The component in A.1b can span an expression of any of these kinds. `Subexpression` requires a structurally complete part. It permits a meaning-bearing group even when precedence or a fraction bar conveys its boundaries. The parent standard supplies the contextual interpretation requirement for both leaves.
 2. **Method selection and properties of functions.** A.2 requires the learner to recognize a route to an equivalent form. Its unrestricted alternative accommodates other identities, while the named alternatives cover important structure, including an identity applied to compound quantities. B.3 asks for equivalent forms chosen for a specific purpose. Zeros, extrema, and exponential dependence each identify the mathematical property that must remain visible alongside the transformation. A quadratic-function plot by itself leaves out the required rewriting.
 3. **Finite formula and application.** `Area.FiniteGeometricSum` in the pinned ontology explicitly covers finite length, arbitrary common ratio other than unity, and the closed form. The infinite convergence condition `abs(r) < 1` would incorrectly exclude valid finite cases. Algebraic derivation and use of the resulting formula require different tasks. A finance setting belongs to the applied examples without restricting the whole competency.

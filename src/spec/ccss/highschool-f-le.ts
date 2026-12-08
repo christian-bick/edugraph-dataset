@@ -101,7 +101,7 @@ const evaluateLogarithmicSolutionBuilder = new DatasetPermutationBuilder().addLa
 
 const interpretModelParametersBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        Area.NumericFunction, Scope.SymbolicAlgebraicRepresentation, Ability.Interpretation
+        Area.NumericFunction, Area.FunctionValueAtZero, Scope.SymbolicAlgebraicRepresentation, Ability.Interpretation
     ])
     .applyLabelVariants([
         [Area.AffineExpressionDependence, Area.AverageRateOfChange, Area.ConstantTerm],
@@ -276,7 +276,7 @@ export const implementationTodos: ImplementationTodo[] = [
         'F-LE.B.5-interpret-model-parameters',
         interpretModelParametersBuilder,
         interpretGrowthParametersImplementation,
-        'Give the rule with its numbers, named quantities and units. Ask what each number means. For'
+        'Give the rule, units and a domain containing zero. Ask what each number means. For'
         + ' mx+c address change per unit and value at zero. For abˣ address initial amount and per-unit'
         + ' factor, including decay. In a model with exponent ct, explain the time scaling and'
         + ' distinguish b from the per-unit factor bᶜ.'
