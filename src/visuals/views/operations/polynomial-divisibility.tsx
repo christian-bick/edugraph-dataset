@@ -98,12 +98,13 @@ export function PolynomialDivisionRewrite({data, answer, digital}: Props & {digi
             </div>}</Given>
         <p>{digital ? 'Use both entries returned by the command to construct the requested form.' : 'Find the quotient and remainder using polynomial division.'} Verify the division identity and the remainder degree.</p>
         {answer && <Answer>
-            {!digital && <table className="w-full border-collapse text-left text-base">
-                <thead><tr><th>Quotient term</th><th>Subtract from the current polynomial</th><th>Remaining</th></tr></thead>
-                <tbody>{data.steps.map((step, index) => <tr key={index} className="border-t border-emerald-200">
-                    <td className="py-1 pr-3"><Poly p={step.quotientTerm}/></td>
-                    <td>(<Poly p={step.before}/>) − (<Poly p={step.subtrahend}/>)</td><td><Poly p={step.after}/></td>
-                </tr>)}</tbody></table>}
+            {!digital && <ol aria-label="Polynomial division steps" className="list-decimal space-y-2 pl-6 text-base leading-snug">
+                {data.steps.map((step, index) => <li key={index}>
+                    <p><strong>Quotient term</strong> <Poly p={step.quotientTerm}/></p>
+                    <p>(<Poly p={step.before}/>) − (<Poly p={step.subtrahend}/>)</p>
+                    <p>= <Poly p={step.after}/></p>
+                </li>)}
+            </ol>}
             <p className="font-serif text-2xl"><strong><Poly p={quotient}/>{!zero(remainder) && <> + <Fraction numerator={remainder} denominator={divisor}/></>}</strong></p>
             <p>Check: (<Poly p={divisor}/>) (<Poly p={quotient}/>) + (<Poly p={remainder}/>) = <Poly p={dividend}/>.
                 {' '}{zero(remainder) ? 'The remainder is zero.' : <>The remainder degree {remainder.length - 1} is below the divisor degree {divisor.length - 1}.</>}</p>

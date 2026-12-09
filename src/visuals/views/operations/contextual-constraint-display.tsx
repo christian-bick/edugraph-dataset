@@ -1,6 +1,7 @@
 import {
     type ContextCondition, type ContextualConstraintProblem, satisfiesContextCondition
 } from '../../../types/contextual-constraint-problems.ts';
+import {WorkedAnswer} from '../quantitative-display.tsx';
 import {PolynomialCard} from './polynomial-operation-display.tsx';
 
 const phrases = {'=': 'exactly', '<': 'less than', '≤': 'at most', '≥': 'at least'} as const;
@@ -27,12 +28,12 @@ function WeightedSum({condition, data, values}: {
 }
 
 function Model({data}: {data: ContextualConstraintProblem}) {
-    return <div className="space-y-1 rounded border border-slate-300 p-3">
+    return <>
         {data.conditions.map(condition => <p key={condition.quantity}>
             <WeightedSum condition={condition} data={data} /> {condition.relation} {condition.bound}
         </p>)}
         <p>Each variable is a nonnegative whole number.</p>
-    </div>;
+    </>;
 }
 
 function OptionTable({data}: {data: ContextualConstraintProblem}) {
@@ -79,14 +80,14 @@ export function ContextualConstraintTask({data, mode, answer}: {
             {data.conditions.map(condition => <li key={condition.quantity}>{conditionText(condition)}</li>)}
         </ul>
         {viability ? <>
-            <Model data={data} />
+            <div className="space-y-1 rounded border border-slate-300 p-3"><Model data={data} /></div>
             <OptionTable data={data} />
             <p>Check all conditions for each option. Explain why the order is viable or which condition it violates.</p>
             {answer && data.options.map((values, index) =>
                 <OptionExplanation key={values.join(',')} data={data} values={values} index={index} />)}
         </> : <>
             <p>Use the given variables to write each condition. State which values the quantities may take.</p>
-            {answer && <Model data={data} />}
+            {answer && <WorkedAnswer><Model data={data} /></WorkedAnswer>}
         </>}
     </PolynomialCard>;
 }

@@ -4,8 +4,9 @@ import type {PolynomialCoefficients} from '../../../../types/polynomial-operatio
 import type {AlgebraicScalar} from '../../../../types/problems.ts';
 import type {NonlinearGraphPoint} from '../../../../types/quadratic-rational-context-problems.ts';
 import {withConfig} from '../../withConfig.tsx';
+import {WorkedAnswer} from '../../quantitative-display.tsx';
 import {growthQuantities} from '../growth-model-tasks.tsx';
-import {Polynomial, PolynomialCard} from '../polynomial-operation-display.tsx';
+import {factorText, Polynomial, PolynomialCard, signedInteger} from '../polynomial-operation-display.tsx';
 import {AlgebraRelationScaledGraphViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 
@@ -81,8 +82,9 @@ function scale(values: readonly number[]) {
     return {ticks, step, low: from * step, high: to * step};
 }
 
-function ScaledPlot({model, answer}: {model: GraphModel; answer: boolean}) {
+function ScaledPlot({model, answer, showCoordinatePairs = false}: {model: GraphModel; answer: boolean; showCoordinatePairs?: boolean}) {
     const {points, control, input, output, discrete} = model;
+    const graphColor = showCoordinatePairs ? '#047857' : '#1d4ed8';
     const horizontal = scale(points.map(p => p.x));
     const vertical = scale(points.map(p => p.y));
     const [left, right, top, bottom] = [62, 592, 16, 275];
@@ -115,26 +117,67 @@ function ScaledPlot({model, answer}: {model: GraphModel; answer: boolean}) {
             </g>;
         })}
         {answer && <>
-            <text x={(left + right) / 2} y={bottom + 46} textAnchor="middle" fontSize="15">{input.name} ({input.unit})</text>
+            <text x={(left + right) / 2} y={bottom + 46} textAnchor="middle" fontSize="15">{showCoordinatePairs && input.symbol + ' — '}{input.name} ({input.unit})</text>
             <text x="16" y={(top + bottom) / 2} transform={`rotate(-90 16 ${(top + bottom) / 2})`}
-                textAnchor="middle" fontSize="15">{output.name} ({output.unit})</text>
-            {!discrete && <path d={path} fill="none" stroke="#1d4ed8" strokeWidth="3" />}
+                textAnchor="middle" fontSize="15">{showCoordinatePairs && output.symbol + ' — '}{output.name} ({output.unit})</text>
+            {!discrete && <path d={path} fill="none" stroke={graphColor} strokeWidth="3" />}
             {(discrete ? points : [points[0]!, points.at(-1)!]).map(p =>
-                <circle key={p.x} cx={x(p.x)} cy={y(p.y)} r="4" fill="#1d4ed8" />)}
+                <circle key={p.x} cx={x(p.x)} cy={y(p.y)} r="4" fill={graphColor} />)}
         </>}
     </svg>;
 }
 
-function ScaledRelation({payload}: {payload: Payload}) {
-    const model = graphModel(payload.problem.data);
+function EndpointChecks({model}: {model: GraphModel}) {
+    const {input, output, points, numerator, exponential} = model;
+    const first = points[0]!, last = points.at(-1)!;
+    if (exponential) return <p>({first.x}, {first.y}) satisfies the equation because {first.y} − {exponential.initial} · {exponential.factor}<sup>{first.x}</sup> = 0.
+        {' '}At <i>A</i> = {last.y}, the equation requires {exponential.factor}<sup><i>t</i></sup> = {last.y}/{exponential.initial} = {exponential.factor}<sup>{last.x}</sup>,
+        giving the other endpoint ({last.x}, {last.y}).</p>;
+    if (numerator.length === 2) {
+        const [intercept, slope] = numerator;
+        return <p>At <i>{input.symbol}</i> = {first.x}, the equation gives <i>{output.symbol}</i> = {signedInteger(first.y)}.
+            {' '}{slope ? <>At <i>{output.symbol}</i> = {signedInteger(last.y)}, solving for <i>{input.symbol}</i> gives
+                {' '}({signedInteger(last.y)} − {factorText(intercept)}) / {factorText(slope)} = {last.x}.</>
+                : <>When <i>{output.symbol}</i> = {signedInteger(last.y)}, every <i>{input.symbol}</i> in the given interval satisfies the equation.</>}
+            {' '}The endpoints are ({first.x}, {signedInteger(first.y)}) and ({last.x}, {signedInteger(last.y)}).</p>;
+    }
+    return <p>At <i>{input.symbol}</i> = {first.x}, the pair ({first.x}, {first.y}) satisfies the equation.
+        {' '}For <i>{output.symbol}</i> = {last.y}, substituting <i>{input.symbol}</i> = {last.x} gives
+        {' '}{last.y} − ({numerator[2]} · {last.x}<sup>2</sup> + {numerator[1]} · {last.x}) = 0, confirming ({last.x}, {last.y}).</p>;
+}
+
+export function ScaledRelation({payload}: {payload: Payload}) {
+    const data = payload.problem.data, model = graphModel(data);
     const {input, output, numerator, denominator, points, discrete, exponential} = model;
     const answer = payload.isSolutionView;
+    const linear = data.kind === 'algebra-covariation' || data.kind === 'signed-affine-quantity';
+    if (exponential || linear || (data.kind === 'quadratic-rational-context' && data.family === 'quadratic')) {
+        const first = points[0]!, last = points.at(-1)!;
+        const horizontalStep = scale(points.map(p => p.x)).step, verticalStep = scale(points.map(p => p.y)).step;
+        const tickUnit = (step: number, unit: string) => step === 1 && unit.endsWith('s') ? unit.slice(0, -1) : unit;
+        return <PolynomialCard title="Graph the pairs that satisfy the equation">
+            <p>Let <i>{input.symbol}</i> be {input.name.toLowerCase()} in {input.unit} and <i>{output.symbol}</i> be {output.name.toLowerCase()} in {output.unit}.</p>
+            <p><i>{output.symbol}</i> − {exponential
+                ? <>{exponential.initial} · {exponential.factor}<sup><i>{input.symbol}</i></sup></>
+                : <>(<Polynomial values={numerator} symbol={input.symbol} />)</>} = 0, with {first.x} ≤ <i>{input.symbol}</i> ≤ {last.x}.</p>
+            <p>Graph every {discrete ? '' : 'real '}pair (<i>{input.symbol}</i>, <i>{output.symbol}</i>) satisfying the equation on this interval.
+                {discrete && <> The quantity <i>{input.symbol}</i> must be a whole number.</>}
+                {' '}Label each axis with its quantity and unit, and choose a tick increment for each.</p>
+            <ScaledPlot model={model} answer={answer} showCoordinatePairs />
+            {answer && <WorkedAnswer>
+                <EndpointChecks model={model}/>
+                <p>{discrete ? 'The separate points are ' + points.map(p => `(${p.x}, ${p.y})`).join(', ') + '.'
+                    : linear ? 'The line segment includes every satisfying pair between those endpoints.'
+                    : 'The curve includes every satisfying pair between those endpoints.'}
+                    {' '}Horizontal ticks are {horizontalStep} {tickUnit(horizontalStep, input.unit)} apart.
+                    Vertical ticks are {verticalStep} {tickUnit(verticalStep, output.unit)} apart.</p>
+            </WorkedAnswer>}
+        </PolynomialCard>;
+    }
     return <PolynomialCard title="Graph the relationship">
         <p><i>{input.symbol}</i> measures {input.name.toLowerCase()} in {input.unit}.
             {' '}<i>{output.symbol}</i> measures {output.name.toLowerCase()} in {output.unit}.</p>
-        <p><i>{output.symbol}</i> = {exponential
-            ? <>{exponential.initial} · {exponential.factor}<sup><i>{input.symbol}</i></sup></>
-            : denominator.length === 1
+        <p><i>{output.symbol}</i> = {denominator.length === 1
             ? <Polynomial values={numerator} symbol={input.symbol} />
             : <>(<Polynomial values={numerator} symbol={input.symbol} />)/(<Polynomial values={denominator} symbol={input.symbol} />)</>}</p>
         <p>{points[0]!.x} ≤ <i>{input.symbol}</i> ≤ {points.at(-1)!.x}
