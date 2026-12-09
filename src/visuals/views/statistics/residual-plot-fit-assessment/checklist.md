@@ -1,0 +1,2 @@
+- **Identity:** Construct a plot of signed residuals against input and evaluate the proposed fit.
+- **Modes:** The question supplies observed and predicted measurements on the same inputs and asks for residual plots with a horizontal zero reference. The solution plots observed minus predicted and explains what residual size, sign and systematic shape imply about the fit in context.

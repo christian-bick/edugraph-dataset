@@ -4,6 +4,7 @@ import type {
     FunctionPoint, FunctionSegment, PairedFunctionRelationsProblem, QualitativeBivariateMeasurementProblem, SignedAffineQuantityProblem
 } from '../functions-and-bivariate-statistics.ts';
 import {compareSignedRationals, isCanonicalSignedRational} from './signed-rational.ts';
+import {validModelStudy} from '../bivariate-model-study.ts';
 import {isDenseArray, isRecord, isSafeInteger, isTrimmedNonemptyString} from './values.ts';
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -150,7 +151,7 @@ function isNumericalBivariateMeasurementProblem(value: unknown):
     if (!isRecord(value) || value.kind !== 'bivariate-measurements') return false;
     const {input, output, observations, curvedComparison, model, residuals, prediction, profile} = value;
     if (!isQuantity(input) || !isQuantity(output)) return false;
-    if (!['paired', 'linear-model', 'residuals', 'prediction', 'parameters'].some(entry => entry === profile)
+    if (!['paired', 'linear-model', 'residuals', 'prediction', 'parameters', 'compare-families', 'fit-affine', 'fit-exponential', 'predict-exponential', 'correlation'].some(entry => entry === profile)
         || !isDenseArray(observations) || !observations.every(isPoint)
         || !isDenseArray(curvedComparison) || !curvedComparison.every(isPoint) || !isAffineRule(model)
         || !isDenseArray(residuals) || (profile === 'paired' ? observations.length < residuals.length : residuals.length !== observations.length)
@@ -174,7 +175,7 @@ function isNumericalBivariateMeasurementProblem(value: unknown):
 }
 
 export function isBivariateModelObservationProblem(value: unknown): value is BivariateModelObservationProblem {
-    return isNumericalBivariateMeasurementProblem(value) && value.profile !== 'residuals';
+    return isNumericalBivariateMeasurementProblem(value) && value.profile !== 'residuals' && validModelStudy(value);
 }
 
 export function isBivariateResidualAssessmentProblem(value: unknown): value is BivariateResidualAssessmentProblem {

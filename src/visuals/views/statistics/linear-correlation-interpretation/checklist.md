@@ -1,0 +1,2 @@
+- **Identity:** Interpret the direction and strength of a fitted linear association in context.
+- **Modes:** The question names both variables, shows the observations and fitted line, and supplies Pearson’s coefficient. The solution explains its direction and strength, including how a curved pattern can yield little linear correlation.

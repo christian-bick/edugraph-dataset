@@ -1,0 +1,2 @@
+- **Identity:** Fit a function of the given family to the observed pairs.
+- **Modes:** The question identifies the requested fitting method, using a labeled scatter plot when requested. The solution uses the displayed values to estimate both parameters and writes the fitted equation.

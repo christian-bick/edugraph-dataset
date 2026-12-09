@@ -5,6 +5,7 @@ import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {CoordinatePlot, ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
 import {measurementLabel} from '../bivariate-measurement-display.tsx';
+import {FamilyChoiceTask} from '../bivariate-model-study.tsx';
 import {LinearModelApplicabilityViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 
@@ -15,6 +16,7 @@ export function LinearModelApplicabilityCore({payload}: {
 }) {
     const {data} = payload.problem;
     if (!isBivariateModelObservationProblem(data)) throw new ViewValidationError(VIEW_ID, 'The problem data does not satisfy its mathematical contract.');
+    if (data.profile === 'compare-families') return <FamilyChoiceTask data={data} answer={payload.isSolutionView}/>;
     const firstLinear = (payload.seed & 1) === 0;
     const cases = firstLinear ? [data.observations, data.curvedComparison] : [data.curvedComparison, data.observations];
     const xLabel = measurementLabel(data.input), yLabel = measurementLabel(data.output);

@@ -6523,7 +6523,11 @@ export interface ViewTypeMap {
     'linear-model-applicability': BivariateModelObservationProblem;
     'scatter-plot-line-fit': BivariateModelObservationProblem;
     'scatter-plot-fit-assessment': BivariateResidualAssessmentProblem;
+    'residual-plot-fit-assessment': BivariateResidualAssessmentProblem;
     'bivariate-model-prediction': BivariateModelObservationProblem;
+    'fit-function-to-data': BivariateModelObservationProblem;
+    'technology-correlation-computation': BivariateModelObservationProblem;
+    'linear-correlation-interpretation': BivariateModelObservationProblem;
     'bivariate-parameter-interpretation': BivariateModelObservationProblem;
     'two-way-table-construction': BivariateCategoricalDataProblem;
     'two-way-table-interpretation': BivariateCategoricalDataProblem;
