@@ -27,6 +27,7 @@ mkdir -p /workspace /host-workspace/out
 tar \
     --exclude='./.git' \
     --exclude='./cache' \
+    --exclude='./coverage' \
     --exclude='./dist' \
     --exclude='./node_modules' \
     --exclude='./out' \
