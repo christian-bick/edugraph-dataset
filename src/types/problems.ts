@@ -6315,6 +6315,8 @@ export type TriangleTrigonometricProblem = import('./triangle-trigonometric-prob
 export type GeometricDesignProblem = import('./geometric-design-problems.ts').GeometricDesignProblem;
 export type GeometricIdealizationProblem = import('./geometric-idealization-problems.ts').GeometricIdealizationProblem;
 export type SinusoidalModelProblem = import('./sinusoidal-model-problems.ts').SinusoidalModelProblem;
+export type ComparativeDistributionProblem = import('./descriptive-distribution-problems.ts').ComparativeDistributionProblem;
+export type FittedNormalDistributionProblem = import('./descriptive-distribution-problems.ts').FittedNormalDistributionProblem;
 export type UnitCircleProblem = import('./unit-circle-problems.ts').UnitCircleProblem;
 export type SymbolicFunctionGraphingProblem = PolynomialFormsProblem | SinusoidalModelProblem;
 export type GrowthRuleConstructionProblem = GrowthModelProblem | SignedAffineQuantityProblem | IndexedSequenceProblem;
@@ -6398,6 +6400,11 @@ export interface ViewTypeMap {
     'optimal-geometric-design': GeometricDesignProblem;
     'geometric-model-choice': GeometricIdealizationProblem;
     'sinusoidal-model-selection': SinusoidalModelProblem;
+    'distribution-summary-comparison': ComparativeDistributionProblem;
+    'distribution-comparison-interpretation': ComparativeDistributionProblem;
+    'normal-parameter-fitting': FittedNormalDistributionProblem;
+    'normal-model-applicability': FittedNormalDistributionProblem;
+    'normal-area-percentages': FittedNormalDistributionProblem;
     'unit-circle-radian-interpretation': UnitCircleProblem;
     'unit-circle-extension-explanation': UnitCircleProblem;
     'unit-circle-angle-reduction': UnitCircleProblem;

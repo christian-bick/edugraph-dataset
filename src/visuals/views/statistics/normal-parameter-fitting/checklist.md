@@ -1,0 +1,2 @@
+- **Identity:** Fit the center and positive scale of the normal model from the observed values using the stated standard deviation convention.
+- **Modes:** The worked answer ties the selected summaries or model to the observations, the named group and the stated units.

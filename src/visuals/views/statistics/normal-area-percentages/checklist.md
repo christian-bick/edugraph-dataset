@@ -1,0 +1,2 @@
+- **Identity:** Estimate a population percentage using a fitted normal curve and the requested technology. Use the specified tail or interval, calculator inputs or spreadsheet formula or cumulative lookup, and a consistent rounding convention.
+- **Modes:** The worked answer ties the selected summaries or model to the observations, the named group and the stated units.

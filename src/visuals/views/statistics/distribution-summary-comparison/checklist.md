@@ -1,0 +1,2 @@
+- **Identity:** Choose a center and spread pair from the shape of the two numerical distributions, support the choice, and compare the groups in their measurement units.
+- **Modes:** The worked answer ties the selected summaries or model to the observations, the named group and the stated units.
