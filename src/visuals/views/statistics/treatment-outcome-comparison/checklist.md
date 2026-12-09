@@ -1,0 +1,2 @@
+- **Identity:** Compute and interpret an oriented difference in means or success proportions for two randomly assigned groups.
+- **Modes:** Both modes give the allocation rule, treatment labels and group outcomes. The solution shows the two summaries and states the direction, size and units of their difference for the participants.

@@ -1,0 +1,2 @@
+- **Identity:** Judge an observed statistic against an exact or simulated sampling distribution under a specified generating model.
+- **Modes:** Supply the fixed protocol, observed value, reference frequencies, tail rule and threshold in the question. The solution identifies outcomes at least as unusual, evaluates the appropriate fraction, and gives a qualified decision about the model.

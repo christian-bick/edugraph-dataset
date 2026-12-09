@@ -1,0 +1,2 @@
+- **Identity:** Explain how the selection of a random sample and its statistic support inference about the stated population parameter, and why another sample might change the estimate.
+- **Modes:** The question supplies the whole population frame, random selection rule, sample responses and statistic. The solution distinguishes the observed summary from the unknown population quantity and relates equal sampling chances and sample-to-sample variability to the inference.

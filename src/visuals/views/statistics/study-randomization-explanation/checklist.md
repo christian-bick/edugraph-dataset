@@ -1,0 +1,2 @@
+- **Identity:** Explain what chance controls in each study and connect selection and treatment allocation to the conclusions the design supports.
+- **Modes:** The question describes recruitment and exposure separately. The solution identifies selection, assignment, both or neither and explains the implications for population inference and causal comparison.
