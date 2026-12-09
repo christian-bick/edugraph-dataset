@@ -1,0 +1,2 @@
+- **Identity:** Infer the existence of a two-sided inverse from determinant status, or infer determinant status from the stated existence or absence of an inverse.
+- **Modes:** The question supplies one premise. The solution uses the nonzero-determinant criterion in the requested direction and gives the conclusion for the displayed square matrix.

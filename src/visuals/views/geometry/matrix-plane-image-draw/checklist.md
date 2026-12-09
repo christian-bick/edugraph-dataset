@@ -1,0 +1,2 @@
+- **Identity:** Apply one two-dimensional matrix to every vertex and draw the image.
+- **Modes:** The question gives the matrix and labeled source figure. The solution reports each vertex image and draws the result, including collapse under a singular map.
