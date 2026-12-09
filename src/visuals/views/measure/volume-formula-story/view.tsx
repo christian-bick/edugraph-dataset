@@ -9,6 +9,7 @@ import {FractionalRectangularPrismBody} from '../fractional-prism-view.tsx';
 import {validateFractionalPrismPresence} from '../fractional-prism-validation.ts';
 import {NonrectangularRightPrismBody} from '../nonrectangular-right-prism-view.tsx';
 import {CurvedSolidVolumeView} from '../curved-solid-volume-view.tsx';
+import {PyramidVolumeTask} from '../pyramid-volume-view.tsx';
 import {VolumeFormulaStoryViewConfig, VolumeFormulaStoryViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 
@@ -20,6 +21,9 @@ interface CoreProps {
 
 export const VolumeFormulaStoryCore = ({payload}: CoreProps) => {
     const data = payload.problem.data;
+    if (data?.kind === 'pyramid-volume-relations') {
+        return <PyramidVolumeTask data={data} answer={payload.isSolutionView} story />;
+    }
     if (data?.kind === 'curved-solid-volume-relations') {
         return <CurvedSolidVolumeView data={data} answer={payload.isSolutionView} mode="execution" story />;
     }

@@ -1,0 +1,2 @@
+- **Identity:** Recover perpendicular height or polygonal base area from the given pyramid volume.
+- **Modes:** The diagram supplies the needed measurements. The solution rearranges V = Bh/3, uses exact dimensions, reports the appropriate units and checks the volume.

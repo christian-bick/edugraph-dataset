@@ -1,0 +1,2 @@
+- **Identity:** Choose a geometric design that optimizes the stated objective.
+- **Modes:** The solution verifies feasibility and either proves a sharp bound or compares every admissible dimension triple.
