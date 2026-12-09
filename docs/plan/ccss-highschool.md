@@ -405,10 +405,11 @@ candidate exercises.
 The branch implements generators and views in the twelve plan stages. All 680 high school
 candidate target permutations matched. Label checks passed on 20 seeded draws for each of
 the 686 high school generator–view pairs. The matching comparison found no removed
-earlier-grade pairs. The final proof and graph render produced 170 images. The shared-draw
-verification rendered 148 images. Both batches finished with zero render failures.
-Candidate activations are preserved for review. Live VQA and production activation are
-pending.
+earlier-grade pairs. The final affected render produced 198 images with zero render
+failures. The byte-level audit checked all 7,364 candidate CCSS images and found no
+train/validation duplicates. It reported three redundant groups within earlier-grade
+training data. The split check passed. Candidate activations are preserved for review.
+Live VQA and production activation are pending.
 
 ### Implementation ownership updates
 
