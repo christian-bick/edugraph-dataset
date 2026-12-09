@@ -1,0 +1,2 @@
+- **Identity:** Determine even, odd or neither by checking a symmetric domain and using the selected graph or algebraic evidence.
+- **Modes:** The worked answer uses the same representation, quantities and input domain as the question.

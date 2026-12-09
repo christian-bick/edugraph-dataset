@@ -1,0 +1,2 @@
+- **Identity:** Infer the permissible inputs from the whole displayed graph, including its endpoint symbols and any gaps. Use the context where supplied to explain the discrete or continuous domain.
+- **Modes:** The worked answer uses the same representation, quantities and input domain as the question.

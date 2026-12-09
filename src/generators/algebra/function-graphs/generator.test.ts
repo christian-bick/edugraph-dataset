@@ -31,3 +31,23 @@ it('rejects missing and unrecognized profiles', () => {
     expect(() => generator.generate({})).toThrow('relation');
     expect(() => generator.generate({relation: 'unsupported'} as never)).toThrow('relation');
 });
+
+it('preserves finite lookup inputs and supplies both discrete and continuous domain contexts', () => {
+    const generator = new FunctionGraphsGenerator();
+    const memberships = new Set<boolean>(), contexts = new Set<string>();
+    for (let seed = 0; seed <= 30; seed++) {
+        setSeed(1949 * seed);
+        const {relation} = generator.generate({relation: 'lookup'}).data;
+        if (relation.kind !== 'lookup') throw new Error('Expected lookup evidence.');
+        expect(relation.rule.points.some(point => point.x === relation.asked)).toBe(relation.inDomain);
+        for (const point of relation.rule.points) expect(point.y).toBe(relation.rule.slope * point.x + relation.rule.intercept);
+        memberships.add(relation.inDomain);
+        const context = generator.generate({relation: 'context-domain'}).data.relation;
+        if (context.kind !== 'context-domain') throw new Error('Expected domain evidence.');
+        expect(context.points[0]?.x).toBe(0);
+        expect(context.points.every((point, index) => point.x === index)).toBe(true);
+        contexts.add(context.context);
+    }
+    expect(memberships).toEqual(new Set([true, false]));
+    expect(contexts).toEqual(new Set(['engines', 'tank']));
+});

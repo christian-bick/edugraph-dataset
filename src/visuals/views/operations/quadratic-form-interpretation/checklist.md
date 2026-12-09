@@ -1,0 +1,2 @@
+- **Identity:** Rewrite the contextual quadratic by the requested method. Connect its zeros to the physical domain, or connect its vertex and symmetry to the given quantities.
+- **Modes:** The worked answer shows the equivalent form and explains the admissibility and interpretation of its relevant features.

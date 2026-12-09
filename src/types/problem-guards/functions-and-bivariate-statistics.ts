@@ -5,6 +5,7 @@ import type {
 } from '../functions-and-bivariate-statistics.ts';
 import {compareSignedRationals, isCanonicalSignedRational} from './signed-rational.ts';
 import {validModelStudy} from '../bivariate-model-study.ts';
+import {isFunctionGraphMembershipStudy, isSetCorrespondenceStudy} from './function-correspondence-studies.ts';
 import {isDenseArray, isRecord, isSafeInteger, isTrimmedNonemptyString} from './values.ts';
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -46,7 +47,9 @@ export function isFunctionCorrespondencesProblem(value: unknown): value is Funct
     return alternatives[0]!.missingInput !== null && alternatives[0]!.conflictingInput === null
         && alternatives[1]!.missingInput === null && alternatives[1]!.conflictingInput !== null
         && valid.pairs.some(point => samePoint(point, present)) && valid.inputs.includes(absent.x)
-        && !valid.pairs.some(point => samePoint(point, absent));
+        && !valid.pairs.some(point => samePoint(point, absent))
+        && (value.setStudy === undefined || isSetCorrespondenceStudy(value.setStudy))
+        && (value.equationGraph === undefined || isFunctionGraphMembershipStudy(value.equationGraph, valid.pairs));
 }
 
 export function isPairedFunctionRelationsProblem(value: unknown): value is PairedFunctionRelationsProblem {

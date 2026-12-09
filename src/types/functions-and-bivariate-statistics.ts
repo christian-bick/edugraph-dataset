@@ -1,4 +1,5 @@
 import type {SignedRational} from './problems.ts';
+import type {FunctionGraphMembershipStudy, SetCorrespondenceStudy} from './function-correspondence-studies.ts';
 
 export type FunctionPoint = Readonly<{x: number; y: number}>;
 
@@ -14,6 +15,8 @@ export type FunctionCorrespondencesProblem = Readonly<{
     valid: FunctionCorrespondence;
     alternatives: readonly [FunctionCorrespondence, FunctionCorrespondence];
     membership: Readonly<{present: FunctionPoint; absent: FunctionPoint}>;
+    setStudy?: SetCorrespondenceStudy;
+    equationGraph?: FunctionGraphMembershipStudy;
 }>;
 
 export type AffineRule = Readonly<{
@@ -46,8 +49,16 @@ export type FunctionGraphsProblem = Readonly<{
         | Readonly<{kind: 'affine'; rule: AffineRule}>
         | Readonly<{kind: 'quadratic'; factor: number; points: readonly [FunctionPoint, FunctionPoint, FunctionPoint];
             firstRate: number; secondRate: number}>
-        | Readonly<{kind: 'piecewise'; segments: readonly FunctionSegment[]}>;
+        | Readonly<{kind: 'piecewise'; segments: readonly FunctionSegment[]}>
+        | HighSchoolFunctionGraphEvidence;
 }>;
+
+export type HighSchoolFunctionGraphEvidence = Readonly<
+    | {kind: 'lookup'; rule: AffineRule; asked: number; inDomain: boolean}
+    | {kind: 'notation-context'; time: number; degrees: number}
+    | {kind: 'context-domain'; context: 'engines' | 'tank'; points: readonly FunctionPoint[]}
+    | {kind: 'parity'; property: 'even' | 'odd' | 'neither'; expected: 'even' | 'odd'; factor: number; constant: number}
+>;
 
 export type MeasuredQuantity = Readonly<{name: string; unit: string}>;
 export type SignedAffineQuantityProblem = Readonly<{

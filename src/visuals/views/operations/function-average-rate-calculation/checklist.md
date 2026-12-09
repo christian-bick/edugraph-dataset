@@ -1,0 +1,2 @@
+- **Identity:** Find both endpoint values and form the signed secant quotient over the stated interval. Report the resulting rate.
+- **Modes:** The two endpoint heights, interval width, sign, units and rounding refer to the displayed function.
