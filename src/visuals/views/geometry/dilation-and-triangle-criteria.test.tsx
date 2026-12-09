@@ -32,6 +32,18 @@ it.each([
         expect(q).toContain('cross at O');
         expect(q).not.toContain('Worked answer');
         expect(s).toContain(criterion.split('-')[0]!.toUpperCase());
-        expect(s).toContain(proof ? 'alternate interior angles' : criterion.startsWith('sss') ? '180° −' : 'CD =');
+        if (criterion.startsWith('sss')) {
+            expect(q).toContain('PC');
+            expect(q).toContain('PD');
+            expect(q).not.toContain('OA = OC');
+            expect(s).toContain('△CPD');
+            expect(s).toContain(proof ? 'angle sum in △AOB' : '180° −');
+        } else if (proof) {
+            const goal = criterion === 'asa-congruence' ? 'O is the midpoint of AC'
+                : criterion === 'aa-similarity' ? 'CD/AB = OC/OA' : 'AB ∥ CD';
+            expect(q).toContain('prove ' + goal);
+            expect(s).toContain(criterion === 'asa-congruence' ? 'Corresponding sides OA and OC are equal'
+                : criterion === 'aa-similarity' ? 'common scale factor' : 'alternate interior angles');
+        } else expect(s).toContain('CD =');
     }
 });

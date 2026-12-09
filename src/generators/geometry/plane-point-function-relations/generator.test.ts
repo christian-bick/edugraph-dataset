@@ -1,7 +1,19 @@
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
+import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {transformPoint} from '../plane-motion-math.ts';
+import * as transformations from '../plane-transformation-draw.ts';
 import {PlanePointFunctionRelationsGenerator} from './generator.ts';
+
+it('reports when the shared draw supplies no point map', () => {
+    const draw = vi.spyOn(transformations, 'drawPlaneTransformation').mockReturnValueOnce(null);
+    try {
+        expect(() => new PlanePointFunctionRelationsGenerator().generate()).toThrow(GeneratorValidationError);
+        expect(draw).toHaveBeenCalledWith('coordinates', [expect.any(String)]);
+    } finally {
+        draw.mockRestore();
+    }
+});
 
 it('gives a well-defined point image for the established example and other plane coordinates', () => {
     const generator = new PlanePointFunctionRelationsGenerator();

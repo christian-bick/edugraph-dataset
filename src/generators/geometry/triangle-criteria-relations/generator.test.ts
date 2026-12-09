@@ -17,16 +17,22 @@ it.each([
     for (let i = 0; i < 32; i++) {
         setSeed(i);
         const {data: d} = generator.generate({criterion});
-        const {A, B, C, D, O, X} = d.points;
+        const {A, B, C, D, O, X, P} = d.points;
+        const apex = P ?? O;
+        expect(Boolean(P)).toBe(criterion.startsWith('sss'));
         expect(length(A, B)).toBeCloseTo(d.sideAB, 9);
         expect(length(C, D)).toBeCloseTo(d.sideCD, 9);
         for (const [first, second] of [
             [A, C],
             [B, D]
         ] as const)
-            expect(length(O, second) / length(O, first)).toBeCloseTo(d.scale, 9);
+            expect(length(apex, second) / length(O, first)).toBeCloseTo(d.scale, 9);
         expect(angle(O, A, B)).toBeCloseTo(d.givenAngleA, 9);
-        expect(angle(O, C, D)).toBeCloseTo(d.givenAngleA, 9);
+        expect(angle(apex, C, D)).toBeCloseTo(d.givenAngleA, 9);
+        if (P) {
+            const cross = (Q: Pair) => (D[0] - C[0]) * (Q[1] - C[1]) - (D[1] - C[1]) * (Q[0] - C[0]);
+            expect(cross(P) * cross(O)).toBeLessThan(0);
+        }
         expect(angle(X, C, D)).toBeCloseTo(d.exteriorAngleC, 9);
         expect((B[0] - A[0]) * (D[1] - C[1]) - (B[1] - A[1]) * (D[0] - C[0])).toBeCloseTo(0, 9);
         expect(d.scale === 1).toBe(criterion.endsWith('congruence'));

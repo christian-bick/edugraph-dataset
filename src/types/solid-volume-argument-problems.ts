@@ -10,6 +10,10 @@ export type SolidVolumeArgumentProblem = Readonly<{
     height: number;
     baseArea: number;
     oblique: boolean;
+    comparison: Readonly<{
+        reference: 'prism' | 'pyramid' | 'cylinder' | 'cone' | 'cylinder-minus-cone';
+        sliceHeight: number;
+    }> | null;
 }>;
 export type RevolutionProblem = Readonly<{
     profile: 'rectangle-edge' | 'rectangle-offset' | 'right-triangle' | 'semicircle';

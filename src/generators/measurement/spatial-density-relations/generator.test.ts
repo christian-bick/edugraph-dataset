@@ -12,6 +12,7 @@ it('requires a positive density and projects the same ratio to a different exten
             expect(data.measuredAmount).toBeGreaterThan(0);
             expect(data.requestedExtent).toBeGreaterThan(data.measuredExtent);
             expect(data.measuredAmount * data.requestedExtent).toBe(data.expectedAmount * data.measuredExtent);
+            expect(data.measuredAmount * data.density.denominator).toBe(data.measuredExtent * data.density.numerator);
         }
     }
 });

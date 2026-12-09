@@ -1,5 +1,6 @@
 import type {CirclePerimeterRefinementProblem, RevolutionProblem, SolidVolumeArgumentProblem} from '../../../types/solid-volume-argument-problems.ts';
 import {ExerciseCard, WorkedAnswer} from '../quantitative-display.tsx';
+import {PrismDissectionFigure, VolumeSectionsFigure} from './solid-volume-figures.tsx';
 
 export function CirclePerimeterTask({data, answer}: {data: CirclePerimeterRefinementProblem; answer: boolean}) {
     const [small, large] = data.radii;
@@ -39,72 +40,86 @@ export function CirclePerimeterTask({data, answer}: {data: CirclePerimeterRefine
     </ExerciseCard>;
 }
 
-const descriptions = {
-    prism: 'Compare this prism with a rectangular prism of the same height and base area. A plane parallel to the base cuts each prism at height z.',
-    cylinder: 'Compare this cylinder with a prism of the same perpendicular height h and base area B. Slice both by a plane at distance z from the base.',
-    pyramid: 'Compare this pyramid with a triangular pyramid of the same height h and base area B. Slice at the same perpendicular distance z from each base.',
-    cone: 'Compare this cone with a pyramid of the same perpendicular height h and base area B. Slice at the same perpendicular distance z from each base.',
-    sphere: 'Compare the upper hemisphere with a cylinder of radius r and height r with a cone of radius r and height r removed. The removed cone has its apex in the cylinder’s base plane. Its radius is z at height z.'
-};
+function FormulaDerivation({data, answer}: {data: SolidVolumeArgumentProblem; answer: boolean}) {
+    if (data.solid === 'pyramid') return <ExerciseCard title="Derive the pyramid volume formula">
+        <p>A triangular prism of base area B = {data.baseArea} cm² and perpendicular height h = {data.height} cm
+            is cut along faces ABC′ and AB′C′ into the three tetrahedra shown.</p>
+        <PrismDissectionFigure />
+        <p>Show that the pieces have equal volumes. Use their sum to derive the triangular pyramid formula,
+            then explain why it applies to any polygonal base.</p>
+        {answer && <WorkedAnswer>
+            <p>Pieces 1 and 2 share face ABC′. In parallelogram BCC′B′, diagonals CB′ and BC′ have the same midpoint.
+                The opposite vertices C and B′ are therefore equally far from the plane of ABC′.</p>
+            <p>Pieces 2 and 3 share face AB′C′. The midpoint of BA′ also lies on AB′ in parallelogram ABB′A′.
+                Hence B and A′ are equally far from that shared face.</p>
+            <p>Stand each pair on its shared base. At any fraction of the common height, the section lengths shrink by
+                the same factor and the areas by its square. Cavalieri’s principle gives equal volumes for each pair.</p>
+            <p>The three equal volumes add to the prism volume Bh. Each triangular pyramid has V = Bh/3.
+                Triangulate a polygonal base and join each triangle to the apex. All pieces have height h.
+                Adding their volumes adds their base areas, giving V = Bh/3 for the whole pyramid.</p>
+        </WorkedAnswer>}
+    </ExerciseCard>;
+    const cylinder = data.solid === 'cylinder';
+    return <ExerciseCard title={`Derive the ${data.solid} volume formula`}>
+        <p>The {data.oblique ? 'oblique ' : ''}{data.solid} has circular base radius r = {data.radius} cm
+            and perpendicular height h = {data.height} cm. The {cylinder ? 'square prism' : 'square pyramid'} beside it
+            has the same base area B and perpendicular height. Its known volume is {cylinder ? 'Bh' : 'Bh/3'}.</p>
+        <VolumeSectionsFigure data={data} />
+        <p>Compare the parallel sections at an arbitrary height z. Use their areas and the known volume
+            to derive a formula for the {data.solid} in terms of r and h.</p>
+        {answer && <WorkedAnswer>
+            {cylinder ? <p>Every cylinder section is a translated copy of its circular base, even when the axis slants.
+                Each prism section is a translated copy of its square base. Both areas are B at every height z.</p>
+                : <p>A section z above either base is h − z from the apex. Similarity with the base multiplies lengths
+                    by (h − z)/h, so both section areas are B(1 − z/h)².</p>}
+            <p>Equal heights and equal areas at every level give equal volumes by Cavalieri’s principle.
+                Transfer V = {cylinder ? 'Bh' : 'Bh/3'} from the {cylinder ? 'prism' : 'pyramid'}.
+                Substituting B = πr² gives V = {cylinder ? 'πr²h' : 'πr²h/3'}.</p>
+        </WorkedAnswer>}
+    </ExerciseCard>;
+}
 
-function VolumeExplanation({data}: {data: SolidVolumeArgumentProblem}) {
-    switch (data.solid) {
-        case 'prism':
-            return <p>Every parallel section has the same area B because it is a translation of the base.
-                Both prisms have height h, so Cavalieri’s principle gives the same volume Bh.</p>;
-        case 'cylinder':
-            return <p>Every section parallel to the base is a translated copy of the base, even for an oblique axis.
-                The prism’s sections also have constant area B. Equal height and equal areas at every z give
-                equal volumes by Cavalieri’s principle. The cylinder’s volume is Bh = πr²h.</p>;
-        case 'pyramid':
-            if (data.style === 'derive') return <>
-                <p>The triangular prism splits into tetrahedra ABC C′, ABB′C′ and AA′B′C′.
-                    The first two share face ABC′. Their opposite vertices C and B′ have equal perpendicular
-                    distances from that plane because the midpoint of CB′ lies on diagonal BC′.</p>
-                <p>The last two share face AB′C′. The midpoint of the opposite vertices B and A′ lies on AB′,
-                    making their perpendicular distances equal. Each pair has the same base area and height.
-                    At every common height, scaling parallel sections by the same similarity ratio gives equal
-                    section areas. Cavalieri’s principle makes the volumes equal.</p>
-                <p>The three equal volumes add to Bh, so each volume is Bh/3. Triangulate a polygonal base
-                    and add the pyramids with the same perpendicular height h to obtain Bh/3 for the full pyramid.</p>
-            </>;
-            return <p>The sections of both pyramids at height z are similar to their bases with length factor
-                1 − z/h. Both areas are B(1 − z/h)². Cavalieri’s principle transfers the triangular pyramid volume
-                Bh/3 to this pyramid.</p>;
-        case 'cone':
-            return <p>At height z each section is similar to its base with length scale 1 − z/h.
-                Its area is B(1 − z/h)² in both solids. Cavalieri’s principle gives the pyramid’s volume Bh/3 for
-                the cone also. For the circular base, B = πr², giving πr²h/3.</p>;
-        case 'sphere':
-            return <>
-                <p>The hemisphere’s section has radius √(r² − z²), so its area is π(r² − z²).
-                    The cylinder has section area πr² and the removed cone has section area πz².
-                    Their difference is the same at each z between 0 and r.</p>
-                <p>By Cavalieri’s principle, the hemisphere has volume πr³ − πr³/3 = 2πr³/3.
-                    The other hemisphere has the same volume, giving 4πr³/3 for the full sphere.</p>
-            </>;
-    }
+function CavalieriComparison({data, answer}: {data: SolidVolumeArgumentProblem; answer: boolean}) {
+    if (data.solid === 'sphere') return <ExerciseCard title="Justify the sphere volume by sections">
+        <p>A hemisphere of radius r = {data.radius} cm rests on its flat base. The other body is a cylinder of radius
+            and height r with a cone of the same radius and height removed. The cone’s tip is at the base center.</p>
+        <VolumeSectionsFigure data={data} />
+        <p>Find the disk and ring areas at any height z. Use Cavalieri’s principle and the known cylinder and cone
+            volumes to justify the volume of a whole sphere.</p>
+        {answer && <WorkedAnswer>
+            <p>A radius of the hemisphere, the vertical height z and the section radius form a right triangle.
+                The disk area is π(r² − z²). The removed cone’s radius at z is z by similarity, so the ring
+                has area πr² − πz². The areas agree at every height from 0 to r.</p>
+            <p>By Cavalieri’s principle the hemisphere has the comparison volume πr³ − πr³/3 = 2πr³/3.
+                Doubling gives V = 4πr³/3 for the sphere.</p>
+        </WorkedAnswer>}
+    </ExerciseCard>;
+    const tapered = data.solid === 'cone' || data.solid === 'pyramid';
+    const formula = tapered ? 'Bh/3' : 'Bh';
+    return <ExerciseCard title={`Compare a right and an oblique ${data.solid}`}>
+        <p>The right {data.solid} has base area B, perpendicular height h = {data.height} cm and known volume
+            {' '}{formula}. The oblique {data.solid} has an identical base.
+            Its {tapered ? 'apex' : 'top face'} is shifted sideways at the same height.
+            {data.solid === 'cone' || data.solid === 'cylinder' ? ` Both base radii are ${data.radius} cm.`
+                : ` Each base has area ${data.baseArea} cm².`}</p>
+        <VolumeSectionsFigure data={data} />
+        <p>Does that sideways shift change the volume? Describe how the two sections at height z differ in
+            position and compare their areas. Justify a formula for the oblique solid at any perpendicular height h.</p>
+        {answer && <WorkedAnswer>
+            {tapered ? <p>At height z the sections in both solids have length scale (h − z)/h from their bases.
+                Moving the apex sideways translates the section at that height and leaves its size unchanged.
+                Both section areas are B(1 − z/h)².</p>
+                : <p>Each section is a copy of the base. In the oblique solid it is shifted sideways along the
+                    slant. Its area is still B, just as in the right solid.</p>}
+            <p>The sections match in area at every height, and the perpendicular heights agree.
+                Cavalieri’s principle therefore gives the oblique {data.solid} the same volume V = {formula}.</p>
+        </WorkedAnswer>}
+    </ExerciseCard>;
 }
 
 export function SolidVolumeTask({data, answer}: {data: SolidVolumeArgumentProblem; answer: boolean}) {
-    const {solid, style, radius, height, baseArea, oblique} = data;
-    const decomposition = solid === 'pyramid' && style === 'derive';
-    return <ExerciseCard title={`Justify a ${solid} volume formula`}>
-        {decomposition
-            ? <p>A triangular prism has bases ABC and A′B′C′, with corresponding vertical edges AA′, BB′ and CC′.
-                Its base area is B and its perpendicular height is h. It is cut into the three tetrahedra ABC C′,
-                ABB′C′ and AA′B′C′ along faces ABC′ and AB′C′.</p>
-            : <p>{descriptions[solid]}</p>}
-        {solid === 'sphere' ? <p>Use r = {radius} cm as an example and justify the relationship for any radius.</p>
-            : <p>The perpendicular height in the example is h = {height} cm.
-                {solid === 'cone' || solid === 'cylinder' ? ` The circular base radius is ${radius} cm.`
-                    : ` The base area is ${baseArea} cm².`}
-                {oblique && ' The axis of the cylinder slants.'} Use symbols to give the general argument.</p>}
-        <p>{decomposition
-            ? 'Explain why the tetrahedra have equal volumes. Derive the triangular pyramid formula and extend it to any polygonal base.'
-            : 'Explain why the two solids have the same section area at any common height. Use that comparison to justify the formula.'}</p>
-        {answer && <WorkedAnswer><VolumeExplanation data={data} /></WorkedAnswer>}
-    </ExerciseCard>;
+    return data.style === 'derive' ? <FormulaDerivation data={data} answer={answer} />
+        : <CavalieriComparison data={data} answer={answer} />;
 }
 
 export function SolidRevolutionTask({data, answer}: {data: RevolutionProblem; answer: boolean}) {

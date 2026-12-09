@@ -22,7 +22,8 @@ export class GeometricDesignConstraintsGenerator implements ProblemGenerator<Geo
         }
         if (profile === 'rectangular-yard') {
             const side = integer(7, 24);
-            return {data: {kind: 'rectangular-yard' as const, perimeter: 4 * side, side, area: side * side}};
+            return {data: {kind: 'rectangular-yard' as const, perimeter: 4 * side, side, area: side * side,
+                alternateSides: [side - 1, side + 1] as const, alternateArea: (side - 1) * (side + 1)}};
         }
         const exactVolume = [24, 30, 36, 40, 48, 60, 72][integer(0, 6)]!;
         const maximumDimension = integer(8, 10);

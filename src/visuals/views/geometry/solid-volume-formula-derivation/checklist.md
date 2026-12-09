@@ -1,2 +1,2 @@
 - **Identity:** Derive or justify the named solid volume using the stated equal-height comparison and equal cross-sectional areas at any common height. For the pyramid decomposition, justify equal pieces and extend the formula to polygonal bases.
-- **Modes:** The figures, expressions and worked justification refer to the same construction or comparison.
+- **Modes:** The question shows the comparison solids and a common slice, or the prism dissection, and asks for the missing volume argument. The solution uses those figures to justify the volume formula.

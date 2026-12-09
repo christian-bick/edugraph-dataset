@@ -1,2 +1,2 @@
 - **Identity:** Use two similar families of inscribed polygons to justify the constant circumference-to-diameter ratio. Use refinement to connect the polygon perimeters to the circles.
-- **Modes:** The figures, expressions and worked justification refer to the same construction or comparison.
+- **Modes:** The question shows the two inscribed polygons and their perimeter refinements and asks for the circumference derivation. The solution explains the invariant ratio and its limit and gives the circumference formula.

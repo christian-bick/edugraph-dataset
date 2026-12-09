@@ -12,9 +12,10 @@ const names: Record<TriangleCriteriaProblem['criterion'], string> = {
     'sss-similarity': 'SSS similarity'
 };
 function premises(d: TriangleCriteriaProblem) {
+    const apex = d.points.P ? 'P' : 'O';
     switch (d.criterion) {
         case 'sss-congruence':
-            return 'OA = OC, OB = OD, and AB = CD.';
+            return `OA = ${apex}C, OB = ${apex}D, and AB = CD.`;
         case 'sas-congruence':
             return 'OA = OC and OB = OD.';
         case 'asa-congruence':
@@ -24,7 +25,7 @@ function premises(d: TriangleCriteriaProblem) {
         case 'sas-similarity':
             return `OC/OA = OD/OB = ${d.scale}.`;
         case 'sss-similarity':
-            return `OC/OA = OD/OB = CD/AB = ${d.scale}.`;
+            return `${apex}C/OA = ${apex}D/OB = CD/AB = ${d.scale}.`;
     }
 }
 function deduction(d: TriangleCriteriaProblem) {
@@ -61,27 +62,31 @@ export function TriangleCriteriaTask({
         'exteriorAngleC',
         'scale'
     ]);
-    const exterior = !proof && data.criterion.startsWith('sss'),
+    const exterior = data.criterion.startsWith('sss'),
         congruent = data.criterion.endsWith('congruence');
-    const {A, B, C, D, O, X} = data.points;
+    const {A, B, C, D, O, X, P} = data.points;
+    const apex = P ? 'P' : 'O';
+    const proofGoal = exterior ? '∠XCD = ∠AOB + ∠ABO' : data.criterion === 'asa-congruence'
+        ? 'O is the midpoint of AC' : data.criterion === 'aa-similarity' ? 'CD/AB = OC/OA' : 'AB ∥ CD';
     return (
         <ExerciseCard title={proof ? 'Prove a relationship in the figure' : 'Find the missing measure'}>
-            <p>Lines AC and BD cross at O. A, O and C occur in that order, as do B, O and D. {premises(data)}</p>
+            <p>Lines AC and BD cross at O. A, O and C occur in that order, as do B, O and D. {premises(data)}
+                {exterior && ` Side ${apex}C extends beyond C to X.`}</p>
             <ProofDiagram
-                points={exterior ? {A, B, C, D, O, X} : {A, B, C, D, O}}
+                points={{A, B, C, D, O, ...(exterior ? {X} : {}), ...(P ? {P} : {})}}
                 outline={['A', 'B', 'O']}
-                secondaryOutline={['C', 'D', 'O']}
-                auxiliary={exterior ? [['C', 'X']] : []}
-                label="Triangles AOB and COD on two intersecting lines"
+                secondaryOutline={['C', 'D', apex]}
+                auxiliary={P ? [['O', 'C'], ['O', 'D'], ['C', 'X']] : exterior ? [['C', 'X']] : []}
+                label={`Triangles AOB and C${apex}D in a figure with two intersecting lines`}
             />
             {proof ? (
                 <p>
-                    For every figure satisfying these givens, prove AB ∥ CD. Identify a sufficient triangle criterion and
-                    write a direct argument in words from its hypotheses to parallelism.
+                    For every figure satisfying these givens, prove {proofGoal}. Identify a sufficient triangle criterion and
+                    write a direct argument in words from its hypotheses to the claim.
                 </p>
             ) : exterior ? (
                 <p>
-                    Extend OC beyond C to X. Given ∠OAB = {data.givenAngleA}°, find ∠XCD. Name a sufficient triangle
+                    Given ∠OAB = {data.givenAngleA}°, find ∠XCD. Name a sufficient triangle
                     criterion and show your calculation.
                 </p>
             ) : (
@@ -93,17 +98,17 @@ export function TriangleCriteriaTask({
             {answer && (
                 <WorkedAnswer>
                     <p>
-                        {deduction(data)} By {names[data.criterion]}, △AOB and △COD are {congruent ? 'congruent' : 'similar'}{' '}
+                        {deduction(data)} By {names[data.criterion]}, △AOB and △C{apex}D are {congruent ? 'congruent' : 'similar'}{' '}
                         in that order.
                     </p>
                     {proof ? (
-                        <p>
-                            Correspondence gives ∠OAB = ∠OCD. These are alternate interior angles formed by transversal AC
-                            with AB and CD. Their equality implies AB ∥ CD.
-                        </p>
+                        <p>{exterior ? `Correspondence gives ∠${apex}CD = ∠OAB. The exterior angle ∠XCD is its supplement, so ∠XCD = 180° − ∠OAB = ∠AOB + ∠ABO by the angle sum in △AOB.`
+                            : data.criterion === 'asa-congruence' ? 'Corresponding sides OA and OC are equal. Since O lies between A and C, it is the midpoint of AC.'
+                            : data.criterion === 'aa-similarity' ? 'Corresponding sides of similar triangles have a common scale factor. CD corresponds to AB and OC to OA, so CD/AB = OC/OA.'
+                            : 'Correspondence gives ∠OAB = ∠OCD. These are alternate interior angles formed by transversal AC with AB and CD. Their equality implies AB ∥ CD.'}</p>
                     ) : exterior ? (
                         <p>
-                            Correspondence gives ∠OCD = ∠OAB = {data.givenAngleA}°. Rays CO and CX are opposite, so ∠XCD =
+                            Correspondence gives ∠{apex}CD = ∠OAB = {data.givenAngleA}°. Rays C{apex} and CX are opposite, so ∠XCD =
                             180° − {data.givenAngleA}° = {data.exteriorAngleC}°.
                         </p>
                     ) : (

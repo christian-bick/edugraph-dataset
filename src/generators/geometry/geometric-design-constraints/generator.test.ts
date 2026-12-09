@@ -14,6 +14,9 @@ describe('geometric designs', () => {
             if (yard.kind !== 'rectangular-yard') throw new Error('Expected a rectangular enclosure.');
             expect(yard.side * 4).toBe(yard.perimeter);
             expect(yard.area).toBe(yard.perimeter ** 2 / 16);
+            expect(2 * (yard.alternateSides[0] + yard.alternateSides[1])).toBe(yard.perimeter);
+            expect(yard.alternateArea).toBe(yard.alternateSides[0] * yard.alternateSides[1]);
+            expect(yard.alternateArea).toBeLessThan(yard.area);
         }
     });
 
@@ -34,6 +37,7 @@ describe('geometric designs', () => {
             expect(new Set(box.cases.map(item => item.dimensions.join(',')))).toEqual(expected);
             for (const {dimensions: [l, w, h], surface} of box.cases) expect(surface).toBe(2 * (l * w + l * h + w * h));
             expect(box.cases[0]!.surface).toBe(Math.min(...box.cases.map(item => item.surface)));
+            expect(box.cases.at(-1)!.surface).toBeGreaterThan(box.cases[0]!.surface);
         }
     });
 });
