@@ -109,21 +109,24 @@ describe('fraction-division-relations capabilities', () => {
         expect(execution!.data).not.toHaveProperty('prompt');
     });
 
-    it('resolves the always-zero proper-fraction/integer context directly and rejects its impossible opposite', () => {
-        const labels = [Scope.FractionDividend, Scope.IntegerDivisor, Scope.ProperFractions];
-        for (let seed = 0; seed < 32; seed++) {
+    const properFractionByInteger = [Scope.FractionDividend, Scope.IntegerDivisor, Scope.ProperFractions];
+    it.each(Array.from({length: 32}, (_, seed) => seed))(
+        'generates zero complete groups when dividing a proper fraction by an integer at seed %i', seed => {
             setSeed(seed);
-            const result = generateWithLabels(new FractionDivisionRelationsGenerator(), labels)!;
+            const result = generateWithLabels(new FractionDivisionRelationsGenerator(), properFractionByInteger)!;
             expect(result.data.model.completeGroups).toBe(0);
             expect(result.labels).toContain(Scope.NumbersWithZero);
-        }
-        const contradictory = [...labels, Scope.NumbersWithoutZero];
+        });
+
+    it('rejects impossible group-count requests for a proper fraction divided by an integer', () => {
+        const contradictory = [...properFractionByInteger, Scope.NumbersWithoutZero];
         const result = planCompatibility({identity: {targetId: 'infeasible-profile', generatorId: spec.generatorId, viewId: 'proof'},
             targetLabels: contradictory, generatorLabels: spec.generalLabels, viewLabels: [], generatorRules: spec.compatibility,
             fields: normalizeSchemaChoices(FractionDivisionRelationsGeneratorSchema, contradictory, 'generator')});
         expect(result.supported).toBe(false);
         expect(() => extractConfig(FractionDivisionRelationsGeneratorSchema, contradictory)).toThrow(/cannot complete/);
-        expect(() => extractConfig(FractionDivisionRelationsGeneratorSchema, [...labels, Scope.NumbersWithZero, Scope.NumbersWithoutZero]))
+        expect(() => extractConfig(FractionDivisionRelationsGeneratorSchema,
+            [...properFractionByInteger, Scope.NumbersWithZero, Scope.NumbersWithoutZero]))
             .toThrow(/cannot complete|Ambiguous exact label mapping/);
     });
 });
