@@ -3,7 +3,7 @@ import {expect, it} from 'vitest';
 import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
 import {getViewToProblemTypeMap, isProblemTypeCompatible} from '../../../lib/type-parser.ts';
 import {extractConfig} from '../../../lib/utils.ts';
-import {spec as view, AlgebraDependentEquationModelViewSchema as viewSchema} from '../../../visuals/views/operations/algebra-dependent-equation-model/spec.ts';
+import {spec as view, ContextualQuantityEquationViewSchema as viewSchema} from '../../../visuals/views/operations/contextual-quantity-equation/spec.ts';
 import {spec, QuadraticRationalContextsGeneratorSchema as schema} from './spec.ts';
 
 const g = {generatorId: spec.generatorId, generalLabels: spec.generalLabels, spec, schema};
@@ -19,17 +19,19 @@ it.each([[Area.QuadraticExpressionDependence, 'quadratic'], [Area.RationalExpres
         expect(plan.supported, JSON.stringify(plan)).toBe(true);
     });
 
-it('keeps unspecified, affine and proportional equation targets on their established producers', () => {
+it('excludes unspecified, affine and proportional equation targets from the nonlinear equation view', () => {
     for (const extra of [[], [Area.AffineExpressionDependence], [Area.DirectProportionalDependence, Area.ProportionExpression, Scope.SymbolicAlgebraicRepresentation]]) {
         expect(planModelCompatibility({id: 'legacy', labels: [...equationTask, ...extra]}, g, v).supported).toBe(false);
     }
 });
 
-it('retains the established producer types when admitting the new high school payload', () => {
-    const type = getViewToProblemTypeMap()[view.viewId];
-    for (const producer of ['AlgebraCovariationProblem', 'DirectProportionCovariationProblem', 'QuadraticRationalContextProblem']) {
-        expect(isProblemTypeCompatible(producer, type)).toBe(true);
-    }
+it('separates the producer types for legacy equations, nonlinear equations and calculation steps', () => {
+    const types = getViewToProblemTypeMap();
+    const producers = ['AlgebraCovariationProblem', 'DirectProportionCovariationProblem', 'QuadraticRationalContextProblem', 'GrowthModelProblem'];
+    const admitted = (viewId: string) => producers.filter(producer => isProblemTypeCompatible(producer, types[viewId]));
+    expect(admitted('algebra-dependent-equation-model')).toEqual(['AlgebraCovariationProblem', 'DirectProportionCovariationProblem']);
+    expect(admitted(view.viewId)).toEqual(['QuadraticRationalContextProblem', 'GrowthModelProblem']);
+    expect(admitted('context-function-calculation-steps')).toEqual(['AlgebraCovariationProblem', 'QuadraticRationalContextProblem']);
 });
 
 it('requires a target to request the selected nonlinear family on a two-variable graph', () => {
