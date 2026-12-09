@@ -1,0 +1,2 @@
+- **Identity:** Classify a translation, a nonunit dilation and a horizontal stretch by preservation of all distances and all angles.
+- **Modes:** The question supplies coordinate rules and a right-angle witness. The solution proves the universal preservation claims and gives coordinate counterexamples for the failures.

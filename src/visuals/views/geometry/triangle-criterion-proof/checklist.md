@@ -1,0 +1,2 @@
+- **Identity:** Identify a sufficient triangle criterion and use it in a written direct proof of a further geometric relationship.
+- **Modes:** The question gives the composite figure and asks for a proof from the stated hypotheses. The solution justifies the triangle criterion, names the correspondence and deduces the requested relationship.

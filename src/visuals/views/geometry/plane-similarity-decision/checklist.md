@@ -1,0 +1,2 @@
+- **Identity:** Decide whether one plane figure can be mapped to the other by a similarity. For a positive case, supply and verify a valid sequence, including scale factor one when appropriate. For a negative case, find a failed invariant.
+- **Modes:** Both figures are on common scaled axes, with labeled corresponding vertices. The same figures are used in the worked justification.

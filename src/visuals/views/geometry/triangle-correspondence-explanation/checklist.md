@@ -1,0 +1,2 @@
+- **Identity:** Name all corresponding vertices, sides and angles and explain the effects of the dilation and the following rigid motion.
+- **Modes:** The question gives the triangle, image and transformations. The solution uses the common scale factor to justify all side ratios and explains angle preservation for both steps.

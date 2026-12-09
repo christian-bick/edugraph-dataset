@@ -1,3 +1,5 @@
+import {transformPoint} from '../plane-motion-math.ts';
+export {transformPoint} from '../plane-motion-math.ts';
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
 import type {PlaneMotion, PlaneCoordinatePair, PlaneMotionTrial} from '../../../types/geometry-problems.ts';
@@ -10,24 +12,6 @@ import {
 
 const id = 'plane-transformation-relations';
 type Relation = PlaneTransformationProblem['relation'];
-
-export function transformPoint([x, y]: PlaneCoordinatePair, motion: PlaneMotion): PlaneCoordinatePair {
-    switch (motion.kind) {
-        case 'dilation': return [motion.scale * x, motion.scale * y];
-        case 'translation': return [x + motion.offset[0], y + motion.offset[1]];
-        case 'reflection':
-            switch (motion.axis) {
-                case 'x': return [x, -y];
-                case 'y': return [-x, y];
-                case 'y=x': return [y, x];
-                case 'y=-x': return [-y, -x];
-            }
-        case 'rotation':
-            if (motion.quarterTurns === 1) return [-y, x];
-            if (motion.quarterTurns === 2) return [-x, -y];
-            return [y, -x];
-    }
-}
 
 const distance = (a: PlaneCoordinatePair, b: PlaneCoordinatePair) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const integer = (low: number, high: number) => low + Math.floor(random() * (high - low + 1));
@@ -113,6 +97,24 @@ function measure(relation: Relation, points: readonly PlaneCoordinatePair[]): nu
     return Math.round(Math.atan2(Math.abs(crossFrom(b!, a!, c!)), dot) * 180 / Math.PI);
 }
 
+function dilationTrials(lines:boolean):PlaneTransformationProblem{
+    const factors=choose([[0.5,2],[2,0.5]] as const);
+    const trials=factors.map(scale=>{
+        const motion={kind:'dilation',scale} as const;
+        if(lines){
+            const d=choose(directions), normal:PlaneCoordinatePair=[-d[1],d[0]], offset=choose([-2,2]);
+            const a=add([0,0],d,-2), b=add([0,0],d,2),shift:PlaneCoordinatePair=[0,offset];
+            const source=[a,b,add(a,shift),add(b,shift)],image=source.map(p=>transformPoint(p,motion));
+            const sourceOffset=normal[1]*offset;
+            return {motions:[motion],stages:[source,image],correspondingMeasures:[distance(a,b),distance(image[0]!,image[1]!)],
+                dilationEvidence:{kind:'line-incidence' as const,normal,sourceOffset,imageOffset:scale*sourceOffset}};
+        }
+        const a:PlaneCoordinatePair=[integer(-3,0),choose([-3,-2,1,2])], d=choose([[4,0],[0,4],[3,4],[-4,3]] as const),source=[a,add(a,d)],image=source.map(p=>transformPoint(p,motion));
+        return {motions:[motion],stages:[source,image],correspondingMeasures:[distance(source[0]!,source[1]!),distance(image[0]!,image[1]!)],dilationEvidence:{kind:'segment-ratio' as const,ratio:scale}};
+    });
+    return {kind:id,relation:lines?'parallel':'segment',trials};
+}
+
 export class PlaneTransformationRelationsGenerator
 implements ProblemGenerator<PlaneTransformationProblem, PlaneTransformationRelationsGeneratorConfig> {
     readonly type: AbstractProblem['type'] = 'shape';
@@ -122,6 +124,10 @@ implements ProblemGenerator<PlaneTransformationProblem, PlaneTransformationRelat
         validateConfigFields(id, config, ['relation', 'motionKinds']);
         const {relation, motionKinds} = config;
         if (!relation || !motionKinds?.length) throw new GeneratorValidationError(id, 'A relation and motion sequence are required.');
+        if(relation==='dilation-lines'||relation==='dilation-segments'){
+            if(motionKinds==='concealed'||motionKinds.length!==1||motionKinds[0]!=='dilation')throw new GeneratorValidationError(id,'The experiment requires a single dilation.');
+            return {data:dilationTrials(relation==='dilation-lines')};
+        }
         if ((motionKinds === 'concealed') !== (relation === 'congruence-decision')) {
             throw new GeneratorValidationError(id, 'Only the congruence decision conceals the motion.');
         }

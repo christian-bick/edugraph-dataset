@@ -6253,6 +6253,10 @@ export type CompositeVolumeDecompositionProblem = CompositePrismVolumeProblem | 
 
 export type CompositePrismSurfaceProblem = RightPrismMeasuresProblem | PolyhedralNetProblem | JoinedPrismMeasuresProblem;
 
+export type TriangleCriteriaProblem = import('./triangle-criteria-problems.ts').TriangleCriteriaProblem;
+export type TriangleSimilarityCorrespondenceProblem = import('./plane-classification-problems.ts').TriangleSimilarityCorrespondenceProblem;
+export type PlaneMapMetricProblem = import('./plane-classification-problems.ts').PlaneMapMetricProblem;
+export type PolygonSymmetryProblem = import('./plane-classification-problems.ts').PolygonSymmetryProblem;
 export type PlaneTransformationProblem = import('./geometry-problems.ts').PlaneTransformationProblem;
 export type PlaneAngleTheoremProblem = import('./geometry-problems.ts').PlaneAngleTheoremProblem;
 export type TriangleMotionProofProblem = import('./euclidean-proof-problems.ts').TriangleMotionProof;
@@ -6337,6 +6341,7 @@ export type FiniteRandomVariableProblem = import('./random-variable-problems.ts'
 export type DecisionPayoffProblem = import('./random-variable-problems.ts').DecisionPayoffProblem;
 export type FairAllocationProblem = import('./random-variable-problems.ts').FairAllocationProblem;
 export type FiniteExpectationProblem = FiniteRandomVariableProblem | DecisionPayoffProblem;
+export type PlaneSimilarityDecisionProblem = import('./plane-classification-problems.ts').PlaneSimilarityDecisionProblem;
 export type UnitCircleProblem = import('./unit-circle-problems.ts').UnitCircleProblem;
 export type SymbolicFunctionGraphingProblem = PolynomialFormsProblem | SinusoidalModelProblem;
 export type GrowthRuleConstructionProblem = GrowthModelProblem | SignedAffineQuantityProblem | IndexedSequenceProblem;
@@ -6450,6 +6455,7 @@ export interface ViewTypeMap {
     'expected-strategy-comparison': DecisionPayoffProblem;
     'probability-decision-judgment': DecisionPayoffProblem;
     'fair-decision-procedure': FairAllocationProblem;
+    'plane-similarity-decision': PlaneSimilarityDecisionProblem;
     'everyday-event-explanation': TwoEventProbabilityProblem;
     'conditional-outcome-fraction': TwoEventProbabilityProblem;
     'compound-event-rule-application': TwoEventProbabilityProblem;
@@ -6529,6 +6535,11 @@ export interface ViewTypeMap {
     'linear-system-inspection': PlanarLinearSystemProblem;
     'linear-system-model-solve': PlanarLinearSystemProblem;
     'linear-system-model-solve-story': PlanarLinearSystemProblem;
+    'triangle-criterion-solve': TriangleCriteriaProblem;
+    'triangle-criterion-proof': TriangleCriteriaProblem;
+    'triangle-correspondence-explanation': TriangleSimilarityCorrespondenceProblem;
+    'plane-isometry-classification': PlaneMapMetricProblem;
+    'polygon-symmetry-description': PolygonSymmetryProblem;
     'plane-transformation-experiment': PlaneTransformationProblem;
     'plane-transformation-criterion': PlaneTransformationProblem;
     'plane-transformation-sequence': PlaneTransformationProblem;

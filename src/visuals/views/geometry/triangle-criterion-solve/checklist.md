@@ -1,0 +1,2 @@
+- **Identity:** Identify a sufficient triangle congruence or similarity criterion in the composite figure and use the correspondence to calculate the requested measure.
+- **Modes:** The question shows the intersecting lines, gives the relevant side or angle information and asks for a criterion and a calculation. The solution checks the hypotheses and obtains the missing side length or exterior angle.
