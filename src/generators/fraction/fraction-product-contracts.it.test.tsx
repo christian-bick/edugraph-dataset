@@ -119,8 +119,9 @@ const profiles = [
 let generators: GeneratorCatalogEntry[];
 let views: ViewCatalogEntry[];
 let tuples: MatchTuple[];
+let targets: Awaited<ReturnType<typeof loadMatchingTargets>>;
 const cores = new Map<string, (props: never) => ReactElement>();
-beforeAll(async () => {
+beforeAll(async function loadSelectedCatalogs() {
     vi.stubGlobal('window', {});
     const root = fileURLToPath(new URL('../../../', import.meta.url));
     [generators, views] = await Promise.all([
@@ -129,12 +130,19 @@ beforeAll(async () => {
         loadViewCatalog(undefined, undefined, new Map(viewIds.map(id =>
             [id, resolve(root, 'src/visuals/views/fractions', id, 'spec.ts')])))
     ]);
+});
+beforeAll(async function loadRenderCores() {
     await Promise.all(viewIds.map(async id => {
         const module = await import(`../../visuals/views/fractions/${id}/view.tsx`);
         const exportName = id.split('-').map(word => word[0]!.toUpperCase() + word.slice(1)).join('') + 'Core';
         cores.set(id, module[exportName]);
     }));
-    tuples = matchTargets(await loadMatchingTargets('ccss'), generators, views).tuples;
+});
+beforeAll(async function loadStandardTargets() {
+    targets = await loadMatchingTargets('ccss');
+});
+beforeAll(function matchStandardTargets() {
+    tuples = matchTargets(targets, generators, views).tuples;
 });
 afterAll(() => vi.unstubAllGlobals());
 
