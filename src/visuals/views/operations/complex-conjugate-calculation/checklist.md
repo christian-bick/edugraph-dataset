@@ -1,0 +1,2 @@
+- **Identity:** Find a complex conjugate or use it to compute a modulus or quotient.
+- **Modes:** The solution preserves the real component and reverses the sign of the imaginary coefficient. It shows the nonnegative square root for a modulus or the real denominator and standard form for a quotient.

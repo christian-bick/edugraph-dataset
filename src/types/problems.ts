@@ -6268,6 +6268,7 @@ export type CombinedFunctionProblem = import('./combined-function-problems.ts').
 export type TransformedFunctionProblem = import('./transformed-function-problems.ts').TransformedFunctionProblem;
 export type MatrixEntrywiseProblem = import('./matrix-problems.ts').MatrixEntrywiseProblem;
 export type MatrixProductLawProblem = import('./matrix-law-problems.ts').MatrixProductLawProblem;
+export type MatrixSpecialElementsProblem = import('./matrix-special-element-problems.ts').MatrixSpecialElementsProblem;
 export type MatrixScalarProblem = import('./matrix-problems.ts').MatrixScalarProblem;
 export type MatrixIndexedProblem = import('./matrix-problems.ts').MatrixIndexedProblem;
 
@@ -6299,6 +6300,7 @@ export type ScaledVectorProblem = import('./scaled-vector-problems.ts').ScaledVe
 export type GeometricVectorPairProblem = import('./geometric-vector-pair-problems.ts').GeometricVectorPairProblem;
 export type MatrixProductProblem = import('./matrix-product-problems.ts').MatrixProductProblem;
 export type PlaneMatrixMapProblem = import('./plane-matrix-map-problems.ts').PlaneMatrixMapProblem;
+export type ComplexConjugateProblem = import('./complex-conjugate-problems.ts').ComplexConjugateProblem;
 export type GrowthRuleConstructionProblem = GrowthModelProblem | SignedAffineQuantityProblem | IndexedSequenceProblem;
 export type LiteralFormulaProblem = import('./literal-formula-problems.ts').LiteralFormulaProblem;
 export type PolynomialDivisionProblem = import('./polynomial-division-problems.ts').PolynomialDivisionProblem;
@@ -6322,6 +6324,7 @@ export interface ViewTypeMap {
     'imaginary-unit-definition': ComplexNumberStructureProblem;
     'complex-standard-form': ComplexNumberStructureProblem;
     'complex-arithmetic-calculation': ComplexArithmeticProblem;
+    'complex-conjugate-calculation': ComplexConjugateProblem;
     'complex-polynomial-identity-rewrite': ComplexPolynomialIdentityProblem;
     'fundamental-theorem-statement': ComplexPolynomialIdentityProblem;
     'invertible-function-preimage': InvertibleFunctionProblem;
@@ -6424,6 +6427,7 @@ export interface ViewTypeMap {
     'matrix-entrywise-compute': MatrixEntrywiseProblem;
     'matrix-product-order-refute': MatrixProductLawProblem;
     'matrix-product-law-explain': MatrixProductLawProblem;
+    'matrix-special-element-explain': MatrixSpecialElementsProblem;
     'scaled-matrix-compute': MatrixScalarProblem;
     'matrix-data-encode': MatrixIndexedProblem;
     'matrix-data-update': MatrixIndexedProblem;
