@@ -92,20 +92,6 @@ The [Grade 8 spec](../../src/spec/ccss/grade-08.ts) covers all 33 standard leave
 
 The spec activates 159 permutations, including scatter-plot association interpretation using [ontology v0.39.0](https://github.com/christian-bick/edugraph-ontology/releases/tag/v0.39.0), the mixed-sign exponent target added in review, and all four `8.F.B.4` parameter-determination representations. The Grade 8 pair view owns `Area.OrderedCoordinatePair` for explicitly written pairs. The Grade 6 covariation table-and-graph view retains its existing contract.
 
-## CCSS High School
-
-The [consolidated high school plan](ccss-highschool.md) records the approved plans and authored targets for all 179 high school leaves in the [tracked CCSS tree](../../public/coverage/ccss-tree.json).
-
-The consolidated plan owns the shared label conventions, payload ownership and disposition counts by domain. The [preview integration](ccss-highschool.md#preview-integration) records how the ontology resolved the 25 blocked competencies and which work now belongs to implementation. The [Pass 2 results](ccss-highschool.md#pass-2-results) preserve the baseline for comparison.
-
-| Category | Leaves | Domain plans |
-|---|---:|---|
-| Number and Quantity | 30 | [N-RN](ccss-highschool-n-rn.md), [N-Q](ccss-highschool-n-q.md), [N-CN](ccss-highschool-n-cn.md), [N-VM](ccss-highschool-n-vm.md) |
-| Algebra | 31 | [A-SSE](ccss-highschool-a-sse.md), [A-APR](ccss-highschool-a-apr.md), [A-CED](ccss-highschool-a-ced.md), [A-REI](ccss-highschool-a-rei.md) |
-| Functions | 40 | [F-IF](ccss-highschool-f-if.md), [F-BF](ccss-highschool-f-bf.md), [F-LE](ccss-highschool-f-le.md), [F-TF](ccss-highschool-f-tf.md) |
-| Geometry | 44 | [G-CO](ccss-highschool-g-co.md), [G-SRT](ccss-highschool-g-srt.md), [G-C](ccss-highschool-g-c.md), [G-GPE](ccss-highschool-g-gpe.md), [G-GMD](ccss-highschool-g-gmd.md), [G-MG](ccss-highschool-g-mg.md) |
-| Statistics and Probability | 34 | [S-ID](ccss-highschool-s-id.md), [S-IC](ccss-highschool-s-ic.md), [S-CP](ccss-highschool-s-cp.md), [S-MD](ccss-highschool-s-md.md) |
-
 ## Future coverage and content
 
 These changes are explicitly deferred. The coverage investigation has its own future plan;

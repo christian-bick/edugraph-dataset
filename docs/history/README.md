@@ -22,6 +22,7 @@ follow [Writing project history](#writing-project-history).
 | December 2, 2026 | [013 · Retaining immutable artifacts deliberately](013-immutable-store-retention.md) |
 | December 3–4, 2026 · PR #8 | [014 · Safer, faster dataset generation and development checks](014-generation-safety-and-performance.md) |
 | December 5, 2026 · PR #12 | [015 · Complete fraction annotations](015-complete-fraction-annotations.md) |
+| December 9, 2026 · PR #26 | [016 · Completing CCSS mathematics coverage](016-completing-ccss-mathematics.md) |
 
 ## Supporting artifacts
 

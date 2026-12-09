@@ -63,6 +63,14 @@ Available examples help direct the investigation:
 The [reporting command](../../src/scripts/report-splits.ts) deliberately does not infer causes
 from absence. Preserve that distinction between observed coverage and diagnosed explanation.
 
+## High school evaluation follow-up
+
+- [ ] Use the first K–12 release as a baseline to measure how many genuinely distinct tasks
+  each high school competency offers. Compare a view-only label prediction baseline with
+  predictions from exercise content. Assess a view-held-out split before revising the
+  published allocation. [High school release](https://github.com/christian-bick/edugraph-dataset/releases/tag/v0.40.0-01) ·
+  [Dataset review](https://github.com/christian-bick/edugraph-dataset/pull/26)
+
 ## Decisions before implementation
 
 Prioritize broad, useful competencies and feasible independent examples. Choose the smallest
