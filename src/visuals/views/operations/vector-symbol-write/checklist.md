@@ -1,0 +1,2 @@
+- **Identity:** Write conventional notation for both an indicated directed vector and its scalar magnitude.
+- **Modes:** The question supplies the arrow and letter. The solution distinguishes the vector symbol from its norm.

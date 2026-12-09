@@ -1,0 +1,2 @@
+- **Identity** — Require an exact complex value using the specified displacement, reflection or polar transformation on the plane.
+- **Modes** — The solution gives the exact value and the geometric computation. A product uses modulus and argument, and a power uses the integer-power identity.

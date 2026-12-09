@@ -1,0 +1,2 @@
+- **Identity:** Find the ordered components from a vector’s initial and terminal coordinates.
+- **Modes:** The question fixes the endpoint order and frame. The solution subtracts initial from terminal in each coordinate and gives the ordered components.

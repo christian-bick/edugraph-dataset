@@ -1,0 +1,2 @@
+- **Identity** — Require the learner to draw and label the result of the specified complex operation on the complex plane.
+- **Modes** — The question gives the inputs and leaves the image to construct. The answer shows the translation or oriented difference, reflection, or rotation and dilation that locates the result.

@@ -1,0 +1,2 @@
+- **Identity:** Write and solve a vector relationship for a situation involving directed physical quantities.
+- **Modes:** The question supplies physical data and a coordinate convention. The solution uses the correct relationship and reports the result with units and direction.
