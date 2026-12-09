@@ -1,0 +1,2 @@
+- **Identity:** Distinguish a function from its value at a designated input.
+- **Modes:** Both modes show a finite correspondence and a symbolic function statement. The question asks what each symbol represents. The solution identifies the named rule, input and corresponding output.

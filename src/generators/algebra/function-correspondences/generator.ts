@@ -14,7 +14,7 @@ export class FunctionCorrespondencesGenerator implements ProblemGenerator<Functi
     generate(config: FunctionCorrespondencesGeneratorConfig): ProblemStub<FunctionCorrespondencesProblem> {
         validateConfigFields(generatorId, config, ['correspondence']);
         const {correspondence} = config;
-        if (!correspondence || !['classify', 'coordinates'].includes(correspondence)) {
+        if (!correspondence || !['classify', 'coordinates', 'domain-range'].includes(correspondence)) {
             throw new GeneratorValidationError(generatorId, 'Choose a supported correspondence.');
         }
         const start = randomInt(-4, 2);

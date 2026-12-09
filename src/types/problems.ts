@@ -6370,6 +6370,9 @@ export interface ViewTypeMap {
     'curved-solid-volume-inversion': CurvedSolidVolumeProblem;
     'curved-solid-volume-inversion-story': CurvedSolidVolumeProblem;
     'function-rule-classification': FunctionCorrespondencesProblem;
+    'function-notation-reading': FunctionCorrespondencesProblem;
+    'function-notation-writing': FunctionCorrespondencesProblem;
+    'function-domain-range-identification': FunctionCorrespondencesProblem;
     'function-graph-correspondence': FunctionCorrespondencesProblem;
     'proportional-rate-comparison': PairedFunctionRelationsProblem;
     'function-property-comparison': PairedFunctionRelationsProblem;
