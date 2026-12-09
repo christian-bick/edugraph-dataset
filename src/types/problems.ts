@@ -6307,8 +6307,13 @@ export type ScaledAlgebraRelationProblem = AlgebraCovariationProblem | SignedAff
 export type QuadraticEquationProblem = import('./quadratic-equation-problems.ts').QuadraticEquationProblem;
 export type InvertibleFunctionProblem = import('./invertible-function-problems.ts').InvertibleFunctionProblem;
 export type ComplexPolynomialIdentityProblem = import('./complex-polynomial-identity-problems.ts').ComplexPolynomialIdentityProblem;
+export type ComplexNumberStructureProblem = import('./complex-number-problems.ts').ComplexNumberStructureProblem;
+export type ComplexArithmeticProblem = import('./complex-number-problems.ts').ComplexArithmeticProblem;
 
 export interface ViewTypeMap {
+    'imaginary-unit-definition': ComplexNumberStructureProblem;
+    'complex-standard-form': ComplexNumberStructureProblem;
+    'complex-arithmetic-calculation': ComplexArithmeticProblem;
     'complex-polynomial-identity-rewrite': ComplexPolynomialIdentityProblem;
     'fundamental-theorem-statement': ComplexPolynomialIdentityProblem;
     'invertible-function-preimage': InvertibleFunctionProblem;

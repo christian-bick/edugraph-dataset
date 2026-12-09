@@ -1,0 +1,2 @@
+- **Identity:** Calculate a sum, difference or product in standard complex form by applying the requested operation laws.
+- **Modes:** The question supplies two complex operands and asks for the operation and its intermediate work. The solution reorders and groups real and imaginary terms, adds the opposite for subtraction, or distributes the product and reduces i² for multiplication.

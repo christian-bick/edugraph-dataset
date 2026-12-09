@@ -1,0 +1,2 @@
+- **Identity:** State the equation that defines the square of the designated imaginary unit.
+- **Modes:** The question identifies i and asks for its defining square. The solution gives i² = −1 and relates this value to the nonnegative square of any real number.
