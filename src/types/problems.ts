@@ -6296,8 +6296,11 @@ export type ScaledAlgebraRelationProblem = AlgebraCovariationProblem | SignedAff
 
 export type QuadraticEquationProblem = import('./quadratic-equation-problems.ts').QuadraticEquationProblem;
 export type InvertibleFunctionProblem = import('./invertible-function-problems.ts').InvertibleFunctionProblem;
+export type ComplexPolynomialIdentityProblem = import('./complex-polynomial-identity-problems.ts').ComplexPolynomialIdentityProblem;
 
 export interface ViewTypeMap {
+    'complex-polynomial-identity-rewrite': ComplexPolynomialIdentityProblem;
+    'fundamental-theorem-statement': ComplexPolynomialIdentityProblem;
     'invertible-function-preimage': InvertibleFunctionProblem;
     'function-write-inverse': InvertibleFunctionProblem;
     'function-verify-inverse': InvertibleFunctionProblem;
@@ -6309,6 +6312,7 @@ export interface ViewTypeMap {
     'quadratic-method-solve': QuadraticEquationProblem;
     'quadratic-root-classification': QuadraticEquationProblem;
     'quadratic-complex-roots': QuadraticEquationProblem;
+    'quadratic-root-theorem-proof': QuadraticEquationProblem;
     'system-replacement-proof': EquationSystemTransformationProblem;
     'contextual-constraint-formalization': ContextualConstraintProblem;
     'contextual-constraint-viability': ContextualConstraintProblem;

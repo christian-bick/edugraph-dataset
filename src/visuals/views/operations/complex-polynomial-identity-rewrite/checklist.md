@@ -1,0 +1,2 @@
+- **Identity:** Apply a polynomial identity involving a nonreal quantity to obtain an equivalent polynomial expression over the complex numbers.
+- **Modes:** The question supplies the polynomial and requests a rewrite. The solution shows the selected identity, the nonreal substitution, and an equality in the free variable.

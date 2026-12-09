@@ -1,0 +1,2 @@
+- **Identity:** State the Fundamental Theorem of Algebra for arbitrary nonconstant complex polynomials using the displayed complete linear factorization as an example.
+- **Modes:** The question requests the general theorem and supplies the example’s degree and factorization. The solution states root existence or full factorization, giving multiplicities for the degree formulation.
