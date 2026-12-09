@@ -1,0 +1,2 @@
+- **Identity:** Explain a zero or identity matrix's role in addition or multiplication by relating a concrete matrix example to the corresponding scalar rule.
+- **Modes:** The question asks what happens on each side. The solution shows the resulting entries and dimensions and explains why the rule holds.

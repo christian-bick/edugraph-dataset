@@ -10,7 +10,7 @@ function term(n: number, variable = '') {
     return (n < 0 ? '−' : '') + magnitude(n, variable);
 }
 const plusTerm = (n: number, variable = '') => (n < 0 ? ' − ' : ' + ') + magnitude(n, variable);
-function standard(z: GaussianCoefficient, explicitParts = false) {
+export function standard(z: GaussianCoefficient, explicitParts = false) {
     if (!explicitParts && !z.imaginary) return signedInteger(z.real);
     if (!explicitParts && !z.real) return term(z.imaginary, 'i');
     return signedInteger(z.real) + plusTerm(z.imaginary, 'i');
