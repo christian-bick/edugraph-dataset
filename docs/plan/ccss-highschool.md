@@ -372,7 +372,7 @@ high school task.
 
 ## Preview integration
 
-The [pinned preview](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.39.0-pre.12.92424e8bb9f8)
+The [integration preview](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.39.0-pre.12.92424e8bb9f8)
 resolves all 25 competencies that awaited ontology decisions. They now have implementation
 targets with named generators, views and required learner evidence. The 22 domain modules
 cover all 179 leaves with 16 active definitions (38 permutations) and 345 implementation

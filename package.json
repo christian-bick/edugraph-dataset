@@ -77,7 +77,7 @@
     "vitest": "^4.1.10"
   },
   "dependencies": {
-    "edugraph-ts": "https://github.com/christian-bick/edugraph-ontology/releases/download/preview-0.39.0-pre.12.92424e8bb9f8/edugraph-ts.tgz",
+    "edugraph-ts": "https://github.com/christian-bick/edugraph-ontology/releases/download/v0.40.0/edugraph-ts.tgz",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "zustand": "^5.0.14"
