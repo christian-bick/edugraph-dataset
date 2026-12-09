@@ -1,2 +1,2 @@
-- **Identity** — Ask why the rectangular and polar descriptions represent the same complex number using real and imaginary axis projections.
-- **Modes** — The solution identifies both projection equations and concludes that the two descriptions give the same point. For zero radius it accounts for every supplied angle.
+- **Identity:** Ask why the rectangular and polar descriptions represent the same complex number using real and imaginary axis projections.
+- **Modes:** The solution identifies both projection equations and concludes that the two descriptions give the same point. For zero radius it accounts for every supplied angle.
