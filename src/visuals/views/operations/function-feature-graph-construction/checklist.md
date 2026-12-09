@@ -1,0 +1,2 @@
+- **Identity** — Ask for a graph of the displayed symbolic function and its requested features on scaled axes. The technology variant explicitly asks the learner to use a digital graphing tool.
+- **Modes** — The question leaves the graph for the learner. The solution traces the permitted branches and marks the requested intercepts, extrema, endpoints, holes, asymptotes or tails as applicable. Piecewise and radical graphs respect their cutoffs, and an absent requested feature is identified explicitly.

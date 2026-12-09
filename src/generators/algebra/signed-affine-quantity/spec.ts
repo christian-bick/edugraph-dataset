@@ -11,10 +11,16 @@ const alternatives = relations.map(([labels]) => labels);
 
 export const spec: GeneratorSpec = {
     generatorId: 'signed-affine-quantity',
-    generalLabels: [Area.NumericFunction, Area.Equation, Area.AffineExpressionDependence]
+    generalLabels: [Area.NumericFunction, Area.Equation, Area.AffineExpressionDependence],
+    compatibility: [{
+        id: 'interpret-requested-affine-initial-value',
+        dependencies: [{scope: 'generator', label: Area.FunctionValueAtZero}, {scope: 'target', label: Area.FunctionValueAtZero}],
+        predicate: context => context.exact('generator', Area.FunctionValueAtZero) === context.exact('target', Area.FunctionValueAtZero)
+    }]
 };
 export const SignedAffineQuantityGeneratorSchema = {
     relations: [[...new Set(alternatives.flat())], selectExactLabelSetMap(relations), alternatives],
-    twoVariables: [[Scope.TwoVariables], hasLabel(Scope.TwoVariables)]
+    twoVariables: [[Scope.TwoVariables], hasLabel(Scope.TwoVariables)],
+    valueAtZero: [[Area.FunctionValueAtZero], hasLabel(Area.FunctionValueAtZero)]
 } as const;
 export type SignedAffineQuantityGeneratorConfig = ConfigFromSchema<typeof SignedAffineQuantityGeneratorSchema>;

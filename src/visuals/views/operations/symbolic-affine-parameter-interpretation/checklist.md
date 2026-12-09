@@ -1,0 +1,2 @@
+- **Identity:** Explain what the signed rate and starting value in a given affine rule mean for the named quantities.
+- **Modes:** The question shows a symbolic rule with both numerical parameters and an observation interval containing zero. The solution explains the direction and magnitude of change per time unit and the contextual output at zero, with units.

@@ -7,7 +7,6 @@ import {validateProblemData, ViewValidationError} from '../../../helpers/validat
 import {withConfig} from '../../withConfig.tsx';
 import {CovariationDomains, CovariationEquation, covariationQuantityName, CovariationRoles, CovariationSituation} from '../algebra-covariation-format.tsx';
 import {AlgebraCovariationBody} from '../algebra-covariation-view.tsx';
-import {NonlinearEquationModel} from '../nonlinear-quantity-context.tsx';
 import {exactNumericNotation} from '../numerical-power-expression-format.tsx';
 import {AlgebraDependentEquationModelViewSchema, type AlgebraDependentEquationModelViewConfig} from './spec.ts';
 import '../../../../tailwind.css';
@@ -39,10 +38,6 @@ function ProportionalEquationModel({data, solved}: {data: DirectProportionCovari
 
 export const AlgebraDependentEquationModelCore = ({config, payload}: {config: AlgebraDependentEquationModelViewConfig; payload: ViewRenderPayload<typeof VIEW_ID>}) => {
     const data = payload.problem.data;
-    if (data.kind === 'quadratic-rational-context') {
-        if (config.presentation === 'proportional-model') throw new ViewValidationError(VIEW_ID, 'Expected a direct proportion.');
-        return <NonlinearEquationModel data={data} solved={payload.isSolutionView}/>;
-    }
     // selectedRelations and calculation work can validly be empty; the total guard checks them.
     validateProblemData(VIEW_ID, data, ['kind', 'input', 'output', 'context', 'equation', 'lawProof', 'domainImage', 'table', 'graph']);
     if (!isAlgebraCovariationProblem(data)) throw new ViewValidationError(VIEW_ID, 'The quantity law, full-domain witnesses or table/graph correspondences are inconsistent.');

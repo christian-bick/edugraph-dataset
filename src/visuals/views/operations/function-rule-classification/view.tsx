@@ -5,6 +5,7 @@ import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {ExerciseCard, NumberPairsTable, WorkedAnswer} from '../../quantitative-display.tsx';
 import {FunctionRuleClassificationViewSchema} from './spec.ts';
+import {FunctionSetClassification} from '../function-set-classification.tsx';
 import '../../../../tailwind.css';
 
 const VIEW_ID = 'function-rule-classification';
@@ -14,6 +15,7 @@ export function FunctionRuleClassificationCore({payload}: {
 }) {
     const {data} = payload.problem;
     if (!isFunctionCorrespondencesProblem(data)) throw new ViewValidationError(VIEW_ID, 'The problem data does not satisfy its mathematical contract.');
+    if (data.setStudy) return <FunctionSetClassification study={data.setStudy} seed={payload.seed} answer={payload.isSolutionView}/>;
     const cases = [data.valid, ...data.alternatives];
     const shifted = cases.map((_, index) => cases[(index + (payload.seed >>> 0)) % cases.length]!);
     return <ExerciseCard title="Which rule is a function?">

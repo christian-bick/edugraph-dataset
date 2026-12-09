@@ -46,7 +46,7 @@ function ExplainRule({data}: {data: QuadraticRationalContextProblem}) {
 }
 
 export function NonlinearEquationModel({data, solved}: {data: QuadraticRationalContextProblem; solved: boolean}) {
-    const id = 'algebra-dependent-equation-model';
+    const id = 'contextual-quantity-equation';
     validateProblemData(id, data, ['context', 'input', 'output', 'domain', 'rule', 'example', 'graph']);
     if (!isQuadraticRationalContext(data)) throw new ViewValidationError(id, 'The admissible inputs, contextual rule and exact witnesses must agree.');
     const {input, output, domain, graph, example} = data;

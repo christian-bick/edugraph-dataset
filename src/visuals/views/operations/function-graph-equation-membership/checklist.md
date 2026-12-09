@@ -1,0 +1,2 @@
+- **Identity** — Present a stated function, its domain, a labeled Cartesian graph and candidate ordered pairs. Ask the learner to explain the graph as the solution set of y = f(x) and decide membership using the rule and domain.
+- **Modes** — Keep the rule, domain, graph and candidates visible in both modes. Plot individual points for a finite domain and the full graph on a continuous interval. The solution explains both directions of the graph–equation correspondence and gives the reason for each membership decision.

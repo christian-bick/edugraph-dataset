@@ -6,13 +6,22 @@ import type {ConfigFromSchema} from '../../../types/schema.ts';
 const choices = [
     [[Area.NumericFunction], 'classify'],
     [[Area.NumericFunction, Area.OrderedCoordinatePair], 'coordinates'],
-    [[Area.NumericFunction, Area.FunctionDomain, Area.FunctionRange], 'domain-range']
+    [[Area.NumericFunction, Area.FunctionDomain, Area.FunctionRange], 'domain-range'],
+    [[Area.FunctionCorrespondence, Area.FunctionDomain, Area.FunctionCodomain], 'set-classification'],
+    [[Area.NumericFunction, Area.OrderedCoordinatePair, Area.Equation, Area.RelationSatisfaction], 'graph-equation']
 ] as const;
 const alternatives = choices.map(([labels]) => labels);
 
 export const spec: GeneratorSpec = {
     generatorId: 'function-correspondences',
-    generalLabels: []
+    generalLabels: [],
+    compatibility: [{
+        id: 'preserve-set-and-equation-contexts',
+        dependencies: [Area.FunctionCodomain, Area.RelationSatisfaction].flatMap(label =>
+            [{scope: 'target' as const, label}, {scope: 'generator' as const, label}]),
+        predicate: context => [Area.FunctionCodomain, Area.RelationSatisfaction].every(label =>
+            context.exact('target', label) === context.exact('generator', label))
+    }]
 };
 
 export const FunctionCorrespondencesGeneratorSchema = {
