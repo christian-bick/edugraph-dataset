@@ -1,0 +1,2 @@
+- **Identity:** Construct the equation for every admitted input of a growth model from two supplied observations.
+- **Modes:** The question shows the observations in the requested representation and states the model family and domain. The solution derives the step and starting value, writes the rule, and checks both observations. For a sequence, an equivalent recurrence with an initial term is also valid.

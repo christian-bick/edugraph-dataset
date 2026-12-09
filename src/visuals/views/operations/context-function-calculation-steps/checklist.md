@@ -1,0 +1,2 @@
+- **Identity:** Derive an ordered procedure for calculating a named output from any admissible input in a situation described in words.
+- **Modes:** The question gives the relationship and input domain, asks for the procedure and specifies one input to test. The solution states reusable operations and traces that input through them to the checked output with its unit.

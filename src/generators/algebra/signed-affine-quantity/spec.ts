@@ -1,5 +1,5 @@
-import {Area} from 'edugraph-ts';
-import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
+import {Area, Scope} from 'edugraph-ts';
+import {hasLabel, selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
 
@@ -14,6 +14,7 @@ export const spec: GeneratorSpec = {
     generalLabels: [Area.NumericFunction, Area.Equation, Area.AffineExpressionDependence]
 };
 export const SignedAffineQuantityGeneratorSchema = {
-    relations: [[...new Set(alternatives.flat())], selectExactLabelSetMap(relations), alternatives]
+    relations: [[...new Set(alternatives.flat())], selectExactLabelSetMap(relations), alternatives],
+    twoVariables: [[Scope.TwoVariables], hasLabel(Scope.TwoVariables)]
 } as const;
 export type SignedAffineQuantityGeneratorConfig = ConfigFromSchema<typeof SignedAffineQuantityGeneratorSchema>;
