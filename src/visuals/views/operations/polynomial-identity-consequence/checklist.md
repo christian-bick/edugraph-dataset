@@ -1,0 +1,2 @@
+- **Identity:** Interpret the integer relationship implied by a supplied polynomial identity. When a particular integer input is given, use that input.
+- **Modes:** The question leaves the numerical consequence open. The solution identifies the integer relationship and shows how the two factors establish it.

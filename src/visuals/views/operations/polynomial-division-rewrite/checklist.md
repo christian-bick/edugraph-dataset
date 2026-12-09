@@ -1,0 +1,2 @@
+- **Identity:** Rewrite a polynomial quotient as a polynomial plus a proper remainder over the original divisor, retaining its domain. In a tool exercise, use the symbolic division transcript.
+- **Modes:** The question withholds the reconstructed expression and exclusions. The solution verifies the product-plus-remainder identity and degree condition, and identifies all excluded inputs, including after exact division.

@@ -1,0 +1,2 @@
+- **Identity:** Substitute the signed input from a monic linear divisor into the displayed polynomial to find the remainder.
+- **Modes:** The question withholds the evaluated result. The solution shows the substitution and identifies its value as the remainder.

@@ -1,0 +1,2 @@
+- **Identity:** Explain why the sum, difference and product of any two integer-coefficient polynomials are still polynomials, by comparison with the integers.
+- **Modes:** The question gives comparison integers and finite polynomials with arbitrary integer coefficients and nonnegative integer exponents. The solution explains why coefficient sums, differences and finite sums of products are integers, why exponents stay nonnegative integers, and why only finitely many powers occur.

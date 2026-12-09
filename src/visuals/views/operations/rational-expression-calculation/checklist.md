@@ -1,0 +1,2 @@
+- **Identity:** Perform the displayed operation on two rational expressions and state the original domain of the result.
+- **Modes:** The question shows both original fractions. The solution shows the common denominator or product, uses the reciprocal when dividing, and retains all original exclusions, including zeros of the divisor.

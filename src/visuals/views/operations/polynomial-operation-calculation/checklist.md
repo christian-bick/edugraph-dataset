@@ -1,0 +1,2 @@
+- **Identity:** Combine the two displayed polynomials under the indicated sum, difference or product.
+- **Modes:** The question leaves the result open. The solution groups contributions to like powers and gives the equivalent polynomial. Subtraction applies to the whole second operand. Multiplication includes all contributing term products, and canceled terms disappear from the final polynomial.

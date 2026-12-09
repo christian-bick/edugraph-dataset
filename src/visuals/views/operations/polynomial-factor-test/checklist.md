@@ -1,0 +1,2 @@
+- **Identity:** Infer divisibility by a specified monic linear factor from a polynomial value, or infer whether that value is zero from given divisibility.
+- **Modes:** The question states the premise and asks for the conclusion. The solution applies the zero-value criterion in the requested direction.

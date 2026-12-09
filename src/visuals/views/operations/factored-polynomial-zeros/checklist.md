@@ -1,0 +1,2 @@
+- **Identity:** A polynomial in one variable is given as a product of factors. The learner uses those factors to identify every distinct real zero.
+- **Modes:** The question asks for the zero set and leaves it open. The solution connects each real zero to a factor, lists repeated zeros once, and accounts for any factor with no real zero.

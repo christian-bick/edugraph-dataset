@@ -1,0 +1,2 @@
+- **Identity:** Rewrite an exponential rule to expose a factor for a different time interval and explain its meaning.
+- **Modes:** The question shows the original rule and interval information while withholding the rewritten rule. The solution shows the exact equivalent rule with the same input, explains how the inner and outer exponents combine, and interprets the revealed factor and its interval.

@@ -1,0 +1,2 @@
+- **Identity:** Explain how the term index determines the binomial coefficient and both exponents in the expansion of a positive integer power.
+- **Modes:** The question asks for the index rule and its endpoints. The solution explains the binomial coefficient, the complementary exponents and the first and last pure powers for every positive integer exponent. It links the general rule to the given example.
