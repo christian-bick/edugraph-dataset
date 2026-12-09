@@ -3,7 +3,9 @@ import {random} from '../../../lib/random.ts';
 import type {ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {ModelReferenceProblem} from '../../../types/problems.ts';
 import {pick, randomInteger} from '../../ratio/helpers.ts';
-import {spec, ModelReferenceOutcomesGeneratorSchema, type ModelReferenceOutcomesGeneratorConfig as Config} from './spec.ts';
+import {ModelReferenceOutcomesGeneratorSchema, type ModelReferenceOutcomesGeneratorConfig as Config} from './spec.ts';
+
+const generatorId = 'model-reference-outcomes';
 
 /** Counts ordered strings of equally likely elementary outcomes giving each possible number of successes. */
 function exactCounts(n: number, success: number, total: number): number[] {
@@ -22,9 +24,9 @@ export class ModelReferenceOutcomesGenerator implements ProblemGenerator<ModelRe
     type = 'statistics' as const;
     schema = ModelReferenceOutcomesGeneratorSchema;
     generate(config: Config): ProblemStub<ModelReferenceProblem> {
-        validateConfigFields(spec.generatorId, config, ['reference']);
+        validateConfigFields(generatorId, config, ['reference']);
         if (config.reference !== 'computed' && config.reference !== 'simulated')
-            throw new GeneratorValidationError(spec.generatorId, 'Choose a model-reference method.');
+            throw new GeneratorValidationError(generatorId, 'Choose a model-reference method.');
         const device = pick(['coin', 'spinner'] as const);
         const totalParts = device === 'coin' ? 2 : 4,
             successParts = device === 'coin' ? 1 : pick([1, 2, 3]);

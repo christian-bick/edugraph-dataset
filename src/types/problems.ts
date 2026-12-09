@@ -6287,6 +6287,7 @@ export type BivariateModelObservationProblem = import('./functions-and-bivariate
 export type BivariateResidualAssessmentProblem = import('./functions-and-bivariate-statistics.ts').BivariateResidualAssessmentProblem;
 export type QualitativeBivariateMeasurementProblem = import('./functions-and-bivariate-statistics.ts').QualitativeBivariateMeasurementProblem;
 export type BivariateCategoricalDataProblem = import('./functions-and-bivariate-statistics.ts').BivariateCategoricalDataProblem;
+export type BivariateRelativeFrequencyTableProblem = Readonly<{table: BivariateCategoricalDataProblem}>;
 
 export type SlopeTriangleProblem = import('./equations-and-slope.ts').SlopeTriangleProblem;
 export type SingleVariableAffineProblem = import('./equations-and-slope.ts').SingleVariableAffineProblem;
@@ -6642,6 +6643,7 @@ export interface ViewTypeMap {
     'bivariate-parameter-interpretation': BivariateModelObservationProblem;
     'two-way-table-construction': BivariateCategoricalDataProblem;
     'two-way-table-interpretation': BivariateCategoricalDataProblem;
+    'two-way-relative-frequency-interpretation': BivariateRelativeFrequencyTableProblem;
     'conditional-association-interpretation': BivariateCategoricalDataProblem;
     'rational-decimal-periodicity-explanation': RationalDecimalExpansionProblem;
     'repeating-decimal-to-fraction': RationalDecimalExpansionProblem;

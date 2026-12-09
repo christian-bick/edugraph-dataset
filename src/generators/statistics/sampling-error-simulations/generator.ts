@@ -5,18 +5,19 @@ import type {SamplingErrorProblem} from '../../../types/problems.ts';
 import {pick} from '../../ratio/helpers.ts';
 import {frequencyCounts} from '../inference-simulation-helpers.ts';
 import {
-    spec,
     SamplingErrorSimulationsGeneratorSchema,
     type SamplingErrorSimulationsGeneratorConfig as Config
 } from './spec.ts';
+
+const generatorId = 'sampling-error-simulations';
 export class SamplingErrorSimulationsGenerator implements ProblemGenerator<SamplingErrorProblem, Config> {
     type = 'statistics' as const;
     schema = SamplingErrorSimulationsGeneratorSchema;
     generate(config: Config): ProblemStub<SamplingErrorProblem> {
-        validateConfigFields(spec.generatorId, config, ['statistic']);
+        validateConfigFields(generatorId, config, ['statistic']);
         const statistic = config.statistic;
         if (statistic !== 'mean' && statistic !== 'proportion')
-            throw new GeneratorValidationError(spec.generatorId, 'Choose a survey statistic.');
+            throw new GeneratorValidationError(generatorId, 'Choose a survey statistic.');
         const sampleSize = pick([8, 16]),
             highProbability = pick([0.25, 0.5, 0.75]);
         const outcomes: readonly [number, number] =

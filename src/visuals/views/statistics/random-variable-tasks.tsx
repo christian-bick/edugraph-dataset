@@ -135,10 +135,13 @@ export function DecisionPayoffTask({mode, data, answer}: {
         <table className="w-full text-center tabular-nums">
             <thead>{isPayoff
                 ? <tr><th>Spinner</th><th>Starred</th><th>Unstarred</th><th>Entry</th><th>Starred prize</th><th>Unstarred prize</th></tr>
-                : <tr><th>Spinner</th><th>Starred only</th><th>Striped only</th><th>Both</th><th>Neither</th></tr>}</thead>
+                : profile === 'event' ? <tr><th>Spinner</th><th>Probability of a star</th></tr>
+                    : <tr><th>Spinner</th><th>Starred only</th><th>Striped only</th><th>Both</th><th>Neither</th></tr>}</thead>
             <tbody>{displayed.map(item => isPayoff ? <tr key={item.name}>
                 <th>{item.name}</th><td>{item.both + item.onlyA}</td><td>{total - item.both - item.onlyA}</td>
                 <td>{item.entry}</td><td>{item.success}</td><td>{item.failure}</td>
+            </tr> : profile === 'event' ? <tr key={item.name}>
+                <th>{item.name}</th><td>{item.both + item.onlyA}/{total}</td>
             </tr> : <tr key={item.name}>
                 <th>{item.name}</th><td>{item.onlyA}</td><td>{item.onlyB}</td><td>{item.both}</td><td>{item.neither}</td>
             </tr>)}</tbody>

@@ -1,4 +1,4 @@
-import {GeneratorValidationError} from '../../../lib/errors.ts';
+import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import type {ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {SampleParameterEstimateProblem} from '../../../types/problems.ts';
 import {drawPopulationSample} from '../population-sampling-draw.ts';
@@ -10,14 +10,15 @@ export class SampleParameterEstimatesGenerator
     type = 'statistics' as const;
     schema = SampleParameterEstimatesGeneratorSchema;
 
-    generate(config?: SampleParameterEstimatesGeneratorConfig): ProblemStub<SampleParameterEstimateProblem> {
-        if (config?.evidence !== undefined && config.evidence !== 'estimate' && config.evidence !== 'inference')
+    generate(config: SampleParameterEstimatesGeneratorConfig = {}): ProblemStub<SampleParameterEstimateProblem> {
+        validateConfigFields('sample-parameter-estimates', config, ['evidence']);
+        if (config.evidence !== undefined && config.evidence !== 'estimate' && config.evidence !== 'inference')
             throw new GeneratorValidationError(
                 'sample-parameter-estimates',
                 'Choose a sample estimate or inference witness.'
             );
         const sample = drawPopulationSample('infer');
-        if (config?.evidence !== 'inference') return sample;
+        if (config.evidence !== 'inference') return sample;
         const {data} = sample;
         return {
             ...sample,
