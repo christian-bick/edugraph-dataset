@@ -1,0 +1,2 @@
+- **Identity:** Construct the required vector sum or ordered geometric difference.
+- **Modes:** The question specifies head-to-tail, parallelogram, or tip-to-tip construction. The solution marks the chosen construction and shows the direction and endpoints of the resultant.

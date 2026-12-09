@@ -1,0 +1,2 @@
+- **Identity:** Generalize when the magnitude of the sum equals the sum of magnitudes.
+- **Modes:** Compare aligned, bent and opposite-direction cases. The solution identifies the path and the straight displacement and states when equality holds.

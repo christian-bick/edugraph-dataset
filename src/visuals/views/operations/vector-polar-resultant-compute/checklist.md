@@ -1,0 +1,2 @@
+- **Identity:** Compute the magnitude and direction of a sum given polar data.
+- **Modes:** The question states the angle convention and asks for a sketch and both numerical results. The solution shows the resultant and determines the angle from its quadrant.
