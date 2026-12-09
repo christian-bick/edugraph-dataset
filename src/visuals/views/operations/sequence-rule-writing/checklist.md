@@ -1,0 +1,2 @@
+- **Identity:** Write a recursive or explicit rule as requested and retain the given index origin.
+- **Modes:** The question gives the initial indexed terms. The solution uses the common difference or ratio and the stated domain to write the requested form.

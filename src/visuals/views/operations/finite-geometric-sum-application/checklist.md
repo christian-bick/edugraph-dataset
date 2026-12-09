@@ -1,0 +1,2 @@
+- **Identity:** Apply the finite geometric sum formula to a progression or a described quantity.
+- **Modes:** The solution identifies the initial term, ratio and count and finds the sum. The contextual case reports the total in the given unit.

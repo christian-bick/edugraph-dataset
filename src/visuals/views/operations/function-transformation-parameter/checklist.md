@@ -1,0 +1,2 @@
+- **Identity:** Recover the signed parameter of the named transformation from calibrated source and image graphs.
+- **Modes:** The question shows both curves and withholds the parameter. The solution reads corresponding features and works backward to determine the signed value.

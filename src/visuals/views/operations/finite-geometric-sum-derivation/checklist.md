@@ -1,0 +1,2 @@
+- **Identity:** Derive the formula for a finite geometric sum.
+- **Modes:** The question asks for the general result. The solution shows the cancellation and the division condition, including the case r = 1.

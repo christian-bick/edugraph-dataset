@@ -1,0 +1,2 @@
+- **Identity:** Write an indexed rule to model a quantity that changes at each recorded step.
+- **Modes:** The situation states the initial value and update in words. The solution gives the rule and domain and, when requested, interprets a value with units.

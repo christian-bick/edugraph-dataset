@@ -1,0 +1,2 @@
+- **Identity:** Convert between recursive and explicit sequence rules.
+- **Modes:** The prompt gives one rule and asks for its equivalent in the other form. The solution gives the same permitted indices.

@@ -1,0 +1,2 @@
+- **Identity:** Recover the unique input from the displayed rule, branch and specified attainable output.
+- **Modes:** The question gives the equation and asks for its preimage. The solution uses the branch restriction and verifies the recovered input in the original rule.

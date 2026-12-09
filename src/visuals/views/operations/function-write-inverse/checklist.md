@@ -1,0 +1,2 @@
+- **Identity:** Construct the inverse expression at an arbitrary output of the displayed one-to-one rule.
+- **Modes:** The question asks for the inverse expression and its input and output sets. The solution derives the chosen branch, exchanges domain and range, and preserves excluded endpoints or denominator restrictions.

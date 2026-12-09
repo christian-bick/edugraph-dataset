@@ -1,0 +1,2 @@
+- **Identity:** Explain that a sequence assigns exactly one term to each admitted integer index.
+- **Modes:** The prompt gives an explicit rule or an initialized recurrence. The solution states the index set, the meaning of the output and why each allowed index gives one value.
