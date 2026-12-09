@@ -6288,6 +6288,7 @@ export type ContextualConstraintProblem = import('./contextual-constraint-proble
 export type IndexedSequenceProblem = import('./indexed-sequence-problems.ts').IndexedSequenceProblem;
 export type GrowthModelProblem = import('./growth-model-problems.ts').GrowthModelProblem;
 export type ScaledVectorProblem = import('./scaled-vector-problems.ts').ScaledVectorProblem;
+export type GeometricVectorPairProblem = import('./geometric-vector-pair-problems.ts').GeometricVectorPairProblem;
 export type MatrixProductProblem = import('./matrix-product-problems.ts').MatrixProductProblem;
 export type PlaneMatrixMapProblem = import('./plane-matrix-map-problems.ts').PlaneMatrixMapProblem;
 export type GrowthRuleConstructionProblem = GrowthModelProblem | SignedAffineQuantityProblem | IndexedSequenceProblem;
@@ -6339,6 +6340,10 @@ export interface ViewTypeMap {
     'scaled-vector-components': ScaledVectorProblem;
     'scaled-vector-magnitude': ScaledVectorProblem;
     'scaled-vector-direction': ScaledVectorProblem;
+    'vector-combination-draw': GeometricVectorPairProblem;
+    'vector-sum-length-generalize': GeometricVectorPairProblem;
+    'vector-polar-resultant-compute': GeometricVectorPairProblem;
+    'vector-subtraction-inverse-explain': GeometricVectorPairProblem;
     'matrix-product-compute': MatrixProductProblem;
     'matrix-vector-map-explain': MatrixProductProblem;
     'matrix-plane-image-draw': PlaneMatrixMapProblem;

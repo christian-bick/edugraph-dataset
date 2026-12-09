@@ -1,0 +1,2 @@
+- **Identity:** Explain subtraction by adding the additive inverse.
+- **Modes:** Use equal-length, oppositely directed vectors whose sum is zero to justify the ordered difference.
