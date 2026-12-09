@@ -16,7 +16,8 @@ export const euclideanTheoremProofsImplementation = defineImplementationPackage(
     id: 'euclidean-theorem-proofs',
     description: 'Write direct proofs from the hypotheses of Euclidean angle, triangle and quadrilateral theorems.',
     generators: [
-        {module: 'plane-angle-theorem-relations', strategy: 'expand'}
+        {module: 'plane-angle-theorem-relations', strategy: 'expand'},
+        {module: 'euclidean-theorem-relations', strategy: 'new'}
     ],
     views: [
         {module: 'euclidean-theorem-proof', strategy: 'new'}

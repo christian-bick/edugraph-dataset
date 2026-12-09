@@ -166,3 +166,7 @@ The preview 12 production matcher found no generator/view pair for any of the 48
 ## Open Questions
 
 None.
+
+## Implementation notes
+
+The A.2 decision uses `plane-similarity-relations` and `plane-similarity-decision` for positive, negative and scale-one cases. The separate `triangle-similarity-correspondences` owner supplies exact named vertices and side ratios for the correspondence explanation.

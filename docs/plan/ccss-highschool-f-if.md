@@ -188,3 +188,7 @@ Pass 2 preserved the Grade 8 numeric classification pair. The six interval-rate 
 ## Open Questions
 
 None.
+
+## Implementation notes
+
+The implementation uses a separate finite-or-continuous graph-membership leaf. B.4 uses one contextual feature producer and two distinct interpretation and sketch leaves. B.6 uses signed interval-rate evidence with an exact answer and a graph-reading tolerance. C.7 uses the polynomial, sinusoidal and other symbolic graph profiles described in O2, O5 and O6. C.8a uses the exact quadratic specialization with a physical time domain. C.9 retains the six Grade 8 affine comparisons and adds five families through `function-family-comparison-pairs`.

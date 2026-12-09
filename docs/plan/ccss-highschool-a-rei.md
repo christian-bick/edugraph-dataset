@@ -195,3 +195,7 @@ Pass 2 confirmed all 11 active permutations against the three Grade 8 definition
 ## Open Questions
 
 None.
+
+## Implementation notes
+
+The letter-coefficient equations and the complete real-line inequality cases use `affine-solution-set-relations`. The inequality leaf handles negative and zero pivots, strict and inclusive endpoints, and the empty and all-real sets.

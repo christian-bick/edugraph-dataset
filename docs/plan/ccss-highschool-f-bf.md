@@ -162,3 +162,7 @@ The baseline CCSS catalog paired `algebra-covariation` with three `6.EE.C.9` vie
 ## Open Questions
 
 None.
+
+## Implementation notes
+
+F-BF.A.1a uses `contextual-quantity-equation` and `context-function-calculation-steps` for the two O15 learner actions. Both use the same `quadratic-rational-contexts` payload. The explicit exponential rule uses the same equation leaf with O4 evidence. The affine equation and procedure keep their existing sources.

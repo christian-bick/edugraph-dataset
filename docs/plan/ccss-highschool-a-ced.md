@@ -119,3 +119,7 @@ Pass 2 found one match across the 23 implementation permutations. The explicit a
 ## Open Questions
 
 None.
+
+## Implementation notes
+
+A.1 uses `contextual-affine-quadratic-equations`, `restricted-domain-equations` and `growth-model-laws` on the same modeling-and-solving leaf. `contextual-affine-inequalities` supplies whole-item inequalities with exact and nonexact budget boundaries. In A.2, `contextual-quantity-equation` shares the O15 explicit rules with F-BF. `contextual-joint-quantity-equation` uses the two- and three-variable cost cases of `contextual-constraint-models`.

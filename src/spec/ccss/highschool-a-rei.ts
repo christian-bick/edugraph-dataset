@@ -215,8 +215,7 @@ const univariateAffineSolutionSetsImplementation = defineImplementationPackage({
     description: 'Determine solution sets for parameterized linear equations and affine'
         + ' inequalities.',
     generators: [
-        {module: 'single-variable-affine-equations', strategy: 'expand'},
-        {module: 'algebra-inequalities', strategy: 'expand'}
+        {module: 'affine-solution-set-relations', strategy: 'new'}
     ],
     views: [
         {module: 'parameterized-linear-equation-solve', strategy: 'new'},

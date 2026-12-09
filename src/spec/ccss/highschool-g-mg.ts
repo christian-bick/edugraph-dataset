@@ -9,7 +9,7 @@ const spatialDensityModelingImplementation = defineImplementationPackage({
     id: 'spatial-density-modeling',
     description: 'Compute density per unit area or volume and use it to interpret an estimate for a second region.',
     generators: [
-        {module: 'unit-dimension-relations', strategy: 'expand'}
+        {module: 'spatial-density-relations', strategy: 'new'}
     ],
     views: [
         {module: 'spatial-density-model', strategy: 'new'}

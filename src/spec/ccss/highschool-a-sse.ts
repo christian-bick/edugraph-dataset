@@ -67,7 +67,7 @@ const contextualExpressionInterpretationImplementation = defineImplementationPac
     id: 'contextual-expression-interpretation',
     description: 'Interpret the roles of named parts of expressions in quantitative situations.',
     generators: [
-        {module: 'algebra-expressions', strategy: 'expand'}
+        {module: 'contextual-algebra-expressions', strategy: 'new'}
     ],
     views: [
         {module: 'algebra-contextual-part-interpretation', strategy: 'new'}

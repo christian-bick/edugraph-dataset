@@ -174,21 +174,21 @@ A consuming plan lists the owner's id as its generator and names the owning plan
 
 | ID | Payload | Owner | Consumers and change |
 |---|---|---|---|
-| O1 | Quadratic in one variable with standard, factored and completed-square form, discriminant, real or complex roots | `＋ quadratic-equations` (A-REI.B.4) | A-SSE.B.3a/b (was `＋ polynomial-forms`), F-IF.C.8a (was △ `function-graphs`), N-CN.C.7 (was `＋ real-quadratic-root-relations`), N-CN.C.9 quadratic case (was `＋ quadratic-root-proof-relations`), and the quadratic case of A-CED.A.1. The owner also supplies a contextual profile with quantities, units and an admissible domain for F-IF.C.8a. |
+| O1 | Quadratic in one variable with standard, factored and completed-square form, discriminant, real or complex roots | `＋ quadratic-equations` (A-REI.B.4) | A-SSE.B.3a/b, N-CN.C.7 and the quadratic case of N-CN.C.9 reuse this owner. `contextual-quadratic-forms` reuses its exact quadratic specialization and supplies units and an admissible domain for F-IF.C.8a. A-CED.A.1 uses a contextual area equation with a positive admissible solution. |
 | O2 | Factored polynomial of higher degree with zeros and end behavior | `＋ polynomial-forms` (A-APR.B.3) | F-IF.C.7c graphs from this producer. `function-graphs` gets no second factored-polynomial payload. The owner also supplies polynomials without a usable factorization for the end-behavior variant. |
 | O3 | Exponential expression in equivalent forms | `＋ exponential-function-forms` (A-SSE.B.3c) | F-IF.C.8b (was △ `function-graphs`). One view `exponential-form-interpretation`, owned by A-SSE. |
 | O4 | Linear and exponential growth laws, situations and parameters | `＋ growth-model-laws` (F-LE), with live `signed-affine-quantity` for affine models | F-LE.A.1, A.2 and B.5. The described exponential rules in F-BF.A.1a and A-CED.A.2 use `growth-model-laws` with the O15 equation view. A-CED.A.1 also uses its exponential contexts. Affine model construction reuses the Grade 8 pair (C3). |
-| O5 | Function graphs and their features | △ `function-graphs` (F-IF) | Keeps graphing and feature reading. Equivalent-form algebra moves to O1–O3. |
+| O5 | Function graphs and their features | △ `function-graphs` (F-IF) | The shared owner supplies lookup, contextual domain and parity. `contextual-function-graphs`, `function-interval-rate-relations` and `symbolic-function-feature-graphs` supply the additional contextual, rate and symbolic graph tasks. Equivalent-form algebra uses O1–O3. |
 | O6 | Sinusoid with amplitude, period and midline | `＋ sinusoidal-model-relations` (F-TF.B.5) | F-IF.C.7e trigonometric graph |
 | O7 | Function with a restricted invertible branch | `＋ invertible-function-relations` (F-BF.B.4) | F-TF.B.6 as a trigonometric profile (was `＋ trigonometric-branch-relations`) |
 | O8 | Indexed sequences, arithmetic and geometric, recursive and explicit | `＋ indexed-sequences` (F-BF.A.2) | F-IF.A.3, F-BF.A.1a, F-LE.A.2. A-SSE.B.4 uses a partial-sum profile (was `＋ finite-geometric-sums`). |
 | O9 | Matrices: entrywise pair, row–column product, square matrix with determinant and inverse | `＋ matrix-entrywise-pair`, `＋ matrix-product-pair`, `＋ square-matrix-invertibility` (N-VM.C) | `coordinate-vector-pair` and `matrix-vector-map` become shape profiles, and their views are shared the same way. `square-matrix-invertibility` carries the explicit inverse, so `A-REI.C.9-find-matrix-inverse` uses it. `＋ matrix-linear-systems` keeps system encoding and solving (A-REI.C.8, C.9). |
 | O10 | Right triangle with side ratios | `＋ right-triangle-ratio-relations` (G-SRT.C) | F-TF.A.3 special angles as a profile (was `＋ special-right-triangle-relations`) |
-| O11 | Coordinate segments and polygons | live `pythagorean-coordinate-distance` family, `＋ directed-segment-ratios`, △ `coordinate-polygons` (G-GPE.B) | N-CN.B.6 keeps `＋ complex-plane-segments` for the complex representation, with one view for distance and midpoint (C5). |
+| O11 | Coordinate segments and polygons | live `pythagorean-coordinate-distance` family, `＋ directed-segment-ratios`, `＋ coordinate-polygon-measures` (G-GPE.B) | The polygon producer reuses exact boundary geometry and includes rotated rectangles. N-CN.B.6 keeps `＋ complex-plane-segments` for the complex representation, with one view for distance and midpoint (C5). |
 | O12 | Circle and conic equations | `＋ coordinate-conic-relations` (G-GPE.A) | The circle instances of A-REI.D.10 and the line–circle example of A-REI.C.7 reuse its equation type. |
-| O13 | Bivariate observations with a fitted model | △ `bivariate-measurements` (S-ID) | Shared by S-ID.B.6a, B.6c and C.8. S-ID.B.6b expands the live `bivariate-residual-assessment` generator for its residual plot. Function-family labels follow O4. |
+| O13 | Bivariate observations with a fitted model | △ `bivariate-measurements` (S-ID) | Shared by S-ID.B.6a, B.6c and C.8. The live `bivariate-residual-assessment` already supplies both observed and fitted responses for the separate S-ID.B.6b construction and interpretation view. Function-family labels follow O4. |
 | O14 | Study narratives: design, randomization and reported evidence | `＋ study-design-cases` (S-ID.C.9) | S-IC.B.3 and B.6 (was `＋ association-causation-studies`, `＋ study-design-cases`, `＋ statistical-report-evidence` as three generators) |
-| O15 | Quadratic and rational rules for a dependent quantity in a described situation | ＋ `quadratic-rational-contexts` (A-CED.A.2). Both views use its named quantities, admissible inputs, explicit rule and a checked example. | △ `algebra-dependent-equation-model` asks for the equation. ＋ `context-function-calculation-steps` (F-BF.A.1a) asks for an ordered procedure. F-BF uses both families in both views. A-CED.A.2 shares the quadratic equation task. A rational rule retains its original domain restrictions and has an input-dependent denominator after simplification. Affine steps use `algebra-covariation`, and affine explicit rules use the Grade 8 pair (C3). The equation view also accepts exponential contexts from O4. |
+| O15 | Quadratic and rational rules for a dependent quantity in a described situation | ＋ `quadratic-rational-contexts` (A-CED.A.2). Both high school views use its named quantities, admissible inputs, explicit rule and checked example. | ＋ `contextual-quantity-equation` asks for the equation. ＋ `context-function-calculation-steps` asks for an ordered procedure. F-BF.A.1a uses both families in both views. A-CED.A.2 shares the quadratic equation task. A rational rule retains its original domain and an input-dependent denominator. Affine steps use `algebra-covariation`, and affine explicit rules use the Grade 8 pair (C3). The explicit equation view also accepts O4 exponential contexts. `contextual-joint-quantity-equation` uses the two- or three-variable implicit relations from `contextual-constraint-models`. |
 | O16 | Exponential and logarithmic inverse pair | `＋ exponential-logarithm-relations` (F-BF.B.5) | F-LE.A.4 with a model-equation profile |
 
 ## Cross-Category Twins
@@ -297,7 +297,7 @@ the details.
   points. A counterexample belongs to a prompt asking the learner to refute a general claim.
 - G-GMD.A.3 uses dedicated diagram and story views for pyramid-volume inversion. G-GMD.B.4
   keeps its seven section variants in one target, with partial Grade 7 coverage.
-- G-MG.A.2 expands `unit-dimension-relations`. G-CO.A.1 keeps its five definitions in
+- G-MG.A.2 uses `spatial-density-relations` for two linked operations with area or volume. G-CO.A.1 keeps its five definitions in
   `geometry-primitives`. Its Grade 4 consumers still require only the selected primitive.
 
 ### Number and Quantity
@@ -394,3 +394,45 @@ The same 14 partially supported TODO permutations match the same pairs. The 13 h
 equivalences retain identical full permutation sets. The only new one-label adjacency compares
 calculating an expected value with calculating it from a game's stated payoff schedule.
 The 25 newly expressible competencies still require implementation before they can supply exercises.
+
+## Implementation progress
+
+The feature branch starts from `de275f55`, the preview-integration commit on `main`.
+The original disposition counts above record the approved target backlog. The spec exports
+track active definitions, and the implementation TODOs carry the planned evidence for
+candidate exercises.
+
+The branch implements generators and views in the twelve plan stages. All 680 high school
+candidate target permutations matched. Label checks passed on 20 seeded draws for each of
+the 686 high school generator–view pairs. The matching comparison found no removed
+earlier-grade pairs. The final affected canonical render produced 170 images with zero
+render failures. Candidate activations are preserved for review. Live VQA and production
+activation are pending.
+
+### Implementation ownership updates
+
+| Targets | Implemented evidence |
+|---|---|
+| N-Q.A.1 | The existing display-scale pair asks for the tick increment. The category-count view declines targets requesting `Scope.StepMagnitude`. |
+| A-SSE.A.1a–b | `contextual-algebra-expressions` attaches a named meaning and units to highlighted parts, including the variable exponent in a growth context. |
+| A-REI.B.3 | `affine-solution-set-relations` supplies symbolic coefficient conditions and strict or inclusive inequalities, including zero-pivot cases. |
+| A-CED.A.1 | `contextual-affine-quadratic-equations` supplies the positive-domain affine and quadratic examples. The rational and exponential examples reuse the existing travel and growth owners. `contextual-affine-inequalities` supplies the whole-item budget cases. |
+| A-CED.A.2 and F-BF.A.1a | `contextual-quantity-equation` and `context-function-calculation-steps` share O15. The explicit equation leaf also covers the O4 exponential situation. `contextual-joint-quantity-equation` covers implicit cost equations. The original affine equation checklist applies to its established pair. |
+| F-IF.A.1 | General sets extend `function-correspondences`. Equation membership uses `function-graph-equation-membership` for both finite and continuous cases. |
+| F-IF.B.4, B.6 and C.8a | The three contextual producers named under O1 and O5 supply the additional graph, table, signed rate and physical-domain evidence. The two B.4 learner actions have separate leaves. |
+| F-IF.C.7 | `function-feature-graph-construction` covers the remaining nonpolynomial graph types and linear and quadratic features. `sinusoidal-function-graphing` reuses O6 and checks one complete cycle. The existing polynomial view requires a polynomial target. |
+| F-IF.C.9 | `function-family-comparison-pairs` covers the five new family comparisons. The six common-interval rate variants reuse the Grade 8 affine pair. |
+| F-LE.A.3 | `eventual-growth-relations` supplies a finite checked horizon and a bound that proves the ordering persists outside the graph window. |
+| G-CO.A.2–3 and G-SRT.A.2 | The isometry, polygon symmetry, similarity decision and triangle correspondence tasks have typed producers. The original plane transformation records remain usable by the earlier-grade tasks. |
+| G-CO.C.9–11 | `euclidean-theorem-relations` supplies nine proofs, including median concurrency, opposite-angle congruence and diagonal bisection. The existing angle producer supplies the other two proofs to `euclidean-theorem-proof`. |
+| G-GMD.A.3 and B.4 | One pyramid calculation leaf handles diagram and story prompts. Two dedicated inversion leaves remain as approved. `spatial-solid-sections` supplies the additional planar slices. |
+| G-MG.A.2 | `spatial-density-relations` supplies the four spatial scale variants with an exact density and a second-region estimate. |
+| S-ID.B.5 | `bivariate-relative-frequency-tables` reuses the established count generation and provides the joint, marginal and conditional denominator task through a dedicated view. |
+
+### Open verification
+
+Live VQA requires authorization for the approval reviewer to allow sending generated exercise
+images, labels and view checklists to Google Gemini using the configured credential. The
+local renderer and matching checks run without that transfer. Existing review checklists
+and shared review rules retain their approved content. New leaf checklists describe the
+evidence in the corresponding competency plan.

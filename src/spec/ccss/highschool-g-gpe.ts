@@ -55,7 +55,7 @@ const coordinatePolygonMeasuresImplementation = defineImplementationPackage({
     id: 'coordinate-polygon-measures',
     description: 'Determine perimeter and area from ordered polygon vertices.',
     generators: [
-        {module: 'coordinate-polygons', strategy: 'expand'}
+        {module: 'coordinate-polygon-measures', strategy: 'new'}
     ],
     views: [
         {module: 'coordinate-polygon-measurement', strategy: 'new'}

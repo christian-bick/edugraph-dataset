@@ -257,7 +257,7 @@ const functionGraphEquationMembershipImplementation = defineImplementationPackag
         {module: 'function-correspondences', strategy: 'expand'}
     ],
     views: [
-        {module: 'function-graph-correspondence', strategy: 'expand'}
+        {module: 'function-graph-equation-membership', strategy: 'new'}
     ]
 });
 
@@ -299,11 +299,11 @@ const contextualFunctionFeaturesImplementation = defineImplementationPackage({
     description: 'Interpret function features in context and sketch a graph from described'
         + ' features.',
     generators: [
-        {module: 'function-graphs', strategy: 'expand'}
+        {module: 'contextual-function-graphs', strategy: 'new'}
     ],
     views: [
-        {module: 'function-graph-description', strategy: 'expand'},
-        {module: 'function-qualitative-sketch', strategy: 'expand'}
+        {module: 'contextual-function-feature-interpretation', strategy: 'new'},
+        {module: 'contextual-function-feature-sketch', strategy: 'new'}
     ]
 });
 
@@ -323,7 +323,7 @@ const functionIntervalRatesImplementation = defineImplementationPackage({
     description: 'Calculate, interpret and estimate average rates of change over specified'
         + ' intervals.',
     generators: [
-        {module: 'function-graphs', strategy: 'expand'}
+        {module: 'function-interval-rate-relations', strategy: 'new'}
     ],
     views: [
         {module: 'function-average-rate-calculation', strategy: 'new'},
@@ -337,12 +337,14 @@ const symbolicFunctionGraphingImplementation = defineImplementationPackage({
     description: 'Construct graphs from symbolic rules and indicate the features required by each'
         + ' family.',
     generators: [
-        {module: 'function-graphs', strategy: 'expand'},
         {module: 'polynomial-forms', strategy: 'reuse'},
-        {module: 'sinusoidal-model-relations', strategy: 'reuse'}
+        {module: 'sinusoidal-model-relations', strategy: 'reuse'},
+        {module: 'symbolic-function-feature-graphs', strategy: 'new'}
     ],
     views: [
-        {module: 'symbolic-function-graphing', strategy: 'new'}
+        {module: 'symbolic-function-graphing', strategy: 'new'},
+        {module: 'sinusoidal-function-graphing', strategy: 'new'},
+        {module: 'function-feature-graph-construction', strategy: 'new'}
     ]
 });
 
@@ -351,7 +353,7 @@ const quadraticFormFeaturesImplementation = defineImplementationPackage({
     description: 'Rewrite contextual quadratic functions to explain their zeros, extrema and'
         + ' symmetry.',
     generators: [
-        {module: 'quadratic-equations', strategy: 'reuse'}
+        {module: 'contextual-quadratic-forms', strategy: 'new'}
     ],
     views: [
         {module: 'quadratic-form-interpretation', strategy: 'new'}
@@ -374,10 +376,12 @@ const compareFunctionFamiliesImplementation = defineImplementationPackage({
     description: 'Compare a stated property of functions presented through different'
         + ' representations.',
     generators: [
-        {module: 'paired-function-relations', strategy: 'expand'}
+        {module: 'paired-function-relations', strategy: 'reuse'},
+        {module: 'function-family-comparison-pairs', strategy: 'new'}
     ],
     views: [
-        {module: 'function-property-comparison', strategy: 'expand'}
+        {module: 'function-property-comparison', strategy: 'reuse'},
+        {module: 'represented-function-family-comparison', strategy: 'new'}
     ]
 });
 

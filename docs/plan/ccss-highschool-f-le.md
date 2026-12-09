@@ -131,3 +131,7 @@ The single active permutation reuses the Grade 8 pair above. After deduplication
 ## Open Questions
 
 None.
+
+## Implementation notes
+
+F-LE.A.3 uses `eventual-growth-relations`. It keeps both rules on a common unbounded domain and supplies an exact witness that the exponential stays ahead past the graph window. The symbolic affine B.5 leaf uses `signed-affine-quantity`. The Grade 8 graph and table leaf retains its existing checklist.

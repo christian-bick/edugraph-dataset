@@ -91,3 +91,7 @@ None. Expect zero active-pair additions and removals. The model-choice and desig
 ## Open Questions
 
 None.
+
+## Implementation notes
+
+A.2 uses `spatial-density-relations` for an amount per square or cubic unit and the corresponding second-region estimate. The four modes retain the planned metric and imperial unit scopes. The calculation uses an exact ratio and interprets the uniformity assumption.
