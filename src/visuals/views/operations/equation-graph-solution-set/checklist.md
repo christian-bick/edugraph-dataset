@@ -1,0 +1,2 @@
+- **Identity:** Interpret the graph of a two-variable equation as its complete set of solution pairs.
+- **Modes:** The question includes a scaled plot and marked pairs. The solution tests on-curve and off-curve pairs, explains both directions of membership, and addresses continuation outside the window.

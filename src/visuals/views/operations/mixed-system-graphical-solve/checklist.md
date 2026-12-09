@@ -1,0 +1,2 @@
+- **Identity:** Graph both a line and a quadratic locus on common axes and identify the complete intersection.
+- **Modes:** The solution plots both equations with consistent scale and reports every intersection, including tangency or an empty intersection when appropriate.

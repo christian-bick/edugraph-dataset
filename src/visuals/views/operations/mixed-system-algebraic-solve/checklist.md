@@ -1,0 +1,2 @@
+- **Identity:** Solve a line and a quadratic equation algebraically for every real ordered pair.
+- **Modes:** The question requires substitution or elimination. The solution reduces to one equation, finds all real candidates and checks them in both original equations.
