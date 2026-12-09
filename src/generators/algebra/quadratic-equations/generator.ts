@@ -55,7 +55,8 @@ export class QuadraticEquationsGenerator implements ProblemGenerator<QuadraticEq
         return {data: {...quadraticSpecialization(...coefficients), givenForm, symbol: pick(['x', 't', 'u'] as const),
             ...(right ? {functionIdentity: {domain: 'real' as const, left: 'expanded' as const, right}} : {}),
             general: {field: 'complex', coefficients: pick(coefficientNames), leadingNonzero: true,
-                squareRootSymbol: pick(['w', 's'] as const), equivalences: squareEquivalences,
+                squareRootSymbol: config.relation === 'general-parameters' || config.relation === 'complex-factorization-theorem'
+                    ? 'w' : pick(['w', 's'] as const), equivalences: squareEquivalences,
                 multiplicities: {zeroDiscriminant: 2, nonzeroDiscriminant: 1}}}};
     }
 }
