@@ -6261,6 +6261,7 @@ export type TriangleSimilarityCorrespondenceProblem = import('./plane-classifica
 export type PlaneMapMetricProblem = import('./plane-classification-problems.ts').PlaneMapMetricProblem;
 export type PolygonSymmetryProblem = import('./plane-classification-problems.ts').PolygonSymmetryProblem;
 export type PlaneTransformationProblem = import('./geometry-problems.ts').PlaneTransformationProblem;
+export type PlanePointFunctionProblem = Readonly<{map: PlaneTransformationProblem}>;
 export type PlaneAngleTheoremProblem = import('./geometry-problems.ts').PlaneAngleTheoremProblem;
 export type TriangleMotionProofProblem = import('./euclidean-proof-problems.ts').TriangleMotionProof;
 export type ModelReferenceProblem = import('./model-reference-problems.ts').ModelReferenceProblem;
@@ -6277,7 +6278,7 @@ export type PythagoreanProofProblem = import('./geometry-problems.ts').Pythagore
 export type PythagoreanLengthProblem = import('./geometry-problems.ts').PythagoreanLengthProblem;
 export type CurvedSolidVolumeProblem = import('./geometry-problems.ts').CurvedSolidVolumeProblem;
 export type PyramidVolumeProblem = import('./pyramid-volume-problems.ts').PyramidVolumeProblem;
-export type VolumeFormulaProblem = PrismVolumeFormulaProblem | CurvedSolidVolumeProblem | PyramidVolumeProblem;
+export type VolumeFormulaProblem = PrismVolumeFormulaProblem | CurvedSolidVolumeProblem;
 export type FunctionCorrespondencesProblem = import('./functions-and-bivariate-statistics.ts').FunctionCorrespondencesProblem;
 export type SymbolicFunctionFeatureGraphProblem = import('./function-feature-graph-problems.ts').SymbolicFunctionFeatureGraphProblem;
 export type PairedFunctionRelationsProblem = import('./functions-and-bivariate-statistics.ts').PairedFunctionRelationsProblem;
@@ -6582,7 +6583,7 @@ export interface ViewTypeMap {
     'plane-transformation-criterion': PlaneTransformationProblem;
     'plane-transformation-sequence': PlaneTransformationProblem;
     'plane-map-representation': PlaneTransformationProblem;
-    'plane-map-function-explanation': PlaneTransformationProblem;
+    'plane-map-function-explanation': PlanePointFunctionProblem;
     'rigid-motion-image-drawing': PlaneTransformationProblem;
     'rigid-motion-image-correspondence': PlaneTransformationProblem;
     'rigid-motion-image-prediction': PlaneTransformationProblem;
@@ -6613,6 +6614,7 @@ export interface ViewTypeMap {
     'curved-solid-volume-inversion-story': CurvedSolidVolumeProblem;
     'pyramid-volume-inversion': PyramidVolumeProblem;
     'pyramid-volume-inversion-story': PyramidVolumeProblem;
+    'pyramid-volume-calculation': PyramidVolumeProblem;
     'function-rule-classification': FunctionCorrespondencesProblem;
     'function-notation-reading': FunctionCorrespondencesProblem;
     'function-notation-writing': FunctionCorrespondencesProblem;

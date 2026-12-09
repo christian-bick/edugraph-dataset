@@ -12,7 +12,10 @@ const cases = [
 const labelSets = cases.map(([labels]) => labels);
 export const spec: GeneratorSpec = {
     generatorId: 'spatial-density-relations',
-    generalLabels: [Area.UnitDimensionality, Area.ProportionalScaling, Scope.RationalNumbers, Scope.ArabicNumerals]
+    generalLabels: [
+        Area.UnitDimensionality, Area.ProportionalScaling, Scope.RationalNumbers, Scope.ArabicNumerals,
+        Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero
+    ]
 };
 export const SpatialDensityRelationsGeneratorSchema = {
     profile: [[...new Set(labelSets.flat())], selectExactLabelSetMap(cases), labelSets]

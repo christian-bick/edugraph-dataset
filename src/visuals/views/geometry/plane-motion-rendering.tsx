@@ -55,7 +55,7 @@ export function explainCoordinateEffect(motion: PlaneMotion): string {
 
 type Shape = 'line' | 'parallel' | 'segment' | 'angle' | 'polygon';
 
-export function MotionDiagram({points, shape, axes = true, unit = 8, label, names, showDegrees = false, mirror}: {
+export function MotionDiagram({points, shape, axes = true, unit = 8, label, names, showDegrees = false, mirror, blank = false, markOrigin = false}: {
     points: readonly PlaneCoordinatePair[];
     shape: Shape;
     axes?: boolean;
@@ -64,6 +64,8 @@ export function MotionDiagram({points, shape, axes = true, unit = 8, label, name
     names?: readonly string[];
     showDegrees?: boolean;
     mirror?: PlaneReflectionAxis;
+    blank?: boolean;
+    markOrigin?: boolean;
 }) {
     const arrow = useId();
     const project = ([x, y]: PlaneCoordinatePair) => [120 + x * unit, 120 - y * unit] as const;
@@ -119,7 +121,8 @@ export function MotionDiagram({points, shape, axes = true, unit = 8, label, name
                     })}
                 </g>;
             })()}
-            {segments.map(([i, j]) => {
+            {markOrigin && <g><circle cx={120} cy={120} r={3} fill="#b45309"/><text x={126} y={116} fontSize={11} fill="#92400e">O</text></g>}
+            {!blank && segments.map(([i, j]) => {
                 const start = project(points[i!]!), end = project(points[j!]!);
                 const dx = end[0] - start[0], dy = end[1] - start[1];
                 const extra = infinite ? 15 / Math.hypot(dx, dy) : 0;
@@ -127,7 +130,7 @@ export function MotionDiagram({points, shape, axes = true, unit = 8, label, name
                     x2={end[0] + dx * extra} y2={end[1] + dy * extra} stroke={stroke} strokeWidth="2.7"
                     markerStart={infinite ? `url(#${arrow})` : undefined} markerEnd={infinite ? `url(#${arrow})` : undefined}/>;
             })}
-            {points.map((point, index) => {
+            {!blank && points.map((point, index) => {
                 const [x, y] = project(point);
                 const dx = x - center[0], dy = y - center[1];
                 const distance = Math.hypot(dx, dy);

@@ -7,7 +7,7 @@ import '../../../../tailwind.css';
 
 type Payload = ViewRenderPayload<'plane-map-function-explanation'>;
 const View = withConfig(PlaneMapFunctionExplanationViewSchema, ({payload}: {payload: Payload}) =>
-    <PlanePointFunctionTask data={payload.problem.data} answer={payload.isSolutionView} />);
+    <PlanePointFunctionTask data={payload.problem.data.map} answer={payload.isSolutionView} />);
 let root: ReturnType<typeof createRoot> | undefined;
 if (typeof window !== 'undefined') window.renderView = (payload: Payload) => {
     const container = document.getElementById('view');

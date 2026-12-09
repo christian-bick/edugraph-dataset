@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import type {PlaneTransformationProblem} from '../../../types/problems.ts';
 import {ViewValidationError} from '../../helpers/validation.ts';
 import {GeometryExercise} from './geometry-exercise-layout.tsx';
+import {DilationExperiment} from './dilation-experiment.tsx';
 import {coordinateRule, describeMotion, explainCoordinateEffect, MotionDiagram, pointList} from './plane-motion-rendering.tsx';
 
 const round = (value: number) => Number(value.toFixed(2));
@@ -26,6 +27,7 @@ export function PlaneMotionExercise({data, answer, mode, degreeReference = false
         throw new ViewValidationError('plane-transformation-relations', 'Expected a plane figure with its ordered transformation images.');
     }
     if (mode === 'experiment') {
+        if (trial.dilationEvidence) return <DilationExperiment data={data} answer={answer}/>;
         if (relation !== 'line' && relation !== 'segment' && relation !== 'angle' && relation !== 'parallel') {
             throw new ViewValidationError('plane-transformation-experiment', 'Expected a line, segment, angle or parallel-line trial.');
         }

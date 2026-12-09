@@ -5,7 +5,11 @@ import {barGraphCompatibility, BarGraphViewSchema} from '../bar-graph-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'data-bar-graph-interpretation',
-    compatibility: barGraphCompatibility,
+    compatibility: [...barGraphCompatibility, {
+        id: 'interpret-category-count-instead-of-tick-spacing',
+        dependencies: [{scope: 'target', label: Scope.StepMagnitude}],
+        predicate: labels => !labels.exact('target', Scope.StepMagnitude)
+    }],
     generalLabels: [Scope.BarGraph, Ability.Interpretation]
 };
 

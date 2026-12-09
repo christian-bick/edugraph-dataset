@@ -27,7 +27,7 @@ export class PlaneSimilarityRelationsGenerator implements ProblemGenerator<Plane
             {kind: 'translation', offset: translation}
         );
         const image = [transform(source[0]), transform(source[1]), transform(source[2])] as const;
-        const data = {source, image, sourceSquared: squaredSides(source), imageSquared: squaredSides(image),
+        const data: PlaneSimilarityDecisionProblem = {source, image, sourceSquared: squaredSides(source), imageSquared: squaredSides(image),
             similarity: positive ? {scale, quarterTurns, translation} : null};
         return {data};
     }
