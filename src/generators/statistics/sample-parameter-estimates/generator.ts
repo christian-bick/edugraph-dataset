@@ -11,7 +11,7 @@ export class SampleParameterEstimatesGenerator
     schema = SampleParameterEstimatesGeneratorSchema;
 
     generate(config: SampleParameterEstimatesGeneratorConfig = {}): ProblemStub<SampleParameterEstimateProblem> {
-        validateConfigFields('sample-parameter-estimates', config, ['evidence']);
+        validateConfigFields('sample-parameter-estimates', config, []);
         if (config.evidence !== undefined && config.evidence !== 'estimate' && config.evidence !== 'inference')
             throw new GeneratorValidationError(
                 'sample-parameter-estimates',
