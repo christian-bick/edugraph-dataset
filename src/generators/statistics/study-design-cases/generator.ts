@@ -3,7 +3,9 @@ import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../type
 import type {StudyDesignProblem} from '../../../types/problems.ts';
 import type {StudyCase, StudyTopic} from '../../../types/study-design-problems.ts';
 import {pick, randomInteger} from '../../ratio/helpers.ts';
-import {spec, StudyDesignCasesGeneratorSchema, type StudyDesignCasesGeneratorConfig as Config} from './spec.ts';
+import {StudyDesignCasesGeneratorSchema, type StudyDesignCasesGeneratorConfig as Config} from './spec.ts';
+
+const generatorId = 'study-design-cases';
 
 const topics: readonly StudyTopic[] = [
     {
@@ -51,10 +53,10 @@ export class StudyDesignCasesGenerator implements ProblemGenerator<StudyDesignPr
     type: AbstractProblem['type'] = 'statistics';
     schema = StudyDesignCasesGeneratorSchema;
     generate(config: Config): ProblemStub<StudyDesignProblem> {
-        validateConfigFields(spec.generatorId, config, ['focus']);
+        validateConfigFields(generatorId, config, ['focus']);
         const focus = config.focus;
         if (focus !== 'study-types' && focus !== 'randomization' && focus !== 'association')
-            throw new GeneratorValidationError(spec.generatorId, 'Choose a study design profile.');
+            throw new GeneratorValidationError(generatorId, 'Choose a study design profile.');
         const observational = study('roster-lottery', 'recorded-exposure', 'population-description', 'questionnaire');
         const experiment = study('volunteers', 'balanced-lottery', 'treatment-effect', 'questionnaire');
         const third = pick([true, false])

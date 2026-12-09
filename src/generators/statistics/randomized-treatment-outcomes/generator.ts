@@ -4,18 +4,19 @@ import type {RandomizedTreatmentProblem} from '../../../types/problems.ts';
 import {pick, randomInteger} from '../../ratio/helpers.ts';
 import {frequencyCounts, treatmentAllocation} from '../inference-simulation-helpers.ts';
 import {
-    spec,
     RandomizedTreatmentOutcomesGeneratorSchema,
     type RandomizedTreatmentOutcomesGeneratorConfig as Config
 } from './spec.ts';
+
+const generatorId = 'randomized-treatment-outcomes';
 export class RandomizedTreatmentOutcomesGenerator implements ProblemGenerator<RandomizedTreatmentProblem, Config> {
     type = 'statistics' as const;
     schema = RandomizedTreatmentOutcomesGeneratorSchema;
     generate(config: Config): ProblemStub<RandomizedTreatmentProblem> {
-        validateConfigFields(spec.generatorId, config, ['profile']);
+        validateConfigFields(generatorId, config, ['profile']);
         const profile = config.profile;
         if (profile !== 'mean' && profile !== 'proportion' && profile !== 'randomization')
-            throw new GeneratorValidationError(spec.generatorId, 'Choose a treatment contrast.');
+            throw new GeneratorValidationError(generatorId, 'Choose a treatment contrast.');
         const statistic = profile === 'randomization' ? pick(['mean', 'proportion'] as const) : profile;
         const groupSize = pick([4, 5]),
             assignedA = treatmentAllocation(groupSize);

@@ -1,0 +1,2 @@
+- **Identity:** Explain one joint, one marginal and one conditional relative frequency in a two-way count table.
+- **Modes:** The joint and marginal shares refer to the grand total. The conditional share uses the displayed row or column total, and the solution explains all three groups in context.
