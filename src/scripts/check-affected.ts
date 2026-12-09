@@ -1,7 +1,8 @@
 import {execFileSync, spawnSync} from 'node:child_process';
-import {existsSync, globSync, readFileSync} from 'node:fs';
+import {existsSync, globSync, readFileSync, rmSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {fitsCommandLine, writeArgumentFile} from '../lib/argument-file.ts';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import {FULL_TEST_SUITE_FILES, generatorOutputContractChanged, planDevelopmentValidation, testPathReferences,
     type DevelopmentCheck, type DevelopmentValidationPlan} from '../lib/development-plan.ts';
@@ -77,8 +78,17 @@ function run(command: string, commandArgs: string[]): boolean {
     return result.status === 0;
 }
 
-const runNode = (modulePath: string, moduleArgs: string[] = []): boolean =>
-    run(process.execPath, [resolve(PROJECT_ROOT, modulePath), ...moduleArgs]);
+/** Steps receive changed path lists; a list past the Windows command-line limit goes through an argument file. */
+function runNode(modulePath: string, moduleArgs: string[] = []): boolean {
+    const argv = [resolve(PROJECT_ROOT, modulePath), ...moduleArgs];
+    if (fitsCommandLine([process.execPath, ...argv])) return run(process.execPath, argv);
+    const argumentFile = writeArgumentFile(resolve(PROJECT_ROOT, 'temp', 'check-affected'), argv);
+    try {
+        return run(process.execPath, [resolve(PROJECT_ROOT, 'src/scripts/run-argument-file.ts'), argumentFile]);
+    } finally {
+        rmSync(argumentFile, {force: true});
+    }
+}
 
 const runScript = (scriptArgs: string[]): boolean =>
     runNode('node_modules/vite-node/dist/cli.mjs', [
