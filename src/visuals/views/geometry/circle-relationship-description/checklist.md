@@ -1,0 +1,2 @@
+- **Identity:** Identify the relevant objects in a circle diagram and describe their relationship in words.
+- **Modes:** The question supplies a labeled configuration and asks about the indicated chord, radii, tangent, angles or intercepted arc. The solution names the relevant objects and their relationship, distinguishes a major arc from a minor arc when needed, and identifies the point of contact for a tangent.

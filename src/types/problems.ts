@@ -6261,7 +6261,9 @@ export type StudyDesignProblem = import('./study-design-problems.ts').StudyDesig
 export type StatisticalReportProblem = PopulationSamplingFrameProblem | StudyDesignProblem | SamplingErrorProblem;
 export type CoordinateFigureProofProblem = import('./coordinate-proof-problems.ts').CoordinateFigureProofProblem;
 export type CoordinateLineProblem = import('./coordinate-proof-problems.ts').CoordinateLineProblem;
-export type EuclideanTheoremProofProblem = CoordinateLineProblem | TriangleMotionProofProblem | PlaneAngleTheoremProblem | PythagoreanProofProblem | TriangleTrigonometricProblem;
+export type CircleSimilarityProblem = import('./circle-theorem-problems.ts').CircleSimilarityProblem;
+export type CircleTheoremProblem = import('./circle-theorem-problems.ts').CircleTheoremProblem;
+export type EuclideanTheoremProofProblem = CoordinateLineProblem | TriangleMotionProofProblem | PlaneAngleTheoremProblem | PythagoreanProofProblem | TriangleTrigonometricProblem | CircleSimilarityProblem | CircleTheoremProblem;
 export type PythagoreanProofProblem = import('./geometry-problems.ts').PythagoreanProofProblem;
 export type PythagoreanLengthProblem = import('./geometry-problems.ts').PythagoreanLengthProblem;
 export type CurvedSolidVolumeProblem = import('./geometry-problems.ts').CurvedSolidVolumeProblem;
@@ -6533,6 +6535,7 @@ export interface ViewTypeMap {
     'coordinate-figure-proof': CoordinateFigureProofProblem;
     'slope-criterion-application': CoordinateLineProblem;
     'euclidean-theorem-proof': EuclideanTheoremProofProblem;
+    'circle-relationship-description': CircleTheoremProblem;
     'pythagorean-proof-explanation': PythagoreanProofProblem;
     'pythagorean-hypotenuse': PythagoreanLengthProblem;
     'pythagorean-leg': PythagoreanLengthProblem;
