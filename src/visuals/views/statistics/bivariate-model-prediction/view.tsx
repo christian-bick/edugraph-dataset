@@ -5,6 +5,7 @@ import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {equationText, ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
 import {MeasurementModelEvidence} from '../bivariate-measurement-display.tsx';
+import {ExponentialPredictionTask} from '../bivariate-model-study.tsx';
 import {BivariateModelPredictionViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 
@@ -15,6 +16,7 @@ export function BivariateModelPredictionCore({payload}: {
 }) {
     const {data} = payload.problem;
     if (!isBivariateModelObservationProblem(data)) throw new ViewValidationError(VIEW_ID, 'The problem data does not satisfy its mathematical contract.');
+    if (data.profile === 'predict-exponential') return <ExponentialPredictionTask data={data} answer={payload.isSolutionView}/>;
     const {input, output} = data.prediction;
     return <ExerciseCard title="Predict a measurement">
         <MeasurementModelEvidence data={data} />

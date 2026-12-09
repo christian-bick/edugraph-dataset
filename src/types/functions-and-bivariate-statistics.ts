@@ -83,7 +83,8 @@ type BivariateModelEvidence = Readonly<{
 }>;
 
 export type BivariateModelObservationProblem = BivariateModelEvidence & Readonly<{
-    profile: 'paired' | 'linear-model' | 'prediction' | 'parameters';
+    profile: 'paired' | 'linear-model' | 'prediction' | 'parameters' | import('./bivariate-model-study.ts').BivariateStudyProfile;
+    study?: import('./bivariate-model-study.ts').BivariateModelStudy;
 }>;
 
 export type BivariateResidualAssessmentProblem = BivariateModelEvidence & Readonly<{
@@ -108,6 +109,12 @@ export type QualitativeBivariateMeasurementProblem = Readonly<{
 }>;
 
 export type CategoryPair = readonly [number, number];
+export type CategoricalEventSample = Readonly<{
+    population: 'students at the sampled school'; sampling: 'simple-random-sample'; recordSelection: 'uniform';
+    /** A row condition targets column level zero; a column condition targets row level zero. */
+    group: 0 | 1; jointProbability: SignedRational; rowProbability: SignedRational;
+    columnProbability: SignedRational; productOfMarginals: SignedRational; independent: boolean;
+}>;
 export type BivariateCategoricalDataProblem = Readonly<{
     kind: 'bivariate-categorical-data';
     measure: 'counts' | 'relative' | 'conditional';
@@ -118,6 +125,7 @@ export type BivariateCategoricalDataProblem = Readonly<{
     rowTotals: CategoryPair;
     columnTotals: CategoryPair;
     total: number;
+    eventSample?: CategoricalEventSample;
     conditional: Readonly<{orientation: 'row' | 'column'; numerators: CategoryPair;
         denominators: CategoryPair; proportions: readonly [SignedRational, SignedRational]; differs: boolean}>;
 }>;

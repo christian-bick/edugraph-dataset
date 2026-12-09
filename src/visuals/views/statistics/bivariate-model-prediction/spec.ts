@@ -7,7 +7,7 @@ const capabilities = [Scope.SymbolicAlgebraicRepresentation, Ability.ProcedureEx
 export const spec: ViewSpec = {
     viewId: 'bivariate-model-prediction',
     generalLabels: capabilities,
-    compatibility: [requireTargetLabels('bivariate-model-prediction-task', [Area.RegressionModel, Area.AffineExpressionDependence, Area.Equation, ...capabilities])]
+    compatibility: [requireTargetLabels('bivariate-model-prediction-task', [Area.RegressionModel, Area.Equation, ...capabilities])]
 };
 export const BivariateModelPredictionViewSchema = {} as const;
 export type BivariateModelPredictionViewConfig = ConfigFromSchema<typeof BivariateModelPredictionViewSchema>;

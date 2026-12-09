@@ -1,0 +1,2 @@
+- **Identity:** Compute the signed Pearson correlation coefficient of paired observations with the specified technology.
+- **Modes:** The question shows the observations and fitted line, gives tool-specific inputs, and requests a precision. The solution states the entry or command and reports the signed coefficient at that precision.
