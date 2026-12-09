@@ -1,0 +1,2 @@
+- **Identity:** Judge whether the normal model fits the observed shape. Use visible evidence of symmetry, skew or more than one peak.
+- **Modes:** The worked answer ties the selected summaries or model to the observations, the named group and the stated units.

@@ -1,0 +1,2 @@
+- **Identity:** Interpret the shape, center and spread of both distributions and compare the summaries with and without the named extreme observation.
+- **Modes:** The worked answer ties the selected summaries or model to the observations, the named group and the stated units.
