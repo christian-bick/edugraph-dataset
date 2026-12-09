@@ -1,0 +1,2 @@
+- **Identity:** Investigate contrasting parameter settings in a graphing tool and illustrate the observed transformation pattern.
+- **Modes:** The question asks the learner to select settings, record plotted cases and annotate corresponding features. The worked investigation shows the expressions and settings used, the case plots and an explanation grounded in their measured changes.

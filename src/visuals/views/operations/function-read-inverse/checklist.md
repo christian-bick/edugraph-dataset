@@ -1,0 +1,2 @@
+- **Identity:** Read the unique input corresponding to the specified output of a one-to-one function in the supplied graph or table.
+- **Modes:** The question identifies the requested inverse value. The solution locates its input using the supplied representation and states the inverse value.

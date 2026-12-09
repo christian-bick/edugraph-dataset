@@ -1,0 +1,2 @@
+- **Identity:** Choose a nontrivial interval that makes the given many-to-one relation invertible.
+- **Modes:** The question exhibits repeated outputs. The solution gives a valid restricted branch and demonstrates uniqueness on it while allowing other valid intervals.

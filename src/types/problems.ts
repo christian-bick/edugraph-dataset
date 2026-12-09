@@ -6256,6 +6256,8 @@ export type SingleVariableAffineProblem = import('./equations-and-slope.ts').Sin
 export type PlanarLinearSystemProblem = import('./equations-and-slope.ts').PlanarLinearSystemProblem;
 export type PlanarInequalityProblem = import('./planar-inequality-problems.ts').PlanarInequalityProblem;
 export type FunctionIntersectionProblem = import('./function-intersection-problems.ts').FunctionIntersectionProblem;
+export type CombinedFunctionProblem = import('./combined-function-problems.ts').CombinedFunctionProblem;
+export type TransformedFunctionProblem = import('./transformed-function-problems.ts').TransformedFunctionProblem;
 
 export type RealNumberCharacterizationProblem = import('./real-number-problems.ts').RealNumberCharacterizationProblem;
 
@@ -6279,14 +6281,21 @@ export type ExponentialFunctionFormsProblem = import('./exponential-function-for
 export type StructuralExpressionRewriteProblem = AlgebraExpressionEquivalenceProblem | PolynomialFormsProblem;
 export type EquationSystemTransformationProblem = import('./equation-system-transformation-problems.ts').EquationSystemTransformationProblem;
 export type ContextualConstraintProblem = import('./contextual-constraint-problems.ts').ContextualConstraintProblem;
+export type IndexedSequenceProblem = import('./indexed-sequence-problems.ts').IndexedSequenceProblem;
 export type LiteralFormulaProblem = import('./literal-formula-problems.ts').LiteralFormulaProblem;
 export type PolynomialDivisionProblem = import('./polynomial-division-problems.ts').PolynomialDivisionProblem;
 export type RationalExpressionOperationProblem = import('./rational-expression-operation-problems.ts').RationalExpressionOperationProblem;
 export type RestrictedDomainEquationProblem = import('./restricted-domain-equation-problems.ts').RestrictedDomainEquationProblem;
 
 export type QuadraticEquationProblem = import('./quadratic-equation-problems.ts').QuadraticEquationProblem;
+export type InvertibleFunctionProblem = import('./invertible-function-problems.ts').InvertibleFunctionProblem;
 
 export interface ViewTypeMap {
+    'invertible-function-preimage': InvertibleFunctionProblem;
+    'function-write-inverse': InvertibleFunctionProblem;
+    'function-verify-inverse': InvertibleFunctionProblem;
+    'function-read-inverse': InvertibleFunctionProblem;
+    'function-restrict-domain': InvertibleFunctionProblem;
     'quadratic-form-property-reveal': QuadraticEquationProblem;
     'quadratic-square-form': QuadraticEquationProblem;
     'quadratic-formula-derivation': QuadraticEquationProblem;
@@ -6296,6 +6305,12 @@ export interface ViewTypeMap {
     'system-replacement-proof': EquationSystemTransformationProblem;
     'contextual-constraint-formalization': ContextualConstraintProblem;
     'contextual-constraint-viability': ContextualConstraintProblem;
+    'sequence-rule-writing': IndexedSequenceProblem;
+    'sequence-convert-rule': IndexedSequenceProblem;
+    'sequence-context-model': IndexedSequenceProblem;
+    'sequence-function-domain': IndexedSequenceProblem;
+    'finite-geometric-sum-derivation': IndexedSequenceProblem;
+    'finite-geometric-sum-application': IndexedSequenceProblem;
     'formula-subject-rearrangement': LiteralFormulaProblem;
     'polynomial-identity-proof': PolynomialFormsProblem;
     'polynomial-identity-consequence': PolynomialFormsProblem;
@@ -6350,6 +6365,11 @@ export interface ViewTypeMap {
     'inequality-solution-region-graph': PlanarInequalityProblem;
     'function-intersection-explanation': FunctionIntersectionProblem;
     'function-equality-approximation': FunctionIntersectionProblem;
+    'function-arithmetic-model': CombinedFunctionProblem;
+    'function-composition-model': CombinedFunctionProblem;
+    'function-transformation-effect': TransformedFunctionProblem;
+    'function-transformation-parameter': TransformedFunctionProblem;
+    'function-transform-case-investigation': TransformedFunctionProblem;
     'linear-system-algebraic-solve': PlanarLinearSystemProblem;
     'linear-system-graphical-estimate': PlanarLinearSystemProblem;
     'linear-system-inspection': PlanarLinearSystemProblem;

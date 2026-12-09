@@ -1,0 +1,2 @@
+- **Identity:** Interpret how the specified input or output change moves points and the source domain.
+- **Modes:** The question supplies the source graph and transformed rule. The solution follows identifiable points and both ends of the domain, including the direction and size of the change.

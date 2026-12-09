@@ -1,0 +1,2 @@
+- **Identity:** Construct the composite rule connecting the original input to the final output through the specified intermediate quantity.
+- **Modes:** The question supplies both component rules and domains and states how the quantities are linked. The solution substitutes the inner output into the outer rule and admits exactly the inner inputs whose outputs meet the outer domain restrictions.

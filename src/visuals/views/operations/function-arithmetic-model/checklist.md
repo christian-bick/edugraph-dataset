@@ -1,0 +1,2 @@
+- **Identity:** Build a new function by combining the two given outputs at a shared input as the situation requires.
+- **Modes:** The question supplies both rules, input domains and the reason for combining the outputs. The solution gives the pointwise rule and its admissible inputs. A quotient excludes zero denominators even when a common factor cancels.

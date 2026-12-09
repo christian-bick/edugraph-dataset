@@ -1,0 +1,2 @@
+- **Identity:** Judge the proposed inverse using both composition orders and their domains.
+- **Modes:** The question gives both rules with domains. The solution evaluates both compositions where defined, checks domain and range compatibility, and gives a supported verdict.
