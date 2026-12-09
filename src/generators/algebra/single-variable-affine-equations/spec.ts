@@ -7,7 +7,8 @@ import {generatorLabelRule} from '../../compatibility-rules.ts';
 const profiles = [
     [[Area.Equation, Area.SolutionSet], 'construct'],
     [[Area.EquationSolving, Area.SolutionSet, Area.ConstraintTransformationLogic], 'classify'],
-    [[Area.EquationSolving, Scope.RationalNumbers], 'solve']
+    [[Area.EquationSolving, Scope.RationalNumbers], 'solve'],
+    [[Area.EquationSolving, Area.ConstraintTransformationLogic], 'reason']
 ] as const;
 const profileLabels = [...new Set(profiles.flatMap(([labels]) => [...labels]))];
 const shapes = [
@@ -38,6 +39,9 @@ export const spec: GeneratorSpec = {
     compatibility: [generatorLabelRule('affine-equation-rewrite-profiles', [...profileLabels, ...shapeLabels, ...rewriteLabels],
         has => {
             if (has(Scope.RationalNumbers)) return shapeLabels.some(has);
+            if (has(Area.EquationSolving) && has(Area.ConstraintTransformationLogic) && !has(Area.SolutionSet)) {
+                return !shapeLabels.some(has) && !rewriteLabels.some(has);
+            }
             return rewriteLabels.every(label => !has(label)) && (has(Area.Equation) || shapeLabels.some(has));
         })]
 };

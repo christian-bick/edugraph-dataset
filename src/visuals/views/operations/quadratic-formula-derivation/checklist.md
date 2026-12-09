@@ -1,0 +1,2 @@
+- **Identity:** Derive the quadratic formula for arbitrary coefficients with a nonzero leading coefficient.
+- **Modes:** The question asks for the derivation. The solution completes the square, retains both square-root branches and isolates the variable.

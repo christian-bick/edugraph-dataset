@@ -1,0 +1,2 @@
+- **Identity:** Explain each transition of a displayed equation-solving chain, starting with an assumed solution.
+- **Modes:** The question supplies the equalities and asks which operation warrants each next line and when it is valid. The solution connects each pair of lines to that operation and its equality-preserving property, including the nonzero condition for any division.

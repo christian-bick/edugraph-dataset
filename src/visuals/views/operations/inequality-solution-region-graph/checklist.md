@@ -1,0 +1,2 @@
+- **Identity:** Graph the set of ordered pairs satisfying the displayed linear inequality or all the inequalities in the system.
+- **Modes:** The question supplies scaled Cartesian axes and leaves the graph for the learner. The solution shows the boundary of each half-plane, the admitted side supported by a test point, and the included or excluded boundary. In a system it identifies exactly the common region, including empty and unbounded cases.

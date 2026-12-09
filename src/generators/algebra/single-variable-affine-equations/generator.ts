@@ -49,6 +49,16 @@ function drawClassificationEquation(both: boolean): AffineEquationSyntax {
     return {left, right: linear(q(c, 1), q(d, 1))};
 }
 
+/** A nonunit pivot makes division and its nonzero condition visible in the argument. */
+function drawReasoningEquation(both: boolean): AffineEquationSyntax {
+    const pivot = pick(baseCoefficients);
+    const root = pick(baseCoefficients);
+    const b = Math.sign(pivot * root) * pick([1, 2, 3]);
+    const c = both ? Math.sign(pivot) * pick([1, 2, 3]) : 0;
+    const d = q(pivot * root + b, 1);
+    return {left: linear(q(pivot + c, 1), q(b, 1)), right: both ? linear(q(c, 1), d) : constant(d)};
+}
+
 function buildEquation(config: Config): AffineEquationSyntax {
     if (config.profile === 'classify') return drawClassificationEquation(config.shape === 'both');
     const outcome = config.profile === 'solve' ? 'one' : pick(['one', 'none', 'all'] as const);
@@ -86,14 +96,18 @@ export class SingleVariableAffineEquationsGenerator implements ProblemGenerator<
 
     generate(config: Config): ProblemStub<SingleVariableAffineProblem> {
         validateConfigFields(id, config, ['profile', 'shape', 'rewrite']);
-        const {profile, shape, rewrite} = config;
+        const {rewrite} = config;
+        const reasoning = config.profile === 'reason';
+        const profile = config.profile === 'reason' ? 'solve' : config.profile;
         if ((profile !== 'construct' && profile !== 'classify' && profile !== 'solve')
-            || (shape !== 'unrestricted' && shape !== 'one' && shape !== 'both')
+            || (config.shape !== 'unrestricted' && config.shape !== 'one' && config.shape !== 'both')
             || (rewrite !== 'none' && rewrite !== 'distribute' && rewrite !== 'collect' && rewrite !== 'both')
-            || (profile !== 'construct' && shape === 'unrestricted') || (profile !== 'solve' && rewrite !== 'none')) {
+            || (reasoning ? config.shape !== 'unrestricted' || rewrite !== 'none' : profile !== 'construct' && config.shape === 'unrestricted')
+            || (profile !== 'solve' && rewrite !== 'none')) {
             throw new GeneratorValidationError(id, 'Incompatible affine equation profile, shape, or rewrite.');
         }
-        const equation = buildEquation(config);
+        const shape = reasoning ? pick(['one', 'both'] as const) : config.shape;
+        const equation = reasoning ? drawReasoningEquation(shape === 'both') : buildEquation(config);
         const [a, b] = affineCoefficients(equation.left);
         const [c, d] = affineCoefficients(equation.right);
         const coefficient = difference(a, c);

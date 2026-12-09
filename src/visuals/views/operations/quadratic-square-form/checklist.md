@@ -1,0 +1,2 @@
+- **Identity:** Transform a quadratic equation into an equivalent squared linear expression equal to a constant.
+- **Modes:** The question supplies the starting equation and requests the transformation. The solution shows the equality-preserving changes on both sides and the resulting square form.

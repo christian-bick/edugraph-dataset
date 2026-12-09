@@ -34,6 +34,8 @@ function stepText(step: AffineEquationReduction): string {
     }
 }
 
+export {line as affineEquationLine, stepText as affineStepOperation};
+
 export function SingleVariableAffineExercise({data, solved}: {data: SingleVariableAffineProblem; solved: boolean}) {
     const construction = data.profile === 'construct';
     const classify = data.profile === 'classify';
