@@ -1,9 +1,5 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
-import DatasetPermutationBuilder, {
-    defineImplementationPackage,
-    toImplementationTodos,
-    toTargets
-} from '../../lib/dataset-permutation-builder.ts';
+import DatasetPermutationBuilder, {toTargets} from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry,
     CompetencyTarget,
@@ -128,55 +124,6 @@ const solveSelectionCountProblemsBuilder = new DatasetPermutationBuilder().addLa
     [Area.BinomialCoefficient]
 ]);
 
-const eventSubsetDescriptions = defineImplementationPackage({
-    id: 'event-subset-descriptions',
-    description:
-        'Describe events by their membership conditions and by unions, intersections and complements of'
-        + ' events.',
-    generators: [{module: 'compound-event-subsets', strategy: 'expand'}],
-    views: [{module: 'event-subset-description', strategy: 'new'}]
-});
-
-const twoEventProbabilityModels = defineImplementationPackage({
-    id: 'two-event-probability-models',
-    description:
-        'Use a joint probability model to analyze independence, conditional probabilities and addition'
-        + ' or multiplication rules.',
-    generators: [{module: 'two-event-probability-model', strategy: 'new'}],
-    views: [
-        {module: 'event-independence-product-test', strategy: 'new'},
-        {module: 'conditional-probability-ratio-explanation', strategy: 'new'},
-        {module: 'conditional-independence-interpretation', strategy: 'new'},
-        {module: 'everyday-event-explanation', strategy: 'new'},
-        {module: 'conditional-outcome-fraction', strategy: 'new'},
-        {module: 'compound-event-rule-application', strategy: 'new'}
-    ]
-});
-
-const twoWayTableEventProbability = defineImplementationPackage({
-    id: 'two-way-table-event-probability',
-    description:
-        'Use two-way count tables to judge independence under an exact model or estimate conditional'
-        + ' probabilities from observations.',
-    generators: [{module: 'bivariate-categorical-data', strategy: 'expand'}],
-    views: [
-        {module: 'two-way-table-independence-test', strategy: 'new'},
-        {module: 'two-way-table-conditional-estimate', strategy: 'new'}
-    ]
-});
-
-const combinatorialEventCounting = defineImplementationPackage({
-    id: 'combinatorial-event-counting',
-    description:
-        'Choose a permutation or combination method to count outcomes and compute probabilities on a'
-        + ' common counting basis.',
-    generators: [{module: 'combinatorial-event-selections', strategy: 'new'}],
-    views: [
-        {module: 'counting-based-event-probability', strategy: 'new'},
-        {module: 'selection-count-problem', strategy: 'new'}
-    ]
-});
-
 export const spec: CompetencyTarget[] = [
     ...toTargets(
         'S-CP.A.4-construct-two-way-frequency-table', constructTwoWayFrequencyTableBuilder,
@@ -187,104 +134,105 @@ export const spec: CompetencyTarget[] = [
         'S-CP.A.4-interpret-two-way-frequency-table', interpretTwoWayFrequencyTableBuilder,
         'A filled count table highlights a cell. The learner explains whom it counts and how the row'
         + ' total changes the group under discussion.'
-    )
-];
-
-export const implementationTodos: ImplementationTodo[] = [
-    ...toImplementationTodos(
-        'S-CP.A.1-describe-event-by-attributes', describeEventByAttributesBuilder, eventSubsetDescriptions,
-        'Given a finite outcome universe with attributes and a highlighted subset, state a membership'
-        + ' rule that selects exactly that subset. For a numbered spinner, “an even number” must account'
-        + ' for every selected and unselected sector.'
     ),
-    ...toImplementationTodos(
-        'S-CP.A.1-describe-event-set-operations', describeEventSetOperationsBuilder, eventSubsetDescriptions,
-        'Given named input events and a specified subset, describe it using inclusive “or,” “and” or'
-        + ' “not.” The universe determines a complement. Show overlapping and exclusive members where'
-        + ' needed to disambiguate union and intersection.'
-    ),
-    ...toImplementationTodos(
-        'S-CP.A.2-test-independence-by-product', testIndependenceByProductBuilder, twoEventProbabilityModels,
+    ...toTargets(
+        'S-CP.A.2-test-independence-by-product', testIndependenceByProductBuilder,
         'Give compatible exact marginal and joint probabilities. Multiply the margins, compare with the'
         + ' intersection and use the defining equality to classify the events. Include models with both'
         + ' outcomes of the test.'
     ),
-    ...toImplementationTodos(
+    ...toTargets(
         'S-CP.A.3-explain-conditional-probability-ratio',
-        explainConditionalProbabilityRatioBuilder, twoEventProbabilityModels,
+        explainConditionalProbabilityRatioBuilder,
         'Explain why the joint probability is divided by the positive probability of the conditioning'
         + ' event. A mass diagram or table makes visible which outcomes remain and why their masses must'
         + ' be rescaled.'
     ),
-    ...toImplementationTodos(
+    ...toTargets(
         'S-CP.A.3-interpret-independence-under-conditioning',
-        interpretIndependenceUnderConditioningBuilder, twoEventProbabilityModels,
+        interpretIndependenceUnderConditioningBuilder,
         'Relate P(A given B) to P(A) and P(B given A) to P(B) in the same model with positive margins.'
         + ' Explain why knowing either event leaves the chance of the other unchanged for independent'
         + ' events.'
     ),
-    ...toImplementationTodos(
-        'S-CP.A.4-decide-independence-from-frequency-table',
-        decideIndependenceFromFrequencyTableBuilder, twoWayTableEventProbability,
-        'Select uniformly from the recorded individuals. Use a joint count and its margins to compare a'
-        + ' joint probability with the product of the margins, then decide independence for that finite'
-        + ' selection model.'
-    ),
-    ...toImplementationTodos(
-        'S-CP.A.4-estimate-conditional-probability-from-table',
-        estimateConditionalProbabilityFromTableBuilder, twoWayTableEventProbability,
-        'State the sampling context. Divide the intersection count by the conditioning group count.'
-        + ' Identify the event and subgroup for which this observed fraction estimates a probability. Vary'
-        + ' row and column conditioning with positive denominators.'
-    ),
-    ...toImplementationTodos(
+    ...toTargets(
         'S-CP.A.5-explain-everyday-conditioning',
-        explainEverydayConditioningBuilder, twoEventProbabilityModels,
+        explainEverydayConditioningBuilder,
         'In a short everyday scenario, identify which chance statement conditions on the given group.'
         + ' Explain its meaning in plain language and distinguish the reversed condition using the named'
         + ' groups.'
     ),
-    ...toImplementationTodos(
+    ...toTargets(
         'S-CP.A.5-explain-everyday-independence',
-        explainEverydayIndependenceBuilder, twoEventProbabilityModels,
+        explainEverydayIndependenceBuilder,
         'From stated everyday chance information, recognize whether learning the first outcome changes'
         + ' the chance of the second. Explain the classification in ordinary words. Include dependent'
         + ' examples as well.'
     ),
-    ...toImplementationTodos(
+    ...toTargets(
         'S-CP.B.6-find-and-interpret-conditional-probability',
-        findAndInterpretConditionalProbabilityBuilder, twoEventProbabilityModels,
+        findAndInterpretConditionalProbabilityBuilder,
         'A finite model identifies equally likely elementary outcomes. Restrict to B, count the'
         + ' outcomes in B that also satisfy A, form the fraction and explain it as the chance of A given'
         + ' B.'
     ),
-    ...toImplementationTodos(
-        'S-CP.B.7-apply-event-addition-rule', applyEventAdditionRuleBuilder, twoEventProbabilityModels,
+    ...toTargets(
+        'S-CP.B.7-apply-event-addition-rule', applyEventAdditionRuleBuilder,
         'Show why the elementary outcomes are equally likely. Compute the probability of inclusive “or”'
         + ' from the margins and overlap. Interpret the resulting chance in the named model. Include'
         + ' genuinely overlapping events and a disjoint case.'
     ),
-    ...toImplementationTodos(
+    ...toTargets(
         'S-CP.B.8-apply-event-multiplication-rule',
-        applyEventMultiplicationRuleBuilder, twoEventProbabilityModels,
+        applyEventMultiplicationRuleBuilder,
         'In an explicit uniform elementary-outcome model, multiply a marginal by the probability of the'
         + ' other event given the first. Account for both conditioning orders and interpret the joint'
         + ' chance. Include dependent events for which multiplying the two margins would fail.'
     ),
-    ...toImplementationTodos(
+    ...toTargets(
+        'S-CP.A.4-decide-independence-from-frequency-table',
+        decideIndependenceFromFrequencyTableBuilder,
+        'Select uniformly from the recorded individuals. Use a joint count and its margins to compare a'
+        + ' joint probability with the product of the margins, then decide independence for that finite'
+        + ' selection model.'
+    ),
+    ...toTargets(
+        'S-CP.A.4-estimate-conditional-probability-from-table',
+        estimateConditionalProbabilityFromTableBuilder,
+        'State the sampling context. Divide the intersection count by the conditioning group count.'
+        + ' Identify the event and subgroup for which this observed fraction estimates a probability. Vary'
+        + ' row and column conditioning with positive denominators.'
+    ),
+    ...toTargets(
+        'S-CP.A.1-describe-event-by-attributes', describeEventByAttributesBuilder,
+        'Given a finite outcome universe with attributes and a highlighted subset, state a membership'
+        + ' rule that selects exactly that subset. For a numbered spinner, “an even number” must account'
+        + ' for every selected and unselected sector.'
+    ),
+    ...toTargets(
+        'S-CP.A.1-describe-event-set-operations', describeEventSetOperationsBuilder,
+        'Given named input events and a specified subset, describe it using inclusive “or,” “and” or'
+        + ' “not.” The universe determines a complement. Show overlapping and exclusive members where'
+        + ' needed to disambiguate union and intersection.'
+    ),
+    ...toTargets(
         'S-CP.B.9-compute-compound-probabilities-by-counting',
-        computeCompoundProbabilitiesByCountingBuilder, combinatorialEventCounting,
+        computeCompoundProbabilitiesByCountingBuilder,
         'Decide whether order matters, then count favorable and total outcomes on the same equally'
         + ' likely basis. A random podium assigns distinct places, a shuffled lineup arranges all'
         + ' entrants, and a random committee selects a subset.'
     ),
-    ...toImplementationTodos(
+    ...toTargets(
         'S-CP.B.9-solve-selection-count-problems',
-        solveSelectionCountProblemsBuilder, combinatorialEventCounting,
+        solveSelectionCountProblemsBuilder,
         'In a chance situation, determine how many allowable arrangements or groups meet the event'
         + ' condition, for example committees with a designated member. Explain the role of order and'
         + ' apply the counting method. The requested result is a number of configurations.'
     )
+];
+
+export const implementationTodos: ImplementationTodo[] = [
+
 ];
 
 export const ontologyTodos: OntologyTodo[] = [];
