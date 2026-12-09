@@ -1,0 +1,2 @@
+- **Identity:** Compare the product of two exact marginal probabilities with their exact joint probability. Classify both dependent and independent models using this equality.
+- **Modes:** The question includes the exact information needed to decide the event relationship. Its solution uses the named events and the supplied model throughout.

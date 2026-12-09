@@ -1,0 +1,2 @@
+- **Identity:** Choose a counting method and use favorable and total counts to find the probability of a compound selection event.
+- **Modes:** The question establishes equally likely outcomes. The solution explains the role of order, counts favorable and total outcomes on the same basis, and gives their ratio.

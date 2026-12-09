@@ -1,0 +1,2 @@
+- **Identity:** Use a two-way count table to decide independence for a uniform selection from the recorded individuals.
+- **Modes:** The solution uses the joint count and both margins to compare the joint probability with the product of the marginal probabilities and classifies the two events.

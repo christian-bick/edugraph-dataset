@@ -1,0 +1,2 @@
+- **Identity:** Compare both conditional probabilities with their corresponding marginals and interpret what learning either event changes.
+- **Modes:** The question includes the exact information needed to decide the event relationship. Its solution uses the named events and the supplied model throughout.

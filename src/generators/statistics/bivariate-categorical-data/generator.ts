@@ -2,6 +2,7 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {BivariateCategoricalDataProblem} from '../../../types/problems.ts';
+import {categoricalEventSample} from '../../../types/problem-guards/categorical-event-sample.ts';
 import {compareSignedRationals, makeSignedRational} from '../../number/signed-rational-helpers.ts';
 import {BivariateCategoricalDataGeneratorSchema, type BivariateCategoricalDataGeneratorConfig} from './spec.ts';
 
@@ -38,7 +39,8 @@ export class BivariateCategoricalDataGenerator implements ProblemGenerator<Bivar
     generate(config: BivariateCategoricalDataGeneratorConfig): ProblemStub<BivariateCategoricalDataProblem> {
         validateConfigFields(generatorId, config, ['measure']);
         const {measure} = config;
-        if (!measure || !['counts', 'relative', 'conditional'].includes(measure)) {
+        const event = measure === 'independence' || measure === 'conditional-estimate';
+        if (!event && measure !== 'counts' && measure !== 'relative' && measure !== 'conditional') {
             throw new GeneratorValidationError(generatorId, 'Choose a supported measure.');
         }
         const frame = frames[randomInt(0, frames.length - 1)]!;
@@ -64,12 +66,15 @@ export class BivariateCategoricalDataGenerator implements ProblemGenerator<Bivar
         const numerators = orientation === 'row' ? [counts[0][0], counts[1][0]] as const : counts[0];
         const denominators = orientation === 'row' ? rowTotals : columnTotals;
         const proportions = [makeSignedRational(numerators[0], denominators[0]), makeSignedRational(numerators[1], denominators[1])] as const;
-        return {data: {
-            kind: 'bivariate-categorical-data', measure, row: frame.row, column: frame.column,
+        const data: BivariateCategoricalDataProblem = {
+            kind: 'bivariate-categorical-data', measure: event ? 'counts' : measure, row: frame.row, column: frame.column,
             subjects, counts, rowTotals, columnTotals, total: subjects.length,
             conditional: {orientation, numerators, denominators, proportions,
                 differs: compareSignedRationals(proportions[0], proportions[1]) !== 0}
-        }};
+        };
+        if (!event) return {data};
+        const group = randomInt(0,1) === 0 ? 0 : 1;
+        return {data:{...data,eventSample:categoricalEventSample(data,group)}};
     }
 }
 

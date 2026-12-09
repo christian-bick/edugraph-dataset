@@ -5889,6 +5889,7 @@ export type ArcSectorMeasuresProblem = import('./arc-sector-problems.ts').ArcSec
 export type CoordinateConicRelationsProblem = import('./coordinate-conic-problems.ts').CoordinateConicRelationsProblem;
 export type MixedSystemProblem = import('./plane-equation-locus-problems.ts').MixedSystemProblem;
 export type PlaneEquationLociProblem = import('./plane-equation-locus-problems.ts').PlaneEquationLociProblem;
+export type CombinatorialEventSelectionsProblem = import('./combinatorial-event-problems.ts').CombinatorialEventSelectionsProblem;
 
 export type SectionCoordinate = Readonly<{x: AlgebraicScalar; y: AlgebraicScalar; z: AlgebraicScalar}>;
 export type SectionSolid = 'rectangular-prism' | 'rectangular-pyramid';
@@ -6321,6 +6322,9 @@ export type TriangleTrigonometricProblem = import('./triangle-trigonometric-prob
 export type GeometricDesignProblem = import('./geometric-design-problems.ts').GeometricDesignProblem;
 export type GeometricIdealizationProblem = import('./geometric-idealization-problems.ts').GeometricIdealizationProblem;
 export type SinusoidalModelProblem = import('./sinusoidal-model-problems.ts').SinusoidalModelProblem;
+export type TwoEventProbabilityProblem = import('./two-event-probability-problems.ts').TwoEventProbabilityProblem;
+export type EventSetDescriptionProblem = import('./two-event-probability-problems.ts').EventSetDescriptionProblem;
+export type EventSubsetProblem = CompoundEventIdentificationProblem | EventSetDescriptionProblem;
 export type ComparativeDistributionProblem = import('./descriptive-distribution-problems.ts').ComparativeDistributionProblem;
 export type FittedNormalDistributionProblem = import('./descriptive-distribution-problems.ts').FittedNormalDistributionProblem;
 export type UnitCircleProblem = import('./unit-circle-problems.ts').UnitCircleProblem;
@@ -6406,11 +6410,18 @@ export interface ViewTypeMap {
     'optimal-geometric-design': GeometricDesignProblem;
     'geometric-model-choice': GeometricIdealizationProblem;
     'sinusoidal-model-selection': SinusoidalModelProblem;
+    'event-independence-product-test': TwoEventProbabilityProblem;
+    'conditional-probability-ratio-explanation': TwoEventProbabilityProblem;
+    'conditional-independence-interpretation': TwoEventProbabilityProblem;
+    'event-subset-description': EventSubsetProblem;
     'distribution-summary-comparison': ComparativeDistributionProblem;
     'distribution-comparison-interpretation': ComparativeDistributionProblem;
     'normal-parameter-fitting': FittedNormalDistributionProblem;
     'normal-model-applicability': FittedNormalDistributionProblem;
     'normal-area-percentages': FittedNormalDistributionProblem;
+    'everyday-event-explanation': TwoEventProbabilityProblem;
+    'conditional-outcome-fraction': TwoEventProbabilityProblem;
+    'compound-event-rule-application': TwoEventProbabilityProblem;
     'unit-circle-radian-interpretation': UnitCircleProblem;
     'unit-circle-extension-explanation': UnitCircleProblem;
     'unit-circle-angle-reduction': UnitCircleProblem;
@@ -6835,7 +6846,7 @@ export interface ViewTypeMap {
     'data-picture-graph-interpretation': StatisticalGraphProblem;
     'compound-probability-explanation': CompoundProbabilityProblem;
     'compound-sample-space': CompoundTrialEnumerationProblem;
-    'compound-event-identification': CompoundEventIdentificationProblem;
+    'compound-event-identification': EventSubsetProblem;
     'compound-simulation-design': CompoundSimulationDesignProblem;
     'compound-simulation-estimate': CompoundSimulationEstimateProblem;
     'event-likelihood-interpretation': ChanceLikelihoodInterpretationProblem;
@@ -6919,6 +6930,10 @@ export interface ViewTypeMap {
     'conic-equation-derivation': CoordinateConicRelationsProblem;
     'circle-equation-parameter-recovery': CoordinateConicRelationsProblem;
     'mixed-system-algebraic-solve': MixedSystemProblem;
+    'two-way-table-independence-test': BivariateCategoricalDataProblem;
+    'two-way-table-conditional-estimate': BivariateCategoricalDataProblem;
+    'counting-based-event-probability': CombinatorialEventSelectionsProblem;
+    'selection-count-problem': CombinatorialEventSelectionsProblem;
     'mixed-system-graphical-solve': MixedSystemProblem;
     'equation-graph-solution-set': PlaneEquationLociProblem;
     'radian-definition': ArcSectorMeasuresProblem;

@@ -1,0 +1,2 @@
+- **Identity:** Identify and apply the counting method for the number of ordered arrangements or unordered groups satisfying a stated event.
+- **Modes:** The solution explains how order and the event conditions affect the selection, and gives the number of favorable configurations.

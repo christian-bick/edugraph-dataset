@@ -1,0 +1,2 @@
+- **Identity:** Describe a highlighted event from the supplied spinner universe and its named events.
+- **Modes:** The rule selects every highlighted outcome and excludes every other outcome. Union includes the overlap, intersection requires both conditions, and complement uses the stated universe.

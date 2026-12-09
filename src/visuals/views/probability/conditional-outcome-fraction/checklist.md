@@ -1,0 +1,2 @@
+- **Identity:** Restrict equally likely outcomes to the stated subgroup, calculate the fraction with both attributes and interpret the fraction in context. The two conditioning directions may use different denominators.
+- **Modes:** The question includes the exact information needed to decide the event relationship. Its solution uses the named events and the supplied model throughout.

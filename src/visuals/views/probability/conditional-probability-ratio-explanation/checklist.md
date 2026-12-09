@@ -1,0 +1,2 @@
+- **Identity:** Identify the mass inside the conditioning event and justify rescaling it to one. Connect the intersection and the positive conditioning mass to the conditional probability ratio.
+- **Modes:** The question includes the exact information needed to decide the event relationship. Its solution uses the named events and the supplied model throughout.
