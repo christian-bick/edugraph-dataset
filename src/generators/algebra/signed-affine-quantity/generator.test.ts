@@ -33,4 +33,21 @@ describe('signed affine quantity evidence', () => {
         expect(() => producer.generate({})).toThrow('relations');
         expect(() => producer.generate({relations: 'quantitative-origin' as never})).toThrow('signed affine relationship');
     });
+
+    it('uses a nonhorizontal equation when both coordinates vary and keeps the initial-value unit witness', () => {
+        const producer = new SignedAffineQuantityGenerator();
+        const observed = new Set<number>();
+        for (let seed = 0; seed < 80; seed++) {
+            setSeed(seed);
+            const {data} = producer.generate({relations: 'signed-equation', varyingCoordinates: true});
+            expect(isSignedAffineQuantityProblem(data)).toBe(true);
+            expect(data.parameterWitness.outputDifference).not.toBe(0);
+            setSeed(seed);
+            const {data: parameters} = producer.generate({relations: 'signed-parameters', valueAtZero: true});
+            expect(parameters.parameterWitness.first.x).toBe(1);
+            expect(parameters.parameterWitness.first.y - parameters.parameterWitness.initial.y).toBe(parameters.relation.slope);
+            observed.add(parameters.relation.slope);
+        }
+        expect(observed.has(0)).toBe(true);
+    });
 });

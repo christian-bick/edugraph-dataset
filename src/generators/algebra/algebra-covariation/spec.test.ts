@@ -29,12 +29,12 @@ describe('covariation claim ownership and actual target plans', () => {
     it('preserves the common function/equation and three legacy fallback relations', () => {
         expect(spec.generalLabels).toEqual([Area.NumericFunction,Area.Equation]);
         expect(findSchemaFallbackContractIssues(AlgebraCovariationGeneratorSchema)).toEqual([]);
-        expect(AlgebraCovariationGeneratorSchema.relations[2]).toEqual([[Area.AlgebraicModeling,Area.IndependentVariable,Area.DependentVariable],[Area.IndependentVariable,Area.DependentVariable],[]]);
+        expect(AlgebraCovariationGeneratorSchema.relations[2]).toEqual([[Area.AlgebraicModeling,Area.IndependentVariable,Area.DependentVariable],[Area.IndependentVariable,Area.DependentVariable],[],[Area.AffineExpressionDependence, Scope.TwoVariables]]);
         expect(AlgebraCovariationGeneratorSchema.relations[2].map(labels=>AlgebraCovariationGeneratorSchema.relations[1]([...labels])))
-            .toEqual(['quantitative-origin','designated-dependency','numerical-correspondence']);
+            .toEqual(['quantitative-origin','designated-dependency','numerical-correspondence','full-domain-correspondence']);
     });
 
-    it('matches only the affine A-CED.A.2 graph and preserves the seeded numerical correspondence', () => {
+    it('matches only the affine A-CED.A.2 graph and supplies a bare relation over the whole quantity domain', () => {
         const targets = [...highSchoolTargets, ...highSchoolTodos]
             .filter(target => target.id.startsWith('A-CED.A.2-graph-quantity-relationship~'));
         expect(targets).toHaveLength(3);
@@ -47,7 +47,13 @@ describe('covariation claim ownership and actual target plans', () => {
                 sampleKey: [target.id, spec.generatorId, scaledGraph.viewId, 'train', 'question', 'inst:0'].join('#'), seed: 31, attempt: 1});
             expect(draw.labels).toEqual(expect.arrayContaining([Area.AffineExpressionDependence, Scope.TwoVariables, Area.LineGraphing]));
             setSeed(31);
-            expect(draw.stub?.data).toEqual(generator.generate({relations: 'numerical-correspondence'}).data);
+            const {data} = generator.generate({relations: 'full-domain-correspondence'});
+            expect(draw.stub?.data).toEqual(data);
+            expect(data.selectedRelations).toEqual([]);
+            expect(data.table.at(-1)?.value.input).toEqual(data.input.domain.maximum);
+            expect(draw.labels).not.toContain(Area.AlgebraicModeling);
+            expect(draw.labels).not.toContain(Area.IndependentVariable);
+            expect(draw.labels).not.toContain(Area.DependentVariable);
         }
     });
 

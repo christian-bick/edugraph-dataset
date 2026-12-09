@@ -14,7 +14,9 @@ export class ContextualQuadraticFormsGenerator implements ProblemGenerator<Conte
     generate(config: ContextualQuadraticFormsGeneratorConfig) {
         validateConfigFields('contextual-quadratic-forms', config, ['task']);
         const {task} = config;
-        if (!task) throw new GeneratorValidationError('contextual-quadratic-forms', 'Choose the property revealed by the form.');
+        if (task !== 'zeros' && task !== 'vertex') {
+            throw new GeneratorValidationError('contextual-quadratic-forms', 'Choose the property revealed by the form.');
+        }
         const negativeRoot = -integer(1, 4), landingTime = Math.abs(negativeRoot) + integer(3, 10);
         const a = -integer(1, 4), b = -a * (negativeRoot + landingTime), c = a * negativeRoot * landingTime;
         const {square, roots} = quadraticSpecialization(a, b, c);

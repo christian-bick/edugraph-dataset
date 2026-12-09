@@ -25,6 +25,31 @@ function nodes(node: Node): Node[] {
     return [node,...(node.kind==='binary'?[...nodes(node.left),...nodes(node.right)]:[])];
 }
 const variants=['numerical-correspondence','designated-dependency','quantitative-origin'] as const;
+
+it('covers the entire domain for the joint equation and preserves the legacy context and endpoint values', () => {
+    const generator = new AlgebraCovariationGenerator();
+    const domains = new Set<string>();
+    let sawPartialWindow = false;
+    for (let seed = 0; seed < 30; seed++) {
+        setSeed(seed);
+        const {data: legacy} = generator.generate({relations: 'numerical-correspondence'});
+        setSeed(seed);
+        const {data} = generator.generate({relations: 'full-domain-correspondence'});
+        expect(isAlgebraCovariationProblem(data)).toBe(true);
+        expect(data.selectedRelations).toEqual([]);
+        expect(data.input).toEqual(legacy.input);
+        expect(data.output).toEqual(legacy.output);
+        expect(data.table[0].value.input).toEqual(data.input.domain.minimum);
+        expect(data.table.at(-1)!.value.input).toEqual(data.input.domain.maximum);
+        expect(data.domainImage.atMinimumInput.output).toEqual(legacy.domainImage.atMinimumInput.output);
+        expect(data.domainImage.atMaximumInput.output).toEqual(legacy.domainImage.atMaximumInput.output);
+        domains.add(data.input.domain.kind);
+        if (legacy.table.at(-1)!.value.input.numerator !== legacy.input.domain.maximum.numerator) sawPartialWindow = true;
+    }
+    expect(domains).toEqual(new Set(['integer', 'real']));
+    expect(sawPartialWindow).toBe(true);
+});
+
 function checkValue(data: AlgebraCovariationProblem, value: CovariationValueWitness) {
     const input=fraction(value.input),slope=fraction(data.equation.slope),intercept=fraction(data.equation.intercept);
     expect(equal(fraction(value.scaledInput),times(slope,input))).toBe(true);

@@ -20,7 +20,7 @@ const variants = [
     [[arithmetic, expression, recursive, affine], 'affine'],
     [[arithmetic, expression, recursive], 'arithmetic'],
     [[arithmetic, model], 'arithmetic'],
-    [[geometric], 'geometric'],
+    [[geometric], 'geometric-changing'],
     [[geometric, recursive], 'geometric-recursive'],
     [[geometric, expression], 'geometric'],
     [[geometric, expression, recursive], 'geometric'],

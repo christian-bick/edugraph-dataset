@@ -1,6 +1,13 @@
 import {expect, it} from 'vitest';
+import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {ContextualQuadraticFormsGenerator} from './generator.ts';
+
+it('rejects a missing or unknown quadratic property', () => {
+    const generator = new ContextualQuadraticFormsGenerator();
+    expect(() => generator.generate({})).toThrow(GeneratorValidationError);
+    expect(() => generator.generate({task: 'unknown' as never})).toThrow('property revealed by the form');
+});
 
 it('has one physical zero, a maximum in the domain, and two admissible times of the same height', () => {
     const generator = new ContextualQuadraticFormsGenerator();

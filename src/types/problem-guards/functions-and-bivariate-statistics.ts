@@ -95,7 +95,7 @@ const isQuantity = (value: unknown): boolean => isRecord(value)
 export function isSignedAffineQuantityProblem(value: unknown): value is SignedAffineQuantityProblem {
     if (!isRecord(value) || value.kind !== 'signed-affine-quantity') return false;
     const {input, output, relation, parameterWitness, source} = value;
-    if ((source !== 'signed-model' && source !== 'signed-parameters')
+    if ((source !== 'signed-model' && source !== 'signed-parameters' && source !== 'signed-equation')
         || !isQuantity(input) || !isQuantity(output) || !isAffineRule(relation) || !isRecord(parameterWitness)) return false;
     const {first, second, inputDifference, outputDifference, initial} = parameterWitness;
     return isPoint(first) && isPoint(second) && isPoint(initial) && first.x > 0 && second.x > first.x
