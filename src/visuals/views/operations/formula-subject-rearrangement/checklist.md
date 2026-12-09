@@ -1,0 +1,2 @@
+- **Identity:** Rearrange a named symbolic formula for a given quantity with the other quantities fixed.
+- **Modes:** The question shows the original formula, applicable domain and requested subject. The solution uses reversible steps, retains the original domain and accounts for separate cases when division by a quantity may be undefined.

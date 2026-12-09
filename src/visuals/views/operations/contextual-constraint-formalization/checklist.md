@@ -1,0 +1,2 @@
+- **Identity:** Translate each original condition into symbols with the stated variables and inclusion or strictness.
+- **Modes:** The question supplies named quantities, units and conditions in words. The solution writes every constraint on the same variables, including the domain.
