@@ -1,0 +1,2 @@
+- **Identity:** Recover an exact ratio using the identity and quadrant signs, or calculate an exact sum or difference with the appropriate identity. Show the substitution and any tangent restrictions.
+- **Modes:** The worked answer uses the same angle or function as the question.

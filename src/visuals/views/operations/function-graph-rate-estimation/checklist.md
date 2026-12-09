@@ -1,0 +1,2 @@
+- **Identity:** Read both endpoint heights from the graph scale and estimate the signed secant quotient to the requested precision.
+- **Modes:** The two endpoint heights, interval width, sign, units and rounding refer to the displayed function.

@@ -1,0 +1,2 @@
+- **Identity:** Sketch one valid labeled graph from the verbal statement. Mark the required feature and explain how the plotted example satisfies the description.
+- **Modes:** The requested feature, the data support, the graph or table and the contextual meaning all refer to the same named quantities.

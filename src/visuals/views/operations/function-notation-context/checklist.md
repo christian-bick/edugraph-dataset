@@ -1,0 +1,2 @@
+- **Identity:** Explain a function-value statement in context. State which quantity is the input and which is the output, with units for both.
+- **Modes:** The worked answer uses the same representation, quantities and input domain as the question.

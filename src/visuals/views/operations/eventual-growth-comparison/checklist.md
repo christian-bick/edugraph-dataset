@@ -1,0 +1,2 @@
+- **Identity:** Use the graph and table of both laws to decide which function eventually stays larger on the stated domain.
+- **Modes:** The worked answer cites the inequalities at the stated horizon and explains why the eventual order persists after the last visible sample.

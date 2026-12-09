@@ -1,0 +1,2 @@
+- **Identity:** Interpret the average rate as net output change per unit input over the stated interval, including negative and zero average rates.
+- **Modes:** The two endpoint heights, interval width, sign, units and rounding refer to the displayed function.

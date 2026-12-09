@@ -1,0 +1,2 @@
+- **Identity:** Interpret the requested graph or table feature in the named quantities and units. Use full interval, domain or repeating-pattern information where needed.
+- **Modes:** The requested feature, the data support, the graph or table and the contextual meaning all refer to the same named quantities.

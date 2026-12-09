@@ -1,0 +1,2 @@
+- **Identity:** Give a direct deduction of the selected trigonometric identity for arbitrary admissible angles. For the circle proof include axis endpoints. For tangent retain all definedness conditions.
+- **Modes:** The worked answer uses the same angle or function as the question.

@@ -1,0 +1,2 @@
+- **Identity:** Evaluate a named function using the specified formula, table or graph. Respect the explicitly declared input domain, including inputs without a defined output.
+- **Modes:** The worked answer uses the same representation, quantities and input domain as the question.
