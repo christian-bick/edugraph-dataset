@@ -16,7 +16,7 @@ export const buildGeometryPrimitivesDrawingPresentation = (
     usesLinearDrawing: boolean | undefined
 ): GeometryPrimitivesDrawingPresentation | null => {
     const descriptor = PRIMITIVE_VIEW_DESCRIPTORS[data.primitiveKind];
-    if (!descriptor || usesLinearDrawing !== (data.primitiveKind !== 'point')) return null;
+    if (!descriptor || usesLinearDrawing !== (data.primitiveKind !== 'point' && data.primitiveKind !== 'circle')) return null;
     return {
         ...descriptor,
         guideScene: primitiveGuideScene(data.primitiveKind),

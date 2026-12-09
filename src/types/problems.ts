@@ -4163,6 +4163,7 @@ export type AngleArithmeticProblem = {
 
 export type GeometryPrimitiveKind =
     | 'point'
+    | 'circle'
     | 'line'
     | 'line-segment'
     | 'ray'
@@ -4231,6 +4232,13 @@ export type GeometryPrimitiveCandidate = {
 
 export type GeometryPrimitivesProblem = {
     primitiveKind: GeometryPrimitiveKind;
+    /** The five definition tasks name the defining points, lines or distances. */
+    definition?:
+        | {kind: 'angle'; vertex: string; first: string; second: string; radius: number}
+        | {kind: 'circle'; center: string; point: string; radius: number}
+        | {kind: 'perpendicular'; first: string; second: string; intersection: string}
+        | {kind: 'parallel'; first: string; second: string; plane: string}
+        | {kind: 'segment'; first: string; second: string; point: string};
 };
 
 
@@ -6827,6 +6835,7 @@ export interface ViewTypeMap {
     'circle-measure-inversion': CircleSingleMeasureProblem;
     'circle-area-circumference-derivation': CircleAreaCircumferenceProblem;
     'geometry-primitives-drawing': GeometryPrimitivesProblem;
+    'euclidean-definition-writing': GeometryPrimitivesProblem;
     'geometry-primitives-identification': GeometryPrimitivesProblem;
     'fractions-equivalence-model': ProperFractionUnitScalingProblem;
     'fractions-equivalence-unit-scaling': ProperFractionUnitScalingProblem;
