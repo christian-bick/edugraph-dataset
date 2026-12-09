@@ -1,3 +1,4 @@
+import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
 import type {ContextCondition} from '../../../types/contextual-constraint-problems.ts';
 import type {ProblemGenerator} from '../../../types/ml-engine.ts';
@@ -18,7 +19,10 @@ export class ContextualConstraintModelsGenerator
     type = 'arithmetic' as const;
     schema = ContextualConstraintModelsGeneratorSchema;
 
-    generate({constraint = 'equation'}: ContextualConstraintModelsGeneratorConfig) {
+    generate(config: ContextualConstraintModelsGeneratorConfig) {
+        validateConfigFields('contextual-constraint-models', config, ['constraint']);
+        const {constraint} = config;
+        if (!constraint) throw new GeneratorValidationError('contextual-constraint-models', 'Choose a constraint profile.');
         const scene = scenarios[between(0, scenarios.length - 1)]!;
         const itemCount = constraint === 'implicit-two' ? 2 : 3;
         const basePrice = between(2, 5);

@@ -6255,6 +6255,7 @@ export type SlopeTriangleProblem = import('./equations-and-slope.ts').SlopeTrian
 export type SingleVariableAffineProblem = import('./equations-and-slope.ts').SingleVariableAffineProblem;
 export type PlanarLinearSystemProblem = import('./equations-and-slope.ts').PlanarLinearSystemProblem;
 export type PlanarInequalityProblem = import('./planar-inequality-problems.ts').PlanarInequalityProblem;
+export type FunctionIntersectionProblem = import('./function-intersection-problems.ts').FunctionIntersectionProblem;
 
 export type RealNumberCharacterizationProblem = import('./real-number-problems.ts').RealNumberCharacterizationProblem;
 
@@ -6347,6 +6348,8 @@ export interface ViewTypeMap {
     'rational-affine-equation-solve': SingleVariableAffineProblem;
     'linear-system-intersection-explanation': PlanarLinearSystemProblem;
     'inequality-solution-region-graph': PlanarInequalityProblem;
+    'function-intersection-explanation': FunctionIntersectionProblem;
+    'function-equality-approximation': FunctionIntersectionProblem;
     'linear-system-algebraic-solve': PlanarLinearSystemProblem;
     'linear-system-graphical-estimate': PlanarLinearSystemProblem;
     'linear-system-inspection': PlanarLinearSystemProblem;

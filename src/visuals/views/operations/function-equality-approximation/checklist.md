@@ -1,0 +1,2 @@
+- **Identity:** Estimate every input in the given common domain at which the two function values agree, to the requested precision.
+- **Modes:** The question gives the rules, domain and requested graph, table or refinement task. The solution supports all estimates using the chosen representation, including any contact without a sign change. It respects excluded inputs and keeps separate continuous branches separate.
