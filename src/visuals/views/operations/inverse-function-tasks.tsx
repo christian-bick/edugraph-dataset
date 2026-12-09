@@ -3,8 +3,11 @@ import {isInvertibleFunctionProblem} from '../../../types/problem-guards/inverti
 import {ViewValidationError} from '../../helpers/validation.ts';
 import {CoordinatePlot, ExerciseCard, NumberPairsTable, WorkedAnswer} from '../quantitative-display.tsx';
 import {factorText, signedInteger} from './polynomial-operation-display.tsx';
+import type {InverseBranchProblem} from '../../../types/problems.ts';
+import {TrigInverseConstruction, TrigPreimage, TrigReadInverse, TrigRestrictDomain, TrigVerifyInverse, TrigWriteInverse} from './trigonometric-branch-tasks.tsx';
 
 type Props = {data: InvertibleFunctionProblem; answer: boolean};
+type BranchProps = {data: InverseBranchProblem; answer: boolean};
 
 function validate(id: string, data: InvertibleFunctionProblem) {
     if (!isInvertibleFunctionProblem(data)) throw new ViewValidationError(id, 'Expected a restricted bijection with both composition witnesses.');
@@ -40,7 +43,8 @@ function GivenBranch({data}: Pick<Props, 'data'>) {
     return <p className="font-serif text-xl">f(x) = {forward(data)}, &nbsp; {halfLine(data.domain, 'x')}.</p>;
 }
 
-export function InvertibleFunctionPreimageTask({data, answer}: Props) {
+export function InvertibleFunctionPreimageTask({data, answer}: BranchProps) {
+    if ('shift' in data) return <TrigPreimage data={data} answer={answer}/>;
     validate('invertible-function-preimage', data);
     const {x, y} = data.preimage;
     return <ExerciseCard title="Find the input">
@@ -54,7 +58,8 @@ export function InvertibleFunctionPreimageTask({data, answer}: Props) {
     </ExerciseCard>;
 }
 
-export function FunctionWriteInverseTask({data, answer}: Props) {
+export function FunctionWriteInverseTask({data, answer}: BranchProps) {
+    if ('shift' in data) return <TrigWriteInverse data={data} answer={answer}/>;
     validate('function-write-inverse', data);
     return <ExerciseCard title="Write the inverse rule">
         <GivenBranch data={data}/>
@@ -70,7 +75,8 @@ export function FunctionWriteInverseTask({data, answer}: Props) {
     </ExerciseCard>;
 }
 
-export function FunctionVerifyInverseTask({data, answer}: Props) {
+export function FunctionVerifyInverseTask({data, answer}: BranchProps) {
+    if ('shift' in data) return <TrigVerifyInverse data={data} answer={answer}/>;
     validate('function-verify-inverse', data);
     const {candidate} = data;
     const admissible = candidate.forwardCompositionDomain === 'full-image';
@@ -100,7 +106,8 @@ export function FunctionVerifyInverseTask({data, answer}: Props) {
     </ExerciseCard>;
 }
 
-export function FunctionReadInverseTask({data, answer, representation}: Props & {representation: 'graph' | 'table'}) {
+export function FunctionReadInverseTask({data, answer, representation}: BranchProps & {representation: 'graph' | 'table'}) {
+    if ('shift' in data) return <TrigReadInverse data={data} answer={answer} representation={representation}/>;
     validate('function-read-inverse', data);
     const {x, y} = data.preimage;
     return <ExerciseCard title="Read an inverse value">
@@ -114,7 +121,8 @@ export function FunctionReadInverseTask({data, answer, representation}: Props & 
     </ExerciseCard>;
 }
 
-export function FunctionRestrictDomainTask({data, answer}: Props) {
+export function FunctionRestrictDomainTask({data, answer}: BranchProps) {
+    if ('shift' in data) return <TrigRestrictDomain data={data} answer={answer}/>;
     validate('function-restrict-domain', data);
     const {collision} = data;
     return <ExerciseCard title="Restrict the domain">
@@ -129,4 +137,12 @@ export function FunctionRestrictDomainTask({data, answer}: Props) {
                 The other full branch also works, as does any nontrivial subinterval of either branch.</p>
         </WorkedAnswer>}
     </ExerciseCard>;
+}
+
+export function InverseConstructionTask({data, answer}: BranchProps) {
+    if ('shift' in data) return <TrigInverseConstruction data={data} answer={answer}/>;
+    validate('trigonometric-inverse-construction', data);
+    return <ExerciseCard title="Construct an inverse branch"><p>Let F(x) = {forward(data)}. The distinct inputs {data.collision.left} and {data.collision.right} both give {data.collision.output}.</p>
+        <p>Consider the restriction {halfLine(data.domain, 'x')}. Give its range and explain why reversing the input-output pairs on this interval defines a function.</p>
+        {answer && <WorkedAnswer><p>On this branch F is strictly {data.monotonicity} and its range is {halfLine(data.image, 'y')}. Strict monotonicity ensures each attained output has just one input. Exchanging inputs and outputs therefore gives F⁻¹(y) = {inverse(data, 'y')}.</p></WorkedAnswer>}</ExerciseCard>;
 }

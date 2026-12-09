@@ -1,0 +1,2 @@
+- **Identity:** Relate a transformed angle’s trigonometric value to the original input.
+- **Modes:** The solution identifies the rotation or reflection and derives the correct signed coordinate or quotient.

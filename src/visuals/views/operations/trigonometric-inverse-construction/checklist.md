@@ -1,0 +1,2 @@
+- **Identity:** Explain how strict monotonicity on a restricted interval allows the inverse function to be constructed.
+- **Modes:** The question shows a repeated output on the unrestricted domain and asks for a monotone branch, its range, and the reason the inverse is a function. The solution gives the appropriate interval and endpoint behavior, describes strict monotonicity, and exchanges the inputs and outputs on the branch.

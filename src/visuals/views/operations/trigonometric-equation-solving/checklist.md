@@ -1,0 +1,2 @@
+- **Identity:** Use the relevant inverse function to find every solution of a contextual trigonometric equation on its feasible interval.
+- **Modes:** The question supplies the model, interval and units. The solution isolates the trigonometric function, gives the relevant branches and periods, and lists all feasible exact times with units.

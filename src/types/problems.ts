@@ -6314,6 +6314,9 @@ export type ComplexConjugateProblem = import('./complex-conjugate-problems.ts').
 export type TriangleTrigonometricProblem = import('./triangle-trigonometric-problems.ts').TriangleTrigonometricProblem;
 export type GeometricDesignProblem = import('./geometric-design-problems.ts').GeometricDesignProblem;
 export type GeometricIdealizationProblem = import('./geometric-idealization-problems.ts').GeometricIdealizationProblem;
+export type SinusoidalModelProblem = import('./sinusoidal-model-problems.ts').SinusoidalModelProblem;
+export type UnitCircleProblem = import('./unit-circle-problems.ts').UnitCircleProblem;
+export type SymbolicFunctionGraphingProblem = PolynomialFormsProblem | SinusoidalModelProblem;
 export type GrowthRuleConstructionProblem = GrowthModelProblem | SignedAffineQuantityProblem | IndexedSequenceProblem;
 export type LiteralFormulaProblem = import('./literal-formula-problems.ts').LiteralFormulaProblem;
 export type PolynomialDivisionProblem = import('./polynomial-division-problems.ts').PolynomialDivisionProblem;
@@ -6329,6 +6332,10 @@ export type ScaledAlgebraRelationProblem = AlgebraCovariationProblem | SignedAff
 
 export type QuadraticEquationProblem = import('./quadratic-equation-problems.ts').QuadraticEquationProblem;
 export type InvertibleFunctionProblem = import('./invertible-function-problems.ts').InvertibleFunctionProblem;
+export type TrigonometricBranchProblem = import('./trigonometric-branch-problems.ts').TrigonometricBranchProblem;
+export type TrigonometricModelEquationProblem = import('./trigonometric-model-problems.ts').TrigonometricModelEquationProblem;
+export type CalculatorExpressionProblem = ExponentialLogarithmProblem | TrigonometricModelEquationProblem;
+export type InverseBranchProblem = InvertibleFunctionProblem | TrigonometricBranchProblem;
 export type ComplexPolynomialIdentityProblem = import('./complex-polynomial-identity-problems.ts').ComplexPolynomialIdentityProblem;
 export type ComplexNumberStructureProblem = import('./complex-number-problems.ts').ComplexNumberStructureProblem;
 export type EuclideanConstructionProblem = import('./euclidean-construction-problems.ts').EuclideanConstructionProblem;
@@ -6342,11 +6349,12 @@ export interface ViewTypeMap {
     'complex-conjugate-calculation': ComplexConjugateProblem;
     'complex-polynomial-identity-rewrite': ComplexPolynomialIdentityProblem;
     'fundamental-theorem-statement': ComplexPolynomialIdentityProblem;
-    'invertible-function-preimage': InvertibleFunctionProblem;
-    'function-write-inverse': InvertibleFunctionProblem;
-    'function-verify-inverse': InvertibleFunctionProblem;
-    'function-read-inverse': InvertibleFunctionProblem;
-    'function-restrict-domain': InvertibleFunctionProblem;
+    'invertible-function-preimage': InverseBranchProblem;
+    'function-write-inverse': InverseBranchProblem;
+    'function-verify-inverse': InverseBranchProblem;
+    'function-read-inverse': InverseBranchProblem;
+    'function-restrict-domain': InverseBranchProblem;
+    'trigonometric-inverse-construction': InverseBranchProblem;
     'quadratic-form-property-reveal': QuadraticEquationProblem;
     'quadratic-square-form': QuadraticEquationProblem;
     'quadratic-formula-derivation': QuadraticEquationProblem;
@@ -6389,6 +6397,11 @@ export interface ViewTypeMap {
     'feasible-geometric-design': GeometricDesignProblem;
     'optimal-geometric-design': GeometricDesignProblem;
     'geometric-model-choice': GeometricIdealizationProblem;
+    'sinusoidal-model-selection': SinusoidalModelProblem;
+    'unit-circle-radian-interpretation': UnitCircleProblem;
+    'unit-circle-extension-explanation': UnitCircleProblem;
+    'unit-circle-angle-reduction': UnitCircleProblem;
+    'unit-circle-property-explanation': UnitCircleProblem;
     'formula-subject-rearrangement': LiteralFormulaProblem;
     'polynomial-identity-proof': PolynomialFormsProblem;
     'polynomial-identity-consequence': PolynomialFormsProblem;
@@ -6397,7 +6410,7 @@ export interface ViewTypeMap {
     'binomial-expansion-interpretation': BinomialExpansionProblem;
     'binomial-expansion-execution': BinomialExpansionProblem;
     'factored-polynomial-zeros': PolynomialFormsProblem;
-    'symbolic-function-graphing': PolynomialFormsProblem;
+    'symbolic-function-graphing': SymbolicFunctionGraphingProblem;
     'polynomial-operation-calculation': PolynomialOperationProblem;
     'polynomial-remainder-factor-explanation': PolynomialDivisionProblem;
     'polynomial-remainder-evaluation': PolynomialDivisionProblem;
@@ -6519,7 +6532,9 @@ export interface ViewTypeMap {
     'explain-exponential-log-inverse': ExponentialLogarithmProblem;
     'solve-exponential-log-inverse': ExponentialLogarithmProblem;
     'exponential-model-exact-solution': ExponentialLogarithmProblem;
-    'calculator-expression-evaluation': ExponentialLogarithmProblem;
+    'calculator-expression-evaluation': CalculatorExpressionProblem;
+    'trigonometric-equation-solving': TrigonometricModelEquationProblem;
+    'trigonometric-solution-interpretation': TrigonometricModelEquationProblem;
     'matrix-invertibility-infer': SquareMatrixInvertibilityProblem;
     'matrix-inverse-computation': SquareMatrixInvertibilityProblem;
     'linear-system-matrix-form': MatrixLinearSystemsProblem;

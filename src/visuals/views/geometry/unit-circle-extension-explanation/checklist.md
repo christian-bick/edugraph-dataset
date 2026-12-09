@@ -1,0 +1,2 @@
+- **Identity:** Extend an acute-angle trigonometric ratio to a directed real input.
+- **Modes:** Identify the terminal point and explain which coordinate or quotient determines the function, including undefined tangent inputs.

@@ -1,0 +1,2 @@
+- **Identity:** Write a sinusoidal model with the stated amplitude, frequency and midline.
+- **Modes:** The situation supplies units and phase evidence. The solution uses the corresponding period and phase and verifies that the stated model matches the supplied measurements.
