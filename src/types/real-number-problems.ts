@@ -1,4 +1,4 @@
-import type {RationalDecimalTraceEnd} from './problems.ts';
+import type {RationalDecimalTraceEnd, SignedRational} from './problems.ts';
 
 type DecimalInterval = Readonly<{lower: string; upper: string; digit: number}>;
 
@@ -27,6 +27,41 @@ export type NumericalExponentIdentityProblem = Readonly<{
 export type ElementaryRadicalProblem =
     | Readonly<{kind: 'perfect-power-root'; index: 2 | 3; radicand: number; value: number}>
     | Readonly<{kind: 'power-equation'; index: 2 | 3; numerator: number; denominator: number}>;
+
+export type RationalPowerRewriteBase =
+    | Readonly<{kind: 'number'; value: number}>
+    | Readonly<{kind: 'variable'; symbol: 'x' | 't' | 'u'; domain: 'nonnegative' | 'positive' | 'negative'}>;
+
+/** Both views project the same reduced power. A compound rewrite preserves its original domain. */
+export type RealRationalPowerProblem = Readonly<{
+    base: RationalPowerRewriteBase;
+    exponent: Readonly<SignedRational>;
+    rewrite:
+    | Readonly<{
+        kind: 'combine-rational-powers';
+        radicalIndex: number;
+        combined: Readonly<SignedRational>;
+    }>
+    | Readonly<{kind: 'rational-power-to-radical'}>;
+}>;
+
+/** Symbols denote arbitrary operands satisfying the stated class and hypothesis. */
+export type RealNumberOperationProofProblem =
+    | Readonly<{
+        kind: 'rational-closure';
+        operation: 'sum' | 'product';
+        numerators: readonly [string, string];
+        denominators: readonly [string, string];
+    }>
+    | Readonly<{
+        kind: 'mixed-rationality';
+        rational: string;
+        irrational: string;
+        result: string;
+    } & (
+        | {operation: 'sum'; rationalDomain: 'rational'}
+        | {operation: 'product'; rationalDomain: 'nonzero-rational'}
+    )>;
 
 export type RationalSquareRootBounds = Readonly<{
     radicand: number;

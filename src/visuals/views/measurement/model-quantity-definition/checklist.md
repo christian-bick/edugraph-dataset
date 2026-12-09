@@ -1,0 +1,2 @@
+- **Identity:** Define a reproducible measure for the stated comparison and justify which available observations matter.
+- **Modes:** The question supplies the setting and observations while leaving the definition open. The solution gives one repeatable rule, specifies whom and when to observe, explains an exclusion, and demonstrates the rule on the record. A ratio definition explains both quantities and the meaning of one unit of the ratio. A dimensional definition derives the resulting units from the measured components.

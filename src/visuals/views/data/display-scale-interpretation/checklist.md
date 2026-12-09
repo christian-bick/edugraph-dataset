@@ -1,0 +1,2 @@
+- **Identity:** Interpret the axis calibration and explain what a marked position means.
+- **Modes:** Both modes show readable numeric ticks, units and a marked value. For scale interpretation, both drawings show the same values with different increments. For reference interpretation, the visible reference determines the offset. The question asks what the ticks or starting value mean. The solution computes the increment or offset and interprets the mark in the stated units.

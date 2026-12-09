@@ -1,0 +1,2 @@
+- **Identity:** Judge proposed measurement reports against the stated uncertainty and reporting convention. The reading comes from the depicted instrument or from an explicit recorded value.
+- **Modes:** The question asks for the justified report and the reason for its precision. The solution reports the rounded value and uncertainty in units and distinguishes the last reported place from the uncertainty itself.

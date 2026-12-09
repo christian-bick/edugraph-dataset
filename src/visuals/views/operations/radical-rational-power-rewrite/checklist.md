@@ -1,0 +1,2 @@
+- **Identity:** Rewrite a radical and rational-power expression as an equivalent exact form using an exponent law, or convert a rational power to a radical.
+- **Modes:** The question shows the original expression and any variable restriction, then asks for the equivalent form without giving it. The solution gives the exact equivalence with the root index, shows the exponent calculation or conversion, and preserves the original real domain.

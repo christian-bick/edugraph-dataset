@@ -1,0 +1,2 @@
+- **Identity:** Explain what the supplied units of the symbols in a cost or fare formula mean in the situation.
+- **Modes:** The question provides the formula and unit conventions. The solution connects the rates and intermediate quantity or charge to the monetary result.

@@ -1,0 +1,2 @@
+- **Identity:** Give a written proof about the sum or product of arbitrary operands with the stated rationality.
+- **Modes:** The question gives the hypotheses and asks for the reasoning. The solution for two rationals expresses the result as an integer quotient with a nonzero denominator, including a zero numerator for multiplication. For mixed operands it assumes a rational result and recovers the irrational operand as a rational difference or quotient. For multiplication it explains why the rational factor must be nonzero and what happens at zero.
