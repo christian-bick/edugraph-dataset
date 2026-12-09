@@ -6,7 +6,7 @@ import {setSeed} from '../../../lib/random.ts';
 import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
 import {findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-06.ts';
-import {spec as highSchoolTargets} from '../../../spec/ccss/highschool-a-ced.ts';
+import {implementationTodos as highSchoolTodos, spec as highSchoolTargets} from '../../../spec/ccss/highschool-a-ced.ts';
 import type {ConfigSchema} from '../../../types/schema.ts';
 import {AlgebraDependentEquationModelViewSchema, spec as model} from '../../../visuals/views/operations/algebra-dependent-equation-model/spec.ts';
 import {AlgebraCovariationInterpretationViewSchema, spec as interpretation} from '../../../visuals/views/operations/algebra-covariation-interpretation/spec.ts';
@@ -35,7 +35,8 @@ describe('covariation claim ownership and actual target plans', () => {
     });
 
     it('matches only the affine A-CED.A.2 graph and preserves the seeded numerical correspondence', () => {
-        const targets = highSchoolTargets.filter(target => target.id.startsWith('A-CED.A.2-graph-quantity-relationship~'));
+        const targets = [...highSchoolTargets, ...highSchoolTodos]
+            .filter(target => target.id.startsWith('A-CED.A.2-graph-quantity-relationship~'));
         expect(targets).toHaveLength(3);
         const generator = new AlgebraCovariationGenerator();
         for (const target of targets) {
