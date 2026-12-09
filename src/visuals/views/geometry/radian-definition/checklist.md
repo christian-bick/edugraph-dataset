@@ -1,0 +1,2 @@
+- **Identity:** Derive the radian definition from an intercepted arc and a radius measured in the same unit.
+- **Modes:** The solution gives the common arc-to-radius quotient for the angle, explains radius independence and identifies the one-radian case.

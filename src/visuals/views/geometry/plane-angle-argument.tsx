@@ -2,6 +2,8 @@ import type {PlaneAngleTheoremProblem} from '../../../types/problems.ts';
 import {GeometryExercise} from './geometry-exercise-layout.tsx';
 import {counterclockwiseAngleArc, pointOnAngleCircle, type GeometryPoint} from './helpers.ts';
 import {ViewValidationError} from '../../helpers/validation.ts';
+import {isTriangleSimilarityProof} from '../../../types/triangle-similarity-proofs.ts';
+import {SimilarityExercise} from './triangle-similarity-proof.tsx';
 
 const angleColors = {first: '#047857', second: '#4338ca', third: '#9a3412'};
 const heading = (vertex: GeometryPoint, point: GeometryPoint) =>
@@ -111,6 +113,12 @@ export function PlaneAngleArgument({data, answer}: {data: PlaneAngleTheoremProbl
         throw new ViewValidationError('plane-angle-informal-argument', 'Expected a plane angle construction with three triangle vertices.');
     }
 
+    if (data.theorem === 'parallel-section' || data.theorem === 'proportional-section') {
+        if (!isTriangleSimilarityProof(data.similarityProof) || data.similarityProof.profile !== data.theorem) {
+            throw new ViewValidationError('plane-angle-informal-argument', 'Expected the section and its angle relationships.');
+        }
+        return <SimilarityExercise proof={data.similarityProof} solution={answer} direct={false}/>;
+    }
     const prompts = {
         'angle-sum': 'The line through C is parallel to AB. Explain why the three interior angles of the triangle add to 180°.',
         'exterior-angle': 'AB extends through B to D. Explain why the exterior angle CBD equals the sum of the interior angles at A and C.',

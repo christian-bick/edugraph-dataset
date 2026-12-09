@@ -1,0 +1,2 @@
+- **Identity:** Explain a plane transformation as a function.
+- **Modes:** The solution identifies the whole plane as domain and codomain and explains how the rule produces a single image of an arbitrary input point.

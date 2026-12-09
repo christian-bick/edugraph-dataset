@@ -1,0 +1,2 @@
+- **Identity:** Represent a plane map by drawing the image of the supplied points.
+- **Modes:** The rule determines the image of each labeled point. The solution shows the correspondences and plots the image.

@@ -1,0 +1,2 @@
+- **Identity:** Find the equation of a line through the given point with the requested direction relative to a reference line. Check whether the candidate through that point has the required direction.
+- **Modes:** Both modes identify the Cartesian data and the requested relation. The solution verifies incidence and compares directions, treating any vertical line without division by zero.

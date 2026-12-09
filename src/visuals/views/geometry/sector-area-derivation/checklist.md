@@ -1,0 +1,2 @@
+- **Identity:** Derive the area of a circular sector from the fraction of a turn and the area of the full disk.
+- **Modes:** The sector, its radii and intercepted arc are visible. The solution uses the radian angle and shows how the fraction-of-disk calculation gives the area formula.

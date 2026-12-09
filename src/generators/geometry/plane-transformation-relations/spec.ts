@@ -9,10 +9,17 @@ const relations = [
     [[Area.Angle], 'angle'],
     [[Area.ParallelismRelation], 'parallel'],
     [[Area.CongruenceRelation, Scope.TwoDimensional], 'congruence'],
+    [[Area.CongruenceRelation, Area.GeometricTransformations, Scope.TwoDimensional], 'congruence-decision'],
     [[Area.OrderedCoordinatePair, Scope.TwoDimensional], 'coordinates'],
+    [[Scope.TwoDimensional], 'coordinates'],
+    [[Area.FunctionCorrespondence, Area.FunctionDomain, Area.FunctionCodomain, Scope.TwoDimensional], 'coordinates'],
+    [[Area.Point, Area.Angle, Area.Circle], 'coordinates'],
+    [[Area.PerpendicularityRelation, Area.LineSegment], 'coordinates'],
+    [[Area.ParallelismRelation, Area.LineSegment], 'coordinates'],
     [[Area.SimilarityRelation, Scope.TwoDimensional], 'similarity']
 ] as const;
 const motionKinds = [
+    [[], 'concealed'],
     [[Area.Rotation], ['rotation']],
     [[Area.Reflection], ['reflection']],
     [[Area.Translation], ['translation']],
@@ -25,19 +32,38 @@ const motionKinds = [
 ] as const;
 const relationLabels = [...new Set(relations.flatMap(([labels]) => [...labels]))];
 const motionLabels = [Area.Rotation, Area.Reflection, Area.Translation, Area.Dilation] as const;
+const definingClaims = [Area.FunctionCorrespondence, Area.FunctionDomain, Area.FunctionCodomain,
+    Area.Point, Area.Circle, Area.PerpendicularityRelation];
 
 export const spec: GeneratorSpec = {
     generatorId: 'plane-transformation-relations',
     generalLabels: [],
     compatibility: [{
+        id: 'preserve-new-plane-map-claims',
+        dependencies: definingClaims.flatMap(label => [
+            {scope: 'target' as const, label}, {scope: 'generator' as const, label}
+        ]),
+        predicate: context => definingClaims.every(label =>
+            !context.exact('generator', label) || context.exact('target', label))
+    }, {
         id: 'plane-motion-evidences-configured-relation',
-        dependencies: [...relationLabels, ...motionLabels].map(label => ({scope: 'generator' as const, label})),
+        dependencies: [
+            ...[...relationLabels, ...motionLabels].map(label => ({scope: 'generator' as const, label})),
+            {scope: 'target', label: Area.GeometricTransformations}
+        ],
         predicate: context => {
             const count = motionLabels.filter(label => context.exact('generator', label)).length;
             const dilation = context.exact('generator', Area.Dilation);
+            if (context.exact('generator', Area.GeometricTransformations)) {
+                return context.exact('target', Area.GeometricTransformations) && count === 0;
+            }
+            if (count === 0) return false;
             if (context.exact('generator', Area.SimilarityRelation)) return dilation;
             if (context.exact('generator', Area.CongruenceRelation)) return !dilation;
-            return count === 1 && (!dilation || context.exact('generator', Area.OrderedCoordinatePair));
+            const pointMap = context.exact('generator', Area.OrderedCoordinatePair)
+                || context.exact('generator', Area.FunctionCorrespondence)
+                || context.exact('generator', Scope.TwoDimensional);
+            return count === 1 && (!dilation || pointMap);
         }
     }]
 };

@@ -1,0 +1,2 @@
+- **Identity:** Apply a rigid motion given in a geometric description to named points.
+- **Modes:** The question requires the verbal description to determine the images. The solution records each input point and its image.

@@ -1,0 +1,2 @@
+- **Identity:** Use Cartesian coordinates to establish the stated result in a written direct argument. A rectangle or circle exercise concerns the specified points. A parallelogram midpoint proof must hold for every nondegenerate choice of side vectors.
+- **Modes:** The question supplies the coordinates or symbolic parameterization and asks for a justified conclusion. The solution compares exact squared distances or calculates both diagonal midpoints, then explains why its evidence suffices.

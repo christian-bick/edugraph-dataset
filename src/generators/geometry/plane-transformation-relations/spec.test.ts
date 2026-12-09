@@ -17,7 +17,8 @@ describe('PlaneTransformationRelations capability resolution', () => {
     ] as const)('checks that the offered motion set preserves %s', (labels, expected) => {
         const selected = new Set<string>(labels);
         const exact = (_: string, label: string) => selected.has(label);
-        expect(spec.compatibility![0]!.predicate({has: exact, exact})).toBe(expected);
+        const rule = spec.compatibility!.find(rule => rule.id === 'plane-motion-evidences-configured-relation')!;
+        expect(rule.predicate({has: exact, exact})).toBe(expected);
     });
     it('resolves every named motion in the composite similarity variant', () => {
         const problem = generateWithLabels(new PlaneTransformationRelationsGenerator(), [

@@ -1,0 +1,2 @@
+- **Identity:** Find a missing side or angle from valid triangle measurements using the requested law.
+- **Modes:** The question gives the known sides and angles and specifies any restriction needed for uniqueness. The solution uses the correct opposite-side or included-angle correspondence and gives the measurement with units.

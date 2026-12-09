@@ -82,6 +82,20 @@ describe('PlaneTransformationRelationsGenerator', () => {
         expect(() => generator.generate({relation: 'congruence', motionKinds: ['dilation']})).toThrow();
     });
 
+    it('can conceal both a valid rigid alignment and a dilation that changes lengths', () => {
+        const decisions = new Set<boolean>();
+        for (let seed = 0; seed < 40; seed++) {
+            setSeed(`congruence-decision-${seed}`);
+            const {data} = generator.generate({relation: 'congruence-decision', motionKinds: 'concealed'})!;
+            const trial = data.trials[0]!;
+            const [source, image] = trial.stages;
+            const sameLength = distance(source![0]!, source![1]!) === distance(image![0]!, image![1]!);
+            expect(sameLength).toBe(trial.motions[0]!.kind !== 'dilation');
+            decisions.add(sameLength);
+        }
+        expect(decisions).toEqual(new Set([true, false]));
+    });
+
     it('rejects an empty motion sequence independently of its relation', () => {
         expect(() => generator.generate({relation: 'line', motionKinds: []} as never)).toThrow();
     });

@@ -1,0 +1,2 @@
+- **Identity:** Predict where a feature moves under a specified rigid motion.
+- **Modes:** The question shows the source. The solution explains the prediction from the motion parameters and verifies it against the resulting image.

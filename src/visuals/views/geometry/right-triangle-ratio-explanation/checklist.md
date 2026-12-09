@@ -1,0 +1,2 @@
+- **Identity:** Explain a right-triangle ratio using similarity or complementary angles.
+- **Modes:** The solution uses AA and the common side scale in the similarity case. In the complementary case it identifies the same leg in both ratios.

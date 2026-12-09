@@ -1,0 +1,2 @@
+- **Identity:** Derive a geometric definition of the named rigid motion from the figure.
+- **Modes:** The question shows a representative point and image and asks for conditions that apply to every input. The solution uses the common turn and radius, perpendicular-bisector relation, or common directed displacement, as appropriate.

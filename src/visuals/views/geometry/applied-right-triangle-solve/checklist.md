@@ -1,0 +1,2 @@
+- **Identity:** Solve a contextual right-triangle problem using the required ratio.
+- **Modes:** The situation supplies indispensable measurements. The solution uses the Pythagorean relation, the selected ratio and the stated units.
