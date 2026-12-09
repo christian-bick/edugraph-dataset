@@ -1,0 +1,2 @@
+- **Identity:** Identify the domain and range of a finite numeric function.
+- **Modes:** Both modes show a complete correspondence. The question asks for the two sets. The solution lists all admitted inputs and lists each attained output once.

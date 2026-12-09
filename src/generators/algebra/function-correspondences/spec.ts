@@ -5,7 +5,8 @@ import type {ConfigFromSchema} from '../../../types/schema.ts';
 
 const choices = [
     [[Area.NumericFunction], 'classify'],
-    [[Area.NumericFunction, Area.OrderedCoordinatePair], 'coordinates']
+    [[Area.NumericFunction, Area.OrderedCoordinatePair], 'coordinates'],
+    [[Area.NumericFunction, Area.FunctionDomain, Area.FunctionRange], 'domain-range']
 ] as const;
 const alternatives = choices.map(([labels]) => labels);
 

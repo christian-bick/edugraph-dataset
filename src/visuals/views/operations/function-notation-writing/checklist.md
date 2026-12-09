@@ -1,0 +1,2 @@
+- **Identity:** Write function notation for a stated input–output relationship.
+- **Modes:** The question gives the named function and a statement in words. The solution writes the function equality with the input in parentheses and the corresponding output as the value.
