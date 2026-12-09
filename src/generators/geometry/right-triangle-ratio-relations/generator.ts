@@ -1,11 +1,10 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
-import {random} from '../../../lib/random.ts';
 import type {ProblemGenerator} from '../../../types/ml-engine.ts';
 import type {RightTriangleRatioProblem} from '../../../types/problems.ts';
 import type {ExactTriangleSide} from '../../../types/right-triangle-ratio-problems.ts';
+import {pick, randomInteger} from '../../ratio/helpers.ts';
 import {RightTriangleRatioRelationsGeneratorSchema, type RightTriangleRatioRelationsGeneratorConfig} from './spec.ts';
 
-const pick = <T>(values: readonly T[]): T => values[Math.floor(random() * values.length)]!;
 const exact = (coefficient: number, radicand: ExactTriangleSide['radicand'] = 1): ExactTriangleSide => ({coefficient, radicand});
 const length = ({coefficient, radicand}: ExactTriangleSide) => coefficient * Math.sqrt(radicand);
 const triples = [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17]] as const;
@@ -32,9 +31,13 @@ implements ProblemGenerator<RightTriangleRatioProblem, RightTriangleRatioRelatio
         const data: RightTriangleRatioProblem = {
             ratio: profile.ratio, adjacent, opposite, hypotenuse,
             angleDegrees,
-            cofunctionWitness: profile.family === 'cofunction'
+            cofunctionWitness: profile.family === 'cofunction' || profile.family === 'acute-measure'
                 ? {acute: angleDegrees, complement: 90 - angleDegrees, commonLeg: opposite} : null,
-            similarityScale: pick([2, 3, 4]), complementary: {angle: pick([27, 38, 43, 57, 62, 73]), given: pick(['sine', 'cosine'])},
+            similarityScale: pick([2, 3, 4]),
+            complementary: {
+                angle: profile.family === 'acute-measure' ? randomInteger(1, 179) / 2 : pick([27, 38, 43, 57, 62, 73]),
+                given: pick(['sine', 'cosine'])
+            },
             specialAngle, scenario: pick(['inclined-walkway', 'roof-strut', 'sloped-trail'])
         };
         return {data};
