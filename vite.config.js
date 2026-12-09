@@ -21,10 +21,24 @@ const TEST_FILES = '**/*.test.{ts,tsx}';
 const MODULE_MOCK = /\b(?:vi|vitest)\s*\.\s*(?:mock|doMock|unmock|doUnmock|resetModules|hoisted)\s*\(/;
 
 function testExecution(mode) {
-    if (mode === 'integration') return {isolate: true, include: [INTEGRATION_TESTS]};
+    const integration = {isolate: true, include: [INTEGRATION_TESTS], testTimeout: 10_000};
+    if (mode === 'integration') return integration;
     if (mode === 'proof') return {isolate: true, include: [PROOF_TESTS]};
     // Direct Vitest calls, test:all, coverage and related checks keep full isolation.
-    if (mode !== 'unit') return {isolate: true};
+    if (mode !== 'unit') {
+        return {
+            projects: [
+                {
+                    extends: true,
+                    test: {
+                        name: 'unit-and-proof', isolate: true,
+                        exclude: [...configDefaults.exclude, INTEGRATION_TESTS],
+                    },
+                },
+                {extends: true, test: {name: 'integration', ...integration}},
+            ],
+        };
+    }
     const root = resolve(import.meta.dirname, 'src');
     const isolated = globSync(TEST_FILES, {cwd: root, exclude: [INTEGRATION_TESTS, PROOF_TESTS]})
         .map(file => file.replaceAll('\\', '/'))
@@ -295,6 +309,7 @@ export default defineConfig(({mode}) => ({
         localExplorerSnapshotPlugin(),
     ],
     test: {
+        maxWorkers: '80%',
         ...testExecution(mode),
         coverage: {
             provider: 'v8',

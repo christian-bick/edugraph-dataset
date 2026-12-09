@@ -84,6 +84,7 @@ it.each([
         expect(args[0]).toBe(mode);
         expect(args).toContain('--pool=threads');
         expect(args).toContain('--update=none');
+        expect(args.some(arg => arg.startsWith('--maxWorkers'))).toBe(false);
         expect(args.includes('--coverage')).toBe(coverage);
         expect(args.includes('--coverage.reporter=json-summary')).toBe(coverage);
         const coverageFile = files.includes(domain) ? domain : generator;
@@ -94,11 +95,10 @@ it.each([
         }
         if (mode === 'related') {
             expect(args).toContain('--run');
-            expect(args.some(arg => arg.startsWith('--maxWorkers'))).toBe(false);
             for (const file of [...files, ...plannedTests]) expect(args).toContain(resolve(projectRoot, file));
             for (const test of plannedTests) expect(args.filter(arg => arg === resolve(projectRoot, test))).toHaveLength(1);
         } else {
-            expect(args).toEqual(['run', '--maxWorkers=50%', '--pool=threads', '--update=none',
+            expect(args).toEqual(['run', '--pool=threads', '--update=none',
                 ...(coverage ? ['--coverage', '--coverage.reporter=json-summary',
                     `--coverage.include=${coverageFile.slice('src/'.length)}`] : [])]);
         }
