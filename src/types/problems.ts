@@ -5886,6 +5886,8 @@ export type CircleAreaCircumferenceProblem = CircleMeasureRelationBase & Readonl
 export type CircleMeasureRelationProblem = CircleSingleMeasureProblem | CircleAreaCircumferenceProblem;
 export type ArcSectorMeasuresProblem = import('./arc-sector-problems.ts').ArcSectorMeasuresProblem;
 export type CoordinateConicRelationsProblem = import('./coordinate-conic-problems.ts').CoordinateConicRelationsProblem;
+export type MixedSystemProblem = import('./plane-equation-locus-problems.ts').MixedSystemProblem;
+export type PlaneEquationLociProblem = import('./plane-equation-locus-problems.ts').PlaneEquationLociProblem;
 
 export type SectionCoordinate = Readonly<{x: AlgebraicScalar; y: AlgebraicScalar; z: AlgebraicScalar}>;
 export type SectionSolid = 'rectangular-prism' | 'rectangular-pyramid';
@@ -6876,6 +6878,9 @@ export interface ViewTypeMap {
     'arc-similarity-explanation': ArcSectorMeasuresProblem;
     'conic-equation-derivation': CoordinateConicRelationsProblem;
     'circle-equation-parameter-recovery': CoordinateConicRelationsProblem;
+    'mixed-system-algebraic-solve': MixedSystemProblem;
+    'mixed-system-graphical-solve': MixedSystemProblem;
+    'equation-graph-solution-set': PlaneEquationLociProblem;
     'radian-definition': ArcSectorMeasuresProblem;
     'sector-area-derivation': ArcSectorMeasuresProblem;
     'geometry-primitives-drawing': GeometryPrimitivesProblem;
