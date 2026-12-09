@@ -5,7 +5,7 @@ import {matchTargets} from '../../../lib/matching.ts';
 import {getAcceptedGeneratorProblemTypes, getGeneratorProblemType, getViewToProblemTypeMap} from '../../../lib/type-parser.ts';
 import {extractSchemaLabels} from '../../../types/schema.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-07.ts';
-import {spec as highSchoolTargets} from '../../../spec/ccss/highschool-s-cp.ts';
+import {implementationTodos as highSchoolTodos, spec as highSchoolTargets} from '../../../spec/ccss/highschool-s-cp.ts';
 import {spec as identifyView, CompoundEventIdentificationViewSchema} from '../../../visuals/views/statistics/compound-event-identification/spec.ts';
 import {spec as countView, CompoundProbabilityExplanationViewSchema} from '../../../visuals/views/statistics/compound-probability-explanation/spec.ts';
 import {spec as enumerateView, CompoundSampleSpaceViewSchema} from '../../../visuals/views/statistics/compound-sample-space/spec.ts';
@@ -20,7 +20,7 @@ import {spec as estimate, CompoundChanceGeneratorSchema} from './spec.ts';
 
 it('keeps the thirteen Grade 7 permutations on their five routes and the four high-school event descriptions on their own view', () => {
     const grade7 = [...activeTargets, ...implementationTodos].filter(({id}) => id.startsWith('7.SP.C.8'));
-    const highSchool = highSchoolTargets.filter(({id}) => id.startsWith('S-CP.A.1-describe-event-'));
+    const highSchool = [...highSchoolTargets, ...highSchoolTodos].filter(({id}) => id.startsWith('S-CP.A.1-describe-event-'));
     const targets = [...grade7, ...highSchool];
     const viewLabels = new Set<string>([...Object.values(Ability), Scope.ProbabilityRepresentation]);
     const evaluator = createLabelDependencyEvaluator();
