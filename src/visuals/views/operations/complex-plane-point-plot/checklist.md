@@ -1,2 +1,2 @@
-- **Identity** — Identify the given rectangular number or polar radius and angle. The learner must plot and label its location on equal real and imaginary axes.
-- **Modes** — The question leaves the requested point unmarked. The solution locates its projections or radius and direction, including the origin for zero radius.
+- **Identity:** Identify the given rectangular number or polar radius and angle. The learner must plot and label its location on equal real and imaginary axes.
+- **Modes:** The question leaves the requested point unmarked. The solution locates its projections or radius and direction, including the origin for zero radius.
