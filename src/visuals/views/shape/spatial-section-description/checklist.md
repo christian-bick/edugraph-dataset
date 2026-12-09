@@ -1,0 +1,2 @@
+- **Identity:** Infer and describe the two-dimensional intersection of a given plane with a triangular prism, triangular pyramid, cylinder, cone or sphere.
+- **Modes:** The question shows the solid and cutting plane and gives the plane's position without tracing the section. The solution traces the intersection, shows its true face-on shape and explains the defining geometric features.

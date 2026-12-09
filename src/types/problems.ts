@@ -5922,6 +5922,7 @@ export type SolidPlaneSectionProblem = Readonly<{
     sheet: readonly [SectionCoordinate, SectionCoordinate, SectionCoordinate, SectionCoordinate];
     section: SectionBoundaryProof;
 }>;
+export type SpatialSectionProblem = import('./spatial-section-problems.ts').SpatialSectionProblem;
 
 export type AngleEquationRelation = 'supplementary' | 'complementary' | 'vertical' | 'adjacent';
 export type AngleEquationRayLabel = 'A' | 'B' | 'C' | 'D';
@@ -6341,6 +6342,10 @@ export type FiniteRandomVariableProblem = import('./random-variable-problems.ts'
 export type DecisionPayoffProblem = import('./random-variable-problems.ts').DecisionPayoffProblem;
 export type FairAllocationProblem = import('./random-variable-problems.ts').FairAllocationProblem;
 export type FiniteExpectationProblem = FiniteRandomVariableProblem | DecisionPayoffProblem;
+export type CirclePerimeterRefinementProblem = import('./solid-volume-argument-problems.ts').CirclePerimeterRefinementProblem;
+export type SolidVolumeArgumentProblem = import('./solid-volume-argument-problems.ts').SolidVolumeArgumentProblem;
+export type RevolutionProblem = import('./solid-volume-argument-problems.ts').RevolutionProblem;
+export type SpatialDensityProblem = import('./spatial-density-problems.ts').SpatialDensityProblem;
 export type PlaneSimilarityDecisionProblem = import('./plane-classification-problems.ts').PlaneSimilarityDecisionProblem;
 export type UnitCircleProblem = import('./unit-circle-problems.ts').UnitCircleProblem;
 export type SymbolicFunctionGraphingProblem = PolynomialFormsProblem | SinusoidalModelProblem;
@@ -6455,6 +6460,10 @@ export interface ViewTypeMap {
     'expected-strategy-comparison': DecisionPayoffProblem;
     'probability-decision-judgment': DecisionPayoffProblem;
     'fair-decision-procedure': FairAllocationProblem;
+    'circle-circumference-derivation': CirclePerimeterRefinementProblem;
+    'solid-volume-formula-derivation': SolidVolumeArgumentProblem;
+    'solid-revolution-identification': RevolutionProblem;
+    'spatial-density-model': SpatialDensityProblem;
     'plane-similarity-decision': PlaneSimilarityDecisionProblem;
     'everyday-event-explanation': TwoEventProbabilityProblem;
     'conditional-outcome-fraction': TwoEventProbabilityProblem;
@@ -6948,6 +6957,7 @@ export interface ViewTypeMap {
     'scale-drawing-calculation': ScaleDrawingCalculationProblem;
     'scale-drawing-reproduction': ScaleDrawingReproductionProblem;
     'solid-section-description': SolidPlaneSectionProblem;
+    'spatial-section-description': SpatialSectionProblem;
     'shape-rectangle-area-story': RectangleAreaProblem;
     'shape-rectangle-area-inversion': RectangleAreaProblem;
     'area-distributive-model': AreaDecompositionProblem;

@@ -1,0 +1,2 @@
+- **Identity:** Given a filled region and an explicitly drawn coplanar rotation axis, identify the resulting solid and explain the role of the distance from the region to the axis, including an offset rectangle.
+- **Modes:** The figures, expressions and worked justification refer to the same construction or comparison.
