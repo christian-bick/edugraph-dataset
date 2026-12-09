@@ -41,8 +41,8 @@ export function SimulatedMargin({data, answer}: {data: SamplingErrorProblem; ans
             </p>
             <p>
                 {mean
-                    ? `The model gives a wait of ${high} minutes with probability ${data.highProbability}, otherwise ${low} minutes. Its mean is ${display(data.parameter)} minutes.`
-                    : `The model assigns pass use independently with probability ${data.highProbability}. Its population proportion is ${display(data.parameter)}.`}{' '}
+                    ? `The simulation assumes a wait of ${high} minutes with probability ${data.highProbability}, otherwise ${low} minutes. The model mean is ${display(data.parameter)} minutes.`
+                    : `The simulation assumes independent pass use with probability ${data.highProbability}. The model proportion is ${display(data.parameter)}.`}{' '}
                 Each of {data.simulatedEstimates.length} simulated surveys drew {n} independent responses from this model.
             </p>
             <SimulatedFrequencies

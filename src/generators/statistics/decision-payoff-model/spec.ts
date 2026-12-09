@@ -13,6 +13,7 @@ const profiles = [
     [[...decision, Area.ExpectedValue], 'expected']
 ] as const;
 const labelSets = profiles.map(([labels]) => labels);
+export const decisionProfiles = profiles.map(([, profile]) => profile);
 const claims = [...new Set(labelSets.flat())];
 export const spec: GeneratorSpec = {
     generatorId: 'decision-payoff-model',

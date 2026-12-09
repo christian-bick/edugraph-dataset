@@ -1,6 +1,7 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect, it} from 'vitest';
 import generator from '../../../generators/statistics/bivariate-measurements/generator.ts';
+import {setSeed} from '../../../lib/random.ts';
 import {CorrelationComputationTask, CorrelationInterpretationTask, ExponentialPredictionTask, FamilyChoiceTask, FitFunctionTask} from './bivariate-model-study.tsx';
 import {BivariateModelPredictionCore} from './bivariate-model-prediction/view.tsx';
 import {LinearModelApplicabilityCore} from './linear-model-applicability/view.tsx';
@@ -30,3 +31,19 @@ it.each(['paired', 'linear-model', 'prediction', 'parameters', 'compare-families
         if (profile === 'predict-exponential') expect(renderToStaticMarkup(<ExponentialPredictionTask data={data} answer/>)).toContain('Substitute x');
         if (profile === 'compare-families') expect(renderToStaticMarkup(<FamilyChoiceTask data={data} answer/>)).toContain('Culture 2');
     });
+
+it('explains weak signed correlation and the turning pattern as separate observations', () => {
+    const directions = new Set<string>();
+    for (let seed = 0; seed < 100 && directions.size < 2; seed++) {
+        setSeed(seed);
+        const {data} = generator.generate({profile: 'correlation'});
+        if (data.study?.selected !== 'curvedComparison' || data.study.linear.r === 0) continue;
+        const direction = data.study.linear.r > 0 ? 'positive' : 'negative';
+        if (directions.has(direction)) continue;
+        const solution = renderToStaticMarkup(<CorrelationInterpretationTask data={data} answer/>);
+        expect(solution).toContain(`a weak ${direction} linear association`);
+        expect(solution).toContain('The response falls and then rises.');
+        directions.add(direction);
+    }
+    expect(directions).toEqual(new Set(['negative', 'positive']));
+});
