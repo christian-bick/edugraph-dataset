@@ -6,6 +6,28 @@ import {PlaneTransformationRelationsGenerator, transformPoint} from './generator
 const generator = new PlaneTransformationRelationsGenerator();
 const distance = (p: PlaneCoordinatePair, q: PlaneCoordinatePair) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 
+it.each(['dilation-lines','dilation-segments'] as const)('includes an enlargement and a reduction for %s',relation=>{
+    expect(()=>generator.generate({relation,motionKinds:['rotation']})).toThrow();
+    for(let seed=0;seed<24;seed++){
+        setSeed(seed);const data=generator.generate({relation,motionKinds:['dilation']})!.data;
+        const ratios=[];
+        for(const t of data.trials){
+            const m=t.motions[0]!,source=t.stages[0]!,image=t.stages[1]!,e=t.dilationEvidence!;
+            if(m.kind!=='dilation')throw new Error('Expected dilation.');
+            expect(image).toEqual(source.map(point=>transformPoint(point,m)));ratios.push(m.scale);
+            if(e.kind==='line-incidence'){
+                const normal=(p:PlaneCoordinatePair)=>e.normal[0]*p[0]+e.normal[1]*p[1];
+                expect(source.map(normal)).toEqual([0,0,e.sourceOffset,e.sourceOffset]);expect(image.map(normal)).toEqual([0,0,e.imageOffset,e.imageOffset]);
+                expect(e.sourceOffset).not.toBe(e.imageOffset);
+            }else{
+                expect(distance(image[0]!,image[1]!)/distance(source[0]!,source[1]!)).toBeCloseTo(e.ratio,9);
+                expect(e.ratio).toBe(m.scale);
+            }
+        }
+        expect(ratios.sort()).toEqual([.5,2]);
+    }
+});
+
 describe('PlaneTransformationRelationsGenerator', () => {
     it('can transform a point through each canonical motion exactly', () => {
         expect(transformPoint([6, 8], {kind: 'rotation', quarterTurns: 1})).toEqual([-8, 6]);

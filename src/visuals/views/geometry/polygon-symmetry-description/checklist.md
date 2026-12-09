@@ -1,0 +1,2 @@
+- **Identity:** Describe every rotation and reflection that maps the given polygon onto itself.
+- **Modes:** The question provides a labeled polygon and its geometric givens. The solution names the rotation angles modulo one full turn, the applicable center and every reflection axis, including figures with none.

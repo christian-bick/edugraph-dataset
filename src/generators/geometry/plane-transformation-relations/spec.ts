@@ -6,6 +6,8 @@ import type {ConfigFromSchema} from '../../../types/schema.ts';
 const relations = [
     [[Area.Line], 'line'],
     [[Area.LineSegment, Area.MeasuringLength], 'segment'],
+    [[Area.Line, Area.ParallelismRelation], 'dilation-lines'],
+    [[Area.LineSegment, Area.MeasuringLength, Area.ProportionalScaling], 'dilation-segments'],
     [[Area.Angle], 'angle'],
     [[Area.ParallelismRelation], 'parallel'],
     [[Area.CongruenceRelation, Scope.TwoDimensional], 'congruence'],
@@ -49,11 +51,17 @@ export const spec: GeneratorSpec = {
         id: 'plane-motion-evidences-configured-relation',
         dependencies: [
             ...[...relationLabels, ...motionLabels].map(label => ({scope: 'generator' as const, label})),
-            {scope: 'target', label: Area.GeometricTransformations}
+            ...[Area.GeometricTransformations,Area.ProportionalScaling,Area.Line,Area.ParallelismRelation].map(label=>({scope:'target' as const,label}))
         ],
         predicate: context => {
             const count = motionLabels.filter(label => context.exact('generator', label)).length;
             const dilation = context.exact('generator', Area.Dilation);
+            if ((context.exact('generator', Area.Line) && context.exact('generator', Area.ParallelismRelation))
+                || context.exact('generator',Area.ProportionalScaling)) {
+                return dilation && count===1 && (context.exact('generator',Area.ProportionalScaling)
+                    ? context.exact('target',Area.ProportionalScaling)
+                    : context.exact('target',Area.Line) && context.exact('target',Area.ParallelismRelation));
+            }
             if (context.exact('generator', Area.GeometricTransformations)) {
                 return context.exact('target', Area.GeometricTransformations) && count === 0;
             }
