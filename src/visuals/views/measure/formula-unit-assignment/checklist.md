@@ -1,0 +1,2 @@
+- **Identity:** Assign consistent units to the symbols in a displayed cost or fare formula under the stated unit conventions.
+- **Modes:** The question withholds the requested units. The solution assigns them, accounts for any necessary input conversion and shows how the terms give dollars.

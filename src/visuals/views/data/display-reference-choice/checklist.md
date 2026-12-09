@@ -1,0 +1,2 @@
+- **Identity:** Choose a reference value for the stated display comparison and justify it.
+- **Modes:** The question gives the data, comparison goal, increment and candidate reference values. The solution labels the reference and explains how a zero baseline represents actual bar lengths or how the first time anchors elapsed change.

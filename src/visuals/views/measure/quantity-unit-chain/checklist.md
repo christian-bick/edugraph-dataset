@@ -1,0 +1,2 @@
+- **Identity:** Use the units of the given measurements and prices to choose a chain of calculations ending in dollars.
+- **Modes:** The question gives the measurements, rates and required result. The solution shows the conversion when needed, the intermediate quantity with its unit, and the final amount.

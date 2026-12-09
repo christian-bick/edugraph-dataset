@@ -1,0 +1,2 @@
+- **Identity:** Explain in words why extending the integer power-of-a-power law determines the displayed radical meaning of a fractional exponent.
+- **Modes:** Both modes show the power, its proposed radical equivalent and the relevant base restriction. The question leaves the reasoning for the learner. The solution raises the fractional power to the denominator, shows the resulting integer exponent, and explains the unique real root or positive-root convention and any required reciprocal.

@@ -6263,8 +6263,21 @@ export type IrrationalRationalBoundsProblem = import('./real-number-problems.ts'
 export type ScientificNotationQuantitiesProblem = import('./scientific-notation-problems.ts').ScientificNotationQuantitiesProblem;
 export type ScientificNotationArithmeticProblem = import('./scientific-notation-problems.ts').ScientificNotationArithmeticProblem;
 export type ScientificMeasurementProblem = import('./scientific-notation-problems.ts').ScientificMeasurementProblem;
+export type DimensionedQuantityModelProblem = import('./dimensioned-quantity-problems.ts').DimensionedQuantityModelProblem;
+export type OperationalQuantityContextProblem = import('./operational-quantity-problems.ts').OperationalQuantityContextProblem;
+export type MeasurementReportingLimitProblem = import('./measurement-reporting-problems.ts').MeasurementReportingLimitProblem;
+
+export type RealRationalPowerProblem = import('./real-number-problems.ts').RealRationalPowerProblem;
+export type RealNumberOperationProofProblem = import('./real-number-problems.ts').RealNumberOperationProofProblem;
+export type QuantitativeDisplayProblem = import('./quantitative-display-problems.ts').QuantitativeDisplayProblem;
 
 export interface ViewTypeMap {
+    'display-scale-choice': QuantitativeDisplayProblem;
+    'display-scale-interpretation': QuantitativeDisplayProblem;
+    'display-reference-choice': QuantitativeDisplayProblem;
+    'rational-exponent-definition-explanation': RealRationalPowerProblem;
+    'radical-rational-power-rewrite': RealRationalPowerProblem;
+    'number-operation-result-proof': RealNumberOperationProofProblem;
     'numerical-power-law-rewrite': NumericalExponentIdentityProblem;
     'radical-equation-solution-notation': ElementaryRadicalProblem;
     'perfect-power-root-evaluation': ElementaryRadicalProblem;
@@ -6276,6 +6289,11 @@ export interface ViewTypeMap {
     'scientific-calculator-interpretation': ScientificNotationQuantitiesProblem;
     'scientific-notation-calculation': ScientificNotationArithmeticProblem;
     'scientific-measurement-unit-selection': ScientificMeasurementProblem;
+    'quantity-unit-chain': DimensionedQuantityModelProblem;
+    'model-quantity-definition': OperationalQuantityContextProblem;
+    'formula-unit-assignment': DimensionedQuantityModelProblem;
+    'formula-unit-meaning': DimensionedQuantityModelProblem;
+    'measurement-precision-choice': MeasurementReportingLimitProblem;
     'irrational-number-classification': RealNumberCharacterizationProblem;
     'real-decimal-expansion-explanation': RealNumberCharacterizationProblem;
     'constant-slope-triangle-explanation': SlopeTriangleProblem;

@@ -1,0 +1,2 @@
+- **Identity:** Choose the smallest offered increment that fits the data in the available equal intervals.
+- **Modes:** The question shows the values, reference, interval count and increments under consideration. It leaves the tick labels for the learner. The solution uses the range and interval count to justify the chosen increment and displays it consistently.
