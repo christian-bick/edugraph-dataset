@@ -5924,6 +5924,7 @@ export type SolidPlaneSectionProblem = Readonly<{
     section: SectionBoundaryProof;
 }>;
 export type SpatialSectionProblem = import('./spatial-section-problems.ts').SpatialSectionProblem;
+export type FunctionFamilyComparisonProblem = import('./function-family-comparison-problems.ts').FunctionFamilyComparisonProblem;
 
 export type AngleEquationRelation = 'supplementary' | 'complementary' | 'vertical' | 'adjacent';
 export type AngleEquationRayLabel = 'A' | 'B' | 'C' | 'D';
@@ -6278,6 +6279,7 @@ export type CurvedSolidVolumeProblem = import('./geometry-problems.ts').CurvedSo
 export type PyramidVolumeProblem = import('./pyramid-volume-problems.ts').PyramidVolumeProblem;
 export type VolumeFormulaProblem = PrismVolumeFormulaProblem | CurvedSolidVolumeProblem | PyramidVolumeProblem;
 export type FunctionCorrespondencesProblem = import('./functions-and-bivariate-statistics.ts').FunctionCorrespondencesProblem;
+export type SymbolicFunctionFeatureGraphProblem = import('./function-feature-graph-problems.ts').SymbolicFunctionFeatureGraphProblem;
 export type PairedFunctionRelationsProblem = import('./functions-and-bivariate-statistics.ts').PairedFunctionRelationsProblem;
 export type FunctionGraphsProblem = import('./functions-and-bivariate-statistics.ts').FunctionGraphsProblem;
 export type BivariateModelObservationProblem = import('./functions-and-bivariate-statistics.ts').BivariateModelObservationProblem;
@@ -6358,14 +6360,13 @@ export type ContextualFunctionGraphProblem = import('./contextual-function-graph
 export type PlaneSimilarityDecisionProblem = import('./plane-classification-problems.ts').PlaneSimilarityDecisionProblem;
 export type TrigonometricIdentityProblem = import('./trigonometric-identity-problems.ts').TrigonometricIdentityProblem;
 export type UnitCircleProblem = import('./unit-circle-problems.ts').UnitCircleProblem;
-export type SymbolicFunctionGraphingProblem = PolynomialFormsProblem | SinusoidalModelProblem;
 export type GrowthRuleConstructionProblem = GrowthModelProblem | SignedAffineQuantityProblem | IndexedSequenceProblem;
 export type LiteralFormulaProblem = import('./literal-formula-problems.ts').LiteralFormulaProblem;
 export type PolynomialDivisionProblem = import('./polynomial-division-problems.ts').PolynomialDivisionProblem;
 export type RationalExpressionOperationProblem = import('./rational-expression-operation-problems.ts').RationalExpressionOperationProblem;
 export type RestrictedDomainEquationProblem = import('./restricted-domain-equation-problems.ts').RestrictedDomainEquationProblem;
 export type QuadraticRationalContextProblem = import('./quadratic-rational-context-problems.ts').QuadraticRationalContextProblem;
-export type DependentEquationModelProblem = DependentEquationCovariationProblem | QuadraticRationalContextProblem;
+export type ContextualQuantityEquationProblem = QuadraticRationalContextProblem | GrowthModelProblem;
 export type ContextFunctionCalculationStepsProblem = AlgebraCovariationProblem | QuadraticRationalContextProblem;
 export type ExponentialLogarithmProblem = import('./exponential-logarithm-problems.ts').ExponentialLogarithmProblem;
 export type SquareMatrixInvertibilityProblem = import('./square-matrix-problems.ts').SquareMatrixInvertibilityProblem;
@@ -6507,7 +6508,8 @@ export interface ViewTypeMap {
     'binomial-expansion-interpretation': BinomialExpansionProblem;
     'binomial-expansion-execution': BinomialExpansionProblem;
     'factored-polynomial-zeros': PolynomialFormsProblem;
-    'symbolic-function-graphing': SymbolicFunctionGraphingProblem;
+    'symbolic-function-graphing': PolynomialFormsProblem;
+    'sinusoidal-function-graphing': SinusoidalModelProblem;
     'polynomial-operation-calculation': PolynomialOperationProblem;
     'polynomial-remainder-factor-explanation': PolynomialDivisionProblem;
     'polynomial-remainder-evaluation': PolynomialDivisionProblem;
@@ -6616,8 +6618,11 @@ export interface ViewTypeMap {
     'function-notation-writing': FunctionCorrespondencesProblem;
     'function-domain-range-identification': FunctionCorrespondencesProblem;
     'function-graph-correspondence': FunctionCorrespondencesProblem;
+    'function-graph-equation-membership': FunctionCorrespondencesProblem;
+    'function-feature-graph-construction': SymbolicFunctionFeatureGraphProblem;
     'proportional-rate-comparison': PairedFunctionRelationsProblem;
     'function-property-comparison': PairedFunctionRelationsProblem;
+    'represented-function-family-comparison': FunctionFamilyComparisonProblem;
     'affine-rule-graph-interpretation': FunctionGraphsProblem;
     'nonlinear-function-example': FunctionGraphsProblem;
     'function-graph-description': FunctionGraphsProblem;
@@ -6642,7 +6647,9 @@ export interface ViewTypeMap {
     'polygon-area-composition-story': PolygonAreaDissectionProblem;
     'polygon-area-decomposition': PolygonAreaDecompositionProblem;
     'polygon-area-decomposition-story': PolygonAreaDecompositionStoryProblem;
-    'algebra-dependent-equation-model': DependentEquationModelProblem;
+    'algebra-dependent-equation-model': DependentEquationCovariationProblem;
+    'contextual-quantity-equation': ContextualQuantityEquationProblem;
+    'contextual-joint-quantity-equation': ContextualConstraintProblem;
     'context-function-calculation-steps': ContextFunctionCalculationStepsProblem;
     'explain-exponential-log-inverse': ExponentialLogarithmProblem;
     'solve-exponential-log-inverse': ExponentialLogarithmProblem;
@@ -6661,6 +6668,7 @@ export interface ViewTypeMap {
     'affine-parameter-determination': SignedAffineQuantityProblem;
     'affine-parameter-determination-from-pairs': SignedAffineQuantityProblem;
     'affine-parameter-interpretation': SignedAffineQuantityProblem;
+    'symbolic-affine-parameter-interpretation': SignedAffineQuantityProblem;
     'algebra-proportional-graph-interpretation': DirectProportionCovariationProblem;
     'proportional-line-graphing': SignedProportionalLineProblem;
     'proportional-unit-rate-slope': SignedProportionalLineProblem;

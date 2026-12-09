@@ -12,13 +12,19 @@ const sources = [
     [[Scope.VerbalAlgebraicRepresentation], 'words']
 ] as const;
 const labels = sources.map(([variant]) => variant);
+const modelFamilies = [Area.NumericFunction, Area.ArithmeticSequence, Area.GeometricSequence];
 
 export const spec: ViewSpec = {
     viewId: 'growth-rule-construction',
     generalLabels: [Scope.SymbolicAlgebraicRepresentation, Ability.Formalization],
     compatibility: [
         requireTargetLabels('symbolic-growth-rule', [Scope.SymbolicAlgebraicRepresentation, Ability.Formalization]),
-        rejectTargetLabels('standalone-growth-law', [Area.AlgebraicExpression, Area.RecursiveSequence, Area.FiniteGeometricSum])
+        rejectTargetLabels('standalone-growth-law', [Area.AlgebraicExpression, Area.RecursiveSequence, Area.FiniteGeometricSum]),
+        {
+            id: 'target-requests-growth-function-or-sequence',
+            dependencies: modelFamilies.map(label => ({scope: 'target' as const, label})),
+            predicate: context => modelFamilies.some(label => context.exact('target', label))
+        }
     ]
 };
 export const GrowthRuleConstructionViewSchema = {

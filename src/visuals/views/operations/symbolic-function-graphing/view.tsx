@@ -2,7 +2,6 @@ import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {FactoredPolynomialProduct, Polynomial} from '../polynomial-operation-display.tsx';
-import {SinusoidalGraphTask} from '../../geometry/sinusoidal-model-tasks.tsx';
 import {CoordinatePlot, ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
 import {SymbolicFunctionGraphingViewSchema, type SymbolicFunctionGraphingViewConfig} from './spec.ts';
 import '../../../../tailwind.css';
@@ -11,9 +10,6 @@ type Payload = ViewRenderPayload<'symbolic-function-graphing'>;
 
 function SymbolicFunctionGraphing({payload, config}: {payload: Payload; config: SymbolicFunctionGraphingViewConfig}) {
     const data = payload.problem.data;
-    if ('kind' in data) {
-        return <SinusoidalGraphTask data={data} answer={payload.isSolutionView} technology={config.technology} />;
-    }
     const {realZeros, coefficients, leadingCoefficient, symbol} = data;
     const intercepts = data.factors.flatMap(factor => factor.kind === 'linear' ? [factor] : []);
     const xs = new Set(realZeros);

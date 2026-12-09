@@ -1,0 +1,2 @@
+- **Identity:** Define the quantities in a described situation and write an equation that holds over its admissible domain.
+- **Modes:** For quadratic, rational and exponential rules, the solution defines the input and dependent quantity with units and retains the original domain. The question withholds the completed equation.

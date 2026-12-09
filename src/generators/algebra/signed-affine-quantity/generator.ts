@@ -27,7 +27,8 @@ export class SignedAffineQuantityGenerator implements ProblemGenerator<SignedAff
         const slope = integer(-4, 4) / 2;
         const magnitude = integer(2, 6);
         const intercept = (integer(0, 1) === 0 ? -1 : 1) * magnitude;
-        const firstInput = integer(1, 2);
+        // A requested value at zero is paired with the next elapsed-time unit to witness the signed rate.
+        const firstInput = config.valueAtZero ? 1 : integer(1, 2);
         const secondInput = firstInput + 2;
         const relation = affineRule(slope, intercept, [0, firstInput, secondInput, secondInput + 1]);
         const [initial, first, second] = relation.points;

@@ -1,0 +1,2 @@
+- **Identity:** Graph a full sinusoidal cycle from its rule. Mark the midline, amplitude and fundamental period, with endpoints at equivalent phases. The technology variant explicitly calls for the graphing tool.
+- **Modes:** The figures, quantities and labels in the solution correspond to the same givens as in the question.

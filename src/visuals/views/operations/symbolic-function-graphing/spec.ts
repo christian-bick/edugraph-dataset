@@ -5,12 +5,12 @@ import type {ConfigFromSchema} from '../../../../types/schema.ts';
 import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 const claims = [Scope.CartesianCoordinateSystem, Scope.GraphicalAlgebraicRepresentation, Ability.VisualArticulation];
-const features = [Area.FunctionZeros, Area.FunctionEndBehavior, Area.OscillationParameters];
+const features = [Area.FunctionZeros, Area.FunctionEndBehavior];
 
 export const spec: ViewSpec = {
     viewId: 'symbolic-function-graphing',
     generalLabels: claims,
-    compatibility: [requireTargetLabels('symbolic-function-graphing', claims), {
+    compatibility: [requireTargetLabels('symbolic-function-graphing', [Area.PolynomialExpressionDependence, ...claims]), {
         id: 'function-graph-needs-requested-feature-evidence',
         dependencies: features.flatMap(label => [
             {scope: 'target' as const, label}, {scope: 'generator' as const, label}

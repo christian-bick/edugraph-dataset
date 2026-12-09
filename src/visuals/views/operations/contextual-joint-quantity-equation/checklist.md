@@ -1,0 +1,2 @@
+- **Identity:** Define all varying quantities and write one equation that relates their values to the stated total.
+- **Modes:** The solution states the unit and allowable counts for every quantity and checks that every term belongs to the same total.

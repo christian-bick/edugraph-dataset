@@ -1,0 +1,2 @@
+- **Identity:** Compare the same requested property of two functions represented in different forms.
+- **Modes:** The question supplies two distinct representations and enough structural or domain information to settle the whole-function claim. The solution uses each representation to determine its function's property, then states the comparison and allows equality.
