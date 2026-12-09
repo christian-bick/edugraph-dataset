@@ -1,0 +1,2 @@
+- **Identity:** Generalize the arithmetic of quotients of integers to quotients of polynomials and state the condition on division.
+- **Modes:** The question asks about arbitrary polynomial operands. The solution gives all four formulas, explains closure and preserves each original pointwise domain restriction.

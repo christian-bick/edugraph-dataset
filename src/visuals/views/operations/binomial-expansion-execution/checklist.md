@@ -1,0 +1,2 @@
+- **Identity:** Use the binomial theorem to expand a displayed binomial to a specified positive integer power.
+- **Modes:** The question leaves the expansion to the learner. The solution shows the coefficient row and all expanded terms in order, accounting for the original monomials’ factors and signs as their exponents change.

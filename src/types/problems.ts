@@ -6270,8 +6270,31 @@ export type MeasurementReportingLimitProblem = import('./measurement-reporting-p
 export type RealRationalPowerProblem = import('./real-number-problems.ts').RealRationalPowerProblem;
 export type RealNumberOperationProofProblem = import('./real-number-problems.ts').RealNumberOperationProofProblem;
 export type QuantitativeDisplayProblem = import('./quantitative-display-problems.ts').QuantitativeDisplayProblem;
+export type PolynomialOperationProblem = import('./polynomial-operation-problems.ts').PolynomialOperationProblem;
+export type PolynomialFormsProblem = import('./polynomial-form-problems.ts').PolynomialFormsProblem;
+export type BinomialExpansionProblem = import('./binomial-expansion-problems.ts').BinomialExpansionProblem;
+export type ExponentialFunctionFormsProblem = import('./exponential-function-form-problems.ts').ExponentialFunctionFormsProblem;
+export type StructuralExpressionRewriteProblem = AlgebraExpressionEquivalenceProblem | PolynomialFormsProblem;
+export type PolynomialDivisionProblem = import('./polynomial-division-problems.ts').PolynomialDivisionProblem;
+export type RationalExpressionOperationProblem = import('./rational-expression-operation-problems.ts').RationalExpressionOperationProblem;
+
 
 export interface ViewTypeMap {
+    'polynomial-identity-proof': PolynomialFormsProblem;
+    'polynomial-identity-consequence': PolynomialFormsProblem;
+    'algebra-identify-structural-rewrite': StructuralExpressionRewriteProblem;
+    'exponential-form-interpretation': ExponentialFunctionFormsProblem;
+    'binomial-expansion-interpretation': BinomialExpansionProblem;
+    'binomial-expansion-execution': BinomialExpansionProblem;
+    'factored-polynomial-zeros': PolynomialFormsProblem;
+    'polynomial-operation-calculation': PolynomialOperationProblem;
+    'polynomial-remainder-factor-explanation': PolynomialDivisionProblem;
+    'polynomial-remainder-evaluation': PolynomialDivisionProblem;
+    'polynomial-factor-test': PolynomialDivisionProblem;
+    'polynomial-division-rewrite': PolynomialDivisionProblem;
+    'rational-expression-calculation': RationalExpressionOperationProblem;
+    'rational-expression-closure-explanation': RationalExpressionOperationProblem;
+    'polynomial-closure-explanation': PolynomialOperationProblem;
     'display-scale-choice': QuantitativeDisplayProblem;
     'display-scale-interpretation': QuantitativeDisplayProblem;
     'display-reference-choice': QuantitativeDisplayProblem;

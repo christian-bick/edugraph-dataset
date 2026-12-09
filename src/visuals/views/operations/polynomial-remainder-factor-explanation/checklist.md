@@ -1,0 +1,2 @@
+- **Identity:** Explain how the value of a polynomial at a relates to the remainder on division by x − a and to divisibility by that factor.
+- **Modes:** The question supplies the division identity and asks for its meaning. The solution uses substitution in that identity and explains both directions of the zero-remainder criterion.

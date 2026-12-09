@@ -1,0 +1,2 @@
+- **Identity:** Identify a structural feature of the displayed expression and use it to produce an equivalent rewrite.
+- **Modes:** The question shows the original expression and its input domain, and leaves the choice of rewrite open. The solution shows a valid equivalent form and connects it to the relevant structure of the original expression.

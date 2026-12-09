@@ -1,0 +1,2 @@
+- **Identity:** Prove equality of the two supplied polynomial forms for every permitted input.
+- **Modes:** The question supplies the identity and asks for its proof. The solution displays a valid chain of polynomial equalities that connects the two sides for the entire domain.
