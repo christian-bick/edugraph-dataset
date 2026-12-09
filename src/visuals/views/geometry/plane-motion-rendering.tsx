@@ -2,7 +2,7 @@ import {useId} from 'react';
 import type {PlaneMotion, PlaneCoordinatePair, PlaneReflectionAxis} from '../../../types/geometry-problems.ts';
 
 const pointName = (index: number) => 'ABCD'[index];
-const formatPoint = ([x, y]: PlaneCoordinatePair) => `(${x}, ${y})`;
+export const formatPoint = ([x, y]: PlaneCoordinatePair) => `(${x}, ${y})`;
 export const pointList = (points: readonly PlaneCoordinatePair[]) =>
     points.map((point, index) => `${pointName(index)} ${formatPoint(point)}`).join(' · ');
 
