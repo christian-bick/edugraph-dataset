@@ -31,3 +31,15 @@ it.each([['sine', Area.Sine, Math.sin], ['cosine', Area.Cosine, Math.cos], ['tan
         const drawn = generateWithLabels(generator, [Area.FunctionDomain, Area.FunctionMonotonicity, Area.FunctionInversion, label]);
         expect(drawn?.data.family).toBe(family);
     });
+
+it('gives each visible tangent restriction and repeated-output witness exactly one canonical payload', () => {
+    const witnesses = new Map<string, unknown>();
+    for (let seed = 0; seed < 100; seed++) {
+        setSeed(seed);
+        const {data} = generator.generate({relation: 'tangent-branch'});
+        const key = JSON.stringify([data.domain, data.collision]);
+        if (witnesses.has(key)) expect(data).toEqual(witnesses.get(key));
+        else witnesses.set(key, data);
+    }
+    expect(witnesses.size).toBe(9);
+});

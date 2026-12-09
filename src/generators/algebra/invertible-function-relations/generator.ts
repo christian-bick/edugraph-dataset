@@ -23,7 +23,11 @@ export class InvertibleFunctionRelationsGenerator implements ProblemGenerator<In
         if (config.relation === 'sine-branch' || config.relation === 'cosine-branch' || config.relation === 'tangent-branch') {
             const family = config.relation === 'sine-branch' ? 'sine' : config.relation === 'cosine-branch' ? 'cosine' : 'tangent';
             const index = Math.floor(random() * (family === 'tangent' ? 3 : 5));
-            return {data: trigBranch(family, choose([-1, 0, 1]), index, choose([-1, 0, 0, 1]))};
+            const periods = choose([-1, 0, 1]);
+            // The verification witness is auxiliary to the tangent construction. One choice per
+            // exact preimage preserves both valid and invalid proposals without duplicating a branch.
+            const candidatePeriods = family === 'tangent' ? index - 1 : choose([-1, 0, 0, 1]);
+            return {data: trigBranch(family, periods, index, candidatePeriods)};
         }
         if (!config.relation || !relationKinds.includes(config.relation)) throw new GeneratorValidationError(id, 'Choose a supported inverse relation.');
         const family = choose(['square', 'reciprocal-distance'] as const);

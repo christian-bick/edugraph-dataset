@@ -33,6 +33,7 @@ export function QuadraticFormulaDerivation({data, answer}: QuadraticProps) {
         <Given>{start}</Given>
         <p>The coefficients {a}, {b} and {c} are arbitrary complex numbers with {a} ≠ 0.
             Complete the square and derive a formula for all values of <i>{x}</i> that solve the equation.</p>
+        <p>Check your completed-square step on {standard(data)}. What square equals the discriminant in this case?</p>
         {answer && <Answer>
             <p>Multiply by 4{a}, then add {b}² to both sides after moving the constant term.</p>
             <p className="font-serif text-xl">4{a}²{x}² + 4{a}{b}{x} = −4{a}{c}.</p>
@@ -41,6 +42,8 @@ export function QuadraticFormulaDerivation({data, answer}: QuadraticProps) {
                 The two signs coincide when {w} = 0.</p>
             <p className="font-serif text-xl">{x} = (−{b} ± √({delta})) / (2{a}).</p>
             <p>Division by 2{a} is valid because {a} ≠ 0. Both square-root branches have been included.</p>
+            <p>For the given equation, (2 · {factorText(data.a)}{x} + {factorText(data.b)})²
+                {' = '}{discriminantWork(data)} = {signedInteger(data.discriminant)}.</p>
         </Answer>}
     </PolynomialCard>;
 }

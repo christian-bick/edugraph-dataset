@@ -6,6 +6,15 @@ import {quadraticSpecialization} from '../../../types/problem-guards/quadratic-e
 import {QuadraticComplexRoots, QuadraticFormulaDerivation, QuadraticMethodSolve, QuadraticRootClassification, QuadraticSquareForm} from './quadratic-exercises.tsx';
 import {rootEntries} from './quadratic-display.tsx';
 
+it('makes the decisive completed-square check depend on the displayed equation', () => {
+    const general = generator.generate({relation: 'general-parameters'}).data;
+    const render = (a: number, b: number, c: number, answer: boolean) => renderToStaticMarkup(
+        <QuadraticFormulaDerivation data={{...general, ...quadraticSpecialization(a, b, c)}} answer={answer}/>);
+    expect(render(1, 4, -5, false)).not.toBe(render(2, -12, 36, false));
+    expect(render(1, 4, -5, true)).toContain(' = 36.');
+    expect(render(2, -12, 36, true)).toContain(' = −144.');
+});
+
 it.each(['square-equivalence', 'general-parameters', 'recognizable-square', 'isolated-square', 'even-normalized-linear',
     'nonsquare-discriminant', 'factorable', 'discriminant-sign', 'negative-discriminant'] as const)(
     'renders each leaf in both modes for a complete %s specialization', relation => {
