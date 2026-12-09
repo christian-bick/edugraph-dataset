@@ -16,7 +16,12 @@ export class SolidVolumeArgumentRelationsGenerator implements ProblemGenerator<S
         const height = profile.solid === 'sphere' ? radius : 5 + Math.floor(10 * random());
         const baseArea = profile.solid === 'cylinder' || profile.solid === 'cone' || profile.solid === 'sphere'
             ? Math.PI * radius ** 2 : 12 + Math.floor(18 * random());
-        const oblique = profile.solid === 'cylinder' && random() < 0.5;
-        return {data: {...profile, radius, height, baseArea, oblique}};
+        const oblique = profile.style === 'compare' ? profile.solid !== 'sphere' : profile.solid === 'cylinder' && random() < 0.5;
+        const reference = profile.solid === 'sphere' ? 'cylinder-minus-cone'
+            : profile.style === 'compare' ? profile.solid
+            : profile.solid === 'cylinder' ? 'prism' : 'pyramid';
+        const comparison: SolidVolumeArgumentProblem['comparison'] = profile.solid === 'pyramid' && profile.style === 'derive' ? null
+            : {reference, sliceHeight: height / 2};
+        return {data: {...profile, radius, height, baseArea, oblique, comparison}};
     }
 }

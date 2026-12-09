@@ -11,26 +11,25 @@ const sideText = ({coefficient, radicand}: ExactTriangleSide) => radicand === 1 
     : `${coefficient === 1 ? '' : coefficient}√${radicand}`;
 const radians = {30: 'π/6', 45: 'π/4', 60: 'π/3'} as const;
 
-function LabeledTriangle({data, lengths = false, secondary = false, label = 'θ'}: {
-    data: RightTriangleRatioProblem; lengths?: boolean; secondary?: boolean; label?: string;
+function LabeledTriangle({data, lengths = false, pairMember, label = 'θ'}: {
+    data: RightTriangleRatioProblem; lengths?: boolean; pairMember?: 'original' | 'image'; label?: string;
 }) {
     const horizontal = sideValue(data.adjacent), vertical = sideValue(data.opposite);
-    const zoom = Math.min(196 / horizontal, 130 / vertical);
+    const zoom = Math.min(196 / horizontal, 130 / vertical) / (pairMember === 'original' ? data.similarityScale : 1);
     const left = 31, bottom = 158, right = left + horizontal * zoom, top = bottom - vertical * zoom;
-    const suffix = secondary ? '′' : '';
-    const show = (name: keyof typeof sides) => lengths
-        ? sideText({...data[name], coefficient: data[name].coefficient * (secondary ? data.similarityScale : 1)})
-        : sides[name] + suffix;
+    const suffix = pairMember === 'image' ? '′' : '';
+    const show = (name: keyof typeof sides) => lengths ? sideText(data[name]) : sides[name];
+    const corner = Math.min(10, (right-left)/4, (bottom-top)/4);
     return <svg viewBox="0 0 270 194" className="w-[330px] max-w-full" role="img" aria-label="Labeled right triangle">
-        <path d={`M ${left} ${bottom} L ${right} ${bottom} L ${right} ${top} Z`} fill="#eff6ff" stroke="#1e40af" strokeWidth="2" />
-        <path d={`M ${right - 10} ${bottom} v -10 h 10`} fill="none" stroke="#334155" strokeWidth="1.5" />
+        <path data-triangle={pairMember} d={`M ${left} ${bottom} L ${right} ${bottom} L ${right} ${top} Z`} fill="#eff6ff" stroke="#1e40af" strokeWidth="2" />
+        <path d={`M ${right - corner} ${bottom} v ${-corner} h ${corner}`} fill="none" stroke="#334155" strokeWidth="1.5" />
         <text x={left - 8} y={bottom + 14} textAnchor="end" fontSize="13">A{suffix}</text>
         <text x={right + 5} y={bottom + 14} fontSize="13">B{suffix}</text>
         <text x={right + 4} y={top - 8} fontSize="13">C{suffix}</text>
-        <text x={(left + right) / 2} y={bottom + 19} textAnchor="middle" fontSize="13">{show('adjacent')}</text>
+        {!pairMember && <><text x={(left + right) / 2} y={bottom + 19} textAnchor="middle" fontSize="13">{show('adjacent')}</text>
         <text x={right + 10} y={(top + bottom) / 2} fontSize="13">{show('opposite')}</text>
         <text x={(left + right) / 2 - 7} y={(top + bottom) / 2 - 10} textAnchor="middle" fontSize="13">{show('hypotenuse')}</text>
-        <text x={left + 26} y={bottom - 6} fontSize="13">{label}</text>
+        <text x={left + 26} y={bottom - 6} fontSize="13">{label}</text></>}
     </svg>;
 }
 
@@ -57,10 +56,20 @@ export function RightTriangleRatioExplanationTask({data, answer, complement}: Pr
             {answer && <WorkedAnswer><p>The acute angles sum to 90°, so φ = 90° − θ. Side BC is opposite θ and
                 adjacent to φ. Both ratios use AC as the hypotenuse, so sin θ = BC/AC = cos φ.</p></WorkedAnswer>}
         </> : <>
-            <p>The two right triangles have the same acute angle θ. Explain why they give the same {data.ratio} ratio.</p>
-            <div className="flex items-start"><LabeledTriangle data={data} /><LabeledTriangle data={data} secondary /></div>
+            <p>Angles A and A′ both measure θ. The triangles are drawn to the same scale.
+                Use their corresponding sides to explain why the {data.ratio} ratio is the same for any right triangles with that angle.</p>
+            <div className="grid grid-cols-2 gap-3">{(['original', 'image'] as const).map(member => {
+                const factor = member === 'image' ? data.similarityScale : 1;
+                const suffix = member === 'image' ? '′' : '';
+                return <figure key={member}><LabeledTriangle data={data} pairMember={member} />
+                    <figcaption className="text-center text-sm">{(['adjacent', 'opposite', 'hypotenuse'] as const).map(side =>
+                        [...sides[side]].map(vertex => vertex + suffix).join('') + ' = ' +
+                        sideText({...data[side], coefficient: factor * data[side].coefficient})).join(' · ')}</figcaption>
+                </figure>;
+            })}</div>
             {answer && <WorkedAnswer>
-                <p>They share θ and have equal right angles, so they are similar by AA. Let k be the common side scale.</p>
+                <p>They share θ and have equal right angles, so they are similar by AA. Here the common side scale is
+                    {' '}k = {data.similarityScale}. In any two such triangles all corresponding lengths have the same scale factor k.</p>
                 <p>Both the {numerator} and {denominator} lengths acquire factor k.
                     The new ratio (k · {sides[numerator]})/(k · {sides[denominator]}) equals {sides[numerator]}/{sides[denominator]}.
                     The ratio is determined by θ.</p>

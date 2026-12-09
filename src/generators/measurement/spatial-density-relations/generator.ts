@@ -3,6 +3,7 @@ import {random} from '../../../lib/random.ts';
 import type {ProblemGenerator} from '../../../types/ml-engine.ts';
 import type {SpatialDensityProblem} from '../../../types/spatial-density-problems.ts';
 import {SpatialDensityRelationsGeneratorSchema, type SpatialDensityRelationsGeneratorConfig} from './spec.ts';
+import {rational} from '../../ratio/helpers.ts';
 
 const integer = (low: number, high: number): number => low + Math.floor(random() * (high - low + 1));
 
@@ -19,6 +20,7 @@ export class SpatialDensityRelationsGenerator implements ProblemGenerator<Spatia
         const groups = integer(2, 6);
         const otherGroups = groups + integer(1, 4);
         return {data: {profile, measuredExtent: groupExtent * groups, measuredAmount: groupAmount * groups,
-            requestedExtent: groupExtent * otherGroups, expectedAmount: groupAmount * otherGroups}};
+            density: rational(groupAmount, groupExtent), requestedExtent: groupExtent * otherGroups,
+            expectedAmount: groupAmount * otherGroups}};
     }
 }

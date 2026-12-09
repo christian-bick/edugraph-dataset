@@ -25,10 +25,11 @@ function PageDesign({data, answer}: {data: Extract<GeometricDesignProblem, {kind
 }
 
 function YardDesign({data, answer}: {data: Extract<GeometricDesignProblem, {kind: 'rectangular-yard'}>; answer: boolean}) {
-    const {perimeter, side, area} = data;
+    const {perimeter, side, area, alternateSides: [a, b], alternateArea} = data;
     return <ExerciseCard title="Design the largest rectangular enclosure">
         <p>Use all {perimeter} m of fencing to enclose a rectangle. Its sides can be any positive lengths.</p>
-        <p>Draw and dimension an optimal rectangle. Check the perimeter and prove that its area is the largest possible.</p>
+        <p>A designer proposes a {a} m × {b} m rectangle. Check whether it meets the fencing requirement
+            and whether it maximizes area. Draw an optimal rectangle, verify its dimensions and prove its area is largest.</p>
         {answer && <WorkedAnswer>
             <div className="mx-auto flex h-28 w-28 items-center justify-center rounded border-2 border-indigo-800 bg-indigo-100">
                 {side} m × {side} m
@@ -36,7 +37,10 @@ function YardDesign({data, answer}: {data: Extract<GeometricDesignProblem, {kind
             <p>Let the sides be x and y. The perimeter gives x + y = {perimeter/2}.</p>
             <p>Since (x − y)² ≥ 0, we have (x + y)² ≥ 4xy. It follows that
                 xy ≤ {perimeter/2}²/4 = {area} m², with equality at x = y = {side}.</p>
-            <p>The square uses 4 · {side} = {perimeter} m, so it attains the bound while satisfying the constraint.</p>
+            <p>The proposed design uses 2({a} + {b}) = {perimeter} m of fencing, but its area is
+                {' '}{a} × {b} = {alternateArea} m², below the bound.</p>
+            <p>The square has positive sides, uses 4 × {side} = {perimeter} m and encloses {side} × {side} = {area} m².
+                It satisfies the fencing requirement and attains the bound.</p>
         </WorkedAnswer>}
     </ExerciseCard>;
 }
@@ -58,24 +62,28 @@ function BoxDesign({data, answer, optimize}: {
     const {cases, exactVolume, maximumDimension} = data;
     const chosen = optimize ? cases[0]! : cases.at(-1)!;
     const [l, w, h] = chosen.dimensions;
+    const proposed = cases.at(-1)!;
     return <ExerciseCard title={optimize ? 'Design a box that uses the least material' : 'Design a box that meets the constraints'}>
         <p>A closed rectangular box must hold exactly {exactVolume} cm³. Its dimensions are positive whole centimeters
             and each is at most {maximumDimension} cm. Name the dimensions in order from largest to smallest.</p>
-        <p>{optimize ? 'Draw and dimension a box with the smallest possible surface area. Check every allowed dimension triple.'
+        <p>{optimize ? `A designer proposes ${proposed.dimensions.join(' × ')} cm. Check its capacity and size limits, then decide whether it uses the least material. Draw a minimum-surface-area box and justify your choice over all feasible triples.`
             : 'Draw and dimension a box that works. Check all size and capacity constraints.'}</p>
         {answer && <WorkedAnswer>
             <BoxSketch dimensions={chosen.dimensions} />
             <p>All dimensions are whole centimeters between 1 and {maximumDimension}.
                 The volume is {l} · {w} · {h} = {exactVolume} cm³.</p>
             {optimize && <>
+                <p>The proposed sides are positive integers with 1 ≤ {proposed.dimensions.slice().reverse().join(' ≤ ')} ≤ {maximumDimension}.
+                    Their product is {proposed.dimensions.join(' × ')} = {exactVolume} cm³, so the proposed box is feasible.</p>
                 <p>For each possible length and width with 1 ≤ w ≤ l ≤ {maximumDimension}, compute h = {exactVolume}/(lw).
                     Retain whole-number heights with 1 ≤ h ≤ w. This lists each design up to the order of its dimensions.</p>
                 <table className="w-full text-center"><thead><tr><th>Dimensions</th><th>Surface area in cm²</th></tr></thead>
                     <tbody>{cases.map(({dimensions, surface}) => <tr key={dimensions.join(',')}>
                         <td>{dimensions.join(' × ')}</td><td>{surface}</td>
                     </tr>)}</tbody></table>
-                <p>Use 2(lw + lh + wh) for each row. The minimum surface area is {chosen.surface} cm²,
-                    attained by the shown design.</p>
+                <p>The proposal uses {proposed.surface} cm². The drawn box uses
+                    {' '}2({l} × {w} + {l} × {h} + {w} × {h}) = {chosen.surface} cm².
+                    All feasible triples are listed, and none uses less. The proposed box meets the constraints but uses more material.</p>
             </>}
         </WorkedAnswer>}
     </ExerciseCard>;

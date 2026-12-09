@@ -1,2 +1,2 @@
 - **Identity:** Find the average density from a measured region and estimate the amount in a second region.
-- **Modes:** Divide by the stated square or cubic unit, multiply by the corresponding extent, cancel units, and explain which uniformity assumption supports the estimate.
+- **Modes:** The question gives the measured amount and both extents and asks for the density and estimate. The solution gives the computed density with units, applies it to the second extent and explains the assumption behind the estimate.

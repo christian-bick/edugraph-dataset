@@ -1,6 +1,6 @@
 import type {PlaneCoordinatePair as Pair} from './geometry-problems.ts';
 
-/** A,O,C and B,O,D lie on two crossing lines. The named correspondence is A↔C, O↔O and B↔D. */
+/** A,O,C and B,O,D lie on two crossing lines. SSS uses a separate apex P across CD. */
 export type TriangleCriteriaProblem = Readonly<{
     kind: 'triangle-criteria-relations';
     criterion:
@@ -11,7 +11,7 @@ export type TriangleCriteriaProblem = Readonly<{
         | 'sas-similarity'
         | 'sss-similarity';
     scale: number;
-    points: Readonly<Record<'A' | 'B' | 'C' | 'D' | 'O' | 'X', Pair>>;
+    points: Readonly<Record<'A' | 'B' | 'C' | 'D' | 'O' | 'X', Pair> & {P?: Pair}>;
     givenAngleA: number;
     exteriorAngleC: number;
     sideAB: number;
