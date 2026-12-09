@@ -1,0 +1,2 @@
+- **Identity:** Classify physical reports as scalar or vector and justify the distinction using magnitude and direction.
+- **Modes:** The question supplies two reports. The solution identifies which gives an oriented magnitude and which gives a scalar alone.

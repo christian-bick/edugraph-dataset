@@ -1,0 +1,2 @@
+- **Identity:** Draw a directed segment whose length and orientation represent the stated physical vector at the given scale.
+- **Modes:** The question supplies the magnitude, scale and heading. The solution shows a correctly oriented arrow of the required length and allows equivalent translations.

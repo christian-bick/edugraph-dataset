@@ -1,0 +1,2 @@
+- **Identity** — Show labeled complex endpoints of a segment on real and imaginary axes. Ask for the distance as the modulus of a difference or the midpoint as the average of the endpoints.
+- **Modes** — The question withholds the requested measure. The solution exhibits the complex difference and its modulus, or the complex average and its point on the segment.

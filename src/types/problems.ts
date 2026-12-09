@@ -6316,6 +6316,8 @@ export type IndexedSequenceProblem = import('./indexed-sequence-problems.ts').In
 export type GrowthModelProblem = import('./growth-model-problems.ts').GrowthModelProblem;
 export type ScaledVectorProblem = import('./scaled-vector-problems.ts').ScaledVectorProblem;
 export type GeometricVectorPairProblem = import('./geometric-vector-pair-problems.ts').GeometricVectorPairProblem;
+export type GeometricVectorQuantityProblem = import('./vector-quantity-problems.ts').GeometricVectorQuantityProblem;
+export type AppliedVectorQuantityProblem = import('./vector-quantity-problems.ts').AppliedVectorQuantityProblem;
 export type MatrixProductProblem = import('./matrix-product-problems.ts').MatrixProductProblem;
 export type PlaneMatrixMapProblem = import('./plane-matrix-map-problems.ts').PlaneMatrixMapProblem;
 export type RightTriangleRatioProblem = import('./right-triangle-ratio-problems.ts').RightTriangleRatioProblem;
@@ -6358,12 +6360,20 @@ export type ComplexPolynomialIdentityProblem = import('./complex-polynomial-iden
 export type ComplexNumberStructureProblem = import('./complex-number-problems.ts').ComplexNumberStructureProblem;
 export type EuclideanConstructionProblem = import('./euclidean-construction-problems.ts').EuclideanConstructionProblem;
 export type ComplexArithmeticProblem = import('./complex-number-problems.ts').ComplexArithmeticProblem;
+export type ComplexPlaneCoordinateProblem = import('./complex-plane-problems.ts').ComplexPlaneCoordinateProblem;
+export type ComplexPlaneOperationProblem = import('./complex-plane-problems.ts').ComplexPlaneOperationProblem;
+export type ComplexPlaneSegmentProblem = import('./complex-plane-problems.ts').ComplexPlaneSegmentProblem;
 
 export interface ViewTypeMap {
     'euclidean-construction-drawing': EuclideanConstructionProblem;
     'imaginary-unit-definition': ComplexNumberStructureProblem;
     'complex-standard-form': ComplexNumberStructureProblem;
     'complex-arithmetic-calculation': ComplexArithmeticProblem;
+    'complex-plane-point-plot': ComplexPlaneCoordinateProblem;
+    'complex-form-equivalence-explanation': ComplexPlaneCoordinateProblem;
+    'complex-plane-operation-construction': ComplexPlaneOperationProblem;
+    'complex-plane-operation-calculation': ComplexPlaneOperationProblem;
+    'complex-plane-segment-calculation': ComplexPlaneSegmentProblem;
     'complex-conjugate-calculation': ComplexConjugateProblem;
     'complex-polynomial-identity-rewrite': ComplexPolynomialIdentityProblem;
     'fundamental-theorem-statement': ComplexPolynomialIdentityProblem;
@@ -6401,6 +6411,11 @@ export interface ViewTypeMap {
     'vector-sum-length-generalize': GeometricVectorPairProblem;
     'vector-polar-resultant-compute': GeometricVectorPairProblem;
     'vector-subtraction-inverse-explain': GeometricVectorPairProblem;
+    'vector-quantity-classify': GeometricVectorQuantityProblem;
+    'vector-directed-segment-draw': GeometricVectorQuantityProblem;
+    'vector-symbol-write': GeometricVectorQuantityProblem;
+    'displacement-components-compute': GeometricVectorQuantityProblem;
+    'applied-vector-model-solve': AppliedVectorQuantityProblem;
     'matrix-product-compute': MatrixProductProblem;
     'matrix-vector-map-explain': MatrixProductProblem;
     'matrix-plane-image-draw': PlaneMatrixMapProblem;
