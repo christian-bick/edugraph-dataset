@@ -1,0 +1,2 @@
+- **Identity:** Write the general complex standard form with real components and apply it to the supplied parts.
+- **Modes:** The question asks for the formula, coefficient set and example. The solution gives a + bi with a and b real and forms the example, retaining any zero part before simplifying.
