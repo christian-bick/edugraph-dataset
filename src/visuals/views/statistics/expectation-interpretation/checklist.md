@@ -1,0 +1,2 @@
+- **Identity:** Explain what the supplied expectation means under repeated independent uses of the same model. Put the result in the score units and relate an unattainable single-play expectation to a long-run average.
+- **Modes:** Keep the modeled outcomes, their probabilities and the result in the same stated setting.

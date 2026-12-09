@@ -1,0 +1,2 @@
+- **Identity:** Compute the weighted mean in the units of the score. For the game variation, subtract the entry fee from each gross outcome before weighting.
+- **Modes:** Keep the modeled outcomes, their probabilities and the result in the same stated setting.

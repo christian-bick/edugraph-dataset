@@ -1,0 +1,2 @@
+- **Identity:** Construct one probability for each possible score from the model or recorded counts. Use the correct total and verify that the probabilities sum to one.
+- **Modes:** Keep the modeled outcomes, their probabilities and the result in the same stated setting.

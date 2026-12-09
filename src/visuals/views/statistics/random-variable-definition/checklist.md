@@ -1,0 +1,2 @@
+- **Identity:** Define a numerical rule on the full sample space. List a value for every sector and allow distinct outcomes to have the same value.
+- **Modes:** Keep the modeled outcomes, their probabilities and the result in the same stated setting.

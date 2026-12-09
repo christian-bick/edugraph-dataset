@@ -1,0 +1,2 @@
+- **Identity:** Use the stated goal to choose an action from its event probabilities or expected net returns. Show the applicable conditional, union or expectation calculation in the corresponding modes.
+- **Modes:** Keep the modeled outcomes, their probabilities and the result in the same stated setting.

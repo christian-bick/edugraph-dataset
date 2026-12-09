@@ -6327,6 +6327,10 @@ export type EventSetDescriptionProblem = import('./two-event-probability-problem
 export type EventSubsetProblem = CompoundEventIdentificationProblem | EventSetDescriptionProblem;
 export type ComparativeDistributionProblem = import('./descriptive-distribution-problems.ts').ComparativeDistributionProblem;
 export type FittedNormalDistributionProblem = import('./descriptive-distribution-problems.ts').FittedNormalDistributionProblem;
+export type FiniteRandomVariableProblem = import('./random-variable-problems.ts').FiniteRandomVariableProblem;
+export type DecisionPayoffProblem = import('./random-variable-problems.ts').DecisionPayoffProblem;
+export type FairAllocationProblem = import('./random-variable-problems.ts').FairAllocationProblem;
+export type FiniteExpectationProblem = FiniteRandomVariableProblem | DecisionPayoffProblem;
 export type UnitCircleProblem = import('./unit-circle-problems.ts').UnitCircleProblem;
 export type SymbolicFunctionGraphingProblem = PolynomialFormsProblem | SinusoidalModelProblem;
 export type GrowthRuleConstructionProblem = GrowthModelProblem | SignedAffineQuantityProblem | IndexedSequenceProblem;
@@ -6419,6 +6423,14 @@ export interface ViewTypeMap {
     'normal-parameter-fitting': FittedNormalDistributionProblem;
     'normal-model-applicability': FittedNormalDistributionProblem;
     'normal-area-percentages': FittedNormalDistributionProblem;
+    'random-variable-definition': FiniteRandomVariableProblem;
+    'probability-distribution-graph': FiniteRandomVariableProblem;
+    'finite-expectation-calculation': FiniteExpectationProblem;
+    'expectation-interpretation': FiniteRandomVariableProblem;
+    'discrete-distribution-construction': FiniteRandomVariableProblem;
+    'expected-strategy-comparison': DecisionPayoffProblem;
+    'probability-decision-judgment': DecisionPayoffProblem;
+    'fair-decision-procedure': FairAllocationProblem;
     'everyday-event-explanation': TwoEventProbabilityProblem;
     'conditional-outcome-fraction': TwoEventProbabilityProblem;
     'compound-event-rule-application': TwoEventProbabilityProblem;
