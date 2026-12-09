@@ -6282,10 +6282,16 @@ export type StructuralExpressionRewriteProblem = AlgebraExpressionEquivalencePro
 export type EquationSystemTransformationProblem = import('./equation-system-transformation-problems.ts').EquationSystemTransformationProblem;
 export type ContextualConstraintProblem = import('./contextual-constraint-problems.ts').ContextualConstraintProblem;
 export type IndexedSequenceProblem = import('./indexed-sequence-problems.ts').IndexedSequenceProblem;
+export type GrowthModelProblem = import('./growth-model-problems.ts').GrowthModelProblem;
+export type GrowthRuleConstructionProblem = GrowthModelProblem | SignedAffineQuantityProblem | IndexedSequenceProblem;
 export type LiteralFormulaProblem = import('./literal-formula-problems.ts').LiteralFormulaProblem;
 export type PolynomialDivisionProblem = import('./polynomial-division-problems.ts').PolynomialDivisionProblem;
 export type RationalExpressionOperationProblem = import('./rational-expression-operation-problems.ts').RationalExpressionOperationProblem;
 export type RestrictedDomainEquationProblem = import('./restricted-domain-equation-problems.ts').RestrictedDomainEquationProblem;
+export type QuadraticRationalContextProblem = import('./quadratic-rational-context-problems.ts').QuadraticRationalContextProblem;
+export type DependentEquationModelProblem = DependentEquationCovariationProblem | QuadraticRationalContextProblem;
+export type ContextFunctionCalculationStepsProblem = AlgebraCovariationProblem | QuadraticRationalContextProblem;
+export type ScaledAlgebraRelationProblem = AlgebraCovariationProblem | SignedAffineQuantityProblem | QuadraticRationalContextProblem | GrowthModelProblem;
 
 export type QuadraticEquationProblem = import('./quadratic-equation-problems.ts').QuadraticEquationProblem;
 export type InvertibleFunctionProblem = import('./invertible-function-problems.ts').InvertibleFunctionProblem;
@@ -6311,6 +6317,10 @@ export interface ViewTypeMap {
     'sequence-function-domain': IndexedSequenceProblem;
     'finite-geometric-sum-derivation': IndexedSequenceProblem;
     'finite-geometric-sum-application': IndexedSequenceProblem;
+    'equal-interval-growth-proof': GrowthModelProblem;
+    'growth-situation-classification': GrowthModelProblem;
+    'growth-parameter-interpretation': GrowthModelProblem;
+    'growth-rule-construction': GrowthRuleConstructionProblem;
     'formula-subject-rearrangement': LiteralFormulaProblem;
     'polynomial-identity-proof': PolynomialFormsProblem;
     'polynomial-identity-consequence': PolynomialFormsProblem;
@@ -6416,9 +6426,11 @@ export interface ViewTypeMap {
     'polygon-area-composition-story': PolygonAreaDissectionProblem;
     'polygon-area-decomposition': PolygonAreaDecompositionProblem;
     'polygon-area-decomposition-story': PolygonAreaDecompositionStoryProblem;
-    'algebra-dependent-equation-model': DependentEquationCovariationProblem;
+    'algebra-dependent-equation-model': DependentEquationModelProblem;
+    'context-function-calculation-steps': ContextFunctionCalculationStepsProblem;
     'proportionality-constant-identification': DirectProportionCovariationProblem;
     'algebra-covariation-interpretation': AlgebraCovariationProblem;
+    'algebra-relation-scaled-graph': ScaledAlgebraRelationProblem;
     'signed-affine-model-construction': SignedAffineQuantityProblem;
     'affine-parameter-determination': SignedAffineQuantityProblem;
     'affine-parameter-determination-from-pairs': SignedAffineQuantityProblem;

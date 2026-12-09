@@ -1,0 +1,2 @@
+- **Identity:** Graph the given quantitative relationship on axes labeled and scaled for the admissible domain.
+- **Modes:** The question supplies the equation, quantity names and units, and allowed inputs. The learner chooses and labels both increments. The solution shows the full admissible locus, including separate points for a whole-number domain and the continuous curve or segment for an interval.

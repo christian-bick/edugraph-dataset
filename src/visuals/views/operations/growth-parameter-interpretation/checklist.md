@@ -1,0 +1,2 @@
+- **Identity:** Interpret an exponential function’s starting value and multiplier in its situation.
+- **Modes:** The question gives the rule and units. The solution reports the starting amount and translates the factor into a signed percentage per input unit.

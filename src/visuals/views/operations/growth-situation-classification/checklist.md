@@ -1,0 +1,2 @@
+- **Identity:** Distinguish a fixed additive amount from a fixed proportion of the current amount.
+- **Modes:** Both modes show competing verbal situations. The solution identifies the invariant change or multiplier and connects it to the selected situation.

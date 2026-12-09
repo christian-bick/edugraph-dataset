@@ -1,0 +1,2 @@
+- **Identity:** Prove the equal-difference or equal-factor law for arbitrary starting inputs.
+- **Modes:** The solution derives the general equality and explains in words why its difference or factor depends on the interval length.
