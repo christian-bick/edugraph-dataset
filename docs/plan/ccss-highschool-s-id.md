@@ -183,3 +183,7 @@ A separate read-only probe of all 22 reviewed implementation permutations return
 ## Open Questions
 
 None.
+
+## Implementation notes
+
+The B.5 relative frequency leaf uses the same paired-count mathematics in `bivariate-relative-frequency-tables`. It asks for the joint, marginal and conditional reference groups. B.6b uses the existing residual payload to construct and explain a residual plot. The original C.9 owner also serves S-IC study interpretation.

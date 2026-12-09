@@ -194,8 +194,12 @@ const twoWayRelativeFrequencyInterpretation = defineImplementationPackage({
     description:
         'Interpret joint, marginal and conditional shares in a labeled two-way table, identifying the'
         + ' correct reference group.',
-    generators: [{module: 'bivariate-categorical-data', strategy: 'expand'}],
-    views: [{module: 'two-way-table-interpretation', strategy: 'expand'}]
+    generators: [
+        {module: 'bivariate-relative-frequency-tables', strategy: 'new'}
+    ],
+    views: [
+        {module: 'two-way-relative-frequency-interpretation', strategy: 'new'}
+    ]
 });
 
 const bivariateFunctionFitting = defineImplementationPackage({
@@ -216,7 +220,9 @@ const residualPlotFitAssessment = defineImplementationPackage({
     description:
         'Plot signed residuals against the predictor and use their pattern and magnitude to assess'
         + ' goodness of fit.',
-    generators: [{module: 'bivariate-residual-assessment', strategy: 'expand'}],
+    generators: [
+        {module: 'bivariate-residual-assessment', strategy: 'reuse'}
+    ],
     views: [{module: 'residual-plot-fit-assessment', strategy: 'new'}]
 });
 

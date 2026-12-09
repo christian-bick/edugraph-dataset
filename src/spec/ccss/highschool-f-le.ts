@@ -151,7 +151,7 @@ const eventualGrowthComparisonImplementation = defineImplementationPackage({
     id: 'eventual-growth-comparison',
     description: 'Use represented laws to compare eventual exponential and polynomial growth.',
     generators: [
-        {module: 'paired-function-relations', strategy: 'expand'}
+        {module: 'eventual-growth-relations', strategy: 'new'}
     ],
     views: [
         {module: 'eventual-growth-comparison', strategy: 'new'}
@@ -175,11 +175,11 @@ const interpretGrowthParametersImplementation = defineImplementationPackage({
     id: 'interpret-growth-parameters',
     description: 'Interpret coefficients and growth parameters in the context of a given model.',
     generators: [
-        {module: 'signed-affine-quantity', strategy: 'reuse'},
-        {module: 'growth-model-laws', strategy: 'new'}
+        {module: 'signed-affine-quantity', strategy: 'expand'},
+        {module: 'growth-model-laws', strategy: 'reuse'}
     ],
     views: [
-        {module: 'affine-parameter-interpretation', strategy: 'expand'},
+        {module: 'symbolic-affine-parameter-interpretation', strategy: 'new'},
         {module: 'growth-parameter-interpretation', strategy: 'new'}
     ]
 });

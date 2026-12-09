@@ -35,8 +35,7 @@ const pyramidVolumeProblemsImplementation = defineImplementationPackage({
         {module: 'pyramid-volume-relations', strategy: 'new'}
     ],
     views: [
-        {module: 'volume-formula-execution', strategy: 'expand'},
-        {module: 'volume-formula-story', strategy: 'expand'},
+        {module: 'pyramid-volume-calculation', strategy: 'new'},
         {module: 'pyramid-volume-inversion', strategy: 'new'},
         {module: 'pyramid-volume-inversion-story', strategy: 'new'}
     ]
@@ -46,10 +45,12 @@ const identifyPlaneSectionsImplementation = defineImplementationPackage({
     id: 'identify-plane-sections',
     description: 'Describe planar slices across the specified range of solids.',
     generators: [
-        {module: 'solid-plane-sections', strategy: 'expand'}
+        {module: 'solid-plane-sections', strategy: 'reuse'},
+        {module: 'spatial-solid-sections', strategy: 'new'}
     ],
     views: [
-        {module: 'solid-section-description', strategy: 'expand'}
+        {module: 'solid-section-description', strategy: 'reuse'},
+        {module: 'spatial-section-description', strategy: 'new'}
     ]
 });
 

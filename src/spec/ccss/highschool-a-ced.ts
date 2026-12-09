@@ -93,8 +93,7 @@ const contextualEquationModelingAndSolutionImplementation = defineImplementation
     id: 'contextual-equation-modeling-and-solution',
     description: 'Write, solve and interpret a one-variable equation from a stated situation.',
     generators: [
-        {module: 'algebra-equations', strategy: 'expand'},
-        {module: 'quadratic-equations', strategy: 'reuse'},
+        {module: 'contextual-affine-quadratic-equations', strategy: 'new'},
         {module: 'restricted-domain-equations', strategy: 'reuse'},
         {module: 'growth-model-laws', strategy: 'reuse'}
     ],
@@ -107,7 +106,7 @@ const contextualInequalityModelingAndSolutionImplementation = defineImplementati
     id: 'contextual-inequality-modeling-and-solution',
     description: 'Write, solve and interpret a one-variable inequality from a stated situation.',
     generators: [
-        {module: 'algebra-inequalities', strategy: 'expand'}
+        {module: 'contextual-affine-inequalities', strategy: 'new'}
     ],
     views: [
         {module: 'algebra-inequality-model-solve-interpret', strategy: 'new'}
@@ -121,11 +120,13 @@ const quantityRelationshipEquationsImplementation = defineImplementationPackage(
     generators: [
         {module: 'signed-affine-quantity', strategy: 'reuse'},
         {module: 'quadratic-rational-contexts', strategy: 'new'},
-        {module: 'growth-model-laws', strategy: 'reuse'}
+        {module: 'growth-model-laws', strategy: 'reuse'},
+        {module: 'contextual-constraint-models', strategy: 'expand'}
     ],
     views: [
         {module: 'signed-affine-model-construction', strategy: 'reuse'},
-        {module: 'algebra-dependent-equation-model', strategy: 'expand'}
+        {module: 'contextual-quantity-equation', strategy: 'new'},
+        {module: 'contextual-joint-quantity-equation', strategy: 'new'}
     ]
 });
 

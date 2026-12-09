@@ -112,3 +112,7 @@ The Grade 7 circle-area and Grade 8 curved-volume tasks supply all 13 active per
 ## Open Questions
 
 None.
+
+## Implementation notes
+
+A.3 uses `pyramid-volume-calculation` for both forward presentations. The diagram and story inversion views remain separate. B.4 uses `spatial-solid-sections` for the extra slice families alongside the existing rectangular cases. A separate revolution leaf checks a filled region and its coplanar axis.

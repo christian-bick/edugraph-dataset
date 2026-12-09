@@ -149,7 +149,7 @@ const contextFunctionRulesImplementation = defineImplementationPackage({
     ],
     views: [
         {module: 'signed-affine-model-construction', strategy: 'reuse'},
-        {module: 'algebra-dependent-equation-model', strategy: 'reuse'},
+        {module: 'contextual-quantity-equation', strategy: 'reuse'},
         {module: 'context-function-calculation-steps', strategy: 'new'}
     ]
 });

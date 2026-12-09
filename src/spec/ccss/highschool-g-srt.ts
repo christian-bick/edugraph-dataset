@@ -25,10 +25,10 @@ const similarityDecisionImplementation = defineImplementationPackage({
     id: 'similarity-decision',
     description: 'Decide whether a pair of plane figures can be related by a similarity transformation.',
     generators: [
-        {module: 'plane-transformation-relations', strategy: 'expand'}
+        {module: 'plane-similarity-relations', strategy: 'new'}
     ],
     views: [
-        {module: 'plane-transformation-decision', strategy: 'reuse'}
+        {module: 'plane-similarity-decision', strategy: 'new'}
     ]
 });
 
@@ -36,7 +36,7 @@ const triangleSimilarityCorrespondenceImplementation = defineImplementationPacka
     id: 'triangle-similarity-correspondence',
     description: 'Explain the angle and side correspondences induced by a similarity transformation.',
     generators: [
-        {module: 'plane-transformation-relations', strategy: 'expand'}
+        {module: 'triangle-similarity-correspondences', strategy: 'new'}
     ],
     views: [
         {module: 'triangle-correspondence-explanation', strategy: 'new'}

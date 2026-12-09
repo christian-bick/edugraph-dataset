@@ -39,7 +39,7 @@ const planeMapFunctionsImplementation = defineImplementationPackage({
     id: 'plane-map-functions',
     description: 'Explain the input, image and domain-to-codomain assignment of a plane transformation.',
     generators: [
-        {module: 'plane-transformation-relations', strategy: 'expand'}
+        {module: 'plane-point-function-relations', strategy: 'new'}
     ],
     views: [
         {module: 'plane-map-function-explanation', strategy: 'new'}
@@ -115,14 +115,18 @@ const rigidMotionTriangleCongruenceProofsImplementation = defineImplementationPa
 const planeMetricPreservationImplementation = defineImplementationPackage({
     id: 'plane-metric-preservation',
     description: 'Classify plane transformations by preservation of every pairwise distance and explain their angle behavior.',
-    generators: [{module: 'plane-transformation-relations', strategy: 'expand'}],
+    generators: [
+        {module: 'plane-map-metric-relations', strategy: 'new'}
+    ],
     views: [{module: 'plane-isometry-classification', strategy: 'new'}]
 });
 
 const polygonSymmetriesImplementation = defineImplementationPackage({
     id: 'polygon-symmetries',
     description: 'Describe every rotation and reflection that maps a given polygon onto itself.',
-    generators: [{module: 'plane-transformation-relations', strategy: 'expand'}],
+    generators: [
+        {module: 'polygon-symmetry-relations', strategy: 'new'}
+    ],
     views: [{module: 'polygon-symmetry-description', strategy: 'new'}]
 });
 
