@@ -1,0 +1,2 @@
+- **Identity:** Test named candidate orders against all symbolic restrictions and the stated whole-item requirement.
+- **Modes:** The question supplies the model and proposed orders. The solution checks every condition for each option and distinguishes satisfying the symbolic conditions from meeting the whole-item requirement.

@@ -6277,6 +6277,8 @@ export type BinomialExpansionProblem = import('./binomial-expansion-problems.ts'
 export type ExponentialFunctionFormsProblem = import('./exponential-function-form-problems.ts').ExponentialFunctionFormsProblem;
 export type StructuralExpressionRewriteProblem = AlgebraExpressionEquivalenceProblem | PolynomialFormsProblem;
 export type EquationSystemTransformationProblem = import('./equation-system-transformation-problems.ts').EquationSystemTransformationProblem;
+export type ContextualConstraintProblem = import('./contextual-constraint-problems.ts').ContextualConstraintProblem;
+export type LiteralFormulaProblem = import('./literal-formula-problems.ts').LiteralFormulaProblem;
 export type PolynomialDivisionProblem = import('./polynomial-division-problems.ts').PolynomialDivisionProblem;
 export type RationalExpressionOperationProblem = import('./rational-expression-operation-problems.ts').RationalExpressionOperationProblem;
 export type RestrictedDomainEquationProblem = import('./restricted-domain-equation-problems.ts').RestrictedDomainEquationProblem;
@@ -6291,6 +6293,9 @@ export interface ViewTypeMap {
     'quadratic-root-classification': QuadraticEquationProblem;
     'quadratic-complex-roots': QuadraticEquationProblem;
     'system-replacement-proof': EquationSystemTransformationProblem;
+    'contextual-constraint-formalization': ContextualConstraintProblem;
+    'contextual-constraint-viability': ContextualConstraintProblem;
+    'formula-subject-rearrangement': LiteralFormulaProblem;
     'polynomial-identity-proof': PolynomialFormsProblem;
     'polynomial-identity-consequence': PolynomialFormsProblem;
     'algebra-identify-structural-rewrite': StructuralExpressionRewriteProblem;
