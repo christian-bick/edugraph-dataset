@@ -1,0 +1,2 @@
+- **Identity:** Explain a trigonometric parity or periodicity relation using unit-circle coordinates.
+- **Modes:** The solution identifies the geometric operation and verifies both the resulting equation and any tangent restrictions.

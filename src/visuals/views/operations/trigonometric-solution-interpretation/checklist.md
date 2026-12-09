@@ -1,0 +1,2 @@
+- **Identity:** Interpret the candidate solutions of a trigonometric model in its context.
+- **Modes:** The question supplies the model, candidate values and interval. The solution states which values describe observed events with the modeled quantity and units, and explains why the remaining candidates are discarded.

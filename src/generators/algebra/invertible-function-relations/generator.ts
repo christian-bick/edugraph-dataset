@@ -1,7 +1,8 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
-import type {InvertibleFunctionProblem} from '../../../types/problems.ts';
+import type {InverseBranchProblem, InvertibleFunctionProblem, TrigonometricBranchProblem} from '../../../types/problems.ts';
+import {trigBranch, type TrigonometricFamily} from '../../../types/trigonometric-branch-problems.ts';
 import {InvertibleFunctionRelationsGeneratorSchema, type InvertibleFunctionRelationsGeneratorConfig as Config} from './spec.ts';
 
 const id = 'invertible-function-relations';
@@ -10,12 +11,20 @@ const signs = [-1, 1] as const;
 const opposite = (side: -1 | 1) => side === 1 ? -1 : 1;
 const relationKinds = ['attained-output', 'inverse-expression', 'composition', 'correspondence', 'branch'] as const;
 
-export class InvertibleFunctionRelationsGenerator implements ProblemGenerator<InvertibleFunctionProblem, Config> {
+export class InvertibleFunctionRelationsGenerator implements ProblemGenerator<InverseBranchProblem, Config> {
     type: AbstractProblem['type'] = 'arithmetic';
     schema = InvertibleFunctionRelationsGeneratorSchema;
 
-    generate(config: Config): ProblemStub<InvertibleFunctionProblem> {
+    generate(config: {relation: typeof relationKinds[number]}): ProblemStub<InvertibleFunctionProblem>;
+    generate(config: {relation: `${TrigonometricFamily}-branch`}): ProblemStub<TrigonometricBranchProblem>;
+    generate(config: Config): ProblemStub<InverseBranchProblem>;
+    generate(config: Config): ProblemStub<InverseBranchProblem> {
         validateConfigFields(id, config, ['relation']);
+        if (config.relation === 'sine-branch' || config.relation === 'cosine-branch' || config.relation === 'tangent-branch') {
+            const family = config.relation === 'sine-branch' ? 'sine' : config.relation === 'cosine-branch' ? 'cosine' : 'tangent';
+            const index = Math.floor(random() * (family === 'tangent' ? 3 : 5));
+            return {data: trigBranch(family, choose([-1, 0, 1]), index, choose([-1, 0, 0, 1]))};
+        }
         if (!config.relation || !relationKinds.includes(config.relation)) throw new GeneratorValidationError(id, 'Choose a supported inverse relation.');
         const family = choose(['square', 'reciprocal-distance'] as const);
         const closed = family === 'square';

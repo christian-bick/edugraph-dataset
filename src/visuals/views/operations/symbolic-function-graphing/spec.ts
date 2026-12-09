@@ -5,16 +5,17 @@ import type {ConfigFromSchema} from '../../../../types/schema.ts';
 import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 const claims = [Scope.CartesianCoordinateSystem, Scope.GraphicalAlgebraicRepresentation, Ability.VisualArticulation];
+const features = [Area.FunctionZeros, Area.FunctionEndBehavior, Area.OscillationParameters];
 
 export const spec: ViewSpec = {
     viewId: 'symbolic-function-graphing',
     generalLabels: claims,
     compatibility: [requireTargetLabels('symbolic-function-graphing', claims), {
-        id: 'polynomial-graph-needs-tail-or-root-evidence',
-        dependencies: [Area.FunctionZeros, Area.FunctionEndBehavior].flatMap(label => [
+        id: 'function-graph-needs-requested-feature-evidence',
+        dependencies: features.flatMap(label => [
             {scope: 'target' as const, label}, {scope: 'generator' as const, label}
         ]),
-        predicate: context => [Area.FunctionZeros, Area.FunctionEndBehavior].some(label =>
+        predicate: context => features.some(label =>
             context.exact('target', label) && context.exact('generator', label))
     }]
 };
