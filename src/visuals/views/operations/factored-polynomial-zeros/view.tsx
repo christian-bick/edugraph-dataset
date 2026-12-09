@@ -1,25 +1,17 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import type {PolynomialFactor, PolynomialFormsProblem} from '../../../../types/polynomial-form-problems.ts';
+import type {PolynomialFormsProblem} from '../../../../types/polynomial-form-problems.ts';
 import {factorCoefficients, isPolynomialFormsProblem} from '../../../../types/problem-guards/polynomial-forms.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
-import {factorText, Polynomial, PolynomialCard, signedInteger} from '../polynomial-operation-display.tsx';
+import {FactoredPolynomialProduct, factorText, Polynomial, PolynomialCard, signedInteger} from '../polynomial-operation-display.tsx';
 import {FactoredPolynomialZerosViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 
 const viewId = 'factored-polynomial-zeros';
-function Factor({factor, symbol}: {factor: PolynomialFactor; symbol: string}) {
-    const bare = factor.kind === 'linear' && factor.root === 0;
-    return <span>{!bare && '('}<Polynomial values={factorCoefficients(factor)} symbol={symbol}/>{!bare && ')'}
-        {factor.multiplicity > 1 && <sup>{factor.multiplicity}</sup>}</span>;
-}
-
 function FactoredForm({data}: {data: PolynomialFormsProblem}) {
-    const c = data.leadingCoefficient;
     return <p className="rounded-lg bg-slate-50 p-4 text-center font-serif text-3xl">
-        <i>p</i>(<i>{data.symbol}</i>) = {c === -1 ? '−' : c === 1 ? '' : signedInteger(c)}
-        {data.factors.map((factor, index) => <Factor key={index} symbol={data.symbol} factor={factor}/>)}
+        <i>p</i>(<i>{data.symbol}</i>) = <FactoredPolynomialProduct data={data} />
     </p>;
 }
 

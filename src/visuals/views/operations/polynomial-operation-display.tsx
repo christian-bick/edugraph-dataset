@@ -1,5 +1,7 @@
 import {Fragment, type ReactNode} from 'react';
+import type {PolynomialFactor, PolynomialFormsProblem} from '../../../types/polynomial-form-problems.ts';
 import type {PolynomialCoefficients, PolynomialOperationProblem} from '../../../types/polynomial-operation-problems.ts';
+import {factorCoefficients} from '../../../types/problem-guards/polynomial-forms.ts';
 import {isPolynomialOperation} from '../../../types/problem-guards/polynomial-operation.ts';
 import {validateProblemData, ViewValidationError} from '../../helpers/validation.ts';
 
@@ -24,6 +26,18 @@ export function Polynomial({values, symbol}: {values: PolynomialCoefficients; sy
         {degree === 0 || Math.abs(coefficient) !== 1 ? Math.abs(coefficient) : ''}
         {degree > 0 && <Power symbol={symbol} degree={degree}/>}
     </Fragment>)}</>;
+}
+
+function PolynomialFactorDisplay({factor, symbol}: {factor: PolynomialFactor; symbol: string}) {
+    const bare = factor.kind === 'linear' && factor.root === 0;
+    return <span>{!bare && '('}<Polynomial values={factorCoefficients(factor)} symbol={symbol}/>{!bare && ')'}
+        {factor.multiplicity > 1 && <sup>{factor.multiplicity}</sup>}</span>;
+}
+
+export function FactoredPolynomialProduct({data}: {data: PolynomialFormsProblem}) {
+    const c = data.leadingCoefficient;
+    return <>{c === -1 ? '−' : c === 1 ? '' : signedInteger(c)}
+        {data.factors.map((factor, index) => <PolynomialFactorDisplay key={index} symbol={data.symbol} factor={factor}/>)}</>;
 }
 
 export function GivenOperation({data, showResult = false}: {data: PolynomialOperationProblem; showResult?: boolean}) {
