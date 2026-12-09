@@ -1,0 +1,2 @@
+- **Identity:** Choose a method suited to the displayed quadratic, justify its suitability and give every real solution.
+- **Modes:** The question withholds the method and roots. The solution connects the chosen method to a visible feature and shows how it gives the complete solution set.

@@ -1,0 +1,2 @@
+- **Identity:** Rewrite an expanded quadratic function and interpret a property exposed by its equivalent form on the stated domain.
+- **Modes:** The question requests the rewrite and its meaning. The solution uses factors to identify every distinct zero, or uses the completed square and its coefficient to identify the extremal output and its input.

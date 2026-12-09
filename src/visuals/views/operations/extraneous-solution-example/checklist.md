@@ -1,0 +1,2 @@
+- **Identity:** Construct an original equation and its transformation, and exhibit an input admitted only by the transformed equation.
+- **Modes:** The question leaves the example for the learner to construct. The solution gives one example and verifies why a candidate passes after clearing denominators or squaring and fails in the original equation.

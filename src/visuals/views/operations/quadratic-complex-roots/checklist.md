@@ -1,0 +1,2 @@
+- **Identity:** Solve a real-coefficient quadratic over the complex numbers and express each solution in rectangular form.
+- **Modes:** The question leaves the roots open. The solution shows how the roots arise and includes both conjugates when their imaginary parts are nonzero.

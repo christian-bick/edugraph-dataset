@@ -6254,6 +6254,7 @@ export type BivariateCategoricalDataProblem = import('./functions-and-bivariate-
 export type SlopeTriangleProblem = import('./equations-and-slope.ts').SlopeTriangleProblem;
 export type SingleVariableAffineProblem = import('./equations-and-slope.ts').SingleVariableAffineProblem;
 export type PlanarLinearSystemProblem = import('./equations-and-slope.ts').PlanarLinearSystemProblem;
+export type PlanarInequalityProblem = import('./planar-inequality-problems.ts').PlanarInequalityProblem;
 
 export type RealNumberCharacterizationProblem = import('./real-number-problems.ts').RealNumberCharacterizationProblem;
 
@@ -6275,11 +6276,21 @@ export type PolynomialFormsProblem = import('./polynomial-form-problems.ts').Pol
 export type BinomialExpansionProblem = import('./binomial-expansion-problems.ts').BinomialExpansionProblem;
 export type ExponentialFunctionFormsProblem = import('./exponential-function-form-problems.ts').ExponentialFunctionFormsProblem;
 export type StructuralExpressionRewriteProblem = AlgebraExpressionEquivalenceProblem | PolynomialFormsProblem;
+export type EquationSystemTransformationProblem = import('./equation-system-transformation-problems.ts').EquationSystemTransformationProblem;
 export type PolynomialDivisionProblem = import('./polynomial-division-problems.ts').PolynomialDivisionProblem;
 export type RationalExpressionOperationProblem = import('./rational-expression-operation-problems.ts').RationalExpressionOperationProblem;
+export type RestrictedDomainEquationProblem = import('./restricted-domain-equation-problems.ts').RestrictedDomainEquationProblem;
 
+export type QuadraticEquationProblem = import('./quadratic-equation-problems.ts').QuadraticEquationProblem;
 
 export interface ViewTypeMap {
+    'quadratic-form-property-reveal': QuadraticEquationProblem;
+    'quadratic-square-form': QuadraticEquationProblem;
+    'quadratic-formula-derivation': QuadraticEquationProblem;
+    'quadratic-method-solve': QuadraticEquationProblem;
+    'quadratic-root-classification': QuadraticEquationProblem;
+    'quadratic-complex-roots': QuadraticEquationProblem;
+    'system-replacement-proof': EquationSystemTransformationProblem;
     'polynomial-identity-proof': PolynomialFormsProblem;
     'polynomial-identity-consequence': PolynomialFormsProblem;
     'algebra-identify-structural-rewrite': StructuralExpressionRewriteProblem;
@@ -6294,6 +6305,8 @@ export interface ViewTypeMap {
     'polynomial-division-rewrite': PolynomialDivisionProblem;
     'rational-expression-calculation': RationalExpressionOperationProblem;
     'rational-expression-closure-explanation': RationalExpressionOperationProblem;
+    'restricted-equation-solve': RestrictedDomainEquationProblem;
+    'extraneous-solution-example': RestrictedDomainEquationProblem;
     'polynomial-closure-explanation': PolynomialOperationProblem;
     'display-scale-choice': QuantitativeDisplayProblem;
     'display-scale-interpretation': QuantitativeDisplayProblem;
@@ -6324,8 +6337,11 @@ export interface ViewTypeMap {
     'intercept-line-equation-derivation': SlopeTriangleProblem;
     'equation-solution-count-construction': SingleVariableAffineProblem;
     'equation-solution-count-reduction': SingleVariableAffineProblem;
+    'equation-step-explanation': SingleVariableAffineProblem;
+    'equation-method-justification': SingleVariableAffineProblem;
     'rational-affine-equation-solve': SingleVariableAffineProblem;
     'linear-system-intersection-explanation': PlanarLinearSystemProblem;
+    'inequality-solution-region-graph': PlanarInequalityProblem;
     'linear-system-algebraic-solve': PlanarLinearSystemProblem;
     'linear-system-graphical-estimate': PlanarLinearSystemProblem;
     'linear-system-inspection': PlanarLinearSystemProblem;

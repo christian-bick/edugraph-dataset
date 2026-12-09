@@ -1,0 +1,2 @@
+- **Identity:** Use the discriminant of a real-coefficient quadratic to distinguish two distinct real roots, one repeated real root and two nonreal conjugate roots.
+- **Modes:** The question supplies the equation and asks for its class. The solution gives the discriminant sign and connects it to the correct class.

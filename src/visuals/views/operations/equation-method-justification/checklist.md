@@ -1,0 +1,2 @@
+- **Identity:** Construct a written direct argument for a proposed equation-solving method from the premise that the original equation has a solution.
+- **Modes:** The question supplies the equation and proposed method, then asks why it determines the complete solution. The solution justifies every implication and any division, establishes necessity, and verifies sufficiency by substitution in the original equation or by reversing equivalent steps.

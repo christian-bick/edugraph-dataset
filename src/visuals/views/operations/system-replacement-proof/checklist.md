@@ -1,0 +1,2 @@
+- **Identity:** Prove that adding a multiple of the retained equation to the other equation preserves the solution set.
+- **Modes:** Both modes show the original two-variable system and the specific replacement. The question asks for implications in both directions for an arbitrary pair. The solution uses the first equation to justify both implications and concludes that the solution sets agree.

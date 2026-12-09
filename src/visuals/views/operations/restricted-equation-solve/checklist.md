@@ -1,0 +1,2 @@
+- **Identity:** Solve the displayed equation in one variable, state its original real domain and check every transformed candidate.
+- **Modes:** The question requests the solution set. The solution clears the variable denominator or isolates the radical, performs the requested operation, checks the original equation and reports all surviving inputs, including an empty set when appropriate.

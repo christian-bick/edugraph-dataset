@@ -22,6 +22,28 @@ function denominators(expression: AffineEquationExpression): number[] {
 describe('general one-variable affine equations', () => {
     const generator = new SingleVariableAffineEquationsGenerator();
 
+    it('supplies a checked candidate and a nonzero division step for every method-justification draw', () => {
+        const shapes = new Set<string>();
+        for (let seed = 0; seed < 80; seed++) {
+            setSeed(seed);
+            const config = {profile: 'reason', shape: 'unrestricted', rewrite: 'none'} as const;
+            const {data} = generator.generate(config);
+            expect(isSingleVariableAffineProblem(data)).toBe(true);
+            expect(data.profile).toBe('solve');
+            expect(data.solution.kind).toBe('one');
+            expect(data.substitution?.comparison.truth).toBe(true);
+            const steps = data.reductions.map(step => step.kind);
+            expect(steps).toEqual(data.shape === 'one' ? ['subtract-constant', 'divide-by-coefficient']
+                : ['subtract-variable-term', 'subtract-constant', 'divide-by-coefficient']);
+            expect(data.reductions.at(-1)?.operand?.numerator).not.toBe(0);
+            shapes.add(data.shape);
+            setSeed(seed);
+            expect(generator.generate(config).data).toEqual(data);
+        }
+        expect(shapes).toEqual(new Set(['one', 'both']));
+        expect(() => generator.generate({profile: 'reason', shape: 'unrestricted', rewrite: 'collect'})).toThrow('Incompatible');
+    });
+
     it.each(['construct', 'classify'] as const)('supports all three solution classes for %s', profile => {
         const kinds = new Set();
         for (let seed = 0; seed < 150; seed++) {
