@@ -1,0 +1,2 @@
+- **Identity:** Prove that every quadratic with complex coefficients and nonzero leading coefficient splits into two complex linear factors counted with multiplicity.
+- **Modes:** The question requests a general argument in words and equations. The solution uses a square root of the complex discriminant, exhibits the full factorization, and explains the distinct-root and repeated-root cases.

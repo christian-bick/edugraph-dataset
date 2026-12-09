@@ -37,7 +37,8 @@ function frameFor(relation: NonNullable<QuadraticEquationsGeneratorConfig['relat
     }
     if (relation === 'negative-discriminant') return {coefficients: transform(pick(nonreal)), givenForm: 'expanded'};
     if (relation === 'nonsquare-discriminant') return {coefficients: transform(pick(irrational)), givenForm: 'expanded'};
-    if (relation === 'square-equivalence' || relation === 'discriminant-sign' || relation === 'general-parameters' || relation === 'function-vertex') {
+    if (relation === 'square-equivalence' || relation === 'discriminant-sign' || relation === 'general-parameters'
+        || relation === 'complex-factorization-theorem' || relation === 'function-vertex') {
         return {coefficients: transform(pick(varied), relation === 'square-equivalence' || relation === 'function-vertex'), givenForm: 'expanded'};
     }
     throw new GeneratorValidationError('quadratic-equations', 'Expected a supported quadratic relation.');

@@ -13,6 +13,7 @@ const profiles = [
     [[Area.EquationSolving, Area.AlgebraicFactorization], 'factorable'],
     [[Area.QuadraticFormula, Area.ComplexNumberStructure], 'discriminant-sign'],
     [[Area.EquationSolving, Area.ComplexNumberStructure, Scope.ComplexNumbers], 'negative-discriminant'],
+    [[Area.FundamentalTheoremOfAlgebra, Scope.ComplexNumbers], 'complex-factorization-theorem'],
     [[Area.AlgebraicFactorization, Area.FunctionZeros], 'function-product'],
     [[Area.CompletingSquare, Area.FunctionExtrema], 'function-vertex']
 ] as const;

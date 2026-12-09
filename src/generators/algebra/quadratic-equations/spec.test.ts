@@ -14,6 +14,8 @@ import {spec as method, QuadraticMethodSolveViewSchema as methodSchema} from '..
 import {spec as classify} from '../../../visuals/views/operations/quadratic-root-classification/spec.ts';
 import {spec as complex} from '../../../visuals/views/operations/quadratic-complex-roots/spec.ts';
 import {spec as property} from '../../../visuals/views/operations/quadratic-form-property-reveal/spec.ts';
+import {spec as theoremProof} from '../../../visuals/views/operations/quadratic-root-theorem-proof/spec.ts';
+import {spec as theoremStatement} from '../../../visuals/views/operations/fundamental-theorem-statement/spec.ts';
 import generator from './generator.ts';
 import {spec} from './spec.ts';
 
@@ -29,7 +31,7 @@ it('matches every B.4 permutation and the identical N-CN.C.7 source to its inten
             : target.labels.includes(Area.ConstraintTransformationLogic) ? square : complex;
         const independent = generateWithLabels(generator, target.labels, spec);
         expect(independent?.data.a).not.toBe(0);
-        for (const view of [method, general, classify, square, complex, property]) {
+        for (const view of [method, general, classify, square, complex, property, theoremProof]) {
             const viewSchema = view === method ? methodSchema : {};
             const result = planModelCompatibility(target, model, {viewId: view.viewId, generalLabels: view.generalLabels, schema: viewSchema, spec: view});
             expect(result.supported, target.id + ' / ' + view.viewId).toBe(view === wanted);
@@ -41,6 +43,30 @@ it('matches every B.4 permutation and the identical N-CN.C.7 source to its inten
                 labels: draw.labels, resolvedAreas: draw.resolvedAreas});
             expect(gate.failures, target.id).toEqual([]);
         }
+    }
+});
+
+it('gives the written quadratic proof its general complex certificate and keeps the general theorem statement separate', () => {
+    const targets = [...cnActive, ...cnTodos].filter(row => row.id.startsWith('N-CN.C.9-'));
+    expect(targets.length).toBe(2);
+    const model = {generatorId: spec.generatorId, generalLabels: spec.generalLabels, schema: generator.schema, spec};
+    for (const target of targets) {
+        const proof = target.id.includes('prove-quadratic-case');
+        for (const view of [method, general, classify, square, complex, property, theoremProof]) {
+            const schema = view === method ? methodSchema : {};
+            const result = planModelCompatibility(target, model, {viewId: view.viewId, generalLabels: view.generalLabels, schema, spec: view});
+            expect(result.supported, target.id + '/' + view.viewId).toBe(proof && view === theoremProof);
+            if (!result.supported) continue;
+            const sampleKey = [target.id, spec.generatorId, view.viewId, 'train', 'question', 'inst:0'].join('#');
+            const draw = generatePlannedDraw({generator, generatorSpec: spec, viewSchema: schema, viewSpec: view,
+                plan: result.plan, sampleKey, seed: 387, attempt: 1});
+            expect(draw.stub?.data.general.field).toBe('complex');
+            expect(draw.labels).toContain(Ability.TextualArticulation);
+            expect(assessLabelDependencyCoverage({generatorId: spec.generatorId, viewId: view.viewId, kind: 'sample',
+                labels: draw.labels, resolvedAreas: draw.resolvedAreas}).failures).toEqual([]);
+        }
+        if (proof) expect(planModelCompatibility(target, model, {viewId: theoremStatement.viewId,
+            generalLabels: theoremStatement.generalLabels, schema: {}, spec: theoremStatement}).supported).toBe(false);
     }
 });
 
