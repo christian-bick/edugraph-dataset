@@ -13,12 +13,14 @@ import {TrigonometricLawProof} from './trigonometric-laws.tsx';
 import {CircleSimilarityProof, CyclicQuadrilateralProof} from '../circle-theorem-tasks.tsx';
 import {ParallelAngleProof} from './parallel-angle-proofs.tsx';
 import {SlopeCriterionProof} from './slope-criteria.tsx';
+import {EuclideanIncidenceProof} from './euclidean-incidence.tsx';
 import '../../../../tailwind.css';
 
 const id = 'euclidean-theorem-proof';
 export function EuclideanTheoremProofCore({payload}: {payload: ViewRenderPayload<typeof id>}) {
     const {data} = payload.problem;
     validateProblemData(id, data, ['kind']);
+    if (data.kind === 'euclidean-theorem-relations') return <EuclideanIncidenceProof data={data} answer={payload.isSolutionView}/>;
     if (data.kind === 'circle-similarity-relations') return <CircleSimilarityProof data={data} answer={payload.isSolutionView}/>;
     if (data.kind === 'circle-theorem-relations') return <CyclicQuadrilateralProof data={data} answer={payload.isSolutionView}/>;
     if(data.kind==='coordinate-line-relations') return <SlopeCriterionProof data={data} answer={payload.isSolutionView}/>;
