@@ -132,20 +132,26 @@ let generators: GeneratorCatalogEntry[];
 let views: ViewCatalogEntry[];
 let tuples: MatchTuple[];
 let sourceTargets: Awaited<ReturnType<typeof loadMatchingTargets>>;
+const root = fileURLToPath(new URL('../../../', import.meta.url));
 const cores = new Map<string, (props: never) => ReactElement>();
-beforeAll(async () => {
+beforeAll(async function loadStandardTargets() {
     vi.stubGlobal('window', {});
-    const root = fileURLToPath(new URL('../../../', import.meta.url));
-    [generators, views, sourceTargets] = await Promise.all([
+    sourceTargets = await loadMatchingTargets('ccss');
+});
+beforeAll(async function loadSelectedCatalogs() {
+    [generators, views] = await Promise.all([
         loadGeneratorCatalog(undefined, undefined, new Map(families.map(id => [id, resolve(root, 'src/generators/fraction', id, 'spec.ts')]))),
         loadViewCatalog(undefined, undefined, new Map(allViews.map(id => [id, resolve(root, 'src/visuals/views/fractions', id, 'spec.ts')]))),
-        loadMatchingTargets('ccss')
     ]);
+});
+beforeAll(async function loadRenderCores() {
     await Promise.all(allViews.map(async id => {
         const module = await import(`../../visuals/views/fractions/${id}/view.tsx`);
         const exportName = id.split('-').map(word => word[0]!.toUpperCase() + word.slice(1)).join('') + 'Core';
         cores.set(id, module[exportName]);
     }));
+});
+beforeAll(function matchStandardTargets() {
     tuples = matchTargets(sourceTargets, generators, views).tuples.filter(tuple => tuple.generatorId !== generalId);
 });
 afterAll(() => vi.unstubAllGlobals());
