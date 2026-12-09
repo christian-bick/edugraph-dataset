@@ -26,7 +26,7 @@ configs:
 
 **EduGraph Exercises** is a synthetic ML dataset of math-related visual problems, precisely labeled for training AI models in the education sector. 
 
-The dataset covers in-scope Common Core State Standards for Mathematics from Kindergarten through Grade 6 (K–6). See the [Coverage Explorer](https://coverage.edugraph.io) for detailed competency coverage and scope exclusions.
+The dataset supports the Common Core State Standards for Mathematics across K–12, from kindergarten through all high school domains. See the [Coverage Explorer](https://coverage.edugraph.io) for detailed competency coverage and scope exclusions.
 
 Every image in this dataset is programmatically generated using the [EduGraph Ontology](https://github.com/christian-bick/edugraph-ontology) to ensure that visual features are mathematically bound to their pedagogical labels.
 
@@ -46,6 +46,7 @@ The dataset currently contains exercises for:
 - **Counting:** Object counting with various shapes and symbols.
 - **Comparison:** Greater than, less than, and equality of numbers.
 - **Time:** Analog clock reading at various intervals.
+- **High school mathematics** covering expressions and equations, functions, geometry, statistics, and probability.
 
 ## Structure & Metadata
 
