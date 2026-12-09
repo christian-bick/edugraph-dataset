@@ -45,7 +45,7 @@ function explanation(d: SpatialSectionProblem) {
         case 'cone':
             return d.orientation === 'horizontal'
                 ? 'Every point on the boundary lies the same distance from the axis at this height, so the section is circular. Its radius is smaller than the base radius.'
-                : 'The cut through the axis contains a base diameter and two equally long straight segments from its endpoints to the vertex. These three segments bound an isosceles triangle.';
+                : `The cut through the axis contains a base diameter of ${2 * d.solid.radius} units and two equally long straight segments from its endpoints to the vertex. These bound an isosceles triangle of height ${d.solid.height} units.`;
         case 'sphere':
             return 'Drop a perpendicular from the sphere center to the plane. The perpendicular distance is fixed. Each boundary point is one sphere radius from the center, so the Pythagorean theorem gives the same in-plane distance from the foot to every boundary point.';
     }
@@ -62,7 +62,7 @@ export function SpatialSectionTask({data, answer}: {data: SpatialSectionProblem;
     return (
         <ExerciseCard title="Identify the plane section">
             <p>
-                The shaded plane cuts a {name}. {planeDescription(data)}
+                The shaded plane cuts a {name}{data.solid.kind === 'cone' && ` of radius ${data.solid.radius} units and height ${data.solid.height} units`}. {planeDescription(data)}
             </p>
             <SpatialSliceDiagram data={data} reveal={answer} />
             <p>

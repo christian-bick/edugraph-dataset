@@ -165,6 +165,17 @@ const contexts = {
     software: 'Use the geometry tools for points, lines, circles and intersections. Retain the dependency history.',
     paper: 'Use the marked sheet as folding paper. Align the given features, crease and unfold. Retain your creases.'
 };
+function foldingDimensions(data: EuclideanConstructionProblem) {
+    if (data.method !== 'fold' || (data.result !== 'segment-midpoint' && data.result !== 'inscribed-square')) return;
+    const midpoint = data.result === 'segment-midpoint';
+    const a = data.points.A!, other = data.points[midpoint ? 'B' : 'O']!;
+    // Rotation preserves the given length; discard floating-point noise from the rotated coordinates.
+    const length = Number(Math.hypot(a.x - other.x, a.y - other.y).toFixed(8));
+    return midpoint
+        ? {given: `Segment AB is ${length} units long.`, conclusion: `Each half is ${length / 2} units long.`}
+        : {given: `Circle Γ has radius OA = ${length} units.`, conclusion: `Both diagonals of the square are diameters of Γ, each ${2 * length} units long.`};
+}
+
 export function EuclideanConstructionDrawingTask({
     data,
     medium,
@@ -180,9 +191,10 @@ export function EuclideanConstructionDrawingTask({
     if (!tasks[data.result] || !contexts[medium] || (medium === 'paper') !== (data.method === 'fold'))
         throw new ViewValidationError(id, 'Supply a compatible construction and tool medium.');
     const [title, prompt, result] = tasks[data.result];
+    const dimensions = foldingDimensions(data);
     return (
         <ExerciseCard title={title}>
-            <p>{prompt}</p>
+            <p>{dimensions && dimensions.given + ' '}{prompt}</p>
             <p className="text-sm font-semibold text-slate-700">{contexts[medium]}</p>
             <ConstructionDiagram data={data} answer={answer} paper={medium === 'paper'} />
             {answer && (
@@ -202,7 +214,7 @@ export function EuclideanConstructionDrawingTask({
                     <p>
                         {data.result === 'copy-angle' && medium === 'paper'
                             ? '∠QPR = ∠AOB because the fold carries both rays onto the two copied rays.'
-                            : result}
+                            : result}{dimensions && ' ' + dimensions.conclusion}
                     </p>
                 </WorkedAnswer>
             )}
