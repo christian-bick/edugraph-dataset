@@ -16,7 +16,7 @@ const normalized = (a: Point, b: Point) => {
 const move = (a: Point, unit: Point, d: number) => ({x: a.x + unit.x * d, y: a.y + unit.y * d});
 const xy = (p: Point) => p.x + ',' + p.y;
 
-function annotation(mark: ConstructionMark, at: (id: string) => Point) {
+function annotation(mark: ConstructionMark, at: (id: string) => Point, equilateral: boolean) {
     if (mark.kind === 'right-angle') {
         const [a, o, b] = mark.corner.map(at),
             p = move(o!, normalized(o!, a!), 10),
@@ -35,15 +35,19 @@ function annotation(mark: ConstructionMark, at: (id: string) => Point) {
     return (parallel ? mark.lines : mark.segments).map(([a, b]) => {
         const p = at(a),
             q = at(b),
-            mid = {x: (p.x + q.x) / 2, y: (p.y + q.y) / 2};
+            // In ACE the diameter AD crosses side CE at its midpoint.
+            anchor = equilateral && !parallel
+                ? {x: (2 * p.x + q.x) / 3, y: (2 * p.y + q.y) / 3}
+                : {x: (p.x + q.x) / 2, y: (p.y + q.y) / 2};
         const along = normalized(p, q),
             across = {x: -along.y, y: along.x};
-        const start = move(mid, across, 5),
-            end = move(mid, across, -5);
+        const start = move(anchor, across, 5),
+            end = move(anchor, across, -5);
         return (
             <polyline
                 key={a + b}
-                points={(parallel ? [start, move(mid, along, 6), end] : [start, end]).map(xy).join(' ')}
+                data-equal-side={parallel ? undefined : a + b}
+                points={(parallel ? [start, move(anchor, along, 6), end] : [start, end]).map(xy).join(' ')}
                 fill="none"
             />
         );
@@ -60,6 +64,9 @@ export function ConstructionDiagram({
     paper: boolean;
 }) {
     const circleTask = Boolean(data.resultCircles?.length) || data.result === 'exterior-tangent';
+    const equilateral = data.result === 'inscribed-triangle';
+    const foldedCopy = paper && data.result === 'copy-segment';
+    const resultColor = equilateral || foldedCopy ? '#047857' : '#1d4ed8';
     const height = circleTask ? 310 : 235;
     const all = Object.values(data.points);
     for (const c of [...(data.givenCircles ?? []), ...(data.resultCircles ?? [])]) {
@@ -86,6 +93,7 @@ export function ConstructionDiagram({
         return (
             <line
                 key={s.id}
+                data-stroke={s.id}
                 x1={start.x}
                 y1={start.y}
                 x2={end.x}
@@ -152,12 +160,18 @@ export function ConstructionDiagram({
                             return path(s, '#64748b', 1.5, '4 3');
                         return null;
                     })}
-                {answer && data.resultStrokes.map(s => path(s, '#1d4ed8', 2.4, paper ? '8 3' : undefined))}
+                {answer && data.resultStrokes.map(s => path(s, resultColor, 2.4, paper ? '8 3' : undefined))}
                 {answer && data.resultCircles?.map(c => circle(c, 'result'))}
+                {answer && foldedCopy && data.steps.map(step => {
+                    if (step.kind !== 'fold' || step.id === 'OY') return null;
+                    const p = at(step.axis[1]);
+                    return <text key={step.id} x={p.x + 7} y={p.y - 5} fill="#813808" fontSize="13"
+                        fontWeight="600" paintOrder="stroke" stroke="#fff8e6" strokeWidth="3">{step.id}</text>;
+                })}
                 {answer &&
                     data.marks.map((mark, i) => (
                         <g key={i} stroke="#0f766e" strokeWidth="2">
-                            {annotation(mark, at)}
+                            {annotation(mark, at, equilateral)}
                         </g>
                     ))}
                 {[...labels].map(name => {
@@ -168,7 +182,7 @@ export function ConstructionDiagram({
                                 cx={p.x}
                                 cy={p.y}
                                 r={answer && data.resultPoints.includes(name) ? 4.1 : 3.2}
-                                fill={answer && data.resultPoints.includes(name) ? '#1d4ed8' : '#1e293b'}
+                                fill={answer && data.resultPoints.includes(name) ? resultColor : '#1e293b'}
                             />
                             <text
                                 x={p.x + 6}

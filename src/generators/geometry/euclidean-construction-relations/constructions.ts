@@ -4,31 +4,35 @@ import type {
     ConstructionStep,
     EuclideanConstructionProblem
 } from '../../../types/euclidean-construction-problems.ts';
-import {type Frame, pt, stroke, circle, cross, foldPoints, foldLines} from './construction-steps.ts';
+import {type Frame, pt, stroke, circle, cross, foldPoints, foldLines, foldThrough} from './construction-steps.ts';
 import {inscribePolygon} from './inscribed-polygons.ts';
 import {triangleCircle, exteriorTangent} from './circle-constructions.ts';
 
 function copySegment(fold: boolean, d: number): Frame {
-    const points = {A: pt(0, 2), B: pt(d, 2), O: pt(0, -2), T: pt(d + 2, -2), X: pt(d, -2), U: pt(-1, 0), V: pt(d + 2, 0)};
     const givenStrokes = [stroke('segment', 'AB', 'A', 'B'), stroke('ray', 'OT', 'O', 'T')];
+    // The target ray points along (4/5, -3/5). The first reflection sends AB
+    // to OY; the internal bisector of YOT points along (1, 0) + (4/5, -3/5).
+    const target = (distance: number) => fold ? pt(4 * distance / 5, -2 - 3 * distance / 5) : pt(distance, -2);
+    const copy: ConstructionMark = {kind: 'equal-length', segments: fold
+        ? [['A', 'B'], ['O', 'Y'], ['O', 'X']]
+        : [['A', 'B'], ['O', 'X']]};
     return {
-        points,
+        points: {
+            A: pt(0, 2), B: pt(d, 2), O: pt(0, -2), T: target(d + 2), X: target(d), U: pt(-1, 0), V: pt(d + 2, 0),
+            ...(fold ? {Y: pt(d, -2), J: pt(9 * d / 10, -2 - 3 * d / 10)} : {})
+        },
         givenPoints: ['A', 'B', 'O', 'T'],
         givenStrokes,
         steps: fold
-            ? [foldPoints('k', ['U', 'V'], 'A', 'O', [['B', 'X']])]
+            ? [
+                  foldPoints('k', ['U', 'V'], 'A', 'O', [['B', 'Y']]),
+                  foldThrough('OY', 'O', 'Y'),
+                  {...foldLines('h', ['O', 'J'], 'OY', 'OT', 'O'), images: [['Y', 'X']]}
+              ]
             : [circle('c₁', 'O', 'A', 'B'), cross('c₁', 'OT', ['X'])],
         resultStrokes: [stroke('segment', 'OX', 'O', 'X')],
         resultPoints: ['X'],
-        marks: [
-            {
-                kind: 'equal-length',
-                segments: [
-                    ['A', 'B'],
-                    ['O', 'X']
-                ]
-            }
-        ]
+        marks: [copy]
     };
 }
 

@@ -33,7 +33,7 @@ const tasks: Record<ConstructionKind, readonly [string, string, string]> = {
     'inscribed-triangle': [
         'Inscribe an equilateral triangle',
         'The given circle Γ has center O and passes through A. Construct an equilateral triangle with A as one vertex. Show how you located the other vertices.',
-        'The three vertices divide the circle into equal arcs of 120°. The corresponding chords are equal.'
+        'The three vertices divide the circle into equal arcs of 120°. Their corresponding chords satisfy AC = CE = EA.'
     ],
     'inscribed-square': [
         'Inscribe a square',
@@ -141,6 +141,12 @@ function finish(data: EuclideanConstructionProblem) {
     return '';
 }
 function instructions(data: EuclideanConstructionProblem, medium: Medium): string[] {
+    if (data.result === 'copy-segment' && medium === 'paper') return [
+        'For crease k, bring A onto O. Mark Y where B lands, then unfold. The folded image of AB is OY.',
+        'Crease through O and Y, then unfold. Use the part of this crease from O toward Y as a guide ray.',
+        'For crease h, fold through O to lay ray OY onto ray OT, pointing toward T. Mark X where Y lands, then unfold.',
+        'Trace segment OX on the target ray.'
+    ];
     if (data.result === 'incircle') {
         const circles = medium === 'software' ? 'circles' : 'compass arcs';
         return [
@@ -158,7 +164,15 @@ function instructions(data: EuclideanConstructionProblem, medium: Medium): strin
             'Intersect DE and FG at O. Draw circle ω centered at O through A. Mark the equal radii OA, OB and OC.'
         ];
     }
-    return [...data.steps.map(step => describe(step, medium)), finish(data)].filter(Boolean);
+    const steps = data.steps.map(step => {
+        if (data.result === 'inscribed-triangle' && step.kind === 'circle' && step.center === 'D') {
+            return medium === 'software'
+                ? `Draw circle ${step.id} with center D through O. Its radius DO equals the given radius OA.`
+                : `Set the compass opening to DO and draw arc ${step.id} centered at D through O. DO and OA are radii of Γ.`;
+        }
+        return describe(step, medium);
+    });
+    return [...steps, finish(data)].filter(Boolean);
 }
 const contexts = {
     instruments: 'Use an unmarked straightedge and compass. Retain the construction arcs.',
@@ -212,7 +226,9 @@ export function EuclideanConstructionDrawingTask({
                         ))}
                     </ol>
                     <p>
-                        {data.result === 'copy-angle' && medium === 'paper'
+                        {data.result === 'copy-segment' && medium === 'paper'
+                            ? 'The first fold gives OY = AB. The last fold fixes O and carries Y to X, so OX = OY = AB.'
+                            : data.result === 'copy-angle' && medium === 'paper'
                             ? '∠QPR = ∠AOB because the fold carries both rays onto the two copied rays.'
                             : result}{dimensions && ' ' + dimensions.conclusion}
                     </p>
