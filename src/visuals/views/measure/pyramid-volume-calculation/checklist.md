@@ -1,0 +1,2 @@
+- **Identity:** Calculate a pyramid’s volume using the actual polygonal base area and perpendicular height. The worked solution derives the base area when needed and gives the result in cubic units.
+- **Modes:** The figures, quantities and labels in the solution correspond to the same givens as in the question.

@@ -5,7 +5,6 @@ import {ViewSpec} from '../../../../types/view-spec.ts';
 import {prismFormulaEvidence} from '../fractional-prism-view-policy.ts';
 import {rightPrismVolumeEvidence} from '../right-prism-measure-policy.ts';
 import {curvedSolidFormulaEvidence} from '../curved-solid-volume-policy.ts';
-import {pyramidFormulaEvidence} from '../pyramid-volume-policy.ts';
 
 export const spec: ViewSpec = {
     viewId: 'volume-formula-story',
@@ -14,8 +13,7 @@ export const spec: ViewSpec = {
         requireTargetLabels('prism-volume-story-request', [Ability.TextualReception, Area.VolumeCalculation]),
         prismFormulaEvidence,
         rightPrismVolumeEvidence,
-        curvedSolidFormulaEvidence,
-        pyramidFormulaEvidence
+        curvedSolidFormulaEvidence
     ]
 };
 

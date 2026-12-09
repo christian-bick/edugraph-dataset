@@ -18,7 +18,7 @@ it('certifies a dilation followed by rigid motions or rules out every common sor
         }
         const {scale, quarterTurns, translation} = data.similarity;
         expect(data.image).toEqual(data.source.map(p => transformPoint(
-            transformPoint(transformPoint(p, {kind: 'dilation', scale}), {kind: 'rotation', quarterTurns}),
+            transformPoint([p[0] * scale, p[1] * scale], {kind: 'rotation', quarterTurns}),
             {kind: 'translation', offset: translation}
         )));
         expect(b).toEqual(a.map(squared => squared * scale ** 2));

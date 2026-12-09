@@ -14,6 +14,8 @@ export type PlaneMotionTrial = Readonly<{
     motions: readonly PlaneMotion[];
     stages: readonly (readonly PlaneCoordinatePair[])[];
     correspondingMeasures: readonly number[];
+    dilationEvidence?: Readonly<{kind:'line-incidence';normal:PlaneCoordinatePair;sourceOffset:number;imageOffset:number}>
+        | Readonly<{kind:'segment-ratio';ratio:number}>;
 }>;
 
 export type PlaneTransformationProblem = Readonly<{
