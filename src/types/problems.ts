@@ -6256,7 +6256,8 @@ export type EuclideanTheoremProofProblem = CoordinateLineProblem | TriangleMotio
 export type PythagoreanProofProblem = import('./geometry-problems.ts').PythagoreanProofProblem;
 export type PythagoreanLengthProblem = import('./geometry-problems.ts').PythagoreanLengthProblem;
 export type CurvedSolidVolumeProblem = import('./geometry-problems.ts').CurvedSolidVolumeProblem;
-export type VolumeFormulaProblem = PrismVolumeFormulaProblem | CurvedSolidVolumeProblem;
+export type PyramidVolumeProblem = import('./pyramid-volume-problems.ts').PyramidVolumeProblem;
+export type VolumeFormulaProblem = PrismVolumeFormulaProblem | CurvedSolidVolumeProblem | PyramidVolumeProblem;
 export type FunctionCorrespondencesProblem = import('./functions-and-bivariate-statistics.ts').FunctionCorrespondencesProblem;
 export type PairedFunctionRelationsProblem = import('./functions-and-bivariate-statistics.ts').PairedFunctionRelationsProblem;
 export type FunctionGraphsProblem = import('./functions-and-bivariate-statistics.ts').FunctionGraphsProblem;
@@ -6309,6 +6310,8 @@ export type PlaneMatrixMapProblem = import('./plane-matrix-map-problems.ts').Pla
 export type RightTriangleRatioProblem = import('./right-triangle-ratio-problems.ts').RightTriangleRatioProblem;
 export type ComplexConjugateProblem = import('./complex-conjugate-problems.ts').ComplexConjugateProblem;
 export type TriangleTrigonometricProblem = import('./triangle-trigonometric-problems.ts').TriangleTrigonometricProblem;
+export type GeometricDesignProblem = import('./geometric-design-problems.ts').GeometricDesignProblem;
+export type GeometricIdealizationProblem = import('./geometric-idealization-problems.ts').GeometricIdealizationProblem;
 export type GrowthRuleConstructionProblem = GrowthModelProblem | SignedAffineQuantityProblem | IndexedSequenceProblem;
 export type LiteralFormulaProblem = import('./literal-formula-problems.ts').LiteralFormulaProblem;
 export type PolynomialDivisionProblem = import('./polynomial-division-problems.ts').PolynomialDivisionProblem;
@@ -6381,6 +6384,9 @@ export interface ViewTypeMap {
     'special-triangle-value-derivation': RightTriangleRatioProblem;
     'triangle-sine-area-derivation': TriangleTrigonometricProblem;
     'triangle-law-problem': TriangleTrigonometricProblem;
+    'feasible-geometric-design': GeometricDesignProblem;
+    'optimal-geometric-design': GeometricDesignProblem;
+    'geometric-model-choice': GeometricIdealizationProblem;
     'formula-subject-rearrangement': LiteralFormulaProblem;
     'polynomial-identity-proof': PolynomialFormsProblem;
     'polynomial-identity-consequence': PolynomialFormsProblem;
@@ -6477,6 +6483,8 @@ export interface ViewTypeMap {
     'curved-solid-volume-formula-recall': CurvedSolidVolumeProblem;
     'curved-solid-volume-inversion': CurvedSolidVolumeProblem;
     'curved-solid-volume-inversion-story': CurvedSolidVolumeProblem;
+    'pyramid-volume-inversion': PyramidVolumeProblem;
+    'pyramid-volume-inversion-story': PyramidVolumeProblem;
     'function-rule-classification': FunctionCorrespondencesProblem;
     'function-notation-reading': FunctionCorrespondencesProblem;
     'function-notation-writing': FunctionCorrespondencesProblem;

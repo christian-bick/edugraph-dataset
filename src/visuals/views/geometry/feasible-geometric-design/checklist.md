@@ -1,0 +1,2 @@
+- **Identity:** Draw and dimension a geometric design that meets the stated restrictions.
+- **Modes:** The solution supplies a dimensioned witness and checks every constraint on the same quantities.

@@ -1,0 +1,2 @@
+- **Identity:** Choose an ideal geometric figure for a physical measurement and construct an estimate.
+- **Modes:** The question includes relevant and irrelevant observations. The solution maps useful observations to the model’s dimensions and states a simplifying assumption before reporting the estimated measure.
