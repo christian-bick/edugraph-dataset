@@ -1,0 +1,2 @@
+- **Identity:** Apply scalar multiplication to a plane vector in the requested form.
+- **Modes:** Ask for ordered components and multiply each original component by the given scalar.

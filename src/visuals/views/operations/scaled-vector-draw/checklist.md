@@ -1,0 +1,2 @@
+- **Identity:** Apply scalar multiplication to a plane vector in the requested form.
+- **Modes:** Show the original arrow and scalar. The solution uses the same scale to show the product arrow or the zero vector.

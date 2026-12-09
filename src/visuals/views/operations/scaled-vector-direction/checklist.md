@@ -1,0 +1,2 @@
+- **Identity:** Apply scalar multiplication to a plane vector in the requested form.
+- **Modes:** Use nonzero vectors and scalars. The solution explains the relative direction using the sign of the multiplier.

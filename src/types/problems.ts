@@ -6283,6 +6283,7 @@ export type EquationSystemTransformationProblem = import('./equation-system-tran
 export type ContextualConstraintProblem = import('./contextual-constraint-problems.ts').ContextualConstraintProblem;
 export type IndexedSequenceProblem = import('./indexed-sequence-problems.ts').IndexedSequenceProblem;
 export type GrowthModelProblem = import('./growth-model-problems.ts').GrowthModelProblem;
+export type ScaledVectorProblem = import('./scaled-vector-problems.ts').ScaledVectorProblem;
 export type GrowthRuleConstructionProblem = GrowthModelProblem | SignedAffineQuantityProblem | IndexedSequenceProblem;
 export type LiteralFormulaProblem = import('./literal-formula-problems.ts').LiteralFormulaProblem;
 export type PolynomialDivisionProblem = import('./polynomial-division-problems.ts').PolynomialDivisionProblem;
@@ -6326,6 +6327,10 @@ export interface ViewTypeMap {
     'growth-situation-classification': GrowthModelProblem;
     'growth-parameter-interpretation': GrowthModelProblem;
     'growth-rule-construction': GrowthRuleConstructionProblem;
+    'scaled-vector-draw': ScaledVectorProblem;
+    'scaled-vector-components': ScaledVectorProblem;
+    'scaled-vector-magnitude': ScaledVectorProblem;
+    'scaled-vector-direction': ScaledVectorProblem;
     'formula-subject-rearrangement': LiteralFormulaProblem;
     'polynomial-identity-proof': PolynomialFormsProblem;
     'polynomial-identity-consequence': PolynomialFormsProblem;

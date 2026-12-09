@@ -1,0 +1,2 @@
+- **Identity:** Apply scalar multiplication to a plane vector in the requested form.
+- **Modes:** Give the original magnitude and signed scalar. The solution multiplies by the scalar’s absolute value.
