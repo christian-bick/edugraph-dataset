@@ -36,12 +36,21 @@ for (const [family, schema, generator, column, rangeBounds] of [
             }
         });
 
-        it('conditions direct fallbacks on each original magnitude and range request', () => {
+        it('declares resolvable fallback choices', () => {
             expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
-            const requests: readonly (readonly string[])[] = [[], ...rangeBounds.map(upper => [rangeLabel(upper)]),
-                ...profiles.map(([, labels]) => labels), [Scope.FractionNumbers], [Area.Equation, Scope.FractionNumbers],
-                [Scope.MixedNumbers, Area.Equation], [Scope.EqualShares, Area.Division]];
-            for (const requested of requests) for (let seed = 0; seed < 3; seed++) {
+        });
+
+        const requests: {name: string; labels: readonly string[]}[] = [
+            {name: 'unqualified requests', labels: []},
+            ...rangeBounds.map(upper => ({name: `range bound ${upper}`, labels: [rangeLabel(upper)]})),
+            ...profiles.map(([name, labels]) => ({name, labels})),
+            {name: 'fraction numbers', labels: [Scope.FractionNumbers]},
+            {name: 'equations with fraction numbers', labels: [Area.Equation, Scope.FractionNumbers]},
+            {name: 'equations with mixed numbers', labels: [Scope.MixedNumbers, Area.Equation]},
+            {name: 'division into equal shares', labels: [Scope.EqualShares, Area.Division]}
+        ];
+        it.each(requests)('conditions direct fallbacks for $name', ({labels: requested}) => {
+            for (let seed = 0; seed < 3; seed++) {
                 setSeed(seed);
                 const config = extractConfig(schema, [...requested]).config;
                 const profile = profiles.find(([name]) => name === config.numberProfile!.shape)!;
@@ -55,6 +64,9 @@ for (const [family, schema, generator, column, rangeBounds] of [
                     : generateWithLabels(new FractionProductRelationsGenerator(), [...requested]);
                 expect(generated!.data).toBeDefined();
             }
+        });
+
+        it('rejects unsupported profile and range combinations', () => {
             for (const [, labels, fineBounds, relationBounds] of profiles) {
                 for (const upper of rangeBounds) {
                     if (((family === 'derivation' ? fineBounds : relationBounds) as readonly number[]).includes(upper)) continue;
