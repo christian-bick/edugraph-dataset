@@ -1,0 +1,2 @@
+- **Identity:** Compute a conformable product of two matrices, including a column-vector input.
+- **Modes:** Show the ordered factors and demonstrate matched inner dimensions. The solution computes each output entry as a row–column product.

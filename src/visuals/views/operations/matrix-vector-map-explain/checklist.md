@@ -1,0 +1,2 @@
+- **Identity:** Relate the columns of a matrix to the images of the coordinate basis vectors.
+- **Modes:** The solution forms the linear combination determined by the input vector and explains why its image is unique.

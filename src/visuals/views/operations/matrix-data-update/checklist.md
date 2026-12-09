@@ -1,0 +1,2 @@
+- **Identity:** Manipulate a keyed matrix while preserving the correspondence between its entries and the represented data.
+- **Modes:** The question supplies a keyed matrix and a specific update, selection or reordering. The solution gives the complete requested matrix with its row and column keys and interprets a resulting entry.

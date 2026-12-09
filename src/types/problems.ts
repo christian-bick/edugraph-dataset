@@ -6258,6 +6258,10 @@ export type PlanarInequalityProblem = import('./planar-inequality-problems.ts').
 export type FunctionIntersectionProblem = import('./function-intersection-problems.ts').FunctionIntersectionProblem;
 export type CombinedFunctionProblem = import('./combined-function-problems.ts').CombinedFunctionProblem;
 export type TransformedFunctionProblem = import('./transformed-function-problems.ts').TransformedFunctionProblem;
+export type MatrixEntrywiseProblem = import('./matrix-problems.ts').MatrixEntrywiseProblem;
+export type MatrixProductLawProblem = import('./matrix-law-problems.ts').MatrixProductLawProblem;
+export type MatrixScalarProblem = import('./matrix-problems.ts').MatrixScalarProblem;
+export type MatrixIndexedProblem = import('./matrix-problems.ts').MatrixIndexedProblem;
 
 export type RealNumberCharacterizationProblem = import('./real-number-problems.ts').RealNumberCharacterizationProblem;
 
@@ -6284,6 +6288,8 @@ export type ContextualConstraintProblem = import('./contextual-constraint-proble
 export type IndexedSequenceProblem = import('./indexed-sequence-problems.ts').IndexedSequenceProblem;
 export type GrowthModelProblem = import('./growth-model-problems.ts').GrowthModelProblem;
 export type ScaledVectorProblem = import('./scaled-vector-problems.ts').ScaledVectorProblem;
+export type MatrixProductProblem = import('./matrix-product-problems.ts').MatrixProductProblem;
+export type PlaneMatrixMapProblem = import('./plane-matrix-map-problems.ts').PlaneMatrixMapProblem;
 export type GrowthRuleConstructionProblem = GrowthModelProblem | SignedAffineQuantityProblem | IndexedSequenceProblem;
 export type LiteralFormulaProblem = import('./literal-formula-problems.ts').LiteralFormulaProblem;
 export type PolynomialDivisionProblem = import('./polynomial-division-problems.ts').PolynomialDivisionProblem;
@@ -6293,6 +6299,8 @@ export type QuadraticRationalContextProblem = import('./quadratic-rational-conte
 export type DependentEquationModelProblem = DependentEquationCovariationProblem | QuadraticRationalContextProblem;
 export type ContextFunctionCalculationStepsProblem = AlgebraCovariationProblem | QuadraticRationalContextProblem;
 export type ExponentialLogarithmProblem = import('./exponential-logarithm-problems.ts').ExponentialLogarithmProblem;
+export type SquareMatrixInvertibilityProblem = import('./square-matrix-problems.ts').SquareMatrixInvertibilityProblem;
+export type MatrixLinearSystemsProblem = import('./matrix-linear-system-problems.ts').MatrixLinearSystemsProblem;
 export type ScaledAlgebraRelationProblem = AlgebraCovariationProblem | SignedAffineQuantityProblem | QuadraticRationalContextProblem | GrowthModelProblem;
 
 export type QuadraticEquationProblem = import('./quadratic-equation-problems.ts').QuadraticEquationProblem;
@@ -6331,6 +6339,10 @@ export interface ViewTypeMap {
     'scaled-vector-components': ScaledVectorProblem;
     'scaled-vector-magnitude': ScaledVectorProblem;
     'scaled-vector-direction': ScaledVectorProblem;
+    'matrix-product-compute': MatrixProductProblem;
+    'matrix-vector-map-explain': MatrixProductProblem;
+    'matrix-plane-image-draw': PlaneMatrixMapProblem;
+    'matrix-plane-area-interpret': PlaneMatrixMapProblem;
     'formula-subject-rearrangement': LiteralFormulaProblem;
     'polynomial-identity-proof': PolynomialFormsProblem;
     'polynomial-identity-consequence': PolynomialFormsProblem;
@@ -6391,6 +6403,12 @@ export interface ViewTypeMap {
     'function-transformation-effect': TransformedFunctionProblem;
     'function-transformation-parameter': TransformedFunctionProblem;
     'function-transform-case-investigation': TransformedFunctionProblem;
+    'matrix-entrywise-compute': MatrixEntrywiseProblem;
+    'matrix-product-order-refute': MatrixProductLawProblem;
+    'matrix-product-law-explain': MatrixProductLawProblem;
+    'scaled-matrix-compute': MatrixScalarProblem;
+    'matrix-data-encode': MatrixIndexedProblem;
+    'matrix-data-update': MatrixIndexedProblem;
     'linear-system-algebraic-solve': PlanarLinearSystemProblem;
     'linear-system-graphical-estimate': PlanarLinearSystemProblem;
     'linear-system-inspection': PlanarLinearSystemProblem;
@@ -6443,6 +6461,10 @@ export interface ViewTypeMap {
     'solve-exponential-log-inverse': ExponentialLogarithmProblem;
     'exponential-model-exact-solution': ExponentialLogarithmProblem;
     'calculator-expression-evaluation': ExponentialLogarithmProblem;
+    'matrix-invertibility-infer': SquareMatrixInvertibilityProblem;
+    'matrix-inverse-computation': SquareMatrixInvertibilityProblem;
+    'linear-system-matrix-form': MatrixLinearSystemsProblem;
+    'inverse-system-solve': MatrixLinearSystemsProblem;
     'proportionality-constant-identification': DirectProportionCovariationProblem;
     'algebra-covariation-interpretation': AlgebraCovariationProblem;
     'algebra-relation-scaled-graph': ScaledAlgebraRelationProblem;

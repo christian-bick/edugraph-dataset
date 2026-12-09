@@ -1,0 +1,2 @@
+- **Identity:** Compute the ordered sum or difference entry by entry for two conformable matrices or coordinate columns in a common basis.
+- **Modes:** The question supplies the operands and requested operation. The solution checks shape or basis, shows the scalar addition or subtraction at corresponding positions, and returns the complete matrix or coordinate vector.

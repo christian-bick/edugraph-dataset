@@ -1,0 +1,2 @@
+- **Identity:** Find an exact inverse of a rational square matrix or establish that the matrix is singular.
+- **Modes:** The question requests a verified result. The solution checks both multiplication orders for an inverse or shows singularity. For order three or greater it also shows the symbolic computation input and resulting entries or singularity message.

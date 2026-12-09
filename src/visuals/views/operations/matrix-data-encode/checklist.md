@@ -1,0 +1,2 @@
+- **Identity:** Encode keyed records or a directed network in matrix notation using the specified row and column order.
+- **Modes:** The question supplies the data or graph and indexing conventions. The solution places every entry in the correct position. Network entries count connections from the row vertex to the column vertex, following the stated loop convention.

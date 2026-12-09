@@ -1,0 +1,2 @@
+- **Identity:** Solve a matrix equation for all unknowns using the inverse of its coefficient matrix.
+- **Modes:** The solution applies the inverse to the right-hand side and checks the result in the original system. For order three or greater it also shows the computer algebra input and exact output.

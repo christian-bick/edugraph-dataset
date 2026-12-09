@@ -1,0 +1,2 @@
+- **Identity:** Refute the universal claim that same-size square matrices commute under multiplication.
+- **Modes:** The question asks for a written counterexample argument using the given admissible pair. The solution compares AB and BA, identifies a differing entry and explains why this one pair refutes the universal claim.

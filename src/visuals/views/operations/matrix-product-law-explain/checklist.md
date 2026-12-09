@@ -1,0 +1,2 @@
+- **Identity:** Explain an order-preserving regrouping or distribution of the given square-matrix product.
+- **Modes:** The question asks for the equivalent product expression and its justification. The solution shows the ordered factors and calculations for both forms, and explains how the row–column calculation preserves the result, including the side of distribution.

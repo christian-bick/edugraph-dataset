@@ -1,0 +1,2 @@
+- **Identity:** Translate a system of scalar linear equations into a single matrix equation in the stated variable order.
+- **Modes:** The question gives the equations and asks for the coefficient matrix, variable column and constant column. The solution checks an expanded row against its scalar equation.

@@ -1,0 +1,2 @@
+- **Identity:** Multiply the supplied payoff matrix by the given scalar.
+- **Modes:** The question gives the scalar and original keyed payoff matrix. The solution scales every entry, preserves its row and column, and interprets the resulting payoff in context.

@@ -1,0 +1,2 @@
+- **Identity:** Interpret absolute determinant as the area factor for a plane linear map.
+- **Modes:** The solution computes the determinant, uses its absolute value as the scale factor and shows the resulting area. The zero case has no area.
