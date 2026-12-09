@@ -5,7 +5,7 @@ import {implementationTodos, spec as active} from '../../../spec/ccss/highschool
 import {isFunctionCorrespondencesProblem} from '../../../types/problem-guards/functions-and-bivariate-statistics.ts';
 import generator from './generator.ts';
 
-it('resolves both high-school rows on their original mathematical labels',()=>{
+it('resolves set classification and graph membership on their original mathematical labels',()=>{
     const targets=[...implementationTodos,...active].filter(t=>/F-IF.A.1-(classify-set-correspondence|graph-as-equation)/.test(t.id));
     expect(targets).toHaveLength(2);
     for (const t of targets) {

@@ -6,13 +6,14 @@ import {ExerciseCard, WorkedAnswer} from '../quantitative-display.tsx';
 import {ComplexGrid, exactComplex, exactSurd, origin, polarExpression, type Edge} from './complex-plane-display.tsx';
 
 type CoordinateProps = {data: ComplexPlaneCoordinateProblem; answer: boolean};
-function CoordinateDiagram({data: {polar}, marked}: {data: ComplexPlaneCoordinateProblem; marked: boolean}) {
+function CoordinateDiagram({data: {polar}, point}: {data: ComplexPlaneCoordinateProblem; point: 'hidden' | 'given' | 'solution'}) {
+    const marked = point !== 'hidden', solution = point === 'solution';
     const z = polar.point, projection = {...z, imaginary: realSurd(0)};
     const edges: Edge[] = marked && polar.radius > 0 ? [
-        {from: origin, to: z, solution: true, arrow: true}, {from: z, to: projection, dashed: true},
+        {from: origin, to: z, solution, arrow: true}, {from: z, to: projection, dashed: true},
         {from: z, to: {...z, real: realSurd(0)}, dashed: true}
     ] : [];
-    return <ComplexGrid extent={7} markers={marked ? [{point: z, label: 'z', solution: true}] : []} edges={edges}/>;
+    return <ComplexGrid extent={7} markers={marked ? [{point: z, label: 'z', solution}] : []} edges={edges}/>;
 }
 export function ComplexPointPlot({data, answer}: CoordinateProps) {
     if (!isComplexPlaneCoordinate(data)) throw new ViewValidationError('complex-plane-point-plot', 'Expected exact consistent rectangular and polar coordinates.');
@@ -20,7 +21,7 @@ export function ComplexPointPlot({data, answer}: CoordinateProps) {
     const {point} = polar;
     return <ExerciseCard title="Plot a complex number"><p>Plot and label z = {rectangular ? exactComplex(point) : polarExpression(polar)}.
         {' '}{rectangular ? 'Use its real and imaginary parts.' : 'Measure the supplied angle from the positive real axis, counterclockwise for positive angles.'}</p>
-        <CoordinateDiagram data={data} marked={answer}/>
+        <CoordinateDiagram data={data} point={answer ? 'solution' : 'hidden'}/>
         {answer && <WorkedAnswer>{rectangular
             ? <p>The real part sets the horizontal coordinate {exactSurd(point.real)} and the imaginary part sets the vertical coordinate {exactSurd(point.imaginary)}.</p>
             : polar.radius ? <p>Travel {polar.radius} units along the {polar.givenAngle}° ray. The horizontal and vertical projections are {exactSurd(point.real)} and {exactSurd(point.imaginary)}.</p>
@@ -33,7 +34,7 @@ export function ComplexFormExplanation({data, answer}: CoordinateProps) {
     const {polar} = data, {point} = polar;
     return <ExerciseCard title="Explain why the two forms agree">
         <p>Compare z = {exactComplex(point)} and w = {polarExpression(polar)}. Explain why they denote the same complex number using the two axis projections.</p>
-        <CoordinateDiagram data={data} marked={true}/>
+        <CoordinateDiagram data={data} point={answer ? 'solution' : 'given'}/>
         {answer && <WorkedAnswer><p>A radius r on a ray at angle θ has horizontal projection r cos θ and vertical projection r sin θ.
             Here a = {polar.radius} cos({polar.givenAngle}°) = {exactSurd(point.real)} and b = {polar.radius} sin({polar.givenAngle}°) = {exactSurd(point.imaginary)}.</p>
             {!polar.radius && <p>Both projections vanish for every supplied angle when r = 0. No particular argument belongs to the origin.</p>}

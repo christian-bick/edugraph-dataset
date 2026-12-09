@@ -14,7 +14,12 @@ it.each(['rectangular','polar','projections'] as const)('supports both coordinat
         expect(question).toContain('Real axis');
         expect(answer).toContain('<circle');
         expect(answer).toContain('The marked point');
+        const given=render(<ComplexFormExplanation data={data} answer={false}/>);
         const proof=render(<ComplexFormExplanation data={data} answer/>);
+        expect(given).toContain('<circle');
+        expect(given).not.toContain('Worked answer');
+        expect(given).not.toContain('marker-end="url(#complex-arrow-1)"');
+        if (radius) expect(proof).toContain('marker-end="url(#complex-arrow-1)"');
         expect(proof).toContain('horizontal projection r cos θ');
         expect(proof).toContain('same ordered pair');
         if (!radius) expect(proof).toContain('every supplied angle');

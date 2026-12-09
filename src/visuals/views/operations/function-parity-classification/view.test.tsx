@@ -1,12 +1,12 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect, it} from 'vitest';
-import type {HighSchoolFunctionGraphEvidence} from '../../../../types/functions-and-bivariate-statistics.ts';
-import {HighSchoolFunctionTask} from '../highschool-function-tasks.tsx';
+import type {FunctionPropertyEvidence} from '../../../../types/functions-and-bivariate-statistics.ts';
+import {FunctionGraphTask} from '../function-graph-tasks.tsx';
 
-type Parity = Extract<HighSchoolFunctionGraphEvidence, {kind: 'parity'}>;
+type Parity = Extract<FunctionPropertyEvidence, {kind: 'parity'}>;
 function render(property: Parity['property'], presentation: 'graph' | 'formula', answer: boolean) {
-    const relation: Parity = {kind: 'parity', property, expected: property === 'even' ? 'even' : 'odd', factor: 4, constant: 2};
-    return renderToStaticMarkup(<HighSchoolFunctionTask mode="Parity" data={{kind: 'function-graphs', relation}}
+    const relation: Parity = {kind: 'parity', property, factor: 4, constant: 2};
+    return renderToStaticMarkup(<FunctionGraphTask mode="Parity" data={{kind: 'function-graphs', relation}}
         presentation={presentation} answer={answer}/>);
 }
 
@@ -37,4 +37,13 @@ it('uses reflection for even graphs and witnesses against both symmetries for ne
 it('retains the given formula and its identity in the symbolic presentation', () => {
     expect(render('odd', 'formula', false)).toContain('f(x) = 4x³');
     expect(render('odd', 'formula', true)).toContain('f(−x) = 4(−x)³ = −f(x)');
+});
+
+it.each(['even', 'odd', 'neither'] as const)('leaves the %s classification to the learner in both presentations', property => {
+    const graph = render(property, 'graph', false);
+    expect(graph).toContain('Is it even, odd or neither?');
+    expect(graph).not.toContain('Test for');
+    const formula = render(property, 'formula', false);
+    expect(formula).toContain('Is the function even, odd or neither?');
+    expect(formula).toContain('Compare f(−x) with f(x) and −f(x)');
 });

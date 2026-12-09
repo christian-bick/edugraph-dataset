@@ -21,8 +21,10 @@ export class IndexedSequencesGenerator implements ProblemGenerator<IndexedSequen
         const finalOffset = integer(4, 7);
         const lastIndex = integer(0, 1) === 0 ? null : firstIndex + finalOffset;
         const firstTerm = integer(4, 15) / 2;
+        // A nonunit factor makes multiplicative change visible in the observations.
+        const factors = profile === 'geometric-changing' ? [0.5, 1.5, 2, 3] : [0.5, 1, 2, 3];
         const common = family === 'arithmetic' ? [-2, -1.5, 1, 1.5, 2, 3][integer(0, 5)]!
-            : [0.5, 1, 2, 3][integer(0, 3)]!;
+            : factors[integer(0, factors.length - 1)]!;
         const terms = Array.from({length: 4}, (_, offset) => ({
             index: firstIndex + offset,
             value: family === 'arithmetic' ? firstTerm + offset * common : firstTerm * common ** offset

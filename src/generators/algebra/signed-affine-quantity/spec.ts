@@ -5,7 +5,8 @@ import type {ConfigFromSchema} from '../../../types/schema.ts';
 
 const relations = [
     [[Area.AlgebraicModeling, Area.IndependentVariable, Area.DependentVariable], 'signed-model'],
-    [[Area.AverageRateOfChange, Area.ConstantTerm], 'signed-parameters']
+    [[Area.AverageRateOfChange, Area.ConstantTerm], 'signed-parameters'],
+    [[], 'signed-equation']
 ] as const;
 const alternatives = relations.map(([labels]) => labels);
 
@@ -20,7 +21,7 @@ export const spec: GeneratorSpec = {
 };
 export const SignedAffineQuantityGeneratorSchema = {
     relations: [[...new Set(alternatives.flat())], selectExactLabelSetMap(relations), alternatives],
-    twoVariables: [[Scope.TwoVariables], hasLabel(Scope.TwoVariables)],
+    varyingCoordinates: [[Scope.TwoVariables], hasLabel(Scope.TwoVariables)],
     valueAtZero: [[Area.FunctionValueAtZero], hasLabel(Area.FunctionValueAtZero)]
 } as const;
 export type SignedAffineQuantityGeneratorConfig = ConfigFromSchema<typeof SignedAffineQuantityGeneratorSchema>;

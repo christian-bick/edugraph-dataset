@@ -1,13 +1,13 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {withConfig} from '../../withConfig.tsx';
-import {HighSchoolFunctionTask} from '../highschool-function-tasks.tsx';
+import {FunctionGraphTask} from '../function-graph-tasks.tsx';
 import {FunctionValueEvaluationViewSchema, type FunctionValueEvaluationViewConfig} from './spec.ts';
 import '../../../../tailwind.css';
 
 type Payload = ViewRenderPayload<'function-value-evaluation'>;
 const View = withConfig(FunctionValueEvaluationViewSchema, ({payload, config}: {payload: Payload; config: FunctionValueEvaluationViewConfig}) =>
-    <HighSchoolFunctionTask mode="Value" data={payload.problem.data} answer={payload.isSolutionView} presentation={config.presentation} />);
+    <FunctionGraphTask mode="Value" data={payload.problem.data} answer={payload.isSolutionView} presentation={config.presentation} />);
 let root: ReturnType<typeof createRoot> | undefined;
 if (typeof window !== 'undefined') window.renderView = (payload: Payload) => {
     const container = document.getElementById('view');

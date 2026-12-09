@@ -65,7 +65,7 @@ it('plots only the satisfying whole-number seating pairs on the chosen scales', 
 it('graphs the admissible time and cost pairs of the rental relation on labeled scales', () => {
     const seed = 193451071;
     setSeed(seed);
-    const {data} = new AlgebraCovariationGenerator().generate({relations: 'numerical-correspondence', scaledLine: true});
+    const {data} = new AlgebraCovariationGenerator().generate({relations: 'full-domain-correspondence'});
     const question = graph(data, seed, false), solution = graph(data, seed, true);
     expect(text(question)).toContain('Graph every real pair (t, C)');
     expect(text(question)).toContain('0 ≤ t ≤ 4');
@@ -82,7 +82,7 @@ it('graphs the admissible time and cost pairs of the rental relation on labeled 
 
 it('allows fractional costs at whole-number item counts', () => {
     setSeed(1);
-    const {data} = new AlgebraCovariationGenerator().generate({relations: 'numerical-correspondence', scaledLine: true});
+    const {data} = new AlgebraCovariationGenerator().generate({relations: 'full-domain-correspondence'});
     const question = graph(data, 1, false), solution = graph(data, 1, true);
     expect(text(question)).toContain('Graph every pair (n, C)');
     expect(text(question)).toContain('The quantity n must be a whole number.');
@@ -104,7 +104,7 @@ it('shows a continuous parabolic arc for real widths and areas', () => {
 it('checks signed coordinates in both directions and keeps horizontal lines defined', () => {
     const seed = 1379889392;
     setSeed(seed);
-    const {data} = new SignedAffineQuantityGenerator().generate({relations: 'signed-model', twoVariables: true});
+    const {data} = new SignedAffineQuantityGenerator().generate({relations: 'signed-equation', varyingCoordinates: true});
     const question = graph(data, seed, false), solution = graph(data, seed, true);
     expect(text(question)).toContain('Graph every real pair (t, y)');
     expect(text(question)).not.toMatch(/input|output/i);

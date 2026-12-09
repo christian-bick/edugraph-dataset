@@ -1,17 +1,17 @@
-import type {FunctionGraphsProblem, HighSchoolFunctionGraphEvidence} from '../../../types/functions-and-bivariate-statistics.ts';
+import type {FunctionGraphsProblem, FunctionPropertyEvidence} from '../../../types/functions-and-bivariate-statistics.ts';
 import {ViewValidationError} from '../../helpers/validation.ts';
 import {CoordinatePlot, equationText, ExerciseCard, NumberPairsTable, WorkedAnswer} from '../quantitative-display.tsx';
 
 type Presentation = 'formula' | 'table' | 'graph';
 
 function Lookup({relation, answer, presentation}: {
-    relation: Extract<HighSchoolFunctionGraphEvidence, {kind: 'lookup'}>; answer: boolean; presentation: Presentation;
+    relation: Extract<FunctionPropertyEvidence, {kind: 'lookup'}>; answer: boolean; presentation: Presentation;
 }) {
     const {rule, asked, inDomain} = relation;
     const domain = rule.points.map(point => point.x).join(', ');
     const result = rule.points.find(point => point.x === asked);
     return <ExerciseCard title="Evaluate the function">
-        {presentation === 'formula' && <p>f(x) = {equationText(rule.slope, rule.intercept)}, for x in {'{'}{domain}{'}'}.</p>}
+        {presentation === 'formula' && <p>f(x) = {equationText(rule.slope, rule.intercept).replace(/^y = /, '')}, for x in {'{'}{domain}{'}'}.</p>}
         {presentation === 'table' && <NumberPairsTable points={rule.points} xLabel="x" yLabel="f(x)" />}
         {presentation === 'graph' && <CoordinatePlot scalePoints={rule.points} points={rule.points}
             markedEndpoints={rule.points} includeMarkedTicks xLabel="x" yLabel="f(x)" />}
@@ -27,7 +27,7 @@ function Lookup({relation, answer, presentation}: {
 }
 
 function Domain({relation, answer, context}: {
-    relation: Extract<HighSchoolFunctionGraphEvidence, {kind: 'context-domain'}>; answer: boolean; context?: boolean;
+    relation: Extract<FunctionPropertyEvidence, {kind: 'context-domain'}>; answer: boolean; context?: boolean;
 }) {
     const {points} = relation;
     const discrete = relation.context === 'engines';
@@ -52,9 +52,9 @@ function Domain({relation, answer, context}: {
 }
 
 function Parity({relation, answer, presentation}: {
-    relation: Extract<HighSchoolFunctionGraphEvidence, {kind: 'parity'}>; answer: boolean; presentation: Presentation;
+    relation: Extract<FunctionPropertyEvidence, {kind: 'parity'}>; answer: boolean; presentation: Presentation;
 }) {
-    const {factor, constant, property, expected} = relation;
+    const {factor, constant, property} = relation;
     const even = property === 'even';
     const mixed = property === 'neither';
     const leading = factor === 1 ? '' : factor.toString();
@@ -68,8 +68,8 @@ function Parity({relation, answer, presentation}: {
         const paired = [-1, 0, 1].map(x => ({x, y: evaluate(x)}));
         const coordinates = paired.map(({x, y}) => `(${x}, ${y})`);
         return <ExerciseCard title="Classify the function’s symmetry">
-            <p>The full function has domain ℝ and continues as shown.
-                Test for {expected === 'even' ? 'vertical-axis symmetry' : 'half-turn symmetry about the origin'}, then classify it.</p>
+            <p>The full function has domain ℝ and continues as shown. Is it even, odd or neither?
+                Use the symmetry of the graph to justify your classification.</p>
             <figure>
                 <CoordinatePlot line={points} scalePoints={points} points={paired} xLabel="x" yLabel="f(x)" />
                 <figcaption className="mt-1 text-base">From left to right, the marked points are {coordinates.join(', ')}.</figcaption>
@@ -87,7 +87,7 @@ function Parity({relation, answer, presentation}: {
         </ExerciseCard>;
     }
     return <ExerciseCard title="Classify the function’s symmetry">
-        <p>f(x) = {rule} on ℝ. Check the {expected} identity and decide whether the function is even, odd or neither.</p>
+        <p>f(x) = {rule} on ℝ. Is the function even, odd or neither? Compare f(−x) with f(x) and −f(x).</p>
         {answer && <WorkedAnswer>
             <p>The domain includes −x whenever it includes x.</p>
             {even && <p>The graph reflects across the vertical axis because f(−x) = {leading}(−x)² + {constant} = f(x).
@@ -100,7 +100,7 @@ function Parity({relation, answer, presentation}: {
     </ExerciseCard>;
 }
 
-export function HighSchoolFunctionTask({mode, data, answer, presentation = 'formula', context}: {
+export function FunctionGraphTask({mode, data, answer, presentation = 'formula', context}: {
     mode: 'Value' | 'Notation' | 'Domain' | 'Parity'; data: FunctionGraphsProblem; answer: boolean;
     presentation?: Presentation; context?: boolean;
 }) {
@@ -115,5 +115,5 @@ export function HighSchoolFunctionTask({mode, data, answer, presentation = 'form
         {answer && <WorkedAnswer><p>{relation.time} hours after sunrise, the air temperature is {relation.degrees} °C.
             The input is elapsed time, and the output is air temperature.</p></WorkedAnswer>}
     </ExerciseCard>;
-    throw new ViewValidationError('high-school-function-task', 'Expected the matching function evidence.');
+    throw new ViewValidationError('function-graph-task', 'Expected the matching function evidence.');
 }

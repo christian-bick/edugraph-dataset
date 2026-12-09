@@ -1,4 +1,4 @@
-import {Area} from 'edugraph-ts';
+import {Area, Scope} from 'edugraph-ts';
 import {expect, it} from 'vitest';
 import {findSchemaFallbackContractIssues} from '../../../lib/utils.ts';
 import {SignedAffineQuantityGeneratorSchema, spec} from './spec.ts';
@@ -8,8 +8,11 @@ it('preserves the affine law and selects the exact requested mathematical witnes
     const [, resolve, alternatives] = SignedAffineQuantityGeneratorSchema.relations;
     expect(alternatives).toEqual([
         [Area.AlgebraicModeling, Area.IndependentVariable, Area.DependentVariable],
-        [Area.AverageRateOfChange, Area.ConstantTerm]
+        [Area.AverageRateOfChange, Area.ConstantTerm],
+        []
     ]);
-    expect(alternatives.map(labels => resolve([...labels]))).toEqual(['signed-model', 'signed-parameters']);
+    expect(alternatives.map(labels => resolve([...labels]))).toEqual(['signed-model', 'signed-parameters', 'signed-equation']);
+    expect(SignedAffineQuantityGeneratorSchema.varyingCoordinates[1]([Scope.TwoVariables])).toBe(true);
+    expect(SignedAffineQuantityGeneratorSchema.valueAtZero[1]([Area.FunctionValueAtZero])).toBe(true);
     expect(findSchemaFallbackContractIssues(SignedAffineQuantityGeneratorSchema)).toEqual([]);
 });

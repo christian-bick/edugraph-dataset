@@ -1,12 +1,13 @@
 import {Area, Scope} from 'edugraph-ts';
-import {hasAllLabels, selectExactLabelSetMap} from '../../../lib/resolvers.ts';
+import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
 
-const legacyRelations = [
+const relations = [
     [[Area.AlgebraicModeling, Area.IndependentVariable, Area.DependentVariable], 'quantitative-origin'],
     [[Area.IndependentVariable, Area.DependentVariable], 'designated-dependency'],
-    [[], 'numerical-correspondence']
+    [[], 'numerical-correspondence'],
+    [[Area.AffineExpressionDependence, Scope.TwoVariables], 'full-domain-correspondence']
 ] as const;
 export const spec: GeneratorSpec = {
     generatorId: 'algebra-covariation',
@@ -21,11 +22,9 @@ export const spec: GeneratorSpec = {
 };
 export const AlgebraCovariationGeneratorSchema = {
     relations: [
-        [Area.AlgebraicModeling, Area.IndependentVariable, Area.DependentVariable],
-        selectExactLabelSetMap(legacyRelations),
-        legacyRelations.map(([labels]) => labels)
-    ],
-    scaledLine: [[Area.AffineExpressionDependence, Scope.TwoVariables],
-        hasAllLabels([Area.AffineExpressionDependence, Scope.TwoVariables])]
+        [...new Set(relations.flatMap(([labels]) => [...labels]))],
+        selectExactLabelSetMap(relations),
+        relations.map(([labels]) => labels)
+    ]
 } as const;
 export type AlgebraCovariationGeneratorConfig = ConfigFromSchema<typeof AlgebraCovariationGeneratorSchema>;

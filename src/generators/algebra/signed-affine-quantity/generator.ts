@@ -20,11 +20,13 @@ export class SignedAffineQuantityGenerator implements ProblemGenerator<SignedAff
     generate(config: SignedAffineQuantityGeneratorConfig): ProblemStub<SignedAffineQuantityProblem> {
         validateConfigFields(generatorId, config, ['relations']);
         const {relations: source} = config;
-        if (source !== 'signed-model' && source !== 'signed-parameters') {
+        if (source !== 'signed-model' && source !== 'signed-parameters' && source !== 'signed-equation') {
             throw new GeneratorValidationError(generatorId, 'Choose a supported signed affine relationship profile.');
         }
         const quantities = families[integer(0, families.length - 1)]!;
-        const slope = integer(-4, 4) / 2;
+        const slopeNumerator = integer(-4, 4);
+        // Keep both quantities varying in the joint equation; horizontal laws remain available for parameter tasks.
+        const slope = (config.varyingCoordinates && slopeNumerator === 0 ? 1 : slopeNumerator) / 2;
         const magnitude = integer(2, 6);
         const intercept = (integer(0, 1) === 0 ? -1 : 1) * magnitude;
         // A requested value at zero is paired with the next elapsed-time unit to witness the signed rate.

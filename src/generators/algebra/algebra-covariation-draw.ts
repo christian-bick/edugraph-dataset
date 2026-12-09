@@ -28,7 +28,7 @@ const variable = (id: string): Node => ({id, kind: 'variable', symbolId: 'input-
 const add = (id: string, left: Node, right: Node): Node => ({id, kind: 'binary', operation: 'addition', left, right});
 const product = (id: string, left: Node, right: Node): Node => ({id, kind: 'binary', operation: 'multiplication', left, right});
 
-export function drawCovariationBackbone(profile: 'legacy' | 'classification' | 'direct-proportion'): AlgebraCovariationBackbone {
+export function drawCovariationBackbone(profile: 'legacy' | 'full-domain' | 'classification' | 'direct-proportion'): AlgebraCovariationBackbone {
     const classifyProportion = profile === 'classification';
     const directProportion = profile === 'direct-proportion';
     const includeUnitPoint = classifyProportion || directProportion;
@@ -38,7 +38,8 @@ export function drawCovariationBackbone(profile: 'legacy' | 'classification' | '
     // Rental and production each support zero or positive initial amounts.
     const interceptTicks = directProportion || family === 0 ? 0 : classifyProportion ? Math.max(0, integer(0, 3) - 1) : integer(0, 2);
     const intercept = multiplyAffineScalars(yStep, q(interceptTicks));
-    const minimum = includeUnitPoint ? 0 : integer(0, 1), maximum = 4, visibleMaximum = integer(3, 4);
+    const minimum = includeUnitPoint ? 0 : integer(0, 1), maximum = 4;
+    const visibleMaximum = profile === 'full-domain' ? maximum : integer(3, 4);
     const inputId = 'input-quantity', outputId = 'output-quantity';
     const input: CovaryingInputQuantity = family === 2
         ? {quantityId: inputId, symbolId: 'input-symbol', symbol: 'n', unit: items, meaning: 'item-count', domain: {kind: 'integer', minimum: q(minimum), maximum: q(maximum)}}

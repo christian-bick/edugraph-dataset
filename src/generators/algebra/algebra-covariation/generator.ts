@@ -15,14 +15,14 @@ export class AlgebraCovariationGenerator implements ProblemGenerator<AlgebraCova
         validateConfigFields(generatorId, config, ['relations']);
         const {relations} = config;
         if (!relations || ![
-            'quantitative-origin', 'designated-dependency', 'numerical-correspondence'
+            'quantitative-origin', 'designated-dependency', 'numerical-correspondence', 'full-domain-correspondence'
         ].includes(relations)) {
             throw new GeneratorValidationError(generatorId, 'Choose a supported affine relationship profile.');
         }
-        const backbone = drawCovariationBackbone('legacy');
-        const selectedRelations: AlgebraCovariationProblem['selectedRelations'] = relations === 'numerical-correspondence' ? []
-            : relations === 'designated-dependency' ? [buildCovariationDependencyProof(backbone)]
-                : [buildCovariationDependencyProof(backbone), buildCovariationOriginProof(backbone)];
+        const backbone = drawCovariationBackbone(relations === 'full-domain-correspondence' ? 'full-domain' : 'legacy');
+        const selectedRelations: AlgebraCovariationProblem['selectedRelations'] = relations === 'quantitative-origin'
+            ? [buildCovariationDependencyProof(backbone), buildCovariationOriginProof(backbone)]
+            : relations === 'designated-dependency' ? [buildCovariationDependencyProof(backbone)] : [];
         return {data: {...backbone, selectedRelations}};
     }
 }

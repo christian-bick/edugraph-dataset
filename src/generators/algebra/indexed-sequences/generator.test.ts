@@ -37,4 +37,20 @@ describe('indexed sequences', () => {
     it('rejects missing configuration', () => {
         expect(() => generator.generate({})).toThrow();
     });
+
+    it('gives changing geometric observations while retaining the unit-ratio boundary for other tasks', () => {
+        const generalFactors = new Set<number>();
+        for (let seed = 0; seed < 60; seed++) {
+            setSeed(seed);
+            const {data: general} = generator.generate({profile: 'geometric'});
+            setSeed(seed);
+            const {data: observations} = generator.generate({profile: 'geometric-changing'});
+            generalFactors.add(general.common);
+            expect(observations.common).toBe(general.common === 1 ? 1.5 : general.common);
+            expect(observations.terms[2]!.value / observations.terms[1]!.value).toBe(observations.common);
+            expect(observations.geometricSum).toEqual(general.geometricSum);
+            if (general.common !== 1) expect(observations).toEqual(general);
+        }
+        expect(generalFactors).toEqual(new Set([0.5, 1, 2, 3]));
+    });
 });

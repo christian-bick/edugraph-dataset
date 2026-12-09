@@ -50,20 +50,20 @@ export type FunctionGraphsProblem = Readonly<{
         | Readonly<{kind: 'quadratic'; factor: number; points: readonly [FunctionPoint, FunctionPoint, FunctionPoint];
             firstRate: number; secondRate: number}>
         | Readonly<{kind: 'piecewise'; segments: readonly FunctionSegment[]}>
-        | HighSchoolFunctionGraphEvidence;
+        | FunctionPropertyEvidence;
 }>;
 
-export type HighSchoolFunctionGraphEvidence = Readonly<
+export type FunctionPropertyEvidence = Readonly<
     | {kind: 'lookup'; rule: AffineRule; asked: number; inDomain: boolean}
     | {kind: 'notation-context'; time: number; degrees: number}
     | {kind: 'context-domain'; context: 'engines' | 'tank'; points: readonly FunctionPoint[]}
-    | {kind: 'parity'; property: 'even' | 'odd' | 'neither'; expected: 'even' | 'odd'; factor: number; constant: number}
+    | {kind: 'parity'; property: 'even' | 'odd' | 'neither'; factor: number; constant: number}
 >;
 
 export type MeasuredQuantity = Readonly<{name: string; unit: string}>;
 export type SignedAffineQuantityProblem = Readonly<{
     kind: 'signed-affine-quantity';
-    source: 'signed-model' | 'signed-parameters';
+    source: 'signed-model' | 'signed-parameters' | 'signed-equation';
     input: MeasuredQuantity;
     output: MeasuredQuantity;
     relation: AffineRule;
