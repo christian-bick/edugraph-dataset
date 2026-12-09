@@ -1,0 +1,2 @@
+- **Identity:** Identify a conditional chance and distinguish its reverse, or explain whether learning the first event changes the second event's chance. Name the groups in ordinary words.
+- **Modes:** The question includes the exact information needed to decide the event relationship. Its solution uses the named events and the supplied model throughout.

@@ -1,0 +1,2 @@
+- **Identity:** Use a sample count table to estimate and interpret the conditional probability of a named event in a specified subgroup.
+- **Modes:** The question states the sampling context and the conditioning direction. The solution uses the joint count and the conditioning group total and interprets the estimate for the population subgroup.

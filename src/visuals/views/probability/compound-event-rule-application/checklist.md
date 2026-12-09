@@ -1,0 +1,2 @@
+- **Identity:** Find the inclusive union using both marginals and the overlap, or find the intersection using a marginal and a conditional probability in either order. Interpret the result in the stated uniform selection model.
+- **Modes:** The question includes the exact information needed to decide the event relationship. Its solution uses the named events and the supplied model throughout.
