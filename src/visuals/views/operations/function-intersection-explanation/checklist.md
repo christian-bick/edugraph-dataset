@@ -1,0 +1,2 @@
+- **Identity:** Explain why the intersection abscissas of the two supplied graphs are exactly the solutions of the displayed function equality on the common domain.
+- **Modes:** The question supplies labeled graphs and calls for both implications. The solution uses the common output at an intersection, constructs the common graph point from any solution, and relates this reasoning to the displayed intersections and domain exclusions.
