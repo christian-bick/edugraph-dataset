@@ -3,23 +3,25 @@ import type {GeometricVectorPairProblem} from '../../../types/problems.ts';
 import {ExerciseCard, WorkedAnswer} from '../quantitative-display.tsx';
 
 type Props = {data: GeometricVectorPairProblem; answer: boolean};
-type Arrow = Readonly<{start: PlaneVector; end: PlaneVector; label: string; tone: 'first' | 'second' | 'result' | 'copy'}>;
+type Arrow = Readonly<{start: PlaneVector; end: PlaneVector; label: string; tone: 'first' | 'second' | 'result' | 'copy'; translated?: boolean}>;
 const origin = [0, 0] as const;
 const colors = {first: '#1e40af', second: '#0f766e', result: '#9d174d', copy: '#64748b'};
+const constructionColors = {...colors, second: '#92400e', result: '#15803d'};
 const rounded = (n: number) => Number(n.toFixed(2));
 const pair = ([x, y]: PlaneVector) => `(${rounded(x)}, ${rounded(y)})`;
 const arrow = (end: PlaneVector, label: string, tone: Arrow['tone'], start: PlaneVector = origin): Arrow =>
     ({start, end, label, tone});
 
-function ArrowDiagram({arrows, extent}: {arrows: readonly Arrow[]; extent?: number}) {
+function ArrowDiagram({arrows, extent, legend = false}: {arrows: readonly Arrow[]; extent?: number; legend?: boolean}) {
     const points = arrows.flatMap(({start, end}) => [...start, ...end]);
     const radius = extent ?? Math.max(2, ...points.map(Math.abs)) + 1.5;
     const X = (x: number) => 158 + 126 * x / radius;
     const Y = (y: number) => 147 - 126 * y / radius;
-    return <svg viewBox="0 0 316 294" className="w-[365px] max-w-full" role="img" aria-label="Directed vector construction">
+    const palette = legend ? constructionColors : colors;
+    const diagram = <svg viewBox="0 0 316 294" className="w-[365px] max-w-full" role="img" aria-label="Directed vector construction">
         <line x1={X(-radius)} x2={X(radius)} y1={Y(0)} y2={Y(0)} stroke="#d8e1eb" />
         <line x1={X(0)} x2={X(0)} y1={Y(-radius)} y2={Y(radius)} stroke="#d8e1eb" />
-        {arrows.map(({start, end, label, tone}) => {
+        {arrows.map(({start, end, label, tone, translated}) => {
             const dx = X(end[0]) - X(start[0]), dy = Y(end[1]) - Y(start[1]);
             const length = Math.hypot(dx, dy) || 1;
             const ux = dx / length, uy = dy / length;
@@ -27,16 +29,31 @@ function ArrowDiagram({arrows, extent}: {arrows: readonly Arrow[]; extent?: numb
             const backX = tx - ux * 10, backY = ty - uy * 10;
             const mx = (X(start[0]) + tx) / 2, my = (Y(start[1]) + ty) / 2;
             const direction = tone === 'first' || tone === 'copy' ? -1 : 1;
-            const color = colors[tone];
+            const color = palette[tone];
             return <g key={label}>
+                {legend && <title>{label}</title>}
                 <line x1={X(start[0])} y1={Y(start[1])} x2={tx} y2={ty} stroke={color} strokeWidth="2.8"
-                    strokeDasharray={tone === 'copy' ? '5 3' : undefined} />
+                    strokeDasharray={translated || tone === 'copy' ? '5 3' : undefined} />
                 <path d={`M ${tx} ${ty} L ${backX - 4 * uy} ${backY + 4 * ux} L ${backX + 4 * uy} ${backY - 4 * ux} Z`} fill={color} />
-                <text x={mx - 13 * uy * direction} y={my + 13 * ux * direction - 3} textAnchor="middle"
-                    paintOrder="stroke" stroke="#fff" strokeWidth="3" fontSize="13" fill={color}>{label}</text>
+                {!legend && <text x={mx - 13 * uy * direction} y={my + 13 * ux * direction - 3} textAnchor="middle"
+                    paintOrder="stroke" stroke="#fff" strokeWidth="3" fontSize="13" fill={color}>{label}</text>}
             </g>;
         })}
     </svg>;
+    if (!legend) return diagram;
+    return <figure className="flex flex-wrap items-center gap-5">
+        {diagram}
+        <figcaption><ul className="space-y-2">
+            {arrows.map(({label, tone, translated}) => <li key={label} className="flex items-center gap-2">
+                <svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true">
+                    <line x1="1" x2="31" y1="7" y2="7" stroke={palette[tone]} strokeWidth="2.8"
+                        strokeDasharray={translated ? '5 3' : undefined}/>
+                    <path d="M 28 2 L 39 7 L 28 12 Z" fill={palette[tone]}/>
+                </svg>
+                {label}
+            </li>)}
+        </ul></figcaption>
+    </figure>;
 }
 
 export function VectorCombinationDrawTask({data, answer}: Props) {
@@ -45,8 +62,8 @@ export function VectorCombinationDrawTask({data, answer}: Props) {
     const mode = construction === 'head-to-tail' || construction === 'difference' ? construction : 'parallelogram';
     const given = [arrow(v, 'v', 'first'), arrow(w, 'w', 'second')];
     const solution = mode === 'difference' ? [arrow(v, 'v − w', 'result', w)]
-        : [arrow(sum, 'translated w', 'copy', v),
-            ...(mode === 'parallelogram' ? [arrow(sum, 'translated v', 'copy', w)] : []),
+        : [{...arrow(sum, 'translated w', 'second', v), translated: true},
+            ...(mode === 'parallelogram' ? [{...arrow(sum, 'translated v', 'first', w), translated: true}] : []),
             arrow(sum, 'v + w', 'result')];
     const prompt = {
         'head-to-tail': 'Translate w so its tail starts at the head of v. Draw the resultant from the original tail to the final tip.',
@@ -61,7 +78,7 @@ export function VectorCombinationDrawTask({data, answer}: Props) {
     const extent = Math.max(2, ...[...v, ...w, ...sum].map(Math.abs)) + 1.5;
     return <ExerciseCard title={mode === 'difference' ? 'Draw the ordered vector difference' : 'Draw the vector sum'}>
         <p>{prompt[mode]}</p>
-        <ArrowDiagram arrows={answer ? [...given, ...solution] : given} extent={extent} />
+        <ArrowDiagram arrows={answer ? [...given, ...solution] : given} extent={extent} legend />
         {answer && <WorkedAnswer>{explanation[mode]}</WorkedAnswer>}
     </ExerciseCard>;
 }

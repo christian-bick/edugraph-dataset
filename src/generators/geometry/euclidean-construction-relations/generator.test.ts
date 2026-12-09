@@ -11,6 +11,7 @@ import type {
     EuclideanConstructionProblem
 } from '../../../types/euclidean-construction-problems.ts';
 import generator from './generator.ts';
+import {construct} from './constructions.ts';
 
 const kinds: readonly ConstructionKind[] = [
     'copy-segment',
@@ -145,6 +146,27 @@ it.each(kinds)('uses only legal forward dependencies and constructs the claimed 
             expect(generator.generate({result, method}).data).toEqual(data);
         }
         if (result === 'perpendicular') expect(positions.size).toBe(2);
+    }
+});
+it('transfers AB onto the positive target ray through two reflections and a guide crease', () => {
+    const verify = (data: EuclideanConstructionProblem) => {
+        expect(data.steps.map(step => step.kind === 'fold' && step.id)).toEqual(['k', 'OY', 'h']);
+        // Check the drawn axes against every aligned point, mapped endpoint and ray.
+        checkHistory(data);
+        const {A, B, O, T, Y, X} = data.points;
+        const target = sub(T!, O!), guide = sub(Y!, O!), copy = sub(X!, O!);
+        expect(Math.abs(wedge(guide, target))).toBeGreaterThan(1);
+        expect(wedge(copy, target)).toBeCloseTo(0, 8);
+        expect(dot(copy, target)).toBeGreaterThan(0);
+        expect(norm(copy)).toBeCloseTo(norm(guide), 8);
+        expect(norm(copy)).toBeCloseTo(norm(sub(B!, A!)), 8);
+    };
+    setSeed(1347691494);
+    verify(generator.generate({result: 'copy-segment', method: 'fold'}).data);
+    for (const size of [2.5, 3, 3.5, 4, 4.5, 5]) {
+        for (const rotation of [[1, 0], [12/13, 5/13], [12/13, -5/13], [24/25, 7/25], [24/25, -7/25]] as const) {
+            verify(construct('copy-segment', 'fold', size, false, rotation, [3/5, 4/5]));
+        }
     }
 });
 it('rejects missing and unsupported results and methods', () => {

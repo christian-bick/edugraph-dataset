@@ -117,8 +117,10 @@ export function drawPlaneTransformation(
         if(motionKinds==='concealed'||motionKinds.length!==1||motionKinds[0]!=='dilation')throw new GeneratorValidationError(id,'The experiment requires a single dilation.');
         return dilationTrials(relation === 'dilation-lines');
     }
-    if ((motionKinds === 'concealed') !== (relation === 'congruence-decision')) {
-        throw new GeneratorValidationError(id, 'Only the congruence decision conceals the motion.');
+    // Both tasks sample one motion. The coordinate task states its rule, while the
+    // congruence decision shows just the two figures.
+    if (relation !== 'coordinates' && (motionKinds === 'concealed') !== (relation === 'congruence-decision')) {
+        throw new GeneratorValidationError(id, 'An unnamed motion requires a coordinate map or a congruence decision.');
     }
     const kinds = motionKinds === 'concealed'
         ? [choose(['rotation', 'reflection', 'translation', 'dilation'] as const)]

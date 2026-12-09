@@ -13,17 +13,20 @@ function TriangleDiagram({data, altitude}: {data: TriangleTrigonometricProblem; 
     const Y = (y: number) => 169 - y * zoom;
     const point = ([x, y]: PlaneCoordinatePair) => `${X(x)} ${Y(y)}`;
     const [hx, hy] = data.altitudeFoot;
+    const exteriorFoot = hx < A[0];
     return <svg viewBox="0 0 360 201" className="w-[380px] max-w-full" role="img" aria-label="Triangle with labeled vertices and sides">
         <path d={`M ${point(A)} L ${point(B)} L ${point(C)} Z`} fill="#eff6ff" stroke="#1e40af" strokeWidth="2" />
         {altitude && <>
             <path d={`M ${point(A)} L ${point(data.altitudeFoot)} L ${point(C)}`} fill="none" stroke="#0f766e" strokeWidth="2" strokeDasharray="5 3" />
             <path d={`M ${X(hx) + 10} ${Y(hy)} v -10 h -10`} stroke="#0f766e" fill="none" />
-            <text x={X(hx) + 14} y={Y((hy + C[1]) / 2)} fill="#0f766e" fontSize="13">h</text>
+            <text x={X(hx) + (exteriorFoot ? -10 : 10)} y={Y(hy + (C[1] - hy) / 3)}
+                textAnchor={exteriorFoot ? 'end' : 'start'} fill="#0f766e" fontSize="13">h</text>
         </>}
         {[A, B, C].map(([x, y], i) => <text key={i} x={X(x) + (i === 0 ? -12 : i === 1 ? 8 : 0)}
             y={Y(y) + (i === 2 ? -8 : 17)} textAnchor="middle" fontSize="14">{['A', 'B', 'C'][i]}</text>)}
         <text x={X((B[0] + C[0]) / 2) + 9} y={Y(C[1] / 2)} fontSize="13">a</text>
-        <text x={X((A[0] + C[0]) / 2) - 13} y={Y(C[1] / 2) - 4} fontSize="13">b</text>
+        <text x={X((A[0] + C[0]) / 2) + (altitude && exteriorFoot ? 10 : -13)}
+            y={Y(C[1] / 2) - 4} fontSize="13">b</text>
         <text x={X((A[0] + B[0]) / 2)} y={Y(0) + 16} textAnchor="middle" fontSize="13">c</text>
     </svg>;
 }

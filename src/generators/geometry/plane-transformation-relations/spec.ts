@@ -12,6 +12,7 @@ const relations = [
     [[Area.ParallelismRelation], 'parallel'],
     [[Area.CongruenceRelation, Scope.TwoDimensional], 'congruence'],
     [[Area.CongruenceRelation, Area.GeometricTransformations, Scope.TwoDimensional], 'congruence-decision'],
+    [[Area.GeometricTransformations, Scope.TwoDimensional], 'coordinates'],
     [[Area.OrderedCoordinatePair, Scope.TwoDimensional], 'coordinates'],
     [[Scope.TwoDimensional], 'coordinates'],
     [[Area.FunctionCorrespondence, Area.FunctionDomain, Area.FunctionCodomain, Scope.TwoDimensional], 'coordinates'],
