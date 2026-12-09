@@ -1,0 +1,2 @@
+- **Identity:** Use a sampling simulation to find the smallest margin achieving the specified empirical coverage and apply it to the observed survey estimate.
+- **Modes:** The question supplies the sample size, model parameter, replicated estimates, target coverage and observed estimate. The solution checks the coverage at the chosen error threshold, gives the interval in context and states the model assumptions.

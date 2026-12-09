@@ -1,0 +1,2 @@
+- **Identity:** Evaluate an attributed statistical report using the observed data together with the sampling frame, treatment allocation, or simulated margin behind its claim.
+- **Modes:** The question supplies the report and enough evidence for an independent judgment. The solution identifies which conclusions the data support and explains any limit on generalization, causal inference or precision.

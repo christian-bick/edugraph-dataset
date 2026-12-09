@@ -2617,6 +2617,7 @@ export type SimpleRandomRosterProblem = PopulationSamplingBase & Readonly<{
 export type SampleParameterEstimateProblem = PopulationSamplingBase & Readonly<{
     profile: 'infer'; roster: readonly SamplingMember[]; tape: readonly number[]; draw: SamplingRosterDraw;
     observations: readonly SamplingObservation[]; estimate: SamplingStatistic;
+    inference?: Readonly<{parameter:'mean-minutes'|'support-proportion'; unobservedMembers:number}>;
 }>;
 export type RepeatedRosterEstimateProblem = PopulationSamplingBase & Readonly<{
     profile: 'repeated-roster'; roster: readonly SamplingMember[]; observations: readonly SamplingObservation[];
@@ -6252,6 +6253,11 @@ export type CompositePrismSurfaceProblem = RightPrismMeasuresProblem | Polyhedra
 export type PlaneTransformationProblem = import('./geometry-problems.ts').PlaneTransformationProblem;
 export type PlaneAngleTheoremProblem = import('./geometry-problems.ts').PlaneAngleTheoremProblem;
 export type TriangleMotionProofProblem = import('./euclidean-proof-problems.ts').TriangleMotionProof;
+export type ModelReferenceProblem = import('./model-reference-problems.ts').ModelReferenceProblem;
+export type SamplingErrorProblem = import('./randomized-inference-problems.ts').SamplingErrorProblem;
+export type RandomizedTreatmentProblem = import('./randomized-inference-problems.ts').RandomizedTreatmentProblem;
+export type StudyDesignProblem = import('./study-design-problems.ts').StudyDesignProblem;
+export type StatisticalReportProblem = PopulationSamplingFrameProblem | StudyDesignProblem | SamplingErrorProblem;
 export type CoordinateFigureProofProblem = import('./coordinate-proof-problems.ts').CoordinateFigureProofProblem;
 export type CoordinateLineProblem = import('./coordinate-proof-problems.ts').CoordinateLineProblem;
 export type EuclideanTheoremProofProblem = CoordinateLineProblem | TriangleMotionProofProblem | PlaneAngleTheoremProblem | PythagoreanProofProblem | TriangleTrigonometricProblem;
@@ -6493,6 +6499,14 @@ export interface ViewTypeMap {
     'rigid-motion-definition': PlaneTransformationProblem;
     'plane-transformation-coordinate-effects': PlaneTransformationProblem;
     'plane-angle-informal-argument': PlaneAngleTheoremProblem;
+    'sample-inference-explanation': SampleParameterEstimateProblem;
+    'model-consistency-judgment': ModelReferenceProblem;
+    'statistical-report-critique': StatisticalReportProblem;
+    'simulated-margin-construction': SamplingErrorProblem;
+    'treatment-outcome-comparison': RandomizedTreatmentProblem;
+    'treatment-randomization-test': RandomizedTreatmentProblem;
+    'study-case-classification': StudyDesignProblem;
+    'study-randomization-explanation': StudyDesignProblem;
     'coordinate-figure-proof': CoordinateFigureProofProblem;
     'slope-criterion-application': CoordinateLineProblem;
     'euclidean-theorem-proof': EuclideanTheoremProofProblem;

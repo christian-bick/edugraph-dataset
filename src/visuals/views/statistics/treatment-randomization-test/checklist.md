@@ -1,0 +1,2 @@
+- **Identity:** Judge a randomized treatment contrast against a simulated reassignment distribution under the sharp no-effect claim using the specified tail and decision rule.
+- **Modes:** The question supplies the allocation, observed contrast, reference counts and significance threshold. The solution counts equally or more extreme runs, evaluates the p estimate and interprets the decision in context.

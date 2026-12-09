@@ -1,0 +1,2 @@
+- **Identity:** Classify the claims a study design supports or identify every applicable study design. Use the stated purpose, selection, treatment allocation and outcome collection to support each classification.
+- **Modes:** The question supplies contrasting study cases. The solution supports each classification with case evidence, including overlapping survey and observational features when the sample-survey design is elicited.
