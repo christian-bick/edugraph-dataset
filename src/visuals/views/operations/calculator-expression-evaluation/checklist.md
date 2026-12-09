@@ -1,0 +1,2 @@
+- **Identity:** Use a numerical calculator to evaluate a supplied exact expression in context.
+- **Modes:** The question requests a calculator entry and a value rounded to the given precision. The solution shows the entry, calculator display and rounded answer with its unit.

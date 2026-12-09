@@ -1,0 +1,2 @@
+- **Identity:** Solve an exponential or logarithmic equation by switching to the inverse form.
+- **Modes:** The question leaves the unknown for the learner. The solution shows the inverse step, solves for the unknown and checks the original equation and its base and argument restrictions.
