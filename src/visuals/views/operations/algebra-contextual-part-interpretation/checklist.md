@@ -1,0 +1,2 @@
+- **Identity:** Explain what a term, factor, coefficient or complete composite part represents in the quantitative situation and how it contributes to the larger expression.
+- **Modes:** The question gives the expression and indispensable context. A part question designates the term, factor or coefficient. A composite question asks which whole factor acts as one quantity. The solution connects the selected part to its contextual meaning, units and role, including what keeps a composite factor fixed when the outside quantity changes.

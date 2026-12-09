@@ -1,0 +1,2 @@
+- **Identity:** Model a budget requirement with the correct comparison symbol. Solve on the whole-number domain and explain the maximum admissible amount.
+- **Modes:** The original conditions, units and assumptions are visible in the question and used in the worked answer.
