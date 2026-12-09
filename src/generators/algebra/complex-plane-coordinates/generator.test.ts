@@ -28,3 +28,16 @@ it('distinguishes representatives of an angle, invalid rays and malformed profil
     expect(() => generator.generate({} as never)).toThrow();
     expect(() => generator.generate({form:'bad'} as never)).toThrow();
 });
+it('gives each distinct rectangular point one polar representative, including one for the origin', () => {
+    const points = new Map<string, Set<string>>();
+    for (let seed = 0; seed < 1000; seed++) {
+        setSeed(seed);
+        const {point, radius, givenAngle} = generator.generate({form: 'rectangular'}).data.polar;
+        const key = JSON.stringify(point), rays = points.get(key) ?? new Set<string>();
+        rays.add(`${radius},${givenAngle}`);
+        points.set(key, rays);
+    }
+    expect(points.size).toBe(1 + 6 * 12);
+    expect([...points.values()].every(rays => rays.size === 1)).toBe(true);
+    expect(points.get(JSON.stringify(polarPlanePoint(0, 0).point))).toEqual(new Set(['0,0']));
+});

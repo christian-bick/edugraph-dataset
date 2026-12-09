@@ -14,7 +14,7 @@ const variants = [
         [[triangle, label, Scope.RadianScale], {ratio, family: 'special'}]
     ] as const),
     [[triangle, complement], {ratio: 'sine', family: 'cofunction'}],
-    [[complement], {ratio: 'sine', family: 'cofunction'}]
+    [[complement], {ratio: 'sine', family: 'acute-measure'}]
 ] as const;
 const labels = variants.map(([variant]) => variant);
 const claims = [...new Set(labels.flat())];
