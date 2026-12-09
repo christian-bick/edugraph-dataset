@@ -1,6 +1,7 @@
 import {renderToStaticMarkup as render} from 'react-dom/server';
 import {expect,it} from 'vitest';
 import generator from '../../../../generators/algebra/symbolic-function-feature-graphs/generator.ts';
+import {setSeed} from '../../../../lib/random.ts';
 import type {FunctionFeatureFamily} from '../../../../types/function-feature-graph-problems.ts';
 import {FeatureGraphConstruction} from './view.tsx';
 
@@ -19,4 +20,19 @@ it.each(Object.keys(evidence) as FunctionFeatureFamily[])('shows a blank task an
         expect(a.toLowerCase()).toContain(evidence[family].toLowerCase());
         expect(a).toContain('Worked answer');
     }
+});
+
+it('keeps intercept labels outside the plot and states the missing quadratic extremum',()=>{
+    setSeed(711696161);
+    const {data}=generator.generate({family:'quadratic'});
+    const a=render(<FeatureGraphConstruction config={{technology:false}} payload={{
+        seed:711696161,isSolutionView:true,targetLabels:[],problem:{type:'arithmetic',data,labels:[]},
+        viewId:'function-feature-graph-construction'
+    }}/>);
+    const plot=a.match(/<svg\b[\s\S]*?<\/svg>/)?.[0];
+    expect(plot).toBeDefined();
+    expect(plot).not.toContain('x-intercept');
+    expect(plot).not.toContain('y-intercept');
+    expect(a).toContain('x-intercept and y-intercept (0, 0)');
+    expect(a).toContain('There is no maximum on ℝ.');
 });

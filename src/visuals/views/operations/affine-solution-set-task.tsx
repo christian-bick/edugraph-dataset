@@ -1,6 +1,10 @@
 import type {AffineSolutionSetProblem} from '../../../types/affine-solution-set-problems.ts';
 import {equationText, ExerciseCard, WorkedAnswer} from '../quantitative-display.tsx';
 
+function affineExpression(coefficient: number, constant: number) {
+    return equationText(coefficient, constant).replace(/^y = /, '');
+}
+
 export function AffineSolutionSetTask({data, answer}: {data: AffineSolutionSetProblem; answer: boolean}) {
     if (data.kind === 'parameterized') {
         const [x, a, b, c, d] = data.letters;
@@ -24,11 +28,11 @@ export function AffineSolutionSetTask({data, answer}: {data: AffineSolutionSetPr
         : `${threshold.numerator}/${threshold.denominator}`);
     const sign = solution === 'below' ? inclusive ? '≤' : '<' : inclusive ? '≥' : '>';
     return <ExerciseCard title="Solve a linear inequality">
-        <p>{equationText(a, b)} {comparison} {equationText(c, d)}</p>
+        <p>{affineExpression(a, b)} {comparison} {affineExpression(c, d)}</p>
         <p>Find the complete set of real solutions. Show how each step affects the comparison.</p>
         {answer && <WorkedAnswer>
             <p>Collect the variable terms on the left and constants on the right. This gives
-                {' '}{pivot === 0 ? '0' : equationText(pivot, 0).replace(/ [+-] 0$/, '')} {comparison} {d - b}.</p>
+                {' '}{affineExpression(pivot, 0)} {comparison} {d - b}.</p>
             {endpoint === null
                 ? <p>The reduced statement {solution === 'all' ? 'is true for every real x, so the solution set is ℝ.'
                     : 'is false for every real x, so the solution set is ∅.'}</p>

@@ -60,7 +60,7 @@ function Observations({data, source}: {data: Relation; source: Source}) {
     }
 }
 
-function GrowthRuleConstruction({payload, config}: {payload: Payload; config: GrowthRuleConstructionViewConfig}) {
+export function GrowthRuleConstruction({payload, config}: {payload: Payload; config: GrowthRuleConstructionViewConfig}) {
     const data = relation(payload.problem.data);
     const [u, v] = data.evidence;
     const variable = data.discrete ? 'n' : 'x';
@@ -71,7 +71,13 @@ function GrowthRuleConstruction({payload, config}: {payload: Payload; config: Gr
     return <ExerciseCard title="Construct the rule from the given observations">
         <p>These observations come from a {data.family}. The domain is {domain}
             {data.discrete ? ' for integer indices.' : ' for real inputs.'}</p>
-        <Observations data={data} source={config.source ?? 'pairs'} />
+        {config.source === 'graph' && payload.problem.data.kind === 'signed-affine-quantity'
+            ? <figure>
+                <figcaption className="mb-1 text-base"><strong>Vertical axis</strong> · {data.output}</figcaption>
+                <CoordinatePlot scalePoints={data.points} line={data.points} markedEndpoints={data.evidence}
+                    includeMarkedTicks xLabel={data.input} yLabel="Output" />
+            </figure>
+            : <Observations data={data} source={config.source ?? 'pairs'} />}
         <p>{data.discrete ? 'Write a rule for every allowed index. Use an explicit formula or state the initial term and recurrence.'
             : 'Write an equation for the output for every allowed input.'}</p>
         {payload.isSolutionView && <WorkedAnswer>

@@ -1,10 +1,12 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect, it} from 'vitest';
-import {divideWithIntegerTerms} from '../../../generators/algebra/polynomial-division-relations/generator.ts';
+import {divideWithIntegerTerms, PolynomialDivisionRelationsGenerator} from '../../../generators/algebra/polynomial-division-relations/generator.ts';
+import {setSeed} from '../../../lib/random.ts';
 import {isPolynomialDivision} from '../../../types/problem-guards/polynomial-division.ts';
 import type {PolynomialDivisionProblem} from '../../../types/polynomial-division-problems.ts';
 import type {PolynomialCoefficients} from '../../../types/polynomial-operation-problems.ts';
 import {RemainderFactorExplanation, RemainderEvaluation, PolynomialFactorTest, PolynomialDivisionRewrite, sympyPolynomial} from './polynomial-divisibility.tsx';
+import {Polynomial} from './polynomial-operation-display.tsx';
 
 // (x+1)(x−2)(x+2) + (x+1): the original expression still excludes both −1 and 2.
 function fixture(dividend: PolynomialCoefficients): PolynomialDivisionProblem {
@@ -47,6 +49,17 @@ it.each([false, true])('keeps both original exclusions after partial and full ca
         expect(solution.includes('Quotient term')).toBe(!digital);
         expect(solution.includes('remainder is zero')).toBe(data === exactDivision);
     }
+});
+
+it('gives each subtraction and its result separate full lines for a long division trace', () => {
+    setSeed(800221299);
+    const {data} = new PolynomialDivisionRelationsGenerator().generate({relation: 'rational-decomposition'});
+    expect(data.dividend).toEqual([81, -90, -60, 45, -6]);
+    const html = renderToStaticMarkup(<PolynomialDivisionRewrite data={data} digital={false} answer/>);
+    const rows = [...html.matchAll(/<li>(.*?)<\/li>/g)].map(match => match[1]);
+    const poly = (values: PolynomialCoefficients) => renderToStaticMarkup(<Polynomial values={values} symbol="x"/>);
+    expect(rows).toEqual(data.steps.map(({quotientTerm, before, subtrahend, after}) =>
+        `<p><strong>Quotient term</strong> ${poly(quotientTerm)}</p><p>(${poly(before)}) − (${poly(subtrahend)})</p><p>= ${poly(after)}</p>`));
 });
 
 it('formats valid CAS syntax for powers, negatives, gaps, products, constants and zero', () => {

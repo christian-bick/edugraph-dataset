@@ -37,7 +37,10 @@ export function FeatureSolution({data}:{data:SymbolicFunctionFeatureGraphProblem
     return <>
         {data.zeros!==undefined && <p>{data.zeros.length ? 'The graph meets the x-axis at '+data.zeros.map(z=>'('+z+', 0)').join(', ')+'.' : 'There are no real x-intercepts.'}
             {data.valueAtZero!==undefined && (data.valueAtZero===null?' There is no y-intercept because 0 is outside the domain.':' The y-intercept is (0, '+data.valueAtZero+').')}</p>}
-        {data.extremum!==undefined && <p>{data.extremum?'The '+data.extremum.kind+' is '+data.extremum.point.y+' at x = '+data.extremum.point.x+'.':'This nonconstant line has neither a maximum nor a minimum on ℝ.'}</p>}
+        {data.extremum!==undefined && <p>{data.extremum
+            ? 'The '+data.extremum.kind+' is '+data.extremum.point.y+' at x = '+data.extremum.point.x
+                +'. There is no '+(data.extremum.kind==='minimum'?'maximum':'minimum')+' on ℝ.'
+            :'This nonconstant line has neither a maximum nor a minimum on ℝ.'}</p>}
         {r.family==='root' && <p>{r.index===2?'The square root requires x ≥ '+r.h+'. Its included endpoint is ':'The real cube root admits every real x. Its central point is '}
             ({r.h}, {r.k}). {r.index===2?'The curve continues to the right.':'The curve continues on both sides.'}</p>}
         {(r.family==='piecewise'||r.family==='step') && <p>At x = {r.h}, the right branch includes ({r.h}, {r.rightHeight}).

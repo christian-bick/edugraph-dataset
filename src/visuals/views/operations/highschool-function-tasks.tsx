@@ -64,13 +64,30 @@ function Parity({relation, answer, presentation}: {
         const x = (i - 40) / 20;
         return {x, y: evaluate(x)};
     });
-    const paired = [-1, 0, 1].map(x => ({x, y: evaluate(x)}));
-    return <ExerciseCard title="Classify the function’s symmetry">
-        {presentation === 'graph'
-            ? <><p>The full function has domain ℝ and continues as shown.
+    if (presentation === 'graph') {
+        const paired = [-1, 0, 1].map(x => ({x, y: evaluate(x)}));
+        const coordinates = paired.map(({x, y}) => `(${x}, ${y})`);
+        return <ExerciseCard title="Classify the function’s symmetry">
+            <p>The full function has domain ℝ and continues as shown.
                 Test for {expected === 'even' ? 'vertical-axis symmetry' : 'half-turn symmetry about the origin'}, then classify it.</p>
-                <CoordinatePlot line={points} scalePoints={points} points={paired} labeledPoints={paired} xLabel="x" yLabel="f(x)" /></>
-            : <p>f(x) = {rule} on ℝ. Check the {expected} identity and decide whether the function is even, odd or neither.</p>}
+            <figure>
+                <CoordinatePlot line={points} scalePoints={points} points={paired} xLabel="x" yLabel="f(x)" />
+                <figcaption className="mt-1 text-base">From left to right, the marked points are {coordinates.join(', ')}.</figcaption>
+            </figure>
+            {answer && <WorkedAnswer>
+                <p>The domain includes −x whenever it includes x.</p>
+                {even && <p>Reflect the curve across the y-axis. The two sides coincide,
+                    and the marked point {coordinates[2]} reflects to {coordinates[0]}. The function is even.</p>}
+                {property === 'odd' && <p>Rotate the curve half a turn about the origin. The two branches coincide,
+                    and the marked point {coordinates[2]} rotates to {coordinates[0]}. The function is odd.</p>}
+                {mixed && <p>The marked points at −1 and 1 have different heights, so reflection across the y-axis fails.
+                    A half-turn about the origin would send {coordinates[1]} to (0, {-constant}), where the graph has no point.
+                    The function is neither even nor odd.</p>}
+            </WorkedAnswer>}
+        </ExerciseCard>;
+    }
+    return <ExerciseCard title="Classify the function’s symmetry">
+        <p>f(x) = {rule} on ℝ. Check the {expected} identity and decide whether the function is even, odd or neither.</p>
         {answer && <WorkedAnswer>
             <p>The domain includes −x whenever it includes x.</p>
             {even && <p>The graph reflects across the vertical axis because f(−x) = {leading}(−x)² + {constant} = f(x).
