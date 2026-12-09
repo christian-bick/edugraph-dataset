@@ -1,0 +1,2 @@
+- **Identity:** Compare the alternatives by their expected net returns in the stated units. Use the complete payoff schedules and justify the conclusion.
+- **Modes:** Keep the modeled outcomes, their probabilities and the result in the same stated setting.

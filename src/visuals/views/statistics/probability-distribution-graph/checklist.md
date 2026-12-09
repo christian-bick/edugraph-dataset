@@ -1,0 +1,2 @@
+- **Identity:** Construct a labeled probability graph with heights equal to probabilities for the separated bar mode, or unit-width bins whose areas are probabilities for the histogram mode.
+- **Modes:** Keep the modeled outcomes, their probabilities and the result in the same stated setting.

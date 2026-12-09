@@ -1,0 +1,2 @@
+- **Identity:** Decide which rule gives every candidate an equal chance, explain the difference between uniform draw results and equal allocation, and apply the fair rule to the given draw.
+- **Modes:** Keep the modeled outcomes, their probabilities and the result in the same stated setting.
