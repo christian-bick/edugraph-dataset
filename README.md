@@ -14,7 +14,7 @@ Explore its standards coverage and generated tasks:
 
 > **Version Alignment:** The dataset version is strictly tied to the version of the [EduGraph Ontology](https://github.com/christian-bick/edugraph-ontology) it was generated with. This ensures that the semantic labels stay consistent with the training data. For example v0.6.0-02 refers to the second dataset revision for ontology version 0.6.0. 
 
-Development pins [ontology preview 0.39.0-pre.12.92424e8bb9f8](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.39.0-pre.12.92424e8bb9f8)
+Development pins [ontology v0.40.0](https://github.com/christian-bick/edugraph-ontology/releases/tag/v0.40.0)
 for the [CCSS high school targets](docs/plan/ccss-highschool.md). The
 [0.37.0 adoption history](docs/history/011-arithmetic-and-formal-boundaries.md) explains the restored arithmetic structure,
 retained expression/writing placements and formal-companion activation.
