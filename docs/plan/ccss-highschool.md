@@ -398,18 +398,17 @@ The 25 newly expressible competencies still require implementation before they c
 ## Implementation progress
 
 The feature branch starts from `de275f55`, the preview-integration commit on `main`.
-The original disposition counts above record the approved target backlog. The spec exports
-track active definitions, and the implementation TODOs carry the planned evidence for
-candidate exercises.
+The original disposition counts above record the approved target backlog. The implemented
+high school definitions are active in the standard spec. Their equivalences preserve the
+associations with existing targets.
 
 The branch implements generators and views in the twelve plan stages. All 680 high school
-candidate target permutations matched. Label checks passed on 20 seeded draws for each of
-the 686 high school generator–view pairs. The matching comparison found no removed
-earlier-grade pairs. The final affected render produced 198 images with zero render
-failures. The byte-level audit checked all 7,364 candidate CCSS images and found no
-train/validation duplicates. It reported three redundant groups within earlier-grade
-training data. The split check passed. Candidate activations are preserved for review.
-Live VQA and production activation are pending.
+target permutations matched through 686 generator–view pairs. The matching comparison
+found no removed earlier-grade pairs, and the candidate retains all earlier-grade image
+bytes. The final affected render produced 424 images with zero render failures. The
+byte-level audit checked all 7,364 CCSS images and found no train/validation duplicates.
+It reported three redundant groups within earlier-grade training data. The split check
+passed.
 
 ### Implementation ownership updates
 
@@ -431,10 +430,11 @@ Live VQA and production activation are pending.
 | G-MG.A.2 | `spatial-density-relations` supplies the four spatial scale variants with an exact density and a second-region estimate. |
 | S-ID.B.5 | `bivariate-relative-frequency-tables` reuses the established count generation and provides the joint, marginal and conditional denominator task through a dedicated view. |
 
-### Open verification
+### Visual validation
 
-Live VQA requires authorization for the approval reviewer to allow sending generated exercise
-images, labels and view checklists to Google Gemini using the configured credential. The
-local renderer and matching checks run without that transfer. Existing review checklists
-and shared review rules retain their approved content. New leaf checklists describe the
-evidence in the corresponding competency plan.
+The first Gemini review passed 7,344 images and identified 20 failures. The corrections
+include valid inequality notation, readable graph and diagram evidence, a complete
+paper-folding construction, and an exact generic plane-map label set. The recheck requested
+fresh judgments for 72 images. All 7,364 images then passed VQA, including the 1,560 high
+school images and 92 earlier-grade images whose ontology label definitions changed in
+preview 12.
