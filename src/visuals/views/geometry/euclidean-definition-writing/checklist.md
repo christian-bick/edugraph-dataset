@@ -1,0 +1,2 @@
+- **Identity:** Write a precise Euclidean definition using the named points, rays, lines, plane, angle or distance that determines the requested object.
+- **Modes:** The question requests the defining conditions in words. The solution states them and applies them to the named objects, including the boundary or distinction requested in the question.

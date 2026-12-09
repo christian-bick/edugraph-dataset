@@ -181,6 +181,13 @@ export const isCompletedPrimitiveScene = (
     scene: GeometryPrimitiveScene
 ): boolean => {
     if (!hasValidSceneParts(scene)) return false;
+    if (kind === 'circle') {
+        if (!hasExactPointLabels(scene.points, ['O', 'P']) || scene.strokes.length !== 0 || scene.markers.length !== 2) return false;
+        const o = scene.points.find(point => point.id === 'O')!, p = scene.points.find(point => point.id === 'P')!;
+        return scene.markers.every((arc, i) => arc.kind === 'angle-arc' && samePoint(arc.center, o)
+            && Math.abs(arc.radius - Math.hypot(p.x - o.x, p.y - o.y)) < EPSILON
+            && arc.startDegrees === 180 * i && arc.endDegrees === 180 * (i + 1));
+    }
     if (kind === 'point') {
         return hasExactPointLabels(scene.points, ['P'])
             && scene.strokes.length === 0
@@ -200,6 +207,7 @@ export const isValidPrimitiveGuide = (
     scene: GeometryPrimitiveScene
 ): boolean => {
     if (!hasValidSceneParts(scene) || scene.markers.length !== 0) return false;
+    if (kind === 'circle') return hasExactPointLabels(scene.points, ['O', 'P']) && scene.strokes.length === 0;
     if (kind === 'point') return scene.points.length === 0 && scene.strokes.length === 0;
     if (kind === 'line' || kind === 'line-segment' || kind === 'ray') {
         return hasExactPointLabels(scene.points, ['A', 'B']) && scene.strokes.length === 0;

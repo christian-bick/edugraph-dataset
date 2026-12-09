@@ -17,6 +17,14 @@ export type PrimitiveViewDescriptor = {
 };
 
 export const PRIMITIVE_VIEW_DESCRIPTORS: Record<GeometryPrimitiveKind, PrimitiveViewDescriptor> = {
+    circle: {
+        displayName: 'circle', indefiniteName: 'a circle',
+        definition: 'A circle consists of all points in a plane at one fixed positive distance from its center.',
+        drawingPrompt: 'Draw the circle centered at O that passes through P.',
+        drawingAnswer: 'Circle centered at O', drawingAnswerStatement: 'The circle passes through P.',
+        drawingExplanation: 'Every point of the circle is the same distance from O as P.',
+        identificationPrompt: 'Which diagram shows a circle?'
+    },
     point: {
         displayName: 'point',
         indefiniteName: 'a point',
@@ -110,6 +118,7 @@ export const PRIMITIVE_VIEW_DESCRIPTORS: Record<GeometryPrimitiveKind, Primitive
 };
 
 export const PRIMITIVE_DISTRACTORS: Record<GeometryPrimitiveKind, readonly GeometryPrimitiveKind[]> = {
+    circle: ['point', 'line-segment', 'ray'],
     point: ['line-segment', 'line', 'ray'],
     line: ['line-segment', 'ray', 'parallel-lines'],
     'line-segment': ['line', 'ray', 'point'],
@@ -148,6 +157,9 @@ const stroke = (
 const emptyScene = (): GeometryPrimitiveScene => ({points: [], strokes: [], markers: []});
 
 export function primitiveGuideScene(kind: GeometryPrimitiveKind): GeometryPrimitiveScene {
+    if (kind === 'circle') return {
+        points: [point('O', 'O', 50, 50, 45, 59), point('P', 'P', 80, 50, 87, 48)], strokes: [], markers: []
+    };
     if (kind === 'point') return emptyScene();
     if (kind === 'line' || kind === 'line-segment' || kind === 'ray') {
         return {
@@ -178,6 +190,9 @@ export function primitiveGuideScene(kind: GeometryPrimitiveKind): GeometryPrimit
 }
 
 export function completedPrimitiveScene(kind: GeometryPrimitiveKind): GeometryPrimitiveScene {
+    if (kind === 'circle') return {...primitiveGuideScene(kind),
+        markers: [0, 180].map(startDegrees => ({kind: 'angle-arc', center: {x: 50, y: 50}, radius: 30,
+            startDegrees, endDegrees: startDegrees + 180}))};
     if (kind === 'point') {
         return {
             points: [point('P', 'P', 50, 50, 56, 44)],

@@ -48,7 +48,7 @@ describe('geometry primitives identification presentation', () => {
     it('rejects invalid seeds and unsupported primitive kinds', () => {
         expect(buildGeometryPrimitivesIdentificationPresentation({primitiveKind: 'point'}, 1.5)).toBeNull();
         expect(buildGeometryPrimitivesIdentificationPresentation(
-            {primitiveKind: 'circle'} as unknown as GeometryPrimitivesProblem,
+            {primitiveKind: 'sphere'} as unknown as GeometryPrimitivesProblem,
             1
         )).toBeNull();
     });
