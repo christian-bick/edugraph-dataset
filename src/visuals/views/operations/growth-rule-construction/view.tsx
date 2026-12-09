@@ -53,6 +53,10 @@ function Observations({data, source}: {data: Relation; source: Source}) {
         case 'graph': return <CoordinatePlot scalePoints={data.points}
             points={data.evidence} line={data.discrete ? [] : data.points}
             xLabel={data.input} yLabel={data.output} labeledPoints={data.evidence} />;
+        case 'pair-table': return <figure>
+            <figcaption>The ordered pairs (input, output) are ({u.x}, {u.y}) and ({v.x}, {v.y}).</figcaption>
+            <NumberPairsTable points={data.evidence} xLabel={data.input} yLabel={data.output} />
+        </figure>;
         case 'table': return <NumberPairsTable points={data.evidence} xLabel={data.input} yLabel={data.output} />;
         case 'words': return <p>When the input is {u.x}, the output is {u.y}.
             When the input reaches {v.x}, the output is {v.y}.</p>;

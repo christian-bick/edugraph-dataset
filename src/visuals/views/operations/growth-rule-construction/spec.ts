@@ -6,7 +6,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 const sources = [
     [[Scope.GraphicalAlgebraicRepresentation, Scope.CartesianCoordinateSystem], 'graph'],
-    [[Area.OrderedCoordinatePair, Scope.TabularAlgebraicRepresentation], 'table'],
+    [[Area.OrderedCoordinatePair, Scope.TabularAlgebraicRepresentation], 'pair-table'],
     [[Scope.TabularAlgebraicRepresentation], 'table'],
     [[Area.OrderedCoordinatePair], 'pairs'],
     [[Scope.VerbalAlgebraicRepresentation], 'words']
