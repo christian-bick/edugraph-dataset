@@ -1,7 +1,10 @@
+import {Area, Scope} from 'edugraph-ts';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect, it} from 'vitest';
+import {IndexedSequencesGenerator} from '../../../../generators/algebra/indexed-sequences/generator.ts';
 import {SignedAffineQuantityGenerator} from '../../../../generators/algebra/signed-affine-quantity/generator.ts';
 import {setSeed} from '../../../../lib/random.ts';
+import {GrowthRuleConstructionViewSchema} from './spec.ts';
 import {GrowthRuleConstruction} from './view.tsx';
 
 it.each([
@@ -36,3 +39,20 @@ it.each([
         expect(solution).toContain(figure);
         expect(solution).toContain('f(x) =');
     });
+
+it('shows the sequence observations as a table and explicit pairs when both are requested', () => {
+    const seed = 19389;
+    setSeed(seed);
+    const {data} = new IndexedSequencesGenerator().generate({profile: 'geometric-changing'});
+    const source = GrowthRuleConstructionViewSchema.source[1]([Area.OrderedCoordinatePair, Scope.TabularAlgebraicRepresentation]);
+    expect(source).toBe('pair-table');
+    const render = (isSolutionView: boolean) => renderToStaticMarkup(<GrowthRuleConstruction config={{source}}
+        payload={{problem: {type: 'arithmetic', data, labels: []}, targetLabels: [], seed, isSolutionView,
+            viewId: 'growth-rule-construction'}}/>);
+    for (const isSolutionView of [false, true]) {
+        const html = render(isSolutionView);
+        expect(html).toContain('<table');
+        expect(html).toContain('The ordered pairs (input, output) are');
+        for (const {index, value} of data.terms.slice(1, 3)) expect(html).toContain(`(${index}, ${value})`);
+    }
+});
