@@ -1,0 +1,2 @@
+- **Identity:** Graph a polynomial from its symbolic form and show its real zeros and end behavior as requested.
+- **Modes:** The sketch profile gives the zeros. The graphing profile asks the learner to find and mark the features. The solution shows the correct intercepts, crossing or contact at factored zeros, and tail directions. The technology variant explicitly calls for a graphing tool.

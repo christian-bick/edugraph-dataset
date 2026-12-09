@@ -6330,6 +6330,7 @@ export interface ViewTypeMap {
     'binomial-expansion-interpretation': BinomialExpansionProblem;
     'binomial-expansion-execution': BinomialExpansionProblem;
     'factored-polynomial-zeros': PolynomialFormsProblem;
+    'symbolic-function-graphing': PolynomialFormsProblem;
     'polynomial-operation-calculation': PolynomialOperationProblem;
     'polynomial-remainder-factor-explanation': PolynomialDivisionProblem;
     'polynomial-remainder-evaluation': PolynomialDivisionProblem;

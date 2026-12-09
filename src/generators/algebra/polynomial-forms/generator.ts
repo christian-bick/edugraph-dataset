@@ -64,7 +64,7 @@ export class PolynomialFormsGenerator implements ProblemGenerator<PolynomialForm
         validateConfigFields('polynomial-forms', config, ['source']);
         const source = config.source;
         let kind: PolynomialStructuralRewrite['kind'];
-        if (source === 'factored' || source === 'structural-product') kind = 'product-expansion';
+        if (source === 'factored' || source === 'structural-product' || source === 'graph-expanded') kind = 'product-expansion';
         else if (source === 'identity' || source === 'specialized-identity') kind = pick(['product-expansion', 'difference-of-squares', 'binomial-square'] as const);
         else if (source === 'difference-of-squares' || source === 'binomial-square') kind = source;
         else throw new GeneratorValidationError('polynomial-forms', 'Expected a supported polynomial form.');
