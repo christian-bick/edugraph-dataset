@@ -438,3 +438,56 @@ paper-folding construction, and an exact generic plane-map label set. The rechec
 fresh judgments for 72 images. All 7,364 images then passed VQA, including the 1,560 high
 school images and 92 earlier-grade images whose ontology label definitions changed in
 preview 12.
+
+### Pull request review follow-up
+
+The follow-up to the [dataset review](https://github.com/christian-bick/edugraph-dataset/pull/26)
+keeps the approved target definitions. Triangle proofs now use the claimed criterion,
+and the solid-volume figures distinguish derivation from comparison by equal sections.
+Function evaluation uses admissible inputs. The bare signed-affine graph has its own
+draw, and the scaled covariation route requests an affine relation over the full domain.
+Reference-value questions show the relevant display before the learner chooses its
+reference. Eventual-growth questions ask learners to predict from the observed gaps.
+The solution uses the growth factors to verify the ordering and the widening gap
+beyond the table.
+
+The similar-triangle diagrams show the scale change and use consistent vertex labels.
+Density solutions state the reduced rate, and design solutions verify each constraint
+before establishing the optimum. Multiplicative-rule practice uses nonunit ratios when
+learners infer the rule from observations. Tables identify the ordered pairs when the
+target calls for both representations. Finite geometric sums still allow a unit ratio.
+Curved correlation cases show weak positive, zero and weak negative linear association.
+Shared function code uses names that describe its behavior, and parity questions leave
+the symmetry for the learner to determine. Its existing graph producer still owns those
+function-property tasks. Regression tests cover the affine routes and the reported
+generator error paths.
+
+Congruence comparisons use primes on the second figure in both possible outcomes, so
+the notation leaves the congruence decision open. One-sided inference tasks retain
+the stated direction even when the observed result runs against it. The simulated
+margin-of-error prompt distinguishes the simulation model parameter from the survey
+estimate, and the complex-plane question marks its given point in the givens color.
+
+The user approved six checklist edits for this follow-up. They specify the givens or
+figure in question mode and the answer and reasoning in solution mode for reference
+choice, solid-volume derivation, solid-revolution identification, circle-circumference
+derivation, pyramid-volume calculation and spatial density. The stable ontology pin was
+explicitly requested earlier. The user confirmed that the original rollout checklists
+need no separate sign-off. The review flags exercise variety and the relationship
+between view identity and labels for future dataset evaluation.
+
+Against the reviewed revision `390df65b`, the normalized CCSS target set and semantic
+generator–view pairs are identical. Eighteen pairs have new generation plans. All
+5,804 K–8 rows retain their image bytes, labels and VQA keys. The high school rows
+retain the same sample keys. Of those rows, 108 have new image bytes. Two graph rows
+lose unsupported signed-affine fallback labels, and four plain-table rows lose the
+extra ordered-pair label. The full image audit and split check passed with the three
+previously recorded within-training redundancies.
+
+Gemini passed all 7,364 samples. Against the reviewed candidate, 128 rows have new
+validation keys. The affected checks passed, and the three generators named in the
+review now have 100% statement and branch coverage. The complete Windows PR test
+run passed 12,849 tests and hit four timeouts in earlier-grade files. All 68 tests
+in those three files passed on a one-worker rerun with the original time limits.
+The long argument-file route passed the implementation audit for the full PR with
+zero review signals.
