@@ -54,3 +54,23 @@ it('connects a zero reference with proportional bar lengths', () => {
     expect(solution.match(/<rect/g)).toHaveLength(3);
     expect(solution).toContain('A zero baseline makes each full bar length proportional to its quantity.');
 });
+
+it('gives a comparison bar chart without showing the chosen zero reference', () => {
+    const viewId = 'display-reference-choice';
+    const bar = {...axis, display: 'bar-graph', feature: 'reference', reference: 0, increment: 10} as const;
+    const question = renderToStaticMarkup(<DisplayReferenceChoice payload={payload(viewId, bar, false)} />);
+    expect(question).toContain('Draft chart for comparison');
+    expect(question.match(/<rect/g)).toHaveLength(3);
+    expect(question).toContain('>5</text>');
+    expect(question).not.toContain('>0</text>');
+    expect(question).not.toContain('Start at 0 litres');
+});
+
+it('shows both coordinate axes while withholding the chosen reference and plotted observations', () => {
+    const viewId = 'display-reference-choice';
+    const question = renderToStaticMarkup(<DisplayReferenceChoice payload={payload(viewId, axis, false)} />);
+    expect(question).toContain('Observation number');
+    expect(question).toContain('V175 H306');
+    expect(question).not.toContain('>10</text>');
+    expect(question).not.toContain('<circle');
+});

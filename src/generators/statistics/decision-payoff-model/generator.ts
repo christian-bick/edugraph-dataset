@@ -2,7 +2,7 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import {random} from '../../../lib/random.ts';
 import type {ProblemGenerator} from '../../../types/ml-engine.ts';
 import type {DecisionPayoffProblem} from '../../../types/random-variable-problems.ts';
-import {DecisionPayoffModelGeneratorSchema, type DecisionPayoffModelGeneratorConfig} from './spec.ts';
+import {decisionProfiles, DecisionPayoffModelGeneratorSchema, type DecisionPayoffModelGeneratorConfig} from './spec.ts';
 
 const integer = (low: number, high: number): number => low + Math.floor(random() * (high - low + 1));
 
@@ -13,7 +13,9 @@ export class DecisionPayoffModelGenerator implements ProblemGenerator<DecisionPa
     generate(config: DecisionPayoffModelGeneratorConfig) {
         validateConfigFields('decision-payoff-model', config, ['profile']);
         const {profile} = config;
-        if (!profile) throw new GeneratorValidationError('decision-payoff-model', 'Choose the goal of the decision.');
+        if (!profile || !decisionProfiles.includes(profile)) {
+            throw new GeneratorValidationError('decision-payoff-model', 'Choose the goal of the decision.');
+        }
         const total = integer(24, 30);
         const alternative = (name: string) => {
             const both = integer(2, 8), onlyA = integer(2, 7), onlyB = integer(2, 7);

@@ -76,12 +76,18 @@ export function CorrelationInterpretationTask({data, answer}: Props) {
     const {points, linear, xLabel, yLabel} = evidence(data);
     const min = Math.min(...points.map(p => p.x)), max = Math.max(...points.map(p => p.x));
     const line = [min, max].map(x => ({x, y: linear.slope * x + linear.intercept}));
-    const strength = Math.abs(linear.r) < 0.1 ? 'little linear association' : Math.abs(linear.r) >= 0.85 ? 'a strong' : 'a moderate';
+    const magnitude = Math.abs(linear.r), direction = linear.r > 0 ? 'positive' : 'negative';
+    const strength = magnitude < 0.35 ? 'a weak' : magnitude < 0.85 ? 'a moderate' : 'a strong';
+    const association = magnitude < 0.0005
+        ? 'The coefficient is near zero, so neither linear direction is evident.'
+        : `The coefficient indicates ${strength} ${direction} linear association.`;
+    const turning = data.study?.selected === 'curvedComparison' && data.study.comparison === 'turning';
+    const curved = data.study?.selected === 'curvedComparison';
     return <ExerciseCard title="Interpret the linear correlation"><p>The fitted line is {equationText(n(linear.slope), n(linear.intercept))}, with Pearson r = {linear.r.toFixed(3)}.</p>
         <CoordinatePlot points={points} line={line} scalePoints={[...points, ...line]} xLabel={xLabel} yLabel={yLabel}/>
         <p>Interpret the direction and strength of the linear association between these quantities. Use the plotted pattern to explain what the coefficient captures.</p>
-        {answer && <WorkedAnswer>{Math.abs(linear.r) < 0.1 ? <p>The coefficient is near zero, so there is {strength} between {data.input.name.toLowerCase()} and {data.output.name.toLowerCase()}. The cloud turns: the response falls and then rises, even though no single linear direction describes it.</p> :
-            <p>The coefficient indicates {strength} {linear.r > 0 ? 'positive' : 'negative'} linear association. As {data.input.name.toLowerCase()} increases, {data.output.name.toLowerCase()} generally {linear.r > 0 ? 'increases' : 'decreases'}.
-                {' '}{data.study?.selected === 'curvedComparison' && data.study.comparison === 'exponential' ? 'The plot also shows curvature that the coefficient alone cannot describe.' : 'The points cluster around the fitted line.'}</p>}</WorkedAnswer>}
+        {answer && <WorkedAnswer><p>{association}{' '}{turning
+            ? 'The response falls and then rises. This curved relationship can coexist with a weak or zero linear association.'
+            : curved ? 'The plotted points also show a curved pattern.' : 'The points cluster around the fitted line.'}</p></WorkedAnswer>}
     </ExerciseCard>;
 }

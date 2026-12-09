@@ -25,3 +25,19 @@ it('rejects missing and unrecognized profiles', () => {
     expect(() => generator.generate({})).toThrow('profile');
     expect(() => generator.generate({profile: 'unsupported'} as never)).toThrow('profile');
 });
+
+it('gives both signs of weak correlation and zero correlation in visibly turning data', () => {
+    const generator = new BivariateMeasurementsGenerator(), signs = new Set<number>();
+    for (let seed = 0; seed < 100; seed++) {
+        setSeed(seed);
+        const {data} = generator.generate({profile: 'correlation'});
+        expect(isBivariateModelObservationProblem(data)).toBe(true);
+        if (data.study?.selected !== 'curvedComparison') continue;
+        const points = data.curvedComparison, r = data.study.linear.r;
+        expect(points[0]!.y).toBeGreaterThan(points[3]!.y);
+        expect(points[7]!.y).toBeGreaterThan(points[4]!.y);
+        expect(Math.abs(r)).toBeLessThan(0.35);
+        signs.add(Math.sign(r));
+    }
+    expect(signs).toEqual(new Set([-1, 0, 1]));
+});

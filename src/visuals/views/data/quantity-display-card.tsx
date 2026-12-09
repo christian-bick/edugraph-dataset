@@ -16,8 +16,8 @@ export function DisplayValues({data}: {data: QuantitativeDisplayProblem}) {
     </table>;
 }
 
-export function QuantityDisplay({data, increment, blank = false}: {
-    data: QuantitativeDisplayProblem; increment: number; blank?: boolean;
+export function QuantityDisplay({data, increment, blank = false, hideReference = false}: {
+    data: QuantitativeDisplayProblem; increment: number; blank?: boolean; hideReference?: boolean;
 }) {
     const bottom = 175;
     const plotHeight = 138;
@@ -34,7 +34,7 @@ export function QuantityDisplay({data, increment, blank = false}: {
             const y = yAt(value);
             return <g key={interval}>
                 <path d={`M${axisStart - 4} ${y} H${axisEnd}`} stroke="#cbd5e1" />
-                {(!blank || interval === 0) && <text x={axisStart - 8} y={y + 4}
+                {(!blank || (interval === 0 && !hideReference)) && <text x={axisStart - 8} y={y + 4}
                     textAnchor="end" fontSize="13">{value}</text>}
             </g>;
         })}
