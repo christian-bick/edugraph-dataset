@@ -1,0 +1,2 @@
+- **Identity:** Interpret equivalent logarithmic and exponential statements by exchanging their inputs and outputs.
+- **Modes:** The question asks why each form implies the other. The solution checks the base, restricts the logarithm to positive arguments and explains both inverse identities.

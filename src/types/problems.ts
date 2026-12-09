@@ -6291,6 +6291,7 @@ export type RestrictedDomainEquationProblem = import('./restricted-domain-equati
 export type QuadraticRationalContextProblem = import('./quadratic-rational-context-problems.ts').QuadraticRationalContextProblem;
 export type DependentEquationModelProblem = DependentEquationCovariationProblem | QuadraticRationalContextProblem;
 export type ContextFunctionCalculationStepsProblem = AlgebraCovariationProblem | QuadraticRationalContextProblem;
+export type ExponentialLogarithmProblem = import('./exponential-logarithm-problems.ts').ExponentialLogarithmProblem;
 export type ScaledAlgebraRelationProblem = AlgebraCovariationProblem | SignedAffineQuantityProblem | QuadraticRationalContextProblem | GrowthModelProblem;
 
 export type QuadraticEquationProblem = import('./quadratic-equation-problems.ts').QuadraticEquationProblem;
@@ -6428,6 +6429,10 @@ export interface ViewTypeMap {
     'polygon-area-decomposition-story': PolygonAreaDecompositionStoryProblem;
     'algebra-dependent-equation-model': DependentEquationModelProblem;
     'context-function-calculation-steps': ContextFunctionCalculationStepsProblem;
+    'explain-exponential-log-inverse': ExponentialLogarithmProblem;
+    'solve-exponential-log-inverse': ExponentialLogarithmProblem;
+    'exponential-model-exact-solution': ExponentialLogarithmProblem;
+    'calculator-expression-evaluation': ExponentialLogarithmProblem;
     'proportionality-constant-identification': DirectProportionCovariationProblem;
     'algebra-covariation-interpretation': AlgebraCovariationProblem;
     'algebra-relation-scaled-graph': ScaledAlgebraRelationProblem;

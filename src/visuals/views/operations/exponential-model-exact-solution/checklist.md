@@ -1,0 +1,2 @@
+- **Identity:** Find an exact logarithmic solution for the time at which an exponential model reaches a target.
+- **Modes:** The question gives the model and target. The solution isolates the power, applies the logarithm for its base and gives the exact time in the contextual domain and unit.
