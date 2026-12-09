@@ -1,0 +1,2 @@
+- **Identity:** Solve the supplied inequality and report the full set of real solutions. Reverse the comparison after division by a negative coefficient, and handle equality at the boundary or a zero coefficient exactly.
+- **Modes:** Keep the original relation and fixed coefficients visible so that each transformation can be checked.

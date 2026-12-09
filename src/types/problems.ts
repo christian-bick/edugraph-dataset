@@ -4939,6 +4939,7 @@ export type ExactSymbolicExpressionNode =
     | Readonly<{id: string; kind: 'power'; base: ExactSymbolicExpressionNode; exponent: number}>;
 
 export type AlgebraicDomainBound = Readonly<{value: AlgebraicScalar; inclusive: boolean}>;
+export type ContextualExpressionPartProblem = import('./contextual-algebra-expression-problems.ts').ContextualExpressionPartProblem;
 /** The domain means ALL its admitted values, not merely the supplied assignment. */
 export type AlgebraicVariableDomain = Readonly<{
     kind: 'rational' | 'integer';
@@ -6346,6 +6347,10 @@ export type CirclePerimeterRefinementProblem = import('./solid-volume-argument-p
 export type SolidVolumeArgumentProblem = import('./solid-volume-argument-problems.ts').SolidVolumeArgumentProblem;
 export type RevolutionProblem = import('./solid-volume-argument-problems.ts').RevolutionProblem;
 export type SpatialDensityProblem = import('./spatial-density-problems.ts').SpatialDensityProblem;
+export type AffineSolutionSetProblem = import('./affine-solution-set-problems.ts').AffineSolutionSetProblem;
+export type ContextualAffineQuadraticEquationProblem = import('./contextual-solution-problems.ts').ContextualAffineQuadraticEquationProblem;
+export type ContextualInequalityProblem = import('./contextual-solution-problems.ts').ContextualInequalityProblem;
+export type ContextualEquationProblem = ContextualAffineQuadraticEquationProblem | RestrictedDomainEquationProblem | GrowthModelProblem;
 export type PlaneSimilarityDecisionProblem = import('./plane-classification-problems.ts').PlaneSimilarityDecisionProblem;
 export type UnitCircleProblem = import('./unit-circle-problems.ts').UnitCircleProblem;
 export type SymbolicFunctionGraphingProblem = PolynomialFormsProblem | SinusoidalModelProblem;
@@ -6464,6 +6469,10 @@ export interface ViewTypeMap {
     'solid-volume-formula-derivation': SolidVolumeArgumentProblem;
     'solid-revolution-identification': RevolutionProblem;
     'spatial-density-model': SpatialDensityProblem;
+    'parameterized-linear-equation-solve': AffineSolutionSetProblem;
+    'affine-inequality-solve': AffineSolutionSetProblem;
+    'algebra-equation-model-solve-interpret': ContextualEquationProblem;
+    'algebra-inequality-model-solve-interpret': ContextualInequalityProblem;
     'plane-similarity-decision': PlaneSimilarityDecisionProblem;
     'everyday-event-explanation': TwoEventProbabilityProblem;
     'conditional-outcome-fraction': TwoEventProbabilityProblem;
@@ -6657,6 +6666,7 @@ export interface ViewTypeMap {
     'numerical-power-expression-write': NumericalPowerExpressionSyntaxProblem;
     'algebra-expression-write': AlgebraicExpressionProblem;
     'algebra-expression-parts': AlgebraicExpressionProblem;
+    'algebra-contextual-part-interpretation': ContextualExpressionPartProblem;
     'algebra-subexpression-interpretation': AlgebraicExpressionProblem;
     'algebra-expression-evaluate': AlgebraicExpressionProblem;
     'algebra-formula-evaluate': AlgebraicExpressionProblem;

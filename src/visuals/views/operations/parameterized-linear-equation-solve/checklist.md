@@ -1,0 +1,2 @@
+- **Identity:** Solve for only the designated variable. Treat the other letters as fixed real parameters and give the unique, empty and all-real cases, with conditions.
+- **Modes:** Keep the original relation and fixed coefficients visible so that each transformation can be checked.
