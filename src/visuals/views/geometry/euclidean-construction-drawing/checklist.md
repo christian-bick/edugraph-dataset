@@ -1,0 +1,2 @@
+- **Identity:** Construct and mark the requested geometric result using the supplied tools and the given objects. Preserve the difference between a copied object, a midpoint, a bisector, and a line with a required incidence.
+- **Modes:** The question shows the starting configuration and permitted medium. The solution shows the completed result and the exact construction trace, including retained compass arcs, dependent software stages or actual fold alignments and creases.

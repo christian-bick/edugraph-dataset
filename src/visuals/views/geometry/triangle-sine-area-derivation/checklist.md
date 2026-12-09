@@ -1,0 +1,2 @@
+- **Identity:** Derive the sine area formula by drawing an altitude.
+- **Modes:** The solution labels the altitude and derives its length using the included angle, including an exterior foot for an obtuse triangle.

@@ -1,0 +1,2 @@
+- **Identity:** Derive the Cartesian equation of a circle, parabola, ellipse or hyperbola from its defining geometric data.
+- **Modes:** The question seeks all ordered pairs on the locus. The solution derives its equation from distances and explains the converse, preserving both branches for a hyperbola.

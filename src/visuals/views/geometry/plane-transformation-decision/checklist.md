@@ -1,0 +1,2 @@
+- **Identity:** Decide whether two plane figures admit a rigid alignment.
+- **Modes:** The question shows both figures without revealing their relation. In the solution, a rigid sequence establishes congruence or a distance comparison excludes every rigid alignment.

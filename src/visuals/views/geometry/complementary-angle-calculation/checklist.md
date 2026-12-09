@@ -1,0 +1,2 @@
+- **Identity:** Use complementary angles to rewrite a sine or cosine in the other form.
+- **Modes:** Show the subtraction from 90° and the resulting equivalent trigonometric expression.

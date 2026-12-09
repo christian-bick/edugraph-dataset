@@ -1,0 +1,2 @@
+- **Identity:** Define a named right-triangle ratio relative to a marked acute angle.
+- **Modes:** The solution identifies the appropriate opposite leg, adjacent leg or hypotenuse and expresses the ratio using the labeled sides.

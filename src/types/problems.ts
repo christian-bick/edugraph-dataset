@@ -5884,6 +5884,8 @@ type CircleMeasureRelationBase = Readonly<{
 export type CircleSingleMeasureProblem = CircleMeasureRelationBase & Readonly<{profile: 'area' | 'circumference'}>;
 export type CircleAreaCircumferenceProblem = CircleMeasureRelationBase & Readonly<{profile: 'area-circumference'}>;
 export type CircleMeasureRelationProblem = CircleSingleMeasureProblem | CircleAreaCircumferenceProblem;
+export type ArcSectorMeasuresProblem = import('./arc-sector-problems.ts').ArcSectorMeasuresProblem;
+export type CoordinateConicRelationsProblem = import('./coordinate-conic-problems.ts').CoordinateConicRelationsProblem;
 
 export type SectionCoordinate = Readonly<{x: AlgebraicScalar; y: AlgebraicScalar; z: AlgebraicScalar}>;
 export type SectionSolid = 'rectangular-prism' | 'rectangular-pyramid';
@@ -6247,6 +6249,10 @@ export type CompositePrismSurfaceProblem = RightPrismMeasuresProblem | Polyhedra
 
 export type PlaneTransformationProblem = import('./geometry-problems.ts').PlaneTransformationProblem;
 export type PlaneAngleTheoremProblem = import('./geometry-problems.ts').PlaneAngleTheoremProblem;
+export type TriangleMotionProofProblem = import('./euclidean-proof-problems.ts').TriangleMotionProof;
+export type CoordinateFigureProofProblem = import('./coordinate-proof-problems.ts').CoordinateFigureProofProblem;
+export type CoordinateLineProblem = import('./coordinate-proof-problems.ts').CoordinateLineProblem;
+export type EuclideanTheoremProofProblem = CoordinateLineProblem | TriangleMotionProofProblem | PlaneAngleTheoremProblem | PythagoreanProofProblem | TriangleTrigonometricProblem;
 export type PythagoreanProofProblem = import('./geometry-problems.ts').PythagoreanProofProblem;
 export type PythagoreanLengthProblem = import('./geometry-problems.ts').PythagoreanLengthProblem;
 export type CurvedSolidVolumeProblem = import('./geometry-problems.ts').CurvedSolidVolumeProblem;
@@ -6300,7 +6306,9 @@ export type ScaledVectorProblem = import('./scaled-vector-problems.ts').ScaledVe
 export type GeometricVectorPairProblem = import('./geometric-vector-pair-problems.ts').GeometricVectorPairProblem;
 export type MatrixProductProblem = import('./matrix-product-problems.ts').MatrixProductProblem;
 export type PlaneMatrixMapProblem = import('./plane-matrix-map-problems.ts').PlaneMatrixMapProblem;
+export type RightTriangleRatioProblem = import('./right-triangle-ratio-problems.ts').RightTriangleRatioProblem;
 export type ComplexConjugateProblem = import('./complex-conjugate-problems.ts').ComplexConjugateProblem;
+export type TriangleTrigonometricProblem = import('./triangle-trigonometric-problems.ts').TriangleTrigonometricProblem;
 export type GrowthRuleConstructionProblem = GrowthModelProblem | SignedAffineQuantityProblem | IndexedSequenceProblem;
 export type LiteralFormulaProblem = import('./literal-formula-problems.ts').LiteralFormulaProblem;
 export type PolynomialDivisionProblem = import('./polynomial-division-problems.ts').PolynomialDivisionProblem;
@@ -6318,9 +6326,11 @@ export type QuadraticEquationProblem = import('./quadratic-equation-problems.ts'
 export type InvertibleFunctionProblem = import('./invertible-function-problems.ts').InvertibleFunctionProblem;
 export type ComplexPolynomialIdentityProblem = import('./complex-polynomial-identity-problems.ts').ComplexPolynomialIdentityProblem;
 export type ComplexNumberStructureProblem = import('./complex-number-problems.ts').ComplexNumberStructureProblem;
+export type EuclideanConstructionProblem = import('./euclidean-construction-problems.ts').EuclideanConstructionProblem;
 export type ComplexArithmeticProblem = import('./complex-number-problems.ts').ComplexArithmeticProblem;
 
 export interface ViewTypeMap {
+    'euclidean-construction-drawing': EuclideanConstructionProblem;
     'imaginary-unit-definition': ComplexNumberStructureProblem;
     'complex-standard-form': ComplexNumberStructureProblem;
     'complex-arithmetic-calculation': ComplexArithmeticProblem;
@@ -6364,6 +6374,13 @@ export interface ViewTypeMap {
     'matrix-vector-map-explain': MatrixProductProblem;
     'matrix-plane-image-draw': PlaneMatrixMapProblem;
     'matrix-plane-area-interpret': PlaneMatrixMapProblem;
+    'right-triangle-ratio-definition': RightTriangleRatioProblem;
+    'right-triangle-ratio-explanation': RightTriangleRatioProblem;
+    'complementary-angle-calculation': RightTriangleRatioProblem;
+    'applied-right-triangle-solve': RightTriangleRatioProblem;
+    'special-triangle-value-derivation': RightTriangleRatioProblem;
+    'triangle-sine-area-derivation': TriangleTrigonometricProblem;
+    'triangle-law-problem': TriangleTrigonometricProblem;
     'formula-subject-rearrangement': LiteralFormulaProblem;
     'polynomial-identity-proof': PolynomialFormsProblem;
     'polynomial-identity-consequence': PolynomialFormsProblem;
@@ -6439,8 +6456,18 @@ export interface ViewTypeMap {
     'plane-transformation-experiment': PlaneTransformationProblem;
     'plane-transformation-criterion': PlaneTransformationProblem;
     'plane-transformation-sequence': PlaneTransformationProblem;
+    'plane-map-representation': PlaneTransformationProblem;
+    'plane-map-function-explanation': PlaneTransformationProblem;
+    'rigid-motion-image-drawing': PlaneTransformationProblem;
+    'rigid-motion-image-correspondence': PlaneTransformationProblem;
+    'rigid-motion-image-prediction': PlaneTransformationProblem;
+    'plane-transformation-decision': PlaneTransformationProblem;
+    'rigid-motion-definition': PlaneTransformationProblem;
     'plane-transformation-coordinate-effects': PlaneTransformationProblem;
     'plane-angle-informal-argument': PlaneAngleTheoremProblem;
+    'coordinate-figure-proof': CoordinateFigureProofProblem;
+    'slope-criterion-application': CoordinateLineProblem;
+    'euclidean-theorem-proof': EuclideanTheoremProofProblem;
     'pythagorean-proof-explanation': PythagoreanProofProblem;
     'pythagorean-hypotenuse': PythagoreanLengthProblem;
     'pythagorean-leg': PythagoreanLengthProblem;
@@ -6838,6 +6865,11 @@ export interface ViewTypeMap {
     'circle-measure-calculation': CircleSingleMeasureProblem;
     'circle-measure-inversion': CircleSingleMeasureProblem;
     'circle-area-circumference-derivation': CircleAreaCircumferenceProblem;
+    'arc-similarity-explanation': ArcSectorMeasuresProblem;
+    'conic-equation-derivation': CoordinateConicRelationsProblem;
+    'circle-equation-parameter-recovery': CoordinateConicRelationsProblem;
+    'radian-definition': ArcSectorMeasuresProblem;
+    'sector-area-derivation': ArcSectorMeasuresProblem;
     'geometry-primitives-drawing': GeometryPrimitivesProblem;
     'euclidean-definition-writing': GeometryPrimitivesProblem;
     'geometry-primitives-identification': GeometryPrimitivesProblem;

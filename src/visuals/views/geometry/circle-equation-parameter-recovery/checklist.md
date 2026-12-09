@@ -1,0 +1,2 @@
+- **Identity:** Complete both squares in an expanded circle equation to recover its center and positive radius.
+- **Modes:** The question supplies the expanded equation. The solution normalizes if necessary, balances the additions to both sides, and identifies the signed center coordinates and radius.

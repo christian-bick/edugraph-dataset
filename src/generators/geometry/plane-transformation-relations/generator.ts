@@ -122,16 +122,22 @@ implements ProblemGenerator<PlaneTransformationProblem, PlaneTransformationRelat
         validateConfigFields(id, config, ['relation', 'motionKinds']);
         const {relation, motionKinds} = config;
         if (!relation || !motionKinds?.length) throw new GeneratorValidationError(id, 'A relation and motion sequence are required.');
-        const dilation = motionKinds.some(kind => kind === 'dilation');
+        if ((motionKinds === 'concealed') !== (relation === 'congruence-decision')) {
+            throw new GeneratorValidationError(id, 'Only the congruence decision conceals the motion.');
+        }
+        const kinds = motionKinds === 'concealed'
+            ? [choose(['rotation', 'reflection', 'translation', 'dilation'] as const)]
+            : motionKinds;
+        const dilation = kinds.some(kind => kind === 'dilation');
         const experimental = relation === 'line' || relation === 'segment' || relation === 'angle' || relation === 'parallel';
-        if (dilation !== (relation === 'similarity') && relation !== 'coordinates'
-            || (experimental || relation === 'coordinates') && motionKinds.length !== 1) {
+        if (dilation !== (relation === 'similarity') && relation !== 'coordinates' && relation !== 'congruence-decision'
+            || (experimental || relation === 'coordinates') && kinds.length !== 1) {
             throw new GeneratorValidationError(id, 'The transformation sequence must realize the selected relationship.');
         }
         const trialCount = experimental ? 2 : 1;
         const trials: PlaneMotionTrial[] = [];
         for (let attempt = 0; attempt < 24 && trials.length < trialCount; attempt++) {
-            const motions = motionKinds.map(drawMotion);
+            const motions = kinds.map(drawMotion);
             const source = sourcePoints(relation);
             const stages = [source];
             for (const motion of motions) stages.push(stages.at(-1)!.map(point => transformPoint(point, motion)));

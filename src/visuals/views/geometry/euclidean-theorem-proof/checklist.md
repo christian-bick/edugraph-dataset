@@ -1,0 +1,2 @@
+- **Identity:** Write a direct proof of the stated geometric claim for every configuration satisfying its hypotheses.
+- **Modes:** The question identifies the givens and claim and asks for a written justification of the deductions. The solution uses those givens to establish the claim. For triangle correspondence it proves both directions. For ASA, SAS or SSS it explains how a rigid motion aligns the base and why the given information forces the third vertex, allowing a reflection.

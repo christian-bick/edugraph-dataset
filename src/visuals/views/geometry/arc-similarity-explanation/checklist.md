@@ -1,0 +1,2 @@
+- **Identity:** Use a dilation at fixed central angle to justify proportionality of intercepted arc length and radius in words.
+- **Modes:** The solution maps both arcs, tracks the common length scale and justifies the invariant arc-to-radius ratio.

@@ -1,0 +1,2 @@
+- **Identity:** Draw the complete image of a figure under a specified rigid motion.
+- **Modes:** Show the source figure and rigid-motion parameters. The solution labels every corresponding vertex and connects the correct images of the edges.

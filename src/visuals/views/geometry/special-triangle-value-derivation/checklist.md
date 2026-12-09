@@ -1,0 +1,2 @@
+- **Identity:** Derive an exact trigonometric value using the side relationships in a special right triangle.
+- **Modes:** Show the marked angle in radians. The solution derives the side ratios geometrically and reports an exact value.

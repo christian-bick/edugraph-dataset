@@ -13,4 +13,11 @@ describe('PlaneAngleTheoremRelations capabilities', () => {
         const problem = generateWithLabels(new PlaneAngleTheoremRelationsGenerator(), [...labels]);
         expect(problem?.data.theorem).toBe(expected);
     });
+    it.each([
+        [[Area.AATriangleSimilarity, Area.Dilation], 'aa-transformation'],
+        [[Area.TriangleProportionalityTheorem, Area.AATriangleSimilarity], 'parallel-section'],
+        [[Area.TriangleProportionalityTheorem, Area.SASTriangleSimilarity], 'proportional-section']
+    ] as const)('resolves the distinct proof hypotheses for %s', (labels, expected) => {
+        expect(generateWithLabels(new PlaneAngleTheoremRelationsGenerator(), [...labels])?.data.similarityProof?.profile).toBe(expected);
+    });
 });
