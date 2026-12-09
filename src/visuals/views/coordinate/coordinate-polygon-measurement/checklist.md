@@ -1,0 +1,2 @@
+- **Identity:** Use the ordered Cartesian coordinates to calculate the perimeter of a polygon or the area of a triangle or rectangle.
+- **Modes:** The question gives the vertices and identifies the requested measure. The perimeter solution includes the closing edge, slanted-edge lengths and length units. The area solution uses valid dimensions or signed coordinate products and gives square units, including tilted rectangles and triangles with an exterior altitude foot.

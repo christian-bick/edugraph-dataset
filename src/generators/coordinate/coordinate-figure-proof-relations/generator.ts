@@ -5,16 +5,17 @@ import type {PlaneCoordinatePair as Pair} from '../../../types/geometry-problems
 import {pick} from '../../ratio/helpers.ts';
 import {add, scale, quarterTurn, dot, samplePoint, sampleDirection} from '../proof-coordinate-arithmetic.ts';
 import {
-    spec,
     CoordinateFigureProofRelationsGeneratorSchema,
     type CoordinateFigureProofRelationsGeneratorConfig as Config
 } from './spec.ts';
+
+const generatorId = 'coordinate-figure-proof-relations';
 
 export class CoordinateFigureProofRelationsGenerator implements ProblemGenerator<CoordinateFigureProofProblem, Config> {
     type: AbstractProblem['type'] = 'shape';
     schema = CoordinateFigureProofRelationsGeneratorSchema;
     generate(config: Config): ProblemStub<CoordinateFigureProofProblem> {
-        validateConfigFields(spec.generatorId, config, ['figure']);
+        validateConfigFields(generatorId, config, ['figure']);
         const origin = samplePoint();
         switch (config.figure) {
             case 'rectangle': {
@@ -71,7 +72,7 @@ export class CoordinateFigureProofRelationsGenerator implements ProblemGenerator
                     }
                 };
             default:
-                throw new GeneratorValidationError(spec.generatorId, 'Choose a coordinate figure.');
+                throw new GeneratorValidationError(generatorId, 'Choose a coordinate figure.');
         }
     }
 }

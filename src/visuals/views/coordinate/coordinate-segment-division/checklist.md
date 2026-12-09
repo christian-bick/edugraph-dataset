@@ -1,0 +1,2 @@
+- **Identity:** Find the exact coordinates of the interior point that divides a directed segment in the stated positive ratio.
+- **Modes:** The question identifies A, B and AP : PB in order. The solution uses the fraction of the displacement from A and gives P, including unequal-share and midpoint cases.

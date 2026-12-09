@@ -4,19 +4,20 @@ import type {CoordinateLineProblem} from '../../../types/problems.ts';
 import {pick} from '../../ratio/helpers.ts';
 import {add, scale, samplePoint, sampleDirection, quarterTurn, dot, determinant} from '../proof-coordinate-arithmetic.ts';
 import {
-    spec,
     CoordinateLineRelationsGeneratorSchema,
     type CoordinateLineRelationsGeneratorConfig as Config
 } from './spec.ts';
+
+const generatorId = 'coordinate-line-relations';
 
 export class CoordinateLineRelationsGenerator implements ProblemGenerator<CoordinateLineProblem, Config> {
     type: AbstractProblem['type'] = 'shape';
     schema = CoordinateLineRelationsGeneratorSchema;
     generate(config: Config): ProblemStub<CoordinateLineProblem> {
-        validateConfigFields(spec.generatorId, config, ['relation']);
+        validateConfigFields(generatorId, config, ['relation']);
         const relation = config.relation;
         if (relation !== 'parallel' && relation !== 'perpendicular')
-            throw new GeneratorValidationError(spec.generatorId, 'Choose a line relation.');
+            throw new GeneratorValidationError(generatorId, 'Choose a line relation.');
         const a = samplePoint(),
             direction = sampleDirection(),
             normal = quarterTurn(direction),
