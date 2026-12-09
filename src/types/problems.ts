@@ -5887,6 +5887,8 @@ export type CircleAreaCircumferenceProblem = CircleMeasureRelationBase & Readonl
 export type CircleMeasureRelationProblem = CircleSingleMeasureProblem | CircleAreaCircumferenceProblem;
 export type ArcSectorMeasuresProblem = import('./arc-sector-problems.ts').ArcSectorMeasuresProblem;
 export type CoordinateConicRelationsProblem = import('./coordinate-conic-problems.ts').CoordinateConicRelationsProblem;
+export type DirectedSegmentRatioProblem = import('./coordinate-measure-problems.ts').DirectedSegmentRatioProblem;
+export type CoordinatePolygonMeasuresProblem = import('./coordinate-measure-problems.ts').CoordinatePolygonMeasuresProblem;
 export type MixedSystemProblem = import('./plane-equation-locus-problems.ts').MixedSystemProblem;
 export type PlaneEquationLociProblem = import('./plane-equation-locus-problems.ts').PlaneEquationLociProblem;
 export type CombinatorialEventSelectionsProblem = import('./combinatorial-event-problems.ts').CombinatorialEventSelectionsProblem;
@@ -6713,6 +6715,8 @@ export interface ViewTypeMap {
     'coordinate-problem-plotting': CoordinateRouteProblem;
     'coordinate-problem-story': CoordinateRouteProblem;
     'coordinate-polygon-construction': CoordinatePolygonProblem;
+    'coordinate-segment-division': DirectedSegmentRatioProblem;
+    'coordinate-polygon-measurement': CoordinatePolygonMeasuresProblem;
     'coordinate-polygon-construction-story': CoordinatePolygonProblem;
     'coordinate-polygon-side-length': CoordinatePolygonProblem;
     'coordinate-polygon-side-length-story': CoordinatePolygonProblem;
