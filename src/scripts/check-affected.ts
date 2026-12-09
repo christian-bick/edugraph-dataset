@@ -116,8 +116,9 @@ function runCheck(check: DevelopmentCheck, plan: DevelopmentValidationPlan): boo
             // A test path in `related` inputs selects that test itself, alongside source dependents.
             const relatedInputs = [...new Set([...existingSources, ...testFiles])];
             // A gate checks snapshots and never writes them, so a deleted golden fails here.
+            // The full suite at one worker per core oversubscribes the subprocess-spawning integration tests until they time out.
             return (!allTests && relatedInputs.length === 0) || runNode('node_modules/vitest/vitest.mjs', [
-                ...(allTests ? ['run'] : ['related', '--run']), '--pool=threads', '--update=none',
+                ...(allTests ? ['run', '--maxWorkers=50%'] : ['related', '--run']), '--pool=threads', '--update=none',
                 ...(generatorCoverageFiles.length > 0
                     ? ['--coverage', '--coverage.reporter=json-summary',
                         ...generatorCoverageFiles.map(file => `--coverage.include=${file.slice('src/'.length)}`)]

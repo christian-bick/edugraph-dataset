@@ -94,10 +94,11 @@ it.each([
         }
         if (mode === 'related') {
             expect(args).toContain('--run');
+            expect(args.some(arg => arg.startsWith('--maxWorkers'))).toBe(false);
             for (const file of [...files, ...plannedTests]) expect(args).toContain(resolve(projectRoot, file));
             for (const test of plannedTests) expect(args.filter(arg => arg === resolve(projectRoot, test))).toHaveLength(1);
         } else {
-            expect(args).toEqual(['run', '--pool=threads', '--update=none',
+            expect(args).toEqual(['run', '--maxWorkers=50%', '--pool=threads', '--update=none',
                 ...(coverage ? ['--coverage', '--coverage.reporter=json-summary',
                     `--coverage.include=${coverageFile.slice('src/'.length)}`] : [])]);
         }
