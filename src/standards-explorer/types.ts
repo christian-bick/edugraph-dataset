@@ -1,10 +1,16 @@
+import type {
+    AuthoredCompetency, CourseSelection, StandardKey, StandardsDimension, StandardsHierarchy
+} from '../types/standards.ts';
+export type {CourseSelection} from '../types/standards.ts';
+export type {CoverageCatalog, CoverageBundleRef} from '../types/coverage-catalog.ts';
+
 export type TaskType = 'DATASET_ENRICHMENT' | 'ONTOLOGY_EXTENSION' | 'ANALYSIS';
 export type MainTab = 'explorer' | 'backlog';
 export type DataView = 'latest' | 'preview';
 export type AssetSource = 'released' | 'local';
 
 export interface CanonicalStandardsIdentity {
-    path: 'public/coverage/ccss-tree.json';
+    path: 'public/coverage/ccss-tree.json' | 'data/standards/kmk.json';
     sha256: string;
     bytes: number;
 }
@@ -27,6 +33,9 @@ export interface CoverageInputIdentity {
         semantic_usage_sha256: string;
     };
     selection: {
+        standard?: StandardKey;
+        dimension?: StandardsDimension;
+        course?: CourseSelection | null;
         grade: string | null;
         exclude_high_school: boolean;
         known_assets_sha256: string | null;
@@ -97,6 +106,7 @@ export interface DomainGroup {
 export type GradesTree = Record<string, Record<string, DomainGroup>>;
 
 export interface StandardsTreeData {
+    hierarchy?: StandardsHierarchy;
     tree: GradesTree;
     standardsMap: Record<string, StandardNode>;
 }
@@ -145,6 +155,8 @@ export interface OntologyTodo extends NamedTodo {
 }
 
 export interface StandardCoverage {
+    authored?: AuthoredCompetency[];
+    matched?: boolean[];
     id: string;
     spec_covered: boolean;
     ontology_covered: boolean;
@@ -165,6 +177,8 @@ export interface StandardCoverage {
 }
 
 export interface CoverageMetadata {
+    unresolved?: string[];
+    ambiguous?: string[];
     generated_at: string;
     ontology_version: string;
     total_leaves_scanned: number;

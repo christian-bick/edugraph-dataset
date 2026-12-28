@@ -1,6 +1,7 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import {
     buildCompatibleModulePairIndex,
+    createCapabilityHashCache,
     matchTargets,
     type MatchTuple
 } from './matching.ts';
@@ -9,6 +10,10 @@ import {
     loadViewModelCatalog
 } from './model-catalog.ts';
 import {loadSpecTodos, loadTargets} from './spec-catalog.ts';
+import {indexSourceCompetencies, type StandardsCoverageSource} from './source-competencies.ts';
+import {sourceLeaves} from './standards-hierarchy.ts';
+import {standardsRegistry} from './standards-registry.ts';
+import type {AuthoredCompetency, CourseSelection, SourceNode, StandardsHierarchy} from '../types/standards.ts';
 import type {WorkCounters} from './work-counters.ts';
 import {
     coverageInputKey,
@@ -40,32 +45,30 @@ import type {
     StandardsTreeData
 } from '../standards-explorer/types.ts';
 
-export interface StandardsCoverageSource {
-    targets: CompetencyTarget[];
-    implementationTodos: EngineImplementationTodo[];
-    ontologyTodos: EngineOntologyTodo[];
-    beyondScope: BeyondScopeEntry[];
+export {findStandardIdForTarget, type StandardsCoverageSource} from './source-competencies.ts';
+
+interface CoverageFilters {
+    grade?: string;
+    excludeHighSchool?: boolean;
+    course?: CourseSelection;
 }
 
-export interface BuildStandardsCoverageOptions {
+interface CoverageOptions extends CoverageFilters {
     standardsMap: Record<string, StandardNode>;
+    hierarchy?: StandardsHierarchy;
+    ontologyVersion: string;
+    generatedAt?: string;
+    counters?: WorkCounters;
+}
+
+export interface BuildStandardsCoverageOptions extends CoverageOptions {
     source: StandardsCoverageSource;
-    ontologyVersion: string;
     resolveGenerator: (target: CompetencyTarget) => string | null;
-    generatedAt?: string;
-    grade?: string;
-    excludeHighSchool?: boolean;
-    counters?: WorkCounters;
 }
 
-export interface BuildCurrentStandardsCoverageOptions {
-    standardsMap: Record<string, StandardNode>;
-    ontologyVersion: string;
-    generatedAt?: string;
-    grade?: string;
-    excludeHighSchool?: boolean;
+export interface BuildCurrentStandardsCoverageOptions extends CoverageOptions {
     knownAssets?: AssetIndex;
-    counters?: WorkCounters;
+    matching?: () => Promise<CoverageMatching>;
 }
 
 export interface BuildCoverageManifestOptions {
@@ -88,6 +91,16 @@ const matchesGrade = (id: string, grade?: string): boolean => {
     return first === grade || `grade ${first}`.toLowerCase() === normalized;
 };
 
+export function selectedCoverageLeaves(
+    hierarchy: StandardsHierarchy,
+    {grade, excludeHighSchool, course}: CoverageFilters = {}
+): SourceNode[] {
+    if (hierarchy.standard === 'kmk') return sourceLeaves(hierarchy, {course});
+    // Preserve the CCSS map's original scan order. Modeling has ID M but belongs to HS.
+    return Object.values(hierarchy.nodes).filter(({scored, applicability: {stage}}) =>
+        scored && (!excludeHighSchool || stage !== 'HS') && matchesGrade(stage, grade));
+}
+
 const leafStandards = (
     standardsMap: Record<string, StandardNode>,
     grade?: string,
@@ -103,68 +116,26 @@ export function findParentClusterId(
     standardsMap: Record<string, StandardNode>
 ): string {
     let current = standardsMap[standardId];
-    while (current && current.level.toLowerCase() !== 'cluster') {
+    while (current && !['cluster', 'topic', 'strand'].includes(current.level.toLowerCase())) {
         if (!current.parent) break;
         current = standardsMap[current.parent];
     }
     return current?.id ?? 'Other';
 }
 
-export function findStandardIdForTarget(
-    targetId: string,
-    leafIds: readonly string[],
-    counters?: WorkCounters
-): string | null {
-    counters?.add('coverage.target_standard_lookups');
-    let index = standardIdIndices.get(leafIds);
-    if (!index) {
-        index = buildStandardIdIndex(leafIds, counters);
-        standardIdIndices.set(leafIds, index);
+/** Disambiguate repeated KMK strand titles in package and analysis tasks. */
+function describeCluster(id: string, standardsMap: Record<string, StandardNode>) {
+    const current = standardsMap[id];
+    if (!current) return 'Other Math Concepts';
+    const path = [current.description];
+    let parent = current.parent;
+    while (parent && standardsMap[parent]) {
+        const node = standardsMap[parent];
+        if (['strand', 'stage'].includes(node.level.toLowerCase())) path.unshift(node.description);
+        parent = node.parent;
     }
-
-    let node = index;
-    let matched: string | null = null;
-    for (let position = 0; position < targetId.length; position++) {
-        counters?.add('coverage.target_id_characters');
-        const next = node.children.get(targetId[position]);
-        if (!next) break;
-        node = next;
-        if (node.standardId
-            && (position === targetId.length - 1 || targetId[position + 1] === '-')) {
-            matched = node.standardId;
-        }
-    }
-    return matched;
+    return path.join(' / ');
 }
-
-interface StandardIdIndexNode {
-    children: Map<string, StandardIdIndexNode>;
-    standardId?: string;
-}
-
-const standardIdIndices = new WeakMap<readonly string[], StandardIdIndexNode>();
-
-const buildStandardIdIndex = (
-    leafIds: readonly string[],
-    counters?: WorkCounters
-): StandardIdIndexNode => {
-    counters?.add('coverage.standard_indices');
-    const root: StandardIdIndexNode = {children: new Map()};
-    for (const standardId of leafIds) {
-        let node = root;
-        for (const character of standardId) {
-            counters?.add('coverage.standard_id_characters');
-            let child = node.children.get(character);
-            if (!child) {
-                child = {children: new Map()};
-                node.children.set(character, child);
-            }
-            node = child;
-        }
-        node.standardId = standardId;
-    }
-    return root;
-};
 
 const cloneImplementation = (implementation: EngineImplementationTodo['implementation']): Implementation => ({
     id: implementation.id,
@@ -200,6 +171,10 @@ const buildNamedTodo = (todo: BeyondScopeEntry): NamedTodo => ({
     description: todo.description
 });
 
+const areas = new Set<string>(Object.values(Area));
+const scopes = new Set<string>(Object.values(Scope));
+const abilities = new Set<string>(Object.values(Ability));
+
 const buildCoverageEntry = ({
     standard,
     standardsMap,
@@ -207,6 +182,7 @@ const buildCoverageEntry = ({
     sourceImplementationTodos,
     sourceOntologyTodos,
     sourceBeyondScope,
+    authored,
     resolveGenerator
 }: {
     standard: StandardNode;
@@ -215,6 +191,7 @@ const buildCoverageEntry = ({
     sourceImplementationTodos: EngineImplementationTodo[];
     sourceOntologyTodos: EngineOntologyTodo[];
     sourceBeyondScope: BeyondScopeEntry[];
+    authored?: AuthoredCompetency[];
     resolveGenerator: BuildStandardsCoverageOptions['resolveGenerator'];
 }): StandardCoverage => {
     const implementationTodos = sourceImplementationTodos.map(buildImplementationTodo);
@@ -242,15 +219,18 @@ const buildCoverageEntry = ({
             && ontologyTodos.length === 0
             && (competencies.length > 0 || implementationTodos.length > 0 || beyondScope.length > 0),
         competencies,
+        ...(authored && {authored, matched: generatorModules.map(module => module !== null)}),
         implementation_todos: implementationTodos,
         ontology_todos: ontologyTodos,
         beyond_scope: beyondScope,
         fully_beyond_scope: fullyBeyondScope,
         partially_beyond_scope: partiallyBeyondScope,
-        matched_areas: uniqueLabels.filter(label => Object.values(Area).includes(label as Area)),
-        matched_scopes: uniqueLabels.filter(label => Object.values(Scope).includes(label as Scope)),
-        matched_abilities: uniqueLabels.filter(label => Object.values(Ability).includes(label as Ability)),
-        reasoning: specCovered ? '' : 'Spec file not yet created for this grade.',
+        matched_areas: uniqueLabels.filter(label => areas.has(label)),
+        matched_scopes: uniqueLabels.filter(label => scopes.has(label)),
+        matched_abilities: uniqueLabels.filter(label => abilities.has(label)),
+        reasoning: specCovered ? '' : standard.level.toLowerCase() === 'requirement'
+            ? 'This requirement needs competency analysis.'
+            : 'Spec file not yet created for this grade.',
         suggested_task: specCovered
             ? null
             : {title: 'Analyze Standard', description: 'Domain analysis required to define target competencies.'},
@@ -265,18 +245,10 @@ const buildImplementationTasks = (
     standardIdByTargetId: ReadonlyMap<string, string>,
     standardsMap: Record<string, StandardNode>
 ): BacklogTask[] => {
-    const grouped = new Map<string, EngineImplementationTodo[]>();
-    for (const todo of todos) {
-        const group = grouped.get(todo.implementation.id) ?? [];
-        group.push(todo);
-        grouped.set(todo.implementation.id, group);
-    }
-
+    const grouped = Map.groupBy(todos, todo => todo.implementation.id);
     return [...grouped.values()].map(targets => {
         const implementation = targets[0].implementation;
-        const standards = [...new Set(targets
-            .map(target => standardIdByTargetId.get(target.id) ?? null)
-            .filter((standardId): standardId is string => standardId !== null))];
+        const standards = [...new Set(targets.map(target => standardIdByTargetId.get(target.id)!))];
         const clusterIds = [...new Set(standards.map(standardId =>
             findParentClusterId(standardId, standardsMap)))];
         const details = [...new Map(targets.map(target => [
@@ -288,7 +260,7 @@ const buildImplementationTasks = (
             type: 'DATASET_ENRICHMENT' as const,
             cluster_id: clusterIds.join(', '),
             cluster_description: clusterIds
-                .map(clusterId => standardsMap[clusterId]?.description || 'Other Math Concepts')
+                .map(clusterId => describeCluster(clusterId, standardsMap))
                 .join(' / '),
             title: implementation.id,
             description: `${implementation.description}\nTargets:\n${details.join('\n')}`,
@@ -312,7 +284,7 @@ const buildOntologyTasks = (
         type: 'ONTOLOGY_EXTENSION' as const,
         cluster_id: clusterIds.join(', '),
         cluster_description: clusterIds
-            .map(clusterId => standardsMap[clusterId]?.description || 'Other Math Concepts')
+            .map(clusterId => describeCluster(clusterId, standardsMap))
             .join(' / '),
         title: ontology.id,
         description: `${ontology.description}\nTargets:\n${details.join('\n')}`,
@@ -350,7 +322,7 @@ const buildAnalysisTasks = (
                 id: `task-generator-${clusterId}`,
                 type: 'DATASET_ENRICHMENT',
                 cluster_id: clusterId,
-                cluster_description: standardsMap[clusterId]?.description || 'Other Math Concepts',
+                cluster_description: describeCluster(clusterId, standardsMap),
                 title: `Generate Dataset for ${clusterId}`,
                 description: `Implement/extend generators and views to cover: ${missingGenerator.map(entry => entry.id).join(', ')}. Details:\n${missingGenerator.map(entry => `- ${entry.id}: Implement generator/view for missing competencies`).join('\n')}`,
                 standards: missingGenerator.map(entry => entry.id)
@@ -363,7 +335,7 @@ const buildAnalysisTasks = (
                 id: `task-analysis-${clusterId}`,
                 type: 'ANALYSIS',
                 cluster_id: clusterId,
-                cluster_description: standardsMap[clusterId]?.description || 'Other Math Concepts',
+                cluster_description: describeCluster(clusterId, standardsMap),
                 title: `Perform Analysis for ${clusterId}`,
                 description: `Perform domain analysis and write spec file for: ${uncovered.map(entry => entry.id).join(', ')}.`,
                 standards: uncovered.map(entry => entry.id)
@@ -379,47 +351,49 @@ export function buildStandardsCoverage({
     ontologyVersion,
     resolveGenerator,
     generatedAt = new Date().toISOString(),
+    hierarchy,
+    course,
     grade,
     excludeHighSchool = false,
     counters
 }: BuildStandardsCoverageOptions): CoverageData {
-    const leaves = leafStandards(standardsMap, grade, excludeHighSchool);
-    const leafIds = leaves.map(standard => standard.id);
-    const standardIdByTargetId = new Map<string, string>();
-    const targetsByStandard = new Map<string, CompetencyTarget[]>();
-    const implementationTodosByStandard = new Map<string, EngineImplementationTodo[]>();
-    const ontologyTodosByStandard = new Map<string, EngineOntologyTodo[]>();
-    const beyondScopeByStandard = new Map<string, BeyondScopeEntry[]>();
+    const leaves = hierarchy
+        ? selectedCoverageLeaves(hierarchy, {grade, excludeHighSchool, course}).map(leaf => standardsMap[leaf.id])
+        : leafStandards(standardsMap, grade, excludeHighSchool);
+    const selected = new Set(leaves.map(node => node.id));
+    const allIds = hierarchy ? sourceLeaves(hierarchy).map(node => node.id) : [...selected];
+    const {competencies, unresolved, ambiguous} = indexSourceCompetencies(
+        hierarchy ?? {standard: 'ccss', dimension: 'content'}, allIds, source, counters
+    );
 
-    const addToGroup = <T>(groups: Map<string, T[]>, standardId: string, value: T) => {
-        const group = groups.get(standardId);
-        if (group) group.push(value);
-        else groups.set(standardId, [value]);
-    };
-    for (const target of source.targets) {
-        const standardId = findStandardIdForTarget(target.id, leafIds, counters);
-        if (!standardId) continue;
-        standardIdByTargetId.set(target.id, standardId);
-        addToGroup(targetsByStandard, standardId, target);
+    const conflicts = new Set(ambiguous);
+    const standardIdByTargetId = new Map<string, string>();
+    const authoredByStandard = new Map<string, AuthoredCompetency[]>();
+    for (const competency of competencies) {
+        const {leafId} = competency;
+        if (!selected.has(leafId)) continue;
+        const permutations = competency.permutations.filter(item => !conflicts.has(item.id));
+        if (competency.permutations.length && !permutations.length) continue;
+        for (const item of permutations) standardIdByTargetId.set(item.id, leafId);
+        const group = authoredByStandard.get(leafId) ?? [];
+        group.push({...competency, permutations});
+        authoredByStandard.set(leafId, group);
     }
-    for (const todo of source.implementationTodos) {
-        const standardId = findStandardIdForTarget(todo.id, leafIds, counters);
-        if (!standardId) continue;
-        standardIdByTargetId.set(todo.id, standardId);
-        addToGroup(implementationTodosByStandard, standardId, todo);
-    }
-    for (const todo of source.ontologyTodos) {
-        addToGroup(ontologyTodosByStandard, todo.standardId, todo);
-    }
-    for (const entry of source.beyondScope) {
-        addToGroup(beyondScopeByStandard, entry.standardId, entry);
-    }
+
+    const byTarget = (item: CompetencyTarget) => standardIdByTargetId.get(item.id);
+    const targetsByStandard = Map.groupBy(source.targets.filter(byTarget), byTarget);
+    const implementationTodos = source.implementationTodos.filter(byTarget);
+    const ontologyTodos = source.ontologyTodos.filter(todo => selected.has(todo.standardId));
+    const implementationTodosByStandard = Map.groupBy(implementationTodos, byTarget);
+    const ontologyTodosByStandard = Map.groupBy(ontologyTodos, todo => todo.standardId);
+    const beyondScopeByStandard = Map.groupBy(source.beyondScope, entry => entry.standardId);
 
     const coverage = Object.fromEntries(leaves.map(standard => [
         standard.id,
         buildCoverageEntry({
             standard,
             standardsMap,
+            authored: hierarchy ? authoredByStandard.get(standard.id) ?? [] : undefined,
             targets: targetsByStandard.get(standard.id) ?? [],
             sourceImplementationTodos: implementationTodosByStandard.get(standard.id) ?? [],
             sourceOntologyTodos: ontologyTodosByStandard.get(standard.id) ?? [],
@@ -431,12 +405,14 @@ export function buildStandardsCoverage({
 
     return {
         metadata: {
+            ...(hierarchy && {unresolved: unresolved.filter(id => !conflicts.has(id)), ambiguous}),
             generated_at: generatedAt,
             ontology_version: ontologyVersion,
             total_leaves_scanned: leaves.length,
             spec_covered_count: entries.filter(entry => entry.spec_covered).length,
             covered_count: entries.filter(entry =>
                 entry.dataset_covered
+                && entry.ontology_covered
                 && !entry.partially_beyond_scope
                 && entry.implementation_todos.length === 0).length,
             missing_generator_count: entries.filter(entry =>
@@ -452,58 +428,48 @@ export function buildStandardsCoverage({
         },
         coverage,
         tasks: [
-            ...buildImplementationTasks(source.implementationTodos, standardIdByTargetId, standardsMap),
-            ...buildOntologyTasks(source.ontologyTodos, standardsMap),
+            ...buildImplementationTasks(implementationTodos, standardIdByTargetId, standardsMap),
+            ...buildOntologyTasks(ontologyTodos, standardsMap),
             ...buildAnalysisTasks(coverage, standardsMap)
         ]
     };
 }
 
-const resolveGeneratorForTarget = (
-    _target: CompetencyTarget,
-    tuples: readonly MatchTuple[]
-): string | null => tuples[0]?.generatorId ?? null;
+export interface CoverageMatching {
+    match(target: CompetencyTarget): readonly MatchTuple[];
+}
+
+/** One compatible pair index and capability cache serve every bundle in this refresh. */
+export async function createCoverageMatching(counters?: WorkCounters): Promise<CoverageMatching> {
+    const [generators, views] = await Promise.all([
+        loadGeneratorModelCatalog(undefined, counters),
+        loadViewModelCatalog(undefined, counters)
+    ]);
+    const pairIndex = buildCompatibleModulePairIndex(generators, views, counters);
+    const hashes = createCapabilityHashCache(counters);
+    return {
+        match: target => matchTargets([target], generators, views, {pairIndex, hashes, counters}).tuples
+    };
+}
 
 export async function buildCurrentStandardsCoverage(
     options: BuildCurrentStandardsCoverageOptions
 ): Promise<CoverageData> {
-    const [targets, todos, generators, views] = await Promise.all([
-        loadTargets('ccss'),
-        loadSpecTodos('ccss'),
-        loadGeneratorModelCatalog(undefined, options.counters),
-        loadViewModelCatalog(undefined, options.counters)
-    ]);
-    const knownSamples = options.knownAssets
-        ? assetIndexSampleMap(options.knownAssets)
-        : new Map();
-    const unresolvedTargets = targets.filter(target =>
-        !knownSamples.has(requestedLabelKey(target.labels)));
-    const pairIndex = buildCompatibleModulePairIndex(generators, views, options.counters);
-    const {tuples} = matchTargets(unresolvedTargets, generators, views, {
-        pairIndex,
-        counters: options.counters
-    });
-    const tuplesByTargetId = new Map<string, MatchTuple[]>();
-    for (const tuple of tuples) {
-        const group = tuplesByTargetId.get(tuple.target.id);
-        if (group) group.push(tuple);
-        else tuplesByTargetId.set(tuple.target.id, [tuple]);
-    }
+    const name = standardsRegistry[options.hierarchy?.standard ?? 'ccss'].module;
+    const [targets, todos] = await Promise.all([loadTargets(name), loadSpecTodos(name)]);
+    const matching = targets.length ? await (options.matching?.() ?? createCoverageMatching(options.counters)) : null;
+    const knownSamples = targets.length && options.knownAssets ? assetIndexSampleMap(options.knownAssets) : undefined;
     return buildStandardsCoverage({
         ...options,
-        source: {
-            targets,
-            implementationTodos: todos.implementationTodos,
-            ontologyTodos: todos.ontologyTodos,
-            beyondScope: todos.beyondScope
-        },
+        source: {targets, ...todos},
         resolveGenerator: target => {
-            const generatedSample = knownSamples.get(requestedLabelKey(target.labels))?.samples[0];
-            return generatedSample?.generator
-                ?? resolveGeneratorForTarget(
-                    target,
-                    tuplesByTargetId.get(target.id) ?? []
-                );
+            const tuples = matching!.match(target);
+            if (!tuples.length) return null;
+            // A sample may select a current path for display, but cannot create a match.
+            const sample = knownSamples?.get(requestedLabelKey(target.labels))?.samples[0];
+            if (sample && tuples.some(tuple =>
+                tuple.generatorId === sample.generator && tuple.viewId === sample.view)) return sample.generator;
+            return tuples[0].generatorId;
         }
     });
 }

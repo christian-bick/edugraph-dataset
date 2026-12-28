@@ -18,6 +18,19 @@ describe('standards hierarchy', () => {
         expect(sourceLeaves(build([root, child]))).toEqual([child]);
     });
 
+    it('filters course and alternative on the same path and rejects incomplete selections', () => {
+        const course = {level: 'advanced', a: 'A1', b: 'B2'} as const;
+        const nodes = build([
+            {...root, applicability: {...root.applicability, level: 'advanced'}},
+            {...child, applicability: {...child.applicability, alternative: 'B2'}}
+        ]);
+        expect(sourceLeaves(nodes, {course, root: 'one'})).toHaveLength(1);
+        expect(sourceLeaves(nodes, {course: {...course, level: 'basic'}})).toEqual([]);
+        expect(sourceLeaves(nodes, {course: {...course, b: 'B1'}})).toEqual([]);
+        expect(() => sourceLeaves(nodes, {root: 'two'})).toThrow('Unknown root');
+        expect(() => sourceLeaves(nodes, {course: {...course, b: 'B9' as never}})).toThrow('Invalid AHR');
+    });
+
     it('rejects duplicate IDs, invalid cross-links and non-terminal scoring', () => {
         expect(() => build([root, child, child])).toThrow('Duplicate local');
         expect(() => build([{...root, sourceId: 'original'}, child])).toThrow('Duplicate external');
