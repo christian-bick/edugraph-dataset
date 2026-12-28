@@ -1,20 +1,27 @@
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
-import {tmpdir} from 'node:os';
+import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {afterEach, describe, expect, it} from 'vitest';
 import type {AssetIndex} from './asset-index.ts';
+import {readCoveragePublication} from './coverage-publication.ts';
+import {localSnapshotPayload} from '../test/local-explorer.ts';
+import {parseCoverageCatalog} from '../types/coverage-catalog.ts';
 import {
+    LOCAL_EXPLORER_SNAPSHOT_SCHEMA_VERSION,
     localCoverageAssetDigest,
+    localExplorerRequestPath,
     publishLocalExplorerSnapshot,
     pruneLocalExplorerSnapshots,
     readLatestLocalExplorerSnapshot,
+    readRequestedLocalExplorerSnapshot,
     withLocalExplorerWriter,
 } from './local-explorer-snapshot.ts';
 
 const roots: string[] = [];
 
 function fixtureRoot(): string {
-    const root = mkdtempSync(resolve(tmpdir(), 'edugraph-local-explorer-'));
+    const scratch = resolve(import.meta.dirname, '../../temp/local-explorer-snapshot');
+    mkdirSync(scratch, {recursive: true});
+    const root = mkdtempSync(resolve(scratch, 'snapshot-'));
     roots.push(root);
     return root;
 }
@@ -57,7 +64,7 @@ describe('local explorer snapshots', () => {
 
     it('continues serving the last good snapshot when a new source image is missing', () => {
         const root = fixtureRoot();
-        const payload = {tree: {}, coverage: {}, manifest: {}, index, localAssets: new Map<string, string>()};
+        const payload = localSnapshotPayload(index.generated_at);
         const previous = publishLocalExplorerSnapshot(root, payload);
         expect(() => publishLocalExplorerSnapshot(root, {
             ...payload, localAssets: new Map([['train/writing/sample.png', resolve(root, 'missing.png')]]),
@@ -65,10 +72,34 @@ describe('local explorer snapshots', () => {
         expect(readLatestLocalExplorerSnapshot(root)).toEqual(previous);
     });
 
+    it('rejects mismatched preview channel, timestamp, evidence and missing bundles before advancing the snapshot', () => {
+        const root = fixtureRoot();
+        const previous = publishLocalExplorerSnapshot(root, localSnapshotPayload(index.generated_at));
+        const generatedAt = '2026-08-16T12:01:00.000Z';
+        const payload = localSnapshotPayload(generatedAt);
+        const publish = () => publishLocalExplorerSnapshot(root, payload, generatedAt);
+        const {manifest} = payload.bundles[1];
+        manifest.channel = 'latest';
+        expect(publish).toThrow('preview channel');
+        manifest.channel = 'preview';
+        manifest.generated_at = index.generated_at;
+        expect(publish).toThrow('snapshot timestamp');
+        manifest.generated_at = generatedAt;
+        payload.index.dataset.revision = 'different evidence';
+        expect(publish).toThrow('asset index');
+        payload.index.dataset.revision = index.dataset.revision;
+        payload.bundles.pop();
+        expect(publish).toThrow('Incomplete set');
+        payload.bundles.pop();
+        expect(publish).toThrow('No coverage bundles');
+        expect(readLatestLocalExplorerSnapshot(root)).toEqual(previous);
+        expect(readdirSync(root)).toEqual([previous.snapshot_id]);
+    });
+
     it('coordinates publication and snapshot pruning with maintenance, releasing failed operations', () => {
         const root = fixtureRoot();
         const snapshots = resolve(root, 'snapshots');
-        const payload = {tree: {}, coverage: {}, manifest: {}, index, localAssets: new Map<string, string>()};
+        const payload = localSnapshotPayload(index.generated_at);
         withLocalExplorerWriter(snapshots, () => {
             expect(() => publishLocalExplorerSnapshot(snapshots, payload)).toThrow('Another explorer writer');
             expect(() => pruneLocalExplorerSnapshots(snapshots)).toThrow('Another explorer writer');
@@ -82,39 +113,32 @@ describe('local explorer snapshots', () => {
         const root = fixtureRoot();
         const source = resolve(root, 'source.png');
         writeFileSync(source, 'png');
-        const payload = {
-            tree: {tree: {}},
-            coverage: {coverage: {}},
-            manifest: {channel: 'preview'},
-            index,
-            localAssets: new Map([['train/writing/sample.png', source]]),
-        };
-
-        const first = publishLocalExplorerSnapshot(
-            resolve(root, 'snapshots'),
-            payload,
-            '2026-08-16T12:00:00.000Z',
-        );
-        const second = publishLocalExplorerSnapshot(
-            resolve(root, 'snapshots'),
-            payload,
-            '2026-08-16T12:01:00.000Z',
-        );
+        const snapshots = resolve(root, 'snapshots');
+        const assets = new Map([['train/writing/sample.png', source]]);
+        const publish = (at: string) => publishLocalExplorerSnapshot(snapshots, localSnapshotPayload(at, assets), at);
+        const pinned = (id: string) => readRequestedLocalExplorerSnapshot(snapshots, new URLSearchParams({snapshot: id}));
+        const first = publish(index.generated_at);
+        const second = publish('2026-08-16T12:01:00.000Z');
         expect(second).toMatchObject({
             asset_blobs_written: 0,
             asset_blobs_reused: 1,
             asset_bytes_written: 0,
         });
-        const third = publishLocalExplorerSnapshot(
-            resolve(root, 'snapshots'),
-            payload,
-            '2026-08-16T12:02:00.000Z',
-        );
-        pruneLocalExplorerSnapshots(resolve(root, 'snapshots'), 2);
+        const third = publish('2026-08-16T12:02:00.000Z');
+        expect(pinned(first.snapshot_id)).toEqual(first);
+        expect(readRequestedLocalExplorerSnapshot(snapshots, new URLSearchParams())).toEqual(third);
+        pruneLocalExplorerSnapshots(snapshots, 2);
 
         expect(existsSync(first.directory)).toBe(false);
         expect(existsSync(second.directory)).toBe(true);
-        expect(readLatestLocalExplorerSnapshot(resolve(root, 'snapshots'))).toMatchObject({
+        expect(pinned(first.snapshot_id)).toBeNull();
+        expect(pinned(second.snapshot_id)).toEqual(second);
+        expect(pinned('')).toBeNull();
+        expect(pinned('../' + third.snapshot_id)).toBeNull();
+        expect(readRequestedLocalExplorerSnapshot(snapshots, new URLSearchParams(
+            'snapshot=' + first.snapshot_id + '&snapshot=' + third.snapshot_id
+        ))).toBeNull();
+        expect(readLatestLocalExplorerSnapshot(snapshots)).toMatchObject({
             snapshot_id: third.snapshot_id,
             asset_count: 1,
             asset_blobs_reused: 1,
@@ -122,8 +146,36 @@ describe('local explorer snapshots', () => {
         });
         expect(readFileSync(resolve(third.directory, 'dataset/local/train/writing/sample.png'), 'utf-8'))
             .toBe('png');
-        expect(JSON.parse(readFileSync(resolve(third.directory, 'coverage/ccss-coverage.json'), 'utf-8')))
-            .toEqual({coverage: {}});
+        const published = readCoveragePublication(resolve(third.directory, 'coverage'));
+        const expected = localSnapshotPayload(third.generated_at);
+        expect(published).toEqual(expected.bundles);
+        expect(published.map(bundle => bundle.tree.hierarchy?.standard)).toEqual(['ccss', 'kmk']);
+        const read = (url: string) => JSON.parse(readFileSync(resolve(third.directory, localExplorerRequestPath(url)!), 'utf8'));
+        const catalog = parseCoverageCatalog(read('/coverage/preview/coverage-catalog.json'), 'preview');
+        for (const [position, bundle] of catalog.bundles.entries()) {
+            for (const key of ['tree', 'coverage', 'manifest'] as const) {
+                expect(read('/coverage/preview/' + bundle[key])).toEqual(published[position][key]);
+            }
+        }
+        expect(read('/coverage/preview/ccss-coverage.json')).toEqual(published[0].coverage);
+        expect(read('/dataset/local-asset-index.json')).toEqual(expected.index);
+        expect(localExplorerRequestPath('/dataset/local/train/writing/sample.png')).toBe('dataset/local/train/writing/sample.png');
+    });
+
+    it('rejects unrecognized or unsafe local files and passes through non-local routes', () => {
+        const version = 'a'.repeat(64);
+        for (const path of [
+            '/coverage/preview', '/coverage/preview/', '/coverage/preview/kmk-tree.json',
+            '/coverage/preview%2Fccss-tree.json',
+            '/coverage/preview/../latest/ccss-tree.json', '/coverage/preview/bundles/bad/kmk-tree.json',
+            '/coverage/preview/bundles/' + version + '/private.json',
+            '/coverage/preview/bundles/' + version + '/%2e%2e/ccss-tree.json',
+            '/coverage/preview/bundles/' + version + '/kmk-coverage.json.bak',
+            '/dataset/local/train/../sample.png', '/dataset/local/train/view/png%00.png',
+            '/dataset/local/train/C:/secret.png'
+        ]) expect(localExplorerRequestPath(path), path).toBeNull();
+        expect(localExplorerRequestPath('/coverage/latest/ccss-tree.json')).toBeUndefined();
+        expect(localExplorerRequestPath('/dataset/asset-index.json')).toBeUndefined();
     });
 
     it('rejects unsafe asset keys and removes the incomplete snapshot', () => {
@@ -133,13 +185,10 @@ describe('local explorer snapshots', () => {
         const snapshotRoot = resolve(root, 'snapshots');
         mkdirSync(snapshotRoot, {recursive: true});
 
-        expect(() => publishLocalExplorerSnapshot(snapshotRoot, {
-            tree: {},
-            coverage: {},
-            manifest: {},
-            index,
-            localAssets: new Map([['train/../sample.png', source]]),
-        })).toThrow('Invalid local explorer asset key');
+        for (const key of ['train/../sample.png', 'train/C:/sample.png']) {
+            const payload = localSnapshotPayload(index.generated_at, new Map([[key, source]]));
+            expect(() => publishLocalExplorerSnapshot(snapshotRoot, payload)).toThrow('Invalid local explorer asset key');
+        }
         expect(readLatestLocalExplorerSnapshot(snapshotRoot)).toBeNull();
     });
 
@@ -149,12 +198,17 @@ describe('local explorer snapshots', () => {
         const incomplete = resolve(snapshotRoot, 'incomplete');
         mkdirSync(incomplete, {recursive: true});
         writeFileSync(resolve(incomplete, 'snapshot.json'), JSON.stringify({
-            schema_version: 2,
+            schema_version: LOCAL_EXPLORER_SNAPSHOT_SCHEMA_VERSION,
             snapshot_id: 'incomplete',
             generated_at: '2026-08-16T12:00:00.000Z',
             asset_count: 1,
         }));
 
+        expect(readLatestLocalExplorerSnapshot(snapshotRoot)).toBeNull();
+        writeFileSync(resolve(incomplete, 'snapshot.json'), 'truncated');
+        expect(readLatestLocalExplorerSnapshot(snapshotRoot)).toBeNull();
+        const snapshot = publishLocalExplorerSnapshot(snapshotRoot, localSnapshotPayload(index.generated_at));
+        writeFileSync(resolve(snapshot.directory, 'snapshot.json'), JSON.stringify({...snapshot, schema_version: 2}));
         expect(readLatestLocalExplorerSnapshot(snapshotRoot)).toBeNull();
     });
 });

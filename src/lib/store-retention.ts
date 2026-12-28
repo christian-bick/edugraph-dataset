@@ -2,7 +2,7 @@ import {closeSync, existsSync, lstatSync, openSync, readFileSync, readdirSync, r
 import {basename, isAbsolute, relative, resolve, sep} from 'node:path';
 import {digestContent, digestIdentity} from './content-identity.ts';
 import {DATASET_GENERATION_BUNDLE_SCHEMA_VERSION, decodeDatasetExecutionLog} from './dataset-execution-log.ts';
-import {withLocalExplorerWriter} from './local-explorer-snapshot.ts';
+import {LOCAL_EXPLORER_SNAPSHOT_SCHEMA_VERSION, withLocalExplorerWriter} from './local-explorer-snapshot.ts';
 
 const HASH = /^[a-f\d]{64}$/;
 const RETIRED_BUNDLE = /^[a-f\d]{64}\.retired$/;
@@ -233,7 +233,8 @@ function buildPlan(options: StoreRetentionOptions, locked: boolean): StoreRetent
         checkRoot(explorer, name => name === '.assets' || /^\d{4}-\d{2}-\d{2}T[\d-]+Z-[a-f\d]{8}$/.test(name));
         for (const directory of children(explorer).filter(path => !['.assets', 'writer.lock'].includes(basename(path)))) {
             const info = read(resolve(directory, 'snapshot.json'));
-            if (![1, 2].includes(info.schema_version as number) || info.snapshot_id !== basename(directory)
+            if (![1, 2, LOCAL_EXPLORER_SNAPSHOT_SCHEMA_VERSION].includes(info.schema_version as number)
+                || info.snapshot_id !== basename(directory)
                 || typeof info.asset_count !== 'number') throw new Error(`Invalid explorer snapshot: ${directory}.`);
             // Preserve every existing snapshot, including legacy v1 copies; snapshot pruning is a separate existing policy.
             retainedExplorerSnapshots.push(basename(directory));
