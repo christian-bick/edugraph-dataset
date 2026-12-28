@@ -179,6 +179,34 @@ export interface ExplorerView {
     search: (query: string) => ResultRow[];
 }
 
+/** Use the projected rows so AHR alternatives and grade filters match the list.
+ * Only scored entries have coverage records. Display parents never add to the count. */
+export function stageCoverage(stage: Stage, coverage: CoverageData['coverage']) {
+    let analysis = 0;
+    let inScope = 0;
+    const groups = stage.subjects.map(({id, notation, title, sections}) => ({
+        id, notation, title, ids: sections.flatMap(section => section.rows.map(row => row.id))
+    }));
+    // Older CCSS trees count Modeling in High School but omit it from the domain list.
+    if (stage.key === 'High School' && coverage.M && !groups.some(group => group.id === 'M')) {
+        groups.push({id: 'M', notation: 'M', title: 'Modeling', ids: ['M']});
+    }
+    const breakdown = groups.map(({id, notation, title, ids}) => {
+        let count = 0;
+        let covered = 0;
+        for (const leafId of ids) {
+            const leaf = coverage[leafId];
+            if (!leaf) continue;
+            count++;
+            if (!leaf.spec_covered) analysis++;
+            if (inScopeCovered(leaf)) inScope++;
+            if (fullyCovered(leaf)) covered++;
+        }
+        return {id, notation, title, count, covered};
+    });
+    return {total: stage.count, covered: stage.covered, analysis, inScopeCovered: inScope, breakdown};
+}
+
 /** Schema 2/4 snapshots have no source hierarchy. Confine grade inference to those snapshots. */
 export function legacyView(tree: GradesTree, map: Record<string, StandardNode>, data: CoverageData): ExplorerView {
     const stages = coverageByGrade(data, Object.keys(tree)).map(({grade, count, covered}) => ({

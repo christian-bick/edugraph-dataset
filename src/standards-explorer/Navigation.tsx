@@ -82,8 +82,10 @@ function Domains() {
                 {subjects.map(domain => (
                     <button key={domain.id} aria-pressed={!search && active === domain.id} className="nav-item"
                         onClick={() => toggle(domain.id)}>
-                        <span className="flex flex-col gap-0.5">
-                            <span className="font-mono text-[11px] font-semibold text-brand">{domain.notation}</span>
+                        <span className={kmk ? 'flex items-baseline gap-2.5' : 'flex flex-col gap-0.5'}>
+                            <span className={kmk ? 'strand-code' : 'font-mono text-[11px] font-semibold text-brand'}>
+                                {kmk && <span className="sr-only">Strand </span>}{domain.notation}
+                            </span>
                             {domain.title}
                         </span>
                         {!search && active === domain.id && <Icon name="check" className="ml-auto" size={16}/>}
