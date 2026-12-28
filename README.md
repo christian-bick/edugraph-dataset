@@ -312,8 +312,9 @@ deployment perform that authoritative reconstruction automatically.
 Select **KMK** in Preview or open [KMK locally](http://localhost:5173/?standard=kmk).
 Browse 205 Content requirements across Primary, ESA, MSA and AHR. Search by notation,
 identifier or English summary. An AHR course and its alternatives narrow the results,
-totals and backlog together. All 205 entries await analysis. The released dataset
-still covers CCSS only. See the [explorer guide](docs/harness/standards-explorer.md)
+totals and backlog together. The [Primary pilot](docs/plan/iqb/02-content.md#primary-pilot-results)
+includes targets and outstanding work for ten requirements. The other 195 await analysis.
+The released dataset still covers CCSS only. See the [explorer guide](docs/harness/standards-explorer.md)
 for snapshot compatibility and the pinned KMK update procedure.
 
 On `localhost` or `127.0.0.1`, a **Released / Local** switch controls only the sample
