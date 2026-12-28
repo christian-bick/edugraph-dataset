@@ -6,11 +6,6 @@ Numeric-scope consolidation, the remaining parity and ordinary-range reviews,
 immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are implemented. See the
 [concise history](../history/README.md); old batch counts are not current backlogs.
 
-## Standards explorer
-
-The [explorer implementation and measurements](standards-explorer.md) cover all four
-phases on the feature branch, including browser timings and repeat local refreshes.
-
 ## Half-time harness review
 
 The [half-time review](half-time-review/README.md) concluded on 2026-12-03.

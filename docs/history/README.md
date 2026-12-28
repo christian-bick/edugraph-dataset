@@ -23,6 +23,7 @@ follow [Writing project history](#writing-project-history).
 | December 3–4, 2026 · PR #8 | [014 · Safer, faster dataset generation and development checks](014-generation-safety-and-performance.md) |
 | December 5, 2026 · PR #12 | [015 · Complete fraction annotations](015-complete-fraction-annotations.md) |
 | December 9, 2026 · PR #26 | [016 · Completing CCSS mathematics coverage](016-completing-ccss-mathematics.md) |
+| December 28, 2026 · PR #27 | [017 · Scaling the standards explorer](017-standards-explorer.md) |
 
 ## Supporting artifacts
 
