@@ -16,7 +16,7 @@ import {randomUUID} from 'node:crypto';
 import {dirname, resolve} from 'node:path';
 import type {AssetIndex} from './asset-index.ts';
 import {localAssetRequestKey} from './local-assets.ts';
-import {digestFile, radixSortUtf8} from './content-identity.ts';
+import {digestFile, digestIdentity, radixSortUtf8} from './content-identity.ts';
 
 export const LOCAL_EXPLORER_SNAPSHOT_SCHEMA_VERSION = 2;
 
@@ -38,6 +38,12 @@ export interface LocalExplorerSnapshotPayload {
     manifest: unknown;
     index: AssetIndex;
     localAssets: ReadonlyMap<string, string>;
+}
+
+/** Keep the local index timestamp in the published snapshot and exclude it from the coverage cache key. */
+export function localCoverageAssetDigest(index: AssetIndex): string {
+    const {generated_at: _timestamp, ...evidence} = index;
+    return digestIdentity(evidence);
 }
 
 const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;

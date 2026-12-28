@@ -142,7 +142,10 @@ asset-evidence invariant before publication.
   snapshots and best-effort removes older versions after open response streams have closed.
   It reads the same tracked canonical standards tree as release/deployment coverage,
   includes the selected local asset-index digest in the coverage input identity, and reuses the
-  same immutable core store when that complete input is unchanged. PNGs are admitted once into
+  same immutable core store when that complete input is unchanged. The local digest excludes
+  only the index's `generated_at` publication time. A new snapshot keeps its own timestamps,
+  while changes to requested labels, sample references, source or schema invalidate reuse.
+  PNGs are admitted once into
   the content-addressed `.assets/` pool and hard-linked into later snapshots (with a copy fallback
   when links are unavailable), so an unchanged refresh writes no duplicate image bytes. The result
   record reports blob writes, reuses, links, and bytes written.
