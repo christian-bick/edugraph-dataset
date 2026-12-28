@@ -1,30 +1,75 @@
-# Standards explorer performance and interface plan
+# Standards explorer performance and interface
 
-**Proposed work.** Keep the single-page explorer, Vite, React, Tailwind and Zustand.
-Start by building the sample lookup once per index. A Chromium profile of opening
-High School attributed 1,614 of 1,740 CPU samples (93%) to rebuilding this lookup.
-The [explorer guide](../harness/standards-explorer.md) owns the snapshot and release contracts.
+**Implemented on the feature branch.** The explorer keeps Vite, React, Tailwind,
+Zustand and the existing snapshot formats. See the [explorer guide](../harness/standards-explorer.md)
+for current behavior and the [module boundary](../harness/module-dependencies.md) for the browser reader.
 
-## What users wait for
+## Measurements after each phase
 
-At commit `c1ae6b7a`, the generated preview has 467 leaves and 2,652 competency
-permutations. The [released index](https://coverage.edugraph.io/dataset/asset-index.json)
-identified itself as `v0.40.0-01`, with 2,547 distinct requested label sets and 7,400
-sample references. The artifact at that URL changes on deployment. Pin the revision
-when repeating the comparison.
+Median milliseconds from three fresh pages per build. Lower is better. The first
+two columns time navigation to the first list and to the list with the released
+revision visible. The remaining columns measure interactions once the index has loaded.
 
-| Action in sequence | Cards | With released index, median of three runs | Index unavailable, one control run |
-| --- | ---: | ---: | ---: |
-| Open High School from Kindergarten | 192 | 2,375 ms | 28 ms |
-| Select the first card, `A-SSE.A.1` | 192 | 2,392 ms | 21 ms |
-| Enter `a` into an empty search box | 384 | 7,875 ms | 35 ms |
+| Build | First list | With evidence | Open High School | Select first card | Search for `a` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline `c1ae6b7a` | 273 | 779 | 2,375 | 2,392 | 7,875 |
+| 1 · Shared lookup `13e3bdd4` | 310 | 369 | 29 | 28 | 39 |
+| 2 · Startup and imports `b1ca3d37` | 144 | 154 | 34 | 27 | 66 |
+| 3 · Responsive interface `404c4424` | 113 | 132 | 36 | 30 | 63 |
+| 4 · Local refresh `c5382d29` | 115 | 137 | 39 | 29 | 64 |
+| Final reduction from baseline | 58% | 82% | 98.4% | 98.8% | 99.2% |
 
-These are local interaction measurements. The control returned HTTP 503 for the index,
-so it skips evidence checks. It shows where to investigate and cannot predict the final speed.
-The median first list appeared at 273 ms, followed by the released revision at 779 ms.
-One long main-thread task of 454–491 ms accompanied the initial evidence update.
+The final build met the median targets of 50 ms for selection and 100 ms each
+for grade change and search. During startup the baseline evidence update blocked
+the main thread for 454–491 ms. No task over 50 ms was reported during final startup.
+Rendering the broad search still produced 54–60 ms tasks. These timings measure
+local browser work with captured responses. Real network and device speeds vary.
+The final two builds served identical browser files. Their small timing differences
+illustrate run-to-run variation.
 
-**How to repeat.** Build the production app and generate a fresh preview.
+In a separate network check the local production build requested real JSON from
+the public host. In three fresh Chromium sessions, Release showed the first
+released card after 3,364, 360 and 352 ms. Preview opened second in each session
+and took 213, 202 and 201 ms. All four requests began within 1 ms of one another.
+On the slowest visit even the tiny manifest took about three seconds. These
+observations include network variability and exclude downloading the site bundle.
+
+## What changed
+
+1. **Interactions.** The baseline Chromium profile attributed 1,614 of 1,740 CPU
+   samples to rebuilding the label lookup. Searching for `a` checked 2,299 permutations
+   twice, implying 4,598 builds over 2,547 groups. The [model](../../src/standards-explorer/model.ts)
+   now builds a lookup once per immutable index object. Rows subscribe to their own
+   selection flag and share one status calculation with the badge. The original model
+   and the new one agreed on browse and search statuses, module lists and ordered
+   samples across 467 leaves and 2,652 permutations. With four times the label groups
+   (10,188), final medians were 36 ms, 30 ms and 60 ms respectively for the three
+   interactions. The initial list with evidence took 253 ms. List windowing was unnecessary.
+2. **Startup.** The [browser reader](../../src/lib/asset-index-reader.ts) keeps ontology
+   and annotation validation out of the browser. The explorer's initial minified JS
+   fell from 5.80 MB to 242 kB in phase 2 and 238 kB in the final build (about 74 kB gzip).
+   Icons and fonts are local. In Vite development with Strict Mode, the local preview
+   issued six distinct data requests once each, down from twelve. Local evidence was
+   usable while the release request was still pending.
+3. **Workspace.** The results viewport at 390 × 844 grew from 24 to 733 px. Browser
+   checks exercised both HTML entry points, Release and Preview, legacy schema handling,
+   retry, local and published samples, grade and domain filters, the High School Modeling
+   task, and keyboard navigation. At 320, 390, 768 and 1,023 px, returning from details
+   restored focus and scroll position. Desktop checks included 1,024, 1,280 and 1,440 px.
+4. **Local refresh.** Excluding the publication timestamp alone from the coverage
+   cache input reduced the median unchanged refresh from **23.329 s to 14.437 s**
+   (38.1%). The observation and core stores each went from zero to three hits in
+   three paired runs. The first refresh still builds a core. Changes to labels or
+   sample references still miss. Failed publication preserves the previous snapshot.
+
+## How to reproduce
+
+The generated preview used the same coverage core and the [published index](https://coverage.edugraph.io/dataset/asset-index.json)
+for dataset `v0.40.0-01` throughout. Verify the revision before comparing because
+the hosted URL moves with each release. The fixture has 2,547 distinct requested
+label sets and 7,400 sample references.
+
+Build the production app and generate a fresh preview.
 
 ```sh
 npm run build -- --outDir ../temp/explorer-analysis/build
@@ -38,102 +83,28 @@ Wait for the release revision, then measure from each captured click or input ev
 through two animation frames, verifying the resulting count and selection. Record
 long tasks and profile a separate run. Check real network timing separately.
 
-## Implementation order
+Run the actions in order. From Kindergarten open High School (192 rows), select
+`A-SSE.A.1`, then enter `a` in the empty search box (384 matches). For the larger
+index, append three copies of each group with distinct additional label keys.
+Use the same coverage and original groups.
 
-### 1. Remove repeated work from interactions
+For refresh, alternate the previous and current local refresh entry points against
+the same generated CCSS dataset with a warm image pool. The measurements used read-only
+input from another worktree and isolated output directories. Each publication
+hard-linked 7,364 PNGs, wrote zero duplicate image bytes and preserved the index
+and coverage contents apart from timestamps. The cache hit still requires asset
+selection, reading images and linking them into a new snapshot.
 
-[The model](../../src/standards-explorer/model.ts) checks each implemented permutation
-with `findReleasedSamples` (lines 52–56 and 150–155). Each call to
-[`assetIndexSampleMap`](../../src/lib/asset-index.ts) (lines 144–145) rebuilds the entire
-map, sorting and encoding every label set. [StandardCard and CoverageBadge](../../src/standards-explorer/App.tsx)
-both ask for the same status (lines 539–545 and 605–644). For `a`, the two checks
-across 2,299 permutations imply 4,598 map builds and 11.7 million group key calculations
-for one render. Every card also subscribes to the selected ID.
+## Review scope
 
-- [ ] In the browser model, cache a read-only lookup per immutable, validated index
-  object. Reuse it for status, module badges and permutation samples. A new index after
-  refresh must get a new lookup even when its revision string is unchanged.
-- [ ] Compute a card's status once and pass it to the badge. Keep the existing browse
-  and search status rules distinct. Subscribe each standard and task card to its own
-  selected boolean. Memoize cards with stable inputs so unaffected siblings can skip rendering.
-- [ ] Test one map build per index, replacement and source switching. Compare statuses
-  and sample order before and after the change. Preserve exact canonical matches for
-  **every** implemented permutation, separate question and solution rows, and deduplication
-  by split and file path when combining groups.
-- [ ] Repeat the timing table before changing the layout. Search currently examines
-  737 nodes, of which 385 are searchable standards. If rendering still exceeds the targets below, profile
-  the remaining cost, defer expensive result updates while keeping input immediate,
-  and consider windowing only if mounting the list dominates.
+The policy inventory flagged five files. The user explicitly approved the narrower
+browser import rule, unchanged reader extraction and guide updates.
 
-### 2. Make startup independent of slow services
+- `lint/module-dependencies.config.js` and `src/lib/biome-script-imports.test.ts`
+  restrict the explorer to the browser reader and test the producer boundary.
+- `src/lib/asset-index.ts` re-exports the extracted reader while keeping the same
+  producer checks and acceptance criteria.
+- `docs/harness/module-dependencies.md` and `docs/harness/standards-explorer.md`
+  document that boundary, snapshot reuse and the new UI.
 
-The [startup effect](../../src/standards-explorer/App.tsx) (lines 1271–1280) waits
-for coverage, then released assets, then local assets. In a Vite development run with
-fixture responses and `?assets=local`, holding the released request delayed both local
-index requests. Strict Mode started the status, coverage and index requests twice.
-
-- [ ] Have [the store](../../src/standards-explorer/store.ts) share in-flight requests
-  per resource and snapshot. Start the released baseline independently. Once local
-  status permits, start coverage and the selected local index concurrently. Keep the
-  existing parallel coverage reads. Ignore stale successes and failures after a switch
-  or refresh, including a return to the same source. Clear failed requests for retry.
-- [ ] Keep browsing available during sample loading and errors. Indicate pending or
-  unavailable evidence separately from confirmed Ready and Released results. Test
-  delayed responses, failure, retry and refresh while navigating.
-- [ ] Inspect browser imports from `model.ts` and `store.ts` through `src/lib/asset-index.ts`.
-  The built root loads a 5.74 MB JavaScript chunk (352 kB gzip) containing both generated
-  ontology data and React DOM. Separate browser-safe types, guards, label keys and URL
-  helpers from producer-only validation and ontology imports. Compare total entry bytes
-  and execution time after rebuilding. Replace the external blocking icon stylesheet
-  in both HTML entries with local icons. Keep sample PNGs loaded on demand.
-
-The index is 3.57 MB decoded and about 143 kB gzipped. Retain the current JSON format
-unless a network trace after these changes justifies a smaller evidence summary.
-
-### 3. Make the workspace usable across screen sizes
-
-At 390 × 844, the stacked panels left just 24 px of height for the initial results
-in the browser test. Pressing Enter on `A-SSE.A.1a` selected its parent `A-SSE.A.1`.
-
-- [ ] Split the large [App](../../src/standards-explorer/App.tsx) by responsibility.
-  Keep the shell and source controls, navigation, results, details, task backlog and
-  sample viewer independently testable. Give Tailwind semantic surface, text, focus
-  and status colors in [explorer styles](../../src/standards-explorer/styles.css).
-- [ ] Keep three panes on wide screens with flexible side widths. At narrow widths,
-  prioritize a full-width results list, put filters in a drawer and open details
-  with a Back action that restores list position and focus. Keep search, result count
-  and source visible. Label search as global and clear stale text when leaving search.
-- [ ] Use separate native controls for parent and child rows, visible keyboard focus,
-  and text alongside status colors. Exercise Enter, Space, Escape, preview arrow keys,
-  dialog focus return and scrolling at phone, tablet and desktop widths.
-
-### 4. Verify the separate local refresh cost
-
-[Refresh](../../src/scripts/refresh-local-explorer.ts) hashes the full asset index
-at line 48. Its freshly generated timestamp changes the digest even for identical
-evidence. The digest participates in both [observation](../../src/lib/coverage-observation.ts)
-and [coverage core](../../src/lib/coverage-identity.ts) keys. This finding comes from
-the code and a timestamp-only digest comparison. Full local refresh time is unmeasured.
-
-- [ ] Time two identical refreshes with generated data. If the second misses, exclude
-  only volatile generation time from the local cache input while retaining snapshot
-  provenance. Verify warm reuse, invalidation on a changed sample or label set, and
-  preservation of the last good snapshot on failure. Browsing must never read live `out/`.
-
-## Verification and rollout
-
-Ship each stage separately. Proposed targets on the same fixture are median selection
-under 50 ms, grade change and broad search each under 100 ms, and no evidence update
-blocking the main thread for over 100 ms. Report timings alongside deterministic tests
-for lookup builds and request counts. Repeat with a larger synthetic index to check
-that unrelated label groups add work only when the index changes.
-
-Run the model, store and asset-index tests, a production build, Playwright flows and
-`npm run check:affected` against the branch base. Verify both HTML routes, production
-Release and Preview, local Released and Local, `?view=preview`, `?assets=local`, and legacy
-schema 2 on Release only. Keep schema 4 support in both channels.
-
-The first stage can stay inside the explorer. Before changing the shared asset-index
-validator module, its tests or other protected paths, follow the
-[policy review procedure](../harness/checks.md#human-approval-for-policy-changes).
-This plan changes no approval rules, deployment workflows or dataset artifacts.
+No dataset identity change, rendering or Gemini calls were required.

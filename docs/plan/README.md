@@ -8,9 +8,8 @@ immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are im
 
 ## Standards explorer
 
-The [explorer performance and interface plan](standards-explorer.md) records browser
-measurements, the cost of rebuilding the sample lookup, and a staged plan for faster
-navigation, independent loading and a responsive workspace.
+The [explorer implementation and measurements](standards-explorer.md) cover all four
+phases on the feature branch, including browser timings and repeat local refreshes.
 
 ## Half-time harness review
 
