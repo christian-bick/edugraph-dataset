@@ -1,42 +1,18 @@
-import {ConceptBadges, CoverageBadges, CoverageModuleBadges} from './Badges.tsx';
-import {findReleasedSamples, getCoverageModules, getLabelSets, intersectLabels, permutationMatched, sourcePath, type ResultRow} from './model.ts';
+import {ConceptBadges, CoverageBadges} from './Badges.tsx';
+import {findReleasedSamples, getLabelSets, intersectLabels, permutationMatched, type ResultRow} from './model.ts';
 import {useExplorerView} from './ExplorerView.tsx';
 import {SampleLauncher} from './SampleViewer.tsx';
 import {selectCoverageAssetIndex, useExplorerStore} from './store.ts';
 import {MappingExplanation, TaskDetails} from './Tasks.tsx';
 import type {StandardCoverage} from './types.ts';
-import type {SourceNode, StandardsHierarchy} from '../types/standards.ts';
 
-function Mapping({standard, coverage}: {standard: ResultRow; coverage: StandardCoverage}) {
+function CoverageDetails({standard, coverage}: {standard: ResultRow; coverage: StandardCoverage}) {
     const index = useExplorerStore(selectCoverageAssetIndex);
-    const modules = getCoverageModules(coverage, index);
     const sets = getLabelSets(coverage);
     const common = intersectLabels(sets);
     return (
         <>
             <MappingExplanation coverage={coverage}/>
-            {!!coverage.authored?.length && (
-                <details className="text-xs leading-5">
-                    <summary className="cursor-pointer font-semibold text-brand">Competencies · {coverage.authored.length}</summary>
-                    {coverage.authored.map(({definition, disposition, permutations}, i) => (
-                        <div key={i} className="border-b border-line py-2">
-                            <div className="font-mono">{definition}</div>
-                            <div className="text-muted">
-                                {disposition === 'beyondScope' ? 'Beyond scope' : disposition}
-                                {!!permutations.length && ' · ' + permutations.length + (permutations.length === 1 ? ' permutation' : ' permutations')}
-                            </div>
-                        </div>
-                    ))}
-                </details>
-            )}
-            {modules.length > 0 && (
-                <section>
-                    <h4 className="eyebrow mb-3">Mapping</h4>
-                    <div className="flex flex-wrap gap-1.5">
-                        <CoverageModuleBadges modules={modules}/>
-                    </div>
-                </section>
-            )}
             {sets.length > 0 && (
                 <>
                     <section>
@@ -65,40 +41,6 @@ function Mapping({standard, coverage}: {standard: ResultRow; coverage: StandardC
     );
 }
 
-function SourceDetails({hierarchy, item}: {hierarchy: StandardsHierarchy; item: SourceNode}) {
-    const select = useExplorerStore(state => state.setActiveStandard);
-    const {visible} = useExplorerView();
-    const {edition, level, alternative, demandBand} = item.applicability;
-    const path = sourcePath(hierarchy, item.id).slice(0, -1);
-    const related = item.connections?.related ?? [];
-    return (
-        <section className="space-y-3 text-xs leading-5 text-muted">
-            <h4 className="eyebrow">Source · {edition}</h4>
-            <ol className="space-y-1 border-l-2 border-line pl-3">
-                {path.map(node => (
-                    <li key={node.id}><span className="font-mono font-medium text-ink">{node.notation}</span> {node.description}</li>
-                ))}
-            </ol>
-            {(level || alternative || demandBand) && <p className="font-medium text-ink">
-                {[level === 'advanced' ? 'Advanced only' : level && 'Both levels',
-                    alternative && 'Alternative ' + alternative, demandBand].filter(Boolean).join(' · ')}
-            </p>}
-            {item.sourceId?.startsWith('https://w3id.org/iqb/') &&
-                <a className="block text-brand underline" href={item.sourceId} target="_blank" rel="noreferrer">
-                    IQB · {item.sourceId}
-                </a>}
-            {related.length > 0 && <div>
-                <h4 className="eyebrow">Related requirements</h4>
-                {related.filter(id => visible.has(id)).map(id => (
-                    <button className="block py-1 text-left text-brand underline" key={id} onClick={() => select(id)}>
-                        {hierarchy.nodes[id].notation} {hierarchy.nodes[id].description}
-                    </button>
-                ))}
-            </div>}
-        </section>
-    );
-}
-
 function StandardDetails({id}: {id: string}) {
     const hierarchy = useExplorerStore(state => state.hierarchy);
     const item = hierarchy?.nodes[id];
@@ -116,7 +58,7 @@ function StandardDetails({id}: {id: string}) {
                 {coverage && <CoverageBadges coverage={coverage}/>}
                 <p className="text-sm leading-relaxed">{standard.description}</p>
             </div>
-            {coverage ? <Mapping coverage={coverage} standard={standard}/> : item && hierarchy ? (
+            {coverage ? <CoverageDetails coverage={coverage} standard={standard}/> : item && hierarchy ? (
                 <section>
                     <h4 className="eyebrow mb-2">{kmk ? 'In this group' : 'Substandards'}</h4>
                     {item.children.filter(child => visible.has(child)).map(child => (
@@ -127,7 +69,6 @@ function StandardDetails({id}: {id: string}) {
                     ))}
                 </section>
             ) : <p className="text-sm text-muted">Select a substandard to see its coverage and sample images.</p>}
-            {item && hierarchy && <SourceDetails hierarchy={hierarchy} item={item}/>}
         </div>
     );
 }

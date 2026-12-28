@@ -103,7 +103,9 @@ The released index remains loaded in both modes. Status evidence follows the sel
 asset source. An available index must contain a sample with the exact canonical label set
 for every implemented permutation to move a matched leaf from Ready to Released.
 Local mode previews this check. Isolated KMK Preview uses **Samples found** for such
-evidence. Only authored, matched permutations can display samples.
+evidence. Standard details show coverage status, common labels and label permutations.
+Only authored, matched permutations can display samples. Open a sample to see its
+generator and view.
 
 The coverage panel opens on the selected KMK stage or CCSS grade and breaks it down
 by strand or domain. A highlighted row marks the current strand or domain while the
