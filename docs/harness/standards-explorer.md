@@ -11,21 +11,56 @@ renderer/view directory. The React application
 lives under `src/standards-explorer/`, uses Zustand for
 its navigation and selection state. Production defaults to the `latest` coverage routes,
 which contain the snapshot published with the latest dataset release, and exposes a
-Release / Preview selector. Preview reads the deployed-main snapshot under
-`public/coverage/preview/` and is addressable with `?view=preview`; Release omits the query
-parameter and reads `public/coverage/latest/`. Each snapshot contains
-`ccss-tree.json`, `ccss-coverage.json`, and `coverage-manifest.json`; the manifest records
-the schema version, channel, source ref and SHA, generation time, and ontology version.
-Run `npm run dev` and open `/` for local working-tree development; open `/modules.html`
-for direct renderer previews.
+Release / Preview selector. Preview reads the deployed main snapshot under
+`public/coverage/preview/` at `?view=preview`. Release omits the query parameter and reads
+`public/coverage/latest/`. Run `npm run dev` and open `/` for local working-tree development.
+Use `/modules.html` for direct renderer previews.
 
-Vite intercepts the three preview routes and serves them from the newest completed local
-snapshot. **Refresh local data** explicitly builds working-tree coverage, the local asset
+The standard selector defaults to CCSS. Open `?view=preview&standard=kmk` to browse
+**Bildungsstandards der KMK**. The dimension defaults to Content. The selector stays hidden
+until the selected standard has multiple dimensions. An unavailable Release selection
+offers an explicit switch to Preview. The active standard and dimension are independent of
+the channel and sample source. Changing hierarchies clears the search, filters and details.
+The KMK search accepts source notation, IQB URIs, local IDs and English summaries. AHR level
+and alternative choices apply to rows, source totals, task membership and details together.
+
+## Coverage catalog
+
+The [catalog reader](../../src/types/coverage-catalog.ts) expects
+`/coverage/<channel>/coverage-catalog.json` with schema 1, channel, generation time, source
+ref and SHA. Each entry identifies a standard, dimension, display name, semantic core key
+and version. The [publisher](../../src/lib/coverage-publication.ts) writes three paths per
+entry under `bundles/<manifest-sha256>/` and replaces the catalog last.
+
+| File | Contents |
+|---|---|
+| `<standard>-tree.json` | Ordered source hierarchy with roots, parentage, source identifiers, applicability and a default root. CCSS also retains its original display tree. |
+| `<standard>-coverage.json` | Metadata, evaluations keyed by scored leaf, authored definitions with exact permutation keys, match outcomes and grouped tasks. |
+| `coverage-manifest.json` | Schema 4, channel, timestamp, repository and ontology provenance, selection and core input key. |
+
+Preview publishes both Content bundles. The release build selects CCSS alone. Both
+channels also write the original top-level CCSS triple. The existing dataset release
+continues to ship those three files. The [browser](../../src/standards-explorer/bundles.ts)
+requests only the selected bundle. Only a **404 for the latest catalog** enables the
+legacy CCSS paths, supporting manifest schemas 2 and 4. A malformed catalog, missing
+advertised file, wrong channel or inconsistent publication remains an error. Rebuild and
+deploy a complete snapshot to repair it. Retain the previous versioned paths while a
+reader can still hold their catalog.
+
+## Local snapshots and sample evidence
+
+Vite intercepts Preview routes and serves completed local snapshots.
+**Refresh local data** explicitly builds working-tree coverage, the local asset
 index, and a copy of every selected PNG under `temp/standards-explorer-preview/<id>/`.
 The refresh endpoint streams newline-delimited progress events to the explorer so the status
 panel reports each build stage while the immutable snapshot is being prepared.
-Snapshots are versioned and become visible only after their manifest is written, so a
-failed refresh leaves the previous one intact. Reloads and source edits do not rebuild or
+Snapshots become visible only after the schema 3 completion marker `snapshot.json` is
+written. A failed refresh leaves the previous snapshot intact. The status route
+`/__edugraph/local-snapshot/status` and the final event from
+`POST /__edugraph/local-snapshot/refresh` return `snapshot_id`. The client pins the catalog,
+all three selected files, the local index and PNGs with `?snapshot=<id>`. An expired pin
+returns HTTP 409. Reload to select the newest completed snapshot or refresh to replace an
+old format. Reloads and source edits do not rebuild or
 invalidate data implicitly. Vite neither watches nor streams from `out/`, preventing the
 explorer from retaining Windows handles across atomic dataset swaps.
 
@@ -61,12 +96,20 @@ re-exports it for Node callers and retains ontology and annotation checks. The b
 model builds a single lookup per immutable index object. Refreshing a local snapshot
 replaces that object even when the working-tree revision string is unchanged.
 
-The released index remains loaded in both modes, but status evidence follows the selected
-asset source. A dataset-covered leaf is `Released` only when every implemented competency
-permutation has an exact canonical label-set match with at least one sample in the active
-index; otherwise it is `Ready`. Released mode therefore reports actual publication state,
-while Local mode previews whether the immutable working-tree snapshot satisfies the same
-asset-evidence invariant before publication.
+The released index remains loaded in both modes. Status evidence follows the selected
+asset source. An available index must contain a sample with the exact canonical label set
+for every implemented permutation to move a matched leaf from Ready to Released.
+Local mode previews this check. Isolated KMK Preview uses **Samples found** for such
+evidence. Only authored, matched permutations can display samples.
+
+The overview counts each selected terminal source entry once. An entry with any active
+target, TODO or exclusion counts as authored. All its in-scope work is covered when it
+has active targets, every permutation matches and there are no implementation or ontology
+gaps. An entry with both completed work and exclusions contributes to this in-scope count.
+The main percentage keeps the CCSS definition and excludes mixed-scope entries from its
+numerator. Its denominator includes every selected entry, even those fully excluded or
+awaiting analysis. The current CCSS figures are 466 authored, 465 with all in-scope work
+covered and 461 fully covered out of 467.
 
 ## `src/scripts/map-standards.ts`
 * **Execution**: `npm run generate:standards-explorer -- [--output-dir=<path>] [--channel=latest|preview] [--source-ref=<ref>] [--source-sha=<sha>] [--rebuild-graph]`
@@ -77,8 +120,9 @@ asset-evidence invariant before publication.
   `public/coverage/preview/` for an explicit manual snapshot; release and deployment
   workflows pass explicit output directories and source identity. Normal local preview
   does not run this command. One run loads the type graph and module catalogs once, builds one
-  compatible generator/view index, matches all unresolved targets in one batch, and associates
-  targets with standards through a shared prefix index. The final structured work-counter line
+  compatible generator/view index on demand and shares it across both standards. It uses
+  a prefix index per hierarchy for active targets and implementation TODOs. Ontology
+  TODOs and exclusions reference exact leaf IDs. The final structured work-counter line
   reports physical source reads, index builds, posting traversal, candidate checks, and standard
   lookup work for complexity regression diagnosis.
   Before those catalogs are loaded, local development consults a selection-addressed observation
@@ -90,14 +134,16 @@ asset-evidence invariant before publication.
   complete linear identity. The repository digest includes the parsed `ViewTypeMap` and named
   union membership from `src/types/problems.ts`. Coverage hashes the runtime closure of each spec
   and watches excluded type files for changes that introduce runtime code.
-* **Input identity**: Routine coverage reads `public/coverage/ccss-tree.json` and records its exact
-  path, byte length, and SHA-256 digest; it performs no network access and retains no raw standards
-  cache. Coverage derives the used ontology closure directly from the exact installed package.
-  Coverage manifest schema 4 contains input
-  schema 5: the canonical tree identity, exact `edugraph-ts` package provenance, the used ontology
-  semantic hash, repository ref/SHA/content digest, selection options, and optional asset-index
-  digest. Repository content here is the exact authored semantic coverage source set: CCSS target
-  specs, generator/view capability specs plus their reachable local model
+* **Input identity**. Routine coverage reads `public/coverage/ccss-tree.json` or
+  `data/standards/kmk.json` offline and records its exact path, byte length and SHA-256
+  digest. Manifest schema 4 uses input schema 6 and producer epoch `standards-coverage-v6`.
+  Selection includes the standard, dimension, grade, high-school exclusion, course and optional
+  asset-index digest. The grade and K–8 switches apply only to CCSS. KMK publishes the whole
+  inventory for interactive course selection. The remaining fields record the source digest,
+  exact `edugraph-ts` package provenance, used ontology semantic hash and repository ref,
+  SHA and content digest. Each standard uses its own target closure and ontology usage.
+  Shared imports affect all consumers. The common capability scan covers generator and
+  view specs with their reachable local model
   imports, and the extracted generator/view problem-type declarations. Renderer bodies and
   unrelated implementation files do not churn the core. Coverage, matching, cache, and workflow
   machinery are outside this key and require explicit `--rebuild-graph` after behavioral changes.
@@ -116,22 +162,46 @@ asset-evidence invariant before publication.
   incomplete or corrupt entry fails rather than being silently overwritten. `latest` and `preview`
   output directories contain projections that add only channel, source-ref, and generation-time
   metadata. The core key uses the semantic hash of the ontology closure actually referenced by
-  CCSS rather than the package version; an unrelated entity update reuses the core, while the
+  each standard. An unrelated entity update reuses the core, while the
   projection still records the current ontology version. On a local hit the mapper performs no
   generator/view discovery or target matching. The observation is an untracked acceleration index,
   never part of the core key and only published after a successful operation. CI, release, and
   deployment pass `--rebuild-graph`: the full coverage computation remains the authoritative gate.
 
+## Validating and recovering a publication
+
+The [validator](../../src/scripts/validate-coverage.ts) checks catalog completeness,
+compatibility files and every selected bundle against its canonical adapter, current
+inputs and verified core projection. It checks the identities of the selected leaves
+as well as their count. A missing leaf cannot be offset by adding another. Ambiguous
+or unresolved references are reported by standard. The CCSS K–8 diagnostic uses the
+adapter's 287 leaves. Modeling retains the existing warning about its High School parent.
+
+Use the same cache directory for generation and validation. For example, to recover from
+a damaged or missing cache, select a fresh directory for both commands.
+
+```bash
+npm run generate:standards-explorer -- --output-dir=temp/explorer-check/preview --core-cache-dir=temp/explorer-check/core --rebuild-graph
+npm run validate:coverage -- --coverage-dir=temp/explorer-check/preview --core-cache-dir=temp/explorer-check/core --rebuild-graph
+```
+
+Repeat without `--rebuild-graph` to check reuse. Core schema 3 and observation schema 3
+isolate older entries. An unchanged Preview should hit both cores and observations
+without reading capability catalogs. Changing the KMK inventory alone leaves CCSS
+reusable. After a coverage machinery change, reconstruct both projections. If the dataset
+machinery guard also fires, follow [harness changes](harness-changes.md) for the separate
+dataset graph. This migration needs no image or VQA identity bump.
+
 ## `src/scripts/refresh-local-explorer.ts`
 * **Execution**: Invoked by the local explorer's **Refresh local data** action.
 * **Function**: Builds working-tree coverage, replays the union asset selection, and copies
   the selected PNGs into a complete versioned snapshot under
-  `temp/standards-explorer-preview/`. Vite serves only the newest completed snapshot; it
+  `temp/standards-explorer-preview/`. Vite defaults to the newest completed snapshot and
   neither watches nor streams from `out/`. Reloading the explorer therefore performs no
   dataset reads, and canonical generation can atomically replace a standard dataset while
   an older snapshot remains open in the browser. Refresh retains the newest two completed
   snapshots and best-effort removes older versions after open response streams have closed.
-  It reads the same tracked canonical standards tree as release/deployment coverage,
+  It reads the same tracked canonical sources as deployment coverage,
   includes the selected local asset-index digest in the coverage input identity, and reuses the
   same immutable core store when that complete input is unchanged. The local digest excludes
   only the index's `generated_at` publication time. A new snapshot keeps its own timestamps,
@@ -154,8 +224,9 @@ original and local identities. The [CCSS adapter](../../src/lib/ccss-hierarchy.t
 the explorer's browse order, searchable parent standards and terminal Modeling entry.
 [Source competency lookup](../../src/lib/source-competencies.ts) uses raw spec exports so each
 definition keeps its permutation IDs and exact label keys before duplicate draws are combined.
-Registering a source has no effect on spec discovery or union membership. Current explorer
-snapshots still use the CCSS paths and schemas.
+Registering a source has no effect on spec discovery or union membership. The
+[KMK module](../../src/spec/kmk/_module.ts) declares only isolation and union order.
+The inventory appears as 205 entries awaiting analysis in 28 groups.
 
 The KMK file is both the accepted manifest and the offline inventory. Each scheme records
 its own immutable IQB revision, byte length, digest, license and official KMK reference.
