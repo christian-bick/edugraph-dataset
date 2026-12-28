@@ -59,6 +59,12 @@
     .nav-item {
         @apply flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left text-[13px] leading-5 font-medium text-muted hover:bg-canvas aria-pressed:bg-brand-soft aria-pressed:font-semibold aria-pressed:text-brand;
     }
+    .strand-code {
+        @apply inline-block min-w-6 shrink-0 rounded bg-slate-100 px-1.5 text-center font-mono text-[11px] leading-5 font-semibold whitespace-nowrap text-brand;
+    }
+    [aria-pressed=true] .strand-code, [aria-current=true] .strand-code {
+        @apply bg-brand text-white;
+    }
     .result-group {
         @apply overflow-clip rounded-xl border border-line bg-surface shadow-xs;
     }

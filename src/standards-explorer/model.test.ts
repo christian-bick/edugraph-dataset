@@ -28,6 +28,7 @@ import {
     sampleAssetUrl,
     searchStandards,
     sourcePath,
+    stageCoverage,
 } from './model.ts';
 import type {
     BacklogTask,
@@ -411,6 +412,39 @@ describe('projecting a standards hierarchy for the explorer', () => {
         expect(courseName(null)).toContain('All');
     });
 
+    it('breaks down the selected stage by strand in source order without counting cross-links', () => {
+        const data = dataFor(kmk);
+        const stages = hierarchyView(kmk, data, null).stages.map(stage => stageCoverage(stage, data.coverage));
+        expect(stages.map(stage => stage.breakdown.map(group => group.count))).toEqual([
+            [13, 10, 6, 11, 6], [15, 7, 12, 8, 10], [19, 7, 14, 9, 11], [7, 9, 6, 15, 10]
+        ]);
+        expect(stages[0].breakdown[0]).toMatchObject({notation: '1', title: 'Number and operations'});
+        expect(stages[3].breakdown[0]).toMatchObject({notation: 'L 1', title: 'Numbers and algorithms'});
+        for (const stage of stages) {
+            expect(stage.analysis).toBe(stage.total);
+            expect(stage.breakdown.reduce((sum, group) => sum + group.count, 0)).toBe(stage.total);
+        }
+    });
+
+    it('counts CCSS leaf standards once, including Modeling in both modern and legacy releases', () => {
+        const source = readCanonicalStandardsTree(root);
+        const hierarchy = ccssHierarchy(source);
+        const data = dataFor(hierarchy);
+        for (const id of ['K.CC.B.4b', 'K.CC.B.4c', 'A-SSE.A.1a']) {
+            data.coverage[id] = createCoverage({id, dataset_covered: true});
+        }
+        for (const view of [hierarchyView(hierarchy, data, null), legacyView(source.tree, source.standardsMap, data)]) {
+            const [k, ...rest] = view.stages.map(stage => stageCoverage(stage, data.coverage));
+            expect(k).toMatchObject({covered: 2, total: 24, analysis: 22, inScopeCovered: 2});
+            expect(k.breakdown[0]).toMatchObject({notation: 'K.CC', count: 9, covered: 2});
+            const hs = rest.at(-1)!;
+            expect(hs).toMatchObject({covered: 1, total: 180, analysis: 179, inScopeCovered: 1});
+            expect(hs.breakdown.filter(group => group.id === 'M')).toMatchObject([{title: 'Modeling', count: 1}]);
+            expect(hs.breakdown.reduce((sum, group) => sum + group.count, 0)).toBe(180);
+            expect(hs.breakdown.reduce((sum, group) => sum + group.covered, 0)).toBe(1);
+        }
+    });
+
     it('does not turn a grade outside the publication into additional analysis work', () => {
         const hierarchy = ccssHierarchy(readCanonicalStandardsTree(root));
         const data = dataFor(hierarchy);
@@ -440,6 +474,12 @@ describe('projecting a standards hierarchy for the explorer', () => {
                     expect(view.analysis).toBe(selected.length);
                     expect(rows(view)).toEqual(selected);
                     expect(view.stages[3].count).toBe(selected.length - 158);
+                    const ahr = stageCoverage(view.stages[3], data.coverage);
+                    expect(ahr.analysis).toBe(selected.length - 158);
+                    expect(ahr.breakdown.map(group => group.count)).toEqual(
+                        view.stages[3].subjects.map(group =>
+                            selected.filter(id => sourcePath(kmk, id).some(node => node.id === group.id)).length)
+                    );
                     expect(view.search('KMK.').filter(node => node.kind === 'requirement').map(item => item.id)).toEqual(selected);
                     expect(view.tasks.flatMap(item => item.standards).every(id => selected.includes(id))).toBe(true);
                     const projected = view.stages[3].tasks.find(item => item.id === task.id);
@@ -464,6 +504,9 @@ describe('projecting a standards hierarchy for the explorer', () => {
         expect(view.covered).toBe(1);
         expect(view.inScopeCovered).toBe(2);
         expect(view.stages[0].covered).toBe(1);
+        const primary = stageCoverage(view.stages[0], data.coverage);
+        expect(primary).toMatchObject({total: 46, analysis: 42, inScopeCovered: 2, covered: 1});
+        expect(primary.breakdown[0].covered).toBe(1);
         expect(view.analysis).toBe(view.total - 4);
         expect(view.search('Advanced level only')).toEqual([]);
         expect(view.stages[3].subjects.every(subject => subject.sections.every(section => section.rows.length))).toBe(true);

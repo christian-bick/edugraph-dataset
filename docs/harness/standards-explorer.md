@@ -105,6 +105,13 @@ for every implemented permutation to move a matched leaf from Ready to Released.
 Local mode previews this check. Isolated KMK Preview uses **Samples found** for such
 evidence. Only authored, matched permutations can display samples.
 
+The coverage panel opens on the selected KMK stage or CCSS grade and breaks it down
+by strand or domain. A highlighted row marks the current strand or domain while the
+totals stay scoped to the whole stage or grade. The strand badges retain the source
+notation, including the AHR `L` prefix. Choose **All stages** or **All grades** to compare
+the whole standard. Cross-stage search opens that overall view. The AHR course and
+alternatives apply in both views.
+
 The overview counts each selected terminal source entry once. An entry with any active
 target, TODO or exclusion counts as authored. All its in-scope work is covered when it
 has active targets, every permutation matches and there are no implementation or ontology

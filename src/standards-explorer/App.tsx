@@ -52,13 +52,18 @@ function Drawer({label, children, close, details = false}: {
 function Inspector({desktop}: {desktop: boolean}) {
     const selection = useExplorerStore(state => state.activeTab === 'explorer' ? state.activeStandardId : state.activeTaskId);
     const task = useExplorerStore(state => state.activeTab === 'backlog');
+    const activeGrade = useExplorerStore(state => state.activeGrade);
+    const search = useExplorerStore(state => state.searchActive);
     const close = useExplorerStore(state => state.closeDetails);
     const label = task ? 'Task details' : 'Standard details';
     const panel = useRef<HTMLElement>(null);
 
+    useLayoutEffect(() => {
+        panel.current?.scrollTo(0, 0);
+    }, [activeGrade, search, selection]);
+
     useEffect(() => {
         if (!desktop || !selection) return;
-        panel.current?.scrollTo(0, 0);
         const dismiss = (event: KeyboardEvent) => {
             if (event.key === 'Escape' && !(event.target instanceof HTMLInputElement)
                 && !(event.target instanceof HTMLSelectElement) && !document.querySelector('dialog[open]')) {
