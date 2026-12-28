@@ -2,7 +2,7 @@ import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
 import {describe, expect, it, vi} from 'vitest';
-import type {CoverageInputIdentity} from './coverage-identity.ts';
+import {coverageInputKey, toCoverageCoreInputIdentity, type CoverageInputIdentity} from './coverage-identity.ts';
 import {
     projectCoverageData,
     readCoverageCoreArtifact,
@@ -12,8 +12,8 @@ import {createWorkCounters} from './work-counters.ts';
 import type {CoverageData, StandardsTreeData} from '../standards-explorer/types.ts';
 
 const inputs = (ref = 'main'): CoverageInputIdentity => ({
-    schema_version: 3,
-    producer_epoch: 'standards-coverage-v3',
+    schema_version: 6,
+    producer_epoch: 'standards-coverage-v6',
     repository: {ref, sha: 'a'.repeat(40), content_sha256: 'b'.repeat(64)},
     standards: {
         path: 'public/coverage/ccss-tree.json',
@@ -50,6 +50,42 @@ const coverage: CoverageData = {
 };
 
 describe('coverage core artifact', () => {
+    it('keeps coexisting standards and course selections independent and rejects a mixed hierarchy before replacing a core', async () => {
+        const root = mkdtempSync(resolve(tmpdir(), 'edugraph-coverage-core-'));
+        const ccss = inputs();
+        const kmk: CoverageInputIdentity = {
+            ...ccss, standards: {...ccss.standards, path: 'data/standards/kmk.json'},
+            selection: {...ccss.selection, standard: 'kmk', dimension: 'content', course: null}
+        };
+        const basic: CoverageInputIdentity = {
+            ...kmk, selection: {...kmk.selection, course: {level: 'basic', a: 'A1', b: 'B1'}}
+        };
+        const hierarchy = {
+            standard: 'kmk' as const, dimension: 'content' as const, roots: ['AHR'], defaultRoot: 'AHR', nodes: {}
+        };
+        const build = vi.fn(async () => ({tree: {...tree, hierarchy}, coverage}));
+        try {
+            const legacy = await resolveCoverageCore({root, inputs: ccss, build: async () => ({tree, coverage})});
+            const full = await resolveCoverageCore({root, inputs: kmk, build});
+            const selected = await resolveCoverageCore({root, inputs: basic, build});
+            expect(new Set([legacy.directory, full.directory, selected.directory]).size).toBe(3);
+            expect(selected.artifact.tree.hierarchy).toEqual(hierarchy);
+            await expect(resolveCoverageCore({
+                root, inputs: kmk, rebuildGraph: true, build: async () => ({tree, coverage})
+            })).rejects.toThrow('hierarchy does not match');
+            await expect(resolveCoverageCore({
+                root, inputs: {...kmk, selection: {...kmk.selection, dimension: 'processes'}}, build
+            })).rejects.toThrow('hierarchy does not match');
+            expect((await resolveCoverageCore({root, inputs: kmk, build})).reused).toBe(true);
+            expect((await resolveCoverageCore({root, inputs: ccss, build})).reused).toBe(true);
+            expect(() => readCoverageCoreArtifact({
+                root, key: coverageInputKey(kmk), expectedInputs: toCoverageCoreInputIdentity(basic)
+            })).toThrow('does not match the expected inputs');
+        } finally {
+            rmSync(root, {recursive: true, force: true});
+        }
+    });
+
     it('publishes once and reuses the same core across preview/release refs', async () => {
         const root = mkdtempSync(resolve(tmpdir(), 'edugraph-coverage-core-'));
         const build = vi.fn(async () => ({tree, coverage}));

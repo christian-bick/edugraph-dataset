@@ -7,7 +7,7 @@ import {
     publishCoverageInputObservation,
     resolveCurrentCoverageInputs
 } from './coverage-observation.ts';
-import {coverageInputKey} from './coverage-identity.ts';
+import {coverageInputKey, createCoverageRepositoryReader, type CoverageSelectionOptions} from './coverage-identity.ts';
 
 const roots: string[] = [];
 
@@ -60,6 +60,72 @@ afterEach(() => {
 });
 
 describe('coverage input observation', () => {
+    const kmk = {standard: 'kmk'} as const;
+    async function parallelStandards() {
+        const {projectRoot, cacheRoot} = fixture();
+        const write = (path: string, value: string) => {
+            const file = resolve(projectRoot, path);
+            mkdirSync(resolve(file, '..'), {recursive: true});
+            writeFileSync(file, value);
+        };
+        write('data/standards/kmk.json', '{"schemes":[]}');
+        write('shared/range.ts', 'export const maximum = 100;');
+        write('src/spec/ccss/grade.ts', "export {maximum} from '../../../shared/range.ts';");
+        write('src/spec/kmk/stage.ts', "export {maximum} from '../../../shared/range.ts';");
+        const options = {projectRoot, root: cacheRoot, sourceRef: 'working-tree', sourceSha: 'working-tree'};
+        const usage = vi.fn(async () => 'usage');
+        const resolveSelection = async (selection: CoverageSelectionOptions, reader = createCoverageRepositoryReader(projectRoot)) => {
+            const result = await resolveCurrentCoverageInputs({
+                ...options, ...selection, repositoryReader: reader, ontologyUsageSha256: usage
+            });
+            publishCoverageInputObservation(cacheRoot, result.observation);
+            return result;
+        };
+
+        const initialRead = createCoverageRepositoryReader(projectRoot);
+        const ccss = await resolveSelection({}, initialRead);
+        const german = await resolveSelection(kmk, initialRead);
+        return {projectRoot, resolveSelection, write, usage, ccss, german};
+    }
+
+    it('separates observations by standard, dimension and course and skips discovery on warm reads', async () => {
+        const {projectRoot, resolveSelection, usage} = await parallelStandards();
+        const course = {level: 'basic', a: 'A1', b: 'B1'} as const;
+        expect((await resolveSelection({...kmk, course})).reused_observation).toBe(false);
+        expect((await resolveSelection({...kmk, dimension: 'processes'})).reused_observation).toBe(false);
+        const warm = vi.fn(createCoverageRepositoryReader(projectRoot));
+        expect((await resolveSelection({...kmk, course: {b: 'B1', a: 'A1', level: 'basic'}}, warm)).reused_observation)
+            .toBe(true);
+        expect((await resolveSelection({standard: 'ccss', dimension: 'content', course: null}, warm)).reused_observation)
+            .toBe(true);
+        expect((await resolveSelection(kmk, warm)).reused_observation).toBe(true);
+        expect(warm).not.toHaveBeenCalled();
+        expect(usage).toHaveBeenCalledTimes(4);
+    });
+
+    it('leaves CCSS warm when only the KMK source or target files change', async () => {
+        const {resolveSelection, write, ccss, german} = await parallelStandards();
+        write('data/standards/kmk.json', '{"schemes":[1]}');
+        expect((await resolveSelection({})).reused_observation).toBe(true);
+        const source = await resolveSelection(kmk);
+        expect(source.reason).toBe('canonical standards identity changed');
+        expect(coverageInputKey(source.inputs)).not.toBe(coverageInputKey(german.inputs));
+        write('src/spec/kmk/primary.ts', 'export const spec = [];');
+        const unchanged = await resolveSelection({});
+        expect(unchanged.reused_observation).toBe(true);
+        expect(coverageInputKey(unchanged.inputs)).toBe(coverageInputKey(ccss.inputs));
+        expect((await resolveSelection(kmk)).reason).toBe('coverage input changed: src/spec/kmk/primary.ts');
+    });
+
+    it('reconstructs both standards on a shared target dependency change outside src', async () => {
+        const {projectRoot, resolveSelection, write} = await parallelStandards();
+        write('shared/range.ts', 'export const maximum = 1000;');
+        const sharedRead = createCoverageRepositoryReader(projectRoot);
+        for (const selection of [{}, kmk]) {
+            expect((await resolveSelection(selection, sharedRead)).reason).toBe('coverage input changed: shared/range.ts');
+        }
+    });
+
     it('observes union membership changes while reusing harmless type edits', async () => {
         const {projectRoot, cacheRoot} = fixture();
         const path = resolve(projectRoot, 'src/types/problems.ts');

@@ -8,8 +8,11 @@ import {
     coverageInputKey,
     coverageRepositoryDigest,
     coverageRepositorySnapshot,
+    createCoverageRepositoryReader,
+    repositoryProvenanceIssues,
     resolveOntologyProvenance
 } from './coverage-identity.ts';
+import {createWorkCounters} from './work-counters.ts';
 import {canonicalStandardsIdentity} from './standards-source.ts';
 import type {CanonicalStandardsIdentity} from './standards-source.ts';
 
@@ -24,6 +27,9 @@ function fixture() {
     mkdirSync(resolve(root, 'src', 'lib'), {recursive: true});
     mkdirSync(resolve(root, 'src', 'types'), {recursive: true});
     mkdirSync(resolve(root, 'src', 'spec', 'ccss'), {recursive: true});
+    mkdirSync(resolve(root, 'src', 'spec', 'kmk'), {recursive: true});
+    mkdirSync(resolve(root, 'data', 'standards'), {recursive: true});
+    writeFileSync(resolve(root, 'data/standards/kmk.json'), '{"schemes":[]}');
     mkdirSync(resolve(root, 'src', 'generators', 'demo'), {recursive: true});
     mkdirSync(resolve(root, 'src', 'visuals', 'views', 'demo'), {recursive: true});
     mkdirSync(resolve(root, 'public', 'coverage'), {recursive: true});
@@ -149,8 +155,8 @@ describe('coverage input identity', () => {
                 knownAssetsSha256: 'e'.repeat(64)
             });
             expect(identity).toMatchObject({
-                schema_version: 5,
-                producer_epoch: 'standards-coverage-v5',
+                schema_version: 6,
+                producer_epoch: 'standards-coverage-v6',
                 repository: {ref: 'main', sha: 'd'.repeat(40)},
                 standards,
                 ontology: {
@@ -159,12 +165,97 @@ describe('coverage input identity', () => {
                     integrity: 'sha512-exact'
                 },
                 selection: {
+                    standard: 'ccss',
+                    dimension: 'content',
+                    course: null,
                     grade: '2',
                     exclude_high_school: true,
                     known_assets_sha256: 'e'.repeat(64)
                 }
             });
             expect(coverageInputKey(identity)).toMatch(/^[a-f\d]{64}$/);
+        } finally {
+            rmSync(root, {recursive: true, force: true});
+        }
+    });
+
+    it('isolates standard, dimension and course identity with canonical defaults and stable option order', () => {
+        const root = fixture();
+        try {
+            const base = {projectRoot: root, sourceRef: 'working-tree', sourceSha: 'working-tree'};
+            expect(buildCoverageInputIdentity(base)).toEqual(buildCoverageInputIdentity({
+                ...base, standard: 'ccss', dimension: 'content', course: null
+            }));
+            const kmk = {...base, standard: 'kmk' as const};
+            const all = buildCoverageInputIdentity(kmk);
+            expect(all.standards).toMatchObject({path: 'data/standards/kmk.json', bytes: 14});
+            const course = {level: 'basic', a: 'A1', b: 'B1'} as const;
+            const basic = buildCoverageInputIdentity({...kmk, course});
+            expect(coverageInputKey(buildCoverageInputIdentity({
+                ...kmk, course: {b: 'B1', a: 'A1', level: 'basic'}
+            }))).toBe(coverageInputKey(basic));
+            const variants = [
+                all, basic,
+                buildCoverageInputIdentity({...kmk, course: {...course, a: 'A2'}}),
+                buildCoverageInputIdentity({...kmk, course: {...course, b: 'B2'}}),
+                buildCoverageInputIdentity({...kmk, course: {...course, level: 'advanced'}}),
+                buildCoverageInputIdentity({...kmk, dimension: 'processes'}),
+                buildCoverageInputIdentity({...kmk, knownAssetsSha256: 'changed'}),
+                {...all, selection: {...all.selection, standard: 'ccss' as const}}
+            ];
+            expect(new Set(variants.map(coverageInputKey)).size).toBe(variants.length);
+            const manifest = {
+                schema_version: 4, channel: 'preview' as const, source_ref: base.sourceRef, source_sha: base.sourceSha,
+                generated_at: '2026-12-28', ontology_version: basic.ontology.version,
+                core_input_key: coverageInputKey(basic), inputs: basic
+            };
+            const options = {projectRoot: root, manifest};
+            expect(coverageManifestIdentityIssues(options)).toEqual([]);
+            expect(coverageManifestIdentityIssues({...options, expectedInputs: all}))
+                .toContain('Coverage selection does not match current inputs.');
+            writeFileSync(resolve(root, all.standards.path), '{"schemes":[1]}');
+            expect(coverageManifestIdentityIssues(options))
+                .toContain('Coverage canonical standards identity does not match current inputs.');
+        } finally {
+            rmSync(root, {recursive: true, force: true});
+        }
+    });
+
+    it('scans capabilities once, follows transitive target imports and keeps each consumer’s own guards', () => {
+        const root = fixture();
+        try {
+            const shared = resolve(root, 'src/lib/shared.ts');
+            const bridge = resolve(root, 'src/lib/bridge.ts');
+            const type = resolve(root, 'src/types/ccss-only.ts');
+            writeFileSync(shared, 'export const value = 1;');
+            writeFileSync(bridge, "export {value} from './shared.ts';");
+            writeFileSync(type, 'export interface Options {}');
+            writeFileSync(resolve(root, 'src/spec/ccss/grade.ts'),
+                "import {Options} from '../../types/ccss-only.ts'; export {value} from '../../lib/bridge.ts';");
+            const stage = resolve(root, 'src/spec/kmk/stage.ts');
+            writeFileSync(stage, "export {value} from '../../lib/bridge.ts';");
+            const counters = createWorkCounters();
+            const read = createCoverageRepositoryReader(root, counters);
+            expect(counters.get('coverage_repository.capability_scans')).toBe(0);
+            const ccss = read('ccss');
+            const kmk = read('kmk');
+            expect(counters.get('coverage_repository.capability_scans')).toBe(1);
+            expect(counters.get('coverage_repository.target_scans')).toBe(2);
+            expect(ccss.files['src/types/ccss-only.ts']).toEqual({runtime_inert: true});
+            expect(kmk.files['src/types/ccss-only.ts']).toBeUndefined();
+            expect(kmk.files['src/spec/ccss/grade.ts']).toBeUndefined();
+            expect(ccss.files['src/spec/kmk/stage.ts']).toBeUndefined();
+            expect(kmk.files['src/lib/shared.ts']?.content).toBeDefined();
+            expect(ccss.files['src/lib/shared.ts']).toEqual(kmk.files['src/lib/shared.ts']);
+            expect(coverageRepositorySnapshot(root, 'kmk')).toEqual(kmk);
+            writeFileSync(shared, 'export const value = 2;');
+            const changed = createCoverageRepositoryReader(root);
+            expect(changed('ccss').content_sha256).not.toBe(ccss.content_sha256);
+            expect(changed('kmk').content_sha256).not.toBe(kmk.content_sha256);
+            writeFileSync(shared, 'export const value = 1;');
+            writeFileSync(stage, 'export const value = 3;');
+            expect(coverageRepositoryDigest(root, 'ccss')).toBe(ccss.content_sha256);
+            expect(coverageRepositoryDigest(root, 'kmk')).not.toBe(kmk.content_sha256);
         } finally {
             rmSync(root, {recursive: true, force: true});
         }
@@ -351,6 +442,23 @@ describe('coverage input identity', () => {
                 inputs
             };
             expect(coverageManifestIdentityIssues({projectRoot: root, manifest})).toEqual([]);
+            const issues = (changes: Partial<typeof manifest>) =>
+                coverageManifestIdentityIssues({projectRoot: root, manifest: {...manifest, ...changes}});
+            expect(issues({schema_version: 3})).toEqual(['Unsupported coverage manifest schema: 3.']);
+            expect(issues({inputs: {...inputs, schema_version: 5}})).toEqual(['Unsupported coverage input schema: 5.']);
+            expect(issues({
+                source_ref: 'other', ontology_version: 'other',
+                inputs: {...inputs, producer_epoch: 'old', ontology: {...inputs.ontology, integrity: 'other'}}
+            })).toEqual(expect.arrayContaining([
+                'Unsupported coverage producer epoch: old.',
+                'Coverage source_ref/source_sha do not mirror repository input provenance.',
+                'Coverage ontology_version does not mirror ontology input provenance.',
+                'Coverage ontology provenance or used semantics do not match current inputs.'
+            ]));
+            expect(repositoryProvenanceIssues(root, {...inputs.repository, sha: 'invalid'}))
+                .toEqual([expect.stringContaining('40-character Git SHA')]);
+            expect(repositoryProvenanceIssues(root, {...inputs.repository, sha: 'f'.repeat(40)}))
+                .toEqual([expect.stringContaining('current Git HEAD cannot be verified')]);
 
             writeFileSync(resolve(root, 'src', 'spec', 'ccss', 'grade.ts'), 'stale now');
             expect(coverageManifestIdentityIssues({projectRoot: root, manifest}))

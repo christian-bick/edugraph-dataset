@@ -12,12 +12,15 @@ import {
     buildCoverageInputIdentity,
     COVERAGE_INPUT_SCHEMA_VERSION,
     COVERAGE_PRODUCER_EPOCH,
-    coverageRepositorySnapshot,
+    coverageSelection,
+    coverageStandardsIdentity,
+    createCoverageRepositoryReader,
     resolveOntologyProvenance,
     type CoverageInputIdentity,
     type CoverageRepositoryFileRecord,
     type CoverageRepositorySnapshot,
     type CoverageSelectionIdentity,
+    type CoverageSelectionOptions,
     type OntologyProvenance
 } from './coverage-identity.ts';
 import {digestFile, digestIdentity, radixSortUtf8} from './content-identity.ts';
@@ -26,7 +29,7 @@ import {
     inspectGitInputObservation,
     type GitInputObservation
 } from './git-observation.ts';
-import {canonicalStandardsIdentity} from './standards-source.ts';
+import type {StandardKey} from '../types/standards.ts';
 import {
     getProblemTypeMembershipHashFromPath,
     PROBLEM_TYPES_PATH,
@@ -35,7 +38,7 @@ import {
 import type {WorkCounters} from './work-counters.ts';
 import {isRuntimeInertTypeSource} from './model-source-index.ts';
 
-export const COVERAGE_OBSERVATION_SCHEMA_VERSION = 2;
+export const COVERAGE_OBSERVATION_SCHEMA_VERSION = 3;
 
 export interface CoverageInputObservation {
     schema_version: number;
@@ -53,18 +56,6 @@ export interface ResolvedCoverageInputs {
 
 const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
 const normalizePath = (path: string): string => path.replaceAll('\\', '/');
-
-function selection(options: {
-    grade?: string;
-    excludeHighSchool?: boolean;
-    knownAssetsSha256?: string;
-}): CoverageSelectionIdentity {
-    return {
-        grade: options.grade ?? null,
-        exclude_high_school: options.excludeHighSchool ?? false,
-        known_assets_sha256: options.knownAssetsSha256 ?? null
-    };
-}
 
 function observationKey(value: CoverageSelectionIdentity): string {
     return digestIdentity({
@@ -111,9 +102,9 @@ function currentFileRecord(
     return record;
 }
 
-function isPotentialCoverageInput(path: string): boolean {
+function isPotentialCoverageInput(path: string, standard: StandardKey): boolean {
     if (path.endsWith('.test.ts') || path.endsWith('.test.tsx')) return false;
-    if (path.startsWith('src/spec/ccss/')) return extname(path) === '.ts';
+    if (path.startsWith(`src/spec/${standard}/`)) return ['.ts', '.tsx'].includes(extname(path));
     if (path.startsWith('src/generators/')) {
         return path.endsWith('/spec.ts') || path.endsWith('/generator.ts');
     }
@@ -173,20 +164,18 @@ function captureObservation(options: {
  * discovery. A miss reconstructs the complete semantic identity; callers only
  * publish the returned observation after their coverage operation succeeds.
  */
-export async function resolveCurrentCoverageInputs(options: {
+export async function resolveCurrentCoverageInputs(options: CoverageSelectionOptions & {
     projectRoot: string;
     root: string;
     sourceRef: string;
     sourceSha: string;
-    grade?: string;
-    excludeHighSchool?: boolean;
-    knownAssetsSha256?: string;
+    repositoryReader?: ReturnType<typeof createCoverageRepositoryReader>;
     rebuildGraph?: boolean;
     ontologyUsageSha256: () => Promise<string>;
     counters?: WorkCounters;
 }): Promise<ResolvedCoverageInputs> {
-    const currentSelection = selection(options);
-    const standards = canonicalStandardsIdentity(options.projectRoot);
+    const currentSelection = coverageSelection(options);
+    const standards = coverageStandardsIdentity(options.projectRoot, currentSelection.standard);
     const ontology = resolveOntologyProvenance(options.projectRoot);
     // Forced reconstruction bypasses reuse but still preserves watches for
     // previously excluded imports that are temporarily absent.
@@ -201,6 +190,7 @@ export async function resolveCurrentCoverageInputs(options: {
         } else if (!sameOntologyProvenance(previous.inputs.ontology, ontology)) {
             missReason = 'ontology provenance changed';
         } else {
+            const isPotentialInput = (path: string) => isPotentialCoverageInput(path, currentSelection.standard);
             const inspection = inspectGitInputObservation({
                 projectRoot: options.projectRoot,
                 previous: previous.workspace,
@@ -209,9 +199,9 @@ export async function resolveCurrentCoverageInputs(options: {
                 // per file (which can exceed Windows' command-line limit).
                 potentialRoots: radixSortUtf8([...new Set(['src',
                     ...Object.keys(previous.repository.files).map(path => path.split('/')[0])])]),
-                isPotentialInput: isPotentialCoverageInput,
+                isPotentialInput,
                 isIgnoredInput: path =>
-                    path in previous.workspace.input_files || isPotentialCoverageInput(path),
+                    path in previous.workspace.input_files || isPotentialInput(path),
                 currentIdentity: (absolutePath, path) => {
                     const oldRecord = previous.repository.files[normalizePath(path)];
                     if (!oldRecord) {
@@ -231,15 +221,10 @@ export async function resolveCurrentCoverageInputs(options: {
             );
             if (inspection.clean) {
                 const inputs = buildCoverageInputIdentity({
-                    projectRoot: options.projectRoot,
-                    sourceRef: options.sourceRef,
-                    sourceSha: options.sourceSha,
+                    ...options,
                     standards,
                     ontology,
                     ontologyUsageSha256: previous.inputs.ontology.semantic_usage_sha256,
-                    grade: options.grade,
-                    excludeHighSchool: options.excludeHighSchool,
-                    knownAssetsSha256: options.knownAssetsSha256,
                     repositoryContentSha256: previous.repository.content_sha256
                 });
                 options.counters?.add('coverage_observation.hits');
@@ -259,7 +244,8 @@ export async function resolveCurrentCoverageInputs(options: {
     }
 
     options.counters?.add('coverage_observation.misses');
-    const repository = coverageRepositorySnapshot(options.projectRoot);
+    const readRepository = options.repositoryReader ?? createCoverageRepositoryReader(options.projectRoot, options.counters);
+    const repository = readRepository(currentSelection.standard);
     // A deleted inert import is no longer discoverable by the source walker.
     // Retain its watch without putting absent/type-only bytes in artifact identity.
     for (const [path, record] of Object.entries(previous?.repository.files ?? {})) {
@@ -268,15 +254,10 @@ export async function resolveCurrentCoverageInputs(options: {
         }
     }
     const inputs = buildCoverageInputIdentity({
-        projectRoot: options.projectRoot,
-        sourceRef: options.sourceRef,
-        sourceSha: options.sourceSha,
+        ...options,
         standards,
         ontology,
         ontologyUsageSha256: await options.ontologyUsageSha256(),
-        grade: options.grade,
-        excludeHighSchool: options.excludeHighSchool,
-        knownAssetsSha256: options.knownAssetsSha256,
         repositoryContentSha256: repository.content_sha256
     });
     return {
