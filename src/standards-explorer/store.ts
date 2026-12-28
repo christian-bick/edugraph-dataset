@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { isAssetIndex, type AssetIndex } from '../lib/asset-index.ts';
+import { isAssetIndex, type AssetIndex } from '../lib/asset-index-reader.ts';
 import type {
     CoverageData,
     ExplorerCoverageManifest,
@@ -38,6 +38,7 @@ interface ExplorerStore {
     activeTaskId: string | null;
     searchQuery: string;
     searchActive: boolean;
+    initialize: () => Promise<void>;
     loadData: (dataView?: DataView) => Promise<void>;
     loadReleasedAssetIndex: () => Promise<void>;
     loadAssetIndex: (assetSource?: AssetSource) => Promise<void>;
@@ -51,6 +52,7 @@ interface ExplorerStore {
     setActiveTab: (tab: MainTab) => void;
     toggleTaskType: (taskType: TaskType) => void;
     setActiveTask: (taskId: string) => void;
+    closeDetails: () => void;
     setSearchQuery: (query: string) => void;
 }
 
@@ -154,6 +156,29 @@ const syncExplorerUrl = (dataView: DataView, assetSource: AssetSource) => {
 const startingAssetSource = initialAssetSource();
 const startingDataView = initialDataView();
 
+/** Join concurrent reads. A superseded response cannot publish or clear its replacement. */
+function sharedRead<T>() {
+    let pending: Promise<T> | undefined;
+    return {
+        run(read: (current: () => boolean) => Promise<T>): Promise<T> {
+            if (pending) return pending;
+            const current = (): boolean => pending === request;
+            const request: Promise<T> = read(current).finally(() => {
+                if (current()) pending = undefined;
+            });
+            pending = request;
+            return request;
+        },
+        invalidate() {
+            pending = undefined;
+        },
+    };
+}
+
+const coverageRead = sharedRead<void>();
+const statusRead = sharedRead<boolean>();
+const assetReads = {released: sharedRead<void>(), local: sharedRead<void>()};
+
 export const useExplorerStore = create<ExplorerStore>((set, get) => ({
     standardsMap: {},
     gradesTree: {},
@@ -182,128 +207,129 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
     activeTaskId: null,
     searchQuery: '',
     searchActive: false,
-    loadData: async requestedDataView => {
+    initialize: async () => {
+        const released = get().loadReleasedAssetIndex();
+        if (isLocalExplorerHost() && !await get().loadLocalSnapshotStatus()) return;
+        // A slow publication server must never delay the local working-tree preview.
+        await Promise.all([
+            get().loadData(),
+            get().assetSource === 'local' ? get().loadAssetIndex('local') : released,
+        ]);
+    },
+    loadData: requestedDataView => {
         const dataView = isLocalExplorerHost() ? 'preview' : requestedDataView ?? get().dataView;
-        syncExplorerUrl(dataView, get().assetSource);
-        set({
-            dataView,
-            loading: true,
-            error: null,
-            standardsMap: {},
-            gradesTree: {},
-            coverageData: null,
-            coverageManifest: null,
+        if (get().dataView !== dataView) coverageRead.invalidate();
+        return coverageRead.run(async current => {
+            syncExplorerUrl(dataView, get().assetSource);
+            set({
+                dataView,
+                loading: true,
+                error: null,
+                standardsMap: {},
+                gradesTree: {},
+                coverageData: null,
+                coverageManifest: null,
+            });
+            try {
+                const [treeData, coverageData, coverageManifest] = await Promise.all([
+                    fetchJson<StandardsTreeData>(coveragePath(dataView, 'ccss-tree.json')),
+                    fetchJson<CoverageData>(coveragePath(dataView, 'ccss-coverage.json')),
+                    fetchJson<ExplorerCoverageManifest>(coveragePath(dataView, 'coverage-manifest.json')),
+                ]);
+                if (!current()) return;
+                const supportedSchema = coverageManifest.schema_version === 4
+                    || (dataView === 'latest' && coverageManifest.schema_version === 2);
+                if (!supportedSchema) {
+                    throw new Error(`Unsupported coverage schema: ${coverageManifest.schema_version}`);
+                }
+                if (coverageManifest.channel !== dataView) {
+                    throw new Error(`Expected ${dataView} coverage data, received ${coverageManifest.channel}.`);
+                }
+                set({
+                    standardsMap: treeData.standardsMap,
+                    gradesTree: treeData.tree,
+                    coverageData,
+                    coverageManifest,
+                    loading: false,
+                });
+            } catch (error) {
+                if (!current()) return;
+                set({
+                    error: error instanceof Error ? error.message : 'Failed to load explorer data.',
+                    loading: false,
+                });
+            }
         });
-        try {
-            const [treeData, coverageData, coverageManifest] = await Promise.all([
-                fetchJson<StandardsTreeData>(coveragePath(dataView, 'ccss-tree.json')),
-                fetchJson<CoverageData>(coveragePath(dataView, 'ccss-coverage.json')),
-                fetchJson<ExplorerCoverageManifest>(coveragePath(dataView, 'coverage-manifest.json')),
-            ]);
-            const supportedSchema = coverageManifest.schema_version === 4
-                || (dataView === 'latest' && coverageManifest.schema_version === 2);
-            if (!supportedSchema) {
-                throw new Error(`Unsupported coverage schema: ${coverageManifest.schema_version}`);
-            }
-            if (coverageManifest.channel !== dataView) {
-                throw new Error(`Expected ${dataView} coverage data, received ${coverageManifest.channel}.`);
-            }
-            if (get().dataView !== dataView) return;
-            set({
-                standardsMap: treeData.standardsMap,
-                gradesTree: treeData.tree,
-                coverageData,
-                coverageManifest,
-                loading: false,
-            });
-        } catch (error) {
-            if (get().dataView !== dataView) return;
-            set({
-                error: error instanceof Error ? error.message : 'Failed to load explorer data.',
-                loading: false,
-            });
-        }
     },
-    loadReleasedAssetIndex: async () => {
-        if (get().releasedAssetIndex) return;
-        if (get().assetSource === 'released') set({ assetIndexLoading: true, assetIndexError: null });
-        try {
-            const index = await fetchJson<unknown>(assetIndexPath('released'));
-            if (!isAssetIndex(index)) throw new Error('Unsupported or malformed asset-index schema.');
-            set({
-                releasedAssetIndex: index,
-                ...(get().assetSource === 'released' ? {
-                    assetIndex: index,
-                    assetIndexSource: 'released' as const,
-                    assetIndexLoading: false,
-                } : {}),
+    loadReleasedAssetIndex: () => get().loadAssetIndex('released'),
+    loadAssetIndex: async (source = get().assetSource) => {
+        const active = () => get().assetSource === source;
+        if (source === 'local' && !active()) return;
+        if (active() && selectCoverageAssetIndex(get())) return;
+        const released = get().releasedAssetIndex;
+        if (source === 'released' && released) {
+            if (active()) set({
+                assetIndex: released,
+                assetIndexSource: source,
+                assetIndexLoading: false,
+                assetIndexError: null,
             });
-        } catch (error) {
-            if (get().assetSource === 'released') {
-                set({
-                    assetIndexError: error instanceof Error ? error.message : 'Failed to load released samples.',
-                    assetIndexLoading: false,
-                });
-            }
-        }
-    },
-    loadAssetIndex: async requestedSource => {
-        const assetSource = requestedSource ?? get().assetSource;
-        if (assetSource === 'released') {
-            const releasedIndex = get().releasedAssetIndex;
-            if (releasedIndex) {
-                set({
-                    assetIndex: releasedIndex,
-                    assetIndexSource: 'released',
-                    assetIndexLoading: false,
-                    assetIndexError: null,
-                });
-                return;
-            }
-            await get().loadReleasedAssetIndex();
             return;
         }
-        if (get().assetIndex && get().assetIndexSource === assetSource) return;
-        set({ assetIndexLoading: true, assetIndexError: null });
-        try {
-            const index = await fetchJson<unknown>(assetIndexPath(assetSource));
-            if (!isAssetIndex(index)) throw new Error('Unsupported or malformed asset-index schema.');
-            if (get().assetSource !== assetSource) return;
-            set({ assetIndex: index, assetIndexSource: assetSource, assetIndexLoading: false });
-        } catch (error) {
-            if (get().assetSource !== assetSource) return;
-            set({
-                assetIndexError: error instanceof Error ? error.message : 'Failed to load released samples.',
-                assetIndexLoading: false,
-            });
-        }
+        if (active()) set({assetIndexLoading: true, assetIndexError: null});
+        return assetReads[source].run(async current => {
+            try {
+                const index = await fetchJson<unknown>(assetIndexPath(source));
+                if (!current()) return;
+                if (!isAssetIndex(index)) throw new Error('Unsupported or malformed asset-index schema.');
+                set({
+                    ...(source === 'released' ? {releasedAssetIndex: index} : {}),
+                    ...(active() ? {
+                        assetIndex: index,
+                        assetIndexSource: source,
+                        assetIndexLoading: false,
+                        assetIndexError: null,
+                    } : {}),
+                });
+            } catch (error) {
+                if (!current() || !active()) return;
+                set({
+                    assetIndexError: error instanceof Error ? error.message : 'Failed to load samples.',
+                    assetIndexLoading: false,
+                });
+            }
+        });
     },
     loadLocalSnapshotStatus: async () => {
         if (!isLocalExplorerHost()) return true;
-        try {
-            const status = await fetchJson<{
-                available: boolean;
-                generated_at?: string;
-                asset_count?: number;
-            }>('/__edugraph/local-snapshot/status');
-            set({
-                localSnapshotAvailable: status.available,
-                localSnapshotGeneratedAt: status.generated_at ?? null,
-                localSnapshotAssetCount: status.asset_count ?? 0,
-                localSnapshotError: null,
-                ...(!status.available ? {loading: false} : {}),
-            });
-            return status.available;
-        } catch (error) {
-            set({
-                localSnapshotAvailable: false,
-                localSnapshotError: error instanceof Error
-                    ? error.message
-                    : 'Failed to inspect local explorer data.',
-                loading: false,
-            });
-            return false;
-        }
+        return statusRead.run(async current => {
+            try {
+                const status = await fetchJson<{
+                    available: boolean;
+                    generated_at?: string;
+                    asset_count?: number;
+                }>('/__edugraph/local-snapshot/status');
+                if (!current()) return false;
+                set({
+                    localSnapshotAvailable: status.available,
+                    localSnapshotGeneratedAt: status.generated_at ?? null,
+                    localSnapshotAssetCount: status.asset_count ?? 0,
+                    localSnapshotError: null,
+                    ...(!status.available ? {loading: false} : {}),
+                });
+                return status.available;
+            } catch (error) {
+                if (!current()) return false;
+                set({
+                    localSnapshotAvailable: false,
+                    localSnapshotError: error instanceof Error
+                        ? error.message
+                        : 'Failed to inspect local explorer data.',
+                    loading: false,
+                });
+                return false;
+            }
+        });
     },
     refreshLocalSnapshot: async () => {
         if (!isLocalExplorerHost() || get().localSnapshotRefreshing) return;
@@ -317,6 +343,10 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
             const status = await refreshLocalSnapshotData(message => set({
                 localSnapshotProgress: message,
             }));
+            // These URLs now name a new snapshot, even if the source and view stayed the same.
+            statusRead.invalidate();
+            coverageRead.invalidate();
+            assetReads.local.invalidate();
             const usesLocalAssets = get().assetSource === 'local';
             set({
                 localSnapshotAvailable: true,
@@ -325,8 +355,10 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
                 localSnapshotProgress: 'Loading refreshed explorer data…',
                 ...(usesLocalAssets ? {assetIndex: null, assetIndexSource: null} : {}),
             });
-            await get().loadData();
-            if (usesLocalAssets) await get().loadAssetIndex('local');
+            await Promise.all([
+                get().loadData(),
+                usesLocalAssets && get().loadAssetIndex('local'),
+            ]);
             set({localSnapshotRefreshing: false});
         } catch (error) {
             set({
@@ -343,33 +375,52 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
             ? 'released'
             : requestedSource;
         syncExplorerUrl(get().dataView, assetSource);
-        const needsAssets = assetSource !== get().assetIndexSource || !get().assetIndex;
-        if (!needsAssets) return;
-
-        set({
-            assetSource,
-            ...(needsAssets ? { assetIndex: null, assetIndexSource: null } : {}),
-            assetIndexError: null,
-        });
+        if (assetSource !== get().assetSource) {
+            assetReads[get().assetSource].invalidate();
+            set({assetSource, assetIndex: null, assetIndexSource: null, assetIndexError: null});
+        }
         await get().loadAssetIndex(assetSource);
     },
     setDataView: async requestedDataView => {
         const dataView = isLocalExplorerHost() ? 'preview' : requestedDataView;
-        syncExplorerUrl(dataView, get().assetSource);
-        if (dataView === get().dataView && get().coverageData) return;
-        set({dataView});
+        if (dataView === get().dataView && get().coverageData) {
+            syncExplorerUrl(dataView, get().assetSource);
+            return;
+        }
         await get().loadData(dataView);
     },
-    setActiveGrade: grade => set({ activeGrade: grade, activeDomain: null, searchActive: false }),
+    setActiveGrade: grade => set({
+        activeGrade: grade,
+        activeDomain: null,
+        activeStandardId: null,
+        activeTaskId: null,
+        searchActive: false,
+        searchQuery: '',
+    }),
     toggleDomain: domain => set({
         activeDomain: get().activeDomain === domain ? null : domain,
+        activeStandardId: null,
         searchActive: false,
+        searchQuery: '',
     }),
     setActiveStandard: standardId => set({ activeStandardId: standardId }),
-    setActiveTab: tab => set({ activeTab: tab, searchActive: tab === 'explorer' ? false : get().searchActive }),
+    setActiveTab: tab => set({
+        activeTab: tab,
+        searchActive: false,
+        searchQuery: '',
+        ...(tab === 'explorer' ? {activeTaskId: null} : {activeStandardId: null}),
+    }),
     toggleTaskType: taskType => set({
         activeTaskType: get().activeTaskType === taskType ? null : taskType,
+        activeTaskId: null,
     }),
     setActiveTask: taskId => set({ activeTaskId: taskId }),
-    setSearchQuery: query => set({ searchQuery: query, searchActive: query.trim().length > 0 }),
+    closeDetails: () => set({activeStandardId: null, activeTaskId: null}),
+    setSearchQuery: query => set({
+        activeTab: 'explorer',
+        activeStandardId: null,
+        activeTaskId: null,
+        searchQuery: query,
+        searchActive: query.trim().length > 0,
+    }),
 }));

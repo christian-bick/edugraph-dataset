@@ -18,6 +18,7 @@ parameter and reads `public/coverage/latest/`. Each snapshot contains
 the schema version, channel, source ref and SHA, generation time, and ontology version.
 Run `npm run dev` and open `/` for local working-tree development; open `/modules.html`
 for direct renderer previews.
+
 Vite intercepts the three preview routes and serves them from the newest completed local
 snapshot. **Refresh local data** explicitly builds working-tree coverage, the local asset
 index, and a copy of every selected PNG under `temp/standards-explorer-preview/<id>/`.
@@ -46,6 +47,19 @@ images through the release-pinned Hugging Face URL. Their separate Release / Pre
 selector changes the complete coverage snapshot while retaining that published asset index.
 Release therefore reports the internally consistent published state; Preview compares the
 deployed `main` competencies with the same released evidence to expose next-release readiness.
+
+The [store](../../src/standards-explorer/store.ts) starts the released index independently
+of coverage. Once the development server confirms a snapshot is available, working-tree
+coverage and the selected local index can load concurrently. Duplicate reads share pending
+requests. A source change or refresh invalidates superseded responses, including failures.
+An index failure leaves coverage browsable and offers **Retry samples**. Pending and
+unavailable evidence have separate indicators so neither is mistaken for confirmed Ready.
+
+The [browser reader](../../src/lib/asset-index-reader.ts) owns the index contract,
+guard, exact label keys, lookup and image URLs. The [producer](../../src/lib/asset-index.ts)
+re-exports it for Node callers and retains ontology and annotation checks. The browser
+model builds a single lookup per immutable index object. Refreshing a local snapshot
+replaces that object even when the working-tree revision string is unchanged.
 
 The released index remains loaded in both modes, but status evidence follows the selected
 asset source. A dataset-covered leaf is `Released` only when every implemented competency
@@ -119,7 +133,10 @@ asset-evidence invariant before publication.
   snapshots and best-effort removes older versions after open response streams have closed.
   It reads the same tracked canonical standards tree as release/deployment coverage,
   includes the selected local asset-index digest in the coverage input identity, and reuses the
-  same immutable core store when that complete input is unchanged. PNGs are admitted once into
+  same immutable core store when that complete input is unchanged. The local digest excludes
+  only the index's `generated_at` publication time. A new snapshot keeps its own timestamps,
+  while changes to requested labels, sample references, source or schema invalidate reuse.
+  PNGs are admitted once into
   the content-addressed `.assets/` pool and hard-linked into later snapshots (with a copy fallback
   when links are unavailable), so an unchanged refresh writes no duplicate image bytes. The result
   record reports blob writes, reuses, links, and bytes written.

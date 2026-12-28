@@ -3,6 +3,7 @@ import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildAssetIndexBundle} from '../lib/asset-index-builder.ts';
 import {
+    localCoverageAssetDigest,
     pruneLocalExplorerSnapshots,
     publishLocalExplorerSnapshot,
 } from '../lib/local-explorer-snapshot.ts';
@@ -14,7 +15,6 @@ import {
     publishCoverageInputObservation,
     resolveCurrentCoverageInputs
 } from '../lib/coverage-observation.ts';
-import {digestIdentity} from '../lib/content-identity.ts';
 import {readCanonicalStandardsTree} from '../lib/standards-source.ts';
 import {projectCoverageData, resolveCoverageCore} from '../lib/coverage-core.ts';
 import {resolveOntologySemanticUsage} from '../lib/external-semantics.ts';
@@ -45,7 +45,7 @@ const resolvedInputs = await resolveCurrentCoverageInputs({
     root: coreCacheRoot,
     sourceRef: 'working-tree',
     sourceSha: 'working-tree',
-    knownAssetsSha256: digestIdentity(assets.index),
+    knownAssetsSha256: localCoverageAssetDigest(assets.index),
     ontologyUsageSha256: async () =>
         (await resolveOntologySemanticUsage(projectRoot, 'ccss')).usage.input_sha256
 });

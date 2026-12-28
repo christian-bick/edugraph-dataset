@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     calculateStats,
+    coverageByGrade,
     filterTasks,
     findReleasedSamples,
     findReleasedSamplesForLabelSets,
@@ -25,7 +26,7 @@ import type {
     StandardCoverage,
     StandardNode,
 } from './types.ts';
-import type { AssetIndex } from '../lib/asset-index.ts';
+import type { AssetIndex } from '../lib/asset-index-reader.ts';
 
 const createCoverage = (overrides: Partial<StandardCoverage> = {}): StandardCoverage => ({
     id: 'K.CC.A.1',
@@ -203,8 +204,23 @@ describe('standards explorer model', () => {
 
         expect(matchesTaskGrade(tasks[0], 'Kindergarten')).toBe(true);
         expect(matchesTaskGrade(tasks[2], 'High School')).toBe(true);
+        expect(matchesTaskGrade(createTask(['M']), 'High School')).toBe(true);
         expect(filterTasks(tasks, 'Grade 2', null)).toEqual([tasks[1]]);
         expect(filterTasks(tasks, 'High School', 'ANALYSIS')).toEqual([]);
+    });
+
+    it('summarizes fully covered leaves in navigation order and includes High School Modeling', () => {
+        const data = {coverage: {
+            K: createCoverage({dataset_covered: true}),
+            partial: createCoverage({id: 'K.CC.B.4b', dataset_covered: true, partially_beyond_scope: true}),
+            todo: createCoverage({id: 'K.CC.B.4c', dataset_covered: true, implementation_todos: [pendingImplementationTodo]}),
+            M: createCoverage({id: 'M'}),
+        }};
+        expect(coverageByGrade(data, ['Kindergarten', 'Grade 1', 'High School'])).toEqual([
+            {grade: 'Kindergarten', count: 3, covered: 1},
+            {grade: 'Grade 1', count: 0, covered: 0},
+            {grade: 'High School', count: 1, covered: 0},
+        ]);
     });
 
     it('calculates display statistics and common labels', () => {
@@ -268,6 +284,23 @@ describe('standards explorer model', () => {
             { kind: 'generator', name: 'first' },
             { kind: 'generator', name: 'second' },
         ]);
+    });
+
+    it('indexes an immutable response once across cards and details, even with unrelated groups', () => {
+        let reads = 0;
+        const groups = [
+            ...releasedIndex.label_sets,
+            ...Array.from({ length: 10_000 }, (_, i) => ({requested_labels: [String(i)], samples: []})),
+        ];
+        const index = { ...releasedIndex, get label_sets() { reads++; return groups; } };
+        const coverage = createCoverage({dataset_covered: true, competencies: [['Area']]});
+        expect(getCoverageKind(coverage, index)).toBe('released');
+        expect(getSearchCoverageKind(coverage, index)).toBe('released');
+        expect(getCoverageModules(coverage, index)).toHaveLength(2);
+        const replacement = { ...releasedIndex, label_sets: [{requested_labels: ['Area'], samples: []}] };
+        expect(getCoverageKind(coverage, replacement)).toBe('ready');
+        expect(findReleasedSamples(index, ['Area'])).toEqual(groups[0].samples);
+        expect(reads).toBe(1);
     });
 
     it('aggregates label-set samples in order without duplicate released files', () => {

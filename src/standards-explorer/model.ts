@@ -14,8 +14,9 @@ import {
     buildHuggingFaceAssetUrl,
     requestedLabelKey,
     type AssetIndex,
+    type ReleasedAssetLabelSet,
     type ReleasedAssetSample,
-} from '../lib/asset-index.ts';
+} from '../lib/asset-index-reader.ts';
 
 export type CoverageKind = 'analysis' | 'beyond' | 'ontology' | 'partial' | 'ready' | 'released' | 'implementation';
 export type ScopeKind = 'in-scope' | 'partially-in-scope' | 'beyond-scope';
@@ -28,7 +29,7 @@ export interface CoverageModule {
 
 export const gradeNameFromId = (id: string): string => {
     const first = id.split('.')[0];
-    if (first.startsWith('HS') || /^[NAFGS]-/.test(first)) return 'High School';
+    if (first === 'M' || first.startsWith('HS') || /^[NAFGS]-/.test(first)) return 'High School';
     if (first === 'K') return 'Kindergarten';
     if (/^[1-8]$/.test(first)) return `Grade ${first}`;
     return 'Other';
@@ -102,18 +103,7 @@ export const searchStandards = (
 };
 
 export const matchesTaskGrade = (task: BacklogTask, gradeName: string): boolean => {
-    const gradeCode = gradeName === 'Kindergarten'
-        ? 'K'
-        : gradeName === 'High School'
-            ? 'HS'
-            : gradeName.replace('Grade ', '').trim();
-
-    return task.standards.some(standardId => {
-        const first = standardId.split('.')[0];
-        if (gradeCode === 'K') return first === 'K';
-        if (gradeCode === 'HS') return first.startsWith('HS') || /^[NAFGS]-/.test(first);
-        return first === gradeCode;
-    });
+    return task.standards.some(id => gradeNameFromId(id) === gradeName);
 };
 
 export const filterTasks = (
@@ -137,6 +127,20 @@ export const calculateStats = (coverageData: CoverageData | null) => {
     };
 };
 
+/** Match the snapshot's covered_count definition, including partial scope exclusions. */
+export function coverageByGrade(data: Pick<CoverageData, 'coverage'> | null, grades: string[]) {
+    const groups = new Map(grades.map(grade => [grade, {grade, count: 0, covered: 0}]));
+    for (const leaf of Object.values(data?.coverage ?? {})) {
+        const group = groups.get(gradeNameFromId(leaf.id));
+        if (!group) continue;
+        group.count++;
+        if (leaf.dataset_covered && !leaf.partially_beyond_scope && !leaf.implementation_todos.length) {
+            group.covered++;
+        }
+    }
+    return [...groups.values()];
+}
+
 export const getLabelSets = (coverage: StandardCoverage): string[][] => [
     ...coverage.competencies,
     ...coverage.implementation_todos.map(todo => todo.labels),
@@ -147,12 +151,25 @@ export const intersectLabels = (sets: string[][]): string[] => {
     return sets[0].filter(label => sets.every(set => set.includes(label)));
 };
 
+// A refreshed local snapshot can have the same revision. Key by the immutable
+// response itself so old lookups can be collected once the store drops it.
+const sampleLookups = new WeakMap<AssetIndex, ReadonlyMap<string, ReleasedAssetLabelSet>>();
+
+function samplesByLabelSet(index: AssetIndex) {
+    let groups = sampleLookups.get(index);
+    if (!groups) {
+        groups = assetIndexSampleMap(index);
+        sampleLookups.set(index, groups);
+    }
+    return groups;
+}
+
 export const findReleasedSamples = (
     index: AssetIndex | null,
     labels: readonly string[],
 ): ReleasedAssetSample[] => {
     if (!index) return [];
-    return assetIndexSampleMap(index).get(requestedLabelKey(labels))?.samples ?? [];
+    return samplesByLabelSet(index).get(requestedLabelKey(labels))?.samples ?? [];
 };
 
 export const findReleasedSamplesForLabelSets = (
@@ -160,7 +177,7 @@ export const findReleasedSamplesForLabelSets = (
     labelSets: readonly (readonly string[])[],
 ): ReleasedAssetSample[] => {
     if (!index) return [];
-    const groups = assetIndexSampleMap(index);
+    const groups = samplesByLabelSet(index);
     const samples = labelSets.flatMap(labels =>
         groups.get(requestedLabelKey(labels))?.samples ?? []);
     return [...new Map(samples.map(sample => [

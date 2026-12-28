@@ -188,10 +188,15 @@ it('enforces the documented module roles on imports and re-exports, including bo
             forbidden: ["export * from 'fs/promises';", "import {} from 'node:fs';"],
         },
         'src/standards-explorer/App.tsx': {
-            allowed: ["import './store.ts';", "import type {Snapshot} from './types.ts';", "import '../lib/asset-index.ts';",
+            allowed: ["import './store.ts';", "import type {Snapshot} from './types.ts';", "import '../lib/asset-index-reader.ts';",
                 "fetch('/coverage/latest/manifest.json');"],
             forbidden: ["export * from 'node:child_process';", "import '../lib/matching.ts';",
-                "import '../../public/coverage/latest/manifest.json';"],
+                "import '../lib/asset-index.ts';", "import '../../public/coverage/latest/manifest.json';"],
+        },
+        'src/lib/asset-index-reader.ts': {
+            allowed: ["import './label-set-identity.ts';"],
+            forbidden: ["import './asset-index.ts';", "import './ontology.ts';", "import 'edugraph-ts/generated';",
+                "import './final-annotations.ts';", "export * from 'node:fs/promises';"],
         },
         'src/lib/asset-index.ts': {
             allowed: ["import type {CompetencyTarget} from '../types/ml-engine.ts';"],

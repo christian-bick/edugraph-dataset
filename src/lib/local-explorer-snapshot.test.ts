@@ -4,6 +4,7 @@ import {resolve} from 'node:path';
 import {afterEach, describe, expect, it} from 'vitest';
 import type {AssetIndex} from './asset-index.ts';
 import {
+    localCoverageAssetDigest,
     publishLocalExplorerSnapshot,
     pruneLocalExplorerSnapshots,
     readLatestLocalExplorerSnapshot,
@@ -30,6 +31,40 @@ afterEach(() => {
 });
 
 describe('local explorer snapshots', () => {
+    it('ignores publication time but invalidates coverage on changed labels or samples', () => {
+        const sample = {
+            split: 'train' as const,
+            file_name: 'sample.png',
+            generator: 'generator',
+            view: 'view',
+            mode: 'question' as const,
+        };
+        const group = {requested_labels: ['A'], samples: [sample]};
+        const first = {...index, label_sets: [group]};
+        const second = {...first, generated_at: '2026-08-16T12:01:00.000Z'};
+        const digest = localCoverageAssetDigest(first);
+
+        expect(localCoverageAssetDigest(second)).toBe(digest);
+        expect(first.generated_at).toBe(index.generated_at);
+        expect(localCoverageAssetDigest({...second, dataset: {...index.dataset, revision: 'other'}}))
+            .not.toBe(digest);
+        expect(localCoverageAssetDigest({...second, label_sets: [{...group, requested_labels: ['B']}]}))
+            .not.toBe(digest);
+        expect(localCoverageAssetDigest({
+            ...second, label_sets: [{...group, samples: [{...sample, file_name: 'other.png'}]}],
+        })).not.toBe(digest);
+    });
+
+    it('continues serving the last good snapshot when a new source image is missing', () => {
+        const root = fixtureRoot();
+        const payload = {tree: {}, coverage: {}, manifest: {}, index, localAssets: new Map<string, string>()};
+        const previous = publishLocalExplorerSnapshot(root, payload);
+        expect(() => publishLocalExplorerSnapshot(root, {
+            ...payload, localAssets: new Map([['train/writing/sample.png', resolve(root, 'missing.png')]]),
+        })).toThrow('Local explorer source asset is missing');
+        expect(readLatestLocalExplorerSnapshot(root)).toEqual(previous);
+    });
+
     it('coordinates publication and snapshot pruning with maintenance, releasing failed operations', () => {
         const root = fixtureRoot();
         const snapshots = resolve(root, 'snapshots');
