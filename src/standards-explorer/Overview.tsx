@@ -1,5 +1,6 @@
 import {useMemo, useState} from 'react';
 import {SubjectLabel} from './Badges.tsx';
+import {CoverageRing} from './CoverageRing.tsx';
 import {courseName, stageCoverage} from './model.ts';
 import {useActiveStage, useExplorerView} from './ExplorerView.tsx';
 import {useExplorerStore} from './store.ts';
@@ -20,7 +21,6 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
     const kmk = useExplorerStore(state => state.standard === 'kmk');
     const course = useExplorerStore(state => state.course);
     const selected = useExplorerStore(state => state.activeTab === 'explorer' && !state.searchActive ? state.activeDomain : null);
-    const percent = total ? 100 * covered / total : 0;
     const overall = kmk ? 'All stages' : 'All grades';
     const showCourse = kmk && (all || active.name === 'AHR');
     return (
@@ -33,13 +33,7 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
                 </div>
             )}
             <div className="flex items-center gap-5 py-6">
-                <div className="relative grid size-24 shrink-0 place-items-center">
-                    <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100" fill="none" strokeWidth="9" aria-hidden="true">
-                        <circle cx="50" cy="50" r="44" className="stroke-slate-200"/>
-                        <circle cx="50" cy="50" r="44" pathLength="100" strokeDasharray={`${percent} 100`} className="stroke-brand"/>
-                    </svg>
-                    <span className="text-xl font-bold tracking-tight">{Math.round(percent)}%</span>
-                </div>
+                <CoverageRing covered={covered} total={total}/>
                 <div>
                     <div className="text-lg font-semibold tabular-nums">{covered} <span className="font-normal text-muted">of {total}</span></div>
                     <p className="mt-1 text-[13px] leading-5 text-muted">

@@ -1,6 +1,18 @@
+import {CoverageRing} from './CoverageRing.tsx';
+import {useExplorerView} from './ExplorerView.tsx';
 import {StandardPicker} from './StandardPicker.tsx';
 import {Icon} from './Icon.tsx';
 import {isLocalExplorerHost, useExplorerStore} from './store.ts';
+
+function OverallCoverage() {
+    const {covered, total} = useExplorerView();
+    return (
+        <span className="ml-2 flex shrink-0 items-center gap-1 whitespace-nowrap" title={`${covered} of ${total} fully covered`}>
+            <CoverageRing compact covered={covered} total={total}/>
+            <span className="text-[13px] text-muted max-sm:sr-only">overall <span className="max-xl:sr-only">coverage</span></span>
+        </span>
+    );
+}
 
 function Sources() {
     const released = useExplorerStore(state => state.releasedAssetIndex);
@@ -54,6 +66,7 @@ export function Header({openFilters, openOverview}: {openFilters: () => void; op
             </h1>
             <div className="order-last flex w-full items-center gap-1.5 lg:order-none lg:w-auto">
                 <StandardPicker/>
+                {ready && <OverallCoverage/>}
                 <button className="icon-button ml-auto lg:hidden" disabled={!ready} aria-label="Open filters" aria-haspopup="dialog" onClick={openFilters}>
                     <Icon name="filter" size={19}/>
                 </button>

@@ -182,9 +182,9 @@ export function App() {
     useEffect(() => { if (desktop || !ready) setDrawer(null); }, [desktop, ready]);
     return (
         <div className="flex h-dvh flex-col overflow-hidden bg-canvas text-ink">
-            <Header openFilters={() => setDrawer('Filters')} openOverview={() => setDrawer('Overview')}/>
-            <Notices/>
             <ExplorerViewProvider>
+                <Header openFilters={() => setDrawer('Filters')} openOverview={() => setDrawer('Overview')}/>
+                <Notices/>
                 <Workspace desktop={desktop}/>
                 {drawer && !desktop && ready && (
                     <Drawer label={drawer} close={() => setDrawer(null)}>

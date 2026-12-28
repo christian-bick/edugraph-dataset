@@ -66,7 +66,7 @@ export function StandardPicker() {
                 className="flex h-10 items-center gap-2.5 rounded-lg border border-line bg-surface px-3 text-[13px] shadow-xs hover:border-brand/50 hover:bg-canvas aria-expanded:border-brand aria-expanded:ring-2 aria-expanded:ring-brand/10">
                 <Flag standard={standard}/>
                 <span className="font-semibold">{standard.toUpperCase()}</span>
-                <span className="hidden text-muted min-[22rem]:inline">{standards[standard].country}</span>
+                <span className="hidden text-muted min-[27rem]:inline">{standards[standard].country}</span>
                 <Icon name="chevron-down" size={16} className={active ? 'rotate-180 text-brand' : 'text-muted'}/>
             </button>
             <ul id={list} role="listbox" aria-label="Standard" hidden={!active}

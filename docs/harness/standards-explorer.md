@@ -107,6 +107,9 @@ evidence. Standard details show coverage status, common labels and label permuta
 Only authored, matched permutations can display samples. Open a sample to see its
 generator and view.
 
+The percentage beside the standard picker shows overall coverage across all stages
+or grades for the selected standard and dimension. It reflects the AHR course and
+alternatives and stays visible while browsing, searching or viewing details.
 The coverage panel opens on the selected KMK stage or CCSS grade and breaks it down
 by strand or domain. A highlighted row marks the current strand or domain while the
 totals stay scoped to the whole stage or grade. Navigation and coverage use the same
