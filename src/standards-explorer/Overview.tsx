@@ -79,7 +79,7 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
             </p>}
             <p className="mt-5 text-xs leading-5 text-muted">
                 {kmk ? 'Each requirement counts once in its strand.' + (showCourse ? ' The AHR course selection also applies to search results and backlog tasks.' : '')
-                    : 'Coverage counts the most specific standards in each group. Select a row to see its mapping and sample images.'}
+                    : 'Coverage counts the most specific standards in each group. Select a row to see its labels and sample images.'}
             </p>
             {kmk && <p className="mt-3 text-xs leading-5 text-muted">
                 Identifiers and structure from <a className="text-brand underline" href="https://iqb-vocabs.github.io/vokabulare/bildungsstandards.html" target="_blank" rel="noreferrer">IQB</a>
