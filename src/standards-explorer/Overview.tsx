@@ -64,7 +64,7 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
                         </div>
                     )) : stage.breakdown.map(({id, notation, title, count, covered}) => (
                         <div key={id} aria-current={id === selected || undefined}
-                            className="subject-row gap-y-1.5 text-xs leading-5 text-muted aria-current:font-semibold aria-current:text-brand">
+                            className="subject-row gap-y-1.5 text-xs leading-5 text-muted aria-current:text-brand">
                             <SubjectLabel notation={notation} title={title}>
                                 <span className="shrink-0 font-medium tabular-nums">{covered}/{count}</span>
                             </SubjectLabel>
