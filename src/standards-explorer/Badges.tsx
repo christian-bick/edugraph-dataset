@@ -12,11 +12,12 @@ const statuses = {
     partial: {label: 'Partially covered', icon: 'circle-half-stroke', color: 'bg-orange-50 text-orange-800'},
     implementation: {label: 'Implementation', icon: 'triangle-exclamation', color: 'bg-orange-50 text-orange-800'},
     released: {label: 'Released', icon: 'circle-check', color: 'bg-success-soft text-success'},
+    found: {label: 'Samples found', icon: 'circle-check', color: 'bg-success-soft text-success'},
     ready: {label: 'Ready', icon: 'hourglass-half', color: 'bg-success-soft text-success'},
     scope: {label: 'Partially in scope', icon: 'circle-half-stroke', color: 'bg-violet-50 text-violet-800'},
     pending: {label: 'Checking samples', icon: 'hourglass-half', color: 'bg-slate-100 text-muted'},
     unavailable: {label: 'Samples unavailable', icon: 'info', color: 'bg-amber-50 text-amber-900'},
-} satisfies Record<CoverageKind | 'scope' | 'pending' | 'unavailable', Badge>;
+} satisfies Record<CoverageKind | 'found' | 'scope' | 'pending' | 'unavailable', Badge>;
 
 export const taskBadges = {
     DATASET_ENRICHMENT: statuses.implementation,
@@ -26,7 +27,7 @@ export const taskBadges = {
 
 export function StatusBadge({badge}: {badge: Badge}) {
     return (
-        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] leading-4 font-semibold ${badge.color}`}>
+        <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] leading-4 font-semibold ${badge.color}`}>
             <Icon name={badge.icon} size={14} />{badge.label}
         </span>
     );
@@ -35,8 +36,10 @@ export function StatusBadge({badge}: {badge: Badge}) {
 export function CoverageBadges({coverage, search = false}: {coverage: StandardCoverage; search?: boolean}) {
     const index = useExplorerStore(selectCoverageAssetIndex);
     const unavailable = useExplorerStore(state => !!state.assetIndexError);
+    const kmkPreview = useExplorerStore(state => state.standard === 'kmk' && state.dataView === 'preview');
     const kind = search ? getSearchCoverageKind(coverage, index) : getCoverageKind(coverage, index);
-    const status = kind === 'ready' && !index ? (unavailable ? 'unavailable' : 'pending') : kind;
+    const status = kind === 'ready' && !index ? (unavailable ? 'unavailable' : 'pending')
+        : kind === 'released' && kmkPreview ? 'found' : kind;
     return (
         <span className="flex flex-wrap gap-1">
             <StatusBadge badge={statuses[status]} />

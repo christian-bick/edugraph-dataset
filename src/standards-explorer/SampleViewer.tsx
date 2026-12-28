@@ -8,7 +8,7 @@ import type { StandardCoverage, StandardNode } from './types.ts';
 
 interface SampleProps {
     index: AssetIndex;
-    standard: StandardNode;
+    standard: Pick<StandardNode, 'id' | 'description'>;
     coverage: StandardCoverage;
     labels: string[];
     samples: ReleasedAssetSample[];
@@ -84,9 +84,10 @@ const navigationClass = 'grid size-10 place-items-center rounded-lg border borde
 function SampleViewer({ index, standard, coverage, labels, samples, onClose }: SampleProps & { onClose: () => void }) {
     const dialog = useRef<HTMLDialogElement>(null);
     const assetSource = useExplorerStore(state => state.assetSource);
+    const snapshot = useExplorerStore(state => state.localSnapshotId);
     const [position, setPosition] = useState(0);
     const sample = samples[position];
-    const src = sampleAssetUrl(index, sample, assetSource);
+    const src = sampleAssetUrl(index, sample, assetSource, snapshot);
     const move = (delta: number) => setPosition(current => Math.max(0, Math.min(current + delta, samples.length - 1)));
 
     useEffect(() => {

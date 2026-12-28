@@ -1,6 +1,7 @@
 import type {
     BacklogTask,
     Cluster,
+    CourseSelection,
     CoverageData,
     Domain,
     GradesTree,
@@ -8,6 +9,8 @@ import type {
     StandardNode,
     TaskType,
 } from './types.ts';
+import {appliesToCourse, type SourceNode, type StandardsHierarchy} from '../types/standards.ts';
+import {pinSnapshot} from './bundles.ts';
 import {
     assetIndexSampleMap,
     buildLocalAssetUrl,
@@ -54,7 +57,12 @@ export const hasReleasedSamplesForEveryPermutation = (
     coverage: StandardCoverage,
     releasedIndex: AssetIndex | null,
 ): boolean => coverage.competencies.length > 0
-    && coverage.competencies.every(labels => findReleasedSamples(releasedIndex, labels).length > 0);
+    && coverage.competencies.every((labels, i) => permutationMatched(coverage, i)
+        && findReleasedSamples(releasedIndex, labels).length > 0);
+
+export const permutationMatched = (coverage: StandardCoverage, index: number) =>
+    index >= 0 && index < coverage.competencies.length
+        && (coverage.matched ? coverage.matched[index] === true : coverage.dataset_covered);
 
 export const getCoverageKind = (
     coverage: StandardCoverage,
@@ -70,18 +78,7 @@ export const getCoverageKind = (
     return 'implementation';
 };
 
-export const getSearchCoverageKind = (
-    coverage: StandardCoverage,
-    releasedIndex: AssetIndex | null = null,
-): CoverageKind => {
-    if (coverage.fully_beyond_scope) return 'beyond';
-    if (coverage.dataset_covered && coverage.implementation_todos.length > 0) return 'partial';
-    if (coverage.dataset_covered) {
-        return hasReleasedSamplesForEveryPermutation(coverage, releasedIndex) ? 'released' : 'ready';
-    }
-    if (coverage.ontology_covered) return 'implementation';
-    return 'ontology';
-};
+export const getSearchCoverageKind = getCoverageKind;
 
 export const getScopeKind = (coverage: StandardCoverage): ScopeKind => {
     if (coverage.fully_beyond_scope) return 'beyond-scope';
@@ -134,12 +131,193 @@ export function coverageByGrade(data: Pick<CoverageData, 'coverage'> | null, gra
         const group = groups.get(gradeNameFromId(leaf.id));
         if (!group) continue;
         group.count++;
-        if (leaf.dataset_covered && !leaf.partially_beyond_scope && !leaf.implementation_todos.length) {
+        if (fullyCovered(leaf)) {
             group.covered++;
         }
     }
     return [...groups.values()];
 }
+
+const inScopeCovered = (leaf: StandardCoverage) =>
+    leaf.dataset_covered && leaf.ontology_covered && !leaf.implementation_todos.length;
+const fullyCovered = (leaf: StandardCoverage) => inScopeCovered(leaf) && !leaf.partially_beyond_scope;
+
+export type ResultRow = Pick<SourceNode, 'id' | 'description'> & Partial<Pick<SourceNode, 'kind' | 'applicability' | 'notation'>>;
+
+interface Section {
+    id: string;
+    notation: string;
+    description: string;
+    rows: ResultRow[];
+}
+
+interface Subject {
+    id: string;
+    notation: string;
+    title: string;
+    sections: Section[];
+}
+
+interface Stage {
+    key: string;
+    name: string;
+    description: string;
+    subjects: Subject[];
+    count: number;
+    covered: number;
+    tasks: BacklogTask[];
+}
+
+export interface ExplorerView {
+    stages: Stage[];
+    tasks: BacklogTask[];
+    total: number;
+    covered: number;
+    inScopeCovered: number;
+    analysis: number;
+    visible: ReadonlySet<string>;
+    search: (query: string) => ResultRow[];
+}
+
+/** Schema 2/4 snapshots have no source hierarchy. Confine grade inference to those snapshots. */
+export function legacyView(tree: GradesTree, map: Record<string, StandardNode>, data: CoverageData): ExplorerView {
+    const stages = coverageByGrade(data, Object.keys(tree)).map(({grade, count, covered}) => ({
+        key: grade, name: grade, description: grade, count, covered,
+        tasks: filterTasks(data.tasks, grade, null),
+        subjects: getDomains(tree, grade).map(domain => ({
+            id: domain.id, notation: domain.id, title: domain.name.replace(domain.id + ' - ', ''),
+            sections: domain.clusters.map(cluster => ({
+                id: cluster.id, notation: cluster.id, description: cluster.description,
+                rows: cluster.standards.flatMap(item => [item, ...item.subStandards.map(child => ({...child, kind: 'substandard' as const}))])
+            }))
+        }))
+    }));
+    return {
+        stages, tasks: data.tasks, visible: new Set(Object.keys(map)),
+        total: data.metadata.total_leaves_scanned, covered: data.metadata.covered_count, analysis: data.metadata.analysis_needed_count,
+        inScopeCovered: Object.values(data.coverage).filter(inScopeCovered).length,
+        search: query => searchStandards(map, query)
+    };
+}
+
+export function sourcePath(hierarchy: StandardsHierarchy, id: string): SourceNode[] {
+    const path: SourceNode[] = [];
+    for (let node: SourceNode | undefined = hierarchy.nodes[id]; node; node = node.parent ? hierarchy.nodes[node.parent] : undefined) {
+        path.push(node);
+    }
+    return path.reverse();
+}
+
+function browseSubjects(root: SourceNode, children: (node: SourceNode) => SourceNode[]): Subject[] {
+    const collect = (node: SourceNode): Subject[] => {
+        if (node.kind !== 'strand' && node.kind !== 'domain' && !node.scored) return children(node).flatMap(collect);
+        const parts = children(node);
+        // A strand can contain requirements directly, or subdivide them by topic or course level.
+        // Modeling is a scored category with no children.
+        const sections = node.scored || parts.some(child => child.scored) ? [node] : parts;
+        return [{
+            id: node.id, notation: node.notation, title: node.description,
+            sections: sections.map(part => ({
+                id: part.id, notation: part.notation,
+                description: part.kind === 'level' ? node.description + ' · ' + part.description : part.description,
+                rows: part.scored ? [part] : children(part).flatMap(item =>
+                    item.kind === 'standard' ? [item, ...children(item)] : [item])
+            }))
+        }];
+    };
+    return collect(root);
+}
+
+/** Project the primary tree once per snapshot/course. Cross-links never contribute to counts. */
+export function hierarchyView(hierarchy: StandardsHierarchy, data: CoverageData, course: CourseSelection | null): ExplorerView {
+    const {roots, nodes} = hierarchy;
+    const visible = new Set<string>();
+    const leaves = new Map<string, Stage>();
+    const children = (node: SourceNode) => node.children.filter(id => visible.has(id)).map(id => nodes[id]);
+    let covered = 0;
+    let inScope = 0;
+    let analysis = 0;
+    const stages = roots.map(id => {
+        const root = nodes[id];
+        const grade = root.kind === 'grade';
+        const stage: Stage = {
+            key: grade ? root.description : root.id, name: grade ? root.description : root.notation,
+            description: root.description, subjects: [], count: 0, covered: 0, tasks: []
+        };
+        const visit = (item: SourceNode) => {
+            if (!appliesToCourse(item.applicability, course)) return;
+            for (const child of item.children) visit(nodes[child]);
+            if (item.scored) {
+                // A grade-limited publication still carries the complete canonical tree.
+                const coverage = data.coverage[item.id];
+                if (!coverage) return;
+                leaves.set(item.id, stage);
+                stage.count++;
+                if (!coverage.spec_covered) analysis++;
+                if (inScopeCovered(coverage)) inScope++;
+                if (fullyCovered(coverage)) {
+                    covered++;
+                    stage.covered++;
+                }
+            } else if (!item.children.some(child => visible.has(child))) return;
+            visible.add(item.id);
+        };
+        visit(root);
+        stage.subjects = browseSubjects(root, children);
+        return stage;
+    });
+    const tasks: BacklogTask[] = [];
+    for (const task of data.tasks) {
+        const standards = task.standards.filter(id => leaves.has(id));
+        if (!standards.length) continue;
+        const selected = projectTask(task, standards, hierarchy);
+        tasks.push(selected);
+        for (const stage of new Set(standards.map(id => leaves.get(id)!))) stage.tasks.push(selected);
+    }
+    // Keep source-map search order, including CCSS parent standards with nested children.
+    const searchable = Object.values(nodes).filter(node => node.searchable && visible.has(node.id)).map(node => {
+        const fields = [node.id, node.description];
+        if (hierarchy.standard === 'kmk') {
+            const {stage, alternative} = node.applicability;
+            fields.push(stage + ' ' + node.notation, stage + ' ' + node.notation.replaceAll(' ', ''),
+                node.sourceId ?? '', alternative ?? '');
+        }
+        return {node, text: fields.join('\n').toLowerCase()};
+    });
+    const search = (query: string) => {
+        const text = query.toLowerCase().trim();
+        return searchable.filter(entry => entry.text.includes(text)).map(entry => entry.node);
+    };
+    return {
+        stages: leaves.size ? stages.filter(stage => stage.count > 0) : stages,
+        tasks, visible, total: leaves.size, covered, inScopeCovered: inScope, analysis, search
+    };
+}
+
+// Generated prose can list every source ID in a package, including excluded alternatives.
+function projectTask(task: BacklogTask, standards: string[], hierarchy: StandardsHierarchy): BacklogTask {
+    const cluster = hierarchy.nodes[task.cluster_id];
+    if (hierarchy.standard === 'kmk' && task.type === 'ANALYSIS' && cluster) {
+        const topic = cluster.kind === 'level' && cluster.parent
+            ? hierarchy.nodes[cluster.parent].description + ' · ' + cluster.description
+            : cluster.description;
+        return {
+            ...task, standards,
+            title: cluster.applicability.stage + ' ' + cluster.notation + ' · ' + topic,
+            description: 'Define competency mappings for ' + standards.length + (standards.length === 1 ? ' requirement.' : ' requirements.')
+        };
+    }
+    if (standards.length === task.standards.length) return task;
+    return {
+        ...task, standards,
+        description: task.implementation?.description ?? task.ontology?.description
+            ?? 'Implement missing competencies for the selected requirements.'
+    };
+}
+
+export const courseName = (course: CourseSelection | null) => course
+    ? (course.level === 'basic' ? 'Basic' : 'Advanced') + ' · ' + course.a + (course.level === 'advanced' ? ' · ' + course.b : '')
+    : 'All levels and alternatives';
 
 export const getLabelSets = (coverage: StandardCoverage): string[][] => [
     ...coverage.competencies,
@@ -190,7 +368,8 @@ export const getCoverageModules = (
     coverage: StandardCoverage,
     index: AssetIndex | null,
 ): CoverageModule[] => {
-    const samples = findReleasedSamplesForLabelSets(index, coverage.competencies);
+    const samples = findReleasedSamplesForLabelSets(index,
+        coverage.competencies.filter((_, i) => permutationMatched(coverage, i)));
     const generators = [
         ...(coverage.generator_module?.split(',').map(module => module.trim()).filter(Boolean) ?? []),
         ...samples.map(sample => sample.generator),
@@ -207,6 +386,7 @@ export const sampleAssetUrl = (
     index: AssetIndex,
     sample: ReleasedAssetSample,
     source: 'released' | 'local' = 'released',
+    snapshot?: string | null,
 ): string => source === 'local'
-    ? buildLocalAssetUrl(sample)
+    ? pinSnapshot(buildLocalAssetUrl(sample), snapshot ?? null)
     : buildHuggingFaceAssetUrl(index.dataset, sample);

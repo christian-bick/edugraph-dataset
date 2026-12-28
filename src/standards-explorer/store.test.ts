@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { selectCoverageAssetIndex, useExplorerStore } from './store.ts';
+import {bundlePaths} from '../types/coverage-catalog.ts';
+import {initialSelection, selectCoverageAssetIndex, useExplorerStore } from './store.ts';
 import type { AssetIndex } from '../lib/asset-index-reader.ts';
 
 const treeData = {
@@ -66,6 +67,7 @@ const previewManifest = {
             semantic_usage_sha256: 'e'.repeat(64),
         },
         selection: {
+            standard: 'ccss', dimension: 'content',
             grade: null,
             exclude_high_school: false,
             known_assets_sha256: null,
@@ -90,21 +92,146 @@ function useLocalHost() {
     useExplorerStore.setState({assetSource: 'local', dataView: 'preview'});
 }
 
-function snapshotResponse(url: string) {
-    if (url.endsWith('ccss-tree.json')) return jsonResponse(treeData);
-    if (url.endsWith('ccss-coverage.json')) return jsonResponse(coverageData);
+const missing = {ok: false, status: 404} as Response;
+const ccss = bundlePaths('ccss', '1'.repeat(64));
+const kmk = bundlePaths('kmk', '2'.repeat(64));
+const previewCatalog = {
+    ...previewManifest, schema_version: 1,
+    bundles: [
+        {standard: 'ccss', dimension: 'content', displayName: 'CCSS', core_input_key: previewManifest.core_input_key,
+            version: '1'.repeat(64), ...ccss},
+        {standard: 'kmk', dimension: 'content', displayName: 'KMK', core_input_key: 'b'.repeat(64),
+            version: '2'.repeat(64), ...kmk},
+    ]
+};
+const ccssPreview = ['coverage-catalog.json', ccss.tree, ccss.coverage, ccss.manifest]
+    .map(file => '/coverage/preview/' + file);
+
+function snapshotResponse(path: string) {
+    const url = path.split('?')[0];
+    const latest = url.includes('/latest/');
+    if (url.endsWith('coverage-catalog.json')) return latest ? missing : jsonResponse(previewCatalog);
+    const standard = url.includes('2'.repeat(64)) ? 'kmk' : 'ccss';
+    const root = standard === 'kmk' ? 'KMK.P22.i1' : 'K';
+    if (url.endsWith('-tree.json')) return jsonResponse(latest ? treeData : {
+        ...treeData, hierarchy: {
+            standard, dimension: 'content', defaultRoot: root, roots: [root],
+            nodes: {[root]: {id: root, parent: null, children: [], description: 'Kindergarten'}}
+        }
+    });
+    if (url.endsWith('-coverage.json')) return jsonResponse(coverageData);
     if (url.endsWith('coverage-manifest.json')) {
-        return jsonResponse(url.includes('/latest/') ? releaseManifest : previewManifest);
+        return jsonResponse(latest ? releaseManifest : standard === 'ccss' ? previewManifest : {
+            ...previewManifest, core_input_key: 'b'.repeat(64),
+            inputs: {...previewManifest.inputs, selection: {...previewManifest.inputs.selection, standard}}
+        });
     }
-    if (url.endsWith('/status')) return jsonResponse({available: true});
+    if (url.endsWith('/status')) return jsonResponse({available: true, snapshot_id: 'first'});
     if (url.endsWith('/local-asset-index.json')) return jsonResponse({...assetIndex, generated_at: 'local'});
     if (url.endsWith('/asset-index.json')) return jsonResponse(assetIndex);
     throw new Error(`Unexpected request for ${url}`);
 }
 
 describe('standards explorer data and sample sources', () => {
+    it('keeps selection independent of channel and only opens the requested bundle', async () => {
+        expect(initialSelection('')).toEqual({standard: 'ccss', dimension: 'content'});
+        expect(initialSelection('?standard=kmk&dimension=processes&view=preview'))
+            .toEqual({standard: 'kmk', dimension: 'processes'});
+        const location = new URL('https://coverage.edugraph.io/?q=stay');
+        vi.stubGlobal('window', {location, history: {
+            replaceState: (_state: unknown, _unused: string, url: URL) => {location.href = url.href;}
+        }});
+        const fetchMock = vi.fn(async (url: string) => snapshotResponse(url));
+        vi.stubGlobal('fetch', fetchMock);
+        const actions = useExplorerStore.getState();
+        actions.setSearchQuery('fractions');
+        actions.setActiveStandard('K.CC.A.1');
+        actions.setActiveTask('stale');
+        await actions.setStandard('kmk');
+        expect(useExplorerStore.getState()).toMatchObject({
+            unavailable: true, error: null, standard: 'kmk', dataView: 'latest', activeTaskId: null,
+            coverageData: null, searchQuery: '', activeStandardId: null
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await actions.setDataView('preview');
+        expect(location.search).toBe('?q=stay&standard=kmk&view=preview');
+        expect(useExplorerStore.getState()).toMatchObject({
+            hierarchy: {standard: 'kmk'}, activeGrade: 'KMK.P22.i1', unavailable: false
+        });
+        expect(fetchMock.mock.calls.some(([url]) => url.includes('ccss-'))).toBe(false);
+        actions.setActiveStandard('KMK.P22.i1.f5x');
+        actions.setCourse({level: 'basic', a: 'A2', b: 'B1'});
+        expect(useExplorerStore.getState().activeStandardId).toBeNull();
+        await actions.setStandard('ccss');
+        expect(useExplorerStore.getState()).toMatchObject({course: null, activeGrade: 'Kindergarten'});
+        expect(location.search).toBe('?q=stay&view=preview');
+        await actions.setStandard('ccss', 'processes');
+        expect(location.searchParams.get('dimension')).toBe('processes');
+        expect(useExplorerStore.getState()).toMatchObject({unavailable: true, coverageData: null});
+    });
+
+    it.each(['success', 'failure'])('discards late %s when switching standards', async outcome => {
+        const previous = Promise.withResolvers<Response>();
+        const pending = Promise.withResolvers<void>();
+        const fetchMock = vi.fn(async (url: string) => {
+            if (url.endsWith('ccss-tree.json')) {
+                pending.resolve();
+                return previous.promise;
+            }
+            return snapshotResponse(url);
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        const {loadData, setStandard} = useExplorerStore.getState();
+        const old = loadData('preview');
+        await pending.promise;
+        await Promise.all([setStandard('kmk'), setStandard('kmk')]);
+        if (outcome === 'failure') previous.reject(new Error('Stale failure'));
+        else previous.resolve(snapshotResponse(ccss.tree));
+        await old;
+        expect(useExplorerStore.getState()).toMatchObject({error: null, standard: 'kmk', hierarchy: {standard: 'kmk'}});
+        expect(fetchMock.mock.calls.filter(([url]) => url.endsWith(kmk.tree))).toHaveLength(1);
+    });
+
+    it('shares an outstanding catalog while switching standards and skips superseded files', async () => {
+        const catalog = Promise.withResolvers<Response>();
+        const fetchMock = vi.fn(async (url: string) => snapshotResponse(url)).mockReturnValueOnce(catalog.promise);
+        vi.stubGlobal('fetch', fetchMock);
+        const {loadData, setStandard} = useExplorerStore.getState();
+        const pending = [loadData('preview'), setStandard('kmk')];
+        catalog.resolve(jsonResponse(previewCatalog));
+        await Promise.all(pending);
+        expect(fetchMock).toHaveBeenCalledTimes(4);
+        expect(useExplorerStore.getState()).toMatchObject({error: null, hierarchy: {standard: 'kmk'}});
+    });
+
+    it('reports broken catalogs, bad source links and mixed bundles without falling back', async () => {
+        const fetchMock = vi.fn(async (url: string) => snapshotResponse(url));
+        vi.stubGlobal('fetch', fetchMock);
+        const {loadData} = useExplorerStore.getState();
+        for (const [file, response, error] of [
+            ['coverage-catalog.json', missing, '404'],
+            ['coverage-catalog.json', jsonResponse({...previewCatalog, schema_version: 99}), 'catalog schema'],
+            ['coverage-catalog.json', jsonResponse({...previewCatalog, channel: 'latest'}), 'catalog channel'],
+            [ccss.coverage, missing, '404'],
+            [ccss.manifest, jsonResponse({...previewManifest, source_sha: 'other'}), 'Inconsistent'],
+            [ccss.coverage, jsonResponse({...coverageData, coverage: {unknown: {id: 'unknown'}}}), 'Invalid source ID'],
+            [ccss.tree, jsonResponse({...treeData, hierarchy: {standard: 'ccss', dimension: 'content',
+                defaultRoot: 'x', roots: ['x'], nodes: {x: {id: 'x', parent: null, children: ['x']}}}}), 'Cycle']
+        ] as const) {
+            fetchMock.mockImplementation(async url => url.endsWith(file) ? response : snapshotResponse(url));
+            await loadData('preview');
+            expect(useExplorerStore.getState().error).toContain(error);
+            expect(useExplorerStore.getState()).toMatchObject({coverageData: null, unavailable: false});
+        }
+        fetchMock.mockResolvedValueOnce(jsonResponse({schema_version: 42}));
+        await loadData('latest');
+        expect(useExplorerStore.getState().error).toContain('catalog schema');
+    });
+
     beforeEach(() => {
         useExplorerStore.setState({
+            standard: 'ccss', dimension: 'content', hierarchy: null, course: null,
+            unavailable: false, catalog: null, localSnapshotId: null,
             standardsMap: {},
             gradesTree: {},
             coverageData: null,
@@ -145,12 +272,11 @@ describe('standards explorer data and sample sources', () => {
         const {initialize} = useExplorerStore.getState();
         const pending = Promise.all([initialize(), initialize()]);
         expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual([
-            '/coverage/latest/ccss-coverage.json',
-            '/coverage/latest/ccss-tree.json',
-            '/coverage/latest/coverage-manifest.json',
+            '/coverage/latest/coverage-catalog.json',
             '/dataset/asset-index.json',
         ]);
         await pending;
+        expect(fetchMock).toHaveBeenCalledTimes(5);
         expect(useExplorerStore.getState()).toMatchObject({assetIndex, coverageData, loading: false});
     });
 
@@ -173,12 +299,10 @@ describe('standards explorer data and sample sources', () => {
         await publication;
         expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual([
             '/__edugraph/local-snapshot/status',
-            '/coverage/preview/ccss-coverage.json',
-            '/coverage/preview/ccss-tree.json',
-            '/coverage/preview/coverage-manifest.json',
+            ...ccssPreview.map(url => url + '?snapshot=first'),
             '/dataset/asset-index.json',
-            '/dataset/local-asset-index.json',
-        ]);
+            '/dataset/local-asset-index.json?snapshot=first',
+        ].sort());
         expect(useExplorerStore.getState()).toMatchObject({
             releasedAssetIndex: assetIndex,
             assetIndex: {generated_at: 'local'},
@@ -280,7 +404,7 @@ describe('standards explorer data and sample sources', () => {
     it('replaces active reads when refresh publishes at the same URLs', async () => {
         useLocalHost();
         const old = Promise.withResolvers<Response>();
-        const snapshot = {type: 'result', generated_at: 'new', asset_count: 7};
+        const snapshot = {type: 'result', snapshot_id: 'fresh', generated_at: 'new', asset_count: 7};
         let refreshed = false;
         vi.stubGlobal('fetch', vi.fn(async (url: string) => {
             if (url.endsWith('/refresh')) {
@@ -362,15 +486,14 @@ describe('standards explorer data and sample sources', () => {
         vi.stubGlobal('window', remoteWindow);
         const fetchMock = vi.fn(async (input: string | URL | Request, _init?: RequestInit) => {
             const url = String(input);
-            if (url.endsWith('ccss-tree.json')) return jsonResponse(treeData);
-            if (url.endsWith('ccss-coverage.json')) return jsonResponse(coverageData);
-            return jsonResponse(releaseManifest);
+            return snapshotResponse(url);
         });
         vi.stubGlobal('fetch', fetchMock);
 
         await useExplorerStore.getState().loadData();
 
         expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
+            '/coverage/latest/coverage-catalog.json',
             '/coverage/latest/ccss-tree.json',
             '/coverage/latest/ccss-coverage.json',
             '/coverage/latest/coverage-manifest.json',
@@ -395,19 +518,13 @@ describe('standards explorer data and sample sources', () => {
         useExplorerStore.setState({coverageData});
         const fetchMock = vi.fn(async (input: string | URL | Request) => {
             const url = String(input);
-            if (url.endsWith('ccss-tree.json')) return jsonResponse(treeData);
-            if (url.endsWith('ccss-coverage.json')) return jsonResponse(coverageData);
-            return jsonResponse(url.includes('/latest/') ? releaseManifest : previewManifest);
+            return snapshotResponse(url);
         });
         vi.stubGlobal('fetch', fetchMock);
 
         await useExplorerStore.getState().setDataView('preview');
 
-        expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
-            '/coverage/preview/ccss-tree.json',
-            '/coverage/preview/ccss-coverage.json',
-            '/coverage/preview/coverage-manifest.json',
-        ]);
+        expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual(ccssPreview);
         expect(useExplorerStore.getState()).toMatchObject({
             dataView: 'preview',
             coverageManifest: previewManifest,
@@ -416,7 +533,8 @@ describe('standards explorer data and sample sources', () => {
 
         await useExplorerStore.getState().setDataView('latest');
 
-        expect(fetchMock.mock.calls.slice(3).map(([url]) => String(url))).toEqual([
+        expect(fetchMock.mock.calls.slice(4).map(([url]) => String(url))).toEqual([
+            '/coverage/latest/coverage-catalog.json',
             '/coverage/latest/ccss-tree.json',
             '/coverage/latest/ccss-coverage.json',
             '/coverage/latest/coverage-manifest.json',
@@ -443,9 +561,7 @@ describe('standards explorer data and sample sources', () => {
         };
         const fetchMock = vi.fn(async (input: string | URL | Request) => {
             const url = String(input);
-            if (url.endsWith('ccss-tree.json')) return jsonResponse(treeData);
-            if (url.endsWith('ccss-coverage.json')) return jsonResponse(coverageData);
-            return jsonResponse(nextReleaseManifest);
+            return url.endsWith('coverage-manifest.json') ? jsonResponse(nextReleaseManifest) : snapshotResponse(url);
         });
         vi.stubGlobal('fetch', fetchMock);
 
@@ -575,7 +691,7 @@ describe('standards explorer data and sample sources', () => {
                 JSON.stringify({type: 'progress', message: 'Indexing generated samples…'}),
                 JSON.stringify({type: 'progress', message: 'Publishing local snapshot…'}),
                 JSON.stringify({
-                    type: 'result',
+                    type: 'result', snapshot_id: 'fresh',
                     generated_at: '2026-08-16T12:00:00.000Z',
                     asset_count: 42,
                 }),
@@ -584,15 +700,15 @@ describe('standards explorer data and sample sources', () => {
                 status: 200,
                 headers: {'Content-Type': 'application/x-ndjson'},
             });
-            if (url.endsWith('ccss-tree.json')) return jsonResponse(treeData);
-            if (url.endsWith('ccss-coverage.json')) return jsonResponse(coverageData);
-            if (url.endsWith('coverage-manifest.json')) return jsonResponse(previewManifest);
-            return jsonResponse(refreshedIndex);
+            return url.includes('local-asset-index.json') ? jsonResponse(refreshedIndex) : snapshotResponse(url);
         });
         vi.stubGlobal('fetch', fetchMock);
 
         await useExplorerStore.getState().refreshLocalSnapshot();
 
+        expect(fetchMock.mock.calls.slice(1).map(([url]) => url).sort()).toEqual(
+            [...ccssPreview, '/dataset/local-asset-index.json'].map(url => url + '?snapshot=fresh').sort()
+        );
         expect(fetchMock).toHaveBeenCalledWith('/__edugraph/local-snapshot/refresh', {
             cache: 'no-store',
             method: 'POST',
