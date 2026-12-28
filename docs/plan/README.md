@@ -6,6 +6,13 @@ Numeric-scope consolidation, the remaining parity and ordinary-range reviews,
 immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are implemented. See the
 [concise history](../history/README.md); old batch counts are not current backlogs.
 
+## German mathematics standards alongside CCSS
+
+The [IQB adoption plan](iqb/README.md) starts with KMK mathematics Content and the
+existing CCSS Content catalog. It then adds independently authored Processes and
+compares their evidence. The [research](iqb/research.md) and [205-entry crosswalk](iqb/crosswalk.csv)
+identify candidates for reuse and gaps to investigate.
+
 ## Half-time harness review
 
 The [half-time review](half-time-review/README.md) concluded on 2026-12-03.
