@@ -1,6 +1,6 @@
 # IQB mathematics adoption plan
 
-**Status — planned.** This is a roadmap for adding the German KMK Bildungsstandards through IQB’s published vocabularies. The technical baseline is [`bb861e4d`](https://github.com/christian-bick/edugraph-dataset/commit/bb861e4dc91db011f9204dae8a58d42932f150d1), including the [December explorer update](../../history/017-standards-explorer.md). Implementation has not started.
+**Phase 1 complete.** The [CCSS baseline](ccss-baseline.md) and [KMK Content inventory](../../../data/standards/kmk.json) are ready for Phase 2. The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**. The [December explorer](../../history/017-standards-explorer.md) and release still use CCSS only.
 
 [Research and rights](research.md) · [Content crosswalk](crosswalk.csv) · [Backlog](../README.md)
 
@@ -39,9 +39,9 @@ Phases 1–5 form the Content rollout. Source review and CCSS baseline capture c
 
 ## How to start an implementation phase
 
-1. Recheck the relevant paths against the implementation base. Record the base commit and expected outputs for that phase. The named module `kmk`, file layout and snapshot design below are proposals. Existing commands are described in the [command reference](../../commands.md).
+1. Recheck the relevant paths against the implementation base. Record the base commit and expected outputs for that phase. The standard key is `kmk`. The multi-standard explorer snapshot design remains a proposal. Existing commands are described in the [command reference](../../commands.md).
 2. For shared code, follow [module dependencies](../../harness/module-dependencies.md) and [harness change guidance](../../harness/harness-changes.md). Plan co-located tests for changed library modules, integration tests at consumer boundaries and coverage measurements for the changed code. Document changes in their owning guides.
 3. For each new target batch use the existing [two-pass workflow](../../../.agents/skills/create-spec-from-standard/SKILL.md), [plan template](../../target-spec-plan-template.md) and [content-authoring workflow](../../content-authoring.md). This roadmap does not approve any target batch.
 4. Apply the [policy change inventory and human approval procedure](../../harness/checks.md#human-approval-for-policy-changes) before changing any review rules, CI gates, permissions or instructions. The planned checks below describe what to verify during implementation. They introduce no new repository policy.
 
-The first useful implementation deliverable is a reproducible CCSS baseline and a source inventory for KMK Content. It should be possible to review the 205 source identities and their applicability before authoring a single German competency.
+Next, [Phase 2](01-foundation.md#2-coverage-and-explorer) connects the two Content hierarchies to coverage and the explorer. Target authoring begins with the Phase 3 pilot.

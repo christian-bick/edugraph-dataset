@@ -98,3 +98,4 @@ Build and verify the coverage snapshot, or update its standards source. [Standar
 | `npm run generate:standards-explorer` | Build the coverage snapshot used by the explorer. |
 | `npm run validate:coverage` | Validate the snapshot against the checkout. Pass `-- --coverage-dir=<path>` to select a directory, or `-- --rebuild-graph` to reconstruct the graph as CI does. |
 | `npm run update:standards-source -- --revision=<40-character-commit>` | Compare an immutable upstream revision with the tracked CCSS tree. Add `--apply` to update the tree. |
+| `npm run update:standards-source -- --spec=kmk` | Compare four pinned IQB schemes with [KMK Content](harness/standards-explorer.md#kmk-content-source). Use `--source-dir=<path>` offline, `--manifest=<path>` for proposed inputs and `--apply` to replace the snapshot. |

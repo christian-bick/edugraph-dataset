@@ -4,6 +4,15 @@
 
 ## 1. Sources and identity
 
+**Completed from `516ff2b4`.** See the [CCSS baseline and measurements](ccss-baseline.md),
+[registry](../../../src/lib/standards-registry.ts), [accepted source](../../../data/standards/kmk.json)
+and [update procedure](../../harness/standards-explorer.md#kmk-content-source).
+All 205 terminal URIs, notations and applicability values matched the crosswalk in order.
+The inventory includes 24 repeated ESA/MSA wordings with distinct identities, four primary
+cross-links and 35 common plus 12 additional AHR requirements. Online and offline dry runs
+agreed. Repeated offline imports were byte-identical. The CCSS comparison reproduced the
+same semantic fingerprints and the existing Modeling warning.
+
 **Deliverable.** A repeatable source update and a common description of a standard’s hierarchy. This phase leaves generation inputs and published CCSS files stable.
 
 ### 1A. Capture the baseline
@@ -26,7 +35,7 @@ Start at [standards-source.ts](../../../src/lib/standards-source.ts), [the brows
 
 Keep the existing CCSS converter, tree and IDs readable through a CCSS adapter. Project the grade, domain group, domain, cluster, standard and substandard structure into ordered nodes. Preserve existing search and detail behavior where CCSS presents a parent with nested children. Only the scored terminal entries contribute to the coverage denominator. Give KMK its own stage and strand navigation. A national milestone does not define an annual teaching sequence.
 
-Use the complete IQB URI as external identity. A proposed local key for primary 1.1.2 is `KMK.P22.i1.b2r`, corresponding to [the IQB concept](https://w3id.org/iqb/v10/i1/b2r). Use stable, distinct local keys across dimensions within a module. The local leaf ID can precede a competency slug and the existing label-set hash. Preserve CCSS prefixes, suffixes, seeds and filenames. Check duplicate and unresolvable keys before publishing coverage. A display title or local suffix alone cannot identify the source.
+Use the complete IQB URI as external identity. The local key for primary 1.1.2 is `KMK.P22.i1.b2r`, corresponding to [the IQB concept](https://w3id.org/iqb/v10/i1/b2r). Use stable, distinct local keys across dimensions within a module. The local leaf ID can precede a competency slug and the existing label-set hash. Preserve CCSS prefixes, suffixes, seeds and filenames. Check duplicate and unresolvable keys before publishing coverage. A display title or local suffix alone cannot identify the source.
 
 ### 1C. Import KMK Content
 

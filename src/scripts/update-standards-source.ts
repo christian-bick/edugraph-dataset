@@ -15,7 +15,7 @@ import type {StandardNode} from '../standards-explorer/types.ts';
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = parseCliArgs(process.argv.slice(2), {
     command: 'npm run update:standards-source --',
-    values: ['revision', 'source-dir', 'repository'],
+    values: ['spec', 'revision', 'source-dir', 'repository', 'manifest'],
     flags: ['apply']
 });
 const apply = args.flag('apply');
@@ -36,8 +36,8 @@ async function fetchBytes(url: string): Promise<Buffer> {
 function writeJsonAtomic(path: string, value: unknown): void {
     mkdirSync(dirname(path), {recursive: true});
     const partial = `${path}.partial-${process.pid}`;
-    writeFileSync(partial, `${JSON.stringify(value, null, 2)}\n`, 'utf-8');
     try {
+        writeFileSync(partial, `${JSON.stringify(value, null, 2)}\n`, 'utf-8');
         renameSync(partial, path);
     } finally {
         rmSync(partial, {force: true});
@@ -50,7 +50,35 @@ const summarize = (name: string, values: readonly string[]): void => {
     if (values.length > 20) console.log(`  … and ${values.length - 20} more`);
 };
 
+async function updateKmk(): Promise<void> {
+    if (revision || args.value('repository')) throw new Error('KMK revisions and repositories come from its manifest.');
+    const {KMK_PATH, readKmkSource} = await import('../lib/kmk-source.ts');
+    const {importKmk} = await import('../lib/iqb-import.ts');
+    const {planKmkUpdate} = await import('../lib/kmk-update.ts');
+    const previous = readKmkSource(projectRoot);
+    const manifest = args.value('manifest');
+    const pins = manifest ? JSON.parse(readFileSync(resolve(projectRoot, manifest), 'utf8')) : previous;
+    const candidate = await importKmk(pins, async (file, url) =>
+        sourceDir ? readFileSync(resolve(projectRoot, sourceDir, file)) : fetchBytes(url));
+    const report = await planKmkUpdate(previous, candidate);
+    for (const line of report.lines) console.log(line);
+    console.log(`KMK Content changes: ${report.changes.length}`);
+    for (const line of report.changes) console.log(line);
+    summarize('Affected definitions', report.affectedDefinitions);
+    summarize('Previously unresolved references', report.previouslyUnresolved);
+    if (report.issues.length) throw new Error(report.issues.join('\n'));
+    if (!apply) {
+        console.log('Dry run only. Pass --apply to replace the KMK source and provenance.');
+        return;
+    }
+    writeJsonAtomic(resolve(projectRoot, KMK_PATH), candidate);
+    console.log('Applied KMK Content source and provenance.');
+}
+
 async function main(): Promise<void> {
+    const spec = args.value('spec') ?? 'ccss';
+    if (spec === 'kmk') return updateKmk();
+    if (spec !== 'ccss' || args.value('manifest')) throw new Error('Use --spec=kmk for an IQB source manifest.');
     if (!isRevision(revision)) {
         throw new Error('Usage: npm run update:standards-source -- --revision=<40-char-sha> [--apply].');
     }
