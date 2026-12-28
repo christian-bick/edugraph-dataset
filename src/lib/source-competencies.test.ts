@@ -1,12 +1,31 @@
 import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
 import {readStandardsHierarchy} from './standards-registry.ts';
-import {readSourceCompetencies, sourceCompetencies} from './source-competencies.ts';
+import {findStandardIdForTarget, indexSourceCompetencies, readSourceCompetencies, sourceCompetencies} from './source-competencies.ts';
+import {createWorkCounters} from './work-counters.ts';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const hierarchy = readStandardsHierarchy(root, {standard: 'kmk'});
 
 describe('raw source competency identities', () => {
+    it('reports overlapping leaf prefixes and repeated IDs separately from unrelated labels', () => {
+        const ids = ['one', 'one-two', 'other'];
+        const counters = createWorkCounters();
+        const repeated = {id: 'other-forms~a', labels: ['a']};
+        const result = indexSourceCompetencies(hierarchy, ids, {
+            targets: [repeated, {...repeated, labels: ['b']}, {...repeated, id: 'one-two-sum~a'},
+                {...repeated, id: 'oneX-unknown~a'}],
+            implementationTodos: [], ontologyTodos: [], beyondScope: []
+        }, counters);
+        expect(result.ambiguous).toEqual(['other-forms~a', 'one-two-sum~a']);
+        expect(result.unresolved).toEqual([...result.ambiguous, 'oneX-unknown~a']);
+        expect(findStandardIdForTarget('one-two-sum', ids, counters)).toBe('one-two');
+        expect(findStandardIdForTarget('other', ids, counters)).toBe('other');
+        expect(findStandardIdForTarget('oneX', ids, counters)).toBeNull();
+        expect(counters.get('coverage.standard_indices')).toBe(1);
+        expect(counters.get('coverage.target_standard_lookups')).toBe(7);
+    });
+
     it('retains equivalent permutations on separate leaves, packages, exclusions and unresolved IDs', () => {
         const leaf = 'KMK.P22.i1.b2r';
         const second = 'KMK.P22.i1.f5x';
