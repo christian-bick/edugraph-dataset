@@ -7,17 +7,7 @@ import {
     pruneLocalExplorerSnapshots,
     publishLocalExplorerSnapshot,
 } from '../lib/local-explorer-snapshot.ts';
-import {
-    buildCoverageManifest,
-    buildCurrentStandardsCoverage,
-} from '../lib/standards-coverage.ts';
-import {
-    publishCoverageInputObservation,
-    resolveCurrentCoverageInputs
-} from '../lib/coverage-observation.ts';
-import {readCanonicalStandardsTree} from '../lib/standards-source.ts';
-import {projectCoverageData, resolveCoverageCore} from '../lib/coverage-core.ts';
-import {resolveOntologySemanticUsage} from '../lib/external-semantics.ts';
+import {buildCoverageBundles} from '../lib/coverage-bundles.ts';
 
 parseCliArgs(process.argv.slice(2), {command: 'npx vite-node -c vite.node.config.js src/scripts/refresh-local-explorer.ts'});
 
@@ -32,57 +22,21 @@ const reportProgress = (message: string): void => {
 // Keep stdout machine-readable even if shared loaders add informational logging.
 console.log = (...args: unknown[]) => console.error(...args);
 
-reportProgress('Loading canonical Common Core tree and ontology metadata…');
-const sourceTree = readCanonicalStandardsTree(projectRoot);
 reportProgress('Indexing generated samples and target labels…');
 const assets = await buildAssetIndexBundle({
     projectRoot,
     repository: 'local',
     revision: 'working-tree',
 });
-const resolvedInputs = await resolveCurrentCoverageInputs({
-    projectRoot,
-    root: coreCacheRoot,
-    sourceRef: 'working-tree',
-    sourceSha: 'working-tree',
-    knownAssetsSha256: localCoverageAssetDigest(assets.index),
-    ontologyUsageSha256: async () =>
-        (await resolveOntologySemanticUsage(projectRoot, 'ccss')).usage.input_sha256
-});
-const inputs = resolvedInputs.inputs;
-const ontologyVersion = inputs.ontology.version;
-console.error(
-    `[Coverage observation] ${resolvedInputs.reused_observation ? 'HIT' : 'MISS'}: `
-    + resolvedInputs.reason
-);
-reportProgress('Resolving current standards coverage…');
-const core = await resolveCoverageCore({
-    root: coreCacheRoot,
-    inputs,
-    build: async () => ({
-        tree: sourceTree,
-        coverage: await buildCurrentStandardsCoverage({
-            standardsMap: sourceTree.standardsMap,
-            ontologyVersion,
-            generatedAt,
-            knownAssets: assets.index,
-        })
-    })
-});
-publishCoverageInputObservation(coreCacheRoot, resolvedInputs.observation);
-console.error(`[Coverage core] ${core.reused ? 'HIT' : 'MISS'} ${core.artifact.core_input_key}`);
-const tree = core.artifact.tree;
-const coverage = projectCoverageData(core.artifact.coverage, generatedAt, ontologyVersion);
-const manifest = buildCoverageManifest({
-    channel: 'preview',
-    inputs,
-    generatedAt,
+reportProgress('Resolving CCSS and KMK Content coverage…');
+const bundles = await buildCoverageBundles({
+    projectRoot, root: coreCacheRoot, channel: 'preview', generatedAt,
+    sourceRef: 'working-tree', sourceSha: 'working-tree', knownAssets: assets.index,
+    knownAssetsSha256: localCoverageAssetDigest(assets.index), log: console.error
 });
 reportProgress('Publishing the immutable local snapshot…');
 const snapshot = publishLocalExplorerSnapshot(snapshotRoot, {
-    tree,
-    coverage,
-    manifest,
+    bundles,
     index: assets.index,
     localAssets: assets.localAssets,
 }, generatedAt);

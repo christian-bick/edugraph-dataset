@@ -4,6 +4,7 @@ import {afterEach, describe, expect, it} from 'vitest';
 import {digestContent, digestIdentity} from './content-identity.ts';
 import {encodeDatasetExecutionLog} from './dataset-execution-log.ts';
 import {publishLocalExplorerSnapshot, withLocalExplorerWriter} from './local-explorer-snapshot.ts';
+import {localSnapshotPayload} from '../test/local-explorer.ts';
 import {applyStoreRetention, planStoreRetention, type StoreRetentionOptions} from './store-retention.ts';
 
 const roots: string[] = [];
@@ -274,9 +275,9 @@ describe('explorer blob retention', () => {
         const source = resolve(f.root, 'source.png');
         writeFileSync(source, 'retained image');
         const explorer = resolve(f.root, 'temp/standards-explorer-preview');
-        const snapshot = publishLocalExplorerSnapshot(explorer, {tree: {}, coverage: {}, manifest: {},
-            index: {schema_version: 1, generated_at: '2026-01-01', dataset: {repository: 'local', revision: 'working-tree'}, label_sets: []},
-            localAssets: new Map([['train/view/sample.png', source]])}, '2026-01-01T00:00:00.000Z');
+        const generatedAt = '2026-01-01T00:00:00.000Z';
+        const payload = localSnapshotPayload(generatedAt, new Map([['train/view/sample.png', source]]));
+        const snapshot = publishLocalExplorerSnapshot(explorer, payload, generatedAt);
         const orphan = Buffer.from('retired image');
         const orphanPath = resolve(explorer, '.assets', digestContent(orphan).sha256);
         writeFileSync(orphanPath, orphan);
@@ -296,10 +297,10 @@ describe('explorer blob retention', () => {
         expect(existsSync(resolve(f.explorer, 'writer.lock'))).toBe(false);
     });
 
-    it('preserves blobs referenced by a legacy copied snapshot and retains recent orphan blobs', () => {
+    it.each([1, 2])('preserves references from schema %i snapshots and retains recent orphan blobs', schema_version => {
         const f = explorerFixture();
         const manifest = resolve(f.snapshot.directory, 'snapshot.json');
-        writeFileSync(manifest, json({schema_version: 1, snapshot_id: f.snapshot.snapshot_id, asset_count: 1}));
+        writeFileSync(manifest, json({schema_version, snapshot_id: f.snapshot.snapshot_id, asset_count: 1}));
         stamp(f.orphanPath, now);
         expect(planStoreRetention(f.options).candidates).toEqual([]);
     });

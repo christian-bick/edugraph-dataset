@@ -17,8 +17,10 @@ import {dirname, resolve} from 'node:path';
 import type {AssetIndex} from './asset-index.ts';
 import {localAssetRequestKey} from './local-assets.ts';
 import {digestFile, digestIdentity, radixSortUtf8} from './content-identity.ts';
+import {ccssPaths, channelSelections, publishCoverage, type CoverageBundle} from './coverage-publication.ts';
+import {bundlePaths, COVERAGE_CATALOG_FILE} from '../types/coverage-catalog.ts';
 
-export const LOCAL_EXPLORER_SNAPSHOT_SCHEMA_VERSION = 2;
+export const LOCAL_EXPLORER_SNAPSHOT_SCHEMA_VERSION = 3;
 
 export interface LocalExplorerSnapshotInfo {
     schema_version: number;
@@ -33,9 +35,7 @@ export interface LocalExplorerSnapshotInfo {
 }
 
 export interface LocalExplorerSnapshotPayload {
-    tree: unknown;
-    coverage: unknown;
-    manifest: unknown;
+    bundles: CoverageBundle[];
     index: AssetIndex;
     localAssets: ReadonlyMap<string, string>;
 }
@@ -49,7 +49,12 @@ export function localCoverageAssetDigest(index: AssetIndex): string {
 const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
 
 function snapshotId(generatedAt: string): string {
-    return `${generatedAt.replace(/[:.]/g, '-')}-${randomUUID().slice(0, 8)}`;
+    return `${generatedAt.replace(/[^0-9TZ-]/g, '-')}-${randomUUID().slice(0, 8)}`;
+}
+
+function snapshotAssetKey(path: string) {
+    const key = localAssetRequestKey(path);
+    return key && !key.includes('\0') && !key.includes(':') ? key : null;
 }
 
 function writeSnapshotJson(snapshotDir: string, path: string, value: unknown): void {
@@ -61,7 +66,7 @@ function writeSnapshotJson(snapshotDir: string, path: string, value: unknown): v
 export function publishLocalExplorerSnapshot(
     snapshotRoot: string,
     payload: LocalExplorerSnapshotPayload,
-    generatedAt = new Date().toISOString(),
+    generatedAt = payload.bundles[0]?.manifest.generated_at ?? new Date().toISOString(),
 ): LocalExplorerSnapshotInfo {
     return withLocalExplorerWriter(snapshotRoot, () => publishSnapshot(snapshotRoot, payload, generatedAt));
 }
@@ -82,6 +87,13 @@ function publishSnapshot(
     payload: LocalExplorerSnapshotPayload,
     generatedAt: string,
 ): LocalExplorerSnapshotInfo {
+    const assetDigest = localCoverageAssetDigest(payload.index);
+    for (const {manifest} of payload.bundles) {
+        if (manifest.channel !== 'preview' || manifest.generated_at !== generatedAt
+            || manifest.inputs.selection.known_assets_sha256 !== assetDigest) {
+            throw new Error('Local coverage must match the preview channel, snapshot timestamp and asset index.');
+        }
+    }
     const id = snapshotId(generatedAt);
     const directory = resolve(snapshotRoot, id);
     const assetPool = resolve(snapshotRoot, '.assets');
@@ -92,13 +104,11 @@ function publishSnapshot(
     let assetBytesWritten = 0;
 
     try {
-        writeSnapshotJson(directory, 'coverage/ccss-tree.json', payload.tree);
-        writeSnapshotJson(directory, 'coverage/ccss-coverage.json', payload.coverage);
-        writeSnapshotJson(directory, 'coverage/coverage-manifest.json', payload.manifest);
+        publishCoverage(resolve(directory, 'coverage'), payload.bundles);
         writeSnapshotJson(directory, 'dataset/local-asset-index.json', payload.index);
 
         for (const [key, sourcePath] of payload.localAssets) {
-            const normalizedKey = localAssetRequestKey(key);
+            const normalizedKey = snapshotAssetKey(key);
             if (!normalizedKey || normalizedKey !== key.replaceAll('\\', '/')) {
                 throw new Error(`Invalid local explorer asset key: ${key}.`);
             }
@@ -209,6 +219,36 @@ function listLocalExplorerSnapshots(snapshotRoot: string): LocalExplorerSnapshot
 
 export function readLatestLocalExplorerSnapshot(snapshotRoot: string): LocalExplorerSnapshotInfo | null {
     return listLocalExplorerSnapshots(snapshotRoot)[0] ?? null;
+}
+
+/** Match only completed snapshots. Never resolve a request's snapshot parameter as a path. */
+export function readRequestedLocalExplorerSnapshot(snapshotRoot: string, query: URLSearchParams) {
+    const pins = query.getAll('snapshot');
+    if (!pins.length) return readLatestLocalExplorerSnapshot(snapshotRoot);
+    if (pins.length !== 1) return null;
+    return listLocalExplorerSnapshots(snapshotRoot).find(snapshot => snapshot.snapshot_id === pins[0]) ?? null;
+}
+
+const previewRoot = '/coverage/preview/';
+const imageRoot = '/dataset/local/';
+const coverageFiles = new Set([COVERAGE_CATALOG_FILE, ...Object.values(ccssPaths)]);
+
+/** Undefined passes through to Vite. Null rejects an invalid local route without falling back to remote data. */
+export function localExplorerRequestPath(pathname: string): string | null | undefined {
+    if (pathname === '/dataset/local-asset-index.json') return 'dataset/local-asset-index.json';
+    if (pathname.startsWith(imageRoot)) {
+        const key = snapshotAssetKey(pathname.slice(imageRoot.length));
+        return key ? 'dataset/local/' + key : null;
+    }
+    if (!pathname.startsWith('/coverage/preview')) return undefined;
+    if (!pathname.startsWith(previewRoot)) return null;
+    const file = pathname.slice(previewRoot.length);
+    if (coverageFiles.has(file)) return 'coverage/' + file;
+    const version = file.split('/')[1];
+    if (!/^[a-f0-9]{64}$/.test(version)) return null;
+    const valid = channelSelections('preview').some(({standard}) =>
+        Object.values(bundlePaths(standard, version)).includes(file));
+    return valid ? 'coverage/' + file : null;
 }
 
 export function pruneLocalExplorerSnapshots(snapshotRoot: string, retain = 2): void {

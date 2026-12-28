@@ -1,6 +1,5 @@
 import {parseCliArgs} from '../lib/cli.ts';
-import fs from 'fs';
-import path from 'path';
+import path from 'node:path';
 import { Area, Scope, Ability } from 'edugraph-ts';
 import {
   coverageManifestIdentityIssues,
@@ -11,13 +10,14 @@ import {
   readCoverageCoreArtifact
 } from '../lib/coverage-core.ts';
 import {digestIdentity} from '../lib/content-identity.ts';
-import {readCanonicalStandardsTree} from '../lib/standards-source.ts';
-import {resolveOntologySemanticUsage} from '../lib/external-semantics.ts';
 import {
-  publishCoverageInputObservation,
-  resolveCurrentCoverageInputs
-} from '../lib/coverage-observation.ts';
-import type {CoverageManifest} from '../standards-explorer/types.ts';
+  coverageInputReader,
+  coverageSelectionIssues,
+  coverageTree
+} from '../lib/coverage-bundles.ts';
+import {readCoveragePublication, type CoverageBundle} from '../lib/coverage-publication.ts';
+import {publishCoverageInputObservation} from '../lib/coverage-observation.ts';
+import {selectedCoverageLeaves} from '../lib/standards-coverage.ts';
 
 const PROJECT_ROOT = path.resolve('.');
 const args = parseCliArgs(process.argv.slice(2), {
@@ -27,9 +27,6 @@ const args = parseCliArgs(process.argv.slice(2), {
 });
 const coverageDirArg = args.value('coverage-dir');
 const COVERAGE_DIR = path.resolve(PROJECT_ROOT, coverageDirArg || path.join('public', 'coverage', 'preview'));
-const COVERAGE_PATH = path.join(COVERAGE_DIR, 'ccss-coverage.json');
-const TREE_PATH = path.join(COVERAGE_DIR, 'ccss-tree.json');
-const MANIFEST_PATH = path.join(COVERAGE_DIR, 'coverage-manifest.json');
 const coreCacheDirArg = args.value('core-cache-dir');
 const CORE_CACHE_DIR = path.resolve(PROJECT_ROOT, coreCacheDirArg || path.join('temp', 'coverage-core'));
 const rebuildGraph = args.flag('rebuild-graph');
@@ -43,48 +40,54 @@ interface ValidationResult {
 async function runValidation() {
   console.log('=== Initiating Standards Coverage Validation ===\n');
   const result: ValidationResult = { passed: true, errors: [], warnings: [] };
+  const bundles = readCoveragePublication(COVERAGE_DIR);
+  const readInputs = coverageInputReader({
+    projectRoot: PROJECT_ROOT, root: CORE_CACHE_DIR, rebuildGraph, log: console.log
+  });
+  const observations = [];
+  for (const bundle of bundles) {
+    const {standard, dimension} = bundle.manifest.inputs.selection;
+    const prefix = `[${standard}/${dimension}]`;
+    const errors = result.errors.length;
+    const warnings = result.warnings.length;
+    try {
+      observations.push(await validateBundle(bundle, readInputs, result));
+    } catch (error) {
+      result.errors.push(error instanceof Error ? error.message : String(error));
+      result.passed = false;
+    }
+    for (let i = errors; i < result.errors.length; i++) result.errors[i] = `${prefix} ${result.errors[i]}`;
+    for (let i = warnings; i < result.warnings.length; i++) result.warnings[i] = `${prefix} ${result.warnings[i]}`;
+  }
+  if (result.passed) {
+    for (const observation of observations) publishCoverageInputObservation(CORE_CACHE_DIR, observation);
+  }
+  printReport(result);
+}
 
-  // 1. Check file existence
-  if (!fs.existsSync(COVERAGE_PATH)) {
-    result.errors.push(`Coverage file not found at: ${COVERAGE_PATH}`);
-    result.passed = false;
-    printReport(result);
-    return;
-  }
-  if (!fs.existsSync(TREE_PATH)) {
-    result.errors.push(`Coverage tree not found at: ${TREE_PATH}`);
-    result.passed = false;
-    printReport(result);
-    return;
-  }
-  if (!fs.existsSync(MANIFEST_PATH)) {
-    result.errors.push(`Coverage manifest not found at: ${MANIFEST_PATH}`);
-    result.passed = false;
-    printReport(result);
-    return;
-  }
-  // 2. Load data
-  const coverageData = JSON.parse(fs.readFileSync(COVERAGE_PATH, 'utf-8'));
-  const treeData = JSON.parse(fs.readFileSync(TREE_PATH, 'utf-8'));
-  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf-8')) as CoverageManifest;
-  const canonicalTree = readCanonicalStandardsTree(PROJECT_ROOT);
-
-  const resolvedInputs = await resolveCurrentCoverageInputs({
-    projectRoot: PROJECT_ROOT,
-    root: CORE_CACHE_DIR,
+async function validateBundle(
+  bundle: CoverageBundle,
+  readInputs: ReturnType<typeof coverageInputReader>,
+  result: ValidationResult
+) {
+  const {coverage: coverageData, tree: treeData, manifest} = bundle;
+  const selection = manifest.inputs.selection;
+  const {standard, dimension} = selection;
+  if (!standard || !dimension) throw new Error('Missing standard or dimension in coverage inputs.');
+  const canonicalTree = coverageTree(PROJECT_ROOT, {standard, dimension});
+  const hierarchy = canonicalTree.hierarchy;
+  if (!hierarchy) throw new Error('Missing canonical source hierarchy.');
+  const selectionIssues = coverageSelectionIssues({...bundle, tree: canonicalTree});
+  result.errors.push(...selectionIssues);
+  if (selectionIssues.length > 0) result.passed = false;
+  const resolvedInputs = await readInputs({
+    standard, dimension, course: selection.course,
     sourceRef: manifest.source_ref,
     sourceSha: manifest.source_sha,
-    grade: manifest.inputs.selection.grade ?? undefined,
-    excludeHighSchool: manifest.inputs.selection.exclude_high_school,
-    knownAssetsSha256: manifest.inputs.selection.known_assets_sha256 ?? undefined,
-    rebuildGraph,
-    ontologyUsageSha256: async () =>
-      (await resolveOntologySemanticUsage(PROJECT_ROOT, 'ccss')).usage.input_sha256
+    grade: selection.grade ?? undefined,
+    excludeHighSchool: selection.exclude_high_school,
+    knownAssetsSha256: selection.known_assets_sha256 ?? undefined
   });
-  console.log(
-    `[Coverage observation] ${resolvedInputs.reused_observation ? 'HIT' : 'MISS'}: `
-    + resolvedInputs.reason
-  );
   const identityIssues = coverageManifestIdentityIssues({
     projectRoot: PROJECT_ROOT,
     manifest,
@@ -153,21 +156,11 @@ async function runValidation() {
   }
   console.log(`[Ontology] Loaded ${Object.keys(rdfNodes).length} valid concepts from edugraph-ts.`);
 
-  const standardsMap: Record<string, any> = canonicalTree.standardsMap;
+  const {standardsMap} = canonicalTree;
+  const leaves = selectedCoverageLeaves(hierarchy);
+  console.log(`[${standard}/${dimension}] Loaded ${Object.keys(standardsMap).length} standards, including ${leaves.length} leaf nodes.`);
 
-  // Find actual leaf nodes in the tracked canonical tree.
-  const actualLeavesMap: Record<string, any> = {};
-  for (const std of Object.values(standardsMap)) {
-    if (std.children && std.children.length === 0) {
-      actualLeavesMap[std.id] = std;
-    }
-  }
-  const totalLeafNodes = Object.keys(actualLeavesMap).length;
-  console.log(`[CCSS] Loaded ${Object.keys(standardsMap).length} standards, including ${totalLeafNodes} leaf nodes.`);
-
-  const coverage = coverageData.coverage || {};
-  const tasks = coverageData.tasks || [];
-  const metadata = coverageData.metadata || {};
+  const {coverage, tasks, metadata} = coverageData;
 
   console.log(`[Coverage] Loaded evaluations for ${Object.keys(coverage).length} standards.`);
   console.log(`[Backlog] Loaded ${tasks.length} tasks.\n`);
@@ -212,21 +205,23 @@ async function runValidation() {
     result.passed = false;
   }
 
-  // --- CHECK 2: Coverage completeness (either K-8 only, or K-12) ---
-  const isHSIncluded = coverageKeys.some(id => id.startsWith('HS') || /^[NAFGS]-/.test(id.split('.')[0]));
-  const expectedCount = isHSIncluded ? totalLeafNodes : 288; // K-8 is exactly 288 leaf nodes
-  
-  if (coverageKeys.length !== expectedCount) {
-    result.warnings.push(`Scanned standard count (${coverageKeys.length}) does not match the expected count (${expectedCount}). (HS included: ${isHSIncluded})`);
+  // --- CHECK 2: CCSS K–8 or K–12 count diagnostic. Exact membership was checked against the selected source. ---
+  if (standard === 'ccss') {
+    const isHSIncluded = coverageKeys.some(id => hierarchy.nodes[id]?.applicability.stage === 'HS');
+    const expectedCount = isHSIncluded ? leaves.length : leaves.filter(leaf => leaf.applicability.stage !== 'HS').length;
+    if (coverageKeys.length !== expectedCount) {
+      result.warnings.push(`Scanned standard count (${coverageKeys.length}) does not match the expected count (${expectedCount}). (HS included: ${isHSIncluded})`);
+    }
   }
 
   // --- CHECK 3: Standards and Ontology Integrity inside coverage ---
-  for (const [id, std] of Object.entries(coverage) as any) {
+  const taskLevels = standard === 'ccss' ? ['cluster'] : ['strand', 'topic'];
+  for (const [id, std] of Object.entries(coverage)) {
     // A. Verify standard ID exists in the tracked canonical tree.
     if (!standardsMap[id]) {
       result.errors.push(`[Standard ID Error] Standard ID "${id}" in coverage file does not exist in the canonical standards tree`);
       result.passed = false;
-    } else if (standardsMap[id].children && standardsMap[id].children.length > 0) {
+    } else if (standardsMap[id].children?.length) {
       result.errors.push(`[Leaf Node Error] Standard ID "${id}" is evaluated in coverage, but it is not a leaf node (has children)`);
       result.passed = false;
     }
@@ -359,7 +354,7 @@ async function runValidation() {
       if (!standardsMap[clusterId]) {
         result.errors.push(`[Cluster ID Error] Standard "${id}" references non-existent cluster ID "${clusterId}"`);
         result.passed = false;
-      } else if (standardsMap[clusterId].level.toLowerCase() !== 'cluster') {
+      } else if (!taskLevels.includes(standardsMap[clusterId].level.toLowerCase())) {
         result.warnings.push(`[Cluster Level Warning] Standard "${id}" references cluster "${clusterId}", but its canonical-tree level is "${standardsMap[clusterId].level}"`);
       }
     }
@@ -441,12 +436,12 @@ async function runValidation() {
         result.passed = false;
       }
       if (task.implementation
-        && !covEntry.implementation_todos?.some((todo: any) => todo.implementation?.id === task.implementation.id)) {
+        && !covEntry.implementation_todos?.some(todo => todo.implementation?.id === task.implementation?.id)) {
         result.errors.push(`[Task Implementation Error] Task "${task.id}" assigns implementation "${task.implementation.id}" to unrelated standard "${stdId}"`);
         result.passed = false;
       }
       if (task.ontology
-        && !covEntry.ontology_todos?.some((todo: any) => todo.ontology?.id === task.ontology.id)) {
+        && !covEntry.ontology_todos?.some(todo => todo.ontology?.id === task.ontology?.id)) {
         result.errors.push(`[Task Ontology Error] Task "${task.id}" assigns ontology package "${task.ontology.id}" to unrelated standard "${stdId}"`);
         result.passed = false;
       }
@@ -471,7 +466,7 @@ async function runValidation() {
   }
 
   // --- CHECK 5: Orphaning check (Are all uncovered standards assigned to a task?) ---
-  for (const [id, std] of Object.entries(coverage) as any) {
+  for (const [id, std] of Object.entries(coverage)) {
     if (std.fully_beyond_scope) continue;
     if (!std.ontology_covered || (std.ontology_todos && std.ontology_todos.length > 0)) {
       if (!taskStandardIds.has(id)) {
@@ -486,10 +481,7 @@ async function runValidation() {
     }
   }
 
-  if (result.passed) {
-    publishCoverageInputObservation(CORE_CACHE_DIR, resolvedInputs.observation);
-  }
-  printReport(result);
+  return resolvedInputs.observation;
 }
 
 function printReport(result: ValidationResult) {

@@ -7,8 +7,7 @@ import { configDefaults, coverageConfigDefaults } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { localAssetRequestKey } from './src/lib/local-assets.ts';
-import { readLatestLocalExplorerSnapshot } from './src/lib/local-explorer-snapshot.ts';
+import { localExplorerRequestPath, readRequestedLocalExplorerSnapshot } from './src/lib/local-explorer-snapshot.ts';
 import { GENERATOR_COVERAGE_EXCLUDE, GENERATOR_COVERAGE_INCLUDE } from './src/lib/generator-coverage.ts';
 
 const VIEW_HEAD_PATH = resolve(import.meta.dirname, 'src/partials/head.html');
@@ -67,13 +66,6 @@ function testExecution(mode) {
 }
 const VIEW_HEAD_INVOCATION = /\{\{>\s*head\s+script=(['"])([^'"]+)\1\s*\}\}/g;
 const COVERAGE_SITE = 'https://coverage.edugraph.io';
-const LOCAL_SNAPSHOT_ROUTES = new Map([
-    ['/coverage/preview/ccss-tree.json', 'coverage/ccss-tree.json'],
-    ['/coverage/preview/ccss-coverage.json', 'coverage/ccss-coverage.json'],
-    ['/coverage/preview/coverage-manifest.json', 'coverage/coverage-manifest.json'],
-    ['/dataset/local-asset-index.json', 'dataset/local-asset-index.json'],
-]);
-const LOCAL_DATASET_ROUTE = '/dataset/local/';
 const LOCAL_SNAPSHOT_STATUS_ROUTE = '/__edugraph/local-snapshot/status';
 const LOCAL_SNAPSHOT_REFRESH_ROUTE = '/__edugraph/local-snapshot/refresh';
 const LOCAL_SNAPSHOT_ROOT = resolve(import.meta.dirname, 'temp', 'standards-explorer-preview');
@@ -177,15 +169,13 @@ function localExplorerSnapshotPlugin() {
     };
 
     const serve = async (request, response, next) => {
-        const rawPathname = (request.url || '/').split(/[?#]/, 1)[0];
+        const url = request.url || '/';
+        const rawPathname = url.split(/[?#]/, 1)[0];
         const isStatus = rawPathname === LOCAL_SNAPSHOT_STATUS_ROUTE;
         const isRefresh = rawPathname === LOCAL_SNAPSHOT_REFRESH_ROUTE;
-        const staticPath = LOCAL_SNAPSHOT_ROUTES.get(rawPathname);
-        const assetKey = rawPathname.startsWith(LOCAL_DATASET_ROUTE)
-            ? localAssetRequestKey(rawPathname.slice(LOCAL_DATASET_ROUTE.length))
-            : null;
-        if (!isStatus && !isRefresh && !staticPath && !assetKey) return next();
-        if (!isLocalRequest(request)) return jsonResponse(response, 404, {error: 'Not found.'});
+        const localPath = localExplorerRequestPath(rawPathname);
+        if (!isStatus && !isRefresh && localPath === undefined) return next();
+        if (!isLocalRequest(request) || localPath === null) return jsonResponse(response, 404, {error: 'Not found.'});
 
         if (isRefresh) {
             if (request.method !== 'POST') {
@@ -200,11 +190,17 @@ function localExplorerSnapshotPlugin() {
             return jsonResponse(response, 405, {error: 'Method not allowed.'});
         }
 
-        const snapshot = readLatestLocalExplorerSnapshot(LOCAL_SNAPSHOT_ROOT);
+        const query = new URLSearchParams(url.slice(rawPathname.length));
+        const snapshot = readRequestedLocalExplorerSnapshot(LOCAL_SNAPSHOT_ROOT, query);
+        const expired = () => jsonResponse(response, 409, {
+            error: 'Local explorer snapshot expired. Use Refresh local data.',
+        });
+        if (!snapshot && query.has('snapshot')) return expired();
         if (isStatus) {
             const payload = snapshot
                 ? {
                     available: true,
+                    snapshot_id: snapshot.snapshot_id,
                     generated_at: snapshot.generated_at,
                     asset_count: snapshot.asset_count,
                 }
@@ -218,19 +214,24 @@ function localExplorerSnapshotPlugin() {
             });
         }
 
-        const snapshotPath = staticPath
-            ? resolve(snapshot.directory, ...staticPath.split('/'))
-            : resolve(snapshot.directory, 'dataset', 'local', ...assetKey.split('/'));
-        if (!existsSync(snapshotPath)) return jsonResponse(response, 404, {error: 'Not found.'});
-        const file = statSync(snapshotPath);
-        if (!file.isFile()) return jsonResponse(response, 404, {error: 'Not found.'});
+        const snapshotPath = resolve(snapshot.directory, localPath);
+        const missing = () => existsSync(resolve(snapshot.directory, 'snapshot.json'))
+            ? jsonResponse(response, 404, {error: 'Not found.'}) : expired();
+        const file = statSync(snapshotPath, {throwIfNoEntry: false});
+        if (!file?.isFile()) return missing();
 
         response.statusCode = 200;
-        response.setHeader('Content-Type', assetKey ? 'image/png' : 'application/json; charset=utf-8');
+        response.setHeader('Content-Type', localPath.startsWith('dataset/local/') ? 'image/png' : 'application/json; charset=utf-8');
         response.setHeader('Content-Length', file.size);
         response.setHeader('Cache-Control', 'no-store');
         if (request.method === 'HEAD') return response.end();
-        return createReadStream(snapshotPath).pipe(response);
+        const stream = createReadStream(snapshotPath);
+        stream.on('error', () => {
+            if (response.headersSent) return response.destroy();
+            response.removeHeader('Content-Length');
+            missing();
+        });
+        return stream.pipe(response);
     };
 
     return {
@@ -273,7 +274,6 @@ export default defineConfig(({mode}) => ({
     server: {
         proxy: {
             '/coverage/latest': coverageProxy(),
-            '/coverage/preview': coverageProxy(),
             '/dataset/asset-index.json': {
                 target: COVERAGE_SITE,
                 changeOrigin: true,
