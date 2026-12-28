@@ -144,3 +144,57 @@ asset-evidence invariant before publication.
 ## `src/scripts/update-standards-source.ts`
 *   **Execution**: `npm run update:standards-source -- --revision=<40-character-sha> [--source-dir=<path>] [--apply]`.
 *   **Function**: Fetches only the named immutable CCSS revision (or reads an explicit offline source directory), converts its raw standards and domain groups into the explorer's canonical format, and compares the result with `public/coverage/ccss-tree.json` by stable standard ID and tree digest. The default is a read-only report with linear work counters. `--apply` atomically replaces the tracked canonical tree. The raw source, its revision, and its transport metadata are updater inputs only; routine generation, validation, and coverage never consume them.
+
+### KMK Content source
+
+The [source registry](../../src/lib/standards-registry.ts) loads the current CCSS tree or the
+[KMK snapshot](../../data/standards/kmk.json) locally. An omitted selection resolves to CCSS
+Content. Both adapters produce [ordered nodes](../../src/types/standards.ts) with separate
+original and local identities. The [CCSS adapter](../../src/lib/ccss-hierarchy.ts) preserves
+the explorer's browse order, searchable parent standards and terminal Modeling entry.
+[Source competency lookup](../../src/lib/source-competencies.ts) uses raw spec exports so each
+definition keeps its permutation IDs and exact label keys before duplicate draws are combined.
+Registering a source has no effect on spec discovery or union membership. Current explorer
+snapshots still use the CCSS paths and schemas.
+
+The KMK file is both the accepted manifest and the offline inventory. Each scheme records
+its own immutable IQB revision, byte length, digest, license and official KMK reference.
+ESA and MSA share the Sek I commit. The [converter](../../src/lib/iqb-import.ts) reads only
+the four pinned Turtle files using `parseOntologySources` from `edugraph-ts`. It retains the full w3id URI, parent,
+notation and hashes of German wording. English summaries and editorial notes are independent
+inputs. Numeric notation orders siblings even if RDF statements arrive in a different order.
+The [rights and attribution notes](../plan/iqb/research.md#rights-and-attribution) explain
+why the raw files, exam items and PDF text stay outside the snapshot.
+
+```bash
+# Fetch exactly the four files in the manifest and report differences.
+npm run update:standards-source -- --spec=kmk
+
+# Read those files by their original names from a single local directory.
+npm run update:standards-source -- --spec=kmk --source-dir=temp/kmk-update/inputs
+```
+
+For an update, copy `data/standards/kmk.json` to `temp/kmk-update/candidate.json`.
+Set the new commit and SHA-256 of each affected source file, keeping both Sek I revisions
+aligned. The [source table](../plan/iqb/research.md#source-material) identifies the original
+inputs. Add a `uri` and independently written `summary` for each new concept in its scheme's
+`concepts` array. The updater derives the hierarchy, level, alternatives and wording hashes
+again from RDF. Review changed hashes against the source, revise summaries and record
+editorial decisions and secondary links in `notes`.
+
+```bash
+npm run update:standards-source -- --spec=kmk --manifest=temp/kmk-update/candidate.json --source-dir=temp/kmk-update/inputs
+```
+
+The report lists revisions, additions, removals, moves, changes to provenance and
+applicability, affected definitions and unresolved references. Repeat the same command with
+`--apply` to replace the entire file in one rename. Missing summaries, broken links, digest
+mismatches, unexpected rights or unresolved competencies stop publication. To recover,
+correct the candidate or restore the pinned input bytes and repeat the dry run.
+
+[KMK stage roots](../../src/lib/kmk-source.ts) are `KMK.P22.i1`, `KMK.ESA22.ie`,
+`KMK.MSA22.im` and `KMK.AHR12.l1`. A concept suffix such as `b2r` is unique only within
+its scheme. [Leaf selection](../../src/lib/standards-hierarchy.ts) follows primary edges
+once. Omitting a course returns the inventory across all alternatives. For example,
+`sourceLeaves(tree, {root: 'KMK.AHR12.l1', course: {level: 'basic', a: 'A1', b: 'B1'}})`
+selects 33 requirements. Advanced paths also include the common requirements.

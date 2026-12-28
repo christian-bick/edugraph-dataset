@@ -309,6 +309,11 @@ Git candidate paths and per-file semantic records can prove an unchanged core ke
 model catalogs. Use `--rebuild-graph` after relevant coverage machinery changes; CI, release, and
 deployment perform that authoritative reconstruction automatically.
 
+The [KMK mathematics source](data/standards/kmk.json) is available for offline inspection.
+It contains 205 Content requirements across four German educational milestones. The
+[KMK updater](docs/harness/standards-explorer.md#kmk-content-source) supports pinned online
+and offline dry runs. The explorer and the released dataset still cover CCSS only.
+
 On `localhost` or `127.0.0.1`, a **Released / Local** switch controls only the sample
 images. Released uses the immutable published asset index; Local uses PNGs served from
 the latest explicit development snapshot and can be opened at
@@ -365,4 +370,5 @@ EduGraph’s original software is licensed under the [Apache License, Version 2.
 * **Common Core State Standards**: The educational standards mappings are aligned with the Common Core State Standards.
   * *Common Core State Standards © Copyright 2010. National Governors Association Center for Best Practices and Council of Chief State School Officers. All rights reserved.*
 * **Achieve the Core Dataset**: Standards metadata is structured using dataset entries compiled from the [achieve-the-core](https://huggingface.co/datasets/allenai/achieve-the-core) database by the Allen Institute for AI, which is licensed under the Open Data Commons Attribution License ([ODC-By 1.0](https://opendatacommons.org/licenses/by/)).
+* **Bildungsstandards der KMK** use identifiers and hierarchy data from the [IQB mathematics vocabularies](https://iqb-vocabs.github.io/vokabulare/bildungsstandards.html) published by the Institut zur Qualitätsentwicklung im Bildungswesen under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). EduGraph supplies the English summaries. The [source inventory](docs/plan/iqb/research.md#source-material) links the official KMK documents and distinguishes their terms from those of the vocabularies.
 * **Fonts**: Inter and Roboto Mono are self-hosted through Fontsource packages and licensed under the SIL Open Font License 1.1.
