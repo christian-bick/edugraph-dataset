@@ -3,6 +3,7 @@ import {existsSync, readFileSync} from 'node:fs';
 import {relative, resolve} from 'node:path';
 import {
     type ContentDigest,
+    digestFile,
     digestIdentity,
     radixSortUtf8,
     SourceContentIndex
@@ -13,15 +14,15 @@ import {
     PROBLEM_TYPES_PATH,
     readGeneratorProblemTypeFromPath
 } from './type-parser.ts';
-import {
-    canonicalStandardsIdentity,
-    type CanonicalStandardsIdentity
-} from './standards-source.ts';
-import type {CoverageManifest} from '../standards-explorer/types.ts';
+import {canonicalStandardsIdentity} from './standards-source.ts';
+import {KMK_PATH} from './kmk-source.ts';
+import type {CanonicalStandardsIdentity, CourseSelection, CoverageManifest} from '../standards-explorer/types.ts';
+import type {StandardKey, StandardsDimension} from '../types/standards.ts';
 import {isRuntimeInertTypeSource, ModelSourceIndex} from './model-source-index.ts';
+import type {WorkCounters} from './work-counters.ts';
 
-export const COVERAGE_INPUT_SCHEMA_VERSION = 5;
-export const COVERAGE_PRODUCER_EPOCH = 'standards-coverage-v5';
+export const COVERAGE_INPUT_SCHEMA_VERSION = 6;
+export const COVERAGE_PRODUCER_EPOCH = 'standards-coverage-v6';
 
 export interface RepositoryProvenance {
     ref: string;
@@ -37,10 +38,34 @@ export interface OntologyProvenance {
     integrity: string;
 }
 
-export interface CoverageSelectionIdentity {
-    grade: string | null;
-    exclude_high_school: boolean;
-    known_assets_sha256: string | null;
+export type CoverageSelectionIdentity = CoverageManifest['inputs']['selection'];
+
+export interface CoverageSelectionOptions {
+    standard?: StandardKey;
+    dimension?: StandardsDimension;
+    course?: CourseSelection | null;
+    grade?: string;
+    excludeHighSchool?: boolean;
+    knownAssetsSha256?: string;
+}
+
+/** Observation and core keys must use the same defaults and property order. */
+export function coverageSelection(options: CoverageSelectionOptions) {
+    const {course} = options;
+    return {
+        standard: options.standard ?? 'ccss',
+        dimension: options.dimension ?? 'content',
+        course: course ? {level: course.level, a: course.a, b: course.b} : null,
+        grade: options.grade ?? null,
+        exclude_high_school: options.excludeHighSchool ?? false,
+        known_assets_sha256: options.knownAssetsSha256 ?? null
+    } satisfies CoverageSelectionIdentity;
+}
+
+export function coverageStandardsIdentity(projectRoot: string, standard: StandardKey): CanonicalStandardsIdentity {
+    if (standard === 'ccss') return canonicalStandardsIdentity(projectRoot);
+    if (standard === 'kmk') return {path: KMK_PATH, ...digestFile(resolve(projectRoot, KMK_PATH))};
+    throw new Error(`Unsupported coverage standard: ${standard}.`);
 }
 
 export interface CoverageInputIdentity {
@@ -81,27 +106,33 @@ const isTypeScript = (path: string): boolean =>
     && !path.endsWith('.test.ts')
     && !path.endsWith('.test.tsx');
 
-/** Authored capability specs and the local model code they inherently import. */
-function capabilitySourceIdentities(
+/** Follow static local imports per closure so excluded type guards stay scoped to their consumers. */
+function recordSources(
     projectRoot: string,
     sourceIndex: SourceContentIndex,
+    files: Map<string, CoverageRepositoryFileRecord>,
     specs: readonly string[]
 ) {
     const modelSources = new ModelSourceIndex(projectRoot, {includeAssets: false, excludeTypeOnly: true});
     const identities = sourceIndex.identities(modelSources.dependencies(specs));
-    return {identities, excludedTypes: modelSources.excludedTypeSourcePaths};
+    for (const {path, sha256, bytes} of identities) {
+        const record = {...files.get(path), content: {sha256, bytes}};
+        delete record.runtime_inert;
+        files.set(path, record);
+    }
+    for (const absolutePath of modelSources.excludedTypeSourcePaths) {
+        const path = relative(projectRoot, absolutePath).replaceAll('\\', '/');
+        if (!files.get(path)?.content) files.set(path, {...files.get(path), runtime_inert: true});
+    }
+    return identities;
 }
 
-export function coverageRepositorySnapshot(projectRoot: string): CoverageRepositorySnapshot {
-    const sourceIndex = new SourceContentIndex(projectRoot);
+function capabilitySnapshot(projectRoot: string, sourceIndex: SourceContentIndex) {
+    const files = new Map<string, CoverageRepositoryFileRecord>();
     const generatorModules = findLeafModules(resolve(projectRoot, 'src', 'generators'));
     const viewModules = findLeafModules(resolve(projectRoot, 'src', 'visuals', 'views'));
     const generatorModuleById = new Map(generatorModules.map(module => [module.id, module]));
-    const targets = sourceIndex.identities(
-        [resolve(projectRoot, 'src', 'spec', 'ccss')],
-        {include: isTypeScript}
-    );
-    const {identities: capabilities, excludedTypes} = capabilitySourceIdentities(projectRoot, sourceIndex, [
+    const capabilities = recordSources(projectRoot, sourceIndex, files, [
         ...generatorModules,
         ...viewModules
     ].map(module => resolve(module.absolutePath, 'spec.ts')));
@@ -120,24 +151,11 @@ export function coverageRepositorySnapshot(projectRoot: string): CoverageReposit
     const problemTypeRuntimeSource = problemsExist && !problemsInert
         ? sourceIndex.identities([problemsPath])[0] : null;
     const contentSha256 = digestIdentity({
-        targets,
         capabilities,
         generator_problem_types: generatorProblemTypes,
         problem_type_membership_sha256: problemTypeMembership,
         problem_type_runtime_source: problemTypeRuntimeSource
     });
-    const files = new Map<string, CoverageRepositoryFileRecord>();
-    for (const identity of [...targets, ...capabilities]) {
-        files.set(identity.path, {
-            ...files.get(identity.path),
-            content: {sha256: identity.sha256, bytes: identity.bytes}
-        });
-    }
-    for (const absolutePath of excludedTypes) {
-        const path = relative(projectRoot, absolutePath).replaceAll('\\', '/');
-        // Authored targets remain raw inputs even when also reached as types.
-        if (!files.get(path)?.content) files.set(path, {...files.get(path), runtime_inert: true});
-    }
     for (const record of generatorProblemTypes) {
         const module = generatorModuleById.get(record.generator)!;
         const path = relative(projectRoot, resolve(module.absolutePath, 'generator.ts')).replaceAll('\\', '/');
@@ -157,14 +175,38 @@ export function coverageRepositorySnapshot(projectRoot: string): CoverageReposit
             sha256: problemTypeRuntimeSource.sha256, bytes: problemTypeRuntimeSource.bytes
         }} : {})
     });
-    return {
-        content_sha256: contentSha256,
-        files: Object.fromEntries(radixSortUtf8([...files.keys()]).map(path => [path, files.get(path)!]))
+    return {files, contentSha256};
+}
+
+/** Share one lazy capability scan within a build. Start a fresh reader for the next checkout or refresh. */
+export function createCoverageRepositoryReader(projectRoot: string, counters?: WorkCounters) {
+    const sourceIndex = new SourceContentIndex(projectRoot);
+    let shared: ReturnType<typeof capabilitySnapshot> | undefined;
+    return (standard: StandardKey): CoverageRepositorySnapshot => {
+        if (!shared) {
+            shared = capabilitySnapshot(projectRoot, sourceIndex);
+            counters?.add('coverage_repository.capability_scans');
+        }
+        const files = new Map(shared.files);
+        const entries = sourceIndex.identities(
+            [resolve(projectRoot, 'src', 'spec', standard)], {include: isTypeScript}
+        );
+        const targets = recordSources(projectRoot, sourceIndex, files,
+            entries.map(({path}) => resolve(projectRoot, path)));
+        counters?.add('coverage_repository.target_scans');
+        return {
+            content_sha256: digestIdentity({targets, capabilities: shared.contentSha256}),
+            files: Object.fromEntries(radixSortUtf8([...files.keys()]).map(path => [path, files.get(path)!]))
+        };
     };
 }
 
-export function coverageRepositoryDigest(projectRoot: string): string {
-    return coverageRepositorySnapshot(projectRoot).content_sha256;
+export function coverageRepositorySnapshot(projectRoot: string, standard: StandardKey = 'ccss'): CoverageRepositorySnapshot {
+    return createCoverageRepositoryReader(projectRoot)(standard);
+}
+
+export function coverageRepositoryDigest(projectRoot: string, standard: StandardKey = 'ccss'): string {
+    return coverageRepositorySnapshot(projectRoot, standard).content_sha256;
 }
 
 export function resolveOntologyProvenance(projectRoot: string): OntologyProvenance {
@@ -193,18 +235,18 @@ export function resolveOntologyProvenance(projectRoot: string): OntologyProvenan
     };
 }
 
-export function buildCoverageInputIdentity(options: {
+export function buildCoverageInputIdentity(options: CoverageSelectionOptions & {
     projectRoot: string;
     sourceRef: string;
     sourceSha: string;
     standards?: CanonicalStandardsIdentity;
     ontology?: OntologyProvenance;
     ontologyUsageSha256?: string;
-    grade?: string;
-    excludeHighSchool?: boolean;
-    knownAssetsSha256?: string;
     repositoryContentSha256?: string;
 }): CoverageInputIdentity {
+    const selection = coverageSelection(options);
+    const standards = options.standards ?? coverageStandardsIdentity(options.projectRoot, selection.standard);
+    const ontology = options.ontology ?? resolveOntologyProvenance(options.projectRoot);
     return {
         schema_version: COVERAGE_INPUT_SCHEMA_VERSION,
         producer_epoch: COVERAGE_PRODUCER_EPOCH,
@@ -212,19 +254,14 @@ export function buildCoverageInputIdentity(options: {
             ref: options.sourceRef,
             sha: options.sourceSha,
             content_sha256: options.repositoryContentSha256
-                ?? coverageRepositoryDigest(options.projectRoot)
+                ?? coverageRepositoryDigest(options.projectRoot, selection.standard)
         },
-        standards: options.standards ?? canonicalStandardsIdentity(options.projectRoot),
+        standards,
         ontology: {
-            ...(options.ontology ?? resolveOntologyProvenance(options.projectRoot)),
-            semantic_usage_sha256: options.ontologyUsageSha256
-                ?? digestIdentity(options.ontology ?? resolveOntologyProvenance(options.projectRoot))
+            ...ontology,
+            semantic_usage_sha256: options.ontologyUsageSha256 ?? digestIdentity(ontology)
         },
-        selection: {
-            grade: options.grade ?? null,
-            exclude_high_school: options.excludeHighSchool ?? false,
-            known_assets_sha256: options.knownAssetsSha256 ?? null
-        }
+        selection
     };
 }
 
@@ -327,6 +364,9 @@ export function coverageManifestIdentityIssues(options: {
         sourceSha: manifest.source_sha,
         ontology: options.ontology,
         ontologyUsageSha256: options.ontologyUsageSha256,
+        standard: manifest.inputs.selection.standard,
+        dimension: manifest.inputs.selection.dimension,
+        course: manifest.inputs.selection.course,
         grade: manifest.inputs.selection.grade ?? undefined,
         excludeHighSchool: manifest.inputs.selection.exclude_high_school,
         knownAssetsSha256: manifest.inputs.selection.known_assets_sha256 ?? undefined

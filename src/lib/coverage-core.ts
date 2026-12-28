@@ -24,7 +24,7 @@ import type {
     BacklogTask
 } from '../standards-explorer/types.ts';
 
-export const COVERAGE_CORE_SCHEMA_VERSION = 2;
+export const COVERAGE_CORE_SCHEMA_VERSION = 3;
 export const COVERAGE_CORE_MANIFEST_SCHEMA_VERSION = 2;
 
 export type CoverageCoreMetadata = Omit<CoverageMetadata, 'generated_at'>;
@@ -89,6 +89,14 @@ function artifactDirectory(root: string, key: string): string {
     return resolve(root, key);
 }
 
+/** A legacy CCSS tree has no hierarchy discriminator. Never publish it under another selection. */
+function verifyHierarchy(tree: StandardsTreeData, {selection}: CoverageCoreInputIdentity) {
+    if ((tree.hierarchy?.standard ?? 'ccss') !== (selection.standard ?? 'ccss')
+        || (tree.hierarchy?.dimension ?? 'content') !== (selection.dimension ?? 'content')) {
+        throw new Error('Coverage core hierarchy does not match the selected standard and dimension.');
+    }
+}
+
 export function readCoverageCoreArtifact(options: {
     root: string;
     key: string;
@@ -127,6 +135,7 @@ export function readCoverageCoreArtifact(options: {
         && coverageCoreInputKey(options.expectedInputs) !== coverageCoreInputKey(artifact.inputs)) {
         throw new Error(`Coverage core ${options.key} does not match the expected inputs.`);
     }
+    verifyHierarchy(artifact.tree, artifact.inputs);
     return artifact;
 }
 
@@ -202,6 +211,7 @@ export async function resolveCoverageCore(options: {
 
     options.counters?.add('coverage_core.misses');
     const built = await options.build();
+    verifyHierarchy(built.tree, coreInputs);
     const artifact: CoverageCoreArtifact = {
         schema_version: COVERAGE_CORE_SCHEMA_VERSION,
         core_input_key: key,
