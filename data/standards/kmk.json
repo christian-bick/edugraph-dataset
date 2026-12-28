@@ -1,0 +1,1977 @@
+{
+  "schemaVersion": 1,
+  "schemes": [
+    {
+      "stage": "Primary",
+      "edition": "2022",
+      "uri": "https://w3id.org/iqb/v10/i1/",
+      "repository": "iqb-vocabs/v10",
+      "revision": "fe57380c7453816ee0e214c6c49f595e8f22f4b2",
+      "file": "i1_Inhaltsbezogene_Kompetenzen.ttl",
+      "sha256": "3ea72d83f3bf54ed99656629c99eaf8d16176b21dca5abf6c9ccc1343d889ef1",
+      "bytes": 16987,
+      "publisher": "IQB - Institut zur Qualitätsentwicklung im Bildungswesen",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.de",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-Primarbereich-Mathe.pdf#page=13",
+      "descriptionSha256": "88609d52fa4819d1d3c270135efa9bf7e6c832f8610a435770a9800a76f81456",
+      "concepts": [
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/t6h",
+          "parent": "https://w3id.org/iqb/v10/i1/",
+          "notation": "1",
+          "labelSha256": "9a7a677816585bde1c0ed2b5897e51b826ce5be1b216f5807dc4aa03d24c0cce",
+          "summary": "Number and operations"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/q2r",
+          "parent": "https://w3id.org/iqb/v10/i1/t6h",
+          "notation": "1.1",
+          "labelSha256": "a5c7b89c489f5a27274e6b941163cd3f2579fbef81d740d020608524fe381a4e",
+          "summary": "Place value and number relationships"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/f5x",
+          "parent": "https://w3id.org/iqb/v10/i1/q2r",
+          "notation": "1.1.1",
+          "labelSha256": "8dd29c01577699fb92fc23f58de5c89394f6cfec0bc35ae112891be756460475",
+          "summary": "Explain how grouping by tens determines the value of each digit and use that structure to work with numbers."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/b2r",
+          "parent": "https://w3id.org/iqb/v10/i1/q2r",
+          "notation": "1.1.2",
+          "labelSha256": "e56b93817ab9d3768d5e4abeec45189c6b640c35b24bc21ea8e2f600bc6ea69e",
+          "summary": "Show numbers through 1,000,000 in different forms and explain how the forms express the same value."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/t7v",
+          "parent": "https://w3id.org/iqb/v10/i1/q2r",
+          "notation": "1.1.3",
+          "labelSha256": "6011240820443d534b8f8ded1279ced9769dac9016e5cba632bbb2071839a041",
+          "summary": "Locate and order whole numbers through 1,000,000 and identify their neighbors."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/z2d",
+          "parent": "https://w3id.org/iqb/v10/i1/t6h",
+          "notation": "1.2",
+          "labelSha256": "fcdbc86f12f313028352aee9f0a5605264f4d7e9660a86178a180e919e983fda",
+          "summary": "Arithmetic facts, strategies and algorithms"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/x7y",
+          "parent": "https://w3id.org/iqb/v10/i1/z2d",
+          "notation": "1.2.1",
+          "labelSha256": "76562f03032db2f28a81e4d7a0ec119f25377038f667973fcd0dd9973ca8606c",
+          "summary": "Explain what addition, subtraction, multiplication and division mean and use relationships among them to calculate."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/e9u",
+          "parent": "https://w3id.org/iqb/v10/i1/z2d",
+          "notation": "1.2.2",
+          "labelSha256": "eadd9a44ef020821865a66cf64d3d108ce6de1cc22eefe11ceaa0ab00c0d480e",
+          "summary": "Recall number bonds, addition facts and multiplication facts, and use them to recover differences and quotients."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/e2q",
+          "parent": "https://w3id.org/iqb/v10/i1/z2d",
+          "notation": "1.2.3",
+          "labelSha256": "1a22091c05a92294ec91a21141d081e8824f45728db96590cee1af39b79fcf22",
+          "summary": "Adapt familiar mental arithmetic facts to related calculations with numbers through 1,000,000."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/q3h",
+          "parent": "https://w3id.org/iqb/v10/i1/z2d",
+          "notation": "1.2.4",
+          "labelSha256": "6fe77ae1bac77686acbd97b80501ae27f07b34110d32a955e340823d7c782bfb",
+          "summary": "Choose and adapt strategies for all four operations, working mentally or recording intermediate steps."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/g5g",
+          "parent": "https://w3id.org/iqb/v10/i1/z2d",
+          "notation": "1.2.5",
+          "labelSha256": "a8e5cc6a9c723d7d7aa3000ce21d7347f29b143fa52eeef9d47bc27209f1ac08",
+          "summary": "Explain, compare and evaluate calculation methods. Identify errors, explain why they occurred and correct the work."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/a5v",
+          "parent": "https://w3id.org/iqb/v10/i1/z2d",
+          "notation": "1.2.6",
+          "labelSha256": "53100cb90335b8cad524f7ef54292fca18813b805d0e381a4b4bcde04e875295",
+          "summary": "Recognize and explain arithmetic properties, then use them to simplify calculations."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/c7u",
+          "parent": "https://w3id.org/iqb/v10/i1/z2d",
+          "notation": "1.2.7",
+          "labelSha256": "64b535b26597b39e10dcea88a16a33bc0ffb6be3ac2db101bf1fe587e22ad094",
+          "summary": "Explain written algorithms for addition, subtraction and multiplication and use them fluently when appropriate."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/f3p",
+          "parent": "https://w3id.org/iqb/v10/i1/z2d",
+          "notation": "1.2.8",
+          "labelSha256": "7f03ac6a2277c8cb6481dc9899722fd3cd7b9f05100f3812e7293adec6bdb2c3",
+          "summary": "Check an answer using a suitable method such as estimation or an inverse operation."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/s7c",
+          "parent": "https://w3id.org/iqb/v10/i1/t6h",
+          "notation": "1.3",
+          "labelSha256": "a60f782ed318995777784f366899f871fcde2b04e0ac9d59488075e124e7843d",
+          "summary": "Arithmetic in everyday situations"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/x2q",
+          "parent": "https://w3id.org/iqb/v10/i1/s7c",
+          "notation": "1.3.1",
+          "labelSha256": "58a47b2c30d395978d8ee53710b21a07241c50bdd378ea02c772d597d39a616c",
+          "summary": "Solve word problems and explain how each calculation relates to the situation."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/r6x",
+          "parent": "https://w3id.org/iqb/v10/i1/s7c",
+          "notation": "1.3.2",
+          "labelSha256": "2154f080d3bc5527f66af058338f298a869eabaaf78751544d7e87b970ddda8f",
+          "summary": "Choose a sensible degree of rounding and estimate results in context."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/q5f",
+          "parent": "https://w3id.org/iqb/v10/i1/",
+          "notation": "2",
+          "labelSha256": "9c7227da96f3810890a6e987725343ec762511505d5d6fb732a42f7455349332",
+          "summary": "Quantities and measurement"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/y6q",
+          "parent": "https://w3id.org/iqb/v10/i1/q5f",
+          "notation": "2.1",
+          "labelSha256": "bfbdf2f908ed9bdec5b40f7270aee4efd67a9a0be6a3310f7ad841fa6351e8fc",
+          "summary": "Sizes, units and benchmarks"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/r4a",
+          "parent": "https://w3id.org/iqb/v10/i1/y6q",
+          "notation": "2.1.1",
+          "labelSha256": "9dabf1ac6bc0b5dfb996e7bd5a8b3c684f7299a51307db963290346fcff39721",
+          "summary": "Compare and order amounts of money, lengths, durations, masses, areas and volumes."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/v2g",
+          "parent": "https://w3id.org/iqb/v10/i1/y6q",
+          "notation": "2.1.2",
+          "labelSha256": "60e5c9d7d785b60cf78b0126c63bab8f06447f99eea83ec52425ff498a6bd9c4",
+          "summary": "Relate standard units for money, length, time, capacity and mass within each kind of quantity."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/b7u",
+          "parent": "https://w3id.org/iqb/v10/i1/y6q",
+          "notation": "2.1.3",
+          "labelSha256": "8eaddfd0bdea15abe26f7be6eb34fe56bc3d15c965a35fb56d838b48ad6c47ec",
+          "summary": "Use familiar objects and events as benchmarks for standard units and everyday quantities."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/r9b",
+          "parent": "https://w3id.org/iqb/v10/i1/y6q",
+          "notation": "2.1.4",
+          "labelSha256": "7f15795491159518c6a8ca1540ed237abb6ae8b3dbfee3aaf9ea1a9790508b14",
+          "summary": "Interpret familiar fractions of units in everyday measurements."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/x4p",
+          "parent": "https://w3id.org/iqb/v10/i1/q5f",
+          "notation": "2.2",
+          "labelSha256": "4e0ccba6d0c372f15cc2f17a8df7137046b0b25710c8f250cff158c3d4a113fb",
+          "summary": "Measuring and recording quantities"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/x2f",
+          "parent": "https://w3id.org/iqb/v10/i1/x4p",
+          "notation": "2.2.1",
+          "labelSha256": "c2308deaf5ab100d83e96c695839487d8a77bc4b92ed507e9ea76536f9cb50e0",
+          "summary": "Choose and repeat standard or informal units to measure quantities, including area in squares and volume in cubes. Relate units to their subdivisions."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/x3y",
+          "parent": "https://w3id.org/iqb/v10/i1/x4p",
+          "notation": "2.2.2",
+          "labelSha256": "f70acc8bd8b3507e6500eb980c3eceaad78d96bede7cb7b6d2796246110dcc2f",
+          "summary": "Select suitable units and instruments to measure length, elapsed time, mass and capacity."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/f3r",
+          "parent": "https://w3id.org/iqb/v10/i1/x4p",
+          "notation": "2.2.3",
+          "labelSha256": "2833b89019270eb3110cc2030c83be20112d8b5f8b988e7d5cb817b071b3cbcd",
+          "summary": "Express the same measurement in different units and in decimal or mixed-unit form."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/c5p",
+          "parent": "https://w3id.org/iqb/v10/i1/q5f",
+          "notation": "2.3",
+          "labelSha256": "501345231afa776b071d09363927624facf2c8deb33fc6052cb3040c4063be2c",
+          "summary": "Solving measurement problems"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/d2a",
+          "parent": "https://w3id.org/iqb/v10/i1/c5p",
+          "notation": "2.3.1",
+          "labelSha256": "58fe5b13d7657ba6f3c7633100d2cc60f8bc428e5eb5398084ca9e9d9d963961",
+          "summary": "Estimate a quantity by comparing it with a familiar reference of known size."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/c9f",
+          "parent": "https://w3id.org/iqb/v10/i1/c5p",
+          "notation": "2.3.2",
+          "labelSha256": "1def9b71df094748dd1647b27dc15e2aec0b1057e23ae0a6b151cd677ade09f5",
+          "summary": "Calculate with approximate measurements and check that the result makes sense in context."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/x3h",
+          "parent": "https://w3id.org/iqb/v10/i1/c5p",
+          "notation": "2.3.3",
+          "labelSha256": "ad8acb9385a73ffb624c99a3d1edc453f03fc9634612dc0ffb09156fb339ccd7",
+          "summary": "Use measurements and their units to solve everyday problems."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/s3g",
+          "parent": "https://w3id.org/iqb/v10/i1/",
+          "notation": "3",
+          "labelSha256": "b6022201c05bd64cd21352149d2a0564c305f8b16808db36a1627b2b6dfb8aa8",
+          "summary": "Patterns and functions"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/c7b",
+          "parent": "https://w3id.org/iqb/v10/i1/s3g",
+          "notation": "3.1",
+          "labelSha256": "ec2fea3e362b3b74806312c5c17114f0a577fcc6493cd0a92a432886228a94ca",
+          "summary": "Patterns, structure and equality"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/y5s",
+          "parent": "https://w3id.org/iqb/v10/i1/c7b",
+          "notation": "3.1.1",
+          "labelSha256": "d945be49380af17853b888fbdea3663a7a0a5f693e9fe59ab6870c6fde8a232a",
+          "summary": "Use the structure of number displays and geometric arrangements to reason about quantities."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/u6f",
+          "parent": "https://w3id.org/iqb/v10/i1/c7b",
+          "notation": "3.1.2",
+          "labelSha256": "399e4f3abe69a5cd4a3a815708bb68a7bed3ee1971b3af2abd84d9be4155f9d8",
+          "summary": "Identify and describe rules in number and shape patterns and use the rules to solve problems."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/a9h",
+          "parent": "https://w3id.org/iqb/v10/i1/c7b",
+          "notation": "3.1.3",
+          "labelSha256": "ac12a09d58a42bfb8a1a863494a5289f83915b00e2059d5a8c4c5307382e65ec",
+          "summary": "Recognize, write and use expressions that have the same value."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/v5y",
+          "parent": "https://w3id.org/iqb/v10/i1/s3g",
+          "notation": "3.2",
+          "labelSha256": "650a1adda651fc3986fa7adcb71b8d3e0078e23b79eec055877f51377074d4b4",
+          "summary": "Relationships between quantities"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/v6v",
+          "parent": "https://w3id.org/iqb/v10/i1/v5y",
+          "notation": "3.2.1",
+          "labelSha256": "c9d3e1245a8cd55367f323acb5ce3845fe51849eedb67019b68573f31069e1ec",
+          "summary": "Describe how one quantity depends on another in everyday situations."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/g7h",
+          "parent": "https://w3id.org/iqb/v10/i1/v5y",
+          "notation": "3.2.2",
+          "labelSha256": "37ae2a0ac7b24f2521ffb34edad5e93ecda837abb94b4b1163b846b1818dbf37",
+          "summary": "Make and read tables of paired values and explain the relationship they show."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/g7q",
+          "parent": "https://w3id.org/iqb/v10/i1/v5y",
+          "notation": "3.2.3",
+          "labelSha256": "e60beaca8005a3ad06ba37a164062a77b85341723ebc1d3b0ee736f2b522b08d",
+          "summary": "Solve word problems about how quantities vary together, for example in direct proportion."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/f5b",
+          "parent": "https://w3id.org/iqb/v10/i1/",
+          "notation": "4",
+          "labelSha256": "0c1fb0a5f9a804fc7126edefab01115a46f7b29642f0660312a45c7a466debce",
+          "summary": "Space and shape"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/g2v",
+          "parent": "https://w3id.org/iqb/v10/i1/f5b",
+          "notation": "4.1",
+          "labelSha256": "e327e156df78eb1b78b978e258b0ddf0989fa5bfa0ef5c96fc2c0ee47f5d44b3",
+          "summary": "Spatial reasoning"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/g4q",
+          "parent": "https://w3id.org/iqb/v10/i1/g2v",
+          "notation": "4.1.1",
+          "labelSha256": "df6169014c65a3991b13550ef26b102277ed3b29f47a6f667702939ccf13b62a",
+          "summary": "Find positions and routes using spatial information such as plans or views."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/x9g",
+          "parent": "https://w3id.org/iqb/v10/i1/g2v",
+          "notation": "4.1.2",
+          "labelSha256": "f35891bc1afa7e49dc0b2ebad1b7e9fc7c9aa0ea186868cc88c76bbeaaba89ca",
+          "summary": "Describe spatial relationships and connect flat representations such as nets with the solids they represent."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/e9q",
+          "parent": "https://w3id.org/iqb/v10/i1/g2v",
+          "notation": "4.1.3",
+          "labelSha256": "f337dc33c6f1480da7864d73ea8a9443a366e88691383be5fbe348cf6bbd773e",
+          "summary": "Visualize what happens when shapes are moved, reflected, folded, combined or taken apart."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/a9r",
+          "parent": "https://w3id.org/iqb/v10/i1/f5b",
+          "notation": "4.2",
+          "labelSha256": "390960d6ad1d6ec070ed6493ea96c0f8a04b79c65345cd59a9ddda8fab151bb1",
+          "summary": "Properties and representations of shapes"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/r6r",
+          "parent": "https://w3id.org/iqb/v10/i1/a9r",
+          "notation": "4.2.1",
+          "labelSha256": "c709f47d9387b5e28aa4907ba62a8a259394c60d06fc1e8254cc93ce463a980a",
+          "summary": "Name and classify plane figures and solids by their properties and explain how classes of shapes are related."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/a5x",
+          "parent": "https://w3id.org/iqb/v10/i1/a9r",
+          "notation": "4.2.2",
+          "labelSha256": "19dd36d3df129416defeb0621d6e594dc526d6d373a6cd0863bf0f517fbf3240",
+          "summary": "Recognize plane figures and solids in familiar surroundings."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/v9y",
+          "parent": "https://w3id.org/iqb/v10/i1/a9r",
+          "notation": "4.2.3",
+          "labelSha256": "ae2cafc029e9cafdc4cfaf084bee43bc64f7229301d7c6a4ced4e806c1111c9f",
+          "summary": "Build and investigate models of plane figures and solids, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/g3t",
+          "parent": "https://w3id.org/iqb/v10/i1/a9r",
+          "notation": "4.2.4",
+          "labelSha256": "9b559246083e501910c40da8c6430a4ec6a45b8fe3df61ca674d147e0af025f9",
+          "summary": "Compare the properties of plane figures and solids, including perimeter and area for figures and volume for solids."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/b7e",
+          "parent": "https://w3id.org/iqb/v10/i1/a9r",
+          "notation": "4.2.5",
+          "labelSha256": "67ef0425d8c8c7a98930c9b903b3dd0a4c4fb47b25779025202fa3998543da6c",
+          "summary": "Draw geometric figures freehand, with instruments and with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/t3t",
+          "parent": "https://w3id.org/iqb/v10/i1/f5b",
+          "notation": "4.3",
+          "labelSha256": "2aa221eb09b6209428f762142fd8806514dd8d671c2ce6f8006942e985735034",
+          "summary": "Transformations and symmetry"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/d9e",
+          "parent": "https://w3id.org/iqb/v10/i1/t3t",
+          "notation": "4.3.1",
+          "labelSha256": "46e925a47b87bb84c0a2cfb7a18f7bc3337d2ba7d573f742f783e09a53ba50fd",
+          "summary": "Enlarge, reduce and reflect plane figures."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/y6u",
+          "parent": "https://w3id.org/iqb/v10/i1/t3t",
+          "notation": "4.3.2",
+          "labelSha256": "05b988189dd5fbb639df0ae8318f36ac8752f092eb0fbecc0d62ed9fedb38431",
+          "summary": "Describe line symmetry and explain how reflection across the line maps a figure onto itself."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/v7d",
+          "parent": "https://w3id.org/iqb/v10/i1/t3t",
+          "notation": "4.3.3",
+          "labelSha256": "066259d91b32cdbb18cdcf129701522948940cad5a9a19f18752bc2f3101b4a7",
+          "summary": "Identify and describe transformations in repeating designs and everyday surroundings."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/c4g",
+          "parent": "https://w3id.org/iqb/v10/i1/",
+          "notation": "5",
+          "labelSha256": "10d6494ab4c44a46fef655e3856f86654691375741138b0c81e7c5b59b989850",
+          "summary": "Data and chance"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/e3b",
+          "parent": "https://w3id.org/iqb/v10/i1/c4g",
+          "notation": "5.1",
+          "labelSha256": "95165db82573132a7b5490bdd736c2304aa1036346b62965c17d52132bbeac99",
+          "summary": "Collecting, displaying and interpreting data"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/b7a",
+          "parent": "https://w3id.org/iqb/v10/i1/e3b",
+          "notation": "5.1.1",
+          "labelSha256": "f087269a6706fe56a3bc2aa8a9d1019818048b5afb059bcf9955d6513cf293dd",
+          "summary": "Plan simple surveys. Collect and organize data from observations, investigations and experiments."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/v9e",
+          "parent": "https://w3id.org/iqb/v10/i1/e3b",
+          "notation": "5.1.2",
+          "labelSha256": "6348fccbfcee430ca018889d043f667821ddde963b722a2f90ef6a9d05747864",
+          "summary": "Create and read tables, charts and diagrams, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/h6p",
+          "parent": "https://w3id.org/iqb/v10/i1/e3b",
+          "notation": "5.1.3",
+          "labelSha256": "cf7bc4c26c35fd1f610a76a1bef16031bdf1d1e1189863f2818a341ab6c3bdf5",
+          "summary": "Interpret a data display and critically assess what it conveys."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/g9x",
+          "parent": "https://w3id.org/iqb/v10/i1/e3b",
+          "notation": "5.1.4",
+          "labelSha256": "08aa8fef68555e43e4b384aa4eea718663a533df76162c9b1cc439c7d6e01cb9",
+          "summary": "Solve simple counting problems by working systematically or organizing possibilities in a diagram or table."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/v5f",
+          "parent": "https://w3id.org/iqb/v10/i1/c4g",
+          "notation": "5.2",
+          "labelSha256": "56e77fb44350e3834b83847f98009d064604b746fa08987cc7a44c89b45b5f89",
+          "summary": "Reasoning about chance"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/q4q",
+          "parent": "https://w3id.org/iqb/v10/i1/v5f",
+          "notation": "5.2.1",
+          "labelSha256": "085441259a55796f3c35788e5ba4ac8f3d6dacf6dc97ef239fc848cc609951f5",
+          "summary": "Use words such as certain, possible and impossible to describe events in a chance experiment."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v10/i1/c5f",
+          "parent": "https://w3id.org/iqb/v10/i1/v5f",
+          "notation": "5.2.2",
+          "labelSha256": "0daad67db5bc5893e7d436a4bd1256f9f4bfb36f106d9e2269b4f1fafed8bf9d",
+          "summary": "Use observations to estimate and compare how likely events are in daily life or simple experiments."
+        }
+      ]
+    },
+    {
+      "stage": "ESA",
+      "edition": "2022",
+      "uri": "https://w3id.org/iqb/v51/ie/",
+      "repository": "iqb-vocabs/v51",
+      "revision": "3c87171ab29432dae2cef40edc66890d9f137192",
+      "file": "ie_Inhaltsbezogen_ESA.ttl",
+      "sha256": "b24bd6d1f364ac73daf8f1283bb71419c2313fa15098914f27e613a911ad3446",
+      "bytes": 18287,
+      "publisher": "IQB - Institut zur Qualitätsentwicklung im Bildungswesen",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.de",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-ESA-MSA-Mathe.pdf#page=15",
+      "descriptionSha256": "72d24b97fce3b42dcbf4bf22fd658f4d28304fd1873647b7b0371d4742cbbe75",
+      "concepts": [
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/a3b",
+          "parent": "https://w3id.org/iqb/v51/ie/",
+          "notation": "1",
+          "labelSha256": "9a7a677816585bde1c0ed2b5897e51b826ce5be1b216f5807dc4aa03d24c0cce",
+          "definitionSha256": "2ce108d0334888f51ba7341f1142a7561ff3b9316fefc35d8a7327c9e7bce095",
+          "summary": "Number and operations"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/s7d",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.1",
+          "labelSha256": "a5058d446a0c913985f184a9086f4d261cd953fc4ded2f636674110d4908aa99",
+          "summary": "Interpret and use rational numbers, including natural numbers, integers and fractions, to represent quantities in context."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/t4y",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.3",
+          "labelSha256": "ff7000d22523d59ecfc346050e4dfb5864f2fd016381066b6ba8446bfaf5bff8",
+          "summary": "Use the meanings of operations on rational numbers to make sense of calculation strategies."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/t4x",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.4",
+          "labelSha256": "4cc04a7301598dfba88e3531ff16f33c4162b763c601c02d32995f9f17fb331f",
+          "summary": "Analyze numbers by their factors, working without digital tools in simple cases."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/c3t",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.5",
+          "labelSha256": "547dd93ef8d291cbc5fe78b91e8030f41369f95911d15adc6b330418d61f90f0",
+          "summary": "Choose a number representation suited to the context, including notation with powers of ten."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/f5h",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.6",
+          "labelSha256": "b45a8e5855591048387082f606eb8e4e7a1c9b24f12708424329369222405fbd",
+          "summary": "Calculate with rational numbers in everyday situations, including mental calculations and checks, and explain what the operations mean."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/g4a",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.7",
+          "labelSha256": "899f2c08c440e8aa3a4f97fda103278a4af214c9cd7f5aa4d0a731cfc9d14d35",
+          "summary": "Show with examples why we need integers and fractions in addition to natural numbers."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/e2b",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.8",
+          "labelSha256": "1630134666324e893abb5fbba370ec4fed931a0dab3e434f763e81347c5bf575",
+          "summary": "Explain different meanings of fractions using examples of parts of one or more wholes and relative shares."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/q7t",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.9",
+          "labelSha256": "fe376707ab511f16c775a85f7877ca0fe9aa4f9da19a496ac26cb273d92a8724",
+          "summary": "Apply arithmetic properties to rearrange or simplify calculations."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/t7h",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.10",
+          "labelSha256": "62fdaf3136aede37e5af5e9c1ac1ab102f5abf62d2b6da3bbcb1c222d8cb1109",
+          "summary": "Estimate the size of an answer to guide a calculation and check the result."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/f4p",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.11",
+          "labelSha256": "68a5785dc03b46cb1aea1dece4a052d6c150552596c04309ce792b595f248883",
+          "summary": "Choose how precisely to round a number for a given situation."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/c6p",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.12",
+          "labelSha256": "4ddf530af23b229bb5f92eb8035b7f632a5287e4de0e08d08aff2d89efd60e3c",
+          "summary": "Check results and explain their meaning in mathematical and everyday contexts."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/e5c",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.13",
+          "labelSha256": "41b61a90c0506635d1e0ed95c66bd5114166119754228254d1567d7960063a3b",
+          "summary": "Show with examples how inverse operations undo one another and use that relationship to calculate."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/z2e",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.14",
+          "labelSha256": "262e89aebfa1dfae40f1c694e8cace7b7f9e803649eae024a22825072054c393",
+          "summary": "Use the meaning of percentages to reason about and solve percentage and interest problems."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/f3b",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.15",
+          "labelSha256": "e1132423a28325b71c4af928e8929509ada4ff58dabf42f2cd1a2f23aa36de5b",
+          "summary": "Explain powers and roots and evaluate simple powers, square roots and cube roots."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/h5x",
+          "parent": "https://w3id.org/iqb/v51/ie/a3b",
+          "notation": "1.17",
+          "labelSha256": "e6ccf294a278087c4ff1a77f239a764a725402910e7b9f32bafd2d047ca587a0",
+          "summary": "Choose, describe and carry out an algorithm for a calculation."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/z6v",
+          "parent": "https://w3id.org/iqb/v51/ie/",
+          "notation": "2",
+          "labelSha256": "9c7227da96f3810890a6e987725343ec762511505d5d6fb732a42f7455349332",
+          "definitionSha256": "76d814a83097b8ed57420c350819fac1b751b47aacefab87552a3f68cc413180",
+          "summary": "Quantities and measurement"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/t7p",
+          "parent": "https://w3id.org/iqb/v51/ie/z6v",
+          "notation": "2.1",
+          "labelSha256": "f962798020e5e3776ab1a612904d6fa25f161a540aace300fb86534f935d0a93",
+          "summary": "Measure quantities by comparing them with units, including lengths, areas and volumes in context."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/u7y",
+          "parent": "https://w3id.org/iqb/v51/ie/z6v",
+          "notation": "2.2",
+          "labelSha256": "fa77650d48e52b3a17a39df5e6e53c3656b1dd96a6ceb3346f664e8d5d8fbfa6",
+          "summary": "Choose and convert units for time, mass, money, length, area, volume and angle to suit the problem."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/x4h",
+          "parent": "https://w3id.org/iqb/v51/ie/z6v",
+          "notation": "2.3",
+          "labelSha256": "fc4bff3ae059ca4f27494363c3d8cd51611edfc4796cacea9fd7f09877e226b7",
+          "summary": "Use familiar reference quantities to estimate measurements and judge whether values are plausible."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/v6c",
+          "parent": "https://w3id.org/iqb/v51/ie/z6v",
+          "notation": "2.4",
+          "labelSha256": "2aafed8cb36fba8a285a36503d983893adc544c64bb93c6c1f77985c41093628",
+          "summary": "Find areas and perimeters of rectangles, triangles, circles and figures built from them, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/v9e",
+          "parent": "https://w3id.org/iqb/v51/ie/z6v",
+          "notation": "2.5",
+          "labelSha256": "805fa4f657943d9ce94047f122fb5b151771a64e107a98ce5359bd2e8e9d412b",
+          "summary": "Find volumes and surface areas of prisms, pyramids, cylinders and their combinations, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/q9g",
+          "parent": "https://w3id.org/iqb/v51/ie/z6v",
+          "notation": "2.6",
+          "labelSha256": "485c0097968eb8d335f96829736a0444167bac4f49ebf802b04b3d6e19817bc0",
+          "summary": "Take measurements, including with digital tools, and extract measurements from other sources. Calculate with the data and assess the method and result in context."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/q3d",
+          "parent": "https://w3id.org/iqb/v51/ie/z6v",
+          "notation": "2.7",
+          "labelSha256": "6a7a904532859f08e97a7af386009b61b47e9ef67e5ba05c6e8500d21b60c0d7",
+          "summary": "Find lengths and angles using similarity and the Pythagorean theorem, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/d3x",
+          "parent": "https://w3id.org/iqb/v51/ie/",
+          "notation": "3",
+          "labelSha256": "025bc4a64b48ed78db915d812dde1062a72e5427f0b99a064c6a8d13ae3545ef",
+          "definitionSha256": "cf62cbf661569143624e4eac168bde48452b00b7edcc68e138766d5aaf06417e",
+          "summary": "Patterns and functions"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/r7q",
+          "parent": "https://w3id.org/iqb/v51/ie/d3x",
+          "notation": "3.1",
+          "labelSha256": "9a61f1edf502f1660164a7211bd1e8fa1170053fae0aee0ffcd0f86762d55f4c",
+          "summary": "Use variables for fixed, arbitrary and varying values and give an example of each role."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/r2s",
+          "parent": "https://w3id.org/iqb/v51/ie/d3x",
+          "notation": "3.2",
+          "labelSha256": "3d641e1b2a1648b8c9083449b6d47a21c1a45efcff4c9b5aef88c0278d91e263",
+          "summary": "Write, transform and interpret simple expressions for general relationships in context."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/t5u",
+          "parent": "https://w3id.org/iqb/v51/ie/d3x",
+          "notation": "3.3",
+          "labelSha256": "79790b20d2e0c67484262847dfc31b6acb7485d2295934c5a826df21373ac605",
+          "summary": "Apply percentages to growth problems such as interest calculations, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/e9s",
+          "parent": "https://w3id.org/iqb/v51/ie/d3x",
+          "notation": "3.4",
+          "labelSha256": "1f7976f90ba24b4e34709dddbadb6b679621af2172822dc5a40a361a2b1a89a1",
+          "summary": "Use scale to interpret and produce drawings."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/u6d",
+          "parent": "https://w3id.org/iqb/v51/ie/d3x",
+          "notation": "3.5",
+          "labelSha256": "b8f2b3c780e3dcae6d866f5d76dcffbc1cb7c54cc866efd89c46579a464d6685",
+          "summary": "Represent everyday relationships in words, tables and graphs, and linear ones with equations. Move between forms, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/p9h",
+          "parent": "https://w3id.org/iqb/v51/ie/d3x",
+          "notation": "3.6",
+          "labelSha256": "e36267dc0d52f49a7d18c6399ef519d6d3d1a9c225ae0ab7e38dc197f2140862",
+          "summary": "Distinguish direct from inverse proportion and calculate with each in context."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/q3f",
+          "parent": "https://w3id.org/iqb/v51/ie/d3x",
+          "notation": "3.7",
+          "labelSha256": "d0326d1ba78b6ed4a6647deb4ad7cb44136e1a8aa1fa2309708aa8863b05978e",
+          "summary": "Solve practical problems involving linear relationships and direct or inverse proportion, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/f6a",
+          "parent": "https://w3id.org/iqb/v51/ie/d3x",
+          "notation": "3.8",
+          "labelSha256": "7ed0b7590066eb8b120151e1bf151b84329f8e07d678dad7adc73212a1ce885f",
+          "summary": "Solve simple linear equations by systematic trials, algebra and graphs, including with digital tools. Compare methods for the problem at hand."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/q6q",
+          "parent": "https://w3id.org/iqb/v51/ie/d3x",
+          "notation": "3.10",
+          "labelSha256": "4b0829d518cec613b82bbb07983a2128710f9bb63e8baaccb06465989249bb66",
+          "summary": "Identify key features of a linear function and connect them across its equation, graph and table of values."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/f5p",
+          "parent": "https://w3id.org/iqb/v51/ie/d3x",
+          "notation": "3.11",
+          "labelSha256": "841f8d61ec1f103b9e590df2d72ee5e6642f70c5b6e84d90d394f69a1c888af1",
+          "summary": "Apply linear functions to solve problems in context."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/h4x",
+          "parent": "https://w3id.org/iqb/v51/ie/d3x",
+          "notation": "3.13",
+          "labelSha256": "b759cd320faf4149f2dce3fad20505b8d4865a40aec902a738bd8b4d682b6bb9",
+          "summary": "Explain what the slope of a linear function means in its setting."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/b2y",
+          "parent": "https://w3id.org/iqb/v51/ie/d3x",
+          "notation": "3.14",
+          "labelSha256": "d5a567a600534e2ed05b879db94781d56e5a588abcc75ebd827b52ba1e9787d8",
+          "summary": "Describe a real situation that a given linear function could model."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/p5a",
+          "parent": "https://w3id.org/iqb/v51/ie/",
+          "notation": "4",
+          "labelSha256": "0c1fb0a5f9a804fc7126edefab01115a46f7b29642f0660312a45c7a466debce",
+          "definitionSha256": "d350d6f0cae2ed2ac66cfc3bc6655665aaa0b141005b528ffa6d02a71677670c",
+          "summary": "Space and shape"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/q9f",
+          "parent": "https://w3id.org/iqb/v51/ie/p5a",
+          "notation": "4.1",
+          "labelSha256": "1bebc2abe135ecb5db77357f85492ec0369f53d8b41164ba9ce8c99b0099894d",
+          "summary": "Model the surroundings with points, lines, segments, angles, surfaces and solids. Name the features and describe their relationships."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/h4q",
+          "parent": "https://w3id.org/iqb/v51/ie/p5a",
+          "notation": "4.2",
+          "labelSha256": "ad538991b3080097b52a5709a39592702800c8c0f3cf5395539c238c21ec7584",
+          "summary": "Visualize objects in two and three dimensions and mentally move, rotate or reflect them."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/y7f",
+          "parent": "https://w3id.org/iqb/v51/ie/p5a",
+          "notation": "4.3",
+          "labelSha256": "d8d6d7c8519b3cfa6d3b1a1ba4548e5cd6bbfda6e52068c7310b02780dd3de6a",
+          "summary": "Plot figures and their transformations on a Cartesian plane, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/y9y",
+          "parent": "https://w3id.org/iqb/v51/ie/p5a",
+          "notation": "4.4",
+          "labelSha256": "a1a6de44336b3d8ecf6c56beccf058e19d29a4fdd360338bba816d2a20ba148b",
+          "summary": "Make nets, oblique drawings and models of solids, including with digital media, and identify solids from these representations."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/d2a",
+          "parent": "https://w3id.org/iqb/v51/ie/p5a",
+          "notation": "4.5",
+          "labelSha256": "d7dce6401a41b79e6a9eb4f55f32c1b04147b00d100fa83ec9e82be403373983",
+          "summary": "Use geometric properties to classify angles, triangles, quadrilaterals, prisms, pyramids, cylinders, cones and spheres."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/b7x",
+          "parent": "https://w3id.org/iqb/v51/ie/p5a",
+          "notation": "4.6",
+          "labelSha256": "501ae65b59601d88f73d8c24ca9e90744941913fbdf678cf0d42fc9c1d788703",
+          "summary": "Identify and describe geometric properties and relationships such as symmetry, congruence and relative position."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/y7z",
+          "parent": "https://w3id.org/iqb/v51/ie/p5a",
+          "notation": "4.7",
+          "labelSha256": "1c140dfb65c40a3370d1a7ce19752987a1d08a01cd0426e543cde39d7cafd35c",
+          "summary": "Use the Pythagorean theorem and similarity results in constructions and calculations, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/u4s",
+          "parent": "https://w3id.org/iqb/v51/ie/p5a",
+          "notation": "4.8",
+          "labelSha256": "4ec2fd834c0c49747b8caa9e9f5d414076febbdc33034ec23adab276dfb9d5a6",
+          "summary": "Draw and construct figures with suitable instruments or geometry software."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/s4a",
+          "parent": "https://w3id.org/iqb/v51/ie/",
+          "notation": "5",
+          "labelSha256": "10d6494ab4c44a46fef655e3856f86654691375741138b0c81e7c5b59b989850",
+          "definitionSha256": "fb3258063fc416be2e98ecb24ddbff831af48264f9eb95da73ff0f34c92297d2",
+          "summary": "Data and chance"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/b9b",
+          "parent": "https://w3id.org/iqb/v51/ie/s4a",
+          "notation": "5.1",
+          "labelSha256": "f8df717af12a3214147d582adf23ddb5cc25856c376c5f4ceca1201eaf0b4bc8",
+          "summary": "Analyze tables and graphs from statistical studies, including with spreadsheets or statistics software."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/a7h",
+          "parent": "https://w3id.org/iqb/v51/ie/s4a",
+          "notation": "5.2",
+          "labelSha256": "b4cdeb876f78532491f88b7e6ebfc21c22cfa43d858419dd9f726393c082ad79",
+          "summary": "Try out simulations to answer questions about chance."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/h6d",
+          "parent": "https://w3id.org/iqb/v51/ie/s4a",
+          "notation": "5.3",
+          "labelSha256": "383ba84a11580d2f485379ca536d7c7c2d5cc6b47ae6f672b35a1bc039be6a29",
+          "summary": "Plan a simple survey."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/q6r",
+          "parent": "https://w3id.org/iqb/v51/ie/s4a",
+          "notation": "5.4",
+          "labelSha256": "4585109444ef029db7474032d82ae8f3e740d82173478215270857f1494ee263",
+          "summary": "Collect data systematically, organize observations in tables and graph the results, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/v5d",
+          "parent": "https://w3id.org/iqb/v51/ie/s4a",
+          "notation": "5.5",
+          "labelSha256": "4b3118c014fbbe28fb3f1b49ea3c5538329b14878d930c8b5beabc0aa691eb7a",
+          "summary": "Calculate and interpret summaries of a data set, such as the mean, median, extremes and range."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/c7z",
+          "parent": "https://w3id.org/iqb/v51/ie/s4a",
+          "notation": "5.6",
+          "labelSha256": "8db3b33ef7a079a681f07f5d47d46452d7e684a51b9f9c8706d49b2ba310b1a5",
+          "summary": "Construct and interpret charts and graphs, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/a7b",
+          "parent": "https://w3id.org/iqb/v51/ie/s4a",
+          "notation": "5.7",
+          "labelSha256": "f38875c81730a87325dd154cc3541c709e90606dd410d51f771ccc1d18a4a873",
+          "summary": "Use mathematics to assess how the media present data and consider the purpose and effects of a display."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/g6y",
+          "parent": "https://w3id.org/iqb/v51/ie/s4a",
+          "notation": "5.8",
+          "labelSha256": "e0afeb3f686782ae26248cdfb83289329c70b9137c08d45e3ea6b187d9730061",
+          "summary": "Describe random events in everyday life and how the media portray them."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/v3d",
+          "parent": "https://w3id.org/iqb/v51/ie/s4a",
+          "notation": "5.9",
+          "labelSha256": "e3b38707305ba4bb4d921575d8c41780e0fbe23c19263cc0ee4527197e2ddab6",
+          "summary": "Use relative frequencies from experiments to estimate probabilities and relate the reliability of estimates to the number of trials."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/ie/x3u",
+          "parent": "https://w3id.org/iqb/v51/ie/s4a",
+          "notation": "5.10",
+          "labelSha256": "e9c2922402ce05f40bee69b4a69bb69634861af2993f4c90e0c1512fc05bf2a7",
+          "summary": "Find probabilities in simple experiments both with and without digital tools."
+        }
+      ]
+    },
+    {
+      "stage": "MSA",
+      "edition": "2022",
+      "uri": "https://w3id.org/iqb/v51/im/",
+      "repository": "iqb-vocabs/v51",
+      "revision": "3c87171ab29432dae2cef40edc66890d9f137192",
+      "file": "im_Inhaltsbezogen_MSA.ttl",
+      "sha256": "be8b9159d886a9c92c7f6ed5a422361500f6f6739900c45190a4a4fbc42ca50c",
+      "bytes": 21286,
+      "publisher": "IQB - Institut zur Qualitätsentwicklung im Bildungswesen",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.de",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-ESA-MSA-Mathe.pdf#page=15",
+      "descriptionSha256": "72d24b97fce3b42dcbf4bf22fd658f4d28304fd1873647b7b0371d4742cbbe75",
+      "concepts": [
+        {
+          "uri": "https://w3id.org/iqb/v51/im/g7b",
+          "parent": "https://w3id.org/iqb/v51/im/",
+          "notation": "1",
+          "labelSha256": "9a7a677816585bde1c0ed2b5897e51b826ce5be1b216f5807dc4aa03d24c0cce",
+          "definitionSha256": "e9fa7af50b6488f4268201931dab21df050ef69a5aafedb36adaa11006316bdb",
+          "summary": "Number and operations"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/f7t",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.1",
+          "labelSha256": "a5058d446a0c913985f184a9086f4d261cd953fc4ded2f636674110d4908aa99",
+          "summary": "Interpret and use rational numbers, including natural numbers, integers and fractions, to represent quantities in context."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/x2q",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.2",
+          "labelSha256": "3041b18285cffcb0677a4411c0a1832c3517f7e1b3e910c7d988607c9846800b",
+          "summary": "Reason about the meaning of real numbers and their place on the number line."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/a4x",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.3",
+          "labelSha256": "ff7000d22523d59ecfc346050e4dfb5864f2fd016381066b6ba8446bfaf5bff8",
+          "summary": "Use the meanings of operations on rational numbers to make sense of calculation strategies."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/d3q",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.4",
+          "labelSha256": "4cc04a7301598dfba88e3531ff16f33c4162b763c601c02d32995f9f17fb331f",
+          "summary": "Analyze numbers by their factors, working without digital tools in simple cases."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/e2b",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.5",
+          "labelSha256": "897c723431cb6fcd886e151b36175e2db2619020ac6b228a527e98cb4f11fac5",
+          "summary": "Choose a number representation suited to the context, including notation with powers of ten."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/q7y",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.6",
+          "labelSha256": "b45a8e5855591048387082f606eb8e4e7a1c9b24f12708424329369222405fbd",
+          "summary": "Calculate with rational numbers in everyday situations, including mental calculations and checks, and explain what the operations mean."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/v5r",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.7",
+          "labelSha256": "5925d5b3d26a0be37e995655752711a6b27f5679c5544c8049ceb5ae0882c647",
+          "summary": "Show with examples why we extend natural numbers to integers and rationals, and why some quantities require irrational numbers."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/r4d",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.8",
+          "labelSha256": "1630134666324e893abb5fbba370ec4fed931a0dab3e434f763e81347c5bf575",
+          "summary": "Explain different meanings of fractions using examples of parts of one or more wholes and relative shares."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/f5h",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.9",
+          "labelSha256": "fe376707ab511f16c775a85f7877ca0fe9aa4f9da19a496ac26cb273d92a8724",
+          "summary": "Apply arithmetic properties to rearrange or simplify calculations."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/s4s",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.10",
+          "labelSha256": "62fdaf3136aede37e5af5e9c1ac1ab102f5abf62d2b6da3bbcb1c222d8cb1109",
+          "summary": "Estimate the size of an answer to guide a calculation and check the result."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/b4p",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.11",
+          "labelSha256": "68a5785dc03b46cb1aea1dece4a052d6c150552596c04309ce792b595f248883",
+          "summary": "Choose how precisely to round a number for a given situation."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/h3q",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.12",
+          "labelSha256": "4ddf530af23b229bb5f92eb8035b7f632a5287e4de0e08d08aff2d89efd60e3c",
+          "summary": "Check results and explain their meaning in mathematical and everyday contexts."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/d7d",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.13",
+          "labelSha256": "41b61a90c0506635d1e0ed95c66bd5114166119754228254d1567d7960063a3b",
+          "summary": "Show with examples how inverse operations undo one another and use that relationship to calculate."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/b3c",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.14",
+          "labelSha256": "262e89aebfa1dfae40f1c694e8cace7b7f9e803649eae024a22825072054c393",
+          "summary": "Use the meaning of percentages to reason about and solve percentage and interest problems."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/c6y",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.15",
+          "labelSha256": "e334d876d79898d58cfdc51a502a5cc5f7b82b0b45e14fb0500b588dfeaddf1c",
+          "summary": "Explain the meanings of powers and roots and evaluate simple cases."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/a6r",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.17",
+          "labelSha256": "3e9903aa147db9969d5aa7bd8b6877e3e790b5adcb897b47db4fc0abd8858fc4",
+          "summary": "Select, explain, evaluate and carry out algorithms for calculations such as written arithmetic, powers and roots."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/f6r",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.18",
+          "labelSha256": "51e35256fea617851defd1ff60a8e016fbaff871805680e6d6515d48852f2177",
+          "summary": "Implement an algorithm in a digital mathematics tool, for example to approximate a square root."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/d7z",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.19",
+          "labelSha256": "ac5a38d6f1213f8dcb3843e428bc4aa62c27ce208bd9e89990d16a105c010f7c",
+          "summary": "Count possibilities systematically in concrete situations."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/v3q",
+          "parent": "https://w3id.org/iqb/v51/im/g7b",
+          "notation": "1.20",
+          "labelSha256": "3032d0549c8f396a0ef2d234e2f0eea9f573e4656d8e5895b0fd399cb66856c0",
+          "summary": "Continue number sequences, including by using a variable to stand for a general number."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/t9v",
+          "parent": "https://w3id.org/iqb/v51/im/",
+          "notation": "2",
+          "labelSha256": "9c7227da96f3810890a6e987725343ec762511505d5d6fb732a42f7455349332",
+          "definitionSha256": "76d814a83097b8ed57420c350819fac1b751b47aacefab87552a3f68cc413180",
+          "summary": "Quantities and measurement"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/h5b",
+          "parent": "https://w3id.org/iqb/v51/im/t9v",
+          "notation": "2.1",
+          "labelSha256": "f962798020e5e3776ab1a612904d6fa25f161a540aace300fb86534f935d0a93",
+          "summary": "Measure quantities by comparing them with units, including lengths, areas and volumes in context."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/r4u",
+          "parent": "https://w3id.org/iqb/v51/im/t9v",
+          "notation": "2.2",
+          "labelSha256": "fa77650d48e52b3a17a39df5e6e53c3656b1dd96a6ceb3346f664e8d5d8fbfa6",
+          "summary": "Choose and convert units for time, mass, money, length, area, volume and angle to suit the problem."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/c2a",
+          "parent": "https://w3id.org/iqb/v51/im/t9v",
+          "notation": "2.3",
+          "labelSha256": "fc4bff3ae059ca4f27494363c3d8cd51611edfc4796cacea9fd7f09877e226b7",
+          "summary": "Use familiar reference quantities to estimate measurements and judge whether values are plausible."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/s9z",
+          "parent": "https://w3id.org/iqb/v51/im/t9v",
+          "notation": "2.4",
+          "labelSha256": "2143f58d34cd01c81e708634e3f6b495ea56adaada92e262369f26e2807f8f93",
+          "summary": "Calculate areas and perimeters of rectangles, triangles, circles and figures built from them, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/a5s",
+          "parent": "https://w3id.org/iqb/v51/im/t9v",
+          "notation": "2.5",
+          "labelSha256": "16e9dc33ad0b1f0b84d4d0435259d49af026aad8a5ea5187d8cdf4b362044bbf",
+          "summary": "Calculate volumes and surface areas of prisms, pyramids, cylinders, cones, spheres and their combinations, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/d4p",
+          "parent": "https://w3id.org/iqb/v51/im/t9v",
+          "notation": "2.6",
+          "labelSha256": "485c0097968eb8d335f96829736a0444167bac4f49ebf802b04b3d6e19817bc0",
+          "summary": "Take measurements, including with digital tools, and extract measurements from other sources. Calculate with the data and assess the method and result in context."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/t7d",
+          "parent": "https://w3id.org/iqb/v51/im/t9v",
+          "notation": "2.7",
+          "labelSha256": "267eb9997b502b6c8ea3a2e63512f31c81d6e0e98f1fc9107e27ea425a20af12",
+          "summary": "Calculate lengths and angles using the Pythagorean theorem, similarity and trigonometry, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/s9p",
+          "parent": "https://w3id.org/iqb/v51/im/",
+          "notation": "3",
+          "labelSha256": "025bc4a64b48ed78db915d812dde1062a72e5427f0b99a064c6a8d13ae3545ef",
+          "definitionSha256": "eab52849b4bc14d74218980f56d2b375744bf57ffd1e7822c405da0868a0e55e",
+          "summary": "Patterns and functions"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/p3h",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.1",
+          "labelSha256": "9a61f1edf502f1660164a7211bd1e8fa1170053fae0aee0ffcd0f86762d55f4c",
+          "summary": "Use variables for fixed, arbitrary and varying values and give an example of each role."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/u9b",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.2",
+          "labelSha256": "403bb4c003d20bdfb361d279c0be9372448a08e89d0a6bf6f617ee95bc483b6e",
+          "summary": "Write, transform and interpret expressions for general relationships in context."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/z9g",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.3",
+          "labelSha256": "79790b20d2e0c67484262847dfc31b6acb7485d2295934c5a826df21373ac605",
+          "summary": "Apply percentages to growth problems such as interest calculations, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/z4t",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.4",
+          "labelSha256": "1f7976f90ba24b4e34709dddbadb6b679621af2172822dc5a40a361a2b1a89a1",
+          "summary": "Use scale to interpret and produce drawings."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/z6g",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.5",
+          "labelSha256": "e4b29924adc7b97f5690d92f326a841be361de5054a3752f92b02517312054e7",
+          "summary": "Recognize and use functions, moving among descriptions, tables, graphs and algebraic rules, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/a5h",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.6",
+          "labelSha256": "d86dd74777396b4108f1333cb2d8f6c6f775877f3aa8d58dcad542bc0f52b96b",
+          "summary": "Analyze, interpret and compare linear, directly proportional, inversely proportional and quadratic relationships, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/f5q",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.7",
+          "labelSha256": "d0326d1ba78b6ed4a6647deb4ad7cb44136e1a8aa1fa2309708aa8863b05978e",
+          "summary": "Solve practical problems involving linear relationships and direct or inverse proportion, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/h9r",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.8",
+          "labelSha256": "176f0bbb96cf99ebe0806c3a84c9937194eeb230da81401956a611352d9fbcc8",
+          "summary": "Solve linear and quadratic equations and linear systems by systematic trials, algebra and graphing, including with digital tools. Compare the efficiency of the methods."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/e6f",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.9",
+          "labelSha256": "39f9263ba56ef56d3ccf65781ef44bc753ce39c84accfb2a5e2ebee7b178f458",
+          "summary": "Investigate when linear equations, quadratic equations and linear systems have solutions and how many solutions are possible."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/g5s",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.10",
+          "labelSha256": "ca6d5f64f82a33156b7ce6be0b501de10f64e431fe953c4e2db5db6eb9137905",
+          "summary": "Identify key features of functions and connect them across formulas, graphs and tables of values."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/c6d",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.11",
+          "labelSha256": "5560a02584e6bfd83e5ba7d6e29a8e6b505b9eee96057c30753a05f84129e54b",
+          "summary": "Model and solve problems with linear and quadratic functions and exponential functions of the form f(x) = a·bˣ, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/x5b",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.12",
+          "labelSha256": "5992c74cc6df9706f1d9880cdaacb65faddc91622ceb137d96b35158d4601757",
+          "summary": "Use digital tools to model periodic behavior with functions of the form f(x) = a·sin(bx)."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/b4t",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.13",
+          "labelSha256": "e42188bcf9e5ab2c98ec4e4c6e5ad42d50cba7b97511a0c515baf615c7e0614a",
+          "summary": "Use functions to describe how quantities change, including nonlinear changes. Explore these relationships with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/z9t",
+          "parent": "https://w3id.org/iqb/v51/im/s9p",
+          "notation": "3.14",
+          "labelSha256": "f69686d7b6bf5c49eadf84f07aae3372ba571af5732c45c2cb8ffad5c049b4e3",
+          "summary": "Describe a real situation that a given function could model."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/z6d",
+          "parent": "https://w3id.org/iqb/v51/im/",
+          "notation": "4",
+          "labelSha256": "0c1fb0a5f9a804fc7126edefab01115a46f7b29642f0660312a45c7a466debce",
+          "definitionSha256": "d350d6f0cae2ed2ac66cfc3bc6655665aaa0b141005b528ffa6d02a71677670c",
+          "summary": "Space and shape"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/x9g",
+          "parent": "https://w3id.org/iqb/v51/im/z6d",
+          "notation": "4.1",
+          "labelSha256": "1bebc2abe135ecb5db77357f85492ec0369f53d8b41164ba9ce8c99b0099894d",
+          "summary": "Model the surroundings with points, lines, segments, angles, surfaces and solids. Name the features and describe their relationships."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/p6d",
+          "parent": "https://w3id.org/iqb/v51/im/z6d",
+          "notation": "4.2",
+          "labelSha256": "31e61cef39cd1b522e8c71ada50d25285f9105d83b5974a5787da73e27516916",
+          "summary": "Visualize objects in two and three dimensions and mentally move, rotate or reflect them."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/r2c",
+          "parent": "https://w3id.org/iqb/v51/im/z6d",
+          "notation": "4.3",
+          "labelSha256": "d8d6d7c8519b3cfa6d3b1a1ba4548e5cd6bbfda6e52068c7310b02780dd3de6a",
+          "summary": "Plot figures and their transformations on a Cartesian plane, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/r2a",
+          "parent": "https://w3id.org/iqb/v51/im/z6d",
+          "notation": "4.4",
+          "labelSha256": "5adabc54b1db73fcae730dabb62fb1e224058daa8e01d70955877f04cc3b5d19",
+          "summary": "Make nets, oblique drawings and models of solids, including with digital mathematics tools, and identify solids from these representations."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/q7p",
+          "parent": "https://w3id.org/iqb/v51/im/z6d",
+          "notation": "4.5",
+          "labelSha256": "0dfdc2c0b173ec608418cc9d23a48fa544f855aed1c3b84126c053eff7e64221",
+          "summary": "Use geometric properties to classify angles, triangles, quadrilaterals, prisms, pyramids, cylinders, cones and spheres."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/p5g",
+          "parent": "https://w3id.org/iqb/v51/im/z6d",
+          "notation": "4.6",
+          "labelSha256": "ecbc08025bdc659ef111c513ec01e430a7680999594f34354df10d1f1470709c",
+          "summary": "Explain and justify geometric relationships such as symmetry, congruence, similarity and relative position. Use them to solve problems in context."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/d9y",
+          "parent": "https://w3id.org/iqb/v51/im/z6d",
+          "notation": "4.7",
+          "labelSha256": "d629edb6879293aaa45ff9e29f8c5e42c881c572ceb14189c20918fc55eb225d",
+          "summary": "Apply the Pythagorean theorem, Thales’ semicircle theorem, similarity and trigonometry in constructions, calculations, explanations and proofs, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/b4c",
+          "parent": "https://w3id.org/iqb/v51/im/z6d",
+          "notation": "4.8",
+          "labelSha256": "2a70bfa8e00ecb86d74bbab28fd54f8ef7f3ff8c1fa4efdb62948443e9934b62",
+          "summary": "Draw and construct figures with suitable instruments or geometry software."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/r6c",
+          "parent": "https://w3id.org/iqb/v51/im/z6d",
+          "notation": "4.9",
+          "labelSha256": "8befcb959a898b74aa7ba2d8e7ad7e9dfdd87aa54c82992f2d25cd6b71e80ab1",
+          "summary": "Determine whether a geometric construction is possible and whether its solution is unique."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/z4s",
+          "parent": "https://w3id.org/iqb/v51/im/",
+          "notation": "5",
+          "labelSha256": "10d6494ab4c44a46fef655e3856f86654691375741138b0c81e7c5b59b989850",
+          "definitionSha256": "fb3258063fc416be2e98ecb24ddbff831af48264f9eb95da73ff0f34c92297d2",
+          "summary": "Data and chance"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/t6x",
+          "parent": "https://w3id.org/iqb/v51/im/z4s",
+          "notation": "5.1",
+          "labelSha256": "f8df717af12a3214147d582adf23ddb5cc25856c376c5f4ceca1201eaf0b4bc8",
+          "summary": "Analyze tables and graphs from statistical studies, including with spreadsheets or statistics software."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/e2q",
+          "parent": "https://w3id.org/iqb/v51/im/z4s",
+          "notation": "5.2",
+          "labelSha256": "20319608a365a46bc99dc443b019f6b7ec0df937836db585b16de3e74941b557",
+          "summary": "Use simulations to answer questions about chance."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/u7c",
+          "parent": "https://w3id.org/iqb/v51/im/z4s",
+          "notation": "5.3",
+          "labelSha256": "954da118f76d6e585ba27c3affb326139c69eba426465d2de648a4b7273eb01a",
+          "summary": "Plan a statistical study, including how to select a sample and what instrument to use to collect data."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/r6x",
+          "parent": "https://w3id.org/iqb/v51/im/z4s",
+          "notation": "5.4",
+          "labelSha256": "4585109444ef029db7474032d82ae8f3e740d82173478215270857f1494ee263",
+          "summary": "Collect data systematically, organize observations in tables and graph the results, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/t4e",
+          "parent": "https://w3id.org/iqb/v51/im/z4s",
+          "notation": "5.5",
+          "labelSha256": "4ec87b9232050cf96f0a546ffd3321a411e3e1c810a5bffa6fa489cfe7927161",
+          "summary": "Calculate and interpret summaries of a data set, such as the mean, median, extremes, range and quartiles."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/b9f",
+          "parent": "https://w3id.org/iqb/v51/im/z4s",
+          "notation": "5.6",
+          "labelSha256": "8bb3cfd7c6f5deea402bea8d485b6c3802741d404fc89846e6c9f9115f9f9dc1",
+          "summary": "Choose and justify a suitable display for data and construct and interpret it, including with digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/u5b",
+          "parent": "https://w3id.org/iqb/v51/im/z4s",
+          "notation": "5.7",
+          "labelSha256": "f38875c81730a87325dd154cc3541c709e90606dd410d51f771ccc1d18a4a873",
+          "summary": "Use mathematics to assess how the media present data and consider the purpose and effects of a display."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/t3z",
+          "parent": "https://w3id.org/iqb/v51/im/z4s",
+          "notation": "5.8",
+          "labelSha256": "232d99daa2c3b368a1a5678312e6517f6e7c003f2185f8d303c3a1e90d592a5e",
+          "summary": "Describe random events and interpret probability claims and their presentation in the media."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/u2a",
+          "parent": "https://w3id.org/iqb/v51/im/z4s",
+          "notation": "5.9",
+          "labelSha256": "eb3785880bb1e1303f49ec067725472e151c389d1bf8e5460348b8829d6e3547",
+          "summary": "Estimate and interpret probabilities using observed relative frequencies and explain how increasing the number of trials affects reliability."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/g9h",
+          "parent": "https://w3id.org/iqb/v51/im/z4s",
+          "notation": "5.10",
+          "labelSha256": "867014ee0079c72e4ff02681c42b1361ef9495db3cc892938fcee487c1b3d067",
+          "summary": "Find probabilities in single-stage and multistage experiments, including with diagrams or tables. Work with and without digital tools."
+        },
+        {
+          "uri": "https://w3id.org/iqb/v51/im/p2e",
+          "parent": "https://w3id.org/iqb/v51/im/z4s",
+          "notation": "5.11",
+          "labelSha256": "518c18deb3bd377468769257dcfd0ee2aa51cbae564d906a147e7c0f10ab75d8",
+          "summary": "Recognize conditional probabilities in visual models of everyday situations, both with and without digital media."
+        }
+      ]
+    },
+    {
+      "stage": "AHR",
+      "edition": "2012",
+      "uri": "https://w3id.org/iqb/v55/l1/",
+      "repository": "iqb-vocabs/v55",
+      "revision": "1e985d194d386aaaf93b16158db6de55bcf8c459",
+      "file": "l1_Die_mathematischen_Leitideen.ttl",
+      "sha256": "e2bf5c3d8ea7b9d14d368a14b3a53dfcec4d36278381be4c8e70dffc0c5f5d2f",
+      "bytes": 18806,
+      "publisher": "IQB - Institut zur Qualitätsentwicklung im Bildungswesen",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.de",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2012/2012_10_18-Bildungsstandards-Mathe-Abi.pdf#page=15",
+      "descriptionSha256": "4172c034f5fad86ca838a857f7f7022e984fe7d73596b2bd599b532feb135a69",
+      "concepts": [
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/s5r",
+          "parent": "https://w3id.org/iqb/v55/l1/",
+          "notation": "L",
+          "labelSha256": "2fcad71a64bb8ceb1e3ece3d8ac304578fe601a5d91dad5599779aa53422228d",
+          "definitionSha256": "4172c034f5fad86ca838a857f7f7022e984fe7d73596b2bd599b532feb135a69",
+          "summary": "Mathematical strands"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/v2f",
+          "parent": "https://w3id.org/iqb/v55/l1/s5r",
+          "notation": "L 1",
+          "labelSha256": "fd46bbdecd4d4a137af705d2f98e414f1932230dd310bf1aeb4107167f6fd141",
+          "definitionSha256": "f728c6d6a2c76d12fb9781980d101ce6e7ced478fa11536eaa1db096adf60276",
+          "summary": "Numbers and algorithms"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/e7x",
+          "parent": "https://w3id.org/iqb/v55/l1/v2f",
+          "notation": "L 1.1",
+          "labelSha256": "81b4983f6f1760e323bee996e99d86be5cc944e3b23884f9018a25f813141b8f",
+          "definitionSha256": "4aeb31623998ea2266db3145586c50266496222ab8ecf98cb3bb222aeb552f44",
+          "summary": "Both course levels",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/b3c",
+          "parent": "https://w3id.org/iqb/v55/l1/e7x",
+          "notation": "L 1.1.1",
+          "labelSha256": "3aae54da7f1667b57e9e51f250c16f5845eee72da18a041047ae6e27d8306c99",
+          "summary": "Choose an appropriate method for solving an equation or a system of equations.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/x7e",
+          "parent": "https://w3id.org/iqb/v55/l1/e7x",
+          "notation": "L 1.1.2",
+          "labelSha256": "dcfbf8d2dbbe31e7136c8bea315bdf8c33c2099d6b8b0396a12dfc296e2e7b9f",
+          "summary": "Explain and apply an algorithm for solving linear systems.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/q9d",
+          "parent": "https://w3id.org/iqb/v55/l1/e7x",
+          "notation": "L 1.1.3",
+          "labelSha256": "e9ecc8d43dcbf805251d55b21fea7935854a4fee18cc6cab1c358e3f2a74e2cb",
+          "summary": "Use an intuitive understanding of limits to find derivatives and integrals.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/e9s",
+          "parent": "https://w3id.org/iqb/v55/l1/e7x",
+          "notation": "L 1.1.4",
+          "labelSha256": "384f101ce1438c2874df63d1b3cc1ff6b5cafa4e48112ab8873fce437ba3b543",
+          "summary": "Represent simple situations with ordered tuples or matrices.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/e5p",
+          "parent": "https://w3id.org/iqb/v55/l1/e7x",
+          "notation": "L 1.1.5",
+          "labelSha256": "18abe9101526f749aae6a8108f5f35dc9d9c81b3b6746895a58c0b3480a25422",
+          "summary": "Model processes using matrix products and inverses.",
+          "level": "both",
+          "alternative": "A1"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/x3d",
+          "parent": "https://w3id.org/iqb/v55/l1/v2f",
+          "notation": "L 1.2",
+          "labelSha256": "b8116a5c50d5f1fa3c2cbc2de1c75b6abacfee0a9aefd6bdbb99f9d317a3d239",
+          "definitionSha256": "e04455ac86753bbc9371cc80d5b204af1b2d7431657751f9c28889310af556d1",
+          "summary": "Advanced level only",
+          "level": "advanced"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/d6g",
+          "parent": "https://w3id.org/iqb/v55/l1/x3d",
+          "notation": "L 1.2.1",
+          "labelSha256": "e2099f285a88b53766e30e8af938303c6e1e16428b850efd97e86b7f8cfc5cb3",
+          "summary": "Use matrix powers to analyze processes with repeated steps.",
+          "level": "advanced",
+          "alternative": "A1"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/t7q",
+          "parent": "https://w3id.org/iqb/v55/l1/x3d",
+          "notation": "L 1.2.2",
+          "labelSha256": "43debe32d67888348c8cda36e8412df988e19fb9f2597ff91240f19d9ba78a37",
+          "summary": "Interpret limiting matrices and vectors that remain unchanged by a matrix.",
+          "level": "advanced",
+          "alternative": "A1"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/y2d",
+          "parent": "https://w3id.org/iqb/v55/l1/s5r",
+          "notation": "L 2",
+          "labelSha256": "6c1458e2f07ef626c9b352dcf804bde70fbb886e50ee6e8a200e1a9d305e0c15",
+          "definitionSha256": "afc82e7cc80583f66f3ba4399831a1e050275725bc08cf0f830acf99b014c0a2",
+          "summary": "Measurement"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/f5d",
+          "parent": "https://w3id.org/iqb/v55/l1/y2d",
+          "notation": "L 2.1",
+          "labelSha256": "81b4983f6f1760e323bee996e99d86be5cc944e3b23884f9018a25f813141b8f",
+          "definitionSha256": "4aeb31623998ea2266db3145586c50266496222ab8ecf98cb3bb222aeb552f44",
+          "summary": "Both course levels",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/c6a",
+          "parent": "https://w3id.org/iqb/v55/l1/f5d",
+          "notation": "L 2.1.1",
+          "labelSha256": "af60fe80b605ab914cedbeb96e4d3583ae53f711991e1e2fbab662c66fc596f2",
+          "summary": "Calculate segment lengths and plane angles in three-dimensional space, including by means of the dot product.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/r2e",
+          "parent": "https://w3id.org/iqb/v55/l1/f5d",
+          "notation": "L 2.1.2",
+          "labelSha256": "63b5d4856cb17e76c65eb6cf89e0b3d59b18ee05672a449a9caf3fde7448bf5d",
+          "summary": "Find the slopes of secant and tangent lines on a function graph.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/z5g",
+          "parent": "https://w3id.org/iqb/v55/l1/f5d",
+          "notation": "L 2.1.3",
+          "labelSha256": "ed277c03e21db91318ce61e2b5bbec1a77c239235bbacfb5bda6e0c045aa6680",
+          "summary": "Calculate rates of change and explain what they mean.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/q3h",
+          "parent": "https://w3id.org/iqb/v55/l1/f5d",
+          "notation": "L 2.1.4",
+          "labelSha256": "228840ce910145a274964039918a5e63a1605f0e3eb15a15178a0c20ce430384",
+          "summary": "Find areas of regions bounded by function graphs.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/f4r",
+          "parent": "https://w3id.org/iqb/v55/l1/f5d",
+          "notation": "L 2.1.5",
+          "labelSha256": "0af311729885a82404181fdf8b7fabb993a8d7802976b7dac5b2233d6c0d8a6c",
+          "summary": "Recover a quantity from its initial value and its rate of change.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/e9d",
+          "parent": "https://w3id.org/iqb/v55/l1/f5d",
+          "notation": "L 2.1.6",
+          "labelSha256": "8505be4e3385c0ac851c36e13ea7ba0f754ca0602daa2fec02678ff4ada271d5",
+          "summary": "Calculate and interpret measures of center and spread for a sample.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/a5g",
+          "parent": "https://w3id.org/iqb/v55/l1/f5d",
+          "notation": "L 2.1.7",
+          "labelSha256": "4c1123b7b688416e87ca80dd2a53bf52b5a16336c3a32362906d721d4897b0c7",
+          "summary": "Find and interpret the expected value and standard deviation of a discrete random variable.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/h4u",
+          "parent": "https://w3id.org/iqb/v55/l1/y2d",
+          "notation": "L 2.2",
+          "labelSha256": "b8116a5c50d5f1fa3c2cbc2de1c75b6abacfee0a9aefd6bdbb99f9d317a3d239",
+          "definitionSha256": "e04455ac86753bbc9371cc80d5b204af1b2d7431657751f9c28889310af556d1",
+          "summary": "Advanced level only",
+          "level": "advanced"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/g3c",
+          "parent": "https://w3id.org/iqb/v55/l1/h4u",
+          "notation": "L 2.2.1",
+          "labelSha256": "b3af21acc9f8ce7a4258ce4616a59f2b8cd22278c0b1214e8ef4ce1235a0255f",
+          "summary": "Calculate distances between points, lines and planes.",
+          "level": "advanced",
+          "alternative": "A2"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/h2b",
+          "parent": "https://w3id.org/iqb/v55/l1/h4u",
+          "notation": "L 2.2.2",
+          "labelSha256": "179ac2112689c17b9b8d2343c618933148838074534eaf6b9d7a93c1d86f8048",
+          "summary": "Find volumes of solids formed by rotating a region about the x-axis.",
+          "level": "advanced"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/h2u",
+          "parent": "https://w3id.org/iqb/v55/l1/s5r",
+          "notation": "L 3",
+          "labelSha256": "4f61edbc096edebb69bd6be1a898365c95eab07d39ab53a161c8688f901d2f64",
+          "definitionSha256": "7bd214260e7e71fcb5229c469219d0e3416c5c313c97518b3410b169f0c9886b",
+          "summary": "Space and shape"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/s3t",
+          "parent": "https://w3id.org/iqb/v55/l1/h2u",
+          "notation": "L 3.1",
+          "labelSha256": "81b4983f6f1760e323bee996e99d86be5cc944e3b23884f9018a25f813141b8f",
+          "definitionSha256": "4aeb31623998ea2266db3145586c50266496222ab8ecf98cb3bb222aeb552f44",
+          "summary": "Both course levels",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/a9h",
+          "parent": "https://w3id.org/iqb/v55/l1/s3t",
+          "notation": "L 3.1.1",
+          "labelSha256": "fc2253d6ba7253ef64cef09c8468b5816061d6414084ffdd466749dfc820ae15",
+          "summary": "Describe geometric situations with coordinates in two and three dimensions.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/e9r",
+          "parent": "https://w3id.org/iqb/v55/l1/s3t",
+          "notation": "L 3.1.2",
+          "labelSha256": "6a97a49934ca2174f182960afddac68e170b218103e8acdebdb1a4597b217250",
+          "summary": "Perform basic vector operations and test vectors for collinearity.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/g4p",
+          "parent": "https://w3id.org/iqb/v55/l1/s3t",
+          "notation": "L 3.1.3",
+          "labelSha256": "7b3e3f516aba44c95288b79e7871a6c0b795ca2bb7320d0ee6fad02aeda6616d",
+          "summary": "Explain the geometric meaning of the dot product.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/g2p",
+          "parent": "https://w3id.org/iqb/v55/l1/s3t",
+          "notation": "L 3.1.4",
+          "labelSha256": "35488fb4958c48cb21f27f95bb782b09f7c3f30fdf5a2e0a20e8a4a2244fdd2c",
+          "summary": "Use vectors to analyze shapes bounded by straight edges or flat faces.",
+          "level": "both",
+          "alternative": "A2"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/x4u",
+          "parent": "https://w3id.org/iqb/v55/l1/s3t",
+          "notation": "L 3.1.5",
+          "labelSha256": "aea8e04a4c19b74ac4776db92f6b4c566a8fdf4272954a25ec0ee09470eba361",
+          "summary": "Represent lines and planes with equations and determine how lines lie relative to one another.",
+          "level": "both",
+          "alternative": "A2"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/e5c",
+          "parent": "https://w3id.org/iqb/v55/l1/h2u",
+          "notation": "L 3.2",
+          "labelSha256": "b8116a5c50d5f1fa3c2cbc2de1c75b6abacfee0a9aefd6bdbb99f9d317a3d239",
+          "definitionSha256": "e04455ac86753bbc9371cc80d5b204af1b2d7431657751f9c28889310af556d1",
+          "summary": "Advanced level only",
+          "level": "advanced"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/s4q",
+          "parent": "https://w3id.org/iqb/v55/l1/e5c",
+          "notation": "L 3.2.1",
+          "labelSha256": "2304e80f93bd14b199ffacd73d42a627bb81951813d1c9fc7507b2965a7b1a60",
+          "summary": "Investigate the relative positions of lines and planes in space.",
+          "level": "advanced",
+          "alternative": "A2"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/g2x",
+          "parent": "https://w3id.org/iqb/v55/l1/s5r",
+          "notation": "L 4",
+          "labelSha256": "ba8bc42f340c1495cf737c8d1d2caaddda6ecb84871a7bf2a8cad0f075259021",
+          "summary": "Functions"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/a7a",
+          "parent": "https://w3id.org/iqb/v55/l1/g2x",
+          "notation": "L 4.1",
+          "labelSha256": "81b4983f6f1760e323bee996e99d86be5cc944e3b23884f9018a25f813141b8f",
+          "definitionSha256": "4aeb31623998ea2266db3145586c50266496222ab8ecf98cb3bb222aeb552f44",
+          "summary": "Both course levels",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/p9a",
+          "parent": "https://w3id.org/iqb/v55/l1/a7a",
+          "notation": "L 4.1.1",
+          "labelSha256": "a043689eaf91dd9b15d39209e89a604a8a387e8d758eda45986c99af8669d93d",
+          "summary": "Use familiar function families from lower secondary mathematics to model and analyze quantitative relationships.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/t5y",
+          "parent": "https://w3id.org/iqb/v55/l1/a7a",
+          "notation": "L 4.1.2",
+          "labelSha256": "6cfef7cd75740ede75ddf1b7fefe9f219b1eaa5d0d3c1170bb01a0ab2d0ce53b",
+          "summary": "Combine and compose functions to describe simple relationships between quantities.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/s6a",
+          "parent": "https://w3id.org/iqb/v55/l1/a7a",
+          "notation": "L 4.1.3",
+          "labelSha256": "04ea83e7f0b9df41c5ba3292feb009af16c7a998dff00992f6d8c60afe4db939",
+          "summary": "Interpret the derivative at a point as an instantaneous rate of change.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/z3c",
+          "parent": "https://w3id.org/iqb/v55/l1/a7a",
+          "notation": "L 4.1.4",
+          "labelSha256": "12a482038efc4f261467eac37c923c5ca9a8cf39208c48e02f24d9573c724718",
+          "summary": "Describe and interpret a varying rate of change using the derivative function.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/s3p",
+          "parent": "https://w3id.org/iqb/v55/l1/a7a",
+          "notation": "L 4.1.5",
+          "labelSha256": "f0628d6dda9210bf678226f29edd73fcada5f4ab33ec20c75ac1b9d6d48f265e",
+          "summary": "Differentiate familiar functions from lower secondary mathematics, including sums and constant multiples.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/q4u",
+          "parent": "https://w3id.org/iqb/v55/l1/a7a",
+          "notation": "L 4.1.6",
+          "labelSha256": "ca79aef988b0490fa5e3defa9bedfbe3de45db2119fb0b793009e51aa4254b6b",
+          "summary": "Apply the product rule to differentiate a product of functions.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/t9y",
+          "parent": "https://w3id.org/iqb/v55/l1/a7a",
+          "notation": "L 4.1.7",
+          "labelSha256": "13f285d1a972d3b20becff4e980c65721baf82afc8bbb478a88452782815e8bc",
+          "summary": "Use derivatives to find extrema and determine where a function increases or decreases.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/s5a",
+          "parent": "https://w3id.org/iqb/v55/l1/a7a",
+          "notation": "L 4.1.8",
+          "labelSha256": "cf716b2b48068acc785eed067078b360354b9f046389e5f75ed423e425aa8f0a",
+          "summary": "Sketch the derivative from a function graph and reconstruct a possible function graph from its derivative.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/f3h",
+          "parent": "https://w3id.org/iqb/v55/l1/a7a",
+          "notation": "L 4.1.9",
+          "labelSha256": "cf7db8c50d744b09a0e8a7ba1249d2be2f002cf01d0b7805cc3281f3e02a8690",
+          "summary": "Interpret a definite integral as the accumulated effect of a rate of change.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/h4z",
+          "parent": "https://w3id.org/iqb/v55/l1/a7a",
+          "notation": "L 4.1.10",
+          "labelSha256": "c1f151697e413105594d03598cd207f46046be5321b51e6e33b07013584d30b7",
+          "summary": "Use geometric reasoning to explain how the fundamental theorem of calculus connects differentiation and integration.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/b4c",
+          "parent": "https://w3id.org/iqb/v55/l1/a7a",
+          "notation": "L 4.1.11",
+          "labelSha256": "5784cb2546dc1dfda9867d6d77a32909d8710324b0bde64f45a4e0dd26212734",
+          "summary": "Evaluate integrals using antiderivatives.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/r5p",
+          "parent": "https://w3id.org/iqb/v55/l1/a7a",
+          "notation": "L 4.1.12",
+          "labelSha256": "d109fe2b6c02749dc0fd37e6e95eeec68cd9f833b22616b63cecc9dacfaa9123",
+          "summary": "Model random phenomena with random variables and probability distributions.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/b2r",
+          "parent": "https://w3id.org/iqb/v55/l1/g2x",
+          "notation": "L 4.2",
+          "labelSha256": "b8116a5c50d5f1fa3c2cbc2de1c75b6abacfee0a9aefd6bdbb99f9d317a3d239",
+          "definitionSha256": "e04455ac86753bbc9371cc80d5b204af1b2d7431657751f9c28889310af556d1",
+          "summary": "Advanced level only",
+          "level": "advanced"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/e4g",
+          "parent": "https://w3id.org/iqb/v55/l1/b2r",
+          "notation": "L 4.2.1",
+          "labelSha256": "35b4fed46353d4bca393a1efc0734f49dd8f561143be7a81cac3501f75a5eb50",
+          "summary": "Explain how the derivative describes a local linear approximation.",
+          "level": "advanced"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/a6r",
+          "parent": "https://w3id.org/iqb/v55/l1/b2r",
+          "notation": "L 4.2.2",
+          "labelSha256": "bb87710d4b634b7a7ae44c30850e5e67871deb517df4d6aaf323c671927558f0",
+          "summary": "Apply the chain rule to differentiate a composite function.",
+          "level": "advanced"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/r3s",
+          "parent": "https://w3id.org/iqb/v55/l1/b2r",
+          "notation": "L 4.2.3",
+          "labelSha256": "42e0cd593248b09b9d7db2605a15cb756720f64a8385edf5f093d4c729cfb0c6",
+          "summary": "Use the natural logarithm as both an antiderivative of 1/x on positive inputs and the inverse of the natural exponential function.",
+          "level": "advanced"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/c3z",
+          "parent": "https://w3id.org/iqb/v55/l1/s5r",
+          "notation": "L 5",
+          "labelSha256": "6b4cb9a9b84286aebef0495c08e230252d3ffc998f08dbaa367fc6f31cf2407d",
+          "definitionSha256": "55bfa4a34fc47a2b9aad9ebd7676ea18052d6d01d807d105d5acfbdaac15edbe",
+          "summary": "Data and chance"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/a9x",
+          "parent": "https://w3id.org/iqb/v55/l1/c3z",
+          "notation": "L 5.1",
+          "labelSha256": "81b4983f6f1760e323bee996e99d86be5cc944e3b23884f9018a25f813141b8f",
+          "definitionSha256": "4aeb31623998ea2266db3145586c50266496222ab8ecf98cb3bb222aeb552f44",
+          "summary": "Both course levels",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/d3a",
+          "parent": "https://w3id.org/iqb/v55/l1/a9x",
+          "notation": "L 5.1.1",
+          "labelSha256": "5a7a6b46ee738bd3fe156b99f258e087cb4b7d30cd3d5d6c71cb3bc219386e37",
+          "summary": "Design and evaluate statistical studies using concrete examples.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/z9a",
+          "parent": "https://w3id.org/iqb/v55/l1/a9x",
+          "notation": "L 5.1.2",
+          "labelSha256": "4eabd75857d2bb50da75dffbb30ed58a65f7590372b45ca3b758d5cf4a5e73cd",
+          "summary": "Use tree diagrams or two-by-two tables to analyze situations and solve conditional probability problems.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/d6x",
+          "parent": "https://w3id.org/iqb/v55/l1/a9x",
+          "notation": "L 5.1.3",
+          "labelSha256": "40fb5ddbfed9ef68e83f6896661ba2012910773dc37c943ed8e3a0f3f2867b00",
+          "summary": "Test whether stages of a simple multistage experiment are independent.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/f4f",
+          "parent": "https://w3id.org/iqb/v55/l1/a9x",
+          "notation": "L 5.1.4",
+          "labelSha256": "f47bcbf29862135817f5c5c9706c573b6f865749684491c2b4c4347c044db395",
+          "summary": "Work with binomial distributions and their summary measures.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/g7x",
+          "parent": "https://w3id.org/iqb/v55/l1/a9x",
+          "notation": "L 5.1.5",
+          "labelSha256": "15dceca2d10372b53364bdb38566e4abe3d79fd600df8dde851805b2a5fd5e73",
+          "summary": "Use simulations to investigate random phenomena.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/x6t",
+          "parent": "https://w3id.org/iqb/v55/l1/a9x",
+          "notation": "L 5.1.6",
+          "labelSha256": "154105c2d808e8bf658089cf0070d9f1e913b1eb39c3de8f97fe13622f99075a",
+          "summary": "Draw conclusions about a population from samples in straightforward cases.",
+          "level": "both"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/g5x",
+          "parent": "https://w3id.org/iqb/v55/l1/c3z",
+          "notation": "L 5.2",
+          "labelSha256": "b8116a5c50d5f1fa3c2cbc2de1c75b6abacfee0a9aefd6bdbb99f9d317a3d239",
+          "definitionSha256": "e04455ac86753bbc9371cc80d5b204af1b2d7431657751f9c28889310af556d1",
+          "summary": "Advanced level only",
+          "level": "advanced"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/f9p",
+          "parent": "https://w3id.org/iqb/v55/l1/g5x",
+          "notation": "L 5.2.1",
+          "labelSha256": "ab55ff585f8490374e92bb9505100cd07c1f639ac8375da70f23ddc1faf770e3",
+          "summary": "Justify estimates of an unknown binomial success probability and explain their uncertainty and precision.",
+          "level": "advanced",
+          "alternative": "B1"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/s4c",
+          "parent": "https://w3id.org/iqb/v55/l1/g5x",
+          "notation": "L 5.2.2",
+          "labelSha256": "4a43d17c6b8908d7381723cd71fec23eabb00acea5b1d43433641d7e79b663c0",
+          "summary": "Interpret hypothesis tests and justify claims about the uncertainty and accuracy of their results.",
+          "level": "advanced",
+          "alternative": "B2"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/r5q",
+          "parent": "https://w3id.org/iqb/v55/l1/g5x",
+          "notation": "L 5.2.3",
+          "labelSha256": "1cc751350f1b98c63147209334eefc5a102e136e63e2294c6d3717e09ed12ba2",
+          "summary": "Distinguish discrete and continuous random variables in examples and use the bell shape of a normal distribution.",
+          "level": "advanced"
+        },
+        {
+          "uri": "https://w3id.org/iqb/v55/l1/t6v",
+          "parent": "https://w3id.org/iqb/v55/l1/g5x",
+          "notation": "L 5.2.4",
+          "labelSha256": "84d945539bd27ae33f1257ab17e65eff305fc392eb53afeb7b9254a1e19097cf",
+          "summary": "Investigate random processes that produce approximately normal distributions.",
+          "level": "advanced"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "source": "https://w3id.org/iqb/v10/i1/g5g",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-Primarbereich-Mathe.pdf#page=14",
+      "reason": "The caret in the IQB label separates two clauses. KMK combines evaluating calculation strategies and correcting errors in one entry."
+    },
+    {
+      "source": "https://w3id.org/iqb/v10/i1/a5v",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-Primarbereich-Mathe.pdf#page=14",
+      "reason": "The yellow shading defined on page 13 links arithmetic laws to the strand on patterns, structures and functional relationships.",
+      "related": [
+        "https://w3id.org/iqb/v10/i1/s3g"
+      ]
+    },
+    {
+      "source": "https://w3id.org/iqb/v10/i1/v2g",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-Primarbereich-Mathe.pdf#page=15",
+      "reason": "The yellow shading defined on page 13 links relationships between standard units to the strand on patterns, structures and functional relationships.",
+      "related": [
+        "https://w3id.org/iqb/v10/i1/s3g"
+      ]
+    },
+    {
+      "source": "https://w3id.org/iqb/v10/i1/g3t",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-Primarbereich-Mathe.pdf#page=17",
+      "reason": "The IQB label repeats the verbs for examining and comparing shapes. KMK states the action once for plane figures and solids."
+    },
+    {
+      "source": "https://w3id.org/iqb/v10/i1/v7d",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-Primarbereich-Mathe.pdf#page=17",
+      "reason": "The yellow shading defined on page 13 links geometric transformations in surroundings and patterns to the strand on patterns, structures and functional relationships.",
+      "related": [
+        "https://w3id.org/iqb/v10/i1/s3g"
+      ]
+    },
+    {
+      "source": "https://w3id.org/iqb/v10/i1/g9x",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-Primarbereich-Mathe.pdf#page=18",
+      "reason": "The yellow shading defined on page 13 links systematic counting problems to the strand on patterns, structures and functional relationships.",
+      "related": [
+        "https://w3id.org/iqb/v10/i1/s3g"
+      ]
+    },
+    {
+      "source": "https://w3id.org/iqb/v51/ie/a3b",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-ESA-MSA-Mathe.pdf#page=16",
+      "reason": "The ESA column moves directly from powers and roots to algorithms. IQB skips 1.16 in both Sek I schemes and retains 1.17 for algorithms. Footnote 3 records a deletion in the MSA column."
+    },
+    {
+      "source": "https://w3id.org/iqb/v51/im/g7b",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-ESA-MSA-Mathe.pdf#page=16",
+      "reason": "Footnote 3 records the deletion of an MSA bullet on 18 June 2026. IQB goes from 1.15 to 1.17, leaving 1.16 unused."
+    },
+    {
+      "source": "https://w3id.org/iqb/v51/im/a6r",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-ESA-MSA-Mathe.pdf#page=16",
+      "reason": "IQB illustrates algorithms with written division. KMK gives written arithmetic more generally, alongside roots and powers."
+    },
+    {
+      "source": "https://w3id.org/iqb/v51/im/v3q",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-ESA-MSA-Mathe.pdf#page=16",
+      "reason": "IQB phrases the use of variables as a separate action. KMK places variables representing general numbers in the context of continuing sequences."
+    },
+    {
+      "source": "https://w3id.org/iqb/v51/im/q7p",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-ESA-MSA-Mathe.pdf#page=20",
+      "reason": "The IQB label retains a line-break hyphen in the word for geometric. The entry covers classifying objects in the plane and in space."
+    },
+    {
+      "source": "https://w3id.org/iqb/v55/l1/c6a",
+      "reference": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2012/2012_10_18-Bildungsstandards-Mathe-Abi.pdf#page=16",
+      "reason": "The digit 3 attached to the word for space in the IQB label refers to KMK footnote 3. It excludes solid angles from the measurement task."
+    }
+  ]
+}
