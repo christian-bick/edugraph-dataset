@@ -1,6 +1,6 @@
 # IQB mathematics adoption plan
 
-**Phase 1 complete.** The [CCSS baseline](ccss-baseline.md) and [KMK Content inventory](../../../data/standards/kmk.json) are ready for Phase 2. The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**. The [December explorer](../../history/017-standards-explorer.md) and release still use CCSS only.
+**Phases 1 and 2 complete.** Preview includes the [KMK Content inventory](../../../data/standards/kmk.json) alongside the [CCSS baseline](ccss-baseline.md). The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**. The release still covers CCSS only.
 
 [Research and rights](research.md) · [Content crosswalk](crosswalk.csv) · [Backlog](../README.md)
 
@@ -39,9 +39,9 @@ Phases 1–5 form the Content rollout. Source review and CCSS baseline capture c
 
 ## How to start an implementation phase
 
-1. Recheck the relevant paths against the implementation base. Record the base commit and expected outputs for that phase. The standard key is `kmk`. The multi-standard explorer snapshot design remains a proposal. Existing commands are described in the [command reference](../../commands.md).
+1. Recheck the relevant paths against the implementation base. Record the base commit and expected outputs for that phase. The standard key is `kmk`. See the [explorer snapshot contract](../../harness/standards-explorer.md#coverage-catalog) and [command reference](../../commands.md).
 2. For shared code, follow [module dependencies](../../harness/module-dependencies.md) and [harness change guidance](../../harness/harness-changes.md). Plan co-located tests for changed library modules, integration tests at consumer boundaries and coverage measurements for the changed code. Document changes in their owning guides.
 3. For each new target batch use the existing [two-pass workflow](../../../.agents/skills/create-spec-from-standard/SKILL.md), [plan template](../../target-spec-plan-template.md) and [content-authoring workflow](../../content-authoring.md). This roadmap does not approve any target batch.
 4. Apply the [policy change inventory and human approval procedure](../../harness/checks.md#human-approval-for-policy-changes) before changing any review rules, CI gates, permissions or instructions. The planned checks below describe what to verify during implementation. They introduce no new repository policy.
 
-Next, [Phase 2](01-foundation.md#2-coverage-and-explorer) connects the two Content hierarchies to coverage and the explorer. Target authoring begins with the Phase 3 pilot.
+Next, the [Phase 3 pilot](02-content.md#3-primary-pilot) starts target authoring with ten Primary requirements.

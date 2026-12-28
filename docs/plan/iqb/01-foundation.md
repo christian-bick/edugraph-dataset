@@ -49,6 +49,10 @@ Use the complete IQB URI as external identity. The local key for primary 1.1.2 i
 
 ## 2. Coverage and explorer
 
+**Implemented from `e2a7933b`.** See the [catalog and recovery guide](../../harness/standards-explorer.md#coverage-catalog)
+and [verification results](#phase-2-results). Preview offers CCSS and KMK Content. The
+isolated KMK module contains only metadata. Target authoring starts in Phase 3.
+
 **Deliverable.** Browse independent Content hierarchies in the existing responsive explorer and validate a complete multi-standard snapshot. During this phase, use fixtures or an isolated module containing only metadata for KMK. Unauthored entries appear as needing analysis. Keep the public release on the existing CCSS path until Phase 4.
 
 ### 2A. Resolve competencies and evidence
@@ -86,3 +90,55 @@ The [December update](../../history/017-standards-explorer.md) separated the int
 - Run the [coverage build and validation](../../harness/standards-explorer.md) both warm and with `--rebuild-graph`. Inspect the work counters for avoidable catalog reads and repeated index construction. A timestamp-only refresh should reuse the core. Changing a sample reference or requested labels should invalidate the affected local snapshot.
 - Compare cold startup, broad search, row updates and mobile focus with Phase 1. The recorded 64 ms local broad-search median and 100 ms goal are comparison points under comparable conditions. Report the browser, data volume, runs and outliers. Check the legacy CCSS view and new KMK view separately.
 - Document the chosen schema, routes, update and recovery procedures in the [explorer guide](../../harness/standards-explorer.md). Include new commands in the [command reference](../../commands.md) if introduced. Keep the current release readable throughout the migration.
+
+### Phase 2 results
+
+Both Preview and the CCSS-only release projection reproduced the original tree, coverage
+fields and task list of `v0.40.0-01` after removing the timestamp and new provenance fields.
+All 2,652 authored CCSS permutations retained a match, including those sharing a production
+draw. Of 467 CCSS entries, 466 have authored work, 465 have all in-scope work covered and
+461 count as fully covered. KMK has 205 entries awaiting analysis in 28 groups and no
+targets. Replacing a KMK leaf with a different ID at constant count failed validation.
+The existing CCSS Modeling parent warning remains.
+
+The cold build scanned shared capabilities once and built one compatible-pair index.
+The warm build hit both observations and cores without loading model catalogs or matching
+targets. Release reused the CCSS core. Offline coverage needs only the tracked sources
+and installed dependencies. The input and producer versions advanced to 6, the core and
+observation formats to 3, and the local snapshot marker to 3. Dataset identity stayed
+unchanged.
+
+The first graph reconstruction used the [Phase 1 generation](ccss-baseline.md) in this
+worktree. Seven view and checklist inputs predated the checkout, so four pairs rendered
+30 images. All 1,100 shard references and all dataset entries were identical before and
+after. The next reconstruction reused 38,996 graph nodes and rendered nothing. The
+development observation was unavailable in this worktree, so both affected runs used
+Docker to confirm reuse of 3,033 matches and zero changed pairs. The strict offline
+audit found passing records for all 7,364 samples. The churn
+report found no changed images or identities. Train and validation remained disjoint.
+One cold local refresh took 76.40 s. Three warm refreshes took 11.46, 12.02 and 11.55 s.
+Each linked 7,364 samples and wrote zero image bytes.
+
+These are medians in milliseconds over three fresh headless Chromium 148.0.7778.96
+pages per selection. The production build, viewport (1440 × 900), disk-backed routes,
+released index (2,547 label groups) and interaction timings follow the
+[Phase 1 measurements](ccss-baseline.md). The catalog adds a request before the selected
+bundle loads. The CCSS Preview triple totalled 3.12 MB and KMK 0.30 MB. No page
+requested the other standard's bundle.
+
+| Action | Phase 1 CCSS | Legacy CCSS Release | CCSS Preview | KMK Preview |
+|---|---:|---:|---:|---:|
+| First list | 102.8 | 149.6 | 154.3 | 135.1 |
+| List and released revision | 120.9 | 149.7 | 154.3 | 135.1 |
+| Open High School or AHR | 34.4 | 35.9 | 36.6 | 30.5 |
+| Select `A-SSE.A.1` or first AHR row | 30.0 | 30.0 | 30.3 | 30.8 |
+| Enter `a` | 57.6 | 64.5 | 61.3 | 35.0 |
+
+First-list times ranged from 148.3–158.8 ms on Release, 152.8–162.2 ms on CCSS Preview
+and 133.7–138.9 ms on KMK. Startup was slower than Phase 1. Broad search stayed under
+100 ms in all nine runs. The slowest search was 65.1 ms. CCSS produced 384 results,
+KMK 249 including searchable groups. Long tasks measured 51–56 ms for CCSS and none for
+KMK. High School has 193 visible Preview rows including Modeling, compared with 192
+in the legacy view. AHR has 47 unfiltered rows. At narrow widths down to 320 px,
+Back restored row focus. Browser checks also covered the explicit Release-to-Preview
+switch, switching standards, alternatives, backlog and missing dimensions.

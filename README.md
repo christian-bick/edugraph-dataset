@@ -269,7 +269,7 @@ Start the local Vite server to interactively preview the HTML/CSS rendering of t
 npm run dev
 ```
 
-The same server exposes the React-based Common Core coverage and task explorer at
+The same server exposes the CCSS and KMK coverage and task explorer at
 [`/`](http://localhost:5173/). The explorer
 shows a local snapshot of the current working-tree specs during development. Use
 **Refresh local data** after generation, spec, view, generator, or ontology changes. The
@@ -283,9 +283,9 @@ union dataset and loaded directly from the tag-pinned Hugging Face release. A lo
 builds the equivalent index and copies its selected images into the immutable development
 snapshot; no union-merge command is needed.
 
-Coverage generation consumes the canonical CCSS documentation tree tracked at
-`public/coverage/ccss-tree.json`; routine local, CI, and release workflows never download raw
-standards data. Every coverage manifest records the exact tree digest, used ontology semantics, and
+Coverage generation reads the canonical CCSS tree at `public/coverage/ccss-tree.json` and
+the [KMK mathematics inventory](data/standards/kmk.json) offline. Every coverage manifest
+records the selected standard and dimension, exact source digest, used ontology semantics and
 repository-content identity used to build it.
 Standards-source conversion is an explicit, dry-run-first operation:
 ```bash
@@ -309,10 +309,12 @@ Git candidate paths and per-file semantic records can prove an unchanged core ke
 model catalogs. Use `--rebuild-graph` after relevant coverage machinery changes; CI, release, and
 deployment perform that authoritative reconstruction automatically.
 
-The [KMK mathematics source](data/standards/kmk.json) is available for offline inspection.
-It contains 205 Content requirements across four German educational milestones. The
-[KMK updater](docs/harness/standards-explorer.md#kmk-content-source) supports pinned online
-and offline dry runs. The explorer and the released dataset still cover CCSS only.
+Select **KMK** in Preview or open [KMK locally](http://localhost:5173/?standard=kmk).
+Browse 205 Content requirements across Primary, ESA, MSA and AHR. Search by notation,
+identifier or English summary. An AHR course and its alternatives narrow the results,
+totals and backlog together. All 205 entries await analysis. The released dataset
+still covers CCSS only. See the [explorer guide](docs/harness/standards-explorer.md)
+for snapshot compatibility and the pinned KMK update procedure.
 
 On `localhost` or `127.0.0.1`, a **Released / Local** switch controls only the sample
 images. Released uses the immutable published asset index; Local uses PNGs served from
