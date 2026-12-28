@@ -80,12 +80,10 @@ function Domains() {
                     <Icon name="grid" size={16}/> All {kind.toLowerCase()}s
                 </button>
                 {subjects.map(domain => (
-                    <button key={domain.id} aria-pressed={!search && active === domain.id} className="nav-item subject-row"
+                    <button key={domain.id} aria-pressed={!search && active === domain.id} className="nav-item subject-row aria-pressed:font-medium"
                         onClick={() => toggle(domain.id)}>
                         <span className="sr-only">{kind} </span>
-                        <SubjectLabel notation={domain.notation} title={domain.title}>
-                            {!search && active === domain.id && <Icon name="check" className="self-center" size={16}/>}
-                        </SubjectLabel>
+                        <SubjectLabel notation={domain.notation} title={domain.title}/>
                     </button>
                 ))}
             </div>
