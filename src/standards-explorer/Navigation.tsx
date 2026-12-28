@@ -1,5 +1,5 @@
 import {Icon} from './Icon.tsx';
-import {taskBadges} from './Badges.tsx';
+import {SubjectLabel, taskBadges} from './Badges.tsx';
 import {useActiveStage, useExplorerView} from './ExplorerView.tsx';
 import {useExplorerStore} from './store.ts';
 import type {CourseSelection, TaskType} from './types.ts';
@@ -67,28 +67,25 @@ function CourseFilters() {
 
 function Domains() {
     const {subjects} = useActiveStage();
-    const kmk = useExplorerStore(state => state.standard === 'kmk');
+    const kind = useExplorerStore(state => state.standard === 'kmk' ? 'Strand' : 'Domain');
     const active = useExplorerStore(state => state.activeDomain);
     const toggle = useExplorerStore(state => state.toggleDomain);
     const search = useExplorerStore(state => state.searchActive);
     const clear = useExplorerStore(state => state.setSearchQuery);
     return (
         <section>
-            <h2 className="eyebrow mb-3">{kmk ? 'Strand' : 'Domain'}</h2>
-            <div className="-mx-2 space-y-1">
-                <button className="nav-item" aria-pressed={!active && !search} onClick={() => active ? toggle(active) : clear('')}>
-                    <Icon name="grid" size={16}/> {kmk ? 'All strands' : 'All domains'}
+            <h2 className="eyebrow mb-3">{kind}</h2>
+            <div className="subject-list -mx-2 gap-y-1">
+                <button className="nav-item col-span-full" aria-pressed={!active && !search} onClick={() => active ? toggle(active) : clear('')}>
+                    <Icon name="grid" size={16}/> All {kind.toLowerCase()}s
                 </button>
                 {subjects.map(domain => (
-                    <button key={domain.id} aria-pressed={!search && active === domain.id} className="nav-item"
+                    <button key={domain.id} aria-pressed={!search && active === domain.id} className="nav-item subject-row"
                         onClick={() => toggle(domain.id)}>
-                        <span className={kmk ? 'flex items-baseline gap-2.5' : 'flex flex-col gap-0.5'}>
-                            <span className={kmk ? 'strand-code' : 'font-mono text-[11px] font-semibold text-brand'}>
-                                {kmk && <span className="sr-only">Strand </span>}{domain.notation}
-                            </span>
-                            {domain.title}
-                        </span>
-                        {!search && active === domain.id && <Icon name="check" className="ml-auto" size={16}/>}
+                        <span className="sr-only">{kind} </span>
+                        <SubjectLabel notation={domain.notation} title={domain.title}>
+                            {!search && active === domain.id && <Icon name="check" className="self-center" size={16}/>}
+                        </SubjectLabel>
                     </button>
                 ))}
             </div>
