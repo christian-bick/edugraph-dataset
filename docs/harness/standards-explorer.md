@@ -47,6 +47,19 @@ selector changes the complete coverage snapshot while retaining that published a
 Release therefore reports the internally consistent published state; Preview compares the
 deployed `main` competencies with the same released evidence to expose next-release readiness.
 
+The [store](../../src/standards-explorer/store.ts) starts the released index independently
+of coverage. Once the development server confirms a snapshot is available, working-tree
+coverage and the selected local index can load concurrently. Duplicate reads share pending
+requests. A source change or refresh invalidates superseded responses, including failures.
+An index failure leaves coverage browsable and offers **Retry samples**. Pending and
+unavailable evidence have separate indicators so neither is mistaken for confirmed Ready.
+
+The [browser reader](../../src/lib/asset-index-reader.ts) owns the index contract,
+guard, exact label keys, lookup and image URLs. The [producer](../../src/lib/asset-index.ts)
+re-exports it for Node callers and retains ontology and annotation checks. The browser
+model builds a single lookup per immutable index object. Refreshing a local snapshot
+replaces that object even when the working-tree revision string is unchanged.
+
 The released index remains loaded in both modes, but status evidence follows the selected
 asset source. A dataset-covered leaf is `Released` only when every implemented competency
 permutation has an exact canonical label-set match with at least one sample in the active

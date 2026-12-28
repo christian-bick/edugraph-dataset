@@ -25,7 +25,7 @@ import type {
     StandardCoverage,
     StandardNode,
 } from './types.ts';
-import type { AssetIndex } from '../lib/asset-index.ts';
+import type { AssetIndex } from '../lib/asset-index-reader.ts';
 
 const createCoverage = (overrides: Partial<StandardCoverage> = {}): StandardCoverage => ({
     id: 'K.CC.A.1',

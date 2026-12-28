@@ -16,7 +16,7 @@ import {
     type AssetIndex,
     type ReleasedAssetLabelSet,
     type ReleasedAssetSample,
-} from '../lib/asset-index.ts';
+} from '../lib/asset-index-reader.ts';
 
 export type CoverageKind = 'analysis' | 'beyond' | 'ontology' | 'partial' | 'ready' | 'released' | 'implementation';
 export type ScopeKind = 'in-scope' | 'partially-in-scope' | 'beyond-scope';

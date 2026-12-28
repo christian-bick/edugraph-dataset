@@ -33,7 +33,8 @@ export const moduleRoles = [
     {name: 'rangeApi', test: library(['canonical-numeric-range', 'canonical-range-labels'])},
     {name: 'specApi', test: library(['weighted-profiles', 'target-policies'])},
     {name: 'targetApi', test: library(['dataset-permutation-builder', 'target-range-variants'])},
-    {name: 'explorerApi', test: library(['asset-index'])},
+    {name: 'explorerApi', test: library(['asset-index-reader'])},
+    {name: 'assetIndexProducer', test: library(['asset-index'])},
     {name: 'schemaKey', test: library(['schema-resolution-key'])},
     {name: 'labelSetIdentity', test: library(['label-set-identity'])},
     {name: 'annotationProjection', test: library(['final-annotations'])},
@@ -76,7 +77,7 @@ export const forbiddenTargets = [
 const contracts = ['contract', 'ontology'];
 const publicLibraries = ['schemaApi', 'randomApi', 'notationApi', 'generationApi', 'rangeApi', 'specApi', 'targetApi', 'explorerApi'];
 const libraryInternals = ['schemaKey', 'labelSetIdentity', 'annotationProjection', 'compatibilityError', 'rowMetadata'];
-const services = [...contracts, ...publicLibraries, ...libraryInternals, 'harness', 'validation', 'node', 'harnessPackage'];
+const services = [...contracts, ...publicLibraries, ...libraryInternals, 'assetIndexProducer', 'harness', 'validation', 'node', 'harnessPackage'];
 const declarations = [...contracts, 'schemaApi', 'randomApi', 'rangeApi'];
 const generatorHelpers = [...declarations, 'notationApi', 'generationApi', 'generatorHelper', 'generatorPrivate'];
 const visualHelpers = [...declarations, 'notationApi', 'visualHelper', 'viewPrivate'];
@@ -95,7 +96,8 @@ export const allowedDependencies = {
     generationApi: [...contracts, 'annotationProjection'],
     rangeApi: [...contracts, 'rangeApi', 'schemaApi'],
     specApi: [...contracts, 'schemaApi', 'compatibilityError'],
-    explorerApi: [...contracts, 'schemaApi', 'annotationProjection', 'rowMetadata', 'labelSetIdentity'],
+    explorerApi: ['contract', 'labelSetIdentity'],
+    assetIndexProducer: [...contracts, 'schemaApi', 'annotationProjection', 'rowMetadata', 'labelSetIdentity', 'explorerApi'],
     schemaKey: contracts,
     labelSetIdentity: contracts,
     compatibilityError: contracts,

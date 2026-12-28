@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { selectCoverageAssetIndex, useExplorerStore } from './store.ts';
-import type { AssetIndex } from '../lib/asset-index.ts';
+import type { AssetIndex } from '../lib/asset-index-reader.ts';
 
 const treeData = {
     tree: { Kindergarten: {} },
@@ -82,6 +82,26 @@ const releaseManifest = {
     ontology_version: 'v0.11.1',
 };
 
+function useLocalHost() {
+    vi.stubGlobal('window', {
+        location: new URL('http://localhost:5173/?assets=local'),
+        history: {replaceState: vi.fn()},
+    });
+    useExplorerStore.setState({assetSource: 'local', dataView: 'preview'});
+}
+
+function snapshotResponse(url: string) {
+    if (url.endsWith('ccss-tree.json')) return jsonResponse(treeData);
+    if (url.endsWith('ccss-coverage.json')) return jsonResponse(coverageData);
+    if (url.endsWith('coverage-manifest.json')) {
+        return jsonResponse(url.includes('/latest/') ? releaseManifest : previewManifest);
+    }
+    if (url.endsWith('/status')) return jsonResponse({available: true});
+    if (url.endsWith('/local-asset-index.json')) return jsonResponse({...assetIndex, generated_at: 'local'});
+    if (url.endsWith('/asset-index.json')) return jsonResponse(assetIndex);
+    throw new Error(`Unexpected request for ${url}`);
+}
+
 describe('standards explorer data and sample sources', () => {
     beforeEach(() => {
         useExplorerStore.setState({
@@ -104,8 +124,11 @@ describe('standards explorer data and sample sources', () => {
             localSnapshotError: null,
             loading: true,
             error: null,
+            activeGrade: 'Kindergarten',
             activeDomain: null,
             activeStandardId: null,
+            activeTab: 'explorer',
+            activeTaskType: null,
             activeTaskId: null,
             searchQuery: '',
             searchActive: false,
@@ -114,6 +137,196 @@ describe('standards explorer data and sample sources', () => {
 
     afterEach(() => {
         vi.unstubAllGlobals();
+    });
+
+    it('starts coverage and publication reads in parallel and shares them on a repeated mount', async () => {
+        const fetchMock = vi.fn(async (url: string) => snapshotResponse(url));
+        vi.stubGlobal('fetch', fetchMock);
+        const {initialize} = useExplorerStore.getState();
+        const pending = Promise.all([initialize(), initialize()]);
+        expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual([
+            '/coverage/latest/ccss-coverage.json',
+            '/coverage/latest/ccss-tree.json',
+            '/coverage/latest/coverage-manifest.json',
+            '/dataset/asset-index.json',
+        ]);
+        await pending;
+        expect(useExplorerStore.getState()).toMatchObject({assetIndex, coverageData, loading: false});
+    });
+
+    it('makes a local preview usable before a stalled publication request settles', async () => {
+        useLocalHost();
+        const remote = Promise.withResolvers<Response>();
+        const fetchMock = vi.fn(async (url: string) =>
+            url === '/dataset/asset-index.json' ? remote.promise : snapshotResponse(url));
+        vi.stubGlobal('fetch', fetchMock);
+        const {initialize, loadReleasedAssetIndex} = useExplorerStore.getState();
+        await Promise.all([initialize(), initialize()]);
+        expect(useExplorerStore.getState()).toMatchObject({
+            coverageData,
+            assetIndex: {generated_at: 'local'},
+            assetIndexLoading: false,
+            releasedAssetIndex: null,
+        });
+        const publication = loadReleasedAssetIndex();
+        remote.resolve(jsonResponse(assetIndex));
+        await publication;
+        expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual([
+            '/__edugraph/local-snapshot/status',
+            '/coverage/preview/ccss-coverage.json',
+            '/coverage/preview/ccss-tree.json',
+            '/coverage/preview/coverage-manifest.json',
+            '/dataset/asset-index.json',
+            '/dataset/local-asset-index.json',
+        ]);
+        expect(useExplorerStore.getState()).toMatchObject({
+            releasedAssetIndex: assetIndex,
+            assetIndex: {generated_at: 'local'},
+            assetIndexSource: 'local',
+        });
+    });
+
+    it('requires an available local snapshot before fetching local files and supports retry', async () => {
+        useLocalHost();
+        const fetchMock = vi.fn(async (url: string) => snapshotResponse(url))
+            .mockResolvedValueOnce(jsonResponse(assetIndex))
+            .mockRejectedValueOnce(new Error('Cannot read snapshot'))
+            .mockResolvedValueOnce(jsonResponse({available: false}));
+        vi.stubGlobal('fetch', fetchMock);
+        const {initialize} = useExplorerStore.getState();
+        await initialize();
+        expect(useExplorerStore.getState().localSnapshotError).toBe('Cannot read snapshot');
+        await initialize();
+        expect(useExplorerStore.getState()).toMatchObject({loading: false, localSnapshotAvailable: false});
+        expect(fetchMock).toHaveBeenCalledTimes(3);
+        await initialize();
+        expect(useExplorerStore.getState()).toMatchObject({localSnapshotError: null, coverageData});
+    });
+
+    it.each(['success', 'failure'])('ignores a stale %s after switching coverage away and back', async outcome => {
+        const original = Promise.withResolvers<Response>();
+        const fetchMock = vi.fn(async (url: string) => snapshotResponse(url))
+            .mockReturnValueOnce(original.promise);
+        vi.stubGlobal('fetch', fetchMock);
+        const {loadData, setDataView} = useExplorerStore.getState();
+        const first = loadData('latest');
+        await setDataView('preview');
+        await setDataView('latest');
+        if (outcome === 'success') original.resolve(jsonResponse({tree: {stale: {}}, standardsMap: {}}));
+        else original.reject(new Error('Stale failure'));
+        await first;
+        expect(useExplorerStore.getState()).toMatchObject({
+            error: null,
+            coverageManifest: releaseManifest,
+            gradesTree: treeData.tree,
+        });
+    });
+
+    it.each(['success', 'failure'])('ignores a stale %s without clearing the new local index request', async outcome => {
+        useLocalHost();
+        const original = Promise.withResolvers<Response>();
+        const next = Promise.withResolvers<Response>();
+        const fetchMock = vi.fn()
+            .mockReturnValueOnce(original.promise)
+            .mockResolvedValueOnce(jsonResponse(assetIndex))
+            .mockReturnValueOnce(next.promise);
+        vi.stubGlobal('fetch', fetchMock);
+        const {loadAssetIndex, setAssetSource} = useExplorerStore.getState();
+        const first = loadAssetIndex();
+        await setAssetSource('released');
+        const replacement = setAssetSource('local');
+        if (outcome === 'success') original.resolve(jsonResponse({...assetIndex, generated_at: 'old'}));
+        else original.reject(new Error('Stale failure'));
+        await first;
+        expect(useExplorerStore.getState()).toMatchObject({
+            assetIndex: null, assetIndexError: null, assetIndexLoading: true,
+        });
+        const duplicate = loadAssetIndex();
+        next.resolve(snapshotResponse('/dataset/local-asset-index.json'));
+        await Promise.all([replacement, duplicate]);
+        expect(fetchMock).toHaveBeenCalledTimes(3);
+        expect(useExplorerStore.getState().assetIndex?.generated_at).toBe('local');
+    });
+
+    it('retries malformed assets without discarding loaded coverage', async () => {
+        const fetchMock = vi.fn(async (url: string) => snapshotResponse(url))
+            .mockResolvedValueOnce(jsonResponse({schema_version: 99}));
+        vi.stubGlobal('fetch', fetchMock);
+        const {initialize, loadAssetIndex} = useExplorerStore.getState();
+        await initialize();
+        expect(useExplorerStore.getState().assetIndexError).toMatch(/malformed/);
+        await loadAssetIndex();
+        expect(useExplorerStore.getState()).toMatchObject({assetIndex, assetIndexError: null, coverageData});
+    });
+
+    it('rejects a legacy preview or the wrong channel and can retry the same view', async () => {
+        const fetchMock = vi.fn(async (url: string) => snapshotResponse(url));
+        vi.stubGlobal('fetch', fetchMock);
+        const {loadData} = useExplorerStore.getState();
+        for (const [manifest, error] of [
+            [{...releaseManifest, channel: 'preview'}, 'Unsupported coverage schema'],
+            [{...previewManifest, channel: 'latest'}, 'Expected preview coverage'],
+        ] as const) {
+            fetchMock.mockImplementation(async url =>
+                url.endsWith('coverage-manifest.json') ? jsonResponse(manifest) : snapshotResponse(url));
+            await loadData('preview');
+            expect(useExplorerStore.getState().error).toContain(error);
+        }
+        fetchMock.mockImplementation(async url => snapshotResponse(url));
+        await loadData('preview');
+        expect(useExplorerStore.getState()).toMatchObject({coverageData, error: null});
+    });
+
+    it('replaces active reads when refresh publishes at the same URLs', async () => {
+        useLocalHost();
+        const old = Promise.withResolvers<Response>();
+        const snapshot = {type: 'result', generated_at: 'new', asset_count: 7};
+        let refreshed = false;
+        vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+            if (url.endsWith('/refresh')) {
+                refreshed = true;
+                return new Response(JSON.stringify(snapshot));
+            }
+            if (!refreshed) return old.promise;
+            return snapshotResponse(url);
+        }));
+        const {loadLocalSnapshotStatus, loadData, loadAssetIndex, refreshLocalSnapshot} = useExplorerStore.getState();
+        const pending = Promise.all([loadLocalSnapshotStatus(), loadData(), loadAssetIndex()]);
+        await refreshLocalSnapshot();
+        old.reject(new Error('Old snapshot'));
+        await pending;
+        expect(useExplorerStore.getState()).toMatchObject({
+            localSnapshotGeneratedAt: 'new', localSnapshotAvailable: true, coverageData,
+            assetIndex: {generated_at: 'local'}, localSnapshotError: null, assetIndexError: null, error: null,
+        });
+    });
+
+    it('keeps the previous snapshot on a failed publication', async () => {
+        useLocalHost();
+        useExplorerStore.setState({localSnapshotAvailable: true, coverageData, assetIndex, assetIndexSource: 'local'});
+        vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({type: 'error', message: 'No data'}))));
+        await useExplorerStore.getState().refreshLocalSnapshot();
+        expect(useExplorerStore.getState()).toMatchObject({
+            coverageData, assetIndex, localSnapshotAvailable: true, localSnapshotRefreshing: false,
+            localSnapshotError: 'No data', loading: false,
+        });
+    });
+
+    it('clears stale search and selection when changing filters, retaining direct links to tasks', () => {
+        const actions = useExplorerStore.getState();
+        actions.setSearchQuery('fractions');
+        actions.setActiveStandard('2.G.A.1');
+        actions.toggleDomain('K.G');
+        expect(useExplorerStore.getState()).toMatchObject({searchQuery: '', searchActive: false, activeStandardId: null});
+        actions.setSearchQuery('shapes');
+        actions.setActiveGrade('Grade 1');
+        expect(useExplorerStore.getState()).toMatchObject({searchQuery: '', activeDomain: null});
+        actions.setSearchQuery('numbers');
+        actions.setActiveTask('task-1');
+        actions.setActiveTab('backlog');
+        expect(useExplorerStore.getState()).toMatchObject({searchQuery: '', activeTaskId: 'task-1'});
+        actions.toggleTaskType('ANALYSIS');
+        expect(useExplorerStore.getState().activeTaskId).toBeNull();
     });
 
     it('uses only the index loaded for the selected coverage source', () => {

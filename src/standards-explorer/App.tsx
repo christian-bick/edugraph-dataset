@@ -27,15 +27,13 @@ import type {
     TaskType,
     TreeStandard,
 } from './types.ts';
-import type { AssetIndex, ReleasedAssetSample } from '../lib/asset-index.ts';
+import type { AssetIndex, ReleasedAssetSample } from '../lib/asset-index-reader.ts';
 
-const Icon = ({ name, className = '' }: { name: string; className?: string }) => (
-    <i aria-hidden="true" className={`fa-solid ${name} ${className}`} />
-);
+import { Icon, type IconName } from './Icon.tsx';
 
 interface StatusStyle {
     label: string;
-    icon: string;
+    icon: IconName;
     badge: string;
 }
 
@@ -47,7 +45,7 @@ const coverageStyles: Record<CoverageKind, StatusStyle & {
 }> = {
     analysis: {
         label: 'Analysis',
-        icon: 'fa-magnifying-glass',
+        icon: 'magnifying-glass',
         badge: 'bg-sky-500/10 text-sky-400 border-sky-500/20',
         card: 'border-sky-500/30 hover:border-sky-500/50 bg-sky-50 hover:bg-sky-100/70',
         selectedCard: 'border-slate-500 ring-1 ring-slate-400/30 bg-sky-50',
@@ -56,7 +54,7 @@ const coverageStyles: Record<CoverageKind, StatusStyle & {
     },
     beyond: {
         label: 'Beyond Scope',
-        icon: 'fa-ban',
+        icon: 'ban',
         badge: 'bg-purple-500/10 text-purple-300 border-purple-500/20',
         card: 'border-purple-500/30 hover:border-purple-500/50 bg-purple-50 hover:bg-purple-100/70',
         selectedCard: 'border-slate-500 ring-1 ring-slate-400/30 bg-purple-50',
@@ -65,7 +63,7 @@ const coverageStyles: Record<CoverageKind, StatusStyle & {
     },
     ontology: {
         label: 'Ontology',
-        icon: 'fa-circle-xmark',
+        icon: 'circle-xmark',
         badge: 'bg-red-500/10 text-red-400 border-red-500/20',
         card: 'border-red-500/30 hover:border-red-500/50 bg-red-50 hover:bg-red-100/70',
         selectedCard: 'border-slate-500 ring-1 ring-slate-400/30 bg-red-50',
@@ -74,7 +72,7 @@ const coverageStyles: Record<CoverageKind, StatusStyle & {
     },
     partial: {
         label: 'Partially Covered',
-        icon: 'fa-triangle-exclamation',
+        icon: 'triangle-exclamation',
         badge: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
         card: 'border-orange-500/30 hover:border-orange-500/50 bg-orange-50 hover:bg-orange-100/70',
         selectedCard: 'border-slate-500 ring-1 ring-slate-400/30 bg-orange-50',
@@ -83,7 +81,7 @@ const coverageStyles: Record<CoverageKind, StatusStyle & {
     },
     released: {
         label: 'Released',
-        icon: 'fa-circle-check',
+        icon: 'circle-check',
         badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
         card: 'border-emerald-500/30 hover:border-emerald-500/50 bg-emerald-50 hover:bg-emerald-100/70',
         selectedCard: 'border-slate-500 ring-1 ring-slate-400/30 bg-emerald-50',
@@ -92,7 +90,7 @@ const coverageStyles: Record<CoverageKind, StatusStyle & {
     },
     ready: {
         label: 'Ready',
-        icon: 'fa-hourglass-half',
+        icon: 'hourglass-half',
         badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
         card: 'border-emerald-500/30 hover:border-emerald-500/50 bg-emerald-50 hover:bg-emerald-100/70',
         selectedCard: 'border-slate-500 ring-1 ring-slate-400/30 bg-emerald-50',
@@ -101,7 +99,7 @@ const coverageStyles: Record<CoverageKind, StatusStyle & {
     },
     implementation: {
         label: 'Implementation',
-        icon: 'fa-triangle-exclamation',
+        icon: 'triangle-exclamation',
         badge: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
         card: 'border-orange-500/30 hover:border-orange-500/50 bg-orange-50 hover:bg-orange-100/70',
         selectedCard: 'border-slate-500 ring-1 ring-slate-400/30 bg-orange-50',
@@ -110,9 +108,20 @@ const coverageStyles: Record<CoverageKind, StatusStyle & {
     },
 };
 
-const partialScopeStyle = {
+function useCoverageStyle(coverage: StandardCoverage | undefined, search = false) {
+    const index = useExplorerStore(selectCoverageAssetIndex);
+    const unavailable = useExplorerStore(state => !!state.assetIndexError);
+    if (!coverage) return null;
+    const kind = search ? getSearchCoverageKind(coverage, index) : getCoverageKind(coverage, index);
+    if (kind === 'ready' && !index) {
+        return { ...coverageStyles.analysis, label: unavailable ? 'Samples unavailable' : 'Checking samples' };
+    }
+    return coverageStyles[kind];
+}
+
+const partialScopeStyle: StatusStyle = {
     label: 'Partially In Scope',
-    icon: 'fa-circle-half-stroke',
+    icon: 'circle-half-stroke',
     badge: 'bg-purple-500/10 text-purple-300 border-purple-500/20',
 };
 
@@ -264,7 +273,6 @@ function Header() {
     const assetSource = useExplorerStore(state => state.assetSource);
     const dataView = useExplorerStore(state => state.dataView);
     const loading = useExplorerStore(state => state.loading);
-    const assetIndexLoading = useExplorerStore(state => state.assetIndexLoading);
     const localSnapshotAvailable = useExplorerStore(state => state.localSnapshotAvailable);
     const localSnapshotRefreshing = useExplorerStore(state => state.localSnapshotRefreshing);
     const localSnapshotGeneratedAt = useExplorerStore(state => state.localSnapshotGeneratedAt);
@@ -315,10 +323,7 @@ function Header() {
                                     : 'Build local coverage and sample data'}
                                 className="flex size-9 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-slate-900 text-xs text-slate-200 hover:border-sky-500 disabled:cursor-wait disabled:opacity-60"
                             >
-                                <i
-                                    className={`fa-solid fa-arrows-rotate${localSnapshotRefreshing ? ' fa-spin' : ''}`}
-                                    aria-hidden="true"
-                                />
+                                <Icon name="arrows-rotate" className={localSnapshotRefreshing ? "animate-spin" : ""} />
                             </button>
                         )}
                         <div className="explorer-data-view" aria-label="Sample image source">
@@ -327,7 +332,7 @@ function Header() {
                                 key={source}
                                 type="button"
                                 aria-pressed={assetSource === source}
-                                disabled={assetIndexLoading || (source === 'local' && !localSnapshotAvailable)}
+                                disabled={source === 'local' && !localSnapshotAvailable}
                                 onClick={() => void setAssetSource(source)}
                                 className={assetSource === source ? 'is-active' : ''}
                             >
@@ -402,7 +407,7 @@ function ExplorerFilters() {
         <div className="flex-1 flex flex-col min-h-0">
             <div className="p-4 border-b border-slate-800 flex flex-col gap-3">
                 <div className="relative">
-                    <Icon name="fa-magnifying-glass" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm" />
+                    <Icon name="magnifying-glass" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm" />
                     <input
                         value={searchQuery}
                         onChange={event => setSearchQuery(event.target.value)}
@@ -439,10 +444,10 @@ function ExplorerFilters() {
                                     }`}
                                 >
                                     <span className="flex items-center gap-2 font-mono font-medium">
-                                        <Icon name="fa-folder" className={selected ? 'text-indigo-400' : 'text-slate-500'} />
+                                        <Icon name="folder" className={selected ? 'text-indigo-400' : 'text-slate-500'} />
                                         {domain.id}
                                     </span>
-                                    {selected && <Icon name="fa-check" className="text-indigo-400 text-[10px]" />}
+                                    {selected && <Icon name="check" className="text-indigo-400 text-[10px]" />}
                                 </button>
                             );
                         })}
@@ -491,7 +496,7 @@ function BacklogFilters() {
                                     <Icon name={coverageStyles[taskStyles[filter.id].coverageKind].icon} className={filter.iconColor} />
                                     {filter.name}
                                 </span>
-                                {selected && <Icon name="fa-check" className="text-indigo-400 text-[10px]" />}
+                                {selected && <Icon name="check" className="text-indigo-400 text-[10px]" />}
                             </button>
                         );
                     })}
@@ -516,10 +521,10 @@ function SidePanel() {
         <aside className="w-full lg:w-96 bg-slate-900/50 border-r border-slate-800 flex flex-col min-h-0 shrink-0">
             <div className="flex border-b border-slate-800 shrink-0">
                 <button type="button" onClick={() => setActiveTab('explorer')} className={tabClass(activeTab === 'explorer')}>
-                    <Icon name="fa-sitemap" className="mr-1.5" /> Explorer
+                    <Icon name="sitemap" className="mr-1.5" /> Explorer
                 </button>
                 <button type="button" onClick={() => setActiveTab('backlog')} className={tabClass(activeTab === 'backlog')}>
-                    <Icon name="fa-list-check" className="mr-1.5" /> Task Backlog ({taskCount})
+                    <Icon name="list-check" className="mr-1.5" /> Task Backlog ({taskCount})
                 </button>
             </div>
             <GradeTabs />
@@ -572,7 +577,7 @@ function CoverageModuleBadges({
                 title={`${kindLabel} module`}
                 className={`inline-flex items-center gap-1 border bg-slate-50/70 font-mono font-semibold ${sizeClasses}`}
             >
-                <Icon name={module.kind === 'generator' ? 'fa-gear' : 'fa-eye'} className="text-slate-400" />
+                <Icon name={module.kind === 'generator' ? 'gear' : 'eye'} className="text-slate-400" />
                 {module.name}
             </span>
         );
@@ -580,8 +585,8 @@ function CoverageModuleBadges({
 }
 
 function DetailCoverageBadges({ coverage }: { coverage: StandardCoverage }) {
-    const coverageIndex = useExplorerStore(selectCoverageAssetIndex);
-    const style = coverageStyles[getCoverageKind(coverage, coverageIndex)];
+    const style = useCoverageStyle(coverage);
+    if (!style) return null;
     const partiallyInScope = getScopeKind(coverage) === 'partially-in-scope';
 
     return (
@@ -600,13 +605,9 @@ const StandardCard = memo(function StandardRow({ standard, nested = false, searc
     search?: boolean;
 }) {
     const coverage = useExplorerStore(state => state.coverageData?.coverage[standard.id]);
-    const coverageIndex = useExplorerStore(selectCoverageAssetIndex);
     const selected = useExplorerStore(state => state.activeStandardId === standard.id);
     const setActiveStandard = useExplorerStore(state => state.setActiveStandard);
-    const kind = coverage
-        ? (search ? getSearchCoverageKind(coverage, coverageIndex) : getCoverageKind(coverage, coverageIndex))
-        : null;
-    const style = kind ? coverageStyles[kind] : null;
+    const style = useCoverageStyle(coverage, search);
     const statusClass = nested
         ? selected
             ? style?.selectedSubCard ?? 'border-slate-500 bg-slate-900/40 ring-1 ring-slate-400/30'
@@ -830,7 +831,7 @@ function MappingExplanation({ coverage }: { coverage: StandardCoverage }) {
         return (
             <div className="text-xs text-sky-800 bg-sky-50 border border-sky-200 rounded-md p-2.5 leading-relaxed mt-1">
                 <div className="flex items-start gap-2">
-                    <Icon name="fa-magnifying-glass" className="text-sky-600 mt-0.5 shrink-0 text-[11px]" />
+                    <Icon name="magnifying-glass" className="text-sky-600 mt-0.5 shrink-0 text-[11px]" />
                     <div><strong>Analysis Needed:</strong> Spec file not yet created for this grade/cluster. Domain analysis required to define target competencies.</div>
                 </div>
             </div>
@@ -864,7 +865,7 @@ function MappingExplanation({ coverage }: { coverage: StandardCoverage }) {
                 >
                     <span className="flex items-center justify-between gap-3">
                         <span className="font-mono text-[10px] font-semibold">{ontology.id}</span>
-                        <Icon name="fa-arrow-right" className="text-[10px] text-red-400 transition-colors group-hover:text-red-600" />
+                        <Icon name="arrow-right" className="text-[10px] text-red-400 transition-colors group-hover:text-red-600" />
                     </span>
                     <span className="mt-0.5 block text-[10px] leading-relaxed text-red-800">{ontology.description}</span>
                     <span className="mt-1.5 block space-y-0.5 border-t border-red-200/70 pt-1.5">
@@ -887,7 +888,7 @@ function MappingExplanation({ coverage }: { coverage: StandardCoverage }) {
                 >
                     <span className="flex items-center justify-between gap-3">
                         <span className="font-mono text-[10px] font-semibold text-orange-300">{implementation.id}</span>
-                        <Icon name="fa-arrow-right" className="text-[10px] text-slate-500 transition-colors group-hover:text-orange-400" />
+                        <Icon name="arrow-right" className="text-[10px] text-slate-500 transition-colors group-hover:text-orange-400" />
                     </span>
                     <span className="mt-0.5 block text-[10px] leading-relaxed text-slate-400">{implementation.description}</span>
                 </button>
@@ -972,7 +973,7 @@ function ReleasedSamplePopover({
                     className="absolute right-4 top-4 z-10 flex size-8 items-center justify-center bg-transparent text-lg text-[#475569] transition-transform hover:text-[#0f172a] focus:outline-none focus-visible:scale-125 focus-visible:text-[#0f172a]"
                     aria-label="Close image preview"
                 >
-                    <Icon name="fa-xmark" />
+                    <Icon name="xmark" />
                 </button>
                 <div className="relative flex min-h-0 w-full flex-1 items-center justify-center px-14 py-6 sm:px-20">
                     <button
@@ -982,7 +983,7 @@ function ReleasedSamplePopover({
                         className="absolute left-4 top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-black text-white shadow-lg hover:bg-[#27272a] focus:outline-none focus:ring-2 focus:ring-white disabled:cursor-default disabled:opacity-30 disabled:hover:bg-black sm:left-5"
                         aria-label="Previous image"
                     >
-                        <Icon name="fa-chevron-left" />
+                        <Icon name="chevron-left" />
                     </button>
                     <div className="flex size-full items-center justify-center p-2 sm:p-4">
                         <img
@@ -998,7 +999,7 @@ function ReleasedSamplePopover({
                         className="absolute right-4 top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-black text-white shadow-lg hover:bg-[#27272a] focus:outline-none focus:ring-2 focus:ring-white disabled:cursor-default disabled:opacity-30 disabled:hover:bg-black sm:right-5"
                         aria-label="Next image"
                     >
-                        <Icon name="fa-chevron-right" />
+                        <Icon name="chevron-right" />
                     </button>
                 </div>
                 <footer className="flex w-full shrink-0 flex-col items-start gap-3 border-t border-black/10 bg-white/60 px-6 py-4 text-left">
@@ -1046,7 +1047,7 @@ function ReleasedSampleLauncher({
                 aria-label={ariaLabel}
                 title={ariaLabel}
             >
-                <Icon name="fa-image" />
+                <Icon name="image" />
             </button>
             {selectedIndex !== null && (
                 <ReleasedSamplePopover
@@ -1247,9 +1248,9 @@ function DetailsPanel() {
 
 export function App() {
     const loadData = useExplorerStore(state => state.loadData);
-    const loadReleasedAssetIndex = useExplorerStore(state => state.loadReleasedAssetIndex);
+    const initialize = useExplorerStore(state => state.initialize);
     const loadAssetIndex = useExplorerStore(state => state.loadAssetIndex);
-    const loadLocalSnapshotStatus = useExplorerStore(state => state.loadLocalSnapshotStatus);
+    const sampleError = useExplorerStore(state => state.assetIndexError);
     const localSnapshotAvailable = useExplorerStore(state => state.localSnapshotAvailable);
     const localSnapshotRefreshing = useExplorerStore(state => state.localSnapshotRefreshing);
     const localSnapshotProgress = useExplorerStore(state => state.localSnapshotProgress);
@@ -1259,19 +1260,16 @@ export function App() {
     const error = useExplorerStore(state => state.error);
 
     useEffect(() => {
-        void (async () => {
-            const snapshotReady = await loadLocalSnapshotStatus();
-            if (snapshotReady) await loadData();
-            await loadReleasedAssetIndex();
-            if (snapshotReady && useExplorerStore.getState().assetSource === 'local') {
-                await loadAssetIndex('local');
-            }
-        })();
-    }, [loadAssetIndex, loadData, loadLocalSnapshotStatus, loadReleasedAssetIndex]);
+        void initialize();
+    }, [initialize]);
 
     return (
         <div className="bg-slate-950 text-slate-100 font-sans h-screen flex flex-col overflow-hidden">
             <Header />
+            {sampleError && <div role="alert" className="bg-amber-50 px-4 py-2 text-sm text-amber-900">
+                Samples unavailable. <button className="underline" onClick={() => void loadAssetIndex()}>Retry samples</button>
+            </div>}
+            {localSnapshotAvailable && localSnapshotError && <div role="alert" className="p-3 text-red-400">{localSnapshotError}</div>}
             <div className="relative flex-1 min-h-0 w-full overflow-hidden">
                 {localSnapshotRefreshing && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 pointer-events-none">
@@ -1281,10 +1279,7 @@ export function App() {
                             className="w-[min(26rem,100%)] rounded-lg border border-sky-500/40 bg-slate-900 px-4 py-3 text-xs text-sky-100 shadow-xl"
                         >
                             <div className="flex items-center gap-2 font-semibold text-[#0f172a]">
-                                <i
-                                    className="fa-solid fa-arrows-rotate fa-spin text-[#0284c7]"
-                                    aria-hidden="true"
-                                />
+                                <Icon name="arrows-rotate" className="animate-spin text-sky-600" />
                                 Refreshing Local Snapshot
                             </div>
                             {localSnapshotProgress && (
@@ -1315,7 +1310,7 @@ export function App() {
                             </div>
                         </main>
                     ) : error ? (
-                        <main className="flex-1 bg-slate-950 p-6 text-sm text-red-300">Failed to load dynamically fetched CCSS explorer data: {error}</main>
+                        <main className="flex-1 bg-slate-950 p-6 text-sm text-red-300">Unable to load standards. {error} <button className="underline" onClick={() => void loadData()}>Retry</button></main>
                     ) : (
                         <CenterPanel />
                     )}
