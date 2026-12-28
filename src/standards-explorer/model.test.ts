@@ -270,6 +270,23 @@ describe('standards explorer model', () => {
         ]);
     });
 
+    it('indexes an immutable response once across cards and details, even with unrelated groups', () => {
+        let reads = 0;
+        const groups = [
+            ...releasedIndex.label_sets,
+            ...Array.from({ length: 10_000 }, (_, i) => ({requested_labels: [String(i)], samples: []})),
+        ];
+        const index = { ...releasedIndex, get label_sets() { reads++; return groups; } };
+        const coverage = createCoverage({dataset_covered: true, competencies: [['Area']]});
+        expect(getCoverageKind(coverage, index)).toBe('released');
+        expect(getSearchCoverageKind(coverage, index)).toBe('released');
+        expect(getCoverageModules(coverage, index)).toHaveLength(2);
+        const replacement = { ...releasedIndex, label_sets: [{requested_labels: ['Area'], samples: []}] };
+        expect(getCoverageKind(coverage, replacement)).toBe('ready');
+        expect(findReleasedSamples(index, ['Area'])).toEqual(groups[0].samples);
+        expect(reads).toBe(1);
+    });
+
     it('aggregates label-set samples in order without duplicate released files', () => {
         const first = {
             split: 'train' as const,

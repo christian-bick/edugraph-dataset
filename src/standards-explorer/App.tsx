@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
     calculateStats,
@@ -536,23 +536,15 @@ function StatusBadge({ style, small = false }: { style: StatusStyle; small?: boo
     );
 }
 
-function CoverageBadge({ coverage, small = false, search = false }: { coverage: StandardCoverage; small?: boolean; search?: boolean }) {
-    const coverageIndex = useExplorerStore(selectCoverageAssetIndex);
-    const style = coverageStyles[search
-        ? getSearchCoverageKind(coverage, coverageIndex)
-        : getCoverageKind(coverage, coverageIndex)];
-    return <StatusBadge style={style} small={small} />;
-}
-
 function TaskStatusBadge({ type, small = false }: { type: TaskType; small?: boolean }) {
     return <StatusBadge style={coverageStyles[taskStyles[type].coverageKind]} small={small} />;
 }
 
-function CoverageBadges({ coverage, small = false, search = false }: { coverage: StandardCoverage; small?: boolean; search?: boolean }) {
+function CoverageBadges({ coverage, small = false, style }: { coverage: StandardCoverage; small?: boolean; style: StatusStyle }) {
     const partiallyInScope = getScopeKind(coverage) === 'partially-in-scope';
     return (
         <span className="flex flex-wrap justify-end gap-1">
-            <CoverageBadge coverage={coverage} small={small} search={search} />
+            <StatusBadge style={style} small={small} />
             {partiallyInScope && (
                 <StatusBadge style={partialScopeStyle} small={small} />
             )}
@@ -602,16 +594,15 @@ function DetailCoverageBadges({ coverage }: { coverage: StandardCoverage }) {
     );
 }
 
-function StandardCard({ standard, nested = false, search = false }: {
+const StandardCard = memo(function StandardRow({ standard, nested = false, search = false }: {
     standard: TreeStandard | Omit<TreeStandard, 'subStandards'> | StandardNode;
     nested?: boolean;
     search?: boolean;
 }) {
     const coverage = useExplorerStore(state => state.coverageData?.coverage[standard.id]);
     const coverageIndex = useExplorerStore(selectCoverageAssetIndex);
-    const activeStandardId = useExplorerStore(state => state.activeStandardId);
+    const selected = useExplorerStore(state => state.activeStandardId === standard.id);
     const setActiveStandard = useExplorerStore(state => state.setActiveStandard);
-    const selected = activeStandardId === standard.id;
     const kind = coverage
         ? (search ? getSearchCoverageKind(coverage, coverageIndex) : getCoverageKind(coverage, coverageIndex))
         : null;
@@ -641,7 +632,7 @@ function StandardCard({ standard, nested = false, search = false }: {
         >
             <div className="flex items-center justify-between gap-3">
                 <span className={`${nested ? 'text-[11px] font-semibold' : 'text-xs font-bold'} font-mono text-slate-300`}>{standard.id}</span>
-                {coverage && <CoverageBadges coverage={coverage} small={nested} search={search} />}
+                {coverage && style && <CoverageBadges coverage={coverage} small={nested} style={style} />}
             </div>
             <p className={`${nested ? 'text-[11px] text-slate-400 leading-normal' : 'text-xs text-slate-300 leading-relaxed'}`}>{standard.description}</p>
             {!nested && subStandards.length > 0 && (
@@ -653,7 +644,7 @@ function StandardCard({ standard, nested = false, search = false }: {
             )}
         </div>
     );
-}
+});
 
 function ClusterList() {
     const gradesTree = useExplorerStore(state => state.gradesTree);
@@ -701,10 +692,9 @@ function SearchResults() {
     );
 }
 
-function TaskCard({ task }: { task: BacklogTask }) {
-    const activeTaskId = useExplorerStore(state => state.activeTaskId);
+const TaskCard = memo(function TaskCard({ task }: { task: BacklogTask }) {
+    const selected = useExplorerStore(state => state.activeTaskId === task.id);
     const setActiveTask = useExplorerStore(state => state.setActiveTask);
-    const selected = activeTaskId === task.id;
     const summary = splitTaskDescription(task.description).summary;
 
     return (
@@ -732,7 +722,7 @@ function TaskCard({ task }: { task: BacklogTask }) {
             </div>
         </article>
     );
-}
+});
 
 function CenterPanel() {
     const activeTab = useExplorerStore(state => state.activeTab);

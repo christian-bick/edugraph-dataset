@@ -14,6 +14,7 @@ import {
     buildHuggingFaceAssetUrl,
     requestedLabelKey,
     type AssetIndex,
+    type ReleasedAssetLabelSet,
     type ReleasedAssetSample,
 } from '../lib/asset-index.ts';
 
@@ -147,12 +148,25 @@ export const intersectLabels = (sets: string[][]): string[] => {
     return sets[0].filter(label => sets.every(set => set.includes(label)));
 };
 
+// A refreshed local snapshot can have the same revision. Key by the immutable
+// response itself so old lookups can be collected once the store drops it.
+const sampleLookups = new WeakMap<AssetIndex, ReadonlyMap<string, ReleasedAssetLabelSet>>();
+
+function samplesByLabelSet(index: AssetIndex) {
+    let groups = sampleLookups.get(index);
+    if (!groups) {
+        groups = assetIndexSampleMap(index);
+        sampleLookups.set(index, groups);
+    }
+    return groups;
+}
+
 export const findReleasedSamples = (
     index: AssetIndex | null,
     labels: readonly string[],
 ): ReleasedAssetSample[] => {
     if (!index) return [];
-    return assetIndexSampleMap(index).get(requestedLabelKey(labels))?.samples ?? [];
+    return samplesByLabelSet(index).get(requestedLabelKey(labels))?.samples ?? [];
 };
 
 export const findReleasedSamplesForLabelSets = (
@@ -160,7 +174,7 @@ export const findReleasedSamplesForLabelSets = (
     labelSets: readonly (readonly string[])[],
 ): ReleasedAssetSample[] => {
     if (!index) return [];
-    const groups = assetIndexSampleMap(index);
+    const groups = samplesByLabelSet(index);
     const samples = labelSets.flatMap(labels =>
         groups.get(requestedLabelKey(labels))?.samples ?? []);
     return [...new Map(samples.map(sample => [
