@@ -29,7 +29,7 @@ export interface CoverageModule {
 
 export const gradeNameFromId = (id: string): string => {
     const first = id.split('.')[0];
-    if (first.startsWith('HS') || /^[NAFGS]-/.test(first)) return 'High School';
+    if (first === 'M' || first.startsWith('HS') || /^[NAFGS]-/.test(first)) return 'High School';
     if (first === 'K') return 'Kindergarten';
     if (/^[1-8]$/.test(first)) return `Grade ${first}`;
     return 'Other';
@@ -103,18 +103,7 @@ export const searchStandards = (
 };
 
 export const matchesTaskGrade = (task: BacklogTask, gradeName: string): boolean => {
-    const gradeCode = gradeName === 'Kindergarten'
-        ? 'K'
-        : gradeName === 'High School'
-            ? 'HS'
-            : gradeName.replace('Grade ', '').trim();
-
-    return task.standards.some(standardId => {
-        const first = standardId.split('.')[0];
-        if (gradeCode === 'K') return first === 'K';
-        if (gradeCode === 'HS') return first.startsWith('HS') || /^[NAFGS]-/.test(first);
-        return first === gradeCode;
-    });
+    return task.standards.some(id => gradeNameFromId(id) === gradeName);
 };
 
 export const filterTasks = (
@@ -137,6 +126,20 @@ export const calculateStats = (coverageData: CoverageData | null) => {
         leafStandards: leafCount,
     };
 };
+
+/** Match the snapshot's covered_count definition, including partial scope exclusions. */
+export function coverageByGrade(data: Pick<CoverageData, 'coverage'> | null, grades: string[]) {
+    const groups = new Map(grades.map(grade => [grade, {grade, count: 0, covered: 0}]));
+    for (const leaf of Object.values(data?.coverage ?? {})) {
+        const group = groups.get(gradeNameFromId(leaf.id));
+        if (!group) continue;
+        group.count++;
+        if (leaf.dataset_covered && !leaf.partially_beyond_scope && !leaf.implementation_todos.length) {
+            group.covered++;
+        }
+    }
+    return [...groups.values()];
+}
 
 export const getLabelSets = (coverage: StandardCoverage): string[][] => [
     ...coverage.competencies,

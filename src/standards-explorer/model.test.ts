@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     calculateStats,
+    coverageByGrade,
     filterTasks,
     findReleasedSamples,
     findReleasedSamplesForLabelSets,
@@ -203,8 +204,23 @@ describe('standards explorer model', () => {
 
         expect(matchesTaskGrade(tasks[0], 'Kindergarten')).toBe(true);
         expect(matchesTaskGrade(tasks[2], 'High School')).toBe(true);
+        expect(matchesTaskGrade(createTask(['M']), 'High School')).toBe(true);
         expect(filterTasks(tasks, 'Grade 2', null)).toEqual([tasks[1]]);
         expect(filterTasks(tasks, 'High School', 'ANALYSIS')).toEqual([]);
+    });
+
+    it('summarizes fully covered leaves in navigation order and includes High School Modeling', () => {
+        const data = {coverage: {
+            K: createCoverage({dataset_covered: true}),
+            partial: createCoverage({id: 'K.CC.B.4b', dataset_covered: true, partially_beyond_scope: true}),
+            todo: createCoverage({id: 'K.CC.B.4c', dataset_covered: true, implementation_todos: [pendingImplementationTodo]}),
+            M: createCoverage({id: 'M'}),
+        }};
+        expect(coverageByGrade(data, ['Kindergarten', 'Grade 1', 'High School'])).toEqual([
+            {grade: 'Kindergarten', count: 3, covered: 1},
+            {grade: 'Grade 1', count: 0, covered: 0},
+            {grade: 'High School', count: 1, covered: 0},
+        ]);
     });
 
     it('calculates display statistics and common labels', () => {

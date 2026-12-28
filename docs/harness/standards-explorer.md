@@ -18,6 +18,16 @@ parameter and reads `public/coverage/latest/`. Each snapshot contains
 the schema version, channel, source ref and SHA, generation time, and ontology version.
 Run `npm run dev` and open `/` for local working-tree development; open `/modules.html`
 for direct renderer previews.
+
+The wide layout keeps navigation, results and the coverage overview side by side.
+Selecting a row opens its details in place of the overview. At narrow widths the
+filters and overview are available from the search bar. **Back to results** restores
+list focus and position. Search is global across grades and matches standard IDs and
+descriptions. Press `/` to focus search. Use Enter or Space on a row to select it,
+the arrow keys in a sample preview to change images, and Escape to dismiss it.
+The result count includes visible parent and child rows. The coverage breakdown
+counts only leaves and follows the snapshot's fully covered definition.
+
 Vite intercepts the three preview routes and serves them from the newest completed local
 snapshot. **Refresh local data** explicitly builds working-tree coverage, the local asset
 index, and a copy of every selected PNG under `temp/standards-explorer-preview/<id>/`.

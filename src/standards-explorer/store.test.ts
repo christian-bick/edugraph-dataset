@@ -329,6 +329,19 @@ describe('standards explorer data and sample sources', () => {
         expect(useExplorerStore.getState().activeTaskId).toBeNull();
     });
 
+    it('returns to global results from a task and closes details without losing the query', () => {
+        const actions = useExplorerStore.getState();
+        actions.setActiveTab('backlog');
+        actions.setActiveTask('task-1');
+        actions.setSearchQuery('fractions');
+        expect(useExplorerStore.getState()).toMatchObject({activeTab: 'explorer', activeTaskId: null});
+        actions.setActiveStandard('3.NF.A.1');
+        actions.closeDetails();
+        expect(useExplorerStore.getState()).toMatchObject({
+            searchQuery: 'fractions', searchActive: true, activeStandardId: null,
+        });
+    });
+
     it('uses only the index loaded for the selected coverage source', () => {
         useExplorerStore.setState({
             assetIndex,

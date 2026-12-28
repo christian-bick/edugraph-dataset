@@ -52,6 +52,7 @@ interface ExplorerStore {
     setActiveTab: (tab: MainTab) => void;
     toggleTaskType: (taskType: TaskType) => void;
     setActiveTask: (taskId: string) => void;
+    closeDetails: () => void;
     setSearchQuery: (query: string) => void;
 }
 
@@ -414,5 +415,12 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
         activeTaskId: null,
     }),
     setActiveTask: taskId => set({ activeTaskId: taskId }),
-    setSearchQuery: query => set({ searchQuery: query, searchActive: query.trim().length > 0 }),
+    closeDetails: () => set({activeStandardId: null, activeTaskId: null}),
+    setSearchQuery: query => set({
+        activeTab: 'explorer',
+        activeStandardId: null,
+        activeTaskId: null,
+        searchQuery: query,
+        searchActive: query.trim().length > 0,
+    }),
 }));
