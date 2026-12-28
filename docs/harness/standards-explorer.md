@@ -107,8 +107,10 @@ evidence. Only authored, matched permutations can display samples.
 
 The coverage panel opens on the selected KMK stage or CCSS grade and breaks it down
 by strand or domain. A highlighted row marks the current strand or domain while the
-totals stay scoped to the whole stage or grade. The strand badges retain the source
-notation, including the AHR `L` prefix. Choose **All stages** or **All grades** to compare
+totals stay scoped to the whole stage or grade. Navigation and coverage use the same
+inline badges for CCSS domains and KMK strands. They preserve the source notation,
+including the AHR `L` prefix. Selecting a domain shows its full title and any grade
+expectations in the results heading. Choose **All stages** or **All grades** to compare
 the whole standard. Cross-stage search opens that overall view. The AHR course and
 alternatives apply in both views.
 

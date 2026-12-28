@@ -1,3 +1,4 @@
+import type {ReactNode} from 'react';
 import {Icon, type IconName} from './Icon.tsx';
 import {getCoverageKind, getScopeKind, getSearchCoverageKind, type CoverageKind, type CoverageModule} from './model.ts';
 import {selectCoverageAssetIndex, useExplorerStore} from './store.ts';
@@ -24,6 +25,20 @@ export const taskBadges = {
     ONTOLOGY_EXTENSION: statuses.ontology,
     ANALYSIS: statuses.analysis,
 } satisfies Record<TaskType, Badge>;
+
+export function SubjectLabel({notation, title, children}: {notation: string; title: string; children?: ReactNode}) {
+    // Some domain titles append a scope note. The results heading keeps the full text.
+    const [name] = title.split(': ', 1);
+    return (
+        <>
+            <span className="subject-code">{notation}</span>
+            <span className="flex items-baseline justify-between gap-2">
+                <span className="wrap-anywhere" title={name === title ? undefined : title}>{name}</span>
+                {children}
+            </span>
+        </>
+    );
+}
 
 export function StatusBadge({badge}: {badge: Badge}) {
     return (

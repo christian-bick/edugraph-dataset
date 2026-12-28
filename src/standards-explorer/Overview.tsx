@@ -1,4 +1,5 @@
 import {useMemo, useState} from 'react';
+import {SubjectLabel} from './Badges.tsx';
 import {courseName, stageCoverage} from './model.ts';
 import {useActiveStage, useExplorerView} from './ExplorerView.tsx';
 import {useExplorerStore} from './store.ts';
@@ -54,7 +55,7 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
             </div>
             <div className="border-y border-line py-5">
                 <h3 className="eyebrow mb-4">Coverage by {all ? (kmk ? 'stage' : 'grade') : (kmk ? 'strand' : 'domain')}</h3>
-                <div className="space-y-3">
+                <div className={all ? 'space-y-3' : 'subject-list gap-y-3'}>
                     {all ? view.stages.map(({key, name, count, covered}) => (
                         <div key={key} className={`grid grid-cols-[6rem_1fr_3.5rem] items-center gap-2 text-xs ${active.key === key ? 'font-semibold text-brand' : 'text-muted'}`}>
                             {name}
@@ -63,13 +64,11 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
                         </div>
                     )) : stage.breakdown.map(({id, notation, title, count, covered}) => (
                         <div key={id} aria-current={id === selected || undefined}
-                            className="space-y-1.5 text-xs leading-5 text-muted aria-current:font-semibold aria-current:text-brand">
-                            <div className="flex items-baseline gap-2">
-                                <span className={kmk ? 'strand-code' : 'font-mono text-[11px] font-semibold whitespace-nowrap text-brand'}>{notation}</span>
-                                <span className="flex-1">{title}</span>
+                            className="subject-row gap-y-1.5 text-xs leading-5 text-muted aria-current:font-semibold aria-current:text-brand">
+                            <SubjectLabel notation={notation} title={title}>
                                 <span className="shrink-0 font-medium tabular-nums">{covered}/{count}</span>
-                            </div>
-                            <CoverageBar count={count} covered={covered}/>
+                            </SubjectLabel>
+                            <CoverageBar count={count} covered={covered} className="col-span-full"/>
                         </div>
                     ))}
                 </div>
@@ -91,9 +90,9 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
     );
 }
 
-function CoverageBar({count, covered}: {count: number; covered: number}) {
+function CoverageBar({count, covered, className = ''}: {count: number; covered: number; className?: string}) {
     return (
-        <span className="block h-1.5 overflow-hidden rounded-full bg-slate-200">
+        <span className={`block h-1.5 overflow-hidden rounded-full bg-slate-200 ${className}`}>
             <span className="block h-full rounded-full bg-brand" style={{width: `${count ? 100 * covered / count : 0}%`}}/>
         </span>
     );
