@@ -242,8 +242,10 @@ the explorer's browse order, searchable parent standards and terminal Modeling e
 [Source competency lookup](../../src/lib/source-competencies.ts) uses raw spec exports so each
 definition keeps its permutation IDs and exact label keys before duplicate draws are combined.
 Registering a source has no effect on spec discovery or union membership. The
-[KMK module](../../src/spec/kmk/_module.ts) declares only isolation and union order.
-The inventory appears as 205 entries awaiting analysis in 28 groups.
+[KMK module metadata](../../src/spec/kmk/_module.ts) declares isolation and union order.
+The [Primary pilot](../../src/spec/kmk/primary-pilot.ts) supplies active targets, implementation
+and ontology tasks, and a fluency exclusion. The explorer derives the remaining analysis
+groups from requirements without an authored disposition.
 
 The KMK file is both the accepted manifest and the offline inventory. Each scheme records
 its own immutable IQB revision, byte length, digest, license and official KMK reference.

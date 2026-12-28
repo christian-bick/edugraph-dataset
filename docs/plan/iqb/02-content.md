@@ -6,7 +6,7 @@
 
 **Deliverable.** Author English target specs under [`src/spec/kmk/`](../../../src/spec/kmk/) for **all 205 KMK Content requirements**. Use the same export contract, matching, generation and review workflow as [CCSS](../../../src/spec/ccss/). Identify which competencies the existing catalog already supports and give every remaining competency a concrete disposition. Phase 4 can then release the supported exercises alongside CCSS while the outstanding work remains visible in the explorer.
 
-At the [end of Phase 2](01-foundation.md#phase-2-results), the module contains only [`_module.ts`](../../../src/spec/kmk/_module.ts). Preview lists 205 requirements awaiting analysis in 28 groups. Keep `isolated = true` and `unionOrder = 200` during authoring. CCSS retains its default order of 100.
+At the [end of Phase 2](01-foundation.md#phase-2-results), the module contained only [`_module.ts`](../../../src/spec/kmk/_module.ts). Preview listed 205 requirements awaiting analysis in 28 groups. Keep `isolated = true` and `unionOrder = 200` during authoring. CCSS retains its default order of 100.
 
 ### What goes into the specs
 
@@ -32,11 +32,11 @@ For example, the crosswalk points from Primary 1.1.3 to `4.NBT.A.2`. A task comp
 | MSA | 60 | 19 / 37 / 4 | Compare by strand with ESA, including the 24 identical wordings. Preserve separate IDs and decisions. Check digital algorithm implementation and changes in mathematical demand. |
 | AHR | 47 | 12 / 15 / 20 | Review functions, systems, statistics, calculus, spatial analytic geometry, matrices and probability. Preserve the 35 shared requirements and 12 advanced additions. Test each permitted A1/A2 and B1/B2 path. |
 
-The pilot is the first review batch. Use its findings to refine the remaining batches and continue authoring before resolving the backlog.
+The [Primary pilot](#primary-pilot-results) is the first authored batch. Use its findings to refine the remaining batches and continue authoring before resolving the backlog.
 
 ### Pilot selection
 
-Start with these entries from the [Primary Content vocabulary](research.md#source-material). The CCSS references are candidates to inspect during the first review.
+The first review used these entries from the [Primary Content vocabulary](research.md#source-material). The CCSS references were the initial candidates.
 
 | IQB notation | Candidate CCSS work | What to investigate |
 |---|---|---|
@@ -71,6 +71,64 @@ Measure the first ten entries, then repeat for the full inventory. Record the so
 | How much new data results? | CCSS-only selection versus CCSS followed by KMK, by split and mode | Separate additional retained rows, shared evidence, drops and displaced CCSS rows. Report question and solution images separately. |
 
 [buildAssetIndexBundle](../../../src/lib/asset-index-builder.ts) accepts an explicit ordered `specNames` list. With both generated datasets present, compare `['ccss']` with `['ccss', 'kmk']` in a local integration test. Confirm the default union still excludes isolated KMK. The default local refresh follows union membership too. For a local combined preview, pass the explicit selection through the snapshot builder and record it in the snapshot identity. Keep that selection confined to development.
+
+### Primary pilot results
+
+The [pilot spec](../../../src/spec/kmk/primary-pilot.ts) at `3858bd86` gives all ten requirements a disposition. Each still has outstanding work. Preview reports 10 authored and 0 fully covered requirements out of 205. The other 36 Primary requirements and all 159 secondary requirements await analysis. The 43 backlog tasks comprise 26 analysis groups, 15 implementation packages and two ontology packages. KMK remains isolated from publication.
+
+| Pilot measure | Result | Interpretation |
+|---|---:|---|
+| Reviewed competencies | 30 in scope, 1 excluded | The exclusion concerns sustained fluency over repeated attempts. Written execution, explanation and method choice remain assessable. |
+| Existing capabilities | 11 of 30 | All 52 active permutations matched and rendered through 60 target–generator–view combinations. No generator or view changed. |
+| Implementation backlog | 17 of 30 | 31 permutations across 15 packages had no production matches. |
+| Ontology backlog | 2 of 30 | Identifying units by quantity kind and representing a measure in mixed units need separate distinctions. |
+| Semantic overlap | 5 of 30 | Complete counterparts in CCSS for the same action, mathematics and domain, counted once per KMK definition. |
+| Structural overlap | 49 of 52 | 11 active definitions produced 52 unique normalized requests before and after deduplication. The CCSS baseline had 908 definitions, 2,652 permutations and 2,547 unique requests. |
+
+#### Evidence by requirement
+
+| Primary | Retained evidence and limits |
+|---|---|
+| 1.1.1 | Deriving the adjacent value matches `4.NBT.A.1`. Bundling combines exchanges from `1.NBT.B.2a` and `2.NBT.A.1a`. Explaining why place changes the unit remains open. |
+| 1.1.2 | Numeral writing and expansion combine bands from `2.NBT.A.3` and `4.NBT.A.2`. Term counts disambiguate smaller expanded sums from fractional place values. Single-number draws stop at 999,999. The separate correspondence task must explain the exact endpoint, for example 999,999 + 1 = 1,000,000. |
+| 1.1.3 | A pair comparison in `4.NBT.A.2` leaves list ordering, neighbors and number-line location unresolved across the full interval. |
+| 1.2.5 | Place partition explanations match `2.NBT.B.9`. Distributive explanations, comparison of arithmetic methods and error repair need further tasks. |
+| 1.2.7 | Execution combines `4.NBT.B.4` and `5.NBT.B.5` with different constraints, including bounded multiplication. These are the KMK-only label sets. The written layouts prescribe a method, leaving explanation and suitability open. |
+| 2.1.2 | Unit relationships use the metric and duration subset of `4.MD.A.1`. Major/minor monetary equivalence and independent unit identification remain open. |
+| 2.2.3 | Single-unit conversions use a subset of `5.MD.A.1`. The approved decimal-time profile includes challenging cases such as 0.99 h = 59.4 min. Mixed-unit notation remains open. |
+| 3.1.2 | Table-rule recognition matches `3.OA.D.9`. Applying number and shape rules matches the respective `4.OA.C.5` generation definitions. Describing both rules and recognizing a geometric rule still require independent tasks. |
+| 5.2.1 | The `7.SP.C.5` probability prompts leave elementary vocabulary for certain, possible and impossible events unresolved. |
+| 5.2.2 | Recorded trials from `7.SP.C.6` can support future primary prompts. Estimation and comparison differ by `NumericOrder`, the only adjacent definitions in the distinctness report. Ranking estimates requires an additional action. No equivalences were declared. |
+
+#### Local selection and split findings
+
+The baseline replay matched the CCSS index at `v0.40.0-01`. The unfiltered KMK run produced 148 images. All 60 combinations have training evidence and 14 of 15 allocated combinations have validation evidence. The tens bundle exhausted its distinct draws and reused the training question. The isolated image and split audits found no leakage. Seven views and 26 labels lack a validation example in this small batch.
+
+All 148 images passed visual QA, including four that passed on independent second review. The strict offline audit verified every image against its passing cache record. The churn report showed 148 new identities with no replacements or removals.
+
+Local inspection covered all 148 images across the 15 views. The mathematics, requested actions and layouts were consistent with the pilot. Five solutions contain minor wording errors in the existing views. The place-value explanation uses “1 ones” and the multiplication explanation uses “1 place shifts”. Track these separately with the shared views. The sampled partition explanations show no exchange of ones for tens, so they give limited evidence about regrouping.
+
+The local comparison called `buildAssetIndexBundle` with `['ccss']` and `['ccss', 'kmk']`. The default selection remained CCSS alone.
+
+| Split and mode | CCSS baseline | KMK offered | KMK dropped | CCSS displaced | Combined | Net gain |
+|---|---:|---:|---:|---:|---:|---:|
+| Training questions | 3,001 | 60 | 5 | 0 | 3,056 | 55 |
+| Training solutions | 3,001 | 60 | 5 | 0 | 3,056 | 55 |
+| Validation questions | 681 | 14 | 1 | 1 | 693 | 12 |
+| Validation solutions | 681 | 14 | 1 | 1 | 693 | 12 |
+| **Total** | **7,364** | **148** | **12** | **2** | **7,498** | **134** |
+
+The candidate retains both modes for every KMK request and matched path. Of the 52 requests, 46 have images from both standards, three have only CCSS images and three have only KMK images. Seven retained questions carry explicit cross-standard associations. Training selection displaced the CCSS validation exercise `5.MD.A.1-convert-within-system~15ef46a4` and excluded its KMK counterpart.
+
+**Joint publication is blocked.** Selection groups an exercise by its question. Three pairs of distinct questions have independently drawn solutions with identical content, task fingerprints and PNG bytes across the two splits. The joint byte audit also reported six same-split warnings. Resolve the solution collisions and recheck all associations before promotion in Phase 4.
+
+| Training solution | Validation solution |
+|---|---|
+| `2.NBT.B.9-explain-strategies~8adcd14f` | `KMK.P22.i1.g5g-explain-place-partitions~8adcd14f` |
+| `KMK.P22.i1.f3r-convert-measures~b849740e` | `4.MD.A.1-convert-larger-to-smaller~cdecceb8` |
+| `5.MD.A.1-convert-within-system~c38cea16` | `KMK.P22.i1.f3r-convert-measures~c38cea16` |
+
+The pilot used IQB `v10/i1` revision `fe57380c7453816ee0e214c6c49f595e8f22f4b2`, ontology v0.40.0 and renderer `playwright-1.60.0-noble-linux-amd64@sha256:9bd26ad900bb5e0f4dee75839e957a89ae89c2b7ab1e76050e559790e946b948:capture-fit-view-v1`. These measurements describe the local pilot. The selection deliberately sampled likely overlaps and difficult boundaries.
 
 ### Phase 3 handoff
 

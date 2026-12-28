@@ -1,6 +1,6 @@
 # IQB mathematics adoption plan
 
-**Phases 1 and 2 complete.** Preview includes the [KMK Content inventory](../../../data/standards/kmk.json) alongside the [CCSS baseline](ccss-baseline.md). The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**. The release still covers CCSS only.
+**Phase 3 in progress.** Preview includes the [KMK Content inventory](../../../data/standards/kmk.json) and the [Primary pilot](02-content.md#primary-pilot-results) alongside the [CCSS baseline](ccss-baseline.md). The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**. The release still covers CCSS only.
 
 [Research and rights](research.md) · [Content crosswalk](crosswalk.csv) · [Backlog](../README.md)
 
@@ -44,4 +44,4 @@ The first joint release should include the **complete KMK Content spec inventory
 3. For each new target batch use the existing [two-pass workflow](../../../.agents/skills/create-spec-from-standard/SKILL.md), [plan template](../../target-spec-plan-template.md) and [content-authoring workflow](../../content-authoring.md). This roadmap does not approve any target batch.
 4. Apply the [policy change inventory and human approval procedure](../../harness/checks.md#human-approval-for-policy-changes) before changing any review rules, CI gates, permissions or instructions. The planned checks below describe what to verify during implementation. They introduce no new repository policy.
 
-Next, prepare the first [Phase 3 review plan](02-content.md#pilot-selection) for ten Primary requirements. Continue through the remaining 195 requirements before the first joint release.
+The first ten Primary requirements have authored dispositions. Next, plan the remaining 36 Primary requirements before moving to ESA, MSA and AHR. The [pilot comparison](02-content.md#primary-pilot-results) also identified cross-split solution duplicates to resolve before a joint release.
