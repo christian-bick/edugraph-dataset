@@ -16,12 +16,15 @@ Release / Preview selector. Preview reads the deployed main snapshot under
 `public/coverage/latest/`. Run `npm run dev` and open `/` for local working-tree development.
 Use `/modules.html` for direct renderer previews.
 
-The standard selector defaults to CCSS. Open `?view=preview&standard=kmk` to browse
+The header picker shows the country's flag, standard code and full name in each option.
+It defaults to CCSS. Open `?view=preview&standard=kmk` to browse
 **Bildungsstandards der KMK**. The dimension defaults to Content. The selector stays hidden
 until the selected standard has multiple dimensions. An unavailable Release selection
 offers an explicit switch to Preview. The active standard and dimension are independent of
 the channel and sample source. Changing hierarchies clears the search, filters and details.
-The KMK search accepts source notation, IQB URIs, local IDs and English summaries. AHR level
+The search field stays above the list in **Standards** and is hidden in **Task backlog**.
+Press `/` to focus it or `Escape` to clear the query. It searches across all grades or stages
+of the selected standard. KMK accepts source notation, IQB URIs, local IDs and English summaries. AHR level
 and alternative choices apply to rows, source totals, task membership and details together.
 
 ## Coverage catalog

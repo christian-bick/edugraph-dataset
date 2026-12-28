@@ -8,6 +8,7 @@ const paths = {
     ban: circle + 'M5.5 5.5l13 13',
     'book-open': 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
     check: 'm4 12 5 5L20 6',
+    'chevron-down': 'm6 9 6 6 6-6',
     'chevron-left': 'm15 5-7 7 7 7',
     'chevron-right': 'm9 5 7 7-7 7',
     'circle-check': circle + 'M8 12l3 3 5-6',

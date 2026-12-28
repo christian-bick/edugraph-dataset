@@ -1,4 +1,4 @@
-import {memo, useLayoutEffect, useRef} from 'react';
+import {memo, useEffect, useLayoutEffect, useRef} from 'react';
 import {CoverageBadges, StatusBadge, taskBadges} from './Badges.tsx';
 import {Icon} from './Icon.tsx';
 import {courseName, type ResultRow} from './model.ts';
@@ -56,6 +56,45 @@ const TaskCard = memo(function TaskCard({task}: {task: BacklogTask}) {
     );
 });
 
+function Search() {
+    const input = useRef<HTMLInputElement>(null);
+    const query = useExplorerStore(state => state.searchQuery);
+    const setQuery = useExplorerStore(state => state.setSearchQuery);
+    const standard = useExplorerStore(state => state.standard);
+    const label = `Search all ${standard.toUpperCase()} standards`;
+    useEffect(() => {
+        const focusSearch = (event: KeyboardEvent) => {
+            if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey
+                || document.querySelector('dialog[open]') || document.activeElement === input.current) return;
+            event.preventDefault();
+            input.current?.focus();
+        };
+        document.addEventListener('keydown', focusSearch);
+        return () => document.removeEventListener('keydown', focusSearch);
+    }, []);
+
+    return (
+        <div role="search" className="sticky top-0 z-10 bg-canvas py-4">
+            <div className="flex h-10 items-center gap-2.5 rounded-lg border border-line bg-surface px-3 text-muted shadow-xs focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
+                <Icon name="search" size={17}/>
+                <input ref={input} type="text" role="searchbox" aria-keyshortcuts="/"
+                    aria-label={label + (standard === 'kmk' ? ' across all stages' : ' across all grades')}
+                    value={query} onChange={event => setQuery(event.target.value)}
+                    onKeyDown={event => {
+                        if (event.key === 'Escape') setQuery('');
+                    }}
+                    className="min-w-0 flex-1 text-[13px] text-ink outline-none placeholder:text-muted"
+                    placeholder={label} />
+                {query ? (
+                    <button aria-label="Clear search" onClick={() => {setQuery(''); input.current?.focus();}}>
+                        <Icon name="xmark" size={18}/>
+                    </button>
+                ) : <kbd className="hidden rounded border border-line bg-surface px-1.5 font-mono text-xs sm:block">/</kbd>}
+            </div>
+        </div>
+    );
+}
+
 export function Results() {
     const activeTab = useExplorerStore(state => state.activeTab);
     const stage = useActiveStage();
@@ -86,9 +125,9 @@ export function Results() {
     const subject = stage.subjects.find(item => item.id === domain)?.title;
     const scope = search ? (kmk ? 'All stages' : 'All grades') : subject || (kmk ? 'All strands' : 'All domains');
     return (
-        <main ref={list} className="min-w-0 overflow-y-auto overscroll-contain px-4 py-5 sm:px-7 sm:py-7">
-            <div className="mx-auto max-w-[860px] space-y-5">
-                <div>
+        <main ref={list} className="min-w-0 scroll-pt-18 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-7 sm:pb-7">
+            <div className="mx-auto max-w-[860px]">
+                <div className="pt-5 sm:pt-7">
                     <div className="mb-1.5 flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted [overflow-wrap:anywhere]">
                         {displayName ?? (kmk ? 'KMK Mathematics' : 'Common Core Math')} <Icon name="chevron-right" size={13}/>
                         {backlog ? stage.name : scope}
@@ -103,23 +142,26 @@ export function Results() {
                     {kmk && (stage.name === 'AHR' || search) &&
                         <p className="mt-2 text-xs font-medium text-brand">AHR · {courseName(course)}</p>}
                 </div>
-                {count === 0 ? (
-                    <div className="result-group px-6 py-12 text-center text-sm text-muted">
-                        {backlog ? 'No tasks for this selection.' : 'No matching standards. Try a different ID or keyword.'}
-                    </div>
-                ) : backlog ? (
-                    <section className="result-group">{filtered.map(task => <TaskCard key={task.id} task={task}/>)}</section>
-                ) : search ? (
-                    <section className="result-group">{matches.map(item => <StandardCard key={item.id} standard={item} kmk={kmk} search/>)}</section>
-                ) : groups.map(cluster => (
-                    <section className="result-group" key={cluster.id}>
-                        <h3 className="flex items-start gap-3 bg-slate-50/80 px-4 py-4 text-sm leading-5 font-semibold sm:px-5">
-                            <span className="shrink-0 rounded bg-slate-200/75 px-1.5 font-mono text-xs leading-5 text-slate-700">{cluster.notation}</span>
-                            {cluster.description}
-                        </h3>
-                        {cluster.rows.map(item => <StandardCard key={item.id} standard={item} kmk={kmk}/>)}
-                    </section>
-                ))}
+                {!backlog && <Search/>}
+                <div className={backlog ? 'mt-5 space-y-5' : 'space-y-5'}>
+                    {count === 0 ? (
+                        <div className="result-group px-6 py-12 text-center text-sm text-muted">
+                            {backlog ? 'No tasks for this selection.' : 'No matching standards. Try a different ID or keyword.'}
+                        </div>
+                    ) : backlog ? (
+                        <section className="result-group">{filtered.map(task => <TaskCard key={task.id} task={task}/>)}</section>
+                    ) : search ? (
+                        <section className="result-group">{matches.map(item => <StandardCard key={item.id} standard={item} kmk={kmk} search/>)}</section>
+                    ) : groups.map(cluster => (
+                        <section className="result-group" key={cluster.id}>
+                            <h3 className="flex items-start gap-3 bg-slate-50/80 px-4 py-4 text-sm leading-5 font-semibold sm:px-5">
+                                <span className="shrink-0 rounded bg-slate-200/75 px-1.5 font-mono text-xs leading-5 text-slate-700">{cluster.notation}</span>
+                                {cluster.description}
+                            </h3>
+                            {cluster.rows.map(item => <StandardCard key={item.id} standard={item} kmk={kmk}/>)}
+                        </section>
+                    ))}
+                </div>
             </div>
         </main>
     );
