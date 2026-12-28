@@ -1,5 +1,6 @@
 import {useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode} from 'react';
 import {Details} from './Details.tsx';
+import {ExplorerViewProvider} from './ExplorerView.tsx';
 import {Header} from './Header.tsx';
 import {Icon} from './Icon.tsx';
 import {Navigation} from './Navigation.tsx';
@@ -59,7 +60,8 @@ function Inspector({desktop}: {desktop: boolean}) {
         if (!desktop || !selection) return;
         panel.current?.scrollTo(0, 0);
         const dismiss = (event: KeyboardEvent) => {
-            if (event.key === 'Escape' && !(event.target instanceof HTMLInputElement) && !document.querySelector('dialog[open]')) {
+            if (event.key === 'Escape' && !(event.target instanceof HTMLInputElement)
+                && !(event.target instanceof HTMLSelectElement) && !document.querySelector('dialog[open]')) {
                 close();
             }
         };
@@ -86,18 +88,47 @@ function Inspector({desktop}: {desktop: boolean}) {
     );
 }
 
+function Unavailable() {
+    const standard = useExplorerStore(state => state.standard);
+    const dimension = useExplorerStore(state => state.dimension);
+    const show = useExplorerStore(state => state.setStandard);
+    const hasContent = useExplorerStore(state => state.catalog?.bundles.some(
+        entry => entry.standard === standard && entry.dimension === 'content') ?? standard === 'ccss');
+    const latest = useExplorerStore(state => state.dataView === 'latest');
+    const setView = useExplorerStore(state => state.setDataView);
+    const refresh = useExplorerStore(state => state.refreshLocalSnapshot);
+    const local = isLocalExplorerHost();
+    const offerContent = dimension !== 'content' && hasContent;
+    return (
+        <div className="max-w-sm">
+            <h2 className="text-xl font-semibold">{standard.toUpperCase()} {dimension} is unavailable here</h2>
+            <p className="mt-3 text-sm leading-6 text-muted">
+                {offerContent ? 'This snapshot includes the Content dimension for the selected standard.'
+                    : latest ? 'The current dataset release does not include this selection. Switch to Preview to explore the latest coverage.'
+                    : local ? 'Refresh the local snapshot to include the latest standards.'
+                        : 'This preview does not include the selected standard and dimension. Choose a different standard above.'}
+            </p>
+            {(offerContent || latest || local) && <button className="mt-5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white"
+                onClick={() => void (offerContent ? show(standard, 'content') : local ? refresh() : setView('preview'))}>
+                {offerContent ? 'Show Content' : local ? 'Refresh local data' : 'Switch to Preview'}
+            </button>}
+        </div>
+    );
+}
+
 function Workspace({desktop}: {desktop: boolean}) {
     const data = useExplorerStore(state => state.coverageData);
     const loading = useExplorerStore(state => state.loading);
     const error = useExplorerStore(state => state.error);
     const retry = useExplorerStore(state => state.loadData);
+    const unavailable = useExplorerStore(state => state.unavailable);
     const available = useExplorerStore(state => state.localSnapshotAvailable);
     const refresh = useExplorerStore(state => state.refreshLocalSnapshot);
     if (!data) {
         const needsSnapshot = isLocalExplorerHost() && !available && !loading;
         return (
-            <main className="grid min-h-0 flex-1 place-content-center overflow-auto p-6 text-center">
-                {needsSnapshot ? (
+            <main className="grid min-h-0 flex-1 place-content-center overflow-auto p-6 text-center [overflow-wrap:anywhere]">
+                {unavailable && !loading ? <Unavailable/> : needsSnapshot ? (
                     <div className="max-w-sm">
                         <h2 className="text-xl font-semibold">Create a local snapshot</h2>
                         <p className="my-4 text-sm leading-6 text-muted">Refresh after generating samples or editing standards to preview your latest work.</p>
@@ -139,20 +170,23 @@ function Notices() {
 
 export function App() {
     const initialize = useExplorerStore(state => state.initialize);
+    const ready = useExplorerStore(state => !!state.coverageData);
     const desktop = useSyncExternalStore(subscribeWidth, () => wide.matches);
     const [drawer, setDrawer] = useState<'Filters' | 'Overview' | null>(null);
     useEffect(() => { void initialize(); }, [initialize]);
-    useEffect(() => { if (desktop) setDrawer(null); }, [desktop]);
+    useEffect(() => { if (desktop || !ready) setDrawer(null); }, [desktop, ready]);
     return (
         <div className="flex h-dvh flex-col overflow-hidden bg-canvas text-ink">
             <Header openFilters={() => setDrawer('Filters')} openOverview={() => setDrawer('Overview')}/>
             <Notices/>
-            <Workspace desktop={desktop}/>
-            {drawer && !desktop && (
-                <Drawer label={drawer} close={() => setDrawer(null)}>
-                    {drawer === 'Filters' ? <Navigation/> : <Overview/>}
-                </Drawer>
-            )}
+            <ExplorerViewProvider>
+                <Workspace desktop={desktop}/>
+                {drawer && !desktop && ready && (
+                    <Drawer label={drawer} close={() => setDrawer(null)}>
+                        {drawer === 'Filters' ? <Navigation/> : <Overview/>}
+                    </Drawer>
+                )}
+            </ExplorerViewProvider>
         </div>
     );
 }

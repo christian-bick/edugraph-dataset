@@ -23,7 +23,7 @@
     }
     button:not(:disabled) { cursor: pointer; }
     button:disabled { opacity: .55; }
-    button:focus-visible {
+    button:focus-visible, select:focus-visible {
         outline: 2px solid var(--color-brand);
         outline-offset: -2px;
     }
@@ -47,6 +47,9 @@
     .icon-button {
         @apply inline-grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-ink;
     }
+    .picker {
+        @apply h-10 cursor-pointer rounded-lg border border-line bg-surface px-2 text-[13px] hover:border-brand;
+    }
     .source-button {
         @apply rounded-md px-2.5 py-1.5 text-xs font-medium text-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm sm:px-3;
     }
@@ -60,7 +63,7 @@
         @apply overflow-clip rounded-xl border border-line bg-surface shadow-xs;
     }
     .result-row {
-        @apply flex w-full items-center gap-3 border-t border-line px-4 py-4 text-left hover:bg-teal-50/50 aria-pressed:bg-brand-soft sm:px-5;
+        @apply flex w-full items-center gap-3 border-t border-line px-4 py-4 text-left [overflow-wrap:anywhere] hover:bg-teal-50/50 aria-pressed:bg-brand-soft sm:px-5;
     }
     .result-row:first-child { border-top: 0; }
     .result-row[aria-pressed=true] { box-shadow: inset 3px 0 var(--color-brand); }

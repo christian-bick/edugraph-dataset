@@ -1,4 +1,5 @@
 import {Icon} from './Icon.tsx';
+import {useExplorerView} from './ExplorerView.tsx';
 import {StatusBadge, taskBadges} from './Badges.tsx';
 import {useExplorerStore} from './store.ts';
 import {splitTaskDescription} from './task-description.ts';
@@ -142,7 +143,8 @@ export function MappingExplanation({ coverage }: { coverage: StandardCoverage })
 
 export function TaskDetails() {
     const taskId = useExplorerStore(state => state.activeTaskId);
-    const task = useExplorerStore(state => state.coverageData?.tasks.find(item => item.id === taskId));
+    const task = useExplorerView().tasks.find(item => item.id === taskId);
+    const hierarchy = useExplorerStore(state => state.hierarchy);
 
     if (!task) {
         return (
@@ -195,10 +197,19 @@ export function TaskDetails() {
             )}
             <section className="border-t border-slate-200/80 pt-4 text-xs">
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600">Affected standards</h4>
-                <div className="flex flex-wrap gap-1.5">
-                    {task.standards.map(standard => (
-                        <span key={standard} className="mt-2 px-2 py-0.5 bg-slate-50 border border-slate-200 rounded font-mono text-[11px] text-slate-600">{standard}</span>
-                    ))}
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                    {task.standards.map(id => {
+                        const item = hierarchy?.standard === 'kmk' && hierarchy.nodes[id];
+                        return item ? (
+                            <div key={id} className="w-full rounded-lg bg-canvas p-3 leading-5">
+                                <span className="font-mono font-medium text-brand">
+                                    {item.applicability.stage} {item.notation} {item.applicability.alternative}
+                                </span>
+                                <p>{item.description}</p>
+                                <p className="font-mono text-[11px] text-muted">{id}</p>
+                            </div>
+                        ) : <span key={id} className="px-2 py-0.5 bg-slate-50 border border-slate-200 rounded font-mono text-[11px] text-slate-600">{id}</span>;
+                    })}
                 </div>
             </section>
         </div>

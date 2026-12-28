@@ -1,7 +1,11 @@
+import {fetchJson, pinSnapshot, readBundle, readCatalog} from './bundles.ts';
+import type {StandardKey, StandardsDimension, StandardsHierarchy, StandardsSelection} from '../types/standards.ts';
 import { create } from 'zustand';
 import { isAssetIndex, type AssetIndex } from '../lib/asset-index-reader.ts';
 import type {
     CoverageData,
+    CoverageCatalog,
+    CourseSelection,
     ExplorerCoverageManifest,
     AssetSource,
     DataView,
@@ -10,7 +14,14 @@ import type {
     TaskType,
 } from './types.ts';
 
-interface ExplorerStore {
+interface ExplorerStore extends StandardsSelection {
+    hierarchy: StandardsHierarchy | null;
+    catalog: CoverageCatalog | null;
+    unavailable: boolean;
+    course: CourseSelection | null;
+    localSnapshotId: string | null;
+    setStandard: (standard: StandardKey, dimension?: StandardsDimension) => Promise<void>;
+    setCourse: (course: CourseSelection | null) => void;
     standardsMap: StandardsTreeData['standardsMap'];
     gradesTree: StandardsTreeData['tree'];
     coverageData: CoverageData | null;
@@ -60,15 +71,8 @@ export const selectCoverageAssetIndex = (
     state: Pick<ExplorerStore, 'assetIndex' | 'assetIndexSource' | 'assetSource'>,
 ): AssetIndex | null => state.assetIndexSource === state.assetSource ? state.assetIndex : null;
 
-const fetchJson = async <T,>(url: string, init?: RequestInit): Promise<T> => {
-    const response = await fetch(url, import.meta.env.DEV
-        ? {cache: 'no-store', ...init}
-        : init);
-    if (!response.ok) throw new Error(`Request failed (${response.status}): ${url}`);
-    return response.json() as Promise<T>;
-};
-
 interface LocalSnapshotRefreshResult {
+    snapshot_id: string;
     generated_at: string;
     asset_count: number;
 }
@@ -114,8 +118,6 @@ const refreshLocalSnapshotData = async (
     return result;
 };
 
-const coveragePath = (dataView: DataView, fileName: string) => `/coverage/${dataView}/${fileName}`;
-
 const assetIndexPath = (assetSource: AssetSource) => assetSource === 'local'
     ? '/dataset/local-asset-index.json'
     : '/dataset/asset-index.json';
@@ -138,9 +140,21 @@ const initialDataView = (): DataView => {
         : 'latest';
 };
 
-const syncExplorerUrl = (dataView: DataView, assetSource: AssetSource) => {
+export function initialSelection(search: string): StandardsSelection {
+    const params = new URLSearchParams(search);
+    return {
+        standard: params.get('standard') === 'kmk' ? 'kmk' : 'ccss',
+        dimension: params.get('dimension') === 'processes' ? 'processes' : 'content'
+    };
+}
+
+const syncExplorerUrl = ({standard, dimension}: StandardsSelection, dataView: DataView, assetSource: AssetSource) => {
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
+    if (standard === 'ccss') url.searchParams.delete('standard');
+    else url.searchParams.set('standard', standard);
+    if (dimension === 'content') url.searchParams.delete('dimension');
+    else url.searchParams.set('dimension', dimension);
     if (isLocalExplorerHost()) {
         url.searchParams.delete('view');
         if (assetSource === 'local') url.searchParams.set('assets', 'local');
@@ -175,11 +189,18 @@ function sharedRead<T>() {
     };
 }
 
+const catalogRead = sharedRead<CoverageCatalog | null>();
 const coverageRead = sharedRead<void>();
 const statusRead = sharedRead<boolean>();
 const assetReads = {released: sharedRead<void>(), local: sharedRead<void>()};
 
 export const useExplorerStore = create<ExplorerStore>((set, get) => ({
+    ...initialSelection(typeof window === 'undefined' ? '' : window.location.search),
+    hierarchy: null,
+    catalog: null,
+    course: null,
+    unavailable: false,
+    localSnapshotId: null,
     standardsMap: {},
     gradesTree: {},
     coverageData: null,
@@ -199,7 +220,7 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
     localSnapshotError: null,
     loading: true,
     error: null,
-    activeGrade: 'Kindergarten',
+    activeGrade: '',
     activeDomain: null,
     activeStandardId: null,
     activeTab: 'explorer',
@@ -218,40 +239,25 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
     },
     loadData: requestedDataView => {
         const dataView = isLocalExplorerHost() ? 'preview' : requestedDataView ?? get().dataView;
-        if (get().dataView !== dataView) coverageRead.invalidate();
+        if (get().dataView !== dataView) {
+            coverageRead.invalidate();
+            catalogRead.invalidate();
+        }
         return coverageRead.run(async current => {
-            syncExplorerUrl(dataView, get().assetSource);
+            const {standard, dimension, localSnapshotId, assetSource} = get();
+            syncExplorerUrl(get(), dataView, assetSource);
             set({
-                dataView,
-                loading: true,
-                error: null,
-                standardsMap: {},
-                gradesTree: {},
-                coverageData: null,
-                coverageManifest: null,
+                dataView, loading: true, error: null, unavailable: false, catalog: null,
+                standardsMap: {}, gradesTree: {}, hierarchy: null, coverageData: null, coverageManifest: null,
+                course: null, activeGrade: '', activeDomain: null, activeStandardId: null,
+                activeTaskType: null, activeTaskId: null, searchActive: false, searchQuery: '',
             });
             try {
-                const [treeData, coverageData, coverageManifest] = await Promise.all([
-                    fetchJson<StandardsTreeData>(coveragePath(dataView, 'ccss-tree.json')),
-                    fetchJson<CoverageData>(coveragePath(dataView, 'ccss-coverage.json')),
-                    fetchJson<ExplorerCoverageManifest>(coveragePath(dataView, 'coverage-manifest.json')),
-                ]);
+                const catalog = await catalogRead.run(() => readCatalog(dataView, localSnapshotId));
                 if (!current()) return;
-                const supportedSchema = coverageManifest.schema_version === 4
-                    || (dataView === 'latest' && coverageManifest.schema_version === 2);
-                if (!supportedSchema) {
-                    throw new Error(`Unsupported coverage schema: ${coverageManifest.schema_version}`);
-                }
-                if (coverageManifest.channel !== dataView) {
-                    throw new Error(`Expected ${dataView} coverage data, received ${coverageManifest.channel}.`);
-                }
-                set({
-                    standardsMap: treeData.standardsMap,
-                    gradesTree: treeData.tree,
-                    coverageData,
-                    coverageManifest,
-                    loading: false,
-                });
+                const bundle = await readBundle({standard, dimension}, dataView, localSnapshotId, catalog);
+                if (!current()) return;
+                set({...bundle, catalog, loading: false, unavailable: !bundle});
             } catch (error) {
                 if (!current()) return;
                 set({
@@ -279,7 +285,8 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
         if (active()) set({assetIndexLoading: true, assetIndexError: null});
         return assetReads[source].run(async current => {
             try {
-                const index = await fetchJson<unknown>(assetIndexPath(source));
+                const index = await fetchJson<unknown>(pinSnapshot(assetIndexPath(source),
+                    source === 'local' ? get().localSnapshotId : null));
                 if (!current()) return;
                 if (!isAssetIndex(index)) throw new Error('Unsupported or malformed asset-index schema.');
                 set({
@@ -306,11 +313,21 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
             try {
                 const status = await fetchJson<{
                     available: boolean;
+                    snapshot_id?: string;
                     generated_at?: string;
                     asset_count?: number;
                 }>('/__edugraph/local-snapshot/status');
                 if (!current()) return false;
+                if (status.available && !status.snapshot_id) throw new Error('Missing local snapshot ID.');
+                const replaced = status.snapshot_id !== get().localSnapshotId;
+                if (replaced) {
+                    coverageRead.invalidate();
+                    catalogRead.invalidate();
+                    assetReads.local.invalidate();
+                }
                 set({
+                    ...(replaced && get().assetSource === 'local' ? {assetIndex: null, assetIndexSource: null} : {}),
+                    localSnapshotId: status.snapshot_id ?? null,
                     localSnapshotAvailable: status.available,
                     localSnapshotGeneratedAt: status.generated_at ?? null,
                     localSnapshotAssetCount: status.asset_count ?? 0,
@@ -343,12 +360,15 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
             const status = await refreshLocalSnapshotData(message => set({
                 localSnapshotProgress: message,
             }));
+            if (!status.snapshot_id) throw new Error('Missing local snapshot ID.');
             // These URLs now name a new snapshot, even if the source and view stayed the same.
             statusRead.invalidate();
+            catalogRead.invalidate();
             coverageRead.invalidate();
             assetReads.local.invalidate();
             const usesLocalAssets = get().assetSource === 'local';
             set({
+                localSnapshotId: status.snapshot_id,
                 localSnapshotAvailable: true,
                 localSnapshotGeneratedAt: status.generated_at,
                 localSnapshotAssetCount: status.asset_count,
@@ -374,7 +394,7 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
         const assetSource: AssetSource = requestedSource === 'local' && !isLocalExplorerHost()
             ? 'released'
             : requestedSource;
-        syncExplorerUrl(get().dataView, assetSource);
+        syncExplorerUrl(get(), get().dataView, assetSource);
         if (assetSource !== get().assetSource) {
             assetReads[get().assetSource].invalidate();
             set({assetSource, assetIndex: null, assetIndexSource: null, assetIndexError: null});
@@ -384,11 +404,21 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
     setDataView: async requestedDataView => {
         const dataView = isLocalExplorerHost() ? 'preview' : requestedDataView;
         if (dataView === get().dataView && get().coverageData) {
-            syncExplorerUrl(dataView, get().assetSource);
+            syncExplorerUrl(get(), dataView, get().assetSource);
             return;
         }
         await get().loadData(dataView);
     },
+    setStandard: async (standard, dimension = 'content') => {
+        if (standard === get().standard && dimension === get().dimension) {
+            if (get().coverageData) return;
+        } else {
+            coverageRead.invalidate();
+            set({standard, dimension});
+        }
+        await get().loadData();
+    },
+    setCourse: course => set({course, activeDomain: null, activeStandardId: null, activeTaskId: null}),
     setActiveGrade: grade => set({
         activeGrade: grade,
         activeDomain: null,

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import {fileURLToPath} from 'node:url';
+import {readCanonicalStandardsTree} from '../lib/standards-source.ts';
+import {ccssHierarchy} from '../lib/ccss-hierarchy.ts';
+import {kmkHierarchy, readKmkSource} from '../lib/kmk-source.ts';
+import {sourceLeaves} from '../lib/standards-hierarchy.ts';
+import type {CourseSelection, StandardsHierarchy} from '../types/standards.ts';
 import {
     calculateStats,
+    courseName,
     coverageByGrade,
     filterTasks,
     findReleasedSamples,
@@ -13,10 +20,14 @@ import {
     hasReleasedSamplesForEveryPermutation,
     getScopeKind,
     gradeNameFromId,
+    hierarchyView,
     intersectLabels,
+    legacyView,
     matchesTaskGrade,
+    permutationMatched,
     sampleAssetUrl,
     searchStandards,
+    sourcePath,
 } from './model.ts';
 import type {
     BacklogTask,
@@ -148,10 +159,13 @@ describe('standards explorer model', () => {
         expect(getCoverageKind(createCoverage())).toBe('implementation');
         expect(hasReleasedSamplesForEveryPermutation(createCoverage({
             competencies: [['Area']],
+            dataset_covered: true,
         }), releasedIndex)).toBe(true);
     });
 
     it('uses the same partial implementation status in search results', () => {
+        expect(getSearchCoverageKind(createCoverage({spec_covered: false, ontology_covered: false}))).toBe('analysis');
+        expect(getSearchCoverageKind(createCoverage({dataset_covered: true, ontology_covered: false}))).toBe('ontology');
         expect(getSearchCoverageKind(createCoverage({ fully_beyond_scope: true }))).toBe('beyond');
         expect(getSearchCoverageKind(createCoverage({
             dataset_covered: true,
@@ -274,6 +288,7 @@ describe('standards explorer model', () => {
         );
         expect(getCoverageModules(createCoverage({
             competencies: [['Area', 'Scope']],
+            dataset_covered: true,
             generator_module: 'generator, fallback-generator',
         }), index)).toEqual([
             { kind: 'generator', name: 'generator' },
@@ -284,6 +299,21 @@ describe('standards explorer model', () => {
             { kind: 'generator', name: 'first' },
             { kind: 'generator', name: 'second' },
         ]);
+    });
+
+    it('never counts a label coincidence for an unmatched permutation or pending TODO', () => {
+        const coverage = createCoverage({competencies: [['Area']], matched: [false], dataset_covered: true});
+        expect(getCoverageModules(coverage, releasedIndex)).toEqual([]);
+        expect(hasReleasedSamplesForEveryPermutation(coverage, releasedIndex)).toBe(false);
+        expect(hasReleasedSamplesForEveryPermutation({...coverage, dataset_covered: false, matched: undefined}, releasedIndex)).toBe(false);
+        expect(permutationMatched({...coverage, matched: undefined}, 0)).toBe(true);
+        expect(permutationMatched({...coverage, matched: undefined}, 1)).toBe(false);
+        expect(permutationMatched({...coverage, matched: undefined, dataset_covered: false}, 0)).toBe(false);
+        expect(permutationMatched({...coverage, matched: [true], dataset_covered: false}, 0)).toBe(true);
+        const sample = releasedIndex.label_sets[0].samples[0];
+        expect(sampleAssetUrl(releasedIndex, sample, 'local', 'new snapshot'))
+            .toBe('/dataset/local/train/sample.png?snapshot=new%20snapshot');
+        expect(sampleAssetUrl(releasedIndex, sample, 'released', 'new snapshot')).not.toContain('snapshot=');
     });
 
     it('indexes an immutable response once across cards and details, even with unrelated groups', () => {
@@ -325,5 +355,117 @@ describe('standards explorer model', () => {
         expect(findReleasedSamplesForLabelSets(index, [['First'], ['Second']]))
             .toEqual([first, second]);
         expect(findReleasedSamplesForLabelSets(null, [['First']])).toEqual([]);
+    });
+});
+
+describe('projecting a standards hierarchy for the explorer', () => {
+    const root = fileURLToPath(new URL('../..', import.meta.url));
+    const kmk = kmkHierarchy(readKmkSource(root));
+    const rows = (view: ReturnType<typeof hierarchyView>) => view.stages.flatMap(stage =>
+        stage.subjects.flatMap(subject => subject.sections.flatMap(section => section.rows.map(row => row.id))));
+    const dataFor = (hierarchy: StandardsHierarchy): CoverageData => {
+        const leaves = sourceLeaves(hierarchy);
+        const coverage = Object.fromEntries(leaves.map(({id}) =>
+            [id, createCoverage({id, spec_covered: false, ontology_covered: false})]));
+        return {
+            metadata: {total_leaves_scanned: leaves.length, covered_count: 0, analysis_needed_count: leaves.length} as CoverageData['metadata'],
+            tasks: Object.entries(Object.groupBy(leaves, leaf => leaf.parent!)).map(([cluster, items]) =>
+                ({...createTask(items!.map(item => item.id)), cluster_id: cluster})),
+            coverage
+        };
+    };
+
+    it('matches CCSS grade, domain, cluster and search order with and without a hierarchy', () => {
+        const {tree, standardsMap} = readCanonicalStandardsTree(root);
+        const hierarchy = ccssHierarchy({tree, standardsMap});
+        const data = dataFor(hierarchy);
+        const current = hierarchyView(hierarchy, data, null);
+        const old = legacyView(tree, standardsMap, data);
+        expect(current.total).toBe(467);
+        expect(rows(current).filter(id => id !== 'M')).toEqual(rows(old));
+        expect(rows(current)).toContain('M');
+        expect(current.stages.map(stage => [stage.key, stage.count, stage.tasks.length]))
+            .toEqual(old.stages.map(stage => [stage.key, stage.count, stage.tasks.length]));
+        expect(current.search('the').map(item => item.id)).toEqual(old.search('the').map(item => item.id));
+        expect(current.search('K.CC.B.4').map(item => item.id)).toEqual(['K.CC.B.4']);
+        expect(rows(current)).toContain('K.CC.B.4c');
+        expect(sourcePath(hierarchy, 'K.CC.B.4c').map(node => node.kind))
+            .toEqual(['grade', 'group', 'domain', 'cluster', 'standard', 'substandard']);
+    });
+
+    it('uses the entire source path, with searchable parents, cross-links and no duplicate counts', () => {
+        const view = hierarchyView(kmk, dataFor(kmk), null);
+        expect(view.stages.map(stage => [stage.name, stage.count, stage.subjects.length]))
+            .toEqual([['Primary', 46, 5], ['ESA', 52, 5], ['MSA', 60, 5], ['AHR', 47, 5]]);
+        expect(rows(view)).toEqual(sourceLeaves(kmk).map(item => item.id));
+        expect([view.total, view.analysis, view.covered]).toEqual([205, 205, 0]);
+        const item = kmk.nodes['KMK.P22.i1.b2r'];
+        for (const query of [' kmk.p22.i1.b2r ', '1.1.2', 'Primary 1.1.2', item.sourceId!, item.description]) {
+            expect(view.search(query)).toContain(item);
+        }
+        expect(view.search('AHR L1.1.5')).toEqual(view.search('AHR L 1.1.5'));
+        expect(view.search('AHR L 1.1.5')).toHaveLength(1);
+        expect(view.search('Numbers and algorithms').some(item => item.kind === 'strand')).toBe(true);
+        expect(sourcePath(kmk, item.id).map(node => node.kind)).toEqual(['stage', 'strand', 'topic', 'requirement']);
+        expect(view.search('no matching words')).toEqual([]);
+        expect(courseName(null)).toContain('All');
+    });
+
+    it('does not turn a grade outside the publication into additional analysis work', () => {
+        const hierarchy = ccssHierarchy(readCanonicalStandardsTree(root));
+        const data = dataFor(hierarchy);
+        for (const node of sourceLeaves(hierarchy)) {
+            if (node.applicability.stage === 'HS') delete data.coverage[node.id];
+        }
+        const view = hierarchyView(hierarchy, data, null);
+        expect(view.total).toBe(287);
+        expect(view.analysis).toBe(287);
+        expect(view.stages).toHaveLength(9);
+        expect(view.search('A-SSE.A.1')).toEqual([]);
+        expect(view.tasks.flatMap(task => task.standards)).toHaveLength(287);
+    });
+
+    it('uses one set of leaves for rows, stages, search, backlog packages, task details and totals', () => {
+        const data = dataFor(kmk);
+        const alternatives = sourceLeaves(kmk).filter(item => item.applicability.alternative);
+        const ids = alternatives.map(item => item.id);
+        const task = {...createTask(ids, 'ONTOLOGY_EXTENSION'), id: 'package', description: ids.join(', ')};
+        data.tasks.push(task);
+        for (const level of ['basic', 'advanced'] as const) {
+            for (const a of ['A1', 'A2'] as const) {
+                for (const b of ['B1', 'B2'] as const) {
+                    const course: CourseSelection = {level, a, b};
+                    const selected = sourceLeaves(kmk, {course}).map(node => node.id);
+                    const view = hierarchyView(kmk, data, course);
+                    expect(view.analysis).toBe(selected.length);
+                    expect(rows(view)).toEqual(selected);
+                    expect(view.stages[3].count).toBe(selected.length - 158);
+                    expect(view.search('KMK.').filter(node => node.kind === 'requirement').map(item => item.id)).toEqual(selected);
+                    expect(view.tasks.flatMap(item => item.standards).every(id => selected.includes(id))).toBe(true);
+                    const projected = view.stages[3].tasks.find(item => item.id === task.id);
+                    expect(projected?.standards).toEqual(ids.filter(id => selected.includes(id)));
+                    expect(projected?.description).not.toContain('KMK.');
+                    expect(courseName(course)).toContain(a);
+                    expect(courseName(course).includes(b)).toBe(level === 'advanced');
+                }
+            }
+        }
+        expect(task.standards).toHaveLength(9);
+    });
+
+    it('excludes incomplete mappings from full coverage and omits emptied AHR sections', () => {
+        const data = dataFor(kmk);
+        const [a, b, c, d] = sourceLeaves(kmk);
+        for (const {id} of [a, b, c, d]) data.coverage[id] = createCoverage({id, dataset_covered: true});
+        data.coverage[b.id].ontology_covered = false;
+        data.coverage[c.id].partially_beyond_scope = true;
+        data.coverage[d.id].implementation_todos = [pendingImplementationTodo];
+        const view = hierarchyView(kmk, data, {level: 'basic', a: 'A1', b: 'B1'});
+        expect(view.covered).toBe(1);
+        expect(view.inScopeCovered).toBe(2);
+        expect(view.stages[0].covered).toBe(1);
+        expect(view.analysis).toBe(view.total - 4);
+        expect(view.search('Advanced level only')).toEqual([]);
+        expect(view.stages[3].subjects.every(subject => subject.sections.every(section => section.rows.length))).toBe(true);
     });
 });
