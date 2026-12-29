@@ -216,6 +216,37 @@ Local inspection of all 20 new images confirmed that the classification tasks sh
 | Asset replay | The CCSS index matches all 2,547 frozen label groups and 7,364 images. The combined local index contains 2,560 groups and 7,396 images, including all 491 distinct KMK requests. The release selection remains CCSS alone. |
 | Local Preview | All 187 ESA competencies and 471 active or pending implementation permutations reconcile with their sources. Of 52 requirements, 44 have evidence and four are fully covered. Across both stages the explorer reports 110 implementation packages, seven ontology packages and ten analysis tasks for the 107 MSA and AHR requirements. |
 
+### MSA requirements
+
+The [MSA spec](../../../src/spec/kmk/secondary-msa.ts) covers the 60 Mittlerer Schulabschluss requirements from the 2022 IQB Content inventory. The source uses the same revision and ontology version as ESA. Of the 52 requirements with an ESA counterpart, 24 have identical German wording and 28 have revised wording. Eight are new. The source numbering skips 1.16.
+
+| Authored work | MSA | Primary, ESA and MSA |
+|---|---:|---:|
+| In-scope competencies | 262 | 572 |
+| Active definitions | 127 | 269 |
+| Active permutations / distinct label sets | 408 / 397 | 943 / 584 |
+| Distinct sets also requested by CCSS | 386 | 571 |
+| Distinct request–generator–view paths | 419 | 633 |
+| Implementation definitions / permutations / packages | 127 / 276 / 91 | 282 / 708 / 142 |
+| Ontology entries / packages | 8 / 6 | 21 / 8 |
+| Excluded performances | 4 | 13 |
+
+**Shared work.** Of the 52 corresponding requirements, 51 share at least one complete active or pending task with ESA. The exception is 5.3, where MSA requires explicit sampling and instrument decisions. The [builder factories](../../../src/spec/kmk/_builders.ts) create separate builders for each source ID. MSA shares 89 active and 76 pending definitions with ESA. Six existing equivalence groups gained MSA members and 83 groups are new. For example, the missing-side calculation is common to ESA and MSA 2.7 and 4.7. All four prefixes belong to one declaration. Keep the 79 pending groups involving MSA out of active declarations until their implementations and equivalence have been reviewed.
+
+**Partial overlap.** MSA 3.8 includes both simple ESA linear-equation profiles and six more involving distribution or collecting terms. The two definitions stay distinct and reuse the common exercises. Of 397 distinct MSA requests, 304 already occur in KMK and the other 93 occur in CCSS. Matching added 93 KMK pairs, preserving all previous pairs and generation plans. All 276 implementation permutations had zero production matches. The 220 distinctness comparisons involving MSA agree with the reviewed plan.
+
+**Remaining work.** The [shared packages](../../../src/spec/kmk/_packages.ts) serve multiple stages. MSA reuses 59 implementation packages and adds 32. The new ontology proposal covers completeness of the real line. Existing proposals cover simple interest, unit selection, fractions of a turn, measurement benchmarks and oblique drawings. The exclusions concern exclusively mental calculation, independent field measurement, real-world data collection and live random trials.
+
+**Evidence.** The canonical build for `92359064` retained all 7,396 sample records, including the original image digests and QA keys, and preserved the existing bindings on all 3,046 paths. MSA adds 430 target–pair associations on 419 paths. The 1,036 images come from CCSS (1,008), the original KMK draws (eight) and the shared pool (20). The two historical question-only paths for parallel and perpendicular line classifications remain visible in 4.6. A second generation plan scheduled zero draws.
+
+**Scope of the examples.** Simple roots in 1.15 use exact square and cube roots. Method selection and evaluation belong to 1.17. Spreadsheet formulas, dependencies and recalculation belong to 1.18. For 2.7 and 4.7 the trigonometry tasks use right triangles. The current similarity examples have scale factors one and two. The triangle construction samples omit the ambiguous two-solution case. The generators support both dissimilar figures and two-solution triangles.
+
+**Coverage and splits.** Local Preview reconciled all 266 MSA competencies and 684 active or pending implementation permutations with their sources. Requirements 1.9, 1.10 and 4.8 are fully covered. A further 48 have some evidence and nine have none yet. The combined KMK backlog contains 142 implementation packages, eight ontology packages and five analysis tasks for the 47 AHR requirements.
+
+All 633 KMK paths have training evidence. The 1,540 images linked to KMK comprise 1,262 training and 278 validation images. Of 162 allocated validation paths, 139 have samples. The 23 gaps already existed. There are no split leaks or redundant tasks. The churn report confirmed unchanged identities and bytes for every linked image.
+
+**Validation.** All 1,546 samples in the KMK QA scope, including historical records, had passing cached reviews. The strict audit verified all 7,396 physical samples. No live reviews were needed. The CCSS asset index still matches all 2,547 frozen label groups and 7,364 images. The combined local index contains 2,560 groups and 7,396 images, including all 584 distinct KMK requests. KMK remains isolated from release.
+
 ### Phase 3 handoff
 
 Produce a stage-by-stage report from the reviewed specs and a fresh Preview snapshot. The [crosswalk](crosswalk.csv) identified 67 close, 110 partial and 28 gap candidates. Even a close candidate needs verified matches. A gap may already have the necessary ontology terms. Derive coverage and backlog counts from the authored competencies and verified matches.

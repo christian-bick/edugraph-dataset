@@ -1,6 +1,6 @@
 # IQB mathematics adoption plan
 
-**Phase 3C in progress.** The [Primary](02-content.md#remaining-primary-requirements) and [ESA](02-content.md#esa-requirements) specs account for 98 of 205 requirements. The remaining stages are MSA (60) and AHR (47). Preview includes the [KMK Content inventory](../../../data/standards/kmk.json) alongside the [CCSS baseline](ccss-baseline.md). The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**. The release still covers CCSS only.
+**Phase 3C in progress.** The [Primary](02-content.md#remaining-primary-requirements), [ESA](02-content.md#esa-requirements) and [MSA](02-content.md#msa-requirements) specs account for 158 of 205 requirements. The remaining 47 belong to AHR. Preview includes the [KMK Content inventory](../../../data/standards/kmk.json) alongside the [CCSS baseline](ccss-baseline.md). The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**. The release still covers CCSS only.
 
 [Research and rights](research.md) · [Content crosswalk](crosswalk.csv) · [Backlog](../README.md)
 
