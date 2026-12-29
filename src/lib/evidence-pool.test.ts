@@ -6,7 +6,7 @@ import {digestContent} from './content-identity.ts';
 import {type EvidenceManifest, type PoolSample, bindEvidence} from './evidence-manifest.ts';
 import {assertCurrentEvidence, auditEvidence, evidenceRoot, inspectPhysicalEvidence, readSharedSelection} from './evidence-pool.ts';
 import {verifyEvidenceQa} from './evidence-qa.ts';
-import {activeEvidenceId, evidenceImagePath, publishEvidenceStore} from './evidence-store.ts';
+import {activeEvidenceId, evidenceImagePath, publishEvidenceStore, putEvidenceImage} from './evidence-store.ts';
 import {inspectLabelDependencyCoverage} from './label-dependency-inspection.ts';
 import {CANONICAL_RENDERER_ID} from './render-environment.ts';
 
@@ -90,5 +90,19 @@ describe('evidence pool consumers', () => {
         expect(() => inspectPhysicalEvidence(root, [a,b])).toThrow('split conflict');
         writeFileSync(evidenceImagePath(root, a.image.sha256), 'corrupt');
         expect(() => inspectPhysicalEvidence(root, [a])).toThrow('integrity');
+    });
+
+    it.each([
+        ['labels', {labels: ['Subtraction']}, 'conflicting labels'],
+        ['mode', {mode: 'solution'}, 'conflicting question/solution flags']
+    ] as const)('rejects shared PNG bytes with conflicting %s before QA', async (_, change, issue) => {
+        const [first, second] = manifest.samples;
+        first.image = putEvidenceImage(root, fileURLToPath(new URL('../../public/favicon.png', import.meta.url)));
+        second.split = first.split;
+        second.image = first.image;
+        expect(inspectPhysicalEvidence(root, manifest.samples)).toMatchObject({checked: 2, warnings: 1});
+        Object.assign(second.row, change);
+        await expect(auditEvidence(project, manifest)).rejects.toThrow(issue);
+        expect(verifyEvidenceQa).not.toHaveBeenCalled();
     });
 });

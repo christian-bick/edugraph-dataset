@@ -6,7 +6,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import type {DatasetRenderTask} from './dataset-render-pool.ts';
 import {renderMissingEvidence} from './evidence-render.ts';
 import {
-    DEFAULT_VAL_RATIO, type GeneratorCatalogEntry, isValTuple, loadGeneratorCatalog, loadViewCatalog, matchTargets,
+    computeTaskFingerprint, DEFAULT_VAL_RATIO, type GeneratorCatalogEntry, isValTuple, loadGeneratorCatalog, loadViewCatalog, matchTargets,
     type ViewCatalogEntry
 } from './generation.ts';
 import {CANONICAL_RENDERER_ID, CONTAINER_GENERATION_VARIABLE, RENDERER_ENVIRONMENT_VARIABLE} from './render-environment.ts';
@@ -85,7 +85,7 @@ function setup(ids: string[] = [targetId(true)], values?: number[]) {
         [generator], [view]).tuples;
     return {
         options: {tuples, retained: [], trainingOnly: false, projectRoot: stagingDir, stagingDir, concurrency: 2},
-        generate
+        generate, generator, view
     };
 }
 
@@ -164,6 +164,32 @@ describe('incremental physical rendering', () => {
         expect(mock.launch).toHaveBeenCalledOnce();
     });
 
+    it.each([['question', 3], ['solution', 4]] as const)(
+        'blocks an independent training solution that reuses the payload of a pinned validation %s', async (mode, value) => {
+            const retained = await renderMissingEvidence(setup(undefined, [1, 2, 3, 4]).options);
+            const pinned = retained.find(s => s.split === 'val' && s.row.mode === mode)!;
+            pinned.row.task_fingerprint = computeTaskFingerprint({value}, {prompt: 'different'});
+            const before = structuredClone(retained);
+            const {options, generate} = setup([targetId(false)], [5, value]);
+            await expect(renderMissingEvidence({...options, retained})).rejects.toThrow(/retained validation.*#train#solution#/);
+            expect(generate).toHaveBeenCalledTimes(2);
+            expect(retained).toEqual(before);
+            expect(mock.launch).toHaveBeenCalledOnce();
+        }
+    );
+
+    it('retries only the independent validation solution on a retained training solution collision', async () => {
+        const train = await renderMissingEvidence({...setup().options, trainingOnly: true});
+        const before = structuredClone(train);
+        const {options} = setup(undefined, [3, 2, 4]);
+        const validation = await renderMissingEvidence({...options, retained: train});
+        expect(validation.map(s => [s.split, s.row.mode, s.row.attempt])).toEqual([
+            ['val', 'question', 1], ['val', 'solution', 2]
+        ]);
+        expect(validation[1].row.content_fingerprint).not.toBe(train[1].row.content_fingerprint);
+        expect(train).toEqual(before);
+    });
+
     it('fails closed on exhausted training draws and permits exhausted validation without preflight', async () => {
         const train = await renderMissingEvidence({...setup().options, trainingOnly: true});
         const held = await renderMissingEvidence({...setup(undefined, Array(50).fill(1)).options, retained: train});
@@ -187,6 +213,20 @@ describe('incremental physical rendering', () => {
         expect(result[0].row.target_id).toBe('a');
         expect(result[0].row.target_associations).toMatchObject([{target_id: 'z'}]);
         expect(result[1].row.generation_replay?.sampleKey).toBe(result[0].row.sample_key);
+    });
+
+    it('links an exhausted task only to the earlier solution that actually shows it', async () => {
+        const {options, generator, view} = setup(['a'], [1, ...Array(51).fill(2)]);
+        const target = {id: 'z', labels: [Area.Addition, Ability.ProcedureExecution, Scope.IntegerNumbers]};
+        const [linked] = matchTargets([target], [generator], [view]).tuples;
+        const result = await renderMissingEvidence({...options, trainingOnly: true, tuples: [linked, ...options.tuples]});
+        expect(result.map(s => [s.row.target_id, s.row.mode])).toEqual([['a', 'question'], ['a', 'solution']]);
+        expect(result[0].row.task_fingerprint).not.toBe(result[1].row.task_fingerprint);
+        expect(result[0].row.target_associations).toEqual([]);
+        expect(result[1].row.target_associations).toMatchObject([{
+            target_id: 'z', generation_plan_hash: linked.plan.hash, selection: {planHash: linked.plan.hash}
+        }]);
+        expect(result[1].row.labels).toContain('IntegerNumbers');
     });
 
     it('rejects duplicate physical work, colliding filenames, broken pairs and missing generators', async () => {
