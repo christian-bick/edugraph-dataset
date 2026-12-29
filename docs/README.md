@@ -7,7 +7,7 @@ Use the [command reference](commands.md) to look up an npm script or the [conten
 
 A competency target in `src/spec/<module>/` describes what a learner should do and which ontology labels an exercise must support. Matching selects compatible generator and view capabilities declared in their `spec.ts` files. The generator produces a canonical mathematical problem. The view determines how to present it and what action the learner takes. The orchestrator resolves the labels and uses Playwright to capture the rendered question and solution. The [label architecture](label-architecture.md) explains who owns each claim and what evidence the learner sees.
 
-Each standard builds a dataset under `out/dataset-<module>/`. Its dependency graph connects targets and source changes to the samples, visual QA judgments and coverage records they affect. Visual QA evaluates question and solution images separately against their checklists. The release merges eligible standards into `out/dataset/`. See [dataset identity](harness/dataset-identity.md) for what makes a sample reproducible and [validation](harness/validation.md) for how judgments are cached.
+Each standard contributes targets to one [shared evidence pool](harness/generation.md#shared-evidence) in `out/.shared-evidence/`. The planner binds each eligible request to physical draws. Visual QA evaluates question and solution images separately against their checklists. Reports follow a standard's references even if another standard owns every image. The release projects eligible standards into `out/dataset/` once. See [dataset identity](harness/dataset-identity.md) for what makes a sample reproducible and [validation](harness/validation.md) for how judgments are cached.
 
 ## Which files to load
 

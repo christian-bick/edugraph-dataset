@@ -25,7 +25,7 @@ Use the affected checks during development and the full checks for completion. [
 | --- | --- |
 | `npm run lint [-- --files=<comma-separated-paths>]` | Run Biome on repository JavaScript and TypeScript to enforce the module dependency table and import syntax. |
 | `npm run review:policy [-- --base=<git-ref> --file=<path>]` | List changed policy files and the reason each needs human confirmation. Repeat `--file` to include proposed paths before editing. [Review procedure](harness/checks.md#human-approval-for-policy-changes) |
-| `npm run check [-- --spec=<module>]` | Run Biome and check types, module and target specs, labels, docs, split integrity and annotation dependencies. |
+| `npm run check [-- --spec=<module>]` | Check all sources and, when the shared store exists, its bindings, images, splits and annotations. Use `--source-only` to skip generated checks explicitly or `--require-evidence` to fail on a missing store. [Selection rules](harness/checks.md#srcscriptscheck-allts) |
 | `npm run check:affected [-- --base=<git-ref>]` | Select and run checks and related tests for changed files. |
 | `npm run check:types` | Type-check the project without emitting files. |
 | `npm run check:generator-view-specs` | Check generator and view declarations and implementation contracts. |
@@ -35,7 +35,7 @@ Use the affected checks during development and the full checks for completion. [
 | `npm run update:label-dependency-review` | Refresh the label-policy reference after dependency or activation declarations change. |
 | `npm run audit:label-architecture -- --spec=<module>` | Report label ownership, providers and overlaps across matched pairs. |
 | `npm run audit:scope-completeness -- --spec=<module>` | List the Scopes each matched pair resolves, omits or adds. |
-| `npm run audit:label-dependencies -- --spec=<module>` | Audit annotation dependencies and conflicts in selections and generated samples. |
+| `npm run audit:label-dependencies -- --spec=<module> [--strict]` | Inspect current selections and the standard's referenced physical annotations. The default writes findings for review. |
 | `npm run prune:temp` | Preview scratch entries untouched for 14 days. Add `-- --apply` to remove them. |
 
 ## Targets and matching
@@ -46,7 +46,7 @@ Inspect which generator/view pairs can realize a competency, and compare them be
 | --- | --- |
 | `npm run check:standards-spec -- --spec=<module>` | Verify target IDs, definition distinctness, label eligibility and matching coverage. |
 | `npm run show:matching -- --spec=<module>` | Show every matched pair for production-normalized targets. |
-| `npm run test:target -- --target=<id> --spec=<module>` | Inspect matches, rejection reasons, sample identities and cache status for one target. |
+| `npm run test:target -- --target=<id> --spec=<module>` | Inspect fresh matches, rejections and example draws without reading or writing review records. Pass `--raw` to select an alias. |
 | `npm run report:matching-diff -- --spec=<module> --plan=<name> [--capture-before]` | Capture the baseline with `--capture-before`, then omit the flag after editing to report the difference. |
 | `npm run analyze:target-distinctness -- --spec=<module>` | Compare overlapping or nearly identical target definitions. |
 | `npm run show:imp-todos [-- --spec=<module>]` | List implementation TODOs for one standard. Defaults to `ccss`. |
@@ -64,9 +64,9 @@ Generate a standard in the pinned renderer, then merge production standards for 
 | `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=restore --pin=<sha256> --artifact=<directory>` | Import and verify an exact snapshot before activation. |
 | `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=rollback --pin=<sha256>` | Verify and reselect a retained generation. Except for adoption, `--root=<directory>` selects another shared store for rehearsal. |
 | `npm run generate:dataset -- --spec=<module> --from-lock [--concurrency=<workers>]` | [Reconstruct the full shared pool](harness/generation.md#reproduce-a-release-from-source) from the checked-in draw lock and release pin in a clean checkout. Requires no active snapshot. Scope filters, `--affected`, `--training-only` and `--reset-graph` are incompatible. |
-| `npm run generate:dataset -- --spec=<module> [--generator=<generator>] [--view=<view>] [--affected]` | Update the active pool. A full `--rebuild-graph` preserves compatible draws and requires existing evidence in a published checkout. Only independent datasets support `--reset-graph`. |
+| `npm run generate:dataset -- --spec=<module> [--generator=<generator>] [--view=<view>] [--affected] [--training-only]` | Plan across the active pool. A subsequent full run finishes deferred validation draws. A full `--rebuild-graph` preserves compatible draws. For a missing or damaged pin, follow [recovery](harness/generation.md#selecting-and-recovering-a-snapshot). |
 | `npm run generate:dataset:internal` | Run the orchestrator inside its container. The canonical wrapper invokes it. |
-| `npm run merge:dataset` | Build the deduplicated union in `out/dataset/` from all non-isolated standards. |
+| `npm run merge:dataset` | Verify eligible standards and materialize their shared selection once in `out/dataset/`. |
 | `npm run prune:stores -- --spec=<module> [--explorer]` | Preview cleanup of old generations and shards. Use `--explorer` alone to inspect only explorer blobs. |
 
 ## Validation and reports
@@ -77,12 +77,12 @@ Use live VQA to update judgments and the strict audit to check cached judgments 
 | --- | --- |
 | `npm run validate:dataset -- --spec=<module> [--generator=<generator>] [--view=<view>]` | Validate canonical images with Gemini, update the VQA cache and write a report. |
 | `npm run audit:dataset -- --spec=<module>` | Require exact passing VQA cache coverage for the full dataset. |
-| `npm run audit:dataset:report -- --spec=<module>` | Report the same audit findings while leaving the exit code unaffected by findings. |
+| `npm run audit:dataset:report -- --spec=<module>` | Display offline QA findings. Invalid evidence, changed pins and stale bindings still fail. |
 | `npm run audit:images -- --spec=<module>` | Find byte-identical images, annotation conflicts and cross-split copies. Also accepts `--spec=union`. |
 | `npm run report:churn -- --spec=<module> [--ref=<git-ref>]` | Compare the VQA cache with a Git revision and classify changes for each sample. |
-| `npm run report:splits -- --spec=<module>` | Check the train/validation split for leakage, redundancy and coverage. |
+| `npm run report:splits -- --spec=<module>` | Check leakage and redundancy and list every allocated path without validation evidence. |
 | `npm run report:coverage -- --spec=<module>` | Write a Markdown report of label and label-combination frequencies. Also accepts `--spec=union`. |
-| `npm run test:sample -- --sample="<sample-key>" --spec=<module> --no-validate` | With the dev server running, replay one sample natively and compare its image hash with the cache. |
+| `npm run test:sample -- --sample="<sample-key>" --spec=<module> --no-validate` | Replay a physical key or unambiguous curriculum alias. Add `--no-render` to inspect the recorded draw offline. Shared replay never writes reviews. |
 
 ## Release artifacts
 

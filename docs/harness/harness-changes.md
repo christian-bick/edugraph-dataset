@@ -1,7 +1,9 @@
 # After changing the harness
 
 
-A change under `src/lib`, `src/scripts`, `src/validation`, `src/types` or the build and render configuration can alter generated artifacts without touching an authored module. There are three outcomes: nothing to run, the machinery guard stops the next run and asks for a full `--rebuild-graph`, or the change needs an identity bump because the guard cannot see its effect. Classify the change by its effect on pairs you did not edit, then run what its row names for every standard that has `out/dataset-<spec>/`. `/update-harness` walks through the steps. The guard and its two limits are described under [development no-op detection](dataset-identity.md#specs-and-the-union-dataset).
+Classify a harness change by its effect on pairs you did not edit. For a [shared pool](generation.md#shared-evidence), plan once across all eligible and adopted standards, then verify every affected consumer. Run `npm run check -- --require-evidence` on a restored workspace. Check the physical count and each standard's reference count. A consumer can have full coverage without owning a local image.
+
+For independent datasets, the machinery guard described below still operates on each `out/dataset-<spec>/`. See [development no-op detection](dataset-identity.md#specs-and-the-union-dataset) for the limits of that guard. On an adopted pool `--reset-graph` is unavailable. Use [verified recovery](generation.md#selecting-and-recovering-a-snapshot) when the pool is missing or damaged.
 
 | Kind of change | Constant or mechanism | What to run |
 | --- | --- | --- |

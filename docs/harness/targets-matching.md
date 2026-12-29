@@ -6,7 +6,7 @@ authoring rules are in [target-spec.md](../target-spec.md).
 
 ## `src/scripts/test-target.ts`
 *   **Execution**: `npm run test:target -- --target=<target.id_or_prefix> --spec=<spec_module> [--raw] [--render] [--validate]`
-*   **Function**: Inspects one production-normalized competency target end to end: supports full or prefix target IDs, which `(generator, view)` tuples it matches (with reasons for rejected pairs), the exact samples the pipeline would produce (keys, seeds, attempts, fingerprints, data), how they relate to the committed VQA cache, and — with `--render` — native debug images in `out/target-test/`. Pass `--raw` to select from source definitions before overlap deduplication. Cache-producing VQA uses canonical scoped generation plus `validate:dataset`, not the native `--validate` path.
+This command matches a target ID or prefix against current sources and shows rejection reasons, seeds, attempts and fingerprints. Use `--raw` for source definitions before overlap deduplication. Use `--render` for native images under `out/target-test/`. Fresh examples ignore physical reservations and never read or write dataset judgments. Explicit `--render --validate` in the canonical environment requests a separate, potentially billable diagnostic without caching. For recorded evidence use `test:sample`. For cache-producing QA use canonical generation and `validate:dataset`.
 
 ## `src/scripts/show-matching-stats.ts`
 *   **Execution**: `npm run show:matching -- --spec=<spec_module> [--raw]`
@@ -34,14 +34,8 @@ authoring rules are in [target-spec.md](../target-spec.md).
     including CI. It checks active label eligibility and Area/Ability cardinality, implementation-TODO
     label eligibility, TODO structure, and active target matching.
     TODOs and beyond-scope exports do not enter the match-coverage set. Existing equivalences remain unchanged.
-*   **Delta matching**: `--affected` uses `matchTargetsDelta` with the persisted dataset graph only
-    when its schema, epoch, completeness and pinned ontology provenance agree. Missing baselines and
-    changed provenance use fresh matching; `--rebuild-graph` explicitly bypasses reuse after machinery
-    changes. Full and CI checks always match afresh. Checks never publish a new graph or validation cache.
-    Declaration checks remain complete within the selected catalogs/specs.
-    A match computes each target, generator and view capability hash once per input object.
-    Delta matching shares those hashes between change detection, plan restoration and fresh
-    matching. Each new operation reads the current catalog and target inputs.
+*   **Source checks** run `matchTargets` on current targets, capabilities and ontology. Full, affected and CI checks use the same compatible-pair index and compute capability hashes once per input object. The label architecture and Scope audits follow the same rule. A stale per-standard graph cannot supply successful matches. The checks accept `--affected` and `--rebuild-graph` where previously supported for command compatibility. They publish no graph or validation cache.
+*   **Generation** reconciles those inputs with [shared physical paths](generation.md#shared-evidence). Older independent generation still uses `matchTargetsDelta` for incremental graph updates.
 *   **Eligibility dependency**: the existing ontology entity identity now includes its complete
     constituent-child summary from `edugraph-ts/generated`'s shared `bundledContext.inspectLabel`.
     `label-contracts.ts` uses that same API for known/eligible label checks; it only adds dataset
