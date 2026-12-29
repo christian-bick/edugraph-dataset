@@ -40,6 +40,10 @@ export function checkManifest(manifest: EvidenceManifest) {
     if (manifest.schema !== 1 || manifest.renderer !== CANONICAL_RENDERER_ID) {
         throw new Error('Unsupported evidence schema or renderer. Restore a compatible snapshot.');
     }
+    if (!Array.isArray(manifest.specs) || !Array.isArray(manifest.paths) || !Array.isArray(manifest.samples)
+        || !Array.isArray(manifest.historical) || !manifest.sources || typeof manifest.sources !== 'object') {
+        throw new Error('Incomplete shared evidence manifest.');
+    }
     if (new Set(manifest.paths.map(p => p.key)).size !== manifest.paths.length) throw new Error('Duplicate ownership pin.');
     if (new Set(manifest.samples.map(sampleId)).size !== manifest.samples.length) throw new Error('Duplicate physical sample.');
 }
@@ -150,38 +154,75 @@ export function planEvidenceDelta(jobs: EvidenceJob[], before: EvidenceManifest,
     return {work, validationOnlyPlans, retained: before.samples.filter(sample => retained.has(exerciseIdentity(sample)))};
 }
 
-/** Consumer-only projection. Suppress stale/foreign physical links, including retired curricula. */
-export function projectEvidence(manifest: EvidenceManifest, specs: readonly string[]) {
+/** Keep receipts aligned with their consumers. Binding indices always refer to the full
+ * manifest, even when a historical association points at a different physical owner. */
+export function selectPhysicalEvidence(manifest: EvidenceManifest, specs: readonly string[]) {
     for (const spec of specs) {
         if (!manifest.specs.includes(spec)) throw new Error(`No shared snapshot for ${spec}. Run generation first.`);
     }
-    const selected = new Map<number, Array<{spec: string; target_id: string}>>();
+    const indices = new Set<number>();
+    const paths = manifest.paths.flatMap(path => {
+        const included = (_: unknown, i: number) => specs.includes(path.consumers[i].spec);
+        const consumers = path.consumers.filter(included);
+        if (!consumers.length) return [];
+        const bindings = path.bindings.map(({index, selections}) => {
+            indices.add(index);
+            return {index, selections: selections.filter(included)};
+        });
+        return [{...path, consumers, bindings}];
+    });
+    const samples = manifest.samples.filter((_, index) => indices.has(index));
+    if (samples.length !== indices.size) throw new Error('Invalid shared sample selection.');
+    function physical({index}: Binding) {
+        if (!indices.has(index)) throw new Error('Sample outside the selected evidence.');
+        return manifest.samples[index];
+    }
+    return {paths, samples, physical};
+}
+
+/** Review both modes of each selected exercise without giving its consumer extra credit. */
+export function withEvidencePartners(manifest: EvidenceManifest, references: readonly PoolSample[]) {
+    const selected = new Set(references.map(exerciseIdentity));
+    return manifest.samples.filter(sample => selected.has(exerciseIdentity(sample)));
+}
+
+/** Logical rows use the current representatives. Preserve every alias in the lookup and
+ * omit the owner's QA key so these rows cannot serve as physical review candidates. */
+export function projectEvidence(manifest: EvidenceManifest, specs: readonly string[]) {
+    const {paths, samples, physical} = selectPhysicalEvidence(manifest, specs);
+    const associations = new Map<PoolSample, TargetAssociation[]>();
     const targetLabels = new Map<string, readonly string[]>();
-    const projection = manifest.paths.flatMap(path => {
+    for (const path of paths) {
         const [key] = JSON.parse(path.key) as string[];
         const labels = JSON.parse(key) as string[];
-        const consumers = path.consumers.filter(c => specs.includes(c.spec));
-        if (!consumers.length) return [];
-        for (const {spec, ids} of consumers) for (const target of ids) {
+        for (const {spec, ids} of path.consumers) for (const target of ids) {
             targetLabels.set(targetLookupKey(spec, target), labels);
         }
-        for (const {index} of path.bindings) {
-            const links = selected.get(index) ?? [];
-            links.push(...consumers.map(c => ({spec: c.spec, target_id: c.ids[0]})));
-            selected.set(index, links);
+        for (const binding of path.bindings) {
+            const sample = physical(binding);
+            const links = associations.get(sample) ?? [];
+            for (const {spec, ids} of path.consumers) links.push({spec, target_id: ids[0]});
+            associations.set(sample, links);
         }
-        return [{...path, consumers, bindings: path.bindings.map(ref => ({
-            ...ref, selections: ref.selections.filter((_, i) => specs.includes(path.consumers[i].spec))
-        }))}];
+    }
+    const projected = samples.map(sample => {
+        const [primary, ...target_associations] = associations.get(sample)!;
+        const row: MetadataRow = {...sample.row, ...primary, target_associations};
+        return {row, split: sample.split, image: sample.image};
     });
-    const samples = manifest.samples.flatMap((sample, index) => {
-        const links = selected.get(index);
-        if (!links) return [];
-        // Never feed these logical rows back into generation, replay or QA.
-        const row: MetadataRow = {...sample.row, ...links[0], target_associations: links.slice(1)};
-        return [{...sample, row}];
-    });
-    return {samples, targetLabels, paths: projection};
+    return {samples: projected, targetLabels, paths};
+}
+
+/** A shared path can include isolated consumers. Select from the current release catalog,
+ * never from the owner namespace or the list of specs present in the snapshot. */
+export function projectReleaseEvidence(manifest: EvidenceManifest, eligibleSpecs: readonly string[],
+    requestedSpecs: readonly string[] = eligibleSpecs) {
+    for (const spec of requestedSpecs) {
+        if (!eligibleSpecs.includes(spec)) throw new Error(`Spec ${spec} is not eligible for release.`);
+    }
+    const projection = projectEvidence(manifest, requestedSpecs);
+    if (projection.paths.some(path => path.isolated)) throw new Error('Isolated evidence path in release selection.');
+    return projection;
 }
 
 export function historicalReviews(previous: readonly EvidenceQaReference[], samples: PoolSample[]) {

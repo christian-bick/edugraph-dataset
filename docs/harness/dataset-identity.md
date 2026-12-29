@@ -54,6 +54,14 @@ merge precedence.
 
 **Shared snapshots.** [Ownership](../../src/lib/evidence-graph.ts) is keyed by the full normalized requested set, generator and view. A migrated path keeps its original target ID, sample keys, attempts, split and replay. A new path uses the SHA-256 identity of the normalized request in a standard-independent namespace. The render identity includes the specific physical match plus the generation pair's renderer, implementation, capability and ontology dependencies. Sibling match edges, consumer aliases and QA context are separate. [Bindings](../../src/lib/evidence-manifest.ts) record actual per-mode selection receipts under each consumer plan. They preserve aliases and single-mode links without assigning source competency equivalence. Isolated work stays out of the default release. A preview can reuse eligible owners.
 
+The [selection functions](../../src/lib/evidence-manifest.ts) resolve each binding by its
+index in the immutable manifest. Replay and QA use the physical row and its original key.
+Consumer rows project the current representative and associations, retain a lookup for
+every authored alias and omit the owner's review key. The release projection restricts
+those same bindings to the eligible catalog. A local preview may include isolated consumers.
+The [source graph](../../src/lib/dataset-manifest.ts) uses the matching inputs directly.
+Independent manifests also supply stored rows and image identities.
+
 ## Sample Identity & Determinism
 Within one spec dataset, every sample has a **structural identity**: the tuple `(target.id, generatorId, viewId, split, mode, instanceIdx)`, canonicalized as a *sample key* (`<target-id>~<label-hash>#<generator-id>#<view-id>#train#solution#inst:0`). Everything entropy-related is a pure function of this identity, implemented in `src/lib/generation.ts`:
 

@@ -47,9 +47,19 @@ describe('physical evidence selection', () => {
         sibling.row.mode = 'solution';
         sibling.row.sample_key = 'solution';
         const snapshot = manifest(first);
-        snapshot.samples.push(sibling);
+        const foreign = sample('first', 'train', 'other');
+        const validation = sample('first', 'val');
+        validation.row.sample_key = 'first-val';
+        const otherInstance = sample('first');
+        otherInstance.row.instance = 1;
+        otherInstance.row.sample_key = 'first-1';
+        snapshot.samples.push(foreign, validation, otherInstance, sibling);
         expect(physicalEvidenceForSpec(snapshot, 'consumer')).toEqual([first]);
-        expect(evidenceValidationScope(snapshot, 'consumer', root).selected(sibling)).toBe(true);
+        const scope = evidenceValidationScope(snapshot, 'consumer', root);
+        expect(scope.samples).toEqual([first, sibling]);
+        expect(scope.selected(sibling)).toBe(true);
+        expect(scope.selected(foreign)).toBe(false);
+        expect(evidenceSplitReport(snapshot, 'consumer')).toMatchObject({trainRows: 1, valRows: 0});
     });
 
     it('filters by category, path and module ID and matches the exact owner and physical bytes', () => {

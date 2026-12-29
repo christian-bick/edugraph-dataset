@@ -1,6 +1,6 @@
 import {resolve} from 'node:path';
 import {datasetDirForSpec, vqaCacheRelDir} from './dataset-paths.ts';
-import {type EvidenceManifest, type PoolSample, projectEvidence} from './evidence-manifest.ts';
+import {type EvidenceManifest, type PoolSample, selectPhysicalEvidence, withEvidencePartners} from './evidence-manifest.ts';
 import {DEFAULT_VAL_RATIO, isValTuple} from './generation.ts';
 import {findLeafModules} from './module-resolver.ts';
 import {buildSplitIntegrityReport} from './split-report.ts';
@@ -8,16 +8,15 @@ import type {VqaCacheEntry} from './vqa-cache.ts';
 
 type Paths = EvidenceManifest['paths'];
 
-function physicalSamples(manifest: EvidenceManifest, paths: Paths): PoolSample[] {
-    const indices = new Set(paths.flatMap(path => path.bindings.map(binding => binding.index)));
-    const samples = manifest.samples.filter((_, index) => indices.has(index));
-    if (!samples.length || samples.length !== indices.size) throw new Error('Empty or invalid shared sample selection.');
-    return samples;
+function reportSelection(manifest: EvidenceManifest, spec: string) {
+    const selection = selectPhysicalEvidence(manifest, [spec]);
+    if (!selection.samples.length) throw new Error('Empty or invalid shared sample selection.');
+    return selection;
 }
 
 /** Preserve physical provenance for replay and QA, even for an association-only consumer. */
 export function physicalEvidenceForSpec(manifest: EvidenceManifest, spec: string) {
-    return physicalSamples(manifest, projectEvidence(manifest, [spec]).paths);
+    return reportSelection(manifest, spec).samples;
 }
 
 function moduleIds(root: string, filter?: string) {
@@ -35,10 +34,7 @@ export function evidenceValidationScope(manifest: EvidenceManifest, spec: string
     const views = moduleIds(resolve(projectRoot, 'src/visuals/views'), view);
     const references = physicalEvidenceForSpec(manifest, spec).filter(({row}) =>
         (!generators || generators.has(row.generator)) && (!views || views.has(row.view)));
-    // Keep both physical modes reviewable when a historical association uses only one.
-    const pair = ({row, split}: PoolSample) => JSON.stringify([row.spec, row.target_id, row.generator, row.view, split, row.instance]);
-    const selected = new Set(references.map(pair));
-    const samples = manifest.samples.filter(sample => selected.has(pair(sample)));
+    const samples = withEvidencePartners(manifest, references);
     if (!samples.length) throw new Error('No matching shared evidence images found to validate.');
     const keys = new Set(samples.map(physicalKey));
     return {samples, selected: (row: PoolSample) => keys.has(physicalKey(row))};
@@ -53,21 +49,20 @@ export function evidenceSummary(samples: readonly PoolSample[], spec: string): s
 
 /** Count allocation by pinned identity. Split integrity and coverage count each physical row once. */
 export function evidenceSplitReport(manifest: EvidenceManifest, spec: string) {
-    const {paths} = projectEvidence(manifest, [spec]);
-    const samples = physicalSamples(manifest, paths);
+    const {paths, samples, physical} = reportSelection(manifest, spec);
     const rows = (split: 'train' | 'val') => samples.filter(s => s.split === split).map(({row}) => ({
         ...row, target_id: JSON.stringify([row.spec, row.target_id]), target_associations: []
     }));
     const {trainRows, valRows, valShare, leaks, redundancy, viewCoverage, labelCoverage, hasErrors} =
         buildSplitIntegrityReport(rows('train'), rows('val'), DEFAULT_VAL_RATIO);
     const allocated = paths.filter(path => {
-        const {row} = manifest.samples[path.bindings[0].index];
+        const {row} = physical(path.bindings[0]);
         return isValTuple(path.targetId, row.generator, row.view, DEFAULT_VAL_RATIO);
     });
     const represented = (path: Paths[number], split: 'train' | 'val') =>
-        path.bindings.some(ref => manifest.samples[ref.index].split === split);
+        path.bindings.some(ref => physical(ref).split === split);
     const unrealized = allocated.filter(path => !represented(path, 'val')).map(path => {
-        const {row} = manifest.samples[path.bindings[0].index];
+        const {row} = physical(path.bindings[0]);
         return `${path.consumers[0].ids[0]} (${path.spec}:${path.targetId} · ${row.generator}/${row.view})`;
     });
     return {
