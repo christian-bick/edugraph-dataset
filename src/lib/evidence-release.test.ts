@@ -122,6 +122,17 @@ describe('shared release selection', () => {
         expect(readdirSync(resolve(projectRoot, 'out'))).toEqual(['dataset']);
     });
 
+    it('identifies both consumers when a merged dataset or one of its shared files is missing', async () => {
+        selection();
+        const strict = {...options(), specNames: specs, requireMergedUnion: true};
+        await expect(sharedAssetBundle(strict)).rejects.toThrow(/dataset not found.*eligible:target, preview:other/);
+        await mergeSharedEvidence(projectRoot, specs);
+        rmSync(resolve(union, 'validation', 'counting', 'sample.png'));
+        await expect(sharedAssetBundle(strict)).rejects.toThrow(/validation\/counting\/sample.png.*eligible:target, preview:other/);
+        rmSync(resolve(union, 'train', 'metadata.jsonl'));
+        await expect(sharedAssetBundle(strict)).rejects.toThrow(/train metadata.*eligible:target, preview:other/);
+    });
+
     it('rejects duplicate paths, unsafe paths and missing sources before replacing the output', async () => {
         const {samples} = selection();
         samples.push(samples[0]);

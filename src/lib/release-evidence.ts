@@ -16,13 +16,25 @@ interface ReleaseTraceOptions {
     baseline?: string;
 }
 
-function compareRehearsal(root: string, baseline: string, manifest: EvidenceManifest, specs: string[]) {
+/** A changed source pin or a missing store affects the entire module, including its aliases. */
+async function releaseScope(specs: string[]) {
+    const entries = await Promise.all(specs.map(async spec => {
+        const targets = await loadTargets(spec);
+        if (!targets.length) return `${spec} (no active targets)`;
+        return `${spec}:${targets[0].id} (${targets.length} target${targets.length === 1 ? '' : 's'})`;
+    }));
+    return entries.join(', ');
+}
+
+async function compareRehearsal(root: string, baseline: string, manifest: EvidenceManifest, specs: string[]) {
     const previous = readEvidenceStore<EvidenceManifest>(root, baseline)!.manifest;
     // Eligibility can change in staging. Everything else, including the owner, source IDs,
     // binding receipts, split, bytes and review key, must survive the promotion.
     const promoted = {...previous, paths: previous.paths.map(path => ({...path, isolated: false}))};
     if (!isDeepStrictEqual(previous.specs, specs) || !isDeepStrictEqual(promoted, manifest)) {
-        throw new Error(`Full release selection differs from the simulated union at ${baseline}.`);
+        const changed = specs.filter(spec => previous.sources[spec] !== manifest.sources[spec]);
+        const scope = changed.length ? ` Source snapshot changed for ${await releaseScope(changed)}.` : '';
+        throw new Error(`Full release selection differs from the simulated union at ${baseline}.${scope}`);
     }
 }
 
@@ -47,7 +59,7 @@ async function traceSpec(spec: string, manifest: EvidenceManifest, groups: Retur
         const [key, generator, view] = JSON.parse(path.key) as string[];
         const ids = requests.get(key);
         if (!ids || !isDeepStrictEqual(ids, consumer.ids)) {
-            throw new Error(`Authored IDs differ for ${spec}:${ids ?? consumer.ids} on ${generator}/${view}.`);
+            throw new Error(`Authored IDs differ for ${spec}:${ids ?? consumer.ids} on ${generator}/${view}. Stored IDs: ${consumer.ids}.`);
         }
         const samples = groups.get(key)?.samples;
         for (const {index} of path.bindings) {
@@ -85,12 +97,15 @@ export async function traceReleaseEvidence(options: ReleaseTraceOptions) {
     // Strict selection checks current plans, annotations and cached QA, then verifies
     // both JSONL files and every merged PNG against the same immutable snapshot.
     const bundle = await sharedAssetBundle({projectRoot, specNames, repository, revision, requireMergedUnion: true});
-    if (!bundle?.evidenceId) throw new Error('Release tracing requires a shared evidence snapshot.');
+    if (!bundle?.evidenceId) {
+        throw new Error(`Release tracing requires a shared evidence snapshot. Missing coverage for ${await releaseScope(eligible)}.`);
+    }
     const root = evidenceRoot(projectRoot);
     const {manifest} = readEvidenceStore<EvidenceManifest>(root, bundle.evidenceId)!;
-    if (baseline) compareRehearsal(root, baseline, manifest, eligible);
     const groups = assetIndexSampleMap(index);
+    // Name a lost source definition before reporting the broader snapshot difference.
     const specs = await Promise.all(eligible.map(spec => traceSpec(spec, manifest, groups)));
+    if (baseline) await compareRehearsal(root, baseline, manifest, eligible);
     if (!isDeepStrictEqual(index, {...bundle.index, generated_at: index.generated_at})) {
         throw new Error('Released asset index differs from the audited shared selection.');
     }

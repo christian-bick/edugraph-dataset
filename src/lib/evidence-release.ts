@@ -7,6 +7,7 @@ import {buildAssetIndex, type AssetSplit} from './asset-index.ts';
 import type {AssetIndexBundle, BuildAssetIndexBundleOptions} from './asset-index-builder.ts';
 import {auditPublishedImages, formatDatasetImageAudit} from './dataset-image-audit.ts';
 import {type MetadataRow, toPublishedMetadataRow} from './dataset-merge.ts';
+import {rowTargetAssociations} from './dataset-metadata.ts';
 import {datasetOutDir, UNION_DATASET_DIR} from './dataset-paths.ts';
 import {readSharedSelection} from './evidence-pool.ts';
 import type {SampleSplit} from './generation.ts';
@@ -16,6 +17,19 @@ interface ReleaseSample {
     split: AssetSplit;
     row: MetadataRow;
     imagePath: string;
+}
+
+// A shared file can serve several standards. Bound the diagnostic for a missing whole split.
+function affectedTargets(rows: ReleaseSample[]): string {
+    const examples = new Map<string, string>();
+    for (const {row} of rows) {
+        for (const {spec, target_id} of rowTargetAssociations(row)) {
+            const name = `${spec}:${target_id}`;
+            const key = rows.length === 1 ? name : spec;
+            if (!examples.has(key)) examples.set(key, name);
+        }
+    }
+    return [...examples.values()].join(', ');
 }
 
 /** Project the shared physical selection once, without rerunning question-based deduplication. */
@@ -28,8 +42,11 @@ function releaseRows(samples: readonly {row: MetadataRow; split: SampleSplit; im
             throw new Error(`Invalid or duplicate shared image path: ${key}`);
         }
         paths.add(key.toLowerCase());
-        if (!lstatSync(imagePath, {throwIfNoEntry: false})?.isFile()) throw new Error(`Missing shared image: ${key}`);
-        return {row, split: split === 'train' ? 'train' : 'validation', imagePath};
+        const sample: ReleaseSample = {row, split: split === 'train' ? 'train' : 'validation', imagePath};
+        if (!lstatSync(imagePath, {throwIfNoEntry: false})?.isFile()) {
+            throw new Error(`Missing shared image: ${key} for ${affectedTargets([sample])}.`);
+        }
+        return sample;
     });
 }
 
@@ -46,19 +63,28 @@ function directory(path: string): boolean {
 }
 
 function verifyMergedUnion(union: string, rows: ReleaseSample[]): void {
-    if (!directory(union)) throw new Error(`Merged union dataset not found at ${union}. Run npm run merge:dataset first.`);
+    if (!directory(union)) {
+        throw new Error(`Merged union dataset not found at ${union}. Affected targets include ${affectedTargets(rows)}. Run npm run merge:dataset first.`);
+    }
     for (const split of ['train', 'validation'] as const) {
         const path = resolve(union, split, 'metadata.jsonl');
-        if (!directory(dirname(path)) || !lstatSync(path, {throwIfNoEntry: false})?.isFile()
-            || readFileSync(path, 'utf8') !== metadata(rows, split)) {
-            throw new Error(`Merged ${split} metadata differs from the shared selection.`);
+        const actual = directory(dirname(path)) && lstatSync(path, {throwIfNoEntry: false})?.isFile()
+            ? readFileSync(path, 'utf8') : undefined;
+        const expected = metadata(rows, split);
+        if (actual !== expected) {
+            const lines = actual?.split('\n');
+            const mismatch = expected.split('\n').findIndex((line, i) => line !== lines?.[i]);
+            const selected = rows.filter(sample => sample.split === split);
+            const affected = lines && selected[mismatch] ? [selected[mismatch]] : selected;
+            throw new Error(`Merged ${split} metadata differs from the shared selection. Expected targets include ${affectedTargets(affected)}.`);
         }
     }
-    for (const {row, split, imagePath} of rows) {
+    for (const sample of rows) {
+        const {row, split, imagePath} = sample;
         const path = resolve(union, split, row.file_name);
         if (!directory(dirname(path)) || !lstatSync(path, {throwIfNoEntry: false})?.isFile()
             || !readFileSync(path).equals(readFileSync(imagePath))) {
-            throw new Error(`Merged image differs from shared evidence: ${split}/${row.file_name}`);
+            throw new Error(`Merged image differs from shared evidence: ${split}/${row.file_name} for ${affectedTargets([sample])}.`);
         }
     }
 }
