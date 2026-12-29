@@ -4,6 +4,7 @@ import {afterEach, describe, expect, it} from 'vitest';
 import type {AssetIndex} from './asset-index.ts';
 import {readCoveragePublication} from './coverage-publication.ts';
 import {localSnapshotPayload} from '../test/local-explorer.ts';
+import {publishEvidenceStore} from './evidence-store.ts';
 import {parseCoverageCatalog} from '../types/coverage-catalog.ts';
 import {
     LOCAL_EXPLORER_SNAPSHOT_SCHEMA_VERSION,
@@ -70,6 +71,30 @@ describe('local explorer snapshots', () => {
             ...payload, localAssets: new Map([['train/writing/sample.png', resolve(root, 'missing.png')]]),
         })).toThrow('Local explorer source asset is missing');
         expect(readLatestLocalExplorerSnapshot(root)).toEqual(previous);
+    });
+
+    it('binds local coverage and snapshot reads to the active pool even when only image bytes change', () => {
+        const project = fixtureRoot();
+        const root = resolve(project, 'temp/standards-explorer-preview');
+        const pool = resolve(project, 'out/.shared-evidence');
+        const previous = publishLocalExplorerSnapshot(root, localSnapshotPayload(index.generated_at));
+        const first = publishEvidenceStore(pool, null, {pixels: 'first'});
+        const requested = (snapshot: string) => readRequestedLocalExplorerSnapshot(root, new URLSearchParams({snapshot}));
+        expect(readLatestLocalExplorerSnapshot(root)).toBeNull();
+        expect(requested(previous.snapshot_id)).toBeNull();
+        const payload = {...localSnapshotPayload(index.generated_at), evidenceId: first.id};
+        const digest = localCoverageAssetDigest(payload.index, first.id);
+        for (const {manifest} of payload.bundles) manifest.inputs.selection.known_assets_sha256 = digest;
+        const current = publishLocalExplorerSnapshot(root, payload);
+        expect(requested(current.snapshot_id)).toEqual(current);
+        expect(current.evidence_id).toBe(first.id);
+        const next = publishEvidenceStore(pool, first.id, {pixels: 'second'});
+        expect(localCoverageAssetDigest(payload.index, next.id)).not.toBe(digest);
+        expect(requested(current.snapshot_id)).toBeNull();
+        expect(readLatestLocalExplorerSnapshot(root)).toBeNull();
+        expect(() => publishLocalExplorerSnapshot(root, payload)).toThrow('Shared evidence changed');
+        publishEvidenceStore(pool, next.id, first.manifest);
+        expect(readLatestLocalExplorerSnapshot(root)).toEqual(current);
     });
 
     it('rejects mismatched preview channel, timestamp, evidence and missing bundles before advancing the snapshot', () => {

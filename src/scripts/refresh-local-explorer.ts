@@ -27,17 +27,19 @@ const assets = await buildAssetIndexBundle({
     projectRoot,
     repository: 'local',
     revision: 'working-tree',
+    includeIsolatedForPreview: true,
 });
 reportProgress('Resolving CCSS and KMK Content coverage…');
 const bundles = await buildCoverageBundles({
     projectRoot, root: coreCacheRoot, channel: 'preview', generatedAt,
     sourceRef: 'working-tree', sourceSha: 'working-tree', knownAssets: assets.index,
-    knownAssetsSha256: localCoverageAssetDigest(assets.index), log: console.error
+    knownAssetsSha256: localCoverageAssetDigest(assets.index, assets.evidenceId), log: console.error
 });
 reportProgress('Publishing the immutable local snapshot…');
 const snapshot = publishLocalExplorerSnapshot(snapshotRoot, {
     bundles,
     index: assets.index,
+    evidenceId: assets.evidenceId,
     localAssets: assets.localAssets,
 }, generatedAt);
 reportProgress('Cleaning superseded local snapshots…');
