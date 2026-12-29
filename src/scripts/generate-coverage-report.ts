@@ -1,113 +1,19 @@
-import {existsSync, mkdirSync, writeFileSync} from 'fs';
-import { basename, dirname, resolve } from 'path';
-import { fileURLToPath } from 'url';
+import {fileURLToPath} from 'node:url';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
-import { datasetOutDir, isUnionSpec, resolveDatasetDir } from '../lib/dataset-paths.ts';
-import {readCoverageEntries} from '../lib/coverage-report.ts';
-import {radixSortUtf8} from '../lib/content-identity.ts';
+import {writeCoverageReport} from '../lib/coverage-report.ts';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const PROJECT_ROOT = resolve(__dirname, '..', '..');
-const args = parseCliArgs(process.argv.slice(2), {
-    command: 'npm run report:coverage --',
-    values: ['spec']
-});
-const specName = getCliOption(args, 'spec');
-if (!specName) {
-    console.error('❌ Error: The --spec parameter is required.');
-    console.error('Usage: npm run report:coverage -- --spec=<spec_module>');
-    console.error('Pass --spec=union for the merged dataset across all standards.');
-    process.exit(1);
+try {
+    const args = parseCliArgs(process.argv.slice(2), {command: 'npm run report:coverage --', values: ['spec']});
+    const spec = getCliOption(args, 'spec');
+    if (!spec) throw new Error('Usage: npm run report:coverage -- --spec=<module|union>');
+    const root = fileURLToPath(new URL('../..', import.meta.url));
+    const report = await writeCoverageReport(root, spec);
+    console.log(`Analyzed modules: ${report.modules.join(', ')}`);
+    console.log(`Report generated successfully at ${report.reportPath}`);
+    console.log(`- Total Items: ${report.total}`);
+    console.log(`- Unique Labels Found: ${report.labels}`);
+    console.log(`- Unique Combinations Found: ${report.combinations}`);
+} catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
 }
-const selectedSpec = specName;
-
-// A standard's own coverage, or --spec=union for the released dataset's.
-const OUT_DIR = datasetOutDir(PROJECT_ROOT, resolveDatasetDir(selectedSpec));
-
-function descendingFrequency(
-    counts: Readonly<Record<string, number>>,
-    maximum: number
-): Array<[string, number]> {
-    const buckets: string[][] = Array.from({length: maximum + 1}, () => []);
-    for (const key of radixSortUtf8(Object.keys(counts))) buckets[counts[key]].push(key);
-    const ordered: Array<[string, number]> = [];
-    for (let count = maximum; count >= 0; count--) {
-        for (const key of buckets[count]) ordered.push([key, count]);
-    }
-    return ordered;
-}
-
-function generateReport() {
-    if (!existsSync(OUT_DIR)) {
-        console.error(`Error: Output directory not found at ${OUT_DIR}`);
-        return;
-    }
-
-    const labelCounts: Record<string, number> = {};
-    const combinationCounts: Record<string, number> = {};
-    let totalEntries = 0;
-
-    const entries = readCoverageEntries(OUT_DIR, isUnionSpec(selectedSpec));
-    const modules = radixSortUtf8([...new Set(entries.map(entry =>
-        typeof entry.generator === 'string'
-            ? entry.generator
-            : String(entry.file_name).split('/')[0]))]);
-
-    console.log(`Analyzing dataset across modules: ${modules.join(', ')}...\n`);
-
-    for (const entry of entries) {
-        totalEntries++;
-
-        // Independent Label Counts
-        for (const label of entry.labels) {
-            labelCounts[label] = (labelCounts[label] || 0) + 1;
-        }
-
-        // Combination Counts (sorted to ensure uniqueness)
-        const combo = radixSortUtf8(entry.labels).join(' | ');
-        combinationCounts[combo] = (combinationCounts[combo] || 0) + 1;
-    }
-
-    // --- Output Generation ---
-    let report = `# Dataset Coverage Report\n\n`;
-    report += `**Total Generated Items:** ${totalEntries}\n\n`;
-
-    report += `## 1. Independent Label Frequency\n`;
-    report += `| Label | Count | Percentage |\n`;
-    report += `| :--- | :--- | :--- |\n`;
-    const sortedLabels = descendingFrequency(labelCounts, totalEntries);
-    for (const [label, count] of sortedLabels) {
-        const percentage = ((count / totalEntries) * 100).toFixed(2);
-        const cleanLabel = label.replace(/http:\/\/edugraph\.io\/edu[\/#]/g, '');
-        report += `| ${cleanLabel} | ${count} | ${percentage}% |\n`;
-    }
-
-    report += `\n## 2. Label Combination Frequency\n`;
-    report += `| Combination | Count | Percentage |\n`;
-    report += `| :--- | :--- | :--- |\n`;
-    const sortedCombos = descendingFrequency(combinationCounts, totalEntries);
-    for (const [combo, count] of sortedCombos) {
-        const percentage = ((count / totalEntries) * 100).toFixed(2);
-        // Remove the URI prefix and replace the pipe separator with something that doesn't break the Markdown table
-        const cleanCombo = combo
-            .replace(/http:\/\/edugraph\.io\/edu[\/#]/g, '')
-            .replace(/ \| /g, ', ');
-        report += `| ${cleanCombo} | ${count} | ${percentage}% |\n`;
-    }
-
-    const reportPath = isUnionSpec(selectedSpec)
-        ? resolve(OUT_DIR, 'coverage-report.md')
-        : resolve(PROJECT_ROOT, 'out', 'reports', basename(OUT_DIR), 'coverage-report.md');
-    mkdirSync(dirname(reportPath), {recursive: true});
-    writeFileSync(reportPath, report);
-    console.log(`Report generated successfully at ${reportPath}`);
-    
-    // Print summary to console
-    console.log(`\nSummary:`);
-    console.log(`- Total Items: ${totalEntries}`);
-    console.log(`- Unique Labels Found: ${Object.keys(labelCounts).length}`);
-    console.log(`- Unique Combinations Found: ${Object.keys(combinationCounts).length}`);
-}
-
-generateReport();

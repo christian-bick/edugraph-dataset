@@ -5,9 +5,8 @@ import { fileURLToPath } from 'url';
 import { VqaCacheEntry } from '../lib/vqa-cache.ts';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { isUnionSpec, resolveDatasetDir } from '../lib/dataset-paths.ts';
-import {currentEvidence} from '../lib/evidence-pool.ts';
 import {assertEvidencePin, evidenceRoot} from '../lib/evidence-store.ts';
-import {evidenceChurn} from '../lib/evidence-reports.ts';
+import {currentReportEvidence, evidenceChurn} from '../lib/evidence-reports.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -73,7 +72,7 @@ function gitListCacheFiles(ref: string, relDir: string): string[] {
     }
 }
 
-function main() {
+async function main() {
     const args = parseCliArgs(process.argv.slice(2), {
         command: 'npm run report:churn --',
         values: ['spec', 'ref']
@@ -98,7 +97,7 @@ function main() {
 
     console.log(`--- VQA Cache Churn Report [${datasetFolderName}] vs ${ref} ---\n`);
 
-    const snapshot = currentEvidence(PROJECT_ROOT);
+    const snapshot = await currentReportEvidence(PROJECT_ROOT);
     if (snapshot) {
         const commit = execFileSync('git', ['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`],
             {cwd: PROJECT_ROOT, encoding: 'utf-8'}).trim();
@@ -197,4 +196,4 @@ function main() {
     }
 }
 
-main();
+await main();
