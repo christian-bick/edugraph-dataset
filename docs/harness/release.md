@@ -41,48 +41,44 @@ The KMK documents, CCSS text and Achieve the Core metadata have separate terms.
 
 ## Prepare a pinned snapshot
 
-Use Node.js 24 and a clean checkout with the matching lockfile, source and committed review
-caches. Start from the [audited shared store](generation.md#shared-evidence). The versioned
-[pin](../../data/release/shared-evidence.sha256) identifies the canonical manifest bytes.
-The private transport archive has its own checksum. Both must match before generation starts.
+Use Node.js 24, Docker and `npm ci` in a clean checkout. The tag supplies the source,
+[draw lock](../../data/release/draw-lock.json), [manifest pin](../../data/release/shared-evidence.sha256)
+and committed visual QA records. The [generation action](../../.github/actions/generate-dataset/action.yml)
+reconstructs the shared snapshot using those inputs. No private archive or download credential
+is required. The lock records draw order, ownership, retries and expected image digests.
+Generation rebuilds the plans, annotations, review keys and consumer bindings from source.
+Before the offline audit, the action checks both the generated pointer and the manifest's
+SHA-256 against the pin in the tagged commit.
 
-```bash
-pin=$(cat data/release/shared-evidence.sha256)
-npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts \
-  --action=export --pin="$pin" --artifact=temp/release-export
-tar -czf temp/release-evidence.tar.gz -C temp/release-export images manifests
-sha256sum temp/release-evidence.tar.gz
-```
+For a changed candidate, follow the [shared generation procedure](generation.md#shared-evidence)
+to update the lock and pin from the audited incremental result. To prove reproducibility,
+repeat generation and merge in a fresh checkout of that candidate with no previous `out/`
+or downloaded images. Compare the manifest digest, split membership, ordered public
+`metadata.jsonl` bytes and PNG digests with the incremental result. Investigate differences
+before tagging. A missing review requires separate authoring and validation. Release and
+deployment never call live Gemini QA.
 
-Export into a new directory. Put the archive in private storage for a real tag. Configure
-the repository secret `EDUGRAPH_EVIDENCE_URL` with its direct HTTPS download URL and the
-repository variable `EDUGRAPH_EVIDENCE_SHA256` with the lowercase archive digest. Keep
-credentials and operational data out of public releases. To restore in a fresh checkout,
-verify the archive digest before extracting and run the same activation as CI.
+### Optional image cache
 
-```bash
-set -euo pipefail
-echo "$EDUGRAPH_EVIDENCE_SHA256  temp/release-evidence.tar.gz" | sha256sum --check
-mkdir temp/release-evidence
-tar -xzf temp/release-evidence.tar.gz -C temp/release-evidence
-npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts \
-  --action=restore --pin="$(cat data/release/shared-evidence.sha256)" --artifact=temp/release-evidence
-```
+The release job looks for `edugraph-render-cache.tar.gz` on the previous public GitHub Latest
+release, excluding the tag being built. It pins the download to that version and verifies the
+GitHub asset digest. Only regular `images/<64-lowercase-hex>.png` files with a matching
+locked length, PNG signature and SHA-256 can enter `out/.render-cache/images/`. The job
+limits the download to 512 MiB and the expanded tar to less than 1 GiB, with up to 20,000
+entries and 16 MiB per file. Links and unexpected paths invalidate the staged cache.
+The job never extracts archive paths into the [shared store](generation.md#shared-evidence).
 
-Restore checks dependencies, source bindings, canonical images, split integrity, annotations
-and exact passing cached reviews before activation. If the artifact is missing or stale, stop
-and recover the matching export and caches. A public dataset cannot reconstruct the operational
-snapshot. For a changed eligibility decision, restore the previous snapshot on its matching
-checkout first, then change eligibility in the candidate checkout and run shared generation.
-Audit and export the resulting **candidate** pin and record it in the tag source before CI
-restores it. A rehearsal keeps that change in a disposable checkout. A missing review requires
-a separate authoring and validation run. Release and deployment never call live Gemini QA.
+Missing assets, network errors and rejected archives leave the canonical renderer to
+recreate the images. A partial cache saves only the renders it can verify. The release
+workflow publishes no cache asset. Keep operational manifests and QA records out of any
+image archive. To recover without a cache, repeat the rehearsal from the same commit
+in a fresh directory, retaining any damaged store separately for diagnosis.
 
 ## Rehearse a release
 
 Use the tag that matches the installed ontology and an unused revision suffix. Keep the
 worktree clean for label-lens provenance. In the example below `v0.40.0-02` is a local
-candidate name only. Skip the download and restore if the verified snapshot is already active.
+candidate name only. The commands below run without downloading an image cache.
 
 ```bash
 set -euo pipefail
@@ -90,8 +86,12 @@ tag=v0.40.0-02
 sha=$(git rev-parse HEAD)
 specs=$(npx vite-node -c vite.node.config.js src/scripts/release-selection.ts)
 IFS=, read -ra modules <<< "$specs"
-test -f out/.shared-evidence/current.json
-npm run generate:dataset -- --spec="${modules[0]}" --rebuild-graph
+test -s data/release/draw-lock.json
+npm run generate:dataset -- --spec="${modules[0]}" --rebuild-graph --concurrency=8
+pin=$(git show HEAD:data/release/shared-evidence.sha256)
+[[ "$pin" =~ ^[0-9a-f]{64}$ ]]
+jq -e --arg pin "$pin" '.schema_version == 1 and .id == $pin' out/.shared-evidence/current.json
+echo "$pin  out/.shared-evidence/manifests/$pin.json" | sha256sum --check
 npm run audit:dataset -- --spec="${modules[0]}"
 for spec in "${modules[@]}"; do npm run report:splits -- --spec="$spec"; done
 npm run merge:dataset

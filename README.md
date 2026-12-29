@@ -104,12 +104,12 @@ npx playwright install --with-deps chromium
 ### Usage
 
 **1. Generate the Dataset**
-Use `--spec` to select the curriculum. In a new workspace, generation writes independent snapshots to `out/dataset-<spec>/`. For cross-standard work, first [restore a pinned shared snapshot or adopt the existing datasets](docs/harness/generation.md#shared-evidence). The same generation command then reuses compatible images and reviews across curricula. Only missing draws need the pinned canonical Docker renderer and its isolated Vite server.
+Use `--spec` to select the curriculum. In a clean checkout, [shared generation](docs/harness/generation.md#shared-evidence) rebuilds the pool from the versioned draw lock using the pinned Docker renderer. An optional image cache saves rendering time. Subsequent runs reuse compatible images and reviews across curricula.
 ```bash
 # Check both standards, including isolated development modules
 npm run check
 
-# On a restored shared snapshot, plan all adopted and eligible standards together
+# Reproduce the pinned shared pool or update an existing pool
 npm run generate:dataset -- --spec=ccss --rebuild-graph
 
 # Verify current references and physical reviews offline before merging
