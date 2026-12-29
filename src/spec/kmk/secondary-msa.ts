@@ -201,23 +201,6 @@ const transformEquation = new DatasetPermutationBuilder()
     .applyLabelVariants(equationSides)
     .applyLabelVariants([[], [Area.CollectingLinearTerms]])
     .applyLabelVariants([[], [Area.DistributingLinearCombinations]]);
-const solveQuadratic = new DatasetPermutationBuilder()
-    .addLabels([
-        Area.EquationSolving, Area.QuadraticExpressionDependence, Scope.SingleVariable, Ability.ProcedureApplicability
-    ])
-    .applyLabelVariants([
-        [Ability.LogicalInference],
-        [Area.Root, Ability.ProcedureExecution],
-        [Area.CompletingSquare, Ability.ProcedureExecution],
-        [Area.QuadraticFormula, Ability.ProcedureExecution],
-        [Area.AlgebraicFactorization, Ability.ProcedureExecution]
-    ]);
-const transformSystem = new DatasetPermutationBuilder()
-    .addLabels([
-        Area.LinearSystemSolutionSet, Area.SystemOfEquations, Area.SystemSolving,
-        Scope.SymbolicAlgebraicRepresentation, Ability.ProcedureExecution
-    ])
-    .applyLabelVariants([[Area.SystemSubstitution], [Area.SystemElimination]]);
 const plotSystem = new DatasetPermutationBuilder()
     .addLabels([
         Area.IntersectionRelation, Area.LineGraphing, Area.LinearSystemSolutionSet, Area.NumericApproximation,
@@ -243,16 +226,6 @@ const trialSystem = new DatasetPermutationBuilder()
         Area.SystemSolving, Scope.TabularAlgebraicRepresentation, Ability.ProcedureExecution
     ])
     .applyLabelVariants(trialOptions);
-const compareQuadraticMethods = new DatasetPermutationBuilder()
-    .addLabels([
-        Area.EquationSolving, Area.QuadraticExpressionDependence, Scope.SingleVariable,
-        Ability.ProcedureApplicability, Ability.TextualArticulation
-    ]);
-const compareSystemMethods = new DatasetPermutationBuilder()
-    .addLabels([
-        Area.LinearSystemSolutionSet, Area.SystemOfEquations, Area.SystemSolving,
-        Ability.ProcedureApplicability, Ability.TextualArticulation
-    ]);
 
 // 3.9 — Decide existence and number of solutions
 const countLinear = new DatasetPermutationBuilder()
@@ -293,42 +266,16 @@ const connectFeatures = new DatasetPermutationBuilder()
     ])
     .applyLabelVariants([[Area.FunctionZeros], [Area.FunctionExtrema]]);
 
-// 3.11 — Model quantities, solve for inputs and investigate the model digitally
-const functionFamilies = [
-    [Area.AffineExpressionDependence], [Area.QuadraticExpressionDependence], [Area.ExponentialExpressionDependence]
-];
-const formModel = new DatasetPermutationBuilder()
-    .addLabels([
-        Area.AlgebraicModeling, Area.DependentVariable, Area.Equation, Area.IndependentVariable, Area.NumericFunction,
-        Ability.Formalization, Ability.TextualReception
-    ])
-    .applyLabelVariants(functionFamilies);
-const solveModel = new DatasetPermutationBuilder()
-    .addLabels([
-        Area.AlgebraicModeling, Area.Equation, Area.EquationSolving, Scope.SingleVariable, Ability.Formalization,
-        Ability.ProcedureExecution, Ability.ResultInterpretation, Ability.TextualReception
-    ])
-    .applyLabelVariants([[Area.QuadraticExpressionDependence], [Area.ExponentialExpressionDependence]]);
+// 3.11 — Investigate a model digitally
 const investigateModel = new DatasetPermutationBuilder()
     .addLabels([
         Area.AlgebraicModeling, Area.NumericFunction, Scope.CartesianCoordinateSystem, Scope.DigitalGraphingTool,
         Scope.GraphicalAlgebraicRepresentation, Ability.Formalization, Ability.ResultInterpretation,
         Ability.TextualReception
     ])
-    .applyLabelVariants(functionFamilies);
+    .applyLabelVariants(shared.functionFamilies);
 
-// 3.12 — Model periodic motion with a sin(bx) starting at equilibrium
-const modelPeriodic = new DatasetPermutationBuilder()
-    .addLabels([
-        Area.AlgebraicModeling, Area.FunctionPeriodicity, Area.OscillationParameters, Area.Sine,
-        Scope.CartesianCoordinateSystem, Scope.DigitalGraphingTool, Scope.GraphicalAlgebraicRepresentation,
-        Scope.RadianScale, Ability.Formalization, Ability.ResultInterpretation
-    ]);
-
-// 3.13 — Interpret the average rate over an interval and compare successive intervals
-const interpretInterval = new DatasetPermutationBuilder()
-    .addLabels([Area.AverageRateOfChange, Area.NumericFunction, Ability.ResultInterpretation, Ability.TextualReception])
-    .applyLabelVariants([[Scope.SymbolicAlgebraicRepresentation], [Scope.TabularAlgebraicRepresentation]]);
+// 3.13 — Compare rates over successive intervals
 const describeChangingRate = new DatasetPermutationBuilder()
     .addLabels([
         Area.AverageRateOfChange, Area.NumericFunction, Area.QuadraticExpressionDependence,
@@ -454,26 +401,6 @@ const locusSolutions = new DatasetPermutationBuilder()
     .applyLabelVariants([[Area.Line], []]);
 
 // Data and chance
-
-// 5.2 — Score completed trials using the specified stopping rule
-const compoundSimulation = new DatasetPermutationBuilder()
-    .addLabels([
-        Area.MonteCarloEstimation, Area.RelativeFrequency, Area.SamplingSimulation, Scope.SimulationEvidence,
-        Ability.ProcedureExecution
-    ])
-    .applyLabelVariants([
-        [Scope.CombinedEventConditions, Scope.FixedLengthJointTrial],
-        [Scope.SingleEventCondition, Scope.OutcomeDependentStoppingTrial]
-    ]);
-
-// 5.3 — Assess sample eligibility and design a collection protocol
-const chooseSamplingFrame = new DatasetPermutationBuilder()
-    .addLabels([Area.SamplingBias, Area.SamplingDesign, Area.StatisticalPopulation, Ability.ProcedureApplicability]);
-const designStudy = new DatasetPermutationBuilder()
-    .addLabels([
-        Area.SamplingDesign, Area.StatisticalQuestion, Area.StatisticalVariable,
-        Ability.ProcedureComposition, Ability.TextualArticulation
-    ]);
 
 // 5.5 — Calculate and interpret both quartiles
 const quartiles = new DatasetPermutationBuilder()
@@ -616,8 +543,8 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.MSA22.im.f5q-solve-linear-story', shared.solveLinearStory()),
     ...toTargets('KMK.MSA22.im.f5q-scale-mixture', shared.scaleMixture()),
     ...toTargets('KMK.MSA22.im.h9r-transform-equation', transformEquation),
-    ...toTargets('KMK.MSA22.im.h9r-solve-quadratic', solveQuadratic),
-    ...toTargets('KMK.MSA22.im.h9r-transform-system', transformSystem),
+    ...toTargets('KMK.MSA22.im.h9r-solve-quadratic', shared.solveQuadratic()),
+    ...toTargets('KMK.MSA22.im.h9r-transform-system', shared.transformSystem()),
     ...toTargets('KMK.MSA22.im.h9r-plot-system', plotSystem),
     ...toTargets('KMK.MSA22.im.e6f-count-linear', countLinear),
     ...toTargets('KMK.MSA22.im.e6f-classify-system', classifySystem),
@@ -626,10 +553,10 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.MSA22.im.g5s-link-values', shared.linkValues()),
     ...toTargets('KMK.MSA22.im.g5s-identify-zeros', identifyZeros),
     ...toTargets('KMK.MSA22.im.g5s-locate-vertex', locateVertex),
-    ...toTargets('KMK.MSA22.im.c6d-form-model', formModel),
-    ...toTargets('KMK.MSA22.im.c6d-solve-model', solveModel),
+    ...toTargets('KMK.MSA22.im.c6d-form-model', shared.formModel()),
+    ...toTargets('KMK.MSA22.im.c6d-solve-model', shared.solveModel()),
     ...toTargets('KMK.MSA22.im.b4t-interpret-slope', shared.interpretSlope()),
-    ...toTargets('KMK.MSA22.im.b4t-interpret-interval', interpretInterval),
+    ...toTargets('KMK.MSA22.im.b4t-interpret-interval', shared.interpretInterval()),
 
     // Space and shape
     ...toTargets('KMK.MSA22.im.x9g-idealize', shared.idealize()),
@@ -663,8 +590,8 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.MSA22.im.t6x-read-study-table', shared.readStudyTable()),
     ...toTargets('KMK.MSA22.im.t6x-identify-departures', shared.identifyDepartures()),
     ...toTargets('KMK.MSA22.im.e2q-run-simulation', shared.runSimulation()),
-    ...toTargets('KMK.MSA22.im.e2q-compound-simulation', compoundSimulation),
-    ...toTargets('KMK.MSA22.im.u7c-choose-sampling-frame', chooseSamplingFrame),
+    ...toTargets('KMK.MSA22.im.e2q-compound-simulation', shared.compoundSimulation()),
+    ...toTargets('KMK.MSA22.im.u7c-choose-sampling-frame', shared.chooseSamplingFrame()),
     ...toTargets('KMK.MSA22.im.r6x-organize-paired-data', shared.organizePairedData()),
     ...toTargets('KMK.MSA22.im.r6x-sort-and-graph', shared.sortAndGraph()),
     ...toTargets('KMK.MSA22.im.t4e-center', shared.interpretCenter()),
@@ -760,29 +687,6 @@ const nonlinearFunctionComparison = defineImplementationPackage({
     views: [{module: 'compare-changing-rates', strategy: 'new'}]
 });
 
-const quadraticEquationMethods = defineImplementationPackage({
-    id: 'quadratic-equation-methods',
-    description: 'Solve quadratic equations by trials or graphing and compare the efficiency of available ' +
-        'methods.',
-    generators: [{module: 'quadratic-equations', strategy: 'expand'}],
-    views: [
-        {module: 'quadratic-root-trials', strategy: 'new'},
-        {module: 'quadratic-equation-intersection', strategy: 'new'},
-        {module: 'quadratic-solution-method-choice', strategy: 'new'}
-    ]
-});
-
-const linearSystemMethods = defineImplementationPackage({
-    id: 'linear-system-methods',
-    description: 'Organize systematic trials for a linear system and compare solution methods for the given ' +
-        'problem.',
-    generators: [{module: 'planar-linear-systems', strategy: 'expand'}],
-    views: [
-        {module: 'linear-system-trials', strategy: 'new'},
-        {module: 'linear-system-method-choice', strategy: 'new'}
-    ]
-});
-
 const realQuadraticSolutionCount = defineImplementationPackage({
     id: 'real-quadratic-solution-count',
     description: 'Determine and justify how many real solutions a quadratic equation has.',
@@ -796,14 +700,6 @@ const digitalFunctionApplications = defineImplementationPackage({
         'allowed domain.',
     generators: [{module: 'contextual-function-workspace', strategy: 'new'}],
     views: [{module: 'function-model-tool-solution', strategy: 'new'}]
-});
-
-const digitalSineModel = defineImplementationPackage({
-    id: 'digital-sine-model',
-    description: 'Model a periodic quantity with an unshifted sine curve and verify the amplitude and period ' +
-        'digitally.',
-    generators: [{module: 'sinusoidal-model-relations', strategy: 'expand'}],
-    views: [{module: 'sine-model-workspace', strategy: 'new'}]
 });
 
 const changeOverIntervals = defineImplementationPackage({
@@ -875,14 +771,6 @@ const locusConstructionSolvability = defineImplementationPackage({
         'unique.',
     generators: [{module: 'locus-intersection-constraints', strategy: 'new'}],
     views: [{module: 'geometry-locus-solvability', strategy: 'new'}]
-});
-
-const studyInstrumentDesign = defineImplementationPackage({
-    id: 'study-instrument-design',
-    description: 'Design a study with a population, sampling rule and data collection instrument suited to ' +
-        'the question.',
-    generators: [{module: 'statistical-questions', strategy: 'expand'}],
-    views: [{module: 'study-protocol', strategy: 'new'}]
 });
 
 const quartileSummary = defineImplementationPackage({
@@ -1169,21 +1057,23 @@ export const implementationTodos: ImplementationTodo[] = [
         shared.compareMethods(), packages.linearEquationMethods,
         'For the given equation, required accuracy and available grid, recommend a method and justify how ' +
         'another would differ in precision or effort.'),
-    ...toImplementationTodos('KMK.MSA22.im.h9r-trial-quadratic', trialQuadratic, quadraticEquationMethods,
+    ...toImplementationTodos('KMK.MSA22.im.h9r-trial-quadratic', trialQuadratic, packages.quadraticEquationMethods,
         'For each specified search interval tabulate the two sides at successive candidates and refine to a ' +
         'matching input. In the sheet version supply the formulas and matching rows.'),
-    ...toImplementationTodos('KMK.MSA22.im.h9r-plot-quadratic', plotQuadraticEquation, quadraticEquationMethods,
+    ...toImplementationTodos('KMK.MSA22.im.h9r-plot-quadratic',
+        plotQuadraticEquation, packages.quadraticEquationMethods,
         'Graph a parabola and a line in a common window. Identify all intersections including a possible ' +
         'tangency, report their input values and check them. For the digital version supply the window and ' +
         'intersection outputs.'),
-    ...toImplementationTodos('KMK.MSA22.im.h9r-trial-system', trialSystem, linearSystemMethods,
+    ...toImplementationTodos('KMK.MSA22.im.h9r-trial-system', trialSystem, packages.linearSystemMethods,
         'Step through a bounded range of one coordinate, use the first equation to generate candidate pairs and ' +
         'test each against the second. Show the common pair. In the sheet version give the two cell formulas.'),
     ...toImplementationTodos('KMK.MSA22.im.h9r-compare-quadratic-methods',
-        compareQuadraticMethods, quadraticEquationMethods,
+        shared.compareQuadraticMethods(), packages.quadraticEquationMethods,
         'Weigh trial, graph and algebra using the supplied quadratic equation, precision and available ' +
         'resources. Recommend an approach and justify its efficiency and reliability against an alternative.'),
-    ...toImplementationTodos('KMK.MSA22.im.h9r-compare-system-methods', compareSystemMethods, linearSystemMethods,
+    ...toImplementationTodos('KMK.MSA22.im.h9r-compare-system-methods',
+        shared.compareSystemMethods(), packages.linearSystemMethods,
         'Weigh trial, graph and algebra using the supplied pair of linear equations, precision and available ' +
         'resources. Recommend an approach and justify its efficiency and reliability against an alternative.'),
     ...toImplementationTodos('KMK.MSA22.im.e6f-count-quadratic', countQuadratic, realQuadraticSolutionCount,
@@ -1207,7 +1097,7 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.MSA22.im.c6d-investigate-model', investigateModel, digitalFunctionApplications,
         'From the situation enter a linear, quadratic or exponential function and choose a window respecting the ' +
         'input domain. Use the trace to predict an output and interpret it with units.'),
-    ...toImplementationTodos('KMK.MSA22.im.x5b-model-periodic', modelPeriodic, digitalSineModel,
+    ...toImplementationTodos('KMK.MSA22.im.x5b-model-periodic', shared.modelPeriodic(), packages.digitalSineModel,
         'Read the peak displacement and period of motion starting at equilibrium. Enter the sine rule in ' +
         'radians, set a graph window spanning two cycles and use the trace to check a peak and interpret a later ' +
         'displacement.'),
@@ -1317,7 +1207,7 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.MSA22.im.e2q-compare-runs', shared.compareRuns(), packages.simulationRunDecision,
         'Use pooled hits and valid trial totals to decide whether an event looks more likely than a stated ' +
         'benchmark. Explain the effect of variation across runs.'),
-    ...toImplementationTodos('KMK.MSA22.im.u7c-design-study', designStudy, studyInstrumentDesign,
+    ...toImplementationTodos('KMK.MSA22.im.u7c-design-study', shared.designStudy(), packages.studyInstrumentDesign,
         'Specify a population and sampling rule. Write a neutral item with response categories or specify an ' +
         'instrument, unit and measurement procedure. Show how to record each observation to answer the question.'),
     ...toImplementationTodos('KMK.MSA22.im.r6x-record-observations',
