@@ -383,9 +383,9 @@ local commit `69cec2b5381862f1bc8ccc84eba7864f90a1347f`. The candidate revision 
 The resulting operational manifest has pin
 `b39d0486d0a9db6c227485bc831c41f5dec548080a8a33b435084fb33744bd87`. The full manifest comparison
 allows only isolation flags to change. Reuse the matching reviewed caches and the
-[private archive procedure](../../harness/release.md#prepare-a-pinned-snapshot).
-A real promotion needs an export matching the promoted source. Restore the isolated
-manifest on a matching checkout before changing the consumer flags.
+[snapshot procedure](../../harness/release.md#prepare-a-pinned-snapshot).
+This rehearsal measured retention. Phase 4C adds independent rendering from the
+versioned allocation decisions.
 
 ### 4B. Verify the effects of deduplication
 
@@ -473,8 +473,8 @@ same-split warnings in the candidate have consistent annotations. A new training
 colliding with either mode of pinned validation fails without changing the pin. A new validation
 solution colliding with training retries. The legacy independent merge keys an exercise by
 its question and missed three of four synthetic question/solution collision combinations.
-The shared audit detected all four. Keep the [shared restore](../../harness/release.md#prepare-a-pinned-snapshot)
-in the release workflow through [consolidation](02-consolidation.md).
+The shared audit detected all four. Keep this audit after the [clean rebuild](../../harness/release.md#prepare-a-pinned-snapshot)
+through [consolidation](02-consolidation.md).
 
 The [release selection tests](../../../src/lib/evidence-release.test.ts) and
 [trace tests](../../../src/lib/release-evidence.test.ts) exercise missing datasets, missing
@@ -547,12 +547,13 @@ Both coverage bundles and the 12 lenses passed validation. A local restore of al
 12 staged GitHub assets reproduced the catalog with its matching index. The CCSS
 Modeling hierarchy warning remains.
 
-**Standards graph review.** [PR #33](https://github.com/christian-bick/edugraph-dataset/pull/33)
-was evaluated separately at `c078f280`. The authored graph accounts for every group
+**Standards graph.** [PR #33](https://github.com/christian-bick/edugraph-dataset/pull/33)
+merged by rebase at `bafe1aa0`. The integrated checkout at `dd7915a9` passed the graph
+tests, schema validation and byte checks. The authored graph accounts for every group
 in the promoted index. It includes 2,652 CCSS alternatives and 994 KMK alternatives
 with evidence, plus 810 KMK implementation TODOs. Use the index for sample availability.
-If included, regenerate the graph, schema and manifest from the final source, verify
-their bytes and schema before upload, and publish the same files on both platforms.
+The release workflow verifies the graph, schema and manifest from the final source
+before uploading the same files to both platforms.
 
 **Recovery point.** [Dataset v0.40.0-01](https://github.com/christian-bick/edugraph-dataset/releases/tag/v0.40.0-01)
 resolves to `7c736069ebee5a0e33cb6cb87bc9283919aba59c`. Its
@@ -565,10 +566,71 @@ The [restore procedure](../../harness/release.md#publish-and-deploy) accepted th
 complete set and rejected a mismatched index before writing files. Roll back the
 whole deployment together if needed. Keep both dataset tags immutable.
 
-**Publication handoff.** Keep the archive in private storage and configure its verified
-download and archive digest. Repeat the preflight against validated main, including
-source-bound exports. After publication record the actual tag, source SHA, storage
-reference and both workflow runs here before starting Phase 5.
+#### Clean and incremental generation
+
+**Why the snapshot comparison was insufficient.** A verified snapshot can preserve
+an output that a fresh planner cannot recover. At the promoted pin, replacing the
+historical owners with label-derived IDs changed 3,036 of 3,046 physical IDs and first
+question seeds in a simulation. It removed 547 validation allocations and added 559.
+Those counts describe planner decisions. They do not measure pixel differences.
+
+**Versioned inputs.** [The draw lock](../../../data/release/draw-lock.json) preserves
+order, ownership, exhausted allocations, retry decisions, fallback solutions and
+target links. The 7,396 slots include 525 later attempts, 233 solutions using the
+question draw and 83 rows carrying explicit associations. Active review keys are
+recomputed from annotations and image digests, independently of these decisions.
+The [lock exporter](../../harness/generation.md#update-the-lock-after-a-change)
+reproduced the tracked lock and manifest pin from the audited incremental result.
+
+**Experiment.** Two independent Git clones used
+`0ca6d59d60fed9274423a4dd3e445690d4b237f5` as their final source.
+Both ran the same pinned Playwright 1.60.0 Linux/AMD64 image with the same dependencies.
+
+1. The cold clone began without `out/`, an image cache or a restored store. Chromium
+   rendered 7,396 slots from the checked-out inputs, with zero failed renders.
+2. The incremental clone first used the Primary-only specs and reviews from `b09f89fe`
+   with the same reconstruction code. Only the 7,373 distinct PNGs for that baseline
+   were cached. It reproduced 7,376 rows on 3,038 paths at the original Primary pin
+   `0653593fe0b0b946a8c6007680bb24f2789dfc2c4b34f7bc5ceac17848131c4b`.
+   Checking out the final source introduced ESA, MSA, AHR and KMK promotion. The
+   ordinary incremental planner ran against that earlier pool.
+
+For each clone run the [clean generation and merge commands](../../harness/generation.md#reproduce-a-release-from-source)
+from the final checkout. Retain the Primary pool in the incremental clone. Compare
+the active manifest bytes from both stores, including every sample key, path,
+fingerprint, QA key, selection and consumer binding. Compare the ordered train and
+validation JSONL files and every PNG at its split-relative filename. Check the
+cold renderer count separately to exclude a cache-only comparison.
+
+The incremental run retained 7,376 rows and rendered 20 more on eight new paths.
+The cold and incremental manifests were identical across all 58,605,960 bytes and
+matched the promoted pin. They contained 7,396 distinct sample keys, 7,432 bindings
+and 7,394 distinct active QA keys. Two samples reused another sample's verdict.
+The 140 historical references remained separate. Neither run made a live QA request.
+
+**Result.** Both offline audits passed for all 7,396 samples. The two merges preserved
+every filename, split and PNG byte. There were no missing or extra PNGs. The ordered
+metadata files also matched byte for byte, including their order from the rehearsal.
+
+| Split | Identical PNGs | SHA-256 of both copies of `metadata.jsonl` |
+|---|---:|---|
+| Train | 6,028 | `2416787bd4c9b7aa64ff5143429c55514832b9c1a8e9445e63343a87c75e5d2e` |
+| Validation | 1,368 | `04f230e0c14c6da9d7acc80c79ca7277ee6bbaa46fff20a016bef4fe917202fa` |
+
+Both merges reported the same three groups of identical images within a split.
+The subsequent CI, test and documentation commits left the compared generation inputs
+unchanged. The combined build and repository checks passed. All 1,722 test files passed,
+including seven that needed a serial rerun following timeouts. The 44 focused tests
+covered all measured lines, branches, functions and statements in the four changed
+generation modules. The optional GitHub cache download was tested with simulated
+responses. It has not been used to publish an asset.
+
+**Publication handoff.** The operational archive above is a recovery copy. Release
+generation requires the versioned draw lock, source and reviews. The
+[public PNG cache](../../harness/release.md#optional-image-cache) is disposable.
+Repeat the preflight against validated main, including source-bound exports. Report the
+comparison before tagging. After publication record the actual tag, source SHA, draw
+lock, review revision and both workflow runs here before starting Phase 5.
 
 ## 6. Complete Content
 
