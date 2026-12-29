@@ -1,8 +1,8 @@
-import {Area} from 'edugraph-ts';
+import {Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
-import {getRandomState, setSeed} from '../../../lib/random.ts';
+import {getRandomState, setSeed, withoutRandomness} from '../../../lib/random.ts';
 import {canSampleCanonicalTriple} from '../canonical-triple-sampling.ts';
 import {operationNames} from '../helpers.ts';
 import {ArithmeticPropertyRelationsGenerator} from './generator.ts';
@@ -19,7 +19,7 @@ describe('canonical arithmetic property relations', () => {
     });
     it('constructs all admitted finite law profiles with structured evidence and visible commutativity', () => {
         let count = 0;
-        for (const {range} of canonicalRangeProfiles) for (const operation of [Area.Addition, Area.Multiplication] as const)
+        for (const {range, labels} of canonicalRangeProfiles) for (const operation of [Area.Addition, Area.Multiplication] as const)
             for (const law of ['commutative', 'associative', 'distributive'])
                 for (const requireZero of [false, true]) for (const requireMultipleOf10 of [false, true]) {
                     const config: ArithmeticPropertyRelationsGeneratorConfig = {...base, operation, range, requireZero, requireMultipleOf10,
@@ -28,6 +28,12 @@ describe('canonical arithmetic property relations', () => {
                         && canSampleCanonicalTriple({...config, operation: operationNames[operation], requireTwoDigitOperands: false} as Parameters<typeof canSampleCanonicalTriple>[0]);
                     if (!feasible) {setSeed(7); expect(generator.generate(config)).toBeNull(); expect(getRandomState()).toBe(7); continue;}
                     count++;
+                    const context = [...labels, operation,
+                        ...(config.useDistributiveLaw ? [Area.DistributiveLaw, Area.Addition] :
+                            [config.useCommutativeLaw ? Area.CommutativeLaw : Area.AssociativeLaw]),
+                        requireZero ? Scope.NumbersWithZero : Scope.NumbersWithoutZero,
+                        ...(requireMultipleOf10 ? [Scope.MultiplesOf10] : [])];
+                    expect(withoutRandomness(() => generator.schema.range[1](context))).toEqual(range);
                     for (const seed of [0, 5, 99]) {
                         setSeed(seed);
                         const data = generator.generate(config)!.data;
@@ -40,6 +46,7 @@ describe('canonical arithmetic property relations', () => {
                             values.push(data.combinedFactor, ...data.partialProducts);
                         } else if (operation === Area.Multiplication) {
                             expect(data.answer).toBe(data.num1 * data.num2 * data.num3);
+                            if (range.max < 1000) expect(Math.min(data.num1, data.num2, data.num3)).toBeLessThan(10);
                             const pairProducts = [data.num1 * data.num2, data.num1 * data.num3, data.num2 * data.num3];
                             expect(pairProducts.every(value => value <= range.max)).toBe(true);
                             if (law === 'associative') values.push(...pairProducts);
