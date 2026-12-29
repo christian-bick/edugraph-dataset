@@ -26,7 +26,26 @@ configs:
 
 **EduGraph Exercises** is a synthetic ML dataset of math-related visual problems, precisely labeled for training AI models in the education sector. 
 
-The dataset supports the Common Core State Standards for Mathematics across K–12, from kindergarten through all high school domains. See the [Coverage Explorer](https://coverage.edugraph.io) for detailed competency coverage and scope exclusions.
+Exercises and solutions are in English. Release `v0.40.0-01` completed in-scope Common Core
+State Standards (CCSS) mathematics Content from kindergarten through high school. That release
+covers CCSS alone. Check the [Coverage Explorer](https://coverage.edugraph.io) in **Release**
+mode for the published standards. **Preview** also includes work under development.
+
+## Mathematics standards
+
+The KMK mathematics Content inventory has 205 requirements across four German educational
+milestones. Primary is the end of grade 4, ESA the first school-leaving qualification
+(grade 9), MSA the intermediate qualification (grade 10) and AHR the general higher education
+entrance qualification (Abitur). The first combined build supports 14 requirements fully
+and 127 partially. The other 64 have no active exercises yet.
+
+A joint release includes the supported portion of KMK alongside CCSS. One exercise can
+supply evidence for multiple targets across both standards. Each physical sample appears
+once in the union. Pending ontology and implementation tasks stay visible in the explorer.
+They contribute no training rows. Full in-scope Content coverage requires evidence for all
+in-scope competencies. The process standards and mathematical practices are separate work.
+For reproducible analysis, pin the same release tag for the dataset, label lenses and
+[release assets](https://github.com/christian-bick/edugraph-dataset/releases).
 
 Every image in this dataset is programmatically generated using the [EduGraph Ontology](https://github.com/christian-bick/edugraph-ontology) to ensure that visual features are mathematically bound to their pedagogical labels.
 
@@ -60,8 +79,9 @@ Select entries from `frameworks` by framework and edition. Within each entry, fo
 `roots` and look up codes in `nodes`. For example, CCSS 2010 `3.MD.D.8` offers multiple
 alternatives, including `t-d9dcb531bd8924d9`. All IRIs in one alternative are required together.
 CCSS 2010 `K.CC.B.4a` has no generated exercise and an empty mappings array.
-KMK 2022 `KMK.P22.i1.f5x` includes authored mappings even though KMK is excluded from
-the image release. KMK 2012 contains AHR, including course levels and alternatives.
+KMK 2022 `KMK.P22.i1.f5x` includes authored mappings. Some alternatives still await
+implementation. Check the asset index for available samples. KMK 2012 contains AHR,
+including course levels and alternatives.
 
 The dataset is split into `train` and `validation` folders. Each split contains:
 - `metadata.jsonl`: The primary entry point containing labels and image references.
@@ -111,4 +131,9 @@ implicitly share this policy. The public row schema above remains unchanged.
 
 ## License
 
-This dataset is released under the **Apache 2.0 License**.
+This dataset is released under the **Apache 2.0 License**. Third-party sources retain their own terms.
+
+* Common Core State Standards © Copyright 2010. National Governors Association Center for Best Practices and Council of Chief State School Officers. All rights reserved.
+* CCSS metadata uses the Allen Institute for AI’s [Achieve the Core dataset](https://huggingface.co/datasets/allenai/achieve-the-core) under [ODC-By 1.0](https://opendatacommons.org/licenses/by/).
+* KMK identifiers and structure come from the [IQB mathematics vocabularies](https://iqb-vocabs.github.io/vokabulare/bildungsstandards.html) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). EduGraph wrote the English summaries. CC0 applies to the vocabulary data only. See the [source inventory](https://github.com/christian-bick/edugraph-dataset/blob/main/docs/plan/iqb/research.md#source-material) for the KMK documents.
+* Inter and Roboto Mono are distributed under the SIL Open Font License 1.1.

@@ -75,11 +75,19 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
                 {kmk ? 'Each requirement counts once in its strand.' + (showCourse ? ' The AHR course selection also applies to search results and backlog tasks.' : '')
                     : 'Coverage counts the most specific standards in each group. Select a row to see its labels and sample images.'}
             </p>
-            {kmk && <p className="mt-3 text-xs leading-5 text-muted">
-                Identifiers and structure from <a className="text-brand underline" href="https://iqb-vocabs.github.io/vokabulare/bildungsstandards.html" target="_blank" rel="noreferrer">IQB</a>
-                {' '}(<a className="text-brand underline" href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0</a>).
-                English summaries by EduGraph.
-            </p>}
+            <p className="mt-3 text-xs leading-5 text-muted">
+                {kmk ? <>
+                    KMK Content milestones cover the end of grades 4 (Primary), 9 (ESA), 10 (MSA) and upper secondary (AHR).
+                    English summaries by EduGraph. Identifiers and structure from{' '}
+                    <a className="text-brand underline" href="https://iqb-vocabs.github.io/vokabulare/bildungsstandards.html" target="_blank" rel="noreferrer">IQB</a>
+                    {' '}(<a className="text-brand underline" href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0 1.0</a>).
+                </> : <>
+                    Common Core State Standards © 2010 National Governors Association Center for Best Practices and
+                    Council of Chief State School Officers. All rights reserved. Metadata from{' '}
+                    <a className="text-brand underline" href="https://huggingface.co/datasets/allenai/achieve-the-core" target="_blank" rel="noreferrer">Achieve the Core</a>
+                    {' '}(<a className="text-brand underline" href="https://opendatacommons.org/licenses/by/" target="_blank" rel="noreferrer">ODC-By 1.0</a>).
+                </>}
+            </p>
         </div>
     );
 }
