@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {digestFile} from './content-identity.ts';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import { buildAssetIndexBundle } from './asset-index-builder.ts';
 import { targetLookupKey } from './asset-index.ts';
 import {beginDatasetStoreTransaction, readDatasetSnapshot} from './dataset-store.ts';
 import * as pool from './evidence-pool.ts';
+import * as catalog from './spec-catalog.ts';
 
 function publishDataset(
     projectRoot: string,
@@ -67,7 +69,7 @@ describe('buildAssetIndexBundle', () => {
                     instance: 0, content_fingerprint: 'content', task_fingerprint: 'task', sample_key: 'shared',
                     target_associations: [{spec: 'ccss', target_id: 'target'}]
                 },
-                split: 'train', imagePath
+                split: 'train', imagePath, image: digestFile(imagePath)
             }],
             targetLabels: new Map(['ccss', 'kmk'].map(spec => [targetLookupKey(spec, 'target'), ['Counting']]))
         });
@@ -76,6 +78,7 @@ describe('buildAssetIndexBundle', () => {
         expect(selection).toHaveBeenCalledWith(projectRoot, undefined, false, undefined);
         expect(bundle.evidenceId).toBe(evidenceId);
         expect(bundle.localAssets).toEqual(new Map([['train/counting/shared.png', imagePath]]));
+        expect(bundle.localDigests?.get('train/counting/shared.png')).toEqual(digestFile(imagePath));
         expect(bundle.index.label_sets[0].samples).toHaveLength(1);
         selection.mockRejectedValueOnce(new Error('stale pool'));
         await expect(buildAssetIndexBundle(options)).rejects.toThrow('stale pool');
@@ -95,6 +98,20 @@ describe('buildAssetIndexBundle', () => {
             readDatasetSnapshot(resolve(projectRoot, 'out', 'dataset-ccss'))
                 .imagePath('train', 'target#generator#view#train#question#inst:0'),
         );
+    });
+
+    it('uses the independent label lookup only when no project pin exists', async () => {
+        const options = {projectRoot, repository: 'local', revision: 'working-tree', specNames: ['ccss']};
+        const target = {id: 'target', labels: ['Counting']};
+        const targets = vi.spyOn(catalog, 'loadTargets').mockResolvedValue([target]);
+        vi.spyOn(catalog, 'loadSpecEquivalences').mockResolvedValue([]);
+        const local = await buildAssetIndexBundle(options);
+        expect(local.index.label_sets[0].requested_labels).toEqual(target.labels);
+        expect(local.localDigests).toBeUndefined();
+        targets.mockResolvedValue([target, target]);
+        await expect(buildAssetIndexBundle(options)).rejects.toThrow('Cannot index invalid spec');
+        await expect(buildAssetIndexBundle({...options, specNames: ['missing']})).rejects.toThrow('Generated datasets missing');
+        await expect(buildAssetIndexBundle({...options, specNames: []})).rejects.toThrow('No non-isolated specs');
     });
 
     it('preserves target evidence when the union reuses an earlier physical sample', async () => {
@@ -171,6 +188,7 @@ describe('buildAssetIndexBundle', () => {
 
         const unionModuleDir = resolve(projectRoot, 'out', 'dataset', 'train', 'counting');
         mkdirSync(unionModuleDir, { recursive: true });
+        await expect(buildAssetIndexBundle(options)).rejects.toThrow('Union image missing');
         writeFileSync(resolve(unionModuleDir, 'sample.png'), 'png');
 
         await expect(buildAssetIndexBundle(options)).resolves.toMatchObject({

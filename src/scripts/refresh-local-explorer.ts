@@ -36,12 +36,7 @@ const bundles = await buildCoverageBundles({
     knownAssetsSha256: localCoverageAssetDigest(assets.index, assets.evidenceId), log: console.error
 });
 reportProgress('Publishing the immutable local snapshot…');
-const snapshot = publishLocalExplorerSnapshot(snapshotRoot, {
-    bundles,
-    index: assets.index,
-    evidenceId: assets.evidenceId,
-    localAssets: assets.localAssets,
-}, generatedAt);
+const snapshot = publishLocalExplorerSnapshot(snapshotRoot, {bundles, ...assets}, generatedAt);
 reportProgress('Cleaning superseded local snapshots…');
 pruneLocalExplorerSnapshots(snapshotRoot);
 

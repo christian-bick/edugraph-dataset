@@ -22,6 +22,7 @@ import {listUnionSpecs, loadTargets} from './spec-catalog.ts';
 import { normalizeAndValidateSpec, normalizeTargetLabels } from './spec-validator.ts';
 import {readDatasetSnapshot, type DatasetSnapshot} from './dataset-store.ts';
 import {sharedAssetBundle} from './evidence-release.ts';
+import type {ContentDigest} from './content-identity.ts';
 
 export interface AssetIndexBundle {
     index: AssetIndex;
@@ -29,6 +30,8 @@ export interface AssetIndexBundle {
     evidenceId?: string;
     /** Local source image paths keyed by `<split>/<file_name>`. */
     localAssets: Map<string, string>;
+    /** Expected bytes for the same selected paths when publishing a shared local snapshot. */
+    localDigests?: ReadonlyMap<string, ContentDigest>;
 }
 
 interface SelectedRows {
@@ -118,7 +121,7 @@ export interface BuildAssetIndexBundleOptions {
     targetLabels?: Map<string, readonly string[]>;
 }
 
-/** Replays union selection from generated standard metadata for CI and local previews. */
+/** Adopted projects use the pinned projection directly. Fingerprint precedence belongs to independent stores only. */
 export async function buildAssetIndexBundle(options: BuildAssetIndexBundleOptions): Promise<AssetIndexBundle> {
     const shared = await sharedAssetBundle(options);
     if (shared) return shared;
