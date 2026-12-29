@@ -510,7 +510,8 @@ Record the published revision, operational artifact and pin, source and review-c
 
 **Local candidate.** The [KMK module](../../../src/spec/kmk/_module.ts) keeps order 200.
 The release selection is `ccss,kmk`. The following records the tested feature checkout
-before publication. The release tag, final source and production deployment remain pending.
+before publication. The [published release record](#published-release-and-phase-5-handoff)
+identifies the final source and deployment.
 
 | Input | Verified value |
 |---|---|
@@ -625,12 +626,38 @@ covered all measured lines, branches, functions and statements in the four chang
 generation modules. The optional GitHub cache download was tested with simulated
 responses. It has not been used to publish an asset.
 
-**Publication handoff.** The operational archive above is a recovery copy. Release
-generation requires the versioned draw lock, source and reviews. The
-[public PNG cache](../../harness/release.md#optional-image-cache) is disposable.
-Repeat the preflight against validated main, including source-bound exports. Report the
-comparison before tagging. After publication record the actual tag, source SHA, draw
-lock, review revision and both workflow runs here before starting Phase 5.
+#### Published release and Phase 5 handoff
+
+[Dataset `v0.40.0-02`](https://github.com/christian-bick/edugraph-dataset/releases/tag/v0.40.0-02)
+is the first joint CCSS and KMK Content release. The annotated tag points to the
+[validated main commit](https://github.com/christian-bick/edugraph-dataset/actions/runs/52576508820)
+with ontology `v0.40.0`. Use the following identities for [Phase 5](02-consolidation.md).
+
+| Published input or output | Verified revision or SHA-256 |
+|---|---|
+| Git source | `9caed2fe39f5300cb552ad8c29e71fea5ebaa799` |
+| [Hugging Face dataset](https://huggingface.co/datasets/christian-bick/edugraph-exercises/tree/v0.40.0-02) | `a00f196d1c76afd274af885db89e77c7bf459526` |
+| [Draw lock](../../../data/release/draw-lock.json) | `29af0e95cb2b8c8204b41ad0c080bbebfdccc6e2a031691827d0fccc6d4e79de` |
+| [Shared manifest](../../../data/release/shared-evidence.sha256) | `b39d0486d0a9db6c227485bc831c41f5dec548080a8a33b435084fb33744bd87` |
+| Review cache Git tree | `62a1e0e88843ea6e4c676fa575eaaf8f582cf5f3` |
+| Published asset index | `a1524a16d753f546a0245acf327b3f51e4f30bbba1178ff03c5c8b8250d98701` |
+| Published coverage catalog | `c380144a89d4acf2c7102ae752ebc1c78dea420148f16e87911389a16ae12fda` |
+
+Two checkouts repeated the comparison at the tagged commit before publication.
+One rendered all 7,396 images without a store or cache. The other retained 7,376
+Primary-era samples and rendered 20 on eight new paths. All PNGs, both ordered
+metadata files and the complete manifest matched byte for byte. Both offline
+audits passed. The [release workflow](https://github.com/christian-bick/edugraph-dataset/actions/runs/52584997905)
+independently rendered all 7,396 images, reproduced the pin and passed the offline
+audit without requesting live reviews. The operational archive above remains a
+recovery copy. The [PNG cache](../../harness/release.md#optional-image-cache) is disposable.
+
+The public dataset matched all 6,028 training and 1,368 validation paths and image
+digests. Both metadata files matched preflight. The graph, schema, release manifest
+and lens catalog were identical on GitHub and Hugging Face. All 15 GitHub assets
+passed digest verification. The [Firebase deployment](https://github.com/christian-bick/edugraph-dataset/actions/runs/52590130129)
+served the same ten coverage files and asset index as a fresh local restore.
+The previous CCSS-only release and its deployment remain the recovery point above.
 
 ## 6. Complete Content
 

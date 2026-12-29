@@ -1,8 +1,8 @@
 # IQB mathematics adoption plan
 
-**Phase 4C, local promotion.** The [joint candidate](02-content.md#joint-candidate-and-recovery-record) preserves all 7,364 published CCSS images and adds 32 images for KMK. The [four stage specs](02-content.md#phase-3-handoff) account for all 205 KMK Content requirements. Existing exercises cover 14 fully and 127 partially. The other 64 have authored TODOs. The [rehearsal](02-content.md#rehearsal-record) and [deduplication trials](02-content.md#deduplication-results) provide the comparison baseline. [Clean and incremental builds](02-content.md#clean-and-incremental-generation) produced identical images, manifests and metadata. Publication and the Phase 5 handoff remain pending.
+**Phase 4C complete.** The [joint release `v0.40.0-02`](02-content.md#published-release-and-phase-5-handoff) preserves all 7,364 published CCSS images and adds 32 images for KMK. The [four stage specs](02-content.md#phase-3-handoff) account for all 205 KMK Content requirements. Released exercises cover 14 fully and 127 partially. The other 64 have authored TODOs. [Clean and incremental builds](02-content.md#clean-and-incremental-generation) produced identical images, manifests and metadata. [Infrastructure consolidation](02-consolidation.md) is next.
 
-Preview includes the [KMK Content inventory](../../../data/standards/kmk.json) alongside the [CCSS baseline](ccss-baseline.md). The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**.
+Release and Preview include the [KMK Content inventory](../../../data/standards/kmk.json) alongside the [CCSS baseline](ccss-baseline.md). The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**.
 
 [Research and rights](research.md) · [Content crosswalk](crosswalk.csv) · [Backlog](../README.md)
 
@@ -23,7 +23,7 @@ Start with English exercises for KMK Content alongside CCSS. After the first joi
 | 7. [Independent Processes](03-processes.md#7-independent-processes) | IQB Processes and CCSS Mathematical Practice | Each has its own hierarchy, authored targets, backlog and statistics. Content totals remain independently reproducible. |
 | 8. [Cross-dimensional analysis](03-processes.md#8-cross-dimensional-analysis) | A comparison of the two dimensions and their supporting exercises | Shared and missing evidence is explainable without changing either dimension’s coverage. |
 
-The first joint release should include the **complete KMK Content spec inventory** and the **exercises already supported** by the shared generators and views. Open TODOs explain what remains to be built. They can stay open through publication and contribute no samples. Keep KMK isolated until the joint selection is verified.
+The first joint release includes the **complete KMK Content spec inventory** and the **exercises already supported** by the shared generators and views. Open TODOs document remaining work and contribute no samples.
 
 ## Decisions that apply throughout
 
