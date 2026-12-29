@@ -1,6 +1,6 @@
 # IQB mathematics adoption plan
 
-**Phase 3C complete.** The [four stage specs](02-content.md#phase-3-handoff) account for all 205 KMK Content requirements. Existing exercises cover 14 in full and 127 in part. The other 64 have authored TODOs. [Phase 4](02-content.md#4-publication) is the joint publication rehearsal. The release still covers CCSS only. Preview includes the [KMK Content inventory](../../../data/standards/kmk.json) alongside the [CCSS baseline](ccss-baseline.md). The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**.
+**Phase 4A complete.** The [four stage specs](02-content.md#phase-3-handoff) account for all 205 KMK Content requirements. Existing exercises cover 14 in full and 127 in part. The other 64 have authored TODOs. The [joint rehearsal](02-content.md#rehearsal-record) retained all 7,396 images and verified every active target in a disposable checkout. The public release still covers CCSS only. [Phase 4B](02-content.md#4b-verify-the-effects-of-deduplication) reviews deduplication before [Phase 4C](02-content.md#4c-promote-and-recover) promotes KMK. Preview includes the [KMK Content inventory](../../../data/standards/kmk.json) alongside the [CCSS baseline](ccss-baseline.md). The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**.
 
 [Research and rights](research.md) · [Content crosswalk](crosswalk.csv) · [Backlog](../README.md)
 
