@@ -7,11 +7,11 @@ import {
     type ViewCatalogEntry
 } from '../lib/generation.ts';
 import {radixSortUtf8} from '../lib/content-identity.ts';
-import {fileURLToPath} from 'node:url';
 
 const args = parseCliArgs(process.argv.slice(2), {
     command: 'npm run check:standards-spec --',
     values: ['spec'],
+    // Affected checks still pass these flags. Matching always uses the selected sources.
     flags: ['affected', 'rebuild-graph']
 });
 
@@ -22,9 +22,7 @@ async function validateSpec(
 ): Promise<boolean> {
     console.log(`\n=== Validating Standards Spec: "${specName}" ===`);
     try {
-        const result = await validateStandardContracts(specName, generatorCatalog, viewCatalog, undefined,
-            args.flag('affected') && !args.flag('rebuild-graph')
-                ? fileURLToPath(new URL('../..', import.meta.url)) : undefined);
+        const result = await validateStandardContracts(specName, generatorCatalog, viewCatalog);
 
         console.log(`\n--- Statistics ---`);
         console.log(`Total Targets Defined:      ${result.stats.totalTargets}`);

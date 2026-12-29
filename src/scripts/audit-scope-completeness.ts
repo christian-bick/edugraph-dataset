@@ -2,13 +2,7 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
-import {datasetDirForSpec, datasetOutDir} from '../lib/dataset-paths.ts';
-import {readDatasetManifest} from '../lib/dataset-manifest.ts';
-import {reuseAuditTuplesFromGraph} from '../lib/label-architecture-audit.ts';
-import {
-    buildCompatibleModulePairIndex,
-    matchTargets
-} from '../lib/matching.ts';
+import {matchTargets} from '../lib/matching.ts';
 import {
     loadGeneratorModelCatalog,
     loadViewModelCatalog
@@ -101,22 +95,9 @@ async function main(): Promise<void> {
         loadGeneratorModelCatalog(),
         loadViewModelCatalog()
     ]);
-    const pairIndex = buildCompatibleModulePairIndex(generators, views);
-    const datasetDir = datasetOutDir(PROJECT_ROOT, datasetDirForSpec(spec));
-    const manifest = readDatasetManifest(datasetDir);
-    const reused = reuseAuditTuplesFromGraph({
-        specName: spec,
-        targets,
-        generators,
-        views,
-        pairIndex,
-        graph: manifest?.spec === spec ? manifest.dependency_graph : null
-    });
-    const tuples = reused.tuples ?? matchTargets(targets, generators, views, {pairIndex}).tuples;
-    const source = reused.tuples ? 'persisted-graph' : 'fresh-indexed-match';
-    const reason = reused.tuples
-        ? reused.reason
-        : `fresh indexed matching required: ${reused.reason}`;
+    const {tuples} = matchTargets(targets, generators, views);
+    const source = 'fresh-indexed-match';
+    const reason = 'Current targets, module capabilities and ontology.';
     const inventory = buildScopeCompletenessInventory({tuples, generators, views});
     const report = {schema_version: 1, spec, matching: {source, reason}, ...inventory};
     mkdirSync(outputDir, {recursive: true});

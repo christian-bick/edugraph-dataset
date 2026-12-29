@@ -2,19 +2,15 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {Area, Ability, Scope} from 'edugraph-ts';
 import {normalizeAndValidateSpec} from './spec-validator.ts';
 import {loadSpecTodos} from './spec-catalog.ts';
-import {validateStandardContracts, readStandardsMatchingGraph} from './standards-validation.ts';
-import {readDatasetManifest, datasetOntologyProvenanceHash} from './dataset-manifest.ts';
-import {createDependencyGraphSnapshot} from './dependency-planner.ts';
+import {validateStandardContracts} from './standards-validation.ts';
+import * as ontology from './ontology.ts';
 import * as dependencyAudit from './label-dependency-audit.ts';
 import * as dependencyCoverage from './label-dependency-coverage.ts';
 import {ontologyNeutral, selectExactLabelSetMap} from './resolvers.ts';
-import {buildDependencyMatchingIndex, generatorCapabilityInputHash, generatorCapabilityNodeId,
-    viewCapabilityInputHash, viewCapabilityNodeId, targetCapabilityInputHash, targetCapabilityNodeId,
-    matchingPolicyInputHash, matchingPolicyNodeId, modulePairNodeId, matchTargets} from './matching.ts';
+import {matchTargets} from './matching.ts';
 
 vi.mock('./spec-validator.ts', () => ({normalizeAndValidateSpec: vi.fn()}));
 vi.mock('./spec-catalog.ts', async importOriginal => ({...await importOriginal<object>(), loadSpecTodos: vi.fn()}));
-vi.mock('./dataset-manifest.ts', () => ({readDatasetManifest: vi.fn(), datasetOntologyProvenanceHash: vi.fn(() => 'current')}));
 
 describe('shared standards checks', () => {
     beforeEach(() => {
@@ -158,41 +154,32 @@ describe('shared standards checks', () => {
         result.targets = [{id: 'invalid', labels: ['unknown']}];
         expect((await validateStandardContracts('ccss', [], [])).errors).toHaveLength(3);
     });
-    it('keeps full and affected results equal when an active target or capability changes', async () => {
-        const target = {id: 'addition', labels: [Area.Addition, Ability.ProcedureExecution]};
-        const generator = {generatorId: 'math', labels: [Area.Addition], problemType: 'ArithmeticPairProblem'};
-        const view = {viewId: 'question', supportedLabels: [Ability.ProcedureExecution], problemType: 'ArithmeticPairProblem'};
-        const graph = createDependencyGraphSnapshot([
-            {id: matchingPolicyNodeId(), kind: 'matching-policy', input_hash: matchingPolicyInputHash(), dependencies: []},
-            {id: targetCapabilityNodeId('ccss', target.id), kind: 'target-capability', input_hash: targetCapabilityInputHash(target), dependencies: []},
-            {id: generatorCapabilityNodeId('math'), kind: 'generator-capability', input_hash: generatorCapabilityInputHash(generator), dependencies: []},
-            {id: viewCapabilityNodeId('question'), kind: 'view-capability', input_hash: viewCapabilityInputHash(view), dependencies: []},
-            {id: modulePairNodeId('math', 'question'), kind: 'module-pair', input_hash: 'pair', dependencies: []}
-        ], undefined, buildDependencyMatchingIndex([target], matchTargets([target], [generator], [view]).tuples));
-        vi.mocked(readDatasetManifest).mockReturnValue({spec: 'ccss', dependency_graph: graph,
-            ontology_provenance_hash: 'current'} as never);
-        for (const changedCapability of [false, true]) {
-            const targets = changedCapability ? [target] : [target, {id: 'subtraction', labels: [Area.Subtraction, Ability.ProcedureExecution]}];
-            const generators = [{...generator, labels: changedCapability ? [Area.Subtraction] : generator.labels}];
-            const run = (affected?: string) => {
-                vi.mocked(normalizeAndValidateSpec).mockResolvedValue({targets, errors: [], warnings: [],
-                    stats: {totalTargets: targets.length, uniqueTargets: targets.length, deduplicatedCount: 0}, equivalences: []});
-                return validateStandardContracts('ccss', generators as never, [view] as never, undefined, affected);
-            };
-            const full = await run();
-            expect((await run('.')).errors).toEqual(full.errors);
-            expect(full.errors).toHaveLength(1);
-        }
-    });
-    it('uses only a current, complete graph with identical pinned ontology provenance', () => {
-        const graph = createDependencyGraphSnapshot([]);
-        vi.mocked(readDatasetManifest).mockReturnValue({spec: 'ccss', dependency_graph: graph,
-            ontology_provenance_hash: 'current'} as never);
-        expect(readStandardsMatchingGraph('.', 'ccss')).toBe(graph);
-        expect(readStandardsMatchingGraph('.', 'fixture')).toBeNull();
-        vi.mocked(datasetOntologyProvenanceHash).mockReturnValueOnce('changed');
-        expect(readStandardsMatchingGraph('.', 'ccss')).toBeNull();
-        vi.mocked(readDatasetManifest).mockReturnValue(null);
-        expect(readStandardsMatchingGraph('.', 'ccss')).toBeNull();
+    it.each(['target', 'capability', 'ontology'])('rematches a changed %s with both reused and fresh inputs', async change => {
+        const inputs = {
+            target: {id: 'notation', labels: [Area.NumberNotation, Ability.ProcedureExecution]},
+            generator: {generatorId: 'math', labels: [Area.DigitNotation], problemType: 'ArithmeticPairProblem'},
+            view: {viewId: 'question', supportedLabels: [Ability.ProcedureExecution], problemType: 'ArithmeticPairProblem'}
+        };
+        const run = async ({target, generator, view}: typeof inputs) => {
+            vi.mocked(normalizeAndValidateSpec).mockResolvedValue({targets: [target], errors: [], warnings: [],
+                stats: {totalTargets: 1, uniqueTargets: 1, deduplicatedCount: 0}, equivalences: []});
+            return validateStandardContracts('ccss', [generator] as never, [view] as never);
+        };
+        expect((await run(inputs)).errors).toEqual([]);
+        const ancestors = ontology.getCapabilityAncestors;
+        const lookup = vi.spyOn(ontology, 'getCapabilityAncestors');
+        try {
+            if (change === 'target') inputs.target.labels[0] = Area.Subtraction;
+            if (change === 'capability') inputs.generator.labels[0] = Area.Subtraction;
+            if (change === 'ontology') {
+                // Remove only the specialization used to index the original pair.
+                lookup.mockImplementation(label => label === Area.DigitNotation
+                    ? new Set([...ancestors(label)].filter(item => item !== Area.NumberNotation))
+                    : ancestors(label));
+            }
+            const repeated = await run(inputs);
+            expect(await run(structuredClone(inputs))).toEqual(repeated);
+            expect(repeated.errors).toEqual(['TSPEC-9 ccss:notation: active target has no compatible generator/view path.']);
+        } finally {lookup.mockRestore();}
     });
 });
