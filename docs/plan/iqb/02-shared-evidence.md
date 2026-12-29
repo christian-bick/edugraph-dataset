@@ -2,6 +2,8 @@
 
 [Adoption plan](README.md) · [Primary pilot](02-content.md#primary-pilot-results) · [Content workflow](02-content.md#run-each-batch-through-the-existing-workflow)
 
+**Status.** Step 1 is implemented. [Run the preview](#preview-the-migration) to inspect existing evidence and missing work. The production commands still generate each spec independently. Step 2 will persist the verified ownership records.
+
 **Place in the rollout.** Complete this infrastructure phase after the ten-entry Primary pilot and before preparing the remaining 36 Primary requirements. Keep KMK isolated throughout. Phase 4 owns promotion and publication. Implementation base is `51bd763b416c1e1ef786f9af2e6bb2a5409878eb`.
 
 **Outcome.** Adding a curriculum that requests only existing work should add provenance and coverage with zero renders and zero live visual reviews. New mathematical requests enter the same generation pipeline regardless of standard or dimension. Keep English exercises and the existing review and release criteria.
@@ -41,6 +43,41 @@ Sharing a permutation proves neither equivalence under TSPEC-8 nor complete comp
 - Report shared, unique, missing and incompatible work with source links, owners, splits and modes. Compare CCSS alone, both specs, reversed input order, a fully overlapping third spec and a clean consumer without a snapshot. Keep the planner independent of Docker, browser startup and live QA.
 
 This first increment is an advisory report outside the generation and validation import graph. Predict zero affected pairs, unchanged rows, PNGs and QA records for both specs, no identity bump and no graph reset. Check library coverage, the real pilot report, the affected static checks and documentation.
+
+#### Preview the migration
+
+The [report](../../../src/scripts/report-shared-evidence.ts) prints JSON to standard output. It reads the [current active specs and matching catalog](../../../src/lib/evidence-catalog.ts) and available local snapshots. The [planner](../../../src/lib/shared-evidence.ts) projects associations in memory and builds a temporary asset index. No store, cache, release or source metadata is updated.
+
+Run these commands from the repository root. The first selects eligible modules. The second simulates a KMK spec that has never been generated. The third offers both existing snapshots and [inspects the selected images](../../../src/lib/evidence-inspection.ts).
+
+```sh
+npx vite-node -c vite.node.config.js src/scripts/report-shared-evidence.ts
+npx vite-node -c vite.node.config.js src/scripts/report-shared-evidence.ts --spec=ccss,kmk --from=ccss
+npx vite-node -c vite.node.config.js src/scripts/report-shared-evidence.ts --spec=ccss,kmk --inspect-images
+```
+
+Use `--details` to include every decision with its exact labels, generator and view, authored IDs, local plan hashes and physical sample references. By default the report expands only missing or problematic paths. With `--from`, every named source must have a snapshot. Without it, an absent snapshot supplies no evidence. Order follows eligibility, union order and module name. An isolated preview can consume eligible work and contribute its own unique work in the explicit preview only.
+
+| Result | Interpretation |
+|---|---|
+| `adopt` | Complete physical training pair with compatible replay. Retain the owner's actual validation allocation. |
+| `linked` | The historical draw exhausted its attempts. Keep only the recorded mode on an existing retained sample. No new physical pair is implied. |
+| `missing` | No eligible stored evidence for a matched path. This is potential generation work, counted before split allocation. |
+| `incompatible` or `rejectedConsumers` | Inspect the listed issue before reuse. An unsupported consumer cannot add its association to a valid source. |
+| `unmatched` or `missingFromIndex` | Check targets with no current path or no exact indexed evidence separately. A label-set hit alone cannot establish that every path is satisfied. |
+
+#### Pilot preview results
+
+The source generations were CCSS `6ee90f5ab03addfb4465909fdd3e2ac7279456aac16046beca5629420730bd2e` and KMK `2f2c96c005483c613bd39a92ab8626533fdcb492fea97a465d9d7c3685bb2054`. Separate `npm run audit:dataset -- --spec=ccss` and `--spec=kmk` runs confirmed fresh inputs and passing QA records for 7,364 and 148 images respectively. The preview itself cannot certify source freshness or QA.
+
+| Inputs | Observed selection |
+|---|---|
+| Default | CCSS only, 7,364 physical images |
+| Both specs, CCSS snapshot alone | 57 reused KMK paths. Only the three `KMK.P22.i1.c7u-execute-written` permutations lack evidence. |
+| Both snapshots | All 2,550 requested sets indexed. 3,004 direct paths and 32 linked paths. 140 cross-standard image associations and eight KMK images retained. No missing or incompatible paths. |
+| Physical inspection | 6,008 train and 1,364 validation images. Zero byte conflicts, cross-split content leaks or redundant tasks. Three existing same-split CCSS byte warnings remain. |
+
+The planner checks 90 historical links separately. Of these, 54 refer to the same physical sample, four supplement an existing pair and 32 are the only evidence for a path (22 questions and ten solutions). Never multiply physical counts by these references. This comparison took zero renders and zero live QA calls. It is a preview of migration, with no change to publication eligibility.
 
 ### 2. Adopt existing artifacts transactionally
 
