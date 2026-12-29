@@ -135,6 +135,30 @@ describe('shared generation', () => {
         expect(render).toHaveBeenCalledOnce();
     });
 
+    it('binds distinct authored IDs to their own compatible plans without drawing or replacing reviews', async () => {
+        bootstrap();
+        await generateSharedEvidence(root, args(), 'first', true);
+        const before = currentEvidence(root)!.manifest;
+        const later = job('another-definition', 'solve', ['preview']);
+        jobs[0].path.consumers.push(later.path.consumers[0]);
+
+        expect((await planSharedGeneration(root, args(), 'preview')).work).toEqual([]);
+        expect(await generateSharedEvidence(root, args(), 'preview', false)).toBe(true);
+        const after = currentEvidence(root)!.manifest;
+        expect(after.paths).toHaveLength(1);
+        const [path] = after.paths;
+        expect(path.consumers).toMatchObject([
+            {spec: 'first', ids: ['existing'], plan: jobs[0].tuple.plan.hash},
+            {spec: 'preview', ids: ['another-definition'], plan: later.tuple.plan.hash}
+        ]);
+        expect(path.consumers[0].plan).not.toBe(path.consumers[1].plan);
+        expect(path.bindings.map(ref => ref.index)).toEqual(before.paths[0].bindings.map(ref => ref.index));
+        expect(path.bindings.every(ref => ref.selections.length === 2)).toBe(true);
+        expect(after.samples).toEqual(before.samples);
+        expect(after.historical).toEqual(before.historical);
+        expect(render).toHaveBeenCalledOnce();
+    });
+
     it('adds an alias and refreshes changed QA context without drawing', async () => {
         bootstrap();
         await generateSharedEvidence(root, args(), 'first', true);
