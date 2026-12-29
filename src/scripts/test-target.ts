@@ -13,23 +13,17 @@ import {
 import { loadMatchingTargets } from '../lib/spec-validator.ts';
 import { shortenLabel } from '../lib/utils.ts';
 import { renderTasks, RenderTask } from '../lib/render.ts';
-import { VqaCacheManager } from '../lib/vqa-cache.ts';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { evaluateSampleVqa } from '../lib/vqa-evaluator.ts';
-import { datasetDirForSpec } from '../lib/dataset-paths.ts';
 import { CANONICAL_RENDERER_ID, currentRendererEnvironment } from '../lib/render-environment.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const PROJECT_ROOT = resolve(__dirname, '..', '..');
-const CACHE_DIR = resolve(PROJECT_ROOT, 'cache', 'vqa-validation');
 
 /**
- * Inspects one competency target end to end: which (generator, view) tuples
- * it matches (with reasons for near-misses), the exact samples the pipeline
- * would produce for it (keys, seeds, attempts, fingerprints), how they relate
- * to the committed VQA cache, and — with --render — the actual images.
- * Use it to debug new targets, matching behavior and cache issues.
+ * Inspect current targets, including unpublished ones, without consulting the
+ * generated store or assigning a debug draw to the dataset review cache.
  */
 async function main() {
     const args = parseCliArgs(process.argv.slice(2), {
@@ -99,23 +93,14 @@ async function main() {
         }
     }
 
-    // 2. Samples the pipeline would produce (no cross-target dedup, see note below)
+    // 2. Fresh examples have no cross-target reservations or review history.
     const samples = generateTargetSamples(target, generatorCatalog, viewCatalog);
     if (samples.length === 0) {
         console.log('\nNo samples to generate.');
         return;
     }
 
-    const datasetFolderName = datasetDirForSpec(specName);
-    const cacheManagers = new Map<string, VqaCacheManager>();
-    const getCache = (generatorId: string) => {
-        if (!cacheManagers.has(generatorId)) {
-            cacheManagers.set(generatorId, new VqaCacheManager(CACHE_DIR, datasetFolderName, generatorId));
-        }
-        return cacheManagers.get(generatorId)!;
-    };
-
-    console.log(`\nSamples (${samples.length}):`);
+    console.log(`\nFresh debug samples (${samples.length}):`);
     for (const sample of samples) {
         console.log(`\n  ${sample.sampleKey}`);
         console.log(`    file:        ${sample.fileName}`);
@@ -130,18 +115,8 @@ async function main() {
         }
         console.log(`    fingerprint: ${sample.fingerprint}`);
         console.log(`    data:        ${JSON.stringify(sample.stub.data)}`);
-
-        const cached = getCache(sample.identity.generatorId).entries().find(e => e.sample_key === sample.sampleKey);
-        if (!cached) {
-            console.log(`    cache:       (no entry)`);
-        } else {
-            const attemptNote = cached.attempt !== sample.attempt
-                ? ` — pipeline used attempt ${cached.attempt} (cross-target collision), replay locally with --attempt=${cached.attempt}`
-                : '';
-            console.log(`    cache:       pass=${cached.evaluation.pass}, image ${cached.image_sha256.slice(0, 12)}…${attemptNote}`);
-        }
     }
-    console.log(`\nNote: attempts shown here ignore cross-target dedup; when the pipeline hit a content collision with another target, its recorded attempt (metadata/cache) is higher.`);
+    console.log('\nDebug draws do not establish coverage. Use test:sample to inspect a recorded physical draw.');
 
     // 3. Optional rendering
     if (shouldRender) {
@@ -191,14 +166,13 @@ async function main() {
                 console.log(`\nℹ️ GEMINI_API_KEY not set — skipping live VQA validation.`);
             } else if (currentRendererEnvironment() !== CANONICAL_RENDERER_ID) {
                 throw new Error(
-                    'Live VQA cache updates require canonical container images. ' +
+                    'Live diagnostic QA requires canonical container images. ' +
                     'Regenerate the relevant dataset scope with npm run generate:dataset and run validate:dataset.'
                 );
             } else {
-                console.log(`\n🤖 Running live VQA validation for rendered target samples...`);
+                console.log(`\n🤖 Running diagnostic VQA without reading or updating the dataset cache...`);
                 for (const {sample, renderFileName, labels} of validableSamples) {
                     const imagePath = resolve(outDir, renderFileName);
-                    const cacheMgr = getCache(sample.identity.generatorId);
                     const vqaResult = await evaluateSampleVqa({
                         imagePath,
                         sampleKey: sample.sampleKey,
@@ -213,8 +187,7 @@ async function main() {
                         generationReplay: sample.replay!,
                         fileName: sample.fileName,
                         labels,
-                        apiKey,
-                        cacheManager: cacheMgr
+                        apiKey
                     });
                     if (vqaResult && vqaResult.isLiveEvaluated) {
                         const status = vqaResult.entry.evaluation.pass ? '✅ PASS' : `❌ FAIL: ${vqaResult.entry.evaluation.reasoning}`;
