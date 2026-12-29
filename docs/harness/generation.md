@@ -24,7 +24,7 @@ For CI rehearsal, export with the recorded pin, transfer the artifact directory 
 
 The pool's manifest directory with a missing pointer blocks normal commands. Restore the exact pin. For corrupt immutable objects, retain the damaged store separately and restore into a clean directory. The host forwards its expected pin to Docker, so a change while the renderer starts requires replanning. An empty checkout has no adoption history. Restore the artifact before generating there to prevent an independent run.
 
-The shared [audit](validation.md#shared-samples) and split report cover the migrated selection. The general repository check still inspects any independent datasets present. The two checks serve different purposes. Current release automation uses the independent CCSS workflow until the [Phase 4 cutover](../plan/iqb/02-content.md#4-publication).
+The shared [audit](validation.md#shared-samples) covers the entire migrated pool. The split report projects it onto the selected standard. The general repository check still inspects any independent datasets present. The [release workflow](release.md#prepare-a-pinned-snapshot) restores the pinned pool and generates CCSS and KMK together, with CCSS taking precedence for shared paths.
 
 ## `src/scripts/generate-dataset.ts`
 The container-internal pipeline orchestrator.
