@@ -4,6 +4,8 @@
 
 ## 3. KMK Content specs
 
+**Sequence.** Phase 3A covered the [first ten Primary requirements](#primary-pilot-results). Pause target work for [Phase 3B, shared generation and evidence](02-shared-evidence.md). After its handoff, Phase 3C begins with a fresh Pass 1 plan for the remaining 36 Primary requirements. The pilot measurements below describe the original independent generation runs.
+
 **Deliverable.** Author English target specs under [`src/spec/kmk/`](../../../src/spec/kmk/) for **all 205 KMK Content requirements**. Use the same export contract, matching, generation and review workflow as [CCSS](../../../src/spec/ccss/). Identify which competencies the existing catalog already supports and give every remaining competency a concrete disposition. Phase 4 can then release the supported exercises alongside CCSS while the outstanding work remains visible in the explorer.
 
 At the [end of Phase 2](01-foundation.md#phase-2-results), the module contained only [`_module.ts`](../../../src/spec/kmk/_module.ts). Preview listed 205 requirements awaiting analysis in 28 groups. Keep `isolated = true` and `unionOrder = 200` during authoring. CCSS retains its default order of 100.
@@ -32,7 +34,7 @@ For example, the crosswalk points from Primary 1.1.3 to `4.NBT.A.2`. A task comp
 | MSA | 60 | 19 / 37 / 4 | Compare by strand with ESA, including the 24 identical wordings. Preserve separate IDs and decisions. Check digital algorithm implementation and changes in mathematical demand. |
 | AHR | 47 | 12 / 15 / 20 | Review functions, systems, statistics, calculus, spatial analytic geometry, matrices and probability. Preserve the 35 shared requirements and 12 advanced additions. Test each permitted A1/A2 and B1/B2 path. |
 
-The [Primary pilot](#primary-pilot-results) is the first authored batch. Use its findings to refine the remaining batches and continue authoring before resolving the backlog.
+Keep the [Primary pilot](#primary-pilot-results) as the migration fixture. For subsequent batches, compare the pre-render reuse plan with the physical delta and retained evidence for both modes. Resolve the implementation and ontology backlogs separately.
 
 ### Pilot selection
 
@@ -160,7 +162,7 @@ Prepare the workflow during Phase 3 and rehearse it against the full spec invent
 
 - Extend [Validate Main](../../../.github/workflows/validate.yml) and the [quality action](../../../.github/actions/quality-gates/action.yml) to check both specs while KMK is isolated. Run shared build and test work once. Rebuild and validate every advertised Preview bundle. Separate the list of standards under development from those eligible for the union.
 - The [coverage publisher](../../../src/lib/coverage-publication.ts) currently selects only CCSS for `latest`. Make release selection follow eligible modules. Exercise both standards in a staged rehearsal while keeping the public selection unchanged. Verify that each released coverage bundle reports the same dispositions and package IDs as the reviewed specs.
-- In the [release job](../../../.github/workflows/release.yml), resolve eligible modules in declared order. Generate and strictly audit each in the same workspace before merging once. The existing [generation](../../../.github/actions/generate-dataset/action.yml) and [audit](../../../.github/actions/audit-release-dataset/action.yml) actions take one spec at a time. Keep live QA out of the release job.
+- In the [release job](../../../.github/workflows/release.yml), resolve eligible modules in declared order. Restore the verified shared snapshot, plan all active requests together and execute the missing work once. Strictly audit physical samples and each standard's references before merging once. Adapt the existing [generation](../../../.github/actions/generate-dataset/action.yml) and [audit](../../../.github/actions/audit-release-dataset/action.yml) actions after the Phase 3B rehearsal. Keep live QA out of the release job.
 - Keep one label-lens catalog, one merged dataset and one asset index. [Validate the index](../../harness/release.md#srcscriptsvalidate-asset-indexts) separately with `--spec=ccss` and `--spec=kmk`. Trace every active authored association through deduplication to the retained evidence, including those sharing a production representative. Compare the candidate merge to the full Phase 3 simulation. Retain the existing public `file_name`, `labels` and `solution` fields.
 - Publish a catalog and uniquely named bundle files with one immutable release revision. Keep legacy CCSS filenames accessible. Update [deployment](../../../.github/workflows/deploy.yaml) to fetch one release tag, verify the catalog and its assets together, and build Preview from the validated main SHA. Check both the new layout and a pre-catalog release. Keep Firebase serving the release index and Hugging Face serving the pinned PNGs.
 - Update the user README, [dataset card](../../../HF_README.md), explorer credits and [release guide](../../harness/release.md) with scope, licenses, command usage and milestone definitions. Keep the dataset language English and the existing third-party notices. Describe partial coverage accurately.
@@ -171,7 +173,7 @@ The [merge](../../../src/lib/dataset-merge.ts) selects exercises by task fingerp
 
 | Trial | Expected observation |
 |---|---|
-| Same requested labels, different target IDs and draws | Both exercises can survive. Measure the actual row increase. |
+| Same requested labels, different target IDs and compatible plans | Retain one set of samples and all qualifying associations. A new reference alone adds zero draws and zero visual reviews. |
 | Same task and view, same split | The earlier sample survives. Each additional association needs valid supporting evidence and compatible generation constraints. |
 | Same content across training and validation | Verify cross-split exclusion and trace lost associations. Check independent solution draws as well as questions. |
 | Same PNG with conflicting labels or mode | The strict image audit catches the conflict. Inspect the source of the collision before continuing. |
