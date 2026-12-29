@@ -1,11 +1,11 @@
-import {mkdirSync} from 'node:fs';
+import {lstatSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {chromium} from 'playwright';
-import {radixSortUtf8} from './content-identity.ts';
+import {type ContentDigest, digestContent, radixSortUtf8} from './content-identity.ts';
 import {DatasetRenderPool, type DatasetRenderTask} from './dataset-render-pool.ts';
 import {
     buildRenderPayload, computeSampleKey, DEFAULT_VAL_RATIO, isValTuple, loadGeneratorCatalog, loadViewCatalog,
-    type MatchTuple, SPLIT_DIRS
+    type MatchTuple, SPLIT_DIRS, type ViewCatalogEntry
 } from './generation.ts';
 import {generateModuleSamples, renderMetadata, type RenderSample, type SampleFingerprintIndex} from './generation-orchestration.ts';
 import {findLeafModules} from './module-resolver.ts';
@@ -26,7 +26,38 @@ interface EvidenceRenderOptions {
     projectRoot: string;
 }
 
-type RenderedEvidence = EvidenceSample & {imagePath: string};
+export type RenderedEvidence = EvidenceSample & {imagePath: string};
+
+interface CachedImage {
+    path: string;
+    image: ContentDigest;
+}
+
+export interface RenderEvidenceSamplesOptions extends Pick<EvidenceRenderOptions, 'concurrency' | 'stagingDir' | 'projectRoot'> {
+    samples: readonly RenderSample[];
+    /** The caller selects the expected digest for each locked physical sample key. */
+    cached?: ReadonlyMap<string, CachedImage>;
+}
+
+export class EvidenceRenderRequired extends Error {
+    constructor() {
+        super('Shared evidence rendering requires the canonical generation container.');
+    }
+}
+
+function requireCanonicalRenderer() {
+    if (process.env[CONTAINER_GENERATION_VARIABLE] !== '1' || currentRendererEnvironment() !== CANONICAL_RENDERER_ID) {
+        throw new EvidenceRenderRequired();
+    }
+}
+
+function verifiedImage({path, image}: CachedImage) {
+    const stat = lstatSync(path, {throwIfNoEntry: false});
+    if (!stat?.isFile() || stat.size !== image.bytes) return;
+    const bytes = readFileSync(path);
+    const actual = digestContent(bytes);
+    if (actual.bytes === image.bytes && actual.sha256 === image.sha256) return bytes;
+}
 
 function selectedEntries(root: string, ids: Set<string>) {
     return new Map(findLeafModules(root).filter(module => ids.has(module.id))
@@ -88,11 +119,8 @@ function retainedReservations(retained: EvidenceSample[]) {
 export async function renderMissingEvidence(options: EvidenceRenderOptions): Promise<RenderedEvidence[]> {
     const {pending, views} = pendingDraws(options);
     if (!views.size) return [];
-    if (process.env[CONTAINER_GENERATION_VARIABLE] !== '1' || currentRendererEnvironment() !== CANONICAL_RENDERER_ID) {
-        throw new Error('Shared evidence rendering requires the canonical generation container.');
-    }
+    requireCanonicalRenderer();
     const counters = createWorkCounters();
-    initializeRenderWork(counters);
     const generatorsRoot = resolve(options.projectRoot, 'src/generators');
     const viewsRoot = resolve(options.projectRoot, 'src/visuals/views');
     const generators = new Set([...pending.train.keys(), ...pending.val.keys()]);
@@ -130,22 +158,42 @@ export async function renderMissingEvidence(options: EvidenceRenderOptions): Pro
         }
     }
 
-    // A validation-only pass can exhaust all distinct draws against the retained train set.
-    if (!samples.length) return [];
-    const staged: RenderedEvidence[] = [];
+    return renderEvidenceSamples({...options, samples}, viewCatalog, counters);
+}
+
+/** Stage in draw order. Only unverified images require view loading and a browser. */
+export async function renderEvidenceSamples(
+    options: RenderEvidenceSamplesOptions, views?: readonly ViewCatalogEntry[], counters = createWorkCounters()
+): Promise<RenderedEvidence[]> {
     const paths = new Set<string>();
-    const tasks: DatasetRenderTask[] = samples.map(sample => {
-        const {generatorId, viewId, mode, split} = sample.identity;
+    const pending: {sample: RenderSample; outputPath: string}[] = [];
+    const staged = options.samples.map(sample => {
+        const {generatorId, split} = sample.identity;
         const row = renderMetadata(sample, 'shared');
         row.file_name = `${generatorId}/${row.file_name}`;
         const imagePath = resolve(options.stagingDir, SPLIT_DIRS[split], row.file_name);
         if (paths.has(imagePath)) throw new Error(`Conflicting shared image path: ${imagePath}`);
         paths.add(imagePath);
         mkdirSync(dirname(imagePath), {recursive: true});
-        staged.push({split, row, imagePath});
+        const cached = options.cached?.get(sample.sampleKey);
+        const bytes = cached && verifiedImage(cached);
+        if (bytes) writeFileSync(imagePath, bytes, {flag: 'wx'});
+        else pending.push({sample, outputPath: imagePath});
+        return {split, row, imagePath};
+    });
+    if (!pending.length) return staged;
+    requireCanonicalRenderer();
+    initializeRenderWork(counters);
+    const active = new Set(pending.map(({sample}) => sample.identity.viewId));
+    const root = resolve(options.projectRoot, 'src/visuals/views');
+    const viewCatalog = views ?? await loadViewCatalog(root, counters, selectedEntries(root, active));
+    const viewsById = new Map(viewCatalog.map(view => [view.viewId, view]));
+    const tasks: DatasetRenderTask[] = pending.map(({sample, outputPath}) => {
+        const {viewId, mode} = sample.identity;
+        const view = viewsById.get(viewId);
+        if (!view) throw new Error(`Missing view implementation for shared evidence: ${viewId}`);
         return {
-            sampleKey: sample.sampleKey, viewId, relativePath: viewsById.get(viewId)!.module.relativePath,
-            outputPath: imagePath,
+            sampleKey: sample.sampleKey, viewId, relativePath: view.module.relativePath, outputPath,
             payload: buildRenderPayload({problem: sample.problem, viewId, targetLabels: sample.targetLabels, mode,
                 seed: sample.seed, preparedView: sample.preparedView})
         };
@@ -156,7 +204,6 @@ export async function renderMissingEvidence(options: EvidenceRenderOptions): Pro
             baseUrl: process.env.RENDER_BASE_URL ?? 'http://localhost:5173', concurrency: options.concurrency, counters
         });
         try {
-            const active = new Set(tasks.map(task => task.viewId));
             await pool.preflight(viewCatalog.filter(view => active.has(view.viewId))
                 .map(view => ({viewId: view.viewId, relativePath: view.module.relativePath})));
             const {failures, renderedImages} = await pool.render(tasks);
