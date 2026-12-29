@@ -61,10 +61,12 @@ describe('container generation command', () => {
             npmCacheDir: '/cache/npm',
             packageLock: 'lock',
             generationArgs: ['--spec=ccss', '--generator=writing'],
+            evidencePin: 'snapshot',
             hostUid: 1001,
             hostGid: 1002
         });
         expect(args).toContain(CANONICAL_RENDERER_IMAGE);
+        expect(args).toContain('EDUGRAPH_EVIDENCE_PIN=snapshot');
         expect(args).toContain(CANONICAL_RENDERER_PLATFORM);
         expect(args).toContain(`type=bind,source=/repo,target=/host-workspace`);
         expect(args).toContain('edugraph-test');

@@ -15,6 +15,7 @@ export interface ContainerGenerationOptions {
     npmCacheDir: string;
     packageLock: string;
     generationArgs: string[];
+    evidencePin?: string;
     hostUid?: number;
     hostGid?: number;
 }
@@ -101,6 +102,7 @@ export function containerGenerationDockerArgs(options: ContainerGenerationOption
         '--env', `${RENDERER_PORT_VARIABLE}=${CANONICAL_RENDERER_PORT}`,
         '--env', 'GIT_DIR=/host-workspace/.git',
         '--env', 'GIT_WORK_TREE=/workspace',
+        '--env', `EDUGRAPH_EVIDENCE_PIN=${options.evidencePin ?? 'legacy'}`,
         '--env', 'CI=true',
         '--env', 'TZ=UTC',
         '--env', 'LANG=C.UTF-8'

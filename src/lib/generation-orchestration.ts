@@ -1,6 +1,9 @@
 import {AbstractProblem} from '../types/ml-engine.ts';
 import {assertResolvedTargetCoverage} from './label-contracts.ts';
 import {assertLabelDependencyCoverage} from './label-dependency-coverage.ts';
+import {radixSortUtf8} from './content-identity.ts';
+import type {MetadataRow} from './dataset-metadata.ts';
+import {shortenLabel} from './utils.ts';
 import {
     computeSampleKey, computeSampleFilename, computeContentFingerprint,
     computeTaskFingerprint, generatePlannedSampleWithRetry, isValTuple,
@@ -43,6 +46,36 @@ export interface RenderSample {
 
 export type SampleFingerprintIndex = Map<string, Map<string, RenderSample[]>>;
 
+/** Reused by per-spec and shared batches before adding the generator directory to file_name. */
+export function renderMetadata(sample: RenderSample, specName: string): MetadataRow {
+    const {identity} = sample;
+    return {
+        file_name: sample.fileName,
+        sample_key: sample.sampleKey,
+        spec: specName,
+        target_id: identity.targetId,
+        generator: identity.generatorId,
+        view: identity.viewId,
+        mode: identity.mode,
+        instance: identity.instanceIdx,
+        attempt: sample.attempt,
+        generation_plan_hash: sample.plan.hash,
+        generation_plan: sample.plan,
+        generation_replay: sample.replay,
+        prepared_view: sample.preparedView,
+        seed: sample.seed,
+        content_fingerprint: sample.contentFingerprint,
+        task_fingerprint: sample.taskFingerprint,
+        labels: radixSortUtf8(sample.problem.labels.map(shortenLabel)),
+        resolved_areas: [...sample.resolvedAreas],
+        target_associations: radixSortUtf8([...sample.associatedTargetIds])
+            .map(targetId => ({spec: specName, target_id: targetId,
+                generation_plan_hash: sample.associatedSelections.get(targetId)!.planHash,
+                generation_plan: sample.associatedPlans.get(targetId)!,
+                selection: sample.associatedSelections.get(targetId)!}))
+    };
+}
+
 function samplesForFingerprint(
     index: SampleFingerprintIndex | undefined,
     viewId: string,
@@ -80,7 +113,9 @@ export function generateModuleSamples(
     taskFingerprintsByView: SampleFingerprintIndex,
     contentFingerprintsByView: SampleFingerprintIndex,
     trainTaskFingerprintsByView?: SampleFingerprintIndex,
-    trainContentFingerprintsByView?: SampleFingerprintIndex
+    trainContentFingerprintsByView?: SampleFingerprintIndex,
+    /** Retained rows reserve draws without mutating their immutable metadata. */
+    reserved?: (viewId: string, taskFingerprint: string, contentFingerprint: string) => boolean
 ): RenderSample[] {
     const moduleName = genEntry.generatorId;
     const samples: RenderSample[] = [];
@@ -144,7 +179,8 @@ export function generateModuleSamples(
                 tuple.viewId,
                 contentFingerprint
             );
-            return taskMatches.length > 0 || trainContentMatches.length > 0;
+            return taskMatches.length > 0 || trainContentMatches.length > 0
+                || Boolean(reserved?.(tuple.viewId, taskFingerprint, contentFingerprint));
         };
 
         const questionIdentity = makeIdentity('question');

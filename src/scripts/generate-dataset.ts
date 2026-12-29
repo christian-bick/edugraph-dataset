@@ -2,7 +2,9 @@ import {chromium, type Browser} from 'playwright';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import {mkdirSync} from 'fs';
-import { shortenLabel } from '../lib/utils.ts';
+import {generateSharedEvidence} from '../lib/evidence-generation.ts';
+import {evidenceRoot} from '../lib/evidence-pool.ts';
+import {activeEvidenceId} from '../lib/evidence-store.ts';
 import {
     loadGeneratorCatalog,
     loadViewCatalog,
@@ -13,7 +15,7 @@ import {
     SampleSplit,
     SPLIT_DIRS
 } from '../lib/generation.ts';
-import {generateModuleSamples, type RenderSample,
+import {generateModuleSamples, renderMetadata, type RenderSample,
     type SampleFingerprintIndex} from '../lib/generation-orchestration.ts';
 import {
     buildCompatibleModulePairIndex,
@@ -55,7 +57,7 @@ import {
     radixSortUtf8,
     SourceContentIndex
 } from '../lib/content-identity.ts';
-import {beginDatasetStoreTransaction, type StoredDatasetRow} from '../lib/dataset-store.ts';
+import {beginDatasetStoreTransaction} from '../lib/dataset-store.ts';
 import {CONTAINER_GENERATION_VARIABLE} from '../lib/render-environment.ts';
 import {currentRendererEnvironment} from '../lib/render-environment.ts';
 import {assertGraphRebuildIsFullOnly} from '../lib/container-generation.ts';
@@ -160,34 +162,6 @@ function prepareRenderBatch(
     return {directory, samples, tasks};
 }
 
-function renderMetadata(sample: RenderSample, specName: string): StoredDatasetRow {
-    const {identity} = sample;
-    return {
-        file_name: sample.fileName,
-        sample_key: sample.sampleKey,
-        spec: specName,
-        target_id: identity.targetId,
-        generator: identity.generatorId,
-        view: identity.viewId,
-        mode: identity.mode,
-        instance: identity.instanceIdx,
-        attempt: sample.attempt,
-        generation_plan_hash: sample.plan.hash,
-        generation_plan: sample.plan,
-        generation_replay: sample.replay,
-        prepared_view: sample.preparedView,
-        seed: sample.seed,
-        content_fingerprint: sample.contentFingerprint,
-        task_fingerprint: sample.taskFingerprint,
-        labels: radixSortUtf8(sample.problem.labels.map(shortenLabel)),
-        resolved_areas: [...sample.resolvedAreas],
-        target_associations: radixSortUtf8([...sample.associatedTargetIds])
-            .map(targetId => ({spec: specName, target_id: targetId,
-                generation_plan_hash: sample.associatedSelections.get(targetId)!.planHash,
-                generation_plan: sample.associatedPlans.get(targetId)!,
-                selection: sample.associatedSelections.get(targetId)!}))
-    };
-}
 
 async function main() {
     const args = parseCliArgs(process.argv.slice(2), GENERATION_CLI_OPTIONS);
@@ -206,6 +180,10 @@ async function main() {
         process.exit(1);
     }
 
+    if (activeEvidenceId(evidenceRoot(PROJECT_ROOT), process.env.EDUGRAPH_EVIDENCE_PIN)) {
+        await generateSharedEvidence(PROJECT_ROOT, args, specName, true);
+        return;
+    }
     const outDir = datasetOutDir(PROJECT_ROOT, datasetDirForSpec(specName));
     const targetModule = getCliOption(args, 'generator');
     const targetView = getCliOption(args, 'view');

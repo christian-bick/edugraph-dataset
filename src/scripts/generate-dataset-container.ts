@@ -4,7 +4,10 @@ import { dirname, resolve } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { containerGenerationDockerArgs, normalizedGenerationArgs } from '../lib/container-generation.ts';
-import {getCliOption} from '../lib/cli.ts';
+import {GENERATION_CLI_OPTIONS, getCliOption, parseCliArgs} from '../lib/cli.ts';
+import {evidenceRoot} from '../lib/evidence-pool.ts';
+import {activeEvidenceId} from '../lib/evidence-store.ts';
+import {generateSharedEvidence} from '../lib/evidence-generation.ts';
 import {datasetDirForSpec, datasetOutDir} from '../lib/dataset-paths.ts';
 import {
     DATASET_MANIFEST_SCHEMA_VERSION,
@@ -36,7 +39,13 @@ async function main(): Promise<void> {
     const containerName = `edugraph-generation-${process.pid}`;
     const specName = getCliOption(generationArgs, 'spec');
 
-    if (specName
+    const shared = activeEvidenceId(evidenceRoot(projectRoot));
+    if (shared && specName) {
+        const parsed = parseCliArgs(generationArgs, GENERATION_CLI_OPTIONS);
+        if (await generateSharedEvidence(projectRoot, parsed, specName, false)) return;
+    }
+
+    if (!shared && specName
         && !generationArgs.includes('--rebuild-graph')
         && !generationArgs.includes('--reset-graph')) {
         const outDir = datasetOutDir(projectRoot, datasetDirForSpec(specName));
@@ -83,6 +92,7 @@ async function main(): Promise<void> {
         npmCacheDir: cacheDir,
         packageLock: readFileSync(packageLockPath, 'utf-8'),
         generationArgs,
+        evidencePin: shared ?? undefined,
         hostUid: process.platform === 'win32' ? undefined : process.getuid?.(),
         hostGid: process.platform === 'win32' ? undefined : process.getgid?.()
     });
