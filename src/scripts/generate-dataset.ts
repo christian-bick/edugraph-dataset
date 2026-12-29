@@ -1,7 +1,9 @@
 import {chromium, type Browser} from 'playwright';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import {mkdirSync} from 'fs';
+import {existsSync, mkdirSync} from 'fs';
+import {drawLockPath} from '../lib/evidence-draw-lock.ts';
+import {regenerateLockedEvidence} from '../lib/evidence-rebuild.ts';
 import {generateSharedEvidence} from '../lib/evidence-generation.ts';
 import {evidenceRoot} from '../lib/evidence-pool.ts';
 import {activeEvidenceId} from '../lib/evidence-store.ts';
@@ -182,6 +184,10 @@ async function main() {
 
     if (activeEvidenceId(evidenceRoot(PROJECT_ROOT), process.env.EDUGRAPH_EVIDENCE_PIN)) {
         await generateSharedEvidence(PROJECT_ROOT, args, specName, true);
+        return;
+    }
+    if (existsSync(drawLockPath(PROJECT_ROOT))) {
+        await regenerateLockedEvidence(PROJECT_ROOT, args, specName);
         return;
     }
     const outDir = datasetOutDir(PROJECT_ROOT, datasetDirForSpec(specName));
