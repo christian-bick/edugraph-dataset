@@ -50,6 +50,13 @@ explains the shared lens policy, quantity contracts and generation-order decisio
 
 The [contributor guide](docs/README.md) maps the generation pipeline and points to the documentation for each task.
 
+## Curriculum mappings
+
+Use [the standards graph](docs/harness/release.md#srcscriptsgenerate-standards-graphts) to browse
+CCSS and KMK independently of image availability. Select a framework and edition from
+`standards-graph.json`, then follow its ordered roots and children. The matching
+`release-manifest.json` lists checksums and counts. Use the separate asset index for images.
+
 ## Label lenses for classifiers
 
 Dataset releases include `label-lenses.json` at the Hugging Face repository root and as a

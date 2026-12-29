@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EduGraph mathematics standards graph v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "release", "sourceSha", "ontologyVersion", "frameworks"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "release": {"type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9]+)?$"},
+    "sourceSha": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "ontologyVersion": {"type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "frameworks": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/framework"}}
+  },
+  "definitions": {
+    "text": {"type": "string", "minLength": 1},
+    "codes": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/text"}},
+    "framework": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["framework", "edition", "name", "source", "roots", "nodes"],
+      "properties": {
+        "framework": {"enum": ["ccss", "kmk"]},
+        "edition": {"type": "string", "pattern": "^[0-9]{4}$"},
+        "name": {"$ref": "#/definitions/text"},
+        "source": {"$ref": "#/definitions/text"},
+        "roots": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/definitions/text"}},
+        "nodes": {
+          "type": "object", "minProperties": 1,
+          "propertyNames": {"$ref": "#/definitions/text"},
+          "additionalProperties": {"$ref": "#/definitions/node"}
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "level", "source", "sourceId", "notation", "stage", "parent", "children", "connections", "mappingStatus", "mappings"],
+      "properties": {
+        "description": {"$ref": "#/definitions/text"},
+        "level": {"$ref": "#/definitions/text"},
+        "source": {"$ref": "#/definitions/text"},
+        "sourceId": {"$ref": "#/definitions/text"},
+        "notation": {"$ref": "#/definitions/text"},
+        "stage": {"$ref": "#/definitions/text"},
+        "courseLevel": {"enum": ["both", "advanced"]},
+        "alternative": {"enum": ["A1", "A2", "B1", "B2"]},
+        "parent": {"type": ["string", "null"], "minLength": 1},
+        "children": {"$ref": "#/definitions/codes"},
+        "connections": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["progress to", "progress from", "related"],
+          "properties": {
+            "progress to": {"$ref": "#/definitions/codes"},
+            "progress from": {"$ref": "#/definitions/codes"},
+            "related": {"$ref": "#/definitions/codes"}
+          }
+        },
+        "mappingStatus": {"enum": ["structural", "unmapped", "partial", "complete", "outsideScope", "unknown"]},
+        "mappings": {"type": "array", "items": {"$ref": "#/definitions/mapping"}}
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "required"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^t-[a-f0-9]{16}$"},
+        "required": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^http://edugraph[.]io/edu/[^ /]+$"}
+        }
+      }
+    }
+  }
+}
