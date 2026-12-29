@@ -31,6 +31,8 @@
     "check:label-dependency-review": "vite-node -c vite.node.config.js src/scripts/update-label-dependency-review.ts --check",
     "update:standards-source": "vite-node -c vite.node.config.js src/scripts/update-standards-source.ts",
     "generate:dataset": "vite-node -c vite.node.config.js src/scripts/generate-dataset-container.ts",
+    "prepare:release": "vite-node -c vite.node.config.js src/scripts/release-dataset.ts --action=prepare",
+    "verify:release": "vite-node -c vite.node.config.js src/scripts/release-dataset.ts --action=verify",
     "generate:dataset:internal": "vite-node -c vite.node.config.js src/scripts/generate-dataset.ts",
     "merge:dataset": "vite-node -c vite.node.config.js src/scripts/merge-dataset.ts",
     "generate:asset-index": "vite-node -c vite.node.config.js src/scripts/generate-asset-index.ts",
