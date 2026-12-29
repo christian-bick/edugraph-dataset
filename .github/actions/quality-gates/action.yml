@@ -18,8 +18,10 @@ runs:
       shell: bash
       run: npm run test:all
 
-    # Unscoped check uses listSpecModules(), including isolated standards.
-    - name: Validate the full development inventory together
+    # All development standards, including isolated modules. The release audits its own freshly built pool.
+    - name: Validate all sources before any generation
       shell: bash
-      run: npm run check
+      run: |
+        test ! -e out/.shared-evidence
+        npm run check -- --source-only
 

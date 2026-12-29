@@ -86,10 +86,12 @@ Use live VQA to update judgments and the strict audit to check cached judgments 
 
 ## Release artifacts
 
-Generate and verify both artifacts against the same candidate revision. [Release and deployment](harness/release.md)
+Prepare all payloads in a fresh clone. Keep the receipt digest for independent verification. [Release and deployment](harness/release.md)
 
 | Command | Purpose |
 | --- | --- |
+| `npm run prepare:release -- --revision=<tag> --source-sha=<sha>` | Rebuild one pinned pool, audit it offline and stage the verified dataset and GitHub assets. Prints the release receipt digest. |
+| `npm run verify:release -- --revision=<tag> --source-sha=<sha> --digest=<sha256>` | Recheck the committed inputs, active pin and both upload trees against the retained receipt digest. Neither command publishes. |
 | `npm run generate:asset-index -- --revision=<tag> --output=<path>` | Map requested target label sets to released samples. |
 | `npm run validate:asset-index -- --index=<path> --spec=<module>` | Check the index from the preceding command against the merged dataset and require released evidence for every exact target permutation of the selected standard. |
 | `npm run generate:label-lenses -- --output=<path> --revision=<tag>` | Export the label-lens catalog for an immutable dataset revision. |

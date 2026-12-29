@@ -28,6 +28,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
+          persist-credentials: false
           ref: refs/tags/${{ inputs.release_tag || github.ref_name }}
 
       - id: release_source
@@ -46,8 +47,10 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
             [[ "$GITHUB_SHA" == "$(git rev-parse HEAD)" || "$GITHUB_SHA" == "$(git rev-parse "refs/tags/$release_tag")" ]]
           fi
-          if gh release view "$release_tag" >/dev/null 2>&1; then
-            echo "Release $release_tag already exists. Use a new revision." >&2
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/$release_tag")
+          if [[ "$status" != 404 ]]; then
+            echo "Expected an unpublished revision. GitHub release lookup returned HTTP $status." >&2
             exit 1
           fi
           echo "tag=$release_tag" >> "$GITHUB_OUTPUT"
@@ -64,13 +67,6 @@ jobs:
 
       - name: Run quality gates for all development standards
         uses: ./.github/actions/quality-gates
-
-      - id: selection
-        name: Resolve eligible standards in declared order
-        run: |
-          specs=$(npx vite-node -c vite.node.config.js src/scripts/release-selection.ts)
-          echo "Release standards: $specs"
-          echo "specs=$specs" >> "$GITHUB_OUTPUT"
 
       - name: Warm the optional PNG cache from the previous public release
         # A cold render is always valid. Only this optimization can fail open.
@@ -130,104 +126,40 @@ jobs:
           images.parent.rename('out/.render-cache')
           PY
 
-      - name: Generate the shared release selection
-        uses: ./.github/actions/generate-dataset
-        with:
-          specs: ${{ steps.selection.outputs.specs }}
-          concurrency: '8'
+      - name: Install graph schema validator
+        run: python -m pip install 'jsonschema==4.25.1'
 
-      - name: Audit the pool and each release projection offline
-        uses: ./.github/actions/audit-release-dataset
-        with:
-          specs: ${{ steps.selection.outputs.specs }}
-
-      - name: Merge release dataset
-        run: npm run merge:dataset
-
-      - name: Export authored CCSS and KMK standards
-        run: npx vite-node -c vite.node.config.js src/scripts/generate-standards-graph.ts --revision="${{ steps.release_source.outputs.tag }}"
-
-      - name: Generate released lens catalog
-        run: >-
-          npm run generate:label-lenses --
-          --output=out/dataset/label-lenses.json
-          --revision="${{ steps.release_source.outputs.tag }}"
-          --source-sha="${{ steps.release_source.outputs.sha }}"
-
-      - name: Generate released dataset asset index
-        run: >-
-          npm run generate:asset-index --
-          --output=temp/release-assets/asset-index.json
-          --revision="${{ steps.release_source.outputs.tag }}"
-
-      - name: Verify each standard and trace every authored association
+      - id: preparation
+        name: Rebuild, audit and stage one pinned release
         env:
-          SPECS: ${{ steps.selection.outputs.specs }}
           REVISION: ${{ steps.release_source.outputs.tag }}
+          SOURCE: ${{ steps.release_source.outputs.sha }}
         run: |
-          index=temp/release-assets/asset-index.json
-          IFS=, read -ra modules <<< "$SPECS"
-          for spec in "${modules[@]}"; do
-            npm run validate:asset-index -- --index="$index" --dataset-dir=out/dataset --spec="$spec"
-          done
-          npx vite-node -c vite.node.config.js src/scripts/trace-release-evidence.ts \
-            --index="$index" --revision="$REVISION" --spec="$SPECS"
+          npm run prepare:release -- --revision="$REVISION" --source-sha="$SOURCE"
+          digest=$(sha256sum temp/release-assets/receipt.json | cut -d' ' -f1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
-      - name: Generate union coverage report
-        run: npm run report:coverage -- --spec=union
-
-      - name: Generate release coverage snapshot
-        run: >-
-          npm run generate:standards-explorer --
-          --output-dir=temp/coverage-release
-          --channel=latest
-          --source-ref="${{ steps.release_source.outputs.tag }}"
-          --source-sha="${{ steps.release_source.outputs.sha }}"
-          --rebuild-graph
-
-      - name: Validate release coverage snapshot
-        run: npm run validate:coverage -- --coverage-dir=temp/coverage-release --rebuild-graph
-
-      - name: Stage one verified set of uniquely named GitHub assets
-        run: >-
-          npx vite-node -c vite.node.config.js src/scripts/release-assets.ts
-          --action=stage --coverage-dir=temp/coverage-release
-          --index=temp/release-assets/asset-index.json
-          --lenses=out/dataset/label-lenses.json --output-dir=temp/github-release
-          --revision="${{ steps.release_source.outputs.tag }}"
-          --source-sha="${{ steps.release_source.outputs.sha }}"
-
-      - name: Verify standards graph, schema and manifest bytes
-        run: npx vite-node -c vite.node.config.js src/scripts/generate-standards-graph.ts --revision="${{ steps.release_source.outputs.tag }}" --check
-
-      - name: Validate the published standards graph against its schema
-        run: |
-          python -m pip install 'jsonschema==4.25.1'
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          from jsonschema import validate
-
-          root = Path('out/dataset')
-          validate(json.loads((root / 'standards-graph.json').read_bytes()),
-                   json.loads((root / 'standards-graph.schema.json').read_bytes()))
-          PY
-
-      - name: Publish dataset to Hugging Face
+      - name: Publish the verified dataset to Hugging Face
         uses: ./.github/actions/publish-dataset
         with:
           release-tag: ${{ steps.release_source.outputs.tag }}
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          source-sha: ${{ steps.release_source.outputs.sha }}
+          digest: ${{ steps.preparation.outputs.digest }}
+          hf-token: ${{ secrets.HF_TOKEN }}
 
-      - name: Publish coverage, standards graph and legacy aliases
+      - name: Verify the staged catalog again before creating the GitHub Release
         env:
-          GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.release_source.outputs.tag }}
+          SOURCE: ${{ steps.release_source.outputs.sha }}
+          DIGEST: ${{ steps.preparation.outputs.digest }}
+        run: npm run verify:release -- --revision="$RELEASE_TAG" --source-sha="$SOURCE" --digest="$DIGEST"
+
+      - name: Publish matching coverage, standards graph and legacy aliases
+        env:
+          RELEASE_TAG: ${{ steps.release_source.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$RELEASE_TAG" temp/github-release/*.json \
-            out/dataset/standards-graph.json out/dataset/standards-graph.schema.json \
-            out/dataset/release-manifest.json \
             --verify-tag --latest --notes-from-tag --title "Dataset Release $RELEASE_TAG"
 
       - name: Trigger coverage explorer deployment from main
