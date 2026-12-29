@@ -24,7 +24,7 @@ runs:
         test -n "$SPECS"
         docker version
         # The shared planner expands the entry spec to every eligible and adopted consumer.
-        npm run generate:dataset -- --spec="${SPECS%%,*}" --rebuild-graph --concurrency="$WORKERS"
+        npm run generate:dataset -- --spec="${SPECS%%,*}" --from-lock --concurrency="$WORKERS"
 
     - name: Check the generated snapshot against the tagged pin
       shell: bash

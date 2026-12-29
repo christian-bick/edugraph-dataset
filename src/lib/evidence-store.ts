@@ -4,8 +4,33 @@ import {dirname, resolve} from 'node:path';
 import {type ContentDigest, digestContent, digestFile} from './content-identity.ts';
 
 export interface EvidenceSnapshot<T> {
-    id: string;
-    manifest: T;
+    readonly id: string;
+    readonly manifest: T;
+}
+
+export const evidenceRoot = (projectRoot: string) => resolve(projectRoot, 'out', '.shared-evidence');
+export const drawLockPath = (projectRoot: string) => resolve(projectRoot, 'data/release/draw-lock.json');
+const releasePinPath = (projectRoot: string) => resolve(projectRoot, 'data/release/shared-evidence.sha256');
+
+/** Check the small committed input on the host without parsing the full draw list. */
+export function readReleasePin(projectRoot: string): string {
+    const pin = readFileSync(releasePinPath(projectRoot), 'utf8').trim();
+    if (!/^[a-f0-9]{64}$/.test(pin) || !present(drawLockPath(projectRoot))) {
+        throw new Error('Unsupported release inputs. Expected a release draw lock and a valid pin.');
+    }
+    return pin;
+}
+
+/** Keep the original error visible, including the path or digest that needs repair. */
+export function evidenceRead<T>(read: () => T): T {
+    try {
+        return read();
+    } catch (cause) {
+        const detail = cause instanceof Error ? cause.message : String(cause);
+        throw new Error(`${detail} Restore a verified snapshot into a clean store with `
+            + 'npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=restore --pin=<sha256> --artifact=<directory>. '
+            + 'For a clean release checkout, use npm run generate:dataset -- --spec=ccss --from-lock.', {cause});
+    }
 }
 
 function digestKey(value: unknown): string {
@@ -49,16 +74,26 @@ export function readEvidenceId(root: string): string | null {
     return digestKey(pointer.id);
 }
 
-/** Once a manifest exists, ordinary commands must never fall back to independent generation. */
-export function activeEvidenceId(root: string, expected?: string): string | null {
-    const id = readEvidenceId(root);
-    if (!id && present(resolve(root, 'manifests'), true)) {
-        throw new Error('Missing shared evidence pointer. Restore the verified artifact with --action=restore and --pin.');
+/** Only an unadopted project may fall through to the independent readers. */
+export function activeProjectPin(projectRoot: string): string | null {
+    return evidenceRead(() => {
+        const root = evidenceRoot(projectRoot);
+        const id = readEvidenceId(root);
+        if (!id && (present(releasePinPath(projectRoot)) || present(drawLockPath(projectRoot))
+            || present(resolve(root, 'manifests'), true) || present(resolve(root, 'images'), true))) {
+            throw new Error('Missing shared evidence pointer.');
+        }
+        return id;
+    });
+}
+
+// JSON trees have no cycles. Never freeze a caller's draft when it publishes a new generation.
+function freezeSnapshot<T>(value: T): T {
+    if (value !== null && typeof value === 'object') {
+        for (const child of Object.values(value)) freezeSnapshot(child);
+        Object.freeze(value);
     }
-    if (expected !== undefined && expected !== (id ?? 'legacy')) {
-        throw new Error('Shared evidence snapshot changed since host planning. Retry generation.');
-    }
-    return id;
+    return value;
 }
 
 /** Pinned reads intentionally ignore the live pointer, including during recovery. */
@@ -67,7 +102,7 @@ export function readEvidenceStore<T>(root: string, id?: string): EvidenceSnapsho
     if (key === null) return null;
     const bytes = readFileSync(manifestPath(root, key));
     if (digestContent(bytes).sha256 !== key) throw new Error(`Shared evidence manifest integrity mismatch: ${key}`);
-    return {id: key, manifest: JSON.parse(bytes.toString('utf8'))};
+    return freezeSnapshot({id: key, manifest: JSON.parse(bytes.toString('utf8'))});
 }
 
 /** Publish a complete sibling atomically. Concurrent writers at the same digest have identical bytes. */
@@ -124,13 +159,15 @@ function imageReferences(manifest: unknown): ContentDigest[] {
 // Generation plan hashes depend on the canonical field order supplied by their producer.
 const serialize = (manifest: unknown): Buffer => Buffer.from(JSON.stringify(manifest));
 
-/** Compare and swap the single live reference. Rollback republishes a verified historical manifest. */
-export function publishEvidenceStore<T>(root: string, previousId: string | null, manifest: T): EvidenceSnapshot<T> {
-    const bytes = serialize(manifest);
-    const id = digestContent(bytes).sha256;
+export function assertEvidencePin(root: string, expected: string | null): void {
+    if (evidenceRead(() => readEvidenceId(root)) !== expected) {
+        throw new Error('Shared evidence snapshot changed. Replan before publishing.');
+    }
+}
+
+/** Only synchronous final publication belongs here. Plan, audit and stage outside the lock. */
+export function withEvidenceWriter<T>(root: string, previousId: string | null, publish: () => T): T {
     const lock = storeFile(root, 'writer.lock');
-    const pointer = storeFile(root, 'current.json');
-    const stage = resolve(root, `.${randomUUID()}.tmp`);
     mkdirSync(root, {recursive: true});
     try {
         writeFileSync(lock, String(process.pid), {flag: 'wx'});
@@ -139,7 +176,18 @@ export function publishEvidenceStore<T>(root: string, previousId: string | null,
         throw new Error(`Another shared evidence writer holds ${lock}.`);
     }
     try {
-        if (readEvidenceId(root) !== previousId) throw new Error('Shared evidence snapshot changed. Replan before publishing.');
+        assertEvidencePin(root, previousId);
+        return publish();
+    } finally {
+        rmSync(lock, {force: true});
+    }
+}
+
+/** Compare and swap the single live reference. Rollback republishes a verified historical manifest. */
+export function publishEvidenceStore<T>(root: string, previousId: string | null, manifest: T): EvidenceSnapshot<T> {
+    const bytes = serialize(manifest);
+    const id = digestContent(bytes).sha256;
+    return withEvidenceWriter(root, previousId, () => {
         if (manifest && typeof manifest === 'object' && 'samples' in manifest) {
             for (const image of imageReferences(manifest)) {
                 const path = evidenceImagePath(root, image.sha256);
@@ -148,21 +196,24 @@ export function publishEvidenceStore<T>(root: string, previousId: string | null,
         }
         putImmutable(manifestPath(root, id), bytes);
         if (id !== previousId) {
-            writeFileSync(stage, JSON.stringify({schema_version: 1, id}), {flag: 'wx', flush: true});
-            renameSync(stage, pointer);
+            const stage = resolve(root, `.${randomUUID()}.tmp`);
+            try {
+                writeFileSync(stage, JSON.stringify({schema_version: 1, id}), {flag: 'wx', flush: true});
+                renameSync(stage, storeFile(root, 'current.json'));
+            } finally {
+                rmSync(stage, {force: true});
+            }
         }
         return {id, manifest};
-    } finally {
-        rmSync(stage, {force: true});
-        rmSync(lock, {force: true});
-    }
+    });
 }
 
 /** Stage a pinned artifact for business-level audit. Activation is always a separate publish. */
 export function copyEvidenceSnapshot<T extends {samples: Array<{image: ContentDigest}>}>(
-    source: string, destination: string, id: string
+    source: string, destination: string, pin: string | EvidenceSnapshot<T>
 ): EvidenceSnapshot<T> {
-    const snapshot = readEvidenceStore<T>(source, digestKey(id))!;
+    const snapshot = typeof pin === 'string' ? readEvidenceStore<T>(source, digestKey(pin))! : pin;
+    const id = digestKey(snapshot.id);
     const bytes = serialize(snapshot.manifest);
     if (digestContent(bytes).sha256 !== id) throw new Error(`Noncanonical shared evidence manifest: ${id}`);
     for (const image of imageReferences(snapshot.manifest)) {

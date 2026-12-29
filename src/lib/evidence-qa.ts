@@ -3,9 +3,10 @@ import {resolve} from 'node:path';
 import {type ContentDigest, digestContent} from './content-identity.ts';
 import type {MetadataRow} from './dataset-metadata.ts';
 import {datasetDirForSpec, vqaCacheDir} from './dataset-paths.ts';
+import {assertEvidencePin, evidenceRoot, withEvidenceWriter} from './evidence-store.ts';
 import type {SampleSplit} from './generation.ts';
 import {readSampleReplayRecord} from './sample-replay.ts';
-import {createVqaValidationContextResolver, VqaCacheManager} from './vqa-cache.ts';
+import {createVqaValidationContextResolver, type VqaCacheEntry, VqaCacheManager} from './vqa-cache.ts';
 import {auditVqaCache, type ExpectedVqaCacheRecord} from './vqa-cache-audit.ts';
 import {evaluateSampleVqa, resolveViewChecklistPaths} from './vqa-evaluator.ts';
 import {validationPolicyInputHash, vqaSystemInstructionPath} from './vqa-policy.ts';
@@ -28,6 +29,8 @@ export class EvidenceQaFinding extends Error {}
 
 export interface EvidenceQaOptions {
     projectRoot: string;
+    /** Live validation of an active pool must still own its input pin when saving. */
+    evidenceId?: string;
     samples: readonly Candidate[];
     /** A consumer with no physical draws must also have no unaccounted local reviews. */
     consumers?: readonly string[];
@@ -99,7 +102,16 @@ function auditOwners(projectRoot: string, groups: ReturnType<typeof expectedByOw
 }
 
 async function evaluateMissing(options: EvidenceQaOptions, inputs: ReturnType<typeof resolveQaInputs>) {
-    const {projectRoot, force, retryFailed, logPrompt} = options;
+    const {projectRoot, force, retryFailed, logPrompt, evidenceId} = options;
+    const root = evidenceRoot(projectRoot);
+    // The evaluator checkpoints each stage with set() before the final sorted save().
+    // Hold the writer lock only during local writes, never while awaiting a provider.
+    const publish = (write: () => void) => evidenceId ? withEvidenceWriter(root, evidenceId, write) : write();
+    class ReviewCache extends VqaCacheManager {
+        override set(entry: VqaCacheEntry): void {
+            publish(() => super.set(entry));
+        }
+    }
     const concurrency = logPrompt ? 1 : options.concurrency ?? 3;
     if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error('Expected positive VQA concurrency.');
     const managers = new Map<string, VqaCacheManager>();
@@ -109,7 +121,7 @@ async function evaluateMissing(options: EvidenceQaOptions, inputs: ReturnType<ty
         const key = JSON.stringify([spec, generator]);
         let manager = managers.get(key);
         if (!manager) {
-            manager = new VqaCacheManager(resolve(projectRoot, 'cache', 'vqa-validation'), datasetDirForSpec(spec), generator);
+            manager = new ReviewCache(resolve(projectRoot, 'cache', 'vqa-validation'), datasetDirForSpec(spec), generator);
             managers.set(key, manager);
         }
         return manager;
@@ -160,13 +172,15 @@ async function evaluateMissing(options: EvidenceQaOptions, inputs: ReturnType<ty
     await Promise.all(Array.from({length: Math.min(concurrency, jobs.size)}, async () => {
         for (const run of queue) {
             try {
+                if (evidenceId) assertEvidencePin(root, evidenceId);
                 await run();
             } catch (error) {
                 errors.push(error);
             }
         }
     }));
-    for (const manager of dirty) manager.save();
+    if (dirty.size) publish(() => { for (const manager of dirty) manager.save(); });
+    else if (evidenceId) assertEvidencePin(root, evidenceId);
     if (errors.length) throw new EvidenceQaFinding(`Shared VQA request errors: ${errors.join('\n')}`, {cause: errors});
     if (options.selected) {
         const failed = selected.filter(({row, qaKey}) => !managerFor(row.spec, row.generator).get(qaKey)?.evaluation.pass);

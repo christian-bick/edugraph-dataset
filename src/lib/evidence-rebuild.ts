@@ -46,13 +46,14 @@ export async function planLockedEvidence(projectRoot: string, spec: string) {
 }
 
 /** The optional PNG cache is separate from the operational pool. Only verified bytes enter the pool. */
-export async function regenerateLockedEvidence(projectRoot: string, args: ParsedCliArgs, spec: string) {
+export async function regenerateLockedEvidence(projectRoot: string, args: ParsedCliArgs, spec: string, expectedPin?: string) {
     if (args.flag('training-only') || args.value('generator') || args.value('view') || args.flag('reset-graph')) {
         throw new Error('Start a shared workspace with one complete generation before scoped work.');
     }
     const concurrency = Number(args.value('concurrency') ?? 8);
     if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error('Expected positive integer concurrency.');
     const {draws, manifest, pin} = await planLockedEvidence(projectRoot, spec);
+    if (expectedPin !== undefined && pin !== expectedPin) throw new Error('Release pin changed. Retry generation.');
     const root = evidenceRoot(projectRoot);
     const cache = resolve(projectRoot, 'out/.render-cache');
     const cached = new Map(manifest.samples.map(({row, image}) =>

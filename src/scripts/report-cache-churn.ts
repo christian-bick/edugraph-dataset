@@ -6,6 +6,7 @@ import { VqaCacheEntry } from '../lib/vqa-cache.ts';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { isUnionSpec, resolveDatasetDir } from '../lib/dataset-paths.ts';
 import {currentEvidence} from '../lib/evidence-pool.ts';
+import {assertEvidencePin, evidenceRoot} from '../lib/evidence-store.ts';
 import {evidenceChurn} from '../lib/evidence-reports.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -102,6 +103,7 @@ function main() {
         const commit = execFileSync('git', ['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`],
             {cwd: PROJECT_ROOT, encoding: 'utf-8'}).trim();
         const stats = evidenceChurn(snapshot.manifest, specName, file => gitShow(commit, file));
+        assertEvidencePin(evidenceRoot(PROJECT_ROOT), snapshot.id);
         console.log(stats.summary);
         console.log(`Stable (identity + image unchanged): ${stats.stable}`);
         console.log(`Image changed, same identity: ${stats.changed}`);

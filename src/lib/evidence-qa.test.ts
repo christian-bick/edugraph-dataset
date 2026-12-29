@@ -5,6 +5,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {planCompatibility, sampleGenerationPlan} from './compatibility.ts';
 import {digestContent} from './content-identity.ts';
 import {type EvidenceQaInput, evidenceQaKeys, type EvidenceQaOptions, verifyEvidenceQa} from './evidence-qa.ts';
+import {evidenceRoot, publishEvidenceStore} from './evidence-store.ts';
 import {computeSampleSeed} from './generation.ts';
 import {buildVqaValidationContext} from './vqa-cache.ts';
 import {resolveViewChecklistPaths} from './vqa-evaluator.ts';
@@ -76,6 +77,23 @@ async function options(...samples: EvidenceQaInput[]): Promise<EvidenceQaOptions
 }
 
 describe('shared evidence QA', () => {
+    it('never sends or saves a stale live selection when the active pin changes', async () => {
+        const store = evidenceRoot(root);
+        const first = publishEvidenceStore(store, null, {revision: 1});
+        const plan = {...await options(sample()), live: true, evidenceId: first.id};
+        let current = first.id;
+        complete.mockImplementationOnce(async () => {
+            current = publishEvidenceStore(store, first.id, {revision: 2}).id;
+            return reply(true);
+        });
+        await expect(verifyEvidenceQa(plan)).rejects.toThrow('Replan');
+        expect(existsSync(cache())).toBe(false);
+        await expect(verifyEvidenceQa(plan)).rejects.toThrow('Replan');
+        expect(complete).toHaveBeenCalledOnce();
+        await verifyEvidenceQa({...plan, evidenceId: current});
+        expect(existsSync(cache())).toBe(true);
+        expect(complete).toHaveBeenCalledTimes(2);
+    });
     it('derives the established validation identity, independent of sample provenance', async () => {
         const input = sample();
         const {samples} = await options(input, sample('other', 'owner', 'draw'));

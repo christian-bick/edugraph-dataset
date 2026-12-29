@@ -19,7 +19,7 @@ import {localAssetRequestKey} from './local-assets.ts';
 import {digestFile, digestIdentity, radixSortUtf8} from './content-identity.ts';
 import {ccssPaths, previewSelections, publishPreview, type CoverageBundle} from './coverage-publication.ts';
 import {bundlePaths, COVERAGE_CATALOG_FILE} from '../types/coverage-catalog.ts';
-import {activeEvidenceId as activeStoreId} from './evidence-store.ts';
+import {activeProjectPin, evidenceRoot, withEvidenceWriter} from './evidence-store.ts';
 
 export const LOCAL_EXPLORER_SNAPSHOT_SCHEMA_VERSION = 3;
 
@@ -51,7 +51,7 @@ export function localCoverageAssetDigest(index: AssetIndex, evidenceId?: string)
 
 // The local snapshot root is <project>/temp/standards-explorer-preview.
 function activeEvidenceId(snapshotRoot: string) {
-    return activeStoreId(resolve(snapshotRoot, '../../out/.shared-evidence')) ?? undefined;
+    return activeProjectPin(resolve(snapshotRoot, '../..')) ?? undefined;
 }
 
 const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
@@ -156,9 +156,6 @@ function publishSnapshot(
             }
         }
 
-        if (activeEvidenceId(snapshotRoot) !== payload.evidenceId) {
-            throw new Error('Shared evidence changed during refresh. Refresh local data again.');
-        }
         const info: LocalExplorerSnapshotInfo = {
             schema_version: LOCAL_EXPLORER_SNAPSHOT_SCHEMA_VERSION,
             snapshot_id: id,
@@ -171,7 +168,7 @@ function publishSnapshot(
             asset_bytes_written: assetBytesWritten,
             directory,
         };
-        writeSnapshotJson(directory, 'snapshot.json', {
+        const complete = () => writeSnapshotJson(directory, 'snapshot.json', {
             schema_version: info.schema_version,
             snapshot_id: info.snapshot_id,
             evidence_id: info.evidence_id,
@@ -182,6 +179,12 @@ function publishSnapshot(
             asset_links_created: info.asset_links_created,
             asset_bytes_written: info.asset_bytes_written,
         });
+        if (payload.evidenceId) {
+            withEvidenceWriter(evidenceRoot(resolve(snapshotRoot, '../..')), payload.evidenceId, complete);
+        } else {
+            if (activeEvidenceId(snapshotRoot)) throw new Error('Shared evidence changed during refresh. Refresh local data again.');
+            complete();
+        }
         return info;
     } catch (error) {
         rmSync(directory, {recursive: true, force: true});

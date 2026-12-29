@@ -71,6 +71,18 @@ describe('shared sample replay', () => {
         expect(loadEvidenceCatalog).toHaveBeenCalledWith(['preview']);
     });
 
+    it('uses the selected consumer receipt and physical index after excluding another consumer', async () => {
+        const [path] = manifest.paths;
+        const [binding] = path.bindings;
+        path.consumers.unshift({spec: 'other', dimension: 'content', ids: ['other-id'], plan: 'other'});
+        const receipt = binding.selections[0];
+        binding.selections.unshift({...receipt, variantHash: 'unrelated'});
+        binding.index = 1;
+        expect((await replay('alias'))?.sample).toBe(manifest.samples[1]);
+        binding.selections.reverse();
+        await expect(replay('alias')).rejects.toThrow('Invalid shared replay binding');
+    });
+
     it('rejects foreign, retired, unbound, mode-mismatched, and stale requests', async () => {
         await expect(resolveEvidenceReplay('.', 'missing', key(physicalId))).rejects.toThrow('No shared snapshot');
         await expect(replay('hidden')).rejects.toThrow('No current shared binding');

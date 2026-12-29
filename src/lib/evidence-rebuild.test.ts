@@ -182,6 +182,15 @@ describe('rebuilding shared evidence from a release lock', () => {
         expectCleanStaging(root);
     });
 
+    it('stops before rendering if the verified host pin has changed', async () => {
+        const {manifest} = await fixture();
+        install(root, manifest);
+        const paint = vi.spyOn(renderer, 'renderEvidenceSamples').mockImplementation(render);
+        await expect(regenerateLockedEvidence(root, args('--from-lock'), 'ccss', 'other')).rejects.toThrow('Release pin changed');
+        expect(paint).not.toHaveBeenCalled();
+        expect(readEvidenceId(evidenceRoot(root))).toBeNull();
+    });
+
     it('preserves a previously published snapshot if the initial publication loses a race', async () => {
         const {manifest} = await fixture();
         install(root, manifest);

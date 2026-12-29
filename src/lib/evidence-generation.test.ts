@@ -7,7 +7,7 @@ import {GENERATION_CLI_OPTIONS, parseCliArgs} from './cli.ts';
 import {planCompatibility, sampleGenerationPlan} from './compatibility.ts';
 import {digestIdentity} from './content-identity.ts';
 import {loadEvidenceCatalog} from './evidence-catalog.ts';
-import {generateSharedEvidence, planSharedGeneration} from './evidence-generation.ts';
+import {generateSharedEvidence, generationSource, planSharedGeneration} from './evidence-generation.ts';
 import {type EvidenceJob, evidenceKey, planEvidenceJobs} from './evidence-graph.ts';
 import type {EvidenceManifest} from './evidence-manifest.ts';
 import {currentEvidence, evidenceRoot} from './evidence-pool.ts';
@@ -118,6 +118,51 @@ afterEach(() => {
 });
 
 describe('shared generation', () => {
+    it('keeps initial construction opt-in and binds the host and renderer to the same mode and pin', () => {
+        const release = resolve(root, 'data/release');
+        expect(generationSource(root, args(), 'legacy').kind).toBe('legacy');
+        mkdirSync(release, {recursive: true});
+        const lock = resolve(release, 'draw-lock.json');
+        const pin = resolve(release, 'shared-evidence.sha256');
+        writeFileSync(lock, '{}');
+        expect(() => generationSource(root, args('--rebuild-graph'))).toThrow('--action=restore');
+        const cold = args('--from-lock');
+        expect(() => generationSource(root, cold)).toThrow('ENOENT');
+        writeFileSync(pin, 'invalid');
+        expect(() => generationSource(root, cold)).toThrow('valid pin');
+        const id = 'a'.repeat(64);
+        writeFileSync(pin, id);
+        const host = generationSource(root, cold);
+        expect(host).toEqual({kind: 'reconstruct', pin: 'from-lock:' + id, releasePin: id});
+        expect(generationSource(root, cold, host.pin)).toEqual(host);
+        writeFileSync(pin, 'b'.repeat(64));
+        expect(() => generationSource(root, cold, host.pin)).toThrow('changed since host');
+        rmSync(lock);
+        expect(() => generationSource(root, args())).toThrow('--from-lock');
+        expect(() => generationSource(root, cold)).toThrow('draw lock');
+        const previous = bootstrap();
+        expect(() => generationSource(root, cold, host.pin)).toThrow('without an active snapshot');
+        expect(() => generationSource(root, args(), 'legacy')).toThrow('changed since host');
+        expect(generationSource(root, args(), previous.id).kind).toBe('shared');
+    });
+
+    it.each(['--generator=add', '--view=solve', '--affected', '--training-only', '--reset-graph'])(
+        'rejects incomplete or destructive --from-lock %s before starting the renderer', flag => {
+            expect(() => generationSource(root, args('--from-lock', flag))).toThrow('full generation');
+        });
+
+    it('requires a new plan if a writer supersedes even a no-op selection', async () => {
+        bootstrap();
+        await generateSharedEvidence(root, args(), 'first', true);
+        const host = generationSource(root, args());
+        if (host.kind !== 'shared') throw new Error('Expected adopted store');
+        const updated = publishEvidenceStore(evidenceRoot(root), host.pin, {...host.snapshot.manifest, sources: {first: 'new'}});
+        expect(() => generationSource(root, args(), host.pin)).toThrow('changed since host');
+        await expect(generateSharedEvidence(root, args(), 'first', false, host.snapshot)).rejects.toThrow('Replan');
+        expect(currentEvidence(root)).toEqual(updated);
+        expect(render).toHaveBeenCalledOnce();
+    });
+
     it('schedules missing work on the host and stages only those tuples inside the canonical renderer', async () => {
         const previous = bootstrap();
         const flags = args('--concurrency=2', '--generator=math', '--view=math/solve');

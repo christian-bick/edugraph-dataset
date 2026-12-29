@@ -26,7 +26,8 @@ vi.mock('./evidence-manifest.ts', async original => ({
 }));
 vi.mock('./evidence-pool.ts', () => ({auditEvidence: f.audit, currentEvidence: f.current, evidenceRoot: () => 'pool'}));
 vi.mock('./evidence-qa.ts', () => ({evidenceQaKeys: () => ['review'], verifyEvidenceQa: f.verify}));
-vi.mock('./evidence-store.ts', () => ({
+vi.mock('./evidence-store.ts', async original => ({
+    ...await original<typeof import('./evidence-store.ts')>(),
     copyEvidenceSnapshot: f.copy, publishEvidenceStore: f.publish, putEvidenceImage: vi.fn(), readEvidenceStore: f.previous,
     readEvidenceId: () => f.previous()?.id ?? null
 }));
@@ -74,6 +75,11 @@ describe('verified adoption and recovery', () => {
         await expect(adoptEvidence('project')).rejects.toThrow('missing review');
         f.plan.mockReturnValueOnce({paths: [{status: 'missing'}], unmatched: []});
         await expect(adoptEvidence('project')).rejects.toThrow('Cannot migrate');
+        expect(f.publish).not.toHaveBeenCalled();
+    });
+    it('surfaces recovery instructions for a broken archive without advancing the pointer', async () => {
+        f.copy.mockImplementationOnce(() => { throw new Error('Bad manifest'); });
+        await expect(activateEvidence('project', 'clean', 'pin', 'archive')).rejects.toThrow(/Bad manifest.*--action=restore/);
         expect(f.publish).not.toHaveBeenCalled();
     });
     it('copies a pin into a clean root and refuses rollback if its current audit fails', async () => {

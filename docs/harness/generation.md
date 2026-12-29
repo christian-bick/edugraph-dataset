@@ -9,16 +9,16 @@ The concepts they rely on are in [dataset-identity.md](dataset-identity.md).
 ### Reproduce a release from source
 
 Use a clean checkout of the recorded revision with Node.js 24 and Docker. Run `npm ci`, then
-start with an unscoped generation. No previous shared store, review service or PNG archive is
+explicitly request a full reconstruction with `--from-lock`. No previous shared store, review service or PNG archive is
 needed. For a cold comparison leave `out/` absent.
 
 ```sh
-npm run generate:dataset -- --spec=ccss --rebuild-graph --concurrency=8
+npm run generate:dataset -- --spec=ccss --from-lock --concurrency=8
 npm run audit:dataset -- --spec=ccss
 npm run merge:dataset
 ```
 
-With no active pool, [clean generation](../../src/lib/evidence-rebuild.ts) reads the tracked
+The [clean generation command](../../src/lib/evidence-rebuild.ts) requires no active pointer and reads the tracked
 [draw lock](../../data/release/draw-lock.json). Each path records its physical owner, original
 target identity, render inputs and whether validation was attempted. Each draw records its
 path index, split, mode, successful attempt, fallback origin, linked paths and expected image
@@ -57,7 +57,7 @@ Changing the lock alone cannot make a missing review or changed image pass these
 
 ### Existing workspaces and migration
 
-The [management command](../../src/scripts/shared-evidence.ts) can migrate complete independent snapshots, including an explicit isolated preview. Run the adoption command once in the workspace that has the original full canonical datasets and committed review caches. With no selection it loads the release union. Older revisions without a draw lock retain the original per-spec generation behavior.
+Use the [management command](../../src/scripts/shared-evidence.ts) with `--action=adopt` only to create a new pool from complete independent snapshots and committed review caches in a project that has never published a lock or pin. With no selection it loads the release union. An explicit selection can include an isolated preview. Once published, recover the original decisions with a verified archive or `--from-lock`.
 
 ```sh
 npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=adopt --spec=ccss,kmk
@@ -73,7 +73,26 @@ Only missing physical paths enter the [canonical render pool](../../src/lib/evid
 
 For operational rollback, export with the recorded pin and use the matching sources and committed caches. Keep this archive separate from a public render cache. `--root` selects a separate store directory for restore, audit, export and rollback. Restore and rollback validate the candidate against the current checkout before changing the pointer. To roll back across source revisions, restore the matching checkout and caches first. Interrupted staging leaves the previous pointer usable. An abandoned writer lock requires checking for active publishers before recovery.
 
-The pool's manifest directory with a missing pointer blocks normal commands. Restore the exact pin. For corrupt immutable objects, retain the damaged store separately and restore into a clean directory. The host forwards its expected pin to Docker, so a change while the renderer starts requires replanning. On a clean checkout with a draw lock the canonical renderer rebuilds the pool directly.
+### Selecting and recovering a snapshot
+
+Source-only authoring and matching checks run without a pool. The [store](../../src/lib/evidence-store.ts)
+treats either tracked release file or an existing image or manifest directory as evidence of shared use.
+Without a valid active pointer, ordinary generation (including `--rebuild-graph`) and shared readers
+stop with recovery instructions. Only a project without these markers can use the independent readers.
+
+| Situation | Action |
+| --- | --- |
+| A verified archive is available | Run `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=restore --pin=<sha256> --artifact=<directory>` with matching sources and review caches. |
+| A historical manifest and its images remain intact | Use `--action=rollback --pin=<sha256>` with the matching checkout. |
+| The checkout has only the published source and reviews | Use [full reconstruction](#reproduce-a-release-from-source). It rejects an active pool, scoped generation, `--affected`, `--training-only` and `--reset-graph`. |
+| A pointer is unreadable or an immutable object is damaged | Preserve the damaged store and recover into a clean checkout. Verify the pin and run the offline audit before resuming work. |
+
+Each operation resolves the pointer once and reads the digest-verified, immutable manifest.
+The host sends the selected pin to Docker. During reconstruction it sends the expected release
+pin and the requirement that the pool has no active snapshot. Both processes must agree.
+Publication acquires the store writer lock and checks the expected pointer again before a swap.
+If another writer has advanced it, rerun the command to plan against the new snapshot.
+Explicit archive export and historical audit use the named pin even when another pin is active.
 
 The shared [audit](validation.md#shared-samples) covers the entire migrated pool. The split report projects it onto the selected standard. The general repository check still inspects any independent datasets present. The [release workflow](release.md#prepare-a-pinned-snapshot) reconstructs the pinned pool for CCSS and KMK together, with CCSS taking precedence for shared paths.
 

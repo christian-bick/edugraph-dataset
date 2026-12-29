@@ -9,7 +9,7 @@ import {planEvidenceJobs} from './evidence-graph.ts';
 import {bindEvidence, type EvidenceManifest, evidenceQaReference, historicalReviews, type PoolSample} from './evidence-manifest.ts';
 import {auditEvidence, currentEvidence, evidenceRoot} from './evidence-pool.ts';
 import {evidenceQaKeys, verifyEvidenceQa} from './evidence-qa.ts';
-import {copyEvidenceSnapshot, publishEvidenceStore, putEvidenceImage, readEvidenceId, readEvidenceStore} from './evidence-store.ts';
+import {copyEvidenceSnapshot, evidenceRead, publishEvidenceStore, putEvidenceImage, readEvidenceId, readEvidenceStore} from './evidence-store.ts';
 import {inspectLabelDependencyCoverage} from './label-dependency-inspection.ts';
 import {loadGeneratorModelCatalog, loadViewModelCatalog} from './model-catalog.ts';
 import {CANONICAL_RENDERER_ID} from './render-environment.ts';
@@ -77,10 +77,10 @@ export async function adoptEvidence(projectRoot: string, names?: string[]) {
 
 /** Restore into a clean directory, or reinstate a historical pin after a complete offline audit. */
 export async function activateEvidence(projectRoot: string, root: string, id: string, source?: string) {
-    const prior = readEvidenceId(root);
-    const candidate = source
+    const prior = evidenceRead(() => readEvidenceId(root));
+    const candidate = evidenceRead(() => source
         ? copyEvidenceSnapshot<EvidenceManifest>(source, root, id)
-        : readEvidenceStore<EvidenceManifest>(root, id)!;
+        : readEvidenceStore<EvidenceManifest>(root, id)!);
     await auditEvidence(projectRoot, candidate.manifest, {}, root);
     return publishEvidenceStore(root, prior, candidate.manifest);
 }
