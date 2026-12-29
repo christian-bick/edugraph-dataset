@@ -1,13 +1,14 @@
-import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {requestedLabelKey} from './asset-index.ts';
+import {digestFile} from './content-identity.ts';
 import {type EvidenceManifest, type PoolSample, projectEvidence} from './evidence-manifest.ts';
 import {evidenceRoot, readSharedSelection} from './evidence-pool.ts';
-import {mergeSharedEvidence, sharedAssetBundle} from './evidence-release.ts';
+import * as release from './evidence-release.ts';
 import {evidenceImagePath, publishEvidenceStore, putEvidenceImage} from './evidence-store.ts';
-import {traceReleaseEvidence} from './release-evidence.ts';
+import {prepareReleaseEvidence, traceReleaseEvidence} from './release-evidence.ts';
 import {listUnionSpecs, loadTargets} from './spec-catalog.ts';
 
 vi.mock('./spec-catalog.ts', () => ({listUnionSpecs: vi.fn(), loadTargets: vi.fn()}));
@@ -35,7 +36,7 @@ function sample(split: 'train' | 'val'): PoolSample {
     };
 }
 
-async function fixture(names = specs, mutate?: (manifest: EvidenceManifest) => void) {
+function seed(names = specs, mutate?: (manifest: EvidenceManifest) => void) {
     const root = evidenceRoot(projectRoot);
     const manifest: EvidenceManifest = {
         schema: 1, renderer: 'renderer', specs, sources: {first: 'source'}, historical: [],
@@ -62,8 +63,13 @@ async function fixture(names = specs, mutate?: (manifest: EvidenceManifest) => v
     vi.mocked(listUnionSpecs).mockResolvedValue(names);
     vi.mocked(loadTargets).mockImplementation(async spec =>
         (spec === 'first' ? ['a'] : ['b', 'alias']).map(id => ({id, labels})));
-    await mergeSharedEvidence(projectRoot, names);
-    const {index} = (await sharedAssetBundle({projectRoot, specNames: names, ...dataset}))!;
+    return {baseline, evidenceId, manifest};
+}
+
+async function fixture(names = specs, mutate?: (manifest: EvidenceManifest) => void) {
+    const {baseline} = seed(names, mutate);
+    await release.mergeSharedEvidence(projectRoot, names);
+    const {index} = (await release.sharedAssetBundle({projectRoot, specNames: names, ...dataset}))!;
     return {projectRoot, ...dataset, specNames: names, index, baseline};
 }
 
@@ -77,6 +83,78 @@ afterEach(() => {
     vi.restoreAllMocks();
     vi.resetAllMocks();
     rmSync(projectRoot, {recursive: true, force: true});
+});
+
+function preparation(mutate?: (manifest: EvidenceManifest) => void) {
+    const {evidenceId: pin} = seed(specs, mutate);
+    return {
+        projectRoot, ...dataset, specNames: specs, pin, generatedAt: '2026-09-10T09:08:07.000Z',
+        indexPath: resolve(projectRoot, 'release', 'asset-index.json')
+    };
+}
+
+describe('offline release preparation', () => {
+    it('uses one strict read for both projections, the published files and every authored alias', async () => {
+        const options = preparation();
+        const report = await prepareReleaseEvidence(options);
+        expect(readSharedSelection).toHaveBeenCalledExactlyOnceWith(projectRoot, specs, true, specs, options.pin);
+        expect(listUnionSpecs).toHaveBeenCalledOnce();
+        expect(report).toMatchObject({
+            evidenceId: options.pin, dataset, images: 2, labelSets: 1,
+            specs: [{spec: 'first', associations: 1}, {spec: 'second', associations: 2}]
+        });
+        const paths = ['train', 'validation'].flatMap(split => [split + '/metadata.jsonl', split + '/counting/sample.png']);
+        expect(report.files).toEqual(new Map(paths.map(path => [path, digestFile(resolve(projectRoot, 'out/dataset', path))])));
+        const bytes = readFileSync(options.indexPath, 'utf8');
+        expect(JSON.parse(bytes).generated_at).toBe(options.generatedAt);
+        await prepareReleaseEvidence(options);
+        expect(readFileSync(options.indexPath, 'utf8')).toBe(bytes);
+    });
+
+    it('fails before publication for invalid selection, provenance, absent evidence or failed audit', async () => {
+        const options = preparation();
+        await expect(prepareReleaseEvidence({...options, specNames: ['first']})).rejects.toThrow('declared release order');
+        await expect(prepareReleaseEvidence({...options, generatedAt: ''})).rejects.toThrow('timestamp');
+        await expect(prepareReleaseEvidence({...options, pin: 'HEAD'})).rejects.toThrow('SHA-256');
+        expect(readSharedSelection).not.toHaveBeenCalled();
+        vi.mocked(readSharedSelection).mockResolvedValueOnce(null).mockRejectedValueOnce(new Error('stale QA'));
+        await expect(prepareReleaseEvidence(options)).rejects.toThrow('Missing pinned');
+        await expect(prepareReleaseEvidence(options)).rejects.toThrow('stale QA');
+        expect(existsSync(options.indexPath)).toBe(false);
+        expect(existsSync(resolve(projectRoot, 'out/dataset'))).toBe(false);
+    });
+
+    it('rejects split conflicts on consumer references before publishing the union', async () => {
+        const options = preparation(manifest => {
+            manifest.samples[1].row.content_fingerprint = manifest.samples[0].row.content_fingerprint;
+        });
+        await expect(prepareReleaseEvidence(options)).rejects.toThrow('split integrity failed for first');
+        expect(existsSync(options.indexPath)).toBe(false);
+        expect(existsSync(resolve(projectRoot, 'out/dataset'))).toBe(false);
+    });
+
+    it.each(['time', 'sample'])('traces the actual serialized index and rejects an altered %s', async change => {
+        const options = preparation();
+        const publish = release.publishSharedRelease;
+        vi.spyOn(release, 'publishSharedRelease').mockImplementationOnce(async input => {
+            const result = await publish(input);
+            const index = JSON.parse(readFileSync(input.indexPath, 'utf8'));
+            if (change === 'time') index.generated_at = '2026-01-01T00:00:00.000Z';
+            else index.label_sets[0].samples.pop();
+            writeFileSync(input.indexPath, JSON.stringify(index));
+            return result;
+        });
+        await expect(prepareReleaseEvidence(options)).rejects.toThrow(change === 'time' ? 'timestamp' : 'Missing released evidence');
+    });
+
+    it('rejects pointer drift while tracing authored aliases', async () => {
+        const options = preparation();
+        vi.mocked(loadTargets).mockImplementationOnce(async () => {
+            publishEvidenceStore(evidenceRoot(projectRoot), options.pin, {changed: true});
+            return [{id: 'a', labels}];
+        });
+        await expect(prepareReleaseEvidence(options)).rejects.toThrow('snapshot changed');
+    });
 });
 
 describe('release evidence trace', () => {

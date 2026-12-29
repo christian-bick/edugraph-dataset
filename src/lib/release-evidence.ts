@@ -1,10 +1,11 @@
+import {readFileSync} from 'node:fs';
 import {isDeepStrictEqual} from 'node:util';
-import {assetIndexSampleMap, isAssetIndex, requestedLabelKey} from './asset-index.ts';
+import {type AssetIndex, assetIndexSampleMap, isAssetIndex, requestedLabelKey} from './asset-index.ts';
 import type {EvidenceManifest} from './evidence-manifest.ts';
 import {evidenceRoot} from './evidence-pool.ts';
-import {readSharedBundle} from './evidence-release.ts';
+import {declaredReleaseSpecs, publishSharedRelease, readSharedBundle, type ReleasePreparation} from './evidence-release.ts';
 import {assertEvidencePin, evidenceRead, readEvidenceStore} from './evidence-store.ts';
-import {listUnionSpecs, loadTargets} from './spec-catalog.ts';
+import {loadTargets} from './spec-catalog.ts';
 
 interface ReleaseTraceOptions {
     projectRoot: string;
@@ -83,16 +84,17 @@ async function traceSpec(spec: string, manifest: EvidenceManifest, groups: Retur
     return {spec, targets: targets.length, labelSets: requests.size, paths, associations, images: images.size};
 }
 
-/** Check the actual release files offline. This supplements per-spec asset-index validation. */
-export async function traceReleaseEvidence(options: ReleaseTraceOptions) {
-    const {projectRoot, specNames, repository, revision, index, baseline} = options;
-    const eligible = await listUnionSpecs();
-    if (!eligible.length || !isDeepStrictEqual(eligible, specNames)) {
-        throw new Error(`Expected the declared release order: ${eligible.join(',')}.`);
-    }
+function assertReleaseIndex(index: unknown, repository: string, revision: string): asserts index is AssetIndex {
     if (!isAssetIndex(index) || index.dataset.repository !== repository || index.dataset.revision !== revision) {
         throw new Error(`Expected a release asset index for ${repository}@${revision}.`);
     }
+}
+
+/** Check the actual release files offline. This supplements per-spec asset-index validation. */
+export async function traceReleaseEvidence(options: ReleaseTraceOptions) {
+    const {projectRoot, specNames, repository, revision, index, baseline} = options;
+    const eligible = await declaredReleaseSpecs(specNames);
+    assertReleaseIndex(index, repository, revision);
 
     // Strict selection checks current plans, annotations and cached QA, then verifies
     // both JSONL files and every merged PNG against the same immutable snapshot.
@@ -100,6 +102,22 @@ export async function traceReleaseEvidence(options: ReleaseTraceOptions) {
     if (!result) {
         throw new Error(`Release tracing requires a shared evidence snapshot. Missing coverage for ${await releaseScope(eligible)}.`);
     }
+    return traceSelection(projectRoot, eligible, result, index, baseline);
+}
+
+/** Read the serialized release index back from disk and trace every authored alias against the same audited rows. */
+export async function prepareReleaseEvidence(options: ReleasePreparation) {
+    const {projectRoot, indexPath, repository, revision, generatedAt} = options;
+    const result = await publishSharedRelease(options);
+    const index: unknown = JSON.parse(readFileSync(indexPath, 'utf8'));
+    assertReleaseIndex(index, repository, revision);
+    if (index.generated_at !== generatedAt) throw new Error('Released asset index timestamp differs from the release source.');
+    const trace = await traceSelection(projectRoot, result.eligible, result, index);
+    return {...trace, files: result.files};
+}
+
+async function traceSelection(projectRoot: string, eligible: string[],
+    result: NonNullable<Awaited<ReturnType<typeof readSharedBundle>>>, index: AssetIndex, baseline?: string) {
     const root = evidenceRoot(projectRoot);
     const {bundle, manifest} = result;
     const groups = assetIndexSampleMap(index);

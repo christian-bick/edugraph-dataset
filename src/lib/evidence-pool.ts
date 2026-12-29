@@ -7,7 +7,7 @@ import {
     bindEvidence, checkManifest, type EvidenceManifest, type PoolSample, projectEvidence, projectReleaseEvidence
 } from './evidence-manifest.ts';
 import {type EvidenceQaOptions, verifyEvidenceQa} from './evidence-qa.ts';
-import {activeProjectPin, evidenceImagePath, evidenceRead, evidenceRoot, readEvidenceStore} from './evidence-store.ts';
+import {activeProjectPin, assertEvidencePin, evidenceImagePath, evidenceRead, evidenceRoot, readEvidenceStore} from './evidence-store.ts';
 import {inspectLabelDependencyCoverage} from './label-dependency-inspection.ts';
 import {findCrossSplitLeaks, findWithinSplitRedundancy} from './split-report.ts';
 
@@ -79,8 +79,11 @@ export async function auditEvidence(projectRoot: string, manifest: EvidenceManif
 }
 
 export async function readSharedSelection(projectRoot: string, specNames: readonly string[] | undefined, strict: boolean,
-    eligibleSpecs?: readonly string[]) {
+    eligibleSpecs?: readonly string[], expectedPin?: string) {
     const current = currentEvidence(projectRoot);
+    if (expectedPin !== undefined && current?.id !== expectedPin) {
+        throw new Error(`Expected shared evidence pin ${expectedPin}, found ${current?.id ?? 'no snapshot'}.`);
+    }
     if (!current) return null;
     const {manifest} = current;
     if (strict) await auditEvidence(projectRoot, manifest);
@@ -91,6 +94,7 @@ export async function readSharedSelection(projectRoot: string, specNames: readon
     const {samples, targetLabels} = eligibleSpecs
         ? projectReleaseEvidence(manifest, eligibleSpecs, specNames)
         : projectEvidence(manifest, specNames ?? manifest.specs);
+    if (expectedPin !== undefined) assertEvidencePin(evidenceRoot(projectRoot), expectedPin);
     return {
         evidenceId: current.id, manifest,
         samples: samples.map(({row, split, image}) => ({row, split, image, imagePath: evidenceImagePath(evidenceRoot(projectRoot), image.sha256)})),
