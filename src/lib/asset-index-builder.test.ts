@@ -59,7 +59,7 @@ describe('buildAssetIndexBundle', () => {
         const imagePath = resolve(projectRoot, 'shared.png');
         writeFileSync(imagePath, 'shared');
         const selection = vi.spyOn(pool, 'readSharedSelection').mockResolvedValue({
-            evidenceId,
+            evidenceId, manifest: {schema: 1, renderer: 'fixture', specs: ['kmk', 'ccss'], paths: [], samples: [], sources: {}, historical: []},
             samples: [{
                 row: {
                     spec: 'kmk', target_id: 'target', generator: 'counting', view: 'dots',
@@ -73,7 +73,7 @@ describe('buildAssetIndexBundle', () => {
         });
         const options = {projectRoot, repository: 'local', revision: 'working-tree', includeIsolatedForPreview: true};
         const bundle = await buildAssetIndexBundle(options);
-        expect(selection).toHaveBeenCalledWith(projectRoot, undefined, false);
+        expect(selection).toHaveBeenCalledWith(projectRoot, undefined, false, undefined);
         expect(bundle.evidenceId).toBe(evidenceId);
         expect(bundle.localAssets).toEqual(new Map([['train/counting/shared.png', imagePath]]));
         expect(bundle.index.label_sets[0].samples).toHaveLength(1);

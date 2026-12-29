@@ -1,15 +1,17 @@
 import {randomUUID} from 'node:crypto';
 import {
-    constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync
+    constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 } from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {buildAssetIndex, type AssetSplit} from './asset-index.ts';
 import type {AssetIndexBundle, BuildAssetIndexBundleOptions} from './asset-index-builder.ts';
+import {renameWithRetry} from './atomic-rename.ts';
 import {auditPublishedImages, formatDatasetImageAudit} from './dataset-image-audit.ts';
 import {type MetadataRow, toPublishedMetadataRow} from './dataset-merge.ts';
 import {rowTargetAssociations} from './dataset-metadata.ts';
 import {datasetOutDir, UNION_DATASET_DIR} from './dataset-paths.ts';
 import {readSharedSelection} from './evidence-pool.ts';
+import {evidenceRoot, withEvidenceWriter} from './evidence-store.ts';
 import type {SampleSplit} from './generation.ts';
 import {listUnionSpecs} from './spec-catalog.ts';
 
@@ -90,20 +92,26 @@ function verifyMergedUnion(union: string, rows: ReleaseSample[]): void {
 }
 
 export async function sharedAssetBundle(options: BuildAssetIndexBundleOptions): Promise<AssetIndexBundle | null> {
+    return (await readSharedBundle(options))?.bundle ?? null;
+}
+
+/** Release tracing also needs the exact audited manifest. Keep it out of the public bundle. */
+export async function readSharedBundle(options: BuildAssetIndexBundleOptions, eligible?: readonly string[]) {
     const {projectRoot, repository, revision, requireMergedUnion = false} = options;
     const preview = options.includeIsolatedForPreview && repository === 'local' && !requireMergedUnion;
-    const specs = options.specNames ?? (preview ? undefined : await listUnionSpecs());
-    const selection = await readSharedSelection(projectRoot, specs, requireMergedUnion);
+    const release = preview ? undefined : eligible ?? await listUnionSpecs();
+    const selection = await readSharedSelection(projectRoot, options.specNames ?? release, requireMergedUnion, release);
     if (!selection) return null;
     const rows = releaseRows(selection.samples);
     if (requireMergedUnion) verifyMergedUnion(datasetOutDir(projectRoot, UNION_DATASET_DIR), rows);
     // The audited plan always wins over a caller's cached lookup for the same target.
     const targetLabels = new Map([...(options.targetLabels ?? []), ...selection.targetLabels]);
-    return {
+    const bundle = {
         evidenceId: selection.evidenceId,
         index: buildAssetIndex({rows, targetLabels, repository, revision}),
         localAssets: new Map(rows.map(({row, split, imagePath}) => [`${split}/${row.file_name}`, imagePath]))
     };
+    return {bundle, manifest: selection.manifest};
 }
 
 function writeUnion(stage: string, rows: ReleaseSample[]): void {
@@ -123,7 +131,7 @@ function writeUnion(stage: string, rows: ReleaseSample[]): void {
 
 /** The derived release directory changes only after the complete staged selection passes audit. */
 export async function mergeSharedEvidence(projectRoot: string, specNames: string[]): Promise<boolean> {
-    const selection = await readSharedSelection(projectRoot, specNames, true);
+    const selection = await readSharedSelection(projectRoot, specNames, true, await listUnionSpecs());
     if (!selection) return false;
     const rows = releaseRows(selection.samples);
     const union = datasetOutDir(projectRoot, UNION_DATASET_DIR);
@@ -136,15 +144,19 @@ export async function mergeSharedEvidence(projectRoot: string, specNames: string
     try {
         stage = mkdtempSync(resolve(parent, '.dataset-merge-'));
         writeUnion(stage, rows);
-        const previous = directory(union);
-        if (previous) renameSync(union, backup);
-        try {
-            renameSync(stage, union);
-            stage = undefined;
-        } catch (error) {
-            if (previous) renameSync(backup, union);
-            throw error;
-        }
+        const prepared = stage;
+        const previous = withEvidenceWriter(evidenceRoot(projectRoot), selection.evidenceId, () => {
+            const existing = directory(union);
+            if (existing) renameWithRetry(union, backup);
+            try {
+                renameWithRetry(prepared, union);
+            } catch (error) {
+                if (existing) renameWithRetry(backup, union);
+                throw error;
+            }
+            return existing;
+        });
+        stage = undefined;
         if (previous) rmSync(backup, {recursive: true, force: true});
         console.log(`Merged ${rows.length} shared images from ${specNames.join(', ')} into ${union}.`);
         return true;

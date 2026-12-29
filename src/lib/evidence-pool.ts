@@ -4,7 +4,7 @@ import {toPublishedMetadataRow} from './dataset-merge.ts';
 import {loadEvidenceCatalog} from './evidence-catalog.ts';
 import {planEvidenceJobs} from './evidence-graph.ts';
 import {
-    bindEvidence, checkManifest, type EvidenceManifest, type PoolSample, projectEvidence,
+    bindEvidence, checkManifest, type EvidenceManifest, type PoolSample, projectEvidence, projectReleaseEvidence,
     selectPhysicalEvidence
 } from './evidence-manifest.ts';
 import {type EvidenceQaOptions, verifyEvidenceQa} from './evidence-qa.ts';
@@ -95,7 +95,8 @@ export async function auditEvidence(projectRoot: string, manifest: EvidenceManif
     });
 }
 
-export async function readSharedSelection(projectRoot: string, specNames: readonly string[] | undefined, strict: boolean) {
+export async function readSharedSelection(projectRoot: string, specNames: readonly string[] | undefined, strict: boolean,
+    eligibleSpecs?: readonly string[]) {
     const current = currentEvidence(projectRoot);
     if (!current) return null;
     const {manifest} = current;
@@ -104,9 +105,11 @@ export async function readSharedSelection(projectRoot: string, specNames: readon
         await assertCurrentEvidence(projectRoot, manifest);
         inspectPhysicalEvidence(evidenceRoot(projectRoot), manifest.samples);
     }
-    const {samples, targetLabels} = projectEvidence(manifest, specNames ?? manifest.specs);
+    const {samples, targetLabels} = eligibleSpecs
+        ? projectReleaseEvidence(manifest, eligibleSpecs, specNames)
+        : projectEvidence(manifest, specNames ?? manifest.specs);
     return {
-        evidenceId: current.id,
+        evidenceId: current.id, manifest,
         samples: samples.map(({row, split, image}) => ({row, split, imagePath: evidenceImagePath(evidenceRoot(projectRoot), image.sha256)})),
         targetLabels
     };

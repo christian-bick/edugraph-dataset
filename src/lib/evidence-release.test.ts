@@ -6,6 +6,7 @@ import {targetLookupKey} from './asset-index.ts';
 import type {MetadataRow} from './dataset-merge.ts';
 import {readSharedSelection} from './evidence-pool.ts';
 import {mergeSharedEvidence, sharedAssetBundle} from './evidence-release.ts';
+import {evidenceRoot} from './evidence-store.ts';
 import type {SampleSplit} from './generation.ts';
 
 vi.mock('./evidence-pool.ts', () => ({readSharedSelection: vi.fn()}));
@@ -33,8 +34,12 @@ function sample(split: SampleSplit, bytes: string) {
 }
 
 function selection(validation = 'second') {
+    const root = evidenceRoot(projectRoot);
+    mkdirSync(root, {recursive: true});
+    const evidenceId = 'a'.repeat(64);
+    writeFileSync(resolve(root, 'current.json'), JSON.stringify({schema_version: 1, id: evidenceId}));
     const selected = {
-        evidenceId: 'a'.repeat(64),
+        evidenceId, manifest: {schema: 1 as const, renderer: 'fixture', specs, paths: [], samples: [], sources: {}, historical: []},
         samples: [sample('train', 'first'), sample('val', validation)],
         targetLabels: new Map([
             [targetLookupKey('eligible', 'target'), ['Counting']],
@@ -64,9 +69,9 @@ describe('shared release selection', () => {
     it('leaves legacy index and merge paths untouched when shared storage is inactive', async () => {
         vi.mocked(readSharedSelection).mockResolvedValue(null);
         expect(await sharedAssetBundle(options())).toBeNull();
-        expect(readSharedSelection).toHaveBeenCalledWith(projectRoot, ['eligible'], false);
+        expect(readSharedSelection).toHaveBeenCalledWith(projectRoot, ['eligible'], false, ['eligible']);
         expect(await mergeSharedEvidence(projectRoot, ['eligible'])).toBe(false);
-        expect(readSharedSelection).toHaveBeenCalledWith(projectRoot, ['eligible'], true);
+        expect(readSharedSelection).toHaveBeenCalledWith(projectRoot, ['eligible'], true, ['eligible']);
         expect(readdirSync(projectRoot)).toEqual([]);
     });
 
@@ -74,20 +79,20 @@ describe('shared release selection', () => {
         const {evidenceId} = selection();
         const preview = {...options(), repository: 'local', includeIsolatedForPreview: true};
         expect((await sharedAssetBundle(preview))?.evidenceId).toBe(evidenceId);
-        expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, undefined, false);
+        expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, undefined, false, undefined);
         await sharedAssetBundle({...preview, specNames: ['preview']});
-        expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, ['preview'], false);
+        expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, ['preview'], false, undefined);
         await sharedAssetBundle({...options(), includeIsolatedForPreview: true});
-        expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, ['eligible'], false);
+        expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, ['eligible'], false, ['eligible']);
         await expect(sharedAssetBundle({...preview, requireMergedUnion: true})).rejects.toThrow('Merged union');
-        expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, ['eligible'], true);
+        expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, ['eligible'], true, ['eligible']);
     });
 
     it('keeps projected references in a local preview while emitting each physical image once', async () => {
         const {samples} = selection();
         const targetLabels = new Map([[targetLookupKey('preview', 'other'), ['Counting', 'Numbers']]]);
-        const bundle = await sharedAssetBundle({...options(), specNames: specs, targetLabels});
-        expect(readSharedSelection).toHaveBeenCalledWith(projectRoot, specs, false);
+        const bundle = await sharedAssetBundle({...options(), repository: 'local', includeIsolatedForPreview: true, specNames: specs, targetLabels});
+        expect(readSharedSelection).toHaveBeenCalledWith(projectRoot, specs, false, undefined);
         expect(bundle?.localAssets).toEqual(new Map([
             ['train/counting/sample.png', samples[0].imagePath],
             ['validation/counting/sample.png', samples[1].imagePath]
@@ -102,7 +107,7 @@ describe('shared release selection', () => {
         const strict = {...options(), specNames: specs, requireMergedUnion: true};
         await expect(sharedAssetBundle(strict)).rejects.toThrow('Merged union dataset not found');
         expect(await mergeSharedEvidence(projectRoot, specs)).toBe(true);
-        expect(readSharedSelection).toHaveBeenCalledWith(projectRoot, specs, true);
+        expect(readSharedSelection).toHaveBeenCalledWith(projectRoot, specs, true, ['eligible']);
         const metadata = resolve(union, 'validation', 'metadata.jsonl');
         const image = resolve(union, 'validation', 'counting', 'sample.png');
         expect(JSON.parse(readFileSync(metadata, 'utf8'))).toEqual({
@@ -119,7 +124,7 @@ describe('shared release selection', () => {
         await expect(sharedAssetBundle(strict)).rejects.toThrow('metadata differs');
         await mergeSharedEvidence(projectRoot, specs);
         expect(readFileSync(image, 'utf8')).toBe('second');
-        expect(readdirSync(resolve(projectRoot, 'out'))).toEqual(['dataset']);
+        expect(readdirSync(resolve(projectRoot, 'out')).sort()).toEqual(['.shared-evidence', 'dataset']);
     });
 
     it('identifies both consumers when a merged dataset or one of its shared files is missing', async () => {
@@ -145,7 +150,7 @@ describe('shared release selection', () => {
         samples[0].row.file_name = 'dir/safe.png';
         rmSync(samples[0].imagePath);
         await expect(sharedAssetBundle(options())).rejects.toThrow('Missing shared image');
-        expect(readdirSync(projectRoot)).toEqual(['val.png']);
+        expect(readdirSync(projectRoot).sort()).toEqual(['out', 'val.png']);
     });
 
     it('keeps an existing union on byte audit failure or pointer replacement failure', async () => {
@@ -160,12 +165,11 @@ describe('shared release selection', () => {
         vi.mocked(renameSync).mockImplementationOnce(original).mockImplementationOnce(() => { throw new Error('interrupted'); });
         await expect(mergeSharedEvidence(projectRoot, specs)).rejects.toThrow('interrupted');
         expect(readFileSync(old, 'utf8')).toBe('unchanged');
-        expect(readdirSync(resolve(projectRoot, 'out'))).toEqual(['dataset']);
+        expect(readdirSync(resolve(projectRoot, 'out')).sort()).toEqual(['.shared-evidence', 'dataset']);
     });
 
     it('refuses non-directory outputs or another writer without touching either', async () => {
         selection();
-        mkdirSync(resolve(projectRoot, 'out'));
         const lock = resolve(projectRoot, 'out', '.dataset-merge.lock');
         writeFileSync(lock, 'existing');
         await expect(mergeSharedEvidence(projectRoot, specs)).rejects.toThrow('EEXIST');
@@ -176,11 +180,36 @@ describe('shared release selection', () => {
         expect(readFileSync(union, 'utf8')).toBe('original');
     });
 
+    it('retries transient directory sharing violations under the same evidence lock', async () => {
+        selection();
+        const {renameSync: original} = await vi.importActual<typeof import('node:fs')>('node:fs');
+        const lock = resolve(evidenceRoot(projectRoot), 'writer.lock');
+        vi.mocked(renameSync).mockImplementationOnce(() => {
+            throw Object.assign(new Error('busy'), {code: 'EPERM'});
+        }).mockImplementationOnce((from, to) => {
+            expect(readFileSync(lock, 'utf8')).toBe(String(process.pid));
+            original(from, to);
+        });
+        expect(await mergeSharedEvidence(projectRoot, specs)).toBe(true);
+    });
+
     it('cleans up an interrupted first publish so the next run can start cleanly', async () => {
         selection();
         vi.mocked(renameSync).mockImplementationOnce(() => { throw new Error('interrupted'); });
         await expect(mergeSharedEvidence(projectRoot, specs)).rejects.toThrow('interrupted');
-        expect(readdirSync(resolve(projectRoot, 'out'))).toEqual([]);
+        expect(readdirSync(resolve(projectRoot, 'out'))).toEqual(['.shared-evidence']);
         expect(await mergeSharedEvidence(projectRoot, specs)).toBe(true);
+    });
+
+    it('discards the staged union if a writer advances the pin after selection', async () => {
+        selection();
+        mkdirSync(union);
+        writeFileSync(resolve(union, 'old'), 'original');
+        const root = evidenceRoot(projectRoot);
+        writeFileSync(resolve(root, 'current.json'), JSON.stringify({schema_version: 1, id: 'b'.repeat(64)}));
+        await expect(mergeSharedEvidence(projectRoot, specs)).rejects.toThrow('Replan');
+        expect(readFileSync(resolve(union, 'old'), 'utf8')).toBe('original');
+        expect(readdirSync(root)).toEqual(['current.json']);
+        expect(readdirSync(resolve(projectRoot, 'out')).sort()).toEqual(['.shared-evidence', 'dataset']);
     });
 });

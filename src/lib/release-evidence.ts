@@ -2,8 +2,8 @@ import {isDeepStrictEqual} from 'node:util';
 import {assetIndexSampleMap, isAssetIndex, requestedLabelKey} from './asset-index.ts';
 import type {EvidenceManifest} from './evidence-manifest.ts';
 import {evidenceRoot} from './evidence-pool.ts';
-import {sharedAssetBundle} from './evidence-release.ts';
-import {readEvidenceStore} from './evidence-store.ts';
+import {readSharedBundle} from './evidence-release.ts';
+import {assertEvidencePin, evidenceRead, readEvidenceStore} from './evidence-store.ts';
 import {listUnionSpecs, loadTargets} from './spec-catalog.ts';
 
 interface ReleaseTraceOptions {
@@ -27,7 +27,7 @@ async function releaseScope(specs: string[]) {
 }
 
 async function compareRehearsal(root: string, baseline: string, manifest: EvidenceManifest, specs: string[]) {
-    const previous = readEvidenceStore<EvidenceManifest>(root, baseline)!.manifest;
+    const previous = evidenceRead(() => readEvidenceStore<EvidenceManifest>(root, baseline)!.manifest);
     // Eligibility can change in staging. Everything else, including the owner, source IDs,
     // binding receipts, split, bytes and review key, must survive the promotion.
     const promoted = {...previous, paths: previous.paths.map(path => ({...path, isolated: false}))};
@@ -96,12 +96,12 @@ export async function traceReleaseEvidence(options: ReleaseTraceOptions) {
 
     // Strict selection checks current plans, annotations and cached QA, then verifies
     // both JSONL files and every merged PNG against the same immutable snapshot.
-    const bundle = await sharedAssetBundle({projectRoot, specNames, repository, revision, requireMergedUnion: true});
-    if (!bundle?.evidenceId) {
+    const result = await readSharedBundle({projectRoot, specNames, repository, revision, requireMergedUnion: true}, eligible);
+    if (!result) {
         throw new Error(`Release tracing requires a shared evidence snapshot. Missing coverage for ${await releaseScope(eligible)}.`);
     }
     const root = evidenceRoot(projectRoot);
-    const {manifest} = readEvidenceStore<EvidenceManifest>(root, bundle.evidenceId)!;
+    const {bundle, manifest} = result;
     const groups = assetIndexSampleMap(index);
     // Name a lost source definition before reporting the broader snapshot difference.
     const specs = await Promise.all(eligible.map(spec => traceSpec(spec, manifest, groups)));
@@ -109,6 +109,7 @@ export async function traceReleaseEvidence(options: ReleaseTraceOptions) {
     if (!isDeepStrictEqual(index, {...bundle.index, generated_at: index.generated_at})) {
         throw new Error('Released asset index differs from the audited shared selection.');
     }
+    assertEvidencePin(root, bundle.evidenceId);
     return {
         evidenceId: bundle.evidenceId, baseline, dataset: index.dataset, specs,
         labelSets: groups.size, images: bundle.localAssets.size

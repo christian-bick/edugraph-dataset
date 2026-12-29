@@ -67,6 +67,8 @@ describe('evidence pool consumers', () => {
         const options = vi.mocked(verifyEvidenceQa).mock.calls[0][0];
         expect(options.imagePath(manifest.samples[0].image.sha256)).toBe(result!.samples[0].imagePath);
         expect(options.samples[0].row.spec).toBe('owner');
+        await expect(readSharedSelection(project, ['alpha'], true, ['alpha'])).resolves.toEqual(preview);
+        await expect(readSharedSelection(project, ['alpha'], true, ['other'])).rejects.toThrow('not eligible');
         rmSync(resolve(root, 'current.json'));
         await expect(readSharedSelection(project, undefined, false)).rejects.toThrow('Restore');
     });
