@@ -1,0 +1,94 @@
+import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {digestContent} from './content-identity.ts';
+import {type EvidenceManifest, type PoolSample, bindEvidence} from './evidence-manifest.ts';
+import {assertCurrentEvidence, auditEvidence, evidenceRoot, inspectPhysicalEvidence, readSharedSelection} from './evidence-pool.ts';
+import {verifyEvidenceQa} from './evidence-qa.ts';
+import {activeEvidenceId, evidenceImagePath, publishEvidenceStore} from './evidence-store.ts';
+import {inspectLabelDependencyCoverage} from './label-dependency-inspection.ts';
+import {CANONICAL_RENDERER_ID} from './render-environment.ts';
+
+vi.mock('./evidence-catalog.ts', () => ({loadEvidenceCatalog: async () => []}));
+vi.mock('./evidence-graph.ts', () => ({planEvidenceJobs: async () => []}));
+vi.mock('./evidence-qa.ts', () => ({verifyEvidenceQa: vi.fn()}));
+vi.mock('./evidence-manifest.ts', async importOriginal => ({
+    ...await importOriginal<typeof import('./evidence-manifest.ts')>(), bindEvidence: vi.fn()
+}));
+vi.mock('./label-dependency-inspection.ts', () => ({inspectLabelDependencyCoverage: vi.fn(async ({snapshot}) => {
+    expect(snapshot.rows('train')[0].spec).toBe('alpha');
+    return {failures: []};
+})}));
+
+let project: string;
+let root: string;
+let manifest: EvidenceManifest;
+function sample(split: 'train' | 'val', key: string): PoolSample {
+    const image = digestContent(key);
+    writeFileSync(evidenceImagePath(root, image.sha256), key);
+    return {image, split, qaKey: key, row: {
+        file_name: 'gen/' + key + '.png', target_id: key, spec: 'owner', sample_key: key,
+        generator: 'gen', view: 'view', labels: ['Addition'], instance: 0, mode: 'question',
+        content_fingerprint: key, task_fingerprint: key
+    }};
+}
+beforeEach(() => {
+    vi.clearAllMocks();
+    const temp = fileURLToPath(new URL('../../temp/phase3b/', import.meta.url));
+    mkdirSync(temp, {recursive: true});
+    project = mkdtempSync(resolve(temp, 'pool-'));
+    root = evidenceRoot(project);
+    mkdirSync(resolve(root, 'images'), {recursive: true});
+    manifest = {
+        schema: 1, renderer: CANONICAL_RENDERER_ID, sources: {}, specs: ['alpha'], historical: [],
+        samples: [sample('train', 'first'), sample('val', 'second')],
+        paths: [{key: JSON.stringify(['["Addition"]','gen','view']), spec: 'owner', targetId: 'original',
+            renderHash: 'r', validationAttempted: true, isolated: false,
+            bindings: [0,1].map(index => ({index, selections: []})),
+            consumers: [{spec: 'alpha', ids: ['request'], plan: 'hash', dimension: 'content'}]}]
+    };
+    vi.mocked(bindEvidence).mockReturnValue(manifest.paths);
+});
+afterEach(() => rmSync(project, {recursive: true, force: true}));
+
+describe('evidence pool consumers', () => {
+    it('serves pinned references without rewriting the physical source and runs QA only for strict reads', async () => {
+        expect(activeEvidenceId(root, 'legacy')).toBeNull();
+        expect(() => activeEvidenceId(root, 'pinned')).toThrow('changed');
+        expect(await readSharedSelection(project, ['alpha'], false)).toBeNull();
+        const pin = publishEvidenceStore(root, null, manifest);
+        expect(activeEvidenceId(root, pin.id)).toBe(pin.id);
+        expect(() => activeEvidenceId(root, 'legacy')).toThrow('changed');
+        const preview = await readSharedSelection(project, undefined, false);
+        expect(preview!.evidenceId).toBe(pin.id);
+        expect(preview!.samples[0].row.target_id).toBe('request');
+        expect(verifyEvidenceQa).not.toHaveBeenCalled();
+        const result = await readSharedSelection(project, ['alpha'], true);
+        expect(result).toEqual(preview);
+        const options = vi.mocked(verifyEvidenceQa).mock.calls[0][0];
+        expect(options.imagePath(manifest.samples[0].image.sha256)).toBe(result!.samples[0].imagePath);
+        expect(options.samples[0].row.spec).toBe('owner');
+        rmSync(resolve(root, 'current.json'));
+        await expect(readSharedSelection(project, undefined, false)).rejects.toThrow('Restore');
+    });
+    it('refuses stale bindings, training-only releases and annotation failures before QA', async () => {
+        vi.mocked(bindEvidence).mockReturnValueOnce([]);
+        await expect(assertCurrentEvidence(project, manifest)).rejects.toThrow('dependencies');
+        manifest.paths[0].validationAttempted = false;
+        await expect(auditEvidence(project, manifest)).rejects.toThrow('Training-only');
+        manifest.paths[0].validationAttempted = true;
+        vi.mocked(inspectLabelDependencyCoverage).mockResolvedValueOnce({failures: ['bad']} as unknown as Awaited<ReturnType<typeof inspectLabelDependencyCoverage>>);
+        await expect(auditEvidence(project, manifest)).rejects.toThrow('annotation');
+        expect(verifyEvidenceQa).not.toHaveBeenCalled();
+    });
+    it('checks split fingerprints, unique output paths and actual image bytes', () => {
+        const [a,b] = manifest.samples;
+        expect(inspectPhysicalEvidence(root, manifest.samples)).toEqual({train: 1, validation: 1, checked: 2, warnings: 0});
+        expect(() => inspectPhysicalEvidence(root, [a,a])).toThrow('Duplicate');
+        b.row.content_fingerprint = a.row.content_fingerprint;
+        expect(() => inspectPhysicalEvidence(root, [a,b])).toThrow('split conflict');
+        writeFileSync(evidenceImagePath(root, a.image.sha256), 'corrupt');
+        expect(() => inspectPhysicalEvidence(root, [a])).toThrow('integrity');
+    });
+});
