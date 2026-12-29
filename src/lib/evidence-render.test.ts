@@ -1,0 +1,222 @@
+import {mkdirSync, mkdtempSync, rmSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {Ability, Area, Scope} from 'edugraph-ts';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import type {DatasetRenderTask} from './dataset-render-pool.ts';
+import {renderMissingEvidence} from './evidence-render.ts';
+import {
+    DEFAULT_VAL_RATIO, type GeneratorCatalogEntry, isValTuple, loadGeneratorCatalog, loadViewCatalog, matchTargets,
+    type ViewCatalogEntry
+} from './generation.ts';
+import {CANONICAL_RENDERER_ID, CONTAINER_GENERATION_VARIABLE, RENDERER_ENVIRONMENT_VARIABLE} from './render-environment.ts';
+import {readSampleReplayRecord} from './sample-replay.ts';
+
+const mock = vi.hoisted(() => ({
+    launch: vi.fn(), browserClose: vi.fn(), poolClose: vi.fn(), preflight: vi.fn(), render: vi.fn()
+}));
+vi.mock('playwright', () => ({chromium: {launch: mock.launch}}));
+vi.mock('./generation.ts', async importOriginal => ({
+    ...await importOriginal<typeof import('./generation.ts')>(), loadGeneratorCatalog: vi.fn(), loadViewCatalog: vi.fn()
+}));
+vi.mock('./module-resolver.ts', () => ({
+    findLeafModules: (root: string) => ['demo', 'demo-view', 'unrelated'].map(id => ({
+        id, absolutePath: `${root}/${id}`
+    }))
+}));
+vi.mock('./dataset-render-pool.ts', () => ({
+    DatasetRenderPool: class {
+        preflight = mock.preflight;
+        render = mock.render;
+        close = mock.poolClose;
+    }
+}));
+
+let stagingDir: string;
+beforeEach(() => {
+    vi.stubEnv(CONTAINER_GENERATION_VARIABLE, '1');
+    vi.stubEnv(RENDERER_ENVIRONMENT_VARIABLE, CANONICAL_RENDERER_ID);
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    mock.launch.mockResolvedValue({close: mock.browserClose});
+    mock.render.mockImplementation(async (tasks: DatasetRenderTask[]) => ({failures: [], renderedImages: tasks.length}));
+    const root = fileURLToPath(new URL('../../temp/phase3b/', import.meta.url));
+    mkdirSync(root, {recursive: true});
+    stagingDir = mkdtempSync(resolve(root, 'render-test-'));
+});
+afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+    vi.resetAllMocks();
+    rmSync(stagingDir, {recursive: true, force: true});
+});
+
+function targetId(validation: boolean, prefix = 'physical') {
+    for (let i = 1; ; i++) {
+        const id = `${prefix}-${i}`;
+        if (isValTuple(id, 'demo', 'demo-view', DEFAULT_VAL_RATIO) === validation) return id;
+    }
+}
+
+function setup(ids: string[] = [targetId(true)], values?: number[]) {
+    let count = 0;
+    const generate = vi.fn(() => {
+        const value = values?.[count] ?? count + 1;
+        count++;
+        return {data: {value}};
+    });
+    const labels = [Area.Addition, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives,
+        Scope.NumbersWithoutZero, Scope.TwoOperands, Scope.SingleDigitLargestOperand];
+    const generator = {
+        generatorId: 'demo', labels, generalLabels: labels, schema: {},
+        generator: {type: 'arithmetic', schema: {}, generate},
+        module: {id: 'demo', relativePath: 'demo', absolutePath: '', category: null},
+        problemType: 'ArithmeticPairProblem', spec: {generatorId: 'demo', generalLabels: labels}
+    } as GeneratorCatalogEntry;
+    const view = {
+        viewId: 'demo-view', supportedLabels: [Ability.ProcedureExecution],
+        generalLabels: [Ability.ProcedureExecution], schema: {}, problemType: 'ArithmeticPairProblem',
+        module: {id: 'demo-view', relativePath: 'operations/demo-view', absolutePath: '', category: 'operations'},
+        spec: {viewId: 'demo-view', generalLabels: [Ability.ProcedureExecution]}
+    } as ViewCatalogEntry;
+    vi.mocked(loadGeneratorCatalog).mockResolvedValue([generator]);
+    vi.mocked(loadViewCatalog).mockResolvedValue([view]);
+    const tuples = matchTargets(ids.map(id => ({id, labels: [Area.Addition, Ability.ProcedureExecution]})),
+        [generator], [view]).tuples;
+    return {
+        options: {tuples, retained: [], trainingOnly: false, projectRoot: stagingDir, stagingDir, concurrency: 2},
+        generate
+    };
+}
+
+describe('incremental physical rendering', () => {
+    it('stages canonical pairs for both splits with stable paths and no repeat work', async () => {
+        const {options, generate} = setup();
+        const staged = await renderMissingEvidence(options);
+        expect(staged.map(s => [s.split, s.row.mode])).toEqual([
+            ['train', 'question'], ['train', 'solution'], ['val', 'question'], ['val', 'solution']
+        ]);
+        expect(mock.preflight).toHaveBeenCalledWith([{viewId: 'demo-view', relativePath: 'operations/demo-view'}]);
+        expect([...vi.mocked(loadGeneratorCatalog).mock.calls[0][2]!.keys()]).toEqual(['demo']);
+        const tasks: DatasetRenderTask[] = mock.render.mock.calls[0][0];
+        for (const [i, {row, split, imagePath}] of staged.entries()) {
+            expect(row.spec).toBe('shared');
+            expect(row.file_name).toMatch(/^demo\/[^/]+\.png$/);
+            expect(imagePath).toBe(resolve(stagingDir, split === 'train' ? 'train' : 'validation', row.file_name));
+            expect(row.labels).toContain('ProcedureExecution');
+            expect(readSampleReplayRecord(row.sample_key, row).replay).toEqual(row.generation_replay);
+            expect(tasks[i]).toMatchObject({outputPath: imagePath, sampleKey: row.sample_key,
+                payload: {seed: row.seed, isSolutionView: row.mode === 'solution'}});
+        }
+        vi.stubEnv(CONTAINER_GENERATION_VARIABLE, undefined);
+        expect(await renderMissingEvidence({...options, retained: staged})).toEqual([]);
+        expect(await renderMissingEvidence({...options, tuples: []})).toEqual([]);
+        expect(mock.launch).toHaveBeenCalledOnce();
+        expect(mock.poolClose).toHaveBeenCalledOnce();
+        expect(mock.browserClose).toHaveBeenCalledOnce();
+        expect(generate).toHaveBeenCalledTimes(4);
+    });
+
+    it('resumes training-only via validation draws and reserves both saved train modes', async () => {
+        const first = setup().options;
+        const train = await renderMissingEvidence({...first, trainingOnly: true});
+        expect(train).toHaveLength(2);
+        const second = setup();
+        const validation = await renderMissingEvidence({...second.options, retained: train});
+        expect(validation.map(s => [s.split, s.row.attempt])).toEqual([['val', 3], ['val', 1]]);
+        expect(second.generate).toHaveBeenCalledTimes(4);
+        // Replay the same validation candidate stream after the two train draws.
+        const full = await renderMissingEvidence(setup(undefined, [1, 2, 1, 2, 3, 4]).options);
+        expect([...train, ...validation]).toEqual(full);
+    });
+
+    it('resumes an exhausted training link without attempting a new train pair', async () => {
+        const linked = targetId(true, 'z');
+        const first = setup([targetId(false, 'a'), linked], Array(150).fill(1));
+        const retained = await renderMissingEvidence({...first.options, trainingOnly: true});
+        expect(retained).toHaveLength(2);
+        expect(retained[0].row.target_associations).toMatchObject([{target_id: linked}]);
+        const {options, generate} = setup([linked], [2, 3]);
+        const validationOnlyPlans = new Set([options.tuples[0].plan.hash]);
+        const validation = await renderMissingEvidence({...options, retained, validationOnlyPlans});
+        expect(validation.map(s => [s.split, s.row.target_id])).toEqual([['val', linked], ['val', linked]]);
+        expect(generate).toHaveBeenCalledTimes(2);
+    });
+
+    it('reserves same-split tasks and leaves completed historical pairs unchanged', async () => {
+        const first = await renderMissingEvidence(setup([targetId(false)]).options);
+        const before = structuredClone(first);
+        const second = await renderMissingEvidence({...setup().options, retained: first});
+        expect(second[0].row.attempt).toBe(3);
+        expect(first).toEqual(before);
+        const existing = await renderMissingEvidence(setup().options);
+        const val = existing.filter(sample => sample.split === 'val');
+        const next = setup([targetId(true, 'other')]);
+        const retry = await renderMissingEvidence({...next.options, retained: val});
+        expect(retry[2].row.attempt).toBe(3);
+    });
+
+    it('does not let retained validation content influence a new training draw', async () => {
+        const retained = await renderMissingEvidence(setup().options);
+        const second = setup([targetId(false)], [4, 5]);
+        await expect(renderMissingEvidence({...second.options, retained})).rejects.toThrow('retained validation');
+        expect(second.generate).toHaveBeenCalledTimes(2);
+        expect(mock.launch).toHaveBeenCalledOnce();
+    });
+
+    it('fails closed on exhausted training draws and permits exhausted validation without preflight', async () => {
+        const train = await renderMissingEvidence({...setup().options, trainingOnly: true});
+        const held = await renderMissingEvidence({...setup(undefined, Array(50).fill(1)).options, retained: train});
+        expect(held).toEqual([]);
+        const failed = setup([targetId(false)], Array(50).fill(2));
+        await expect(renderMissingEvidence({...failed.options, retained: train})).rejects.toThrow('No admissible training');
+        expect(mock.launch).toHaveBeenCalledOnce();
+    });
+
+    it('never adds a link to training rows when validation exhausts the same task', async () => {
+        const values = Array(110).fill(1);
+        const train = await renderMissingEvidence({...setup(undefined, values).options, trainingOnly: true});
+        const full = await renderMissingEvidence(setup(undefined, values).options);
+        expect(full).toEqual(train);
+    });
+
+    it('keeps within-batch links and question fallback, independent of input order', async () => {
+        const options = setup(['z', 'a'], Array(150).fill(1)).options;
+        const result = await renderMissingEvidence({...options, trainingOnly: true});
+        expect(result).toHaveLength(2);
+        expect(result[0].row.target_id).toBe('a');
+        expect(result[0].row.target_associations).toMatchObject([{target_id: 'z'}]);
+        expect(result[1].row.generation_replay?.sampleKey).toBe(result[0].row.sample_key);
+    });
+
+    it('rejects duplicate physical work, colliding filenames, broken pairs and missing generators', async () => {
+        await expect(renderMissingEvidence(setup(['a', 'a']).options)).rejects.toThrow('Duplicate physical');
+        await expect(renderMissingEvidence(setup(['x@y', 'x-y']).options)).rejects.toThrow('Conflicting shared');
+        const options = setup().options;
+        const retained = await renderMissingEvidence(options);
+        await expect(renderMissingEvidence({...options, retained: retained.slice(1)})).rejects.toThrow('Incomplete retained');
+        vi.mocked(loadGeneratorCatalog).mockResolvedValue([]);
+        await expect(renderMissingEvidence(options)).rejects.toThrow('Missing generator');
+    });
+
+    it('requires a canonical container before loading implementations', async () => {
+        const {options} = setup();
+        vi.stubEnv(RENDERER_ENVIRONMENT_VARIABLE, 'native');
+        await expect(renderMissingEvidence(options)).rejects.toThrow('canonical generation container');
+        vi.stubEnv(CONTAINER_GENERATION_VARIABLE, undefined);
+        await expect(renderMissingEvidence(options)).rejects.toThrow('canonical generation container');
+        expect(loadGeneratorCatalog).not.toHaveBeenCalled();
+    });
+
+    it('closes resources on preflight and rendering failures', async () => {
+        vi.stubEnv('RENDER_BASE_URL', 'http://127.0.0.1:4173');
+        mock.preflight.mockRejectedValueOnce(new Error('preflight failed'));
+        await expect(renderMissingEvidence(setup().options)).rejects.toThrow('preflight failed');
+        mock.render.mockResolvedValueOnce({renderedImages: 1, failures: [new Error('renderer failed')]});
+        await expect(renderMissingEvidence(setup().options)).rejects.toThrow('Shared rendering incomplete');
+        mock.render.mockResolvedValueOnce({renderedImages: 1, failures: []});
+        await expect(renderMissingEvidence(setup().options)).rejects.toThrow('Shared rendering incomplete');
+        expect(mock.poolClose).toHaveBeenCalledTimes(3);
+        expect(mock.browserClose).toHaveBeenCalledTimes(3);
+    });
+});

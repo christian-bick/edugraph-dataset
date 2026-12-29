@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts';
-import {generateModuleSamples} from './generation-orchestration.ts';
+import {generateModuleSamples, renderMetadata} from './generation-orchestration.ts';
 import {ResolvedLabelContractError} from './label-contracts.ts';
 import type {GeneratorCatalogEntry, ViewCatalogEntry} from './generation.ts';
 import {buildCompatibleModulePairIndex, buildDependencyMatchingIndex, matchTargets, restorePersistedMatchTuples} from './matching.ts';
@@ -31,6 +31,18 @@ function fixture(targets: readonly {id: string; labels: string[]}[],
 }
 
 describe('module sample orchestration', () => {
+    it('retries reserved draws for both modes without changing normal allocation', () => {
+        let value = 0;
+        const {entry, view} = fixture([], () => ({data: {value: ++value}}));
+        const tuples = matchTargets([{id: 'target', labels: [Area.Addition]}], [entry], [view]).tuples;
+        const reserved = vi.fn(() => value % 2 === 1);
+        const samples = generateModuleSamples(entry, new Map([[view.viewId, view]]), tuples,
+            'train', new Map(), new Map(), undefined, undefined, reserved);
+        expect(reserved).toHaveBeenCalledTimes(4);
+        expect(samples.map(s => s.attempt)).toEqual([2, 2]);
+        expect(samples.map(s => s.problem.data)).toEqual([{value: 2}, {value: 4}]);
+    });
+
     it('threads both catalog specs into finalized annotations and prepared views without promoting them into matching', () => {
         const base = fixture([], () => ({data: {value: 1}}));
         let count = 0;
@@ -128,6 +140,13 @@ describe('module sample orchestration', () => {
             expect(samples[0].problem.labels).toEqual([...fixtureLabels, Ability.ProcedureExecution].sort());
             expect(samples[0].associatedSelections.get('second')?.planHash)
                 .toBe(samples[0].associatedPlans.get('second')?.hash);
+            expect(renderMetadata(samples[0], 'shared')).toMatchObject({
+                spec: 'shared', sample_key: samples[0].sampleKey, target_id: 'first', mode: 'question',
+                file_name: samples[0].fileName, labels: expect.arrayContaining(['ProcedureExecution', 'Addition']),
+                generation_plan: samples[0].plan, generation_replay: samples[0].replay,
+                target_associations: [{spec: 'shared', target_id: 'second',
+                    selection: samples[0].associatedSelections.get('second')}]
+            });
             expect(samples[1].replay.sampleKey).toBe(samples[0].sampleKey);
             expect(samples[1].preparedView).toEqual(samples[0].preparedView);
         } finally {
