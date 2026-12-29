@@ -12,6 +12,16 @@ policy identity with pinned ontology provenance. [Annotation audit](checks.md#sr
 
 ## `src/scripts/validate-dataset.ts`
 
+### Shared samples
+
+With an active [shared snapshot](generation.md#shared-evidence), the [offline audit](../../src/lib/evidence-pool.ts) verifies the complete physical pool and recomputes logical associations against current targets. Each spec can reference samples hosted entirely by another owner. The [QA resolver](../../src/lib/evidence-qa.ts) uses each physical sample's key, bytes, label definitions, checklist and review policy. It keeps original owner cache namespaces. New independent permutations use `cache/vqa-validation/dataset-shared/`. Retired audited keys remain accounted for in the historical inventory. They cannot satisfy an active request by themselves.
+
+Strict audit is offline and checks the full inventory. Live validation resolves the requested standard and optional module scope to physical samples. A new association by itself incurs no review. With shared evidence, split and churn reports identify owners and count retained references once per physical sample. A standard with zero locally drawn samples can still have complete evidence.
+
+An association for just one mode still keeps the paired exercise available for review. Only the associated mode counts toward that consumer's coverage. A failed or incomplete review blocks archival. Resolve it while the original sample is active. The shared audit checks historical keys and unused consumer namespaces for unexplained records, including after a rollback. Use the matching source and cache revision for each restored pin.
+
+The [sample replay command](../../src/scripts/test-sample.ts) accepts a physical key or an unambiguous current target alias with `--spec`. It replays the pinned owner's plan and draw. Use `--no-render --no-validate` to inspect the recipe offline.
+
 Ontology label text uses `edugraph-ts`'s `involvementStatement` helper. Each prompt retains the
 exact label identifier and supplies a readable involvement statement with the definition and
 optional supporting comment. Comments are appended directly (`commentPrefix: ''`) because they

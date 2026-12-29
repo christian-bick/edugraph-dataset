@@ -58,7 +58,12 @@ Generate a standard in the pinned renderer, then merge production standards for 
 
 | Command | Purpose |
 | --- | --- |
-| `npm run generate:dataset -- --spec=<module> [--generator=<generator>] [--view=<view>] [--affected]` | Generate canonical samples in `out/dataset-<module>/`. Use a full run for `--rebuild-graph` or `--reset-graph`. |
+| `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=adopt [--spec=<module>,<module>]` | Audit complete original datasets and atomically pin one shared evidence snapshot. Default selection follows union eligibility. |
+| `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=audit [--pin=<sha256>]` | Verify a shared snapshot offline against current sources, images, consumer bindings and QA. |
+| `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=export --pin=<sha256> --artifact=<directory>` | Write a verified, portable snapshot with operational metadata and PNGs. |
+| `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=restore --pin=<sha256> --artifact=<directory>` | Import and verify an exact snapshot before activation. |
+| `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=rollback --pin=<sha256>` | Verify and reselect a retained generation. Except for adoption, `--root=<directory>` selects another shared store for rehearsal. |
+| `npm run generate:dataset -- --spec=<module> [--generator=<generator>] [--view=<view>] [--affected]` | Generate canonical samples. After [adoption](harness/generation.md#shared-evidence), plan missing work in the pool. Use a full run for `--rebuild-graph`. Only independent datasets support `--reset-graph`. |
 | `npm run generate:dataset:internal` | Run the orchestrator inside its container. The canonical wrapper invokes it. |
 | `npm run merge:dataset` | Build the deduplicated union in `out/dataset/` from all non-isolated standards. |
 | `npm run prune:stores -- --spec=<module> [--explorer]` | Preview cleanup of old generations and shards. Use `--explorer` alone to inspect only explorer blobs. |

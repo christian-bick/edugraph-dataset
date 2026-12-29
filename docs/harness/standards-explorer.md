@@ -67,6 +67,8 @@ old format. Reloads and source edits do not rebuild or
 invalidate data implicitly. Vite neither watches nor streams from `out/`, preventing the
 explorer from retaining Windows handles across atomic dataset swaps.
 
+After [shared adoption](generation.md#shared-evidence), a local refresh indexes the active consumers, including explicitly adopted isolated curricula. It checks the source bindings and physical images before publishing. The completion marker records the shared evidence pin. A changed pin invalidates the previous local snapshot even when only the bytes changed. Refresh local data to select the new evidence. The release builder still selects eligible standards only.
+
 Released sample thumbnails are intentionally separate from those coverage views. The
 explorer always loads `/dataset/asset-index.json` as its publication baseline; the development server
 always proxies that path to the deployed explorer. The index groups every retained public

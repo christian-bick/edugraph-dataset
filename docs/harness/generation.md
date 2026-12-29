@@ -4,6 +4,28 @@ The dataset generation commands, the union merge and the cleanup of immutable st
 this before changing or debugging `generate:dataset`, `merge:dataset` or `prune:stores`.
 The concepts they rely on are in [dataset-identity.md](dataset-identity.md).
 
+## Shared evidence
+
+The [management command](../../src/scripts/shared-evidence.ts) can migrate complete independent snapshots, including an explicit isolated preview. Run the adoption command once in the workspace that has the original full canonical datasets and committed review caches. With no selection it loads the release union. Workspaces without a shared store retain the original per-spec generation and validation behavior.
+
+```sh
+npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=adopt --spec=ccss,kmk
+npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=audit
+npm run generate:dataset -- --spec=kmk --affected
+```
+
+Adoption checks current source graphs, both splits, renderer, labels, bytes and strict QA before switching `out/.shared-evidence/current.json`. It copies canonical image bytes once per digest. Its immutable objects remain independent of old dataset shard pruning. Keep the original datasets and their QA records for recovery. Repeating adoption accepts the same pin only. After new work, use incremental generation.
+
+The [host planner](../../src/lib/evidence-generation.ts) resolves the selected spec, active consumers and release modules before any Docker startup. It checks all current plans even with `--affected`. Unscoped updates reconcile the shared selection together. A generator or view filter that would leave required sibling draws stale stops before execution. A full rebuild re-evaluates identities while preserving stable draws. There is no shared reset operation. To recover a missing or damaged pin, restore a verified artifact with the [command reference](../commands.md#generation-and-stores).
+
+Only missing physical paths enter the [canonical render pool](../../src/lib/evidence-render.ts). Training-only runs retain already pinned data and defer new validation draws. A later full run resumes those draws. Validation exhaustion is recorded so repeated commands avoid retrying the same impossible allocation. A conflict with retained validation content aborts publication. A changed review context can produce a new pin without changing the pixels. Run explicit validation for changed inputs and the [offline audit](validation.md#shared-samples) before merge.
+
+For CI rehearsal, export with the recorded pin, transfer the artifact directory and pin separately, and check out the matching sources and committed caches. Restore into an empty store before invoking generation. `--root` selects a separate store directory for restore, audit, export and rollback. Restore and rollback validate the candidate against the current checkout before changing the pointer. To roll back across source revisions, restore the matching checkout and caches first. Interrupted staging leaves the previous pointer usable. An abandoned writer lock requires checking for active publishers before recovery.
+
+The pool's manifest directory with a missing pointer blocks normal commands. Restore the exact pin. For corrupt immutable objects, retain the damaged store separately and restore into a clean directory. The host forwards its expected pin to Docker, so a change while the renderer starts requires replanning. An empty checkout has no adoption history. Restore the artifact before generating there to prevent an independent run.
+
+The shared [audit](validation.md#shared-samples) and split report cover the migrated selection. The general repository check still inspects any independent datasets present. The two checks serve different purposes. Current release automation uses the independent CCSS workflow until the [Phase 4 cutover](../plan/iqb/02-content.md#4-publication).
+
 ## `src/scripts/generate-dataset.ts`
 The container-internal pipeline orchestrator.
 *   **Execution**: The canonical wrapper invokes `npm run generate:dataset:internal`; direct host execution is rejected. The public command is `npm run generate:dataset -- --spec=<spec_module> [--generator=<generator_name>] [--view=<view_id>] [--affected] [--rebuild-graph] [--reset-graph] [--training-only] [--concurrency=<positive_integer>]`. `--rebuild-graph` and `--reset-graph` are mutually exclusive, full-only, and cannot be combined with `--affected`, module/view filters, or `--training-only`.

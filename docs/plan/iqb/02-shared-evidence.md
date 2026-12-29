@@ -2,7 +2,7 @@
 
 [Adoption plan](README.md) · [Primary pilot](02-content.md#primary-pilot-results) · [Content workflow](02-content.md#run-each-batch-through-the-existing-workflow)
 
-**Status.** Step 1 is implemented. [Run the preview](#preview-the-migration) to inspect existing evidence and missing work. The production commands still generate each spec independently. Step 2 will persist the verified ownership records.
+**Status.** Implemented and [rehearsed locally](#handoff-to-phase-3c). [Preview the migration](#preview-the-migration) against independent datasets or [activate a verified snapshot](../../harness/generation.md#shared-evidence) before continuing with shared generation. The first release using both standards and the CI switch remain in Phase 4.
 
 **Place in the rollout.** Complete this infrastructure phase after the ten-entry Primary pilot and before preparing the remaining 36 Primary requirements. Keep KMK isolated throughout. Phase 4 owns promotion and publication. Implementation base is `51bd763b416c1e1ef786f9af2e6bb2a5409878eb`.
 
@@ -115,4 +115,16 @@ Use co-located tests and measured coverage for changed libraries. Follow the [ha
 
 ## Handoff to Phase 3C
 
-Record the base commits, snapshot identities, pilot comparison, churn, split and byte checks, offline cache coverage, render and live-call counts, clean restore and rollback results. Verify the actual migrated selection against the experiment above. A successful dry run alone does not complete this phase. Then prepare the [Pass 1 plan](../../target-spec-plan-template.md) for the remaining 36 Primary requirements. Keep promotion in [Phase 4](02-content.md#4-publication).
+The implementation started from the read-only planner at `2945a991` and the [two audited generations above](#pilot-preview-results). The operational manifest is pinned at `cad140155a612717942542bb03e633825eab10afa3e2d5b96ceb65a810e8c882`. The store and portable export are local generated artifacts. A fresh checkout needs the corresponding artifact or the original full snapshots and committed review caches. Public training metadata alone cannot recreate this pin.
+
+| Rehearsal | Result |
+|---|---|
+| Adoption | 3,036 physical paths, including 32 single-mode historical paths. The 60 KMK paths use 57 existing CCSS matches and three KMK-only matches. All 148 pilot references resolve, 140 through CCSS and eight through the original KMK draws. |
+| Integrity | 7,372 physical samples, split into 6,008 train and 1,364 validation. No displaced CCSS samples, conflicting bytes, cross-split leaks or repeated tasks. Three existing same-split CCSS byte warnings remain. |
+| Review and churn | Strict offline audits for each standard verified all physical samples. All 140 superseded reviews remain in the rollback inventory. Churn against the pilot commit showed 7,364 stable CCSS images and 148 stable KMK references. Migration and repeat generation used zero renders and zero live calls. |
+| Repetition | Affected, scoped, full, training-only and rebuilt graph runs returned the same pin. Adding a third in-memory curriculum with reversed requests and different IDs resolved all 52 requests, 60 paths and 148 references with zero scheduled draws. Removing it restored the original bindings. |
+| Split allocation | All 60 KMK paths have training evidence. Of 15 validation allocations, 14 have an image. The original hundreds-bundle explanation exhausted its distinct draws. No extra sample was allocated to fill the gap. |
+| Access and recovery | Export, offline restore into an empty store and rollback to the verified pin passed. An offline KMK bundling replay resolved to the CCSS owner with its original attempt and seed. Unit tests cover interruption, missing and corrupt evidence, stale plans, changed QA inputs and rejected selections. |
+| Release and preview | The default merge contained 7,364 CCSS images. All 2,547 label groups and 7,400 asset references matched the frozen CCSS index. Local Preview indexed 2,550 groups and 7,372 images across the two standards. |
+
+Before the next authoring batch, [restore or verify the shared store](../../harness/generation.md#shared-evidence). Run the [offline audit](../../harness/validation.md#shared-samples) after incremental generation. The next deliverable is the [Pass 1 plan](../../target-spec-plan-template.md) for the remaining 36 Primary requirements. Keep promotion and CI artifact distribution in [Phase 4](02-content.md#4-publication).
