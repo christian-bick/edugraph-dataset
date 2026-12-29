@@ -375,7 +375,9 @@ task and 178 KMK tasks in each channel. It also read the actual pre-catalog rele
 digests. That release offered only CCSS. The test did not require a published candidate
 or requests for candidate PNGs on Hugging Face.
 
-**Reproduction.** The feature branch still pins the isolated [Phase 3 snapshot](#phase-3-handoff).
+**Reproduction.** The rehearsal restored the isolated [Phase 3 snapshot](#phase-3-handoff)
+by passing its digest directly. The branch pin file incorrectly contained `undefined`
+until [Phase 4C](#4c-promote-and-recover) recorded the verified joint manifest.
 The disposable clone used release machinery from `63270587` with KMK eligibility enabled at
 local commit `69cec2b5381862f1bc8ccc84eba7864f90a1347f`. The candidate revision was `v0.40.0-02`.
 The resulting operational manifest has pin

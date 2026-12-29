@@ -15,8 +15,8 @@ its own coverage core. Only the npm download cache is shared.
 The [release job](../../.github/workflows/release.yml) checks out the version tag, verifies
 its commit and repeats the quality gates. Release selection follows
 [`listUnionSpecs()`](../../src/lib/spec-catalog.ts) in declared order. The same selection
-drives the union, index, evidence trace and Latest coverage. With KMK isolated this selects
-CCSS only. The shared store can still contain both standards. Never infer release eligibility
+drives the union, index, evidence trace and Latest coverage. CCSS comes first, followed by
+KMK. The shared store can also include isolated development standards. Never infer release eligibility
 from an image owner, an available bundle or the presence of a spec directory alone.
 
 ### What coverage means

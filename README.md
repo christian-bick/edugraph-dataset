@@ -21,7 +21,8 @@ through high school using ontology v0.40.0. [CCSS completion history](docs/histo
 [KMK Preview](https://coverage.edugraph.io/?view=preview&standard=kmk) covers German mathematics
 Content in English. All 205 requirements have been analysed. The current specs support
 14 in full and 127 in part. The other 64 have no active exercises yet. The published
-`v0.40.0-01` release remains CCSS-only. A combined build has been rehearsed locally.
+`v0.40.0-01` release remains CCSS-only. The release build now includes active KMK
+targets after CCSS and reuses matching images across both standards.
 
 The [0.37.0 adoption history](docs/history/011-arithmetic-and-formal-boundaries.md) explains the restored arithmetic structure,
 retained expression/writing placements and formal-companion activation.

@@ -41,9 +41,9 @@ entry under `bundles/<manifest-sha256>/` and replaces the catalog last.
 | `<standard>-coverage.json` | Metadata, evaluations keyed by scored leaf, authored definitions with exact permutation keys, match outcomes and grouped tasks. |
 | `coverage-manifest.json` | Schema 4, channel, timestamp, repository and ontology provenance, selection and core input key. |
 
-Preview publishes both Content bundles. The release build selects CCSS alone. Both
-channels also write the original top-level CCSS triple. The existing dataset release
-continues to ship those three files. The [browser](../../src/standards-explorer/bundles.ts)
+Preview includes all registered Content bundles. The release build selects CCSS and
+KMK in that order. Both channels also write the original top-level CCSS triple for
+compatibility with older clients. The [browser](../../src/standards-explorer/bundles.ts)
 requests only the selected bundle. Only a **404 for the latest catalog** enables the
 legacy CCSS paths, supporting manifest schemas 2 and 4. A malformed catalog, missing
 advertised file, wrong channel or inconsistent publication remains an error. Rebuild and
@@ -104,8 +104,8 @@ replaces that object even when the working-tree revision string is unchanged.
 The released index remains loaded in both modes. Status evidence follows the selected
 asset source. An available index must contain a sample with the exact canonical label set
 for every implemented permutation to move a matched leaf from Ready to Released.
-Local mode previews this check. Isolated KMK Preview uses **Samples found** for such
-evidence. Standard details show coverage status, common labels and label permutations.
+Local mode previews this check. KMK Preview uses **Samples found** because its source
+can be newer than Latest. Standard details show coverage status, common labels and label permutations.
 Only authored, matched permutations can display samples. Open a sample to see its
 generator and view.
 
@@ -244,9 +244,9 @@ the explorer's browse order, searchable parent standards and terminal Modeling e
 [Source competency lookup](../../src/lib/source-competencies.ts) uses raw spec exports so each
 definition keeps its permutation IDs and exact label keys before duplicate draws are combined.
 Registering a source has no effect on spec discovery or union membership. The
-[KMK module metadata](../../src/spec/kmk/_module.ts) declares isolation and union order.
-The [Primary spec](../../src/spec/kmk/primary.ts) supplies active targets, implementation
-and ontology tasks, and scope exclusions. The explorer derives the remaining analysis
+[KMK module metadata](../../src/spec/kmk/_module.ts) places KMK after CCSS in the union.
+The [four stage specs](../plan/iqb/02-content.md#phase-3-handoff) supply active targets,
+implementation and ontology tasks, and scope exclusions. The explorer derives analysis
 groups from requirements without an authored disposition.
 
 The KMK file is both the accepted manifest and the offline inventory. Each scheme records
