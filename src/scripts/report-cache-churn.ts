@@ -5,6 +5,8 @@ import { fileURLToPath } from 'url';
 import { VqaCacheEntry } from '../lib/vqa-cache.ts';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import { isUnionSpec, resolveDatasetDir } from '../lib/dataset-paths.ts';
+import {currentEvidence} from '../lib/evidence-pool.ts';
+import {evidenceChurn} from '../lib/evidence-reports.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -94,6 +96,22 @@ function main() {
     const absDir = resolve(PROJECT_ROOT, relDir);
 
     console.log(`--- VQA Cache Churn Report [${datasetFolderName}] vs ${ref} ---\n`);
+
+    const snapshot = currentEvidence(PROJECT_ROOT);
+    if (snapshot) {
+        const commit = execFileSync('git', ['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`],
+            {cwd: PROJECT_ROOT, encoding: 'utf-8'}).trim();
+        const stats = evidenceChurn(snapshot.manifest, specName, file => gitShow(commit, file));
+        console.log(stats.summary);
+        console.log(`Stable (identity + image unchanged): ${stats.stable}`);
+        console.log(`Image changed, same identity: ${stats.changed}`);
+        console.log(`Added identities: ${stats.added}`);
+        console.log('The Git cache records physical samples. Retired consumer links are outside this comparison.');
+        for (const key of stats.renderChanged) console.log(`Render/code change: ${key}`);
+        for (const key of stats.attemptShifted) console.log(`Attempt shift: ${key}`);
+        for (const key of stats.seedSchemeChanged) console.log(`Seed scheme change: ${key}`);
+        return;
+    }
 
     const currentFiles = existsSync(absDir)
         ? readdirSync(absDir).filter(f => f.endsWith('.jsonl')).map(f => `${relDir}/${f}`)

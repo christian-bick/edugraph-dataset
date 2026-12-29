@@ -56,6 +56,10 @@ import {DEPENDENCY_PLANNER_EPOCH, DEPENDENCY_GRAPH_SCHEMA_VERSION} from '../lib/
 import {readSampleReplayRecord} from '../lib/sample-replay.ts';
 import {auditSnapshotImages} from '../lib/dataset-image-audit.ts';
 import {inspectLabelDependencyCoverage} from '../lib/label-dependency-inspection.ts';
+import {auditEvidence, currentEvidence, evidenceRoot} from '../lib/evidence-pool.ts';
+import {EvidenceQaFinding} from '../lib/evidence-qa.ts';
+import {evidenceSummary, evidenceValidationScope} from '../lib/evidence-reports.ts';
+import {evidenceImagePath} from '../lib/evidence-store.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -250,6 +254,46 @@ async function main() {
         throw new Error('Strict --audit requires the complete dataset; remove --generator and --view filters.');
     }
     if (auditMode) rebuildGraph = true;
+
+    const shared = currentEvidence(PROJECT_ROOT);
+    if (shared) {
+        const {samples, selected} = evidenceValidationScope(shared.manifest, specName, PROJECT_ROOT, targetGenerator, targetView);
+        console.log(evidenceSummary(samples, specName));
+        let finding: EvidenceQaFinding | undefined;
+        try {
+            await auditEvidence(PROJECT_ROOT, shared.manifest, auditMode ? {} : {
+                live: true, selected, force, retryFailed, logPrompt: logPrompts, concurrency: evaluationConcurrency
+            });
+        } catch (error) {
+            if (!(error instanceof EvidenceQaFinding)) throw error;
+            finding = error;
+        }
+        if (!auditMode) {
+            const managers = new Map<string, VqaCacheManager>();
+            const cacheFor = (moduleName: string, owner: string) => {
+                const key = JSON.stringify([owner, moduleName]);
+                if (!managers.has(key)) managers.set(key, new VqaCacheManager(CACHE_DIR, resolveDatasetDir(owner), moduleName));
+                return managers.get(key)!;
+            };
+            const path = validationReportPath(PROJECT_ROOT, datasetFolderName, {
+                generator: targetGenerator, view: targetView, reportPath: reportOverride
+            });
+            const report = generateValidationReport(datasetFolderName, samples.map(({row, image, qaKey}) => ({
+                entry: row, imagePath: evidenceImagePath(evidenceRoot(PROJECT_ROOT), image.sha256), validationCacheKey: qaKey
+            })), path, cacheFor, finding ? [{sampleKey: shared.id, message: finding.message}] : [],
+            `out/.shared-evidence/manifests/${shared.id}.json`);
+            console.log(`Validation report generated: ${report.path}`);
+            if (!finding && validationFailed(report.counts, reportOnly)) throw new Error(`VQA validation failed. See ${report.path}.`);
+        }
+        if (finding) {
+            if (!reportOnly) throw finding;
+            console.error(finding.message);
+            console.log('--report-only requested; shared VQA findings do not affect the exit code.');
+        } else if (auditMode) {
+            console.log(`AUDIT PASSED: all ${shared.manifest.samples.length} physical samples have exact passing cache coverage.`);
+        }
+        return;
+    }
 
     DATASET_DIR = resolve(PROJECT_ROOT, 'out', datasetFolderName);
     DATASET_SNAPSHOT = readDatasetSnapshot(DATASET_DIR);
@@ -745,8 +789,9 @@ function generateValidationReport(
     datasetFolderName: string,
     preparedSamples: readonly PreparedVqaSample[],
     reportPath: string,
-    cacheManagerFor: (moduleName: string) => VqaCacheManager,
-    requestErrors: readonly {sampleKey: string; message: string}[]
+    cacheManagerFor: (moduleName: string, owner: string) => VqaCacheManager,
+    requestErrors: readonly {sampleKey: string; message: string}[],
+    datasetPath = `out/${datasetFolderName}/`
 ): { path: string; counts: { passed: number; failed: number; uncached: number } } {
     const outDir = dirname(reportPath);
     if (!existsSync(outDir)) {
@@ -781,7 +826,7 @@ function generateValidationReport(
             continue;
         }
 
-        const cache = cacheManagerFor(moduleName).get(validationCacheKey);
+        const cache = cacheManagerFor(moduleName, entry.spec).get(validationCacheKey);
         if (cache) cachedSamples.push({...cache, sample_key: entry.sample_key});
 
         if (!cache) {
@@ -808,7 +853,7 @@ function generateValidationReport(
     let md = `# VQA Dataset Validation Report - \`${datasetFolderName}\`
 
 **Generated At:** \`${new Date().toISOString()}\`  
-**Dataset Path:** \`out/${datasetFolderName}/\`
+**Dataset Path:** \`${datasetPath}\`
 
 ## Overview
 
