@@ -398,6 +398,106 @@ The [shared planner](../../../src/lib/evidence-graph.ts) resolves ownership befo
 | Missing dataset, source mismatch or absent requested-label evidence | The candidate identifies the affected standard and definition. Keep the previous complete release active. |
 | KMK appears only in Preview | Release remains usable with CCSS alone. Preview can display qualifying existing evidence without advertising a KMK release. |
 
+#### Deduplication results
+
+Phase 4B started at `3ddd5a78`. The trials used the [staged build](#rehearsal-record),
+the independent Primary pilot, the [adopted pilot](02-shared-evidence.md#handoff-to-phase-3c)
+and the published `v0.40.0-01` CCSS index. KMK stayed isolated in the working tree.
+The shared selection preserved all 2,547 published CCSS requested-label groups, including
+their sample references. The only additions were 13 groups and 32 images.
+
+| Physical images | Train questions | Train solutions | Validation questions | Validation solutions | Total |
+|---|---:|---:|---:|---:|---:|
+| Published CCSS | 3,001 | 3,001 | 681 | 681 | 7,364 |
+| Additional images | 13 | 13 | 3 | 3 | 32 |
+| Joint candidate | 3,014 | 3,014 | 684 | 684 | 7,396 |
+
+**New references.** All 7,372 samples from the adopted pilot retained their bytes,
+splits and QA keys. Its 3,036 paths retained their owners and bindings. The 60 pilot
+paths now reference 140 CCSS images and eight original KMK images. For a separate
+test of adding references alone, compare the pre-AHR manifest
+`42c882f2b19e2176400d94ae7d0670f041d91ac6155a7749336f91e86291c81f` with the
+[Phase 3 pin](#phase-3-handoff). All 51 added target IDs used 51 existing paths
+and 136 images. The physical sample and review inventories stayed identical.
+Every binding on the 651 paths shared between standards has a receipt per consumer.
+The [generation test](../../../src/lib/evidence-generation.test.ts) exercises two different
+target IDs and compatible plans on the same path. It checks zero scheduled work for
+the second consumer and unchanged reviews.
+
+**Same task and view.** The independent pilot had five same-split duplicate questions.
+Only three corresponding solutions matched by task, and only two matched by PNG bytes.
+The [shared renderer tests](../../../src/lib/evidence-render.test.ts) verify that a later
+compatible solution links to the earlier solution alone. The [binding tests](../../../src/lib/evidence-manifest.test.ts)
+reject unsupported labels and incompatible selections. The combined pool has no repeated
+task across different exercises in one split. The 233 same-task question and solution
+pairs within one exercise share their seed.
+
+**Cross-split effects.** For `5.MD.A.1-convert-within-system~15ef46a4`, the independent
+merge displaced the CCSS validation pair in `measure-conversion-to-smaller` and excluded
+the KMK validation pair in `measure-conversion-bidirectional`. Both views now keep the
+CCSS train and validation question and solution, eight images in total. Both have
+Primary, ESA and MSA consumers. The [three independent solution collisions](#local-selection-and-split-findings)
+each leave exactly one copy in the candidate.
+
+| Solution SHA-256 prefix | Surviving CCSS solution | KMK evidence after adoption |
+|---|---|---|
+| `149a4f96` | `2.NBT.B.9-explain-strategies~8adcd14f`, train | Uses the same CCSS training pair. The old KMK validation draw retired. |
+| `714ebad6` | `4.MD.A.1-convert-larger-to-smaller~cdecceb8`, validation | Uses the separate `5.MD.A.1-convert-within-system~b849740e` training pair. |
+| `ab302487` | `5.MD.A.1-convert-within-system~c38cea16`, train | Uses the same CCSS training pair. The old KMK validation draw retired. |
+
+The pilot retains train questions and solutions on all 60 paths. The number of
+validation paths remained 14, but seven lost their independent validation pair
+and seven others gained one from CCSS. The table identifies each changed path by
+view and target suffix.
+
+| View | Lost validation | Gained validation |
+|---|---|---|
+| `measure-conversion-bidirectional` | `8a0208b9`, `c38cea16` | `b849740e` |
+| `measure-conversion-to-smaller` | `8a0208b9`, `c38cea16` | `b8f153a0` |
+| `measure-conversion-derivation` | `ec78131c` | `721c4484` |
+| `place-value-arithmetic-explanation` | `8adcd14f`, `dbec91bb` | `6436bff1`, `177cc5f3` |
+| `operations-pattern-generation-practice` | — | `12fb579b` |
+| `operations-pattern-generation-table` | — | `12fb579b` |
+
+Across all stages the joint release has no cross-split content, task or PNG collisions.
+Of 664 KMK paths, five inherit question-only links. The `48915191` request has a solution
+through another view. Four of 615 groups have only question evidence across all paths,
+`de328e3a` and `f9f6aed4` for line relations and `e3d69e70` and `152a1044` for shapes.
+All four match the published CCSS evidence. Preserve those limits in coverage claims.
+
+**Failure trials.** The [pool tests](../../../src/lib/evidence-pool.test.ts) confirm that
+identical PNG bytes with conflicting labels or modes fail before visual QA. The three
+same-split warnings in the candidate have consistent annotations. A new training solution
+colliding with either mode of pinned validation fails without changing the pin. A new validation
+solution colliding with training retries. The legacy independent merge keys an exercise by
+its question and missed three of four synthetic question/solution collision combinations.
+The shared audit detected all four. Keep the [shared restore](../../harness/release.md#prepare-a-pinned-snapshot)
+in the release workflow through [consolidation](02-consolidation.md).
+
+The [release selection tests](../../../src/lib/evidence-release.test.ts) and
+[trace tests](../../../src/lib/release-evidence.test.ts) exercise missing datasets, missing
+files, changed source snapshots and lost target aliases. Removing the `e5666e72` written
+addition group from a copy of the joint index left two published files unindexed.
+Both per-standard validators rejected the incomplete union. The KMK validator also
+identified the missing production target. The trace named all three affected definitions,
+`KMK.P22.i1.c7u-execute-written`, `KMK.ESA22.ie.h5x-written-calculation` and
+`KMK.MSA22.im.a6r-written-calculation`. The verified candidate index stayed intact.
+
+**Preview.** Tested both the pre-catalog and catalogued CCSS-only layouts against the
+published index. Preview found 1,592 images covering 602 of 615 requests and 967 of 994
+active KMK target IDs. All 14 fully covered entries showed **Samples found** in rows
+and search. No KMK entry advertised **Released**. Switching back restored 467 CCSS
+entries. The [display test](../../../src/standards-explorer/model.test.ts) also checks
+the **Ready** state when evidence is missing.
+
+To repeat the checks, run the [rehearsal](../../harness/release.md#rehearse-a-release)
+with the Phase 3 baseline. Compare the published index by canonical requested labels and
+the adopted paths by request, generator and view. Resolve each binding to its physical
+sample key before comparing split, mode, image digest and QA key. Use both modes when
+checking task and content fingerprints within a view. Run the linked regression suites
+with `npm run test:all -- <test files>`. The candidate is ready for a separate promotion
+decision. This rehearsal did not publish or change the public selection.
+
 ### 4C. Promote and recover
 
 After the rehearsal, remove isolation in a dedicated change, retain the higher union order, then regenerate, merge and validate the actual candidate using the [release workflow](../../harness/release.md). Compare per-standard evidence, union rows and split findings with the rehearsal before publication. Keep the last complete tag and deployment reference. If promotion fails, restore that complete catalog and matching index together. For a future CCSS-only candidate, restore isolation and rebuild. Leave historical releases immutable.
