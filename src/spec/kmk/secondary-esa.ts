@@ -484,34 +484,62 @@ export const beyondScope: BeyondScopeEntry[] = [
     }
 ];
 
+// A declaration contains the entire family, including later stages.
 export const equivalentTargets: TargetEquivalence[] = [
     {
-        targets: ['KMK.P22.i1.x2f-count-squares', 'KMK.ESA22.ie.t7p-count-squares'],
-        reason: 'Both definitions require the same square count on a tiling at these unit scales. ' +
-        'Primary explanation and ESA contextual modelling are separate.'
+        targets: [
+            'KMK.P22.i1.x2f-count-squares',
+            'KMK.ESA22.ie.t7p-count-squares',
+            'KMK.MSA22.im.h5b-count-squares'
+        ],
+        reason: 'Every stage counts unit squares on the same tilings. Explaining a square unit and choosing units ' +
+            'stay separate.'
     },
     {
-        targets: ['KMK.P22.i1.x2f-count-cubes', 'KMK.ESA22.ie.t7p-count-cubes'],
-        reason: 'Both count the same unit-cube packings. Neither calls for a volume formula or an explanation of the unit.'
+        targets: [
+            'KMK.P22.i1.x2f-count-cubes',
+            'KMK.ESA22.ie.t7p-count-cubes',
+            'KMK.MSA22.im.h5b-count-cubes'
+        ],
+        reason: 'All three stages count unit cubes in the same packings. Computing volume from dimensions is a ' +
+            'different task.'
     },
     {
-        targets: ['KMK.P22.i1.f3r-convert-measures', 'KMK.ESA22.ie.u7y-rescale-direct'],
-        reason: 'Both convert a given measure by a power of ten or a factor of sixty. ' +
-        'Currency, area and volume unit powers, and choosing a unit are separate tasks.'
+        targets: [
+            'KMK.P22.i1.f3r-convert-measures',
+            'KMK.ESA22.ie.u7y-rescale-direct',
+            'KMK.MSA22.im.r4u-rescale-direct'
+        ],
+        reason: 'Each converts a given measure by a power of ten or a factor of sixty. Unit choice, currency and ' +
+            'powered units stay separate.'
     },
     {
-        targets: ['KMK.P22.i1.d2a-estimate-with-reference', 'KMK.ESA22.ie.x4h-benchmark-estimate'],
-        reason: 'Both estimates rely on the same supplied everyday reference at a stated scale. ' +
-        'Independent benchmark recall and checking a proposed result remain separate.'
+        targets: [
+            'KMK.P22.i1.d2a-estimate-with-reference',
+            'KMK.ESA22.ie.x4h-benchmark-estimate',
+            'KMK.MSA22.im.c2a-benchmark-estimate'
+        ],
+        reason: 'Each estimate uses the same pictured reference at a stated scale. Independent recall and ' +
+            'plausibility checks stay separate.'
     },
     {
-        targets: ['KMK.ESA22.ie.q3d-right-length', 'KMK.ESA22.ie.y7z-right-length'],
-        reason: 'Both find the missing leg or hypotenuse of a right triangle using the Pythagorean theorem. ' +
-        'Constructing a figure using the theorem is separate.'
+        targets: [
+            'KMK.ESA22.ie.q3d-right-length',
+            'KMK.ESA22.ie.y7z-right-length',
+            'KMK.MSA22.im.t7d-right-length',
+            'KMK.MSA22.im.d9y-right-length'
+        ],
+        reason: 'All four tasks find the missing leg or hypotenuse using the Pythagorean theorem. Constructions, ' +
+            'proofs and trigonometry stay separate.'
     },
     {
-        targets: ['KMK.ESA22.ie.q3d-similar-measures', 'KMK.ESA22.ie.y7z-similar-measures'],
-        reason: 'Both identify the same triangle similarity criterion and use corresponding sides or angles to find a measure. ' +
-        'Constructing a similar triangle is separate.'
+        targets: [
+            'KMK.ESA22.ie.q3d-similar-measures',
+            'KMK.ESA22.ie.y7z-similar-measures',
+            'KMK.MSA22.im.t7d-similar-measures',
+            'KMK.MSA22.im.d9y-similar-measures'
+        ],
+        reason: 'Each uses AA, SAS or SSS similarity to recover a corresponding side or angle. Constructing ' +
+            'similar figures and proving similarity stay separate.'
     }
 ];
