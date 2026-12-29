@@ -1,62 +1,164 @@
 # Release and deployment
 
-The CI, deployment and release workflows, and the release artifacts: the asset index,
-standards graph and label-lens catalog. Load this before releasing a dataset or changing a workflow under
-`.github/workflows/`.
+The dataset publishes a standards graph, asset index, coverage bundles and label lenses.
 
 ## Deployment and release workflows
 
-The production explorer is hosted by Firebase Hosting at the `edugraph-coverage` site
-in the `edugraph-438718` project. `.firebaserc` maps the local hosting target,
-`firebase.json` serves the root `dist/index.html` directly and requires revalidation for
-the mutable coverage JSON and released asset index routes, and
-`.github/workflows/deploy.yaml` is a reusable workflow that regenerates and validates
-Preview from an exact main SHA, resolves the repository's explicitly marked latest GitHub
-Release once, and downloads both Latest coverage and its matching asset index from that tag
-before building and deploying the Vite application. The release stores the
-three immutable coverage files plus `asset-index.json` as individual assets, so deployment needs no historical
-checkout and the browser makes no cross-origin request. The workflow can also be started
-independently with `workflow_dispatch`. It uses the same Workload Identity Federation
-provider and Firebase service account as the sibling `edugraph-editor` project; no
-persistent Firebase token is stored in GitHub.
+A push to `main` runs [Validate Main](../../.github/workflows/validate.yml). Its
+[quality gates](../../.github/actions/quality-gates/action.yml) build once, run the complete
+test suite once and call `npm run check` without a spec filter. This checks every development
+module, including isolated ones. Preview rebuilds every registered standard and dimension.
+Validation compares the projections with the source inventory, authored dispositions,
+permutations, exclusions, task package IDs and affected requirements. Each job rebuilds
+its own coverage core. Only the npm download cache is shared.
 
-GitHub Actions keeps validation and publication separate. Pushes to `main` run the
-build, complete test suite, and repository checks through the local `quality-gates`
-composite action. Main validation also reconstructs and validates an immutable coverage core in
-job-local temporary storage. Coverage cores and development observations are not shared between
-jobs or workflows through `actions/cache`; validation, deployment, and release each perform their
-own authoritative reconstruction from the checked-out sources. The `setup-node` npm cache only
-accelerates dependency installation. A version tag repeats those gates, generates CCSS in the pinned
-canonical container, runs the strict read-only cache audit, merges the release dataset,
-generates and validates the released asset index, label-lens catalog and release coverage snapshot,
-publishes the dataset to Hugging Face, creates or updates the matching GitHub Release with those
-artifacts, explicitly marks
-it Latest, and only then dispatches the explorer deployment workflow on `main`. A
-successful main validation also calls that reusable workflow with the validated commit
-SHA. Keeping deployment in a branch-context run satisfies the Google Workload Identity
-provider's branch trust condition without allowing release-tag refs.
-Release asset-index validation loads the normalized CCSS production targets and fails if
-any exact target permutation has no associated released sample. Run the same validation
-locally against the merged artifact before creating a tag; the release workflow repeats it
-before publication. This is the publication gate behind the explorer's `Ready` to
-`Released` transition. Earlier standards-spec validation proves every active target has a
-compatible generator/view path, while the asset index additionally proves that the exact
-target survived generation, deduplication, splitting, and merge.
-After merge, the workflow writes `out/dataset/label-lenses.json` with the release tag as
-`dataset.revision` and the checked-out commit as `source.sha`. The publication action requires
-and validates that file before uploading the Hugging Face dataset root; the GitHub Release
-attaches the same file bytes. Both copies therefore describe the same immutable dataset revision.
-A clean checkout is required by catalog generation and validation; ignored build outputs are
-allowed. After publication, verify the catalog asset on GitHub and the same-tag Hugging Face
-root, including equal bytes and matching revision/source/policy provenance.
-The release workflow's manual trigger accepts an existing `release_tag` and repeats the
-same full gate and publication path; use it to retry or backfill a tag rather than
-constructing Release assets by hand.
-Live Gemini VQA is a local development operation and never runs in either workflow.
-All host-side workflows use Node.js 24 LTS, matching the local `.nvmrc` and the
-`package.json` engine constraint. Production deployments are serialized through the
-`coverage-explorer-production` concurrency group. Canonical generation still executes inside its pinned
-Playwright image, so changing the host runtime does not change the renderer identity.
+The [release job](../../.github/workflows/release.yml) checks out the version tag, verifies
+its commit and repeats the quality gates. Release selection follows
+[`listUnionSpecs()`](../../src/lib/spec-catalog.ts) in declared order. The same selection
+drives the union, index, evidence trace and Latest coverage. With KMK isolated this selects
+CCSS only. The shared store can still contain both standards. Never infer release eligibility
+from an image owner, an available bundle or the presence of a spec directory alone.
+
+### What coverage means
+
+The CCSS completion milestone covers in-scope mathematics Content, K–12. German mathematics
+Content has four milestones, Primary (end of grade 4), ESA (grade 9), MSA (grade 10) and AHR
+(Abitur). The [Phase 3 inventory](../plan/iqb/02-content.md#phase-3-handoff) records 205
+requirements, of which 14 have complete support, 127 have partial support and 64 still need
+their first exercises. Use English exercises and summaries. Retain the
+[standards and font notices](../../README.md#third-party-data-attributions) in the repository
+and the [dataset card](../../HF_README.md#license). The IQB vocabulary data carries CC0 1.0.
+The KMK documents, CCSS text and Achieve the Core metadata have separate terms.
+
+- **Spec complete** means every reviewed competency has an active target, an implementation or
+  ontology TODO, or an explained exclusion.
+- **Release compatible** means every active permutation matches, passes the shared audit and
+  reaches exact evidence in the merged index. A joint release can carry open tasks in its
+  coverage bundles. Only active targets yield samples.
+- **Content complete** requires released evidence for every in-scope competency, with no pending
+  analysis or TODOs. Report exclusions separately. Processes and mathematical practices remain
+  a separate dimension.
+
+## Prepare a pinned snapshot
+
+Use Node.js 24 and a clean checkout with the matching lockfile, source and committed review
+caches. Start from the [audited shared store](generation.md#shared-evidence). The versioned
+[pin](../../data/release/shared-evidence.sha256) identifies the canonical manifest bytes.
+The private transport archive has its own checksum. Both must match before generation starts.
+
+```bash
+pin=$(cat data/release/shared-evidence.sha256)
+npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts \
+  --action=export --pin="$pin" --artifact=temp/release-export
+tar -czf temp/release-evidence.tar.gz -C temp/release-export images manifests
+sha256sum temp/release-evidence.tar.gz
+```
+
+Export into a new directory. Put the archive in private storage for a real tag. Configure
+the repository secret `EDUGRAPH_EVIDENCE_URL` with its direct HTTPS download URL and the
+repository variable `EDUGRAPH_EVIDENCE_SHA256` with the lowercase archive digest. Keep
+credentials and operational data out of public releases. To restore in a fresh checkout,
+verify the archive digest before extracting and run the same activation as CI.
+
+```bash
+set -euo pipefail
+echo "$EDUGRAPH_EVIDENCE_SHA256  temp/release-evidence.tar.gz" | sha256sum --check
+mkdir temp/release-evidence
+tar -xzf temp/release-evidence.tar.gz -C temp/release-evidence
+npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts \
+  --action=restore --pin="$(cat data/release/shared-evidence.sha256)" --artifact=temp/release-evidence
+```
+
+Restore checks dependencies, source bindings, canonical images, split integrity, annotations
+and exact passing cached reviews before activation. If the artifact is missing or stale, stop
+and recover the matching export and caches. A public dataset cannot reconstruct the operational
+snapshot. For a changed eligibility decision, restore the previous snapshot on its matching
+checkout first, then change eligibility in the candidate checkout and run shared generation.
+Audit and export the resulting **candidate** pin and record it in the tag source before CI
+restores it. A rehearsal keeps that change in a disposable checkout. A missing review requires
+a separate authoring and validation run. Release and deployment never call live Gemini QA.
+
+## Rehearse a release
+
+Use the tag that matches the installed ontology and an unused revision suffix. Keep the
+worktree clean for label-lens provenance. In the example below `v0.40.0-02` is a local
+candidate name only. Skip the download and restore if the verified snapshot is already active.
+
+```bash
+set -euo pipefail
+tag=v0.40.0-02
+sha=$(git rev-parse HEAD)
+specs=$(npx vite-node -c vite.node.config.js src/scripts/release-selection.ts)
+IFS=, read -ra modules <<< "$specs"
+test -f out/.shared-evidence/current.json
+npm run generate:dataset -- --spec="${modules[0]}" --rebuild-graph
+npm run audit:dataset -- --spec="${modules[0]}"
+for spec in "${modules[@]}"; do npm run report:splits -- --spec="$spec"; done
+npm run merge:dataset
+npx vite-node -c vite.node.config.js src/scripts/generate-standards-graph.ts --revision="$tag"
+npx vite-node -c vite.node.config.js src/scripts/generate-standards-graph.ts --revision="$tag" --check
+npm run generate:label-lenses -- --output=out/dataset/label-lenses.json --revision="$tag" --source-sha="$sha"
+npm run validate:label-lenses -- --catalog=out/dataset/label-lenses.json --revision="$tag"
+index=temp/release-assets/asset-index.json
+npm run generate:asset-index -- --output="$index" --revision="$tag"
+for spec in "${modules[@]}"; do
+  npm run validate:asset-index -- --index="$index" --dataset-dir=out/dataset --spec="$spec"
+done
+npx vite-node -c vite.node.config.js src/scripts/trace-release-evidence.ts \
+  --spec="$specs" --revision="$tag" --index="$index"
+npm run report:coverage -- --spec=union
+npm run generate:standards-explorer -- --output-dir=temp/coverage-release --channel=latest \
+  --source-ref="$tag" --source-sha="$sha" --rebuild-graph
+npm run validate:coverage -- --coverage-dir=temp/coverage-release --rebuild-graph
+npx vite-node -c vite.node.config.js src/scripts/release-assets.ts --action=stage \
+  --coverage-dir=temp/coverage-release --index="$index" --lenses=out/dataset/label-lenses.json \
+  --output-dir=temp/github-release --revision="$tag" --source-sha="$sha"
+```
+
+The first spec enters the shared planner once. It includes all eligible and adopted consumers.
+Only missing physical paths need the canonical Playwright renderer. The read-only audit checks
+the entire pool and all consumer references. In a combined rehearsal the loop validates
+`--spec=ccss` and `--spec=kmk` separately. The [trace](../../src/lib/release-evidence.ts)
+checks every authored ID and generator/view path against retained samples, including aliases
+removed during production normalization. To compare a staged promotion with its full simulation,
+retain the old manifest and add `--baseline=<phase-3-pin>` to the trace. Only path isolation may
+change. The public rows still contain exactly `file_name`, `labels` and `solution`.
+
+## Publish and deploy
+
+For a release, push a new version tag or dispatch the workflow with an unpublished
+`release_tag`. The `dataset-publication` concurrency group serializes uploads and tagging
+on the shared Hugging Face branch. The workflow uploads the dataset with its label lenses, then
+creates the matching GitHub Release and marks it Latest. Existing releases are never
+overwritten. The staged JSON includes `asset-index.json`, the identical `label-lenses.json`,
+`coverage-catalog.json`, versioned bundle files and three legacy CCSS aliases
+(`ccss-tree.json`, `ccss-coverage.json`, `coverage-manifest.json`). GitHub filenames flatten
+the catalog paths using hyphens. Only the catalog decides where these files belong on restore.
+The release also includes the [standards graph](#srcscriptsgenerate-standards-graphts),
+its schema and `release-manifest.json`. Verify that those files and the lens catalog are
+byte-identical across Hugging Face and GitHub at that tag.
+
+[Deployment](../../.github/workflows/deploy.yaml) runs from the validated main commit. A
+successful push validation supplies its exact SHA. Manual and release dispatches run the
+quality gates on the triggering main SHA. The workflow rebuilds Preview, resolves Latest
+once, records the GitHub asset digests, fetches the tag commit and downloads that tag’s JSON.
+The restore step verifies digests, revision, source, ontology, bundle membership, CCSS aliases,
+index and lens provenance before building the site. A pre-catalog release such as
+`v0.40.0-01` uses its original CCSS files. A broken catalog cannot fall back to those files.
+
+```bash
+# With the captured GitHub release JSON, its downloaded files and its peeled tag SHA
+npx vite-node -c vite.node.config.js src/scripts/release-assets.ts --action=restore \
+  --release=temp/release.json --input-dir=temp/release-download \
+  --output-dir=public --revision="$tag" --source-sha="$sha"
+```
+
+Use a clean deployment checkout. The restore refuses to overwrite a local Latest or index.
+The `coverage-explorer-production` group serializes deployments. Workload Identity Federation
+authenticates the trusted main workflow for the `edugraph-coverage` Firebase Hosting site in
+`edugraph-438718`. Firebase serves the explorer, coverage files and release index.
+Hugging Face serves PNGs pinned by the index revision. On failure retain the previous complete
+deployment and retry with a verified set of matching artifacts.
 
 ## `src/scripts/generate-asset-index.ts`
 * **Execution**: `npm run generate:asset-index -- --revision=<release_tag_or_commit> --output=<path> [--repository=<owner/dataset>]`
@@ -132,7 +234,7 @@ npx vite-node -c vite.node.config.js src/scripts/generate-standards-graph.ts --r
 ```
 
 The workflow writes three files to the merged dataset root and attaches the same bytes
-to new and updated GitHub releases. The read-only `--check` rebuilds all three files
+to the new GitHub release. The read-only `--check` rebuilds all three files
 from the checkout and rejects any byte difference before upload. The command requires
 no generated samples, matching catalog or VQA results.
 

@@ -11,6 +11,11 @@ on:
         required: true
         type: string
 
+# Upload and tagging share the same Hugging Face branch across all release tags.
+concurrency:
+  group: dataset-publication
+  cancel-in-progress: false
+
 permissions:
   actions: write
   contents: write
