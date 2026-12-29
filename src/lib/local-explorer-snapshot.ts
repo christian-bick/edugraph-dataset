@@ -19,12 +19,14 @@ import {localAssetRequestKey} from './local-assets.ts';
 import {digestFile, digestIdentity, radixSortUtf8} from './content-identity.ts';
 import {ccssPaths, channelSelections, publishCoverage, type CoverageBundle} from './coverage-publication.ts';
 import {bundlePaths, COVERAGE_CATALOG_FILE} from '../types/coverage-catalog.ts';
+import {activeEvidenceId as activeStoreId} from './evidence-store.ts';
 
 export const LOCAL_EXPLORER_SNAPSHOT_SCHEMA_VERSION = 3;
 
 export interface LocalExplorerSnapshotInfo {
     schema_version: number;
     snapshot_id: string;
+    evidence_id?: string;
     generated_at: string;
     asset_count: number;
     asset_blobs_written: number;
@@ -36,14 +38,20 @@ export interface LocalExplorerSnapshotInfo {
 
 export interface LocalExplorerSnapshotPayload {
     bundles: CoverageBundle[];
+    evidenceId?: string;
     index: AssetIndex;
     localAssets: ReadonlyMap<string, string>;
 }
 
 /** Keep the local index timestamp in the published snapshot and exclude it from the coverage cache key. */
-export function localCoverageAssetDigest(index: AssetIndex): string {
+export function localCoverageAssetDigest(index: AssetIndex, evidenceId?: string): string {
     const {generated_at: _timestamp, ...evidence} = index;
-    return digestIdentity(evidence);
+    return digestIdentity(evidenceId ? {evidenceId, evidence} : evidence);
+}
+
+// The local snapshot root is <project>/temp/standards-explorer-preview.
+function activeEvidenceId(snapshotRoot: string) {
+    return activeStoreId(resolve(snapshotRoot, '../../out/.shared-evidence')) ?? undefined;
 }
 
 const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
@@ -87,7 +95,7 @@ function publishSnapshot(
     payload: LocalExplorerSnapshotPayload,
     generatedAt: string,
 ): LocalExplorerSnapshotInfo {
-    const assetDigest = localCoverageAssetDigest(payload.index);
+    const assetDigest = localCoverageAssetDigest(payload.index, payload.evidenceId);
     for (const {manifest} of payload.bundles) {
         if (manifest.channel !== 'preview' || manifest.generated_at !== generatedAt
             || manifest.inputs.selection.known_assets_sha256 !== assetDigest) {
@@ -148,9 +156,13 @@ function publishSnapshot(
             }
         }
 
+        if (activeEvidenceId(snapshotRoot) !== payload.evidenceId) {
+            throw new Error('Shared evidence changed during refresh. Refresh local data again.');
+        }
         const info: LocalExplorerSnapshotInfo = {
             schema_version: LOCAL_EXPLORER_SNAPSHOT_SCHEMA_VERSION,
             snapshot_id: id,
+            evidence_id: payload.evidenceId,
             generated_at: generatedAt,
             asset_count: payload.localAssets.size,
             asset_blobs_written: assetBlobsWritten,
@@ -162,6 +174,7 @@ function publishSnapshot(
         writeSnapshotJson(directory, 'snapshot.json', {
             schema_version: info.schema_version,
             snapshot_id: info.snapshot_id,
+            evidence_id: info.evidence_id,
             generated_at: info.generated_at,
             asset_count: info.asset_count,
             asset_blobs_written: info.asset_blobs_written,
@@ -198,6 +211,7 @@ function listLocalExplorerSnapshots(snapshotRoot: string): LocalExplorerSnapshot
                 return [{
                     schema_version: value.schema_version,
                     snapshot_id: value.snapshot_id,
+                    evidence_id: value.evidence_id,
                     generated_at: value.generated_at,
                     asset_count: value.asset_count,
                     asset_blobs_written: value.asset_blobs_written,
@@ -218,7 +232,8 @@ function listLocalExplorerSnapshots(snapshotRoot: string): LocalExplorerSnapshot
 }
 
 export function readLatestLocalExplorerSnapshot(snapshotRoot: string): LocalExplorerSnapshotInfo | null {
-    return listLocalExplorerSnapshots(snapshotRoot)[0] ?? null;
+    const evidence = activeEvidenceId(snapshotRoot);
+    return listLocalExplorerSnapshots(snapshotRoot).find(snapshot => snapshot.evidence_id === evidence) ?? null;
 }
 
 /** Match only completed snapshots. Never resolve a request's snapshot parameter as a path. */
@@ -226,7 +241,9 @@ export function readRequestedLocalExplorerSnapshot(snapshotRoot: string, query: 
     const pins = query.getAll('snapshot');
     if (!pins.length) return readLatestLocalExplorerSnapshot(snapshotRoot);
     if (pins.length !== 1) return null;
-    return listLocalExplorerSnapshots(snapshotRoot).find(snapshot => snapshot.snapshot_id === pins[0]) ?? null;
+    const evidence = activeEvidenceId(snapshotRoot);
+    return listLocalExplorerSnapshots(snapshotRoot).find(snapshot =>
+        snapshot.snapshot_id === pins[0] && snapshot.evidence_id === evidence) ?? null;
 }
 
 const previewRoot = '/coverage/preview/';

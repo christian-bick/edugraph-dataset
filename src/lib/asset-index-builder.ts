@@ -21,9 +21,12 @@ import { datasetDirForSpec, datasetOutDir, UNION_DATASET_DIR } from './dataset-p
 import {listUnionSpecs, loadTargets} from './spec-catalog.ts';
 import { normalizeAndValidateSpec, normalizeTargetLabels } from './spec-validator.ts';
 import {readDatasetSnapshot, type DatasetSnapshot} from './dataset-store.ts';
+import {sharedAssetBundle} from './evidence-release.ts';
 
 export interface AssetIndexBundle {
     index: AssetIndex;
+    /** Pins a shared local projection to the exact evidence generation, including image-only changes. */
+    evidenceId?: string;
     /** Local source image paths keyed by `<split>/<file_name>`. */
     localAssets: Map<string, string>;
 }
@@ -109,19 +112,18 @@ export interface BuildAssetIndexBundleOptions {
     repository: string;
     revision: string;
     requireMergedUnion?: boolean;
+    /** Explicit local refresh may inspect isolated consumers when a shared pool has been adopted. */
+    includeIsolatedForPreview?: boolean;
     specNames?: string[];
     targetLabels?: Map<string, readonly string[]>;
 }
 
 /** Replays union selection from generated standard metadata for CI and local previews. */
-export async function buildAssetIndexBundle({
-    projectRoot,
-    repository,
-    revision,
-    requireMergedUnion = false,
-    specNames: requestedSpecNames,
-    targetLabels: providedTargetLabels,
-}: BuildAssetIndexBundleOptions): Promise<AssetIndexBundle> {
+export async function buildAssetIndexBundle(options: BuildAssetIndexBundleOptions): Promise<AssetIndexBundle> {
+    const shared = await sharedAssetBundle(options);
+    if (shared) return shared;
+    const {projectRoot, repository, revision, requireMergedUnion = false,
+        specNames: requestedSpecNames, targetLabels: providedTargetLabels} = options;
     const specNames = requestedSpecNames ?? await listUnionSpecs();
     if (specNames.length === 0) throw new Error('No non-isolated specs are available for the union.');
 

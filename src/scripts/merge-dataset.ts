@@ -1,4 +1,5 @@
 import {parseCliArgs} from '../lib/cli.ts';
+import {mergeSharedEvidence} from '../lib/evidence-release.ts';
 import {copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync} from 'fs';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -113,6 +114,7 @@ async function main(): Promise<void> {
         process.exit(1);
     }
     console.log(`Merge order: ${unionSpecs.join(' -> ')}`);
+    if (await mergeSharedEvidence(PROJECT_ROOT, unionSpecs)) return;
 
     const missing = unionSpecs.filter(specName =>
         !existsSync(datasetOutDir(PROJECT_ROOT, datasetDirForSpec(specName))));
