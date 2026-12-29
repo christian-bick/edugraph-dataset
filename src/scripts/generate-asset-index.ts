@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'fs';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { buildAssetIndexBundle } from '../lib/asset-index-builder.ts';
+import {evidenceRoot, withEvidenceWriter} from '../lib/evidence-store.ts';
 
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = parseCliArgs(process.argv.slice(2), {
@@ -20,7 +21,7 @@ const repository = args.value('repository') ?? 'christian-bick/edugraph-exercise
 const revision = requireOption('revision');
 
 async function main(): Promise<void> {
-    const { index } = await buildAssetIndexBundle({
+    const { index, evidenceId } = await buildAssetIndexBundle({
         projectRoot: PROJECT_ROOT,
         repository,
         revision,
@@ -28,7 +29,10 @@ async function main(): Promise<void> {
     });
 
     mkdirSync(dirname(outputPath), { recursive: true });
-    writeFileSync(outputPath, `${JSON.stringify(index, null, 2)}\n`, 'utf-8');
+    const contents = `${JSON.stringify(index, null, 2)}\n`;
+    const publish = () => writeFileSync(outputPath, contents, 'utf-8');
+    if (evidenceId) withEvidenceWriter(evidenceRoot(PROJECT_ROOT), evidenceId, publish);
+    else publish();
 
     console.log(`Asset index: ${outputPath}`);
     console.log(`Dataset:     ${repository}@${revision}`);

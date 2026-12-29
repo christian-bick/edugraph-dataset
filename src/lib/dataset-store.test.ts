@@ -358,6 +358,7 @@ describe('dataset store rename failures', () => {
         next.commit({version: 2});
         expect(attempts).toBe(2);
         expect(Atomics.wait).toHaveBeenCalledExactlyOnceWith(expect.any(Int32Array), 0, 0, 100);
+        expect(existsSync(resolve(datasetDir, 'current.json'))).toBe(true);
         const current = readDatasetSnapshot(datasetDir);
         expect(current.rows('train').map(row => row.sample_key)).toEqual(['sample-b']);
         expect(verifyDatasetSnapshotIntegrity(current).issues).toEqual([]);

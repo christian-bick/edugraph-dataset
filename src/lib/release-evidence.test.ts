@@ -56,7 +56,7 @@ async function fixture(names = specs, mutate?: (manifest: EvidenceManifest) => v
     const evidenceId = publishEvidenceStore(root, baseline, manifest).id;
     const {samples, targetLabels} = projectEvidence(manifest, names);
     vi.mocked(readSharedSelection).mockResolvedValue({
-        evidenceId, targetLabels,
+        evidenceId, manifest, targetLabels,
         samples: samples.map(({row, split, image}) => ({row, split, imagePath: evidenceImagePath(root, image.sha256)}))
     });
     vi.mocked(listUnionSpecs).mockResolvedValue(names);
@@ -94,7 +94,7 @@ describe('release evidence trace', () => {
                 {spec: 'second', targets: 2, labelSets: 1, paths: 1, associations: 2, images: 2}
             ]
         });
-        expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, specs, true);
+        expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, specs, true, specs);
     });
 
     it('traces only eligible consumers in an ordinary release and requires the full rehearsal union', async () => {
