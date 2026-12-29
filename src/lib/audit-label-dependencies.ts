@@ -2,18 +2,20 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {isAbsolute, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {getCliOption, parseCliArgs} from './cli.ts';
-import type {DatasetSnapshot} from './dataset-store.ts';
+import {annotationSnapshots} from './evidence-annotations.ts';
+import {currentReportEvidence} from './evidence-reports.ts';
+import {evidenceRoot, withEvidenceWriter} from './evidence-store.ts';
 import {formatLabelDependencyAudit} from './label-dependency-audit.ts';
-import {inspectLabelDependencies} from './label-dependency-inspection.ts';
+import {type AnnotationSnapshot, inspectLabelDependencies} from './label-dependency-inspection.ts';
 import {summarizeLabelDependencyCoverage} from './label-dependency-coverage.ts';
 
 const PROJECT_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
 /** Run annotation checks, write reports, and return true when the audit passes. */
 export async function runLabelDependencyAudit(options: {
-    spec: string | undefined; strict?: boolean; outputDir?: string; maxSelections?: number; snapshot?: DatasetSnapshot;
+    spec: string | undefined; strict?: boolean; outputDir?: string; maxSelections?: number; snapshot?: AnnotationSnapshot;
 }, output: Pick<Console, 'log'> = console): Promise<boolean> {
-    const {spec, strict, maxSelections, snapshot} = options;
+    const {spec, strict, maxSelections} = options;
     if (!spec || !/^[a-zA-Z0-9_-]+$/.test(spec)) {
         throw new Error('Usage: npm run audit:label-dependencies -- --spec=<module> [--strict] [--max-selections=4096] [--output-dir=temp/…]');
     }
@@ -22,6 +24,8 @@ export async function runLabelDependencyAudit(options: {
     if (!outputRelative || outputRelative.startsWith('..') || isAbsolute(outputRelative)) {
         throw new Error('Audit reports must be written to a subdirectory of temp/.');
     }
+    const current = options.snapshot ? null : await currentReportEvidence(PROJECT_ROOT);
+    const snapshot = current ? annotationSnapshots(current.manifest, current.id, [spec], false)[0].snapshot : options.snapshot;
     const report = await inspectLabelDependencies({projectRoot: PROJECT_ROOT, spec, maxSelections, snapshot});
     const enforcement = strict ? summarizeLabelDependencyCoverage(report) : undefined;
     const json = enforcement ? {...report, mode: 'strict', strict: enforcement} : report;
@@ -33,10 +37,15 @@ export async function runLabelDependencyAudit(options: {
         `- Strict failures: ${enforcement.counts.failures}`, '',
         ...enforcement.failures.map(failure => `- \`${failure.subject}\` [${failure.code}]: ${failure.message}`), ''
     ].join('\n') : '';
-    mkdirSync(outputDir, {recursive: true});
-    writeFileSync(resolve(outputDir, 'audit.json'), `${JSON.stringify(json, null, 2)}\n`);
+    const serialized = JSON.stringify(json, null, 2);
     const markdown = formatLabelDependencyAudit(report);
-    writeFileSync(resolve(outputDir, 'audit.md'), (strict ? markdown.replace('Report only.', 'Strict annotation validation.') : markdown) + strictMarkdown);
+    const publish = () => {
+        mkdirSync(outputDir, {recursive: true});
+        writeFileSync(resolve(outputDir, 'audit.json'), `${serialized}\n`);
+        writeFileSync(resolve(outputDir, 'audit.md'), (strict ? markdown.replace('Report only.', 'Strict annotation validation.') : markdown) + strictMarkdown);
+    };
+    if (snapshot?.shared) withEvidenceWriter(evidenceRoot(PROJECT_ROOT), snapshot.generationId, publish);
+    else publish();
     output.log(`=== Label Dependency Audit (${strict ? 'strict annotations' : 'report only'}) ===`);
     output.log(`Spec: ${spec}; selections: ${report.summary.selections}; samples: ${report.summary.samples}`);
     output.log(`Missing annotation facets: ${report.summary.assessments.missing}; conflicts: ${report.summary.conflicts}; incomplete tuples: ${report.summary.incomplete_tuples}`);

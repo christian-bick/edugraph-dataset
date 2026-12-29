@@ -2,7 +2,12 @@ import {resolve} from 'node:path';
 import {expect, it, vi} from 'vitest';
 import {planCompatibility} from './compatibility.ts';
 import {emptyDatasetSnapshot, type StoredDatasetRow} from './dataset-store.ts';
-import {runSplitIntegrityCheck} from './split-integrity-check.ts';
+import {currentReportEvidence, evidenceSplitReport} from './evidence-reports.ts';
+import {assertEvidencePin} from './evidence-store.ts';
+import {reportSplitIntegrity, runSplitIntegrityCheck} from './split-integrity-check.ts';
+
+vi.mock('./evidence-reports.ts', () => ({currentReportEvidence: vi.fn(), evidenceSplitReport: vi.fn()}));
+vi.mock('./evidence-store.ts', () => ({evidenceRoot: (root: string) => root, assertEvidencePin: vi.fn()}));
 
 const root = resolve(import.meta.dirname, '../../temp/script-entry-check/split-fixtures');
 const output = () => ({log: vi.fn(), error: vi.fn()});
@@ -62,4 +67,21 @@ it('reports missing coverage from the pinned matching plans even when neither sp
     expect(sink.log).toHaveBeenCalledWith(expect.stringContaining('1 tuple(s) have no training evidence'));
     expect(sink.log).toHaveBeenCalledWith(expect.stringContaining('target#gen#view'));
     expect(sink.error).not.toHaveBeenCalled();
+});
+
+it.each([true, false])('lists every missing shared path and returns the split verdict (errors %s)', async hasErrors => {
+    const sink = output();
+    vi.mocked(currentReportEvidence).mockResolvedValueOnce({id: 'pin', manifest: {} as never});
+    const unrealized = Array.from({length: 14}, (_, i) => 'path-' + i);
+    vi.mocked(evidenceSplitReport).mockReturnValueOnce({
+        summary: 'shared', unrealized, trainRows: 2, valRows: 0, valShare: 0, matched: 14, trainRepresented: 14,
+        allocated: 14, realized: 0, uncoveredLabels: [], uncoveredViews: [], redundancy: [], leaks: [], hasErrors
+    });
+    expect(await reportSplitIntegrity(root, 'example', sink)).toBe(!hasErrors);
+    expect(sink.log).toHaveBeenCalledWith(expect.stringContaining('No validation sample for path-13'));
+    expect(assertEvidencePin).toHaveBeenCalledWith(root, 'pin');
+});
+
+it('preserves the compact union diagnostic', async () => {
+    expect(await reportSplitIntegrity(root, 'union', output())).toBe(false);
 });

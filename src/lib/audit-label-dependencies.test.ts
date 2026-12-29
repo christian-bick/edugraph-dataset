@@ -6,6 +6,7 @@ import {buildLabelDependencyAudit} from './label-dependency-audit.ts';
 import {inspectLabelDependencies} from './label-dependency-inspection.ts';
 
 vi.mock('./label-dependency-inspection.ts', () => ({inspectLabelDependencies: vi.fn()}));
+vi.mock('./evidence-reports.ts', () => ({currentReportEvidence: vi.fn(async () => null)}));
 
 const scratch = resolve(import.meta.dirname, '../../temp/command-library-tests');
 let outputDir: string;

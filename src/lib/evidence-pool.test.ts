@@ -17,7 +17,7 @@ vi.mock('./evidence-manifest.ts', async importOriginal => ({
     ...await importOriginal<typeof import('./evidence-manifest.ts')>(), bindEvidence: vi.fn()
 }));
 vi.mock('./label-dependency-inspection.ts', () => ({inspectLabelDependencyCoverage: vi.fn(async ({snapshot}) => {
-    expect(snapshot.rows('train')[0].spec).toBe('alpha');
+    expect(snapshot.rows('train')[0].spec).toBe('owner');
     return {failures: []};
 })}));
 
@@ -61,6 +61,7 @@ describe('evidence pool consumers', () => {
         const preview = await readSharedSelection(project, undefined, false);
         expect(preview!.evidenceId).toBe(pin.id);
         expect(preview!.samples[0].row.target_id).toBe('request');
+        expect(preview!.samples[0].image).toEqual(manifest.samples[0].image);
         expect(verifyEvidenceQa).not.toHaveBeenCalled();
         const result = await readSharedSelection(project, ['alpha'], true);
         expect(result).toEqual(preview);
