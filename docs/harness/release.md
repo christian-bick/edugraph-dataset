@@ -6,7 +6,7 @@ The dataset publishes a standards graph, asset index, coverage bundles and label
 
 A push to `main` runs [Validate Main](../../.github/workflows/validate.yml). Its
 [quality gates](../../.github/actions/quality-gates/action.yml) build once, run the complete
-test suite once and call `npm run check` without a spec filter. This checks every development
+test suite once and call `npm run check -- --source-only` in an empty workspace. This checks every development
 module, including isolated ones. Preview rebuilds every registered standard and dimension.
 Validation compares the projections with the source inventory, authored dispositions,
 permutations, exclusions, task package IDs and affected requirements. Each job rebuilds
@@ -43,13 +43,13 @@ The KMK documents, CCSS text and Achieve the Core metadata have separate terms.
 
 Use Node.js 24, Docker and `npm ci` in a clean checkout. The tag supplies the source,
 [draw lock](../../data/release/draw-lock.json), [manifest pin](../../data/release/shared-evidence.sha256)
-and committed visual QA records. The [generation action](../../.github/actions/generate-dataset/action.yml)
-explicitly passes `--from-lock` to reconstruct the shared snapshot using those inputs. An
-already active pool blocks this clean build. No private archive or download credential
-is required. The lock records draw order, ownership, retries and expected image digests.
-Generation rebuilds the plans, annotations, review keys and consumer bindings from source.
-Before the offline audit, the action checks both the generated pointer and the manifest's
-SHA-256 against the pin in the tagged commit.
+and committed visual QA records. The [preparation command](../../src/scripts/release-dataset.ts)
+resolves the declared modules and runs one canonical generation with `--from-lock`. The draw
+lock records order, ownership, retries and expected image digests. Source matching rebuilds
+the annotations, review keys and bindings. The host checks the active pointer and manifest
+bytes against the Git pin before auditing. No per-standard generated folder, private archive
+or download credential is required. Review records stay with physical owners, including
+historical owners. A consumer that owns no images needs no local review file.
 
 For a changed candidate, follow the [shared generation procedure](generation.md#shared-evidence)
 to update the lock and pin from the audited incremental result. To prove reproducibility,
@@ -77,60 +77,59 @@ in a fresh directory, retaining any damaged store separately for diagnosis.
 
 ## Rehearse a release
 
-Use the tag that matches the installed ontology and an unused revision suffix. Keep the
-worktree clean for label-lens provenance. In the example below `v0.40.0-02` is a local
-candidate name only. The commands below run without downloading an image cache.
+Run the same two offline commands locally and on the runner. Use Node 24, Docker and
+Python 3.11 or newer. Start in a fresh clone at the candidate commit with `npm ci`.
+For a cold rehearsal leave `out/` absent. Preparation refuses to overwrite a store,
+merged dataset or previous release stage. Use a new checkout to retry a failed build.
+The revision below is an example. Choose an unused revision matching the installed ontology.
 
 ```bash
 set -euo pipefail
-tag=v0.40.0-02
+tag=v0.40.0-03
 sha=$(git rev-parse HEAD)
-specs=$(npx vite-node -c vite.node.config.js src/scripts/release-selection.ts)
-IFS=, read -ra modules <<< "$specs"
-test -s data/release/draw-lock.json
-npm run generate:dataset -- --spec="${modules[0]}" --from-lock --concurrency=8
-pin=$(git show HEAD:data/release/shared-evidence.sha256)
-[[ "$pin" =~ ^[0-9a-f]{64}$ ]]
-jq -e --arg pin "$pin" '.schema_version == 1 and .id == $pin' out/.shared-evidence/current.json
-echo "$pin  out/.shared-evidence/manifests/$pin.json" | sha256sum --check
-npm run audit:dataset -- --spec="${modules[0]}"
-for spec in "${modules[@]}"; do npm run report:splits -- --spec="$spec"; done
-npm run merge:dataset
-npx vite-node -c vite.node.config.js src/scripts/generate-standards-graph.ts --revision="$tag"
-npx vite-node -c vite.node.config.js src/scripts/generate-standards-graph.ts --revision="$tag" --check
-npm run generate:label-lenses -- --output=out/dataset/label-lenses.json --revision="$tag" --source-sha="$sha"
-npm run validate:label-lenses -- --catalog=out/dataset/label-lenses.json --revision="$tag"
-index=temp/release-assets/asset-index.json
-npm run generate:asset-index -- --output="$index" --revision="$tag"
-for spec in "${modules[@]}"; do
-  npm run validate:asset-index -- --index="$index" --dataset-dir=out/dataset --spec="$spec"
-done
-npx vite-node -c vite.node.config.js src/scripts/trace-release-evidence.ts \
-  --spec="$specs" --revision="$tag" --index="$index"
-npm run report:coverage -- --spec=union
-npm run generate:standards-explorer -- --output-dir=temp/coverage-release --channel=latest \
-  --source-ref="$tag" --source-sha="$sha" --rebuild-graph
-npm run validate:coverage -- --coverage-dir=temp/coverage-release --rebuild-graph
-npx vite-node -c vite.node.config.js src/scripts/release-assets.ts --action=stage \
-  --coverage-dir=temp/coverage-release --index="$index" --lenses=out/dataset/label-lenses.json \
-  --output-dir=temp/github-release --revision="$tag" --source-sha="$sha"
+python -m pip install 'jsonschema==4.25.1'
+npm run prepare:release -- --revision="$tag" --source-sha="$sha"
+digest=$(sha256sum temp/release-assets/receipt.json | cut -d' ' -f1)
+npm run verify:release -- --revision="$tag" --source-sha="$sha" --digest="$digest"
 ```
 
-The first spec enters the shared planner once. It includes all eligible and adopted consumers.
-Only missing physical paths need the canonical Playwright renderer. The read-only audit checks
-the entire pool and all consumer references. In a combined rehearsal the loop validates
-`--spec=ccss` and `--spec=kmk` separately. The [trace](../../src/lib/release-evidence.ts)
-checks every authored ID and generator/view path against retained samples, including aliases
-removed during production normalization. To compare a staged promotion with its full simulation,
-retain the old manifest and add `--baseline=<phase-3-pin>` to the trace. Only path isolation may
-change. The public rows still contain exactly `file_name`, `labels` and `solution`.
+[Preparation](../../src/lib/release-preparation.ts) applies the following checks.
+
+1. Verify the clean source, ontology, policy and committed inputs. Enter the shared
+   planner through the first eligible module. Plan all eligible and adopted consumers
+   together and render only missing draws. Independently audit the reconstructed pool
+   once on the host. Missing, stale, conflicting or failing reviews stop the build.
+2. Check split integrity per consumer. Materialize the eligible union and index from
+   that same audited selection under the pin lock. [Trace](../../src/lib/release-evidence.ts)
+   every authored ID and generator/view path against the serialized index, including
+   aliases. Run `validate:asset-index` separately for each eligible module.
+3. Build and verify the graph, schema, manifest, label lenses, coverage report and
+   Latest catalog. The index and Latest bundles use the source commit time in UTC,
+   so the catalog paths are repeatable. Preview retains its ordinary generation time.
+   Stage the exact tracked license and dataset card with the public rows and images.
+4. Write [one receipt](../../src/lib/release-receipt.ts) to `temp/release-assets/receipt.json`
+   after validating the exact contents of `out/dataset/` and `temp/github-release/`.
+   The receipt records the pin, draw lock digest, source, policy and review tree IDs,
+   split counts, metadata and PNG hashes, all GitHub assets and both payload digests.
+   Each tree hash covers the UTF-8 ordered relative paths, lengths and SHA-256 values.
+   The receipt stays outside both uploads.
+
+Keep the printed digest separately. Compare the candidate and runner digests for the
+same tag and SHA. A mismatch requires investigation before promotion. `verify:release`
+rechecks the clean source, active pin and manifest, then reads both payloads again
+and compares them with the retained digest. An unexpected file, missing bundle, link,
+or changed byte aborts publication. Standalone merge, index and trace commands still
+perform their own audits. For a promotion rehearsal comparing the earlier isolated
+snapshot, pass `--baseline=<phase-3-pin>` to `src/scripts/trace-release-evidence.ts`.
 
 ## Publish and deploy
 
 For a release, push a new version tag or dispatch the workflow with an unpublished
 `release_tag`. The `dataset-publication` concurrency group serializes uploads and tagging
-on the shared Hugging Face branch. The workflow uploads the dataset with its label lenses, then
-creates the matching GitHub Release and marks it Latest. Existing releases are never
+on the shared Hugging Face branch. The [publish action](../../.github/actions/publish-dataset/action.yml)
+verifies both payloads, rejects a pre-existing dataset tag, uploads against the recorded
+branch head and tags the returned upload commit. It verifies the tag before proceeding.
+The workflow rechecks both trees against the same digest before creating GitHub Latest. Existing releases are never
 overwritten. The staged JSON includes `asset-index.json`, the identical `label-lenses.json`,
 `coverage-catalog.json`, versioned bundle files and three legacy CCSS aliases
 (`ccss-tree.json`, `ccss-coverage.json`, `coverage-manifest.json`). GitHub filenames flatten

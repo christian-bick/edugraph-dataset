@@ -331,7 +331,7 @@ model settings, CI and release permissions stayed unchanged.
 
 ## 5D. Simplify CI, publication and restoration
 
-- Recheck the [generation action](../../../.github/actions/generate-dataset/action.yml), [release audit](../../../.github/actions/audit-release-dataset/action.yml), [quality checks](../../../.github/actions/quality-gates/action.yml) and [release workflow](../../../.github/workflows/release.yml) after Phase 4. Remove remaining requirements for one generated folder or one QA cache per consumer.
+- Recheck [generation and the release audit](../../../src/lib/release-preparation.ts), [quality checks](../../../.github/actions/quality-gates/action.yml) and [release workflow](../../../.github/workflows/release.yml) after Phase 4. Remove remaining requirements for one generated folder or one QA cache per consumer.
 - Restore one trusted pin per job and verify its integrity before use. Plan once across all eligible modules. Render only genuinely missing work in the canonical environment. Keep live visual QA outside publication. Reject unreviewed output. Verify every consumer's references, merge once, validate the index separately for each eligible spec and publish one consistent catalog.
 - Prove that the same source revision, policy inputs and pin produce the same release locally and in CI. A wrong pin, missing artifact or stale cache must stop the job before upload. Preserve access to older CCSS-only releases and the documented [deployment rollback](02-content.md#4c-promote-and-recover).
 
