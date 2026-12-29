@@ -57,7 +57,7 @@ async function fixture(names = specs, mutate?: (manifest: EvidenceManifest) => v
     const {samples, targetLabels} = projectEvidence(manifest, names);
     vi.mocked(readSharedSelection).mockResolvedValue({
         evidenceId, manifest, targetLabels,
-        samples: samples.map(({row, split, image}) => ({row, split, imagePath: evidenceImagePath(root, image.sha256)}))
+        samples: samples.map(({row, split, image}) => ({row, split, image, imagePath: evidenceImagePath(root, image.sha256)}))
     });
     vi.mocked(listUnionSpecs).mockResolvedValue(names);
     vi.mocked(loadTargets).mockImplementation(async spec =>

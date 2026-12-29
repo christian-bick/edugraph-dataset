@@ -1,9 +1,8 @@
 import {parseCliArgs} from '../lib/cli.ts';
-import { mkdirSync, writeFileSync } from 'fs';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { buildAssetIndexBundle } from '../lib/asset-index-builder.ts';
-import {evidenceRoot, withEvidenceWriter} from '../lib/evidence-store.ts';
+import {publishAssetIndex} from '../lib/evidence-release.ts';
 
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = parseCliArgs(process.argv.slice(2), {
@@ -21,18 +20,15 @@ const repository = args.value('repository') ?? 'christian-bick/edugraph-exercise
 const revision = requireOption('revision');
 
 async function main(): Promise<void> {
-    const { index, evidenceId } = await buildAssetIndexBundle({
+    const bundle = await buildAssetIndexBundle({
         projectRoot: PROJECT_ROOT,
         repository,
         revision,
         requireMergedUnion: true,
     });
 
-    mkdirSync(dirname(outputPath), { recursive: true });
-    const contents = `${JSON.stringify(index, null, 2)}\n`;
-    const publish = () => writeFileSync(outputPath, contents, 'utf-8');
-    if (evidenceId) withEvidenceWriter(evidenceRoot(PROJECT_ROOT), evidenceId, publish);
-    else publish();
+    publishAssetIndex(PROJECT_ROOT, outputPath, bundle);
+    const {index} = bundle;
 
     console.log(`Asset index: ${outputPath}`);
     console.log(`Dataset:     ${repository}@${revision}`);

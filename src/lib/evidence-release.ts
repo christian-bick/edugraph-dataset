@@ -6,6 +6,7 @@ import {dirname, resolve} from 'node:path';
 import {buildAssetIndex, type AssetSplit} from './asset-index.ts';
 import type {AssetIndexBundle, BuildAssetIndexBundleOptions} from './asset-index-builder.ts';
 import {renameWithRetry} from './atomic-rename.ts';
+import {type ContentDigest, digestFile} from './content-identity.ts';
 import {auditPublishedImages, formatDatasetImageAudit} from './dataset-image-audit.ts';
 import {type MetadataRow, toPublishedMetadataRow} from './dataset-merge.ts';
 import {rowTargetAssociations} from './dataset-metadata.ts';
@@ -15,11 +16,13 @@ import {evidenceRoot, withEvidenceWriter} from './evidence-store.ts';
 import type {SampleSplit} from './generation.ts';
 import {listUnionSpecs} from './spec-catalog.ts';
 
-interface ReleaseSample {
-    split: AssetSplit;
+interface SelectedImage {
     row: MetadataRow;
     imagePath: string;
+    image: ContentDigest;
 }
+
+type ReleaseSample = SelectedImage & {split: AssetSplit};
 
 // A shared file can serve several standards. Bound the diagnostic for a missing whole split.
 function affectedTargets(rows: ReleaseSample[]): string {
@@ -35,16 +38,16 @@ function affectedTargets(rows: ReleaseSample[]): string {
 }
 
 /** Project the shared physical selection once, without rerunning question-based deduplication. */
-function releaseRows(samples: readonly {row: MetadataRow; split: SampleSplit; imagePath: string}[]): ReleaseSample[] {
+function releaseRows(samples: readonly (SelectedImage & {split: SampleSplit})[]): ReleaseSample[] {
     const paths = new Set<string>();
-    return samples.map(({row, split, imagePath}) => {
+    return samples.map(({row, split, imagePath, image}) => {
         const key = `${split}/${row.file_name}`;
         if ((split !== 'train' && split !== 'val') || !/^[\w-]+\/[\w-]+\.png$/.test(row.file_name)
             || paths.has(key.toLowerCase())) {
             throw new Error(`Invalid or duplicate shared image path: ${key}`);
         }
         paths.add(key.toLowerCase());
-        const sample: ReleaseSample = {row, split: split === 'train' ? 'train' : 'validation', imagePath};
+        const sample: ReleaseSample = {row, split: split === 'train' ? 'train' : 'validation', imagePath, image};
         if (!lstatSync(imagePath, {throwIfNoEntry: false})?.isFile()) {
             throw new Error(`Missing shared image: ${key} for ${affectedTargets([sample])}.`);
         }
@@ -82,12 +85,27 @@ function verifyMergedUnion(union: string, rows: ReleaseSample[]): void {
         }
     }
     for (const sample of rows) {
-        const {row, split, imagePath} = sample;
+        const {row, split, image} = sample;
         const path = resolve(union, split, row.file_name);
-        if (!directory(dirname(path)) || !lstatSync(path, {throwIfNoEntry: false})?.isFile()
-            || !readFileSync(path).equals(readFileSync(imagePath))) {
+        const actual = directory(dirname(path)) && lstatSync(path, {throwIfNoEntry: false})?.isFile()
+            ? digestFile(path) : undefined;
+        if (actual?.sha256 !== image.sha256 || actual.bytes !== image.bytes) {
             throw new Error(`Merged image differs from shared evidence: ${split}/${row.file_name} for ${affectedTargets([sample])}.`);
         }
+    }
+}
+
+/** Serialize beside the destination so a failed write or stale pin cannot truncate the live index. */
+export function publishAssetIndex(projectRoot: string, output: string, {index, evidenceId}: AssetIndexBundle): void {
+    const parent = dirname(output);
+    mkdirSync(parent, {recursive: true});
+    const stage = mkdtempSync(resolve(parent, '.asset-index-'));
+    try {
+        const file = resolve(stage, 'asset-index.json');
+        writeFileSync(file, `${JSON.stringify(index, null, 2)}\n`, {flag: 'wx'});
+        withEvidenceWriter(evidenceRoot(projectRoot), evidenceId ?? null, () => renameWithRetry(file, output));
+    } finally {
+        rmSync(stage, {recursive: true, force: true});
     }
 }
 
@@ -95,21 +113,39 @@ export async function sharedAssetBundle(options: BuildAssetIndexBundleOptions): 
     return (await readSharedBundle(options))?.bundle ?? null;
 }
 
+interface SelectionOptions {
+    strict: boolean;
+    requested?: readonly string[];
+    eligible?: readonly string[];
+    preview?: boolean;
+}
+
+/** Use one audited projection for the entire operation. Only explicit local Preview may include isolated specs. */
+async function selectedRows(projectRoot: string, {strict, requested, eligible, preview}: SelectionOptions) {
+    const release = preview ? undefined : eligible ?? await listUnionSpecs();
+    const selected = requested ?? release;
+    if (!selected?.length && !preview) throw new Error('No non-isolated specs are available for the union.');
+    const selection = await readSharedSelection(projectRoot, selected, strict, release);
+    if (!selection) return null;
+    const {samples, ...snapshot} = selection;
+    return {...snapshot, specs: selected ?? snapshot.manifest.specs, rows: releaseRows(samples)};
+}
+
 /** Release tracing also needs the exact audited manifest. Keep it out of the public bundle. */
 export async function readSharedBundle(options: BuildAssetIndexBundleOptions, eligible?: readonly string[]) {
     const {projectRoot, repository, revision, requireMergedUnion = false} = options;
     const preview = options.includeIsolatedForPreview && repository === 'local' && !requireMergedUnion;
-    const release = preview ? undefined : eligible ?? await listUnionSpecs();
-    const selection = await readSharedSelection(projectRoot, options.specNames ?? release, requireMergedUnion, release);
+    const selection = await selectedRows(projectRoot, {
+        strict: requireMergedUnion, requested: options.specNames, eligible, preview
+    });
     if (!selection) return null;
-    const rows = releaseRows(selection.samples);
+    const {rows, targetLabels} = selection;
     if (requireMergedUnion) verifyMergedUnion(datasetOutDir(projectRoot, UNION_DATASET_DIR), rows);
-    // The audited plan always wins over a caller's cached lookup for the same target.
-    const targetLabels = new Map([...(options.targetLabels ?? []), ...selection.targetLabels]);
     const bundle = {
         evidenceId: selection.evidenceId,
         index: buildAssetIndex({rows, targetLabels, repository, revision}),
-        localAssets: new Map(rows.map(({row, split, imagePath}) => [`${split}/${row.file_name}`, imagePath]))
+        localAssets: new Map(rows.map(({row, split, imagePath}) => [`${split}/${row.file_name}`, imagePath])),
+        localDigests: new Map(rows.map(({row, split, image}) => [`${split}/${row.file_name}`, image]))
     };
     return {bundle, manifest: selection.manifest};
 }
@@ -127,13 +163,15 @@ function writeUnion(stage: string, rows: ReleaseSample[]): void {
     const audit = auditPublishedImages(stage);
     console.log(formatDatasetImageAudit(audit));
     if (audit.issues.length) throw new Error('Shared union failed the image byte audit.');
+    // Recheck the staged files against the pinned bytes, including independent solution draws.
+    verifyMergedUnion(stage, rows);
 }
 
 /** The derived release directory changes only after the complete staged selection passes audit. */
-export async function mergeSharedEvidence(projectRoot: string, specNames: string[]): Promise<boolean> {
-    const selection = await readSharedSelection(projectRoot, specNames, true, await listUnionSpecs());
+export async function mergeSharedEvidence(projectRoot: string, specNames?: readonly string[]): Promise<boolean> {
+    const selection = await selectedRows(projectRoot, {strict: true, requested: specNames});
     if (!selection) return false;
-    const rows = releaseRows(selection.samples);
+    const {rows} = selection;
     const union = datasetOutDir(projectRoot, UNION_DATASET_DIR);
     const parent = dirname(union);
     if (!directory(parent)) mkdirSync(parent, {recursive: true});
@@ -158,7 +196,7 @@ export async function mergeSharedEvidence(projectRoot: string, specNames: string
         });
         stage = undefined;
         if (previous) rmSync(backup, {recursive: true, force: true});
-        console.log(`Merged ${rows.length} shared images from ${specNames.join(', ')} into ${union}.`);
+        console.log(`Merged ${rows.length} shared images from ${selection.specs.join(', ')} into ${union}.`);
         return true;
     } finally {
         rmSync(lock, {force: true});

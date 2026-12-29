@@ -106,15 +106,16 @@ function mergeSplit(
 
 async function main(): Promise<void> {
     parseCliArgs(process.argv.slice(2), {command: 'npm run merge:dataset'});
-    const unionSpecs = await listUnionSpecs();
-
     console.log(`\n=== Merging Union Dataset ===`);
+    if (await mergeSharedEvidence(PROJECT_ROOT)) return;
+
+    // Independent snapshots predate shared allocation and require their original precedence rules.
+    const unionSpecs = await listUnionSpecs();
     if (unionSpecs.length === 0) {
         console.error('❌ No non-isolated spec modules found — nothing to merge.');
         process.exit(1);
     }
     console.log(`Merge order: ${unionSpecs.join(' -> ')}`);
-    if (await mergeSharedEvidence(PROJECT_ROOT, unionSpecs)) return;
 
     const missing = unionSpecs.filter(specName =>
         !existsSync(datasetOutDir(PROJECT_ROOT, datasetDirForSpec(specName))));

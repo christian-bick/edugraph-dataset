@@ -9,14 +9,14 @@ import {
     readdirSync,
     renameSync,
     rmSync,
-    statSync,
     writeFileSync,
 } from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {dirname, resolve} from 'node:path';
 import type {AssetIndex} from './asset-index.ts';
 import {localAssetRequestKey} from './local-assets.ts';
-import {digestFile, digestIdentity, radixSortUtf8} from './content-identity.ts';
+import {type ContentDigest, digestFile, digestIdentity, radixSortUtf8} from './content-identity.ts';
+import {renameWithRetry} from './atomic-rename.ts';
 import {ccssPaths, previewSelections, publishPreview, type CoverageBundle} from './coverage-publication.ts';
 import {bundlePaths, COVERAGE_CATALOG_FILE} from '../types/coverage-catalog.ts';
 import {activeProjectPin, evidenceRoot, withEvidenceWriter} from './evidence-store.ts';
@@ -41,6 +41,7 @@ export interface LocalExplorerSnapshotPayload {
     evidenceId?: string;
     index: AssetIndex;
     localAssets: ReadonlyMap<string, string>;
+    localDigests?: ReadonlyMap<string, ContentDigest>;
 }
 
 /** Keep the local index timestamp in the published snapshot and exclude it from the coverage cache key. */
@@ -95,6 +96,14 @@ function publishSnapshot(
     payload: LocalExplorerSnapshotPayload,
     generatedAt: string,
 ): LocalExplorerSnapshotInfo {
+    if (payload.evidenceId) {
+        const indexed = new Set(payload.index.label_sets.flatMap(group =>
+            group.samples.map(sample => `${sample.split}/${sample.file_name}`)));
+        if (indexed.size !== payload.localAssets.size || [...indexed].some(key =>
+            !payload.localAssets.has(key) || !payload.localDigests?.has(key))) {
+            throw new Error('Local explorer assets differ from the selected evidence.');
+        }
+    }
     const assetDigest = localCoverageAssetDigest(payload.index, payload.evidenceId);
     for (const {manifest} of payload.bundles) {
         if (manifest.channel !== 'preview' || manifest.generated_at !== generatedAt
@@ -124,23 +133,30 @@ function publishSnapshot(
                 throw new Error(`Local explorer source asset is missing: ${sourcePath}.`);
             }
             const identity = digestFile(sourcePath);
+            const pinned = payload.localDigests?.get(key);
+            if (pinned && (identity.sha256 !== pinned.sha256 || identity.bytes !== pinned.bytes)) {
+                throw new Error(`Local explorer image changed after selection: ${key}.`);
+            }
             const blob = resolve(assetPool, identity.sha256);
             mkdirSync(assetPool, {recursive: true});
             if (!existsSync(blob)) {
                 const stagedBlob = resolve(assetPool, `.${identity.sha256}.${process.pid}.${randomUUID()}`);
-                copyFileSync(sourcePath, stagedBlob);
                 try {
+                    copyFileSync(sourcePath, stagedBlob);
+                    if (digestFile(stagedBlob).sha256 !== identity.sha256) {
+                        throw new Error(`Local explorer image changed during copy: ${key}.`);
+                    }
                     renameSync(stagedBlob, blob);
                     assetBlobsWritten++;
                     assetBytesWritten += identity.bytes;
                 } catch (error) {
-                    if (!existsSync(blob)) throw error;
+                    if (!existsSync(blob) || digestFile(blob).sha256 !== identity.sha256) throw error;
                     assetBlobsReused++;
                 } finally {
                     rmSync(stagedBlob, {force: true});
                 }
             } else {
-                if (statSync(blob).size !== identity.bytes) {
+                if (digestFile(blob).sha256 !== identity.sha256) {
                     throw new Error(`Local explorer asset blob is corrupt: ${identity.sha256}.`);
                 }
                 assetBlobsReused++;
@@ -168,7 +184,7 @@ function publishSnapshot(
             asset_bytes_written: assetBytesWritten,
             directory,
         };
-        const complete = () => writeSnapshotJson(directory, 'snapshot.json', {
+        writeSnapshotJson(directory, 'snapshot.pending', {
             schema_version: info.schema_version,
             snapshot_id: info.snapshot_id,
             evidence_id: info.evidence_id,
@@ -179,6 +195,7 @@ function publishSnapshot(
             asset_links_created: info.asset_links_created,
             asset_bytes_written: info.asset_bytes_written,
         });
+        const complete = () => renameWithRetry(resolve(directory, 'snapshot.pending'), resolve(directory, 'snapshot.json'));
         if (payload.evidenceId) {
             withEvidenceWriter(evidenceRoot(resolve(snapshotRoot, '../..')), payload.evidenceId, complete);
         } else {

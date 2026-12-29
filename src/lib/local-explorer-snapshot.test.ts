@@ -2,6 +2,7 @@ import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, w
 import {resolve} from 'node:path';
 import {afterEach, describe, expect, it} from 'vitest';
 import type {AssetIndex} from './asset-index.ts';
+import {digestFile} from './content-identity.ts';
 import {readCoveragePublication} from './coverage-publication.ts';
 import {localSnapshotPayload} from '../test/local-explorer.ts';
 import {publishEvidenceStore} from './evidence-store.ts';
@@ -39,6 +40,48 @@ afterEach(() => {
 });
 
 describe('local explorer snapshots', () => {
+    it('requires every selected question and solution to retain its pinned bytes before publication', () => {
+        const project = fixtureRoot();
+        const root = resolve(project, 'temp/standards-explorer-preview');
+        const pool = resolve(project, 'out/.shared-evidence');
+        const evidenceId = publishEvidenceStore(pool, null, {pixels: 'selected'}).id;
+        const samples = (['question', 'solution'] as const).map(mode => ({
+            mode, split: 'train' as const, file_name: `counting/${mode}.png`, generator: 'counting', view: 'dots'
+        }));
+        const localAssets = new Map(samples.map(sample => {
+            const path = resolve(project, sample.mode + '.png');
+            writeFileSync(path, sample.mode);
+            return ['train/' + sample.file_name, path];
+        }));
+        const localDigests = new Map([...localAssets].map(([key, path]) => [key, digestFile(path)]));
+        const payload = {...localSnapshotPayload(index.generated_at, localAssets), evidenceId, localDigests};
+        payload.index.label_sets = [{requested_labels: ['Counting'], samples}];
+        const digest = localCoverageAssetDigest(payload.index, evidenceId);
+        for (const {manifest} of payload.bundles) manifest.inputs.selection.known_assets_sha256 = digest;
+        const previous = publishLocalExplorerSnapshot(root, payload);
+        expect(previous.asset_count).toBe(2);
+        expect(() => publishLocalExplorerSnapshot(root, {...payload, localAssets: new Map()})).toThrow('selected evidence');
+        expect(() => publishLocalExplorerSnapshot(root, {...payload, localDigests: new Map()})).toThrow('selected evidence');
+        const source = localAssets.get('train/counting/solution.png')!;
+        writeFileSync(source, 'tampered');
+        expect(() => publishLocalExplorerSnapshot(root, payload)).toThrow('solution.png');
+        expect(readLatestLocalExplorerSnapshot(root)).toEqual(previous);
+        expect(readFileSync(resolve(previous.directory, 'dataset/local/train/counting/solution.png'), 'utf8')).toBe('solution');
+        expect(readdirSync(root).sort()).toEqual(['.assets', previous.snapshot_id]);
+    });
+
+    it('rejects same-size stale blobs instead of indexing corrupt cached images', () => {
+        const project = fixtureRoot();
+        const root = resolve(project, 'temp/standards-explorer-preview');
+        const file = resolve(project, 'source.png');
+        writeFileSync(file, 'abc');
+        mkdirSync(resolve(root, '.assets'), {recursive: true});
+        writeFileSync(resolve(root, '.assets', digestFile(file).sha256), 'xyz');
+        const payload = localSnapshotPayload(index.generated_at, new Map([['train/writing/sample.png', file]]));
+        expect(() => publishLocalExplorerSnapshot(root, payload)).toThrow('asset blob is corrupt');
+        expect(readLatestLocalExplorerSnapshot(root)).toBeNull();
+    });
+
     it('ignores publication time but invalidates coverage on changed labels or samples', () => {
         const sample = {
             split: 'train' as const,
