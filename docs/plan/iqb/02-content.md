@@ -173,6 +173,49 @@ The canonical renderer retained 7,322 images directly and rerendered 50 existing
 
 Local Preview reconciled all 132 Primary competencies and their 496 active or pending implementation permutations. Of 46 requirements, 28 have some dataset evidence and four are fully covered. The explorer lists 53 implementation packages and four ontology packages with the expected source IDs. Its 15 analysis tasks group the 159 requirements in the other three stages. The new snapshot reused 7,372 image files and wrote four.
 
+### ESA requirements
+
+The [ESA spec](../../../src/spec/kmk/secondary-esa.ts) at `370703a3` assigns a disposition to every competency in the 52 Erster Schulabschluss requirements. Four requirements have only active definitions (1.9, 1.10, 3.13 and 4.8), 40 combine active work with another disposition, and eight have no active definition yet. The review used the 2022 ESA Content vocabulary at IQB revision `3c87171ab29432dae2cef40edc66890d9f137192` and ontology v0.40.0.
+
+| Authored work | ESA | Primary and ESA |
+|---|---:|---:|
+| In-scope competencies | 183 | 310 |
+| Active definitions | 92 | 142 |
+| Active permutations / distinct label sets | 310 / 303 | 535 / 491 |
+| Distinct sets also requested by CCSS | 292 | 478 |
+| Distinct request–generator–view paths | 323 | 540 |
+| Implementation definitions / permutations / packages | 84 / 161 / 59 | 155 / 432 / 110 |
+| Ontology entries / packages | 7 / 5 | 13 / 7 |
+| Excluded performances | 4 | 9 |
+
+**Overlap.** The crosswalk review identified likely whole CCSS counterparts for 57 of the 183 in-scope ESA competencies. Reuse at the level of individual exercises is higher. Of the 303 distinct active requests, 292 already occur in CCSS and another three occur only in Primary. The 37 shared with Primary include 34 that also occur in CCSS. The catalog loads Primary first, preserving its representatives. Matching added 266 normalized requests and 273 pairs without changing or removing existing generation plans. All 161 new implementation permutations had zero production matches.
+
+**Equivalences.** The four shared competencies with Primary are counting squares, counting cubes, converting measures by direct scaling and estimating against a supplied benchmark. ESA 2.7 and 4.7 share two more for finding right-triangle lengths and calculating measures from similar triangles. The construction tasks remain separate. The other ESA comparisons included four containments, one overlap and ten pairs differing by one label. These retain separate definitions, including the distinction between graphing supplied frequencies and classifying observations before drawing bars.
+
+**Outstanding work.** The [shared packages](../../../src/spec/kmk/_packages.ts) cover survey design, observation logs, unit selection and everyday benchmarks. Recheck the two survey-related equivalences when both stages have active definitions. The three new ontology proposals distinguish simple interest, fractions of a turn and oblique drawings. The exclusions concern independent mental calculation, field measurement, collecting real data and conducting physical random trials.
+
+**Modelling and tools.** A constant ratio supports direct proportion. Inverse proportion requires a constant product. Applying a given function, deriving a model and inventing a situation from a rule have separate prompts. Digital tasks require inspectable work such as spreadsheet formulas, graph settings or construction commands. A finished diagram alone cannot establish that the learner operated a tool.
+
+**Shared evidence.** The forecast and canonical build agree. The 330 ESA target–pair associations resolve to 323 paths. Of these, 315 reuse 774 images (766 CCSS and eight KMK). Two historical line-classification paths have only a question linked to the request. The eight new paths added 20 images. All 7,376 previous sample records and the bindings on all 3,038 prior paths survived unchanged. Planning again scheduled zero draws.
+
+| ESA exercise | New paths | Training questions / solutions | Validation questions / solutions |
+|---|---:|---:|---:|
+| Evaluate one power | 1 | 1 / 1 | 0 / 0 |
+| Group observations and draw bars at scales 1, 2, 5 and 10 | 4 | 4 / 4 | 1 / 1 |
+| Read a bar height at scales 2, 5 and 10 | 3 | 3 / 3 | 1 / 1 |
+
+Local inspection of all 20 new images confirmed that the classification tasks show unsorted cards and the quantity represented by each one. The graph-reading questions leave the requested count blank. The power question shows a parenthesized fraction with an integer exponent. The independent solution expands a cube into three equal factors.
+
+| Verification | Result |
+|---|---|
+| Visual QA | All 20 new images passed, including one independent second review of the parenthesized fraction as the base of a power. The [power](../../../cache/vqa-validation/dataset-shared/numerical-power-expressions.jsonl) and [graph](../../../cache/vqa-validation/dataset-shared/statistical-graphs.jsonl) reviews at `88f95142` are the only new cache records. |
+| Evidence and review scope | ESA links to 794 distinct images. Across both stages, 1,310 images carry KMK associations. Visual QA also includes six paired images without a direct association, giving 1,316 passing records in the KMK review. |
+| Strict offline audit | The shared pool passed with exact cached judgments for all 7,396 samples (6,028 training and 1,368 validation). Its 3,046 physical paths use the same canonical renderer as the Primary pilot. |
+| Training and validation | All 540 KMK paths have training evidence. Of 140 paths allocated to validation, 117 have a validation example. The other 23 already lacked one in CCSS. ESA brings five fraction-reading and two line-classification gaps alongside the 16 previously noted for Primary. |
+| Split and image integrity | The 1,076 training and 234 validation images linked to KMK show no split leaks or redundant tasks. The pool retains the same three same-split CCSS byte-duplicate warnings. |
+| Asset replay | The CCSS index matches all 2,547 frozen label groups and 7,364 images. The combined local index contains 2,560 groups and 7,396 images, including all 491 distinct KMK requests. The release selection remains CCSS alone. |
+| Local Preview | All 187 ESA competencies and 471 active or pending implementation permutations reconcile with their sources. Of 52 requirements, 44 have evidence and four are fully covered. Across both stages the explorer reports 110 implementation packages, seven ontology packages and ten analysis tasks for the 107 MSA and AHR requirements. |
+
 ### Phase 3 handoff
 
 Produce a stage-by-stage report from the reviewed specs and a fresh Preview snapshot. The [crosswalk](crosswalk.csv) identified 67 close, 110 partial and 28 gap candidates. Even a close candidate needs verified matches. A gap may already have the necessary ontology terms. Derive coverage and backlog counts from the authored competencies and verified matches.
