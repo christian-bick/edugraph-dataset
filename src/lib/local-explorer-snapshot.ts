@@ -17,7 +17,7 @@ import {dirname, resolve} from 'node:path';
 import type {AssetIndex} from './asset-index.ts';
 import {localAssetRequestKey} from './local-assets.ts';
 import {digestFile, digestIdentity, radixSortUtf8} from './content-identity.ts';
-import {ccssPaths, channelSelections, publishCoverage, type CoverageBundle} from './coverage-publication.ts';
+import {ccssPaths, previewSelections, publishPreview, type CoverageBundle} from './coverage-publication.ts';
 import {bundlePaths, COVERAGE_CATALOG_FILE} from '../types/coverage-catalog.ts';
 import {activeEvidenceId as activeStoreId} from './evidence-store.ts';
 
@@ -112,7 +112,7 @@ function publishSnapshot(
     let assetBytesWritten = 0;
 
     try {
-        publishCoverage(resolve(directory, 'coverage'), payload.bundles);
+        publishPreview(resolve(directory, 'coverage'), payload.bundles);
         writeSnapshotJson(directory, 'dataset/local-asset-index.json', payload.index);
 
         for (const [key, sourcePath] of payload.localAssets) {
@@ -263,7 +263,7 @@ export function localExplorerRequestPath(pathname: string): string | null | unde
     if (coverageFiles.has(file)) return 'coverage/' + file;
     const version = file.split('/')[1];
     if (!/^[a-f0-9]{64}$/.test(version)) return null;
-    const valid = channelSelections('preview').some(({standard}) =>
+    const valid = previewSelections().some(({standard}) =>
         Object.values(bundlePaths(standard, version)).includes(file));
     return valid ? 'coverage/' + file : null;
 }

@@ -26,10 +26,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run quality gates
+      - name: Check all development standards including isolated modules
         uses: ./.github/actions/quality-gates
-        with:
-          spec: ccss
 
       - name: Generate validation coverage projection
         run: >-
@@ -40,7 +38,7 @@ jobs:
           --source-sha="${{ github.sha }}"
           --rebuild-graph
 
-      - name: Validate coverage projection and core
+      - name: Validate every Preview bundle against its rebuilt core
         run: npm run validate:coverage -- --coverage-dir=temp/coverage-validation --rebuild-graph
 
   deploy_coverage:

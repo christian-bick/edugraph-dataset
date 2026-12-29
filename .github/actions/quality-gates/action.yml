@@ -1,12 +1,6 @@
 name: EduGraph quality gates
 description: Build the application and run the complete test and repository validation gates.
 
-inputs:
-  spec:
-    description: Spec module used by scoped repository validations.
-    required: false
-    default: ccss
-
 runs:
   using: composite
   steps:
@@ -24,7 +18,8 @@ runs:
       shell: bash
       run: npm run test:all
 
-    - name: Run repository validations
+    # Unscoped check uses listSpecModules(), including isolated standards.
+    - name: Validate the full development inventory together
       shell: bash
-      run: npm run check -- --spec="${{ inputs.spec }}"
+      run: npm run check
 
