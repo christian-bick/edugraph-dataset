@@ -15,6 +15,7 @@ import {
     assertDatasetGenerationScope,
     assertDatasetManifestUpgradeScope,
     buildDatasetManifest,
+    buildGenerationGraph,
     createDatasetManifest,
     dependencyGraphVqaCacheKey,
     datasetFreshnessIssues,
@@ -35,7 +36,7 @@ import {
 } from './dependency-planner.ts';
 import {buildVqaValidationContext} from './vqa-cache.ts';
 import {createWorkCounters} from './work-counters.ts';
-import {beginDatasetStoreTransaction, readDatasetExecutionPlan, readDatasetSnapshot} from './dataset-store.ts';
+import {beginDatasetStoreTransaction, emptyDatasetSnapshot, readDatasetExecutionPlan, readDatasetSnapshot} from './dataset-store.ts';
 import {buildDependencyMatchingIndex, matchTargets} from './matching.ts';
 import {PROBLEM_TYPES_PATH} from './type-parser.ts';
 
@@ -1120,17 +1121,21 @@ describe('buildDatasetManifest', () => {
 
         try {
             const tuples = matchTargets([target], [generator], [view]).tuples;
-            const result = buildDatasetManifest({
+            const graphInput = {
                 projectRoot,
-                datasetDir,
                 specName: 'ccss',
                 targets: [target],
                 generators: [generator],
                 views: [view],
-                generatedSplits: ['train'],
                 rendererEnvironment: 'canonical',
                 tuples
-            });
+            };
+            const manifestInput = {...graphInput, datasetDir, generatedSplits: ['train' as const]};
+            const result = buildDatasetManifest(manifestInput);
+            const planned = buildGenerationGraph(graphInput);
+            const empty = buildDatasetManifest({...manifestInput, datasetSnapshot: emptyDatasetSnapshot(datasetDir)});
+            expect(planned).toEqual(empty.dependency_graph);
+            expect(planned).not.toEqual(result.dependency_graph);
             await expect(`${JSON.stringify(result.dependency_graph, null, 2)}\n`)
                 .toMatchFileSnapshot('./fixtures/dataset-manifest.graph.json');
             const kinds = new Set(Object.values(result.dependency_graph.nodes).map(node => node.kind));

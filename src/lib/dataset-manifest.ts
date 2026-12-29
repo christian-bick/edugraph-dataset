@@ -216,7 +216,7 @@ function currentOntologySemantics(projectRoot: string): OntologySemanticSnapshot
     return snapshot;
 }
 
-function readDatasetRows(snapshot: DatasetSnapshot): DatasetManifestRow[] {
+function readDatasetRows(snapshot: Pick<DatasetSnapshot, 'rows'>): DatasetManifestRow[] {
     const rows: DatasetManifestRow[] = [];
     for (const split of Object.keys(SPLIT_DIRS) as SampleSplit[]) {
         rows.push(...snapshot.rows(split)
@@ -415,38 +415,42 @@ export function mergeObservedDatasetBuild(options: {
     };
 }
 
-export function buildDatasetManifest(options: {
+interface GenerationGraphInput {
     projectRoot: string;
-    datasetDir: string;
     specName: string;
     targets: CompetencyTarget[];
     generators: GeneratorModelDescriptor[];
     views: ViewModelDescriptor[];
-    generatedSplits: SampleSplit[];
     rendererEnvironment?: string;
     tuples?: readonly MatchTuple[];
     pairIndex?: CompatibleModulePairIndex;
     sourceIndex?: SourceContentIndex;
-    reuseImageIdentityFrom?: DependencyGraphSnapshot;
-    previousObservation?: DevelopmentInputObservation;
     counters?: WorkCounters;
-    datasetSnapshot?: DatasetSnapshot;
-}): DatasetManifestBuild {
+}
+
+interface ManifestSamples {
+    snapshot: Pick<DatasetSnapshot, 'rows' | 'imageIdentity'>;
+    generatedSplits: SampleSplit[];
+    reuseImageIdentityFrom?: DependencyGraphSnapshot;
+}
+
+/** Source and match dependencies for planning, independent of stored draws and development baselines. */
+export function buildGenerationGraph(options: GenerationGraphInput): DependencyGraphSnapshot {
+    return buildGraph(options).dependencyGraph;
+}
+
+function buildGraph(options: GenerationGraphInput, samples?: ManifestSamples) {
     const {
         projectRoot,
-        datasetDir,
         specName,
         targets,
         generators,
         views,
-        generatedSplits,
         rendererEnvironment = currentRendererEnvironment(),
         tuples: preparedTuples,
         pairIndex: preparedPairIndex,
         sourceIndex = new SourceContentIndex(projectRoot),
-        reuseImageIdentityFrom,
-        counters,
-        datasetSnapshot = readDatasetSnapshot(datasetDir)
+        counters
     } = options;
     const pairIndex = preparedPairIndex ?? buildCompatibleModulePairIndex(generators, views);
     const hashes = createCapabilityHashCache(counters);
@@ -456,7 +460,7 @@ export function buildDatasetManifest(options: {
     const ontologyIndex = new OntologySemanticIndex(ontologySemantics);
     const modelSourceIndex = new ModelSourceIndex(projectRoot, {excludeTypeOnly: true});
     const nodes = new Map<string, DependencyNode>();
-    const rows = readDatasetRows(datasetSnapshot);
+    const rows = samples ? readDatasetRows(samples.snapshot) : [];
     const rowsByPair = new Map<string, DatasetManifestRow[]>();
     for (const row of rows) {
         const key = modulePairKey(row.generator, row.view);
@@ -735,6 +739,7 @@ export function buildDatasetManifest(options: {
                 ...pairMatchNodeIds
             ]
         });
+        if (!samples) continue;
         const executionNodes = new Set([pairNodeId]);
         executionNodesByPair.set(key, executionNodes);
         renderNodesByPair.set(key, new Set([pairNodeId]));
@@ -748,7 +753,7 @@ export function buildDatasetManifest(options: {
             view: viewId,
             renderer_environment: rendererEnvironment,
             sample_counts: sampleCounts,
-            generated_splits: pairSplits.length > 0 ? pairSplits : [...generatedSplits],
+            generated_splits: pairSplits.length > 0 ? pairSplits : [...samples.generatedSplits],
             execution_nodes: [],
             render_nodes: [],
             validation_nodes: []
@@ -756,19 +761,19 @@ export function buildDatasetManifest(options: {
     }
 
     const rowsByShard = new Map<string, DatasetManifestRow[]>();
-    for (const row of rows) {
+    if (samples) for (const row of rows) {
         const key = modulePairKey(row.generator, row.view);
         const pairNodeId = nodeId('pair', key);
         const executionNodes = executionNodesByPair.get(key);
         if (!nodes.has(pairNodeId) || !executionNodes) continue;
         const imageId = nodeId('image', row.sample_key);
-        const reusableImage = reuseImageIdentityFrom?.nodes[imageId];
+        const reusableImage = samples.reuseImageIdentityFrom?.nodes[imageId];
         const imageDigest = reusableImage?.output
             ? {
                 sha256: reusableImage.output.content_hash,
                 bytes: reusableImage.output.bytes ?? 0
             }
-            : datasetSnapshot.imageIdentity(row._split, row.sample_key);
+            : samples.snapshot.imageIdentity(row._split, row.sample_key);
         const rowMatchNodes = targetIdsOf(row)
             .map(targetId => matchNodeByTargetAndPair.get(`${targetId}\u0000${key}`))
             .filter((id): id is string => Boolean(id));
@@ -883,16 +888,37 @@ export function buildDatasetManifest(options: {
         DEPENDENCY_PLANNER_EPOCH,
         buildDependencyMatchingIndex(targets, tuples)
     );
+    return {
+        dependencyGraph, entries, rowPairKeys: radixSortUtf8([...rowsByPair.keys()]),
+        sourceIndex, rendererEnvironment, ontologySemantics, excludedTypeSourcePaths: modelSourceIndex.excludedTypeSourcePaths
+    };
+}
+
+export function buildDatasetManifest(options: GenerationGraphInput & {
+    datasetDir: string;
+    generatedSplits: SampleSplit[];
+    reuseImageIdentityFrom?: DependencyGraphSnapshot;
+    previousObservation?: DevelopmentInputObservation;
+    datasetSnapshot?: DatasetSnapshot;
+}): DatasetManifestBuild {
+    const {projectRoot, specName, generators, views, generatedSplits, reuseImageIdentityFrom} = options;
+    const {
+        dependencyGraph, entries, rowPairKeys, sourceIndex, rendererEnvironment, ontologySemantics, excludedTypeSourcePaths
+    } = buildGraph(options, {
+        snapshot: options.datasetSnapshot ?? readDatasetSnapshot(options.datasetDir),
+        generatedSplits,
+        reuseImageIdentityFrom
+    });
     // Missing files drop out of discovery. Keep watching previously excluded
     // paths so their reappearance can invalidate the next observation.
     const runtimeInertSourcePaths = [
-        ...modelSourceIndex.excludedTypeSourcePaths,
+        ...excludedTypeSourcePaths,
         ...observedRuntimeInertFiles(options.previousObservation).filter(path => !existsSync(resolve(projectRoot, path)))
     ];
     return {
         entries,
         dependency_graph: dependencyGraph,
-        row_pair_keys: radixSortUtf8([...rowsByPair.keys()]),
+        row_pair_keys: rowPairKeys,
         runtimeInertSourcePaths,
         pipeline_machinery: capturePipelineMachinery({
             projectRoot,

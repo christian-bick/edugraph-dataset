@@ -49,6 +49,22 @@ beforeEach(() => {
 });
 
 describe('immutable annotation inspection', () => {
+    it('checks a shared row projection exactly like the same stored annotations without reopening the store', async () => {
+        const train = [stored()];
+        const val = [stored({mode: 'solution', sample_key: 'solution'})];
+        const input = {projectRoot, spec: 'fixture'};
+        mocks.snapshot.mockReturnValue(snapshot(train, val, 'shared'));
+        const baseline = await inspectLabelDependencyCoverage(input);
+        mocks.snapshot.mockClear();
+        const projected = await inspectLabelDependencyCoverage({...input, snapshot: {
+            generationId: 'shared',
+            rows: split => split === 'train' ? train : val
+        }});
+        expect(mocks.snapshot).not.toHaveBeenCalled();
+        expect(projected.counts.samples_checked).toBe(2);
+        expect(projected).toEqual(baseline);
+    });
+
     it('uses exactly the supplied snapshot and preserves complete stored labels/provenance', async () => {
         const row = Object.freeze(stored());
         const supplied = snapshot(Object.freeze([row]));

@@ -1,7 +1,5 @@
-import {resolve} from 'node:path';
 import {digestIdentity} from './content-identity.ts';
-import {buildDatasetManifest} from './dataset-manifest.ts';
-import {emptyDatasetSnapshot} from './dataset-store.ts';
+import {buildGenerationGraph} from './dataset-manifest.ts';
 import type {DependencyGraphSnapshot} from './dependency-planner.ts';
 import type {EvidenceSpec} from './evidence-catalog.ts';
 import {labelSetKey} from './label-set-identity.ts';
@@ -93,13 +91,11 @@ export async function planEvidenceJobs(
         if (!match.matched) throw new Error(`Cannot resolve generation dependencies for ${id}.`);
         return {...tuple, target, plan: match.plan};
     });
-    const datasetDir = resolve(projectRoot, 'out', '.shared-evidence');
-    const graph = buildDatasetManifest({
-        projectRoot, datasetDir, specName: 'shared', generators, views, targets: [...targets.values()], tuples,
-        rendererEnvironment: CANONICAL_RENDERER_ID, generatedSplits: ['train', 'val'],
-        datasetSnapshot: emptyDatasetSnapshot(datasetDir)
+    const graph = buildGenerationGraph({
+        projectRoot, specName: 'shared', generators, views, targets: [...targets.values()], tuples,
+        rendererEnvironment: CANONICAL_RENDERER_ID
     });
-    const hash = renderDependencies(graph.dependency_graph);
+    const hash = renderDependencies(graph);
     for (const {tuple, pin} of jobs) pin.renderHash = hash(tuple);
     return jobs;
 }

@@ -1,6 +1,6 @@
 import {Ability, Area} from 'edugraph-ts/generated';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {buildDatasetManifest} from './dataset-manifest.ts';
+import {buildGenerationGraph} from './dataset-manifest.ts';
 import {createDependencyGraphSnapshot} from './dependency-planner.ts';
 import type {EvidenceSpec} from './evidence-catalog.ts';
 import {evidenceKey, planEvidenceJobs, renderDependencies} from './evidence-graph.ts';
@@ -8,7 +8,7 @@ import {matchTargets, modulePairKey} from './matching.ts';
 import {loadGeneratorModelCatalog, loadViewModelCatalog} from './model-catalog.ts';
 import {planSharedEvidence, type EvidenceSample} from './shared-evidence.ts';
 
-vi.mock('./dataset-manifest.ts', () => ({buildDatasetManifest: vi.fn()}));
+vi.mock('./dataset-manifest.ts', () => ({buildGenerationGraph: vi.fn()}));
 vi.mock('./model-catalog.ts', () => ({
     loadGeneratorModelCatalog: vi.fn(),
     loadViewModelCatalog: vi.fn()
@@ -44,7 +44,7 @@ describe('evidence graph', () => {
         vi.resetAllMocks();
         vi.mocked(loadViewModelCatalog).mockResolvedValue([view] as unknown as Awaited<ReturnType<typeof loadViewModelCatalog>>);
         mockImplementationCatalog();
-        vi.mocked(buildDatasetManifest).mockReturnValue({dependency_graph: graph()} as ReturnType<typeof buildDatasetManifest>);
+        vi.mocked(buildGenerationGraph).mockReturnValue(graph());
     });
 
     it('keys full label sets by path independently of order, duplicates and ID suffixes', () => {
@@ -74,7 +74,11 @@ describe('evidence graph', () => {
             isolated: false, validationAttempted: false});
         expect(job.path.consumers.map(c => c.spec)).toEqual(['a', 'b']);
         expect(job.tuple.plan.identity.targetId).toBe(job.pin.targetId);
-        expect(vi.mocked(buildDatasetManifest).mock.calls[0][0].tuples).toHaveLength(1);
+        const [inputs] = vi.mocked(buildGenerationGraph).mock.calls[0];
+        expect(inputs.tuples).toHaveLength(1);
+        expect(inputs).not.toHaveProperty('datasetDir');
+        expect(inputs).not.toHaveProperty('datasetSnapshot');
+        expect(job.pin.renderHash).toBe(renderDependencies(graph())(job.tuple));
         const [reversed] = await planEvidenceJobs('.', [other, first], []);
         expect(reversed.pin).toEqual(job.pin);
         const [repeated] = await planEvidenceJobs('.', [first], [{...job.pin, validationAttempted: true}]);

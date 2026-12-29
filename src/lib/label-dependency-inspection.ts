@@ -20,7 +20,7 @@ interface InspectionInput {
     projectRoot: string;
     spec: string;
     maxSelections?: number;
-    snapshot?: DatasetSnapshot;
+    snapshot?: Pick<DatasetSnapshot, 'generationId' | 'rows'>;
 }
 
 /** Collect stored annotations and admitted assignments without executing generators. */

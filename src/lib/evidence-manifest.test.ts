@@ -6,7 +6,7 @@ import {digestContent} from './content-identity.ts';
 import {evidenceKey, type EvidenceJob} from './evidence-graph.ts';
 import {
     bindEvidence, checkManifest, type EvidenceManifest, evidenceQaReference, historicalReviews, planEvidenceDelta,
-    type PoolSample, projectEvidence
+    type PoolSample, projectEvidence, projectReleaseEvidence, selectPhysicalEvidence, withEvidencePartners
 } from './evidence-manifest.ts';
 import {
     computeSampleFilename, computeSampleKey, computeSampleSeed, type MatchTuple, type SampleMode, type SampleSplit
@@ -119,6 +119,58 @@ describe('evidence manifest bindings', () => {
         expect(() => projectEvidence(snapshot, ['unknown'])).toThrow('No shared snapshot');
     });
 
+    it('keeps the original physical draw and QA namespace after its representative retires', () => {
+        const active = job('retired', ['first']);
+        const samples = pair(active);
+        const [consumer] = active.path.consumers;
+        consumer.targetIds = ['first-alias', 'another-alias'];
+        consumer.plan = match('first-alias').plan;
+        const snapshot = manifest([active], samples);
+        const selection = selectPhysicalEvidence(snapshot, ['first']);
+        const owner = selection.physical(selection.paths[0].bindings[0]);
+        expect(owner).toBe(samples[0]);
+        expect(evidenceQaReference(owner)).toMatchObject({
+            spec: 'first', sampleKey: samples[0].row.sample_key, validationCacheKey: samples[0].qaKey
+        });
+        const projected = projectReleaseEvidence(snapshot, ['first']);
+        expect([...projected.targetLabels.keys()]).toEqual(consumer.targetIds.map(id => targetLookupKey('first', id)));
+        expect(projected.samples[0]).not.toHaveProperty('qaKey');
+        expect(projected.samples[0].row.target_id).toBe('first-alias');
+        expect(owner.row.target_id).toBe('retired');
+    });
+
+    it('restricts publication by consumer even on a mixed path and preserves manifest order', () => {
+        const mixed = job('old', ['preview', 'first', 'second']);
+        const preview = job('private', ['preview'], [Area.Addition]);
+        preview.pin.isolated = true;
+        const [question, solution] = pair(mixed);
+        const snapshot = manifest([mixed, preview], [...pair(preview), solution, question]);
+        const original = structuredClone(snapshot);
+        const release = projectReleaseEvidence(snapshot, ['second', 'first']);
+        expect(release.samples.map(s => s.row.mode)).toEqual(['solution', 'question']);
+        expect(release.samples[0].row).toMatchObject({spec: 'first', target_id: 'first-request',
+            target_associations: [{spec: 'second', target_id: 'second-request'}]});
+        expect(release.paths).toHaveLength(1);
+        expect(release.paths[0].bindings[0].selections).toEqual(snapshot.paths[0].bindings[0].selections.slice(1));
+        expect(release.targetLabels.has(targetLookupKey('preview', 'preview-alias'))).toBe(false);
+        const selection = selectPhysicalEvidence(snapshot, ['first']);
+        expect(() => selection.physical(snapshot.paths[1].bindings[0])).toThrow('outside the selected evidence');
+        expect(projectReleaseEvidence(snapshot, ['first', 'second'], ['second'])).toEqual(projectEvidence(snapshot, ['second']));
+        expect(projectEvidence(snapshot, ['preview']).samples).toHaveLength(4);
+        expect(() => projectReleaseEvidence(snapshot, ['first'], ['preview'])).toThrow('not eligible for release');
+        expect(() => projectReleaseEvidence(snapshot, ['preview'])).toThrow('Isolated evidence path');
+        expect(snapshot).toEqual(original);
+    });
+
+    it('rejects a missing physical sample before projecting the remaining bindings', () => {
+        const active = job();
+        const snapshot = manifest([active], pair(active));
+        snapshot.paths[0].bindings[1].index = snapshot.samples.length;
+        expect(() => selectPhysicalEvidence(snapshot, ['first'])).toThrow('Invalid shared sample');
+        expect(() => projectEvidence(snapshot, ['preview'])).toThrow('Invalid shared sample');
+        expect(() => projectReleaseEvidence(snapshot, ['first'])).toThrow('Invalid shared sample');
+    });
+
     it('keeps complete paired artifacts when a linked solution survives the retirement of its original owner', () => {
         const original = job();
         const linked = job('secondary', ['still-active'], [Area.Addition]);
@@ -129,7 +181,12 @@ describe('evidence manifest bindings', () => {
         const {retained, work} = planEvidenceDelta([linked], before, false);
         expect(work).toEqual([]);
         expect(retained).toEqual(samples);
-        const projected = projectEvidence(manifest([linked], retained), ['still-active']);
+        const snapshot = manifest([linked], retained);
+        const selection = selectPhysicalEvidence(snapshot, ['still-active']);
+        expect(selection.samples).toEqual([samples[1]]);
+        expect(selection.physical(selection.paths[0].bindings[0])).toBe(samples[1]);
+        expect(withEvidencePartners(snapshot, selection.samples)).toEqual(samples);
+        const projected = projectEvidence(snapshot, ['still-active']);
         expect(projected.samples.map(sample => sample.row.mode)).toEqual(['solution']);
         expect(projected.samples[0].row.target_id).toBe('still-active-request');
         const association = samples[1].row.target_associations![0];
@@ -150,6 +207,7 @@ describe('evidence manifest bindings', () => {
         const samples = pair(current);
         const snapshot = manifest([current], samples);
         expect(() => checkManifest({...snapshot, renderer: 'native'})).toThrow('Unsupported');
+        expect(() => checkManifest({...snapshot, historical: undefined!})).toThrow('Incomplete shared');
         expect(() => checkManifest({...snapshot, paths: [...snapshot.paths, ...snapshot.paths]})).toThrow('Duplicate ownership');
         expect(() => checkManifest({...snapshot, samples: [...samples, samples[0]]})).toThrow('Duplicate physical');
         expect(() => bindEvidence([], samples)).toThrow('Orphaned');
