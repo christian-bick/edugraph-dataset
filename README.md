@@ -18,11 +18,11 @@ Dataset release `v0.40.0-01` completes in-scope CCSS mathematics coverage from k
 through high school using ontology v0.40.0. [CCSS completion history](docs/history/016-completing-ccss-mathematics.md) ·
 [Dataset release](https://github.com/christian-bick/edugraph-dataset/releases/tag/v0.40.0-01)
 
-[KMK Preview](https://coverage.edugraph.io/?view=preview&standard=kmk) covers German mathematics
-Content in English. All 205 requirements have been analysed. The current specs support
-14 in full and 127 in part. The other 64 have no active exercises yet. The published
-`v0.40.0-01` release remains CCSS-only. The release build now includes active KMK
-targets after CCSS and reuses matching images across both standards.
+[Dataset release `v0.40.0-02`](https://github.com/christian-bick/edugraph-dataset/releases/tag/v0.40.0-02)
+adds [KMK mathematics Content](https://coverage.edugraph.io/?standard=kmk) in English.
+It preserves all 7,364 CCSS images. KMK reuses 1,592 of them and adds 32 new images.
+Of the 205 KMK requirements, the released exercises cover 14 fully and 127 in part.
+The other 64 have no active exercises yet.
 
 The [0.37.0 adoption history](docs/history/011-arithmetic-and-formal-boundaries.md) explains the restored arithmetic structure,
 retained expression/writing placements and formal-companion activation.
