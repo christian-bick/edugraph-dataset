@@ -2,7 +2,7 @@
 
 [Adoption plan](README.md) · [Shared evidence rehearsal](02-shared-evidence.md#handoff-to-phase-3c) · [Joint publication](02-content.md#4-publication) · [Complete Content](02-content.md#6-complete-content)
 
-**Status.** Planned. Start after the first joint CCSS and KMK Content release has been published and recovered successfully. Open Content TODOs can remain. Complete this work before resuming the Content packages in Phase 6 and introducing [Processes in Phase 7](03-processes.md#7-independent-processes).
+**Status.** Phase 5A verified recovery of the [first joint release](02-content.md#published-release-and-phase-5-handoff) locally and on hosted CI. Phase 5B can compare readers against this baseline. Keep the fallbacks until the [remaining readers](#phase-5a-recovery-record) inspect shared evidence. Complete consolidation before resuming Content packages in Phase 6 and introducing [Processes in Phase 7](03-processes.md#7-independent-processes).
 
 **Outcome.** One shared store supplies generation, replay, visual QA, audits, reporting, release and local Preview. A standard selects the authored requirements and their evidence. Adding a standard that requests only existing work changes associations and coverage with zero renders and zero live reviews.
 
@@ -26,6 +26,105 @@ Keep curriculum changes, new exercises, ontology changes, reviewer changes and P
 4. Rebuild the graph, reproduce the merge and verify the index for each eligible standard. Rehearse a small, isolated incremental change and a second identical run. Restore the original pin and compare again. Exercise rollback to the previous deployment with its own matching checkout and caches.
 
 **Stop before removing fallbacks** if the artifact cannot be retrieved independently, a required audit skips work, or reproducibility depends on a developer's old folders. Repair the Phase 4 recovery path first. Keep generated stores and credentials out of Git.
+
+### Phase 5A recovery record
+
+The [published baseline](02-content.md#published-release-and-phase-5-handoff) is
+`v0.40.0-02` at `9caed2fe39f5300cb552ad8c29e71fea5ebaa799`, with ontology
+`v0.40.0`. That record identifies the draw lock, review cache, release index,
+catalog and Firebase deployment. The renderer is
+`playwright-1.60.0-noble-linux-amd64@sha256:9bd26ad900bb5e0f4dee75839e957a89ae89c2b7ab1e76050e559790e946b948:capture-fit-view-v1`.
+
+**Recovery inputs.** A fresh clone of the public tag started without `out/`,
+explorer snapshots or local review history. The local recovery archive
+`temp/iqb-phase-4c/evidence-b39d0486.tar.gz` matched the [recorded checksum](02-content.md#joint-candidate-and-recovery-record).
+The restore verified one manifest and 7,393 distinct PNG objects. The tagged
+source and reviews can also [reconstruct the same pin](../../harness/generation.md#reproduce-a-release-from-source)
+without that archive. The [hosted release job](https://github.com/christian-bick/edugraph-dataset/actions/runs/52584997905/job/162711456452)
+did so without a render cache and passed all 7,396 offline reviews.
+
+The [hosted recovery test](https://github.com/christian-bick/edugraph-dataset/actions/runs/52598564176/job/162758216568)
+rebuilt the pin from the public tag, exported the pool, archived it on the runner
+and restored it into a second empty checkout of the same tag. The restored
+manifest matched the original bytes. A full graph rebuild retained every sample,
+with zero renders, changed review inputs or live calls. Both offline audits,
+both metadata digests, all PNG digests and both index checks passed. The trace
+verified all 4,346 target-to-path links. The temporary, read-only workflow
+published no artifacts. Its branch was removed after the run.
+
+To repeat the local restore, run `npm ci` in a clean checkout of the tag. Point
+`$artifact` at the verified export directory containing `images/` and `manifests/`.
+Use the [management command](../../harness/generation.md#existing-workspaces-and-migration)
+with the trusted pin, then run the [release checks](../../harness/release.md#prepare-a-pinned-snapshot).
+
+```powershell
+$pin = 'b39d0486d0a9db6c227485bc831c41f5dec548080a8a33b435084fb33744bd87'
+npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=restore --pin="$pin" --artifact="$artifact"
+npm run generate:dataset -- --spec=ccss --rebuild-graph
+npm run audit:dataset -- --spec=ccss
+npm run audit:dataset -- --spec=kmk
+npm run merge:dataset
+npm run audit:images -- --spec=union
+```
+
+**Evidence.** The restored graph retained 3,046 physical paths, including 651
+shared paths. Both strict audits checked the whole pool against 7,394 distinct
+review keys. The merge reproduced all 6,028 training and 1,368 validation images,
+both ordered metadata files and 7,432 links across 2,560 requested label sets.
+There was no cross-split leakage or review churn. The three groups of identical
+PNGs within a split and the CCSS Modeling hierarchy warning matched the release.
+
+| Projection | Active IDs | Target-to-path links | Images credited | Images including review-only pairs | Validation paths present / allocated | Backlog tasks |
+|---|---:|---:|---:|---:|---:|---:|
+| CCSS | 2,652 | 3,268 | 7,364 | 7,364 | 681 / 750 | 1 |
+| KMK | 994 | 1,078 | 1,624 | 1,630 | 150 / 173 | 178 |
+
+For six KMK exercise pairs, only one image contributes to coverage. The audit
+also checks the companion image in each pair, adding one question and five
+solutions to the review set. The shared projections retained 461/467 fully covered CCSS entries
+and 14/205 fully covered KMK requirements.
+
+**Machine-readable comparison.** Start at `temp/iqb-consolidation/results.json`
+for local evidence and `temp/iqb-consolidation/ci/restore.json` for the hosted test.
+Each of `baseline/published/`, `baseline/recovered/`
+and `baseline/rollback/` has a `summary.json` and 14 compressed JSON files.
+The comparison keys samples by owner and sample key, stores target aliases and
+3,707 plans, and preserves selection, binding and public row order. It verifies
+each bundle version against the manifest before separating timestamps and
+timestamp-derived identifiers. The normalized reference digest is
+`b6387f6bcaf4752de107d449b9804ec202c7d7563512d9ed7acb7957bd3b2712`.
+All 14 files matched after the initial restore and again after rollback and
+regeneration. Preview and Latest reproduced the published coverage data.
+All 12 test mutations were detected. See `baseline/README.md` for the local
+comparison commands and `rollback/commands.json` for the deployment rehearsal.
+
+**Incremental change.** In the disposable checkout only, renaming the KMK
+`KMK.P22.i1.f5x-explain-bundling` ID stem changed two associations on CCSS-owned
+paths. All four bound images and every physical record stayed identical. The
+first affected run changed the manifest to
+`e29d76b5ff7c60a8fe4f04fa405e2db80a35aa7dc7659a64503bf266917c031c`.
+The repeat kept that pin. Neither run rendered, changed QA inputs or made live
+calls. After the strict audit passed, restoring the tagged source and running
+`--action=rollback` with the original pin recovered the exact 58,605,960-byte
+manifest. Another graph rebuild required zero renders.
+
+**Deployment rollback.** A local server switched from the joint deployment to
+the [last deployment before publication](https://github.com/christian-bick/edugraph-dataset/actions/runs/52576508820/job/162690498882),
+then the [documented recovery point](02-content.md#joint-candidate-and-recovery-record)
+and back. Both earlier versions served CCSS-only Latest with KMK in Preview.
+The `v0.40.0-01` checkout at `7c736069` verified all 7,364 references against its
+own 7,362 review keys. Mixing the old coverage with the new index failed before
+writing files. Returning to the joint release restored all 11 files byte for byte.
+No live deployment changed.
+
+**Remaining readers.** On the shared-only checkout, `npm run check` passed
+while skipping the generated split and stored annotation checks. Per-standard
+`audit:images` exited 1 after inspecting zero images. Per-standard
+`report:coverage` exited 0 after reporting a missing directory and wrote no report.
+The union byte audit and coverage report inspected all 7,396 rows. Direct shared
+inspections verified the individual projections in the table. Preserve these
+cases for [5C](#5c-move-every-consumer-before-deleting-the-old-path) and require
+nonzero counts before removing compatibility readers.
 
 ## 5B. Consolidate access to snapshots and projections
 

@@ -1,6 +1,6 @@
 # IQB mathematics adoption plan
 
-**Phase 4C complete.** The [joint release `v0.40.0-02`](02-content.md#published-release-and-phase-5-handoff) preserves all 7,364 published CCSS images and adds 32 images for KMK. The [four stage specs](02-content.md#phase-3-handoff) account for all 205 KMK Content requirements. Released exercises cover 14 fully and 127 partially. The other 64 have authored TODOs. [Clean and incremental builds](02-content.md#clean-and-incremental-generation) produced identical images, manifests and metadata. [Infrastructure consolidation](02-consolidation.md) is next.
+**Phase 5A complete.** The [joint release `v0.40.0-02`](02-content.md#published-release-and-phase-5-handoff) preserves all 7,364 published CCSS images and adds 32 images for KMK. The [four stage specs](02-content.md#phase-3-handoff) account for all 205 KMK Content requirements. Released exercises cover 14 fully and 127 partially. The other 64 have authored TODOs. [Clean and incremental builds](02-content.md#clean-and-incremental-generation) produced identical images, manifests and metadata. The [recovery record](02-consolidation.md#phase-5a-recovery-record) gives Phase 5B a verified baseline and identifies the checks that still depend on independent datasets.
 
 Release and Preview include the [KMK Content inventory](../../../data/standards/kmk.json) alongside the [CCSS baseline](ccss-baseline.md). The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**.
 
