@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {CoverageBadges} from './Badges.tsx';
+import * as store from './store.ts';
 import {fileURLToPath} from 'node:url';
 import {readCanonicalStandardsTree} from '../lib/standards-source.ts';
 import {ccssHierarchy} from '../lib/ccss-hierarchy.ts';
@@ -162,6 +166,30 @@ describe('standards explorer model', () => {
             competencies: [['Area']],
             dataset_covered: true,
         }), releasedIndex)).toBe(true);
+    });
+
+    it('shows shared evidence without advertising a KMK release in Preview', () => {
+        const state: ReturnType<typeof store.useExplorerStore.getState> = {
+            ...store.useExplorerStore.getInitialState(), standard: 'kmk', dataView: 'preview',
+            assetSource: 'released', assetIndexSource: 'released', assetIndex: releasedIndex,
+        };
+        using hook = vi.spyOn(store, 'useExplorerStore');
+        hook.mockImplementation(select => select(state));
+        const badge = (competencies: string[][], search = false) => renderToStaticMarkup(createElement(CoverageBadges, {
+            coverage: createCoverage({
+                id: state.standard === 'kmk' ? 'KMK.P22.i1.d2a' : 'K.CC.A.1', dataset_covered: true, competencies,
+            }),
+            search,
+        }));
+
+        for (const search of [false, true]) {
+            const shared = badge([['Area']], search);
+            expect(shared).toContain('Samples found');
+            expect(shared).not.toContain('Released');
+            expect(badge([['Area'], ['Missing']], search)).toContain('Ready');
+        }
+        state.standard = 'ccss';
+        expect(badge([['Area']])).toContain('Released');
     });
 
     it('uses the same partial implementation status in search results', () => {
