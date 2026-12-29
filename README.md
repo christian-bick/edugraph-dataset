@@ -18,6 +18,11 @@ Dataset release `v0.40.0-01` completes in-scope CCSS mathematics coverage from k
 through high school using ontology v0.40.0. [CCSS completion history](docs/history/016-completing-ccss-mathematics.md) ·
 [Dataset release](https://github.com/christian-bick/edugraph-dataset/releases/tag/v0.40.0-01)
 
+[KMK Preview](https://coverage.edugraph.io/?view=preview&standard=kmk) covers German mathematics
+Content in English. All 205 requirements have been analysed. The current specs support
+14 in full and 127 in part. The other 64 have no active exercises yet. The published
+`v0.40.0-01` release remains CCSS-only. A combined build has been rehearsed locally.
+
 The [0.37.0 adoption history](docs/history/011-arithmetic-and-formal-boundaries.md) explains the restored arithmetic structure,
 retained expression/writing placements and formal-companion activation.
 Published dataset versions remain independently versioned.
@@ -100,8 +105,14 @@ npx playwright install --with-deps chromium
 **1. Generate the Dataset**
 Use `--spec` to select the curriculum. In a new workspace, generation writes independent snapshots to `out/dataset-<spec>/`. For cross-standard work, first [restore a pinned shared snapshot or adopt the existing datasets](docs/harness/generation.md#shared-evidence). The same generation command then reuses compatible images and reviews across curricula. Only missing draws need the pinned canonical Docker renderer and its isolated Vite server.
 ```bash
-# Generate the CCSS selection
-npm run generate:dataset -- --spec=ccss
+# Check both standards, including isolated development modules
+npm run check
+
+# On a restored shared snapshot, plan all adopted and eligible standards together
+npm run generate:dataset -- --spec=ccss --rebuild-graph
+
+# Verify current references and physical reviews offline before merging
+npm run audit:dataset -- --spec=ccss
 ```
 
 The same `--generator`, `--view`, `--training-only`, and `--concurrency` filters apply to
@@ -318,11 +329,22 @@ deployment perform that authoritative reconstruction automatically.
 Select **KMK** in Preview or open [KMK locally](http://localhost:5173/?standard=kmk).
 Browse 205 Content requirements across Primary, ESA, MSA and AHR. Search by notation,
 identifier or English summary. An AHR course and its alternatives narrow the results,
-totals and backlog together. The [Primary](src/spec/kmk/primary.ts),
-[ESA](src/spec/kmk/secondary-esa.ts) and [MSA](src/spec/kmk/secondary-msa.ts) specs account for
-158 requirements. The 47 AHR requirements await analysis.
-The released dataset still covers CCSS only. See the [explorer guide](docs/harness/standards-explorer.md)
-for snapshot compatibility and the pinned KMK update procedure.
+totals and backlog together. The stages describe educational milestones in Germany.
+
+| Milestone | Mathematics Content | Requirements |
+|---|---|---:|
+| [Primary](src/spec/kmk/primary.ts) | End of grade 4 | 46 |
+| [ESA](src/spec/kmk/secondary-esa.ts) | First school-leaving qualification, end of grade 9 | 52 |
+| [MSA](src/spec/kmk/secondary-msa.ts) | Intermediate school-leaving qualification, end of grade 10 | 60 |
+| [AHR](src/spec/kmk/upper-secondary.ts) | General higher education entrance qualification (Abitur) | 47 |
+
+Each competency has an active target, a pending implementation or ontology task, or a
+documented exclusion. Only active targets contribute exercises. One image can support
+several standards. A release verifies every active target against its exact requested
+labels in the merged index. Full Content coverage also requires resolving all in-scope
+tasks. Processes and the CCSS Standards for Mathematical Practice are separate future work.
+See the [explorer guide](docs/harness/standards-explorer.md) and
+[release procedure](docs/harness/release.md#rehearse-a-release).
 
 On `localhost` or `127.0.0.1`, a **Released / Local** switch controls only the sample
 images. Released uses the immutable published asset index; Local uses PNGs served from
@@ -347,7 +369,9 @@ blocks publication if any production permutation lacks exact asset evidence.
 ### Coverage Explorer Deployment
 
 The production explorer defaults to **Release**, combining the latest GitHub Release's
-coverage snapshot and asset index so the UI reflects the actual published dataset state.
+coverage catalog and asset index. Each versioned bundle records its standard and source commit.
+Older releases retain their CCSS-only layout. Firebase serves the JSON and the images come
+from the same Hugging Face revision.
 Its **Preview** mode combines the coverage snapshot regenerated from the exact validated
 `main` commit with that released asset index, showing which current competencies already
 have published evidence and which remain Ready for the next release. Preview can be linked
