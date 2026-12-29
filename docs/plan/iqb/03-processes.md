@@ -2,11 +2,11 @@
 
 [Adoption plan](README.md) · [Content rollout](02-content.md) · [Source research](research.md)
 
-## 6. Independent Processes
+## 7. Independent Processes
 
-**Entry point.** Begin after Phase 5 has established in-scope Content coverage. Record the Content release, source keys, per-standard denominators, normalized target sets, representative IDs, matching results and exact evidence. Use these as the regression baseline.
+**Entry point.** Begin after [Phase 5](02-consolidation.md) has consolidated the shared pipeline and [Phase 6](02-content.md#6-complete-content) has established in-scope Content coverage. Record the Content release, evidence pin, source keys, per-standard denominators, normalized target sets, representative IDs, matching results and exact evidence. Use these as the regression baseline.
 
-### 6A. Bring in the two source hierarchies
+### 7A. Bring in the two source hierarchies
 
 | Source | Structure to preserve | Review focus |
 |---|---|---|
@@ -19,7 +19,7 @@ Use the [source review procedure](01-foundation.md#1-sources-and-identity) for n
 
 Expose each hierarchy under its own standard with `processes` as the dimension key. Start with analysis-needed leaves, independent of how many Content targets already carry the corresponding Abilities. Preserve all prior Content paths. A missing Processes hierarchy on a historical release means that dimension was unavailable there.
 
-### 6B. Pilot the authoring method in each standard
+### 7B. Pilot the authoring method in each standard
 
 For each pilot, read the source requirement and identify an observable performance. Choose a mathematical context in which the learner must perform it. Distinguish interpreting an existing argument, creating an argument, correcting a mistake and expressing a result. Determine which actions the proposed view actually requests and which payload evidence the generator supplies.
 
@@ -37,7 +37,7 @@ These examples are prompts for later planning. They confer no coverage and speci
 3. Preserve raw competency associations before normalization. If two complete definitions within one module are genuinely identical, follow [TSPEC-8](../../target-spec.md#tspec-8--definitions-must-be-distinct-exact-semantic-identities-must-be-declared). If a missing distinction makes unlike tasks look identical, refine the truthful claim or record the gap. A dimension-specific label solely to force uniqueness would give the classifier a claim it cannot see.
 4. Review the two pilots, then extend by process family and demand band. Prioritize reusable contexts without making the existing Content catalog the boundary of the source. Keep separate counts of reviewed definitions, exclusions, unresolved packages and released evidence per dimension.
 
-### 6C. Display and verify both dimensions
+### 7C. Display and verify both dimensions
 
 Show the dimension selector when the current standard and channel contain more than one hierarchy. On switching, load the appropriate snapshot and update the overview, search, breadcrumbs, details, backlog and applicability filters together. Reuse the same selected asset source. The nearest applicable hierarchy root is a safer fallback than a grade inferred from a process ID.
 
@@ -51,9 +51,9 @@ Show the dimension selector when the current standard and channel contain more t
 | A new process file changes a Content representative or published sample | Investigate the ordering, explain any justified change and recheck all affected evidence before promotion. |
 | A previous release contains only Content | Existing links still open Content. No synthetic process denominator is displayed. |
 
-Verify each affected standard using the standard-wide pipeline and the [combined release rehearsal](02-content.md#4-publication). Compare the Content baseline to the result. A deliberate shared capability improvement may change matching. Record the cause and review the affected targets. The release still contains one dataset per standard before the union, with no dataset per dimension.
+Verify each affected standard using the shared pipeline and the [combined release rehearsal](02-content.md#4-publication). Compare the Content baseline to the result. A deliberate shared capability improvement may change matching. Record the cause and review the affected targets. Both standards and both dimensions draw from one physical pool. Each dimension retains its own authored associations, coverage and backlog.
 
-## 7. Cross-dimensional analysis
+## 8. Cross-dimensional analysis
 
 **Purpose.** Show where the independently authored dimensions intersect and which mathematical contexts lack evidence. This view consumes reviewed records. It never writes target membership or coverage status.
 
