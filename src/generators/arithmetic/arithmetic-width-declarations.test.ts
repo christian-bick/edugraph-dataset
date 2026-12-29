@@ -6,7 +6,7 @@ import {getRandomState, setSeed} from '../../lib/random.ts';
 import {canonicalRangeLabels, resolveCanonicalRangeFromLabels} from '../../lib/canonical-range-labels.ts';
 import {hasCanonicalRangeWitness} from '../../lib/canonical-numeric-range.ts';
 import {extractConfig} from '../../lib/utils.ts';
-import type {GeneratorSpec} from '../../types/generator-spec.ts';
+import type {AnyGeneratorSpec} from '../../types/generator-spec.ts';
 import type {ProblemGenerator} from '../../types/ml-engine.ts';
 import {ArithmeticOpsPairsGenerator} from './arithmetic-ops-pairs/generator.ts';
 import {spec as pairSpec} from './arithmetic-ops-pairs/spec.ts';
@@ -17,7 +17,7 @@ import {spec as propertySpec} from './arithmetic-property-relations/spec.ts';
 
 const view = {viewId: 'width-proof', generalLabels: [], schema: {},
     spec: {viewId: 'width-proof', generalLabels: []}};
-const plan = (generator: ProblemGenerator, spec: GeneratorSpec, labels: string[]) =>
+const plan = (generator: ProblemGenerator, spec: AnyGeneratorSpec, labels: string[]) =>
     planModelCompatibility({id: 'width-test', labels}, {generatorId: spec.generatorId,
         generalLabels: spec.generalLabels, schema: generator.schema, spec}, view);
 
@@ -33,10 +33,15 @@ const pairCases = [
     {name: 'subtraction within 5', operation: Area.Subtraction, bounds: [Scope.NumbersSmaller5],
         claim: Scope.SingleDigitLargestOperand}
 ];
-const cases: {name: string; generator: ProblemGenerator; spec: GeneratorSpec; labels: string[]; claim?: string}[] = [
+const cases: {name: string; generator: ProblemGenerator; spec: AnyGeneratorSpec; labels: string[]; claim?: string}[] = [
     ...pairCases.map(example => ({name: `pair ${example.name}`, generator: new ArithmeticOpsPairsGenerator(),
         spec: pairSpec, labels: [example.operation, ...example.bounds, Scope.NumbersWithoutNegatives,
             Scope.NumbersWithoutZero], claim: example.claim})),
+    ...[Area.CommutativeLaw, Area.AssociativeLaw].map(law => ({
+        name: `multiplication within 100 using ${law}`, generator: new ArithmeticPropertyRelationsGenerator(),
+        spec: propertySpec, labels: [Area.Multiplication, law, Scope.NumbersSmaller100],
+        claim: Scope.SingleDigitSmallestOperand
+    })),
     ...[
         {generator: new ArithmeticOpsTriplesGenerator(), spec: tripleSpec},
         {generator: new ArithmeticPropertyRelationsGenerator(), spec: propertySpec}
@@ -82,7 +87,7 @@ describe('Canonical arithmetic operand-width declarations', () => {
             const directReplay = extractConfig(generator.schema, labels);
             expect(generator.generate(directReplay.config)).toEqual(directStub);
             expect(getRandomState()).toBe(continuation);
-            const input = {generator, viewSchema: {}, plan: result.plan,
+            const input = {generator, generatorSpec: spec, viewSchema: {}, plan: result.plan,
                 sampleKey: `width-test#${spec.generatorId}#width-proof#train#question#inst:0`, seed, attempt: 1};
             const draw = generatePlannedDraw(input), plannedContinuation = getRandomState();
             expect(draw.stub).not.toBeNull();

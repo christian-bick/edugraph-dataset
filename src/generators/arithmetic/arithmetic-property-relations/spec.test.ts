@@ -1,5 +1,7 @@
 import {Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
+import {enumerateDependencyAuditSelections} from '../../../lib/label-dependency-audit.ts';
+import {resolveDependencyAuditAnnotation} from '../../../lib/label-dependency-annotation-resolution.ts';
 import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
 import {resolvePlannedConfigurations} from '../../../lib/planned-generation.ts';
 import {getRandomState, setSeed} from '../../../lib/random.ts';
@@ -13,6 +15,40 @@ const plan = (labels: string[]) => planModelCompatibility({id: 'property-test', 
     {viewId: 'property-math-test', generalLabels: [], schema: {}, spec: {viewId: 'property-math-test', generalLabels: []}});
 
 describe('canonical arithmetic property declarations', () => {
+    it('annotates the smallest factor of a bounded triple without changing the selected exercise', () => {
+        for (const law of [Area.CommutativeLaw, Area.AssociativeLaw]) {
+            for (const upper of [Scope.NumbersSmaller100, Scope.NumbersSmaller120, Scope.NumbersSmaller1000]) {
+                const result = plan([Area.Multiplication, law, upper, Scope.ThreeOperands]);
+                expect(result.supported).toBe(true);
+                if (!result.supported) continue;
+                const input = {
+                    generatorSchema: generator.schema, viewSchema: {}, plan: result.plan,
+                    sampleKey: 'property-test#arithmetic-property-relations#property-math-test#train#question#inst:0',
+                    seed: 7, attempt: 1
+                };
+                const original = resolvePlannedConfigurations(input);
+                const resolved = resolvePlannedConfigurations({...input, generatorSpec: spec});
+                expect(resolved.generatorConfig).toEqual(original.generatorConfig);
+                expect(resolved.generatorRandomState).toBe(original.generatorRandomState);
+                expect(resolved.replay).toEqual(original.replay);
+                // At the next band, 10 × 10 × 10 is a valid associative example.
+                expect(resolved.labels.includes(Scope.SingleDigitSmallestOperand))
+                    .toBe(upper !== Scope.NumbersSmaller1000);
+                const audit = enumerateDependencyAuditSelections(result.plan);
+                expect(audit.status).toBe('complete');
+                expect(audit.selections.length).toBeGreaterThan(0);
+                for (const selection of audit.selections) {
+                    const {annotationResolution, labels} = resolveDependencyAuditAnnotation({
+                        id: 'bounded-product', plan: result.plan, selection, generator: {schema: generator.schema, spec}
+                    });
+                    expect(annotationResolution.status).toBe('exhaustive');
+                    expect(labels.includes(Scope.SingleDigitSmallestOperand))
+                        .toBe(upper !== Scope.NumbersSmaller1000);
+                }
+            }
+        }
+    });
+
     it('keeps property identity invariantly mathematical and no two-digit task branch', () => {
         expect(spec.generalLabels).toContain(Scope.ThreeOperands);
         expect(generator.schema).not.toHaveProperty('requireTwoDigitOperands');
