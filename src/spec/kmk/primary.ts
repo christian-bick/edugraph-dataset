@@ -6,8 +6,10 @@ import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
 } from '../../types/ml-engine.ts';
 import {
-    everydayMeasureBenchmarks, measurementUnitChoice, primaryObservationRecords, primarySurveyPlanning
+    everydayMeasureBenchmarks, measurementUnitChoice, primaryObservationRecords, primarySurveyPlanning,
+    primarySystematicCounting
 } from './_packages.ts';
+import * as shared from './_builders.ts';
 
 // Primary 2022, Content. The source IDs remain stable across changes to the displayed IQB notation.
 
@@ -241,24 +243,12 @@ const orderValues = new DatasetPermutationBuilder()
     .applyLabelVariants(measureDirections);
 
 // 2.1.2 and 2.2.3 — Each unit pair determines its own conversion factor and quantity kind.
-const unitPairs = [
-    [Area.UnitMagnitudeScaling, Scope.KilometerScale, Scope.MeterScale],
-    [Area.UnitMagnitudeScaling, Scope.MeterScale, Scope.CentimeterScale],
-    [Area.UnitMagnitudeScaling, Scope.KilogramScale, Scope.GramScale],
-    [Area.UnitMagnitudeScaling, Scope.VolumeMeasurement, Scope.LiquidVolumes, Scope.LiterScale, Scope.MilliliterScale],
-    [Area.UnitFactorScaling, Scope.HourIntervals, Scope.MinuteIntervals],
-    [Area.UnitFactorScaling, Scope.MinuteIntervals, Scope.SecondIntervals]
-];
 const deriveUnitRelations = new DatasetPermutationBuilder()
     .addLabels([Area.UnitScaleRelation, Ability.ConceptDerivation])
-    .applyLabelVariants(unitPairs);
+    .applyLabelVariants(shared.unitPairs);
 const deriveMoneyRelation = new DatasetPermutationBuilder().addLabels([
     Area.UnitScaleRelation, Scope.Euro, Scope.MajorDenomination, Scope.HundredthDenomination, Ability.ConceptDerivation
 ]);
-const convertMeasures = new DatasetPermutationBuilder()
-    .addLabels([Ability.ProcedureExecution])
-    .applyLabelVariants(unitPairs)
-    .applyLabelVariants([[Scope.IntegerNumbers], [Scope.DecimalNumbers]]);
 
 // 2.1.4 — One metre, hour or litre supplies the whole for each fraction.
 const measureLitres = [Scope.VolumeMeasurement, Scope.LiquidVolumes, Scope.LiterScale];
@@ -277,20 +267,10 @@ const interpretFractionalMeasures = new DatasetPermutationBuilder()
 // 2.2.1 — Subdivide a fixed length, explain unit coverage and count repeated units.
 const unitSubdivision = new DatasetPermutationBuilder()
     .addLabels([Area.UnitScaleRelation, Scope.SegmentScale, Ability.ConceptDerivation]);
-
-const measureTiles = [Area.AreaCalculation, Area.Iteration, Area.Square, Scope.TileScale, Scope.IntegerNumbers];
 const explainTiling = new DatasetPermutationBuilder()
-    .addLabels([...measureTiles, Ability.Interpretation]);
-const countSquares = new DatasetPermutationBuilder()
-    .addLabels([...measureTiles, Ability.ProcedureExecution])
-    .applyLabelVariants([[], [Scope.SquareCentimeterScale], [Scope.SquareMeterScale]]);
-
-const measureCubes = [Area.Cube, Area.MeasuringVolume, Scope.CubeScale];
+    .addLabels([...shared.measureTiles, Ability.Interpretation]);
 const explainPacking = new DatasetPermutationBuilder()
-    .addLabels([...measureCubes, Ability.Interpretation]);
-const countCubes = new DatasetPermutationBuilder()
-    .addLabels([...measureCubes, Area.Numeration, Scope.IntegerNumbers, Ability.ProcedureExecution])
-    .applyLabelVariants([[], [Scope.CubicCentimeterScale]]);
+    .addLabels([...shared.measureCubes, Ability.Interpretation]);
 
 // 2.2.2 — Judge the setup or read the instrument. Exact mass and capacity readings require observation.
 const measureLiquidVolume = [Area.MeasuringVolume, Scope.LiquidVolumes, Scope.LiterScale];
@@ -317,17 +297,6 @@ const measureMass = new DatasetPermutationBuilder()
     .applyLabelVariants([[Scope.GramScale], [Scope.KilogramScale]]);
 const measureCapacity = new DatasetPermutationBuilder()
     .addLabels([...measureLiquidVolume, Scope.ObservedMeasurement, Ability.ProcedureExecution]);
-
-// 2.3.1 — Use a familiar reference to estimate an unknown quantity.
-const estimateWithReference = new DatasetPermutationBuilder()
-    .addLabels([Area.Estimation, Ability.ProcedureExecution])
-    .applyLabelVariants([
-        [Area.MeasuringLength, Scope.CentimeterScale],
-        [Area.MeasuringLength, Scope.MeterScale],
-        [Area.MeasuringWeight, Scope.GramScale],
-        [Area.MeasuringWeight, Scope.KilogramScale],
-        measureLiquidVolume
-    ]);
 
 // 2.3.2 — Compute an approximation or judge the credibility of a proposed result.
 const measureApproximation = (ability: Ability) => new DatasetPermutationBuilder()
@@ -381,12 +350,8 @@ const substituteEqualTerm = new DatasetPermutationBuilder()
     .addLabels([...equalTerms, Ability.ProcedureExecution, Ability.ProcedureUnderstanding]);
 
 // 3.1.2 — Recognize a rule, express it in words or apply a given rule.
-const numberPattern = (area: Area, ability: Ability) => new DatasetPermutationBuilder()
-    .addLabels([area, Scope.ArabicNumerals, Scope.Base10, ability])
-    .applyLabelVariants([[Area.Addition], [Area.Multiplication]]);
-const recognizeNumberRule = numberPattern(Area.GenerativeRuleRecognition, Ability.ConceptClassification);
-const describeNumberRule = numberPattern(Area.GenerativeRuleRecognition, Ability.TextualArticulation);
-const extendNumbers = numberPattern(Area.PatternGeneration, Ability.ProcedureExecution);
+const recognizeNumberRule = shared.numberPattern(Area.GenerativeRuleRecognition, Ability.ConceptClassification);
+const describeNumberRule = shared.numberPattern(Area.GenerativeRuleRecognition, Ability.TextualArticulation);
 
 const recognizeShapeRule = new DatasetPermutationBuilder()
     .addLabels([Area.GenerativeRuleRecognition, Scope.VisualGeometry, Ability.ConceptClassification]);
@@ -563,14 +528,6 @@ const describePatternMotion = geometryPatternMotion(Ability.SpatialInterpretatio
 // Data and chance
 
 // 5.1 — Separate recording individual observations from organizing them into a distribution.
-const planSurvey = new DatasetPermutationBuilder().addLabels([
-    Area.StatisticalQuestion, Area.SampleSurvey, Area.StatisticalVariable,
-    Ability.ProcedureComposition, Ability.TextualArticulation
-]);
-
-const recordResults = new DatasetPermutationBuilder()
-    .addLabels([Area.StatisticalVariable, Scope.DataTable, Ability.InformationExtraction, Ability.Formalization]);
-
 const frequencies = [Area.FrequencyDistribution, Scope.IntegerNumbers];
 const unitGraphs = [[Scope.PictureGraph], [Scope.BarGraph, Scope.StepsOf1]];
 const displayFormats = [[Scope.DataTable], [Scope.BarGraph], [Scope.PictureGraph]];
@@ -628,10 +585,6 @@ const listPossibilities = new DatasetPermutationBuilder().addLabels([
     Ability.VisualArticulation
 ]);
 
-const countCombinations = new DatasetPermutationBuilder().addLabels([
-    Area.ExhaustiveEnumeration, Area.FiniteSetCardinality, Ability.ProcedureExecution, Ability.VisualArticulation
-]);
-
 // 5.2.1 and 5.2.2 — Possibility follows from the sample space. Estimates draw on observations.
 const nameEventChance = new DatasetPermutationBuilder().addLabels([
     Area.RandomExperiment, Area.SampleSpace, Area.ProbabilityEvent, Ability.ConceptClassification, Ability.ActiveVocabulary
@@ -659,11 +612,11 @@ export const spec: CompetencyTarget[] = [
         'Carry out a written algorithm with aligned digits, exchanges or shifted partial products.'),
     ...toTargets('KMK.P22.i1.v2g-unit-relations', deriveUnitRelations,
         'Use an equality between measures to derive the value of one larger unit in smaller units.'),
-    ...toTargets('KMK.P22.i1.f3r-convert-measures', convertMeasures,
+    ...toTargets('KMK.P22.i1.f3r-convert-measures', shared.convertMeasures(),
         'Convert an integer or decimal measure to another unit while preserving the quantity.'),
     ...toTargets('KMK.P22.i1.u6f-recognize-number-rule', recognizeNumberRule,
         'Identify the constant change along a row of an addition or multiplication table.'),
-    ...toTargets('KMK.P22.i1.u6f-extend-numbers', extendNumbers,
+    ...toTargets('KMK.P22.i1.u6f-extend-numbers', shared.extendNumbers(),
         'Apply a stated additive or multiplicative rule to find a missing term.'),
     ...toTargets('KMK.P22.i1.u6f-extend-shapes', extendShapes,
         'Draw the next figures using the given growth or rotation rule.'),
@@ -682,12 +635,12 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.r4a-order-objects', orderObjects),
     ...toTargets('KMK.P22.i1.x2f-unit-subdivision', unitSubdivision),
     ...toTargets('KMK.P22.i1.x2f-explain-tiling', explainTiling),
-    ...toTargets('KMK.P22.i1.x2f-count-squares', countSquares),
+    ...toTargets('KMK.P22.i1.x2f-count-squares', shared.countSquares()),
     ...toTargets('KMK.P22.i1.x2f-explain-packing', explainPacking),
-    ...toTargets('KMK.P22.i1.x2f-count-cubes', countCubes),
+    ...toTargets('KMK.P22.i1.x2f-count-cubes', shared.countCubes()),
     ...toTargets('KMK.P22.i1.x3y-measure-length', measureLength),
     ...toTargets('KMK.P22.i1.x3y-measure-duration', measureDuration),
-    ...toTargets('KMK.P22.i1.d2a-estimate-with-reference', estimateWithReference),
+    ...toTargets('KMK.P22.i1.d2a-estimate-with-reference', shared.estimateWithReference()),
 
     // Patterns and functions
     ...toTargets('KMK.P22.i1.y5s-read-array-total', readArrayTotal),
@@ -1127,13 +1080,6 @@ const primaryDisplayReasoning = defineImplementationPackage({
     ]
 });
 
-const primarySystematicCounting = defineImplementationPackage({
-    id: 'primary-systematic-counting',
-    description: 'Represent everyday choices whose combinations can be enumerated systematically.',
-    generators: [{module: 'finite-choice-products', strategy: 'new'}],
-    views: [{module: 'systematic-list-and-count', strategy: 'new'}]
-});
-
 export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.P22.i1.f5x-justify-position', justifyPosition, adjacentPlaceExplanation,
         'Explain in words how grouping by tens accounts for the multiplication and division equations.'),
@@ -1269,9 +1215,9 @@ export const implementationTodos: ImplementationTodo[] = [
         'Give the displacement, center and angle of rotation, or mirror line that maps one copy to the next.'),
 
     // Data and chance
-    ...toImplementationTodos('KMK.P22.i1.b7a-plan-survey', planSurvey, primarySurveyPlanning,
+    ...toImplementationTodos('KMK.P22.i1.b7a-plan-survey', shared.planSurvey(), primarySurveyPlanning,
         'Choose respondents, phrase the survey question and specify how to record comparable responses.'),
-    ...toImplementationTodos('KMK.P22.i1.b7a-record-results', recordResults, primaryObservationRecords,
+    ...toImplementationTodos('KMK.P22.i1.b7a-record-results', shared.recordResults(), primaryObservationRecords,
         'Complete one row per trial in order, retaining repeated values.'),
     ...toImplementationTodos('KMK.P22.i1.v9e-construct-table', constructTable, primaryFrequencyTables,
         'Create a headed table from category totals and check the counts.'),
@@ -1285,7 +1231,7 @@ export const implementationTodos: ImplementationTodo[] = [
         'Support a contextual conclusion with displayed counts and limit it to the observed group.'),
     ...toImplementationTodos('KMK.P22.i1.h6p-critique-scale', critiqueScale, primaryDisplayReasoning,
         'Explain how the truncated baseline changes the impression and propose a fairer display.'),
-    ...toImplementationTodos('KMK.P22.i1.g9x-count-combinations', countCombinations, primarySystematicCounting,
+    ...toImplementationTodos('KMK.P22.i1.g9x-count-combinations', shared.countCombinations(), primarySystematicCounting,
         'Organize every possible combination without repetitions and report the total.')
 ];
 
