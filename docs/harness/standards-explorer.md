@@ -245,8 +245,8 @@ the explorer's browse order, searchable parent standards and terminal Modeling e
 definition keeps its permutation IDs and exact label keys before duplicate draws are combined.
 Registering a source has no effect on spec discovery or union membership. The
 [KMK module metadata](../../src/spec/kmk/_module.ts) declares isolation and union order.
-The [Primary pilot](../../src/spec/kmk/primary-pilot.ts) supplies active targets, implementation
-and ontology tasks, and a fluency exclusion. The explorer derives the remaining analysis
+The [Primary spec](../../src/spec/kmk/primary.ts) supplies active targets, implementation
+and ontology tasks, and scope exclusions. The explorer derives the remaining analysis
 groups from requirements without an authored disposition.
 
 The KMK file is both the accepted manifest and the offline inventory. Each scheme records

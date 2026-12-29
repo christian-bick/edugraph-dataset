@@ -76,7 +76,7 @@ Measure the first ten entries, then repeat for the full inventory. Record the so
 
 ### Primary pilot results
 
-The [pilot spec](../../../src/spec/kmk/primary-pilot.ts) at `3858bd86` gives all ten requirements a disposition. Each still has outstanding work. Preview reports 10 authored and 0 fully covered requirements out of 205. The other 36 Primary requirements and all 159 secondary requirements await analysis. The 43 backlog tasks comprise 26 analysis groups, 15 implementation packages and two ontology packages. KMK remains isolated from publication.
+The pilot at `3858bd86` gave all ten requirements a disposition. Each still had outstanding work. Preview reported 10 authored and 0 fully covered requirements out of 205. The other 36 Primary requirements and all 159 secondary requirements awaited analysis. The 43 backlog tasks comprised 26 analysis groups, 15 implementation packages and two ontology packages. KMK remained isolated from publication.
 
 | Pilot measure | Result | Interpretation |
 |---|---:|---|
@@ -134,7 +134,7 @@ The pilot used IQB `v10/i1` revision `fe57380c7453816ee0e214c6c49f595e8f22f4b2`,
 
 ### Remaining Primary requirements
 
-The [second Primary file](../../../src/spec/kmk/primary-remaining.ts) at `b062a584` adds the 36 leaves outside the [pilot](../../../src/spec/kmk/primary-pilot.ts). Together the files account for all 46 Primary requirements. A requirement can still have pending work after it has an active target. Of the 36 new leaves, four have only active definitions, 17 have both active and other dispositions, and 15 have no active definition yet.
+The [Primary spec](../../../src/spec/kmk/primary.ts) combines the ten [pilot requirements](#primary-pilot-results) and the 36 leaves added at `b062a584`. Its builders follow the five strands. The exports retain the original order, with the pilot entries first. Of the 36 new leaves, four have only active definitions, 17 have both active and other dispositions, and 15 have no active definition yet.
 
 | Authored work | New batch | Primary total |
 |---|---:|---:|
@@ -157,7 +157,21 @@ The comparison against the pilot at `2371d7cf` found no removed paths, new equiv
 | Space and shape | Drawing a box net, predicting which faces will meet and building the surface require different responses. Tool-specific drawings establish the requested product. |
 | Data and chance | A graph comparison must require reading the counts. Live data collection and independent software operation cannot be verified from a completed display. |
 
-**Generation checkpoint.** The shared planner retained all 7,372 images at the Phase 3B pin. It found existing evidence for 205 of the 207 new paths, including three historical question-only bindings. The initial canonical run stopped on `LD-OPERANDS-02` before publishing a new snapshot. The generator for the two multiplication-property requests omits the smallest operand’s digit count. The repository check reported both missing annotations as advisory selections because its stored samples still came from the pilot. Verify both requests through canonical generation and the shared audit before counting the batch as generated.
+**Shared evidence.** The 207 new paths use 490 distinct images. Of those, 486 already existed on 205 paths, including three historical question-only bindings. One missing-factor image serves two requests. The two new permutations ask learners to explain commutativity and associativity of multiplication through 100. Each added a training question and a training solution. The 267 Primary paths now have 639 references to 638 distinct images.
+
+**Operand widths.** The first generation attempt exposed a missing `SingleDigitSmallestOperand` annotation under `LD-OPERANDS-02`. For a product of three nonnegative integers below 1,000, at least one factor must be below ten. The [generator correction](../../../src/generators/arithmetic/arithmetic-property-relations/spec.ts) at `53f92f01` infers the label from the operation and product bound. It leaves distribution, matching and sampling unchanged. Under `SPEC-12`, the generator’s own range resolver selects one interval and checks feasibility without a random draw. The [generator tests](../../../src/generators/arithmetic/arithmetic-property-relations/generator.test.ts) exercise the feasible contexts. The [spec tests](../../../src/generators/arithmetic/arithmetic-property-relations/spec.test.ts) verify exhaustive resolution at the 100, 120 and 1,000 bounds and compare the selected configuration, replay and random state.
+
+The canonical renderer retained 7,322 images directly and rerendered 50 existing images for the affected generator. All 7,372 previous sample keys, PNG hashes, QA keys and path bindings survived unchanged. The shared store now has 3,038 physical paths and 7,376 images, of which 6,012 are training images and 1,364 are validation images. KMK remains isolated under `TSPEC-10`.
+
+| Primary verification | Result against the Phase 3B baseline |
+|---|---|
+| Physical owners | KMK uses 626 CCSS images, eight pilot images and four new shared images. The churn report against `2371d7cf` found 634 stable identities and four additions. |
+| Visual QA and replay | All four new images passed visual review at `b5605198`. The strict offline audit verified all 7,376 samples at local pin `0653593fe0b0b946a8c6007680bb24f2789dfc2c4b34f7bc5ceac17848131c4b`. A repeat plan scheduled zero renders. |
+| Split integrity | All 267 paths have training evidence. The 532 training and 106 validation images show no split leaks or redundant tasks. The image audit still reports three pairs of byte-identical CCSS images, all present before this batch. |
+| Validation gaps | 53 of the 69 allocated paths have validation samples. The other 16 already lacked them in CCSS. They affect bundling (1), quotient interpretation (3), estimation (2), fact inversion (1), outlines (1), shape naming (1), dimension classification (4) and shape construction (3). The CCSS split report is unchanged. |
+| Asset replay | The CCSS asset index matches all 2,547 frozen label groups and resolves 7,364 images. The combined local index contains 2,552 groups, including all 225 active KMK permutations. |
+
+Local Preview reconciled all 132 Primary competencies and their 496 active or pending implementation permutations. Of 46 requirements, 28 have some dataset evidence and four are fully covered. The explorer lists 53 implementation packages and four ontology packages with the expected source IDs. Its 15 analysis tasks group the 159 requirements in the other three stages. The new snapshot reused 7,372 image files and wrote four.
 
 ### Phase 3 handoff
 

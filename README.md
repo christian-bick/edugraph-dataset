@@ -311,8 +311,8 @@ deployment perform that authoritative reconstruction automatically.
 Select **KMK** in Preview or open [KMK locally](http://localhost:5173/?standard=kmk).
 Browse 205 Content requirements across Primary, ESA, MSA and AHR. Search by notation,
 identifier or English summary. An AHR course and its alternatives narrow the results,
-totals and backlog together. The [Primary pilot](docs/plan/iqb/02-content.md#primary-pilot-results)
-includes targets and outstanding work for ten requirements. The other 195 await analysis.
+totals and backlog together. The [Primary spec](src/spec/kmk/primary.ts) accounts for all
+46 Primary requirements. The other 159 requirements await analysis.
 The released dataset still covers CCSS only. See the [explorer guide](docs/harness/standards-explorer.md)
 for snapshot compatibility and the pinned KMK update procedure.
 
