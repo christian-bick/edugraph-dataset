@@ -1679,8 +1679,12 @@ export const equivalentTargets: TargetEquivalence[] = [
         reason: 'Both describe the pattern of a recorded distribution and identify departures in context.'
     },
     {
-        targets: ['KMK.ESA22.ie.a7h-run-simulation', 'KMK.MSA22.im.e2q-run-simulation'],
-        reason: 'Both decode the same simple digit simulation and estimate probability from completed trials. ' +
+        targets: [
+            'KMK.ESA22.ie.a7h-run-simulation',
+            'KMK.MSA22.im.e2q-run-simulation',
+            'KMK.AHR12.l1.g7x-run-simulation'
+        ],
+        reason: 'All three decode the same simple digit simulation and estimate probability from completed trials. ' +
             'Compound stopping rules stay separate.'
     },
     {
@@ -1693,8 +1697,8 @@ export const equivalentTargets: TargetEquivalence[] = [
             'different input.'
     },
     {
-        targets: ['KMK.ESA22.ie.v5d-center', 'KMK.MSA22.im.t4e-center'],
-        reason: 'Both compute and interpret the mean or median. Extremes, range and quartiles stay separate.'
+        targets: ['KMK.ESA22.ie.v5d-center', 'KMK.MSA22.im.t4e-center', 'KMK.AHR12.l1.e9d-center'],
+        reason: 'All three compute and interpret the mean or median. Extremes, range and quartiles stay separate.'
     },
     {
         targets: ['KMK.ESA22.ie.c7z-draw-bars', 'KMK.MSA22.im.b9f-draw-bars'],
