@@ -1,6 +1,8 @@
 import {readCanonicalStandardsTree} from './standards-source.ts';
 import {ccssHierarchy} from './ccss-hierarchy.ts';
 import {readStandardsHierarchy, standardsRegistry} from './standards-registry.ts';
+import {readSourceCompetencies} from './source-competencies.ts';
+import {labelSetKey} from './label-set-identity.ts';
 import {createCoverageRepositoryReader, type CoverageSelectionOptions} from './coverage-identity.ts';
 import {publishCoverageInputObservation, resolveCurrentCoverageInputs} from './coverage-observation.ts';
 import {projectCoverageData, resolveCoverageCore} from './coverage-core.ts';
@@ -10,7 +12,7 @@ import {
     buildCoverageManifest, buildCurrentStandardsCoverage, createCoverageMatching, selectedCoverageLeaves
 } from './standards-coverage.ts';
 import type {DataView, StandardsTreeData} from '../standards-explorer/types.ts';
-import type {StandardsSelection} from '../types/standards.ts';
+import type {StandardsHierarchy, StandardsSelection} from '../types/standards.ts';
 import type {WorkCounters} from './work-counters.ts';
 import type {AssetIndex} from './asset-index.ts';
 
@@ -28,15 +30,18 @@ export function coverageTree(projectRoot: string, selection: StandardsSelection)
     return {tree: {}, standardsMap, hierarchy};
 }
 
-export function coverageSelectionIssues({tree, coverage, manifest}: CoverageBundle): string[] {
-    const {selection} = manifest.inputs;
-    const issues: string[] = [];
-    if (!tree.hierarchy) return ['Missing coverage hierarchy.'];
-    const expected = selectedCoverageLeaves(tree.hierarchy, {
+function selectedIds(hierarchy: StandardsHierarchy, {inputs: {selection}}: CoverageBundle['manifest']) {
+    const expected = selectedCoverageLeaves(hierarchy, {
         grade: selection.grade ?? undefined, excludeHighSchool: selection.exclude_high_school,
         course: selection.course ?? undefined
     });
-    const ids = new Set(expected.map(leaf => leaf.id));
+    return new Set(expected.map(leaf => leaf.id));
+}
+
+export function coverageSelectionIssues({tree, coverage, manifest}: CoverageBundle): string[] {
+    const issues: string[] = [];
+    if (!tree.hierarchy) return ['Missing coverage hierarchy.'];
+    const ids = selectedIds(tree.hierarchy, manifest);
     for (const id of ids) {
         if (coverage.coverage[id]?.id !== id) issues.push(`Missing or misidentified source leaf: ${id}.`);
     }
@@ -45,6 +50,55 @@ export function coverageSelectionIssues({tree, coverage, manifest}: CoverageBund
     }
     for (const id of coverage.metadata.unresolved ?? []) issues.push(`Unresolved source reference: ${id}.`);
     for (const id of coverage.metadata.ambiguous ?? []) issues.push(`Ambiguous source reference: ${id}.`);
+    return issues;
+}
+
+/** Re-read reviewed definitions independently of the cached projection and production deduplication. */
+export async function coverageSpecIssues({coverage, manifest}: CoverageBundle, hierarchy: StandardsHierarchy) {
+    const authored = await readSourceCompetencies(hierarchy);
+    const issues = authored.unresolved.map(id => `Unresolved spec reference: ${id}.`);
+    const byLeaf = Map.groupBy(authored.competencies, item => item.leafId);
+    const packages = new Map<string, Set<string>>();
+    // A definition can collect interleaved permutations. Compare occurrences without losing duplicates.
+    const sortedKeys = (rows: unknown[]) => rows.map(row => JSON.stringify(row)).sort();
+    const sameRows = (a: unknown[], b: unknown[]) => JSON.stringify(sortedKeys(a)) === JSON.stringify(sortedKeys(b));
+    for (const id of selectedIds(hierarchy, manifest)) {
+        const row = coverage.coverage[id];
+        const expected = byLeaf.get(id) ?? [];
+        if (!row || !row.authored || !sameRows(row.authored, expected)) {
+            issues.push(`Authored dispositions, package IDs or permutations disagree with the spec for ${id}.`);
+        }
+        const groups = Object.groupBy(expected, item => item.disposition);
+        const active = (groups.active ?? []).flatMap(item => item.permutations.map(p => p.labelKey));
+        const implementation = (groups.implementation ?? []).flatMap(item =>
+            item.permutations.map(p => [p.id, p.labelKey, item.packageId]));
+        const ontology = (groups.ontology ?? []).map(item => [item.definition, item.packageId]);
+        const excluded = (groups.beyondScope ?? []).map(item => item.definition);
+        if (row && (!sameRows(row.competencies.map(labelSetKey), active)
+            || !sameRows(row.implementation_todos.map(todo => [todo.id, labelSetKey(todo.labels), todo.implementation.id]), implementation)
+            || !sameRows(row.ontology_todos.map(todo => [todo.title, todo.ontology.id]), ontology)
+            || !sameRows(row.beyond_scope.map(todo => todo.title), excluded)
+            || row.spec_covered !== (expected.length > 0)
+            || row.ontology_covered !== (expected.length > 0 && !ontology.length)
+            || row.fully_beyond_scope !== (excluded.length > 0 && excluded.length === expected.length)
+            || row.partially_beyond_scope !== (excluded.length > 0 && excluded.length < expected.length))) {
+            issues.push(`Coverage dispositions or package IDs disagree with the spec for ${id}.`);
+        }
+        for (const item of expected) {
+            if (!item.packageId) continue;
+            const key = `${item.disposition}:${item.packageId}`;
+            const ids = packages.get(key) ?? new Set<string>();
+            ids.add(id);
+            packages.set(key, ids);
+        }
+    }
+    const tasks = coverage.tasks.filter(task => task.implementation || task.ontology).map(task => [
+        task.implementation ? 'implementation:' + task.implementation.id : 'ontology:' + task.ontology!.id,
+        [...task.standards].sort()
+    ]);
+    if (!sameRows(tasks, [...packages].map(([key, ids]) => [key, [...ids].sort()]))) {
+        issues.push('Backlog package IDs or source assignments disagree with the spec.');
+    }
     return issues;
 }
 
@@ -88,7 +142,7 @@ export async function buildCoverageBundles(run: CoverageRun & {
     const matching = () => pairs ??= createCoverageMatching(counters);
     const bundles: CoverageBundle[] = [];
     const observations = [];
-    for (const selection of channelSelections(channel)) {
+    for (const selection of await channelSelections(channel)) {
         const {standard} = selection;
         const filters = standard === 'ccss' ? {grade: run.grade, excludeHighSchool: run.excludeHighSchool} : {};
         const {inputs, observation} = await readInputs({

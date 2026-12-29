@@ -31,7 +31,7 @@ async function main() {
         generatedAt: new Date().toISOString(), grade: args.value('grade'),
         excludeHighSchool: args.flag('k8') || args.flag('exclude-hs'), log: console.log
     });
-    const catalog = publishCoverage(outputDir, bundles);
+    const catalog = await publishCoverage(outputDir, bundles);
     for (const [index, bundle] of bundles.entries()) {
         const {metadata} = bundle.coverage;
         console.log(`${catalog.bundles[index].displayName}: ${metadata.covered_count}/${metadata.total_leaves_scanned} covered.`);

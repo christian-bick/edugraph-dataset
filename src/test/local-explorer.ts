@@ -1,5 +1,5 @@
 import {localCoverageAssetDigest, type LocalExplorerSnapshotPayload} from '../lib/local-explorer-snapshot.ts';
-import {channelSelections} from '../lib/coverage-publication.ts';
+import {previewSelections} from '../lib/coverage-publication.ts';
 import {coverageSelection, COVERAGE_INPUT_SCHEMA_VERSION, COVERAGE_PRODUCER_EPOCH} from '../lib/coverage-identity.ts';
 import {buildCoverageManifest} from '../lib/standards-coverage.ts';
 import type {AssetIndex} from '../lib/asset-index.ts';
@@ -14,7 +14,7 @@ export function localSnapshotPayload(
     };
     const knownAssetsSha256 = localCoverageAssetDigest(index);
     const version = 'v1.0.0';
-    const bundles = channelSelections('preview').map(selection => ({
+    const bundles = previewSelections().map(selection => ({
         tree: {
             tree: {}, standardsMap: {},
             hierarchy: {...selection, roots: [], defaultRoot: '', nodes: {}}

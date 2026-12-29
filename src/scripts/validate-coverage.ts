@@ -13,9 +13,10 @@ import {digestIdentity} from '../lib/content-identity.ts';
 import {
   coverageInputReader,
   coverageSelectionIssues,
+  coverageSpecIssues,
   coverageTree
 } from '../lib/coverage-bundles.ts';
-import {readCoveragePublication, type CoverageBundle} from '../lib/coverage-publication.ts';
+import {readCurrentCoveragePublication, type CoverageBundle} from '../lib/coverage-publication.ts';
 import {publishCoverageInputObservation} from '../lib/coverage-observation.ts';
 import {selectedCoverageLeaves} from '../lib/standards-coverage.ts';
 
@@ -40,7 +41,7 @@ interface ValidationResult {
 async function runValidation() {
   console.log('=== Initiating Standards Coverage Validation ===\n');
   const result: ValidationResult = { passed: true, errors: [], warnings: [] };
-  const bundles = readCoveragePublication(COVERAGE_DIR);
+  const bundles = await readCurrentCoveragePublication(COVERAGE_DIR);
   const readInputs = coverageInputReader({
     projectRoot: PROJECT_ROOT, root: CORE_CACHE_DIR, rebuildGraph, log: console.log
   });
@@ -77,7 +78,10 @@ async function validateBundle(
   const canonicalTree = coverageTree(PROJECT_ROOT, {standard, dimension});
   const hierarchy = canonicalTree.hierarchy;
   if (!hierarchy) throw new Error('Missing canonical source hierarchy.');
-  const selectionIssues = coverageSelectionIssues({...bundle, tree: canonicalTree});
+  const selectionIssues = [
+    ...coverageSelectionIssues({...bundle, tree: canonicalTree}),
+    ...await coverageSpecIssues(bundle, hierarchy)
+  ];
   result.errors.push(...selectionIssues);
   if (selectionIssues.length > 0) result.passed = false;
   const resolvedInputs = await readInputs({
