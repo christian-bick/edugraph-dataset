@@ -506,6 +506,70 @@ After the rehearsal, remove isolation in a dedicated change, retain the higher u
 
 Record the published revision, operational artifact and pin, source and review-cache revisions, and the previous deployment reference. Use these to start [Phase 5, infrastructure consolidation](02-consolidation.md). The first joint release can still have open Content packages.
 
+#### Joint candidate and recovery record
+
+**Local candidate.** The [KMK module](../../../src/spec/kmk/_module.ts) keeps order 200.
+The release selection is `ccss,kmk`. The following records the tested feature checkout
+before publication. The release tag, final source and production deployment remain pending.
+
+| Input | Verified value |
+|---|---|
+| Candidate and ontology | `v0.40.0-02` with `edugraph-ts` `v0.40.0` |
+| Source checkout | `776d93d5e455fcaa1bfbff246ff18480d2321ce1` |
+| Review cache | Git tree `62a1e0e88843ea6e4c676fa575eaaf8f582cf5f3` under `cache/vqa-validation`, last changed in `b920ecdf017f33301adb4fd097e48aa533c03881` |
+| [Manifest pin](../../../data/release/shared-evidence.sha256) | `b39d0486d0a9db6c227485bc831c41f5dec548080a8a33b435084fb33744bd87` |
+| Private local export | `evidence-b39d0486.tar.gz`, 256,666,984 bytes, SHA-256 `24a010471e430ae330aee709f2de1af5b9deb0eb99caec3f351db77a5b8395f3` |
+
+The [shared planner](../../../src/lib/evidence-graph.ts) retained all 3,046 paths,
+including 651 shared paths. Generation produced the committed pin. A separate empty-store
+restore read that pin from Git. The strict offline audit verified 7,396 images. The export preserved
+140 historical reviews. Both cache comparisons against `63fd4a6f` showed zero added
+or changed images. No rendering or live QA was needed.
+
+| Projection | Active IDs | Requested sets | Referenced images | Paths with training | Realized validation allocations |
+|---|---:|---:|---:|---:|---:|
+| CCSS | 2,652 | 2,547 | 7,364 | 3,033/3,033 | 681/750 |
+| KMK | 994 | 615 | 1,624 | 664/664 | 150/173 |
+
+The [evidence trace](../../../src/lib/release-evidence.ts) checked 3,268 CCSS and
+1,078 KMK source-to-path associations against the Phase 3 baseline. Only the expected
+eligibility flags changed. Both standards passed the strict label architecture audits.
+The build and repository checks passed. Of 1,718 test files, 1,710 passed on the first
+run. The eight that timed out passed serially with their original time limits.
+
+The actual merge matched the [rehearsal](#rehearsal-record) byte for byte for both
+metadata files and all 6,028 training and 1,368 validation images. No task crossed
+splits. The same three groups of identical PNGs remained within one split with
+consistent annotations. Both index checks passed. All 2,547 published CCSS groups
+kept their samples. KMK reused 1,592 images and added 32 images and 13 requested
+sets to the previous release. The joint index has 2,560 groups and 7,432 sample links.
+Both coverage bundles and the 12 lenses passed validation. A local restore of all
+12 staged GitHub assets reproduced the catalog with its matching index. The CCSS
+Modeling hierarchy warning remains.
+
+**Standards graph review.** [PR #33](https://github.com/christian-bick/edugraph-dataset/pull/33)
+was evaluated separately at `c078f280`. The authored graph accounts for every group
+in the promoted index. It includes 2,652 CCSS alternatives and 994 KMK alternatives
+with evidence, plus 810 KMK implementation TODOs. Use the index for sample availability.
+If included, regenerate the graph, schema and manifest from the final source, verify
+their bytes and schema before upload, and publish the same files on both platforms.
+
+**Recovery point.** [Dataset v0.40.0-01](https://github.com/christian-bick/edugraph-dataset/releases/tag/v0.40.0-01)
+resolves to `7c736069ebee5a0e33cb6cb87bc9283919aba59c`. Its
+[Hugging Face revision](https://huggingface.co/datasets/christian-bick/edugraph-exercises/tree/745936e690348c90dc1880035b1ab0cf18064bdc)
+and [previous Firebase deployment](https://github.com/christian-bick/edugraph-dataset/actions/runs/52554106976/job/162614852590)
+on `edugraph-coverage` were checked before promotion. The deployment ran from
+`aefe6c088b8c8eabae73521408e05735ceac402a`. Its Latest uses the legacy CCSS triple
+and index SHA-256 `878805e28334c4c5ffbe20f02dc849a4516e1cebdc54541991d8b87ad02ab424`.
+The [restore procedure](../../harness/release.md#publish-and-deploy) accepted this
+complete set and rejected a mismatched index before writing files. Roll back the
+whole deployment together if needed. Keep both dataset tags immutable.
+
+**Publication handoff.** Keep the archive in private storage and configure its verified
+download and archive digest. Repeat the preflight against validated main, including
+source-bound exports. After publication record the actual tag, source SHA, storage
+reference and both workflow runs here before starting Phase 5.
+
 ## 6. Complete Content
 
 **Deliverable.** Use the [consolidated pipeline](02-consolidation.md#handoff-to-phase-6) to resolve the packages recorded in Phase 3 until every in-scope KMK Content competency has verified release evidence. Prioritize packages that unblock several requirements or stages. Retain each source association throughout.
