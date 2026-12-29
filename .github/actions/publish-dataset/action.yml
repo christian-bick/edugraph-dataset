@@ -35,6 +35,8 @@ runs:
       env:
         REVISION: ${{ inputs.release-tag }}
         HF_TOKEN: ${{ inputs.hf-token }}
+        # The client's batched uploader guards only its first commit. Keep this release atomic.
+        HF_HUB_DISABLE_XET: '1'
       run: |
         test -n "$HF_TOKEN"
         python -P - <<'PY'
@@ -50,6 +52,8 @@ runs:
         parent = next(ref.target_commit for ref in refs.branches if ref.name == "main")
         commit = api.upload_folder(**dataset, folder_path="out/dataset", revision="main",
                                    parent_commit=parent, delete_patterns=["*"])
+        if not commit.oid or commit.oid == parent:
+            raise SystemExit("Expected a new dataset commit before tagging.")
         api.create_tag(**dataset, tag=tag, revision=commit.oid)
         if api.repo_info(**dataset, revision=tag).sha != commit.oid:
             raise SystemExit("Published dataset tag does not match the upload commit.")

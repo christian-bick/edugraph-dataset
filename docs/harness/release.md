@@ -127,8 +127,10 @@ snapshot, pass `--baseline=<phase-3-pin>` to `src/scripts/trace-release-evidence
 For a release, push a new version tag or dispatch the workflow with an unpublished
 `release_tag`. The `dataset-publication` concurrency group serializes uploads and tagging
 on the shared Hugging Face branch. The [publish action](../../.github/actions/publish-dataset/action.yml)
-verifies both payloads, rejects a pre-existing dataset tag, uploads against the recorded
-branch head and tags the returned upload commit. It verifies the tag before proceeding.
+verifies both payloads and rejects a pre-existing dataset tag. It uses a single upload
+commit guarded by the recorded branch head. The pinned client's batched uploader applies
+that guard only to its first commit, so the action disables batching. It tags the returned
+commit and verifies that the new tag resolves to it.
 The workflow rechecks both trees against the same digest before creating GitHub Latest. Existing releases are never
 overwritten. The staged JSON includes `asset-index.json`, the identical `label-lenses.json`,
 `coverage-catalog.json`, versioned bundle files and three legacy CCSS aliases
