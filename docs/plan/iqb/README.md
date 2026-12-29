@@ -6,7 +6,7 @@
 
 ## Order of work
 
-Start with English exercises for KMK Content alongside CCSS. Use the same target model and generation pipeline for both. Introduce Processes only after Content coverage, then compare the evidence across dimensions.
+Start with English exercises for KMK Content alongside CCSS. After the first joint publication, consolidate the infrastructure around the shared evidence store. Complete in-scope Content coverage on that pipeline before introducing Processes, then compare the evidence across dimensions.
 
 | Phase | Deliverable | How to tell it is done |
 |---|---|---|
@@ -16,9 +16,10 @@ Start with English exercises for KMK Content alongside CCSS. Use the same target
 | 3B. [Shared generation and evidence](02-shared-evidence.md) | Reuse compatible permutations, images and visual QA across standards | Migrate the pilot without rendering or live QA. Adding a fully overlapping standard schedules no new images. |
 | 3C. [Remaining KMK Content specs](02-content.md#3-kmk-content-specs) | Resume with 36 Primary requirements, then ESA, MSA and AHR | Across all 205 requirements every competency has an active target, an implementation TODO, an ontology TODO or a justified exclusion. Existing capabilities support every active permutation. |
 | 4. [Publication](02-content.md#4-publication) | A joint CCSS and KMK release with explicit remaining gaps | The merged dataset preserves CCSS evidence and supplies evidence for every active KMK permutation. Both backlogs remain visible and rollback is verified. |
-| 5. [Complete Content](02-content.md#5-complete-content) | Resolve the KMK ontology and implementation packages in reviewed batches | Every in-scope competency has verified release evidence. Exclusions remain visible. |
-| 6. [Independent Processes](03-processes.md#6-independent-processes) | IQB Processes and CCSS Mathematical Practice | Each has its own hierarchy, authored targets, backlog and statistics. Content totals remain independently reproducible. |
-| 7. [Cross-dimensional analysis](03-processes.md#7-cross-dimensional-analysis) | A comparison of the two dimensions and their supporting exercises | Shared and missing evidence is explainable without changing either dimension’s coverage. |
+| 5. [Infrastructure consolidation](02-consolidation.md) | Retire independent dataset generation and duplicate readers after the joint release | A clean checkout restores the published pin, passes every audit and reproduces the release with zero draws or live reviews. Incremental generation and rollback work from the shared store alone. |
+| 6. [Complete Content](02-content.md#6-complete-content) | Resolve the KMK ontology and implementation packages in reviewed batches | Every in-scope competency has verified release evidence. Exclusions remain visible. |
+| 7. [Independent Processes](03-processes.md#7-independent-processes) | IQB Processes and CCSS Mathematical Practice | Each has its own hierarchy, authored targets, backlog and statistics. Content totals remain independently reproducible. |
+| 8. [Cross-dimensional analysis](03-processes.md#8-cross-dimensional-analysis) | A comparison of the two dimensions and their supporting exercises | Shared and missing evidence is explainable without changing either dimension’s coverage. |
 
 The first joint release should include the **complete KMK Content spec inventory** and the **exercises already supported** by the shared generators and views. Open TODOs explain what remains to be built. They can stay open through publication and contribute no samples. Keep KMK isolated until the joint selection is verified.
 

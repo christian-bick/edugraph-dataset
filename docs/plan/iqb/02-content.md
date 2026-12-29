@@ -1,6 +1,6 @@
 # KMK Content specs, joint release and completion
 
-[Adoption plan](README.md) · [Sources and explorer](01-foundation.md) · [Processes and analysis](03-processes.md)
+[Adoption plan](README.md) · [Sources and explorer](01-foundation.md) · [Infrastructure consolidation](02-consolidation.md) · [Processes and analysis](03-processes.md)
 
 ## 3. KMK Content specs
 
@@ -169,7 +169,7 @@ Prepare the workflow during Phase 3 and rehearse it against the full spec invent
 
 ### 4B. Verify the effects of deduplication
 
-The [merge](../../../src/lib/dataset-merge.ts) selects exercises by task fingerprint per view and split. Validation also checks mathematical content against the training selection. Source priority handles duplicates within a split. New KMK training content may still displace a CCSS validation example.
+The [shared planner](../../../src/lib/evidence-graph.ts) resolves ownership before rendering. The [release merge](../../../src/lib/evidence-release.ts) materializes the verified selection once. Compare it with the [independent pilot](#local-selection-and-split-findings), where a new training exercise displaced a CCSS validation example. A conflict with pinned validation content now stops publication for investigation.
 
 | Trial | Expected observation |
 |---|---|
@@ -184,12 +184,14 @@ The [merge](../../../src/lib/dataset-merge.ts) selects exercises by task fingerp
 
 After the rehearsal, remove isolation in a dedicated change, retain the higher union order, then regenerate, merge and validate the actual candidate using the [release workflow](../../harness/release.md). Compare per-standard evidence, union rows and split findings with the rehearsal before publication. Keep the last complete tag and deployment reference. If promotion fails, restore that complete catalog and matching index together. For a future CCSS-only candidate, restore isolation and rebuild. Leave historical releases immutable.
 
-## 5. Complete Content
+Record the published revision, operational artifact and pin, source and review-cache revisions, and the previous deployment reference. Use these to start [Phase 5, infrastructure consolidation](02-consolidation.md). The first joint release can still have open Content packages.
 
-**Deliverable.** Resolve the packages recorded in Phase 3 until every in-scope KMK Content competency has verified release evidence. Prioritize packages that unblock several requirements or stages. Retain each source association throughout.
+## 6. Complete Content
+
+**Deliverable.** Use the [consolidated pipeline](02-consolidation.md#handoff-to-phase-6) to resolve the packages recorded in Phase 3 until every in-scope KMK Content competency has verified release evidence. Prioritize packages that unblock several requirements or stages. Retain each source association throughout.
 
 1. **Ontology packages.** Review the missing distinction and follow the [ontology workflow](../../../.agents/skills/update-ontology/SKILL.md). After the pinned dependency supports the change, recheck every affected competency. Move it to `implementationTodos` if a generator or view is still missing, or to `spec` once all permutations are supported.
 2. **Implementation packages.** Follow the [implementation workflow](../../../.agents/skills/implement-spec/SKILL.md). Reuse or extend coherent generator and view families first. Verify the mathematical payload and the observable learner action before activating each complete competency.
 3. **Recheck both standards.** Repeat the [batch review](#run-each-batch-through-the-existing-workflow) and [combined release checks](#4-publication) for affected work. Trace shared changes through CCSS and KMK matches, generated artifacts, retained samples and the published index.
 
-At completion, reconcile each stage with its source inventory. Account for all in-scope competencies, with no pending analysis, unresolved TODOs or active permutations awaiting release evidence. Continue reporting full and partial exclusions separately. Record the verified Content release and comparison with the CCSS baseline before starting [Phase 6](03-processes.md).
+At completion, reconcile each stage with its source inventory. Account for all in-scope competencies, with no pending analysis, unresolved TODOs or active permutations awaiting release evidence. Continue reporting full and partial exclusions separately. Record the verified Content release and comparison with the CCSS baseline before starting [Phase 7](03-processes.md#7-independent-processes).
