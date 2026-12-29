@@ -3,10 +3,9 @@ import {resolve} from 'node:path';
 import {createDrawLock, serializeDrawLock} from '../lib/evidence-draw-lock.ts';
 import {fileURLToPath} from 'node:url';
 import {parseCliArgs} from '../lib/cli.ts';
-import {type EvidenceManifest} from '../lib/evidence-manifest.ts';
 import {activateEvidence, adoptEvidence} from '../lib/evidence-migration.ts';
-import {auditEvidence, evidenceRoot} from '../lib/evidence-pool.ts';
-import {copyEvidenceSnapshot, readEvidenceStore} from '../lib/evidence-store.ts';
+import {auditEvidence, evidenceRoot, pinnedEvidence} from '../lib/evidence-pool.ts';
+import {assertEvidencePin, copyEvidenceSnapshot} from '../lib/evidence-store.ts';
 
 async function main() {
     const args = parseCliArgs(process.argv.slice(2), {
@@ -29,9 +28,9 @@ async function main() {
             case 'audit':
             case 'lock':
             case 'export': {
-                const snapshot = readEvidenceStore<EvidenceManifest>(root, id);
-                if (!snapshot) throw new Error('No shared evidence snapshot. Restore a verified artifact with --pin.');
+                const snapshot = pinnedEvidence(root, id);
                 await auditEvidence(projectRoot, snapshot.manifest, {}, root);
+                if (!id) assertEvidencePin(root, snapshot.id);
                 if (action === 'lock') {
                     const contents = serializeDrawLock(createDrawLock(snapshot.manifest));
                     mkdirSync(artifact!, {recursive: true});
@@ -39,7 +38,7 @@ async function main() {
                     writeFileSync(resolve(artifact!, 'shared-evidence.sha256'), snapshot.id + '\n', {flag: 'wx'});
                 }
                 return action === 'export'
-                    ? copyEvidenceSnapshot<EvidenceManifest>(root, resolve(artifact!), snapshot.id) : snapshot;
+                    ? copyEvidenceSnapshot(root, resolve(artifact!), snapshot) : snapshot;
             }
             default: throw new Error('Choose --action=adopt, audit, lock, export, restore or rollback.');
         }

@@ -1,12 +1,9 @@
 import {chromium, type Browser} from 'playwright';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import {existsSync, mkdirSync} from 'fs';
-import {drawLockPath} from '../lib/evidence-draw-lock.ts';
+import {mkdirSync} from 'fs';
 import {regenerateLockedEvidence} from '../lib/evidence-rebuild.ts';
-import {generateSharedEvidence} from '../lib/evidence-generation.ts';
-import {evidenceRoot} from '../lib/evidence-pool.ts';
-import {activeEvidenceId} from '../lib/evidence-store.ts';
+import {generateSharedEvidence, generationSource} from '../lib/evidence-generation.ts';
 import {
     loadGeneratorCatalog,
     loadViewCatalog,
@@ -182,12 +179,15 @@ async function main() {
         process.exit(1);
     }
 
-    if (activeEvidenceId(evidenceRoot(PROJECT_ROOT), process.env.EDUGRAPH_EVIDENCE_PIN)) {
-        await generateSharedEvidence(PROJECT_ROOT, args, specName, true);
+    const expected = process.env.EDUGRAPH_EVIDENCE_PIN;
+    if (!expected) throw new Error('Missing host evidence pin. Run npm run generate:dataset through the host wrapper.');
+    const source = generationSource(PROJECT_ROOT, args, expected);
+    if (source.kind === 'shared') {
+        await generateSharedEvidence(PROJECT_ROOT, args, specName, true, source.snapshot);
         return;
     }
-    if (existsSync(drawLockPath(PROJECT_ROOT))) {
-        await regenerateLockedEvidence(PROJECT_ROOT, args, specName);
+    if (source.kind === 'reconstruct') {
+        await regenerateLockedEvidence(PROJECT_ROOT, args, specName, source.releasePin);
         return;
     }
     const outDir = datasetOutDir(PROJECT_ROOT, datasetDirForSpec(specName));

@@ -104,13 +104,16 @@ npx playwright install --with-deps chromium
 ### Usage
 
 **1. Generate the Dataset**
-Use `--spec` to select the curriculum. In a clean checkout, [shared generation](docs/harness/generation.md#shared-evidence) rebuilds the pool from the versioned draw lock using the pinned Docker renderer. An optional image cache saves rendering time. Subsequent runs reuse compatible images and reviews across curricula.
+Use `--spec` to select the curriculum. In a clean checkout, start [shared generation](docs/harness/generation.md#shared-evidence) explicitly with `--from-lock`. The pinned Docker renderer rebuilds the pool from the versioned draw lock. An optional image cache saves rendering time. Subsequent runs reuse compatible images and reviews across curricula.
 ```bash
 # Check both standards, including isolated development modules
 npm run check
 
-# Reproduce the pinned shared pool or update an existing pool
-npm run generate:dataset -- --spec=ccss --rebuild-graph
+# Reproduce the pinned pool once in a clean checkout
+npm run generate:dataset -- --spec=ccss --from-lock
+
+# For subsequent updates, use the existing pool
+npm run generate:dataset -- --spec=ccss --affected
 
 # Verify current references and physical reviews offline before merging
 npm run audit:dataset -- --spec=ccss
@@ -139,7 +142,8 @@ npm run merge:dataset
 *   `--training-only`: Skip validation set generation to speed up the process.
 *   `--affected`: Resolve and render only exact pairs reached from the persisted dependency delta.
 *   `--rebuild-graph`: Reconstruct the complete graph authoritatively, compare it with the previous graph, and execute only the changed closure; cannot be combined with a scoped generation flag.
-*   `--reset-graph`: Discard the previous graph and establish a new full baseline by regenerating every pair; cannot be combined with a scoped generation flag.
+*   `--from-lock` explicitly reconstructs a complete shared pool when no snapshot is active. It requires the committed lock and pin. For an existing snapshot, use [recovery or rollback](docs/harness/generation.md#existing-workspaces-and-migration).
+*   `--reset-graph` applies only to independent datasets and regenerates every pair.
 *   `--concurrency=N`: Set the bounded Playwright worker count (default: 8).)*
 
 Repository scripts reject unknown flags, positional arguments, missing values and duplicate

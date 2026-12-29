@@ -1,21 +1,32 @@
-import {resolve} from 'node:path';
 import {digestIdentity} from './content-identity.ts';
 import {auditDatasetImageSamples} from './dataset-image-audit.ts';
 import {toPublishedMetadataRow} from './dataset-merge.ts';
-import {emptyDatasetSnapshot} from './dataset-store.ts';
 import {loadEvidenceCatalog} from './evidence-catalog.ts';
 import {planEvidenceJobs} from './evidence-graph.ts';
-import {bindEvidence, checkManifest, type EvidenceManifest, type PoolSample, projectEvidence} from './evidence-manifest.ts';
+import {
+    bindEvidence, checkManifest, type EvidenceManifest, type PoolSample, projectEvidence,
+    selectPhysicalEvidence
+} from './evidence-manifest.ts';
 import {type EvidenceQaOptions, verifyEvidenceQa} from './evidence-qa.ts';
-import {activeEvidenceId, evidenceImagePath, readEvidenceStore} from './evidence-store.ts';
+import {activeProjectPin, evidenceImagePath, evidenceRead, evidenceRoot, readEvidenceStore} from './evidence-store.ts';
 import {inspectLabelDependencyCoverage} from './label-dependency-inspection.ts';
 import {findCrossSplitLeaks, findWithinSplitRedundancy} from './split-report.ts';
 
-export const evidenceRoot = (projectRoot: string) => resolve(projectRoot, 'out', '.shared-evidence');
+export {evidenceRoot};
+
+/** Explicit pins can come from an offline archive, independently of any active pointer. */
+export function pinnedEvidence(root: string, id?: string) {
+    return evidenceRead(() => {
+        const snapshot = readEvidenceStore<EvidenceManifest>(root, id);
+        if (!snapshot) throw new Error('Missing evidence snapshot.');
+        checkManifest(snapshot.manifest);
+        return snapshot;
+    });
+}
+
 export function currentEvidence(projectRoot: string) {
-    const root = evidenceRoot(projectRoot);
-    const id = activeEvidenceId(root);
-    return id ? readEvidenceStore<EvidenceManifest>(root, id) : null;
+    const id = activeProjectPin(projectRoot);
+    return id ? pinnedEvidence(evidenceRoot(projectRoot), id) : null;
 }
 
 export function inspectPhysicalEvidence(root: string, samples: PoolSample[]) {
@@ -35,26 +46,24 @@ export function inspectPhysicalEvidence(root: string, samples: PoolSample[]) {
     ];
     if (conflicts.length) throw new Error(`Shared evidence split conflict: ${JSON.stringify(conflicts.slice(0, 5))}`);
     const audit = auditDatasetImageSamples(images);
-    if (audit.issues.length) throw new Error(audit.issues.slice(0, 5).join('\n'));
+    if (audit.issues.length) throw new Error(audit.issues.slice(0, 5).join('\n') + '\nRestore verified image objects before retrying.');
     return {checked: audit.checked, warnings: audit.warnings.length, train: rows.train.length, validation: rows.val.length};
 }
 
 async function verifyAnnotations(projectRoot: string, manifest: EvidenceManifest) {
-    const referenced = new Set(manifest.paths.flatMap(path => path.bindings.map(ref => ref.index)));
+    const referenced = new Set(selectPhysicalEvidence(manifest, manifest.specs).samples);
     for (const spec of manifest.specs) {
-        const inputs = projectEvidence(manifest, [spec]);
-        const selected = new Set(inputs.paths.flatMap(path => path.bindings.map(ref => ref.index)));
+        const selected = new Set(selectPhysicalEvidence(manifest, [spec]).samples);
         // A retired owner may leave a single-mode link. Inspect its paired image once
         // as a physical annotation, without adding it to any consumer projection.
-        if (spec === manifest.specs[0]) manifest.samples.forEach((_, index) => {
-            if (!referenced.has(index)) selected.add(index);
+        if (spec === manifest.specs[0]) manifest.samples.forEach(sample => {
+            if (!referenced.has(sample)) selected.add(sample);
         });
         const snapshot = {
-            ...emptyDatasetSnapshot(evidenceRoot(projectRoot)),
             generationId: 'shared',
             // The existing audit verifies the physical key. Logical selections are checked
             // against the current consumer tuples by inspectLabelDependencyCoverage.
-            rows: (split: 'train' | 'val') => manifest.samples.filter((s, i) => s.split === split && selected.has(i))
+            rows: (split: 'train' | 'val') => manifest.samples.filter(s => s.split === split && selected.has(s))
                 .map(item => ({...item.row, spec}))
         };
         const report = await inspectLabelDependencyCoverage({projectRoot, spec, snapshot});
@@ -72,7 +81,7 @@ export async function assertCurrentEvidence(projectRoot: string, manifest: Evide
     }
 }
 
-type QaOptions = Partial<Pick<EvidenceQaOptions, 'live' | 'concurrency' | 'selected' | 'force' | 'logPrompt' | 'retryFailed'>>;
+type QaOptions = Pick<EvidenceQaOptions, 'evidenceId' | 'live' | 'concurrency' | 'selected' | 'force' | 'logPrompt' | 'retryFailed'>;
 
 export async function auditEvidence(projectRoot: string, manifest: EvidenceManifest, options: QaOptions = {},
     root = evidenceRoot(projectRoot)): Promise<void> {

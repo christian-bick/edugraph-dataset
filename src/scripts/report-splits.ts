@@ -4,6 +4,7 @@ import {getCliOption, parseCliArgs} from '../lib/cli.ts';
 import {runSplitIntegrityCheck} from '../lib/split-integrity-check.ts';
 import {assertCurrentEvidence, currentEvidence} from '../lib/evidence-pool.ts';
 import {evidenceSplitReport} from '../lib/evidence-reports.ts';
+import {assertEvidencePin, evidenceRoot} from '../lib/evidence-store.ts';
 import {isUnionSpec} from '../lib/dataset-paths.ts';
 
 const args = parseCliArgs(process.argv.slice(2), {
@@ -16,6 +17,7 @@ const current = spec && !isUnionSpec(spec) && currentEvidence(projectRoot);
 if (current && spec) {
     await assertCurrentEvidence(projectRoot, current.manifest);
     const report = evidenceSplitReport(current.manifest, spec);
+    assertEvidencePin(evidenceRoot(projectRoot), current.id);
     console.log(report.summary);
     console.log(`Rows: ${report.trainRows} train / ${report.valRows} validation (${(100 * report.valShare).toFixed(1)}% validation)`);
     console.log(`Matched paths: ${report.matched}, ${report.trainRepresented} with training evidence.`);

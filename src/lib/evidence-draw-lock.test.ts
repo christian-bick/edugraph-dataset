@@ -61,6 +61,7 @@ describe('release draw lock', () => {
             const pin = digestIdentity(fixture());
             const lock = createDrawLock(fixture());
             writeFileSync(drawLockPath(root), serializeDrawLock(lock));
+            expect(() => readDrawLock(root)).toThrow('ENOENT');
             writeFileSync(pinPath, 'undefined');
             expect(() => readDrawLock(root)).toThrow('Unsupported');
             writeFileSync(pinPath, pin + '\n');

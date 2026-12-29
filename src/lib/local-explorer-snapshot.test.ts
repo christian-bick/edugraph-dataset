@@ -92,7 +92,7 @@ describe('local explorer snapshots', () => {
         expect(localCoverageAssetDigest(payload.index, next.id)).not.toBe(digest);
         expect(requested(current.snapshot_id)).toBeNull();
         expect(readLatestLocalExplorerSnapshot(root)).toBeNull();
-        expect(() => publishLocalExplorerSnapshot(root, payload)).toThrow('Shared evidence changed');
+        expect(() => publishLocalExplorerSnapshot(root, payload)).toThrow('snapshot changed');
         publishEvidenceStore(pool, next.id, first.manifest);
         expect(readLatestLocalExplorerSnapshot(root)).toEqual(current);
     });

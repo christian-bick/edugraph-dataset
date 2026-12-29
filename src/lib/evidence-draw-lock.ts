@@ -1,9 +1,9 @@
 import {existsSync, readFileSync} from 'node:fs';
-import {resolve} from 'node:path';
 import {type ContentDigest, digestIdentity} from './content-identity.ts';
 import type {LockedDraw} from './evidence-draws.ts';
 import type {EvidencePin} from './evidence-graph.ts';
 import {checkManifest, type EvidenceManifest} from './evidence-manifest.ts';
+import {drawLockPath, readReleasePin} from './evidence-store.ts';
 import {parseSampleKey} from './generation.ts';
 import {CANONICAL_RENDERER_ID} from './render-environment.ts';
 
@@ -18,15 +18,15 @@ export interface DrawLock {
     historical: EvidenceManifest['historical'];
 }
 
-export const drawLockPath = (root: string) => resolve(root, 'data/release/draw-lock.json');
+export {drawLockPath};
 
 export function readDrawLock(root: string) {
     const path = drawLockPath(root);
     if (!existsSync(path)) return null;
+    const pin = readReleasePin(root);
     const lock: DrawLock = JSON.parse(readFileSync(path, 'utf8'));
-    const pin = readFileSync(resolve(root, 'data/release/shared-evidence.sha256'), 'utf8').trim();
-    if (lock.schema !== 1 || lock.renderer !== CANONICAL_RENDERER_ID || !/^[a-f0-9]{64}$/.test(pin)) {
-        throw new Error('Unsupported draw lock, renderer or release pin.');
+    if (lock.schema !== 1 || lock.renderer !== CANONICAL_RENDERER_ID) {
+        throw new Error('Unsupported draw lock or renderer.');
     }
     return {lock, pin};
 }

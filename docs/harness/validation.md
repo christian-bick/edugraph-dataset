@@ -14,6 +14,12 @@ policy identity with pinned ontology provenance. [Annotation audit](checks.md#sr
 
 ### Shared samples
 
+Validation resolves one [active snapshot](generation.md#selecting-and-recovering-a-snapshot).
+Live QA checks that pin before dispatch and under the writer lock when checkpointing a review,
+saving the cache or publishing the report. Provider calls run outside the lock. A changed pin
+requires a new run, including in report-only mode. The offline audit rechecks the pin before
+reporting success.
+
 With an active [shared snapshot](generation.md#shared-evidence), the [offline audit](../../src/lib/evidence-pool.ts) verifies the complete physical pool and recomputes logical associations against current targets. Each spec can reference samples hosted entirely by another owner. The [QA resolver](../../src/lib/evidence-qa.ts) uses each physical sample's key, bytes, label definitions, checklist and review policy. It keeps original owner cache namespaces. New independent permutations use `cache/vqa-validation/dataset-shared/`. Retired audited keys remain accounted for in the historical inventory. They cannot satisfy an active request by themselves.
 
 Strict audit is offline and checks the full inventory. Live validation resolves the requested standard and optional module scope to physical samples. A new association by itself incurs no review. With shared evidence, split and churn reports identify owners and count retained references once per physical sample. A standard with zero locally drawn samples can still have complete evidence.

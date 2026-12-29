@@ -4,9 +4,9 @@ import {fileURLToPath} from 'node:url';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {digestContent} from './content-identity.ts';
 import {type EvidenceManifest, type PoolSample, bindEvidence} from './evidence-manifest.ts';
-import {assertCurrentEvidence, auditEvidence, evidenceRoot, inspectPhysicalEvidence, readSharedSelection} from './evidence-pool.ts';
+import {assertCurrentEvidence, auditEvidence, currentEvidence, evidenceRoot, inspectPhysicalEvidence, readSharedSelection} from './evidence-pool.ts';
 import {verifyEvidenceQa} from './evidence-qa.ts';
-import {activeEvidenceId, evidenceImagePath, publishEvidenceStore, putEvidenceImage} from './evidence-store.ts';
+import {evidenceImagePath, publishEvidenceStore, putEvidenceImage} from './evidence-store.ts';
 import {inspectLabelDependencyCoverage} from './label-dependency-inspection.ts';
 import {CANONICAL_RENDERER_ID} from './render-environment.ts';
 
@@ -54,12 +54,10 @@ afterEach(() => rmSync(project, {recursive: true, force: true}));
 
 describe('evidence pool consumers', () => {
     it('serves pinned references without rewriting the physical source and runs QA only for strict reads', async () => {
-        expect(activeEvidenceId(root, 'legacy')).toBeNull();
-        expect(() => activeEvidenceId(root, 'pinned')).toThrow('changed');
-        expect(await readSharedSelection(project, ['alpha'], false)).toBeNull();
+        expect(await readSharedSelection(resolve(project, 'legacy'), ['alpha'], false)).toBeNull();
+        await expect(readSharedSelection(project, ['alpha'], false)).rejects.toThrow('--action=restore');
         const pin = publishEvidenceStore(root, null, manifest);
-        expect(activeEvidenceId(root, pin.id)).toBe(pin.id);
-        expect(() => activeEvidenceId(root, 'legacy')).toThrow('changed');
+        expect(currentEvidence(project)?.id).toBe(pin.id);
         const preview = await readSharedSelection(project, undefined, false);
         expect(preview!.evidenceId).toBe(pin.id);
         expect(preview!.samples[0].row.target_id).toBe('request');
@@ -71,6 +69,19 @@ describe('evidence pool consumers', () => {
         expect(options.samples[0].row.spec).toBe('owner');
         rmSync(resolve(root, 'current.json'));
         await expect(readSharedSelection(project, undefined, false)).rejects.toThrow('Restore');
+    });
+    it('guides recovery for a corrupt pointer, missing manifest, incompatible renderer or corrupt digest', () => {
+        const pointer = resolve(root, 'current.json');
+        writeFileSync(pointer, 'invalid');
+        expect(() => currentEvidence(project)).toThrow('--action=restore');
+        rmSync(pointer);
+        const {id} = publishEvidenceStore(root, null, {...manifest, renderer: 'old'});
+        expect(() => currentEvidence(project)).toThrow(/renderer.*--action=restore/);
+        const file = resolve(root, 'manifests', id + '.json');
+        writeFileSync(file, 'damaged');
+        expect(() => currentEvidence(project)).toThrow(/integrity.*--action=restore/);
+        rmSync(file);
+        expect(() => currentEvidence(project)).toThrow(/ENOENT.*--action=restore/);
     });
     it('refuses stale bindings, training-only releases and annotation failures before QA', async () => {
         vi.mocked(bindEvidence).mockReturnValueOnce([]);

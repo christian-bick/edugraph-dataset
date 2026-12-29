@@ -1,6 +1,6 @@
 import {loadEvidenceCatalog} from './evidence-catalog.ts';
 import {evidenceKey} from './evidence-graph.ts';
-import {checkManifest} from './evidence-manifest.ts';
+import {type PoolSample, selectPhysicalEvidence} from './evidence-manifest.ts';
 import {currentEvidence} from './evidence-pool.ts';
 import {computeSampleKey, parseSampleKey} from './generation.ts';
 import {selectionAdmittedByPlan} from './planned-generation.ts';
@@ -16,38 +16,34 @@ export async function resolveEvidenceReplay(projectRoot: string, spec: string, r
     const snapshot = currentEvidence(projectRoot);
     if (!snapshot) return null;
     const {manifest} = snapshot;
-    checkManifest(manifest);
-    if (!manifest.specs.includes(spec)) throw new Error(`No shared snapshot for ${spec}. Run generation first.`);
+    const {paths, physical} = selectPhysicalEvidence(manifest, [spec]);
     const request = parseSampleKey(requestedKey);
     const catalog = await loadEvidenceCatalog([spec]);
     const current = new Map(planSharedEvidence(catalog, []).paths
         .filter(path => path.generator === request.generatorId && path.view === request.viewId)
         .map(path => [evidenceKey(path), path.consumers[0]]));
-    const candidates = new Map<number, string[]>();
-    for (const path of manifest.paths) {
+    const candidates = new Map<PoolSample, string[]>();
+    for (const path of paths) {
         const consumer = current.get(path.key);
-        const position = path.consumers.findIndex(c => c.spec === spec);
-        const stored = path.consumers[position];
-        if (!consumer || !stored || stored.plan !== consumer.plan.hash) continue;
+        const [stored] = path.consumers;
+        if (!consumer || stored.plan !== consumer.plan.hash) continue;
         const alias = stored.ids.includes(request.targetId) && consumer.targetIds.includes(request.targetId);
-        for (const {index, selections} of path.bindings) {
-            const {row} = manifest.samples[index];
+        for (const binding of path.bindings) {
+            const sample = physical(binding);
+            const {row} = sample;
             if (row.sample_key !== requestedKey && !alias) continue;
             if (computeSampleKey({...request, targetId: row.target_id}) !== row.sample_key) continue;
             const {recordedPlan, replay} = readSampleReplayRecord(row.sample_key, row);
             const admitted = selectionAdmittedByPlan(consumer.plan, recordedPlan, replay.selection);
-            if (!admitted || admitted.variantHash !== selections[position]?.variantHash) {
+            if (!admitted || admitted.variantHash !== binding.selections[0]?.variantHash) {
                 throw new Error(`Invalid shared replay binding for ${spec}:${requestedKey}.`);
             }
-            candidates.set(index, [...recordedPlan.targetLabels]);
+            candidates.set(sample, [...recordedPlan.targetLabels]);
         }
     }
-    const matches = [...candidates].map(([index, labels]) => {
-        const sample = manifest.samples[index];
-        return {sample, physicalTarget: {id: sample.row.target_id, labels}};
-    });
-    const physical = matches.filter(({sample}) => sample.row.sample_key === requestedKey);
-    const choices = physical.length ? physical : matches;
+    const matches = [...candidates].map(([sample, labels]) => ({sample, physicalTarget: {id: sample.row.target_id, labels}}));
+    const exact = matches.filter(({sample}) => sample.row.sample_key === requestedKey);
+    const choices = exact.length ? exact : matches;
     if (!choices.length) throw new Error(`No current shared binding for ${spec}:${requestedKey}.`);
     if (choices.length > 1) throw new Error(`Ambiguous shared binding for ${requestedKey}. Use the physical sample key.`);
     return choices[0];

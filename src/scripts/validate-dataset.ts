@@ -59,7 +59,7 @@ import {inspectLabelDependencyCoverage} from '../lib/label-dependency-inspection
 import {auditEvidence, currentEvidence, evidenceRoot} from '../lib/evidence-pool.ts';
 import {EvidenceQaFinding} from '../lib/evidence-qa.ts';
 import {evidenceSummary, evidenceValidationScope} from '../lib/evidence-reports.ts';
-import {evidenceImagePath} from '../lib/evidence-store.ts';
+import {assertEvidencePin, evidenceImagePath, withEvidenceWriter} from '../lib/evidence-store.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -262,7 +262,7 @@ async function main() {
         let finding: EvidenceQaFinding | undefined;
         try {
             await auditEvidence(PROJECT_ROOT, shared.manifest, auditMode ? {} : {
-                live: true, selected, force, retryFailed, logPrompt: logPrompts, concurrency: evaluationConcurrency
+                live: true, evidenceId: shared.id, selected, force, retryFailed, logPrompt: logPrompts, concurrency: evaluationConcurrency
             });
         } catch (error) {
             if (!(error instanceof EvidenceQaFinding)) throw error;
@@ -278,10 +278,12 @@ async function main() {
             const path = validationReportPath(PROJECT_ROOT, datasetFolderName, {
                 generator: targetGenerator, view: targetView, reportPath: reportOverride
             });
-            const report = generateValidationReport(datasetFolderName, samples.map(({row, image, qaKey}) => ({
+            const entries = samples.map(({row, image, qaKey}) => ({
                 entry: row, imagePath: evidenceImagePath(evidenceRoot(PROJECT_ROOT), image.sha256), validationCacheKey: qaKey
-            })), path, cacheFor, finding ? [{sampleKey: shared.id, message: finding.message}] : [],
-            `out/.shared-evidence/manifests/${shared.id}.json`);
+            }));
+            const report = withEvidenceWriter(evidenceRoot(PROJECT_ROOT), shared.id, () => generateValidationReport(
+                datasetFolderName, entries, path, cacheFor, finding ? [{sampleKey: shared.id, message: finding.message}] : [],
+                `out/.shared-evidence/manifests/${shared.id}.json`));
             console.log(`Validation report generated: ${report.path}`);
             if (!finding && validationFailed(report.counts, reportOnly)) throw new Error(`VQA validation failed. See ${report.path}.`);
         }
@@ -290,6 +292,7 @@ async function main() {
             console.error(finding.message);
             console.log('--report-only requested; shared VQA findings do not affect the exit code.');
         } else if (auditMode) {
+            assertEvidencePin(evidenceRoot(PROJECT_ROOT), shared.id);
             console.log(`AUDIT PASSED: all ${shared.manifest.samples.length} physical samples have exact passing cache coverage.`);
         }
         return;

@@ -44,7 +44,8 @@ The KMK documents, CCSS text and Achieve the Core metadata have separate terms.
 Use Node.js 24, Docker and `npm ci` in a clean checkout. The tag supplies the source,
 [draw lock](../../data/release/draw-lock.json), [manifest pin](../../data/release/shared-evidence.sha256)
 and committed visual QA records. The [generation action](../../.github/actions/generate-dataset/action.yml)
-reconstructs the shared snapshot using those inputs. No private archive or download credential
+explicitly passes `--from-lock` to reconstruct the shared snapshot using those inputs. An
+already active pool blocks this clean build. No private archive or download credential
 is required. The lock records draw order, ownership, retries and expected image digests.
 Generation rebuilds the plans, annotations, review keys and consumer bindings from source.
 Before the offline audit, the action checks both the generated pointer and the manifest's
@@ -87,7 +88,7 @@ sha=$(git rev-parse HEAD)
 specs=$(npx vite-node -c vite.node.config.js src/scripts/release-selection.ts)
 IFS=, read -ra modules <<< "$specs"
 test -s data/release/draw-lock.json
-npm run generate:dataset -- --spec="${modules[0]}" --rebuild-graph --concurrency=8
+npm run generate:dataset -- --spec="${modules[0]}" --from-lock --concurrency=8
 pin=$(git show HEAD:data/release/shared-evidence.sha256)
 [[ "$pin" =~ ^[0-9a-f]{64}$ ]]
 jq -e --arg pin "$pin" '.schema_version == 1 and .id == $pin' out/.shared-evidence/current.json

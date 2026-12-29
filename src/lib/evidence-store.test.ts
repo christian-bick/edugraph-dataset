@@ -6,7 +6,8 @@ import {fileURLToPath} from 'node:url';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {digestContent, digestIdentity} from './content-identity.ts';
 import {
-    copyEvidenceSnapshot, evidenceImagePath, publishEvidenceStore, putEvidenceImage, readEvidenceId, readEvidenceStore
+    copyEvidenceSnapshot, evidenceImagePath, publishEvidenceStore, putEvidenceImage, readEvidenceId, readEvidenceStore,
+    withEvidenceWriter
 } from './evidence-store.ts';
 
 vi.mock('node:fs', async importOriginal => {
@@ -43,6 +44,27 @@ function seed() {
 }
 
 describe('shared evidence storage', () => {
+    it('passes an immutable audited snapshot to export without loading a second copy', () => {
+        const {id} = seed();
+        const pinned = readEvidenceStore<typeof manifest>(store, id)!;
+        expect(() => { pinned.manifest.plan.version++; }).toThrow();
+        expect(Object.isFrozen(pinned.manifest.samples)).toBe(true);
+        rmSync(manifestFile(store, id));
+        expect(copyEvidenceSnapshot(store, destination, pinned)).toBe(pinned);
+        expect(readEvidenceStore(destination, id)).toEqual(pinned);
+        expect(() => copyEvidenceSnapshot(store, destination, {...pinned, manifest: {samples: []}})).toThrow('Noncanonical');
+    });
+
+    it('keeps the pin stable through a derived output swap and releases the lock on failure', () => {
+        const first = seed();
+        expect(() => withEvidenceWriter(store, first.id, () => {
+            expect(() => publishEvidenceStore(store, first.id, {})).toThrow('Another shared evidence writer');
+            throw new Error('interrupted swap');
+        })).toThrow('interrupted swap');
+        expect(readEvidenceId(store)).toBe(first.id);
+        expect(existsSync(resolve(store, 'writer.lock'))).toBe(false);
+    });
+
     it('pins JSON by content and preserves canonical replay order, independent of the source dataset', () => {
         expect(readEvidenceStore(store)).toBeNull();
         const first = seed();

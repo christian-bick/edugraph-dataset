@@ -7,12 +7,14 @@ import {datasetDirForSpec, vqaCacheDir} from './dataset-paths.ts';
 import {loadEvidenceCatalog} from './evidence-catalog.ts';
 import {type EvidenceJob, planEvidenceJobs} from './evidence-graph.ts';
 import {
-    bindEvidence, checkManifest, type EvidenceManifest, type PoolSample, evidenceQaReference, historicalReviews, planEvidenceDelta
+    bindEvidence, type EvidenceManifest, type PoolSample, evidenceQaReference, historicalReviews, planEvidenceDelta
 } from './evidence-manifest.ts';
 import {currentEvidence, evidenceRoot, inspectPhysicalEvidence} from './evidence-pool.ts';
 import {evidenceQaKeys} from './evidence-qa.ts';
 import {renderMissingEvidence} from './evidence-render.ts';
-import {publishEvidenceStore, putEvidenceImage} from './evidence-store.ts';
+import {
+    assertEvidencePin, evidenceRead, publishEvidenceStore, putEvidenceImage, readEvidenceId, readReleasePin
+} from './evidence-store.ts';
 import {findLeafModules} from './module-resolver.ts';
 import {listSpecModules, listUnionSpecs} from './spec-catalog.ts';
 
@@ -54,14 +56,38 @@ function assertScope(projectRoot: string, args: ParsedCliArgs, work: EvidenceJob
     if (sibling) throw new Error(`Out-of-scope work in ${sibling.path.consumers[0].spec}. Generate the complete shared selection first.`);
 }
 
-export async function planSharedGeneration(projectRoot: string, args: ParsedCliArgs, spec: string) {
+/** Both processes resolve one input. An empty store under reconstruction is distinct from a legacy project. */
+export function generationSource(projectRoot: string, args: ParsedCliArgs, expected?: string) {
+    const verify = (pin: string) => {
+        if (expected !== undefined && expected !== pin) {
+            throw new Error('Shared evidence snapshot changed since host planning. Retry generation.');
+        }
+    };
+    if (args.flag('from-lock')) {
+        if (args.flag('affected') || args.flag('reset-graph') || args.flag('training-only')
+            || args.value('generator') || args.value('view')) {
+            throw new Error('--from-lock requires a full generation without scopes, --affected, --training-only or --reset-graph.');
+        }
+        if (evidenceRead(() => readEvidenceId(evidenceRoot(projectRoot)))) {
+            throw new Error('--from-lock requires a clean checkout without an active snapshot. Use incremental generation.');
+        }
+        const releasePin = evidenceRead(() => readReleasePin(projectRoot));
+        const pin = 'from-lock:' + releasePin;
+        verify(pin);
+        return {kind: 'reconstruct', pin, releasePin} as const;
+    }
     const snapshot = currentEvidence(projectRoot);
+    verify(snapshot?.id ?? 'legacy');
+    return snapshot ? {kind: 'shared', pin: snapshot.id, snapshot} as const : {kind: 'legacy', pin: 'legacy'} as const;
+}
+
+export async function planSharedGeneration(projectRoot: string, args: ParsedCliArgs, spec: string,
+    snapshot = currentEvidence(projectRoot)) {
     if (!snapshot) throw new Error('Missing evidence snapshot. Restore the pinned artifact before generation.');
     if (args.flag('reset-graph')) throw new Error('Cannot reset an adopted pool. Restore a verified pin or rebuild the graph.');
     const concurrency = Number(args.value('concurrency') ?? 8);
     if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error('Expected positive integer concurrency.');
     const before = snapshot.manifest;
-    checkManifest(before);
     const available = new Set(listSpecModules());
     const names = new Set([...before.specs.filter(s => available.has(s)), ...await listUnionSpecs(), spec]);
     const specs = await loadEvidenceCatalog([...names]);
@@ -74,10 +100,10 @@ export async function planSharedGeneration(projectRoot: string, args: ParsedCliA
 
 /** Host publishes metadata-only changes directly. Only the canonical container can create pixels. */
 export async function generateSharedEvidence(
-    projectRoot: string, args: ParsedCliArgs, spec: string, container: boolean
+    projectRoot: string, args: ParsedCliArgs, spec: string, container: boolean, source = currentEvidence(projectRoot)
 ): Promise<boolean> {
     const {snapshot, specs, jobs, retained, work, validationOnlyPlans, trainingOnly, concurrency} =
-        await planSharedGeneration(projectRoot, args, spec);
+        await planSharedGeneration(projectRoot, args, spec, source);
     const before = snapshot.manifest;
     if (work.length && !container) {
         console.log(`Shared plan needs ${work.length} physical path(s). Starting canonical renderer.`);
@@ -114,6 +140,7 @@ export async function generateSharedEvidence(
     const total = samples.length - retained.length;
     const unchanged = digestIdentity(next) === snapshot.id;
     const result = inspectPhysicalEvidence(root, refreshed);
+    if (unchanged) assertEvidencePin(root, snapshot.id);
     const pin = unchanged ? snapshot.id : publishEvidenceStore(root, snapshot.id, next).id;
     console.log(JSON.stringify({pin, unchanged, ...result, retained: retained.length, rendered: total, qaInputsChanged: changes,
         liveReviews: 0, paths: jobs.length, shared: jobs.filter(j => j.path.consumers.length > 1).length}));
