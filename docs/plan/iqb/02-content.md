@@ -247,9 +247,58 @@ All 633 KMK paths have training evidence. The 1,540 images linked to KMK compris
 
 **Validation.** All 1,546 samples in the KMK QA scope, including historical records, had passing cached reviews. The strict audit verified all 7,396 physical samples. No live reviews were needed. The CCSS asset index still matches all 2,547 frozen label groups and 7,364 images. The combined local index contains 2,560 groups and 7,396 images, including all 584 distinct KMK requests. KMK remains isolated from release.
 
+### AHR requirements
+
+The [AHR spec](../../../src/spec/kmk/upper-secondary.ts) at `7f0c9146` covers the 47 Allgemeine Hochschulreife requirements from the [2012 IQB Content vocabulary](https://github.com/iqb-vocabs/v55/blob/1e985d194d386aaaf93b16158db6de55bcf8c459/l1_Die_mathematischen_Leitideen.ttl). It uses ontology v0.40.0. All 99 competencies have a disposition. Existing tasks cover 30, another 67 require implementation and two need ontology additions. No AHR performance is excluded.
+
+**Course selection.** The hierarchy holds 35 requirements for both levels and 12 advanced additions, including nine requirements tied to alternatives. The complete inventory spans all options. A single course selects one A and one B. A1 covers matrix processes and A2 adds spatial analytic geometry. At the advanced level B1 covers precision of binomial estimates and B2 covers hypothesis tests. The advanced normal-distribution tasks apply to both. The eight selectors agree with the exact source records and the Preview dispositions.
+
+| Level | A | B | Requirements | Full | Partial | No evidence | Active / implementation / ontology competencies |
+|---|---|---|---:|---:|---:|---:|---:|
+| Basic | A1 | Either | 33 | 3 | 13 | 17 | 28 / 46 / 1 |
+| Basic | A2 | Either | 34 | 3 | 13 | 18 | 28 / 49 / 1 |
+| Advanced | A1 | B1 or B2 | 42 | 3 | 15 | 24 | 30 / 57 / 2 |
+| Advanced | A2 | B1 or B2 | 43 | 3 | 15 | 25 | 30 / 60 / 2 |
+
+**Complete requirements.** Existing exercises cover combining and composing functions (L 4.1.2), modeling random phenomena with random variables and distributions (L 4.1.12) and simple sample-to-population inference (L 5.1.6). Of the 12 requirements screened as close to CCSS, 11 have some evidence. Seven of the 15 partial candidates have evidence. None of the 20 gap candidates have a complete active competency. L 5.1.3 illustrates the need to check each prompt. The earlier independence exercise compares attributes of one draw. AHR requires testing independence between stages of an experiment.
+
+**Shared work.** Nine active definitions share complete tasks with MSA. Seven form new groups, and the [existing groups](../../../src/spec/kmk/secondary-msa.ts) for contextual center and simple simulation gain AHR members. Ten pending identities use shared builders, including the instantaneous-rate interpretation common to L 2.1.3 and L 4.1.3. Recheck these before declaring equivalence at activation. The 29 AHR distinctness findings comprise 26 identical pairs, two cases of containment and one adjacent pair. The affine-only tasks fall inside the wider model-construction family. Classifying line pairs remains separate from classifying relationships involving a plane.
+
+**CCSS comparison.** All 51 active permutations match CCSS. Twenty of the 30 active definitions have a complete CCSS counterpart by request set and learner action. The other ten narrow or combine earlier tasks. For example, the spatial Pythagorean task omits the planar variants and the distribution task combines theoretical and empirical construction. Twenty permutations already occur in KMK. The 31 additional matches preserve every earlier representative and generation plan. The 136 existing CCSS images include 51 training questions, 51 training solutions, 17 validation questions and 17 validation solutions. Every AHR path has both modes.
+
+**Remaining work.** All 102 implementation permutations have zero current matches. AHR reuses eight implementation packages and adds 26, covering matrix modeling, spatial geometry, calculus and statistics. The ontology proposals are `Area.OrderedTupleNotation` for positional records without vector or matrix structure, and `Scope.NaturalExponentialBase` for the inverse relationship between the natural logarithm and exponential function.
+
 ### Phase 3 handoff
 
-Produce a stage-by-stage report from the reviewed specs and a fresh Preview snapshot. The [crosswalk](crosswalk.csv) identified 67 close, 110 partial and 28 gap candidates. Even a close candidate needs verified matches. A gap may already have the necessary ontology terms. Derive coverage and backlog counts from the authored competencies and verified matches.
+The four stage specs at `7f0c9146` account for all 205 Content requirements. The [crosswalk](crosswalk.csv) screened 67 as close, 110 as partial and 28 as gaps. Preview now resolves every source ID and has zero analysis tasks. Full coverage requires evidence for the entire requirement. Partial coverage means at least one active competency has evidence and work remains. The other requirements have authored TODOs only.
+
+| Stage | Requirements | Full | Partial | No evidence | Active definitions | Active permutations | Distinct sets | Matched paths | Linked images |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Primary](../../../src/spec/kmk/primary.ts) | 46 | 4 | 24 | 18 | 50 | 225 | 225 | 267 | 638 |
+| [ESA](../../../src/spec/kmk/secondary-esa.ts) | 52 | 4 | 40 | 8 | 92 | 310 | 303 | 323 | 794 |
+| [MSA](../../../src/spec/kmk/secondary-msa.ts) | 60 | 3 | 48 | 9 | 127 | 408 | 397 | 419 | 1,036 |
+| [AHR](../../../src/spec/kmk/upper-secondary.ts) | 47 | 3 | 15 | 29 | 30 | 51 | 51 | 51 | 136 |
+| KMK | 205 | 14 | 127 | 64 | 299 | 994 | 615 | 664 | 1,624 |
+
+**Backlog.** Preview and the CLI reports agree on each package and its affected sources. Of 671 in-scope competencies, 299 have active targets. A package, label set, path or image can serve several stages. The totals count these once across KMK.
+
+| Stage | Implementation definitions | Pending permutations | Implementation packages | Ontology entries | Ontology packages | Exclusions |
+|---|---:|---:|---:|---:|---:|---:|
+| Primary | 71 | 271 | 53 | 6 | 4 | 5 |
+| ESA | 84 | 161 | 59 | 7 | 5 | 4 |
+| MSA | 127 | 276 | 91 | 8 | 6 | 4 |
+| AHR | 67 | 102 | 34 | 2 | 2 | 0 |
+| KMK | 349 | 810 | 168 | 23 | 10 | 13 |
+
+**Exclusions.** All 13 are partial. A static response cannot establish automatic recall or sustained fluency (Primary 1.2.2 and 1.2.7), physical instrument handling (2.2.2), personal data collection (5.1.1) or live software operation (5.1.2). ESA and MSA each exclude entirely mental calculation (1.6), independent measurement (2.6), field collection (5.4) and conducting physical random trials (5.9). The respective equations, readings, records and analyses remain assessable.
+
+**Shared evidence.** The 1,078 KMK source-to-path associations resolve to 664 paths. CCSS supplies 602 of the 615 distinct requested label sets and shares 651 paths. KMK references 1,592 CCSS images, eight original KMK images and 24 shared-pool images. The 32 images beyond the CCSS baseline comprise 13 training questions, 13 training solutions, three validation questions and three validation solutions. Every KMK path has training evidence. Validation samples exist on 150 of 173 allocated paths. The 23 unfilled allocations and five paths linked to only one image mode predate AHR.
+
+**Verification.** The canonical AHR build retained every sample, QA key and existing binding on all 3,046 physical paths. The [shared snapshot](../../harness/generation.md#shared-evidence) `722356fac13d06101ffcdd1036880041cf4985c1c390f0c1d7e49b9a27f2a69e` uses Playwright 1.60.0 on Linux amd64 with the existing capture profile. A second plan required zero draws. The three historical same-split image warnings are unchanged. All 1,630 records in the KMK QA scope passed from cache, including six historical samples in addition to the 1,624 linked images. The strict audit verified all 7,396 physical samples.
+
+**Release boundary.** KMK remains isolated. The CCSS index retains all 2,547 frozen label groups and 7,364 images. The combined local index contains 2,560 groups and 7,396 images. Phase 4 must verify what survives the actual merge before publication.
+
+Use the following checks before the release rehearsal.
 
 | Check | Evidence to bring to the release rehearsal |
 |---|---|
