@@ -124,9 +124,9 @@ full and scoped generation. Container dependencies are isolated from host `node_
 and reused while the lockfile and canonical renderer image remain unchanged, keeping
 targeted canonical iteration warm and repeatable.
 
-When upgrading an existing dataset to manifest schema 10, run the unfiltered generation command
-above to establish the baseline for both splits before using `--affected` or scoped generation.
-See the [canonical rollout checklist](docs/plan/half-time-review/README.md#rollout-and-remaining-work).
+Use `npm run check -- --source-only` for unpublished sources. After restoring or generating a pool,
+run `npm run check -- --require-evidence` to verify every consumer, split and stored annotation.
+The default `npm run check` checks generated data whenever the shared store exists.
 
 **1b. Merge the Union Dataset**
 The released dataset at `out/dataset/` is the **union** of eligible standards. Isolated previews stay outside the release. Its public `metadata.jsonl` contains only the image path, ontology labels and a `solution` flag. Keep the operational snapshot and matching review caches for replay and recovery.
@@ -140,8 +140,8 @@ npm run merge:dataset
 *   `--generator=X`: Limit generation to a specific generator module.
 *   `--view=Y`: Limit generation to a specific visual view rendering.
 *   `--training-only`: Skip validation set generation to speed up the process.
-*   `--affected`: Resolve and render only exact pairs reached from the persisted dependency delta.
-*   `--rebuild-graph`: Reconstruct the complete graph authoritatively, compare it with the previous graph, and execute only the changed closure; cannot be combined with a scoped generation flag.
+*   `--affected` rechecks the full shared plan and renders only missing work.
+*   `--rebuild-graph` rebuilds all matches and preserves compatible draws. Use it without a scope.
 *   `--from-lock` explicitly reconstructs a complete shared pool when no snapshot is active. It requires the committed lock and pin. For an existing snapshot, use [recovery or rollback](docs/harness/generation.md#existing-workspaces-and-migration).
 *   `--reset-graph` applies only to independent datasets and regenerates every pair.
 *   `--concurrency=N`: Set the bounded Playwright worker count (default: 8).)*
@@ -151,25 +151,20 @@ single-value options, with a usage message. Pass options after npm's `--` separa
 such as `--affectd` stops before Docker starts. Without the separator npm turns options into
 configuration, which the scripts do not check, and `--affected` is then lost.
 
-Scoped generation is transactional and dependency-checked. A scope that would leave stale
-sibling pairs stops with a causal-path diagnostic, and a failed run discards its staged output
-and leaves the previous dataset intact.
+A scoped run stops before drawing if another pair needs work outside the filter. Failed generation
+leaves the previous pin intact. The planner reserves existing draws across standards, including
+training draws when a later run completes deferred validation.
 
-After the first full shard baseline, let the dependency graph select exact changed pairs:
+With an active snapshot, run the shared planner after editing sources.
 ```bash
 npm run generate:dataset -- --spec=ccss --affected
 ```
-An unscoped `--affected` run with nothing to do normally exits before Docker starts. Authored inputs change artifact identities
-automatically: targets, generator and view specs, module code and its imports, checklists, the
-VQA system prompt and the pinned ontology. Shared pipeline machinery does not. A guard stops the
-next run after most such changes and names the changed files, but it cannot see every change
-(render configuration such as `vite.config.js`, for one). Consult
-[After changing the harness](docs/harness/harness-changes.md) before the next run either way; it
-says whether the change needs `--rebuild-graph`, an identity bump or `--reset-graph`. The
-[generation guide](docs/harness/generation.md) and the
-[dataset and identity guide](docs/harness/dataset-identity.md) describe the mechanism,
-including the `out/dataset-<spec>/current.json` pointer to immutable shards under
-`out/.dataset-store/`.
+When every draw is current, the host skips Docker. Consult
+[After changing the harness](docs/harness/harness-changes.md) when editing the pipeline.
+The [generation guide](docs/harness/generation.md) and
+[dataset and identity guide](docs/harness/dataset-identity.md) describe the active pointer
+`out/.shared-evidence/current.json`, the immutable manifest and image objects.
+Each standard has its own references to this pool and keeps its target IDs.
 
 **2. Generate Coverage Report**
 Analyze the generated dataset to ensure proper pedagogical label coverage and distribution.
@@ -223,10 +218,9 @@ source-code warning signals, and the production tuples affected by every finding
 npm run audit:label-architecture -- --spec=ccss
 ```
 The command writes deterministic Markdown and JSON under
-`temp/label-architecture/<spec>/`. Its default output is a review report; add `--strict` to make
-classified architecture violations fail the command. When the generated dataset's
-dependency graph exactly matches current capabilities, the audit reuses its successful tuples
-instead of repeating target matching.
+`temp/label-architecture/<spec>/`. The default writes findings for review. Add `--strict`
+to make classified architecture violations fail the command. This audit, the Scope inventory
+and standards validation always match the current sources and ontology.
 
 **2e. Audit Label Dependencies**
 Check annotation dependencies and conflicts across admitted generator/view selections and
@@ -262,9 +256,9 @@ npm run check -- --spec=ccss
 All standards-check entry points enforce label eligibility, Area/Ability cardinality, and active
 target matching through one shared validator. Ontology eligibility and traversal use the pinned
 `edugraph-ts` library; dataset cardinality and matching policy remain here.
-`npm run check:affected` reuses the existing dataset
-graph for delta matching when its pinned ontology provenance is current; `--rebuild-graph` requests
-fresh matching. Declaration checks still scan the selected catalogs/specs completely.
+Affected checks match current targets and capabilities using the same index as full checks.
+Use `--source-only` on `npm run check` for unpublished work. Use `--require-evidence` to
+require the shared snapshot, including when a standard has no local images.
 
 **4. Run Tests**
 Validate the mathematical logic, constraints, and edge cases of the generators and library modules.

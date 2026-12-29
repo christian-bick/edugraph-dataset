@@ -2,7 +2,7 @@
 
 [Adoption plan](README.md) · [Shared evidence rehearsal](02-shared-evidence.md#handoff-to-phase-3c) · [Joint publication](02-content.md#4-publication) · [Complete Content](02-content.md#6-complete-content)
 
-**Status.** Phase 5A verified recovery of the [first joint release](02-content.md#published-release-and-phase-5-handoff) locally and on hosted CI. [Phase 5B](#phase-5b-reader-comparison) verified the new readers against that baseline. Keep the fallbacks until [Phase 5C](#5c-move-every-consumer-before-deleting-the-old-path) moves the remaining consumers. Complete consolidation before resuming Content packages in Phase 6 and introducing [Processes in Phase 7](03-processes.md#7-independent-processes).
+**Status.** Phase 5A verified recovery of the [first joint release](02-content.md#published-release-and-phase-5-handoff) locally and on hosted CI. [Phase 5B](#phase-5b-reader-comparison) verified the new readers against that baseline. [Phase 5C](#phase-5c-consumer-comparison) moved the remaining commands to shared evidence and current source matching. [Phase 5D](#5d-simplify-ci-publication-and-restoration) addresses automation before the compatibility code is retired. Complete consolidation before resuming Content packages in Phase 6 and introducing [Processes in Phase 7](03-processes.md#7-independent-processes).
 
 **Outcome.** One shared store supplies generation, replay, visual QA, audits, reporting, release and local Preview. A standard selects the authored requirements and their evidence. Adding a standard that requests only existing work changes associations and coverage with zero renders and zero live reviews.
 
@@ -234,6 +234,100 @@ model settings and release permissions stayed unchanged.
 | [Merge](../../../src/scripts/merge-dataset.ts), [index](../../../src/lib/asset-index-builder.ts) and [local Preview](../../../src/scripts/refresh-local-explorer.ts) | Use [one verified selection](../../../src/lib/evidence-release.ts) for merge and index. Remove the second question-based deduplication pass. Check both modes. Keep the previous complete output available on failure. Invalidate local snapshots when the evidence pin changes. |
 
 Keep existing user-facing commands where they express distinct operations. Make the scripts thin callers of shared library functions. Before merging helpers, compare their inputs, error handling and outputs. A strict release audit must still reject problems that a diagnostic report can display.
+
+### Phase 5C consumer comparison
+
+The release comparison ran at `a4fa386a` on `feat/iqb-adoption` against the
+previous checkpoint at `1c75a708`. The subsequent debug-only change
+`6ef7ce0c` removed dataset cache access from `test:target` and was checked
+separately with the KMK alias below. The comparison uses the [5A release and pin](#phase-5a-recovery-record) and the original review
+files. The changes affect pipeline routing and diagnostics. They require no new
+renderer, schema, planner epoch or visual judgments.
+
+| Consumer | What the check measures | Result |
+| --- | --- | --- |
+| [Generation](../../../src/lib/evidence-generation.ts) | Rebuild through each standard. Exercise host and container dispatch, incomplete scopes and deferred validation in tests. | Both rebuilds retained all 7,396 samples on 3,046 physical paths, including 651 shared paths. Zero renders, QA input changes or provider calls. |
+| [Repository checks](../../../src/lib/evidence-checks.ts) | Restore with no independent folders and run strict checks. | 6,028 training and 1,368 validation images inspected once. Zero split conflicts. CCSS checked 14,801 selections and 4,212 eligible samples. KMK checked 3,039 selections and 666 eligible samples. |
+| [Reports](../../../src/lib/evidence-reports.ts) | Compare exact references, missing allocations, frequencies, image bytes and churn. | 7,364 CCSS references and 1,624 KMK references. The list of allocated paths missing validation samples matches the baseline by identity, with 69 CCSS and 23 KMK paths. No image or seed churn. |
+| [Visual QA](../../../src/lib/evidence-validation.ts) | Compare the selected physical reviews with strict offline audit. | KMK also reviews six companion modes for a total of 1,630. Only the 1,624 referenced samples count toward coverage. The complete pin has 7,394 distinct current judgments and 140 historical records. |
+| [Source checks](../../../src/lib/standards-validation.ts) | Run standards validation, label architecture and Scope inventory with and without a reusable independent graph. | Changing a target, a generator capability or an ontology specialization separately invalidated the fixture match in both environments. All three commands gave the same results with and without cached matches. |
+
+**Negative checks.** A clean checkout ran source checks. Requiring evidence failed
+with restoration instructions. Removing KMK from the restored manifest blocked
+even a CCSS-scoped request. In a separate disposable snapshot, adding
+`Subtraction` to the resolved Areas of a CCSS-owned question used by KMK
+passed the binding and image checks. Strict KMK inspection then reported exactly
+one missing Area on that question. Neither experiment touched the source store.
+
+**Reproduction.** Restore the [5A artifact](#phase-5a-recovery-record) with the
+matching caches or reconstruct from the committed lock. Run
+`npm run check -- --require-evidence`, then the [per-standard and union checks](#5f-acceptance-and-recovery).
+Use the earlier commit as the churn reference. Run the following in a checkout
+with that pin to compare the original recipe with a nonrepresentative KMK alias.
+
+```bash
+npm run test:sample -- --spec=kmk --no-render --no-validate --sample="1.MD.A.2-measure-length~ca3ee308#measurement-length#measure-length-integer#train#question#inst:0"
+npm run test:sample -- --spec=kmk --no-render --no-validate --sample="KMK.MSA22.im.h5b-read-length~ca3ee308#measurement-length#measure-length-integer#train#question#inst:0"
+```
+
+Both replays produced seed `2082304312`, identical payloads and content fingerprint
+`2e2f2e13c38f9bbc`. Running `test:target` with `--raw` on the KMK ID resolved
+the same generator and view directly from source, without granting QA credit.
+
+**Release rehearsal.** The isolated checkout used the shared store without any
+independent dataset directories. The two consumer reports, three logical
+projections, physical replay records and five sample lookups matched both
+previous checkpoints. The merge produced 7,396 images totaling 270,218,883
+bytes. The three known same-split duplicates remained warnings. Both index
+checks passed with 2,560 groups and 7,432 sample links.
+
+The timestamp-normalized digest was
+`a78348c733340817c8e404998675d5f38093b6b8c9f400d396e7de95f0274e59`.
+Only the coverage catalog, the two coverage partitions and the exports
+carried different source provenance. After verifying the candidate commit
+and the derived graph digest, comparing with common provenance reproduced
+the [5A digest](#phase-5a-recovery-record)
+`b6387f6bcaf4752de107d449b9804ec202c7d7563512d9ed7acb7957bd3b2712`
+in all fourteen partitions. No PNG, draw, split membership, target association,
+public row, QA key or coverage decision was normalized.
+
+**Public commands and Preview.** The image audit and coverage report ran
+against each standard and the materialized union with no independent folders.
+
+| Selection | Images | Labels | Label combinations | Same-split warnings |
+| --- | ---: | ---: | ---: | ---: |
+| CCSS | 7,364 | 722 | 3,572 | 3 |
+| KMK | 1,624 | 417 | 765 | 0 |
+| Union | 7,396 | 722 | 3,579 | 3 |
+
+Deployment Preview matched Latest after accounting for channel provenance.
+The CCSS Modeling cluster warning was unchanged. All ten local coverage files
+matched a reconstruction from the public tag. All 7,432 index links matched
+the release, and the 3,698 question and 3,698 solution PNGs in local Preview
+matched the union byte for byte.
+
+**Checks.** All 13,223 tests passed across the full run and focused
+reruns of nine files that hit time limits under load. The affected gate ran
+all 1,952 related tests with `VITEST_MAX_WORKERS=2` and the original timeouts.
+The 220 focused tests for the changed libraries covered 99.35% of lines and
+93.92% of branches. No check configuration changed.
+
+**Compatibility and rollback.** No public command was retired. A project with no
+shared inputs can still use the independent readers and writers. The migration
+tools and historical owner namespaces remain available. No released artifact,
+workflow or cache was changed. To roll back, use `1c75a708` with the same pin
+and review files. Leave independent stores intact through the [5E inventory](#5e-retire-migration-code-and-independent-storage).
+
+**Review inventory.** The [policy inventory](../../harness/checks.md#human-approval-for-policy-changes)
+against `1c75a708` flagged 29 files. The maintainer explicitly approved the
+Phase 5C checks, tests and guides before editing. Review criteria, golden files,
+model settings, CI and release permissions stayed unchanged.
+
+| Approved files | Effect |
+| --- | --- |
+| `src/lib/audit-label-dependencies.ts`, `label-dependency-audit.ts`, `label-dependency-inspection.ts`, `split-integrity-check.ts`, `dataset-image-audit.ts`, `standards-validation.ts` and their six tests | Inspect verified shared evidence and match current sources. |
+| `src/scripts/check-all.ts`, `report-splits.ts`, `validate-dataset.ts`, `audit-dataset-images.ts`, `validate-standards-spec.ts`, `audit-label-architecture.ts`, `audit-scope-completeness.ts` | Select the correct inputs and distinguish source-only checks from required evidence. |
+| `docs/README.md`, `docs/commands.md` and the checks, dataset identity, generation, harness changes, release, standards explorer, targets and matching, and validation guides under `docs/harness/` | Document selection, diagnostics, publication and recovery. |
 
 ## 5D. Simplify CI, publication and restoration
 

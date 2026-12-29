@@ -163,15 +163,11 @@ deployment and retry with a verified set of matching artifacts.
 
 ## `src/scripts/generate-asset-index.ts`
 * **Execution**: `npm run generate:asset-index -- --revision=<release_tag_or_commit> --output=<path> [--repository=<owner/dataset>]`
-* **Function**: Independently replays the union selection over the operational metadata of
-  every non-isolated spec, resolves each retained row back to its requested target labels,
-  and writes the released dataset asset index. The output contains every retained question
-  and solution row as an independent sample; it does not pair modes or cap visual variants.
-  A retained physical sample may appear in multiple label-set groups when generation or
-  union deduplication recorded that it evidences multiple exact target permutations.
-  This is a release/CI operation; local development uses the explicit explorer snapshot instead.
-  Release automation writes `temp/release-assets/asset-index.json`. The revision is
-  required and rejects `main`, ensuring browser URLs remain release-pinned.
+
+The [shared selection](../../src/lib/evidence-release.ts) supplies both merge and index. Before publishing, the index builder compares the public metadata and each image digest with the eligible selection, including independently drawn solutions. An image can belong to several label sets when their receipts admit it. No second question-based deduplication pass runs. The builder writes a staged index beside its destination and checks the evidence pin under the writer lock before replacing the previous file. Local development uses the explicit explorer snapshot.
+
+Release automation writes `temp/release-assets/asset-index.json`. The revision is
+required and rejects `main`, ensuring browser URLs remain release-pinned.
 
 ## `src/scripts/validate-asset-index.ts`
 * **Execution**: `npm run validate:asset-index -- [--index=<path>] [--dataset-dir=<path>] [--spec=<spec_module>]`
