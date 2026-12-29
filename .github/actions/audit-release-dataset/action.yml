@@ -1,20 +1,24 @@
 name: Audit release dataset
-description: Require exact, passing, read-only VQA cache coverage for a canonical dataset.
+description: Verify physical samples, current consumer bindings and exact cached reviews offline.
 
 inputs:
-  spec:
-    description: Generated spec module to audit.
+  specs:
+    description: Comma-separated eligible modules in declared union order.
     required: true
 
 runs:
   using: composite
   steps:
-    - name: Verify audit prerequisites
+    - name: Audit the shared pool once and check each release projection
       shell: bash
+      env:
+        SPECS: ${{ inputs.specs }}
       run: |
-        test -d "out/dataset-${{ inputs.spec }}"
-        test -d "cache/vqa-validation/dataset-${{ inputs.spec }}"
-
-    - name: Run strict offline VQA cache audit
-      shell: bash
-      run: npm run audit:dataset -- --spec="${{ inputs.spec }}"
+        test -f out/.shared-evidence/current.json
+        test -n "$SPECS"
+        # auditEvidence checks all consumers, including those with no owned images.
+        npm run audit:dataset -- --spec="${SPECS%%,*}"
+        IFS=, read -ra modules <<< "$SPECS"
+        for spec in "${modules[@]}"; do
+          npm run report:splits -- --spec="$spec"
+        done

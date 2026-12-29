@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing version tag to validate, publish, and backfill as a GitHub Release.
+        description: Existing version tag to validate and publish as a new release.
         required: true
         type: string
 
@@ -23,18 +23,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
+          ref: refs/tags/${{ inputs.release_tag || github.ref_name }}
 
       - id: release_source
         name: Resolve release source
         shell: bash
+        env:
+          release_tag: ${{ inputs.release_tag || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          release_tag="${{ inputs.release_tag || github.ref_name }}"
           if [[ ! "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+)?$ ]]; then
             echo "Invalid release tag: $release_tag" >&2
             exit 1
           fi
           git show-ref --verify --quiet "refs/tags/$release_tag"
+          test "$(git rev-parse "refs/tags/$release_tag^{commit}")" = "$(git rev-parse HEAD)"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$GITHUB_SHA" == "$(git rev-parse HEAD)" || "$GITHUB_SHA" == "$(git rev-parse "refs/tags/$release_tag")" ]]
+          fi
+          if gh release view "$release_tag" >/dev/null 2>&1; then
+            echo "Release $release_tag already exists. Use a new revision." >&2
+            exit 1
+          fi
           echo "tag=$release_tag" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
@@ -47,21 +57,48 @@ jobs:
       - name: Install host dependencies
         run: npm ci
 
-      - name: Run quality gates
+      - name: Run quality gates for all development standards
         uses: ./.github/actions/quality-gates
-        with:
-          spec: ccss
 
-      - name: Generate canonical CCSS dataset
+      - id: selection
+        name: Resolve eligible standards in declared order
+        run: |
+          specs=$(npx vite-node -c vite.node.config.js src/scripts/release-selection.ts)
+          echo "Release standards: $specs"
+          echo "specs=$specs" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the pinned operational snapshot
+        env:
+          ARCHIVE_URL: ${{ secrets.EDUGRAPH_EVIDENCE_URL }}
+          ARCHIVE_SHA256: ${{ vars.EDUGRAPH_EVIDENCE_SHA256 }}
+        run: |
+          if [[ -z "$ARCHIVE_URL" || ! "$ARCHIVE_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "Configure the verified evidence archive from docs/harness/release.md before releasing." >&2
+            exit 1
+          fi
+          mkdir -p temp
+          mkdir temp/release-evidence
+          curl --fail --silent --show-error --proto '=https' --retry 3 --max-time 600 \
+            --output temp/release-evidence.tar.gz -- "$ARCHIVE_URL"
+          echo "$ARCHIVE_SHA256  temp/release-evidence.tar.gz" | sha256sum --check
+          tar --extract --gzip --no-same-owner --file=temp/release-evidence.tar.gz --directory=temp/release-evidence
+
+      - name: Verify the manifest, images and committed reviews before activation
+        run: >-
+          npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts
+          --action=restore --pin="$(cat data/release/shared-evidence.sha256)"
+          --artifact=temp/release-evidence
+
+      - name: Generate the shared release selection
         uses: ./.github/actions/generate-dataset
         with:
-          spec: ccss
+          specs: ${{ steps.selection.outputs.specs }}
           concurrency: '8'
 
-      - name: Audit committed VQA cache
+      - name: Audit the pool and each release projection offline
         uses: ./.github/actions/audit-release-dataset
         with:
-          spec: ccss
+          specs: ${{ steps.selection.outputs.specs }}
 
       - name: Merge release dataset
         run: npm run merge:dataset
@@ -82,12 +119,18 @@ jobs:
           --output=temp/release-assets/asset-index.json
           --revision="${{ steps.release_source.outputs.tag }}"
 
-      - name: Validate released dataset asset index
-        run: >-
-          npm run validate:asset-index --
-          --index=temp/release-assets/asset-index.json
-          --dataset-dir=out/dataset
-          --spec=ccss
+      - name: Verify each standard and trace every authored association
+        env:
+          SPECS: ${{ steps.selection.outputs.specs }}
+          REVISION: ${{ steps.release_source.outputs.tag }}
+        run: |
+          index=temp/release-assets/asset-index.json
+          IFS=, read -ra modules <<< "$SPECS"
+          for spec in "${modules[@]}"; do
+            npm run validate:asset-index -- --index="$index" --dataset-dir=out/dataset --spec="$spec"
+          done
+          npx vite-node -c vite.node.config.js src/scripts/trace-release-evidence.ts \
+            --index="$index" --revision="$REVISION" --spec="$SPECS"
 
       - name: Generate union coverage report
         run: npm run report:coverage -- --spec=union
@@ -103,6 +146,15 @@ jobs:
 
       - name: Validate release coverage snapshot
         run: npm run validate:coverage -- --coverage-dir=temp/coverage-release --rebuild-graph
+
+      - name: Stage one verified set of uniquely named GitHub assets
+        run: >-
+          npx vite-node -c vite.node.config.js src/scripts/release-assets.ts
+          --action=stage --coverage-dir=temp/coverage-release
+          --index=temp/release-assets/asset-index.json
+          --lenses=out/dataset/label-lenses.json --output-dir=temp/github-release
+          --revision="${{ steps.release_source.outputs.tag }}"
+          --source-sha="${{ steps.release_source.outputs.sha }}"
 
       - name: Verify standards graph, schema and manifest bytes
         run: npx vite-node -c vite.node.config.js src/scripts/generate-standards-graph.ts --revision="${{ steps.release_source.outputs.tag }}" --check
@@ -127,42 +179,15 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
 
-      - name: Publish GitHub Release coverage snapshot
-        shell: bash
-        run: |
-          release_tag="${{ steps.release_source.outputs.tag }}"
-          release_dir="temp/coverage-release"
-          asset_index="temp/release-assets/asset-index.json"
-          lens_catalog="out/dataset/label-lenses.json"
-          if gh release view "$release_tag" >/dev/null 2>&1; then
-            gh release upload "$release_tag" \
-              "$release_dir/ccss-tree.json" \
-              "$release_dir/ccss-coverage.json" \
-              "$release_dir/coverage-manifest.json" \
-              "$asset_index" \
-              out/dataset/standards-graph.json \
-              out/dataset/standards-graph.schema.json \
-              out/dataset/release-manifest.json \
-              "$lens_catalog" \
-              --clobber
-            gh release edit "$release_tag" --latest
-          else
-            gh release create "$release_tag" \
-              "$release_dir/ccss-tree.json" \
-              "$release_dir/ccss-coverage.json" \
-              "$release_dir/coverage-manifest.json" \
-              "$asset_index" \
-              out/dataset/standards-graph.json \
-              out/dataset/standards-graph.schema.json \
-              out/dataset/release-manifest.json \
-              "$lens_catalog" \
-              --verify-tag \
-              --latest \
-              --notes-from-tag \
-              --title "Dataset Release $release_tag"
-          fi
+      - name: Publish coverage, standards graph and legacy aliases
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release_source.outputs.tag }}
+        run: |
+          gh release create "$RELEASE_TAG" temp/github-release/*.json \
+            out/dataset/standards-graph.json out/dataset/standards-graph.schema.json \
+            out/dataset/release-manifest.json \
+            --verify-tag --latest --notes-from-tag --title "Dataset Release $RELEASE_TAG"
 
       - name: Trigger coverage explorer deployment from main
         run: gh workflow run deploy.yaml --ref main
