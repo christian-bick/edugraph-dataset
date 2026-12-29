@@ -2,7 +2,7 @@
 
 [Adoption plan](README.md) · [Shared evidence rehearsal](02-shared-evidence.md#handoff-to-phase-3c) · [Joint publication](02-content.md#4-publication) · [Complete Content](02-content.md#6-complete-content)
 
-**Status.** Phase 5A verified recovery of the [first joint release](02-content.md#published-release-and-phase-5-handoff) locally and on hosted CI. Phase 5B can compare readers against this baseline. Keep the fallbacks until the [remaining readers](#phase-5a-recovery-record) inspect shared evidence. Complete consolidation before resuming Content packages in Phase 6 and introducing [Processes in Phase 7](03-processes.md#7-independent-processes).
+**Status.** Phase 5A verified recovery of the [first joint release](02-content.md#published-release-and-phase-5-handoff) locally and on hosted CI. [Phase 5B](#phase-5b-reader-comparison) verified the new readers against that baseline. Keep the fallbacks until [Phase 5C](#5c-move-every-consumer-before-deleting-the-old-path) moves the remaining consumers. Complete consolidation before resuming Content packages in Phase 6 and introducing [Processes in Phase 7](03-processes.md#7-independent-processes).
 
 **Outcome.** One shared store supplies generation, replay, visual QA, audits, reporting, release and local Preview. A standard selects the authored requirements and their evidence. Adding a standard that requests only existing work changes associations and coverage with zero renders and zero live reviews.
 
@@ -136,6 +136,91 @@ Start from the [current pool](../../../src/lib/evidence-pool.ts), [manifest](../
 4. Centralize behavior for a missing store. Source-only matching and authoring checks can run without generated data. Commands requiring existing evidence must surface a restore instruction for absent, unreadable, corrupt or incompatible pins. Keep first-time creation of a genuinely new pool explicit and separate from recovery. An ordinary generation run must never silently rebuild a published dataset from scratch.
 
 **Checkpoint.** Compare both readers against the same immutable inputs while the compatibility path still exists. Require equal decisions on the shared selection and explain the intentional differences from the old independent draws. Never use the obsolete pilot union as the expected output.
+
+### Phase 5B reader comparison
+
+The comparison used the readers at `v0.40.0-02` (`9caed2fe`) and `82da77fd`
+with the same [Phase 5A pin](#phase-5a-recovery-record), source contracts and
+committed review records. Both standard entry points retained all 7,396 images,
+3,046 physical paths and 651 shared paths. Neither rebuild rendered images,
+changed a review input or called a provider.
+
+| Reader | What stayed the same |
+| --- | --- |
+| [Graph](../../../src/lib/evidence-graph.ts) | The previous empty-store adapter and the source-only builder returned the same 22,511 nodes for 2,560 normalized requests. Binding all samples reproduced the pinned path list exactly. |
+| [Annotations](../../../src/lib/label-dependency-inspection.ts) | The existing reader and the narrow row input produced identical reports on 7,364 CCSS and 1,624 KMK rows. Both recorded zero failures. |
+| [Replay and QA](../../../src/lib/evidence-manifest.ts) | Physical identities, replay records, original owners and review scopes agreed. The six KMK companion images remain review-only. |
+| [Consumer projections](../../../src/lib/evidence-reports.ts) | Both readers reproduced the [5A counts](#phase-5a-recovery-record), all authored aliases, split decisions and coverage. The declared release order excludes isolated consumers. |
+
+**Release comparison.** The offline audit verified 7,396 physical references,
+7,394 distinct review keys and 140 historical references. The merge reproduced
+every PNG digest at its split-relative path and both ordered metadata files.
+Both index checks passed for 7,432 links across 2,560 groups. The same three
+within-split image warnings and CCSS Modeling cluster warning remain.
+
+The local receipt is `temp/iqb-consolidation/5b/compare/candidate/checkpoint.json`.
+After the 5A timestamp handling, ten of the fourteen partitions matched directly.
+The coverage catalog, the two coverage manifests and the export partition carried
+the new source commit. Verifying the recorded SHA and the dependent graph digest,
+then comparing with common provenance, reproduced the [5A digest](#phase-5a-recovery-record)
+in all fourteen partitions. No exercise, annotation or coverage result was normalized.
+The reader comparison also exercised five physical, representative and alias
+lookups across the three owner namespaces. Its decision digest was
+`5e561b7a253bd81e2be86134eee87c9a90aecd4efe3bcf9168f00bf6dfbfc247`.
+
+**Why independent draws differ.** The two old stores held 7,512 samples. All
+7,364 CCSS samples and 8 of the 148 KMK pilot samples retained their owner, key,
+split, path and PNG digest. The other 140 KMK keys exactly match the historical
+review inventory. Adding the 24 newer shared-owner draws to the 7,372 retained
+samples yields the published 7,396. KMK receives credit for 1,592 CCSS images,
+8 KMK images and 24 shared images. Adding the two standards' credited counts
+would count shared work twice.
+
+**Operational boundary.** [Snapshot selection](../../harness/generation.md#selecting-and-recovering-a-snapshot)
+distinguishes existing work, explicit reconstruction, verified restore and
+first adoption. A single immutable manifest supplies planning, projection and
+audit. The renderer must match the host selection. Publication checks the
+expected pin under the writer lock. Tests advance the pin before a no-op
+finishes, during a mocked review, before a union swap and during a local refresh.
+They also check interrupted publication and retry transient directory sharing
+violations on Windows.
+
+**Missing-store rehearsal.** With no generated data, KMK source validation
+succeeded. Ordinary generation with `--rebuild-graph`, strict dataset audit,
+the split report, union merge and shared audit each failed with a restore
+command. In a separate clean clone, the explicit `--from-lock` plan reproduced
+the full manifest before rendering. An incomplete source export without
+`public/icons/` failed the render-input check. Restoring those tracked icons
+alone reproduced the committed pin.
+
+The canonical Docker command `npm run generate:dataset -- --spec=ccss --from-lock --concurrency=8`
+then ran in the clean clone with no shared store. Its disposable cache contained
+only 7,393 verified PNGs. The resulting pointer and manifest SHA-256 both
+matched the published pin, with 6,028 training and 1,368 validation samples.
+This exercised reconstruction with a warm image cache. The [uncached comparison](02-content.md#clean-and-incremental-generation)
+remains the separate proof of rendering from scratch.
+
+The import trace found nine runtime users of
+[dataset-manifest.ts](../../../src/lib/dataset-manifest.ts) at `048a25eb`.
+They were graph planning, generation, migration, standards validation, the two
+generation commands, dataset validation, scope completeness and label architecture.
+Split integrity also imported its types. The compatibility exports and
+independent stores remain available for the [5C migration](#5c-move-every-consumer-before-deleting-the-old-path).
+The full repository check still reported 148 eligible stored KMK samples in
+this workspace, because it discovered the old pilot directory. The explicit
+shared audit checked all 7,396 physical samples.
+
+**Review scope.** The [policy inventory](../../harness/checks.md#human-approval-for-policy-changes)
+against `048a25eb` flagged 15 files. The maintainer explicitly approved each of the
+following Phase 5B changes before editing. The golden graph, review criteria,
+model settings and release permissions stayed unchanged.
+
+| Approved files | Effect |
+| --- | --- |
+| `src/lib/cli.ts`, its test and `.github/actions/generate-dataset/action.yml` | Accept explicit clean reconstruction and opt in during the clean CI build. |
+| `src/lib/label-dependency-inspection.ts`, its test and `src/lib/dataset-manifest.test.ts` | Accept a generation ID and row reader, and check equivalence against the existing graph and inspection behavior. |
+| `src/scripts/validate-dataset.ts` and `src/scripts/report-splits.ts` | Reject stale validation and split output after a concurrent pin change. |
+| `docs/commands.md` and the dataset identity, generation, harness changes, release, standards explorer and validation guides under `docs/harness/` | Document the commands, eligibility, snapshot guards and recovery procedure. |
 
 ## 5C. Move every consumer before deleting the old path
 
