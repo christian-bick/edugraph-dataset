@@ -1,9 +1,9 @@
 name: Generate canonical EduGraph dataset
-description: Render one spec in the pinned canonical Playwright container.
+description: Plan the restored pool and every eligible module together and render only missing paths.
 
 inputs:
-  spec:
-    description: Spec module to generate.
+  specs:
+    description: Comma-separated eligible modules in declared union order.
     required: true
   concurrency:
     description: Bounded Playwright rendering worker count.
@@ -13,16 +13,15 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Verify generation prerequisites
+    - name: Plan once against the restored shared pool
       shell: bash
+      env:
+        SPECS: ${{ inputs.specs }}
+        WORKERS: ${{ inputs.concurrency }}
       run: |
         test -f package-lock.json
+        test -f out/.shared-evidence/current.json
+        test -n "$SPECS"
         docker version
-
-    - name: Generate dataset in canonical container
-      shell: bash
-      run: >-
-        npm run generate:dataset --
-        --spec="${{ inputs.spec }}"
-        --concurrency="${{ inputs.concurrency }}"
-        --rebuild-graph
+        # The shared planner expands the entry spec to every eligible and adopted consumer.
+        npm run generate:dataset -- --spec="${SPECS%%,*}" --concurrency="$WORKERS" --rebuild-graph
