@@ -6,13 +6,13 @@ import {readStandardsHierarchy, standardsRegistry} from './standards-registry.ts
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
 describe('available source adapters', () => {
-    it('defaults legacy selections to CCSS Content and isolates registration from union membership', async () => {
+    it('defaults legacy selections to CCSS Content and releases CCSS before KMK', async () => {
         expect(readStandardsHierarchy(root)).toMatchObject({standard: 'ccss', dimension: 'content', defaultRoot: 'K'});
         expect(standardsRegistry.kmk.displayName).toBe('Bildungsstandards der KMK');
         expect(readStandardsHierarchy(root, {standard: 'kmk'})).toMatchObject({
             standard: 'kmk', dimension: 'content', defaultRoot: 'KMK.P22.i1'
         });
-        expect(await listUnionSpecs()).toEqual(['ccss']);
+        expect(await listUnionSpecs()).toEqual(['ccss', 'kmk']);
     });
 
     it('reserves Processes and rejects unsupported selections', () => {

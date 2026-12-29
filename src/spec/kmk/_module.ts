@@ -1,3 +1,2 @@
-// Preview the curriculum inventory independently of the released union.
-export const isolated = true;
+// Preserve CCSS precedence when a physical sample can serve both standards.
 export const unionOrder = 200;

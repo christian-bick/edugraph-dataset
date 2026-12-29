@@ -80,6 +80,11 @@ afterEach(() => {
 });
 
 describe('release evidence trace', () => {
+    it('ships a canonical manifest pin for clean release checkouts', () => {
+        const pin = readFileSync(new URL('../../data/release/shared-evidence.sha256', import.meta.url), 'utf8');
+        expect(pin).toMatch(/^[a-f0-9]{64}\r?\n?$/);
+    });
+
     it('traces aliases from both specs through one published copy and allows eligibility promotion', async () => {
         const options = await fixture();
         await expect(traceReleaseEvidence(options)).resolves.toMatchObject({
