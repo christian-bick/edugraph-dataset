@@ -1,12 +1,20 @@
 import {resolve} from 'node:path';
 import {datasetDirForSpec, vqaCacheRelDir} from './dataset-paths.ts';
 import {type EvidenceManifest, type PoolSample, selectPhysicalEvidence, withEvidencePartners} from './evidence-manifest.ts';
+import {assertCurrentEvidence, currentEvidence} from './evidence-pool.ts';
 import {DEFAULT_VAL_RATIO, isValTuple} from './generation.ts';
 import {findLeafModules} from './module-resolver.ts';
 import {buildSplitIntegrityReport} from './split-report.ts';
 import type {VqaCacheEntry} from './vqa-cache.ts';
 
 type Paths = EvidenceManifest['paths'];
+
+/** Bind a report to the current source catalog once. The caller rechecks the pin at output. */
+export async function currentReportEvidence(projectRoot: string) {
+    const snapshot = currentEvidence(projectRoot);
+    if (snapshot) await assertCurrentEvidence(projectRoot, snapshot.manifest);
+    return snapshot;
+}
 
 function reportSelection(manifest: EvidenceManifest, spec: string) {
     const selection = selectPhysicalEvidence(manifest, [spec]);

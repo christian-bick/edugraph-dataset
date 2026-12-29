@@ -3,15 +3,17 @@ import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {
-    auditDatasetImageSamples, auditPublishedImages, auditSnapshotImages,
+    auditDatasetImageSamples, auditEvidenceImages, auditPublishedImages, auditSnapshotImages,
     formatDatasetImageAudit, type ImageAuditSample
 } from './dataset-image-audit.ts';
 import {beginDatasetStoreTransaction, readDatasetSnapshot} from './dataset-store.ts';
 import {digestContent} from './content-identity.ts';
+import type {PoolSample} from './evidence-manifest.ts';
+import {evidenceImagePath} from './evidence-store.ts';
 
 let fixture: string;
 beforeEach(() => {
-    const temp = fileURLToPath(new URL('../../temp/', import.meta.url));
+    const temp = fileURLToPath(new URL('../../temp/iqb-consolidation/5c/reports/', import.meta.url));
     mkdirSync(temp, {recursive: true});
     fixture = mkdtempSync(resolve(temp, 'image-audit-'));
 });
@@ -117,6 +119,29 @@ describe('dataset image byte audit', () => {
         expect(audit.checked).toBe(1);
         expect(audit.issues[0]).toContain('Cannot read train/missing.png');
         expect(auditDatasetImageSamples([]).issues).toEqual(['No dataset images found to audit.']);
+    });
+
+    it('checks original owner bytes and identifies every missing split-qualified shared path', () => {
+        mkdirSync(resolve(fixture, 'images'));
+        const samples = (['train', 'val'] as const).map((split): PoolSample => {
+            const image = digestContent(split);
+            writeFileSync(evidenceImagePath(fixture, image.sha256), split);
+            return {split, image, qaKey: split, row: {
+                spec: 'owner', sample_key: split, target_id: 'retired', instance: 0,
+                generator: 'angles', view: 'inversion', mode: 'question', file_name: 'angles/shared.png',
+                labels: ['Addition'], content_fingerprint: split, task_fingerprint: split
+            }};
+        });
+        expect(auditEvidenceImages(fixture, samples)).toMatchObject({checked: 2, issues: [], warnings: []});
+        writeFileSync(evidenceImagePath(fixture, samples[1].image.sha256), 'train');
+        const tampered = auditEvidenceImages(fixture, samples);
+        expect(tampered.issues).toContain('Image integrity mismatch for validation/angles/shared.png.');
+        expect(tampered.duplicates).toMatchObject([{crossSplit: true}]);
+        for (const {image} of samples) rmSync(evidenceImagePath(fixture, image.sha256));
+        expect(auditEvidenceImages(fixture, samples).issues).toEqual([
+            expect.stringContaining('Cannot read train/angles/shared.png'),
+            expect.stringContaining('Cannot read validation/angles/shared.png')
+        ]);
     });
 
     it('audits the current shard snapshot using actual bytes', () => {

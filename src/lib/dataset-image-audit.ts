@@ -3,6 +3,8 @@ import {resolve} from 'node:path';
 import {digestFile, radixSortUtf8, type ContentDigest} from './content-identity.ts';
 import {toPublishedMetadataRow, type MetadataRow, type PublishedMetadataRow} from './dataset-merge.ts';
 import type {DatasetSnapshot} from './dataset-store.ts';
+import type {PoolSample} from './evidence-manifest.ts';
+import {evidenceImagePath} from './evidence-store.ts';
 import {SPLIT_DIRS, type SampleSplit} from './generation.ts';
 
 export interface ImageAuditSample {
@@ -100,6 +102,14 @@ export function auditSnapshotImages(snapshot: DatasetSnapshot): DatasetImageAudi
             expectedImage: snapshot.imageIdentity(split, row.sample_key)
         }))
     ));
+}
+
+/** Audit the pinned owner's original bytes for each referenced image, including shared draws. */
+export function auditEvidenceImages(root: string, samples: readonly PoolSample[]): DatasetImageAudit {
+    return auditDatasetImageSamples(samples.map(({row, image, split}) => ({
+        ...imageSample(toPublishedMetadataRow(row), split, evidenceImagePath(root, image.sha256)),
+        expectedImage: image
+    })));
 }
 
 /** Audits the exact compact rows and PNG files that will be published in the merged union. */

@@ -3,8 +3,13 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import type {EvidenceManifest, PoolSample} from './evidence-manifest.ts';
-import {evidenceChurn, evidenceSplitReport, evidenceValidationScope, physicalEvidenceForSpec} from './evidence-reports.ts';
+import {assertCurrentEvidence, currentEvidence} from './evidence-pool.ts';
+import {
+    currentReportEvidence, evidenceChurn, evidenceSplitReport, evidenceValidationScope, physicalEvidenceForSpec
+} from './evidence-reports.ts';
 import {DEFAULT_VAL_RATIO, isValTuple, type SampleSplit} from './generation.ts';
+
+vi.mock('./evidence-pool.ts', () => ({currentEvidence: vi.fn(), assertCurrentEvidence: vi.fn()}));
 
 function sample(id: string, split: SampleSplit = 'train', spec = 'owner', view = 'explain'): PoolSample {
     return {
@@ -30,7 +35,7 @@ function manifest(...samples: PoolSample[]): EvidenceManifest {
 describe('physical evidence selection', () => {
     let root: string;
     beforeEach(() => {
-        const scratch = fileURLToPath(new URL('../../temp/phase3b/', import.meta.url));
+        const scratch = fileURLToPath(new URL('../../temp/iqb-consolidation/5c/reports/', import.meta.url));
         mkdirSync(scratch, {recursive: true});
         root = mkdtempSync(resolve(scratch, 'report-'));
         for (const dir of ['generators/math/numbers', 'visuals/views/actions/explain', 'visuals/views/actions/check']) {
@@ -40,6 +45,18 @@ describe('physical evidence selection', () => {
         }
     });
     afterEach(() => rmSync(root, {recursive: true, force: true}));
+
+    it('checks one pin against current sources and propagates stale bindings to every report', async () => {
+        const snapshot = {id: 'pin', manifest: manifest(sample('one'))};
+        vi.mocked(currentEvidence).mockReturnValueOnce(null).mockReturnValue(snapshot);
+        expect(await currentReportEvidence(root)).toBeNull();
+        expect(assertCurrentEvidence).not.toHaveBeenCalled();
+        expect(await currentReportEvidence(root)).toBe(snapshot);
+        expect(assertCurrentEvidence).toHaveBeenCalledWith(root, snapshot.manifest);
+        vi.mocked(assertCurrentEvidence).mockRejectedValueOnce(new Error('stale'));
+        await expect(currentReportEvidence(root)).rejects.toThrow('stale');
+        expect(currentEvidence).toHaveBeenCalledTimes(3);
+    });
 
     it('reviews a retained sibling without granting extra coverage to a single-mode consumer', () => {
         const first = sample('first');
@@ -95,6 +112,21 @@ describe('shared split and churn reports', () => {
         });
         expect(evidenceSplitReport(manifest(sample(id)), 'consumer').unrealized)
             .toEqual([`alias-0 (owner:${id} · numbers/explain)`]);
+    });
+
+    it('distinguishes different missing validation paths with the same allocation totals', () => {
+        const ids = Array.from({length: 100}, (_, i) => String(i))
+            .filter(id => isValTuple(id, 'numbers', 'explain', DEFAULT_VAL_RATIO)).slice(0, 2);
+        const snapshot = manifest(...ids.map(id => sample(id)));
+        for (const index of [0, 1]) {
+            const copy = structuredClone(snapshot);
+            copy.samples.push(sample(ids[index], 'val'));
+            copy.paths[index].bindings.push({index: 2, selections: []});
+            const report = evidenceSplitReport(copy, 'consumer');
+            const missing = 1 - index;
+            expect(report).toMatchObject({allocated: 2, realized: 1,
+                unrealized: [`alias-${missing} (owner:${ids[missing]} · numbers/explain)`]});
+        }
     });
 
     it('detects an independently drawn solution leak and repeated tasks across owner namespaces', () => {
