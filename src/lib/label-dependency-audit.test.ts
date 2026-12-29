@@ -1,11 +1,11 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {Ability, Area, Scope, bundledContext} from 'edugraph-ts/generated';
 import type {GenerationPlan, LabelChoiceDomain} from '../types/compatibility.ts';
 import {createGenerationSelectionReceipt, planCompatibility} from './compatibility.ts';
 import {computeSampleKey, computeSampleSeed} from './generation.ts';
 import {createLabelDependencyEvaluator} from './label-dependencies.ts';
 import {buildLabelDependencyAudit, dependencyAuditResolvedAreas, dependencyAuditRowIssues,
-    enumerateDependencyAuditSelections, formatLabelDependencyAudit,
+    enumerateDependencyAuditSelections, evaluateDependencyAuditSubjects, formatLabelDependencyAudit,
     type DependencyAuditSubject} from './label-dependency-audit.ts';
 
 const evaluator = createLabelDependencyEvaluator();
@@ -28,6 +28,19 @@ function row(currentPlan = plan()) {
         generation_plan: currentPlan, generation_plan_hash: currentPlan.hash,
         generation_replay: {version: 1, sampleKey, attempt: 1, seed, selection}, seed, attempt: 1};
 }
+
+it('reuses only the identical sample object within an inspection, never selections or coincident keys', () => {
+    const sample: DependencyAuditSubject = {kind: 'sample', id: 'key', targetId: 'target', generatorId: 'g', viewId: 'v',
+        labels: [Area.Addition]};
+    const selection = {...sample, kind: 'selection' as const};
+    const evaluate = vi.fn(evaluator.evaluate);
+    const cache = new WeakMap<DependencyAuditSubject, ReturnType<typeof evaluateDependencyAuditSubjects>[number]>();
+    evaluateDependencyAuditSubjects([sample, selection], evaluate, cache);
+    evaluateDependencyAuditSubjects([sample, selection, {...sample}], evaluate, cache);
+    expect(evaluate).toHaveBeenCalledTimes(4);
+    evaluateDependencyAuditSubjects([sample], evaluate);
+    expect(evaluate).toHaveBeenCalledTimes(5);
+});
 
 describe('admitted annotation selections', () => {
     it('includes an invariant-only selection independently of partial target labels', () => {

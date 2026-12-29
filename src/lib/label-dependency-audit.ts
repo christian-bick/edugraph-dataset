@@ -145,18 +145,33 @@ export interface DependencyAuditReportInput {
     selectionCoverage: readonly DependencyAuditCoverage[];
     subjects: readonly DependencyAuditSubject[];
     evaluate: (labels: readonly string[], resolvedAreas?: readonly string[]) => LabelDependencyEvaluation;
+    evaluations?: DependencyEvaluations;
 }
 
+function evaluateSubject(subject: DependencyAuditSubject, evaluate: DependencyAuditReportInput['evaluate']) {
+    return {...subject, labels: ordered(subject.labels), issues: ordered([...(subject.issues ?? []), ...finalAnnotationIssues(subject.labels)]),
+        evaluation: evaluate(subject.labels, subject.resolvedAreas)};
+}
+
+/** Scoped to one inspection of an immutable pin. Only shared sample objects recur. */
+export type DependencyEvaluations = WeakMap<DependencyAuditSubject, ReturnType<typeof evaluateSubject>>;
+
 /** Validate original annotations before order and duplicates are normalized for reporting. */
-export function evaluateDependencyAuditSubjects(rawSubjects: readonly DependencyAuditSubject[], evaluate: DependencyAuditReportInput['evaluate']) {
+export function evaluateDependencyAuditSubjects(rawSubjects: readonly DependencyAuditSubject[], evaluate: DependencyAuditReportInput['evaluate'],
+    evaluations?: DependencyEvaluations) {
     return [...rawSubjects].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-        .map(subject => ({...subject, labels: ordered(subject.labels), issues: ordered([...(subject.issues ?? []), ...finalAnnotationIssues(subject.labels)]),
-            evaluation: evaluate(subject.labels, subject.resolvedAreas)}));
+        .map(subject => {
+            const previous = evaluations?.get(subject);
+            if (previous) return previous;
+            const result = evaluateSubject(subject, evaluate);
+            if (subject.kind === 'sample') evaluations?.set(subject, result);
+            return result;
+        });
 }
 
 /** Build one deterministic report without executing generators or changing annotations. */
 export function buildLabelDependencyAudit(input: DependencyAuditReportInput) {
-    const subjects = evaluateDependencyAuditSubjects(input.subjects, input.evaluate);
+    const subjects = evaluateDependencyAuditSubjects(input.subjects, input.evaluate, input.evaluations);
     const selectionCoverage = [...input.selectionCoverage].sort((a, b) =>
         JSON.stringify([a.targetId, a.generatorId, a.viewId]).localeCompare(JSON.stringify([b.targetId, b.generatorId, b.viewId])));
     const summary = {

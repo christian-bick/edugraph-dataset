@@ -3,7 +3,7 @@ import {resolve} from 'node:path';
 import {Ability, Area, Scope} from 'edugraph-ts/generated';
 import type {DatasetSnapshot} from './dataset-store.ts';
 import {summarizeLabelDependencyCoverage} from './label-dependency-coverage.ts';
-import {inspectLabelDependencies, inspectLabelDependencyCoverage} from './label-dependency-inspection.ts';
+import {type AnnotationSnapshot, inspectLabelDependencies, inspectLabelDependencyCoverage} from './label-dependency-inspection.ts';
 
 const mocks = vi.hoisted(() => ({provenance: vi.fn(), snapshot: vi.fn(), targets: vi.fn(),
     generators: vi.fn(), views: vi.fn(), runtime: vi.fn(), pairIndex: vi.fn(), matches: vi.fn(),
@@ -49,6 +49,23 @@ beforeEach(() => {
 });
 
 describe('immutable annotation inspection', () => {
+    it('inspects an owner row once across consumers while checking both sets of selections', async () => {
+        const row = stored({spec: 'owner', generation_plan_hash: 'physical'});
+        const shared: AnnotationSnapshot['shared'] = {subjects: new WeakMap(), evaluations: new WeakMap()};
+        const input = {projectRoot, snapshot: {...snapshot([row]), shared}};
+        const first = await inspectLabelDependencies({...input, spec: 'first'});
+        const second = await inspectLabelDependencies({...input, spec: 'second'});
+        const sample = first.subjects.find(subject => subject.kind === 'sample')!;
+        expect(sample).toMatchObject({planHash: 'physical', issues: []});
+        expect(second.subjects.find(subject => subject.kind === 'sample')).toBe(sample);
+        expect(mocks.rowIssues).toHaveBeenCalledOnce();
+        expect(mocks.matches).toHaveBeenCalledTimes(2);
+        expect(row.spec).toBe('owner');
+        const subsequent = await inspectLabelDependencyCoverage({...input, spec: 'second'});
+        expect(subsequent.counts.samples_checked).toBe(1);
+        expect(mocks.rowIssues).toHaveBeenCalledOnce();
+    });
+
     it('checks a shared row projection exactly like the same stored annotations without reopening the store', async () => {
         const train = [stored()];
         const val = [stored({mode: 'solution', sample_key: 'solution'})];

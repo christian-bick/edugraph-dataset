@@ -1,8 +1,6 @@
-import {existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
-import {datasetDirForSpec, datasetOutDir} from '../lib/dataset-paths.ts';
-import {readDatasetSnapshot, type DatasetSnapshot} from '../lib/dataset-store.ts';
+import {checkPhysicalSplits, repositoryEvidence} from '../lib/evidence-checks.ts';
 import {loadGeneratorCatalog, loadViewCatalog} from '../lib/generation.ts';
 import {checkLint} from '../lib/lint.ts';
 import {listSpecModules} from '../lib/spec-catalog.ts';
@@ -11,12 +9,10 @@ import {runLabelDependencyAudit} from '../lib/audit-label-dependencies.ts';
 import {runNodeCheck, type CheckMessage, type CheckOutput} from '../lib/check-subprocess.ts';
 import {validateSpecs} from '../lib/generator-view-spec-validation.ts';
 import {runLabelCheck} from '../lib/label-check.ts';
-import {runSplitIntegrityCheck} from '../lib/split-integrity-check.ts';
 
 const PROJECT_ROOT = resolve(import.meta.dirname, '../..');
 
 type Check = {name: string; run: (output: CheckOutput) => boolean | Promise<boolean>};
-type GeneratedDataset = {spec: string; snapshot: DatasetSnapshot};
 
 async function typeCheck(output: CheckOutput): Promise<boolean> {
     const passed = await runNodeCheck(PROJECT_ROOT, ['node_modules/typescript/bin/tsc', '--noEmit'], output);
@@ -81,12 +77,12 @@ async function checkStandards(specs: string[], catalogs: ReturnType<typeof loadC
 
 const loadCatalogs = () => Promise.all([loadGeneratorCatalog(), loadViewCatalog()]);
 
-async function checkDatasets(datasets: readonly GeneratedDataset[],
-    run: (dataset: GeneratedDataset) => boolean | Promise<boolean>, output: CheckOutput): Promise<boolean> {
+async function checkAnnotations(datasets: NonNullable<Awaited<ReturnType<typeof repositoryEvidence>>>['datasets'],
+    output: CheckOutput): Promise<boolean> {
     let passed = true;
     for (const dataset of datasets) {
         try {
-            if (!await run(dataset)) passed = false;
+            if (!await runLabelDependencyAudit({spec: dataset.spec, snapshot: dataset.snapshot, strict: true}, output)) passed = false;
         } catch (error) {
             output.error(`❌ Failed to check dataset "${dataset.spec}":`, error);
             passed = false;
@@ -95,17 +91,10 @@ async function checkDatasets(datasets: readonly GeneratedDataset[],
     return passed;
 }
 
-function generatedDatasets(specs: readonly string[]): GeneratedDataset[] {
-    return specs.flatMap(spec => {
-        const directory = datasetOutDir(PROJECT_ROOT, datasetDirForSpec(spec));
-        if (!existsSync(directory)) return [];
-        const snapshot = readDatasetSnapshot(directory);
-        return snapshot.rows('train').length ? [{spec, snapshot}] : [];
-    });
-}
-
 async function main() {
-    const args = parseCliArgs(process.argv.slice(2), {command: 'npm run check --', values: ['spec']});
+    const args = parseCliArgs(process.argv.slice(2), {
+        command: 'npm run check --', values: ['spec'], flags: ['source-only', 'require-evidence']
+    });
     const requestedSpec = getCliOption(args, 'spec');
     const specs = requestedSpec
         ? requestedSpec.split(',').map(value => value.trim()).filter(Boolean)
@@ -118,7 +107,9 @@ async function main() {
     // Both dataset checks use the same immutable snapshot, and the annotation audit
     // reuses the model catalog warmed by standards validation.
     const catalogs = Promise.resolve().then(loadCatalogs);
-    const datasets = Promise.resolve().then(() => generatedDatasets(specs));
+    const sourceOnly = args.flag('source-only');
+    const evidence = repositoryEvidence(PROJECT_ROOT, requestedSpec ? specs : undefined,
+        {sourceOnly, requireEvidence: args.flag('require-evidence')});
     const checks: Check[] = [
         {name: 'TypeScript Type Check', run: typeCheck},
         {name: 'Generator & View Spec Audit', run: output => validateSpecs({}, output)},
@@ -126,19 +117,18 @@ async function main() {
         {name: 'Documentation Reference Validation', run: checkDocs},
         {name: 'Standards Spec Validation', run: output => checkStandards(specs, catalogs, output)},
         {name: 'Dataset Split Integrity', run: async output => {
-            const snapshots = await datasets;
-            if (snapshots.length === 0) output.log(`ℹ️ No generated dataset found for [${specs.join(', ')}] — skipping.`);
-            return checkDatasets(snapshots,
-                ({spec, snapshot}) => runSplitIntegrityCheck(PROJECT_ROOT, spec, output, snapshot), output);
+            const snapshot = await evidence;
+            if (snapshot) checkPhysicalSplits(snapshot, output);
+            else output.log(`Source only (${sourceOnly ? '--source-only' : 'no shared store'}). No split or annotation checks ran.`);
+            return true;
         }},
         {name: 'Annotation Label Dependencies', run: async output => {
-            const snapshots = await datasets;
-            if (snapshots.length === 0) return true;
+            const snapshot = await evidence;
+            if (!snapshot) return true;
             // If catalog loading failed, the standards step reports it. The audit still
             // runs via its own model loaders (which do not load generator classes).
             await catalogs.catch(() => undefined);
-            return checkDatasets(snapshots,
-                ({spec, snapshot}) => runLabelDependencyAudit({spec, strict: true, snapshot}, output), output);
+            return checkAnnotations(snapshot.datasets, output);
         }},
         {name: 'Biome', run: output => checkLint(PROJECT_ROOT, undefined, output)},
     ];
