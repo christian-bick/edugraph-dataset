@@ -517,3 +517,42 @@ export const primarySystematicCounting = defineImplementationPackage({
     generators: [{module: 'finite-choice-products', strategy: 'new'}],
     views: [{module: 'systematic-list-and-count', strategy: 'new'}]
 });
+
+export const quadraticEquationMethods = defineImplementationPackage({
+    id: 'quadratic-equation-methods',
+    description: 'Solve quadratic equations by trials or graphing and compare the efficiency of available ' +
+        'methods.',
+    generators: [{module: 'quadratic-equations', strategy: 'expand'}],
+    views: [
+        {module: 'quadratic-root-trials', strategy: 'new'},
+        {module: 'quadratic-equation-intersection', strategy: 'new'},
+        {module: 'quadratic-solution-method-choice', strategy: 'new'}
+    ]
+});
+
+export const linearSystemMethods = defineImplementationPackage({
+    id: 'linear-system-methods',
+    description: 'Organize systematic trials for a linear system and compare solution methods for the given ' +
+        'problem.',
+    generators: [{module: 'planar-linear-systems', strategy: 'expand'}],
+    views: [
+        {module: 'linear-system-trials', strategy: 'new'},
+        {module: 'linear-system-method-choice', strategy: 'new'}
+    ]
+});
+
+export const digitalSineModel = defineImplementationPackage({
+    id: 'digital-sine-model',
+    description: 'Model a periodic quantity with an unshifted sine curve and verify the amplitude and period ' +
+        'digitally.',
+    generators: [{module: 'sinusoidal-model-relations', strategy: 'expand'}],
+    views: [{module: 'sine-model-workspace', strategy: 'new'}]
+});
+
+export const studyInstrumentDesign = defineImplementationPackage({
+    id: 'study-instrument-design',
+    description: 'Design a study with a population, sampling rule and data collection instrument suited to ' +
+        'the question.',
+    generators: [{module: 'statistical-questions', strategy: 'expand'}],
+    views: [{module: 'study-protocol', strategy: 'new'}]
+});

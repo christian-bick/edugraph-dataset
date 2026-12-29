@@ -978,3 +978,82 @@ export const digitalProbability = () => new DatasetPermutationBuilder()
         [Area.ClassicalProbability, Area.DiscreteUniformDistribution],
         [Area.ProbabilityEvent, Area.DiscreteProbabilityDistribution]
     ]);
+
+// MSA 3.8 and AHR L 1.1.1–2 — Choose a solution method and solve equations or systems
+export const solveQuadratic = () => new DatasetPermutationBuilder()
+    .addLabels([
+        Area.EquationSolving, Area.QuadraticExpressionDependence, Scope.SingleVariable, Ability.ProcedureApplicability
+    ])
+    .applyLabelVariants([
+        [Ability.LogicalInference],
+        [Area.Root, Ability.ProcedureExecution],
+        [Area.CompletingSquare, Ability.ProcedureExecution],
+        [Area.QuadraticFormula, Ability.ProcedureExecution],
+        [Area.AlgebraicFactorization, Ability.ProcedureExecution]
+    ]);
+export const compareQuadraticMethods = () => new DatasetPermutationBuilder()
+    .addLabels([
+        Area.EquationSolving, Area.QuadraticExpressionDependence, Scope.SingleVariable,
+        Ability.ProcedureApplicability, Ability.TextualArticulation
+    ]);
+export const transformSystem = () => new DatasetPermutationBuilder()
+    .addLabels([
+        Area.LinearSystemSolutionSet, Area.SystemOfEquations, Area.SystemSolving,
+        Scope.SymbolicAlgebraicRepresentation, Ability.ProcedureExecution
+    ])
+    .applyLabelVariants([[Area.SystemSubstitution], [Area.SystemElimination]]);
+export const compareSystemMethods = () => new DatasetPermutationBuilder()
+    .addLabels([
+        Area.LinearSystemSolutionSet, Area.SystemOfEquations, Area.SystemSolving,
+        Ability.ProcedureApplicability, Ability.TextualArticulation
+    ]);
+
+// MSA 3.11 and AHR L 4.1.1 — Model quantities and solve for inputs
+export const functionFamilies = [
+    [Area.AffineExpressionDependence], [Area.QuadraticExpressionDependence], [Area.ExponentialExpressionDependence]
+];
+export const formModel = () => new DatasetPermutationBuilder()
+    .addLabels([
+        Area.AlgebraicModeling, Area.DependentVariable, Area.Equation, Area.IndependentVariable, Area.NumericFunction,
+        Ability.Formalization, Ability.TextualReception
+    ])
+    .applyLabelVariants(functionFamilies);
+export const solveModel = () => new DatasetPermutationBuilder()
+    .addLabels([
+        Area.AlgebraicModeling, Area.Equation, Area.EquationSolving, Scope.SingleVariable, Ability.Formalization,
+        Ability.ProcedureExecution, Ability.ResultInterpretation, Ability.TextualReception
+    ])
+    .applyLabelVariants([[Area.QuadraticExpressionDependence], [Area.ExponentialExpressionDependence]]);
+
+// MSA 3.12 and AHR L 4.1.1 — Model periodic motion with a sin(bx) starting at equilibrium
+export const modelPeriodic = () => new DatasetPermutationBuilder()
+    .addLabels([
+        Area.AlgebraicModeling, Area.FunctionPeriodicity, Area.OscillationParameters, Area.Sine,
+        Scope.CartesianCoordinateSystem, Scope.DigitalGraphingTool, Scope.GraphicalAlgebraicRepresentation,
+        Scope.RadianScale, Ability.Formalization, Ability.ResultInterpretation
+    ]);
+
+// MSA 3.13 and AHR L 2.1.3 — Interpret the average rate over an interval
+export const interpretInterval = () => new DatasetPermutationBuilder()
+    .addLabels([Area.AverageRateOfChange, Area.NumericFunction, Ability.ResultInterpretation, Ability.TextualReception])
+    .applyLabelVariants([[Scope.SymbolicAlgebraicRepresentation], [Scope.TabularAlgebraicRepresentation]]);
+
+// MSA 5.2 and AHR L 5.1.5 — Score completed trials using the specified stopping rule
+export const compoundSimulation = () => new DatasetPermutationBuilder()
+    .addLabels([
+        Area.MonteCarloEstimation, Area.RelativeFrequency, Area.SamplingSimulation, Scope.SimulationEvidence,
+        Ability.ProcedureExecution
+    ])
+    .applyLabelVariants([
+        [Scope.CombinedEventConditions, Scope.FixedLengthJointTrial],
+        [Scope.SingleEventCondition, Scope.OutcomeDependentStoppingTrial]
+    ]);
+
+// MSA 5.3 and AHR L 5.1.1 — Assess sample eligibility and design a collection protocol
+export const chooseSamplingFrame = () => new DatasetPermutationBuilder()
+    .addLabels([Area.SamplingBias, Area.SamplingDesign, Area.StatisticalPopulation, Ability.ProcedureApplicability]);
+export const designStudy = () => new DatasetPermutationBuilder()
+    .addLabels([
+        Area.SamplingDesign, Area.StatisticalQuestion, Area.StatisticalVariable,
+        Ability.ProcedureComposition, Ability.TextualArticulation
+    ]);
