@@ -72,27 +72,63 @@ jobs:
           echo "Release standards: $specs"
           echo "specs=$specs" >> "$GITHUB_OUTPUT"
 
-      - name: Fetch the pinned operational snapshot
+      - name: Warm the optional PNG cache from the previous public release
+        # A cold render is always valid. Only this optimization can fail open.
+        continue-on-error: true
+        shell: bash
         env:
-          ARCHIVE_URL: ${{ secrets.EDUGRAPH_EVIDENCE_URL }}
-          ARCHIVE_SHA256: ${{ vars.EDUGRAPH_EVIDENCE_SHA256 }}
+          RELEASE_TAG: ${{ steps.release_source.outputs.tag }}
         run: |
-          if [[ -z "$ARCHIVE_URL" || ! "$ARCHIVE_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
-            echo "Configure the verified evidence archive from docs/harness/release.md before releasing." >&2
-            exit 1
+          set -euo pipefail
+          asset=edugraph-render-cache.tar.gz
+          latest=$(curl --fail --silent --show-error --proto '=https' --max-time 20 --max-filesize 1048576 \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest")
+          previous=$(jq -er '.tag_name' <<< "$latest")
+          digest=$(jq -r --arg name "$asset" '.assets[] | select(.name == $name) | .digest' <<< "$latest")
+          if [[ "$previous" == "$RELEASE_TAG" || -z "$digest" ]]; then
+            echo "No previous render cache. Generating from the draw lock."
+            exit 0
           fi
+          [[ "$previous" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+)?$ ]]
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
           mkdir -p temp
-          mkdir temp/release-evidence
-          curl --fail --silent --show-error --proto '=https' --retry 3 --max-time 600 \
-            --output temp/release-evidence.tar.gz -- "$ARCHIVE_URL"
-          echo "$ARCHIVE_SHA256  temp/release-evidence.tar.gz" | sha256sum --check
-          tar --extract --gzip --no-same-owner --file=temp/release-evidence.tar.gz --directory=temp/release-evidence
+          stage=$(mktemp -d temp/render-cache.XXXXXXXX)
+          curl --fail --silent --show-error --proto '=https' --location --max-time 180 --max-filesize 536870912 \
+            --output "$stage/$asset" "https://github.com/$GITHUB_REPOSITORY/releases/download/$previous/$asset"
+          echo "${digest#sha256:}  $stage/$asset" | sha256sum --check
+          # Bound expansion before the tar parser handles any archive metadata.
+          gzip -dc "$stage/$asset" | head -c 1073741824 > "$stage/cache.tar"
+          test "$(stat -c %s "$stage/cache.tar")" -lt 1073741824
+          python - "$stage" <<'PY'
+          import hashlib, json, re, sys, tarfile
+          from pathlib import Path
 
-      - name: Verify the manifest, images and committed reviews before activation
-        run: >-
-          npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts
-          --action=restore --pin="$(cat data/release/shared-evidence.sha256)"
-          --artifact=temp/release-evidence
+          stage = Path(sys.argv[1])
+          images = stage / 'cache' / 'images'
+          images.mkdir(parents=True)
+          draws = json.loads(Path('data/release/draw-lock.json').read_bytes())['draws']
+          sizes = {draw['image']['sha256']: draw['image']['bytes'] for draw in draws}
+          # Never extract paths, links, permissions or metadata from the archive.
+          with tarfile.open(stage / 'cache.tar', 'r|') as archive:
+              for index, member in enumerate(archive):
+                  if index >= 20000:
+                      raise SystemExit('Too many render cache entries')
+                  if member.isdir() and member.name == 'images':
+                      continue
+                  match = re.fullmatch(r'images/([0-9a-f]{64})\.png', member.name)
+                  if (not match or member.type not in (tarfile.REGTYPE, tarfile.AREGTYPE)
+                          or member.sparse is not None or not 0 < member.size <= 16 * 1024 * 1024):
+                      raise SystemExit('Invalid render cache entry')
+                  digest = match[1]
+                  if sizes.get(digest) != member.size:
+                      continue
+                  data = archive.extractfile(member).read()
+                  if data.startswith(b'\x89PNG\r\n\x1a\n') and hashlib.sha256(data).hexdigest() == digest:
+                      with (images / f'{digest}.png').open('xb') as output:
+                          output.write(data)
+          Path('out').mkdir(exist_ok=True)
+          images.parent.rename('out/.render-cache')
+          PY
 
       - name: Generate the shared release selection
         uses: ./.github/actions/generate-dataset

@@ -6,7 +6,58 @@ The concepts they rely on are in [dataset-identity.md](dataset-identity.md).
 
 ## Shared evidence
 
-The [management command](../../src/scripts/shared-evidence.ts) can migrate complete independent snapshots, including an explicit isolated preview. Run the adoption command once in the workspace that has the original full canonical datasets and committed review caches. With no selection it loads the release union. Workspaces without a shared store retain the original per-spec generation and validation behavior.
+### Reproduce a release from source
+
+Use a clean checkout of the recorded revision with Node.js 24 and Docker. Run `npm ci`, then
+start with an unscoped generation. No previous shared store, review service or PNG archive is
+needed. For a cold comparison leave `out/` absent.
+
+```sh
+npm run generate:dataset -- --spec=ccss --rebuild-graph --concurrency=8
+npm run audit:dataset -- --spec=ccss
+npm run merge:dataset
+```
+
+With no active pool, [clean generation](../../src/lib/evidence-rebuild.ts) reads the tracked
+[draw lock](../../data/release/draw-lock.json). Each path records its physical owner, original
+target identity, render inputs and whether validation was attempted. Each draw records its
+path index, split, mode, successful attempt, fallback origin, linked paths and expected image
+digest. An exhausted validation allocation can have no corresponding draw. The lock also
+preserves the migration source IDs and retired review references needed for audit.
+
+The [replay code](../../src/lib/evidence-draws.ts) reconstructs plans, seeds, problems,
+view configurations, annotations, fingerprints and links using the checked-out modules.
+It recomputes active QA keys separately and verifies the reconstructed manifest against the
+[committed pin](../../data/release/shared-evidence.sha256) before rendering. Generation verifies
+the bytes of every image and inspects split integrity before activating the pool. The offline
+audit checks the committed reviews. Several physical samples can share one passing QA key.
+
+The [optional cache](release.md#optional-image-cache) may supply individual regular files at
+`out/.render-cache/images/<sha256>.png`. Missing or incorrect bytes trigger rendering. The
+cache cannot supply metadata, substitute a different exercise or select a split.
+
+### Update the lock after a change
+
+Start from a complete pool at the preceding revision. Change the spec or implementation,
+run shared generation, validate changed QA inputs and audit the result. A normal incremental
+run preserves valid draws. The following command audits the named pin again and writes the
+two candidate files into a new directory without replacing the checked-in files.
+
+```sh
+pin=$(node -p "require('./out/.shared-evidence/current.json').id")
+npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts \
+  --action=lock --pin="$pin" --artifact=temp/release-candidate/lock
+```
+
+Review and commit both files under `data/release/` with the source and matching review cache.
+Compare the committed candidate from scratch with the incremental result before publication.
+For each build, verify the full manifest digest, compare each image at its split-relative path
+and both ordered `metadata.jsonl` files, then check both standards against the merged index.
+Changing the lock alone cannot make a missing review or changed image pass these checks.
+
+### Existing workspaces and migration
+
+The [management command](../../src/scripts/shared-evidence.ts) can migrate complete independent snapshots, including an explicit isolated preview. Run the adoption command once in the workspace that has the original full canonical datasets and committed review caches. With no selection it loads the release union. Older revisions without a draw lock retain the original per-spec generation behavior.
 
 ```sh
 npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=adopt --spec=ccss,kmk
@@ -20,11 +71,11 @@ The [host planner](../../src/lib/evidence-generation.ts) resolves the selected s
 
 Only missing physical paths enter the [canonical render pool](../../src/lib/evidence-render.ts). Training-only runs retain already pinned data and defer new validation draws. A later full run resumes those draws. Validation exhaustion is recorded so repeated commands avoid retrying the same impossible allocation. A conflict with retained validation content aborts publication. A changed review context can produce a new pin without changing the pixels. Run explicit validation for changed inputs and the [offline audit](validation.md#shared-samples) before merge.
 
-For CI rehearsal, export with the recorded pin, transfer the artifact directory and pin separately, and check out the matching sources and committed caches. Restore into an empty store before invoking generation. `--root` selects a separate store directory for restore, audit, export and rollback. Restore and rollback validate the candidate against the current checkout before changing the pointer. To roll back across source revisions, restore the matching checkout and caches first. Interrupted staging leaves the previous pointer usable. An abandoned writer lock requires checking for active publishers before recovery.
+For operational rollback, export with the recorded pin and use the matching sources and committed caches. Keep this archive separate from a public render cache. `--root` selects a separate store directory for restore, audit, export and rollback. Restore and rollback validate the candidate against the current checkout before changing the pointer. To roll back across source revisions, restore the matching checkout and caches first. Interrupted staging leaves the previous pointer usable. An abandoned writer lock requires checking for active publishers before recovery.
 
-The pool's manifest directory with a missing pointer blocks normal commands. Restore the exact pin. For corrupt immutable objects, retain the damaged store separately and restore into a clean directory. The host forwards its expected pin to Docker, so a change while the renderer starts requires replanning. An empty checkout has no adoption history. Restore the artifact before generating there to prevent an independent run.
+The pool's manifest directory with a missing pointer blocks normal commands. Restore the exact pin. For corrupt immutable objects, retain the damaged store separately and restore into a clean directory. The host forwards its expected pin to Docker, so a change while the renderer starts requires replanning. On a clean checkout with a draw lock the canonical renderer rebuilds the pool directly.
 
-The shared [audit](validation.md#shared-samples) covers the entire migrated pool. The split report projects it onto the selected standard. The general repository check still inspects any independent datasets present. The [release workflow](release.md#prepare-a-pinned-snapshot) restores the pinned pool and generates CCSS and KMK together, with CCSS taking precedence for shared paths.
+The shared [audit](validation.md#shared-samples) covers the entire migrated pool. The split report projects it onto the selected standard. The general repository check still inspects any independent datasets present. The [release workflow](release.md#prepare-a-pinned-snapshot) reconstructs the pinned pool for CCSS and KMK together, with CCSS taking precedence for shared paths.
 
 ## `src/scripts/generate-dataset.ts`
 The container-internal pipeline orchestrator.
