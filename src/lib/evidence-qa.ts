@@ -101,8 +101,8 @@ function auditOwners(projectRoot: string, groups: ReturnType<typeof expectedByOw
     if (issues.length) throw new EvidenceQaFinding(`Shared VQA audit failed with ${issues.length} issue(s).\n${issues.slice(0, 10).join('\n')}`);
 }
 
-async function evaluateMissing(options: EvidenceQaOptions, inputs: ReturnType<typeof resolveQaInputs>) {
-    const {projectRoot, force, retryFailed, logPrompt, evidenceId} = options;
+/** Resolve by physical owner and module. Each invocation gets its own view of the cache. */
+export function evidenceReviewCaches(projectRoot: string, evidenceId?: string) {
     const root = evidenceRoot(projectRoot);
     // The evaluator checkpoints each stage with set() before the final sorted save().
     // Hold the writer lock only during local writes, never while awaiting a provider.
@@ -112,12 +112,8 @@ async function evaluateMissing(options: EvidenceQaOptions, inputs: ReturnType<ty
             publish(() => super.set(entry));
         }
     }
-    const concurrency = logPrompt ? 1 : options.concurrency ?? 3;
-    if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error('Expected positive VQA concurrency.');
     const managers = new Map<string, VqaCacheManager>();
-    const dirty = new Set<VqaCacheManager>();
-    const jobs = new Map<string, () => Promise<void>>();
-    const managerFor = (spec: string, generator: string) => {
+    const managerFor = (generator: string, spec: string) => {
         const key = JSON.stringify([spec, generator]);
         let manager = managers.get(key);
         if (!manager) {
@@ -126,21 +122,32 @@ async function evaluateMissing(options: EvidenceQaOptions, inputs: ReturnType<ty
         }
         return manager;
     };
+    return {managerFor, publish};
+}
+
+async function evaluateMissing(options: EvidenceQaOptions, inputs: ReturnType<typeof resolveQaInputs>) {
+    const {projectRoot, force, retryFailed, logPrompt, evidenceId} = options;
+    const root = evidenceRoot(projectRoot);
+    const {managerFor, publish} = evidenceReviewCaches(projectRoot, evidenceId);
+    const concurrency = logPrompt ? 1 : options.concurrency ?? 3;
+    if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error('Expected positive VQA concurrency.');
+    const dirty = new Set<VqaCacheManager>();
+    const jobs = new Map<string, () => Promise<void>>();
     for (const ref of options.historical) {
-        if (!managerFor(ref.spec, ref.moduleName).get(ref.validationCacheKey)?.evaluation.pass) {
+        if (!managerFor(ref.moduleName, ref.spec).get(ref.validationCacheKey)?.evaluation.pass) {
             throw new EvidenceQaFinding(`Historical VQA entry missing or failing: ${ref.spec}:${ref.sampleKey}.`);
         }
     }
-    const selected: Candidate[] = [];
+    const selected = new Map<string, Candidate>();
     for (const [index, sample] of options.samples.entries()) {
         if (options.selected && !options.selected(sample)) continue;
-        selected.push(sample);
         const {row, image, qaKey} = sample;
-        const cacheManager = managerFor(row.spec, row.generator);
-        if (!shouldEvaluateVqa(cacheManager.get(qaKey), {force, retryFailed})) continue;
-        // A module may contain several physical samples with the same exact visual context.
+        // Recompute the input key for every row, then consult each selected judgment once.
         const jobKey = JSON.stringify([row.spec, row.generator, qaKey]);
-        if (jobs.has(jobKey)) continue;
+        if (selected.has(jobKey)) continue;
+        selected.set(jobKey, sample);
+        const cacheManager = managerFor(row.generator, row.spec);
+        if (!shouldEvaluateVqa(cacheManager.get(qaKey), {force, retryFailed})) continue;
         const {recordedPlan, replay} = readSampleReplayRecord(row.sample_key, row);
         jobs.set(jobKey, async () => {
             const imagePath = options.imagePath(image.sha256);
@@ -183,8 +190,8 @@ async function evaluateMissing(options: EvidenceQaOptions, inputs: ReturnType<ty
     else if (evidenceId) assertEvidencePin(root, evidenceId);
     if (errors.length) throw new EvidenceQaFinding(`Shared VQA request errors: ${errors.join('\n')}`, {cause: errors});
     if (options.selected) {
-        const failed = selected.filter(({row, qaKey}) => !managerFor(row.spec, row.generator).get(qaKey)?.evaluation.pass);
-        if (failed.length) throw new EvidenceQaFinding(`Selected VQA samples missing or failing: ${failed.length}.`);
+        const failed = [...selected.values()].filter(({row, qaKey}) => !managerFor(row.generator, row.spec).get(qaKey)?.evaluation.pass);
+        if (failed.length) throw new EvidenceQaFinding(`Selected VQA judgments missing or failing: ${failed.length}.`);
     }
 }
 

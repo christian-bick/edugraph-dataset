@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "fs";
+import { existsSync, readFileSync, readdirSync } from "fs";
 import { resolve, dirname, relative } from "path";
 import { fileURLToPath } from "url";
 import { findLeafModules } from "../lib/module-resolver.ts";
@@ -21,7 +21,7 @@ import {
     SPLIT_DIRS
 } from "../lib/generation.ts";
 import {loadGeneratorModelCatalog, loadViewModelCatalog} from '../lib/model-catalog.ts';
-import { validationFailed, validationReportPath, vqaReviewReport } from '../lib/validation-report.ts';
+import { validationFailed, validationReportPath } from '../lib/validation-report.ts';
 import {shouldEvaluateVqa} from '../lib/vqa-review.ts';
 import {
     buildDatasetManifest,
@@ -56,10 +56,7 @@ import {DEPENDENCY_PLANNER_EPOCH, DEPENDENCY_GRAPH_SCHEMA_VERSION} from '../lib/
 import {readSampleReplayRecord} from '../lib/sample-replay.ts';
 import {auditSnapshotImages} from '../lib/dataset-image-audit.ts';
 import {inspectLabelDependencyCoverage} from '../lib/label-dependency-inspection.ts';
-import {auditEvidence, currentEvidence, evidenceRoot} from '../lib/evidence-pool.ts';
-import {EvidenceQaFinding} from '../lib/evidence-qa.ts';
-import {evidenceSummary, evidenceValidationScope} from '../lib/evidence-reports.ts';
-import {assertEvidencePin, evidenceImagePath, withEvidenceWriter} from '../lib/evidence-store.ts';
+import {generateValidationReport, validateSharedEvidence} from '../lib/evidence-validation.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -255,48 +252,10 @@ async function main() {
     }
     if (auditMode) rebuildGraph = true;
 
-    const shared = currentEvidence(PROJECT_ROOT);
-    if (shared) {
-        const {samples, selected} = evidenceValidationScope(shared.manifest, specName, PROJECT_ROOT, targetGenerator, targetView);
-        console.log(evidenceSummary(samples, specName));
-        let finding: EvidenceQaFinding | undefined;
-        try {
-            await auditEvidence(PROJECT_ROOT, shared.manifest, auditMode ? {} : {
-                live: true, evidenceId: shared.id, selected, force, retryFailed, logPrompt: logPrompts, concurrency: evaluationConcurrency
-            });
-        } catch (error) {
-            if (!(error instanceof EvidenceQaFinding)) throw error;
-            finding = error;
-        }
-        if (!auditMode) {
-            const managers = new Map<string, VqaCacheManager>();
-            const cacheFor = (moduleName: string, owner: string) => {
-                const key = JSON.stringify([owner, moduleName]);
-                if (!managers.has(key)) managers.set(key, new VqaCacheManager(CACHE_DIR, resolveDatasetDir(owner), moduleName));
-                return managers.get(key)!;
-            };
-            const path = validationReportPath(PROJECT_ROOT, datasetFolderName, {
-                generator: targetGenerator, view: targetView, reportPath: reportOverride
-            });
-            const entries = samples.map(({row, image, qaKey}) => ({
-                entry: row, imagePath: evidenceImagePath(evidenceRoot(PROJECT_ROOT), image.sha256), validationCacheKey: qaKey
-            }));
-            const report = withEvidenceWriter(evidenceRoot(PROJECT_ROOT), shared.id, () => generateValidationReport(
-                datasetFolderName, entries, path, cacheFor, finding ? [{sampleKey: shared.id, message: finding.message}] : [],
-                `out/.shared-evidence/manifests/${shared.id}.json`));
-            console.log(`Validation report generated: ${report.path}`);
-            if (!finding && validationFailed(report.counts, reportOnly)) throw new Error(`VQA validation failed. See ${report.path}.`);
-        }
-        if (finding) {
-            if (!reportOnly) throw finding;
-            console.error(finding.message);
-            console.log('--report-only requested; shared VQA findings do not affect the exit code.');
-        } else if (auditMode) {
-            assertEvidencePin(evidenceRoot(PROJECT_ROOT), shared.id);
-            console.log(`AUDIT PASSED: all ${shared.manifest.samples.length} physical samples have exact passing cache coverage.`);
-        }
-        return;
-    }
+    if (await validateSharedEvidence(PROJECT_ROOT, specName, {
+        audit: auditMode, reportOnly, generator: targetGenerator, view: targetView, reportPath: reportOverride,
+        force, retryFailed, logPrompt: logPrompts, concurrency: evaluationConcurrency
+    })) return;
 
     DATASET_DIR = resolve(PROJECT_ROOT, 'out', datasetFolderName);
     DATASET_SNAPSHOT = readDatasetSnapshot(DATASET_DIR);
@@ -786,150 +745,6 @@ async function main() {
 
     console.log('\nValidation Complete.');
     console.log(`[Work counters] ${JSON.stringify(counters.snapshot())}`);
-}
-
-function generateValidationReport(
-    datasetFolderName: string,
-    preparedSamples: readonly PreparedVqaSample[],
-    reportPath: string,
-    cacheManagerFor: (moduleName: string, owner: string) => VqaCacheManager,
-    requestErrors: readonly {sampleKey: string; message: string}[],
-    datasetPath = `out/${datasetFolderName}/`
-): { path: string; counts: { passed: number; failed: number; uncached: number } } {
-    const outDir = dirname(reportPath);
-    if (!existsSync(outDir)) {
-        mkdirSync(outDir, { recursive: true });
-    }
-
-    let passedCount = 0;
-    let failedCount = 0;
-    let uncachedCount = 0;
-    const cachedSamples: VqaCacheEntry[] = [];
-    const failedItems: Array<{
-        entry: any;
-        evaluation: any;
-    }> = [];
-    type SplitTally = { total: number; passed: number; failed: number; uncached: number };
-    const perSplit = new Map<string, SplitTally>();
-    const tallyFor = (entry: any): SplitTally => {
-        const splitDir = SPLIT_DIRS[parseSampleKey(entry.sample_key).split];
-        if (!perSplit.has(splitDir)) perSplit.set(splitDir, { total: 0, passed: 0, failed: 0, uncached: 0 });
-        return perSplit.get(splitDir)!;
-    };
-
-    for (const sample of preparedSamples) {
-        const {entry, validationCacheKey} = sample;
-        const moduleName = entry.generator;
-        const tally = tallyFor(entry);
-        tally.total++;
-
-        if (!validationCacheKey) {
-            uncachedCount++;
-            tally.uncached++;
-            continue;
-        }
-
-        const cache = cacheManagerFor(moduleName, entry.spec).get(validationCacheKey);
-        if (cache) cachedSamples.push({...cache, sample_key: entry.sample_key});
-
-        if (!cache) {
-            uncachedCount++;
-            tally.uncached++;
-        } else if (cache.evaluation.pass) {
-            passedCount++;
-            tally.passed++;
-        } else {
-            failedCount++;
-            tally.failed++;
-            failedItems.push({
-                entry,
-                evaluation: cache.evaluation
-            });
-        }
-    }
-
-    const total = preparedSamples.length;
-    const passedPct = total > 0 ? ((passedCount / total) * 100).toFixed(1) : '0.0';
-    const failedPct = total > 0 ? ((failedCount / total) * 100).toFixed(1) : '0.0';
-    const uncachedPct = total > 0 ? ((uncachedCount / total) * 100).toFixed(1) : '0.0';
-
-    let md = `# VQA Dataset Validation Report - \`${datasetFolderName}\`
-
-**Generated At:** \`${new Date().toISOString()}\`  
-**Dataset Path:** \`${datasetPath}\`
-
-## Overview
-
-| Metric | Count | Percentage |
-| :--- | :--- | :--- |
-| **Total Evaluated Samples** | ${total} | 100% |
-| **Passed** | ${passedCount} | ${passedPct}% |
-| **Failed** | ${failedCount} | ${failedPct}% |
-| **Uncached / Skipped** | ${uncachedCount} | ${uncachedPct}% |
-
-## By Split
-
-| Split | Total | Passed | Failed | Uncached |
-| :--- | :--- | :--- | :--- | :--- |
-${[...perSplit.entries()]
-        .sort((a, b) => a[0].localeCompare(b[0]))
-        .map(([split, t]) => `| \`${split}\` | ${t.total} | ${t.passed} | ${t.failed} | ${t.uncached} |`)
-        .join('\n')}
-
----
-
-${vqaReviewReport(cachedSamples)}
-
-## Request errors
-
-${requestErrors.length === 0 ? 'None.' : requestErrors.map(error => `- \`${error.sampleKey}\`: ${error.message}`).join('\n')}
-
-## Failure TODO List
-
-`;
-
-    if (failedItems.length === 0) {
-        md += `🎉 **No failures detected! All evaluated samples passed Visual QA.**\n`;
-    } else {
-        md += `Below is the list of failed exercise samples requiring visual or logical fixes:\n\n`;
-        for (const item of failedItems) {
-            const entry = item.entry;
-            const evalObj = item.evaluation;
-            const modeStr = entry.mode;
-            
-            const checks: string[] = [];
-            if (evalObj.general_checks) {
-                checks.push(`Overlaps: ${evalObj.general_checks.no_overlaps ? 'Pass' : 'FAIL'}`);
-                checks.push(`Placeholders: ${evalObj.general_checks.no_placeholders ? 'Pass' : 'FAIL'}`);
-                checks.push(`Padding: ${evalObj.general_checks.sane_padding ? 'Pass' : 'FAIL'}`);
-                checks.push(`Task identifiable: ${evalObj.general_checks.task_identifiable ? 'Pass' : 'FAIL'}`);
-                checks.push(`Mode validity: ${evalObj.general_checks.mode_valid ? 'Pass' : 'FAIL'}`);
-                checks.push(`Minimal text: ${evalObj.general_checks.text_minimal ? 'Pass' : 'FAIL'}`);
-                checks.push(`Mathematical coherence: ${evalObj.general_checks.math_coherent ? 'Pass' : 'FAIL'}`);
-            }
-            for (const labelCheck of evalObj.label_checks || []) {
-                if (labelCheck.verdict === 'not_defendable') {
-                    checks.push(`Label ${labelCheck.label}: NOT DEFENDABLE — ${labelCheck.evidence}`);
-                }
-            }
-
-            md += `- [ ] **\`${displayPathOf(entry)}\`**\n`;
-            md += `  - **Module / View:** \`${entry.generator}\` : \`${entry.view}\` (${modeStr} mode)\n`;
-            md += `  - **Reason:** ${evalObj.reasoning}\n`;
-            if (checks.length > 0) {
-                md += `  - **Checks:** ${checks.join(' | ')}\n`;
-            }
-            md += `  - **Sample:** \`${entry.sample_key}\` (target \`${entry.target_id}\`, attempt ${entry.attempt}, seed ${entry.seed})\n`;
-            md += `  - **Retest:** \`npm run test:sample -- --sample="${entry.sample_key}" --spec=${entry.spec}\`\n`;
-            md += `\n`;
-        }
-    }
-
-    writeFileSync(reportPath, md, 'utf-8');
-    return {
-        path: reportPath,
-        counts: { passed: passedCount, failed: failedCount, uncached: uncachedCount }
-    };
 }
 
 main().catch(error => {

@@ -148,6 +148,9 @@ describe('shared evidence QA', () => {
             selected: sample => sample.row.target_id === 'different'});
         expect(complete).toHaveBeenCalledTimes(3);
         expect(readFileSync(cache(), 'utf8').trim().split('\n')).toHaveLength(2);
+        await verifyEvidenceQa({...plan, live: true, force: true, selected: s => s.qaKey === plan.samples[0].qaKey});
+        expect(complete).toHaveBeenCalledTimes(4);
+        expect(readFileSync(cache(), 'utf8').trim().split('\n')).toHaveLength(2);
         await verifyEvidenceQa(plan);
     });
 

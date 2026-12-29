@@ -2,6 +2,7 @@ import {loadEvidenceCatalog} from './evidence-catalog.ts';
 import {evidenceKey} from './evidence-graph.ts';
 import {type PoolSample, selectPhysicalEvidence} from './evidence-manifest.ts';
 import {currentEvidence} from './evidence-pool.ts';
+import {assertEvidencePin, evidenceRoot} from './evidence-store.ts';
 import {computeSampleKey, parseSampleKey} from './generation.ts';
 import {selectionAdmittedByPlan} from './planned-generation.ts';
 import {readSampleReplayRecord} from './sample-replay.ts';
@@ -46,5 +47,6 @@ export async function resolveEvidenceReplay(projectRoot: string, spec: string, r
     const choices = exact.length ? exact : matches;
     if (!choices.length) throw new Error(`No current shared binding for ${spec}:${requestedKey}.`);
     if (choices.length > 1) throw new Error(`Ambiguous shared binding for ${requestedKey}. Use the physical sample key.`);
+    assertEvidencePin(evidenceRoot(projectRoot), snapshot.id);
     return choices[0];
 }
