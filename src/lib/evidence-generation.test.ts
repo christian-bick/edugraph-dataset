@@ -7,7 +7,8 @@ import {GENERATION_CLI_OPTIONS, parseCliArgs} from './cli.ts';
 import {planCompatibility, sampleGenerationPlan} from './compatibility.ts';
 import {digestIdentity} from './content-identity.ts';
 import {loadEvidenceCatalog} from './evidence-catalog.ts';
-import {generateSharedEvidence, generationSource, planSharedGeneration} from './evidence-generation.ts';
+import {generateSharedEvidence, generationSource, planSharedGeneration, routeEvidenceGeneration} from './evidence-generation.ts';
+import {regenerateLockedEvidence} from './evidence-rebuild.ts';
 import {type EvidenceJob, evidenceKey, planEvidenceJobs} from './evidence-graph.ts';
 import type {EvidenceManifest} from './evidence-manifest.ts';
 import {currentEvidence, evidenceRoot} from './evidence-pool.ts';
@@ -26,6 +27,7 @@ vi.mock('./evidence-graph.ts', async importOriginal => ({
 }));
 vi.mock('./evidence-qa.ts', () => ({evidenceQaKeys: vi.fn()}));
 vi.mock('./evidence-render.ts', () => ({renderMissingEvidence: vi.fn()}));
+vi.mock('./evidence-rebuild.ts', () => ({regenerateLockedEvidence: vi.fn()}));
 
 const args = (...flags: string[]) => parseCliArgs(flags, GENERATION_CLI_OPTIONS);
 const render = vi.mocked(renderMissingEvidence);
@@ -118,6 +120,42 @@ afterEach(() => {
 });
 
 describe('shared generation', () => {
+    it('sends locked reconstruction only to the canonical renderer with the verified host pin', async () => {
+        expect(await routeEvidenceGeneration(root, args(), 'first')).toEqual({kind: 'legacy', pin: 'legacy'});
+        const release = resolve(root, 'data/release');
+        mkdirSync(release, {recursive: true});
+        writeFileSync(resolve(release, 'draw-lock.json'), '{}');
+        const id = 'a'.repeat(64);
+        writeFileSync(resolve(release, 'shared-evidence.sha256'), id);
+        const cold = args('--from-lock');
+        const pin = 'from-lock:' + id;
+        expect(await routeEvidenceGeneration(root, cold, 'first')).toEqual({kind: 'render', pin});
+        expect(regenerateLockedEvidence).not.toHaveBeenCalled();
+        await expect(routeEvidenceGeneration(root, cold, 'first', 'legacy')).rejects.toThrow('changed since host');
+        expect(await routeEvidenceGeneration(root, cold, 'first', pin)).toEqual({kind: 'complete'});
+        expect(regenerateLockedEvidence).toHaveBeenCalledExactlyOnceWith(root, cold, 'first', id);
+    });
+
+    it('routes every adopted invocation through one plan and preserves another consumer’s training draws on resume', async () => {
+        const {id} = bootstrap();
+        const train = args('--training-only', '--generator=add');
+        jobs = [job('existing-2', 'solve', ['first', 'preview'])];
+        expect(await routeEvidenceGeneration(root, train, 'preview')).toEqual({kind: 'render', pin: id});
+        expect(await routeEvidenceGeneration(root, train, 'preview', id)).toEqual({kind: 'complete'});
+        const before = currentEvidence(root)!;
+        const full = args('--view=solve', '--affected');
+        expect(await routeEvidenceGeneration(root, full, 'first')).toEqual({kind: 'render', pin: before.id});
+        await routeEvidenceGeneration(root, full, 'first', before.id);
+        expect(render.mock.calls[1][0].retained).toEqual(before.manifest.samples);
+        expect(render.mock.calls[1][0].validationOnlyPlans).toEqual(new Set([jobs[0].tuple.plan.hash]));
+        const after = currentEvidence(root)!;
+        for (const flags of [args(), args('--affected'), args('--rebuild-graph'), train]) {
+            expect(await routeEvidenceGeneration(root, flags, 'preview')).toEqual({kind: 'complete'});
+        }
+        expect(currentEvidence(root)).toEqual(after);
+        expect(render).toHaveBeenCalledTimes(2);
+    });
+
     it('keeps initial construction opt-in and binds the host and renderer to the same mode and pin', () => {
         const release = resolve(root, 'data/release');
         expect(generationSource(root, args(), 'legacy').kind).toBe('legacy');

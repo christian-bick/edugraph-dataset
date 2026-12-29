@@ -7,9 +7,11 @@ import {evidenceKey} from './evidence-graph.ts';
 import {type EvidenceManifest, type PoolSample} from './evidence-manifest.ts';
 import {currentEvidence} from './evidence-pool.ts';
 import {resolveEvidenceReplay} from './evidence-replay.ts';
+import {assertEvidencePin} from './evidence-store.ts';
 import {computeSampleKey, computeSampleSeed, type SampleMode} from './generation.ts';
 import {CANONICAL_RENDERER_ID} from './render-environment.ts';
 
+vi.mock('./evidence-store.ts', () => ({assertEvidencePin: vi.fn(), evidenceRoot: (root: string) => root}));
 vi.mock('./evidence-catalog.ts', () => ({loadEvidenceCatalog: vi.fn()}));
 vi.mock('./evidence-pool.ts', () => ({currentEvidence: vi.fn()}));
 
@@ -69,6 +71,12 @@ describe('shared sample replay', () => {
     it.each([physicalId, 'representative', 'alias'])('resolves %s to the pinned draw and QA key', async id => {
         expect(await replay(id)).toEqual({sample: manifest.samples[0], physicalTarget: {id: physicalId, labels}});
         expect(loadEvidenceCatalog).toHaveBeenCalledWith(['preview']);
+    });
+
+    it('rejects a pointer change while resolving a curriculum alias', async () => {
+        vi.mocked(assertEvidencePin).mockImplementationOnce(() => { throw new Error('pin changed'); });
+        await expect(replay('alias')).rejects.toThrow('pin changed');
+        expect(assertEvidencePin).toHaveBeenCalledWith('.', 'pin');
     });
 
     it('uses the selected consumer receipt and physical index after excluding another consumer', async () => {

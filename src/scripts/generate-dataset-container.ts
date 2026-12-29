@@ -5,7 +5,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { containerGenerationDockerArgs, normalizedGenerationArgs } from '../lib/container-generation.ts';
 import {GENERATION_CLI_OPTIONS, getCliOption, parseCliArgs} from '../lib/cli.ts';
-import {generateSharedEvidence, generationSource} from '../lib/evidence-generation.ts';
+import {routeEvidenceGeneration} from '../lib/evidence-generation.ts';
 import {datasetDirForSpec, datasetOutDir} from '../lib/dataset-paths.ts';
 import {
     DATASET_MANIFEST_SCHEMA_VERSION,
@@ -39,10 +39,8 @@ async function main(): Promise<void> {
 
     if (!specName) throw new Error('The --spec parameter is required.');
     const parsed = parseCliArgs(generationArgs, GENERATION_CLI_OPTIONS);
-    const source = generationSource(projectRoot, parsed);
-    if (source.kind === 'shared') {
-        if (await generateSharedEvidence(projectRoot, parsed, specName, false, source.snapshot)) return;
-    }
+    const source = await routeEvidenceGeneration(projectRoot, parsed, specName);
+    if (source.kind === 'complete') return;
 
     if (source.kind === 'legacy'
         && !generationArgs.includes('--rebuild-graph')

@@ -11,6 +11,7 @@ import {
 } from './evidence-manifest.ts';
 import {currentEvidence, evidenceRoot, inspectPhysicalEvidence} from './evidence-pool.ts';
 import {evidenceQaKeys} from './evidence-qa.ts';
+import {regenerateLockedEvidence} from './evidence-rebuild.ts';
 import {renderMissingEvidence} from './evidence-render.ts';
 import {
     assertEvidencePin, evidenceRead, publishEvidenceStore, putEvidenceImage, readEvidenceId, readReleasePin
@@ -79,6 +80,22 @@ export function generationSource(projectRoot: string, args: ParsedCliArgs, expec
     const snapshot = currentEvidence(projectRoot);
     verify(snapshot?.id ?? 'legacy');
     return snapshot ? {kind: 'shared', pin: snapshot.id, snapshot} as const : {kind: 'legacy', pin: 'legacy'} as const;
+}
+
+/** The host may publish a no-op or binding-only change. The container always rechecks
+ * the host pin before invoking the same planner or the locked recovery renderer. */
+export async function routeEvidenceGeneration(projectRoot: string, args: ParsedCliArgs, spec: string,
+    hostPin?: string) {
+    const source = generationSource(projectRoot, args, hostPin);
+    if (source.kind === 'legacy') return source;
+    const container = hostPin !== undefined;
+    if (source.kind === 'reconstruct') {
+        if (container) await regenerateLockedEvidence(projectRoot, args, spec, source.releasePin);
+        else return {kind: 'render', pin: source.pin} as const;
+    } else if (!await generateSharedEvidence(projectRoot, args, spec, container, source.snapshot)) {
+        return {kind: 'render', pin: source.pin} as const;
+    }
+    return {kind: 'complete'} as const;
 }
 
 export async function planSharedGeneration(projectRoot: string, args: ParsedCliArgs, spec: string,

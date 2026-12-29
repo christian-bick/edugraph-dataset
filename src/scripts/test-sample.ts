@@ -18,6 +18,7 @@ import { datasetDirForSpec, datasetOutDir } from '../lib/dataset-paths.ts';
 import { CANONICAL_RENDERER_ID, currentRendererEnvironment } from '../lib/render-environment.ts';
 import {readDatasetSnapshot} from '../lib/dataset-store.ts';
 import {resolveEvidenceReplay} from '../lib/evidence-replay.ts';
+import {evidenceReviewCaches} from '../lib/evidence-qa.ts';
 import {selectSampleReplay} from '../lib/sample-replay.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -56,7 +57,9 @@ async function main() {
     const sampleKey = shared?.sample.row.sample_key ?? requestedKey;
     const identity = parseSampleKey(sampleKey);
     const datasetFolderName = datasetDirForSpec(shared?.sample.row.spec ?? specName);
-    const cacheManager = new VqaCacheManager(CACHE_DIR, datasetFolderName, identity.generatorId);
+    const cacheManager = shared
+        ? evidenceReviewCaches(PROJECT_ROOT).managerFor(identity.generatorId, shared.sample.row.spec)
+        : new VqaCacheManager(CACHE_DIR, datasetFolderName, identity.generatorId);
     const cachedByIdentity = shared ? cacheManager.get(shared.sample.qaKey)
         : cacheManager.entries().find(e => e.sample_key === sampleKey);
 
@@ -148,6 +151,10 @@ async function main() {
         console.log(`\nℹ️ No cache entry with this sample key in cache/vqa-validation/${datasetFolderName}/${identity.generatorId}.jsonl`);
     }
 
+    if (shared && shouldValidate) {
+        console.log('Shared replay is read-only. Run validate:dataset on the canonical pool to request visual QA.');
+        return;
+    }
     if (shouldValidate) {
         const apiKey = process.env.GEMINI_API_KEY;
         if (!apiKey) {

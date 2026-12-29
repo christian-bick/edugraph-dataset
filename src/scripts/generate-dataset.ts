@@ -2,8 +2,7 @@ import {chromium, type Browser} from 'playwright';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import {mkdirSync} from 'fs';
-import {regenerateLockedEvidence} from '../lib/evidence-rebuild.ts';
-import {generateSharedEvidence, generationSource} from '../lib/evidence-generation.ts';
+import {routeEvidenceGeneration} from '../lib/evidence-generation.ts';
 import {
     loadGeneratorCatalog,
     loadViewCatalog,
@@ -181,15 +180,8 @@ async function main() {
 
     const expected = process.env.EDUGRAPH_EVIDENCE_PIN;
     if (!expected) throw new Error('Missing host evidence pin. Run npm run generate:dataset through the host wrapper.');
-    const source = generationSource(PROJECT_ROOT, args, expected);
-    if (source.kind === 'shared') {
-        await generateSharedEvidence(PROJECT_ROOT, args, specName, true, source.snapshot);
-        return;
-    }
-    if (source.kind === 'reconstruct') {
-        await regenerateLockedEvidence(PROJECT_ROOT, args, specName, source.releasePin);
-        return;
-    }
+    const source = await routeEvidenceGeneration(PROJECT_ROOT, args, specName, expected);
+    if (source.kind !== 'legacy') return;
     const outDir = datasetOutDir(PROJECT_ROOT, datasetDirForSpec(specName));
     const targetModule = getCliOption(args, 'generator');
     const targetView = getCliOption(args, 'view');
