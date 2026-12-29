@@ -2,27 +2,13 @@ import {normalizeAndValidateSpec} from './spec-validator.ts';
 import {loadSpecTodos} from './spec-catalog.ts';
 import {labelContractIndex, validateTargetLabelContract} from './label-contracts.ts';
 import type {GeneratorCatalogEntry, ViewCatalogEntry} from './generation.ts';
-import {matchTargetsDelta, matchingPolicyInputHash} from './matching.ts';
-import {readDatasetManifest, datasetOntologyProvenanceHash} from './dataset-manifest.ts';
-import {datasetDirForSpec, datasetOutDir} from './dataset-paths.ts';
-import {DEPENDENCY_GRAPH_SCHEMA_VERSION, DEPENDENCY_PLANNER_EPOCH} from './dependency-planner.ts';
+import {matchTargets} from './matching.ts';
 import {assertLabelDependencyCoverage} from './label-dependency-coverage.ts';
 import {inspectDependencySelections} from './label-dependency-annotation-resolution.ts';
 
-export function readStandardsMatchingGraph(projectRoot: string, specName: string) {
-    const manifest = readDatasetManifest(datasetOutDir(projectRoot, datasetDirForSpec(specName)));
-    const graph = manifest?.dependency_graph;
-    return manifest?.spec === specName && graph?.complete
-        && graph.schema_version === DEPENDENCY_GRAPH_SCHEMA_VERSION
-        && graph.planner_epoch === DEPENDENCY_PLANNER_EPOCH
-        && manifest.ontology_provenance_hash === datasetOntologyProvenanceHash(projectRoot)
-        ? graph : null;
-}
-
 /** Shared mandatory standards gate for dedicated, full, affected and CI commands. */
 export async function validateStandardContracts(specName: string,
-    generators: GeneratorCatalogEntry[], views: ViewCatalogEntry[], specRoot?: string,
-    affectedProjectRoot?: string) {
+    generators: GeneratorCatalogEntry[], views: ViewCatalogEntry[], specRoot?: string) {
     const [result, todos] = await Promise.all([
         normalizeAndValidateSpec(specName, specRoot),
         loadSpecTodos(specName, specRoot)
@@ -34,9 +20,7 @@ export async function validateStandardContracts(specName: string,
         result.errors.push(...labelContractIndex.validate(target.labels, `${specName}:implementationTodos:${target.id}`));
     }
     if (result.errors.length) return result;
-    const matching = matchTargetsDelta({targets: result.targets, generatorCatalog: generators,
-        viewCatalog: views, specName, policyHash: matchingPolicyInputHash(),
-        previousGraph: affectedProjectRoot ? readStandardsMatchingGraph(affectedProjectRoot, specName) : null});
+    const matching = matchTargets(result.targets, generators, views);
     const matched = new Set(matching.tuples.map(tuple => tuple.target.id));
     const generatorsById = new Map(generators.map(model => [model.generatorId, model]));
     const viewsById = new Map(views.map(model => [model.viewId, model]));

@@ -2,8 +2,6 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
-import {datasetDirForSpec, datasetOutDir} from '../lib/dataset-paths.ts';
-import {readDatasetManifest} from '../lib/dataset-manifest.ts';
 import {
     buildLabelArchitectureAudit,
     formatLabelArchitectureAudit
@@ -34,8 +32,6 @@ async function main(): Promise<void> {
         getCliOption(args, 'output-dir') ?? `temp/label-architecture/${specName}`
     );
     const strict = args.flag('strict');
-    const datasetDir = datasetOutDir(PROJECT_ROOT, datasetDirForSpec(specName));
-    const manifest = readDatasetManifest(datasetDir);
     const counters = createWorkCounters();
     const [targets, generators, views] = await Promise.all([
         loadMatchingTargets(specName),
@@ -48,9 +44,10 @@ async function main(): Promise<void> {
         targets,
         generators,
         views,
-        graph: manifest?.spec === specName ? manifest.dependency_graph : null,
         counters
     });
+    // The CLI deliberately omits saved graphs, even in a workspace that has one.
+    report.matching.graph_reuse_reason = 'Current targets, module capabilities and ontology.';
     const jsonPath = resolve(outputDir, 'audit.json');
     const markdownPath = resolve(outputDir, 'audit.md');
     mkdirSync(outputDir, {recursive: true});
