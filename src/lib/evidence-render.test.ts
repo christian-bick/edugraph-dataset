@@ -1,10 +1,12 @@
-import {mkdirSync, mkdtempSync, rmSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Ability, Area, Scope} from 'edugraph-ts';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {digestContent} from './content-identity.ts';
 import type {DatasetRenderTask} from './dataset-render-pool.ts';
-import {renderMissingEvidence} from './evidence-render.ts';
+import {EvidenceRenderRequired, renderEvidenceSamples, renderMissingEvidence} from './evidence-render.ts';
+import {generateModuleSamples} from './generation-orchestration.ts';
 import {
     computeTaskFingerprint, DEFAULT_VAL_RATIO, type GeneratorCatalogEntry, isValTuple, loadGeneratorCatalog, loadViewCatalog, matchTargets,
     type ViewCatalogEntry
@@ -40,7 +42,7 @@ beforeEach(() => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     mock.launch.mockResolvedValue({close: mock.browserClose});
     mock.render.mockImplementation(async (tasks: DatasetRenderTask[]) => ({failures: [], renderedImages: tasks.length}));
-    const root = fileURLToPath(new URL('../../temp/phase3b/', import.meta.url));
+    const root = fileURLToPath(new URL('../../temp/iqb-phase-4c/renderer-review/', import.meta.url));
     mkdirSync(root, {recursive: true});
     stagingDir = mkdtempSync(resolve(root, 'render-test-'));
 });
@@ -88,6 +90,66 @@ function setup(ids: string[] = [targetId(true)], values?: number[]) {
         generate, generator, view
     };
 }
+
+function preparedPair() {
+    // Both modes use the question draw, but each has its own sample key and image.
+    const {options, generator, view} = setup([targetId(false)], Array(60).fill(1));
+    const samples = generateModuleSamples(generator, new Map([[view.viewId, view]]), options.tuples, 'train', new Map(), new Map());
+    const cached = new Map(samples.map(({sampleKey, identity: {mode}}) => {
+        const path = resolve(stagingDir, mode + '.png');
+        writeFileSync(path, mode);
+        return [sampleKey, {path, image: digestContent(mode)}];
+    }));
+    return {...options, samples, cached};
+}
+
+describe('rendering prepared evidence', () => {
+    it('stages verified bytes in input order on the host without loading views or starting Chromium', async () => {
+        const options = preparedPair();
+        vi.stubEnv(CONTAINER_GENERATION_VARIABLE, undefined);
+        vi.stubEnv(RENDERER_ENVIRONMENT_VARIABLE, 'native');
+        const staged = await renderEvidenceSamples(options);
+        expect(staged.map(s => s.row.sample_key)).toEqual(options.samples.map(s => s.sampleKey));
+        expect(staged[1].row.generation_replay?.sampleKey).toBe(staged[0].row.sample_key);
+        for (const {imagePath, row} of staged) {
+            expect(imagePath).toBe(resolve(stagingDir, 'train', row.file_name));
+            expect(readFileSync(imagePath, 'utf8')).toBe(row.mode);
+        }
+        expect(loadViewCatalog).not.toHaveBeenCalled();
+        expect(mock.launch).not.toHaveBeenCalled();
+    });
+
+    it.each(['missing entry', 'missing file', 'wrong length', 'wrong digest', 'directory'])(
+        'renders only the uncached solution on a %s', async reason => {
+            const options = preparedPair();
+            const solution = options.samples[1];
+            const entry = options.cached.get(solution.sampleKey)!;
+            if (reason === 'missing entry') options.cached.delete(solution.sampleKey);
+            if (reason === 'missing file') rmSync(entry.path);
+            if (reason === 'wrong length') entry.image.bytes++;
+            if (reason === 'wrong digest') writeFileSync(entry.path, 'question');
+            if (reason === 'directory') entry.path = stagingDir;
+            const staged = await renderEvidenceSamples(options);
+            expect(vi.mocked(loadViewCatalog).mock.calls[0][2]?.size).toBe(1);
+            expect(readFileSync(staged[0].imagePath, 'utf8')).toBe('question');
+            expect(mock.render.mock.calls[0][0]).toMatchObject([{
+                sampleKey: solution.sampleKey, outputPath: staged[1].imagePath,
+                payload: {isSolutionView: true, seed: solution.seed, preparedView: solution.preparedView}
+            }]);
+        }
+    );
+
+    it('requests a canonical retry for corrupt bytes on the host and fails before launch on a missing view', async () => {
+        const options = preparedPair();
+        writeFileSync(options.cached.get(options.samples[0].sampleKey)!.path, 'solution');
+        vi.stubEnv(CONTAINER_GENERATION_VARIABLE, undefined);
+        await expect(renderEvidenceSamples(options)).rejects.toBeInstanceOf(EvidenceRenderRequired);
+        vi.stubEnv(CONTAINER_GENERATION_VARIABLE, '1');
+        await expect(renderEvidenceSamples({...options, cached: undefined}, [])).rejects.toThrow('Missing view');
+        expect(loadViewCatalog).not.toHaveBeenCalled();
+        expect(mock.launch).not.toHaveBeenCalled();
+    });
+});
 
 describe('incremental physical rendering', () => {
     it('stages canonical pairs for both splits with stable paths and no repeat work', async () => {
