@@ -4,7 +4,7 @@
 
 ## 3. KMK Content specs
 
-**Sequence.** Phase 3A covered the [first ten Primary requirements](#primary-pilot-results). Pause target work for [Phase 3B, shared generation and evidence](02-shared-evidence.md). After its handoff, Phase 3C begins with a fresh Pass 1 plan for the remaining 36 Primary requirements. The pilot measurements below describe the original independent generation runs.
+**Sequence.** Phase 3A covered the [first ten Primary requirements](#primary-pilot-results). [Phase 3B](02-shared-evidence.md#handoff-to-phase-3c) adopted the pilot into a shared pool. Phase 3C begins with a fresh Pass 1 plan for the remaining 36 Primary requirements. The pilot measurements below describe the original independent generation runs.
 
 **Deliverable.** Author English target specs under [`src/spec/kmk/`](../../../src/spec/kmk/) for **all 205 KMK Content requirements**. Use the same export contract, matching, generation and review workflow as [CCSS](../../../src/spec/ccss/). Identify which competencies the existing catalog already supports and give every remaining competency a concrete disposition. Phase 4 can then release the supported exercises alongside CCSS while the outstanding work remains visible in the explorer.
 
@@ -122,7 +122,7 @@ The local comparison called `buildAssetIndexBundle` with `['ccss']` and `['ccss'
 
 The candidate retains both modes for every KMK request and matched path. Of the 52 requests, 46 have images from both standards, three have only CCSS images and three have only KMK images. Seven retained questions carry explicit cross-standard associations. Training selection displaced the CCSS validation exercise `5.MD.A.1-convert-within-system~15ef46a4` and excluded its KMK counterpart.
 
-**Joint publication is blocked.** Selection groups an exercise by its question. Three pairs of distinct questions have independently drawn solutions with identical content, task fingerprints and PNG bytes across the two splits. The joint byte audit also reported six same-split warnings. Resolve the solution collisions and recheck all associations before promotion in Phase 4.
+**Historical joint publication blocker.** The independent runs grouped an exercise by its question. Three pairs of distinct questions had independently drawn solutions with identical content, task fingerprints and PNG bytes across the two splits. The joint byte audit also reported six same-split warnings. [Phase 3B](02-shared-evidence.md#handoff-to-phase-3c) resolved the three collisions by reusing the original CCSS draws. Recheck all associations before promotion in Phase 4.
 
 | Training solution | Validation solution |
 |---|---|

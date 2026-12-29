@@ -1,6 +1,6 @@
 # IQB mathematics adoption plan
 
-**Phase 3B in progress.** The [Primary pilot](02-content.md#primary-pilot-results) is complete. Implement [shared generation and evidence](02-shared-evidence.md) before planning the remaining 36 Primary requirements. Preview includes the [KMK Content inventory](../../../data/standards/kmk.json) alongside the [CCSS baseline](ccss-baseline.md). The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**. The release still covers CCSS only.
+**Phase 3B complete.** The [Primary pilot](02-content.md#primary-pilot-results) now uses [shared generation and evidence](02-shared-evidence.md#handoff-to-phase-3c). Phase 3C begins with the plan for the remaining 36 Primary requirements. Preview includes the [KMK Content inventory](../../../data/standards/kmk.json) alongside the [CCSS baseline](ccss-baseline.md). The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**. The release still covers CCSS only.
 
 [Research and rights](research.md) · [Content crosswalk](crosswalk.csv) · [Backlog](../README.md)
 

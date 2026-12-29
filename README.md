@@ -91,9 +91,9 @@ npx playwright install --with-deps chromium
 ### Usage
 
 **1. Generate the Dataset**
-Generate the ML dataset (images + JSONL metadata). Each education standard generates into its own folder — `out/dataset-<spec>/` — so standards can be regenerated independently. Generation always runs inside the pinned canonical Docker renderer and starts its own isolated Vite server; it never depends on a host development server. The `--spec` parameter must be specified to select the spec module.
+Use `--spec` to select the curriculum. In a new workspace, generation writes independent snapshots to `out/dataset-<spec>/`. For cross-standard work, first [restore a pinned shared snapshot or adopt the existing datasets](docs/harness/generation.md#shared-evidence). The same generation command then reuses compatible images and reviews across curricula. Only missing draws need the pinned canonical Docker renderer and its isolated Vite server.
 ```bash
-# Generate using curriculum standards -> out/dataset-ccss/
+# Generate the CCSS selection
 npm run generate:dataset -- --spec=ccss
 ```
 
@@ -107,8 +107,7 @@ above to establish the baseline for both splits before using `--affected` or sco
 See the [canonical rollout checklist](docs/plan/half-time-review/README.md#rollout-and-remaining-work).
 
 **1b. Merge the Union Dataset**
-The released dataset at `out/dataset/` is the **union** of every education standard, deduplicated across them. Standards overlap heavily, so each one added contributes a shrinking delta — which the merge reports per standard.
-Its public `metadata.jsonl` contains only the image path, ontology labels, and a `solution` flag; richer operational metadata remains in the per-standard datasets.
+The released dataset at `out/dataset/` is the **union** of eligible standards. Isolated previews stay outside the release. Its public `metadata.jsonl` contains only the image path, ontology labels and a `solution` flag. Keep the operational snapshot and matching review caches for replay and recovery.
 Physical samples are deduplicated without losing competency provenance: one retained image can
 provide released evidence for multiple exact target permutations in the asset index, while the
 PNG and public metadata row remain singular.
