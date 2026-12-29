@@ -2,7 +2,7 @@
 
 [Adoption plan](README.md) · [Shared evidence rehearsal](02-shared-evidence.md#handoff-to-phase-3c) · [Joint publication](02-content.md#4-publication) · [Complete Content](02-content.md#6-complete-content)
 
-**Status.** Phase 5A verified recovery of the [first joint release](02-content.md#published-release-and-phase-5-handoff) locally and on hosted CI. [Phase 5B](#phase-5b-reader-comparison) verified the new readers against that baseline. [Phase 5C](#phase-5c-consumer-comparison) moved the remaining commands to shared evidence and current source matching. [Phase 5D](#5d-simplify-ci-publication-and-restoration) addresses automation before the compatibility code is retired. Complete consolidation before resuming Content packages in Phase 6 and introducing [Processes in Phase 7](03-processes.md#7-independent-processes).
+**Status.** Phase 5A verified recovery of the [first joint release](02-content.md#published-release-and-phase-5-handoff) locally and on hosted CI. [Phase 5B](#phase-5b-reader-comparison) verified the new readers against that baseline. [Phase 5C](#phase-5c-consumer-comparison) moved the remaining commands to shared evidence and current source matching. [Phase 5D](#phase-5d-release-comparison) verified identical cold release builds locally and on hosted CI. [Phase 5E](#5e-retire-migration-code-and-independent-storage) covers the remaining independent storage and migration paths. Complete consolidation before resuming Content packages in Phase 6 and introducing [Processes in Phase 7](03-processes.md#7-independent-processes).
 
 **Outcome.** One shared store supplies generation, replay, visual QA, audits, reporting, release and local Preview. A standard selects the authored requirements and their evidence. Adding a standard that requests only existing work changes associations and coverage with zero renders and zero live reviews.
 
@@ -334,6 +334,122 @@ model settings, CI and release permissions stayed unchanged.
 - Recheck [generation and the release audit](../../../src/lib/release-preparation.ts), [quality checks](../../../.github/actions/quality-gates/action.yml) and [release workflow](../../../.github/workflows/release.yml) after Phase 4. Remove remaining requirements for one generated folder or one QA cache per consumer.
 - Restore one trusted pin per job and verify its integrity before use. Plan once across all eligible modules. Render only genuinely missing work in the canonical environment. Keep live visual QA outside publication. Reject unreviewed output. Verify every consumer's references, merge once, validate the index separately for each eligible spec and publish one consistent catalog.
 - Prove that the same source revision, policy inputs and pin produce the same release locally and in CI. A wrong pin, missing artifact or stale cache must stop the job before upload. Preserve access to older CCSS-only releases and the documented [deployment rollback](02-content.md#4c-promote-and-recover).
+
+### Phase 5D release comparison
+
+**Rehearsal scope.** The previous automation at `a6e2ca96` rebuilt the pool once,
+then selected and audited it again during merge, index generation and tracing.
+[Release preparation](../../harness/release.md#rehearse-a-release) now keeps the
+canonical reconstruction and the independent host audit. The host checks both
+consumers, merges once and traces the serialized index against the same audited
+selection. Each eligible module still has a separate index validation.
+The two former composite actions and the shell selection helper were internal
+entry points. Standalone audit, merge, index, trace and recovery remain available.
+
+The [hosted rehearsal](https://github.com/christian-bick/edugraph-dataset/actions/runs/52635035588)
+checked out the same commit as the clean local clone. The temporary workflow ran
+with read-only repository access. It emitted a receipt in its log and was removed
+with the rehearsal branch. `v0.40.0-03` was a test label only. No tag, upload,
+deployment or live visual review occurred. The published revision remains
+[`v0.40.0-02`](02-content.md#published-release-and-phase-5-handoff).
+
+| Input | Value |
+| --- | --- |
+| Preparation and verification commit | `835e88f9aa47061501b8afb1c2020b229478a825` |
+| Commit time for index and Latest | `2026-12-29T23:14:55.000Z` |
+| Shared manifest SHA-256 | `b39d0486d0a9db6c227485bc831c41f5dec548080a8a33b435084fb33744bd87` |
+| Draw lock SHA-256 | `29af0e95cb2b8c8204b41ad0c080bbebfdccc6e2a031691827d0fccc6d4e79de` |
+| Git tree for `cache/vqa-validation` | `62a1e0e88843ea6e4c676fa575eaaf8f582cf5f3` |
+| Git tree for `src/validation` | `3f6209c66829d515b273b8a001b986226ae58d41` |
+
+**Reproduction.** Check out the preparation commit above, install the locked
+dependencies, leave `out/` absent and run the [two commands](../../harness/release.md#rehearse-a-release)
+with the rehearsal revision. Both runs rendered 7,396 images in the pinned
+Linux renderer. Neither restored a store or an image cache. The existing
+incremental workspace retained the same pin with zero new renders or changed
+review inputs when entered through either standard.
+
+| Output | Files | Bytes | SHA-256 |
+| --- | ---: | ---: | --- |
+| Dataset upload | 7,405 | 276,503,080 | `f08d478af1ca71762fe0435a1fe0f15eefd636d00b398c9e80fe4b7ca7a2560b` |
+| GitHub JSON assets | 15 | 14,936,357 | `c59cb7b94db4fa079db81671b0b642dfcd2d02017790c723739e316446dd22d7` |
+| All PNGs within the dataset | 7,396 | 270,218,883 | `85d7a51d5b477d3a823a475978fb90788a9f289970a4085afd1afb9a6363ed4f` |
+| Training metadata | 1 | 2,167,749 | `2416787bd4c9b7aa64ff5143429c55514832b9c1a8e9445e63343a87c75e5d2e` |
+| Validation metadata | 1 | 500,380 | `04f230e0c14c6da9d7acc80c79ca7277ee6bbaa46fff20a016bef4fe917202fa` |
+
+The file groups use the [receipt algorithm](../../../src/lib/release-receipt.ts)
+over relative paths, lengths and file digests. Both receipts have SHA-256
+`c291f33b18f7a184088ba5cd28160c3cb56bc9a6b229ffcada8b9793fc6cb376`. The comparison
+includes the original timestamps, release names, source SHA, bundle paths
+and aliases. No normalization was needed between local and hosted output.
+
+The split contained 6,028 training images and 1,368 validation images.
+The trace found 7,432 sample links across 2,560 label sets. CCSS credited 7,364 images across 3,033
+paths and KMK credited 1,624 across 664 paths. Of the 3,046 physical paths,
+651 served both. Every path had training evidence. Validation realized 681 of
+750 CCSS allocations and 150 of 173 KMK allocations. The three same-split
+image warnings and CCSS Modeling cluster warning matched the baseline.
+
+**Published baseline.** An independent reconstruction of the receipt matched
+both payloads. A separate comparison with the older `v0.40.0-02` release
+checked the candidate's actual SHA, revision and clock before accounting for
+the expected provenance changes. All 14 partitions matched the
+[Phase 5A reference](#phase-5a-recovery-record), including sample identities,
+splits, PNGs, ordered rows, target associations, QA keys and public coverage.
+The normalized digest was
+`b6387f6bcaf4752de107d449b9804ec202c7d7563512d9ed7acb7957bd3b2712`.
+The physical churn reports found zero changes for both standards.
+
+**Failure checks.** The hosted verifier rejected a missing coverage catalog.
+In the local disposable clone the verifier rejected a wrong receipt digest,
+a changed active pin and a missing KMK bundle manifest. Restoring the inputs
+allowed verification against the original digest. Changing one key in a
+separate copy of the KMK `standard-algorithm-add-subtract` review cache
+triggered both a missing passing record and a stale key in the offline audit.
+The audit stopped before writing a union, index, catalog or receipt. The
+original reviews remained unchanged.
+
+**Checks.** The affected gate and the separate full suite each passed
+13,269 tests in 1,729 files on Windows. The Linux rehearsal passed all 81
+focused tests, including the real symlink case skipped on Windows.
+Local coverage for the six changed libraries measured 100% of lines and
+98.30% of branches. The build, documentation, source-only and required-evidence
+gates passed. The generated checks inspected 7,396 physical samples once and
+found no strict annotation failures across 4,212 eligible CCSS samples and
+666 eligible KMK samples.
+
+**Publication and recovery.** Subsequent changes configure the pinned upload
+client to guard a single commit, register the local commands and update the
+release instructions. The rehearsal digest applies to the preparation commit
+only. A real release must repeat preparation for its own commit and tag.
+The hosted job ran the release commands and focused tests. The full repository
+checks ran locally, including the approved permission entries needed to pass
+the command inventory.
+The publication logic was exercised with a fake client, including an existing
+tag, missing branch, failed upload, unchanged commit and mismatched tag.
+A failed publication after any remote change requires the
+[partial release procedure](../../../.agents/skills/release-dataset/SKILL.md#6-retry-a-failed-release-safely).
+
+Restoring the archived GitHub assets before and after the change produced
+identical paths and bytes for all four deployed files from `v0.40.0-01`
+(2,547 label sets) and all eleven from `v0.40.0-02` (2,560).
+Keep the [previous deployment and matching assets](02-content.md#4c-promote-and-recover)
+together. For the pre-consolidation release commands use `a6e2ca96` with
+its matching pin and reviews. The independent storage and migration paths
+remain for [5E](#5e-retire-migration-code-and-independent-storage).
+
+**Review inventory.** The [policy inventory](../../harness/checks.md#human-approval-for-policy-changes)
+and the trusted detector from `a6e2ca96` agreed on ten protected files.
+The maintainer approved the CI and preflight changes, then separately approved
+the two local command permissions. The temporary read-only workflow and
+cleanup received separate approval. No changes were made to model policy,
+golden data, production repository permissions or live QA authorization.
+
+| Approved files | Effect |
+| --- | --- |
+| `.github/workflows/release.yml` and `.github/actions/{generate-dataset,audit-release-dataset,quality-gates,publish-dataset}/action.yml` | Retire the separate generation and audit actions, make the clean quality gate explicit and verify one receipt before each upload. |
+| `package.json`, `docs/commands.md`, `docs/harness/release.md` and `.agents/skills/release-dataset/SKILL.md` | Share preparation, verification and joint release instructions between local preflight and CI. |
+| `.agents/config.json` | Allow the two local commands `prepare:release` and `verify:release`. |
 
 ## 5E. Retire migration code and independent storage
 
