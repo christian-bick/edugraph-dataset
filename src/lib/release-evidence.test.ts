@@ -1,4 +1,4 @@
-import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -111,6 +111,35 @@ describe('release evidence trace', () => {
         await expect(traceReleaseEvidence(options)).rejects.toThrow('simulated union');
     });
 
+    it('identifies the affected module on source drift without replacing any published files', async () => {
+        const options = await fixture(specs, manifest => { manifest.sources.second = 'unreviewed'; });
+        const files = ['train', 'validation'].flatMap(split => ['metadata.jsonl', 'counting/sample.png']
+            .map(file => resolve(projectRoot, 'out', 'dataset', split, file)));
+        files.push(resolve(evidenceRoot(projectRoot), 'current.json'));
+        const snapshot = () => files.map(file => readFileSync(file));
+        const before = snapshot();
+        await expect(traceReleaseEvidence(options)).rejects.toThrow('Source snapshot changed for second:b (2 targets)');
+        expect(snapshot()).toEqual(before);
+    });
+
+    it('reports the affected modules even when the entire shared dataset is absent', async () => {
+        const options = await fixture();
+        vi.mocked(readSharedSelection).mockResolvedValue(null);
+        await expect(traceReleaseEvidence(options)).rejects.toThrow(/first:a .*second:b/);
+        vi.mocked(loadTargets).mockResolvedValueOnce([]);
+        await expect(traceReleaseEvidence(options)).rejects.toThrow('first (no active targets)');
+    });
+
+    it('names every alias when an entire requested label group disappears', async () => {
+        const options = await fixture(specs, manifest => {
+            manifest.paths[0].consumers = [manifest.paths[0].consumers[1]];
+        });
+        vi.mocked(loadTargets).mockImplementation(async spec =>
+            spec === 'first' ? [] : ['b', 'alias'].map(id => ({id, labels})));
+        options.index.label_sets = [];
+        await expect(traceReleaseEvidence({...options, baseline: undefined})).rejects.toThrow('second:b,alias');
+    });
+
     it('requires declared order, release provenance and the shared audit', async () => {
         const options = await fixture();
         await expect(traceReleaseEvidence({...options, specNames: [...specs].reverse()})).rejects.toThrow('declared');
@@ -123,6 +152,7 @@ describe('release evidence trace', () => {
     it('reports a lost alias even if its representative and all image paths remain', async () => {
         const options = await fixture(specs, manifest => { manifest.paths[0].consumers[1].ids.pop(); });
         await expect(traceReleaseEvidence({...options, baseline: undefined})).rejects.toThrow('second:b,alias');
+        await expect(traceReleaseEvidence(options)).rejects.toThrow('second:b,alias');
     });
 
     it('detects an authored request without any matching path', async () => {
