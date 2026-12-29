@@ -6,7 +6,7 @@ import {targetLookupKey} from './asset-index.ts';
 import {digestFile} from './content-identity.ts';
 import type {MetadataRow} from './dataset-merge.ts';
 import {readSharedSelection} from './evidence-pool.ts';
-import {mergeSharedEvidence, publishAssetIndex, sharedAssetBundle} from './evidence-release.ts';
+import {mergeSharedEvidence, publishAssetIndex, publishSharedRelease, sharedAssetBundle} from './evidence-release.ts';
 import {evidenceRoot} from './evidence-store.ts';
 import type {SampleSplit} from './generation.ts';
 
@@ -253,6 +253,36 @@ describe('shared release selection', () => {
         writeFileSync(union, 'original');
         await expect(mergeSharedEvidence(projectRoot, specs)).rejects.toThrow('regular directory');
         expect(readFileSync(union, 'utf8')).toBe('original');
+    });
+
+    it('restores the previous union if the paired release index cannot be installed', async () => {
+        const selected = selection();
+        const manifest = {
+            ...selected.manifest,
+            samples: selected.samples.map(sample => ({...sample, qaKey: sample.split})),
+            paths: [{
+                key: 'path', spec: 'eligible', targetId: 'target', renderHash: 'render', validationAttempted: true,
+                isolated: false, consumers: [{spec: 'eligible', ids: ['target'], dimension: 'content', plan: 'plan'}],
+                bindings: [0, 1].map(index => ({index, selections: []}))
+            }]
+        };
+        vi.mocked(readSharedSelection).mockResolvedValue({...selected, manifest});
+        mkdirSync(union);
+        const indexPath = resolve(projectRoot, 'asset-index.json');
+        writeFileSync(indexPath, 'old index');
+        writeFileSync(resolve(union, 'old'), 'old union');
+        const {renameSync: original} = await vi.importActual<typeof import('node:fs')>('node:fs');
+        vi.mocked(renameSync).mockImplementation((from, to) => {
+            if (to !== indexPath) return original(from, to);
+            expect(readFileSync(resolve(evidenceRoot(projectRoot), 'writer.lock'), 'utf8')).toBe(String(process.pid));
+            expect(readFileSync(resolve(union, 'train/counting/sample.png'), 'utf8')).toBe('first');
+            throw new Error('index unavailable');
+        });
+        await expect(publishSharedRelease({...options(), indexPath, specNames: ['eligible'], pin: selected.evidenceId,
+            generatedAt: '2026-01-01T00:00:00.000Z'})).rejects.toThrow('index unavailable');
+        expect(readFileSync(indexPath, 'utf8')).toBe('old index');
+        expect(readFileSync(resolve(union, 'old'), 'utf8')).toBe('old union');
+        expect(readdirSync(resolve(projectRoot, 'out')).sort()).toEqual(['.shared-evidence', 'dataset']);
     });
 
     it('retries transient directory sharing violations under the same evidence lock', async () => {

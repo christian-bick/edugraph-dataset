@@ -86,6 +86,20 @@ describe('evidence pool consumers', () => {
         rmSync(file);
         expect(() => currentEvidence(project)).toThrow(/ENOENT.*--action=restore/);
     });
+    it('verifies a required pin before audit and rejects a replacement during the strict read', async () => {
+        const read = (pin: string) => readSharedSelection(project, ['alpha'], true, ['alpha'], pin);
+        const {id} = publishEvidenceStore(root, null, manifest);
+        await expect(read('b'.repeat(64))).rejects.toThrow('Expected shared evidence pin');
+        expect(bindEvidence).not.toHaveBeenCalled();
+        expect(verifyEvidenceQa).not.toHaveBeenCalled();
+        await expect(read(id)).resolves.toMatchObject({evidenceId: id});
+        expect(verifyEvidenceQa).toHaveBeenCalledOnce();
+        vi.mocked(verifyEvidenceQa).mockImplementationOnce(async () => {
+            publishEvidenceStore(root, id, {...manifest, sources: {alpha: 'new'}});
+        });
+        await expect(read(id)).rejects.toThrow('snapshot changed');
+    });
+
     it('refuses stale bindings, training-only releases and annotation failures before QA', async () => {
         vi.mocked(bindEvidence).mockReturnValueOnce([]);
         await expect(assertCurrentEvidence(project, manifest)).rejects.toThrow('dependencies');
