@@ -6,8 +6,9 @@ description: "/release-dataset [releaseTag] - Prepare, validate, publish, monito
 # Release Dataset
 
 Orchestrate an EduGraph dataset release without bypassing canonical generation, the
-committed VQA cache, or the repository's publication workflows. Default to the `ccss`
-release spec because `.github/workflows/release.yml` currently owns that scope.
+committed VQA cache, or the repository's publication workflows. Use the non-isolated modules in
+[declared union order](../../../src/lib/spec-catalog.ts) for release preflight. The joint
+release covers CCSS and KMK. The first module enters the shared planner for all consumers.
 
 ## 1. Read the Current Release Contract
 
@@ -45,69 +46,42 @@ All inspection and local validation before tag publication must remain reversibl
 
 ## 3. Run the Local Release Preflight
 
-Prevent a release tag from becoming the first full canonical test:
+Use the [same preparation as CI](../../../docs/harness/release.md#rehearse-a-release).
+Work in a clean clone of the verified main commit. Leave an existing local store intact.
 
-1. Run the strict label-architecture gate before canonical generation:
+1. Run `npm ci`, install the pinned graph validator and run the strict label-architecture
+   gate for **each** eligible module before canonical generation. The current modules are
+   shown below. Check the selection against the candidate's declared union order.
 
    ```bash
+   python -m pip install 'jsonschema==4.25.1'
    npm run audit:label-architecture -- --spec=ccss --strict
+   npm run audit:label-architecture -- --spec=kmk --strict
    ```
 
-   This verifies target dimensions, capability provenance and ownership, applicability contracts,
-   cross-role overlap, and implementation label isolation. It complements rather than replaces
-   canonical VQA of the final artifacts.
-
-2. Generate the complete canonical dataset. The explorer serves immutable snapshots from
-   `temp/` and host development servers are not generation prerequisites. If the transactional
-   swap still reports a filesystem lock, inspect the exact external handle before stopping a
-   user-owned process.
+2. Supply the intended tag and full SHA to the local release command. For a cold rehearsal,
+   start without `out/` or a restored image cache. No tag or upload is created.
 
    ```bash
-   npm run generate:dataset -- --spec=ccss --rebuild-graph
+   npm run prepare:release -- --revision=<candidate-tag> --source-sha=<sha>
+   npm run verify:release -- --revision=<candidate-tag> --source-sha=<sha> --digest=<printed-sha256>
    ```
 
-3. Run the strict, offline cache audit:
+   Preparation rebuilds from the committed draw lock and pin. One strict offline audit
+   checks the physical pool, original QA records and all consumer references. Inspect
+   every eligible module's split results, the single merged union, separate per-module
+   index validations and the trace of all authored IDs. Verify the graph, schema, manifest,
+   label lenses, coverage bundles and compatibility aliases. Missing exact target evidence
+   or any failed check blocks publication. The lens contract remains `SPEC-13`.
+3. Retain the receipt digest and `temp/release-assets/receipt.json` outside the upload
+   trees. Compare the PNG and metadata digests with incremental generation at the same
+   revision. Run `npm run report:churn -- --spec=<module> --ref=<previous-tag>` per
+   eligible module. Investigate every unexpected discrepancy before tagging.
+4. Confirm the worktree remains clean. Keep generated output in `out/` and `temp/`
+   outside Git. Verify exact-HEAD `Validate Main` again if the candidate changed.
 
-   ```bash
-   npm run audit:dataset -- --spec=ccss
-   ```
-
-4. Run the release-relevant dataset checks and build the merged release artifact:
-
-   ```bash
-   npm run report:churn -- --spec=ccss
-   npm run report:splits -- --spec=ccss
-   npm run merge:dataset
-   ```
-
-5. Generate and validate the release asset index against the merged dataset. Use the
-   proposed release tag as the revision even though the tag does not exist yet:
-
-   ```bash
-   npm run generate:asset-index -- --revision=<candidate-tag> --output=temp/release-assets/asset-index.json
-   npm run validate:asset-index -- --index=temp/release-assets/asset-index.json --dataset-dir=out/dataset --spec=ccss
-   ```
-
-   This inverse coverage gate proves that every exact normalized production target has at
-   least one associated released sample. Successful matching and generation alone are not
-   substitutes for it.
-
-6. Generate and validate the portable lens catalog after merging. The exporter requires a
-   clean worktree and binds the catalog to the actual checked-out commit, locked ontology,
-   and candidate dataset revision. The dataset-side contract for the exported lenses is
-   `SPEC-13`. Keep the catalog outside per-row metadata:
-
-   ```bash
-   npm run generate:label-lenses -- --revision=<candidate-tag> --output=out/dataset/label-lenses.json
-   npm run validate:label-lenses -- --revision=<candidate-tag> --catalog=out/dataset/label-lenses.json
-   ```
-
-7. Confirm that the worktree remains clean. Generated files in `out/` and `temp/` are build
-   output and must not be committed.
-
-Do not create or push the release tag unless the strict label-architecture gate, canonical
-generation, strict VQA audit, split audit, merged asset-index and lens-catalog validation, and the exact-HEAD
-`Validate Main` workflow all pass.
+Do not create or push the release tag until all these checks pass and the user approves
+the specific tag and SHA.
 
 ### Repairing VQA Cache Findings
 
@@ -119,7 +93,7 @@ the number and nature of affected samples and obtain explicit user consent immed
 before running:
 
 ```bash
-npm run validate:dataset -- --spec=ccss
+npm run validate:dataset -- --spec=<affected-module>
 ```
 
 Authored model inputs are automatic graph inputs: targets, generator/view specs and schemas,
@@ -129,8 +103,7 @@ cache, validation, workflow, and unrelated toolchain code are machinery and are 
 hashed into model identity or inspected for automatic invalidation. The engineer or agent owns the
 decision to use `--rebuild-graph` after machinery that can alter graph construction or matching.
 This reconstructs the complete graph and compares it with the previous graph; it does not discard
-reusable artifacts. Use `--reset-graph` only when a hidden behavioral change requires a deliberately
-new full pixel baseline. The release workflow always reconstructs and compares the complete graph,
+reusable artifacts. Use clean `--from-lock` reconstruction for the shared release. The release workflow always reconstructs and compares the complete graph,
 so never rely on a development observation for release admission.
 
 Checklist, ontology-context, image, label, and evaluator-prompt changes create automatic VQA cache
@@ -141,10 +114,9 @@ explicit user consent before that external Gemini operation. After validation:
 
 1. Rerun `audit:dataset` and require exact passing coverage.
 2. Run `report:churn` and explain additions, removals, and changed images.
-3. Inspect the diff. Commit only intended files under `cache/vqa-validation/dataset-ccss/`.
+3. Inspect the diff. Commit only intended physical-owner records under `cache/vqa-validation/`.
 4. Push `main` and wait for `Validate Main` to pass on the new exact SHA.
-5. Repeat canonical generation if a source change, rather than cache-only repair, changed
-   release inputs.
+5. Repeat release preparation and verification at the new SHA, including after a cache repair.
 
 Never weaken, skip, or convert the strict audit to report-only for a release.
 
@@ -156,7 +128,7 @@ Immediately before publication, present a compact release checkpoint containing:
 - ontology dependency version;
 - clean/synchronized worktree state;
 - exact-HEAD `Validate Main` result;
-- canonical sample and VQA audit totals;
+- canonical sample and VQA audit totals, pin and local receipt digest.
 - split/churn findings;
 - merged asset-index totals, exact-target coverage result, and validated lens catalog identity;
 - expected destinations: Hugging Face, GitHub Release, and Firebase explorer.
@@ -182,7 +154,7 @@ meaningful checkpoints without flooding the user:
 1. quality gates;
 2. canonical generation;
 3. committed VQA cache audit against the exact VQA keys in the release dependency graph;
-4. merge, asset-index, and coverage validation;
+4. merge, per-standard index checks, coverage validation and agreement with the local receipt digest.
 5. Hugging Face publication;
 6. GitHub Release publication;
 7. explorer deployment dispatch.
@@ -193,8 +165,9 @@ stage, and stop publication work until the cause is understood.
 After success, verify:
 
 - the GitHub Release is public, non-draft, and non-prerelease;
-- `asset-index.json`, `ccss-coverage.json`, `ccss-tree.json`, and
-  `coverage-manifest.json`, and `label-lenses.json` are attached;
+- every file in the local receipt's GitHub inventory is attached with matching bytes,
+  including the catalog, all selected bundles, CCSS aliases, index, graph, schema,
+  release manifest and lens catalog.
 - the tag-pinned Hugging Face `label-lenses.json` matches the GitHub asset byte-for-byte,
   with the intended dataset revision, source SHA, and ontology version;
 - the local and remote annotated tag dereference to the intended SHA;

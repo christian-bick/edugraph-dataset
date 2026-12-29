@@ -25,6 +25,8 @@
       "command(npm run check:label-dependency-review)",
       "command(npm run update:standards-source)",
       "command(npm run generate:dataset)",
+      "command(npm run prepare:release)",
+      "command(npm run verify:release)",
       "command(npm run generate:dataset:internal)",
       "command(npm run merge:dataset)",
       "command(npm run generate:asset-index)",
