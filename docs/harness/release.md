@@ -1,7 +1,7 @@
 # Release and deployment
 
-The CI, deployment and release workflows, and the release artifacts: the asset index and
-the label-lens catalog. Load this before releasing a dataset or changing a workflow under
+The CI, deployment and release workflows, and the release artifacts: the asset index,
+standards graph and label-lens catalog. Load this before releasing a dataset or changing a workflow under
 `.github/workflows/`.
 
 ## Deployment and release workflows
@@ -120,3 +120,48 @@ families. Do not expand ontology ancestors during this exact-set comparison or u
 presence to activate supervision. The dataset-side authoring contract is
 [SPEC-13](../spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence);
 its coverage activation graph is not a classifier loss mask. No public metadata field is added.
+
+## `src/scripts/generate-standards-graph.ts`
+
+Run from a clean checkout with a candidate tag matching the locked ontology. The command
+defaults to `out/dataset`. Use a separate directory for a local preflight.
+
+```bash
+npx vite-node -c vite.node.config.js src/scripts/generate-standards-graph.ts --revision=<tag> --output-dir=temp/graph-preflight
+npx vite-node -c vite.node.config.js src/scripts/generate-standards-graph.ts --revision=<tag> --output-dir=temp/graph-preflight --check
+```
+
+The workflow writes three files to the merged dataset root and attaches the same bytes
+to new and updated GitHub releases. The read-only `--check` rebuilds all three files
+from the checkout and rejects any byte difference before upload. The command requires
+no generated samples, matching catalog or VQA results.
+
+- `release-manifest.json` records the release, commit, ontology tag, graph filename,
+  schema version and SHA-256 digests of the graph and schema. Each edition reports
+  counts by level and mapping status, total nodes, leaves, mapped leaves and alternatives.
+  The explorer's `coverage-manifest.json` remains independent.
+- [standards-graph.schema.json](../../data/standards/standards-graph.schema.json) is the
+  draft-07 schema. The release workflow validates the exported files with Python
+  `jsonschema` 4.25.1 before upload. The producer also checks each forest, cross-reference, alternative ID,
+  eligible descriptor, Area and Ability, and specialization-aware conflicts.
+- `standards-graph.json` contains an ordered `frameworks` array. Group by `framework`
+  for a curriculum selector and key nodes by `(framework, edition, code)`. Each edition has
+  ordered `roots` and a `nodes` dictionary. CCSS 2010 keeps the original source levels
+  and follows explorer order without synthetic display groups. KMK 2022 covers Primary,
+  ESA and MSA. KMK 2012 covers AHR. Keep the IQB URI in `sourceId`, the English summary,
+  stage, course level and A/B alternatives together. Follow only `children` for traversal.
+  The three directed connection lists contain local codes in original order.
+
+Mappings follow authored active targets and implementation TODOs before production
+deduplication. Each `required` array is one conjunction of sorted full IRIs. Resolve
+dimensions and specialization from `ontologyVersion`. CCSS 2010 IDs use `t-` plus
+the first 16 lowercase hex characters of SHA-256 over UTF-8
+`JSON.stringify([code, sortedIRIs])`. Other editions use
+`[framework, edition, code, sortedIRIs]` with the same encoding. Reordering alternatives
+preserves IDs. A changed set receives a new ID.
+
+`structural` identifies branches. A leaf without an authoring decision is `unknown`.
+Only exclusions yield `outsideScope`. Pending ontology work with no expressible alternative
+is `unmapped`. Mappings alongside exclusions or ontology gaps are `partial`. Otherwise
+authored mappings are `complete` even if their generators are pending. Use the asset index
+separately for evidence. The [dataset card](../../HF_README.md#file-layout) shows examples.

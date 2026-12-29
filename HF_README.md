@@ -54,6 +54,15 @@ The dataset currently contains exercises for:
 The repository root contains `label-lenses.json`, the versioned annotation-family catalog for
 this dataset revision. The same file is attached to the matching GitHub Release.
 
+The root also contains `standards-graph.json`, `standards-graph.schema.json` and
+`release-manifest.json`. Check the SHA-256 digests in the manifest before loading the graph.
+Select entries from `frameworks` by framework and edition. Within each entry, follow
+`roots` and look up codes in `nodes`. For example, CCSS 2010 `3.MD.D.8` offers multiple
+alternatives, including `t-d9dcb531bd8924d9`. All IRIs in one alternative are required together.
+CCSS 2010 `K.CC.B.4a` has no generated exercise and an empty mappings array.
+KMK 2022 `KMK.P22.i1.f5x` includes authored mappings even though KMK is excluded from
+the image release. KMK 2012 contains AHR, including course levels and alternatives.
+
 The dataset is split into `train` and `validation` folders. Each split contains:
 - `metadata.jsonl`: The primary entry point containing labels and image references.
 - `[module]/`: Subdirectories containing the actual PNG images.
