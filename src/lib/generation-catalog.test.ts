@@ -93,6 +93,17 @@ describe('selected generation catalogs', () => {
         expect(reused.labels).toEqual(question.labels);
         expect(reused.preparedView).toEqual(question.preparedView);
         expect(reused.replay).toEqual(question.replay);
+
+        const physicalTarget = {...target, id: 'permutation-' + 'a'.repeat(64)};
+        const [physical] = generateTargetSamples(physicalTarget, generators, views, {valRatio: 0});
+        const inputs = {sampleKey: physical.sampleKey, attempt: physical.attempt, specName: 'consumer',
+            generatorsRoot, viewsRoot, specRoot, replay: physical.replay, recordedPlan: physical.plan};
+        const shared = await generateSampleByKey({...inputs, physicalTarget});
+        expect(shared.target).toEqual(physicalTarget);
+        expect(shared.stub).toEqual(physical.stub);
+        expect(shared.replay).toEqual(physical.replay);
+        await expect(generateSampleByKey({...inputs, physicalTarget: target})).rejects.toThrow('not found');
+        await expect(generateSampleByKey({...inputs, physicalTarget, recordedPlan: question.plan})).rejects.toThrow('stale');
     });
 
     it('binds inference metadata to instances without adding matching capabilities or changing their methods', async () => {

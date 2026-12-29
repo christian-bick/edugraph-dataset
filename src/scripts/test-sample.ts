@@ -17,6 +17,7 @@ import { evaluateSampleVqa } from '../lib/vqa-evaluator.ts';
 import { datasetDirForSpec, datasetOutDir } from '../lib/dataset-paths.ts';
 import { CANONICAL_RENDERER_ID, currentRendererEnvironment } from '../lib/render-environment.ts';
 import {readDatasetSnapshot} from '../lib/dataset-store.ts';
+import {resolveEvidenceReplay} from '../lib/evidence-replay.ts';
 import {selectSampleReplay} from '../lib/sample-replay.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -38,26 +39,29 @@ async function main() {
         values: ['spec', 'sample', 'sample-key', 'key', 'attempt'],
         flags: ['no-render', 'no-validate']
     });
-    const sampleKey = getCliOption(args, 'sample') || getCliOption(args, 'sample-key') || getCliOption(args, 'key');
+    const requestedKey = getCliOption(args, 'sample') || getCliOption(args, 'sample-key') || getCliOption(args, 'key');
     const attemptArg = getCliOption(args, 'attempt');
     const specName = getCliOption(args, 'spec');
     const skipRender = args.flag('no-render') || process.env.npm_config_no_render !== undefined;
     const shouldValidate = !args.flag('no-validate') && process.env.npm_config_no_validate === undefined;
 
-    if (!sampleKey || !specName) {
+    if (!requestedKey || !specName) {
         console.error('Usage: npm run test:sample -- --sample="<sample_key>" [--attempt=<n>] --spec=<spec_module> [--no-render] [--no-validate]');
         console.error('Example: npm run test:sample -- --sample="1.NBT.B.3-place-value-comparison~d14c2ba1#comparison#numbers-place-value-comparison#train#solution#inst:0" --spec=ccss');
         process.exit(1);
     }
 
     const { parseSampleKey } = await import('../lib/generation.ts');
+    const shared = await resolveEvidenceReplay(PROJECT_ROOT, specName, requestedKey);
+    const sampleKey = shared?.sample.row.sample_key ?? requestedKey;
     const identity = parseSampleKey(sampleKey);
-    const datasetFolderName = datasetDirForSpec(specName);
+    const datasetFolderName = datasetDirForSpec(shared?.sample.row.spec ?? specName);
     const cacheManager = new VqaCacheManager(CACHE_DIR, datasetFolderName, identity.generatorId);
-    const cachedByIdentity = cacheManager.entries().find(e => e.sample_key === sampleKey);
+    const cachedByIdentity = shared ? cacheManager.get(shared.sample.qaKey)
+        : cacheManager.entries().find(e => e.sample_key === sampleKey);
 
     const metadata = attemptArg === undefined
-        ? readDatasetSnapshot(datasetOutDir(PROJECT_ROOT, datasetFolderName)).rows(identity.split)
+        ? shared?.sample.row ?? readDatasetSnapshot(datasetOutDir(PROJECT_ROOT, datasetFolderName)).rows(identity.split)
             .find(row => row.sample_key === sampleKey)
         : undefined;
     const selected = selectSampleReplay({sampleKey, attempt: attemptArg === undefined ? undefined : Number(attemptArg),
@@ -65,11 +69,13 @@ async function main() {
     const {attempt} = selected;
 
     console.log(`--- Retesting sample ---`);
+    if (requestedKey !== sampleKey) console.log(`Requested key: ${requestedKey}`);
     console.log(`Sample key: ${sampleKey}`);
     console.log(`Attempt:    ${attempt} (${selected.source === 'fresh' ? 'explicit fresh draw' : `recorded ${selected.source} recipe`})`);
 
     const {target, targetLabels, seed, stub, plan, preparedView, replay, labels} = await generateSampleByKey({
-        sampleKey, attempt, specName, recordedPlan: selected.recordedPlan, replay: selected.replay
+        sampleKey, attempt, specName, physicalTarget: shared?.physicalTarget,
+        recordedPlan: selected.recordedPlan, replay: selected.replay
     });
     if (replay.sampleKey !== sampleKey) console.log(`Draw origin: ${replay.sampleKey}`);
 

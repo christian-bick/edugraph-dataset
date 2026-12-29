@@ -291,6 +291,8 @@ export interface GenerateSampleByKeyInput {
     sampleKey: string;
     attempt: number;
     specName: string;
+    /** A verified shared binding can outlive its originating spec or have a synthetic ID. */
+    physicalTarget?: CompetencyTarget;
     specRoot?: string;
     generatorsRoot?: string;
     viewsRoot?: string;
@@ -320,6 +322,7 @@ export async function generateSampleByKey({
     sampleKey,
     attempt,
     specName,
+    physicalTarget,
     specRoot,
     generatorsRoot,
     viewsRoot,
@@ -328,9 +331,8 @@ export async function generateSampleByKey({
 }: GenerateSampleByKeyInput): Promise<GenerateSampleByKeyResult> {
     const identity = parseSampleKey(sampleKey);
 
-    const targets = await loadTargets(specName, specRoot);
-    const target = targets.find(t => t.id === identity.targetId);
-    if (!target) {
+    const target = physicalTarget ?? (await loadTargets(specName, specRoot)).find(t => t.id === identity.targetId);
+    if (target?.id !== identity.targetId) {
         throw new Error(`Target "${identity.targetId}" not found in spec module "${specName}"`);
     }
 
