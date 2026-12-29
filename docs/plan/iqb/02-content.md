@@ -331,6 +331,60 @@ Prepare the workflow during Phase 3 and rehearse it against the full spec invent
 - Publish a catalog and uniquely named bundle files with one immutable release revision. Keep legacy CCSS filenames accessible. Update [deployment](../../../.github/workflows/deploy.yaml) to fetch one release tag, verify the catalog and its assets together, and build Preview from the validated main SHA. Check both the new layout and a pre-catalog release. Keep Firebase serving the release index and Hugging Face serving the pinned PNGs.
 - Update the user README, [dataset card](../../../HF_README.md), explorer credits and [release guide](../../harness/release.md) with scope, licenses, command usage and milestone definitions. Keep the dataset language English and the existing third-party notices. Describe partial coverage accurately.
 
+#### Rehearsal record
+
+The implementation started at `aefe6c08` after the rebase merge of PR #30. The
+[release procedure](../../harness/release.md#rehearse-a-release) uses the current checks
+and shared generation commands. Only the disposable clone made KMK eligible.
+The release tag below is a local input to the tools. No GitHub Release, Hugging Face tag
+or Firebase deployment was created.
+
+| Check | Rehearsal result |
+|---|---|
+| Development and release scope | Preview rebuilt and validated all 467 CCSS leaves and 205 KMK requirements. With isolation intact, Latest selected only CCSS. With KMK eligible in the clone, Latest selected `ccss,kmk` in that order. |
+| Source fidelity | Both candidate bundles passed comparison with the reviewed definitions, dispositions and package assignments. The KMK backlog contains 168 implementation and 10 ontology packages. There are no pending analysis tasks. CCSS retains its existing Modeling cluster warning. |
+| Restore | Exported the Phase 3 pin, archived and unpacked it, then restored it with the committed caches in a fresh checkout. The strict offline audit passed for 7,396 physical samples. The manifest also retains 140 historical reviews. |
+| Shared plan | All 3,046 physical paths were retained, including 651 shared paths. Only the eligibility flags on 13 KMK paths changed. All pixels and QA inputs stayed identical. There were no draws or live reviews. The three historical same-split image warnings remain. |
+| CCSS split | 6,002 training and 1,362 validation images. Training covers all 3,033 paths. Validation covers 681 of 750 allocated paths. |
+| KMK split | 1,324 training and 300 validation images. Training covers all 664 paths. Validation covers 150 of 173 allocated paths. Both split reports found zero cross-split leaks and zero redundant tasks within either split. |
+
+**Merged evidence.** The single merge produced 6,028 training and 1,368 validation
+images. All 7,396 files matched the Phase 3 simulation byte for byte at the same split
+and path. Every public row contained exactly `file_name`, `labels` and `solution`.
+The label-lens catalog passed validation against the candidate revision and source SHA.
+Separate CCSS and KMK index checks passed. All 2,560 requested-label groups and 7,432
+sample links matched the simulation. A physical image can serve several label groups.
+The candidate snapshot passed a second offline restore into an empty store.
+
+**Authored evidence.** The [release trace](../../../src/lib/release-evidence.ts) checked each
+source ID against the retained paths and samples, including multiple IDs that share a
+production representative. It found no missing or unexpected associations. The image counts
+overlap across standards. The union report counted 722 annotation labels and 3,579 distinct
+combinations on the images. These combinations include evidence beyond the requested labels.
+
+| Standard | Active target IDs | Requested label sets | Paths | Source-to-path associations | Referenced images |
+|---|---:|---:|---:|---:|---:|
+| CCSS | 2,652 | 2,547 | 3,033 | 3,268 | 7,364 |
+| KMK | 994 | 615 | 664 | 1,078 | 1,624 |
+
+**Explorer compatibility.** The staging tool produced 12 uniquely named JSON files.
+The deployment rehearsal used local SHA-256 digests in the GitHub release metadata format.
+The explorer client read both standards from the restored candidate build, with one CCSS
+task and 178 KMK tasks in each channel. It also read the actual pre-catalog release
+`v0.40.0-01` at `7c736069ebee5a0e33cb6cb87bc9283919aba59c` using its published asset
+digests. That release offered only CCSS. The test did not require a published candidate
+or requests for candidate PNGs on Hugging Face.
+
+**Reproduction.** The feature branch still pins the isolated [Phase 3 snapshot](#phase-3-handoff).
+The disposable clone used release machinery from `63270587` with KMK eligibility enabled at
+local commit `69cec2b5381862f1bc8ccc84eba7864f90a1347f`. The candidate revision was `v0.40.0-02`.
+The resulting operational manifest has pin
+`b39d0486d0a9db6c227485bc831c41f5dec548080a8a33b435084fb33744bd87`. The full manifest comparison
+allows only isolation flags to change. Reuse the matching reviewed caches and the
+[private archive procedure](../../harness/release.md#prepare-a-pinned-snapshot).
+A real promotion needs an export matching the promoted source. Restore the isolated
+manifest on a matching checkout before changing the consumer flags.
+
 ### 4B. Verify the effects of deduplication
 
 The [shared planner](../../../src/lib/evidence-graph.ts) resolves ownership before rendering. The [release merge](../../../src/lib/evidence-release.ts) materializes the verified selection once. Compare it with the [independent pilot](#local-selection-and-split-findings), where a new training exercise displaced a CCSS validation example. A conflict with pinned validation content now stops publication for investigation.
