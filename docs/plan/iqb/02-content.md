@@ -4,7 +4,7 @@
 
 ## 3. KMK Content specs
 
-**Sequence.** Phase 3A covered the [first ten Primary requirements](#primary-pilot-results). [Phase 3B](02-shared-evidence.md#handoff-to-phase-3c) adopted the pilot into a shared pool. Phase 3C begins with a fresh Pass 1 plan for the remaining 36 Primary requirements. The pilot measurements below describe the original independent generation runs.
+**Sequence.** Phase 3A covered the [first ten Primary requirements](#primary-pilot-results). [Phase 3B](02-shared-evidence.md#handoff-to-phase-3c) adopted the pilot into a shared pool. Phase 3C adds the [remaining 36 Primary requirements](#remaining-primary-requirements), followed by ESA, MSA and AHR. The pilot measurements below describe the original independent generation runs.
 
 **Deliverable.** Author English target specs under [`src/spec/kmk/`](../../../src/spec/kmk/) for **all 205 KMK Content requirements**. Use the same export contract, matching, generation and review workflow as [CCSS](../../../src/spec/ccss/). Identify which competencies the existing catalog already supports and give every remaining competency a concrete disposition. Phase 4 can then release the supported exercises alongside CCSS while the outstanding work remains visible in the explorer.
 
@@ -131,6 +131,33 @@ The candidate retains both modes for every KMK request and matched path. Of the 
 | `5.MD.A.1-convert-within-system~c38cea16` | `KMK.P22.i1.f3r-convert-measures~c38cea16` |
 
 The pilot used IQB `v10/i1` revision `fe57380c7453816ee0e214c6c49f595e8f22f4b2`, ontology v0.40.0 and renderer `playwright-1.60.0-noble-linux-amd64@sha256:9bd26ad900bb5e0f4dee75839e957a89ae89c2b7ab1e76050e559790e946b948:capture-fit-view-v1`. These measurements describe the local pilot. The selection deliberately sampled likely overlaps and difficult boundaries.
+
+### Remaining Primary requirements
+
+The [second Primary file](../../../src/spec/kmk/primary-remaining.ts) at `b062a584` adds the 36 leaves outside the [pilot](../../../src/spec/kmk/primary-pilot.ts). Together the files account for all 46 Primary requirements. A requirement can still have pending work after it has an active target. Of the 36 new leaves, four have only active definitions, 17 have both active and other dispositions, and 15 have no active definition yet.
+
+| Authored work | New batch | Primary total |
+|---|---:|---:|
+| In-scope competencies | 97 | 127 |
+| Active definitions | 39 | 50 |
+| Active permutations, all distinct | 173 | 225 |
+| Permutations with identical CCSS requests | 171 | 220 |
+| Matched permutation–generator–view pairs | 207 | 267 |
+| Implementation definitions / permutations / packages | 54 / 240 / 38 | 71 / 271 / 53 |
+| Ontology entries / packages | 4 / 2 | 6 / 4 |
+| Excluded performances | 4 | 5 |
+
+The comparison against the pilot at `2371d7cf` found no removed paths, new equivalences or overlapping definitions. The only one-label adjacency remains the pilot’s distinction between estimating and comparing chances. All 240 new implementation permutations have zero production matches. The reviewed crosswalk found likely whole-definition CCSS counterparts for 27 of the 97 new in-scope competencies. Other definitions can reuse some or all of their evidence across multiple CCSS sources.
+
+| Strand | Evidence boundary |
+|---|---|
+| Number and operations | An inverse equation supports guided calculation. Automatic recall requires observation. The only new requests are explanations of commuting and regrouping three factors through 100. |
+| Quantities and measurement | Reading a pictured instrument differs from handling it. Benchmark knowledge and unit selection need separate ontology packages. Story tasks that print the equation leave the independent choice of operation open. |
+| Patterns and functions | Paired tables support construction and recovery of missing values. Explaining the rule in context needs a separate prompt. |
+| Space and shape | Drawing a box net, predicting which faces will meet and building the surface require different responses. Tool-specific drawings establish the requested product. |
+| Data and chance | A graph comparison must require reading the counts. Live data collection and independent software operation cannot be verified from a completed display. |
+
+**Generation checkpoint.** The shared planner retained all 7,372 images at the Phase 3B pin. It found existing evidence for 205 of the 207 new paths, including three historical question-only bindings. The initial canonical run stopped on `LD-OPERANDS-02` before publishing a new snapshot. The generator for the two multiplication-property requests omits the smallest operand’s digit count. The repository check reported both missing annotations as advisory selections because its stored samples still came from the pilot. Verify both requests through canonical generation and the shared audit before counting the batch as generated.
 
 ### Phase 3 handoff
 
