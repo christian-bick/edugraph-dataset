@@ -253,8 +253,16 @@ dividends produced solely by executing an algorithm.
 | --- | --- |
 | `dividendType` | Require the concrete form of the quantity being divided, one of `IntegerDividend`, `FractionDividend` or `DecimalDividend` whenever expressible. |
 | `divisorType` | Independently require the concrete form of the quantity dividing it, one of `IntegerDivisor`, `FractionDivisor` or `DecimalDivisor` whenever expressible. |
-| `dividendDigits` | Require the dividend width for integer-only division or an explicit `IntegerDividend`. Exempt a fractional, decimal or undetermined dividend. |
-| `divisorDigits` | Require the divisor width for integer-only division or an explicit `IntegerDivisor`. Exempt a fractional, decimal or undetermined divisor. |
+| `dividendDigits` | `IntegerDividend` requires at least one member of `DividendDigitCount`. Exempt a fractional, decimal or undetermined dividend. |
+| `divisorDigits` | `IntegerDivisor` requires at least one member of `DivisorDigitCount`. Exempt a fractional, decimal or undetermined divisor. |
+
+Keep both checks from `LD-INTEGER-ROLE-01` as **independent positive
+dependencies**. Within the Area boundary each integer role alone triggers
+its own width requirement, even if the other operand is symbolic. An
+integer-only division requires both types and therefore both widths.
+Use separate rule IDs in the [dependency graph](../../src/validation/label-dependencies.ts)
+because the [compiler](../../src/lib/label-dependencies.ts) groups alternatives
+with the same ID and requires identical outputs.
 
 For a task with **no assessed division**, all four sets are active and empty.
 For division, use the displayed operand form. Whole-valued decimals such
@@ -275,8 +283,7 @@ cases and check that they are justified.
 
 Remove `LD-MEASURE-DIVISION-01` when the shared `LD-DIVISION-01` dependency
 lands. Same-unit measurement divisions follow the same rules as every
-other division. `LD-INTEGER-ROLE-01` requires a width for each integer
-role independently. The [measurement generator](../../src/generators/measurement/measurement-word-problems/operation-labels.ts)
+other division. The [measurement generator](../../src/generators/measurement/measurement-word-problems/operation-labels.ts)
 chooses a group count from two to six and declares `IntegerDivisor` and
 `SingleDigitDivisor`. Verify those exact choices in its tests.
 
@@ -497,7 +504,7 @@ the form of `x` that the learner sees.
 
 Test the fixed operand order and both dividend labels together in the
 generator tests. Use LD-SELECTION-01 to retain the selected claims and
-LD-INTEGER-ROLE-01 to check the integer width. No role inference from
+the dividend dependency to require its width. No role inference from
 `IntegerNumbers` or new exemption for expression classification is needed.
 When both operands are shown numerically, apply the ordinary division rules.
 
@@ -608,6 +615,14 @@ The v0.40.0 review set contains 610 eligible renderings across the
   both types and widths together. Verify that every missing required family
   fails coverage even when the triggering Area appears only in the resolved
   context. Reconcile all 26 preview images missing both types.
+- [x] Verify that all 493 eligible preview images with `IntegerDividend`
+  and all 526 with `IntegerDivisor` supply the corresponding width.
+  Multiple widths occur on 28 images for dividends and 21 for divisors.
+- [ ] Split `LD-INTEGER-ROLE-01` into the two [role dependencies](#division-types-and-widths).
+  Remove each width family in turn with both types present and check that
+  only the affected role fails. Repeat with a fractional, decimal or
+  symbolic counterpart. Accept multiple widths and verify the exact set
+  against the selected claims.
 - [ ] Test partial quotients with Multiplication and Subtraction
   and no literal Division. A general width must never satisfy a required role.
   Preserve LD-SYMBOLIC-WIDTH-01 for undetermined widths. Check known division
