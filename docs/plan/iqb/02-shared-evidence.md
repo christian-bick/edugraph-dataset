@@ -2,7 +2,7 @@
 
 [Adoption plan](README.md) · [Primary pilot](02-content.md#primary-pilot-results) · [Content workflow](02-content.md#run-each-batch-through-the-existing-workflow)
 
-**Status.** Implemented and [rehearsed locally](#handoff-to-phase-3c). [Preview the migration](#preview-the-migration) against independent datasets or [activate a verified snapshot](../../harness/generation.md#shared-evidence) before continuing with shared generation. The first release using both standards and the CI switch remain in Phase 4.
+**Historical record.** Phase 3B was [rehearsed locally](#handoff-to-phase-3c) and the [joint release](02-content.md#published-release-and-phase-5-handoff) shipped in Phase 4. The preview and one-time adoption commands below apply only to [the last migration-capable revision](../../harness/generation.md#existing-workspaces-and-migration). For a current checkout, use [shared recovery](../../harness/generation.md#selecting-and-recovering-a-snapshot).
 
 **Place in the rollout.** Complete this infrastructure phase after the ten-entry Primary pilot and before preparing the remaining 36 Primary requirements. Keep KMK isolated throughout. Phase 4 owns promotion and publication. Implementation base is `51bd763b416c1e1ef786f9af2e6bb2a5409878eb`.
 
@@ -39,16 +39,16 @@ Sharing a permutation proves neither equivalence under TSPEC-8 nor complete comp
 
 - Load eligible modules from [the spec catalog](../../../src/lib/spec-catalog.ts). Allow an explicit isolated consumer in local previews. An isolated module cannot change production owners, allocation or release membership.
 - Validate each module independently. Join all normalized active targets to their production representatives, keeping every authored ID. Match the current catalog even for a newly authored spec with no generated dataset.
-- Group the resulting work by exact request and generator/view. Inspect existing [snapshots](../../../src/lib/dataset-store.ts) through their public APIs. Prefer a pinned owner, then eligible modules by union order and stable ID at bootstrap. Check both modes. A different view or incompatible replay must remain visible as an outstanding requirement.
+- Group the resulting work by exact request and generator/view. Inspect existing [snapshots](https://github.com/christian-bick/edugraph-dataset/blob/e20edf9e70a1a37bc7540d694fc2021a36fa41db/src/lib/dataset-store.ts) through their public APIs. Prefer a pinned owner, then eligible modules by union order and stable ID at bootstrap. Check both modes. A different view or incompatible replay must remain visible as an outstanding requirement.
 - Report shared, unique, missing and incompatible work with source links, owners, splits and modes. Compare CCSS alone, both specs, reversed input order, a fully overlapping third spec and a clean consumer without a snapshot. Keep the planner independent of Docker, browser startup and live QA.
 
 This first increment is an advisory report outside the generation and validation import graph. Predict zero affected pairs, unchanged rows, PNGs and QA records for both specs, no identity bump and no graph reset. Check library coverage, the real pilot report, the affected static checks and documentation.
 
 #### Preview the migration
 
-The [report](../../../src/scripts/report-shared-evidence.ts) prints JSON to standard output. It reads the [current active specs and matching catalog](../../../src/lib/evidence-catalog.ts) and available local snapshots. The [planner](../../../src/lib/shared-evidence.ts) projects associations in memory and builds a temporary asset index. No store, cache, release or source metadata is updated.
+The [report](https://github.com/christian-bick/edugraph-dataset/blob/e20edf9e70a1a37bc7540d694fc2021a36fa41db/src/scripts/report-shared-evidence.ts) prints JSON to standard output. It reads the [current active specs and matching catalog](../../../src/lib/evidence-catalog.ts) and available local snapshots. The [planner](https://github.com/christian-bick/edugraph-dataset/blob/e20edf9e70a1a37bc7540d694fc2021a36fa41db/src/lib/shared-evidence.ts) projects associations in memory and builds a temporary asset index. No store, cache, release or source metadata is updated.
 
-Run these commands from the repository root. The first selects eligible modules. The second simulates a KMK spec that has never been generated. The third offers both existing snapshots and [inspects the selected images](../../../src/lib/evidence-inspection.ts).
+On the historical revision, run these commands from the repository root. The first selects eligible modules. The second simulates a KMK spec that has never been generated. The third offers both existing snapshots and [inspects the selected images](https://github.com/christian-bick/edugraph-dataset/blob/e20edf9e70a1a37bc7540d694fc2021a36fa41db/src/lib/evidence-inspection.ts).
 
 ```sh
 npx vite-node -c vite.node.config.js src/scripts/report-shared-evidence.ts
