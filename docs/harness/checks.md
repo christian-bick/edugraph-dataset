@@ -40,7 +40,7 @@ Run `npm run check` for the whole repository. Pass `-- --spec=<module>` to selec
 
 [Generated checks](../../src/lib/evidence-checks.ts) use one snapshot. In a clean checkout without a store the command explicitly reports source-only results. Use `npm run check -- --require-evidence` after restoring or generating data. A partial store, broken pointer or invalid manifest fails. Use `npm run check -- --source-only` to check unpublished sources independently. The two options are mutually exclusive.
 
-The shared checks require all non-isolated consumers and verify every current binding before applying a spec filter. By default they also include adopted isolated consumers. The split check inspects physical pairs once across the selection, including image digests, leakage and redundant tasks. Strict annotation checks evaluate each physical row once, retain its owner and check the current selections of every consumer. Counts per consumer overlap. The physical total counts each sample once. Independent dataset folders do not affect discovery.
+The shared checks require all non-isolated consumers and verify every current binding before applying a spec filter. By default they also include active isolated consumers. The split check inspects physical pairs once across the selection, including image digests, leakage and redundant tasks. Strict annotation checks evaluate each physical row once, retain its owner and check the current selections of every consumer. Counts per consumer overlap. The physical total counts each sample once. Independent dataset folders do not affect discovery.
 
 *   **Execution model**: TypeScript and documentation validation run in separate child processes. The docs process handles network responses while the main process works on catalogs. The remaining checks share the main process. They reuse imported specifications and model catalogs, and the dataset checks share one pin across the selected standards. Step reports print in order, including each documentation warning at its original place in the report. The final failure summary names every failed step. The catalog loader emits import warnings as they occur.
 *   **The full and affected checks** use `vite.node.config.js` with the `src` root and a separate cache in `temp/vite-node/`. The standalone lint command runs Biome with the root `biome.json`. Development, rendering, builds and Vitest use `vite.config.js`.
@@ -106,8 +106,8 @@ The audit matches current targets against the indexed model catalogs on every ru
     named unions once. Both direct and indexed matching require every generator member to be
     accepted by the view. Missing/unrecognized mappings fail the module inventory and cannot
     match; target requirements do not narrow output types. Compatible-type postings are cached,
-    rather than comparing every generator with every view. A matching-policy epoch change
-    invalidates persisted matching; rebuild the generation graph after adopting this machinery.
+    avoiding a comparison of every generator with every view. A matching-policy epoch change
+    affects plan identity. Reconcile the shared graph after changing the matching policy.
 
 ## `src/scripts/audit-scope-completeness.ts`
 *   **Execution**: `npm run audit:scope-completeness -- --spec=<module> [--output-dir=<path>]`

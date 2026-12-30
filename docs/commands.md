@@ -58,16 +58,16 @@ Generate a standard in the pinned renderer, then merge production standards for 
 
 | Command | Purpose |
 | --- | --- |
-| `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=adopt [--spec=<module>,<module>]` | Audit complete original datasets and atomically pin one shared evidence snapshot. Default selection follows union eligibility. |
+| `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=lock --pin=<sha256> --artifact=<directory>` | [Write audited candidate release inputs](harness/generation.md#update-the-lock-after-a-change) to a fresh directory. |
 | `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=audit [--pin=<sha256>]` | Verify a shared snapshot offline against current sources, images, consumer bindings and QA. |
 | `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=export --pin=<sha256> --artifact=<directory>` | Write a verified, portable snapshot with operational metadata and PNGs. |
 | `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=restore --pin=<sha256> --artifact=<directory>` | Import and verify an exact snapshot before activation. |
-| `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=rollback --pin=<sha256>` | Verify and reselect a retained generation. Except for adoption, `--root=<directory>` selects another shared store for rehearsal. |
-| `npm run generate:dataset -- --spec=<module> --from-lock [--concurrency=<workers>]` | [Reconstruct the full shared pool](harness/generation.md#reproduce-a-release-from-source) from the checked-in draw lock and release pin in a clean checkout. Requires no active snapshot. Scope filters, `--affected`, `--training-only` and `--reset-graph` are incompatible. |
+| `npx vite-node -c vite.node.config.js src/scripts/shared-evidence.ts --action=rollback --pin=<sha256>` | Verify and reselect a retained generation. `--root=<directory>` selects another shared store for rehearsal. |
+| `npm run generate:dataset -- --spec=<module> --from-lock [--concurrency=<workers>]` | [Reconstruct the full shared pool](harness/generation.md#reproduce-a-release-from-source) from the checked-in draw lock and release pin in a clean checkout. Requires no active snapshot. Scope filters, `--affected`, and `--training-only` are incompatible. |
 | `npm run generate:dataset -- --spec=<module> [--generator=<generator>] [--view=<view>] [--affected] [--training-only]` | Plan across the active pool. A subsequent full run finishes deferred validation draws. A full `--rebuild-graph` preserves compatible draws. For a missing or damaged pin, follow [recovery](harness/generation.md#selecting-and-recovering-a-snapshot). |
 | `npm run generate:dataset:internal` | Run the orchestrator inside its container. The canonical wrapper invokes it. |
 | `npm run merge:dataset` | Verify eligible standards and materialize their shared selection once in `out/dataset/`. |
-| `npm run prune:stores -- --spec=<module> [--explorer]` | Preview cleanup of old generations and shards. Use `--explorer` alone to inspect only explorer blobs. |
+| `npm run prune:stores -- --shared [--explorer] [--keep-pin=<sha256>] [--retain-days=30] [--json]` | [Preview cleanup](harness/generation.md#srcscriptsprune-storests) of shared manifests and PNGs. Repeat `--keep-pin` for every additional retained release or rollback snapshot. Use `--explorer` alone for local preview blobs. Applying an approved preview requires the same selection and `--apply=<preview-id> --offline`. |
 
 ## Validation and reports
 
