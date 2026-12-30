@@ -83,6 +83,29 @@ beforeEach(() => {
 afterEach(() => rmSync(root, {recursive: true, force: true}));
 
 describe('physical supervision audit and release', () => {
+    it('scores the two issue 31 predictions from public files alone', () => {
+        publish();
+        const {catalog: {lenses}} = read(path(LABEL_LENS_FILE)) as typeof catalog;
+        const {rows} = read(path(LENS_SUPERVISION_FILE));
+        const mismatches = (split: string, change: (gold: string[]) => string[]) => {
+            const {file_name, labels} = read(metadata(split));
+            const row = rows.find((item: {split: string; file_name: string}) =>
+                item.split === split && item.file_name === file_name);
+            const prediction = new Set(change(labels));
+            const gold = new Set(labels);
+            return lenses.filter(lens => row.active_lens_ids.includes(lens.id)
+                && lens.members.some(member => {
+                    const name = member.split('/').pop()!;
+                    return gold.has(name) !== prediction.has(name);
+                })).map(lens => lens.id);
+        };
+        expect(mismatches('train', gold => [...gold, 'SingleDigitDivisor'])).toEqual(['divisorDigits']);
+        expect(mismatches('validation', gold => gold)).toEqual([]);
+        expect(mismatches('validation', gold => gold.filter(label => label !== 'IntegerDividend')))
+            .toEqual(['dividendType']);
+        expect(mismatches('validation', gold => [...gold, 'TwoDigitDivisor'])).toEqual(['divisorDigits']);
+    });
+
     it('selects each shared owner once, excludes isolated rows and emits repeatable bytes for both modes', () => {
         const gold = digestFile(metadata('train'));
         const files = publish();
