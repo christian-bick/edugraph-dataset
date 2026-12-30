@@ -142,8 +142,7 @@ npm run merge:dataset
 *   `--training-only`: Skip validation set generation to speed up the process.
 *   `--affected` rechecks the full shared plan and renders only missing work.
 *   `--rebuild-graph` rebuilds all matches and preserves compatible draws. Use it without a scope.
-*   `--from-lock` explicitly reconstructs a complete shared pool when no snapshot is active. It requires the committed lock and pin. For an existing snapshot, use [recovery or rollback](docs/harness/generation.md#existing-workspaces-and-migration).
-*   `--reset-graph` applies only to independent datasets and regenerates every pair.
+*   `--from-lock` explicitly reconstructs a complete shared pool when no snapshot is active. It requires the committed lock and pin. For an existing snapshot, use [recovery or rollback](docs/harness/generation.md#selecting-and-recovering-a-snapshot).
 *   `--concurrency=N`: Set the bounded Playwright worker count (default: 8).)*
 
 Repository scripts reject unknown flags, positional arguments, missing values and duplicate

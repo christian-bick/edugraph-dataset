@@ -51,6 +51,13 @@ bytes against the Git pin before auditing. No per-standard generated folder, pri
 or download credential is required. Review records stay with physical owners, including
 historical owners. A consumer that owns no images needs no local review file.
 
+Keep a verified export with its source revision, draw lock and owner caches before
+[store cleanup](generation.md#srcscriptsprune-storests). The checkout's release pin is
+protected automatically. List every other locally retained release and rollback pin with
+`--keep-pin`. To [restore a prior release](generation.md#selecting-and-recovering-a-snapshot),
+use the matching checkout and an intact export or reconstruct from its own lock. Public
+files and the optional PNG cache cannot stand in for the operational manifest.
+
 For a changed candidate, follow the [shared generation procedure](generation.md#shared-evidence)
 to update the lock and pin from the audited incremental result. To prove reproducibility,
 repeat generation and merge in a fresh checkout of that candidate with no previous `out/`

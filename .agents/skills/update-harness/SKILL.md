@@ -7,8 +7,8 @@ Change shared machinery under `src/lib`, `src/scripts`, `src/validation`, `src/t
 
 1. **Classify Before Editing**:
    - Load the guide for the area you change; [Which files to load](../../../docs/README.md#which-files-to-load) routes each kind of harness task to its guides under `docs/harness/`.
-   - Pick the row for the change in [After changing the harness](../../../docs/harness/harness-changes.md). The guard and its two limits are described under [development no-op detection](../../../docs/harness/dataset-identity.md#specs-and-the-union-dataset).
-   - Write down the prediction: which generated standards (`out/dataset-<spec>/`), how many pairs re-render, whether pixels, rows or VQA judgments change.
+   - Pick the applicable row in [After changing the harness](../../../docs/harness/harness-changes.md) and review [shared generation inputs](../../../docs/harness/dataset-identity.md#specs-and-the-union-dataset).
+   - Predict the affected standards, physical draws, consumer bindings, rows, pixels and VQA judgments before editing.
    - If the row needs anything listed under IMPORTANT, stop and ask the owner first.
 
 2. **Change and Test**:
@@ -18,18 +18,17 @@ Change shared machinery under `src/lib`, `src/scripts`, `src/validation`, `src/t
 
 3. **Static Gate**:
    - `npm run check:affected -- --base=<startCommit>`, where `<startCommit>` is `git rev-parse HEAD` before the first edit. Without `--base`, committed parts of the change are not checked.
-   - Add `--rebuild-graph` when matching or capability code changed. Without it the standards check reuses persisted matches.
+   - Add `--rebuild-graph` when matching or capability code changed. The standards check always matches current sources.
 
 4. **Bump or Rebuild**:
-   - `npm run generate:dataset -- --spec=<spec> --affected` shows the class, and only two outcomes are free. `pipeline machinery changed: <files>` stops it before Docker starts. `Development delta: clean` means the guard and the graph see nothing. Otherwise the file is a graph input and the affected pairs render at once, without a preview. Run it only when the prediction from step 1 is within what the owner approved: a file that every module imports re-renders the whole dataset.
-   - **Machinery changed, unchanged pairs produce the same rows and pixels:** `npm run generate:dataset -- --spec=<spec> --rebuild-graph`, once per generated standard. No bump.
-   - **Unchanged pairs can produce different rows or pixels:** the rebuild alone re-executes nothing, because no node identity changed. Bump the identity constant the table names in the same change, then run the same rebuild.
-   - **Render configuration outside the import closure:** neither the guard nor the graph sees it. Use the renderer identity suffix or `--reset-graph` as the table says.
-   - Never bump a constant to silence the guard. `--rebuild-graph` and `--reset-graph` are full-only; a scoped call is rejected.
+   - Start from a verified pin. [Recover a missing store](../../../docs/harness/generation.md#selecting-and-recovering-a-snapshot) before generation. A fresh checkout can use source-only checks.
+   - `npm run generate:dataset -- --spec=<spec> --affected` checks the current shared plan and renders missing work immediately. Stay within the approved prediction.
+   - For unchanged outputs, run `npm run generate:dataset -- --spec=<spec> --rebuild-graph` without filters once across the pool. Leave identity constants unchanged.
+   - If unchanged pairs can produce different rows or pixels outside the tracked inputs, bump the identity named in the guide in the same change. A graph rebuild alone cannot discover that change. For render configuration outside the import closure, use the renderer identity suffix.
 
 5. **Confirm the Result**, per generated standard, in this order:
-   - **Generation log**: `Published reconstructed graph ... no image rendering` for an output-neutral change, or `Affected execution: N exact generator/view pair(s)` with the predicted `N`.
-   - `npm run validate:dataset -- --spec=<spec>`: freshness passes. Gemini is called only for images whose bytes or VQA context changed, or whose stored review no longer passes `vqaReviewIssue` (a changed thinking level or pass/fail policy); byte-identical re-renders keep their cached judgments.
+   - Check the generation summary against the prediction. For unchanged outputs expect the same pin, `unchanged: true`, `rendered: 0` and `qaInputsChanged: 0`.
+   - Use `npm run audit:dataset -- --spec=<spec>` to verify the complete pin offline. When authorized work requires new judgments, use `npm run validate:dataset -- --spec=<spec>` for the relevant scope and repeat the audit. Preserve byte-identical samples with current passing reviews.
    - `npm run report:churn -- --spec=<spec>`: no churn for an output-neutral change, otherwise churn only in the predicted pairs. `seed scheme change` is a regression unless the seed scheme was the agreed change.
    - `npm run report:splits -- --spec=<spec>`: no leakage, no redundancy.
    - When the change requires dataset verification, run the completion gate in [Inner loop and completion gate](../../../docs/content-authoring.md#inner-loop-and-completion-gate). It starts with `npm run test:all`, because `npm run check` runs no tests and shared code has the widest test reach. Add `npm run build` when `vite.config.js` or render configuration changed.
@@ -40,6 +39,6 @@ Change shared machinery under `src/lib`, `src/scripts`, `src/validation`, `src/t
    - Run `npm run check:docs`. Report the row chosen, the constant bumped, pairs re-rendered and Gemini calls per standard, and the churn result.
 
 IMPORTANT:
-- **Expensive, owner's go-ahead first:** a full re-render (`--reset-graph`; `--rebuild-graph` after bumping `GENERATION_PIPELINE_VERSION`, `CANONICAL_RENDERER_ID`, or a schema or epoch constant; `--affected` after changing a graph input that every pair imports); `validate:dataset --force`; a plain `validate:dataset` after a thinking-level or pass/fail-policy change; any change that alters pixels or VQA context for every sample, since each changed image costs one or two Gemini requests.
-- **Not reversible by a command, owner's go-ahead first:** `--reset-graph` (discards the comparison baseline); `prune:stores --apply`; deleting anything under `out/.dataset-store/` or a `current.json` pointer; bumping `DATASET_STORE_SCHEMA_VERSION` or `DATASET_GENERATION_BUNDLE_SCHEMA_VERSION` (existing stores become unreadable and every generation mode fails).
+- **Expensive work requires the owner's go-ahead.** This includes full rendering from the draw lock, any change that rerenders all pairs, forced validation and live runs after a policy or thinking-level change that can invalidate every review.
+- **Destructive operations require the owner's go-ahead.** These include applying a [retention preview](../../../docs/harness/generation.md#srcscriptsprune-storests), deleting pointers or files from shared or historical stores, and changing a schema in a way that invalidates existing stores. Preserve a tested recovery path.
 - Do NOT edit generators, views or `spec.ts` files to make a harness change pass. Report the conflict instead.

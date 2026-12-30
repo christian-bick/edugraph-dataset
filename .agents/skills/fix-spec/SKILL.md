@@ -15,11 +15,16 @@ Hand off to `/implement-spec` instead of proceeding when a failure turns out to 
 
 **Never make a failure disappear by suppressing the match.** Do not weaken a declaration, add a convenient `rejectTargetLabels` entry, or edit a target merely so the sample stops being generated (`TSPEC-6`, `SPEC-V3`). Do not add `inferredLabels` to cover an unmatched target either (`SPEC-12`). An evidence-backed classification correction is legitimate when the ontology definition and rendered task show that the current claim is false and the replacement is the most specific directly observable claim (`SPEC-2`, `SPEC-V5`, `TSPEC-13`). Explain that evidence and obtain user confirmation before changing any view `spec.ts` or production target. A rejection remains legitimate only when it describes a truthful, stable, and complete invalid domain for the view; an exact exclusion requires the view to accept every other compatible case.
 
-## Scope: One Standard at a Time
+## Scope the fix to a standard and check shared consumers
 
-Every spec owns its dataset folder (`--spec=ccss` → `out/dataset-ccss/`), so fixing one standard never disturbs another. Pass `--spec=<specModule>` consistently to every script below; the union at `out/dataset/` is a build output of `npm run merge:dataset` and is never fixed directly.
+Use `--spec=<specModule>` consistently to select the affected curriculum. Standards can share
+physical draws in the [same pool](../../../docs/harness/generation.md#shared-evidence).
+Follow the stored owner and key when diagnosing QA. A fix to a generator or view can reach
+other consumers. Inspect their affected pairs, run the shared offline audit and verify their
+split and churn reports. Keep existing owner cache namespaces intact.
 
-Rebuild the union only after the standard is clean (Step 6).
+Rebuild the derived union at `out/dataset/` with `npm run merge:dataset` only after the
+affected standards are clean (Step 6). Never edit that output directly.
 
 ---
 

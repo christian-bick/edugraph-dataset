@@ -35,7 +35,7 @@ This command matches a target ID or prefix against current sources and shows rej
     label eligibility, TODO structure, and active target matching.
     TODOs and beyond-scope exports do not enter the match-coverage set. Existing equivalences remain unchanged.
 *   **Source checks** run `matchTargets` on current targets, capabilities and ontology. Full, affected and CI checks use the same compatible-pair index and compute capability hashes once per input object. The label architecture and Scope audits follow the same rule. A stale per-standard graph cannot supply successful matches. The checks accept `--affected` and `--rebuild-graph` where previously supported for command compatibility. They publish no graph or validation cache.
-*   **Generation** reconciles those inputs with [shared physical paths](generation.md#shared-evidence). Older independent generation still uses `matchTargetsDelta` for incremental graph updates.
+*   **Generation** reconciles those inputs with [shared physical paths](generation.md#shared-evidence).
 *   **Eligibility dependency**: the existing ontology entity identity now includes its complete
     constituent-child summary from `edugraph-ts/generated`'s shared `bundledContext.inspectLabel`.
     `label-contracts.ts` uses that same API for known/eligible label checks; it only adds dataset
