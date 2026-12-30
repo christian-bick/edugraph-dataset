@@ -324,13 +324,16 @@ spatial position, unit conversions or scale relations, and percentage rates.
 Any one trigger requires a frame. Determine the correct member from the
 actual task, separately for the question and solution.
 
-Retain [task-specific same-whole requirements](reference-frames.md#same-whole-requirements)
-even when no shared rule applies. A visual fraction model or a meter scale
-with decimal equivalence alone supplies insufficient evidence to require a
-frame. The seven triggers check completeness. The frame lens remains
-active throughout the domain even when none fires.
+Remove both `LD-SAME-WHOLE-01` checks from the [applicability evaluator](../../src/lib/lens-applicability.ts).
+Keep all 50 affected `SingleFrameOfReference` annotations in the preview.
+`LD-FRAME-01` independently requires a frame on 16 fraction comparisons.
+The [same-whole tasks](reference-frames.md#same-whole-requirements) account
+for the other 34. Preserve the target and view declarations that establish
+their shared whole. A visual fraction model or a meter scale with decimal
+equivalence alone supplies insufficient evidence to require a frame. The
+frame lens remains active throughout the domain even when no trigger fires.
 
-The pinned snapshot has 164 in-domain positives. Keep 106 and
+The v0.40.0 baseline has 164 in-domain positives. Keep 106 and
 [remove 58](reference-frames.md#agreed-removals) in the five reviewed groups.
 The seven rules cover 466 renderings, including 72 already labeled.
 Supply the missing 394 for **500 expected in-domain positives** including
@@ -653,6 +656,12 @@ The v0.40.0 review set contains 610 eligible renderings across the
   Coordinate the 58 removals and 394 additions with targets and capabilities,
   check matching under both standards and validate every supported draw.
   Test rejection of either frame prediction on the 58 active empty cases.
+- [x] Verify that `LD-SELECTION-01` catches deletion or replacement of
+  `SingleFrameOfReference` with `MultipleFramesOfReference` in all 50
+  preview images covered by `LD-SAME-WHOLE-01`.
+- [ ] Remove `LD-SAME-WHOLE-01` and verify unchanged gold. Test the original
+  task declarations directly so an omission from both the selection and
+  the final annotations cannot pass unnoticed.
 - [ ] Check the remaining task families for missing gold. Test each lens
   independently for missing, incomplete, extra and conflicting annotations.
   Keep the range overflow exception separate from omissions requiring repair.
