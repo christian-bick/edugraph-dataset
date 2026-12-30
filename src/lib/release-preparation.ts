@@ -6,7 +6,8 @@ import {buildCoverageBundles} from './coverage-bundles.ts';
 import {publishCoverage} from './coverage-publication.ts';
 import {writeCoverageReport} from './coverage-report.ts';
 import {assertEvidencePin, evidenceRoot, readEvidenceStore} from './evidence-store.ts';
-import {DEFAULT_LABEL_LENS_REPOSITORY} from './label-lens-release.ts';
+import {buildLabelLensRelease, DEFAULT_LABEL_LENS_REPOSITORY, LABEL_LENS_FILE} from './label-lens-release.ts';
+import {writeReleaseSupervision} from './lens-supervision-release.ts';
 import {stageReleaseAssets} from './release-assets.ts';
 import {prepareReleaseEvidence} from './release-evidence.ts';
 import {releaseInputs, type ReleaseInputs} from './release-inputs.ts';
@@ -17,8 +18,8 @@ const github = 'temp/github-release';
 const coverage = 'temp/coverage-release';
 const index = 'temp/release-assets/asset-index.json';
 const receipt = 'temp/release-assets/receipt.json';
-const lenses = dataset + '/label-lenses.json';
-const graphFiles = ['standards-graph.json', 'standards-graph.schema.json', 'release-manifest.json'];
+const lenses = dataset + '/' + LABEL_LENS_FILE;
+const graphFiles = ['standards-graph.json', 'standards-graph.schema.json'];
 
 type RunScript = (name: string, ...args: string[]) => void;
 
@@ -45,7 +46,7 @@ async function stageCatalog(projectRoot: string, inputs: ReleaseInputs, run: Run
         revision, sourceSha, coverageDir, outputDir: directory,
         index: resolve(projectRoot, index), lenses: resolve(projectRoot, lenses)
     });
-    run('generate-standards-graph', '--revision=' + revision, '--check');
+    run('generate-standards-graph', '--revision=' + revision, '--with-supervision', '--check');
     verifyGraph(projectRoot);
     for (const name of graphFiles) copyFileSync(resolve(projectRoot, dataset, name), resolve(directory, name));
     // Ship the exact tagged blobs even if Git has converted line endings on the host.
@@ -71,7 +72,7 @@ export async function prepareRelease(projectRoot: string, inputs: ReleaseInputs,
     }
     run('generate-dataset-container', '--spec=' + specNames[0], '--from-lock', '--concurrency=8');
     const indexPath = resolve(projectRoot, index);
-    const {files, ...trace} = await prepareReleaseEvidence({
+    const {files, supervision, ...trace} = await prepareReleaseEvidence({
         ...inputs, projectRoot, repository: DEFAULT_LABEL_LENS_REPOSITORY, indexPath
     });
     console.log('Offline release evidence', JSON.stringify(trace));
@@ -79,10 +80,12 @@ export async function prepareRelease(projectRoot: string, inputs: ReleaseInputs,
     for (const spec of specNames) {
         run('validate-asset-index', '--index=' + index, '--dataset-dir=' + dataset, '--spec=' + spec);
     }
-    run('generate-standards-graph', '--revision=' + revision);
     const identity = ['--revision=' + revision, '--source-sha=' + sourceSha];
     run('generate-label-lenses', '--output=' + lenses, ...identity);
     run('validate-label-lenses', '--catalog=' + lenses, ...identity);
+    const catalog = buildLabelLensRelease({projectRoot, revision, sourceSha, repository: DEFAULT_LABEL_LENS_REPOSITORY});
+    const lensFiles = writeReleaseSupervision(projectRoot, catalog, inputs.pin, supervision);
+    run('generate-standards-graph', '--revision=' + revision, '--with-supervision');
     await writeCoverageReport(projectRoot, 'union');
     await stageCatalog(projectRoot, inputs, run);
     if (digestFile(resolve(projectRoot, github, 'asset-index.json')).sha256 !== indexHash) {
@@ -90,7 +93,7 @@ export async function prepareRelease(projectRoot: string, inputs: ReleaseInputs,
     }
     const current = await releaseInputs(projectRoot, revision, sourceSha);
     if (JSON.stringify(current) !== JSON.stringify(inputs)) throw new Error('Release inputs changed during preparation.');
-    const bytes = receiptBytes(projectRoot, inputs, files);
+    const bytes = receiptBytes(projectRoot, inputs, new Map([...files, ...lensFiles]));
     writeFileSync(resolve(projectRoot, receipt), bytes, {flag: 'wx'});
     return digestContent(bytes).sha256;
 }

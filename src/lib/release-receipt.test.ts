@@ -17,7 +17,8 @@ const inputs: ReleaseInputs = {
     revision: 'v1.0.0-01', sourceSha: 'a'.repeat(40), generatedAt: '2026-07-01T01:00:00.000Z',
     pin: '1'.repeat(64), specNames: ['ccss', 'kmk'], reviews: '2'.repeat(64), policy: '3'.repeat(64), drawLock: '4'.repeat(64)
 };
-const common = ['label-lenses.json', 'release-manifest.json', 'standards-graph.json', 'standards-graph.schema.json'];
+const lensFiles = ['label-lenses.json', 'lens-supervision.json'];
+const common = [...lensFiles, 'release-manifest.json', 'standards-graph.json', 'standards-graph.schema.json'];
 const catalog = {
     schema_version: 1, channel: 'latest', source_ref: inputs.revision, source_sha: inputs.sourceSha,
     generated_at: inputs.generatedAt,
@@ -40,7 +41,7 @@ beforeEach(() => {
     dataset = resolve(root, 'out/dataset');
     github = resolve(root, 'temp/github-release');
     mkdirSync(github, {recursive: true});
-    files = new Map();
+    files = new Map(lensFiles.map(name => [name, digestContent(name)]));
     for (const split of ['validation', 'train']) {
         mkdirSync(resolve(dataset, split, 'numbers'), {recursive: true});
         for (const [name, content] of [['numbers/sample.png', split], ['metadata.jsonl', metadata()]]) {
@@ -64,7 +65,10 @@ describe('release payload receipt', () => {
         expect(first).toEqual(releaseReceipt(root, inputs, new Map([...files].reverse())));
         expect(JSON.stringify(first)).not.toContain('candidate-');
         expect(first.inputs).toEqual(inputs);
-        expect(first.dataset.files).toBe(11);
+        expect(first.schemaVersion).toBe(2);
+        expect(first.dataset.files).toBe(12);
+        expect(first.dataset.catalog).toEqual(digestContent('label-lenses.json'));
+        expect(first.dataset.supervision).toEqual(digestContent('lens-supervision.json'));
         expect(first.dataset.train.metadata).toEqual(digestContent(metadata()));
         expect(first.dataset.validation.metadata).toEqual(digestContent(metadata()));
         expect(first.dataset.pngs).toEqual({files: 2, bytes: 15, sha256: digestIdentity([
@@ -73,10 +77,10 @@ describe('release payload receipt', () => {
         ])});
         expect(first.dataset.train.pngs.files).toBe(1);
         expect(first.dataset.validation.pngs.files).toBe(1);
-        expect(first.github.files).toBe(15);
+        expect(first.github.files).toBe(16);
         const names = Object.keys(first.github.assets);
         expect(names).toEqual([...names].sort());
-        expect(names).toHaveLength(15);
+        expect(names).toHaveLength(16);
         for (const name of names) expect(first.github.assets[name]).toEqual(digestFile(resolve(github, name)));
     });
 
@@ -111,6 +115,11 @@ describe('release payload receipt', () => {
     it.each(common)('compares both copies of %s', name => {
         writeFileSync(resolve(github, name), 'other revision');
         expect(receipt).toThrow(name);
+    });
+
+    it.each(lensFiles)('checks both copies of %s against the independent audited bytes', name => {
+        for (const dir of [github, dataset]) writeFileSync(resolve(dir, name), 'identical but stale');
+        expect(receipt).toThrow('differs from expected bytes: ' + name);
     });
 
     it('detects changed files outside the shared PNG and metadata inventory on a second pass', () => {

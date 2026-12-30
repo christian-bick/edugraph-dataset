@@ -7,10 +7,14 @@ import {COVERAGE_CATALOG_FILE} from '../types/coverage-catalog.ts';
 import {digestFile} from './content-identity.ts';
 import {coverageInputKey} from './coverage-identity.ts';
 import {ccssPaths, publishCoverage, readCoveragePublication} from './coverage-publication.ts';
+import {supervisionBinding} from './lens-supervision-release.ts';
 import {restoreReleaseAssets, stageReleaseAssets} from './release-assets.ts';
 import * as catalog from './spec-catalog.ts';
 
-const folder = fileURLToPath(new URL('../../temp/', import.meta.url));
+// Restoring a historical catalog must succeed without consulting today's evaluator.
+vi.mock('./lens-supervision.ts', () => ({}));
+
+const folder = fileURLToPath(new URL('../../temp/lens-supervision/transport/', import.meta.url));
 const revision = 'v1.0.0-01';
 const sourceSha = 'a'.repeat(40);
 const dataset = {repository: 'christian-bick/edugraph-exercises', revision};
@@ -49,9 +53,20 @@ async function fixture(joint = true) {
     }
     const published = await publishCoverage(coverageDir, bundles);
     json(index, {...payload.index, dataset});
+    const identity = {dataset, source: {sha: sourceSha}, ontology: {version: 'v1.0.0', integrity: 'test'}};
+    const sidecar = resolve(dir, 'lens-supervision.json');
+    const manifest = resolve(dir, 'release-manifest.json');
     json(lenses, {
-        schema_version: 1, dataset, source: {sha: sourceSha}, ontology: {version: 'v1.0.0', integrity: 'test'},
-        lens_policy_hash: 'b'.repeat(64), catalog: {lenses: [{id: 'base'}]}
+        schema_version: 2, ...identity, supervision: {filename: 'lens-supervision.json', schema_version: 1},
+        lens_policy_hash: 'b'.repeat(64), catalog: {lenses: [{id: 'historicalLens'}]}
+    });
+    json(sidecar, {
+        schema_version: 1, ...identity, catalog_sha256: digestFile(lenses).sha256, evidence_sha256: 'c'.repeat(64),
+        supervision_policy_hash: 'd'.repeat(64), rows: []
+    });
+    json(manifest, {
+        release: revision, sourceSha, ontologyVersion: identity.ontology.version,
+        lensSupervision: supervisionBinding(lenses, sidecar)
     });
     const stage = {revision, sourceSha, coverageDir, index, lenses, outputDir: inputDir};
     const restore = {revision, sourceSha, release, inputDir, outputDir};
@@ -60,17 +75,19 @@ async function fixture(joint = true) {
         tagName: revision,
         assets: readdirSync(inputDir).map(name => ({name, digest: 'sha256:' + digestFile(asset(name)).sha256}))
     });
-    return {stage, restore, published, bundles, asset, capture};
+    return {stage, restore, published, bundles, asset, capture, sidecar, manifest};
 }
 
 describe('GitHub release transport', () => {
     it.each([true, false])('restores immutable paths, compatibility aliases and the exact index (joint=%s)', async joint => {
-        const {stage, restore, published, bundles, asset, capture} = await fixture(joint);
+        const {stage, restore, published, bundles, asset, capture, sidecar, manifest} = await fixture(joint);
         stageReleaseAssets(stage);
         const files = readdirSync(restore.inputDir);
-        expect(files).toHaveLength(6 + bundles.length * 3);
+        expect(files).toHaveLength(8 + bundles.length * 3);
         for (const {version} of published.bundles) expect(files).toContain('bundles-' + version + '-coverage-manifest.json');
         expect(readFileSync(asset('label-lenses.json'))).toEqual(readFileSync(stage.lenses));
+        expect(readFileSync(asset('lens-supervision.json'))).toEqual(readFileSync(sidecar));
+        expect(readFileSync(asset('release-manifest.json'))).toEqual(readFileSync(manifest));
         expect(() => stageReleaseAssets(stage)).toThrow('empty');
         capture();
         vi.restoreAllMocks();
@@ -86,7 +103,8 @@ describe('GitHub release transport', () => {
         const {stage, restore, bundles: [{manifest, tree}], asset, capture} = await fixture(false);
         stageReleaseAssets(stage);
         for (const name of readdirSync(restore.inputDir)) {
-            if (name.startsWith('bundles-') || [COVERAGE_CATALOG_FILE, 'label-lenses.json'].includes(name)) rmSync(asset(name));
+            if (name.startsWith('bundles-') || [COVERAGE_CATALOG_FILE, 'label-lenses.json', 'lens-supervision.json',
+                'release-manifest.json'].includes(name)) rmSync(asset(name));
         }
         capture();
         expect(() => restoreReleaseAssets(restore)).toThrow('Missing coverage catalog');
@@ -109,6 +127,33 @@ describe('GitHub release transport', () => {
         capture();
         restoreReleaseAssets(restore);
         expect(readdirSync(resolve(restore.outputDir, 'coverage/latest')).sort()).toEqual(Object.values(ccssPaths).sort());
+    });
+
+    it('requires the companion for schema 2 and restores a schema 1 catalog without one', async () => {
+        const {stage, restore, asset, capture} = await fixture();
+        stageReleaseAssets(stage);
+        rmSync(asset('lens-supervision.json'));
+        capture();
+        expect(() => restoreReleaseAssets(restore)).toThrow('label-lens catalog');
+        const old = JSON.parse(readFileSync(stage.lenses, 'utf8'));
+        delete old.supervision;
+        json(asset('label-lenses.json'), {...old, schema_version: 1});
+        rmSync(asset('release-manifest.json'));
+        capture();
+        restoreReleaseAssets(restore);
+        expect(existsSync(resolve(restore.outputDir, 'dataset/asset-index.json'))).toBe(true);
+    });
+
+    it('rejects a changed companion even when GitHub supplies its new digest', async () => {
+        const {stage, restore, asset, capture} = await fixture();
+        stageReleaseAssets(stage);
+        capture();
+        const path = asset('lens-supervision.json');
+        writeFileSync(path, readFileSync(path, 'utf8') + '\n');
+        expect(() => restoreReleaseAssets(restore)).toThrow('Missing or corrupt');
+        capture();
+        expect(() => restoreReleaseAssets(restore)).toThrow('release manifest');
+        expect(existsSync(restore.outputDir)).toBe(false);
     });
 
     it('fails closed on absent, corrupt, unsafe or unreferenced assets before writing public files', async () => {

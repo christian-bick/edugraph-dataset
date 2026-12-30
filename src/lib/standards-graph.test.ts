@@ -13,6 +13,18 @@ let graph: Awaited<ReturnType<typeof build>>;
 beforeAll(async () => { graph = await build(); }, 20000);
 
 describe('standards release', () => {
+    it('binds both lens artifacts to the release while preserving the standalone graph', () => {
+        const lensSupervision = {schemaVersion: 1, filename: 'lens-supervision.json', sha256: 'a'.repeat(64),
+            catalog: {filename: 'label-lenses.json', sha256: 'b'.repeat(64)},
+            evidenceSha256: 'c'.repeat(64), policyHash: 'd'.repeat(64)} as const;
+        const standalone = standardsGraphFiles(graph);
+        const files = standardsGraphFiles(graph, lensSupervision);
+        expect(files['standards-graph.json']).toEqual(standalone['standards-graph.json']);
+        expect(JSON.parse(files['release-manifest.json'])).toEqual({
+            ...JSON.parse(standalone['release-manifest.json']), lensSupervision
+        });
+    });
+
     it('reproduces the graph and both digests without a generated dataset', async () => {
         const files = standardsGraphFiles(graph);
         expect(standardsGraphFiles(await build())).toEqual(files);

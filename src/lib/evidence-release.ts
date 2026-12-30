@@ -16,6 +16,7 @@ import {readSharedSelection} from './evidence-pool.ts';
 import {evidenceSplitReport} from './evidence-reports.ts';
 import {evidenceRoot, withEvidenceWriter} from './evidence-store.ts';
 import type {SampleSplit} from './generation.ts';
+import {auditReleaseSupervision} from './lens-supervision-release.ts';
 import {listUnionSpecs} from './spec-catalog.ts';
 
 interface SelectedImage {
@@ -259,8 +260,9 @@ export async function publishSharedRelease(options: ReleasePreparation) {
             + `Validation allocation: ${report.realized} of ${report.allocated}.`);
         if (report.hasErrors) throw new Error(`Shared split integrity failed for ${spec}.`);
     }
+    const supervision = auditReleaseSupervision(selection.manifest, eligible);
     const bundle = indexBundle(selection, repository, revision, generatedAt);
     const files = withStagedIndex(indexPath, bundle.index, file =>
         publishUnion(projectRoot, selection, {file, output: indexPath}));
-    return {bundle, manifest: selection.manifest, eligible, files};
+    return {bundle, manifest: selection.manifest, eligible, files, supervision};
 }

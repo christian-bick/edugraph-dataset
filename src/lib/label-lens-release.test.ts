@@ -47,13 +47,13 @@ afterEach(() => {vi.restoreAllMocks(); rmSync(projectRoot, {recursive: true, for
 describe('portable label-lens release', () => {
     it('binds the shared catalog and policy to exact ontology, dataset and current source provenance', () => {
         const artifact = buildLabelLensRelease(options);
-        expect(artifact).toEqual({schema_version: 1,
+        expect(artifact).toEqual({schema_version: 2, supervision: {filename: 'lens-supervision.json', schema_version: 1},
             dataset: {repository: 'christian-bick/edugraph-exercises', revision: 'v0.37.0-01'},
             source: {sha: sourceSha}, ontology: {package: 'edugraph-ts', version: 'v0.37.0',
                 dependency, resolved: dependency, integrity: 'sha512-exact-release'},
             lens_policy_hash: labelLensRegistry.policyHash, catalog: labelLensRegistry.snapshot});
-        expect(artifact.catalog.lenses).toHaveLength(12);
-        expect(artifact.catalog.lenses.flatMap(lens => lens.members)).toHaveLength(101);
+        expect(artifact.catalog.lenses).toHaveLength(14);
+        expect(artifact.catalog.lenses.flatMap(lens => lens.members)).toHaveLength(108);
         expect(artifact.catalog.lenses.every(lens => lens.root.startsWith('http://edugraph.io/edu/')
             && lens.members.every(label => label.startsWith('http://edugraph.io/edu/')))).toBe(true);
         expect(childProcess.execFileSync).toHaveBeenCalledWith('git', ['rev-parse', '--verify', 'HEAD'], {cwd: projectRoot, encoding: 'utf8'});
@@ -108,7 +108,8 @@ describe('release catalog validation', () => {
         expect(labelLensReleaseIssues(value, buildLabelLensRelease(options))).toEqual(['Label-lens catalog must be a JSON object.']);
     });
     const mutations: [string, (value: LabelLensRelease) => void][] = [
-        ['schema_version', value => {(value as {schema_version: number}).schema_version = 2;}],
+        ['schema_version', value => {(value as {schema_version: number}).schema_version = 1;}],
+        ['supervision', value => {(value.supervision as {filename: string}).filename = 'other.json';}],
         ['dataset', value => {value.dataset.revision = 'v0.37.0-02';}],
         ['dataset', value => {value.dataset.repository = 'other/dataset';}],
         ['source', value => {value.source.sha = 'b'.repeat(40);}],

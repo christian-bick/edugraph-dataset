@@ -1,6 +1,7 @@
 import {mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {Area} from 'edugraph-ts/generated';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {buildAssetIndexBundle} from './asset-index-builder.ts';
 import {targetLookupKey} from './asset-index.ts';
@@ -10,6 +11,7 @@ import {readSharedSelection} from './evidence-pool.ts';
 import {mergeSharedEvidence, publishAssetIndex, publishSharedRelease} from './evidence-release.ts';
 import {evidenceRoot} from './evidence-store.ts';
 import type {SampleSplit} from './generation.ts';
+import {releaseReplay} from './release-supervision-fixtures.ts';
 
 vi.mock('./evidence-pool.ts', () => ({readSharedSelection: vi.fn()}));
 vi.mock('./spec-catalog.ts', () => ({listUnionSpecs: async () => ['eligible']}));
@@ -255,6 +257,11 @@ describe('shared release selection', () => {
 
     it('restores the previous union if the paired release index cannot be installed', async () => {
         const selected = selection();
+        for (const {row, split} of selected.samples) {
+            Object.assign(row, releaseReplay(row.target_id, row.generator, row.view, Area.NumerationWithIntegers, split));
+            row.labels = ['IntegerNumbers', 'NumbersSmaller10', 'NumbersWithoutNegatives', 'NumbersWithoutZero',
+                'NumerationWithIntegers'];
+        }
         const manifest = {
             ...selected.manifest,
             samples: selected.samples.map(sample => ({...sample, qaKey: sample.split})),

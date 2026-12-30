@@ -1,6 +1,7 @@
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {Area} from 'edugraph-ts/generated';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {buildAssetIndexBundle} from './asset-index-builder.ts';
 import {requestedLabelKey} from './asset-index.ts';
@@ -10,6 +11,7 @@ import {evidenceRoot, readSharedSelection} from './evidence-pool.ts';
 import * as release from './evidence-release.ts';
 import {evidenceImagePath, publishEvidenceStore, putEvidenceImage} from './evidence-store.ts';
 import {prepareReleaseEvidence, traceReleaseEvidence} from './release-evidence.ts';
+import {releaseReplay} from './release-supervision-fixtures.ts';
 import {listUnionSpecs, loadTargets} from './spec-catalog.ts';
 
 vi.mock('./spec-catalog.ts', () => ({listUnionSpecs: vi.fn(), loadTargets: vi.fn()}));
@@ -19,7 +21,7 @@ vi.mock('./evidence-pool.ts', async original => ({
 
 const scratch = fileURLToPath(new URL('../../temp/iqb-consolidation/5e/readers/', import.meta.url));
 const specs = ['first', 'second'];
-const labels = ['Counting'];
+const labels = ['NumerationWithIntegers'];
 const dataset = {repository: 'owner/exercises', revision: 'v1'};
 let projectRoot: string;
 
@@ -30,8 +32,10 @@ function sample(split: 'train' | 'val'): PoolSample {
         split, image: putEvidenceImage(evidenceRoot(projectRoot), path), qaKey: split,
         row: {
             spec: 'first', target_id: 'a', generator: 'counting', view: 'objects',
-            mode: split === 'train' ? 'question' : 'solution', labels, instance: 0,
-            sample_key: split, content_fingerprint: split, task_fingerprint: split,
+            mode: split === 'train' ? 'question' : 'solution', instance: 0,
+            labels: ['IntegerNumbers', 'NumbersSmaller10', 'NumbersWithoutNegatives', 'NumbersWithoutZero', ...labels],
+            ...releaseReplay('a', 'counting', 'objects', Area.NumerationWithIntegers, split),
+            content_fingerprint: split, task_fingerprint: split,
             file_name: 'counting/sample.png'
         }
     };
@@ -104,6 +108,11 @@ describe('offline release preparation', () => {
             evidenceId: options.pin, dataset, images: 2, labelSets: 1,
             specs: [{spec: 'first', associations: 1}, {spec: 'second', associations: 2}]
         });
+        expect(report.supervision).toMatchObject([
+            {split: 'train', file_name: 'counting/sample.png', mode: 'question',
+                assessment: {activeLensIds: ['numberKind', 'range', 'sign', 'zero']}},
+            {split: 'validation', file_name: 'counting/sample.png', mode: 'solution'}
+        ]);
         const paths = ['train', 'validation'].flatMap(split => [split + '/metadata.jsonl', split + '/counting/sample.png']);
         expect(report.files).toEqual(new Map(paths.map(path => [path, digestFile(resolve(projectRoot, 'out/dataset', path))])));
         const bytes = readFileSync(options.indexPath, 'utf8');
@@ -257,7 +266,7 @@ describe('release evidence trace', () => {
         const train = resolve(projectRoot, 'out', 'dataset', 'train');
         writeFileSync(resolve(train, 'counting/sample.png'), 'modified');
         await expect(traceReleaseEvidence(options)).rejects.toThrow('Merged image differs');
-        const row = {file_name: 'counting/sample.png', labels, solution: false, target_id: 'a'};
+        const row = {...JSON.parse(readFileSync(resolve(train, 'metadata.jsonl'), 'utf8')), target_id: 'a'};
         writeFileSync(resolve(train, 'metadata.jsonl'), JSON.stringify(row) + '\n');
         await expect(traceReleaseEvidence(options)).rejects.toThrow('train metadata differs');
     });
