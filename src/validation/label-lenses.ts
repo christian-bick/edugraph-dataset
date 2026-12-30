@@ -12,6 +12,8 @@ export const labelLensSelections = {
     operandCount: {root: Scope.OperandCardinality},
     smallestOperandDigits: {root: Scope.SmallestOperandDigitCount},
     largestOperandDigits: {root: Scope.LargestOperandDigitCount},
+    dividendType: {root: Scope.DividendNumberType},
+    divisorType: {root: Scope.DivisorNumberType},
     dividendDigits: {root: Scope.DividendDigitCount},
     divisorDigits: {root: Scope.DivisorDigitCount},
     referenceFrames: {root: Scope.ReferenceFrameComplexity}

@@ -4,7 +4,7 @@ import type {ConfigFromSchema} from '../../../../types/schema.ts';
 import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 const inputFormats = [
-    [[Scope.RationalNumbers, Scope.OperandCardinality], false],
+    [[Scope.RationalNumbers, Scope.MultipleOperands], false],
     [[Scope.DecimalNumbers, Scope.FourOperands], true]
 ] as const;
 
@@ -18,7 +18,7 @@ export const spec: ViewSpec = {
     }]
 };
 export const ScientificNotationCalculationViewSchema = {
-    mixedNotation: [[Scope.DecimalNumbers, Scope.RationalNumbers, Scope.FourOperands, Scope.OperandCardinality],
+    mixedNotation: [[Scope.DecimalNumbers, Scope.RationalNumbers, Scope.FourOperands, Scope.MultipleOperands],
         selectExactLabelSetMap(inputFormats), inputFormats.map(([labels]) => labels)]
 } as const;
 export type ScientificNotationCalculationViewConfig = ConfigFromSchema<typeof ScientificNotationCalculationViewSchema>;

@@ -12,9 +12,9 @@ describe('final annotation projection', () => {
         expect(resolvedAnnotationAreas([])).toEqual([]);
     });
     it('removes exact duplicates and strict specialization ancestors without inventing precision', () => {
-        expect(finalizeAnnotationLabels([Scope.OperandCardinality, Scope.ThreeOperands, Scope.ThreeOperands]))
+        expect(finalizeAnnotationLabels([Scope.MultipleOperands, Scope.ThreeOperands, Scope.ThreeOperands]))
             .toEqual([Scope.ThreeOperands]);
-        expect(finalizeAnnotationLabels([Scope.OperandCardinality])).toEqual([Scope.OperandCardinality]);
+        expect(finalizeAnnotationLabels([Scope.MultipleOperands])).toEqual([Scope.MultipleOperands]);
         expect(finalizeAnnotationLabels([Scope.NumericRange, Scope.NumbersSmaller10]))
             .toEqual([Scope.NumbersSmaller10]);
     });

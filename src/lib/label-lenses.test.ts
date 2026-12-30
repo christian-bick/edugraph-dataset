@@ -7,18 +7,32 @@ import {createLabelLensRegistry, labelLensRegistry} from './label-lenses.ts';
 
 const registry = labelLensRegistry;
 describe('optional annotation lens membership', () => {
-    it('pins twelve disjoint families to eligible ontology members, retaining general eligible claims', () => {
+    it('pins fourteen disjoint families to eligible ontology members, retaining general eligible claims', () => {
         expect(registry.snapshot.lenses.map(lens => [lens.id, lens.members.length])).toEqual([
-            ['base', 5], ['dividendDigits', 5], ['divisorDigits', 4], ['largestOperandDigits', 5],
-            ['numberKind', 26], ['numberRepresentation', 19], ['operandCount', 4], ['range', 20],
+            ['base', 5], ['dividendDigits', 5], ['dividendType', 3], ['divisorDigits', 4], ['divisorType', 3],
+            ['largestOperandDigits', 5], ['numberKind', 26], ['numberRepresentation', 19], ['operandCount', 5], ['range', 20],
             ['referenceFrames', 3], ['sign', 3], ['smallestOperandDigits', 4], ['zero', 3]
         ]);
         expect(registry.snapshot.lenses.every(lens => lens.completeness === 'owner-contract')).toBe(true);
         const members = registry.snapshot.lenses.flatMap(lens => lens.members);
         expect(new Set(members).size).toBe(members.length);
         expect(members.every(member => bundledContext.isLabelEligible(member))).toBe(true);
-        expect(registry.activeLensIds([Scope.OperandCardinality])).toEqual(['operandCount']);
+        expect(registry.activeLensIds([Scope.OperandCardinality])).toEqual([]);
         expect(registry.activeLensIds([Scope.LargestOperandDigitCount])).toEqual([]);
+    });
+
+    it('exposes only the concrete division types and keeps exact counts under the multiple-operand fallback', () => {
+        const members = (id: string) => registry.snapshot.lenses.find(lens => lens.id === id)!.members;
+        expect(members('dividendType')).toEqual([Scope.DecimalDividend, Scope.FractionDividend, Scope.IntegerDividend]);
+        expect(members('divisorType')).toEqual([Scope.DecimalDivisor, Scope.FractionDivisor, Scope.IntegerDivisor]);
+        expect(registry.activeLensIds(['FractionDividend', Scope.DecimalDivisor, 'TwoDigitDividend']))
+            .toEqual(['dividendDigits', 'dividendType', 'divisorType']);
+        expect(members('operandCount')).toEqual([Scope.FourOperands, Scope.MultipleOperands, Scope.SingleOperand,
+            Scope.ThreeOperands, Scope.TwoOperands]);
+        for (const exact of [Scope.TwoOperands, Scope.ThreeOperands, Scope.FourOperands]) {
+            expect(bundledContext.traverse(exact, RELATION_IRIS.specializes)).toContain(Scope.MultipleOperands);
+        }
+        expect(bundledContext.traverse(Scope.SingleOperand, RELATION_IRIS.specializes)).not.toContain(Scope.MultipleOperands);
     });
 
     it('activates only supplied families, independently of Areas and other digit roles', () => {
