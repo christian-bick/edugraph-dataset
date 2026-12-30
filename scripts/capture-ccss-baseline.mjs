@@ -1,4 +1,4 @@
-// Offline comparison for the CCSS migration baseline. See docs/plan/iqb/ccss-baseline.md for inputs.
+// Offline comparison for the CCSS migration baseline. See docs/history/artifacts/ccss-baseline.md for inputs.
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {isAssetIndex, missingTargetAssetEvidence, requestedLabelKey} from '../src/lib/asset-index.ts';

@@ -24,6 +24,9 @@ follow [Writing project history](#writing-project-history).
 | December 5, 2026 · PR #12 | [015 · Complete fraction annotations](015-complete-fraction-annotations.md) |
 | December 9, 2026 · PR #26 | [016 · Completing CCSS mathematics coverage](016-completing-ccss-mathematics.md) |
 | December 28, 2026 · PR #27 | [017 · Scaling the standards explorer](017-standards-explorer.md) |
+| December 28, 2026 · PR #28 | [018 · A second mathematics standard in the explorer](018-multiple-standards.md) |
+| December 29, 2026 · PRs #29 and #30 | [019 · Sharing exercise evidence across standards](019-shared-evidence.md) |
+| December 29–30, 2026 · PRs #33–35 | [020 · Reproducible releases from shared evidence](020-reproducible-releases.md) |
 
 ## Supporting artifacts
 
@@ -39,6 +42,7 @@ current policy; detailed working logs remain in Git.
   [Flash 3.8 HIGH](artifacts/vqa-flash38-high-pilot.json),
   [Pro HIGH](artifacts/vqa-pro-high-pilot.json),
   [two-stage workflow](artifacts/vqa-two-stage-evaluation.json).
+- [CCSS Content baseline](artifacts/ccss-baseline.md) used to verify the transition to multiple standards.
 
 ## Writing project history
 

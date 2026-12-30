@@ -8,10 +8,12 @@ immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are im
 
 ## German mathematics standards alongside CCSS
 
-The [IQB adoption plan](iqb/README.md) starts with KMK mathematics Content and the
-existing CCSS Content catalog. It then adds independently authored Processes and
-compares their evidence. The [research](iqb/research.md) and [205-entry crosswalk](iqb/crosswalk.csv)
-identify candidates for reuse and gaps to investigate.
+Use the [IQB adoption plan](iqb/README.md) to resolve the remaining KMK Content
+packages, author Processes independently for both standards, then compare their
+evidence. The [source inventory](iqb/research.md) and [crosswalk](iqb/crosswalk.csv)
+support the review. See [project history](../history/018-multiple-standards.md)
+for the multi-standard explorer and [shared evidence](../history/019-shared-evidence.md)
+for the reuse model.
 
 ## Half-time harness review
 

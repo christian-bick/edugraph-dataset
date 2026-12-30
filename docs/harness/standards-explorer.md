@@ -245,7 +245,7 @@ the explorer's browse order, searchable parent standards and terminal Modeling e
 definition keeps its permutation IDs and exact label keys before duplicate draws are combined.
 Registering a source has no effect on spec discovery or union membership. The
 [KMK module metadata](../../src/spec/kmk/_module.ts) places KMK after CCSS in the union.
-The [four stage specs](../plan/iqb/02-content.md#phase-3-handoff) supply active targets,
+The [four stage specs](../plan/iqb/README.md#6-complete-content) supply active targets,
 implementation and ontology tasks, and scope exclusions. The explorer derives analysis
 groups from requirements without an authored disposition.
 
