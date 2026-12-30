@@ -107,6 +107,16 @@ describe('evidence pool consumers', () => {
         await expect(read(id)).rejects.toThrow('snapshot changed');
     });
 
+    it('identifies the affected owner and consumers when a stored binding disappears', async () => {
+        const damaged = structuredClone(manifest);
+        damaged.paths[0].bindings.pop();
+        const {id} = publishEvidenceStore(root, null, damaged);
+        await expect(readSharedSelection(project, ['alpha'], true)).rejects.toThrow(
+            /dependencies or associations changed.*owner:original.*alpha:request/);
+        expect(currentEvidence(project).id).toBe(id);
+        expect(verifyEvidenceQa).not.toHaveBeenCalled();
+    });
+
     it('refuses stale bindings, training-only releases and annotation failures before QA', async () => {
         vi.mocked(bindEvidence).mockReturnValueOnce([]);
         await expect(assertCurrentEvidence(project, manifest)).rejects.toThrow('dependencies');
