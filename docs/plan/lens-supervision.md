@@ -215,12 +215,32 @@ arbitrary equations to establish a range.
 
 ### Division types and widths
 
-First establish the assessed operation from the resolved Areas and the
-generator and view contracts. Include division within compound expressions,
-known-fact derivation, partial quotients and standard algorithms. Check sharing
-and grouping tasks for an assessed division. A literal `Division` label alone
-cannot identify every case. Use the original operands of the assessed division.
-Exclude partial dividends produced solely by executing an algorithm.
+Within the Area boundary, make `LD-DIVISION-01` a [shared positive
+dependency](../../src/validation/label-dependencies.ts). **Any one** of
+the six resolved Areas below independently requires a member of each
+family, `DividendNumberType` and `DivisorNumberType`, subject to the
+role-specific exemptions below. This holds alongside other operations and
+even when the final labels omit the triggering Area. The generator and
+view determine the concrete members.
+
+| Resolved Area | Eligible preview images | Both types supplied |
+| --- | ---: | ---: |
+| `Division` | 544 | 518 |
+| `DivisionKnownFactDerivation` | 24 | 24 |
+| `PartitiveDivision` | 18 | 18 |
+| `QuotativeDivision` | 18 | 18 |
+| `DivisionPartialQuotients` | 6 | 6 |
+| `DivisionStandardAlgorithm` | 10 | 10 |
+| **Total** | **620** | **594** |
+
+All 26 preview images missing both types carry `Division`. Reconcile them
+with the content repairs and exemptions below. For example, the
+[symbolic quotient](#symbolic-quotients-in-expression-classification)
+still requires the known dividend type. If the task assesses no division,
+correct the Area at its source as in [fraction product case B](#agreed-follow-up-for-fraction-products).
+
+Use the original operands of the assessed division. Exclude partial
+dividends produced solely by executing an algorithm.
 
 | Lens | Coverage for each assessed division |
 | --- | --- |
@@ -560,10 +580,8 @@ v0.40.0 baseline. All supplied only the largest width.
 
 ### 3. Repair missing positives and verify exemptions
 
-The v0.40.0 review set contains 610 eligible renderings across `Division`,
-`DivisionKnownFactDerivation`, `DivisionPartialQuotients`,
-`DivisionStandardAlgorithm`, `PartitiveDivision` and `QuotativeDivision`.
-The learner action still determines whether a division is assessed.
+The v0.40.0 review set contains 610 eligible renderings across the
+[six division Areas](#division-types-and-widths).
 
 | Baseline group | Renderings | Review needed |
 | --- | ---: | --- |
@@ -571,8 +589,12 @@ The learner action still determines whether a division is assessed.
 | Both types supplied | 104 | 42 integer dividends and 44 integer divisors lack their respective widths. The two counts overlap. |
 | Remaining candidates | 114 | Both types absent. Check the task and operand evidence for each role, including the 24 existing divisor widths. |
 
-- [ ] Verify partial quotients and integer standard algorithms as distinct
-  division contexts. Test partial quotients with Multiplication and Subtraction
+- [ ] Replace the generator and view checks in `LD-DIVISION-01` with the six
+  alternative Area triggers. For each trigger, remove either type and then
+  both types and widths together. Verify that every missing required family
+  fails coverage even when the triggering Area appears only in the resolved
+  context. Reconcile all 26 preview images missing both types.
+- [ ] Test partial quotients with Multiplication and Subtraction
   and no literal Division. A general width must never satisfy a required role.
   Preserve LD-SYMBOLIC-WIDTH-01 for undetermined widths. Check known division
   roles independently, including both orders of an unknown and an integer.
