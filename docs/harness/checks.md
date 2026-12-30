@@ -159,6 +159,9 @@ The audit matches current targets against the indexed model catalogs on every ru
   division role. `obligations` identifies the rule and expected family or member.
   `advisories` records unmet report-only checks. `lens_policy_hash` identifies the catalog
   and `coverage_hash` also covers dependency evaluation and the versioned task rules.
+  LD-SELECTION-01 checks every recorded invariant and selected lens member against the
+  final labels. A supplied specialization may cover its ancestor. Removing all numeric
+  or operand claims together still fails if the recorded selection requires them.
   Missing provenance, exemptions and unresolved omissions never activate an empty family.
 * **Area provenance**: Operational rows record `resolved_areas` as the sorted unique full IRIs of explicit resolved Area claims, before final projection. Stored inspection validates this context against the recorded plan and final annotations. Legacy rows fall back to plan selections and final Areas; their old format cannot recover a removed inferred Area. The accepted migration baseline contains no such case. Published training rows and replay receipts are unchanged.
 * **Shared gates**: Generation checks resolved annotations before retries, fallback, or

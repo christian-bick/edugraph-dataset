@@ -12,7 +12,7 @@ const boxes = ['operations-boxes', 'operations-vertical', 'operations-boxes-inve
 /** Reviewed contracts. Only positive evidence can establish that a lens is empty.
  * Keep selectors and exceptions here so each change is bound to the policy digest. */
 export const supervisionPolicy = {
-    evaluatorVersion: 1,
+    evaluatorVersion: 2,
     roles, extrema, calculation,
     integerRoles: [
         {type: 'dividendType', integer: Scope.IntegerDividend, digits: 'dividendDigits'},

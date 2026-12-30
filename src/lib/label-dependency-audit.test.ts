@@ -76,6 +76,20 @@ describe('admitted annotation selections', () => {
 });
 
 describe('annotation provenance without mathematical replay', () => {
+    it('retains independent receipt evidence even if every numeric claim disappears together', () => {
+        const required = [Scope.IntegerNumbers, Scope.MultipleOperands, Scope.IntegerDividend, Scope.TwoDigitDividend];
+        const planned = plan([{owner: 'generator', field: 'operation',
+            alternatives: [{id: 'division', labels: required}]}]);
+        const stored = row(planned);
+        for (const context of [{}, {resolved_areas: [Area.Addition]}]) {
+            expect(dependencyAuditResolvedAreas({...stored, ...context}).issues)
+                .toEqual([...required].sort().map(label => expect.stringContaining(label)));
+            const labels = ['Addition', 'IntegerNumbers', 'TwoOperands', 'IntegerDividend', 'TwoDigitDividend'];
+            expect(dependencyAuditResolvedAreas({...stored, ...context, labels}).issues).toEqual([]);
+            expect(dependencyAuditResolvedAreas({...stored, ...context, labels: [...labels.slice(0, -1), 'SingleDigitDividend']})
+                .issues).toEqual([expect.stringContaining(Scope.TwoDigitDividend)]);
+        }
+    });
     it('retains explicit persisted inference Areas and every final Area without adding implicit ancestors', () => {
         const stored = {...row(), labels: ['Addition', 'Subtraction'],
             resolved_areas: [Area.Addition, Area.Subtraction].sort()};
