@@ -1,19 +1,20 @@
 # Per-image lens supervision
 
 [Issue #31](https://github.com/christian-bick/edugraph-dataset/issues/31) asks how
-to penalize spurious dividend and divisor labels. **Activate a lens wherever
-the dataset guarantees complete annotations for that family.** In those domains,
-an empty gold set is a valid answer. The classifier can score every member of
-an active lens without a list of negative labels.
+to penalize spurious dividend and divisor labels. **Activate all fourteen
+lenses by default inside the [Area boundary](#agreed-coverage-rules).**
+Only an explicit exemption can disable an absent lens in that domain.
+The classifier scores each active lens against its complete gold set,
+including an empty set, without a list of negative labels.
 
 The [twelve-lens audit](lens-supervision-audit.md) records the v0.40.0 baseline.
 **Coverage rules are agreed for all fourteen lenses.** They include two new
 division type lenses and seven [reference-frame triggers](#reference-frames).
-The counts in this plan describe the v0.40.0 baseline. The dataset now
-builds the [catalog](../../src/validation/label-lenses.ts), evaluates
-[reviewed task contracts](../../src/validation/lens-supervision.ts) and exports
-[per-image supervision](../../src/lib/lens-supervision-release.ts). The remaining
-verification work and downstream adoption are tracked separately below.
+The current [preview](#local-preview-evidence) builds the
+[catalog](../../src/validation/label-lenses.ts) and exports
+[per-image supervision](../../src/lib/lens-supervision-release.ts).
+It still activates empty sets only for selected tasks. The domain-wide
+default and the remaining gold repairs are planned changes.
 
 ## Ontology dependencies
 
@@ -60,10 +61,19 @@ division lenses across the same direct arithmetic domain.
 
 ## Target contract
 
-For each rendering, combine the lenses present in its final gold with the lenses
-whose complete coverage is guaranteed by the reviewed task domain. The dataset
-computes that union using resolved Areas, the verified selection and the actual
-view. Predictions never influence activation.
+Decide activation for each rendering from its complete resolved Areas before
+projection. Apply the same rule to every generator and view, including new ones.
+
+1. Inside the boundary, start with the entire catalog. Remove only lenses
+   covered by an explicit exemption for this rendering. Outside the boundary,
+   start with no active lenses.
+2. Always include every family supplied in the final gold, even outside the
+   boundary or when an exemption permits omission. An exemption for one
+   operand cannot suppress a known claim for another.
+3. Validate the gold using the selected configuration, generator evidence
+   and learner action. Task rules establish required members and check
+   exemptions. A missing task rule never disables a lens. Predictions never
+   influence activation.
 
 | Lens active? | Explicit members in gold | Training and scored evaluation |
 | --- | --- | --- |
@@ -72,11 +82,14 @@ view. Predictions never influence activation.
 | No | None | Ignore the lens for that image. |
 | No | One or more | Invalid export. Supplied lenses always remain active. |
 
-An active empty set is valid only when the domain contract establishes that
-the task has no claim in that family. If the task requires a nonempty answer,
-missing gold fails dataset validation. If coverage is unresolved, keep an
-absent lens inactive. An exemption, a failed trigger or incomplete provenance
-cannot certify an empty set. Keep invalid contexts and contradictions blocking.
+When the task has no claim in an active family, its gold set is empty.
+For example, multiplication alone leaves the four division sets empty
+without requiring a rule for each multiplication generator. Missing required
+members, invalid Area provenance and contradictory labels fail validation.
+If the evidence cannot establish whether a claim is missing, flag the image,
+lens and reason for dataset review. Resolve the question before publishing
+that mask. Uncertainty alone justifies neither an exemption nor a negative
+training example.
 
 These outcomes carry the information requested in #31. The proposed release
 needs only active lens IDs alongside the existing catalog and gold. Keep the
@@ -96,11 +109,10 @@ IntuitiveMathematics. All must be within those branches or FormalMathematics.
 An accompanying Equation is allowed. FormalMathematics alone does not qualify.
 Outside the boundary, retain supervision for every supplied family.
 
-Use three outcomes inside this boundary. Require a complete set when the task
-makes a claim. Activate the empty set when the task establishes there is no
-claim. Exempt an unresolved or explicitly excluded case from mandatory coverage
-and keep an absent lens inactive. Always check supplied labels for precision
-and conflicts. For mixed tasks, verify each expression and operand role
+Record the rule and evidence for each exemption. A known fractional operand,
+for example, exempts only its integer width. An unknown generator or an
+omitted label cannot establish an exemption. Always check supplied labels for
+precision and conflicts. For mixed tasks, verify each expression and operand role
 before combining claims. Apply the existing [SPEC-13 projection](../spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence)
 to the final set. Remove duplicates and supplied specialization ancestors.
 Keep the per-expression evidence in the audit so a more specific label
@@ -113,7 +125,7 @@ elsewhere in the image cannot hide a missing claim.
 | `numberKind` | Cover all task-relevant number kinds and applicable refinements, including fractions and decimals. A purely qualitative task with no mathematical quantities has an empty set. |
 | `numberRepresentation` | Include every visible form that communicates a task quantity, even when interpreting it is incidental to the objective. Include Arabic numerals, words or diagrams as warranted. Ignore identifiers and decorative numbers. Check question and solution separately. |
 | `base` | Require `Base10` for ordinary Hindu-Arabic numerals unless another base is indicated, including single digits. Include every applicable base in mixed tasks. Keep the existing positional and decimal triggers. No applicable base gives an empty set. |
-| `range` | Use the tightest supported inclusive upper bound on absolute values and strongest informative lower bound across assessed inputs, necessary intermediates and required results, including hidden results. Keep LD-ALGEBRA-RANGE-01 for algebra and variables. Exempt verified overflow. Resolve the 97 advisory cases before making coverage strict. |
+| `range` | Use the tightest supported inclusive upper bound on absolute values and strongest informative lower bound across assessed inputs, necessary intermediates and required results, including hidden results. Keep LD-ALGEBRA-RANGE-01 for algebra and variables. Exempt verified overflow. Review the remaining [range advisories](#boundaries-still-under-review) before export. |
 | `sign` | Require exactly one of `NumbersWithNegatives` and `NumbersWithoutNegatives` for a numeric task, including negative inputs, exponents, necessary intermediates and hidden results. Keep LD-ALGEBRA-POLARITY-01. |
 | `zero` | Require exactly one of `NumbersWithZero` and `NumbersWithoutZero` over the same quantities and with the same exemption. Count zero as a value. A zero digit in 10 does not qualify. Include a remainder only when assessed. |
 
@@ -206,8 +218,8 @@ reference. Keep LD-FRAME-CONFLICT-01. The parent
 | --- | --- |
 | Interpret quantities against one shared whole, scale, baseline or coordinate system | `SingleFrameOfReference` |
 | Relate different wholes, measurement scales, percentage bases or coordinate systems | `MultipleFramesOfReference` |
-| A reviewed task requires no reference, including an incidental running score | Active empty. Reject either prediction. |
-| Applicability is unresolved and no member is supplied | Exempt the omission and leave the lens inactive. |
+| The task requires no reference, including an incidental running score | Active empty. Reject either prediction. |
+| Applicability is unresolved and no member is supplied | Flag the missing evidence for review and resolve it before export. |
 
 The [seven shared presence rules](reference-frames.md#shared-presence-rules)
 cover reference-based fraction comparisons, common-numerator or
@@ -218,8 +230,9 @@ actual task, separately for the question and solution.
 
 Retain [task-specific same-whole requirements](reference-frames.md#same-whole-requirements)
 even when no shared rule applies. A visual fraction model or a meter scale
-with decimal equivalence alone supplies insufficient evidence. The absence
-of a shared trigger cannot establish an empty set.
+with decimal equivalence alone supplies insufficient evidence to require a
+frame. The seven triggers check completeness. The frame lens remains
+active throughout the domain even when none fires.
 
 The pinned snapshot has 164 in-domain positives. Keep 106 and
 [remove 58](reference-frames.md#agreed-removals) in the five reviewed groups.
@@ -238,7 +251,7 @@ selected lens claim, allowing a more specific annotation to replace a parent.
 LD-SELECTION-01 now checks that invariant against the recorded choices. It
 catches joint omissions even when no related final label remains to trigger a
 dependency. It cannot establish claims missing from the authored choices
-themselves. Unresolved absences stay inactive.
+themselves. Check required positives independently against the task.
 
 The [public-file test](../../src/lib/lens-supervision-release.test.ts) scores
 the two examples from the catalog, explicit gold and per-image mask alone.
@@ -246,6 +259,14 @@ Adding a one-digit divisor to the sum fails. The complete division passes,
 and dropping its dividend type fails independently of its widths.
 
 ### Local preview evidence
+
+These counts precede the domain-wide default. The current
+[coverage evaluator](../../src/lib/label-dependency-coverage.ts) starts with
+supplied families and adds empty sets only for matching task rules. In the
+preview, 4,280 images meet the Area boundary. Only 390 have all fourteen
+lenses active. Of the 3,890 with at least one inactive lens, 1,830 have
+all four division lenses inactive. These counts include genuine exemptions.
+Use the audit to distinguish them from missing annotations and empty sets.
 
 The regenerated preview has 7,450 physical images, 6,076 in training and
 1,374 in validation. The mask audit found zero invalid rows. The direct
@@ -257,8 +278,10 @@ The 58 reviewed frame removals are supervised empty. Injecting either
 frame fails on each rendering. There are 394 added frames on matching
 sample keys and two on a new fraction division question and solution.
 Across the union this gives 554 supplied frames, 440 supervised empty sets
-and 6,456 unobserved frames. The release audit groups physical images once
-even when both standards use them.
+and 6,456 unobserved frames. Of those unobserved frames, 3,118 are outside
+the boundary and 3,338 are inside. Recheck the latter for required positives
+and score the remaining valid empty sets. The release audit counts each
+physical image once even when both standards use it.
 
 The [draw lock](../../data/release/draw-lock.json) reproduces the
 [candidate pin](../../data/release/shared-evidence.sha256) for 3,068 paths.
@@ -341,25 +364,57 @@ independently and exempt the width of each decimal role.
 | `−1 ÷ 2` | `IntegerDividend`, `SingleDigitDividend` | `IntegerDivisor`, `SingleDigitDivisor` | 2 |
 
 Preserve the distribution over all 40 combinations of rate, duration and
-context. Verify both modes for missing or incorrect roles, including the
-integer pair whose quotient is decimal. For the addition and multiplication
-tasks in this family, activate all four division lenses with empty gold and
-reject any predicted member.
+context. Verify both modes for missing or incorrect roles. The integer
+pair requires both operand extrema even though the quotient is decimal.
+The addition and multiplication tasks in this family have four active,
+empty division lenses under the domain default.
+
+### Agreed follow-up for unit quotients
+
+For 6.RP.A.3d, use the numerical operation between the two quantities in
+the [unit composition task](../../src/visuals/views/measure/measurement-ratio-view.tsx).
+Keep `Area.Division` for all six division cases, including those whose units
+cancel completely. The left coefficient is the dividend and the right
+coefficient is the divisor. Classify each in its displayed, reduced form
+before taking a reciprocal. Require a width only for an integer coefficient.
+
+| Preview calculation | Required dividend labels | Required divisor labels |
+| --- | --- | --- |
+| `(4/3 kg) ÷ (10 s)` | `FractionDividend` | `IntegerDivisor`, `TwoDigitDivisor` |
+| `(9 kg) ÷ (1/4 kg/m³)` | `IntegerDividend`, `SingleDigitDividend` | `FractionDivisor` |
+
+Keep `Area.Multiplication` alone as the operation for products such as
+`(10/3 kg/m³) × (6 m³)`. The four division lenses are active and empty.
+A unit denominator, exponent or cancellation to 1 introduces no additional
+numerical division. Retain `UnitDimensionality` and `TwoOperands` for both
+operations.
+
+Check all 13,824 division draws in the [finite domain](../../src/generators/measurement/unit-dimension-relations/numeric-domain.ts).
+Across the four range profiles each side can be a fraction, a one-digit
+integer or a two-digit integer. Cover all nine combinations in both modes.
+Preserve the relative draw weights within each profile. Include products
+with cancelling units when testing rejection of spurious division labels.
 
 ### Boundaries still under review
 
-- The range check remains advisory on 89 preview images where the dataset has no verified
-  quantity profile. Examples include scientific notation and irrational
-  bounds. A missing range in these contexts supplies no negative evidence.
-- Review unit quotients, symbolic quotients and scientific notation independently.
+- Review the 89 preview range advisories, including scientific notation and
+  irrational bounds. Establish the required range or document an applicable
+  exemption such as verified overflow. An advisory alone grants no exemption.
+- Review symbolic quotients and scientific notation independently.
 - For a tagged release, repeat the checks with the stable ontology. A preview
   can exercise the local commit-based catalog and supervision files. The
   classifier must adopt the new release contract separately.
 
 ## Work in order
 
-### 1. Establish which domains are complete
+### 1. Verify the domain and explicit exemptions
 
+- [x] Agree to activate all fourteen lenses by default inside the Area
+  boundary. Use task evidence to verify positives, empty sets and exemptions.
+- [ ] Update the coverage evaluator and audit to implement that default.
+  Separate explicit exemptions, outside-domain omissions and unresolved
+  reviews. Record the reason for every inactive lens. Reconcile all 4,280
+  eligible preview images and report the changes by lens and task.
 - [x] Audit the twelve released lenses against both standards, the pinned
   physical union, removal tests and saved CCSS predictions.
 - [x] Agree on the first eleven lenses and the two division type lenses.
@@ -385,14 +440,14 @@ reject any predicted member.
   Review deferred jug and shape tasks, visible quantity representations
   and the 3,218 voluntary base labels.
 
-### 2. Complete one arithmetic domain end to end
+### 2. Verify the direct arithmetic examples end to end
 
 Start with direct, single-step operations on two integers where the learner finds
 the result. The [pair generator](../../src/generators/arithmetic/arithmetic-ops-pairs/spec.ts)
 with [boxes](../../src/visuals/views/operations/operations-boxes/checklist.md) or
 [vertical calculations](../../src/visuals/views/operations/operations-vertical/checklist.md)
-provides 134 candidate renderings with just one operation Area. All currently
-supply only largest width. These counts describe the current snapshot.
+provided 134 candidate renderings with just one operation Area in the
+v0.40.0 baseline. All supplied only the largest width.
 
 | Operation | Train | Validation | Expected division types and widths after repair |
 | --- | ---: | ---: | --- |
@@ -414,14 +469,14 @@ supply only largest width. These counts describe the current snapshot.
   failure even when both operand extrema remain. Inject a divisor type or
   width into a direct addition and require rejection. Test the two example
   predictions above at the individual label level. Review existing positives
-  against the domain before enabling it.
+  for precision.
 - [ ] Treat gold repairs separately from the export. Predict and measure effects
   on draws, metadata, QA inputs and the evidence pin using the
   [harness guide](../harness/harness-changes.md). Preserve atomic splits and
   image identities wherever the underlying task is unchanged. Review any churn
   before accepting a new baseline.
 
-### 3. Check boundaries before expanding
+### 3. Repair missing positives and verify exemptions
 
 The v0.40.0 review set contains 610 eligible renderings across `Division`,
 `DivisionKnownFactDerivation`, `DivisionPartialQuotients`,
@@ -455,7 +510,7 @@ The learner action still determines whether a division is assessed.
   Coordinate the 58 removals and 394 additions with targets and capabilities,
   check matching under both standards and validate every supported draw.
   Test rejection of either frame prediction on the 58 active empty cases.
-- [ ] Extend the agreed coverage to the remaining domains. Check each lens
+- [ ] Check the remaining task families for missing gold. Test each lens
   independently for missing, incomplete, extra and conflicting annotations.
   Keep the range overflow exception separate from omissions requiring repair.
 - [ ] Include the 55° + 75° diagram as an outside-domain control, the eight
@@ -465,6 +520,15 @@ The learner action still determines whether a division is assessed.
 
 ### 4. Export and verify the agreed mask
 
+- [ ] Test an eligible generator and view with no task-specific rule.
+  Confirm all fourteen lenses start active, then verify that each explicit
+  exemption affects only its own lens. Supply a justified member on an
+  exempt lens and check that it stays active. Test FormalMathematics alone,
+  a permitted companion and an unrelated Area outside the boundary.
+- [ ] Reject unexplained inactive lenses in eligible rows. Test a required
+  member missing from both the authored choices and final gold. Surface
+  unresolved cases in the audit before exporting the mask. Verify that an
+  extra divisor prediction fails on a multiplication with no special rule.
 - [x] Keep declarations in `src/validation/`, contracts in `src/types/` and
   evaluation in `src/lib/`. Reuse the existing dependency evaluation, coverage
   and registry. Preserve the distinction between supplied lenses and the final
