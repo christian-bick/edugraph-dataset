@@ -395,12 +395,29 @@ integer or a two-digit integer. Cover all nine combinations in both modes.
 Preserve the relative draw weights within each profile. Include products
 with cancelling units when testing rejection of spurious division labels.
 
+### Symbolic quotients in expression classification
+
+Keep the 6.EE.A.2b target and the existing exercise. The
+[`symbolic-quotient` choice](../../src/generators/algebra/algebra-expressions/spec.ts)
+always produces `a ÷ x` with an [integer dividend from 2 through 9](../../src/generators/algebra/algebra-expressions/generator.ts).
+Declare `IntegerDividend` and `SingleDigitDividend` directly on that choice.
+Keep `Division` and `TwoOperands`. Apply the existing [undetermined operand
+rule](#division-types-and-widths) to exempt the divisor type and width.
+The hidden value used to construct the expression gives no evidence about
+the form of `x` that the learner sees.
+
+Test the fixed operand order and both dividend labels together in the
+generator tests. Use LD-SELECTION-01 to retain the selected claims and
+LD-INTEGER-ROLE-01 to check the integer width. No role inference from
+`IntegerNumbers` or new exemption for expression classification is needed.
+When both operands are shown numerically, apply the ordinary division rules.
+
 ### Boundaries still under review
 
 - Review the 89 preview range advisories, including scientific notation and
   irrational bounds. Establish the required range or document an applicable
   exemption such as verified overflow. An advisory alone grants no exemption.
-- Review symbolic quotients and scientific notation independently.
+- Review scientific notation independently.
 - For a tagged release, repeat the checks with the stable ontology. A preview
   can exercise the local commit-based catalog and supervision files. The
   classifier must adopt the new release contract separately.
