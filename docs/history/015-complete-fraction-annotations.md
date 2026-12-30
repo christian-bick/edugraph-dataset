@@ -31,8 +31,7 @@ code-unit order. [GitHub Release](https://github.com/christian-bick/edugraph-dat
 [Immutable dataset](https://huggingface.co/datasets/christian-bick/edugraph-exercises/tree/09f592a3068b9ca3b086c260299d90e3abad1b12) ·
 [Verified lens catalog](https://huggingface.co/datasets/christian-bick/edugraph-exercises/resolve/09f592a3068b9ca3b086c260299d90e3abad1b12/label-lenses.json)
 
-## Follow-up
+## Classifier adoption
 
-Classifier adoption is tracked downstream. The handoff preserves the original gold for
-epoch-one-through-four results and keeps the final assessment reserved. [edugraph-classify #7](https://github.com/christian-bick/edugraph-classify/issues/7) ·
-[Classifier lens contract](../plan/classifier-lenses.md)
+[EduGraph Classify](https://github.com/christian-bick/edugraph-classify/issues/7)
+adopted the [label-lens contract](../../README.md#label-lenses-for-classifiers).

@@ -1,6 +1,5 @@
 # Remaining work
 
-See [Grade 8](#ccss-grade-8) for the completed CCSS Grade 8 plan.
 `show:imp-todos` and `show:ont-todos` list the current authored packages.
 Numeric-scope consolidation, the remaining parity and ordinary-range reviews,
 immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are implemented. See the
@@ -91,16 +90,6 @@ Gates, CI and agent ergonomics:
 - [ ] **Try the native TypeScript compiler** for `check:types` in a one-hour trial
   ([external tools](half-time-review/07-external-tools.md)).
 
-## CCSS Grade 7
-
-The [CCSS Grade 7 target-spec plan](ccss-grade-07.md) maps 37 source leaves to proposed competencies and records the compound chance Scope family, verified production matches and module reuse decisions.
-
-## CCSS Grade 8
-
-The [Grade 8 spec](../../src/spec/ccss/grade-08.ts) covers all 33 standard leaves. The [approved plan](ccss-grade-08.md) documents the required evidence and module ownership.
-
-The spec activates 159 permutations, including scatter-plot association interpretation using [ontology v0.39.0](https://github.com/christian-bick/edugraph-ontology/releases/tag/v0.39.0), the mixed-sign exponent target added in review, and all four `8.F.B.4` parameter-determination representations. The Grade 8 pair view owns `Area.OrderedCoordinatePair` for explicitly written pairs. The Grade 6 covariation table-and-graph view retains its existing contract.
-
 ## Future coverage and content
 
 These changes are explicitly deferred. The coverage investigation has its own future plan;
@@ -119,19 +108,6 @@ domain and supervision expansions wait for a decision to broaden that coverage.
   expansion. If pursued, establish an independently justified quantitative condition or
   AngleCount/VertexCount evidence; MeasuringVolume/ShapeClassification also cover qualitative
   tasks and must not be widened solely to capture these examples.
-
-## Downstream classifier
-
-Lens adoption belongs in **edugraph-classify** when it adopts the newer dataset contract.
-The [classifier handoff](classifier-lenses.md) specifies gold-presence activation, exact-set
-supervision, absent-family masking and ordinary unlensed supervision. The corrected `v0.37.0-03`
-dataset and catalog are available for adoption. [edugraph-classify #7](https://github.com/christian-bick/edugraph-classify/issues/7)
-
-## Deferred release follow-up
-
-- [ ] **Recheck Hugging Face Dataset Viewer previews:** the hosted row browser failed for
-  both CCSS splits while direct downloads worked. Revalidate when browser previews matter
-  or during a later release. [Investigation and recheck steps](huggingface-dataset-viewer.md)
 
 ## Accepted limitations
 
