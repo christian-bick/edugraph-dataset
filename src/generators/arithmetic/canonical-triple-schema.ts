@@ -3,44 +3,27 @@ import {canonicalRangeLabelChoices, canonicalRangeLabels, canonicalRangeProfiles
 import {hasLabel} from '../../lib/resolvers.ts';
 import {exactResolver, withLabelChoices} from '../../types/schema.ts';
 import {arithmeticOperations, operationNames} from './helpers.ts';
-import {canSampleCanonicalTriple, type CanonicalTripleConfig} from './canonical-triple-sampling.ts';
+import {canSampleCanonicalTriple, type CanonicalTripleConfig, type TripleWidths} from './canonical-triple-sampling.ts';
 import {arithmeticTripleSchema} from './arithmetic-triple-schema.ts';
 import {generatorLabelRule} from '../compatibility-rules.ts';
 
-const smallSumBounds = [Scope.NumbersSmaller5, Scope.NumbersSmaller10, Scope.NumbersSmaller20];
-const resolveTripleMultipleOf10 = withLabelChoices(hasLabel(Scope.MultiplesOf10), {
-    kind: 'alternatives',
-    alternatives: [[], [Scope.MultiplesOf10], [Scope.SingleDigitSmallestOperand], [Scope.TwoDigitSmallestOperand]],
-    defaults: [
-        ...smallSumBounds.map(bound => ({whenAll: [Area.Addition, bound], whenNone: [Area.DistributiveLaw],
-            labels: [Scope.SingleDigitSmallestOperand]})),
-        {whenAll: [Area.Addition, Scope.NumbersLarger10, Scope.NumbersSmaller100],
-            whenNone: [Scope.NumbersWithZero, Area.DistributiveLaw], labels: [Scope.TwoDigitSmallestOperand]},
-        {labels: []}
-    ]
-});
-export const canonicalTripleWidthRule = generatorLabelRule('proved-canonical-triple-width', [
-    Area.Addition, Area.DistributiveLaw, Scope.SingleDigitSmallestOperand, Scope.TwoDigitSmallestOperand,
-    ...smallSumBounds, Scope.NumbersLarger10, Scope.NumbersSmaller100, Scope.NumbersWithZero
-], selected => (!selected(Scope.SingleDigitSmallestOperand) || selected(Area.DistributiveLaw)
-        || selected(Area.Addition) && smallSumBounds.some(selected))
-    && (!selected(Scope.TwoDigitSmallestOperand) || selected(Area.Addition) && selected(Scope.NumbersLarger10)
-        && selected(Scope.NumbersSmaller100) && !selected(Scope.NumbersWithZero) && !selected(Area.DistributiveLaw)));
-
 export const canonicalTripleFields = {
-    operation: arithmeticTripleSchema.operation,
-    requireZero: arithmeticTripleSchema.requireZero,
-    requireMultipleOf10: [[Scope.MultiplesOf10, Scope.SingleDigitSmallestOperand, Scope.TwoDigitSmallestOperand],
-        resolveTripleMultipleOf10, [[], [Scope.MultiplesOf10]]],
-    useCommutativeLaw: arithmeticTripleSchema.useCommutativeLaw,
-    useAssociativeLaw: arithmeticTripleSchema.useAssociativeLaw,
-    useDistributiveLaw: arithmeticTripleSchema.useDistributiveLaw
+    ...arithmeticTripleSchema,
+    requireMultipleOf10: [[Scope.MultiplesOf10], hasLabel(Scope.MultiplesOf10)]
 } as const;
 
-export const canonicalTripleContextLabels = [...arithmeticOperations, Scope.NumbersWithZero, Scope.MultiplesOf10,
-    Scope.TwoDigitLargestOperand, Area.CommutativeLaw, Area.AssociativeLaw, Area.DistributiveLaw];
+const smallest = [Scope.SingleDigitSmallestOperand, Scope.TwoDigitSmallestOperand,
+    Scope.ThreeDigitSmallestOperand, Scope.MultipleDigitSmallestOperand];
+const largest = [Scope.SingleDigitLargestOperand, Scope.TwoDigitLargestOperand, Scope.ThreeDigitLargestOperand,
+    Scope.FourDigitLargestOperand, Scope.MultipleDigitLargestOperand];
+export const tripleWidths = largest.flatMap((large, i) => smallest.slice(0, i + 1).map((small, j) => ({
+    labels: [small, large], value: {smallest: j + 1, largest: i + 1} satisfies TripleWidths
+})));
+const widthLabels = [...smallest, ...largest];
+const contextLabels = [...arithmeticOperations, Scope.NumbersWithZero, Scope.MultiplesOf10,
+    Area.CommutativeLaw, Area.AssociativeLaw, Area.DistributiveLaw];
 
-export function canonicalTripleConfigFromSelection(selected: (label: string) => boolean): CanonicalTripleConfig | null {
+function tripleConfig(selected: (label: string) => boolean, operandWidths: TripleWidths): CanonicalTripleConfig | null {
     const operations = arithmeticOperations.filter(selected);
     const rangeLabels = canonicalRangeLabels.filter(selected);
     const profile = canonicalRangeProfiles.find(candidate => candidate.labels.length === rangeLabels.length && candidate.labels.every(selected));
@@ -48,23 +31,42 @@ export function canonicalTripleConfigFromSelection(selected: (label: string) => 
         ? Area.Multiplication : operations.length === 1 ? operations[0] : undefined;
     return operation !== undefined && profile !== undefined ? {
         operation: operationNames[operation], range: profile.range, requireZero: selected(Scope.NumbersWithZero),
-        requireMultipleOf10: selected(Scope.MultiplesOf10), requireTwoDigitOperands: selected(Scope.TwoDigitLargestOperand),
+        requireMultipleOf10: selected(Scope.MultiplesOf10), requireTwoDigitOperands: false, operandWidths,
         useCommutativeLaw: selected(Area.CommutativeLaw), useAssociativeLaw: selected(Area.AssociativeLaw),
         useDistributiveLaw: selected(Area.DistributiveLaw)
     } : null;
 }
 
+function admittedWidths(selected: (label: string) => boolean, partial = false) {
+    const requested = widthLabels.filter(selected);
+    const requireTwoDigitAddends = partial && selected(Area.Addition) && selected(Scope.TwoDigitLargestOperand)
+        && !smallest.some(selected) && !selected(Area.DistributiveLaw);
+    return tripleWidths.find(({labels, value}) => {
+        if (!partial && labels.length !== requested.length || requested.some(label => !labels.includes(label))) return false;
+        if (requireTwoDigitAddends && value.smallest !== 2) return false;
+        if (!contextLabels.some(selected) && !canonicalRangeLabels.some(selected)) return true;
+        const config = tripleConfig(selected, value);
+        return config !== null && canSampleCanonicalTriple(config);
+    })?.value;
+}
+
 export const canonicalTripleDomainRule = generatorLabelRule('canonical-triple-domain', [
-    ...canonicalTripleContextLabels, ...canonicalRangeLabels
-], selected => {
-    const config = canonicalTripleConfigFromSelection(selected);
-    return config !== null && canSampleCanonicalTriple(config);
-});
+    ...contextLabels, ...widthLabels, ...canonicalRangeLabels
+], selected => admittedWidths(selected) !== undefined);
 
 export const resolveCanonicalTripleRange = withLabelChoices(exactResolver((labels: string[]) => {
     const range = resolveCanonicalRangeFromLabels(labels);
     if (range === undefined || !arithmeticOperations.some(label => labels.includes(label))) return range;
-    const config = canonicalTripleConfigFromSelection(label => labels.includes(label));
-    return config && canSampleCanonicalTriple(config) ? range : undefined;
+    return admittedWidths(label => labels.includes(label), true) ? range : undefined;
 }), {kind: 'alternatives', relation: 'capability', alternatives: canonicalRangeLabelChoices(),
-    contextLabels: canonicalTripleContextLabels, resolvedContext: true});
+    contextLabels: [...contextLabels, ...widthLabels], resolvedContext: true});
+
+const choices = tripleWidths.map(({labels}) => labels);
+const resolveWidths = withLabelChoices(exactResolver((labels: string[]) =>
+    admittedWidths(label => labels.includes(label))), {kind: 'alternatives', alternatives: choices,
+    contextLabels: [...contextLabels, ...canonicalRangeLabels], resolvedContext: true,
+    restrictions: [{whenAll: [Area.Addition, Scope.TwoDigitLargestOperand],
+        whenNone: [Area.DistributiveLaw, Scope.SingleDigitSmallestOperand],
+        alternatives: [[Scope.TwoDigitSmallestOperand, Scope.TwoDigitLargestOperand]]}]
+});
+export const canonicalTripleWidths = [widthLabels, resolveWidths, choices] as const;

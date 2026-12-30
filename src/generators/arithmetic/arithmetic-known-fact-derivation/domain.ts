@@ -36,7 +36,8 @@ for (let first = 2; first <= 9; first++) for (let second = 2; second <= 9; secon
 const domains = new Map<string, readonly KnownFactDerivationProblem[]>();
 
 /** Ordinary profiles condition the original finite domain before the one uniform mathematical draw. */
-export function knownFactDomain(strategy: KnownFactDerivationStrategy, range: CanonicalNumericRange): readonly KnownFactDerivationProblem[] {
+export function knownFactDomain(strategy: KnownFactDerivationStrategy, range: CanonicalNumericRange,
+    largestOperandDigits?: number): readonly KnownFactDerivationProblem[] {
     if (!Object.hasOwn(frames, strategy) || !range || ![5, 10, 20, 100, 120, 1000].includes(range.max)
         || ![0, 5].includes(range.min) || range.min >= range.max) {
         throw new GeneratorValidationError('arithmetic-known-fact-derivation', 'Expected a known strategy and reviewed canonical numeric bounds.');
@@ -45,7 +46,9 @@ export function knownFactDomain(strategy: KnownFactDerivationStrategy, range: Ca
     if (range.maximumAbove !== expected.maximumAbove || range.minimumBelow !== expected.minimumBelow) {
         throw new GeneratorValidationError('arithmetic-known-fact-derivation', 'Canonical range witnesses are missing or inconsistent.');
     }
-    const key = `${strategy}:${range.min}:${range.max}`;
-    if (!domains.has(key)) domains.set(key, frames[strategy].filter(data => hasCanonicalRangeWitness(knownFactQuantities(data), range)));
+    const key = `${strategy}:${range.min}:${range.max}:${largestOperandDigits ?? 'all'}`;
+    if (!domains.has(key)) domains.set(key, frames[strategy].filter(data =>
+        (largestOperandDigits === undefined || String(Math.max(...data.derivedOperands)).length === largestOperandDigits)
+        && hasCanonicalRangeWitness(knownFactQuantities(data), range)));
     return domains.get(key)!;
 }

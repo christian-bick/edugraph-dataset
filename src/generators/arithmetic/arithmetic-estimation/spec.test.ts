@@ -26,6 +26,19 @@ describe('ArithmeticEstimationGenerator spec integration', () => {
         expect(ArithmeticEstimationGeneratorSchema.range[2]).toEqual(feasible.map(({labels}) => labels));
     });
 
+    it('binds original dividend and divisor widths before computing rounded proposals', () => {
+        for (const [upper, dividend, divisor] of [
+            [Scope.NumbersSmaller10, Scope.TwoDigitDividend, Scope.SingleDigitDivisor],
+            [Scope.NumbersSmaller100, Scope.TwoDigitDividend, Scope.TwoDigitDivisor],
+            [Scope.NumbersSmaller1000, Scope.ThreeDigitDividend, Scope.TwoDigitDivisor]
+        ]) {
+            const result = generateWithLabels(generator, [Area.Division, upper])!;
+            expect(result.labels).toEqual(expect.arrayContaining([Scope.IntegerDividend, Scope.IntegerDivisor, dividend, divisor]));
+            expect(result.data.num1 >= 100).toBe(dividend === Scope.ThreeDigitDividend);
+            expect(result.data.num2 >= 10).toBe(divisor === Scope.TwoDigitDivisor);
+        }
+    });
+
     it('declares formal integer rounding as invariant mathematics', () => {
         expect(spec.generalLabels).toEqual(expect.arrayContaining([
             Area.IntegerRounding,

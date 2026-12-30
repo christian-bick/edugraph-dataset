@@ -134,8 +134,8 @@ describe('preselected equation presentation', () => {
     });
 
     it.each([
-        [Scope.NumbersSmaller20, [Area.Multiplication], 1],
-        [Scope.NumbersSmaller100, [Area.Addition, Area.Multiplication], 2]
+        [Scope.NumbersSmaller20, [Area.Multiplication], 2],
+        [Scope.NumbersSmaller100, [Area.Addition, Area.Multiplication], 4]
     ] as const)('preserves implicit distributive width fallbacks at %s in all four siblings', (upper, operations, count) => {
         const target = {id: 'implicit-width-law', labels: [Ability.ProcedureExecution,
             ...operations, Scope.SingleDigitSmallestOperand, upper]};

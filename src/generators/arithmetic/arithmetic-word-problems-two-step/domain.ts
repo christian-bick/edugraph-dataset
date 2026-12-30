@@ -1,6 +1,7 @@
 import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import type {ArithmeticOperation, ArithmeticWordProblemTwoStep} from '../../../types/problems.ts';
+import {storyWidths, widthKey} from '../story-operand-widths.ts';
 
 type Operations = readonly [ArithmeticOperation, ArithmeticOperation];
 type Interval = readonly [number, number];
@@ -60,6 +61,27 @@ function thirdIntervals(operation: ArithmeticOperation, intermediate: number, fi
 }
 
 const domains = new Map<string, TwoStepDomain>();
+const partitions = new WeakMap<TwoStepDomain, ReadonlyMap<string, TwoStepDomain>>();
+
+/** The third input is the only varying primitive per row. Split at every decimal band. */
+export function twoStepWidths(domain: TwoStepDomain, operations: Operations) {
+    const cached = partitions.get(domain);
+    if (cached) return cached;
+    const groups = new Map<string, {rows: TwoStepRow[]; count: number}>();
+    for (const {num1, num2, intermediate, thirds} of domain.rows) for (const [first, last] of thirds) {
+        for (let start = first; start <= last;) {
+            const end = Math.min(last, start < 10 ? 9 : start < 100 ? 99 : 100);
+            const key = widthKey(storyWidths(operations, num1, num2, start, intermediate));
+            const group = groups.get(key) ?? {rows: [], count: 0};
+            const count = end + 1 - start;
+            group.rows.push({num1, num2, intermediate, thirds: [[start, end]], count, end: group.count += count});
+            groups.set(key, group);
+            start = end + 1;
+        }
+    }
+    partitions.set(domain, groups);
+    return groups;
+}
 
 /** Compact intervals cover every positive integral two-step relation within the reviewed ceiling. */
 export function twoStepDomain(operations: Operations, range: CanonicalNumericRange, smallestOperandDigits?: 1 | 2 | 3): TwoStepDomain {

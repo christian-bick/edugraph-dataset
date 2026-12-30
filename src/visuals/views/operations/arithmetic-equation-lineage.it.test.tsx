@@ -25,10 +25,10 @@ import {OperationsEqualAddendsEquationViewSchema as writerSchema, spec as writer
 
 const lawCases = [
     ['1.OA.B.3-properties~e7e3e1aa', 1], ['1.OA.B.3-properties~5b12ee6e', 1],
-    ['1.OA.B.3-properties~9b3ced17', 2], ['1.OA.B.3-properties~e5c58f55', 1],
-    ['1.OA.B.3-properties~4c527f0f', 1], ['1.OA.B.3-properties~dca16be6', 2],
+    ['1.OA.B.3-properties~9b3ced17', 4], ['1.OA.B.3-properties~e5c58f55', 1],
+    ['1.OA.B.3-properties~4c527f0f', 1], ['1.OA.B.3-properties~dca16be6', 4],
     ['3.OA.B.5-distributive-property~cce6e402', 1], ['3.OA.B.5-distributive-property~c116f732', 1],
-    ['3.OA.B.5-distributive-property~92dec539', 1], ['3.OA.B.5-distributive-property~bcbf8b0e', 2]
+    ['3.OA.B.5-distributive-property~92dec539', 2], ['3.OA.B.5-distributive-property~bcbf8b0e', 4]
 ] as const;
 const writerCases = [['2.OA.C.3-even-equal-addends~88f610cb', 2],
     ['2.OA.C.3-even-equal-addends~a15286b6', 2], ['2.OA.C.3-even-equal-addends~b9f35014', 1]] as const;
@@ -38,7 +38,7 @@ const pairs = new ArithmeticOpsPairsGenerator(), triples = new ArithmeticOpsTrip
 describe('real equation task lineage and replay', () => {
     it('covers exactly the reviewed twenty law routes and five unique writer bindings', () => {
         expect(lawCases).toHaveLength(10);
-        expect(lawCases.reduce((sum, [, count]) => sum + count, 0) * 2).toBe(26);
+        expect(lawCases.reduce((sum, [, count]) => sum + count, 0) * 2).toBe(40);
         expect(writerCases.reduce((sum, [, count]) => sum + count, 0)).toBe(5);
     });
 

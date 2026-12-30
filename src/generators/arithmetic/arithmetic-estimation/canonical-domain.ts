@@ -102,8 +102,9 @@ export function hasCanonicalEstimationProfile(operation: ArithmeticOperation, ze
 }
 
 /** Conditions the finite union of old pair/proposal paths, without balancing new semantic classes. */
-export function canonicalEstimationDomain(operation: ArithmeticOperation, zero: boolean, range: CanonicalNumericRange, digits?: number): CanonicalEstimationDomain {
-    const key = validate(operation, zero, range, digits);
+export function canonicalEstimationDomain(operation: ArithmeticOperation, zero: boolean, range: CanonicalNumericRange,
+    digits?: number, largest?: number): CanonicalEstimationDomain {
+    const key = validate(operation, zero, range, digits) + ':' + (largest ?? 'all');
     if (!cache.has(key)) {
         if (!hasCanonicalEstimationProfile(operation, zero, range, digits)) {
             const empty = {rows: [], weight: 0}; cache.set(key, empty); return empty;
@@ -117,6 +118,7 @@ export function canonicalEstimationDomain(operation: ArithmeticOperation, zero: 
             for (let second = row.firstSecond; second <= row.lastSecond; second++) {
                 const data = estimationRelation(row.source, row.first, second);
                 if (!data || !hasSmallestWidth(data, digits)) continue;
+                if (largest !== undefined && String(Math.max(data.num1, data.num2)).length !== largest) continue;
                 const mass = admission(data, zero, range, context).mass;
                 if (!mass) continue;
                 seconds.push(second); masses.push(mass); rowWeight += row.pairWeight * mass;
@@ -134,8 +136,9 @@ function weightedIndex(weights: readonly number[]): number {
     return weights.findLastIndex(weight => weight > 0);
 }
 
-export function sampleCanonicalEstimation(operation: ArithmeticOperation, zero: boolean, range: CanonicalNumericRange, digits?: number): ArithmeticEstimationProblem | null {
-    const domain = canonicalEstimationDomain(operation, zero, range, digits);
+export function sampleCanonicalEstimation(operation: ArithmeticOperation, zero: boolean, range: CanonicalNumericRange,
+    digits?: number, largest?: number): ArithmeticEstimationProblem | null {
+    const domain = canonicalEstimationDomain(operation, zero, range, digits, largest);
     if (!domain.weight) return null;
     const row = domain.rows[weightedIndex(domain.rows.map(row => row.weight))]!;
     const second = row.seconds[weightedIndex(row.masses)]!;

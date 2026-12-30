@@ -3,6 +3,7 @@ import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
 import type {CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import type {ArithmeticOperation} from '../../../types/problems.ts';
+import {storyWidths, widthKey} from '../story-operand-widths.ts';
 import {roundingProposalInterval, type ProposalInterval} from './proposal-domain.ts';
 
 type Operations = readonly [ArithmeticOperation, ArithmeticOperation];
@@ -101,6 +102,27 @@ export function canonicalProposalInterval(row: RoundingCore, range: CanonicalNum
 }
 export interface RoundingDomain {readonly rows: readonly RoundingCore[]; readonly cumulative: Float64Array; readonly weight: number}
 const domains = new Map<string, RoundingDomain>();
+const partitions = new WeakMap<RoundingDomain, ReadonlyMap<string, RoundingDomain>>();
+
+/** Preserve each admitted core's proposal probability within its exact width profile. */
+export function roundingWidths(domain: RoundingDomain, operations: Operations) {
+    const cached = partitions.get(domain);
+    if (cached) return cached;
+    const groups = new Map<string, {rows: RoundingCore[]; cumulative: number[]; weight: number}>();
+    for (let i = 0; i < domain.rows.length; i++) {
+        const weight = domain.cumulative[i]! - (domain.cumulative[i - 1] ?? 0);
+        if (!weight) continue;
+        const row = domain.rows[i]!;
+        const key = widthKey(storyWidths(operations, row.a, row.b, row.c, row.intermediate));
+        const group = groups.get(key) ?? {rows: [], cumulative: [], weight: 0};
+        group.rows.push(row);
+        group.cumulative.push(group.weight += weight);
+        groups.set(key, group);
+    }
+    const result = new Map([...groups].map(([key, group]) => [key, {...group, cumulative: Float64Array.from(group.cumulative)}]));
+    partitions.set(domain, result);
+    return result;
+}
 export function roundingDomain(operations: Operations, range: CanonicalNumericRange, smallestOperandDigits?: 1 | 2): RoundingDomain {
     if (smallestOperandDigits !== undefined && ![1, 2].includes(smallestOperandDigits))
         throw new GeneratorValidationError('arithmetic-word-problems-rounding', 'Select one or two digits for the smallest primitive operand.');

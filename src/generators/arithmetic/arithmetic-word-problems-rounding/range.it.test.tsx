@@ -48,6 +48,7 @@ describe('canonical rounding-story integration', () => {
             expect(match.supported).toBe(true);
             const direct = extractConfig(schema, labels), planned = resolveSchemaChoices(schema, labels,
                 {operations: operations.labels, range: rangeLabels,
+                    operandWidths: direct.resolvedLabels.filter(label => schema.operandWidths[0].includes(label)),
                     smallestOperandDigits: direct.resolvedLabels.filter(label => schema.smallestOperandDigits[0].includes(label as never))});
             expect(planned.config).toEqual(direct.config);
             expect([...planned.resolvedLabels].sort()).toEqual([...direct.resolvedLabels].sort());
@@ -87,11 +88,12 @@ describe('canonical rounding-story integration', () => {
         expect(draws).toBe(2320);
     });
 
-    it('retains all eight old high-band source identities and validates every one of the150 width-partitioned actual source bindings', () => {
+    it('retains all eight high-band source identities and all 150 original bindings across the 326 refined selections', () => {
         const targets = [...withinThousandSource, ...multiDigitSource].filter(t => t.id.startsWith('3.OA.D.8-answer-reasonableness~') || t.id.startsWith('4.OA.A.3-answer-reasonableness~'));
         expect(targets).toHaveLength(51);
         const generator = new ArithmeticWordProblemsRoundingGenerator();
         let routes = 0, bindings = 0;
+        const originalBindings = new Set<string>();
         const retained = new Set<string>();
         for (const target of targets) {
             const matched = planModelCompatibility(target, model, view);
@@ -105,6 +107,7 @@ describe('canonical rounding-story integration', () => {
             routes++;
             retained.add(target.id);
             for (const selection of enumerateDependencyAuditSelections(matched.plan).selections) {
+                originalBindings.add(JSON.stringify([target.id, selection.choices.filter(choice => choice.field !== 'operandWidths')]));
                 const sampleKey = `${target.id}#${spec.generatorId}#${viewSpec.viewId}#train#question#inst:0`;
                 const input = {generator, generatorSpec: spec, viewSchema: {}, viewSpec, plan: matched.plan,
                     sampleKey, seed: 17, attempt: 1, replay: {version: 1 as const, sampleKey, seed: 17, attempt: 1,
@@ -116,7 +119,8 @@ describe('canonical rounding-story integration', () => {
             }
         }
         expect(routes).toBe(50);
-        expect(bindings).toBe(150);
+        expect(originalBindings.size).toBe(150);
+        expect(bindings).toBe(326);
         for (const id of ['3.OA.D.8-answer-reasonableness~e8634c8d', '3.OA.D.8-answer-reasonableness~f6de319b',
             '3.OA.D.8-answer-reasonableness~68d068eb', '3.OA.D.8-answer-reasonableness~4ec714b8',
             '4.OA.A.3-answer-reasonableness~16741a5d', '4.OA.A.3-answer-reasonableness~ca2db62b',

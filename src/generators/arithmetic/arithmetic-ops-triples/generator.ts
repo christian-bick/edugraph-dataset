@@ -18,11 +18,12 @@ export class ArithmeticOpsTriplesGenerator implements ProblemGenerator<Arithmeti
             'useCommutativeLaw',
             'useAssociativeLaw',
             'useDistributiveLaw',
-            'requireTwoDigitOperands'
+            'operandWidths'
         ]);
 
         if (config.operation === 'unsupported') return null;
-        const data = sampleCanonicalTriple({...config, operation: operationNames[config.operation!]} as Parameters<typeof sampleCanonicalTriple>[0]);
+        const data = sampleCanonicalTriple({...config, operation: operationNames[config.operation!],
+            requireTwoDigitOperands: false} as Parameters<typeof sampleCanonicalTriple>[0]);
         return data ? {data} : null;
     }
 }

@@ -2,7 +2,9 @@ import {describe, expect, it} from 'vitest';
 import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import type {ArithmeticOperation} from '../../../types/problems.ts';
-import {twoStepDomain, twoStepFrame, twoStepQuantities} from './domain.ts';
+import {checkStoryWidths} from '../story-width-test-helpers.ts';
+import {twoStepDomain, twoStepFrame, twoStepQuantities, twoStepWidths} from './domain.ts';
+import {widthProfiles} from './spec.ts';
 
 const operations = ['addition', 'subtraction', 'multiplication', 'division'] as const;
 const apply = (a: number, b: number, operation: ArithmeticOperation) => operation === 'addition' ? a + b
@@ -72,15 +74,27 @@ describe('constructive positive two-step domains', () => {
     });
 
     it('partitions the full domain by primitive widths, retaining the three-digit direct division/product corner', () => {
+        const supported = new Set<string>();
+        const ordered: ArithmeticOperation[] = ['multiplication', 'division', 'addition', 'subtraction'];
         for (const first of operations) for (const second of operations) for (const {range} of profiles) {
             const original = twoStepDomain([first, second], range);
             const parts = [1, 2, 3].map(digits => twoStepDomain([first, second], range, digits as 1 | 2 | 3));
             expect(parts.reduce((sum, domain) => sum + domain.count, 0)).toBe(original.count);
-            for (const [offset, domain] of parts.entries()) for (const row of domain.rows) for (const [low, high] of row.thirds) {
-                for (const third of [low, high]) if (String(Math.min(row.num1, row.num2, third)).length !== offset + 1)
-                    throw new Error('Smallest primitive width differs from selected profile');
+            for (const [offset, part] of parts.entries()) {
+                const widths = twoStepWidths(part, [first, second]);
+                expect([...widths.values()].reduce((sum, item) => sum + item.count, 0)).toBe(part.count);
+                for (const [key, domain] of widths) {
+                    // The schema puts multiplication/division before addition/subtraction.
+                    if (ordered.indexOf(first) <= ordered.indexOf(second)) supported.add(key);
+                    for (const row of domain.rows) for (const [low, high] of row.thirds) for (const third of [low, high]) {
+                        if (String(Math.min(row.num1, row.num2, third)).length !== offset + 1)
+                            throw new Error('Smallest primitive width differs from selected profile');
+                        checkStoryWidths(key, [first, second], row.num1, row.num2, third, row.intermediate);
+                    }
+                }
             }
         }
+        expect([...supported].sort()).toEqual(widthProfiles);
         const domain = twoStepDomain(['division', 'multiplication'], createCanonicalNumericRange(100), 3);
         expect(domain.count).toBe(1);
         expect(twoStepFrame(domain, ['division', 'multiplication'], 0)).toMatchObject({num1: 100, num2: 100, num3: 100, intermediate: 1, answer: 100});

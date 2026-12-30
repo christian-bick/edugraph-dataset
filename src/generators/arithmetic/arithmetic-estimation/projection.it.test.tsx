@@ -1,14 +1,12 @@
 import {renderToStaticMarkup} from 'react-dom/server';
-import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
+import {afterAll, describe, expect, it, vi} from 'vitest';
 import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
+import {OperationsAnswerReasonableness as View} from '../../../visuals/views/operations/operations-answer-reasonableness/view.tsx';
 import {canonicalEstimationCases, canonicalEstimationDomain, hasCanonicalEstimationProfile} from './canonical-domain.ts';
 import {estimationRelation} from './numeric-domain.ts';
 
-let View: typeof import('../../../visuals/views/operations/operations-answer-reasonableness/view.tsx').OperationsAnswerReasonableness;
-beforeAll(async () => {
-    vi.stubGlobal('window', {});
-    View = (await import('../../../visuals/views/operations/operations-answer-reasonableness/view.tsx')).OperationsAnswerReasonableness;
-});
+// The view installs its browser entry point at module load.
+vi.hoisted(() => { vi.stubGlobal('window', {}); });
 afterAll(() => vi.unstubAllGlobals());
 
 describe('estimation canonical range projections', () => {
