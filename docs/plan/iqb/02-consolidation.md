@@ -2,7 +2,7 @@
 
 [Adoption plan](README.md) · [Shared evidence rehearsal](02-shared-evidence.md#handoff-to-phase-3c) · [Joint publication](02-content.md#4-publication) · [Complete Content](02-content.md#6-complete-content)
 
-**Status.** Phase 5A verified recovery of the [first joint release](02-content.md#published-release-and-phase-5-handoff) locally and on hosted CI. [Phase 5B](#phase-5b-reader-comparison) verified the new readers against that baseline. [Phase 5C](#phase-5c-consumer-comparison) moved the remaining commands to shared evidence and current source matching. [Phase 5D](#phase-5d-release-comparison) verified identical cold release builds locally and on hosted CI. [Phase 5E](#5e-retire-migration-code-and-independent-storage) covers the remaining independent storage and migration paths. Complete consolidation before resuming Content packages in Phase 6 and introducing [Processes in Phase 7](03-processes.md#7-independent-processes).
+**Status.** Phase 5A verified recovery of the [first joint release](02-content.md#published-release-and-phase-5-handoff) locally and on hosted CI. [Phase 5B](#phase-5b-reader-comparison) verified the new readers against that baseline. [Phase 5C](#phase-5c-consumer-comparison) moved the remaining commands to shared evidence and current source matching. [Phase 5D](#phase-5d-release-comparison) verified identical cold release builds locally and on hosted CI. [Phase 5E](#phase-5e-retirement-record) retired independent storage and migration. [Phase 5F](#5f-acceptance-and-recovery) covers final acceptance and recovery. Complete consolidation before resuming Content packages in Phase 6 and introducing [Processes in Phase 7](03-processes.md#7-independent-processes).
 
 **Outcome.** One shared store supplies generation, replay, visual QA, audits, reporting, release and local Preview. A standard selects the authored requirements and their evidence. Adding a standard that requests only existing work changes associations and coverage with zero renders and zero live reviews.
 
@@ -454,9 +454,104 @@ golden data, production repository permissions or live QA authorization.
 ## 5E. Retire migration code and independent storage
 
 1. Inventory callers in scripts, libraries, tests, workflows, documentation and agent skills. Search for `readDatasetSnapshot`, `beginDatasetStoreTransaction`, `.dataset-store`, `out/dataset-` and branches that accept a missing pool. Classify each hit as operational, historical or still required for QA ownership. Do not remove historical cache paths by name alone.
-2. Remove independent writers and runtime fallback branches after all readers pass the clean-store tests. Retire the [migration preview](../../../src/scripts/report-shared-evidence.ts) and one-time adoption path once every supported environment can restore a published pin. Preserve the last migration-capable Git revision and runbook. Keep the shared planner used by current generation, plus audit, export, restore and rollback in the [management command](../../../src/scripts/shared-evidence.ts).
+2. Remove independent writers and runtime fallback branches after all readers pass the clean-store tests. Retire the [migration preview](https://github.com/christian-bick/edugraph-dataset/blob/e20edf9e70a1a37bc7540d694fc2021a36fa41db/src/scripts/report-shared-evidence.ts) and one-time adoption path once every supported environment can restore a published pin. Preserve the last migration-capable Git revision and runbook. Keep the shared planner used by current generation, plus audit, export, restore and rollback in the [management command](../../../src/scripts/shared-evidence.ts).
 3. Review [store retention](../../../src/lib/store-retention.ts) separately. Trace reachability from the active pin, retained releases, rollback pins and in-progress writes. A PNG can serve several manifests. Report proposed removals in a dry run, reject unknown references and active writers, and recheck under lock. Test on disposable copies. Keep explorer snapshot retention independent. Removing code does not authorize deleting old datasets or historical reviews.
 4. Update the command reference, harness guides, release instructions and troubleshooting paths. Preserve tests of shared behavior and historical compatibility. Remove tests specific to retired writers only after their relevant guarantees have replacement coverage.
+
+### Phase 5E retirement record
+
+The last migration-capable revision is
+[`e20edf9e70a1a37bc7540d694fc2021a36fa41db`](https://github.com/christian-bick/edugraph-dataset/tree/e20edf9e70a1a37bc7540d694fc2021a36fa41db).
+The [historical runbook](../../harness/generation.md#existing-workspaces-and-migration)
+keeps the importer and preview available on that checkout. For published data, use the
+[draw lock or a verified export](../../harness/generation.md#selecting-and-recovering-a-snapshot)
+with matching code and QA records. A rollback to a different source revision requires
+its matching reviews and pin.
+
+**Caller inventory.** The review covered scripts, libraries, tests, workflows, skills
+and guides. Searches included `readDatasetSnapshot`, `beginDatasetStoreTransaction`,
+`.dataset-store`, `out/dataset-`, missing-pool branches and the management actions.
+
+| Classification | Result |
+| --- | --- |
+| Operational readers and writers | `44d37558` requires a pin for generation, replay, validation, audits, reports, merge, indexing and local explorer refresh. It retires the adoption action, migration preview and reset flag. Local HTTP requests report unavailable or expired data if the evidence pointer is missing. The existing CI preparation command already reconstructs from the lock. |
+| Independent implementation | `6c8d48ce` removes the store, transactions, output shards, execution logs and development observation. `11caf208` removes the obsolete incremental match route and type-file image counter. Current source matching, dependency hashes, validated plan restoration and replay order remain covered. |
+| Explicit alternatives | Source checks can operate without generated data. `--from-lock` and restore can initialize an empty store. An explicit historical pin can be audited or exported without an active pointer. Union image and coverage checks read the materialized public files. Released explorer assets remain readable independently of local data. |
+| QA ownership and reporting | Keep `cache/vqa-validation/dataset-<owner>/` for current and retired judgments. Keep consumer names in report paths. These strings are never used to discover generated standard directories. No old dataset or QA file was deleted. |
+| Historical references | Migration notes link to the archived revision. Tests retain forbidden imports and synthetic old directories to verify that readers cannot fall back. The two updated skills and current guides use shared generation and [retention](../../harness/generation.md#srcscriptsprune-storests). |
+
+**Retention.** A dry run traces the current pin, the release pin and draw references,
+explicit rollback and release pins, the newest two manifests and the retention window.
+Each protected manifest protects every one of its PNGs. Writers register staging under
+the same lock as collection and leave it visible through publication or abort. Applying
+a reviewed preview requires the same selection, preview digest and `--offline`. A locked
+rescan precedes removal. Unknown entries, active writers, incomplete references or
+corrupt objects block cleanup. The explorer can be maintained separately.
+
+A disposable CLI fixture retained five pins and their shared images. It rejected a changed
+selection, an active stage and missing maintenance acknowledgement. The approved preview
+removed one unretained manifest, one unreachable PNG and one unused explorer blob. A second
+preview proposed zero removals. A read-only preview on a disposable restore of the actual
+release also proposed zero removals. No cleanup was run on the working stores.
+
+**Comparison.** The tested source tree was `df3576569152d803c31390da489cabadb8980dfa`
+at `11caf208`. The disposable checkout initially contained no generated data. Ordinary
+generation stopped with recovery instructions. Restoring the [5A export](#phase-5a-recovery-record)
+with the matching reviews verified the full pool and created only `out/.shared-evidence/`.
+The two full graph rebuilds each returned
+`b39d0486d0a9db6c227485bc831c41f5dec548080a8a33b435084fb33744bd87`
+unchanged. All 7,396 samples remained in place, including 6,028 training and 1,368
+validation rows. The 3,046 physical paths include 651 with multiple consumers. There
+were zero renders, QA input changes or live reviews. The three known within-split
+PNG warnings remain. This exercise used an archive. The separate [5D cold builds](#phase-5d-release-comparison)
+established reconstruction from versioned inputs.
+
+| Selection | Credited training / validation | Training paths | Realized validation paths | Stable identities against `e20edf9e` |
+| --- | ---: | ---: | ---: | ---: |
+| CCSS | 6,002 / 1,362 | 3,033 / 3,033 | 681 / 750 | 7,364 |
+| KMK | 1,324 / 300 | 664 / 664 | 150 / 173 | 1,624 |
+
+KMK credits 1,592 CCSS-owned images, eight KMK-owned images and 24 shared-owner images.
+The QA selection includes six additional companion images. Each split report found
+zero leaks and zero redundant tasks. Both churn reports found zero changed or added
+identities. The explicit management actions remain audit, lock, export, restore and rollback.
+
+**Operational checks.** Both strict audits accepted all 7,396 physical samples. The two
+image audits repeated the three known CCSS warnings and zero KMK warnings. The coverage
+reports counted 7,364 CCSS and 1,624 KMK rows. Replaying the KMK alias
+`KMK.P22.i1.a5v-explain-properties~6464a2ae` resolved to the CCSS owner
+`1.OA.B.3-properties~6464a2ae`, attempt 1 and content fingerprint `eed602913a5b612f`
+without a render. Neither the committed release inputs nor the review caches changed.
+
+The merged union matched the [restored release](#phase-5a-recovery-record) at
+`9caed2fe` byte for byte for every split-relative PNG and both ordered metadata files.
+The SHA-256 digests of the training and validation JSONL files were
+`2416787bd4c9b7aa64ff5143429c55514832b9c1a8e9445e63343a87c75e5d2e` and
+`04f230e0c14c6da9d7acc80c79ca7277ee6bbaa46fff20a016bef4fe917202fa` respectively.
+
+All eight required-evidence checks passed, including 4,212 eligible CCSS and 666 eligible
+KMK annotation checks with zero strict failures. The affected gate passed 2,680 related
+tests and checked both standards. The focused run passed 402 tests and measured 99.48%
+line and 93.93% branch coverage across all 29 changed libraries.
+The final `npm run test:all` passed all 1,723 files at normal timeouts with four
+workers. It passed 13,115 tests and skipped the existing Windows-incompatible symlink
+case. The retention tests exercised a real Windows junction.
+
+**Review inventory.** The [policy inventory](../../harness/checks.md#human-approval-for-policy-changes)
+and the detector from `e20edf9e` agreed on 26 protected files. The maintainer approved
+the shared-only command, check, test, retention, guide and skill changes. A separate
+decision approved projecting the original 39-node fixture onto its 28 generation nodes.
+An independent comparison verified all 61 remaining edges, hashes, ordering, graph
+metadata and the matching index. The omitted 11 nodes described the old writer and
+its downstream artifacts. Shared audit, index and coverage tests exercise those outputs.
+CI, permissions, model configuration and review criteria are unchanged.
+
+| Approved files | Effect |
+| --- | --- |
+| `src/lib/cli.ts` and its test, `src/scripts/{validate-dataset,audit-dataset-images}.ts` | Reject retired generation options and use the shared operational readers. |
+| `src/lib/{audit-label-dependencies,dataset-image-audit,label-dependency-inspection,split-integrity-check}.ts` and their tests, `src/lib/label-dependency-audit.ts` | Remove independent storage imports and check physical rows and consumer selections through pinned snapshots. |
+| `src/lib/dataset-manifest.test.ts`, `src/lib/fixtures/dataset-manifest.graph.json` | Preserve the complete generation graph comparison after retiring independent artifact construction. |
+| `docs/commands.md`, `docs/harness/{checks,dataset-identity,generation,harness-changes,release,standards-explorer,targets-matching,validation}.md`, `.agents/skills/{fix-spec,update-harness}/SKILL.md` | Document recovery, shared consumer impact, retained pins and offline verification. |
 
 ## 5F. Acceptance and recovery
 
