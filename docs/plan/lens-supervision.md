@@ -266,6 +266,13 @@ An untyped mixed case cannot trigger an inferred integer width safely.
 Repair the missing type first. Preserve existing positive widths on exempt
 cases and check that they are justified.
 
+Remove `LD-MEASURE-DIVISION-01` when the shared `LD-DIVISION-01` dependency
+lands. Same-unit measurement divisions follow the same rules as every
+other division. `LD-INTEGER-ROLE-01` requires a width for each integer
+role independently. The [measurement generator](../../src/generators/measurement/measurement-word-problems/operation-labels.ts)
+chooses a group count from two to six and declares `IntegerDivisor` and
+`SingleDigitDivisor`. Verify those exact choices in its tests.
+
 | Task | Dividend type | Divisor type | Dividend width | Divisor width |
 | --- | --- | --- | --- | --- |
 | 16 ÷ 4 | IntegerDividend | IntegerDivisor | TwoDigitDividend | SingleDigitDivisor |
@@ -600,11 +607,14 @@ The v0.40.0 review set contains 610 eligible renderings across the
   roles independently, including both orders of an unknown and an integer.
   Cover known-fact derivation, inversion, mixed operations, specialized Areas,
   fractions and decimals with separate fixtures.
-- [ ] Review the 98 measurement divisions separately. Preserve the supplied
-  divisor width across 74 integer-only, 12 mixed integer/fraction and 12 decimal
-  rows. Determine both types from the operands and verify each required width.
-  Test reversed mixed operands, missing types, a decimal on either side,
-  multiple divisions, unknowns and a known integer with an unknown counterpart.
+- [x] Verify that the 98 same-unit measurement divisions already supply both
+  types and all required widths. All have a one-digit integer divisor.
+  The dividends are 74 integers, 12 fractions and 12 decimals.
+- [ ] Remove `LD-MEASURE-DIVISION-01` with the shared type checks. Verify
+  unchanged gold on all 98 images. On the 24 mixed cases, remove both
+  types together and check both failures. Separately remove just the
+  divisor width and check that only its width is required. Test reversed
+  mixed operands, a decimal on either side and multiple divisions.
 - [ ] Test count precision for unary operations, repeated inputs, nested
   operations and counts above four. Verify the two- through four-operand
   labels belong to `MultipleOperands`. Reject a generic `OperandCardinality`
