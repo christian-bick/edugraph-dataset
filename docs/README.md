@@ -59,4 +59,4 @@ Authoring references define rules in their **Rules** sections and end with an **
 
 ## Plans and history
 
-The [backlog](plan/README.md) tracks open investigations, deferred work and the classifier handoff. The [history](history/README.md) records architectural and harness decisions. To archive a completed plan, follow the [chapter conventions](history/README.md#writing-project-history) and the [/archive-plan skill](../.agents/skills/archive-plan/SKILL.md).
+The [backlog](plan/README.md) tracks open investigations and deferred work. The [history](history/README.md) records architectural and harness decisions. To archive a completed plan, follow the [chapter conventions](history/README.md#writing-project-history) and the [/archive-plan skill](../.agents/skills/archive-plan/SKILL.md).

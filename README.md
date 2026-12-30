@@ -48,7 +48,7 @@ The architecture is split into three main parts:
 
 Mathematical capabilities are declared before generation. Source readiness and generated-dataset
 acceptance are validated separately. The [remaining-work index](docs/plan/README.md) tracks
-deferred work and the classifier handoff; [history](docs/history/README.md) tells the story of the major changes.
+deferred work. The [project history](docs/history/README.md) explains the major changes.
 The [label-policy reference](docs/label-policy.html)
 visualizes the current ontology-entity dependencies and their separate activation policy from
 the authored declarations. The [numeric annotation history](docs/history/012-numeric-annotation-consolidation.md)
@@ -80,8 +80,7 @@ metadata's short names to the same identifiers before comparing them. Public row
 `file_name`, `labels`, and `solution`, with no additional per-row lens field.
 
 The dataset authoring guarantee is [SPEC-13](docs/spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
-The [classifier handoff](docs/plan/classifier-lenses.md) describes the
-remaining training work; the [export commands](docs/harness/release.md#srcscriptsgenerate-label-lensests)
+The [export commands](docs/harness/release.md#srcscriptsgenerate-label-lensests)
 produce and validate the release file from a clean checkout. The
 [consolidation history](docs/history/012-numeric-annotation-consolidation.md#important-decisions)
 explains the quantity repairs and release-portability decisions.

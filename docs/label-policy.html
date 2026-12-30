@@ -182,7 +182,7 @@
     <div class="option"><h3>Supplied claims</h3><p>Final annotations are sorted, deduplicated and stripped of redundant specialization ancestors. Stored violations and declared incompatible pairs fail in every domain.</p></div>
     <div class="option"><h3>Mathematical truth</h3><p>Existing generator/view contracts justify completeness and precision. The catalog cannot infer missing labels from a picture or prove an isolated broad label too vague. It does not impose one label per family.</p></div>
   </div>
-  <p class="callout">For training, derive active lenses from ground-truth annotations, never from predicted labels. Loss masking and inference filtering belong in the classification repository; the dataset supplies the versioned membership contract. See the <a href="plan/classifier-lenses.md">classifier handoff</a>.</p>
+  <p class="callout">For training, derive active lenses from ground-truth annotations, never from predicted labels. Loss masking and inference filtering belong in the classification repository; the dataset supplies the versioned membership contract. See the <a href="../README.md#label-lenses-for-classifiers">classifier lens contract</a>.</p>
   <div class="table-scroll" tabindex="0" role="region" aria-label="Optional lens catalog, scroll horizontally on small screens">
     <table class="wide"><caption id="lens-summary"></caption><thead><tr><th>Lens / ontology family</th><th>Eligible labels</th><th>How to read this family</th></tr></thead><tbody id="lens-rows"></tbody></table>
   </div>
@@ -215,7 +215,7 @@
     <li><a href="../src/validation/label-dependencies.ts">Dependency graph</a> and <a href="../src/validation/label-dependency-activation.ts">activation policy</a>.</li>
     <li><a href="../src/lib/label-dependencies.ts">Evaluator</a> and <a href="../src/lib/label-dependency-coverage.ts">shared enforcement</a>.</li>
     <li><a href="../src/validation/label-lenses.ts">Lens declarations</a> and <a href="../src/lib/label-lenses.ts">resolved catalog</a>.</li>
-    <li><a href="spec-general.md">Specification rules</a>, <a href="label-architecture.md">architecture</a> and <a href="plan/classifier-lenses.md">downstream classifier contract</a>.</li>
+    <li><a href="spec-general.md">Specification rules</a>, <a href="label-architecture.md">architecture</a> and <a href="../README.md#label-lenses-for-classifiers">downstream classifier contract</a>.</li>
   </ul>
   <p>The important migration decisions are in <a href="history/012-numeric-annotation-consolidation.md">history</a>. Specific open reviews and accepted exceptions are tracked in the <a href="plan/README.md">remaining-work index</a>.</p>
 </section>

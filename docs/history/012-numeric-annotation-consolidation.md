@@ -39,8 +39,7 @@ owning modules; they required no further shared annotation machinery.
 
 ## Follow-up
 
-The [classifier handoff](../plan/classifier-lenses.md) covers downstream adoption. Held-out
-coverage diagnosis, offset-domain expansion and broader quantitative activation remain
+Held-out coverage diagnosis, offset-domain expansion and broader quantitative activation remain
 explicitly deferred in the [current backlog](../plan/README.md).
 
 ## Learnings
