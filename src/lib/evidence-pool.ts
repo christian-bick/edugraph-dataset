@@ -59,7 +59,12 @@ export async function assertCurrentEvidence(projectRoot: string, manifest: Evide
     const jobs = await planEvidenceJobs(projectRoot, specs, manifest.paths);
     const paths = bindEvidence(jobs, manifest.samples);
     if (digestIdentity(paths) !== digestIdentity(manifest.paths)) {
-        throw new Error('Shared evidence dependencies or associations changed. Run affected generation.');
+        // Locate the first divergent path only on failure, including a trailing retired path.
+        const path = paths.find((entry, index) => JSON.stringify(entry) !== JSON.stringify(manifest.paths[index]))
+            ?? manifest.paths[paths.length];
+        const consumers = path.consumers.flatMap(({spec, ids}) => ids.map(id => `${spec}:${id}`));
+        throw new Error('Shared evidence dependencies or associations changed. Run affected generation. ' +
+            `Owner ${path.spec}:${path.targetId}, consumers ${consumers.join(', ')}.`);
     }
 }
 
