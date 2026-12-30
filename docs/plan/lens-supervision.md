@@ -191,6 +191,13 @@ arbitrary equations to establish a range.
 
 ### Operand count and widths
 
+Remove `LD-EXPRESSION-01` from the [applicability evaluator](../../src/lib/lens-applicability.ts).
+`LD-OPERANDS-01` requires a member of `OperandCardinality` from the resolved
+operation. The seven affected generators declare the actual count.
+`LD-SELECTION-01` checks that the final annotations retain it. Keep the
+operand extrema and division checks in the same branch independent of
+this change.
+
 - **`operandCount`** covers each assessed expression. Count explicit operand
   occurrences across nested operations, including repeated values, unknown
   operands and exponents. A fraction used as one quantity counts once. Exclude
@@ -615,6 +622,13 @@ The v0.40.0 review set contains 610 eligible renderings across the
   types together and check both failures. Separately remove just the
   divisor width and check that only its width is required. Test reversed
   mixed operands, a decimal on either side and multiple divisions.
+- [x] Remove the operand count and all digit counts together in memory on
+  the 750 preview images covered by `LD-EXPRESSION-01`. `LD-OPERANDS-01`
+  detected every missing count across 48 two-operand, 644 three-operand
+  and 58 four-operand images.
+- [ ] Remove `LD-EXPRESSION-01` and verify the selected counts are preserved.
+  Keep all applicable widths, including the 36 images with multiple
+  dividend or divisor widths.
 - [ ] Test count precision for unary operations, repeated inputs, nested
   operations and counts above four. Verify the two- through four-operand
   labels belong to `MultipleOperands`. Reject a generic `OperandCardinality`
