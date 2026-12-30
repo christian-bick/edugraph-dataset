@@ -2,8 +2,8 @@
 
 The [supervision plan](lens-supervision.md#reference-frames) separates two
 questions. **Do other annotations require a frame?** If so, **which frame
-does this rendering use?** The review of existing positives is complete.
-Five additional groups of presence rules are proposed for confirmation.
+does this rendering use?** All seven groups of presence rules and the
+disposition of existing labels are agreed. Implementation is pending.
 Today [dataset validation](../../src/validation/label-lenses.ts) rejects a
 conflicting pair but has no general frame presence rule. The released
 classifier contract activates the lens only when a gold member is supplied.
@@ -48,22 +48,22 @@ assigning either outcome. Bare arithmetic without a reference is active empty.
 
 ## Shared presence rules
 
-Each adopted row is independently sufficient. Match a resolved Area
+Each row is independently sufficient. Match a resolved Area
 including its structural descendants, or the specified Scope annotation.
 Require only one member even when several conditions match. Curriculum IDs,
 generator names and view names never trigger this check. The counts come
 from the [pinned v0.40.0 audit](lens-supervision-audit.md#reproduction-and-limits).
 
-| Status | Other annotations requiring one concrete member | Renderings | Already labeled | Missing |
-| --- | --- | ---: | ---: | ---: |
-| Agreed | Area `FractionReferenceComparison` | 16 | 16 | 0 |
-| Agreed | Area `FractionCommonNumeratorComparison` or `FractionCommonDenominatorComparison` | 10 | 10 | 0 |
-| Proposed | Scope `Numberline` | 236 | 46 | 190 |
-| Proposed | Scope `CartesianCoordinateSystem` | 4 | 0 | 4 |
-| Proposed | Area `SpatialPosition` | 10 | 0 | 10 |
-| Proposed | Area `UnitConversion` or `UnitScaleRelation` | 180 | 0 | 180 |
-| Proposed | Area `PercentageRateApplication` or `PercentageRateDetermination` | 10 | 0 | 10 |
-| **Union if all adopted** | | **466** | **72** | **394** |
+| Other annotations requiring one concrete member | Renderings | Already labeled | Missing |
+| --- | ---: | ---: | ---: |
+| Area `FractionReferenceComparison` | 16 | 16 | 0 |
+| Area `FractionCommonNumeratorComparison` or `FractionCommonDenominatorComparison` | 10 | 10 | 0 |
+| Scope `Numberline` | 236 | 46 | 190 |
+| Scope `CartesianCoordinateSystem` | 4 | 0 | 4 |
+| Area `SpatialPosition` | 10 | 0 | 10 |
+| Area `UnitConversion` or `UnitScaleRelation` | 180 | 0 | 180 |
+| Area `PercentageRateApplication` or `PercentageRateDetermination` | 10 | 0 | 10 |
+| **Distinct renderings** | **466** | **72** | **394** |
 
 The unit row counts 176 conversion cases and four further unit-scale cases.
 Of these 180, 172 match both Areas. The trigger requires presence even when
@@ -81,10 +81,9 @@ verify which one is accurate. None of the 58 planned removals triggered.
 
 Of 4,226 in-domain renderings, 164 currently carry `SingleFrameOfReference`.
 **Keep 106 and remove 58.** The 106 comprise 26 fraction comparisons,
-46 number-line cases and 34 task-specific requirements below. If all five
-proposals are adopted, repairing the 394 omissions would bring the count to
-500 labeled renderings on this snapshot. No automatic decision follows for
-other unlabeled cases.
+46 number-line cases and 34 task-specific requirements below. Repairing the
+394 omissions brings the expected count to **500 labeled renderings** on
+this snapshot. Review the other unlabeled cases independently.
 
 ## Same-whole requirements
 
@@ -201,15 +200,15 @@ question and solution. Fifty out-of-domain renderings share generator and
 view pairs with eligible ones. Apply the Area boundary before matching.
 
 Use the last three columns for this review. `retain_single` and
-`remove_single` split `existing_single`. `proposed_additions` counts
-unlabeled renderings covered by the five proposed groups. A zero in this
+`remove_single` split `existing_single`. `required_additions` counts
+unlabeled renderings covered by the agreed triggers. A zero in this
 column says nothing about whether an absent lens is active. The
 `initial_proposal` and `initial_evidence` columns preserve the exploratory
 audit for comparison. They do not determine supervision.
 
 The [same-unit word problems](../../src/visuals/views/measurement/measurement-word-problem-same-unit/checklist.md)
 are a useful control. Their 394 unlabeled renderings are **disjoint** from
-the 394 proposed additions. A named unit, drawing, table or story alone
+the 394 required additions. A named unit, drawing, table or story alone
 does not require a frame. A conversion such as hours to minutes in the
 [conversion tables](../../src/visuals/views/measure/measure-conversion-table/checklist.md)
 requires coordinating scales even without two labels ending in `Scale`.
@@ -252,7 +251,7 @@ these choices in general.
 
 Of the initial 220 renderings marked `review`, the 76 running scores now
 have a decision criterion. For the other 144, use these questions to check
-the task evidence. These are inspection counts and can overlap with proposed
+the task evidence. These are inspection counts and can overlap with agreed
 triggers. A trigger can establish presence while the choice of member still
 requires inspection.
 
@@ -280,11 +279,16 @@ requires inspection.
    after the change, accounting for regenerated label hashes. Check for
    unsupported targets, unintended rerouting, changed aliases and split or
    image churn. Run strict CCSS and KMK audits, including shared benchmarks.
-3. Check all supported draws before enabling each rule. Test both modes,
+3. Supply the correct concrete member for each of the 394 omissions using
+   the generator and view evidence. Verify that every triggered rendering
+   has exactly one member and that the 58 removals remain active empty.
+   Reconcile the expected 500 in-domain positives against the new snapshot
+   and explain any changes to the task population.
+4. Check all supported draws before enabling each rule. Test both modes,
    equal and different wholes, number lines versus partitioned bars, a graph
    versus a table, both currency cases, both percentage bases and both
    score contexts. Verify the 106 retained positives and 52 outside positives.
-4. For a required frame, remove the label and then try the parent alone.
+5. For a required frame, remove the label and then try the parent alone.
    Both must fail coverage. Supply both concrete labels to test the conflict.
    Substitute the wrong member to test the task-specific check and scoring.
    Inject either member into an active empty case and require rejection.

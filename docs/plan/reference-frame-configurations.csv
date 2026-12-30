@@ -1,4 +1,4 @@
-generator,view,condition,initial_proposal,ccss_selections,kmk_selections,renderings,existing_single,initial_evidence,checklist,retain_single,remove_single,proposed_additions
+generator,view,condition,initial_proposal,ccss_selections,kmk_selections,renderings,existing_single,initial_evidence,checklist,retain_single,remove_single,required_additions
 algebra-expressions,algebra-expression-parts,all,empty,40,0,18,0,Symbolic calculation or number relationship without an external reference,src/visuals/views/operations/algebra-expression-parts/checklist.md,0,0,0
 algebra-expressions,algebra-subexpression-interpretation,all,empty,8,0,2,0,Symbolic calculation or number relationship without an external reference,src/visuals/views/operations/algebra-subexpression-interpretation/checklist.md,0,0,0
 arithmetic-decompose,operations-decompose,all,review,2,2,6,0,Decide whether decomposing a fixed count of objects makes that collection a reference whole,src/visuals/views/operations/operations-decompose/checklist.md,0,0,0

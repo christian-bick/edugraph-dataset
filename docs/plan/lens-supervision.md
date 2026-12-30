@@ -7,15 +7,22 @@ an empty gold set is a valid answer. The classifier can score every member of
 an active lens without a list of negative labels.
 
 The [twelve-lens audit](lens-supervision-audit.md) records the v0.40.0 baseline.
-The target catalog has **fourteen lenses**. The [reference-frame review](#reference-frames)
-settles the disposition of all existing frame labels. Five additional groups
-of shared presence rules await confirmation. Implementation, gold repairs
-and classifier adoption are pending.
+**Coverage rules are agreed for all fourteen lenses.** They include two new
+division type lenses and seven [reference-frame triggers](#reference-frames).
+The counts in this plan describe the pinned baseline. Implementation, gold
+repairs, release verification and classifier adoption are pending.
 
-## Ontology assumed by this plan
+## Ontology dependencies
 
-The ontology owner will make both changes before implementation. Use the
-released names when pinning the new ontology and rebuilding the catalog.
+Both changes are present in the [ontology source at d889ce35](https://github.com/christian-bick/edugraph-ontology/blob/d889ce35ee126f94ea49af0019d3e057dece129e/core-scopes-math.ttl)
+and the [TypeScript preview 0.42.0-pre.2.d889ce35ee12](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.42.0-pre.2.d889ce35ee12).
+The preview's generated Scope names, bundled relationships and decimal
+definitions match the expected changes. The `edugraph-ts.tgz` SHA-256
+matches the published digest
+`72b26cc96526565d75fb7be64d0c1c61822068563d837265f462fe915822cac6`.
+The dataset still pins v0.40.0. Record the exact version, source revision
+and integrity when updating the package and lock. Recheck these definitions
+if the release uses a newer package.
 
 - [Ontology #125](https://github.com/christian-bick/edugraph-ontology/issues/125)
   provides `DividendNumberType` and `DivisorNumberType` under `ValueNumberType`.
@@ -25,7 +32,8 @@ released names when pinning the new ontology and rebuilding the catalog.
 - [Ontology #126](https://github.com/christian-bick/edugraph-ontology/issues/126)
   provides `MultipleOperands` under `OperandCardinality`. It means two or more
   operand occurrences. `TwoOperands`, `ThreeOperands` and `FourOperands`
-  specialize it. This changes the existing count family without adding a lens.
+  specialize it. The source also provides `SingleOperand` for unary
+  expressions. Both changes fit the existing count lens.
 
 ## Why the current behavior occurs
 
@@ -74,6 +82,11 @@ needs only active lens IDs alongside the existing catalog and gold. Keep the
 reason and supporting rule IDs in the audit. No separate negative annotations
 or second set of mathematical rules in Python is needed.
 
+For each catalog lens, a consumer can reconstruct the three states in #31.
+A supplied member means `observed`. An active lens with no members means
+`inapplicable`. An inactive lens with no members means `unobserved`.
+Reject any export that leaves a supplied member inactive.
+
 ## Agreed coverage rules
 
 Apply the [Area boundary](../../src/validation/label-dependency-activation.ts)
@@ -86,8 +99,11 @@ Use three outcomes inside this boundary. Require a complete set when the task
 makes a claim. Activate the empty set when the task establishes there is no
 claim. Exempt an unresolved or explicitly excluded case from mandatory coverage
 and keep an absent lens inactive. Always check supplied labels for precision
-and conflicts. For mixed tasks, include every applicable claim the learner
-must process, once per distinct label.
+and conflicts. For mixed tasks, verify each expression and operand role
+before combining claims. Apply the existing [SPEC-13 projection](../spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence)
+to the final set. Remove duplicates and supplied specialization ancestors.
+Keep the per-expression evidence in the audit so a more specific label
+elsewhere in the image cannot hide a missing claim.
 
 ### Quantities and notation
 
@@ -111,10 +127,11 @@ arbitrary equations to establish a range.
   occurrences across nested operations, including repeated values, unknown
   operands and exponents. A fraction used as one quantity counts once. Exclude
   the expression's result, composite intermediates and repeated solution steps.
-  Use the exact count for two through four, then `MultipleOperands` for five
-  or more while four is the largest exact label. Do not emit an ancestor
-  alongside its own exact count for the same expression. Pure comparisons
-  have an empty set. A symbolic operand can still be counted.
+  Use `SingleOperand` when a unary operation acts on one explicit operand,
+  such as √25. A standalone value has no operation. Use the exact count for
+  two through four, then `MultipleOperands` for five or more while four is
+  the largest exact label. Pure comparisons have an empty set. A symbolic
+  operand can still be counted.
 - **`smallestOperandDigits` and `largestOperandDigits`** are independently
   required for every applicable integer expression, including division. Pick
   the smallest and largest operands by absolute value. Exclude results and
@@ -145,6 +162,9 @@ Exclude partial dividends produced solely by executing an algorithm.
 | `divisorDigits` | Require the divisor width for integer-only division or an explicit `IntegerDivisor`. Exempt a fractional, decimal or undetermined divisor. |
 
 For a task with **no assessed division**, all four sets are active and empty.
+For division, use the displayed operand form. Whole-valued decimals such
+as 3.0 have a decimal role type. Their integer value alone cannot trigger
+an integer width. Check the form of a computed operand using the task data.
 For symbolic or undetermined values, exempt only the affected role where its
 type or width cannot be established. For several divisions, collect the
 distinct labels for each role across the operations. Enforce consistency per
@@ -164,7 +184,10 @@ cases and check that they are justified.
 | 12 ÷ ½ | IntegerDividend | FractionDivisor | TwoDigitDividend | Exempt |
 | ½ ÷ 12 | FractionDividend | IntegerDivisor | Exempt | TwoDigitDivisor |
 | 1.5 ÷ 3 | DecimalDividend | IntegerDivisor | Exempt | SingleDigitDivisor |
+| 3.0 ÷ 2 | DecimalDividend | IntegerDivisor | Exempt | SingleDigitDivisor |
 | 3 ÷ 1.5 | IntegerDividend | DecimalDivisor | SingleDigitDividend | Exempt |
+| x ÷ 12 | Exempt | IntegerDivisor | Exempt | TwoDigitDivisor |
+| 12 ÷ x | IntegerDividend | Exempt | TwoDigitDividend | Exempt |
 | (8 + 4) ÷ 3 | IntegerDividend | IntegerDivisor | TwoDigitDividend | SingleDigitDivisor |
 | 12 × 3 | Empty | Empty | Empty | Empty |
 
@@ -185,13 +208,12 @@ reference. Keep LD-FRAME-CONFLICT-01. The parent
 | A reviewed task requires no reference, including an incidental running score | Active empty. Reject either prediction. |
 | Applicability is unresolved and no member is supplied | Exempt the omission and leave the lens inactive. |
 
-The [shared presence rules](reference-frames.md#shared-presence-rules)
-require a frame for `FractionReferenceComparison`,
-`FractionCommonNumeratorComparison` or `FractionCommonDenominatorComparison`.
-Five additional groups are proposed for number lines, Cartesian coordinates,
+The [seven shared presence rules](reference-frames.md#shared-presence-rules)
+cover reference-based fraction comparisons, common-numerator or
+common-denominator comparisons, number lines, Cartesian coordinates,
 spatial position, unit conversions or scale relations, and percentage rates.
-Other annotations may establish presence without deciding which member
-is correct. Check each rendering independently.
+Any one trigger requires a frame. Determine the correct member from the
+actual task, separately for the question and solution.
 
 Retain [task-specific same-whole requirements](reference-frames.md#same-whole-requirements)
 even when no shared rule applies. A visual fraction model or a meter scale
@@ -200,9 +222,11 @@ of a shared trigger cannot establish an empty set.
 
 The pinned snapshot has 164 in-domain positives. Keep 106 and
 [remove 58](reference-frames.md#agreed-removals) in the five reviewed groups.
-Preserve all 52 outside positives. The five proposals would require another
-394 in-domain labels. The [configuration inventory](reference-frames.md#reading-the-configuration-inventory)
-separates these counts from the initial suggestions.
+The seven rules cover 466 renderings, including 72 already labeled.
+Supply the missing 394 for **500 expected in-domain positives** including
+the 34 task-specific requirements. Preserve all 52 outside positives.
+The [configuration inventory](reference-frames.md#reading-the-configuration-inventory)
+separates these decisions from the exploratory audit.
 
 ## Work in order
 
@@ -216,20 +240,22 @@ separates these counts from the initial suggestions.
   Split the seven pairs with distinct configuration branches.
 - [x] Review all 164 existing in-domain frame labels and record the 58
   removals, 106 retained positives and task-specific requirements.
-- [ ] Confirm the five proposed groups of shared presence rules. Follow the
-  [verification steps](reference-frames.md#how-to-verify-before-enforcement)
-  to coordinate target and capability changes, check matching and validate
-  every supported draw before enforcing coverage.
-- [ ] Verify the released ontology, pin it and resolve the fourteen families.
+- [x] Agree on all seven shared frame triggers. Verify the baseline counts
+  in memory and confirm that none of the 58 removals triggers a requirement.
+- [x] Verify the new type families and count hierarchy in the ontology source
+  and the published TypeScript preview. Check the package digest.
+- [ ] Pin the ontology package and resolve all fourteen families.
   Check disjoint membership, concrete leaves, eligibility and exact-count
-  ancestry. Recheck decimal forms such as 3.0 against the published definitions.
+  ancestry. Include `SingleOperand`, `MultipleOperands` and decimal forms such as 3.0.
   Update the [policy inventory](../harness/checks.md#human-approval-for-policy-changes)
   for the planned declaration, test, documentation and validation changes.
 - [ ] Re-run the [baseline checks](lens-supervision-audit.md) for all fourteen
   families. Include joint removals of roles, widths and counts. Check the
   12 numeric and 266 count cases where removing related annotations can
-  disable their own coverage check. Review deferred jug and shape tasks,
-  visible quantity representations and the 3,218 voluntary base labels.
+  disable their own coverage check. For every confirmed requirement, use
+  independent evidence and verify that joint omissions fail on final samples.
+  Review deferred jug and shape tasks, visible quantity representations
+  and the 3,218 voluntary base labels.
 
 ### 2. Complete one arithmetic domain end to end
 
@@ -281,17 +307,26 @@ The learner action still determines whether a division is assessed.
 | Remaining candidates | 114 | Both types absent. Check the task and operand evidence for each role, including the 24 existing divisor widths. |
 
 - [ ] Verify partial quotients and integer standard algorithms as distinct
-  division contexts. Keep LD-SYMBOLIC-WIDTH-01 effective. Cover known-fact
-  derivation, inversion, mixed operations, specialized Areas, fractions,
-  decimals and symbolic tasks with separate fixtures.
+  division contexts. Test partial quotients with Multiplication and Subtraction
+  and no literal Division. A general width must never satisfy a required role.
+  Preserve LD-SYMBOLIC-WIDTH-01 for undetermined widths. Check known division
+  roles independently, including both orders of an unknown and an integer.
+  Cover known-fact derivation, inversion, mixed operations, specialized Areas,
+  fractions and decimals with separate fixtures.
 - [ ] Review the 98 measurement divisions separately. Preserve the supplied
   divisor width across 74 integer-only, 12 mixed integer/fraction and 12 decimal
   rows. Determine both types from the operands and verify each required width.
   Test reversed mixed operands, missing types, a decimal on either side,
   multiple divisions, unknowns and a known integer with an unknown counterpart.
-- [ ] Test count precision for repeated inputs, nested operations and counts
-  above four. Verify the two- through four-operand labels belong to
-  `MultipleOperands`. Reject a generic `OperandCardinality` as a substitute.
+- [ ] Test count precision for unary operations, repeated inputs, nested
+  operations and counts above four. Verify the two- through four-operand
+  labels belong to `MultipleOperands`. Reject a generic `OperandCardinality`
+  as a substitute. Test two- and five-operand expressions together and a
+  mix of exact and fallback widths before and after the final projection.
+- [ ] Follow the [frame verification steps](reference-frames.md#how-to-verify-before-enforcement).
+  Coordinate the 58 removals and 394 additions with targets and capabilities,
+  check matching under both standards and validate every supported draw.
+  Test rejection of either frame prediction on the 58 active empty cases.
 - [ ] Extend the agreed coverage to the remaining domains. Check each lens
   independently for missing, incomplete, extra and conflicting annotations.
   Keep the range overflow exception separate from omissions requiring repair.
