@@ -3,23 +3,27 @@ import {canonicalRangeProfiles} from '../../lib/canonical-range-labels.ts';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../lib/canonical-numeric-range.ts';
 import {setSeed} from '../../lib/random.ts';
 import {canSampleCanonicalTriple, sampleCanonicalTriple, type CanonicalTripleConfig} from './canonical-triple-sampling.ts';
+import {tripleWidths} from './canonical-triple-schema.ts';
 
 const base: CanonicalTripleConfig = {operation: 'addition', range: createCanonicalNumericRange(20), requireZero: false,
     requireMultipleOf10: false, requireTwoDigitOperands: false, useCommutativeLaw: false, useAssociativeLaw: false, useDistributiveLaw: false};
 
 describe('canonical triple sampling', () => {
-    it('constructs every admitted range, operation, zero and law profile', () => {
+    it('constructs every admitted range, operation, zero, width and law profile', () => {
         let admitted = 0;
         for (const {range} of canonicalRangeProfiles) for (const operation of ['addition', 'subtraction', 'multiplication', 'division'] as const)
             for (const requireZero of [false, true]) for (const requireMultipleOf10 of [false, true])
-                for (const law of ['none', 'commutative', 'associative', 'distributive']) {
-                    const config = {...base, range, operation, requireZero, requireMultipleOf10,
+                for (const law of ['none', 'commutative', 'associative', 'distributive']) for (const {value: operandWidths} of tripleWidths) {
+                    const config = {...base, range, operation, requireZero, requireMultipleOf10, operandWidths,
                         useCommutativeLaw: law === 'commutative', useAssociativeLaw: law === 'associative', useDistributiveLaw: law === 'distributive'};
                     if (!canSampleCanonicalTriple(config)) {expect(sampleCanonicalTriple(config)).toBeNull(); continue;}
                     admitted++;
                     for (const seed of [0, 5, 77]) {
                         setSeed(seed);
                         const data = sampleCanonicalTriple(config)!;
+                        const operands = [data.num1, data.num2, data.num3];
+                        expect(Math.min(4, String(Math.min(...operands)).length)).toBe(operandWidths.smallest);
+                        expect(Math.min(5, String(Math.max(...operands)).length)).toBe(operandWidths.largest);
                         const values = [data.num1, data.num2, data.num3, data.answer,
                             ...(data.combinedFactor === undefined ? [] : [data.combinedFactor, ...data.partialProducts!])];
                         if (operation === 'multiplication' && config.useAssociativeLaw)

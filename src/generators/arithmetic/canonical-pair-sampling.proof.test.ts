@@ -12,9 +12,10 @@ describe('canonical pair sampling', () => {
         let admitted = 0;
         for (const {range} of canonicalRangeProfiles) for (const operation of ['addition', 'subtraction', 'multiplication', 'division'] as const)
             for (const largestOperandDigits of [1, 2, 3, 4, 'multiple'] as const)
+            for (const smallestOperandDigits of [1, 2, 3, 'multiple'] as const)
                 for (const requireNegative of [false, true]) for (const requireZero of [false, true])
                     for (const requireMultipleOf10 of [false, true]) for (const requireEvenResult of [false, true]) {
-                        const config = {...base, range, operation, largestOperandDigits, requireNegative, requireZero, requireMultipleOf10, requireEvenResult};
+                        const config = {...base, range, operation, largestOperandDigits, smallestOperandDigits, requireNegative, requireZero, requireMultipleOf10, requireEvenResult};
                         if (!canSampleCanonicalPair(config)) {expect(sampleCanonicalPair(config)).toBeNull(); continue;}
                         admitted++;
                         for (const seed of [0, 1, 77]) {
@@ -26,6 +27,9 @@ describe('canonical pair sampling', () => {
                             expect(values.some(value => value < 0)).toBe(requireNegative);
                             expect(values.includes(0)).toBe(requireZero);
                             const width = canonicalOperandWidth(largestOperandDigits);
+                            const smallest = Math.min(Math.abs(data.num1), Math.abs(data.num2));
+                            const digits = String(smallest).length;
+                            expect(digits > 3 ? 'multiple' : digits).toBe(smallestOperandDigits);
                             expect(Math.max(Math.abs(data.num1), Math.abs(data.num2))).toBeGreaterThanOrEqual(width[0]);
                             expect(Math.max(Math.abs(data.num1), Math.abs(data.num2))).toBeLessThanOrEqual(width[1]);
                             if (requireEvenResult) expect(Math.abs(data.answer % 2)).toBe(0);
