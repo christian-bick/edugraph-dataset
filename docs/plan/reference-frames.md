@@ -45,8 +45,8 @@ is wrong. Keep target matching intact when changing generator or view capabiliti
 | Group | Renderings | Decision for implementation |
 | --- | ---: | --- |
 | Fraction and decimal notation, including lengths in meters | 10 | Remove the frame label and supervise the empty set |
-| Fraction decomposition | 6 | Under review |
-| Multiplication involving fractions | 12 | Pending |
+| Fraction decomposition | 6 | Remove the frame label and supervise the empty set |
+| Multiplication involving fractions | 12 | Under review |
 | Fraction addition and subtraction | 16 | Pending |
 | Fraction equivalence and scaling | 14 | Pending |
 
@@ -61,10 +61,19 @@ views. Preserve the separate number-line task. Verify that the three affected
 variants still match after the coordinated change.
 
 **Decomposition (4.NF.B.3b).** Two renderings use a proper fraction and
-four use a mixed number. Both ask for two sums with a given denominator.
-The [fraction arithmetic generator](../../src/generators/fraction/fraction-arithmetic/spec.ts)
-currently supplies the frame label to every profile. Any removal here must
-preserve the same-whole profiles above and update both decomposition targets.
+four use a mixed number. The learner regroups a given quantity into two sums
+while the fractional unit stays fixed. Remove `SingleFrameOfReference` from
+both [decomposition targets](../../src/spec/ccss/grade-04.ts) and from the
+`decompose-proper` and `decompose-mixed` profiles. The [fraction arithmetic
+generator](../../src/generators/fraction/fraction-arithmetic/spec.ts) currently
+supplies the label unconditionally. Make it conditional and verify that the
+same-whole tasks above still match.
+
+**Multiplication (4.NF.B.4a–c).** Two renderings ask how many copies of a
+unit fraction form a quantity. Four ask for a whole-number product using
+unit fractions. Six ask for the total length of ribbon for identical kits.
+All five target variants currently require the frame label. Review these
+three tasks separately from fraction-by-fraction multiplication.
 
 ## What the learner must coordinate
 
