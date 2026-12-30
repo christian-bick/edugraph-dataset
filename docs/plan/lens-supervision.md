@@ -288,14 +288,45 @@ Test both orientations, joint omissions and spurious division labels on
 multiplication. Regenerate and validate the affected samples when implementing
 the agreed changes. This decision needs no new ontology entities or targets.
 
+### Agreed follow-up for fraction products
+
+Use the operation the learner must explain, represent or perform. An
+equal-parts model alone does not establish an assessed division. Apply the
+same rule to questions and solutions in the [three fraction-product tasks](../../src/visuals/views/fractions/fraction-product-view.tsx).
+
+| Case | Learner action | Division supervision |
+| --- | --- | --- |
+| A · 5.NF.B.4a, partition interpretation | Explain both calculation orders for `(a/b) × q`. | Keep `Area.Division`. Cover both `q ÷ b` and `(a × q) ÷ b`. |
+| B · 5.NF.B.4a, story creation | Write a story for the product that preserves the equal pieces and selected parts. | Remove `Area.Division`. All four division lenses are active and empty. |
+| C · 5.NF.B.6, word problems | Solve a fraction or mixed-number multiplication story using a model and equation. | Keep `Area.Division` absent. All four division lenses are active and empty. |
+
+For A, collect the dividend types and applicable widths of both `q` and
+`a × q` in their displayed forms. For example, `13/5 × 5` uses dividends 5 and
+65, so require both `SingleDigitDividend` and `TwoDigitDividend` alongside
+`IntegerDividend`. The denominator in this task always requires
+`IntegerDivisor` and `SingleDigitDivisor`.
+
+For B, change the [story target](../../src/spec/ccss/grade-05.ts) and its
+[generator profiles](../../src/generators/fraction/fraction-product-number-profiles.ts)
+together. Separate the relation and derivation profiles so A keeps its
+division claim. Preserve `Multiplication`, `EqualShares`, `FractionNumbers`,
+both fraction interpretation Areas and `TextualArticulation` on B.
+
+Verify that all four CCSS paths and the shared KMK interpretation task
+still match. Check both modes for missing roles in A and spurious roles in
+B and C. Update the story target ID in the contract tests and revalidate
+the affected evidence. The dry run preserved all 3,055 CCSS and 664 KMK
+matches. The new story target changes its seed. Guaranteeing whole and
+fractional values of `q` in each release is a separate sampling question
+outside #31.
+
 ### Boundaries still under review
 
 - The range check remains advisory on 89 preview images where the dataset has no verified
   quantity profile. Examples include scientific notation and irrational
   bounds. A missing range in these contexts supplies no negative evidence.
-- Review computed rational operands, symbolic quotients and
-  scientific notation independently. A supporting division Area in a fraction
-  product is insufficient to identify an assessed division.
+- Review contextual rational quotients, unit quotients, symbolic quotients
+  and scientific notation independently.
 - For a tagged release, repeat the checks with the stable ontology. A preview
   can exercise the local commit-based catalog and supervision files. The
   classifier must adopt the new release contract separately.
