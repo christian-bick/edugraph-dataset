@@ -7,10 +7,10 @@ immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are im
 
 ## Per-image lens supervision
 
-The [twelve-lens audit](lens-supervision-audit.md) distinguishes enforced coverage
-from labels supplied by individual tasks. The [issue #31 plan](lens-supervision.md)
-proposes completing the division widths for direct integer operations before scoring
-empty lenses in that domain. No supervision policy has changed.
+The [twelve-lens audit](lens-supervision-audit.md) records the v0.40.0 baseline.
+The [issue #31 plan](lens-supervision.md) covers fourteen lenses, including
+separate dividend and divisor types. It assumes the two linked ontology changes.
+Reference frames remain under review. No supervision policy has changed.
 
 ## German mathematics standards alongside CCSS
 
