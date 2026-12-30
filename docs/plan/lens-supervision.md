@@ -260,6 +260,14 @@ Across the union this gives 554 supplied frames, 440 supervised empty sets
 and 6,456 unobserved frames. The release audit groups physical images once
 even when both standards use them.
 
+The [draw lock](../../data/release/draw-lock.json) reproduces the
+[candidate pin](../../data/release/shared-evidence.sha256) for 3,068 paths.
+Both offline audits found a passing review for every physical image.
+The 2,811 additional judgments cover 981 new images and 1,830 images with
+changed QA inputs. The split reports found no cross-split leakage or within-split
+redundancy. One CCSS mass-estimation solution changed its seed when duplicate
+exhaustion triggered the existing question-reuse fallback.
+
 ### Boundaries still under review
 
 - The range check remains advisory on 89 preview images where the dataset has no verified
@@ -370,7 +378,7 @@ The learner action still determines whether a division is assessed.
   labels belong to `MultipleOperands`. Reject a generic `OperandCardinality`
   as a substitute. Test two- and five-operand expressions together and a
   mix of exact and fallback widths before and after the final projection.
-- [ ] Follow the [frame verification steps](reference-frames.md#how-to-verify-before-enforcement).
+- [x] Follow the [frame verification steps](reference-frames.md#how-to-verify-before-enforcement).
   Coordinate the 58 removals and 394 additions with targets and capabilities,
   check matching under both standards and validate every supported draw.
   Test rejection of either frame prediction on the 58 active empty cases.
