@@ -5,6 +5,12 @@ Numeric-scope consolidation, the remaining parity and ordinary-range reviews,
 immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are implemented. See the
 [concise history](../history/README.md); old batch counts are not current backlogs.
 
+## Per-image lens supervision
+
+The [issue #31 plan](lens-supervision.md) records the current evidence for all twelve
+lenses, the proposed division rules and the local release handover for the classifier.
+The new annotation and supervision rules await owner review.
+
 ## German mathematics standards alongside CCSS
 
 Use the [IQB adoption plan](iqb/README.md) to resolve the remaining KMK Content
