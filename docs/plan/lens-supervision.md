@@ -268,15 +268,32 @@ changed QA inputs. The split reports found no cross-split leakage or within-spli
 redundancy. One CCSS mass-estimation solution changed its seed when duplicate
 exhaustion triggered the existing question-reuse fallback.
 
+### Agreed follow-up for multiplicative comparisons
+
+The current preview has six images from `multiplicative-comparison`. Four
+assess multiplication and two assess division. Keep the existing operation
+Areas and `TwoOperands`. The [generator](../../src/generators/arithmetic/multiplicative-comparison/spec.ts)
+will select the unknown quantity before resolving the width labels. Preserve
+the current equal probability of asking for the reference quantity or the
+scale factor in division stories. The [view](../../src/visuals/views/operations/multiplicative-comparison-presentation.ts)
+will display that choice without drawing again.
+
+Require both operand extrema for the assessed operation. A multiplication
+has four active, empty division lenses. A division requires `IntegerDividend`,
+`IntegerDivisor` and both exact role widths. The same comparison can yield
+`20 ÷ 2` or `20 ÷ 10`. Both have a two-digit dividend and largest operand.
+The divisor and smallest operand change together from one to two digits.
+
+Test both orientations, joint omissions and spurious division labels on
+multiplication. Regenerate and validate the affected samples when implementing
+the agreed changes. This decision needs no new ontology entities or targets.
+
 ### Boundaries still under review
 
 - The range check remains advisory on 89 preview images where the dataset has no verified
   quantity profile. Examples include scientific notation and irrational
   bounds. A missing range in these contexts supplies no negative evidence.
-- Some division roles depend on a choice made in the view, such as which
-  quantity is unknown in a multiplicative comparison. Select that choice
-  before the draw or verify it from presentation evidence before expanding
-  supervision. Review computed rational operands, symbolic quotients and
+- Review computed rational operands, symbolic quotients and
   scientific notation independently. A supporting division Area in a fraction
   product is insufficient to identify an assessed division.
 - For a tagged release, repeat the checks with the stable ontology. A preview
