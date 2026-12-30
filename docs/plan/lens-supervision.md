@@ -320,13 +320,38 @@ matches. The new story target changes its seed. Guaranteeing whole and
 fractional values of `q` in each release is a separate sampling question
 outside #31.
 
+### Agreed follow-up for contextual rational quotients
+
+Keep `Area.Division` for 7.NS.A.2b. The learner writes a situation for a
+given equation and explains the quotient, including its sign and units.
+Interpreting the supplied quotient assesses division even when the answer
+is already visible. In both modes the change is the dividend and the
+elapsed time is the divisor.
+
+Use the [displayed numerals](../../src/visuals/views/numbers/rational-operation-context-interpretation/view.tsx)
+to determine the two role types. The [generator](../../src/generators/number/rational-operation-contexts/generator.ts)
+stores exact rational values. Its current draws always display integers or
+terminating decimals. Require the exact width for each integer role
+independently and exempt the width of each decimal role.
+
+| Example | Required dividend labels | Required divisor labels | Draws across both contexts |
+| --- | --- | --- | ---: |
+| `−0.375 ÷ 1.5` | `DecimalDividend` | `DecimalDivisor` | 24 |
+| `−2.5 ÷ 2` | `DecimalDividend` | `IntegerDivisor`, `SingleDigitDivisor` | 14 |
+| `−1 ÷ 2` | `IntegerDividend`, `SingleDigitDividend` | `IntegerDivisor`, `SingleDigitDivisor` | 2 |
+
+Preserve the distribution over all 40 combinations of rate, duration and
+context. Verify both modes for missing or incorrect roles, including the
+integer pair whose quotient is decimal. For the addition and multiplication
+tasks in this family, activate all four division lenses with empty gold and
+reject any predicted member.
+
 ### Boundaries still under review
 
 - The range check remains advisory on 89 preview images where the dataset has no verified
   quantity profile. Examples include scientific notation and irrational
   bounds. A missing range in these contexts supplies no negative evidence.
-- Review contextual rational quotients, unit quotients, symbolic quotients
-  and scientific notation independently.
+- Review unit quotients, symbolic quotients and scientific notation independently.
 - For a tagged release, repeat the checks with the stable ontology. A preview
   can exercise the local commit-based catalog and supervision files. The
   classifier must adopt the new release contract separately.
