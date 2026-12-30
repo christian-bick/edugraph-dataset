@@ -70,11 +70,12 @@ projection. Apply the same rule to every generator and view, including new ones.
 2. Always include every family supplied in the final gold, even outside the
    boundary or when an exemption permits omission. An exemption for one
    operand cannot suppress a known claim for another.
-3. Use resolved Areas, annotations and ontology relationships to determine
-   which families require evidence. Generator and view IDs play no part in
-   applicability. The generator and view declare the members supported by
-   the exercise. Verify these claims against the selected configuration and
-   learner action. Predictions never influence activation.
+3. Use resolved Areas, annotations and ontology relationships for **positive
+   dependencies only**. A trigger requires a member of a family. Missing
+   required coverage fails validation before scoring. The generator and
+   view declare the actual members. Check these against the selected
+   configuration and learner action. Generator IDs, view IDs and predictions
+   never influence activation.
 
 | Lens active? | Explicit members in gold | Training and scored evaluation |
 | --- | --- | --- |
@@ -83,14 +84,15 @@ projection. Apply the same rule to every generator and view, including new ones.
 | No | None | Ignore the lens for that image. |
 | No | One or more | Invalid export. Supplied lenses always remain active. |
 
-When the task has no claim in an active family, its gold set is empty.
-For example, multiplication alone leaves the four division sets empty
-without requiring a rule for each multiplication generator. Missing required
-members, invalid Area provenance and contradictory labels fail validation.
-If the evidence cannot establish whether a claim is missing, flag the image,
-lens and reason for dataset review. Resolve the question before publishing
-that mask. Uncertainty alone justifies neither an exemption nor a negative
-training example.
+**An active lens with no gold members is the negative case.** It needs no
+additional evidence or rule. The absence of a positive trigger still allows
+a justified annotation. For example, a multiplication with no division
+labels rejects every dividend and divisor prediction. A task with a
+justified frame scores that frame even if no shared frame trigger fires.
+
+Keep checks for contradictory labels and invalid Area provenance. Investigate
+specific evidence of missing gold before export. An empty set alone is no
+reason to flag a rendering for review.
 
 These outcomes carry the information requested in #31. The proposed release
 needs only active lens IDs alongside the existing catalog and gold. Keep the
@@ -118,6 +120,21 @@ before combining claims. Apply the existing [SPEC-13 projection](../spec-general
 to the final set. Remove duplicates and supplied specialization ancestors.
 Keep the per-expression evidence in the audit so a more specific label
 elsewhere in the image cannot hide a missing claim.
+
+### Retire explicit empty rules
+
+When domain-wide activation lands, remove the `empty` obligations from the
+[applicability evaluator](../../src/lib/lens-applicability.ts) and the
+corresponding activation branch in the [coverage evaluator](../../src/lib/label-dependency-coverage.ts).
+This retires `LD-BARE-01`, `LD-NO-DIVISION-01`, `LD-COMPARISON-01`,
+`LD-REWRITE-01`, `LD-FRACTION-MODEL-01`, `LD-SCORE-01` and `LD-QUALITATIVE-01`
+together. Review positive requirements in the same branches independently.
+
+The seven rules currently account for 8,206 active empty sets on 1,906
+preview images, including 306 empty frame sets under `LD-BARE-01`. Use these
+as regression cases for scoring against unchanged gold. Check what each
+exercise actually emits in generator and view tests. Adding a prediction
+tests scoring. Adding an annotation changes the gold itself.
 
 ### Replace LD-PAIR-01 with family coverage
 
@@ -465,8 +482,12 @@ When both operands are shown numerically, apply the ordinary division rules.
 ### 1. Verify the domain and explicit exemptions
 
 - [x] Agree to activate all fourteen lenses by default inside the Area
-  boundary. Use task evidence to verify positives, empty sets and exemptions.
+  boundary. Verify positives and explicit exemptions. Derive empty sets
+  from the active lens IDs and final gold.
 - [ ] Update the coverage evaluator and audit to implement that default.
+  [Retire the seven explicit empty rules](#retire-explicit-empty-rules)
+  in the same change. Verify that every former active empty case still
+  rejects any prediction in that family against unchanged gold.
   Separate explicit exemptions, outside-domain omissions and unresolved
   reviews. Record the reason for every inactive lens. Reconcile all 4,280
   eligible preview images and report the changes by lens and task.

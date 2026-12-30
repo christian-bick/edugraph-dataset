@@ -5,9 +5,8 @@ questions. **Do other annotations require a frame?** If so, **which frame
 does this rendering use?** All seven groups of presence rules and the
 disposition of existing labels are agreed. The [presence rule](../../src/validation/label-dependencies.ts)
 requires a concrete frame and the [conflict check](../../src/validation/label-lenses.ts)
-rejects a conflicting pair. The [reviewed task rules](../../src/validation/lens-supervision.ts)
-check the frame claims. The agreed domain-wide default also supervises
-empty sets on tasks without a specific rule. Counts below describe the
+rejects a conflicting pair. The [domain-wide default](lens-supervision.md#retire-explicit-empty-rules)
+replaces the preview's explicit empty rules. Counts below describe the
 v0.40.0 baseline before the gold repairs.
 
 ## Decision for each rendering
@@ -26,7 +25,7 @@ question and solution separately.
 | --- | --- | --- |
 | A shared trigger matches or the authored task requires a reference | Require exactly one concrete member. Missing gold fails validation. | Require that member and reject the other. |
 | A task supplies a justified frame without a shared trigger | Verify the claim against the task and retain it. | Score the supplied member exactly. |
-| The task uses no meaningful reference | Require an empty set. | Reject either frame prediction. |
+| No frame is required or supplied | No additional check. | Reject either frame prediction. |
 | Applicability is unresolved and no member is supplied | Flag the evidence gap for dataset review. | Resolve the case before exporting the mask. |
 
 The absence of a shared trigger leaves the lens active. Check for any
@@ -293,8 +292,8 @@ requires inspection.
    score contexts. Verify the 106 retained positives and 52 outside positives.
 5. For a required frame, remove the label and then try the parent alone.
    Both must fail coverage. Supply both concrete labels to test the conflict.
-   Substitute the wrong member to test the task-specific check and scoring.
-   Inject either member into an active empty case and require rejection.
-   Verify that an eligible task without a shared trigger or a dedicated
-   task rule still rejects spurious frames. Flag unresolved omissions for
-   review and verify that none silently disables the lens.
+   Verify the chosen member in the generator and view tests. With the gold
+   held fixed, score the wrong prediction on a positive case and each frame
+   prediction on an active empty case. All must fail, including on tasks
+   without a shared trigger. Flag unresolved omissions for review and verify
+   that none silently disables the lens.
