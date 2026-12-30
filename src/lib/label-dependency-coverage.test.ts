@@ -56,9 +56,7 @@ describe('universal annotation dependency enforcement', () => {
     it.each([
         ['unspecified representation', []],
         ['object quantities', [Scope.PhysicalNumbers]],
-        ['Roman numerals', [Scope.RomanNumerals]],
-        ['Arabic digit repertoire', [Scope.ArabicNumerals]],
-        ['mixed objects and digits', [Scope.PhysicalNumbers, Scope.ArabicNumerals]]
+        ['Roman numerals', [Scope.RomanNumerals]]
     ])('does not invent notation completeness for %s', (_name, representation) => {
         const annotations = [Area.NumericOrder, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives,
             Scope.NumbersWithoutZero, ...representation];
@@ -70,7 +68,7 @@ describe('universal annotation dependency enforcement', () => {
         expect(annotations).toEqual(original);
     });
 
-    it.each([Scope.RodNumerals, Scope.BaseTenBlocks, Scope.ScientificExponentNotation])(
+    it.each([Scope.ArabicNumerals, Scope.RodNumerals, Scope.BaseTenBlocks, Scope.ScientificExponentNotation])(
         'enforces positional base evidence from %s without requiring numeral labels', representation => {
             const annotations = [Area.NumericOrder, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives,
                 Scope.NumbersWithoutZero, representation];
@@ -196,7 +194,7 @@ describe('universal annotation dependency enforcement', () => {
     });
 
     it.each([Area.UnknownVariable, Area.GeneralizedVariable])('exempts only range coverage for %s', role => {
-        const numeric = [role, Area.Addition, Scope.RationalNumbers, Scope.ArabicNumerals, Scope.TwoOperands];
+        const numeric = [role, Area.Addition, Scope.RationalNumbers, Scope.ArabicNumerals, Scope.Base10, Scope.TwoOperands];
         expect(assess({labels: numeric}).failures.map(failure => failure.facet)).toEqual(['sign', 'zero']);
         const complete = [...numeric, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero];
         expect(assertLabelDependencyCoverage(input({labels: [...complete, Scope.NumbersSmaller10]})).failures).toEqual([]);

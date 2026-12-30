@@ -46,7 +46,7 @@ describe('module sample orchestration', () => {
     it('threads both catalog specs into finalized annotations and prepared views without promoting them into matching', () => {
         const base = fixture([], () => ({data: {value: 1}}));
         let count = 0;
-        const generatorLabels = [Area.Addition, Scope.NumbersWithoutZero, Scope.NumbersWithoutNegatives,
+        const generatorLabels = [Area.Addition, Scope.Base10, Scope.NumbersWithoutZero, Scope.NumbersWithoutNegatives,
             Scope.TwoOperands, Scope.SingleDigitLargestOperand];
         const entry: GeneratorCatalogEntry = {...base.entry, generalLabels: generatorLabels, labels: generatorLabels,
             generator: {type: 'arithmetic', schema: {}, generate: () => {
@@ -188,12 +188,12 @@ describe('module sample orchestration', () => {
             generator: {type: 'arithmetic', schema: {}, generate: () => ({data: {
                 num1: 0, num2: 3, operation: 'multiplication', answer: 0
             }})}, generalLabels: [Area.Multiplication, Scope.IntegerNumbers, Scope.NumbersWithZero, Scope.Base10,
-                Scope.NumbersWithoutNegatives, Scope.TwoOperands, Scope.SingleDigitLargestOperand],
+                Scope.NumbersWithoutNegatives, Scope.TwoOperands, Scope.SingleDigitLargestOperand, Scope.SingleDigitSmallestOperand],
             labels: [Area.Multiplication, Scope.IntegerNumbers, Scope.NumbersWithZero, Scope.Base10,
-                Scope.NumbersWithoutNegatives, Scope.TwoOperands, Scope.SingleDigitLargestOperand],
+                Scope.NumbersWithoutNegatives, Scope.TwoOperands, Scope.SingleDigitLargestOperand, Scope.SingleDigitSmallestOperand],
             spec: {generatorId: 'arithmetic-ops-pairs', generalLabels: [Area.Multiplication, Scope.IntegerNumbers,
                 Scope.NumbersWithZero, Scope.Base10, Scope.NumbersWithoutNegatives, Scope.TwoOperands,
-                Scope.SingleDigitLargestOperand]}};
+                Scope.SingleDigitLargestOperand, Scope.SingleDigitSmallestOperand]}};
         const view: ViewCatalogEntry = {...base.view, viewId: 'operations-boxes-inversion',
             generalLabels: [Ability.ProcedureInversion, Scope.ArabicNumerals], supportedLabels: [Ability.ProcedureInversion, Scope.ArabicNumerals],
             spec: {viewId: 'operations-boxes-inversion', generalLabels: [Ability.ProcedureInversion, Scope.ArabicNumerals]}};
@@ -202,7 +202,7 @@ describe('module sample orchestration', () => {
         const samples = generateModuleSamples(entry, new Map([[view.viewId, view]]), tuples, 'train', new Map(), new Map());
         expect(samples).toHaveLength(2);
         const [question, solution] = samples;
-        expect(question.problem.labels).not.toContain(Scope.SingleDigitSmallestOperand);
+        expect(question.problem.labels).toContain(Scope.SingleDigitSmallestOperand);
         expect(solution.problem.labels).toEqual(question.problem.labels);
         expect(solution.problem.labels).toContain(Scope.SingleDigitLargestOperand);
         expect(question.problem.labels).toEqual([...entry.generalLabels, ...view.generalLabels].sort());

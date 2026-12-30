@@ -19,9 +19,9 @@ const core = (labels: readonly string[]) => evaluator.evaluate([Area.Addition, .
 const assessment = (labels: readonly string[], facet: string) => core(labels).assessments.find(item => item.facet === facet)!;
 
 describe('ontology entity and relation authoring', () => {
-    it('keeps six diagnostic rules while using ontology entities and 22 flat alternatives', () => {
-        expect(labelDependencies.relations).toHaveLength(22);
-        expect(graph().rules).toHaveLength(6);
+    it('compiles ontology entities and flat alternatives into diagnostic rules', () => {
+        expect(labelDependencies.relations).toHaveLength(31);
+        expect(graph().rules).toHaveLength(7);
         expect(labelDependencies.entities.every(iri => bundledContext.lookupDescriptor(iri))).toBe(true);
         expect(labelDependencies.relations.filter(relation => relation.ruleId === 'LD-OPERANDS-02'))
             .toHaveLength(4);
@@ -432,11 +432,9 @@ describe('conditional notation dependencies', () => {
         ['spatial quantities', [Scope.SpatialNumbers]],
         ['generic representation', [Scope.NumberRepresentation]],
         ['generic numerals', [Scope.Numerals]],
-        ['Arabic digit repertoire', [Scope.ArabicNumerals]],
         ['Roman numerals', [Scope.RomanNumerals]],
         ['generic abacus', [Scope.Abacus]],
         ['analog clock', [Scope.AnalogClock]],
-        ['mixed objects and Arabic digits', [Scope.PhysicalNumbers, Scope.ArabicNumerals]],
         ['mixed visual and Roman numerals', [Scope.VisualNumbers, Scope.RomanNumerals]]
     ])('does not infer positional or representation completeness for %s', (_name, representation) => {
         const labels = [Area.NumericOrder, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives,
@@ -451,7 +449,7 @@ describe('conditional notation dependencies', () => {
         expect(labels).toEqual(original);
     });
 
-    it.each([Scope.RodNumerals, Scope.BaseTenBlocks, Scope.ScientificExponentNotation])(
+    it.each([Scope.ArabicNumerals, Scope.RodNumerals, Scope.BaseTenBlocks, Scope.ScientificExponentNotation])(
         'requires a base from positional representation %s even without numeric-kind annotations', representation => {
             const labels = [Area.NumericOrder, representation];
             const original = [...labels];

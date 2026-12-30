@@ -12,8 +12,15 @@ const alternatives = (ruleId: string, inputs: readonly (readonly DependencyRelat
 
 export const operandDigitSelection = {root: Scope.OperandDigitCount} as const;
 export const positionalRepresentationSelection = {labels: [
-    Scope.RodNumerals, Scope.BaseTenBlocks, Scope.ScientificExponentNotation
+    Scope.ArabicNumerals, Scope.RodNumerals, Scope.BaseTenBlocks, Scope.ScientificExponentNotation
 ]} as const;
+export const concreteFrameSelection = {labels: [Scope.SingleFrameOfReference, Scope.MultipleFramesOfReference]} as const;
+export const frameSystemSelection = {labels: [Scope.Numberline, Scope.CartesianCoordinateSystem]} as const;
+const frameAreas = [
+    Area.FractionReferenceComparison, Area.FractionCommonNumeratorComparison, Area.FractionCommonDenominatorComparison,
+    Area.UnitConversion, Area.UnitScaleRelation, Area.SpatialPosition,
+    Area.PercentageRateApplication, Area.PercentageRateDetermination
+];
 const operandInputs = [annotation({root: Scope.OperandCardinality}), annotation(operandDigitSelection)];
 const integerKinds: DependencyRelationInput = {
     selection: {root: Scope.NumericSpace}, source: 'annotations',
@@ -37,7 +44,9 @@ const relations = [
         .map(root => [area(root)]),
     [{root: Scope.NumericSpace}, {root: Scope.NumericRange}, {root: Scope.NumericSign}, {root: Scope.NumericZero}], 'LD-NUM-01-area'),
     ...alternatives('LD-OPERANDS-01', [[area(Area.ArithmeticOperations)], [area(Area.ArithmeticEvaluation)],
-        [area(Area.ArithmeticExpression), area(Area.Operand)]], [{root: Scope.OperandCardinality}], 'LD-OPERANDS-01-area')
+        [area(Area.ArithmeticExpression), area(Area.Operand)]], [{root: Scope.OperandCardinality}], 'LD-OPERANDS-01-area'),
+    ...alternatives('LD-FRAME-01', [[annotation(frameSystemSelection)], ...frameAreas.map(root => [area(root)])],
+        [concreteFrameSelection])
 ];
 const entitiesOf = (selection: DependencyEntitySelector): readonly string[] =>
     'root' in selection ? [selection.root] : selection.labels;

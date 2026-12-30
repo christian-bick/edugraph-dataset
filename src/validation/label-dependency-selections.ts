@@ -1,6 +1,6 @@
 import {labelLensSelections} from './label-lenses.ts';
 import {Scope} from 'edugraph-ts/generated';
-import {operandDigitSelection, positionalRepresentationSelection} from './label-dependencies.ts';
+import {concreteFrameSelection, frameSystemSelection, operandDigitSelection, positionalRepresentationSelection} from './label-dependencies.ts';
 
 /** Stable diagnostic names, not additional ontology nodes or dependency rules. */
 export const labelDependencySelections = {
@@ -17,7 +17,9 @@ export const labelDependencySelections = {
     fraction: {root: Scope.FractionNumbers},
     fractionMagnitude: {labels: [Scope.ProperFractions, Scope.ImproperFractions]},
     decimal: {root: Scope.DecimalNumbers},
-    referenceFrames: labelLensSelections.referenceFrames
+    referenceFrames: labelLensSelections.referenceFrames,
+    frameSystem: frameSystemSelection,
+    concreteFrame: concreteFrameSelection
 } as const;
 
 /** Preserve existing diagnostic wording; range checking does not calculate bounds here. */

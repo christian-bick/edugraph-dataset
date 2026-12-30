@@ -135,7 +135,7 @@
   <p class="lead">Coverage rules decide which families must be present. Each supplied lens promises complete, precise claims justified by the task's mathematical and presentation contracts.</p>
   <p>The interactive graph and catalog below come from the authored policy. The <a href="spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence">authoring rules</a> and <a href="label-architecture.md">label architecture</a> define the contract.</p>
   <div class="meta" id="graph-metadata"><span class="tag">Source-backed graph, activation and lens catalog</span></div>
-  <nav aria-label="Reference sections"><a href="#graph">Coverage graph</a><a href="#lenses">Optional lenses</a><a href="#examples">Annotation examples</a><a href="#sources">Sources and maintenance</a></nav>
+  <nav aria-label="Reference sections"><a href="#graph">Coverage graph</a><a href="#lenses">Supervision lenses</a><a href="#examples">Annotation examples</a><a href="#sources">Sources and maintenance</a></nav>
 </header>
 <main>
 <section id="graph">
@@ -158,7 +158,7 @@
   <details id="rule-table"><summary>Exact relation inputs, outputs and diagnostic selectors</summary>
     <div class="table-scroll"><table class="wide"><thead><tr><th>Rule / alternative</th><th>Inputs · every condition must hold</th><th>Required selectors · every selector must be satisfied</th></tr></thead><tbody id="rule-rows"></tbody></table></div>
     <div class="table-scroll"><table><thead><tr><th>Facet</th><th>Current selector</th></tr></thead><tbody id="facet-rows"></tbody></table></div>
-    <p class="small">Family roots and Area membership use structural ancestry. Explicit label lists include eligible specializations. Graph selectors can overlap, so a fraction label can trigger both numeric and fraction coverage rules inside the Area boundary. Optional supervision lenses are disjoint; coverage selectors are not training masks. The evaluator inspects the supplied labels once. It neither recursively fills gaps nor chooses a missing value. Numeral system has no global obligation; reference frames have a conflict check only.</p>
+    <p class="small">Family roots and Area membership use structural ancestry. Explicit label lists include eligible specializations. Graph selectors can overlap, so a fraction label can trigger both numeric and fraction coverage rules inside the Area boundary. The supervision lenses are disjoint. The mask also uses reviewed task evidence. The evaluator inspects the supplied labels once. It neither recursively fills gaps nor chooses a missing value. Arabic numerals require a base. The frame rule requires one concrete member and rejects conflicts.</p>
   </details>
   <div class="policy-panel">
   <h3>Activation and enforcement</h3>
@@ -174,16 +174,16 @@
 </section>
 
 <section id="lenses">
-  <div class="kicker">2 / Optional supervision</div>
-  <h2>Presence activates one lens.</h2>
-  <p class="intro">Any ground-truth label from a family activates that lens for the annotation. Its claims must then be complete, correct and as precise as the task supports. An absent lens is unassessed unless the coverage graph requires it. Presence does not activate another lens merely because two families are related.</p>
+  <div class="kicker">2 / Image supervision</div>
+  <h2>What does each image supervise?</h2>
+  <p class="intro">A ground-truth member activates its family. A reviewed task can also establish an empty family. For example, 1 + 2 rejects any dividend or divisor type or width. An unresolved omission stays unassessed.</p>
   <div class="triple">
     <div class="option"><h3>Coverage</h3><p>The Area boundary and dependency graph decide which missing families are errors. Existing range and pre-draw selection omissions remain advisory.</p></div>
     <div class="option"><h3>Supplied claims</h3><p>Final annotations are sorted, deduplicated and stripped of redundant specialization ancestors. Stored violations and declared incompatible pairs fail in every domain.</p></div>
     <div class="option"><h3>Mathematical truth</h3><p>Existing generator/view contracts justify completeness and precision. The catalog cannot infer missing labels from a picture or prove an isolated broad label too vague. It does not impose one label per family.</p></div>
   </div>
-  <p class="callout">For training, derive active lenses from ground-truth annotations, never from predicted labels. Loss masking and inference filtering belong in the classification repository; the dataset supplies the versioned membership contract. See the <a href="../README.md#label-lenses-for-classifiers">classifier lens contract</a>.</p>
-  <div class="table-scroll" tabindex="0" role="region" aria-label="Optional lens catalog, scroll horizontally on small screens">
+  <p class="callout">For schema 2 use the released <code>active_lens_ids</code> for this image. Compare every active family against its exact gold set, even when empty. Schema 1 uses gold presence. See the <a href="../README.md#label-lenses-for-classifiers">classifier lens contract</a>.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Supervision lens catalog, scroll horizontally on small screens">
     <table class="wide"><caption id="lens-summary"></caption><thead><tr><th>Lens / ontology family</th><th>Eligible labels</th><th>How to read this family</th></tr></thead><tbody id="lens-rows"></tbody></table>
   </div>
   <p class="small source-hash" id="lens-policy-hash"></p>
@@ -225,22 +225,29 @@
 <script id="label-dependency-data" type="application/json">
 {
   "version": 1,
-  "ontologyVersion": "0.40.0",
+  "ontologyVersion": "0.42.0-pre.2.d889ce35ee12",
   "graph": {
     "version": 2,
     "entities": [
+      "http://edugraph.io/edu/ArabicNumerals",
       "http://edugraph.io/edu/Arithmetic",
       "http://edugraph.io/edu/ArithmeticEvaluation",
       "http://edugraph.io/edu/ArithmeticExpression",
       "http://edugraph.io/edu/ArithmeticOperations",
       "http://edugraph.io/edu/BaseTenBlocks",
+      "http://edugraph.io/edu/CartesianCoordinateSystem",
       "http://edugraph.io/edu/DecimalNotation",
       "http://edugraph.io/edu/DecimalNumbers",
+      "http://edugraph.io/edu/FractionCommonDenominatorComparison",
+      "http://edugraph.io/edu/FractionCommonNumeratorComparison",
       "http://edugraph.io/edu/FractionNumbers",
+      "http://edugraph.io/edu/FractionReferenceComparison",
       "http://edugraph.io/edu/ImproperFractions",
       "http://edugraph.io/edu/IntegerArithmetic",
       "http://edugraph.io/edu/IntegerNumbers",
+      "http://edugraph.io/edu/MultipleFramesOfReference",
       "http://edugraph.io/edu/NumberSense",
+      "http://edugraph.io/edu/Numberline",
       "http://edugraph.io/edu/Numerals",
       "http://edugraph.io/edu/NumericAbstraction",
       "http://edugraph.io/edu/NumericBase",
@@ -251,11 +258,17 @@
       "http://edugraph.io/edu/Operand",
       "http://edugraph.io/edu/OperandCardinality",
       "http://edugraph.io/edu/OperandDigitCount",
+      "http://edugraph.io/edu/PercentageRateApplication",
+      "http://edugraph.io/edu/PercentageRateDetermination",
       "http://edugraph.io/edu/PlaceValue",
       "http://edugraph.io/edu/ProperFractions",
       "http://edugraph.io/edu/ProportionSense",
       "http://edugraph.io/edu/RodNumerals",
       "http://edugraph.io/edu/ScientificExponentNotation",
+      "http://edugraph.io/edu/SingleFrameOfReference",
+      "http://edugraph.io/edu/SpatialPosition",
+      "http://edugraph.io/edu/UnitConversion",
+      "http://edugraph.io/edu/UnitScaleRelation",
       "http://edugraph.io/edu/WritingNumbers"
     ],
     "relations": [
@@ -370,6 +383,7 @@
           {
             "selection": {
               "labels": [
+                "http://edugraph.io/edu/ArabicNumerals",
                 "http://edugraph.io/edu/RodNumerals",
                 "http://edugraph.io/edu/BaseTenBlocks",
                 "http://edugraph.io/edu/ScientificExponentNotation"
@@ -789,6 +803,189 @@
             "root": "http://edugraph.io/edu/OperandCardinality"
           }
         ]
+      },
+      {
+        "id": "LD-FRAME-01-1",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "labels": [
+                "http://edugraph.io/edu/Numberline",
+                "http://edugraph.io/edu/CartesianCoordinateSystem"
+              ]
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-2",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/FractionReferenceComparison"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-3",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/FractionCommonNumeratorComparison"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-4",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/FractionCommonDenominatorComparison"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-5",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/UnitConversion"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-6",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/UnitScaleRelation"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-7",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/SpatialPosition"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-8",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/PercentageRateApplication"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-9",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/PercentageRateDetermination"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -943,6 +1140,7 @@
     },
     "positionalRepresentation": {
       "labels": [
+        "http://edugraph.io/edu/ArabicNumerals",
         "http://edugraph.io/edu/RodNumerals",
         "http://edugraph.io/edu/BaseTenBlocks",
         "http://edugraph.io/edu/ScientificExponentNotation"
@@ -981,6 +1179,18 @@
     },
     "referenceFrames": {
       "root": "http://edugraph.io/edu/ReferenceFrameComplexity"
+    },
+    "frameSystem": {
+      "labels": [
+        "http://edugraph.io/edu/Numberline",
+        "http://edugraph.io/edu/CartesianCoordinateSystem"
+      ]
+    },
+    "concreteFrame": {
+      "labels": [
+        "http://edugraph.io/edu/SingleFrameOfReference",
+        "http://edugraph.io/edu/MultipleFramesOfReference"
+      ]
     }
   },
   "entities": [
@@ -1002,6 +1212,16 @@
       ],
       "definitions": [
         "The form and meaning of mathematical expressions containing variables, symbolic parameters, function applications beyond arithmetic operations, or conditional branches. Explicit limits, derivatives, integrals, and infinite sums or products are excluded."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/ArabicNumerals",
+      "name": "ArabicNumerals",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Number representations using the digit symbols 0 through 9."
       ]
     },
     {
@@ -1055,6 +1275,16 @@
       ]
     },
     {
+      "iri": "http://edugraph.io/edu/CartesianCoordinateSystem",
+      "name": "CartesianCoordinateSystem",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Positions or relationships represented relative to perpendicular coordinate axes with defined origins and scales."
+      ]
+    },
+    {
       "iri": "http://edugraph.io/edu/DecimalNotation",
       "name": "DecimalNotation",
       "dimensions": [
@@ -1085,6 +1315,26 @@
       ]
     },
     {
+      "iri": "http://edugraph.io/edu/FractionCommonDenominatorComparison",
+      "name": "FractionCommonDenominatorComparison",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Comparing fraction magnitudes that share an equal denominator by comparing their counts of equal-sized parts."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/FractionCommonNumeratorComparison",
+      "name": "FractionCommonNumeratorComparison",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Comparing fraction magnitudes that share an equal numerator by reasoning inversely about the sizes of their unit-fraction parts."
+      ]
+    },
+    {
       "iri": "http://edugraph.io/edu/FractionNumbers",
       "name": "FractionNumbers",
       "dimensions": [
@@ -1092,6 +1342,16 @@
       ],
       "definitions": [
         "Real numbers represented as a numerator divided by a nonzero denominator."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/FractionReferenceComparison",
+      "name": "FractionReferenceComparison",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Comparing fraction magnitudes against a shared reference value."
       ]
     },
     {
@@ -1152,6 +1412,16 @@
       ],
       "definitions": [
         "Intuitive understanding of numbers, their magnitudes, and their relationships."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/Numberline",
+      "name": "Numberline",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Numbers represented by positions on a line with an origin, direction, and numerical scale."
       ]
     },
     {
@@ -1295,6 +1565,26 @@
       ]
     },
     {
+      "iri": "http://edugraph.io/edu/PercentageRateApplication",
+      "name": "PercentageRateApplication",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Using a specified percentage rate to determine the corresponding amount from a reference quantity, or recover the reference quantity from a known amount when the rate is nonzero."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/PercentageRateDetermination",
+      "name": "PercentageRateDetermination",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Determining the unknown percentage rate represented by a quantity relative to a specified nonzero reference quantity of the same kind."
+      ]
+    },
+    {
       "iri": "http://edugraph.io/edu/PlaceValue",
       "name": "PlaceValue",
       "dimensions": [
@@ -1365,6 +1655,36 @@
       ]
     },
     {
+      "iri": "http://edugraph.io/edu/SpatialPosition",
+      "name": "SpatialPosition",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Understanding the location, orientation, and direction of objects in space relative to other objects or a frame of reference."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/UnitConversion",
+      "name": "UnitConversion",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Expressing the same measured quantity in a different unit by applying the relationship between the units."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/UnitScaleRelation",
+      "name": "UnitScaleRelation",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The foundational understanding of the inverse relationship between the size of a measurement unit and the numerical value obtained, specifically that measuring the same quantity with a larger unit results in a smaller number."
+      ]
+    },
+    {
       "iri": "http://edugraph.io/edu/Variable",
       "name": "Variable",
       "dimensions": [
@@ -1413,6 +1733,16 @@
         ]
       },
       {
+        "id": "dividendType",
+        "root": "http://edugraph.io/edu/DividendNumberType",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/DecimalDividend",
+          "http://edugraph.io/edu/FractionDividend",
+          "http://edugraph.io/edu/IntegerDividend"
+        ]
+      },
+      {
         "id": "divisorDigits",
         "root": "http://edugraph.io/edu/DivisorDigitCount",
         "completeness": "owner-contract",
@@ -1421,6 +1751,16 @@
           "http://edugraph.io/edu/SingleDigitDivisor",
           "http://edugraph.io/edu/ThreeDigitDivisor",
           "http://edugraph.io/edu/TwoDigitDivisor"
+        ]
+      },
+      {
+        "id": "divisorType",
+        "root": "http://edugraph.io/edu/DivisorNumberType",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/DecimalDivisor",
+          "http://edugraph.io/edu/FractionDivisor",
+          "http://edugraph.io/edu/IntegerDivisor"
         ]
       },
       {
@@ -1500,7 +1840,8 @@
         "completeness": "owner-contract",
         "members": [
           "http://edugraph.io/edu/FourOperands",
-          "http://edugraph.io/edu/OperandCardinality",
+          "http://edugraph.io/edu/MultipleOperands",
+          "http://edugraph.io/edu/SingleOperand",
           "http://edugraph.io/edu/ThreeOperands",
           "http://edugraph.io/edu/TwoOperands"
         ]
@@ -1601,8 +1942,8 @@
       }
     ]
   },
-  "lensPolicyHash": "ed0bf899a331793d5fc2fa1e5e6c5bb53b1c181fa15bec585c1dbfcd2330db5c",
-  "sourceHash": "47cdb12685ce396cad98828065d36b6a01e574aa4ac749af6f3cb0bc1ff24162"
+  "lensPolicyHash": "f003f97eb6dfdf285655622426c595726aab2bd8bbf0d9d330ff70da6d3470f6",
+  "sourceHash": "2b5dbb0ed35383a60583e4adfee2deaee96211b28c42f3832ab79528d25e18f4"
 }
 </script>
 <!-- label-dependency-review:end -->

@@ -26,7 +26,8 @@ describe('Area entries for numeric and operand coverage', () => {
 
     it.each([Area.MeasuringLength, Area.MeasuringVolume, Area.ShapeClassification, Area.SpatialPosition])(
         'does not turn qualitative %s content into an unconditional numeric obligation', area => {
-            expect(evaluator.evaluate([area]).assessments).toEqual([]);
+            expect(evaluator.evaluate([area]).assessments.map(item => item.facet))
+                .toEqual(area === Area.SpatialPosition ? ['concreteFrame'] : []);
         });
 
     it.each([Area.Addition, Area.Division, Area.ArithmeticEvaluation, Area.IteratedOperation])(

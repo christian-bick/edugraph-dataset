@@ -424,9 +424,12 @@ annotation/audit checks. Purity and the universal mathematical claim also requir
 A lens is a reviewed family of annotations in the versioned
 [label-lens catalog](../src/validation/label-lenses.ts). Supplying any member commits the
 artifact to all the most-specific justified claims in that family. Missing, incorrect,
-redundant and unnecessarily broad claims are defects. An absent optional lens makes no
-positive or negative claim about that family. Coverage rules separately require lenses
-in their declared contexts; a coverage exemption never forbids a truthful annotation.
+redundant and unnecessarily broad claims are defects. Coverage rules can require a
+nonempty answer or establish that a family is empty for a reviewed task. In the
+second case, supplying any member contradicts the task. An absent, unresolved or
+exempt family stays inactive. A coverage exemption permits a truthful annotation.
+The [supervision policy](../src/validation/lens-supervision.ts) applies per rendering,
+including the question and solution separately.
 
 Completeness follows the owning mathematical or presentation contract and its assessed
 quantities, not every incidental numeral on the page. Preserve the existing resolver,

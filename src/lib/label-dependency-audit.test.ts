@@ -206,7 +206,7 @@ describe('deterministic annotation reports', () => {
         expect(symbolic.evaluation.context.status).toBe('outside_policy_scope');
         expect(symbolic.evaluation.assessments).toEqual([]);
         expect(symbolic.evaluation.conflicts).toEqual([]);
-        expect(report.findings.map(finding => finding.facet).sort()).toEqual(['range', 'sign', 'zero']);
+        expect(report.findings.map(finding => finding.facet).sort()).toEqual(['base', 'range', 'sign', 'zero']);
         expect(report.findings.every(finding => finding.subjects.length === 1 && finding.subjects[0] === 'numeric')).toBe(true);
         expect(report.subjects.map(value => [value.id, value.labels])).toEqual(subjects
             .map(value => [value.id, [...value.labels].sort()]).sort(([left], [right]) => String(left).localeCompare(String(right))));

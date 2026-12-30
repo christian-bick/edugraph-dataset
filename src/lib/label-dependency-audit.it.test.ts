@@ -81,7 +81,7 @@ describe('annotation audit with real matched declarations', () => {
         expect(incomplete).not.toContain(Scope.NumbersWithoutNegatives);
     });
 
-    it('keeps representation completeness separate for a real arithmetic selection', () => {
+    it('detects joint representation and base omissions from a reviewed arithmetic task', () => {
         const selected = enumerateDependencyAuditSelections(tuple.plan).selections[0];
         const original = [...selected.labels];
         const annotations = selected.labels.filter(label => label !== Scope.ArabicNumerals && label !== Scope.Base10);
@@ -92,7 +92,8 @@ describe('annotation audit with real matched declarations', () => {
             subjects: [{kind: 'sample', id: 'stored:arithmetic', targetId: tuple.target.id, generatorId: tuple.generatorId,
                 viewId: tuple.viewId, labels: annotations}]});
         expect(report.findings.filter(finding => finding.facet !== 'range')).toEqual([]);
-        expect(summarizeLabelDependencyCoverage(report).failures).toEqual([]);
+        expect(summarizeLabelDependencyCoverage(report).failures.map(item => item.facet).sort())
+            .toEqual(['base', 'numberRepresentation']);
         expect(annotations).toEqual(annotationSnapshot);
         expect(selected.labels).toEqual(original);
     });
