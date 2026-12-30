@@ -10,7 +10,7 @@ import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {extractConfig} from '../../../lib/utils.ts';
 import {spec as viewSpec, NumbersDecimalPlaceValueScalingViewSchema as viewSchema} from '../../../visuals/views/numbers/numbers-decimal-place-value-scaling/spec.ts';
 import {DecimalPlaceValueScalingGenerator} from './generator.ts';
-import {scalingProfiles, scalingRangePairs, resolveScalingRange} from './range-profile.ts';
+import {scalingProfiles, scalingRangePairs} from './range-profile.ts';
 import {DecimalPlaceValueScalingGeneratorSchema as schema, type DecimalPlaceValueScalingGeneratorConfig, spec} from './spec.ts';
 
 describe('decimal-place-value-scaling range configurations', () => {
@@ -54,6 +54,7 @@ describe('decimal-place-value-scaling range configurations', () => {
     });
 
     it('rejects ambiguous bounds and leaves absent bounds to schema fallback', () => {
+        const resolveScalingRange = schema.range[1];
         expect(resolveScalingRange([])).toBeUndefined();
         expect(() => resolveScalingRange(scalingRangePairs.slice(0, 2).map(([label]) => label)))
             .toThrow(/Unsupported/);

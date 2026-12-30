@@ -1,7 +1,8 @@
 import {Area, Scope} from 'edugraph-ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
-import {scalingRangeChoices, scalingRangeLabels, resolveScalingRange} from './range-profile.ts';
+import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
+import {scalingProfiles, scalingRangeChoices, scalingRangeLabels} from './range-profile.ts';
 import {targetLabelRule} from '../../compatibility-rules.ts';
 
 export const spec: GeneratorSpec = {
@@ -27,6 +28,9 @@ export const spec: GeneratorSpec = {
         [Scope.CommonDenominator, Scope.RelatedFractions],
         selected => !selected(Scope.CommonDenominator) && !selected(Scope.RelatedFractions))]
 };
+
+const resolveScalingRange = selectWeightedLabelSetMap(scalingProfiles.map(
+    ({labels, range, weight}) => [labels, range, weight] as const));
 
 export const DecimalPlaceValueScalingGeneratorSchema = {
     range: [scalingRangeLabels, resolveScalingRange, scalingRangeChoices]

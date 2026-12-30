@@ -1,6 +1,5 @@
 import {Scope} from 'edugraph-ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
-import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
 import {scalingDecimalRangeBlocks} from './domain.ts';
 
 export const scalingRangePairs = [[Scope.NumbersSmaller10, 10], [Scope.NumbersSmaller20, 20], [Scope.NumbersSmaller100, 100],
@@ -27,5 +26,3 @@ export const scalingProfiles = scalingRangePairs.flatMap(([label, upper]) => {
 });
 export const scalingRangeChoices = scalingProfiles.map(({labels}) => labels);
 export const scalingRangeLabels = [...new Set(scalingRangeChoices.flat())];
-export const resolveScalingRange = selectWeightedLabelSetMap(scalingProfiles.map(
-    ({labels, range, weight}) => [labels, range, weight] as const));
