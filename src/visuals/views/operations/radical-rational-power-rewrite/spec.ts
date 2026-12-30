@@ -5,7 +5,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'radical-rational-power-rewrite',
-    generalLabels: [Ability.ProcedureExecution],
+    generalLabels: [Ability.ProcedureExecution, Scope.ArabicNumerals, Scope.Base10],
     compatibility: [requireTargetLabels('radical-rational-power-rewrite', [Area.ExponentLaws, Area.RootIndex, Scope.FractionExponent, Ability.ProcedureExecution])]
 };
 

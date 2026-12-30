@@ -1,3 +1,5 @@
+import {Scope} from 'edugraph-ts';
+import {spec} from './operations-decimal-division-method/spec.ts';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
@@ -112,6 +114,7 @@ function visible(markup: string): string {
 
 describe('decimal division grouping and trace view', () => {
     it('shows given countable cells but withholds grouping, quotient and inverse in Question Mode', () => {
+        expect(spec.generalLabels).toEqual(expect.arrayContaining([Scope.ArabicNumerals, Scope.BarModel]));
         expect(() => assertDecimalDivision('test', fullAndPartial)).not.toThrow();
         const question = render(fullAndPartial, false);
         const text = visible(question);

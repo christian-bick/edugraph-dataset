@@ -5,7 +5,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'rational-mathematical-problem',
-    generalLabels: [Ability.ProcedureExecution],
+    generalLabels: [Ability.ProcedureExecution, Scope.ArabicNumerals, Scope.Base10],
     compatibility: [requireTargetLabels('signed-rational-arithmetic-problem', [
         Area.ArithmeticEvaluation, Scope.RationalNumbers, Scope.NumbersWithNegatives, Ability.ProcedureExecution
     ])]

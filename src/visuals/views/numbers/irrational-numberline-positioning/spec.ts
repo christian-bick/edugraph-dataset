@@ -5,7 +5,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'irrational-numberline-positioning',
-    generalLabels: [Ability.VisualArticulation, Scope.Numberline],
+    generalLabels: [Ability.VisualArticulation, Scope.Numberline, Scope.SingleFrameOfReference],
     compatibility: [requireTargetLabels('irrational-numberline-positioning', [Area.NumericApproximation, Scope.IrrationalNumbers, Ability.VisualArticulation])]
 };
 

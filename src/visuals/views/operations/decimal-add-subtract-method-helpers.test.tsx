@@ -1,3 +1,5 @@
+import {Scope} from 'edugraph-ts';
+import {spec} from './operations-decimal-addition-subtraction-method/spec.ts';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
@@ -67,6 +69,7 @@ function visible(markup: string): string {
 
 describe('decimal addition and subtraction method view', () => {
     it('shows given pieces but withholds answer, exchange drawings, and strategy in Question Mode', () => {
+        expect(spec.generalLabels).toEqual(expect.arrayContaining([Scope.ArabicNumerals, Scope.BaseTenBlocks]));
         expect(() => assertDecimalAddSubtract('test', addition)).not.toThrow();
         const question = render(addition, false);
         expect(question).toContain('one whole square');

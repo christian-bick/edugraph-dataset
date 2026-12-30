@@ -1,3 +1,5 @@
+import {Scope} from 'edugraph-ts';
+import {spec} from './operations-decimal-multiplication-method/spec.ts';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
@@ -136,6 +138,7 @@ function gridCaption(svg: string, name: string): {markup: string; text: string; 
 
 describe('decimal multiplication method view', () => {
     it('renders a real 12-by-3 grid while withholding every numeric product in Question Mode', () => {
+        expect(spec.generalLabels).toEqual(expect.arrayContaining([Scope.ArabicNumerals, Scope.AreaModel]));
         expect(() => assertDecimalMultiplication('test', small)).not.toThrow();
         const question = render(small, false);
         const text = visible(question);

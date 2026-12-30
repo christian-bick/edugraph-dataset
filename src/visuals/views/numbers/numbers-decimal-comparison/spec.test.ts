@@ -8,6 +8,7 @@ describe('numbers-decimal-comparison view spec', () => {
         expect(spec.generalLabels).toEqual([
             Scope.SingleFrameOfReference,
             Scope.VisualNumbers,
+            Scope.AreaModel,
             Scope.ArabicNumerals,
             Scope.Base10,
             Scope.NumbersWithZero,

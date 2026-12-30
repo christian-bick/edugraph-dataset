@@ -1,10 +1,13 @@
 import {Ability, Scope} from 'edugraph-ts';
-import {selectExactLabelMap} from '../../../../lib/resolvers.ts';
+import {selectExactLabelSetMap} from '../../../../lib/resolvers.ts';
 import {requireTargetLabels} from '../../../../lib/target-policies.ts';
 import type {ConfigFromSchema} from '../../../../types/schema.ts';
 import type {ViewSpec} from '../../../../types/view-spec.ts';
 
-const tools = [[Scope.Numberline, 'numberline'], [Scope.NumericalCalculator, 'calculator']] as const;
+const tools = [
+    [[Scope.Numberline, Scope.SingleFrameOfReference], 'numberline'],
+    [[Scope.NumericalCalculator], 'calculator']
+] as const;
 
 export const spec: ViewSpec = {
     viewId: 'rational-tool-choice',
@@ -19,6 +22,6 @@ export const spec: ViewSpec = {
 };
 
 export const RationalToolChoiceViewSchema = {
-    tool: [tools.map(([label]) => label), selectExactLabelMap(tools), tools.map(([label]) => [label])]
+    tool: [tools.flatMap(([labels]) => labels), selectExactLabelSetMap(tools), tools.map(([labels]) => labels)]
 } as const;
 export type RationalToolChoiceViewConfig = ConfigFromSchema<typeof RationalToolChoiceViewSchema>;

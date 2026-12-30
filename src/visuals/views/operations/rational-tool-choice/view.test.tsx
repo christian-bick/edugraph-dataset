@@ -25,8 +25,10 @@ it('resolves each approved tool target to its single view-owned instrument', () 
     expect(targets).toHaveLength(2);
     for (const {labels} of targets) {
         const instrument = labels.includes(Scope.Numberline) ? Scope.Numberline : Scope.NumericalCalculator;
-        expect(schema.tool[1](labels)).toBe(instrument === Scope.Numberline ? 'numberline' : 'calculator');
-        expect(normalizeSchemaChoices(schema, labels, 'view')[0].alternatives.map(alternative => alternative.labels)).toEqual([[instrument]]);
+        const [domain] = normalizeSchemaChoices(schema, labels, 'view');
+        const claims = instrument === Scope.Numberline ? [instrument, Scope.SingleFrameOfReference] : [instrument];
+        expect(domain.alternatives.map(alternative => alternative.labels)).toEqual([claims]);
+        expect(schema.tool[1](claims)).toBe(instrument === Scope.Numberline ? 'numberline' : 'calculator');
     }
 });
 

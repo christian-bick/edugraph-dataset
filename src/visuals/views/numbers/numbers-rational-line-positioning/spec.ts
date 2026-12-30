@@ -6,7 +6,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'numbers-rational-line-positioning',
-    generalLabels: [Scope.Numberline, Ability.VisualArticulation, Scope.ArabicNumerals, Scope.Base10],
+    generalLabels: [Scope.Numberline, Scope.SingleFrameOfReference, Ability.VisualArticulation, Scope.ArabicNumerals, Scope.Base10],
     compatibility: [requireTargetLabels('rational-line-positioning-task', [Ability.VisualArticulation]),
         suppliedNumberLinePositioning('supplied-rational-line', [Scope.RationalNumbers, Scope.NumbersWithoutNegatives, Scope.NumbersWithNegatives])]
 };
