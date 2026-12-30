@@ -186,12 +186,28 @@ coverage exemptions and advisory enforcement settings. Explicit conflicts come f
 `src/validation/label-lenses.ts` catalog. Diagnostic aliases are kept separately
 in `src/validation/label-dependency-selections.ts`; they do not introduce ontology entities.
 
-The [lens catalog](../src/validation/label-lenses.ts) defines twelve disjoint families against the
-pinned ontology: number kind, number representation, base, range, sign, zero, operand count,
-reference-frame complexity, and four separate operand-width roles. Fraction and decimal refinements
-belong to number kind; graph trigger selectors are not extra supervision lenses. The registry exports
-eligible members and a policy identity as a JSON-compatible snapshot, and derives active lens IDs
-from reference presence. The complete-when-present contract and its owner-level guarantees are in
+The [lens catalog](../src/validation/label-lenses.ts) resolves fourteen
+disjoint families. They cover number kind and representation, base, range,
+sign, zero, operand count, frame complexity, the dividend and divisor
+types, and four separate width roles. Fraction and decimal refinements
+belong to number kind. Exact counts from two to four specialize
+`MultipleOperands`. Use the latter above four and `SingleOperand` for unary
+operations on one explicit operand. A bare value has no assessed operation.
+
+The registry computes the families present in gold. For finalized samples,
+[task declarations](../src/validation/lens-supervision.ts) and the
+[applicability checks](../src/lib/lens-applicability.ts) independently
+establish required members and empty families from the reviewed task and
+resolved Areas. A known integer division role requires its own width even
+when its counterpart is undetermined. A reviewed task with no division
+activates all four division lenses with empty gold. The frame rule requires
+one concrete member for the [seven trigger groups](plan/reference-frames.md#shared-presence-rules).
+Task-specific checks keep same-whole requirements and exclude incidental
+frames in reviewed rewrites. Unresolved omissions remain unobserved.
+
+The [release evaluator](../src/lib/lens-supervision.ts) combines verified
+empty families with supplied families before projection to public metadata.
+The complete-when-present contract and its owner-level guarantees are in
 [SPEC-13](spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
 
 Final annotation assembly runs after configuration and inference in both generation paths.
@@ -240,14 +256,13 @@ contracts; relaxing a prohibition does not establish those interpretations. Posi
 exponent labels remain separate families. The `areaWithin.ignore` selector affects qualification
 only and never filters Area annotations.
 
-Numeric contexts do not universally require a numeral system or base. Base completeness
-applies when annotations establish positional representation: `RodNumerals`, `BaseTenBlocks`,
-`ScientificExponentNotation`, or an Area within `PlaceValue` or `DecimalNotation`. The separate
-decimal-to-base rule remains in force. In the pinned ontology, `ArabicNumerals` identifies the
-digit repertoire alone; it does not independently establish positional usage. These conditions
-require a declared base without selecting its value. They neither infer missing numeral labels
-nor require a generic `NumberRepresentation` label. Detecting every applicable but undeclared
-representation remains a separate design question.
+Require a base for `ArabicNumerals`, `RodNumerals`, `BaseTenBlocks`,
+`ScientificExponentNotation`, and Areas within `PlaceValue` or
+`DecimalNotation`. The decimal-to-base rule also applies. Supply `Base10`
+for ordinary Hindu-Arabic notation including single digits, unless another
+base is indicated. The owner checks every representation communicating a
+task quantity independently for question and solution. Decorative numbers
+and identifiers do not count.
 
 Operand-digit completeness has a narrower, rule-specific context: at least one resolved
 Area must be structurally within `ArithmeticOperations` or `IntegerArithmetic`, and the

@@ -9,8 +9,11 @@ an active lens without a list of negative labels.
 The [twelve-lens audit](lens-supervision-audit.md) records the v0.40.0 baseline.
 **Coverage rules are agreed for all fourteen lenses.** They include two new
 division type lenses and seven [reference-frame triggers](#reference-frames).
-The counts in this plan describe the pinned baseline. Implementation, gold
-repairs, release verification and classifier adoption are pending.
+The counts in this plan describe the v0.40.0 baseline. The dataset now
+builds the [catalog](../../src/validation/label-lenses.ts), evaluates
+[reviewed task contracts](../../src/validation/lens-supervision.ts) and exports
+[per-image supervision](../../src/lib/lens-supervision-release.ts). The remaining
+verification work and downstream adoption are tracked separately below.
 
 ## Ontology dependencies
 
@@ -20,28 +23,26 @@ The preview's generated Scope names, bundled relationships and decimal
 definitions match the expected changes. The `edugraph-ts.tgz` SHA-256
 matches the published digest
 `72b26cc96526565d75fb7be64d0c1c61822068563d837265f462fe915822cac6`.
-The dataset still pins v0.40.0. Record the exact version, source revision
-and integrity when updating the package and lock. Recheck these definitions
-if the release uses a newer package.
+The package and lock now pin this preview and its integrity. Recheck these
+definitions when adopting a stable ontology for a tagged release.
 
 - [Ontology #125](https://github.com/christian-bick/edugraph-ontology/issues/125)
   provides `DividendNumberType` and `DivisorNumberType` under `ValueNumberType`.
   Each groups the integer, fraction and decimal types of one role. The two
-  families exclude quotient, exponent and digit-count labels. Today the four
-  existing role types receive ordinary supervision outside the catalog.
+  families exclude quotient, exponent and digit-count labels. The previous
+  catalog treated the four existing role types as ordinary labels.
 - [Ontology #126](https://github.com/christian-bick/edugraph-ontology/issues/126)
   provides `MultipleOperands` under `OperandCardinality`. It means two or more
   operand occurrences. `TwoOperands`, `ThreeOperands` and `FourOperands`
   specialize it. The source also provides `SingleOperand` for unary
   expressions. Both changes fit the existing count lens.
 
-## Why the current behavior occurs
+## Why v0.40.0 missed the errors
 
 [Dataset coverage](../../src/validation/label-dependencies.ts) determines which
-annotations an author must supply. The [released contract](../harness/release.md#srcscriptsvalidate-label-lensests)
-activates a classifier lens from the presence of a gold member. These mechanisms
-already agree for a strictly required, nonempty lens. They cannot currently
-express an active lens with zero correct members.
+annotations an author must supply. The v0.40.0 classifier contract activated
+a lens from the presence of a gold member. That worked for a strictly required,
+nonempty lens. It could not express an active lens with zero correct members.
 
 Two real CCSS validation questions illustrate the distinction. The saved
 Q4_K_M output contains `SingleDigitDivisor` on both. Both scored as exact
@@ -228,6 +229,52 @@ the 34 task-specific requirements. Preserve all 52 outside positives.
 The [configuration inventory](reference-frames.md#reading-the-configuration-inventory)
 separates these decisions from the exploratory audit.
 
+## Implementation and verification
+
+The preview catalog has 108 eligible members in fourteen disjoint families.
+The [task rules](../../src/validation/lens-supervision.ts) identify reviewed
+contexts. On the v0.40.0 baseline all 7,396 stored renderings retained every
+selected lens claim, allowing a more specific annotation to replace a parent.
+LD-SELECTION-01 now checks that invariant against the recorded choices. It
+catches joint omissions even when no related final label remains to trigger a
+dependency. It cannot establish claims missing from the authored choices
+themselves. Unresolved absences stay inactive.
+
+The [public-file test](../../src/lib/lens-supervision-release.test.ts) scores
+the two examples from the catalog, explicit gold and per-image mask alone.
+Adding a one-digit divisor to the sum fails. The complete division passes,
+and dropping its dividend type fails independently of its widths.
+
+### Local preview evidence
+
+The regenerated preview has 7,450 physical images, 6,076 in training and
+1,374 in validation. The mask audit found zero invalid rows. The direct
+boxes and vertical calculation cohort now contains 116 non-divisions and
+20 divisions. All 136 have both operand extrema. All four division families
+are active on every one of these images, with empty gold on each non-division.
+
+The 58 reviewed frame removals are supervised empty. Injecting either
+frame fails on each rendering. There are 394 added frames on matching
+sample keys and two on a new fraction division question and solution.
+Across the union this gives 554 supplied frames, 440 supervised empty sets
+and 6,456 unobserved frames. The release audit groups physical images once
+even when both standards use them.
+
+### Boundaries still under review
+
+- The range check remains advisory on 89 preview images where the dataset has no verified
+  quantity profile. Examples include scientific notation and irrational
+  bounds. A missing range in these contexts supplies no negative evidence.
+- Some division roles depend on a choice made in the view, such as which
+  quantity is unknown in a multiplicative comparison. Select that choice
+  before the draw or verify it from presentation evidence before expanding
+  supervision. Review computed rational operands, symbolic quotients and
+  scientific notation independently. A supporting division Area in a fraction
+  product is insufficient to identify an assessed division.
+- For a tagged release, repeat the checks with the stable ontology. A preview
+  can exercise the local commit-based catalog and supervision files. The
+  classifier must adopt the new release contract separately.
+
 ## Work in order
 
 ### 1. Establish which domains are complete
@@ -244,7 +291,7 @@ separates these decisions from the exploratory audit.
   in memory and confirm that none of the 58 removals triggers a requirement.
 - [x] Verify the new type families and count hierarchy in the ontology source
   and the published TypeScript preview. Check the package digest.
-- [ ] Pin the ontology package and resolve all fourteen families.
+- [x] Pin the ontology package and resolve all fourteen families.
   Check disjoint membership, concrete leaves, eligibility and exact-count
   ancestry. Include `SingleOperand`, `MultipleOperands` and decimal forms such as 3.0.
   Update the [policy inventory](../harness/checks.md#human-approval-for-policy-changes)
@@ -276,13 +323,13 @@ supply only largest width. These counts describe the current snapshot.
 - [ ] Verify every admitted configuration and both modes. Prove the operation
   and direct result task from the complete selection and view contract. A single
   Area match, module name or missing literal Division cannot establish this.
-- [ ] Complete smallest and largest widths independently on all 134 candidates.
+- [x] Complete smallest and largest widths independently on all 134 candidates.
   Supply the two integer types and both role widths for division at the
   generator under [SPEC-G3](../spec-generator.md#spec-g3--declare-the-area-and-scope-capabilities-the-math-produces)
   and [SPEC-13](../spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
   Check the supported draws when widths can vary. Reject missing required roles,
   spurious supplied roles and labels that contradict the selected task.
-- [ ] Remove each required type and width separately and together. Require
+- [x] Remove each required type and width separately and together. Require
   failure even when both operand extrema remain. Inject a divisor type or
   width into a direct addition and require rejection. Test the two example
   predictions above at the individual label level. Review existing positives
@@ -337,18 +384,18 @@ The learner action still determines whether a division is assessed.
 
 ### 4. Export and verify the agreed mask
 
-- [ ] Keep declarations in `src/validation/`, contracts in `src/types/` and
+- [x] Keep declarations in `src/validation/`, contracts in `src/types/` and
   evaluation in `src/lib/`. Reuse the existing dependency evaluation, coverage
   and registry. Preserve the distinction between supplied lenses and the final
   supervision set. Carry the result from the physical audit to the
   [eligible release selection](../../src/lib/evidence-release.ts) before compact
   metadata drops the resolved context.
-- [ ] Propose a versioned `lens-supervision.json` with one row per public
+- [x] Provide a versioned `lens-supervision.json` with one row per public
   `(split, file_name)` and sorted unique `active_lens_ids`. Use `train` and
   `validation` and deterministic path order. Keep the existing metadata shape
   and publish the fourteen-lens catalog with the new release. Preserve the
   original catalog and scoring of legacy releases.
-- [ ] Bind the revision, source SHA, locked ontology, catalog checksum, supervision
+- [x] Bind the revision, source SHA, locked ontology, catalog checksum, supervision
   policy digest and sidecar checksum in public release metadata. Include the
   domain declarations, exemptions and evaluator version in that policy digest.
   Validate both staged copies against the audited decisions and metadata before

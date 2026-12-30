@@ -3,10 +3,11 @@
 The [supervision plan](lens-supervision.md#reference-frames) separates two
 questions. **Do other annotations require a frame?** If so, **which frame
 does this rendering use?** All seven groups of presence rules and the
-disposition of existing labels are agreed. Implementation is pending.
-Today [dataset validation](../../src/validation/label-lenses.ts) rejects a
-conflicting pair but has no general frame presence rule. The released
-classifier contract activates the lens only when a gold member is supplied.
+disposition of existing labels are agreed. The [presence rule](../../src/validation/label-dependencies.ts)
+requires a concrete frame and the [conflict check](../../src/validation/label-lenses.ts)
+rejects a conflicting pair. The [reviewed task rules](../../src/validation/lens-supervision.ts)
+also determine when the empty set is supervised. Counts below describe the
+v0.40.0 baseline before the gold repairs.
 
 ## Decision for each rendering
 

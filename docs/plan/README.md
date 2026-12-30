@@ -10,10 +10,11 @@ immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are im
 The [twelve-lens audit](lens-supervision-audit.md) records the v0.40.0 baseline.
 The [issue #31 plan](lens-supervision.md) records agreed coverage rules for
 fourteen lenses, including separate dividend and divisor types. The
-ontology preview is verified. Next, pin the package and rebuild the catalog.
+dataset pins the ontology preview and builds the fourteen-lens catalog.
 The [reference-frame review](reference-frames.md) records seven agreed
 triggers, 106 retained labels, 58 removals and 394 required additions on
-the pinned snapshot. Implementation and release verification are pending.
+the v0.40.0 snapshot. See the [release checks](../harness/release.md) for
+the per-image supervision file and verification requirements.
 
 ## German mathematics standards alongside CCSS
 
