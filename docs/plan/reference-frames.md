@@ -36,9 +36,35 @@ Areas identified exactly 46 CCSS selections and 10 physical renderings.
 No KMK selections triggered. Restoring the concrete single-frame label
 satisfied all 56 checks. The generic parent satisfied none.
 
-The remaining 58 potential removals require a separate applicability review.
-A missing trigger cannot establish that a positive is wrong. Keep target
-matching intact when changing generator or view capabilities.
+## Review of the 58 potential removals
+
+These decisions supersede the corresponding suggestions in the initial
+configuration list. A missing trigger alone cannot establish that a positive
+is wrong. Keep target matching intact when changing generator or view capabilities.
+
+| Group | Renderings | Decision for implementation |
+| --- | ---: | --- |
+| Fraction and decimal notation, including lengths in meters | 10 | Remove the frame label and supervise the empty set |
+| Fraction decomposition | 6 | Under review |
+| Multiplication involving fractions | 12 | Pending |
+| Fraction addition and subtraction | 16 | Pending |
+| Fraction equivalence and scaling | 14 | Pending |
+
+**Notation (4.NF.C.6).** The learner rewrites the same value. The meters
+example supplies the length and retains its unit. Remove
+`SingleFrameOfReference` from the two conversion variants and one measurement
+variant of the [targets](../../src/spec/ccss/grade-04.ts) and from the
+[decimal-to-fraction](../../src/visuals/views/numbers/numbers-decimal-to-fraction/spec.ts),
+[fraction-to-decimal](../../src/visuals/views/numbers/numbers-fraction-to-decimal/spec.ts)
+and [measurement](../../src/visuals/views/numbers/numbers-decimal-measurement/spec.ts)
+views. Preserve the separate number-line task. Verify that the three affected
+variants still match after the coordinated change.
+
+**Decomposition (4.NF.B.3b).** Two renderings use a proper fraction and
+four use a mixed number. Both ask for two sums with a given denominator.
+The [fraction arithmetic generator](../../src/generators/fraction/fraction-arithmetic/spec.ts)
+currently supplies the frame label to every profile. Any removal here must
+preserve the same-whole profiles above and update both decomposition targets.
 
 ## What the learner must coordinate
 

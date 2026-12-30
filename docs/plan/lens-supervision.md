@@ -213,8 +213,9 @@ Use these cases to test coverage independently of existing frame annotations.
   descendants, lack a frame label. Check each view before adopting this Area
   as a trigger for `MultipleFramesOfReference`. The [conversion tables](../../src/visuals/views/measure/measure-conversion-table/checklist.md)
   include hours to minutes, so counting labels ending in `Scale` would miss cases.
-- All six fraction-to-decimal and decimal-to-fraction renderings already carry
-  `SingleFrameOfReference`. A change of notation can preserve the same whole.
+- The [removal review](reference-frames.md#review-of-the-58-potential-removals)
+  records the decision to score the frame lens as empty for six notation
+  conversions and four meter-based rewrites. Preserve the separate number-line task.
 
 ## Work in order
 
