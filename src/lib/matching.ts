@@ -4,10 +4,7 @@ import {
     digestIdentity,
     radixSortUtf8
 } from './content-identity.ts';
-import type {
-    DependencyGraphSnapshot,
-    DependencyMatchingIndex
-} from './dependency-planner.ts';
+import type {DependencyMatchingIndex} from './dependency-planner.ts';
 import type {WorkCounters} from './work-counters.ts';
 import type {CompetencyTarget} from '../types/ml-engine.ts';
 import {labelChoiceContractLabels, type ConfigSchema, type ResolverFn} from '../types/schema.ts';
@@ -181,7 +178,6 @@ export interface CompatibleModulePairIndex {
 }
 
 export interface TargetCapabilityPostingIndex {
-    orderedTargets: CompetencyTarget[];
     byRequiredTargetLabel: Map<string, CompetencyTarget[]>;
     withoutOntologyLabels: CompetencyTarget[];
 }
@@ -204,7 +200,7 @@ export function buildTargetCapabilityPostingIndex(
             counters?.add('match.target_posting_entries');
         }
     }
-    return {orderedTargets: [...targets], byRequiredTargetLabel, withoutOntologyLabels};
+    return {byRequiredTargetLabel, withoutOntologyLabels};
 }
 
 export function buildDependencyMatchingIndex(
@@ -230,51 +226,6 @@ export function buildDependencyMatchingIndex(
         matched_pair_keys_by_target: Object.fromEntries(matchedPairKeysByTarget),
         generation_plans_by_target: Object.fromEntries([...plansByTarget].map(([target, plans]) => [target, Object.fromEntries(plans)]))
     };
-}
-
-function candidateTargetsForPairs(
-    pairIndex: CompatibleModulePairIndex,
-    targetIndex: TargetCapabilityPostingIndex,
-    counters?: WorkCounters
-): CompetencyTarget[] {
-    const candidates = new Set(targetIndex.withoutOntologyLabels);
-    for (const pair of pairIndex.orderedPairs) {
-        for (const label of pair.supportedTargetLabels) {
-            counters?.add('match.pair_target_label_lookups');
-            const posting = targetIndex.byRequiredTargetLabel.get(label);
-            if (!posting) continue;
-            counters?.add('match.pair_target_posting_entries', posting.length);
-            for (const target of posting) candidates.add(target);
-        }
-    }
-    const ordered = targetIndex.orderedTargets.filter(target => candidates.has(target));
-    counters?.add('match.delta_pair_candidate_targets', ordered.length);
-    return ordered;
-}
-
-function persistedCandidateTargetsForPairs(
-    pairIndex: CompatibleModulePairIndex,
-    matchingIndex: DependencyMatchingIndex,
-    targetsById: ReadonlyMap<string, CompetencyTarget>,
-    counters?: WorkCounters
-): CompetencyTarget[] {
-    const targetIds = new Set(matchingIndex.targets_without_ontology_labels);
-    for (const pair of pairIndex.orderedPairs) {
-        for (const label of pair.supportedTargetLabels) {
-            counters?.add('match.persisted_target_label_lookups');
-            const posting = matchingIndex.target_ids_by_label[label];
-            if (!posting) continue;
-            counters?.add('match.persisted_target_posting_entries', posting.length);
-            for (const targetId of posting) targetIds.add(targetId);
-        }
-    }
-    const targets: CompetencyTarget[] = [];
-    for (const targetId of targetIds) {
-        const target = targetsById.get(targetId);
-        if (target) targets.push(target);
-    }
-    counters?.add('match.delta_pair_candidate_targets', targets.length);
-    return targets;
 }
 
 function indexCompatiblePairs(
@@ -689,167 +640,4 @@ function orderMatchTuples(
         );
     }
     return radixSortUtf8([...byOrder.keys()]).map(key => byOrder.get(key)!);
-}
-
-export interface DeltaMatchResult extends MatchResult {
-    pairIndex: CompatibleModulePairIndex;
-    reusedTuples: number;
-    evaluatedTargets: number;
-    evaluatedPairs: number;
-    baseline: boolean;
-}
-
-function tupleIdentity(tuple: MatchTuple): string {
-    return `${tuple.target.id}\u0000${tuple.generatorId}\u0000${tuple.viewId}`;
-}
-
-/**
- * Reuses successful match tuples whose target and module-pair capability inputs
- * are unchanged. Changed targets use the full label index; changed pairs use a
- * filtered index, so discovery includes newly possible matches without storing
- * the Cartesian set of rejected triples.
- */
-export function matchTargetsDelta(options: {
-    targets: CompetencyTarget[];
-    generatorCatalog: GeneratorMatchInfo[];
-    viewCatalog: ViewMatchInfo[];
-    specName: string;
-    policyHash: string;
-    previousGraph: DependencyGraphSnapshot | null;
-    pairIndex?: CompatibleModulePairIndex;
-    targetIndex?: TargetCapabilityPostingIndex;
-    counters?: WorkCounters;
-}): DeltaMatchResult {
-    const pairIndex = options.pairIndex ?? buildCompatibleModulePairIndex(
-        options.generatorCatalog,
-        options.viewCatalog,
-        options.counters
-    );
-    const previous = options.previousGraph;
-    const hashes = createCapabilityHashCache(options.counters);
-    const currentPolicy = previous?.nodes[matchingPolicyNodeId()];
-    const baseline = !previous || !currentPolicy || currentPolicy.input_hash !== options.policyHash
-        || !previous.matching_index?.generation_plans_by_target;
-    if (baseline) {
-        const result = matchTargets(options.targets, options.generatorCatalog, options.viewCatalog, {
-            pairIndex,
-            counters: options.counters, hashes
-        });
-        options.counters?.add('match.delta_evaluated_targets', options.targets.length);
-        options.counters?.add('match.delta_evaluated_pairs', pairIndex.orderedPairs.length);
-        return {
-            ...result,
-            pairIndex,
-            reusedTuples: 0,
-            evaluatedTargets: options.targets.length,
-            evaluatedPairs: pairIndex.orderedPairs.length,
-            baseline: true
-        };
-    }
-
-    const targetsById = new Map(options.targets.map(target => [target.id, target]));
-    const currentPairs = new Map(pairIndex.orderedPairs.map(pair => [
-        modulePairKey(pair.generator.generatorId, pair.view.viewId),
-        pair
-    ]));
-    const changedTargets = new Set(options.targets
-        .filter(target => previous.nodes[targetCapabilityNodeId(options.specName, target.id)]?.input_hash
-            !== hashes.target(target))
-        .map(target => target.id));
-    const changedPairs = new Set<string>();
-    for (const [key, pair] of currentPairs) {
-        const generatorChanged = previous.nodes[generatorCapabilityNodeId(pair.generator.generatorId)]?.input_hash
-            !== hashes.generator(pair.generator);
-        const viewChanged = previous.nodes[viewCapabilityNodeId(pair.view.viewId)]?.input_hash
-            !== hashes.view(pair.view);
-        if (generatorChanged || viewChanged || !previous.nodes[modulePairNodeId(
-            pair.generator.generatorId,
-            pair.view.viewId
-        )]) changedPairs.add(key);
-    }
-
-    if (changedTargets.size === options.targets.length || changedPairs.size === currentPairs.size) {
-        const result = matchTargets(options.targets, options.generatorCatalog, options.viewCatalog, {
-            pairIndex,
-            counters: options.counters, hashes
-        });
-        options.counters?.add('match.delta_evaluated_targets', options.targets.length);
-        options.counters?.add('match.delta_evaluated_pairs', pairIndex.orderedPairs.length);
-        return {
-            ...result,
-            pairIndex,
-            reusedTuples: 0,
-            evaluatedTargets: options.targets.length,
-            evaluatedPairs: pairIndex.orderedPairs.length,
-            baseline: false
-        };
-    }
-
-    const tuples = new Map<string, MatchTuple>();
-    if (previous.matching_index) {
-        for (const [targetId, pairKeys] of Object.entries(
-            previous.matching_index.matched_pair_keys_by_target
-        )) {
-            const target = targetsById.get(targetId);
-            if (!target || changedTargets.has(targetId)) continue;
-            for (const key of pairKeys) {
-                const pair = currentPairs.get(key);
-                if (!pair || changedPairs.has(key)) continue;
-                const tuple = restorePersistedMatchTuple(target, pair.generator, pair.view,
-                    previous.matching_index.generation_plans_by_target[targetId]?.[key], hashes);
-                tuples.set(tupleIdentity(tuple), tuple);
-            }
-        }
-    }
-    const reusedTuples = tuples.size;
-
-    const targetsToEvaluate = options.targets.filter(target => changedTargets.has(target.id));
-    for (const tuple of matchTargets(
-        targetsToEvaluate,
-        options.generatorCatalog,
-        options.viewCatalog,
-        {pairIndex, counters: options.counters, hashes}
-    ).tuples) tuples.set(tupleIdentity(tuple), tuple);
-
-    const changedPairIndex = subsetCompatibleModulePairIndex(pairIndex, pair =>
-        changedPairs.has(modulePairKey(pair.generator.generatorId, pair.view.viewId)));
-    const pairCandidates = previous.matching_index && !options.targetIndex
-        ? persistedCandidateTargetsForPairs(
-            changedPairIndex,
-            previous.matching_index,
-            targetsById,
-            options.counters
-        )
-        : candidateTargetsForPairs(
-            changedPairIndex,
-            options.targetIndex
-                ?? buildTargetCapabilityPostingIndex(options.targets, options.counters),
-            options.counters
-        );
-    const unchangedTargets = pairCandidates.filter(target => !changedTargets.has(target.id));
-    if (changedPairIndex.orderedPairs.length > 0) {
-        for (const tuple of matchTargets(
-            unchangedTargets,
-            options.generatorCatalog,
-            options.viewCatalog,
-            {pairIndex: changedPairIndex, counters: options.counters, hashes}
-        ).tuples) tuples.set(tupleIdentity(tuple), tuple);
-    }
-
-    const ordered = orderMatchTuples(tuples.values(), options.targets, pairIndex);
-    options.counters?.add('match.delta_reused_tuples', reusedTuples);
-    options.counters?.add('match.delta_changed_targets', changedTargets.size);
-    options.counters?.add('match.delta_changed_pairs', changedPairs.size);
-    const evaluatedTargets = targetsToEvaluate.length
-        + (changedPairIndex.orderedPairs.length > 0 ? unchangedTargets.length : 0);
-    options.counters?.add('match.delta_evaluated_targets', evaluatedTargets);
-    options.counters?.add('match.delta_evaluated_pairs', changedPairIndex.orderedPairs.length);
-    return {
-        tuples: ordered,
-        pairIndex,
-        reusedTuples,
-        evaluatedTargets,
-        evaluatedPairs: changedPairIndex.orderedPairs.length,
-        baseline: false
-    };
 }
