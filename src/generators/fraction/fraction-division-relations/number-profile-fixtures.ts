@@ -8,6 +8,8 @@ const denominations: Record<number, string> = {2: Scope.HalfFractions, 3: Scope.
 export function expectedDivisionClaims(data: FractionDivisionRelationProblem): string[] {
     const {dividend, divisor, model, multiplicationWitness} = data;
     const labels = new Set<string>([Scope.IntegerNumbers, Scope.UnitFractions]);
+    if (dividend.denominator === 1) labels.add(dividend.numerator < 10 ? Scope.SingleDigitDividend : Scope.TwoDigitDividend);
+    if (divisor.denominator === 1) labels.add(divisor.numerator < 10 ? Scope.SingleDigitDivisor : Scope.TwoDigitDivisor);
     const classify = ({numerator, denominator}: FractionQuotientValue, forceFraction = false) => {
         if (denominator === 1 && !forceFraction) return;
         if (denominations[denominator]) labels.add(denominations[denominator]!);

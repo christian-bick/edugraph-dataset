@@ -3,7 +3,7 @@ import * as rng from '../../../lib/random.ts';
 import {hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {isUnitRateRelation} from '../../../visuals/views/ratio/ratio-language-presentation.ts';
 import {UnitRateRelationsGenerator} from './generator.ts';
-import {unitRateFramesForRange, unitRateRangeProfiles} from './numeric-domain.ts';
+import {unitRateFramesForRange, unitRateIntegerProfiles, unitRateRangeProfiles} from './numeric-domain.ts';
 
 describe('UnitRateRelationsGenerator', () => {
     it('retains all original bounded ratio/scaling outcomes in both price and speed contexts', () => {
@@ -17,7 +17,7 @@ describe('UnitRateRelationsGenerator', () => {
         const generator = new UnitRateRelationsGenerator();
         const draw = vi.spyOn(rng, 'random');
         try {
-            for (const {range} of unitRateRangeProfiles) {
+            for (const {range} of unitRateIntegerProfiles) {
                 const pool = unitRateFramesForRange(range);
                 for (let index = 0; index < pool.length; index++) for (let context = 0; context < 2; context++) {
                     draw.mockClear().mockReturnValueOnce((context + 0.5) / 2).mockReturnValueOnce((index + 0.5) / pool.length);
@@ -55,7 +55,7 @@ describe('UnitRateRelationsGenerator', () => {
 
     it('replays the same selected profile and random continuation', () => {
         const generator = new UnitRateRelationsGenerator();
-        const config = {range: unitRateRangeProfiles.at(-1)!.range};
+        const config = {range: unitRateIntegerProfiles.at(-1)!.range};
         rng.setSeed(99);
         const first = generator.generate(config), continuation = rng.random();
         rng.setSeed(99);

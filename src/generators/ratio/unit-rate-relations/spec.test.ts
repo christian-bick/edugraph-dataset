@@ -10,7 +10,7 @@ import {implementationTodos as pendingProportionalRateTargets, spec as proportio
 import type {ViewSpec} from '../../../types/view-spec.ts';
 import {UnitRateRelationsGenerator} from './generator.ts';
 import {UnitRateRelationsGeneratorSchema as schema, spec} from './spec.ts';
-import {unitRateFramesForRange, unitRateRangeProfiles} from './numeric-domain.ts';
+import {unitRateFramesForRange, unitRateIntegerProfiles, unitRateRangeProfiles} from './numeric-domain.ts';
 import {spec as fractionalRateSpec} from '../../../visuals/views/ratio/fractional-unit-rate-computation/spec.ts';
 import {spec as languageSpec} from '../../../visuals/views/ratio/unit-rate-language/spec.ts';
 import {spec as problemSpec} from '../../../visuals/views/ratio/unit-rate-problem/spec.ts';
@@ -23,18 +23,20 @@ describe('unit-rate-relations capabilities', () => {
         const ratioLabels = [Area.RatioEquivalence, ...operandLabels];
         const generated = generateWithLabels(new UnitRateRelationsGenerator(), ratioLabels);
 
-        expect(extractConfig(schema, ratioLabels).config.range).toBe('fractional-operands');
-        expect(generated?.labels).toEqual(operandLabels);
+        expect([5, 10]).toContain(extractConfig(schema, ratioLabels).config.range);
+        expect(generated?.labels).toEqual(expect.arrayContaining(operandLabels));
         for (const labels of [ratioLabels, [Area.RatioEquivalence, Scope.FractionDividend], [Area.RatioEquivalence, Scope.FractionDivisor]]) {
             const choices = admittedChoices(labels);
-            expect(choices).toHaveLength(1);
-            expect(new Set(choices[0])).toEqual(new Set(operandLabels));
-            const resolution = resolveSchemaChoices(schema, labels, {range: choices[0]!});
-            expect(resolution.config.range).toBe('fractional-operands');
-            expect(new Set(resolution.resolvedLabels)).toEqual(new Set(operandLabels));
+            expect(choices).toHaveLength(2);
+            expect(new Set(choices.flat())).toEqual(new Set([...operandLabels, Scope.NumbersSmaller5, Scope.NumbersSmaller10]));
+            for (const choice of choices) {
+                const resolution = resolveSchemaChoices(schema, labels, {range: choice});
+                expect(resolution.config.range).toBe(choice.includes(Scope.NumbersSmaller5) ? 5 : 10);
+                expect(new Set(resolution.resolvedLabels)).toEqual(new Set(choice));
+            }
         }
         expect(new Set(admittedChoices([]).map(labels => labels.join()))).toEqual(
-            new Set(unitRateRangeProfiles.map(({labels}) => labels.join()))
+            new Set(unitRateIntegerProfiles.map(({labels}) => [...labels].sort().join()))
         );
         expect(admittedChoices([...ratioLabels, Scope.NumbersSmaller100])).toEqual([]);
         expect(admittedChoices(operandLabels)).toEqual([]);
@@ -44,7 +46,11 @@ describe('unit-rate-relations capabilities', () => {
         expect(unitRateRangeProfiles.map(({range}) => [range.min, range.max])).toEqual([[0, 5], [0, 10], [0, 20], [0, 100]]);
         expect(unitRateRangeProfiles.map(({range}) => unitRateFramesForRange(range).length)).toEqual([22, 74, 144, 1027]);
         const evaluator = createLabelDependencyEvaluator();
-        for (const profile of unitRateRangeProfiles) {
+        for (const profile of unitRateIntegerProfiles) {
+            for (const frame of unitRateFramesForRange(profile.range)) {
+                expect(String(frame.first)).toHaveLength(profile.range.dividendDigits);
+                expect(String(frame.second)).toHaveLength(1);
+            }
             expect(extractConfig(schema, profile.labels).config.range).toEqual(profile.range);
             expect(resolveSchemaChoices(schema, profile.labels, {range: profile.labels}).config.range).toEqual(profile.range);
             for (const view of [languageSpec, problemSpec]) {
@@ -54,7 +60,7 @@ describe('unit-rate-relations capabilities', () => {
                 expect(result.conflicts).toEqual([]);
                 expect(result.assessments.filter(item => item.status === 'missing')).toEqual([]);
             }
-            expect(generateWithLabels(new UnitRateRelationsGenerator(), profile.labels)!.labels).toEqual(profile.labels);
+            expect(new Set(generateWithLabels(new UnitRateRelationsGenerator(), profile.labels)!.labels)).toEqual(new Set(profile.labels));
         }
         expect(generateWithLabels(new UnitRateRelationsGenerator(), [])).not.toBeNull();
     });

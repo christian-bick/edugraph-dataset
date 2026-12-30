@@ -3,7 +3,7 @@ import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../type
 import type {UnitRateRelationProblem} from '../../../types/problems.ts';
 import {pick, rational} from '../helpers.ts';
 import {UnitRateRelationsGeneratorSchema, type UnitRateRelationsGeneratorConfig} from './spec.ts';
-import {fractionalUnitRateMeasures, unitRateFramesForRange} from './numeric-domain.ts';
+import {fractionalRateProfiles, unitRateFramesForRange} from './numeric-domain.ts';
 
 const fractionalMeasurementContexts = [
     {
@@ -23,10 +23,11 @@ const fractionalMeasurementContexts = [
     }
 ] as const;
 
-function fractionalUnitRate(): UnitRateRelationProblem {
+function fractionalUnitRate(upper: 5 | 10): UnitRateRelationProblem {
+    const profile = fractionalRateProfiles.find(candidate => candidate.upper === upper);
+    if (!profile) throw new GeneratorValidationError('unit-rate-relations', 'Unsupported fractional range.');
     const {context, antecedent, consequent} = pick(fractionalMeasurementContexts);
-    const first = pick(fractionalUnitRateMeasures);
-    const second = pick(fractionalUnitRateMeasures);
+    const {first, second} = pick(profile.pairs);
     const scaleFactor = rational(second.denominator, second.numerator);
     const unitRate = rational(first.numerator * scaleFactor.numerator, first.denominator * scaleFactor.denominator);
     return {
@@ -46,7 +47,8 @@ export class UnitRateRelationsGenerator implements ProblemGenerator<UnitRateRela
 
     generate(config: UnitRateRelationsGeneratorConfig): ProblemStub<UnitRateRelationProblem> {
         validateConfigFields('unit-rate-relations', config, ['range']);
-        if (config.range === 'fractional-operands') return {data: fractionalUnitRate()};
+        if (typeof config.range === 'number') return {data: fractionalUnitRate(config.range)};
+        validateConfigFields('unit-rate-relations', config.range!, ['dividendDigits']);
         const frames = unitRateFramesForRange(config.range!);
         if (frames.length === 0) throw new GeneratorValidationError('unit-rate-relations', 'Unsupported canonical range.');
         const context = pick(['price', 'speed'] as const);

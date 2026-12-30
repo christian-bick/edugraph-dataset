@@ -7,7 +7,7 @@ import {unitSharingChoices, unitSharingCompatibility} from '../fraction-unit-sha
 const profiles = unitSharingChoices.sharing;
 
 export const spec: GeneratorSpec = {generatorId: 'fraction-unit-sharing-relations',
-    generalLabels: [Area.Division, Scope.FractionDividend, Scope.IntegerDivisor,
+    generalLabels: [Area.Division, Scope.FractionDividend, Scope.IntegerDivisor, Scope.SingleDigitDivisor,
         Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands], compatibility: unitSharingCompatibility};
 export const FractionUnitSharingRelationsGeneratorSchema = {
     numberProfile: [[...new Set(profiles.flatMap(profile => profile.labels))],

@@ -6,7 +6,7 @@ import {quotientNumberProfiles} from './number-profiles.ts';
 import {FractionQuotientModelGeneratorSchema as schema, spec} from './spec.ts';
 
 it('declares binary division and leaves all learner abilities to the view', () => {
-    expect(spec.generalLabels).toEqual([Area.Division, Scope.TwoOperands]);
+    expect(spec.generalLabels).toEqual([Area.Division, Scope.TwoOperands, Scope.SingleDigitDividend]);
     for (const ability of Object.values(Ability)) expect(spec.generalLabels).not.toContain(ability);
 });
 

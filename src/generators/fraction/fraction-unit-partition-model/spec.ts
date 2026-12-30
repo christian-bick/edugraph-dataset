@@ -7,7 +7,7 @@ import {unitSharingChoices, unitSharingCompatibility} from '../fraction-unit-sha
 const profiles = unitSharingChoices.partition;
 
 export const spec: GeneratorSpec = {generatorId: 'fraction-unit-partition-model',
-    generalLabels: [Area.Division, Scope.FractionDividend, Scope.IntegerDivisor,
+    generalLabels: [Area.Division, Scope.FractionDividend, Scope.IntegerDivisor, Scope.SingleDigitDivisor,
         Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands], compatibility: unitSharingCompatibility};
 export const FractionUnitPartitionModelGeneratorSchema = {
     numberProfile: [[...new Set(profiles.flatMap(profile => profile.labels))],

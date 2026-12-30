@@ -24,7 +24,7 @@ const resolver = selectWeightedLabelSetMap(profiles.map(profile => [profile.labe
 
 export const spec: GeneratorSpec = {
     generatorId: 'fraction-quotient-model',
-    generalLabels: [Area.Division, Scope.TwoOperands],
+    generalLabels: [Area.Division, Scope.TwoOperands, Scope.SingleDigitDividend],
     compatibility: [
         targetLabelRule('fraction-quotient-assessed-operand-relations', operandRelations,
             selected => !operandRelations.some(selected)),

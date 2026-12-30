@@ -13,9 +13,9 @@ const profiles = [
         Scope.FractionNumbers, Scope.EqualShares, Scope.ProperFractions], [5,10,20,100], [5,10]],
     ['fraction-partition-improper', [Area.Division, Area.FractionNumeratorInterpretation, Area.FractionDenominatorInterpretation,
         Scope.FractionNumbers, Scope.EqualShares, Scope.ImproperFractions], [5,10,20,100,120], [5,10,20]],
-    ['fraction-equation-proper', [Area.Equation, Scope.FractionNumbers, Scope.SingleFrameOfReference, Scope.ProperFractions], [5,10,20], [5,10]],
-    ['fraction-equation-improper', [Area.Equation, Scope.FractionNumbers, Scope.SingleFrameOfReference, Scope.ImproperFractions], [5,10,20,100], [5,10,20]],
-    ['mixed-equation', [Area.Equation, Scope.MixedNumbers, Scope.ImproperFractions, Scope.SingleFrameOfReference], [5,10,20,100], [5,10,20]]
+    ['fraction-equation-proper', [Area.Equation, Scope.FractionNumbers, Scope.ProperFractions], [5,10,20], [5,10]],
+    ['fraction-equation-improper', [Area.Equation, Scope.FractionNumbers, Scope.ImproperFractions], [5,10,20,100], [5,10,20]],
+    ['mixed-equation', [Area.Equation, Scope.MixedNumbers, Scope.ImproperFractions], [5,10,20,100], [5,10,20]]
 ] as const;
 const rangeLabel = (upper: number) => Scope[`NumbersSmaller${upper}` as keyof typeof Scope];
 

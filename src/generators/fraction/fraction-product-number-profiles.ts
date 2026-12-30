@@ -10,13 +10,13 @@ import {partitionNumberDomain} from './weighted-number-partitions.ts';
 
 const partition = [Area.Division, Area.FractionNumeratorInterpretation, Area.FractionDenominatorInterpretation,
     Scope.FractionNumbers, Scope.EqualShares];
-const equation = [Area.Equation, Scope.SingleFrameOfReference];
+
 const shapes = {
     'fraction-partition-proper': [...partition, Scope.ProperFractions],
     'fraction-partition-improper': [...partition, Scope.ImproperFractions],
-    'fraction-equation-proper': [...equation, Scope.FractionNumbers, Scope.ProperFractions],
-    'fraction-equation-improper': [...equation, Scope.FractionNumbers, Scope.ImproperFractions],
-    'mixed-equation': [...equation, Scope.MixedNumbers, Scope.ImproperFractions]
+    'fraction-equation-proper': [Area.Equation, Scope.FractionNumbers, Scope.ProperFractions],
+    'fraction-equation-improper': [Area.Equation, Scope.FractionNumbers, Scope.ImproperFractions],
+    'mixed-equation': [Area.Equation, Scope.MixedNumbers, Scope.ImproperFractions]
 };
 
 const written = (numerator: number, denominator: number): RequiredNumberQuantity => denominator === 1
