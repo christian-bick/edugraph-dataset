@@ -9,7 +9,7 @@ import {conversionRangeChoices, conversionRangeContext, conversionRangeLabels, n
 
 export const spec: GeneratorSpec = {
     generatorId: 'measurement-conversion-values',
-    generalLabels: [Area.UnitScaleRelation, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero],
+    generalLabels: [Area.UnitScaleRelation, Scope.MultipleFramesOfReference, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero],
     compatibility: [generatorLabelRule('conversion-canonical-range', [...conversionRangeLabels, ...conversionRangeContext], selected => {
         const labels = [...conversionRangeLabels, ...conversionRangeContext].filter(selected);
         const range = resolveCanonicalRangeFromLabels(labels);

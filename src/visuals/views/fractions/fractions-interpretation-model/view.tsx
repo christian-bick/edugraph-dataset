@@ -15,9 +15,10 @@ interface CoreProps {
     payload: ViewRenderPayload<'fractions-interpretation-model'>;
 }
 
-const FractionsInterpretationModelCore = ({payload}: CoreProps) => (
+const FractionsInterpretationModelCore = ({payload, config}: CoreProps) => (
     <FractionArithmeticView
         layout="model"
+        sharedWhole={config.sharedWhole}
         payload={payload}
         presentation="interpretation"
         viewId={VIEW_ID}

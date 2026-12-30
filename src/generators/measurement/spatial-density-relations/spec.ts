@@ -13,7 +13,7 @@ const labelSets = cases.map(([labels]) => labels);
 export const spec: GeneratorSpec = {
     generatorId: 'spatial-density-relations',
     generalLabels: [
-        Area.UnitDimensionality, Area.ProportionalScaling, Scope.RationalNumbers, Scope.ArabicNumerals,
+        Area.UnitDimensionality, Area.ProportionalScaling, Scope.RationalNumbers, Scope.ArabicNumerals, Scope.Base10,
         Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero
     ]
 };

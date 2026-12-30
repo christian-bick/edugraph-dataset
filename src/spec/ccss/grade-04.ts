@@ -546,11 +546,10 @@ const equivalentFractionScalingBuilder = new DatasetPermutationBuilder()
         Scope.EqualShares,
         Scope.ProperFractions,
         Scope.Equal,
-        Scope.SingleFrameOfReference,
         Ability.ProcedureUnderstanding,
         Ability.Formalization
     ])
-    .applyLabelVariants([[Scope.VisualNumbers], [Scope.Numberline]]);
+    .applyLabelVariants([[Scope.VisualNumbers], [Scope.Numberline, Scope.SingleFrameOfReference]]);
 
 const unlikeFractionComparisonBuilder = new DatasetPermutationBuilder()
     .addLabels([
@@ -580,7 +579,6 @@ const decomposeFractionsBuilder = new DatasetPermutationBuilder()
         Area.Addition,
         Area.Equation,
         Scope.CommonDenominator,
-        Scope.SingleFrameOfReference,
         Ability.ProcedureUnderstanding,
         Ability.Formalization
     ])
@@ -590,7 +588,6 @@ const mixedNumberArithmeticBuilder = new DatasetPermutationBuilder()
     .addLabels([
         Scope.MixedNumbers,
         Scope.CommonDenominator,
-        Scope.SingleFrameOfReference,
         Ability.ProcedureExecution
     ])
     .applyLabelVariants([[Area.Addition], [Area.Subtraction]]);
@@ -611,7 +608,6 @@ const unitFractionMultipleBuilder = new DatasetPermutationBuilder().addLabels([
     Area.Equation,
     Scope.UnitFractions,
     Scope.IntegerNumbers,
-    Scope.SingleFrameOfReference,
     Ability.Interpretation
 ]);
 
@@ -621,7 +617,6 @@ const wholeNumberFractionMultiplicationBuilder = new DatasetPermutationBuilder()
         Area.IteratedOperation,
         Area.Equation,
         Scope.IntegerNumbers,
-        Scope.SingleFrameOfReference,
         Ability.ProcedureUnderstanding
     ])
     .applyLabelVariants([[Scope.ProperFractions], [Scope.ImproperFractions]]);
@@ -631,7 +626,6 @@ const fractionMultiplicationWordProblemsBuilder = new DatasetPermutationBuilder(
         Area.Multiplication,
         Area.IteratedOperation,
         Scope.IntegerNumbers,
-        Scope.SingleFrameOfReference,
         Ability.ProcedureExecution,
         Ability.TextualReception
     ])
@@ -643,7 +637,6 @@ const tenthsToHundredthsBuilder = new DatasetPermutationBuilder().addLabels([
     Scope.EqualShares,
     Scope.Equal,
     Scope.TenthFractions,
-    Scope.SingleFrameOfReference,
     Scope.VisualNumbers,
     Ability.Formalization
 ]);
@@ -653,7 +646,6 @@ const addTenthsHundredthsBuilder = new DatasetPermutationBuilder().addLabels([
     Area.Multiplication,
     Scope.CommonDenominator,
     Scope.TenthFractions,
-    Scope.SingleFrameOfReference,
     Ability.ProcedureExecution
 ]);
 
@@ -666,7 +658,6 @@ const fractionDecimalConversionBuilder = new DatasetPermutationBuilder()
         Scope.FractionNumbers,
         Scope.EqualShares,
         Scope.Equal,
-        Scope.SingleFrameOfReference,
         Scope.VisualNumbers
     ])
     .applyLabelVariants([[Ability.Formalization], [Ability.Interpretation]]);
@@ -689,7 +680,6 @@ const decimalMeasurementNotationBuilder = new DatasetPermutationBuilder().addLab
     Scope.MeterScale,
     Scope.EqualShares,
     Scope.Equal,
-    Scope.SingleFrameOfReference,
     Ability.Formalization
 ]);
 

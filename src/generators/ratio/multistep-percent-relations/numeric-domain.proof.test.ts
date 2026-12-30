@@ -33,11 +33,11 @@ it('preserves the base, operation and exact cents across all 48 linked-adjustmen
         for (const [index, [context, firstOperation, firstRates, secondOperation, secondRates, firstDirection, secondDirection]] of cases.entries()) {
             for (const [baseIndex, base] of bases.entries()) for (const [firstIndex, firstPercent] of firstRates.entries()) {
                 for (const [secondIndex, secondPercent] of secondRates.entries()) {
-                    draw.mockClear().mockReturnValueOnce(drawAt(index, 5))
+                    draw.mockClear().mockReturnValueOnce(drawAt(index, cases.length))
                         .mockReturnValueOnce(drawAt(baseIndex, bases.length))
                         .mockReturnValueOnce(drawAt(firstIndex, firstRates.length))
                         .mockReturnValueOnce(drawAt(secondIndex, secondRates.length));
-                    const {data} = generator.generate({profile: 'apply-rate'});
+                    const {data} = generator.generate({profile: 'linked-percent-adjustments'});
                     if (data.kind !== 'linked-percent-adjustments') throw Error('Expected linked adjustments.');
                     expect(isMultistepPercentProblem(data)).toBe(true);
                     expect(draw).toHaveBeenCalledTimes(4);
@@ -72,11 +72,11 @@ it('keeps the original principal in all 18 simple-interest frames', () => {
     try {
         for (const [index, base] of bases.entries()) for (const [annualIndex, percent] of annualRates.entries()) {
             for (const [termIndex, years] of terms.entries()) {
-                draw.mockClear().mockReturnValueOnce(drawAt(4, 5)).mockReturnValueOnce(drawAt(index, bases.length))
+                draw.mockClear().mockReturnValueOnce(drawAt(index, bases.length))
                     .mockReturnValueOnce(drawAt(annualIndex, annualRates.length)).mockReturnValueOnce(drawAt(termIndex, terms.length));
-                const {data} = generator.generate({profile: 'apply-rate'});
+                const {data} = generator.generate({profile: 'simple-interest'});
                 if (data.kind !== 'simple-interest') throw Error('Expected simple interest.');
-                expect(draw).toHaveBeenCalledTimes(4);
+                expect(draw).toHaveBeenCalledTimes(3);
                 expect(isMultistepPercentProblem(data)).toBe(true);
                 const annual = base * percent / 100;
                 expectRelation(data.annual, base, annual);

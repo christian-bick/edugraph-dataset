@@ -16,6 +16,7 @@ export type FractionArithmeticLayout = 'model' | 'word';
 
 interface FractionArithmeticViewProps {
     layout: FractionArithmeticLayout;
+    sharedWhole?: boolean;
     payload: RenderPayload<AbstractProblem<FractionArithmeticProblem>>;
     presentation: FractionArithmeticPresentation;
     viewId: string;
@@ -114,12 +115,16 @@ const AnswerPanel = ({
 
 export const FractionArithmeticView = ({
     layout,
+    sharedWhole,
     payload,
     presentation,
     viewId
 }: FractionArithmeticViewProps) => {
     const {problem, isSolutionView} = payload;
     validateData(viewId, problem.data);
+    if (sharedWhole !== undefined && sharedWhole !== (problem.data.operation !== 'multiplication')) {
+        throw new ViewValidationError(viewId, 'The shared-whole requirement does not match the operation.');
+    }
     const data = presentFractionArithmeticProblem(problem.data, presentation);
     if (!data) {
         throw new ViewValidationError(

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ShapePositionGenerator } from './generator.ts';
+import { spec } from './spec.ts';
 import { setSeed } from '../../../lib/random.ts';
 import { Scope } from 'edugraph-ts';
 import { generateWithLabels } from '../../../lib/utils.ts';
@@ -13,11 +14,11 @@ describe('ShapePositionGenerator Spec Integration', () => {
     });
 
     it('should generate above problem from Scope.Above label', () => {
+        expect(spec.generalLabels).toContain(Scope.SingleFrameOfReference);
         const stub = generateWithLabels(generator, [
             Scope.Above
         ]);
         expect(stub).not.toBeNull();
-        expect(stub!.data.relation).toBe('above');
         expect(stub!.data.relation).toBe('above');
     });
 

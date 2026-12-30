@@ -15,7 +15,7 @@ const cells = [
 
 describe('unit count relation capabilities', () => {
     it('retains invariant unit mathematics and delegates Abilities to consumers', () => {
-        expect(spec.generalLabels).toEqual([Area.UnitScaleRelation, Scope.SegmentScale, Scope.IntegerNumbers,
+        expect(spec.generalLabels).toEqual([Area.UnitScaleRelation, Scope.MultipleFramesOfReference, Scope.SegmentScale, Scope.IntegerNumbers,
             Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]);
         for (const ability of Object.values(Ability)) expect(spec.generalLabels).not.toContain(ability);
         expect(findSchemaFallbackContractIssues(schema)).toEqual([]);

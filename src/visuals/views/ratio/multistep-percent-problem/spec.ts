@@ -5,7 +5,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'multistep-percent-problem',
-    generalLabels: [Ability.TextualReception, Ability.ProcedureExecution],
+    generalLabels: [Ability.TextualReception, Ability.ProcedureExecution, Scope.ArabicNumerals, Scope.Base10],
     compatibility: [requireTargetLabels('multistep-percent-story', [Area.ProportionalScaling, Scope.MultiStep, Ability.TextualReception])]
 };
 

@@ -9,7 +9,7 @@ import {MeasurementUnitEquivalenceGeneratorSchema as schema, spec} from './spec.
 
 describe('single named-unit capabilities', () => {
     it('retains positive integer unit relations while consumers own learner actions', () => {
-        expect(spec.generalLabels).toEqual([Area.UnitScaleRelation, Scope.IntegerNumbers,
+        expect(spec.generalLabels).toEqual([Area.UnitScaleRelation, Scope.MultipleFramesOfReference, Scope.IntegerNumbers,
             Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]);
         expect(Object.keys(schema)).toEqual(['unitPair', 'range']);
         for (const ability of Object.values(Ability)) expect(spec.generalLabels).not.toContain(ability);

@@ -9,6 +9,7 @@ import {MeasurementUnitScaleGeneratorSchema as schema, spec} from './spec.ts';
 
 describe('MeasurementUnitScaleGenerator schema integration', () => {
     it('requires only a mathematical range, without selecting a learner projection', () => {
+        expect(spec.generalLabels).toContain(Scope.MultipleFramesOfReference);
         const generator = new MeasurementUnitScaleGenerator();
         for (let seed = 0; seed < 20; seed++) {
             setSeed(seed);

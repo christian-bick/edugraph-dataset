@@ -5,7 +5,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'fractional-unit-rate-computation',
-    generalLabels: [Ability.ProcedureExecution],
+    generalLabels: [Ability.ProcedureExecution, Scope.ArabicNumerals, Scope.Base10],
     compatibility: [requireTargetLabels('fractional-unit-rate-task', [
         Area.RatioEquivalence, Scope.FractionDividend, Scope.FractionDivisor
     ])]

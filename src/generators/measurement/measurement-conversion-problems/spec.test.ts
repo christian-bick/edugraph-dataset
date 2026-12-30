@@ -27,7 +27,7 @@ describe('MeasurementConversionProblemsGenerator spec integration', () => {
     it('owns the invariant equation, conversion, addition, and multistep math', () => {
         expect(spec.generalLabels).toEqual(expect.arrayContaining([
             Area.Equation,
-            Area.UnitScaleRelation,
+            Area.UnitScaleRelation, Scope.MultipleFramesOfReference,
             Area.Addition,
             Scope.MultiStep,
             Scope.ThreeOperands,

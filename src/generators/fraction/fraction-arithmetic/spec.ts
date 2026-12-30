@@ -281,7 +281,7 @@ const requireFractionContext = targetLabelRule('fraction-arithmetic-original-ope
         || fractionArithmeticTaskLabels.some(label => label !== Scope.IntegerNumbers && selected(label)));
 export const spec: GeneratorSpec = {
     generatorId: 'fraction-arithmetic',
-    generalLabels: [Scope.SingleFrameOfReference, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands],
+    generalLabels: [Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands],
     compatibility: [requireFractionContext]
 };
 const resolver = selectWeightedLabelSetMap(fractionArithmeticProfiles.map(profile => [profile.labels, profile.value, profile.mass] as const), {

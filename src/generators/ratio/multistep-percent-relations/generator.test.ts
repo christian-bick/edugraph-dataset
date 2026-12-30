@@ -14,10 +14,11 @@ describe('multistep percent relation generation', () => {
         expect(getRandomState()).toBe(state);
     });
 
-    it.each(['apply-rate', 'percent-change', 'percent-error'] as const)('replays %s and its random continuation', profile => {
+    it.each(['linked-percent-adjustments', 'simple-interest', 'percent-change', 'percent-error'] as const)('replays %s and its random continuation', profile => {
         const generator = new MultistepPercentRelationsGenerator();
         setSeed(31);
         const first = generator.generate({profile});
+        expect(first.data.kind).toBe(profile);
         const continuation = getRandomState();
         setSeed(31);
         expect(generator.generate({profile})).toEqual(first);

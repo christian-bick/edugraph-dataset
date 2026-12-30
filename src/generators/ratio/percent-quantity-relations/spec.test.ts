@@ -18,7 +18,7 @@ const mathematicalLabels = [
 
 describe('percent-quantity-relations capabilities', () => {
     it('owns only the reviewed invariant percent and scaling mathematics', () => {
-        expect(spec.generalLabels).toEqual([...mathematicalLabels, Scope.NumbersWithoutZero]);
+        expect(spec.generalLabels).toEqual([...mathematicalLabels, Scope.NumbersWithoutZero, Scope.SingleFrameOfReference]);
     });
 
     it('preserves application and inverse target projections with their independent equivalence and scaling claims', () => {

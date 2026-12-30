@@ -2,7 +2,7 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {LinkedPercentAdjustment, MultistepPercentProblem, MultistepPercentRelation} from '../../../types/problems.ts';
 import {pick, rational} from '../helpers.ts';
-import {applicationProfiles, comparisonBases, gapFractions, interestRates, interestYears, startingAmounts} from './numeric-domain.ts';
+import {comparisonBases, gapFractions, interestRates, interestYears, linkedAdjustments, startingAmounts} from './numeric-domain.ts';
 import {MultistepPercentRelationsGeneratorSchema, type MultistepPercentRelationsGeneratorConfig} from './spec.ts';
 
 const generatorId = 'multistep-percent-relations';
@@ -23,10 +23,10 @@ function adjust(base: number, operation: LinkedPercentAdjustment['operation'], p
     return {rate: percentageRelation(base, amount), operation, result: hundredthsToValue(result)};
 }
 
-function rateApplication(): MultistepPercentProblem {
-    const profile = pick(applicationProfiles);
+function rateApplication(kind: 'simple-interest' | 'linked-percent-adjustments'): MultistepPercentProblem {
+    const profile = kind === 'simple-interest' ? undefined : pick(linkedAdjustments);
     const base = pick(startingAmounts) * 100;
-    if (profile === 'simple-interest') {
+    if (profile === undefined) {
         const annualInterest = base * pick(interestRates) / 100;
         const years = pick(interestYears);
         const totalInterest = annualInterest * years;
@@ -71,8 +71,9 @@ export class MultistepPercentRelationsGenerator implements ProblemGenerator<Mult
     generate(config: MultistepPercentRelationsGeneratorConfig): ProblemStub<MultistepPercentProblem> {
         validateConfigFields(generatorId, config, ['profile']);
         switch (config.profile) {
-            case 'apply-rate':
-                return {data: rateApplication()};
+            case 'simple-interest':
+            case 'linked-percent-adjustments':
+                return {data: rateApplication(config.profile)};
             case 'percent-change':
             case 'percent-error':
                 return {data: rateDetermination(config.profile)};

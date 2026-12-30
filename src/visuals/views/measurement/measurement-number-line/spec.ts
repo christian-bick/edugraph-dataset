@@ -5,7 +5,7 @@ import {suppliedNumberLinePositioning} from '../../../helpers/supplied-number-li
 
 export const spec: ViewSpec = {
     viewId: 'measurement-number-line',
-    generalLabels: [Scope.Numberline, Scope.ArabicNumerals, Scope.Base10, Ability.VisualArticulation],
+    generalLabels: [Scope.Numberline, Scope.SingleFrameOfReference, Scope.ArabicNumerals, Scope.Base10, Ability.VisualArticulation],
     compatibility: [suppliedNumberLinePositioning('supplied-measurement-line', [
         Scope.MeterScale, Scope.HourIntervals, Scope.LiquidVolumes, Scope.LiterScale, Scope.KilogramScale, Scope.Dollar
     ])]

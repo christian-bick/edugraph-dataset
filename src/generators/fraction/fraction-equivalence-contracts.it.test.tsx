@@ -41,17 +41,17 @@ const affectedLineages = [
     ['3.NF.A.3a-recognize-equivalent-fractions~4886118b', properId, lineClassification, 7],
     ['3.NF.A.3b-generate-explain-equivalent-fractions~84678c5a', properId, barExplanation, 7],
     ['3.NF.A.3b-generate-explain-equivalent-fractions~75018beb', properId, lineExplanation, 7],
-    ['4.NF.A.1-equivalent-fraction-scaling~bcb9263f', properId, barExplanation, 7],
+    ['4.NF.A.1-equivalent-fraction-scaling~e29909fa', properId, barExplanation, 7],
     ['4.NF.A.1-equivalent-fraction-scaling~09856648', properId, lineExplanation, 7],
     ['5.NF.B.5b-equivalence-unit-scaling~a66b973b', properId, unitScaling, 6]
 ] as const;
 const controlLineages = [
     ['3.NF.A.3b-generate-explain-equivalent-fractions~84678c5a', tenthsId, barExplanation, 2],
     ['3.NF.A.3b-generate-explain-equivalent-fractions~75018beb', tenthsId, lineExplanation, 2],
-    ['4.NF.A.1-equivalent-fraction-scaling~bcb9263f', tenthsId, barExplanation, 2],
+    ['4.NF.A.1-equivalent-fraction-scaling~e29909fa', tenthsId, barExplanation, 2],
     ['4.NF.A.1-equivalent-fraction-scaling~09856648', tenthsId, lineExplanation, 2],
-    ['4.NF.C.5-tenths-to-hundredths~8d4de1af', tenthsId, barCompletion, 3],
-    ['4.NF.C.5-tenths-to-hundredths~8d4de1af', tenthsId, barExplanation, 3],
+    ['4.NF.C.5-tenths-to-hundredths~ae4d5c72', tenthsId, barCompletion, 3],
+    ['4.NF.C.5-tenths-to-hundredths~ae4d5c72', tenthsId, barExplanation, 3],
     ['3.NF.A.3c-whole-numbers-as-fractions~a3ecb7d2', wholeId, lineCompletion, 12],
     ['3.NF.A.3c-whole-numbers-as-fractions~a3ecb7d2', wholeId, lineExplanation, 12],
     ['3.NF.A.3c-whole-numbers-as-fractions~0e5bee6e', wholeId, lineCompletion, 12],

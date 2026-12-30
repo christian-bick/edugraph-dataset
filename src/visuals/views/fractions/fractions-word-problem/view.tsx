@@ -15,9 +15,10 @@ interface CoreProps {
     payload: ViewRenderPayload<'fractions-word-problem'>;
 }
 
-const FractionsWordProblemCore = ({payload}: CoreProps) => (
+const FractionsWordProblemCore = ({payload, config}: CoreProps) => (
     <FractionArithmeticView
         layout="word"
+        sharedWhole={config.sharedWhole}
         payload={payload}
         presentation="execution-word"
         viewId={VIEW_ID}

@@ -38,6 +38,7 @@ describe('fraction equivalence operand ownership follows the required calculatio
         const choices = selections(target, view);
         expect(choices).toHaveLength(7);
         for (const {labels} of choices) {
+            expect(labels.includes(Scope.SingleFrameOfReference)).toBe(view === lineRecognition);
             expect(labels).not.toContain(Scope.TwoOperands);
             expect(labels).not.toContain(Area.Multiplication);
             expect(labels).not.toContain(Area.ProportionalScaling);
@@ -59,13 +60,16 @@ describe('fraction equivalence operand ownership follows the required calculatio
     it.each([
         ['3.NF.A.3b-generate-explain-equivalent-fractions~84678c5a', modelExplanation],
         ['3.NF.A.3b-generate-explain-equivalent-fractions~75018beb', lineExplanation],
-        ['4.NF.A.1-equivalent-fraction-scaling~bcb9263f', modelExplanation],
+        ['4.NF.A.1-equivalent-fraction-scaling~e29909fa', modelExplanation],
         ['4.NF.A.1-equivalent-fraction-scaling~09856648', lineExplanation],
         ['5.NF.B.5b-equivalence-unit-scaling~a66b973b', unitScaling]
     ] as const)('declares the binary calculation required by %s', (target, view) => {
         const choices = selections(target, view);
         expect(choices).toHaveLength(view === unitScaling ? 6 : 7);
-        for (const {labels} of choices) expect(labels).toEqual(expect.arrayContaining([Area.Multiplication, Scope.TwoOperands]));
+        for (const {labels} of choices) {
+            expect(labels).toEqual(expect.arrayContaining([Area.Multiplication, Scope.TwoOperands]));
+            expect(labels.includes(Scope.SingleFrameOfReference)).toBe(view === lineExplanation);
+        }
     });
 
     it.each([

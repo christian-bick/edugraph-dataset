@@ -10,7 +10,7 @@ export const spec: GeneratorSpec = {
     generatorId: 'measurement-conversion-problems',
     generalLabels: [
         Area.Equation,
-        Area.UnitScaleRelation,
+        Area.UnitScaleRelation, Scope.MultipleFramesOfReference,
         Area.Addition,
         Scope.MultiStep,
         Scope.ThreeOperands,
