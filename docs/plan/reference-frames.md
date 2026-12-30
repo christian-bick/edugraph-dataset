@@ -46,8 +46,8 @@ is wrong. Keep target matching intact when changing generator or view capabiliti
 | --- | ---: | --- |
 | Fraction and decimal notation, including lengths in meters | 10 | Remove the frame label and supervise the empty set |
 | Fraction decomposition | 6 | Remove the frame label and supervise the empty set |
-| Multiplication involving fractions | 12 | Under review |
-| Fraction addition and subtraction | 16 | Pending |
+| Multiplication involving fractions | 12 | Remove the frame label and supervise the empty set |
+| Fraction addition and subtraction | 16 | Under review |
 | Fraction equivalence and scaling | 14 | Pending |
 
 **Notation (4.NF.C.6).** The learner rewrites the same value. The meters
@@ -72,8 +72,21 @@ same-whole tasks above still match.
 **Multiplication (4.NF.B.4a–c).** Two renderings ask how many copies of a
 unit fraction form a quantity. Four ask for a whole-number product using
 unit fractions. Six ask for the total length of ribbon for identical kits.
-All five target variants currently require the frame label. Review these
-three tasks separately from fraction-by-fraction multiplication.
+The given unit stays fixed as the learner counts equal copies. Remove
+`SingleFrameOfReference` from all five [target variants](../../src/spec/ccss/grade-04.ts)
+and the `unit-fraction-multiple`, `whole-number-fraction-product-proper` and
+`whole-number-fraction-product-improper` profiles. Preserve the frame label
+on the addition and subtraction stories that require a shared whole. This
+decision covers multiplication by a whole number only.
+
+**Addition and subtraction (4.NF.B.3c, 4.NF.C.5 and 5.NF.A.1).** Four
+renderings use mixed numbers with like denominators, two add tenths and
+hundredths, and ten require a common denominator. The two mixed-number
+targets and the tenths addition target explicitly request the frame label.
+The [5.NF.A.1 targets](../../src/spec/ccss/grade-05.ts) receive it from the
+generator. Distinguish the [calculation view](../../src/visuals/views/fractions/fractions-operation-model/checklist.md)
+from the [word problems](../../src/visuals/views/fractions/fractions-word-problem/checklist.md)
+that retain the label. The same operands and operation can occur in both.
 
 ## What the learner must coordinate
 
