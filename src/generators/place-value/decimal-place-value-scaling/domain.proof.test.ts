@@ -1,3 +1,4 @@
+import {scalingProfiles} from './range-profile.ts';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import * as rng from '../../../lib/random.ts';
@@ -58,9 +59,7 @@ describe('adjacent-place compact range domains', () => {
 
     it('reaches both ends of every block without extra draws or rejection', () => {
         const draw = vi.spyOn(rng, 'random'), generator = new DecimalPlaceValueScalingGenerator();
-        for (const upper of bounds) {
-            const range = createCanonicalNumericRange(upper), blocks = scalingDecimalRangeBlocks(range);
-            expect(scalingDecimalRangeBlocks(range)).toBe(blocks);
+        for (const {range, blocks} of scalingProfiles) {
             const total = blocks.reduce((sum, block) => sum + block.weight, 0);
             let prior = 0;
             for (const block of blocks) {

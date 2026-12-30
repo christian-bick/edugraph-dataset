@@ -1,4 +1,4 @@
-import {validateConfigFields} from '../../../lib/errors.ts';
+import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {
@@ -9,7 +9,7 @@ import {
     DecimalPlaceValueScalingGeneratorConfig,
     DecimalPlaceValueScalingGeneratorSchema
 } from './spec.ts';
-import {scalingDecimalRangeBlocks} from './domain.ts';
+import {scalingProfiles} from './range-profile.ts';
 
 const PLACE_NAMES = ['hundreds', 'tens', 'ones', 'tenths', 'hundredths', 'thousandths'] as const;
 const PLACE_EXPONENTS = [2, 1, 0, -1, -2, -3] as const;
@@ -25,7 +25,9 @@ const place = (index: DecimalScalingPlace['digitIndex'], digit: number): Decimal
 
 /** Every contribution stays integral in thousandths, including the 1/1000 place. */
 function adjacentPlaceScaling(config: DecimalPlaceValueScalingGeneratorConfig): DecimalAdjacentPlaceScalingProblem {
-    const blocks = scalingDecimalRangeBlocks(config.range!);
+    const blocks = scalingProfiles.find(({range}) => Object.entries(range)
+        .every(([key, value]) => config.range![key as keyof typeof range] === value))?.blocks;
+    if (!blocks) throw new GeneratorValidationError('decimal-place-value-scaling', 'Invalid range or dividend profile.');
     let remaining = random() * blocks.reduce((total, block) => total + block.weight, 0);
     const block = blocks.find(block => (remaining -= block.weight) < 0) ?? blocks[blocks.length - 1]!;
     const {repeatedDigit, higherIndex} = block;

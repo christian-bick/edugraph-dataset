@@ -1,7 +1,8 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {DecimalPlaceValueScalingGenerator} from '../../../../generators/place-value/decimal-place-value-scaling/generator.ts';
-import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../../lib/canonical-numeric-range.ts';
+import {scalingProfiles} from '../../../../generators/place-value/decimal-place-value-scaling/range-profile.ts';
+import {hasCanonicalRangeWitness} from '../../../../lib/canonical-numeric-range.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import type {DecimalAdjacentPlaceScalingProblem} from '../../../../types/problems.ts';
 import {decimalBoundaryCase, fractionalCase, wholeCase} from './fixtures.ts';
@@ -26,10 +27,9 @@ function render(data: DecimalAdjacentPlaceScalingProblem, isSolutionView: boolea
 }
 
 describe('numbers-decimal-place-value-scaling view', () => {
-    it('preserves the required numerical quantities across all five range profiles in both modes', () => {
+    it('preserves the required numerical quantities across every range and dividend profile in both modes', () => {
         const generator = new DecimalPlaceValueScalingGenerator();
-        for (const upper of [10, 20, 100, 120, 1000]) {
-            const range = createCanonicalNumericRange(upper);
+        for (const {range} of scalingProfiles) {
             const data = generator.generate({range}).data;
             expect(hasCanonicalRangeWitness([data.numberInThousandths / 1000,
                 data.higherPlace.digitValueInThousandths / 1000, data.lowerPlace.digitValueInThousandths / 1000,

@@ -34,6 +34,13 @@ describe('DecimalPowerTenScalingGenerator spec', () => {
         expect(result).not.toBeNull();
         expect(result!.labels).toContain(label);
         expect(result!.data.operation).toBe(operation);
+        expect(result!.labels.includes(Scope.DecimalDividend)).toBe(operation === 'division');
+        expect(result!.labels.includes(Scope.IntegerDivisor)).toBe(operation === 'division');
+        if (operation === 'division') {
+            expect(result!.data.series.map(step => step.power.value)).toEqual([1, 10, 100]);
+            expect(result!.data.series.every(step => step.before.numeral.includes('.'))).toBe(true);
+            expect(result!.labels).toEqual(expect.arrayContaining([Scope.SingleDigitDivisor, Scope.TwoDigitDivisor, Scope.ThreeDigitDivisor]));
+        }
         const generator = {generatorId: spec.generatorId, generalLabels: spec.generalLabels,
             schema: DecimalPowerTenScalingGeneratorSchema, spec};
         const view = {viewId: 'power-ten-range-proof', generalLabels: [Ability.ProcedureUnderstanding], schema: {},

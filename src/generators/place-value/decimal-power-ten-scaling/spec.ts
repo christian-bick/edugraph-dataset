@@ -1,5 +1,5 @@
 import {Area, Scope} from 'edugraph-ts';
-import {selectExactLabelMap} from '../../../lib/resolvers.ts';
+import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
 
@@ -16,18 +16,20 @@ export const spec: GeneratorSpec = {
         Scope.Base10,
         Scope.DecimalNumbers,
         Scope.NumbersWithZero,
-        Scope.NumbersSmaller100
-    , Scope.TwoOperands]
+        Scope.NumbersSmaller100,
+        Scope.TwoOperands
+    ]
 };
 
+// Each series displays the input divided by 1, 10 and 100.
+const operations = [
+    [[Area.Multiplication], 'multiplication'],
+    [[Area.Division, Scope.DecimalDividend, Scope.IntegerDivisor, Scope.SingleDigitDivisor,
+        Scope.TwoDigitDivisor, Scope.ThreeDigitDivisor], 'division']
+] as const;
 export const DecimalPowerTenScalingGeneratorSchema = {
-    operation: [
-        [Area.Multiplication, Area.Division],
-        selectExactLabelMap([
-            [Area.Multiplication, 'multiplication'],
-            [Area.Division, 'division']
-        ])
-    ]
+    operation: [operations.flatMap<string>(([labels]) => labels), selectExactLabelSetMap(operations),
+        operations.map(([labels]) => labels)]
 } as const;
 
 export type DecimalPowerTenScalingGeneratorConfig = ConfigFromSchema<
