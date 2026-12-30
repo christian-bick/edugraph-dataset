@@ -34,7 +34,7 @@ export const resolveMeasurementNumberKind = withLabelChoices(exactResolver((labe
 }), {
     ...selectNumberKind.labelChoices!, kind: 'alternatives', defaults: [{labels: [Scope.IntegerNumbers]}]
 });
-const digitLabels = measurementWordProblemOperandDigitChoices.flat();
+const digitLabels = [...new Set(measurementWordProblemOperandDigitChoices.flat())];
 export const measurementRangeContext = [...operations.map(([label]) => label), ...numberLabels, ...digitLabels];
 
 const selectedOperation = (labels: readonly string[]): ArithmeticOperation | undefined =>
@@ -51,7 +51,9 @@ export function permitsMeasurementRange(labels: readonly string[], range: Canoni
     if (!operation) return true;
     const digits = labels.includes(Scope.SingleDigitLargestOperand) ? 1
         : labels.includes(Scope.TwoDigitLargestOperand) ? 2 : undefined;
-    return measurementIntegerTuples(operation, range, digits).length > 0;
+    const smallest = labels.includes(Scope.SingleDigitSmallestOperand) ? 1
+        : labels.includes(Scope.TwoDigitSmallestOperand) ? 2 : undefined;
+    return measurementIntegerTuples(operation, range, digits, smallest).length > 0;
 }
 
 export const resolveMeasurementRange = withLabelChoices(exactResolver((labels: string[]) => {
@@ -68,6 +70,22 @@ export const resolveMeasurementRange = withLabelChoices(exactResolver((labels: s
     contextLabels: measurementRangeContext, resolvedContext: true
 });
 
+/** A single compatibility predicate governs both planning and direct extraction. */
+export function permitsMeasurementDigits(labels: readonly string[]): boolean {
+    const operation = selectedOperation(labels);
+    const fraction = labels.includes(Scope.FractionNumbers);
+    const integer = labels.includes(Scope.IntegerNumbers) && !fraction;
+    if (!operation) return false;
+    const division = operation === 'division';
+    if (division !== labels.includes(Scope.SingleDigitDivisor)) return false;
+    if (division && !labels.includes(integer ? Scope.IntegerDividend : fraction ? Scope.FractionDividend : Scope.DecimalDividend)) return false;
+    const smallest = labels.includes(Scope.SingleDigitSmallestOperand) || labels.includes(Scope.TwoDigitSmallestOperand);
+    if (integer) return smallest;
+    if (smallest) return false;
+    return operation === 'multiplication' ? labels.includes(Scope.SingleDigitLargestOperand)
+        : !labels.includes(Scope.SingleDigitLargestOperand);
+}
+
 /** Direct extraction chooses only widths supported by the requested number/operation/range context. */
 export const resolveMeasurementOperandDigits = withLabelChoices(exactResolver((labels: string[]) => {
     const digits = resolveMeasurementWordProblemOperandDigits(labels);
@@ -75,10 +93,7 @@ export const resolveMeasurementOperandDigits = withLabelChoices(exactResolver((l
     const hasNumberKind = numberLabels.some(label => labels.includes(label));
     if (!operation || !hasNumberKind) return digits;
     const integer = labels.includes(Scope.IntegerNumbers) && !labels.includes(Scope.FractionNumbers);
-    const valid = operation === 'division' ? digits && digits.role === 'divisor'
-        : operation === 'multiplication' ? digits && digits.digits === 1 && digits.role === (integer ? 'smallest' : 'largest')
-        : integer ? digits && digits.role === 'largest' : digits === false;
-    if (!valid) return undefined;
+    if (!permitsMeasurementDigits(labels)) return undefined;
     const requestedRange = labels.filter(label => measurementRangeLabels.includes(label));
     if (integer && requestedRange.length && !canonicalRangeProfiles.some(profile =>
         profile.range.max <= 100
@@ -86,7 +101,7 @@ export const resolveMeasurementOperandDigits = withLabelChoices(exactResolver((l
         && permitsMeasurementRange(labels, profile.range))) return undefined;
     return digits;
 }), {
-    kind: 'alternatives', alternatives: measurementWordProblemOperandDigitChoices,
+    kind: 'alternatives', alternatives: measurementWordProblemOperandDigitChoices, relation: 'capability',
     contextLabels: [...operations.map(([label]) => label), ...numberLabels, ...measurementRangeLabels],
     resolvedContext: true
 });

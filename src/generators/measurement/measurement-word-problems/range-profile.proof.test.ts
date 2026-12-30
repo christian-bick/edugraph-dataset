@@ -179,7 +179,8 @@ describe('measurement canonical range profiles', () => {
             for (const operation of operations) {
                 if (numberKind.includes(Scope.DecimalNumbers) && operation === Area.Addition) continue;
                 const operandDigits = operation === Area.Multiplication ? [Scope.SingleDigitLargestOperand]
-                    : operation === Area.Division ? [Scope.SingleDigitDivisor] : [];
+                    : operation === Area.Division ? [Scope.SingleDigitDivisor, Scope.IntegerDivisor,
+                        numberKind.includes(Scope.DecimalNumbers) ? Scope.DecimalDividend : Scope.FractionDividend].sort() : [];
                 const labels = [...measurementKind, ...numberKind, operation, ...operandDigits];
                 const rangeLabels = [Scope.NumbersSmaller5];
                 const range = createCanonicalNumericRange(5);

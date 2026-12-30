@@ -22,10 +22,13 @@ export const measurementIntegerDomain: Record<ArithmeticOperation, readonly Meas
 export function measurementIntegerTuples(
     operation: ArithmeticOperation,
     range: CanonicalNumericRange,
-    largestOperandDigits?: 1 | 2
+    largestOperandDigits?: 1 | 2,
+    smallestOperandDigits?: 1 | 2
 ): readonly MeasurementIntegerTuple[] {
     return measurementIntegerDomain[operation].filter(values =>
         (largestOperandDigits === undefined
             || String(Math.max(values[0], values[1])).length === largestOperandDigits)
+        && (smallestOperandDigits === undefined
+            || String(Math.min(values[0], values[1])).length === smallestOperandDigits)
         && hasCanonicalRangeWitness(values, range));
 }

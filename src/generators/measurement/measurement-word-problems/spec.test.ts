@@ -48,13 +48,15 @@ describe('MeasurementWordProblemsGenerator spec integration', () => {
         for (const [measurementLabels, resolvedMeasurementLabels, measurementKind] of measurementCases) {
             for (const [numberLabel, numberKind] of numberCases) {
                 for (const [operationLabel, operation] of operationCases) {
+                    const widths = [[Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand],
+                        [Scope.SingleDigitSmallestOperand, Scope.TwoDigitLargestOperand]];
+                    const divisor = [Scope.IntegerDivisor, Scope.SingleDigitDivisor];
                     const operandDigitBindings = numberKind === 'integer'
-                        && (operationLabel === Area.Addition || operationLabel === Area.Subtraction)
-                        ? [[Scope.SingleDigitLargestOperand], [Scope.TwoDigitLargestOperand]]
-                        : operationLabel === Area.Multiplication
-                            ? [[numberKind === 'integer'
-                                ? Scope.SingleDigitSmallestOperand : Scope.SingleDigitLargestOperand]]
-                            : operationLabel === Area.Division ? [[Scope.SingleDigitDivisor]] : [[]];
+                        ? operation === 'division' ? widths.map((labels, i) => [...labels, ...divisor, Scope.IntegerDividend,
+                            i ? Scope.TwoDigitDividend : Scope.SingleDigitDividend]) : widths
+                        : operation === 'multiplication' ? [[Scope.SingleDigitLargestOperand]]
+                            : operation === 'division' ? [[...divisor, numberKind === 'decimal'
+                                ? Scope.DecimalDividend : Scope.FractionDividend]] : [[]];
                     for (const operandDigitBinding of operandDigitBindings) {
                         const labels = [
                             Scope.SingleStep,
@@ -69,9 +71,10 @@ describe('MeasurementWordProblemsGenerator spec integration', () => {
                             measurementKind: [...resolvedMeasurementLabels],
                             numberKind: normalizeSchemaChoices(numberSchema, labels, 'generator')[0]!.alternatives[0]!.labels,
                             operation: [operationLabel],
-                            operandDigits: operandDigitBinding,
+                            operandDigits: [...operandDigitBinding].sort(),
                             range: numberKind === 'integer' ? [operandDigitBinding.includes(Scope.TwoDigitLargestOperand)
-                                ? Scope.NumbersSmaller20 : Scope.NumbersSmaller5]
+                                ? (operation === 'multiplication' ? Scope.NumbersSmaller100 : Scope.NumbersSmaller20)
+                                : Scope.NumbersSmaller5]
                                 : [Scope.NumbersSmaller5]
                         });
                         const stub = generator.generate(resolved.config as MeasurementWordProblemsGeneratorConfig);
@@ -109,30 +112,22 @@ describe('MeasurementWordProblemsGenerator spec integration', () => {
             {config: {operation: Area.Subtraction}, resolvedLabels: [Area.Subtraction]}
         ]);
         const [digitDomain] = normalizeSchemaChoices(operandDigitSchema, [], 'generator');
-        expect(digitDomain.alternatives).toHaveLength(5);
-        expect(digitDomain.alternatives.map(alternative =>
-            resolveSchemaChoices(operandDigitSchema, [], {operandDigits: alternative.labels})))
-            .toEqual([
-                {config: {operandDigits: {role: 'divisor', digits: 1}}, resolvedLabels: [Scope.SingleDigitDivisor]},
-                {config: {operandDigits: {role: 'largest', digits: 1}}, resolvedLabels: [Scope.SingleDigitLargestOperand]},
-                {config: {operandDigits: {role: 'smallest', digits: 1}}, resolvedLabels: [Scope.SingleDigitSmallestOperand]},
-                {config: {operandDigits: {role: 'largest', digits: 2}}, resolvedLabels: [Scope.TwoDigitLargestOperand]},
-                {config: {operandDigits: false}, resolvedLabels: []}
-            ]);
+        expect(digitDomain.alternatives).toHaveLength(9);
+        for (const choice of digitDomain.alternatives) {
+            const {resolvedLabels} = resolveSchemaChoices(operandDigitSchema, [], {operandDigits: choice.labels});
+            expect(resolvedLabels.sort()).toEqual([...choice.labels].sort());
+        }
     });
 
-    it.each([
-        [Scope.SingleDigitDivisor, {role: 'divisor', digits: 1}],
-        [Scope.SingleDigitLargestOperand, {role: 'largest', digits: 1}],
-        [Scope.TwoDigitLargestOperand, {role: 'largest', digits: 2}]
-    ])('resolves an explicit %s descriptor to its profile', (label, profile) => {
-        const requestedLabels = [label];
-        const labels = requestedLabels as string[];
-        const [domain] = normalizeSchemaChoices(operandDigitSchema, labels, 'generator');
-        expect(domain.alternatives).toHaveLength(1);
-        expect(resolveSchemaChoices(operandDigitSchema, labels, {operandDigits: domain.alternatives[0].labels}))
-            .toEqual({config: {operandDigits: profile}, resolvedLabels: labels});
-    });
+    it.each([Scope.SingleDigitDivisor, Scope.SingleDigitLargestOperand, Scope.TwoDigitLargestOperand])(
+        'retains exactly the width bundles supporting the requested %s', label => {
+            const [domain] = normalizeSchemaChoices(operandDigitSchema, [label], 'generator');
+            const supported = MeasurementWordProblemsGeneratorSchema.operandDigits[2]
+                .filter(labels => (labels as readonly string[]).includes(label));
+            expect(domain.alternatives.length).toBeGreaterThan(0);
+            expect(domain.alternatives).toHaveLength(supported.length);
+            for (const choice of domain.alternatives) expect(choice.labels).toContain(label);
+        });
 
     it('defaults unspecified number kind to integer and retains every explicit number choice', () => {
         expect(spec.generalLabels).not.toContain(Scope.ProperFractions);
