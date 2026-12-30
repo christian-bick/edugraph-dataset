@@ -65,7 +65,7 @@ describe('power evaluation canonical bands', () => {
     it('resolves every admitted direct configuration and proves all mixed band/profile cells', () => {
         expect(findSchemaFallbackContractIssues(NumericalPowerExpressionsGeneratorSchema)).toEqual([]);
         const generator = new NumericalPowerExpressionsGenerator();
-        for (const mixed of [false, true]) for (const positive of [false, true]) for (const count of mixed ? [Scope.FourOperands, Scope.OperandCardinality] : [Scope.TwoOperands]) {
+        for (const mixed of [false, true]) for (const positive of [false, true]) for (const count of mixed ? [Scope.FourOperands, Scope.MultipleOperands] : [Scope.TwoOperands]) {
             for (const [profileIndex, numeric] of numericProfileBundles.entries()) for (const [rangeIndex, range] of powerRanges.entries()) {
                 const numericProfile = (profileIndex + 1) as NumericProfile;
                 const labels = [count, ...numeric, powerRangeLabels[rangeIndex]!, ...(mixed ? [Area.OrderOfOperations] : []), ...(positive ? [Scope.PositiveExponent] : [])];

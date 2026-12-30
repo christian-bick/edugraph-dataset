@@ -10,8 +10,8 @@ const profiles = [
 export const spec: GeneratorSpec = {
     generatorId: 'complex-arithmetic-relations',
     // Both displayed binomials contain a real coefficient, a non-unit imaginary coefficient and i.
-    // Six primitive operand occurrences use the eligible cardinality family.
-    generalLabels: [Scope.ComplexNumbers, Area.CommutativeLaw, Area.AssociativeLaw, Scope.OperandCardinality,
+    // The six primitive operand occurrences exceed the last exact count.
+    generalLabels: [Scope.ComplexNumbers, Area.CommutativeLaw, Area.AssociativeLaw, Scope.MultipleOperands,
         Scope.NumbersWithNegatives, Scope.NumbersWithoutZero]
 };
 export const ComplexArithmeticRelationsGeneratorSchema = {

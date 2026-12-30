@@ -10,8 +10,8 @@ import {powerRangeLabels, powerRanges, resolvePowerRange, singlePowerRangeCandid
 // provides finer terms. Exact alternatives keep the >4 support selectable.
 const structures = [[[Scope.TwoOperands], 'single-power'],
     [[Area.OrderOfOperations, Scope.FourOperands], 'mixed-four-operands'],
-    [[Area.OrderOfOperations, Scope.OperandCardinality], 'mixed-many-operands']] as const;
-const structureLabels = [Area.OrderOfOperations, Scope.TwoOperands, Scope.FourOperands, Scope.OperandCardinality];
+    [[Area.OrderOfOperations, Scope.MultipleOperands], 'mixed-many-operands']] as const;
+const structureLabels = [Area.OrderOfOperations, Scope.TwoOperands, Scope.FourOperands, Scope.MultipleOperands];
 const resolveStructure = withLabelChoices(exactResolver((labels: string[]) => {
     const present = structureLabels.filter(label => labels.includes(label));
     return structures.find(([bundle]) => bundle.length === present.length && bundle.every(label => present.includes(label)))?.[1];

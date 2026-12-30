@@ -19,18 +19,20 @@ it('resolves all approved targets precisely without owning a projection, tool, o
     }
     for (const {id, labels} of targets) {
         const [field] = normalizeSchemaChoices(schema, labels, 'generator');
-        expect(field?.alternatives, id).toHaveLength(1);
-        const {config, resolvedLabels} = resolveSchemaChoices(schema, labels, {profile: field!.alternatives[0]!.labels});
-        const producer = [...spec.generalLabels, ...resolvedLabels];
-        expect(config.profile?.includes('-over-') ?? false).toBe(labels.includes(Area.FractionNotation));
-        for (const label of labels.filter(label => !projection.has(label))) {
-            expect(producer.some(candidate => capabilitySatisfies(candidate, label)), label).toBe(true);
+        expect(field?.alternatives, id).toHaveLength(labels.includes(Area.Division) && !labels.includes(Area.FractionNotation) ? 3 : 1);
+        for (const choice of field!.alternatives) {
+            const {config, resolvedLabels} = resolveSchemaChoices(schema, labels, {profile: choice.labels});
+            const producer = [...spec.generalLabels, ...resolvedLabels];
+            expect(config.profile?.includes('-over-') ?? false).toBe(labels.includes(Area.FractionNotation));
+            for (const label of labels.filter(label => !projection.has(label))) {
+                expect(producer.some(candidate => capabilitySatisfies(candidate, label)), label).toBe(true);
+            }
+            const annotations = evaluator.evaluate([...new Set([...labels, ...producer])]);
+            expect(annotations.errors).toEqual([]);
+            expect(annotations.conflicts).toEqual([]);
+            expect(annotations.assessments.filter(item => item.status === 'missing')).toEqual([]);
+            profiles.add(config.profile!);
         }
-        const annotations = evaluator.evaluate([...new Set([...labels, ...producer])]);
-        expect(annotations.errors).toEqual([]);
-        expect(annotations.conflicts).toEqual([]);
-        expect(annotations.assessments.filter(item => item.status === 'missing')).toEqual([]);
-        profiles.add(config.profile!);
     }
-    expect(profiles.size).toBe(7);
+    expect(profiles.size).toBe(9);
 });

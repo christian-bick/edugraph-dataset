@@ -19,7 +19,9 @@ export class RationalProblemCalculationsGenerator implements ProblemGenerator<
             case 'addition':
             case 'subtraction':
             case 'multiplication':
-            case 'division':
+            case 'decimal-by-integer':
+            case 'integer-by-decimal':
+            case 'decimal-by-decimal':
             case 'fraction-over-integer':
             case 'integer-over-fraction':
             case 'fraction-over-fraction': return {data: buildBinary(profile, drawCalculationFrame(binaryFrames[profile]), drawCalculationFrame(metricContexts))};

@@ -5,9 +5,11 @@ import {type ConfigFromSchema, withLabelChoices} from '../../../types/schema.ts'
 
 const binary = [
     ['addition', [Area.Addition]], ['subtraction', [Area.Subtraction]], ['multiplication', [Area.Multiplication]],
-    ['division', [Area.Division]],
-    ['fraction-over-integer', [Area.Division, Area.FractionNotation, Scope.FractionDividend, Scope.IntegerDivisor]],
-    ['integer-over-fraction', [Area.Division, Area.FractionNotation, Scope.IntegerDividend, Scope.FractionDivisor]],
+    ['decimal-by-integer', [Area.Division, Scope.DecimalDividend, Scope.IntegerDivisor, Scope.SingleDigitDivisor]],
+    ['integer-by-decimal', [Area.Division, Scope.IntegerDividend, Scope.SingleDigitDividend, Scope.DecimalDivisor]],
+    ['decimal-by-decimal', [Area.Division, Scope.DecimalDividend, Scope.DecimalDivisor]],
+    ['fraction-over-integer', [Area.Division, Area.FractionNotation, Scope.FractionDividend, Scope.IntegerDivisor, Scope.SingleDigitDivisor]],
+    ['integer-over-fraction', [Area.Division, Area.FractionNotation, Scope.IntegerDividend, Scope.SingleDigitDividend, Scope.FractionDivisor]],
     ['fraction-over-fraction', [Area.Division, Area.FractionNotation, Scope.FractionDividend, Scope.FractionDivisor]]
 ] as const;
 export type BinaryProfile = typeof binary[number][0];
@@ -18,15 +20,16 @@ export const calculationProfiles = binary.map(([profile, labels]) => [[...labels
     Scope.NumbersSmaller5], profile] as const);
 const alternatives = calculationProfiles.map(([labels]) => labels);
 const supported = [...new Set(alternatives.flat())];
-const binaryLabels = [...new Set(binary.flatMap<string>(([, labels]) => labels))];
 
 // Select the explicitly requested arithmetic before adding range, sign and zero
 // labels. In particular, progression to a nested fraction or percent is optional.
 const resolveProfile = withLabelChoices(selectExactLabelSetMap(calculationProfiles), {
     kind: 'alternatives', alternatives,
-    restrictions: binary.map(([, labels], index) => ({whenAll: labels,
-        whenNone: [Scope.MultiStep, ...binaryLabels.filter(label => !labels.some(member => member === label))],
-        alternatives: [calculationProfiles[index]![0]]}))
+    restrictions: [Area.Addition, Area.Subtraction, Area.Multiplication, Area.Division].map(operation => ({
+        whenAll: [operation], whenNone: [Scope.MultiStep, Area.FractionNotation, Scope.FractionDividend, Scope.FractionDivisor],
+        alternatives: calculationProfiles.filter(([labels]) => labels.some(label => label === operation)
+            && !labels.some(label => label === Area.FractionNotation)).map(([labels]) => labels)
+    }))
 });
 
 export const RationalProblemCalculationsGeneratorSchema = {

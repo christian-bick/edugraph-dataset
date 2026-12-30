@@ -18,7 +18,7 @@ const laws = [
 const forms = [
     ['integer', [Scope.IntegerNumbers, Scope.TwoDigitLargestOperand, Scope.NumbersSmaller100]],
     ['fraction', [Scope.ProperFractions, Scope.NumbersSmaller5]],
-    ['decimal', [Scope.DecimalNumbers, Scope.Base10, Scope.NumbersSmaller5]]
+    ['decimal', [Scope.DecimalNumbers, Scope.NumbersSmaller5]]
 ] as const;
 const signs = [[false, Scope.NumbersWithoutNegatives], [true, Scope.NumbersWithNegatives]] as const;
 
