@@ -70,10 +70,11 @@ projection. Apply the same rule to every generator and view, including new ones.
 2. Always include every family supplied in the final gold, even outside the
    boundary or when an exemption permits omission. An exemption for one
    operand cannot suppress a known claim for another.
-3. Validate the gold using the selected configuration, generator evidence
-   and learner action. Task rules establish required members and check
-   exemptions. A missing task rule never disables a lens. Predictions never
-   influence activation.
+3. Use resolved Areas, annotations and ontology relationships to determine
+   which families require evidence. Generator and view IDs play no part in
+   applicability. The generator and view declare the members supported by
+   the exercise. Verify these claims against the selected configuration and
+   learner action. Predictions never influence activation.
 
 | Lens active? | Explicit members in gold | Training and scored evaluation |
 | --- | --- | --- |
@@ -118,13 +119,50 @@ to the final set. Remove duplicates and supplied specialization ancestors.
 Keep the per-expression evidence in the audit so a more specific label
 elsewhere in the image cannot hide a missing claim.
 
+### Replace LD-PAIR-01 with family coverage
+
+Remove all four `LD-PAIR-01` requirements from the
+[applicability evaluator](../../src/lib/lens-applicability.ts). Use the
+[shared dependencies](../../src/validation/label-dependencies.ts) below
+within the Area boundary. A coverage check requires a choice from a family.
+The exercise determines which members are correct.
+
+| Evidence | Required family | Decision |
+| --- | --- | --- |
+| An arithmetic operation | `OperandCardinality` | Keep `LD-OPERANDS-01`. A single operation Area can describe expressions with several operands. Add no `SingleStep` test for `TwoOperands`. |
+| Arithmetic or another existing numeric trigger | `NumericSpace` | Keep `LD-NUM-01`. Integer, decimal and fraction tasks can share the same operation. |
+| `IntegerNumbers` | `NumberRepresentation` | Require at least one applicable representation. Include all forms that communicate a task quantity. |
+| `ArabicNumerals`, `RodNumerals`, `ScientificExponentNotation` or `BaseTenBlocks` | `NumericBase` | Keep `LD-POSITIONAL-01`, including its PlaceValue and DecimalNotation Area triggers. Retain the independent `LD-DECIMAL-01` check. |
+
+For example, an integer shown with Arabic digits needs a representation
+and a base. The digits trigger the base requirement even if the quantity
+is fractional. A comparison using only groups of objects needs a
+representation and has an active, empty base lens. Roman numerals alone
+also have no positional base. A mixed display still requires a base for
+any positional form.
+
+Keep the existing `TwoOperands`, `IntegerNumbers`, `ArabicNumerals` and
+`Base10` declarations wherever the task supports them. `LD-SELECTION-01`
+checks that the final annotations retain selected claims. Verify the
+specific members in generator and view tests. A dependency can detect a
+missing family even when the original selection omitted it. It cannot
+establish which representation the learner saw from the integer alone.
+
+In the pinned preview, `LD-PAIR-01` checks 1,226 images for operand count,
+832 for integer kind and 306 for Arabic numerals and base ten. Of 3,571
+eligible images carrying `IntegerNumbers`, 56 lack a representation. Those
+56 and 36 additional images with only `PhysicalNumbers` lack a base. Review
+the 92 images by rendering. The initial inspection suggests 39 missing
+base annotations and 53 valid empty sets. An unnumbered clock face and a
+solution displaying the time in digits illustrate why the modes can differ.
+
 ### Quantities and notation
 
 | Lens | Required coverage and exemptions |
 | --- | --- |
 | `numberKind` | Cover all task-relevant number kinds and applicable refinements, including fractions and decimals. A purely qualitative task with no mathematical quantities has an empty set. |
 | `numberRepresentation` | Include every visible form that communicates a task quantity, even when interpreting it is incidental to the objective. Include Arabic numerals, words or diagrams as warranted. Ignore identifiers and decorative numbers. Check question and solution separately. |
-| `base` | Require `Base10` for ordinary Hindu-Arabic numerals unless another base is indicated, including single digits. Include every applicable base in mixed tasks. Keep the existing positional and decimal triggers. No applicable base gives an empty set. |
+| `base` | Annotate ordinary Hindu-Arabic numerals with `Base10` unless another base is indicated, including single digits. Include every applicable base in mixed tasks. No applicable base gives an empty set. |
 | `range` | Use the tightest supported inclusive upper bound on absolute values and strongest informative lower bound across assessed inputs, necessary intermediates and required results, including hidden results. Keep LD-ALGEBRA-RANGE-01 for algebra and variables. Exempt verified overflow. Review the remaining [range advisories](#boundaries-still-under-review) before export. |
 | `sign` | Require exactly one of `NumbersWithNegatives` and `NumbersWithoutNegatives` for a numeric task, including negative inputs, exponents, necessary intermediates and hidden results. Keep LD-ALGEBRA-POLARITY-01. |
 | `zero` | Require exactly one of `NumbersWithZero` and `NumbersWithoutZero` over the same quantities and with the same exemption. Count zero as a value. A zero digit in 10 does not qualify. Include a remainder only when assessed. |
@@ -432,6 +470,12 @@ When both operands are shown numerically, apply the ordinary division rules.
   Separate explicit exemptions, outside-domain omissions and unresolved
   reviews. Record the reason for every inactive lens. Reconcile all 4,280
   eligible preview images and report the changes by lens and task.
+- [ ] Remove `LD-PAIR-01` and add the [integer representation dependency](#replace-ld-pair-01-with-family-coverage).
+  Check identical resolved evidence under different generator and view IDs.
+  Remove representation and base together from an integer example and
+  verify the representation failure. Restore Arabic numerals alone and
+  verify the base failure. Test object-only, non-decimal and mixed displays.
+  Preserve the selected members and verify the 56 representation omissions.
 - [x] Audit the twelve released lenses against both standards, the pinned
   physical union, removal tests and saved CCSS predictions.
 - [x] Agree on the first eleven lenses and the two division type lenses.
