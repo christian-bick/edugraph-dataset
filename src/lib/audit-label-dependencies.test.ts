@@ -2,13 +2,22 @@ import {mkdirSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {runLabelDependencyAudit, runLabelDependencyAuditCli} from './audit-label-dependencies.ts';
+import {currentReportEvidence} from './evidence-reports.ts';
+import {withEvidenceWriter} from './evidence-store.ts';
 import {buildLabelDependencyAudit} from './label-dependency-audit.ts';
 import {inspectLabelDependencies} from './label-dependency-inspection.ts';
 
 vi.mock('./label-dependency-inspection.ts', () => ({inspectLabelDependencies: vi.fn()}));
-vi.mock('./evidence-reports.ts', () => ({currentReportEvidence: vi.fn(async () => null)}));
+vi.mock('./evidence-reports.ts', () => ({currentReportEvidence: vi.fn(async () => ({id: 'pin', manifest: {}}))}));
+vi.mock('./evidence-annotations.ts', () => ({
+    annotationSnapshots: (_: unknown, generationId: string) => [{snapshot: {generationId}}]
+}));
+vi.mock('./evidence-store.ts', () => ({
+    evidenceRoot: () => 'root',
+    withEvidenceWriter: vi.fn((_: string, __: string, write: () => void) => write())
+}));
 
-const scratch = resolve(import.meta.dirname, '../../temp/command-library-tests');
+const scratch = resolve(import.meta.dirname, '../../temp/iqb-consolidation/5e/readers');
 let outputDir: string;
 beforeEach(() => {
     mkdirSync(scratch, {recursive: true});
@@ -29,6 +38,7 @@ it.each([false, true])('writes the full audit, with enforcement only in strict m
     if (strict) args.push('--strict');
     expect(await runLabelDependencyAuditCli(args, sink)).toBe(!strict);
     expect(inspectLabelDependencies).toHaveBeenCalledWith(expect.objectContaining({spec: 'fixture', maxSelections: 42}));
+    expect(withEvidenceWriter).toHaveBeenCalledWith('root', 'pin', expect.any(Function));
     const json = JSON.parse(readFileSync(join(outputDir, 'audit.json'), 'utf8'));
     const markdown = readFileSync(join(outputDir, 'audit.md'), 'utf8');
     if (strict) {
@@ -38,6 +48,13 @@ it.each([false, true])('writes the full audit, with enforcement only in strict m
         expect(json).toEqual(report);
         expect(markdown).toContain('Report only.');
     }
+});
+
+it('refuses to inspect annotations when there is no shared pin', async () => {
+    vi.mocked(currentReportEvidence).mockRejectedValueOnce(new Error('Missing evidence'));
+    await expect(runLabelDependencyAudit({spec: 'fixture', outputDir})).rejects.toThrow('Missing evidence');
+    expect(inspectLabelDependencies).not.toHaveBeenCalled();
+    expect(withEvidenceWriter).not.toHaveBeenCalled();
 });
 
 it('rejects invalid spec names and report paths before collecting subjects', async () => {

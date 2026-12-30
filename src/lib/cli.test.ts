@@ -44,10 +44,10 @@ describe('strict CLI parsing', () => {
         expect(() => parseCliArgs(['--spec=ccss', '--affectd'], GENERATION_CLI_OPTIONS))
             .toThrow('Unknown option');
         const args = parseCliArgs(['--spec=ccss', '--generator=g', '--view=v', '--concurrency=2',
-            '--affected', '--rebuild-graph', '--reset-graph', '--training-only', '--from-lock'], GENERATION_CLI_OPTIONS);
+            '--affected', '--rebuild-graph', '--training-only', '--from-lock'], GENERATION_CLI_OPTIONS);
         expect(args.flag('from-lock')).toBe(true);
         expect(args.value('generator')).toBe('g');
-        expect(args.flag('reset-graph')).toBe(true);
+        expect(() => parseCliArgs(['--reset-graph'], GENERATION_CLI_OPTIONS)).toThrow('Unknown option');
     });
 
     it('never interprets generator or view text inside a report path as scope', () => {

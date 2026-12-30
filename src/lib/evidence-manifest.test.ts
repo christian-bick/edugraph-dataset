@@ -27,8 +27,7 @@ function match(id: string, requested = labels, viewLabels: string[] = [], inputH
 function job(physical = 'original', consumers = ['first', 'preview'], requested = labels): EvidenceJob {
     const tuple = match(physical, requested);
     const path = {
-        labels: requested, generator: tuple.generatorId, view: tuple.viewId, status: 'adopt' as const,
-        samples: [], links: [], rejected: [], issues: [],
+        labels: requested, generator: tuple.generatorId, view: tuple.viewId,
         consumers: consumers.map(spec => ({
             spec, targetIds: [spec + '-request', spec + '-alias'], isolated: spec === 'preview',
             plan: match(spec + '-request', requested).plan

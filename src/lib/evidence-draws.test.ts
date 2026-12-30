@@ -45,8 +45,7 @@ function setup() {
         tuple,
         pin: {key: tuple.target.id, targetId: tuple.target.id, spec: 'first', isolated: false,
             renderHash: 'hash', validationAttempted: true},
-        path: {generator: 'demo', view: 'solve', labels: [...tuple.target.labels], consumers: [],
-            samples: [], links: [], issues: [], status: 'missing', rejected: []}
+        path: {generator: 'demo', view: 'solve', labels: [...tuple.target.labels], consumers: []}
     }));
     return {jobs, generator, generate, view};
 }

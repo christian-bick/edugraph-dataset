@@ -15,12 +15,11 @@ import {planSharedEvidence} from './shared-evidence.ts';
  */
 export async function resolveEvidenceReplay(projectRoot: string, spec: string, requestedKey: string) {
     const snapshot = currentEvidence(projectRoot);
-    if (!snapshot) return null;
     const {manifest} = snapshot;
     const {paths, physical} = selectPhysicalEvidence(manifest, [spec]);
     const request = parseSampleKey(requestedKey);
     const catalog = await loadEvidenceCatalog([spec]);
-    const current = new Map(planSharedEvidence(catalog, []).paths
+    const current = new Map(planSharedEvidence(catalog).paths
         .filter(path => path.generator === request.generatorId && path.view === request.viewId)
         .map(path => [evidenceKey(path), path.consumers[0]]));
     const candidates = new Map<PoolSample, string[]>();

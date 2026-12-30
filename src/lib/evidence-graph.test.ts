@@ -6,7 +6,6 @@ import type {EvidenceSpec} from './evidence-catalog.ts';
 import {evidenceKey, planEvidenceJobs, renderDependencies} from './evidence-graph.ts';
 import {matchTargets, modulePairKey} from './matching.ts';
 import {loadGeneratorModelCatalog, loadViewModelCatalog} from './model-catalog.ts';
-import {planSharedEvidence, type EvidenceSample} from './shared-evidence.ts';
 
 vi.mock('./dataset-manifest.ts', () => ({buildGenerationGraph: vi.fn()}));
 vi.mock('./model-catalog.ts', () => ({
@@ -21,6 +20,12 @@ const view = {viewId: 'solve', supportedLabels: [Ability.ProcedureExecution],
 function spec(name: string, isolated = false): EvidenceSpec {
     const target = {id: name + '-id', labels: [Area.Addition, Ability.ProcedureExecution].sort()};
     return {spec: name, isolated, unionOrder: 100, targets: [target], tuples: matchTargets([target], [generator], [view]).tuples};
+}
+
+function historicalPin(entry: EvidenceSpec) {
+    const {target, generatorId, viewId} = entry.tuples[0];
+    const key = evidenceKey({labels: target.labels, generator: generatorId, view: viewId});
+    return {key, spec: entry.spec, targetId: target.id, isolated: entry.isolated, renderHash: 'old', validationAttempted: true};
 }
 
 function graph(source = 'first', match = 'authored') {
@@ -85,12 +90,10 @@ describe('evidence graph', () => {
         expect(repeated.pin).toEqual({...job.pin, validationAttempted: true});
     });
 
-    it.each(['samples', 'links'] as const)('pins historic %s after the originating curriculum retires', async origin => {
+    it('preserves a historical owner after the originating curriculum retires', async () => {
         const previous = spec('old');
         const consumer = spec('consumer');
-        const bootstrap = planSharedEvidence([previous], []).paths;
-        bootstrap[0][origin].push({row: {spec: 'old'}} as EvidenceSample);
-        const [initial] = await planEvidenceJobs('.', [previous, consumer], [], bootstrap);
+        const [initial] = await planEvidenceJobs('.', [previous, consumer], [historicalPin(previous)]);
         expect(initial.pin).toMatchObject({spec: 'old', targetId: 'old-id', validationAttempted: true});
         const [pinned] = await planEvidenceJobs('.', [consumer], [initial.pin]);
         expect(pinned.pin).toEqual(initial.pin);
@@ -100,9 +103,7 @@ describe('evidence graph', () => {
 
     it('keeps isolated historical owners out of a production request', async () => {
         const preview = spec('preview', true);
-        const bootstrap = planSharedEvidence([preview], []).paths;
-        bootstrap[0].samples.push({row: {spec: 'preview'}} as EvidenceSample);
-        const [candidate] = await planEvidenceJobs('.', [preview], [], bootstrap);
+        const [candidate] = await planEvidenceJobs('.', [preview], [historicalPin(preview)]);
         expect(candidate.pin).toMatchObject({spec: 'preview', isolated: true});
         expect((await planEvidenceJobs('.', [preview], [candidate.pin]))[0].pin).toEqual(candidate.pin);
         const [production] = await planEvidenceJobs('.', [spec('live'), preview], [candidate.pin]);
@@ -119,8 +120,6 @@ describe('evidence graph', () => {
         await expect(planEvidenceJobs('.', [{...entry, tuples: []}], [])).rejects.toThrow('Unmatched active requests');
         mockImplementationCatalog([]);
         await expect(planEvidenceJobs('.', [entry], [])).rejects.toThrow('Physical target no longer matches');
-        const bootstrap = planSharedEvidence([entry], []).paths;
-        bootstrap[0].samples.push({row: {spec: 'current'}} as EvidenceSample);
-        await expect(planEvidenceJobs('.', [entry], [], bootstrap)).rejects.toThrow('Cannot resolve generation dependencies');
+        await expect(planEvidenceJobs('.', [entry], [historicalPin(entry)])).rejects.toThrow('Cannot resolve generation dependencies');
     });
 });

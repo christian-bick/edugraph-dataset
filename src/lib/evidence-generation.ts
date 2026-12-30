@@ -1,4 +1,4 @@
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import type {ParsedCliArgs} from './cli.ts';
 import {digestIdentity} from './content-identity.ts';
@@ -14,7 +14,7 @@ import {evidenceQaKeys} from './evidence-qa.ts';
 import {regenerateLockedEvidence} from './evidence-rebuild.ts';
 import {renderMissingEvidence} from './evidence-render.ts';
 import {
-    assertEvidencePin, evidenceRead, publishEvidenceStore, putEvidenceImage, readEvidenceId, readReleasePin
+    assertEvidencePin, evidenceRead, publishEvidenceStore, putEvidenceImage, readEvidenceId, readReleasePin, withEvidenceStage
 } from './evidence-store.ts';
 import {findLeafModules} from './module-resolver.ts';
 import {listSpecModules, listUnionSpecs} from './spec-catalog.ts';
@@ -57,7 +57,7 @@ function assertScope(projectRoot: string, args: ParsedCliArgs, work: EvidenceJob
     if (sibling) throw new Error(`Out-of-scope work in ${sibling.path.consumers[0].spec}. Generate the complete shared selection first.`);
 }
 
-/** Both processes resolve one input. An empty store under reconstruction is distinct from a legacy project. */
+/** Only an explicit locked reconstruction can start without an active shared snapshot. */
 export function generationSource(projectRoot: string, args: ParsedCliArgs, expected?: string) {
     const verify = (pin: string) => {
         if (expected !== undefined && expected !== pin) {
@@ -65,9 +65,9 @@ export function generationSource(projectRoot: string, args: ParsedCliArgs, expec
         }
     };
     if (args.flag('from-lock')) {
-        if (args.flag('affected') || args.flag('reset-graph') || args.flag('training-only')
+        if (args.flag('affected') || args.flag('training-only')
             || args.value('generator') || args.value('view')) {
-            throw new Error('--from-lock requires a full generation without scopes, --affected, --training-only or --reset-graph.');
+            throw new Error('--from-lock requires a full generation without scopes, --affected or --training-only.');
         }
         if (evidenceRead(() => readEvidenceId(evidenceRoot(projectRoot)))) {
             throw new Error('--from-lock requires a clean checkout without an active snapshot. Use incremental generation.');
@@ -78,8 +78,8 @@ export function generationSource(projectRoot: string, args: ParsedCliArgs, expec
         return {kind: 'reconstruct', pin, releasePin} as const;
     }
     const snapshot = currentEvidence(projectRoot);
-    verify(snapshot?.id ?? 'legacy');
-    return snapshot ? {kind: 'shared', pin: snapshot.id, snapshot} as const : {kind: 'legacy', pin: 'legacy'} as const;
+    verify(snapshot.id);
+    return {kind: 'shared', pin: snapshot.id, snapshot} as const;
 }
 
 /** The host may publish a no-op or binding-only change. The container always rechecks
@@ -87,7 +87,6 @@ export function generationSource(projectRoot: string, args: ParsedCliArgs, expec
 export async function routeEvidenceGeneration(projectRoot: string, args: ParsedCliArgs, spec: string,
     hostPin?: string) {
     const source = generationSource(projectRoot, args, hostPin);
-    if (source.kind === 'legacy') return source;
     const container = hostPin !== undefined;
     if (source.kind === 'reconstruct') {
         if (container) await regenerateLockedEvidence(projectRoot, args, spec, source.releasePin);
@@ -100,8 +99,6 @@ export async function routeEvidenceGeneration(projectRoot: string, args: ParsedC
 
 export async function planSharedGeneration(projectRoot: string, args: ParsedCliArgs, spec: string,
     snapshot = currentEvidence(projectRoot)) {
-    if (!snapshot) throw new Error('Missing evidence snapshot. Restore the pinned artifact before generation.');
-    if (args.flag('reset-graph')) throw new Error('Cannot reset an adopted pool. Restore a verified pin or rebuild the graph.');
     const concurrency = Number(args.value('concurrency') ?? 8);
     if (!Number.isSafeInteger(concurrency) || concurrency < 1) throw new Error('Expected positive integer concurrency.');
     const before = snapshot.manifest;
@@ -127,39 +124,37 @@ export async function generateSharedEvidence(
         return false;
     }
     const root = evidenceRoot(projectRoot);
-    const samples = [...retained];
-    if (work.length) {
-        mkdirSync(root, {recursive: true});
-        const stagingDir = mkdtempSync(resolve(root, 'render-'));
-        try {
-            const output = await renderMissingEvidence({
-                tuples: work.map(job => job.tuple), retained, validationOnlyPlans, trainingOnly, concurrency, stagingDir, projectRoot
-            });
-            const owners = new Map(work.map(j => [
-                JSON.stringify([j.tuple.target.id, j.tuple.generatorId, j.tuple.viewId]), j.pin.spec
-            ]));
-            for (const {row, split, imagePath} of output) {
-                const owner = (id: string) => owners.get(JSON.stringify([id, row.generator, row.view]))!;
-                samples.push({row: {...row, spec: owner(row.target_id),
-                    target_associations: row.target_associations?.map(link => ({...link, spec: owner(link.target_id)}))},
-                    split, image: putEvidenceImage(root, imagePath), qaKey: ''});
-            }
-        } finally {
-            rmSync(stagingDir, {recursive: true, force: true});
+    const publish = async (samples: PoolSample[]) => {
+        const qa = await evidenceQaKeys(projectRoot, samples);
+        const refreshed = samples.map((sample, index) => ({...sample, qaKey: qa[index]}));
+        const historical = archiveReviews(projectRoot, before, refreshed);
+        const next: EvidenceManifest = {...before, specs: specs.map(s => s.spec), samples: refreshed, historical,
+            paths: bindEvidence(jobs, refreshed)};
+        const changes = refreshed.filter((s, i) => s.qaKey !== samples[i].qaKey).length;
+        const total = samples.length - retained.length;
+        const unchanged = digestIdentity(next) === snapshot.id;
+        const result = inspectPhysicalEvidence(root, refreshed);
+        if (unchanged) assertEvidencePin(root, snapshot.id);
+        const pin = unchanged ? snapshot.id : publishEvidenceStore(root, snapshot.id, next).id;
+        console.log(JSON.stringify({pin, unchanged, ...result, retained: retained.length, rendered: total, qaInputsChanged: changes,
+            liveReviews: 0, paths: jobs.length, shared: jobs.filter(j => j.path.consumers.length > 1).length}));
+        return true;
+    };
+    if (!work.length) return publish(retained);
+    return withEvidenceStage(root, snapshot.id, async stagingDir => {
+        const samples = [...retained];
+        const output = await renderMissingEvidence({
+            tuples: work.map(job => job.tuple), retained, validationOnlyPlans, trainingOnly, concurrency, stagingDir, projectRoot
+        });
+        const owners = new Map(work.map(j => [
+            JSON.stringify([j.tuple.target.id, j.tuple.generatorId, j.tuple.viewId]), j.pin.spec
+        ]));
+        for (const {row, split, imagePath} of output) {
+            const owner = (id: string) => owners.get(JSON.stringify([id, row.generator, row.view]))!;
+            samples.push({row: {...row, spec: owner(row.target_id),
+                target_associations: row.target_associations?.map(link => ({...link, spec: owner(link.target_id)}))},
+                split, image: putEvidenceImage(root, imagePath), qaKey: ''});
         }
-    }
-    const qa = await evidenceQaKeys(projectRoot, samples);
-    const refreshed = samples.map((sample, index) => ({...sample, qaKey: qa[index]}));
-    const historical = archiveReviews(projectRoot, before, refreshed);
-    const next: EvidenceManifest = {...before, specs: specs.map(s => s.spec), samples: refreshed, historical,
-        paths: bindEvidence(jobs, refreshed)};
-    const changes = refreshed.filter((s, i) => s.qaKey !== samples[i].qaKey).length;
-    const total = samples.length - retained.length;
-    const unchanged = digestIdentity(next) === snapshot.id;
-    const result = inspectPhysicalEvidence(root, refreshed);
-    if (unchanged) assertEvidencePin(root, snapshot.id);
-    const pin = unchanged ? snapshot.id : publishEvidenceStore(root, snapshot.id, next).id;
-    console.log(JSON.stringify({pin, unchanged, ...result, retained: retained.length, rendered: total, qaInputsChanged: changes,
-        liveReviews: 0, paths: jobs.length, shared: jobs.filter(j => j.path.consumers.length > 1).length}));
-    return true;
+        return publish(samples);
+    });
 }

@@ -47,13 +47,11 @@ export function renderDependencies(graph: DependencyGraphSnapshot) {
 
 /** Re-evaluate the physical identity even after the curriculum that introduced it retires. */
 export async function planEvidenceJobs(
-    projectRoot: string, specs: EvidenceSpec[], previous: readonly EvidencePin[],
-    bootstrap?: EvidenceDecision[]
+    projectRoot: string, specs: EvidenceSpec[], previous: readonly EvidencePin[]
 ): Promise<EvidenceJob[]> {
-    const {paths, unmatched} = planSharedEvidence(specs, []);
+    const {paths, unmatched} = planSharedEvidence(specs);
     if (unmatched.length) throw new Error(`Unmatched active requests: ${JSON.stringify(unmatched)}`);
     const owners = new Map(previous.map(pin => [pin.key, pin]));
-    const adopting = new Map(bootstrap?.map(path => [evidenceKey(path), path]));
     const [generators, views] = await Promise.all([loadGeneratorModelCatalog(), loadViewModelCatalog()]);
     const byGenerator = new Map(generators.map(g => [g.generatorId, g]));
     const byView = new Map(views.map(v => [v.viewId, v]));
@@ -65,11 +63,8 @@ export async function planEvidenceJobs(
         // curriculum must never supply a release owner while it remains isolated.
         const eligibleOwner = prior && (prior.spec === 'shared' || path.consumers.some(c => !c.isolated && c.spec === prior.spec));
         const existing = prior && (isolated || !prior.isolated || eligibleOwner) ? prior : undefined;
-        const migration = adopting.get(key);
-        const origin = migration?.samples[0] ?? migration?.links[0];
-        const historical = path.consumers.find(c => c.spec === origin?.row.spec);
-        const spec = existing?.spec ?? historical?.spec ?? 'shared';
-        const targetId = existing?.targetId ?? historical?.plan.identity.targetId ?? 'permutation-' + digestIdentity(labelSetKey(path.labels));
+        const spec = existing?.spec ?? 'shared';
+        const targetId = existing?.targetId ?? 'permutation-' + digestIdentity(labelSetKey(path.labels));
         const target = {id: targetId, labels: path.labels};
         const generatorId = path.generator;
         const viewId = path.view;
@@ -77,7 +72,7 @@ export async function planEvidenceJobs(
         const match = owner ?? matchTarget(target, byGenerator.get(generatorId)!, byView.get(viewId)!);
         if (!('plan' in match)) throw new Error(`Physical target no longer matches: ${key}`);
         const tuple = {target, generatorId, viewId, plan: match.plan};
-        const pin = {key, spec, targetId, isolated, renderHash: '', validationAttempted: Boolean(existing?.validationAttempted || historical)};
+        const pin = {key, spec, targetId, isolated, renderHash: '', validationAttempted: existing?.validationAttempted ?? false};
         return {pin, tuple, path};
     });
     // The existing graph owns renderer, problem identity, source closures and ontology edges.

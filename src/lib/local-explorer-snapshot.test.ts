@@ -20,12 +20,17 @@ import {
 
 const roots: string[] = [];
 
-function fixtureRoot(): string {
-    const scratch = resolve(import.meta.dirname, '../../temp/local-explorer-snapshot');
+function fixtureRoot() {
+    const scratch = resolve(import.meta.dirname, '../../temp/iqb-consolidation/5e/readers');
     mkdirSync(scratch, {recursive: true});
     const root = mkdtempSync(resolve(scratch, 'snapshot-'));
     roots.push(root);
-    return root;
+    const pool = resolve(root, 'out/.shared-evidence');
+    const first = publishEvidenceStore(pool, null, {pixels: 'selected'});
+    return {
+        project: root, root: resolve(root, 'temp/standards-explorer-preview'), pool, first,
+        payloadFor: (generatedAt: string, assets?: Map<string, string>) => localSnapshotPayload(generatedAt, assets, first.id)
+    };
 }
 
 const index: AssetIndex = {
@@ -41,10 +46,7 @@ afterEach(() => {
 
 describe('local explorer snapshots', () => {
     it('requires every selected question and solution to retain its pinned bytes before publication', () => {
-        const project = fixtureRoot();
-        const root = resolve(project, 'temp/standards-explorer-preview');
-        const pool = resolve(project, 'out/.shared-evidence');
-        const evidenceId = publishEvidenceStore(pool, null, {pixels: 'selected'}).id;
+        const {project, root, first, payloadFor} = fixtureRoot();
         const samples = (['question', 'solution'] as const).map(mode => ({
             mode, split: 'train' as const, file_name: `counting/${mode}.png`, generator: 'counting', view: 'dots'
         }));
@@ -53,10 +55,9 @@ describe('local explorer snapshots', () => {
             writeFileSync(path, sample.mode);
             return ['train/' + sample.file_name, path];
         }));
-        const localDigests = new Map([...localAssets].map(([key, path]) => [key, digestFile(path)]));
-        const payload = {...localSnapshotPayload(index.generated_at, localAssets), evidenceId, localDigests};
+        const payload = payloadFor(index.generated_at, localAssets);
         payload.index.label_sets = [{requested_labels: ['Counting'], samples}];
-        const digest = localCoverageAssetDigest(payload.index, evidenceId);
+        const digest = localCoverageAssetDigest(payload.index, first.id);
         for (const {manifest} of payload.bundles) manifest.inputs.selection.known_assets_sha256 = digest;
         const previous = publishLocalExplorerSnapshot(root, payload);
         expect(previous.asset_count).toBe(2);
@@ -71,13 +72,12 @@ describe('local explorer snapshots', () => {
     });
 
     it('rejects same-size stale blobs instead of indexing corrupt cached images', () => {
-        const project = fixtureRoot();
-        const root = resolve(project, 'temp/standards-explorer-preview');
+        const {project, root, payloadFor} = fixtureRoot();
         const file = resolve(project, 'source.png');
         writeFileSync(file, 'abc');
         mkdirSync(resolve(root, '.assets'), {recursive: true});
         writeFileSync(resolve(root, '.assets', digestFile(file).sha256), 'xyz');
-        const payload = localSnapshotPayload(index.generated_at, new Map([['train/writing/sample.png', file]]));
+        const payload = payloadFor(index.generated_at, new Map([['train/writing/sample.png', file]]));
         expect(() => publishLocalExplorerSnapshot(root, payload)).toThrow('asset blob is corrupt');
         expect(readLatestLocalExplorerSnapshot(root)).toBeNull();
     });
@@ -93,41 +93,36 @@ describe('local explorer snapshots', () => {
         const group = {requested_labels: ['A'], samples: [sample]};
         const first = {...index, label_sets: [group]};
         const second = {...first, generated_at: '2026-08-16T12:01:00.000Z'};
-        const digest = localCoverageAssetDigest(first);
+        const key = (value: AssetIndex) => localCoverageAssetDigest(value, 'a'.repeat(64));
+        const digest = key(first);
 
-        expect(localCoverageAssetDigest(second)).toBe(digest);
+        expect(key(second)).toBe(digest);
         expect(first.generated_at).toBe(index.generated_at);
-        expect(localCoverageAssetDigest({...second, dataset: {...index.dataset, revision: 'other'}}))
+        expect(key({...second, dataset: {...index.dataset, revision: 'other'}}))
             .not.toBe(digest);
-        expect(localCoverageAssetDigest({...second, label_sets: [{...group, requested_labels: ['B']}]}))
+        expect(key({...second, label_sets: [{...group, requested_labels: ['B']}]}))
             .not.toBe(digest);
-        expect(localCoverageAssetDigest({
+        expect(key({
             ...second, label_sets: [{...group, samples: [{...sample, file_name: 'other.png'}]}],
         })).not.toBe(digest);
     });
 
     it('continues serving the last good snapshot when a new source image is missing', () => {
-        const root = fixtureRoot();
-        const payload = localSnapshotPayload(index.generated_at);
+        const {root, project, payloadFor} = fixtureRoot();
+        const source = resolve(project, 'source.png');
+        writeFileSync(source, 'png');
+        const payload = payloadFor(index.generated_at, new Map([['train/writing/sample.png', source]]));
         const previous = publishLocalExplorerSnapshot(root, payload);
-        expect(() => publishLocalExplorerSnapshot(root, {
-            ...payload, localAssets: new Map([['train/writing/sample.png', resolve(root, 'missing.png')]]),
-        })).toThrow('Local explorer source asset is missing');
+        rmSync(source);
+        expect(() => publishLocalExplorerSnapshot(root, payload)).toThrow('Local explorer source asset is missing');
         expect(readLatestLocalExplorerSnapshot(root)).toEqual(previous);
     });
 
     it('binds local coverage and snapshot reads to the active pool even when only image bytes change', () => {
-        const project = fixtureRoot();
-        const root = resolve(project, 'temp/standards-explorer-preview');
-        const pool = resolve(project, 'out/.shared-evidence');
-        const previous = publishLocalExplorerSnapshot(root, localSnapshotPayload(index.generated_at));
-        const first = publishEvidenceStore(pool, null, {pixels: 'first'});
+        const {root, pool, first, payloadFor} = fixtureRoot();
         const requested = (snapshot: string) => readRequestedLocalExplorerSnapshot(root, new URLSearchParams({snapshot}));
-        expect(readLatestLocalExplorerSnapshot(root)).toBeNull();
-        expect(requested(previous.snapshot_id)).toBeNull();
-        const payload = {...localSnapshotPayload(index.generated_at), evidenceId: first.id};
+        const payload = payloadFor(index.generated_at);
         const digest = localCoverageAssetDigest(payload.index, first.id);
-        for (const {manifest} of payload.bundles) manifest.inputs.selection.known_assets_sha256 = digest;
         const current = publishLocalExplorerSnapshot(root, payload);
         expect(requested(current.snapshot_id)).toEqual(current);
         expect(current.evidence_id).toBe(first.id);
@@ -140,11 +135,31 @@ describe('local explorer snapshots', () => {
         expect(readLatestLocalExplorerSnapshot(root)).toEqual(current);
     });
 
+    it('refuses unpinned snapshots and requires a current pointer to serve a pinned snapshot', () => {
+        const {root, pool, payloadFor} = fixtureRoot();
+        const current = publishLocalExplorerSnapshot(root, payloadFor(index.generated_at));
+        const requested = () => readRequestedLocalExplorerSnapshot(root, new URLSearchParams({snapshot: current.snapshot_id}));
+        const receipt = resolve(current.directory, 'snapshot.json');
+        writeFileSync(receipt, JSON.stringify({...current, evidence_id: undefined}));
+        expect(requested()).toBeNull();
+        expect(readLatestLocalExplorerSnapshot(root)).toBeNull();
+        writeFileSync(receipt, JSON.stringify(current));
+        const pointer = resolve(pool, 'current.json');
+        rmSync(pointer);
+        for (const corrupt of [false, true]) {
+            if (corrupt) writeFileSync(pointer, 'truncated');
+            expect(requested()).toBeNull();
+            expect(readRequestedLocalExplorerSnapshot(root, new URLSearchParams())).toBeNull();
+            expect(() => readLatestLocalExplorerSnapshot(root)).toThrow(/evidence/i);
+            expect(() => publishLocalExplorerSnapshot(root, payloadFor(index.generated_at))).toThrow();
+        }
+    });
+
     it('rejects mismatched preview channel, timestamp, evidence and missing bundles before advancing the snapshot', () => {
-        const root = fixtureRoot();
-        const previous = publishLocalExplorerSnapshot(root, localSnapshotPayload(index.generated_at));
+        const {root, payloadFor} = fixtureRoot();
+        const previous = publishLocalExplorerSnapshot(root, payloadFor(index.generated_at));
         const generatedAt = '2026-08-16T12:01:00.000Z';
-        const payload = localSnapshotPayload(generatedAt);
+        const payload = payloadFor(generatedAt);
         const publish = () => publishLocalExplorerSnapshot(root, payload, generatedAt);
         const {manifest} = payload.bundles[1];
         manifest.channel = 'latest';
@@ -165,9 +180,8 @@ describe('local explorer snapshots', () => {
     });
 
     it('coordinates publication and snapshot pruning with maintenance, releasing failed operations', () => {
-        const root = fixtureRoot();
-        const snapshots = resolve(root, 'snapshots');
-        const payload = localSnapshotPayload(index.generated_at);
+        const {root: snapshots, payloadFor} = fixtureRoot();
+        const payload = payloadFor(index.generated_at);
         withLocalExplorerWriter(snapshots, () => {
             expect(() => publishLocalExplorerSnapshot(snapshots, payload)).toThrow('Another explorer writer');
             expect(() => pruneLocalExplorerSnapshots(snapshots)).toThrow('Another explorer writer');
@@ -178,12 +192,11 @@ describe('local explorer snapshots', () => {
     });
 
     it('publishes complete immutable data and resolves the newest snapshot', () => {
-        const root = fixtureRoot();
-        const source = resolve(root, 'source.png');
+        const {root: snapshots, project, payloadFor} = fixtureRoot();
+        const source = resolve(project, 'source.png');
         writeFileSync(source, 'png');
-        const snapshots = resolve(root, 'snapshots');
         const assets = new Map([['train/writing/sample.png', source]]);
-        const publish = (at: string) => publishLocalExplorerSnapshot(snapshots, localSnapshotPayload(at, assets), at);
+        const publish = (at: string) => publishLocalExplorerSnapshot(snapshots, payloadFor(at, assets), at);
         const pinned = (id: string) => readRequestedLocalExplorerSnapshot(snapshots, new URLSearchParams({snapshot: id}));
         const first = publish(index.generated_at);
         const second = publish('2026-08-16T12:01:00.000Z');
@@ -215,7 +228,7 @@ describe('local explorer snapshots', () => {
         expect(readFileSync(resolve(third.directory, 'dataset/local/train/writing/sample.png'), 'utf-8'))
             .toBe('png');
         const published = readCoveragePublication(resolve(third.directory, 'coverage'));
-        const expected = localSnapshotPayload(third.generated_at);
+        const expected = payloadFor(third.generated_at, assets);
         expect(published).toEqual(expected.bundles);
         expect(published.map(bundle => bundle.tree.hierarchy?.standard)).toEqual(['ccss', 'kmk']);
         const read = (url: string) => JSON.parse(readFileSync(resolve(third.directory, localExplorerRequestPath(url)!), 'utf8'));
@@ -247,22 +260,20 @@ describe('local explorer snapshots', () => {
     });
 
     it('rejects unsafe asset keys and removes the incomplete snapshot', () => {
-        const root = fixtureRoot();
-        const source = resolve(root, 'source.png');
+        const {root: snapshotRoot, project, payloadFor} = fixtureRoot();
+        const source = resolve(project, 'source.png');
         writeFileSync(source, 'png');
-        const snapshotRoot = resolve(root, 'snapshots');
         mkdirSync(snapshotRoot, {recursive: true});
 
         for (const key of ['train/../sample.png', 'train/C:/sample.png']) {
-            const payload = localSnapshotPayload(index.generated_at, new Map([[key, source]]));
+            const payload = payloadFor(index.generated_at, new Map([[key, source]]));
             expect(() => publishLocalExplorerSnapshot(snapshotRoot, payload)).toThrow('Invalid local explorer asset key');
         }
         expect(readLatestLocalExplorerSnapshot(snapshotRoot)).toBeNull();
     });
 
     it('ignores snapshots that do not satisfy the current statistics schema', () => {
-        const root = fixtureRoot();
-        const snapshotRoot = resolve(root, 'snapshots');
+        const {root: snapshotRoot, payloadFor} = fixtureRoot();
         const incomplete = resolve(snapshotRoot, 'incomplete');
         mkdirSync(incomplete, {recursive: true});
         writeFileSync(resolve(incomplete, 'snapshot.json'), JSON.stringify({
@@ -275,7 +286,7 @@ describe('local explorer snapshots', () => {
         expect(readLatestLocalExplorerSnapshot(snapshotRoot)).toBeNull();
         writeFileSync(resolve(incomplete, 'snapshot.json'), 'truncated');
         expect(readLatestLocalExplorerSnapshot(snapshotRoot)).toBeNull();
-        const snapshot = publishLocalExplorerSnapshot(snapshotRoot, localSnapshotPayload(index.generated_at));
+        const snapshot = publishLocalExplorerSnapshot(snapshotRoot, payloadFor(index.generated_at));
         writeFileSync(resolve(snapshot.directory, 'snapshot.json'), JSON.stringify({...snapshot, schema_version: 2}));
         expect(readLatestLocalExplorerSnapshot(snapshotRoot)).toBeNull();
     });

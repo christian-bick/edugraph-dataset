@@ -24,8 +24,7 @@ export function pinnedEvidence(root: string, id?: string) {
 }
 
 export function currentEvidence(projectRoot: string) {
-    const id = activeProjectPin(projectRoot);
-    return id ? pinnedEvidence(evidenceRoot(projectRoot), id) : null;
+    return pinnedEvidence(evidenceRoot(projectRoot), activeProjectPin(projectRoot));
 }
 
 export function inspectPhysicalEvidence(root: string, samples: PoolSample[]) {
@@ -81,10 +80,9 @@ export async function auditEvidence(projectRoot: string, manifest: EvidenceManif
 export async function readSharedSelection(projectRoot: string, specNames: readonly string[] | undefined, strict: boolean,
     eligibleSpecs?: readonly string[], expectedPin?: string) {
     const current = currentEvidence(projectRoot);
-    if (expectedPin !== undefined && current?.id !== expectedPin) {
-        throw new Error(`Expected shared evidence pin ${expectedPin}, found ${current?.id ?? 'no snapshot'}.`);
+    if (expectedPin !== undefined && current.id !== expectedPin) {
+        throw new Error(`Expected shared evidence pin ${expectedPin}, found ${current.id}.`);
     }
-    if (!current) return null;
     const {manifest} = current;
     if (strict) await auditEvidence(projectRoot, manifest);
     else {

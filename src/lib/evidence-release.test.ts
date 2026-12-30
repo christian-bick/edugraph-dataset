@@ -2,11 +2,12 @@ import {mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, w
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {buildAssetIndexBundle} from './asset-index-builder.ts';
 import {targetLookupKey} from './asset-index.ts';
 import {digestFile} from './content-identity.ts';
 import type {MetadataRow} from './dataset-merge.ts';
 import {readSharedSelection} from './evidence-pool.ts';
-import {mergeSharedEvidence, publishAssetIndex, publishSharedRelease, sharedAssetBundle} from './evidence-release.ts';
+import {mergeSharedEvidence, publishAssetIndex, publishSharedRelease} from './evidence-release.ts';
 import {evidenceRoot} from './evidence-store.ts';
 import type {SampleSplit} from './generation.ts';
 
@@ -17,7 +18,7 @@ vi.mock('node:fs', async importOriginal => {
     return {...fs, renameSync: vi.fn(fs.renameSync)};
 });
 
-const scratch = fileURLToPath(new URL('../../temp/phase3b/', import.meta.url));
+const scratch = fileURLToPath(new URL('../../temp/iqb-consolidation/5e/readers/', import.meta.url));
 const specs = ['eligible', 'preview'];
 let projectRoot: string;
 let union: string;
@@ -67,11 +68,10 @@ afterEach(() => {
 });
 
 describe('shared release selection', () => {
-    it('uses the pinned targets alone even if a caller supplies a cached label lookup', async () => {
+    it('requires every target association in the pinned lookup', async () => {
         const {targetLabels} = selection();
-        const stale = new Map(targetLabels);
         targetLabels.delete(targetLookupKey('preview', 'other'));
-        await expect(sharedAssetBundle({...options(), targetLabels: stale})).rejects.toThrow('preview:other');
+        await expect(buildAssetIndexBundle(options())).rejects.toThrow('preview:other');
     });
 
     it('preserves both modes for distinct physical pairs sharing a question fingerprint', async () => {
@@ -87,10 +87,10 @@ describe('shared release selection', () => {
         await mergeSharedEvidence(projectRoot);
         expect(readSharedSelection).toHaveBeenCalledTimes(1);
         const request = {...options(), requireMergedUnion: true};
-        const bundle = await sharedAssetBundle(request);
+        const bundle = await buildAssetIndexBundle(request);
         expect(readSharedSelection).toHaveBeenCalledTimes(2);
-        expect(bundle!.localAssets.size).toBe(4);
-        expect(bundle!.index.label_sets[0].samples).toMatchObject([
+        expect(bundle.localAssets.size).toBe(4);
+        expect(bundle.index.label_sets[0].samples).toMatchObject([
             {mode: 'question', file_name: 'counting/one-question.png'},
             {mode: 'question', file_name: 'counting/two-question.png'},
             {mode: 'solution', file_name: 'counting/one-solution.png'},
@@ -99,7 +99,7 @@ describe('shared release selection', () => {
         for (const {row, imagePath} of pairs) {
             const path = resolve(union, 'train', row.file_name);
             writeFileSync(path, 'forged');
-            await expect(sharedAssetBundle(request)).rejects.toThrow(row.file_name);
+            await expect(buildAssetIndexBundle(request)).rejects.toThrow(row.file_name);
             writeFileSync(path, readFileSync(imagePath));
         }
         writeFileSync(pairs[1].imagePath, 'changed after selection');
@@ -109,7 +109,7 @@ describe('shared release selection', () => {
 
     it('atomically replaces a complete index and preserves it when the rename fails or the pin changes', async () => {
         selection();
-        const bundle = (await sharedAssetBundle(options()))!;
+        const bundle = await buildAssetIndexBundle(options());
         const output = resolve(projectRoot, 'exports', 'asset-index.json');
         publishAssetIndex(projectRoot, output, bundle);
         const bytes = readFileSync(output, 'utf8');
@@ -131,72 +131,70 @@ describe('shared release selection', () => {
         expect(JSON.parse(readFileSync(output, 'utf8'))).toEqual(next.index);
     });
 
-    it('leaves legacy index and merge paths untouched when shared storage is inactive', async () => {
-        vi.mocked(readSharedSelection).mockResolvedValue(null);
-        expect(await sharedAssetBundle(options())).toBeNull();
+    it('refuses to merge or index without pinned evidence', async () => {
+        vi.mocked(readSharedSelection).mockRejectedValue(new Error('Missing evidence'));
+        await expect(buildAssetIndexBundle(options())).rejects.toThrow('Missing evidence');
         expect(readSharedSelection).toHaveBeenCalledWith(projectRoot, ['eligible'], false, ['eligible']);
-        expect(await mergeSharedEvidence(projectRoot, ['eligible'])).toBe(false);
+        await expect(mergeSharedEvidence(projectRoot, ['eligible'])).rejects.toThrow('Missing evidence');
         expect(readSharedSelection).toHaveBeenCalledWith(projectRoot, ['eligible'], true, ['eligible']);
         expect(readdirSync(projectRoot)).toEqual([]);
     });
 
-    it('publishes the independent index only while the project remains unadopted', async () => {
+    it('does not publish an index into a project without its pin', async () => {
         selection();
-        const bundle = {...(await sharedAssetBundle(options()))!, evidenceId: undefined};
-        const independent = resolve(projectRoot, 'independent');
-        const output = resolve(independent, 'index.json');
-        expect(() => publishAssetIndex(projectRoot, output, bundle)).toThrow('Replan');
-        publishAssetIndex(independent, output, bundle);
-        expect(JSON.parse(readFileSync(output, 'utf8'))).toEqual(bundle.index);
+        const bundle = await buildAssetIndexBundle(options());
+        const other = resolve(projectRoot, 'other');
+        const output = resolve(other, 'index.json');
+        expect(() => publishAssetIndex(other, output, bundle)).toThrow('Replan');
+        expect(readdirSync(other)).not.toContain('index.json');
     });
 
-    it('selects all adopted specs only for an explicit local preview, never for a release', async () => {
+    it('selects all specs only for an explicit local preview, never for a release', async () => {
         const {evidenceId} = selection();
         const preview = {...options(), repository: 'local', includeIsolatedForPreview: true};
-        expect((await sharedAssetBundle(preview))?.evidenceId).toBe(evidenceId);
+        expect((await buildAssetIndexBundle(preview)).evidenceId).toBe(evidenceId);
         expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, undefined, false, undefined);
-        await sharedAssetBundle({...preview, specNames: ['preview']});
+        await buildAssetIndexBundle({...preview, specNames: ['preview']});
         expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, ['preview'], false, undefined);
-        await sharedAssetBundle({...options(), includeIsolatedForPreview: true});
+        await buildAssetIndexBundle({...options(), includeIsolatedForPreview: true});
         expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, ['eligible'], false, ['eligible']);
-        await expect(sharedAssetBundle({...preview, requireMergedUnion: true})).rejects.toThrow('Merged union');
+        await expect(buildAssetIndexBundle({...preview, requireMergedUnion: true})).rejects.toThrow('Merged union');
         expect(readSharedSelection).toHaveBeenLastCalledWith(projectRoot, ['eligible'], true, ['eligible']);
     });
 
     it('keeps projected references in a local preview while emitting each physical image once', async () => {
         const {samples} = selection();
-        const targetLabels = new Map([[targetLookupKey('preview', 'other'), ['Counting', 'Numbers']]]);
-        const bundle = await sharedAssetBundle({...options(), repository: 'local', includeIsolatedForPreview: true, specNames: specs, targetLabels});
+        const bundle = await buildAssetIndexBundle({...options(), repository: 'local', includeIsolatedForPreview: true, specNames: specs});
         expect(readSharedSelection).toHaveBeenCalledWith(projectRoot, specs, false, undefined);
-        expect(bundle?.localAssets).toEqual(new Map([
+        expect(bundle.localAssets).toEqual(new Map([
             ['train/counting/sample.png', samples[0].imagePath],
             ['validation/counting/sample.png', samples[1].imagePath]
         ]));
-        expect(bundle?.index.label_sets).toHaveLength(1);
-        expect(bundle?.index.label_sets[0].requested_labels).toEqual(['Counting']);
-        expect(bundle?.index.label_sets[0].samples).toHaveLength(2);
+        expect(bundle.index.label_sets).toHaveLength(1);
+        expect(bundle.index.label_sets[0].requested_labels).toEqual(['Counting']);
+        expect(bundle.index.label_sets[0].samples).toHaveLength(2);
     });
 
     it('replaces only the derived union after auditing, then verifies metadata and pixels for release', async () => {
         selection();
         const strict = {...options(), specNames: specs, requireMergedUnion: true};
-        await expect(sharedAssetBundle(strict)).rejects.toThrow('Merged union dataset not found');
-        expect(await mergeSharedEvidence(projectRoot, specs)).toBe(true);
+        await expect(buildAssetIndexBundle(strict)).rejects.toThrow('Merged union dataset not found');
+        await mergeSharedEvidence(projectRoot, specs);
         expect(readSharedSelection).toHaveBeenCalledWith(projectRoot, specs, true, ['eligible']);
         const metadata = resolve(union, 'validation', 'metadata.jsonl');
         const image = resolve(union, 'validation', 'counting', 'sample.png');
         expect(JSON.parse(readFileSync(metadata, 'utf8'))).toEqual({
             file_name: 'counting/sample.png', labels: ['Counting'], solution: true
         });
-        const bundle = await sharedAssetBundle(strict);
-        expect(bundle?.index.label_sets).toHaveLength(1);
-        expect(bundle?.index.label_sets[0].samples).toMatchObject([
+        const bundle = await buildAssetIndexBundle(strict);
+        expect(bundle.index.label_sets).toHaveLength(1);
+        expect(bundle.index.label_sets[0].samples).toMatchObject([
             {split: 'train', mode: 'question'}, {split: 'validation', mode: 'solution'}
         ]);
         writeFileSync(image, 'forged');
-        await expect(sharedAssetBundle(strict)).rejects.toThrow('Merged image differs');
+        await expect(buildAssetIndexBundle(strict)).rejects.toThrow('Merged image differs');
         writeFileSync(metadata, 'stale');
-        await expect(sharedAssetBundle(strict)).rejects.toThrow('metadata differs');
+        await expect(buildAssetIndexBundle(strict)).rejects.toThrow('metadata differs');
         await mergeSharedEvidence(projectRoot, specs);
         expect(readFileSync(image, 'utf8')).toBe('second');
         expect(readdirSync(resolve(projectRoot, 'out')).sort()).toEqual(['.shared-evidence', 'dataset']);
@@ -205,12 +203,12 @@ describe('shared release selection', () => {
     it('identifies both consumers when a merged dataset or one of its shared files is missing', async () => {
         selection();
         const strict = {...options(), specNames: specs, requireMergedUnion: true};
-        await expect(sharedAssetBundle(strict)).rejects.toThrow(/dataset not found.*eligible:target, preview:other/);
+        await expect(buildAssetIndexBundle(strict)).rejects.toThrow(/dataset not found.*eligible:target, preview:other/);
         await mergeSharedEvidence(projectRoot, specs);
         rmSync(resolve(union, 'validation', 'counting', 'sample.png'));
-        await expect(sharedAssetBundle(strict)).rejects.toThrow(/validation\/counting\/sample.png.*eligible:target, preview:other/);
+        await expect(buildAssetIndexBundle(strict)).rejects.toThrow(/validation\/counting\/sample.png.*eligible:target, preview:other/);
         rmSync(resolve(union, 'train', 'metadata.jsonl'));
-        await expect(sharedAssetBundle(strict)).rejects.toThrow(/train metadata.*eligible:target, preview:other/);
+        await expect(buildAssetIndexBundle(strict)).rejects.toThrow(/train metadata.*eligible:target, preview:other/);
     });
 
     it('rejects duplicate paths, unsafe paths and missing sources before replacing the output', async () => {
@@ -224,7 +222,7 @@ describe('shared release selection', () => {
         }
         samples[0].row.file_name = 'dir/safe.png';
         rmSync(samples[0].imagePath);
-        await expect(sharedAssetBundle(options())).rejects.toThrow('Missing shared image');
+        await expect(buildAssetIndexBundle(options())).rejects.toThrow('Missing shared image');
         expect(readdirSync(projectRoot).sort()).toEqual(['out', 'val.png']);
     });
 
@@ -295,7 +293,7 @@ describe('shared release selection', () => {
             expect(readFileSync(lock, 'utf8')).toBe(String(process.pid));
             original(from, to);
         });
-        expect(await mergeSharedEvidence(projectRoot, specs)).toBe(true);
+        await mergeSharedEvidence(projectRoot, specs);
     });
 
     it('cleans up an interrupted first publish so the next run can start cleanly', async () => {
@@ -303,7 +301,7 @@ describe('shared release selection', () => {
         vi.mocked(renameSync).mockImplementationOnce(() => { throw new Error('interrupted'); });
         await expect(mergeSharedEvidence(projectRoot, specs)).rejects.toThrow('interrupted');
         expect(readdirSync(resolve(projectRoot, 'out'))).toEqual(['.shared-evidence']);
-        expect(await mergeSharedEvidence(projectRoot, specs)).toBe(true);
+        await mergeSharedEvidence(projectRoot, specs);
     });
 
     it('discards the staged union if a writer advances the pin after selection', async () => {

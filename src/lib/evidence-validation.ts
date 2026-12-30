@@ -2,6 +2,7 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {dirname} from 'node:path';
 import type {MetadataRow} from './dataset-metadata.ts';
 import {resolveDatasetDir} from './dataset-paths.ts';
+import type {PoolSample} from './evidence-manifest.ts';
 import {auditEvidence, currentEvidence} from './evidence-pool.ts';
 import {EvidenceQaFinding, type EvidenceQaOptions, evidenceReviewCaches} from './evidence-qa.ts';
 import {evidenceSummary, evidenceValidationScope} from './evidence-reports.ts';
@@ -15,12 +16,9 @@ interface ValidationOptions extends ValidationReportScope, Pick<EvidenceQaOption
     reportOnly: boolean;
 }
 
-/** Only an unadopted checkout can delegate to the independent validator. An offline
- * audit always covers the entire pin. A live run can update just the selected owners. */
+/** Offline audits cover the entire pin. A live run can update just the selected owners. */
 export async function validateSharedEvidence(projectRoot: string, spec: string, options: ValidationOptions) {
-    const current = currentEvidence(projectRoot);
-    if (!current) return false;
-    const {manifest, id} = current;
+    const {manifest, id} = currentEvidence(projectRoot);
     const {generator, view, audit, reportOnly, force, retryFailed, logPrompt, concurrency} = options;
     if (audit && (generator || view)) throw new Error('Strict --audit requires the complete dataset.');
     const {samples, selected} = evidenceValidationScope(manifest, spec, projectRoot, generator, view);
@@ -39,10 +37,9 @@ export async function validateSharedEvidence(projectRoot: string, spec: string, 
     if (!audit) {
         const folder = resolveDatasetDir(spec);
         const path = validationReportPath(projectRoot, folder, options);
-        const entries = samples.map(({row, qaKey}) => ({entry: row, validationCacheKey: qaKey}));
         // Reopen the persisted verdicts after validation, including a partially completed run.
         const report = withEvidenceWriter(root, id, () => generateValidationReport(
-            folder, entries, path, evidenceReviewCaches(projectRoot).managerFor,
+            folder, samples, path, evidenceReviewCaches(projectRoot).managerFor,
             finding ? [{sampleKey: id, message: finding.message}] : [],
             `out/.shared-evidence/manifests/${id}.json`, spec));
         console.log(`Validation report generated: ${report.path}`);
@@ -55,17 +52,16 @@ export async function validateSharedEvidence(projectRoot: string, spec: string, 
     } else if (audit) {
         console.log(`AUDIT PASSED: all ${manifest.samples.length} physical samples have exact passing cache coverage.`);
     }
-    return true;
 }
 
-export function generateValidationReport(
+function generateValidationReport(
     datasetFolderName: string,
-    preparedSamples: readonly {entry: MetadataRow; validationCacheKey?: string}[],
+    preparedSamples: readonly PoolSample[],
     reportPath: string,
     cacheManagerFor: (moduleName: string, owner: string) => VqaCacheManager,
     requestErrors: readonly {sampleKey: string; message: string}[],
-    datasetPath = `out/${datasetFolderName}/`,
-    replaySpec?: string
+    datasetPath: string,
+    replaySpec: string
 ): { path: string; counts: { passed: number; failed: number; uncached: number } } {
     mkdirSync(dirname(reportPath), {recursive: true});
 
@@ -85,19 +81,10 @@ export function generateValidationReport(
         return perSplit.get(splitDir)!;
     };
 
-    for (const sample of preparedSamples) {
-        const {entry, validationCacheKey} = sample;
-        const moduleName = entry.generator;
+    for (const {row: entry, qaKey} of preparedSamples) {
         const tally = tallyFor(entry);
         tally.total++;
-
-        if (!validationCacheKey) {
-            uncachedCount++;
-            tally.uncached++;
-            continue;
-        }
-
-        const cache = cacheManagerFor(moduleName, entry.spec).get(validationCacheKey);
+        const cache = cacheManagerFor(entry.generator, entry.spec).get(qaKey);
         if (cache) cachedSamples.push({...cache, sample_key: entry.sample_key});
 
         if (!cache) {
@@ -189,7 +176,7 @@ ${requestErrors.length === 0 ? 'None.' : requestErrors.map(error => `- \`${error
                 md += `  - **Checks:** ${checks.join(' | ')}\n`;
             }
             md += `  - **Sample:** \`${entry.sample_key}\` (target \`${entry.target_id}\`, attempt ${entry.generation_replay?.attempt ?? entry.attempt}, seed ${entry.generation_replay?.seed ?? entry.seed})\n`;
-            md += `  - **Retest:** \`npm run test:sample -- --sample="${entry.sample_key}" --spec=${replaySpec ?? entry.spec}\`\n`;
+            md += `  - **Retest:** \`npm run test:sample -- --sample="${entry.sample_key}" --spec=${replaySpec}\`\n`;
             md += `\n`;
         }
     }

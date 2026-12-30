@@ -1,4 +1,3 @@
-import {mkdirSync, mkdtempSync, rmSync} from 'node:fs';
 import {resolve} from 'node:path';
 import type {ParsedCliArgs} from './cli.ts';
 import {digestIdentity} from './content-identity.ts';
@@ -10,7 +9,7 @@ import {bindEvidence, type EvidenceManifest} from './evidence-manifest.ts';
 import {evidenceRoot, inspectPhysicalEvidence} from './evidence-pool.ts';
 import {evidenceQaKeys} from './evidence-qa.ts';
 import {renderEvidenceSamples} from './evidence-render.ts';
-import {evidenceImagePath, publishEvidenceStore, putEvidenceImage} from './evidence-store.ts';
+import {evidenceImagePath, publishEvidenceStore, putEvidenceImage, withEvidenceStage} from './evidence-store.ts';
 import {renderMetadata} from './generation-orchestration.ts';
 import {listUnionSpecs} from './spec-catalog.ts';
 
@@ -47,7 +46,7 @@ export async function planLockedEvidence(projectRoot: string, spec: string) {
 
 /** The optional PNG cache is separate from the operational pool. Only verified bytes enter the pool. */
 export async function regenerateLockedEvidence(projectRoot: string, args: ParsedCliArgs, spec: string, expectedPin?: string) {
-    if (args.flag('training-only') || args.value('generator') || args.value('view') || args.flag('reset-graph')) {
+    if (args.flag('training-only') || args.value('generator') || args.value('view')) {
         throw new Error('Start a shared workspace with one complete generation before scoped work.');
     }
     const concurrency = Number(args.value('concurrency') ?? 8);
@@ -58,9 +57,7 @@ export async function regenerateLockedEvidence(projectRoot: string, args: Parsed
     const cache = resolve(projectRoot, 'out/.render-cache');
     const cached = new Map(manifest.samples.map(({row, image}) =>
         [row.sample_key, {image, path: evidenceImagePath(cache, image.sha256)}]));
-    mkdirSync(root, {recursive: true});
-    const stagingDir = mkdtempSync(resolve(root, 'render-'));
-    try {
+    await withEvidenceStage(root, null, async stagingDir => {
         const outputs = await renderEvidenceSamples({samples: draws, projectRoot, stagingDir, concurrency, cached});
         if (outputs.length !== manifest.samples.length) throw new Error('Incomplete clean generation.');
         for (const [i, output] of outputs.entries()) {
@@ -71,7 +68,5 @@ export async function regenerateLockedEvidence(projectRoot: string, args: Parsed
         const report = inspectPhysicalEvidence(root, manifest.samples);
         publishEvidenceStore(root, null, manifest);
         console.log(JSON.stringify({pin, ...report, paths: manifest.paths.length, liveReviews: 0}));
-    } finally {
-        rmSync(stagingDir, {recursive: true, force: true});
-    }
+    });
 }

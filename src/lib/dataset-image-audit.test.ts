@@ -3,17 +3,16 @@ import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {
-    auditDatasetImageSamples, auditEvidenceImages, auditPublishedImages, auditSnapshotImages,
+    auditDatasetImageSamples, auditEvidenceImages, auditPublishedImages,
     formatDatasetImageAudit, type ImageAuditSample
 } from './dataset-image-audit.ts';
-import {beginDatasetStoreTransaction, readDatasetSnapshot} from './dataset-store.ts';
 import {digestContent} from './content-identity.ts';
 import type {PoolSample} from './evidence-manifest.ts';
 import {evidenceImagePath} from './evidence-store.ts';
 
 let fixture: string;
 beforeEach(() => {
-    const temp = fileURLToPath(new URL('../../temp/iqb-consolidation/5c/reports/', import.meta.url));
+    const temp = fileURLToPath(new URL('../../temp/iqb-consolidation/5e/readers/', import.meta.url));
     mkdirSync(temp, {recursive: true});
     fixture = mkdtempSync(resolve(temp, 'image-audit-'));
 });
@@ -142,28 +141,6 @@ describe('dataset image byte audit', () => {
             expect.stringContaining('Cannot read train/angles/shared.png'),
             expect.stringContaining('Cannot read validation/angles/shared.png')
         ]);
-    });
-
-    it('audits the current shard snapshot using actual bytes', () => {
-        const datasetDir = resolve(fixture, 'out', 'dataset-ccss');
-        const transaction = beginDatasetStoreTransaction(datasetDir, {fullDataset: true, generatorIds: ['angles']}, 'audit');
-        const train = resolve(transaction.stagingDir, 'train');
-        mkdirSync(resolve(train, 'angles'), {recursive: true});
-        const rows = ['Addition', 'Subtraction'].map((label, index) => {
-            const file_name = `angles/${index}.png`;
-            writeFileSync(resolve(train, file_name), `image-${index}`);
-            return {file_name, sample_key: `sample-${index}`, generator: 'angles', view: 'inversion', labels: [label], mode: 'question'};
-        });
-        writeFileSync(resolve(train, 'metadata.jsonl'), rows.map(row => JSON.stringify(row)).join('\n'));
-        transaction.commit({});
-        const snapshot = readDatasetSnapshot(datasetDir);
-        expect(auditSnapshotImages(snapshot).duplicates).toEqual([]);
-        // The stored digests differ; a corrupted copy must still be found by its actual bytes.
-        writeFileSync(snapshot.imagePath('train', 'sample-1'), 'image-0');
-        const audit = auditSnapshotImages(snapshot);
-        expect(audit.checked).toBe(2);
-        expect(audit.issues[0]).toContain('conflicting labels');
-        expect(audit.issues).toContain('Image integrity mismatch for train/angles/1.png.');
     });
 
     it('audits compact union rows across both splits and ignores unreferenced files', () => {

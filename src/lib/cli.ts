@@ -32,7 +32,7 @@ export interface ParsedCliArgs {
 export const GENERATION_CLI_OPTIONS: CliDefinition = {
     command: 'npm run generate:dataset --',
     values: ['spec', 'generator', 'view', 'concurrency'],
-    flags: ['affected', 'rebuild-graph', 'reset-graph', 'training-only', 'from-lock']
+    flags: ['affected', 'rebuild-graph', 'training-only', 'from-lock']
 };
 
 export const VALIDATION_CLI_OPTIONS: CliDefinition = {

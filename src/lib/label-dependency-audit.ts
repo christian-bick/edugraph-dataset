@@ -1,7 +1,6 @@
 import {finalAnnotationIssues} from './final-annotations.ts';
 import type {GenerationPlan, SelectedLabelChoice} from '../types/compatibility.ts';
 import type {LabelDependencyEvaluation} from '../types/label-dependencies.ts';
-import type {StoredDatasetRow} from './dataset-store.ts';
 import {Area, bundledContext} from 'edugraph-ts/generated';
 import {createGenerationSelectionReceipt, validateGenerationPlan} from './compatibility.ts';
 import {digestIdentity} from './content-identity.ts';
@@ -14,6 +13,15 @@ const ordered = (values: readonly string[]) => [...new Set(values)].sort();
 const fieldKey = (field: {owner: string; field: string}) => JSON.stringify([field.owner, field.field]);
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
 const areaLabels = new Set<string>(Object.values(Area));
+
+/** Only identity fields are assumed. The audit checks the recorded labels and replay data. */
+export interface AnnotationRow {
+    file_name: string;
+    sample_key: string;
+    generator: string;
+    view: string;
+    [key: string]: unknown;
+}
 
 export interface DependencyAuditSelection {
     labels: string[];
@@ -59,7 +67,7 @@ export function enumerateDependencyAuditSelections(planValue: GenerationPlan, li
 }
 
 /** Recover explicit Area provenance; legacy rows cannot recover removed inferred ancestors. */
-export function dependencyAuditResolvedAreas(row: StoredDatasetRow): {areas: string[]; issues: string[]} {
+export function dependencyAuditResolvedAreas(row: AnnotationRow): {areas: string[]; issues: string[]} {
     try {
         const {recordedPlan: plan, replay} = readSampleReplayRecord(row.sample_key, row);
         const domains = new Map(plan.domains.map(domain => [fieldKey(domain), domain]));
@@ -92,7 +100,7 @@ export function dependencyAuditResolvedAreas(row: StoredDatasetRow): {areas: str
 }
 
 /** Validate every physical row before checking its annotation dependencies. */
-export function dependencyAuditRowIssues(row: StoredDatasetRow, split: string): string[] {
+export function dependencyAuditRowIssues(row: AnnotationRow, split: string): string[] {
     try {
         const identity = parseSampleKey(row.sample_key);
         const checks = [[identity.generatorId, row.generator, 'generator'], [identity.viewId, row.view, 'view'],

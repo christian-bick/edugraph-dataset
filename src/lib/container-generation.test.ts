@@ -15,7 +15,7 @@ import {
 
 describe('container generation command', () => {
     it('rejects unknown and malformed scope arguments before a container command is built', () => {
-        for (const arg of ['--affectd', '--generator', '--view=', '--affected=true']) {
+        for (const arg of ['--reset-graph', '--affectd', '--generator', '--view=', '--affected=true']) {
             expect(() => normalizedGenerationArgs(['--spec=ccss', arg], {}))
                 .toThrow('Usage: npm run generate:dataset --');
         }
@@ -31,17 +31,14 @@ describe('container generation command', () => {
         expect(normalizedGenerationArgs(['--spec=explicit'], {
             npm_config_rebuild_graph: 'true'
         })).toEqual(['--spec=explicit', '--rebuild-graph']);
-        expect(normalizedGenerationArgs(['--spec=explicit'], {
-            npm_config_reset_graph: 'true'
-        })).toEqual(['--spec=explicit', '--reset-graph']);
+        expect(() => normalizedGenerationArgs(['--spec=explicit'], {npm_config_reset_graph: 'true'}))
+            .toThrow('Unsupported option: --reset-graph');
     });
 
     it('rejects a scoped graph rebuild on the host, before Docker starts', () => {
         for (const scope of ['--affected', '--generator=g', '--view=v', '--training-only']) {
             expect(() => normalizedGenerationArgs(['--spec=ccss', '--rebuild-graph', scope], {}))
                 .toThrow('--rebuild-graph is full-only');
-            expect(() => normalizedGenerationArgs(['--spec=ccss', '--reset-graph', scope], {}))
-                .toThrow('--reset-graph is full-only');
         }
         expect(() => normalizedGenerationArgs(['--spec=ccss', '--generator=g'], {npm_config_rebuild_graph: 'true'}))
             .toThrow('--rebuild-graph is full-only');
@@ -73,8 +70,6 @@ describe('container generation command', () => {
         expect(args).toContain(`type=bind,source=/cache/npm,target=/root/.npm`);
         expect(args).toContain(`${RENDERER_ENVIRONMENT_VARIABLE}=${CANONICAL_RENDERER_ID}`);
         expect(args).toContain(`${RENDERER_PORT_VARIABLE}=${CANONICAL_RENDERER_PORT}`);
-        expect(args).toContain('GIT_DIR=/host-workspace/.git');
-        expect(args).toContain('GIT_WORK_TREE=/workspace');
         expect(args).toContain('EDUGRAPH_HOST_UID=1001');
         expect(args.slice(-2)).toEqual(['--spec=ccss', '--generator=writing']);
     });
@@ -85,6 +80,7 @@ describe('container generation command', () => {
             projectRoot: '/repo,other',
             npmCacheDir: '/cache/npm',
             packageLock: 'lock',
+            evidencePin: 'snapshot',
             generationArgs: []
         })).toThrow('cannot contain a comma');
     });

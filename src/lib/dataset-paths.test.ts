@@ -3,10 +3,10 @@ import {
     UNION_DATASET_DIR,
     UNION_SPEC,
     datasetDirForSpec,
-    datasetOutDir,
     isUnionSpec,
     resolveDatasetDir,
-    specFromDatasetDir,
+    unionOutDir,
+    vqaCacheDir,
     vqaCacheRelDir,
 } from './dataset-paths.ts';
 
@@ -29,16 +29,6 @@ describe('datasetDirForSpec', () => {
     });
 });
 
-describe('specFromDatasetDir', () => {
-    it('inverts datasetDirForSpec', () => {
-        expect(specFromDatasetDir('dataset-ccss')).toBe('ccss');
-    });
-
-    it('returns null for the union folder', () => {
-        expect(specFromDatasetDir(UNION_DATASET_DIR)).toBeNull();
-    });
-});
-
 describe('resolveDatasetDir', () => {
     it('derives the folder from a spec', () => {
         expect(resolveDatasetDir('ccss')).toBe('dataset-ccss');
@@ -54,8 +44,6 @@ describe('resolveDatasetDir', () => {
     });
 
     it('agrees with datasetDirForSpec for every real spec', () => {
-        // Regression: `--spec=ccss` used to resolve to a nonexistent `dataset-ccss`
-        // in validate/churn while generation wrote to `dataset`. Both now agree.
         expect(resolveDatasetDir('ccss')).toBe(datasetDirForSpec('ccss'));
     });
 });
@@ -71,10 +59,12 @@ describe('isUnionSpec', () => {
 describe('path builders', () => {
     it('builds the output path under out/', () => {
         // `resolve` is platform-dependent (Windows prepends a drive), so assert the suffix.
-        expect(datasetOutDir('/repo', 'dataset-ccss').replace(/\\/g, '/')).toMatch(/\/repo\/out\/dataset-ccss$/);
+        expect(unionOutDir('/repo').replace(/\\/g, '/')).toMatch(/\/repo\/out\/dataset$/);
     });
 
-    it('builds the repo-relative cache path', () => {
+    it('keeps the original QA owner paths on disk and in Git', () => {
+        expect(vqaCacheDir('/repo', datasetDirForSpec('kmk')).replace(/\\/g, '/'))
+            .toMatch(/\/repo\/cache\/vqa-validation\/dataset-kmk$/);
         expect(vqaCacheRelDir('dataset-ccss')).toBe('cache/vqa-validation/dataset-ccss');
     });
 });
