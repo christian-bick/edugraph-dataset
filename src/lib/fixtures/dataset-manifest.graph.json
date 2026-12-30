@@ -3,25 +3,6 @@
   "planner_epoch": 6,
   "complete": true,
   "nodes": {
-    "asset-index:ccss:target": {
-      "id": "asset-index:ccss:target",
-      "kind": "asset-index-record",
-      "input_hash": "7b892a751ab7eb2cc8d691c366cb7640fbea23b51d51c62ab3544ceb0581139e",
-      "dependencies": [
-        "image:target#demo#demo-view#train#question#inst:0",
-        "target:ccss:target"
-      ]
-    },
-    "coverage:ccss:target": {
-      "id": "coverage:ccss:target",
-      "kind": "coverage-record",
-      "input_hash": "c57fc57689e0d61109c4e2f4f20df2fe7f4e5cf01a93a1265c646150fec0bcc3",
-      "dependencies": [
-        "asset-index:ccss:target",
-        "match:ccss:target#demo#demo-view",
-        "target:ccss:target"
-      ]
-    },
     "generator-capability:demo": {
       "id": "generator-capability:demo",
       "kind": "generator-capability",
@@ -46,19 +27,6 @@
         "source:src/generators/demo/spec.ts"
       ]
     },
-    "image:target#demo#demo-view#train#question#inst:0": {
-      "id": "image:target#demo#demo-view#train#question#inst:0",
-      "kind": "image",
-      "input_hash": "504efa1fe3ddc79ec43abe9e7b0bcc7347967b8ad6ff811c0dd5fe7cbe9b044a",
-      "dependencies": [
-        "match:ccss:target#demo#demo-view",
-        "pair:demo#demo-view"
-      ],
-      "output": {
-        "content_hash": "ea80334363eed145dfeee51ebae7dc3f1cd7d0c7879f8bfd2070c061d3c33f56",
-        "bytes": 9
-      }
-    },
     "match:ccss:target#demo#demo-view": {
       "id": "match:ccss:target#demo#demo-view",
       "kind": "match-tuple",
@@ -82,22 +50,6 @@
         "generator-capability:demo",
         "matching-policy:target-capabilities",
         "view-capability:demo-view"
-      ]
-    },
-    "ontology-definition:Addition": {
-      "id": "ontology-definition:Addition",
-      "kind": "ontology-entity",
-      "input_hash": "5c9f5eeeaa58ea5e0a4b390ea66d38511576699a6b4edf6466a533d086e9ac7e",
-      "dependencies": [
-        "ontology:Addition"
-      ]
-    },
-    "ontology-definition:ProcedureExecution": {
-      "id": "ontology-definition:ProcedureExecution",
-      "kind": "ontology-entity",
-      "input_hash": "ca0af2bb517a5e8907c6ace5a8a24ecd46c09c19f3514589f3c83a45949945ea",
-      "dependencies": [
-        "ontology:ProcedureExecution"
       ]
     },
     "ontology-relation:partOf:Addition->BaseOperations": {
@@ -227,18 +179,6 @@
         "view:demo-view"
       ]
     },
-    "shard:demo#demo-view#train": {
-      "id": "shard:demo#demo-view#train",
-      "kind": "dataset-shard",
-      "input_hash": "d03520a89ae06aaf3528804642ada6277f2001ad42a4d65413a51ce26ff63dbf",
-      "dependencies": [
-        "image:target#demo#demo-view#train#question#inst:0",
-        "pair:demo#demo-view"
-      ],
-      "output": {
-        "content_hash": "d03520a89ae06aaf3528804642ada6277f2001ad42a4d65413a51ce26ff63dbf"
-      }
-    },
     "source:src/generators/demo/spec.ts": {
       "id": "source:src/generators/demo/spec.ts",
       "kind": "source-file",
@@ -247,36 +187,6 @@
       "output": {
         "content_hash": "ea5c73841d6e018db099fff138c3c1f598902aff953e8c16b4d2a93f7203ed0e",
         "bytes": 16
-      }
-    },
-    "source:src/validation/vqa/system-instruction.md": {
-      "id": "source:src/validation/vqa/system-instruction.md",
-      "kind": "source-file",
-      "input_hash": "777a7b65e2e55d4e37dc3a47ba89a57c2ae535a6eded606f81f24a33cdf9d55c",
-      "dependencies": [],
-      "output": {
-        "content_hash": "777a7b65e2e55d4e37dc3a47ba89a57c2ae535a6eded606f81f24a33cdf9d55c",
-        "bytes": 17
-      }
-    },
-    "source:src/visuals/views/checklist.md": {
-      "id": "source:src/visuals/views/checklist.md",
-      "kind": "source-file",
-      "input_hash": "3cb7c70e54032b43c9a6dd5218e433b6df1334286830e1e164b8fdf998d7f1ac",
-      "dependencies": [],
-      "output": {
-        "content_hash": "3cb7c70e54032b43c9a6dd5218e433b6df1334286830e1e164b8fdf998d7f1ac",
-        "bytes": 14
-      }
-    },
-    "source:src/visuals/views/demo-view/checklist.md": {
-      "id": "source:src/visuals/views/demo-view/checklist.md",
-      "kind": "source-file",
-      "input_hash": "6a80881c888beb060a99e1d63cb837c2232d360fbc54e8da5d118ab0eae7de8c",
-      "dependencies": [],
-      "output": {
-        "content_hash": "6a80881c888beb060a99e1d63cb837c2232d360fbc54e8da5d118ab0eae7de8c",
-        "bytes": 14
       }
     },
     "source:src/visuals/views/demo-view/spec.ts": {
@@ -320,14 +230,6 @@
         "target-capability:ccss:target"
       ]
     },
-    "validation-policy:vqa": {
-      "id": "validation-policy:vqa",
-      "kind": "validation-policy",
-      "input_hash": "8c668a7bfb1e6b59be3ceafaa316c7e989690e8abc1c60b122659c579ee004ff",
-      "dependencies": [
-        "source:src/validation/vqa/system-instruction.md"
-      ]
-    },
     "view-capability:demo-view": {
       "id": "view-capability:demo-view",
       "kind": "view-capability",
@@ -352,35 +254,6 @@
       "dependencies": [
         "source:src/visuals/views/demo-view/spec.ts",
         "view-capability:demo-view"
-      ]
-    },
-    "vqa:target#demo#demo-view#train#question#inst:0": {
-      "id": "vqa:target#demo#demo-view#train#question#inst:0",
-      "kind": "vqa-record",
-      "input_hash": "ef44c4e3b35c23d23d19716c2bc81b14ae18a09eb9c2b664a6620baed7e3dab8",
-      "dependencies": [
-        "image:target#demo#demo-view#train#question#inst:0",
-        "ontology-definition:Addition",
-        "ontology-definition:ProcedureExecution",
-        "ontology-relation:partOf:Addition->BaseOperations",
-        "ontology-relation:partOf:ArithmeticOperations->Arithmetic",
-        "ontology-relation:partOf:BaseOperations->ArithmeticOperations",
-        "ontology-relation:partOf:LogicalProcessing->LogicalThinking",
-        "ontology-relation:partOf:LogicalThinking->AnalyticalCapability",
-        "ontology-relation:partOf:ProcedureApplication->LogicalProcessing",
-        "ontology-relation:partOf:ProcedureExecution->ProcedureApplication",
-        "ontology:Addition",
-        "ontology:AnalyticalCapability",
-        "ontology:Arithmetic",
-        "ontology:ArithmeticOperations",
-        "ontology:BaseOperations",
-        "ontology:LogicalProcessing",
-        "ontology:LogicalThinking",
-        "ontology:ProcedureApplication",
-        "ontology:ProcedureExecution",
-        "source:src/visuals/views/checklist.md",
-        "source:src/visuals/views/demo-view/checklist.md",
-        "validation-policy:vqa"
       ]
     }
   },
