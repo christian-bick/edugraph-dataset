@@ -47,8 +47,8 @@ is wrong. Keep target matching intact when changing generator or view capabiliti
 | Fraction and decimal notation, including lengths in meters | 10 | Remove the frame label and supervise the empty set |
 | Fraction decomposition | 6 | Remove the frame label and supervise the empty set |
 | Multiplication involving fractions | 12 | Remove the frame label and supervise the empty set |
-| Fraction addition and subtraction | 16 | Under review |
-| Fraction equivalence and scaling | 14 | Pending |
+| Fraction addition and subtraction | 16 | Remove the frame label and supervise the empty set |
+| Fraction equivalence and scaling | 14 | Under review |
 
 **Notation (4.NF.C.6).** The learner rewrites the same value. The meters
 example supplies the length and retains its unit. Remove
@@ -81,12 +81,23 @@ decision covers multiplication by a whole number only.
 
 **Addition and subtraction (4.NF.B.3c, 4.NF.C.5 and 5.NF.A.1).** Four
 renderings use mixed numbers with like denominators, two add tenths and
-hundredths, and ten require a common denominator. The two mixed-number
-targets and the tenths addition target explicitly request the frame label.
-The [5.NF.A.1 targets](../../src/spec/ccss/grade-05.ts) receive it from the
-generator. Distinguish the [calculation view](../../src/visuals/views/fractions/fractions-operation-model/checklist.md)
-from the [word problems](../../src/visuals/views/fractions/fractions-word-problem/checklist.md)
-that retain the label. The same operands and operation can occur in both.
+hundredths, and ten require a common denominator. The exercise supplies
+the whole. Rewriting the fractions changes the partition of that whole.
+Remove `SingleFrameOfReference` from the two mixed-number targets and the
+tenths addition target in [grade 4](../../src/spec/ccss/grade-04.ts).
+The [5.NF.A.1 targets](../../src/spec/ccss/grade-05.ts) already omit it.
+Stop supplying it for these [calculations](../../src/visuals/views/fractions/fractions-operation-model/checklist.md).
+Preserve the interpretation and [word problem](../../src/visuals/views/fractions/fractions-word-problem/checklist.md)
+requirements in 4.NF.B.3a, 4.NF.B.3d and 5.NF.A.2. Test the same operands
+and operation in both calculation and story contexts.
+
+**Equivalence and scaling (3.NF.A.3a–b, 4.NF.A.1 and 4.NF.C.5).** The
+14 renderings use bars or grids. Two ask for an equivalence judgment,
+ten ask the learner to complete and explain an equivalent fraction, and
+two ask for a missing numerator only. The [grade 3 targets](../../src/spec/ccss/grade-03.ts)
+receive the label from the views. The grade 4 scaling and tenths-to-hundredths
+targets explicitly require it. Review only the visual-model variants here.
+The separate number-line variant of 4.NF.A.1 shares the scaling target builder.
 
 ## What the learner must coordinate
 
