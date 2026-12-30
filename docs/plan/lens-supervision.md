@@ -7,9 +7,10 @@ an empty gold set is a valid answer. The classifier can score every member of
 an active lens without a list of negative labels.
 
 The [twelve-lens audit](lens-supervision-audit.md) records the v0.40.0 baseline.
-The target catalog has **fourteen lenses**. Thirteen have agreed coverage rules.
-[Reference frames](#reference-frames-under-review) are the remaining decision.
-Implementation, gold repairs and classifier adoption are pending.
+The target catalog has **fourteen lenses**. The [reference-frame review](#reference-frames)
+settles the disposition of all existing frame labels. Five additional groups
+of shared presence rules await confirmation. Implementation, gold repairs
+and classifier adoption are pending.
 
 ## Ontology assumed by this plan
 
@@ -170,52 +171,38 @@ cases and check that they are justified.
 The compound example uses 12 as the quantity being divided. Its general
 operand count and extrema still use 8, 4 and 3.
 
-### Reference frames under review
+### Reference frames
 
-The fourteenth lens, `referenceFrames`, has a conflict check but no mandatory
-coverage rule. All 164 supplied in-domain labels and 52 outside are
-`SingleFrameOfReference`. The other 4,062 in-domain rows need a decision
-about applicability before an absent frame can be scored as empty.
+For `referenceFrames`, require exactly one concrete member when other
+annotations or an authored task establish that the learner must use a
+reference. Keep LD-FRAME-CONFLICT-01. The parent
+`ReferenceFrameComplexity` cannot meet the requirement.
 
-**Agreed for the five same-whole standards.** Only the two comparison Areas
-used by 3.NF.A.3d justify a new shared presence rule. Either
-`FractionCommonNumeratorComparison` or `FractionCommonDenominatorComparison`
-requires one concrete frame label. Keep the existing same-whole requirements
-for 4.NF.B.3a, 4.NF.B.3d, 4.NF.C.7 and 5.NF.A.2 in their targets and
-generators or views. See the [decision and removal test](reference-frames.md#same-whole-requirements).
-
-**Remaining proposals.** Count the reference systems the learner must use.
-Keep LD-FRAME-CONFLICT-01. A justified annotation can be supplied without
-a general presence rule. Only a confirmed absence of a relevant frame
-justifies an active empty set.
-
-| Evidence | Proposed outcome |
+| Evidence in the task | Outcome |
 | --- | --- |
-| One shared whole, one measurement scale or one coordinate system | `SingleFrameOfReference`, even across diagrams, partitions or notation changes |
-| Different wholes, conversion between measurement scales or coordination of distinct coordinate systems | `MultipleFramesOfReference` |
-| The exercise requires no reference system, such as a bare integer sum | Active, empty |
-| The same or different reference systems cannot be established | Review the task contract and exempt unresolved cases |
+| Interpret quantities against one shared whole, scale, baseline or coordinate system | `SingleFrameOfReference` |
+| Relate different wholes, measurement scales, percentage bases or coordinate systems | `MultipleFramesOfReference` |
+| A reviewed task requires no reference, including an incidental running score | Active empty. Reject either prediction. |
+| Applicability is unresolved and no member is supplied | Exempt the omission and leave the lens inactive. |
 
-The [reference-frame review](reference-frames.md) and its
-[configuration list](reference-frame-configurations.csv) cover every in-scope
-generator and view pair in the pinned CCSS and KMK snapshot. The initial
-inventory describes candidate answers. A fixed answer for a view alone does
-not justify a shared annotation rule. Keep unresolved omissions inactive.
-The percentage example has identical labels for two different reference-frame
-requirements.
+The [shared presence rules](reference-frames.md#shared-presence-rules)
+require a frame for `FractionReferenceComparison`,
+`FractionCommonNumeratorComparison` or `FractionCommonDenominatorComparison`.
+Five additional groups are proposed for number lines, Cartesian coordinates,
+spatial position, unit conversions or scale relations, and percentage rates.
+Other annotations may establish presence without deciding which member
+is correct. Check each rendering independently.
 
-Use these cases to test coverage independently of existing frame annotations.
+Retain [task-specific same-whole requirements](reference-frames.md#same-whole-requirements)
+even when no shared rule applies. A visual fraction model or a meter scale
+with decimal equivalence alone supplies insufficient evidence. The absence
+of a shared trigger cannot establish an empty set.
 
-- All 394 eligible [same-unit word problems](../../src/visuals/views/measurement/measurement-word-problem-same-unit/checklist.md)
-  lack a frame label. The view guarantees one measurement unit. Check for
-  `SingleFrameOfReference` here and on the [common-whole bars](../../src/visuals/views/fractions/fractions-equivalence-unit-scaling/checklist.md).
-- All 176 eligible renderings under `UnitConversion`, including its structural
-  descendants, lack a frame label. Check each view before adopting this Area
-  as a trigger for `MultipleFramesOfReference`. The [conversion tables](../../src/visuals/views/measure/measure-conversion-table/checklist.md)
-  include hours to minutes, so counting labels ending in `Scale` would miss cases.
-- The [removal review](reference-frames.md#review-of-the-58-potential-removals)
-  records the decision to score the frame lens as empty for six notation
-  conversions and four meter-based rewrites. Preserve the separate number-line task.
+The pinned snapshot has 164 in-domain positives. Keep 106 and
+[remove 58](reference-frames.md#agreed-removals) in the five reviewed groups.
+Preserve all 52 outside positives. The five proposals would require another
+394 in-domain labels. The [configuration inventory](reference-frames.md#reading-the-configuration-inventory)
+separates these counts from the initial suggestions.
 
 ## Work in order
 
@@ -227,8 +214,12 @@ Use these cases to test coverage independently of existing frame annotations.
   Record the ontology dependencies and coverage decisions above.
 - [x] Inventory all 254 eligible generator and view pairs for reference frames.
   Split the seven pairs with distinct configuration branches.
-- [ ] Review the [proposed rules and remaining decisions](reference-frames.md).
-  Check all supported draws before requiring a frame or scoring an empty set.
+- [x] Review all 164 existing in-domain frame labels and record the 58
+  removals, 106 retained positives and task-specific requirements.
+- [ ] Confirm the five proposed groups of shared presence rules. Follow the
+  [verification steps](reference-frames.md#how-to-verify-before-enforcement)
+  to coordinate target and capability changes, check matching and validate
+  every supported draw before enforcing coverage.
 - [ ] Verify the released ontology, pin it and resolve the fourteen families.
   Check disjoint membership, concrete leaves, eligibility and exact-count
   ancestry. Recheck decimal forms such as 3.0 against the published definitions.

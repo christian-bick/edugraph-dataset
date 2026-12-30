@@ -10,9 +10,9 @@ immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are im
 The [twelve-lens audit](lens-supervision-audit.md) records the v0.40.0 baseline.
 The [issue #31 plan](lens-supervision.md) covers fourteen lenses, including
 separate dividend and divisor types. It assumes the two linked ontology changes.
-The [reference-frame inventory](reference-frames.md) maps the remaining
-decision to the task configurations in both standards. No supervision policy
-has changed.
+The [reference-frame review](reference-frames.md) records 106 retained
+labels and 58 planned removals. Five proposed groups of presence rules
+await confirmation. No supervision policy has changed.
 
 ## German mathematics standards alongside CCSS
 

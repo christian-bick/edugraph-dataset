@@ -1,11 +1,90 @@
 # Reference frames for issue #31
 
-The [implementation plan](lens-supervision.md#reference-frames-under-review)
-needs a way to tell when an exercise requires a frame of reference, including
-on examples that currently have no frame label. This is a **proposal for
-review**. The [full configuration list](reference-frame-configurations.csv)
-gives the generator, view, distinguishing condition, proposed outcome,
-selection and rendering counts, rationale and path to the view checklist.
+The [supervision plan](lens-supervision.md#reference-frames) separates two
+questions. **Do other annotations require a frame?** If so, **which frame
+does this rendering use?** The review of existing positives is complete.
+Five additional groups of presence rules are proposed for confirmation.
+Today [dataset validation](../../src/validation/label-lenses.ts) rejects a
+conflicting pair but has no general frame presence rule. The released
+classifier contract activates the lens only when a gold member is supplied.
+
+## Decision for each rendering
+
+Apply the [Area boundary](../../src/validation/label-dependency-activation.ts)
+first. At least one resolved Area must belong to Arithmetic or
+IntuitiveMathematics. All must belong to either branch or FormalMathematics.
+Outside this boundary, preserve supplied positives, including the 52 on
+measurement line plots. Leave an absent lens inactive there.
+
+Inside the boundary, check the following evidence independently of the
+prediction. Evaluate the question and solution separately.
+
+| Evidence | Dataset requirement | Training and scoring |
+| --- | --- | --- |
+| A shared trigger matches or the authored task requires a reference | Require exactly one concrete member. Missing gold fails validation. | Require that member and reject the other. |
+| A task supplies a justified frame without a shared trigger | Verify the claim against the task and retain it. | Score the supplied member exactly. |
+| A reviewed task uses no meaningful reference | Require an empty set. | Activate the lens and reject either frame prediction. |
+| Applicability is unresolved and no member is supplied | Exempt the omission until the task is reviewed. | Leave the lens inactive. |
+
+An omission becomes a negative only when the reviewed task establishes
+that no reference is relevant. Export the active lens ID with no frame
+labels in that case. No explicit negative label is needed. A supplied
+positive always receives supervision. Keep LD-FRAME-CONFLICT-01, which
+forbids both members together. The parent `ReferenceFrameComplexity`
+cannot satisfy a concrete requirement.
+
+**Choosing the member.** Count the references the learner must actually
+use. Choose `SingleFrameOfReference` for one shared whole, scale, baseline
+or coordinate system. Choose `MultipleFramesOfReference` when the learner
+must coordinate different wholes, scales, bases or coordinate systems.
+Two axes on the same grid still form one system. Changing partitions,
+notation or the number of pictures does not by itself establish any frame.
+
+**Running scores.** For the 76 score renderings, use active empty when the
+score merely supplies arithmetic context. Require single when the learner
+must interpret the score relative to a meaningful fixed baseline. Zero or
+a signed number alone cannot decide this. Check the actual task before
+assigning either outcome. Bare arithmetic without a reference is active empty.
+
+## Shared presence rules
+
+Each adopted row is independently sufficient. Match a resolved Area
+including its structural descendants, or the specified Scope annotation.
+Require only one member even when several conditions match. Curriculum IDs,
+generator names and view names never trigger this check. The counts come
+from the [pinned v0.40.0 audit](lens-supervision-audit.md#reproduction-and-limits).
+
+| Status | Other annotations requiring one concrete member | Renderings | Already labeled | Missing |
+| --- | --- | ---: | ---: | ---: |
+| Agreed | Area `FractionReferenceComparison` | 16 | 16 | 0 |
+| Agreed | Area `FractionCommonNumeratorComparison` or `FractionCommonDenominatorComparison` | 10 | 10 | 0 |
+| Proposed | Scope `Numberline` | 236 | 46 | 190 |
+| Proposed | Scope `CartesianCoordinateSystem` | 4 | 0 | 4 |
+| Proposed | Area `SpatialPosition` | 10 | 0 | 10 |
+| Proposed | Area `UnitConversion` or `UnitScaleRelation` | 180 | 0 | 180 |
+| Proposed | Area `PercentageRateApplication` or `PercentageRateDetermination` | 10 | 0 | 10 |
+| **Union if all adopted** | | **466** | **72** | **394** |
+
+The unit row counts 176 conversion cases and four further unit-scale cases.
+Of these 180, 172 match both Areas. The trigger requires presence even when
+the other annotations cannot decide single versus multiple. For instance,
+two rates can use the same principal or successively updated prices.
+
+The in-memory test removed all frame labels before evaluating the seven
+groups together. The existing dependency evaluator then required a member
+on 6,157 CCSS selections, 1,928 KMK selections and 466 distinct renderings.
+Supplying only the parent resolved none of those checks. Either concrete
+member satisfied the presence check in all 8,551 cases. The task must still
+verify which one is accurate. None of the 58 planned removals triggered.
+
+## Disposition of existing labels
+
+Of 4,226 in-domain renderings, 164 currently carry `SingleFrameOfReference`.
+**Keep 106 and remove 58.** The 106 comprise 26 fraction comparisons,
+46 number-line cases and 34 task-specific requirements below. If all five
+proposals are adopted, repairing the 394 omissions would bring the count to
+500 labeled renderings on this snapshot. No automatic decision follows for
+other unlabeled cases.
 
 ## Same-whole requirements
 
@@ -28,27 +107,30 @@ therefore supply `SingleFrameOfReference`.
 The other 34 annotations stay supervised. The task requirements establish
 the shared whole. Combinations of operation, learner action, operand count
 or decimal notation alone do not establish it generally. Keep the separate
-`FractionReferenceComparison` trigger for benchmark tasks. Neither a visual
-fraction model alone nor `MeterScale` with `DecimalEquivalence` is sufficient.
+`FractionReferenceComparison` trigger for benchmark tasks and comparisons
+of unlike fractions. Neither a visual fraction model alone nor `MeterScale`
+with `DecimalEquivalence` is sufficient.
 
 In an in-memory removal test on the pinned snapshot, the two comparison
 Areas identified exactly 46 CCSS selections and 10 physical renderings.
 No KMK selections triggered. Restoring the concrete single-frame label
 satisfied all 56 checks. The generic parent satisfied none.
 
-## Review of the 58 potential removals
+## Agreed removals
 
-These decisions supersede the corresponding suggestions in the initial
-configuration list. A missing trigger alone cannot establish that a positive
-is wrong. Keep target matching intact when changing generator or view capabilities.
+Remove `SingleFrameOfReference` and score the lens as **active empty** in
+all five groups. These decisions supersede the initial inventory. Each
+applies to the reviewed tasks only. Preserve independently required labels
+when a generator or target builder serves several tasks.
 
-| Group | Renderings | Decision for implementation |
+| Group | Renderings | Why the frame is incidental |
 | --- | ---: | --- |
-| Fraction and decimal notation, including lengths in meters | 10 | Remove the frame label and supervise the empty set |
-| Fraction decomposition | 6 | Remove the frame label and supervise the empty set |
-| Multiplication involving fractions | 12 | Remove the frame label and supervise the empty set |
-| Fraction addition and subtraction | 16 | Remove the frame label and supervise the empty set |
-| Fraction equivalence and scaling | 14 | Under review |
+| Fraction and decimal notation, including lengths in meters | 10 | Rewrite one given value. |
+| Fraction decomposition | 6 | Regroup a quantity with a fixed fractional unit. |
+| Multiplication of a fraction by a whole number | 12 | Count equal copies. |
+| Fraction addition and subtraction | 16 | Calculate with an already supplied whole. |
+| Fraction equivalence and scaling | 14 | Recognize or construct an equivalent partition. |
+| **Total** | **58** | |
 
 **Notation (4.NF.C.6).** The learner rewrites the same value. The meters
 example supplies the length and retains its unit. Remove
@@ -92,112 +174,67 @@ requirements in 4.NF.B.3a, 4.NF.B.3d and 5.NF.A.2. Test the same operands
 and operation in both calculation and story contexts.
 
 **Equivalence and scaling (3.NF.A.3a–b, 4.NF.A.1 and 4.NF.C.5).** The
-14 renderings use bars or grids. Two ask for an equivalence judgment,
-ten ask the learner to complete and explain an equivalent fraction, and
-two ask for a missing numerator only. The [grade 3 targets](../../src/spec/ccss/grade-03.ts)
-receive the label from the views. The grade 4 scaling and tenths-to-hundredths
-targets explicitly require it. Review only the visual-model variants here.
-The separate number-line variant of 4.NF.A.1 shares the scaling target builder.
+bars or grids already align the wholes. Two renderings ask for recognition,
+four for generation and explanation, four for scaling and four for rewriting
+tenths as hundredths. The learner judges or constructs an equivalent fraction
+without having to establish a common reference.
 
-## What the learner must coordinate
+- Remove the label from the [recognition](../../src/visuals/views/fractions/fractions-equivalence-model/spec.ts),
+  [explanation](../../src/visuals/views/fractions/fractions-equivalence-explanation-model/spec.ts)
+  and [completion](../../src/visuals/views/fractions/fractions-equivalence-completion-model/spec.ts)
+  views and adjust their tests. The [grade 3 targets](../../src/spec/ccss/grade-03.ts)
+  already omit it.
+- In [grade 4](../../src/spec/ccss/grade-04.ts), move the shared requirement
+  in `equivalentFractionScalingBuilder` onto its `Numberline` variant only.
+  Preserve those six number-line renderings. Remove the requirement from
+  `tenthsToHundredthsBuilder`. Leave the separate grade 5 unit-scaling
+  view and the same-whole comparison tasks unchanged.
 
-Identify the whole, scale, origin or spatial reference that gives the
-quantities or relations their meaning. Then ask whether the learner must
-move between different references to complete the task.
+## Reading the configuration inventory
 
-| Inventory outcome | Proposed answer when justified | Example |
-| --- | --- | --- |
-| `single` | `SingleFrameOfReference` | Compare fractions on two bars representing the same whole. |
-| `multiple` | `MultipleFramesOfReference` | Express a length in meters and centimeters, or compare fractions of different wholes. |
-| `empty` | Activate the lens with no correct members. Reject either frame label. | Evaluate a bare integer expression. |
-| `per rendering` | The selection admits different answers. Use the actual problem and view to distinguish them. | A second percentage may apply to an updated price or to the original principal. |
-| `review` | Resolve the interpretation or establish stronger evidence before extending coverage. | Decide whether computing a rate requires changing a reference system. |
+The [configuration list](reference-frame-configurations.csv) covers 151
+generators and 231 views in 254 distinct pairs. Seven pairs have separate
+conditions, giving 262 rows. Every checked selection and in-domain rendering
+matched one row. The count of 12,928 CCSS and 2,566 KMK selections is per
+standard. Count each shared physical rendering once, with separate rows for
+question and solution. Fifty out-of-domain renderings share generator and
+view pairs with eligible ones. Apply the Area boundary before matching.
 
-The last two entries describe work for the dataset owner. They add no labels
-or classifier states. Until resolved, keep an absent lens inactive. Always
-retain supplied positives and reject contradictory labels under
-LD-FRAME-CONFLICT-01. The generic `ReferenceFrameComplexity` cannot satisfy
-a required concrete answer.
+Use the last three columns for this review. `retain_single` and
+`remove_single` split `existing_single`. `proposed_additions` counts
+unlabeled renderings covered by the five proposed groups. A zero in this
+column says nothing about whether an absent lens is active. The
+`initial_proposal` and `initial_evidence` columns preserve the exploratory
+audit for comparison. They do not determine supervision.
 
-## Inventory and scope
+The [same-unit word problems](../../src/visuals/views/measurement/measurement-word-problem-same-unit/checklist.md)
+are a useful control. Their 394 unlabeled renderings are **disjoint** from
+the 394 proposed additions. A named unit, drawing, table or story alone
+does not require a frame. A conversion such as hours to minutes in the
+[conversion tables](../../src/visuals/views/measure/measure-conversion-table/checklist.md)
+requires coordinating scales even without two labels ending in `Scale`.
 
-The [pinned v0.40.0 audit](lens-supervision-audit.md#reproduction-and-limits)
-has 151 eligible generators and 231 eligible views in **254 distinct pairs**.
-Seven pairs need separate configuration rows, giving 262 rows in the list.
-Every in-scope pre-draw selection and physical rendering matched one row.
-The inventory is exhaustive for this snapshot. The proposed outcomes still
-need review and tests over the draws each configuration permits.
+### Configuration checks
 
-| Proposed outcome | List rows | CCSS selections | KMK selections | Distinct renderings | Already labeled single |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Single | 89 | 7,912 | 1,256 | 1,314 | 164 |
-| Multiple | 10 | 152 | 44 | 184 | 0 |
-| Empty | 133 | 2,492 | 473 | 2,488 | 0 |
-| Per rendering | 2 | 19 | 1 | 20 | 0 |
-| Review | 28 | 2,353 | 792 | 220 | 0 |
-| **Total** | **262** | **12,928** | **2,566** | **4,226** | **164** |
+Within the inventory, `all` means every in-scope selection of that pair.
+The seven split pairs use the following evidence. A condition locates the
+task for inspection. Recheck each branch when a configuration changes.
 
-The first two groups contain 1,334 unlabeled candidates. The inventory
-alone creates no obligation to supply them. The 2,488 empty cases are
-candidates for rejecting extra predictions. Do not treat the other 240
-renderings as negatives.
-
-Apply the [Area boundary](../../src/validation/label-dependency-activation.ts)
-first. Fifty outside renderings use generator and view pairs also seen inside
-it. Preserve the 52 existing outside positives on measurement line plots.
-Questions and solutions are separate renderings. Shared CCSS and KMK images
-count once in the rendering column. Selection counts are separate per standard.
-
-## Where a fixed decision looks possible
-
-These are the proposed rules behind the fixed rows. Each example depends on
-the learner action and evidence that the generator and view guarantee.
-
-| Required reference | Renderings | Why |
-| --- | ---: | --- |
-| One measurement scale or benchmark | 766 | 714 fixed-scale tasks, 48 centimeter stories and 4 banknote-only stories. A named unit can be sufficient without a graduated instrument. |
-| One number axis | 238 | Locating, reading, moving, estimating or rounding on a scale. A magnified interval keeps the same unit and origin. |
-| One whole or consistently partitioned amount | 210 | 142 shared-whole and 68 equal-part or division models. Equivalent fractions, multiple copies and alternative notation can preserve the whole. |
-| One time scale | 58 | Clock readings and elapsed times stay on one timeline. |
-| One signed reference | 20 | A contextual zero, a fixed elevation or temperature scale, or a change relative to the same datum. |
-| One spatial reference | 14 | Four single-grid tasks and ten positions relative to a fixed object. Both coordinate axes belong to one system. |
-| One percentage base | 8 | Find a percentage, recover its whole or compare a difference with the original or accepted value. |
-| Multiple measurement scales | 184 | 176 under `UnitConversion`, 4 comparing unit sizes for one extent and 4 converting an input for a [calculation chain](../../src/generators/measurement/dimensioned-quantity-models/generator.ts). |
-
-Changing the partitions on [fraction bars](../../src/visuals/views/fractions/fractions-equivalence-unit-scaling/checklist.md)
-preserves the whole. Comparing [two unit sizes](../../src/visuals/views/measure/measure-unit-scale-relation/checklist.md)
-asks the learner to relate two measuring units. The drawings can look alike.
-The requested reasoning distinguishes them.
-
-The proposed **empty** cases comprise 1,038 symbolic calculations and number
-relations, 914 object counts and grouping tasks, 416 place-value or notation
-tasks, 58 pattern tasks, 24 uncalibrated comparisons and attribute or tool
-choices, 20 shape tasks and 18 place-value area models. A quantity, diagram,
-table, second representation or word problem alone does not establish a frame.
-
-## Seven pairs that need configuration tests
-
-The CSV uses exact generator and view IDs. Within the pinned configurations,
-`all` means every in-scope selection of that pair. For the other rows, test
-the following positive evidence. Recheck the coverage of each branch when a
-configuration changes. Never infer the object-story branch from an accidentally
-omitted scale annotation.
-
-| Generator and affected views | Evidence and proposed result |
+| Generator and affected views | Evidence to verify |
 | --- | --- |
-| `arithmetic-ops-pairs` with `operations-word-problem-within-100` or its `-inversion` view | [Length context](../../src/visuals/views/operations/operations-word-problem-within-100/spec.ts) with `CentimeterScale` gives single (24 + 24). Confirmed object stories give empty (44 + 40). |
-| `proportionality-candidates` with `proportional-relationship-classification` | A Cartesian graph gives single (4). A table (4) needs the ratio decision below. |
-| `rational-operation-contexts` with `rational-operation-context-interpretation` and `rational-problem-calculations` with `rational-context-problem` | Signed addition or subtraction stays on one scale (2 + 4). Multiplication or division involving rates needs review (4 + 12). |
-| `currency-arithmetic` with `currency-word-problem` | Banknotes alone give single (4). Coins alone need the printed and requested units (18). Mixed coins and notes need a decision on the role of the pictures (20). |
-| `multistep-percent-relations` with `multistep-percent-problem` | Rate determination uses one base (4). The application branch (2) admits both fixed and changing bases. |
+| `arithmetic-ops-pairs` with `operations-word-problem-within-100` or its `-inversion` view | Distinguish [length](../../src/visuals/views/operations/operations-word-problem-within-100/spec.ts) (24 + 24) and object stories (44 + 40). Verify the context independently of an omitted scale label. |
+| `proportionality-candidates` with `proportional-relationship-classification` | Check the Cartesian graph (4) and the table (4) separately. |
+| `rational-operation-contexts` with `rational-operation-context-interpretation` and `rational-problem-calculations` with `rational-context-problem` | Distinguish signed addition or subtraction (2 + 4) and multiplication or division involving rates (4 + 12). |
+| `currency-arithmetic` with `currency-word-problem` | Check the printed and requested units for banknotes (4), coins (18) and mixed stories (20). |
+| `multistep-percent-relations` with `multistep-percent-problem` | Check the base in rate determination (4) and application (2). The latter permits fixed and changing bases. |
 
 ### Two cases that labels alone cannot settle reliably
 
 - **Percentages.** In training instance 0 of `7.RP.A.3-multistep-percent~b2499def`,
   both renderings have identical labels. The question marks up $50 by 20%
   and discounts the new $60 price by 10%. The solution independently draws
-  three years of simple interest on the same $60 principal. The proposed
-  answers are multiple and single, respectively. The [generator](../../src/generators/ratio/multistep-percent-relations/generator.ts)
+  three years of simple interest on the same $60 principal. Use multiple for the question
+  and single for the solution. The [generator](../../src/generators/ratio/multistep-percent-relations/generator.ts)
   already distinguishes linked adjustments from simple interest. Use that
   distinction and check which amount each rate uses.
 - **Money.** In training instance 0 of `2.MD.C.8-currency-word-problems~2214006a`,
@@ -211,39 +248,44 @@ one outcome or derive it from the actual typed problem and view before
 export. A script working only with the released labels cannot reconstruct
 these choices in general.
 
-## Decisions still needed for 220 renderings
+### Other configurations to check
 
-The following recommendations are deliberately separate from fixed coverage.
-An unresolved case stays open even when a neighboring view has a clear answer.
+Of the initial 220 renderings marked `review`, the 76 running scores now
+have a decision criterion. For the other 144, use these questions to check
+the task evidence. These are inspection counts and can overlap with proposed
+triggers. A trigger can establish presence while the choice of member still
+requires inspection.
 
-| Cases | Renderings | Proposed test for review |
+| Cases | Renderings | Test for review |
 | --- | ---: | --- |
-| Running score | 76 | Use empty if the score merely supplies a calculation. Require single if the learner interprets changes on a fixed score scale or relative to a stated zero. |
 | Rates, derived units and signed rate stories | 46 | Test whether the task actually changes a reference. A fixed speed can relate distance and time without converting either. Flag conversions within a dimension as multiple. |
 | Contextual fraction division | 22 | Inspect the chosen model and the information the view exposes. Sharing a fixed amount can stay single. Check rate stories and missing rectangle sides separately. |
 | Ratio tables, language, proportionality tables and batch scaling | 22 | A common consequent can align two ratios. Decide whether the original quantities or batches serve as separate reference wholes. |
-| Mixed banknotes and coins | 20 | If dollars alone suffice and the pictures are redundant, use single. Require multiple when the learner must translate cent values to dollars. |
-| Decompositions and multiplicative comparisons | 12 | Require single when the original collection or comparison quantity is an explicit reference whole. Otherwise use empty. |
+| Mixed banknotes and coins | 20 | Does the learner need to translate cents into dollars, use a single scale or simply calculate with given amounts? |
+| Decompositions and multiplicative comparisons | 12 | Does the learner need to interpret a quantity relative to the original collection or comparison quantity? A given collection alone is insufficient. |
 | Decimal division and multiplication models | 6 | Check whether a divisor-sized group becomes a new whole. For example, 39 hundredths divided into groups of 16 leaves 7/16 of a group. Check whether a grid fixes one whole throughout multiplication. |
 | Choosing or interpreting formula units | 6 | Inspect the recorded and required units. The generator can draw meters or kilometers. A unit conversion matters only if the learner must carry it out. |
 | Choice of rational form and nested decimal intervals | 10 | An equivalent rewrite alone gives empty. A task that requires a shared whole or an explicit axis gives single. |
 
 ## How to verify before enforcement
 
-1. Reproduce the [baseline](lens-supervision-audit.md#reproduction-and-limits).
-   In each strict audit, join the checked selection IDs to the subject records.
-   Count the 12,928 CCSS and 2,566 KMK selections separately. For stored images
-   use the physical union of checked renderings. Keep resolved Areas and mode.
-2. Match by generator, view and the reviewed configuration condition, ignoring
-   all frame labels. Require exactly one inventory row per eligible subject and
-   flag stale or new cases for review. The inventory is a planning checklist.
-   Implement the eventual checks in the existing validation machinery.
-3. Verify that every supported draw satisfies a proposed fixed rule. Test
-   question and solution separately. Include equal and different wholes,
-   a zoomed line, a graph versus a table, both currency cases and both
-   percentage bases. Do not copy the other rendering's decision.
-4. Remove a required label, substitute its opposite, supply only the parent
-   and supply both. Each must fail. Inject either member into an active empty
-   case and require failure. Check that exempt omissions remain unscored and
-   existing positives stay visible. A new or unrecognized configuration
-   cannot silently default to an empty set.
+1. Reproduce the [baseline](lens-supervision-audit.md#reproduction-and-limits)
+   and the counts above. Check the Area boundary and the configuration row
+   for every selection and physical rendering with all frame labels removed.
+   Flag new or stale configurations. Use the existing dependency evaluator
+   for shared triggers. The CSV is an audit record.
+2. Coordinate changes to the 15 CCSS target variants that request the label
+   and the capabilities supplying all 58 labels. The six other affected
+   variants already omit it. Compare matches by task and variant before and
+   after the change, accounting for regenerated label hashes. Check for
+   unsupported targets, unintended rerouting, changed aliases and split or
+   image churn. Run strict CCSS and KMK audits, including shared benchmarks.
+3. Check all supported draws before enabling each rule. Test both modes,
+   equal and different wholes, number lines versus partitioned bars, a graph
+   versus a table, both currency cases, both percentage bases and both
+   score contexts. Verify the 106 retained positives and 52 outside positives.
+4. For a required frame, remove the label and then try the parent alone.
+   Both must fail coverage. Supply both concrete labels to test the conflict.
+   Substitute the wrong member to test the task-specific check and scoring.
+   Inject either member into an active empty case and require rejection.
+   Confirm that unresolved omissions stay unscored.
