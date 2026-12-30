@@ -177,8 +177,17 @@ coverage rule. All 164 supplied in-domain labels and 52 outside are
 `SingleFrameOfReference`. The other 4,062 in-domain rows need a decision
 about applicability before an absent frame can be scored as empty.
 
-**Proposed rule.** Count the reference systems the learner must use. Require
-exactly one concrete label for a frame-dependent task. Keep LD-FRAME-CONFLICT-01.
+**Agreed for the five same-whole standards.** Only the two comparison Areas
+used by 3.NF.A.3d justify a new shared presence rule. Either
+`FractionCommonNumeratorComparison` or `FractionCommonDenominatorComparison`
+requires one concrete frame label. Keep the existing same-whole requirements
+for 4.NF.B.3a, 4.NF.B.3d, 4.NF.C.7 and 5.NF.A.2 in their targets and
+generators or views. See the [decision and removal test](reference-frames.md#same-whole-requirements).
+
+**Remaining proposals.** Count the reference systems the learner must use.
+Keep LD-FRAME-CONFLICT-01. A justified annotation can be supplied without
+a general presence rule. Only a confirmed absence of a relevant frame
+justifies an active empty set.
 
 | Evidence | Proposed outcome |
 | --- | --- |
@@ -189,11 +198,11 @@ exactly one concrete label for a frame-dependent task. Keep LD-FRAME-CONFLICT-01
 
 The [reference-frame review](reference-frames.md) and its
 [configuration list](reference-frame-configurations.csv) cover every in-scope
-generator and view pair in the pinned CCSS and KMK snapshot. Proposed fixed
-rules cover 3,986 renderings. Another 20 need evidence from the actual draw
-and 220 need a decision on the task interpretation. Keep unresolved omissions
-inactive. The percentage example has identical labels for two different
-reference-frame requirements.
+generator and view pair in the pinned CCSS and KMK snapshot. The initial
+inventory describes candidate answers. A fixed answer for a view alone does
+not justify a shared annotation rule. Keep unresolved omissions inactive.
+The percentage example has identical labels for two different reference-frame
+requirements.
 
 Use these cases to test coverage independently of existing frame annotations.
 

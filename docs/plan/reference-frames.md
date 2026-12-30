@@ -7,16 +7,49 @@ review**. The [full configuration list](reference-frame-configurations.csv)
 gives the generator, view, distinguishing condition, proposed outcome,
 selection and rendering counts, rationale and path to the view checklist.
 
+## Same-whole requirements
+
+Of the five CCSS cases reviewed together, **only 3.NF.A.3d adds a shared
+presence rule**. Apply it inside the existing Area boundary whenever either
+`FractionCommonNumeratorComparison` or `FractionCommonDenominatorComparison`
+is resolved. The rule uses the mathematical comparison, independent of the
+standard ID, generator, view and existing frame labels. Require exactly one
+concrete member. The current tasks compare fractions of one whole and
+therefore supply `SingleFrameOfReference`.
+
+| CCSS requirement | In-domain renderings | Enforcement |
+| --- | ---: | --- |
+| 3.NF.A.3d, common numerator or denominator | 10 | New shared presence rule plus existing target requirement |
+| 4.NF.B.3a, interpreting fraction addition and subtraction | 4 | Retain the same-whole target and its supporting capabilities |
+| 4.NF.B.3d, fraction word problems | 6 | Retain the same-whole target and its supporting capabilities |
+| 4.NF.C.7, comparing decimals | 8 | Retain the same-whole target and its supporting capabilities |
+| 5.NF.A.2, fraction word problems | 16 | Retain the same-whole target and its supporting capabilities |
+
+The other 34 annotations stay supervised. The task requirements establish
+the shared whole. Combinations of operation, learner action, operand count
+or decimal notation alone do not establish it generally. Keep the separate
+`FractionReferenceComparison` trigger for benchmark tasks. Neither a visual
+fraction model alone nor `MeterScale` with `DecimalEquivalence` is sufficient.
+
+In an in-memory removal test on the pinned snapshot, the two comparison
+Areas identified exactly 46 CCSS selections and 10 physical renderings.
+No KMK selections triggered. Restoring the concrete single-frame label
+satisfied all 56 checks. The generic parent satisfied none.
+
+The remaining 58 potential removals require a separate applicability review.
+A missing trigger cannot establish that a positive is wrong. Keep target
+matching intact when changing generator or view capabilities.
+
 ## What the learner must coordinate
 
 Identify the whole, scale, origin or spatial reference that gives the
 quantities or relations their meaning. Then ask whether the learner must
 move between different references to complete the task.
 
-| Outcome | Decision | Example |
+| Inventory outcome | Proposed answer when justified | Example |
 | --- | --- | --- |
-| `single` | Require exactly `SingleFrameOfReference`. | Compare fractions on two bars representing the same whole. |
-| `multiple` | Require exactly `MultipleFramesOfReference`. | Express a length in meters and centimeters, or compare fractions of different wholes. |
+| `single` | `SingleFrameOfReference` | Compare fractions on two bars representing the same whole. |
+| `multiple` | `MultipleFramesOfReference` | Express a length in meters and centimeters, or compare fractions of different wholes. |
 | `empty` | Activate the lens with no correct members. Reject either frame label. | Evaluate a bare integer expression. |
 | `per rendering` | The selection admits different answers. Use the actual problem and view to distinguish them. | A second percentage may apply to an updated price or to the original principal. |
 | `review` | Resolve the interpretation or establish stronger evidence before extending coverage. | Decide whether computing a rate requires changing a reference system. |
@@ -45,9 +78,10 @@ need review and tests over the draws each configuration permits.
 | Review | 28 | 2,353 | 792 | 220 | 0 |
 | **Total** | **262** | **12,928** | **2,566** | **4,226** | **164** |
 
-The first two groups would need **1,334 additional frame annotations** if
-accepted. The 2,488 empty cases are candidates for rejecting extra predictions.
-Do not treat the other 240 renderings as negatives.
+The first two groups contain 1,334 unlabeled candidates. The inventory
+alone creates no obligation to supply them. The 2,488 empty cases are
+candidates for rejecting extra predictions. Do not treat the other 240
+renderings as negatives.
 
 Apply the [Area boundary](../../src/validation/label-dependency-activation.ts)
 first. Fifty outside renderings use generator and view pairs also seen inside
