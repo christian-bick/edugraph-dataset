@@ -2,7 +2,7 @@
 
 [Adoption plan](README.md) · [Shared evidence rehearsal](02-shared-evidence.md#handoff-to-phase-3c) · [Joint publication](02-content.md#4-publication) · [Complete Content](02-content.md#6-complete-content)
 
-**Status.** Phase 5A verified recovery of the [first joint release](02-content.md#published-release-and-phase-5-handoff) locally and on hosted CI. [Phase 5B](#phase-5b-reader-comparison) verified the new readers against that baseline. [Phase 5C](#phase-5c-consumer-comparison) moved the remaining commands to shared evidence and current source matching. [Phase 5D](#phase-5d-release-comparison) verified identical cold release builds locally and on hosted CI. [Phase 5E](#phase-5e-retirement-record) retired independent storage and migration. [Phase 5F](#5f-acceptance-and-recovery) covers final acceptance and recovery. Complete consolidation before resuming Content packages in Phase 6 and introducing [Processes in Phase 7](03-processes.md#7-independent-processes).
+**Status.** Phase 5A verified recovery of the [first joint release](02-content.md#published-release-and-phase-5-handoff) locally and on hosted CI. [Phase 5B](#phase-5b-reader-comparison) verified the new readers against that baseline. [Phase 5C](#phase-5c-consumer-comparison) moved the remaining commands to shared evidence and current source matching. [Phase 5D](#phase-5d-release-comparison) verified identical cold release builds locally and on hosted CI. [Phase 5E](#phase-5e-retirement-record) retired independent storage and migration. [Phase 5F](#phase-5f-acceptance-and-recovery-record) verified the consolidated pipeline and rollback. Resume [Content packages in Phase 6](02-content.md#6-complete-content) before introducing [Processes in Phase 7](03-processes.md#7-independent-processes).
 
 **Outcome.** One shared store supplies generation, replay, visual QA, audits, reporting, release and local Preview. A standard selects the authored requirements and their evidence. Adding a standard that requests only existing work changes associations and coverage with zero renders and zero live reviews.
 
@@ -568,8 +568,164 @@ Use a separate reviewable change for each step. Follow the [harness change guide
 
 Run co-located tests and measure coverage of every changed library. Exercise the public commands in a clean workspace. Run `npm run check`, `npm run check:affected -- --base=<base> --rebuild-graph`, `npm run test:all` and `npm run check:docs`. For each eligible standard run `audit:dataset`, `audit:images`, `report:splits`, `report:coverage` and `report:churn`. Run the [joint release rehearsal](02-content.md#4a-rehearse-the-combined-build) without publishing. Compare results with 5A, including physical counts, association counts, per-standard backlogs and both explorer channels.
 
+### Phase 5F acceptance and recovery record
+
+**Scope.** The [5A baseline](#phase-5a-recovery-record) is the published joint release
+`v0.40.0-02` at `9caed2fe`. The last retirement commit was `e8819d18`.
+The acceptance candidate `22a0f1a703ccc923e0ee2fd0a577b037f2ff8f33` changes the
+diagnostic for a divergent binding. It identifies the physical owner and requesting
+IDs on the first differing path. The check still rejects the same input before QA.
+The regression test removed a stored binding and verified that the active pin stayed
+in place.
+
+**Repeat the restore.** Use two clean checkouts of the candidate with `npm ci`
+and its committed review tree `62a1e0e88843ea6e4c676fa575eaaf8f582cf5f3`.
+In the first, run the [5A restore command](#phase-5a-recovery-record) using
+the verified export and pin
+`b39d0486d0a9db6c227485bc831c41f5dec548080a8a33b435084fb33744bd87`.
+The restore checked and activated 3,046 physical paths, 7,396 images and
+140 historical review references. Run these commands on the restored store.
+
+```powershell
+npm run generate:dataset -- --spec=ccss
+npm run generate:dataset -- --spec=kmk --affected
+npm run generate:dataset -- --spec=kmk --generator=arithmetic-property-relations --view=operations-properties-explanation
+npm run generate:dataset -- --spec=ccss --training-only
+npm run generate:dataset -- --spec=kmk --rebuild-graph
+```
+
+All five runs checked and retained every sample, with zero renders, changes to
+QA inputs or live calls. Each returned the trusted pin and the on-disk manifest
+hashed to that pin. It includes the draw decisions, split assignments, image
+digests, associations and QA keys. The draw lock and review tree stayed clean.
+
+**Changes to the selection.** A disposable fixture used the historical CCSS path
+`1.OA.D.7-equal-sign~329de526` and two equivalent IDs in a second module. Its
+render dependency hash and attempts matched the release lock. The test exercised
+source matching, generation plans, sample allocation, annotation checks, replay,
+the review cache and strict audits. It used doubles for rendering and the model.
+The eight steps gave identical results before and after the diagnostic change.
+
+| Step | Physical images after the step | New images | Mock reviews |
+| --- | ---: | ---: | ---: |
+| Establish the owner with a question and solution in each split | 4 | 4 | 4 |
+| Add the overlapping module without a review cache | 4 | 0 | 0 |
+| Reverse its representative and alias | 4 | 0 | 0 |
+| Remove the original author from the selection | 4 | 0 | 0 |
+| Add one permutation using `arithmetic-property-relations` and `operations-properties-explanation` | 8 | 4 | 4 |
+| Repeat generation | 8 | 0 | 0 |
+| Edit only the new view checklist | 8 | 0 | 4 |
+| Repeat the checklist run | 8 | 0 | 0 |
+
+All 24 alias replays reached the original physical draws. Hiding the owner's reviews
+made the strict audit report four missing records. Restoring those records cleared
+the failure without copying reviews to the consumer. The checklist edit preserved
+all eight PNGs and rows. Only the four affected keys changed. Their old reviews
+became historical and the audit rejected stale or missing replacements.
+
+**Failed writes and bad inputs.** A separate four-image fixture exercised the
+real store, selection checks, QA routing, split validation and paired publication.
+It used synthetic jobs, PNGs and reviews, with a stub for annotation inspection.
+All 16 injections failed safely.
+
+| Injection | Observed result |
+| --- | --- |
+| Corrupt a validation solution, drop a binding, alter the selection receipt or substitute an incompatible consumer plan | The failure identified the image, the owner and consumers or the incompatible KMK request. |
+| Add an orphaned verdict or an unused consumer cache, remove a verdict, change a QA key, leave LOW incomplete or fail LOW and HIGH | The strict audit blocked publication in each case. |
+| Collide with training only on the solution, interrupt rendering, or interrupt the pin or paired index replacement | The previous pin, metadata, PNGs and index remained usable. |
+| Pause a second process before pointer replacement and attempt a competing pin or paired publication | Both attempts lost the writer race. Interrupting the lock holder preserved the original release. |
+
+After each fault was removed the strict audit passed. The pointer, manifest,
+four PNGs, two metadata files and index retained the same combined digest after
+each rejection and a successful republish.
+
+**Joint rehearsal.** In the second checkout, build and validate Preview first.
+Finish writing its workspace before Docker copies the source tree. The first
+copy stopped when the checkout root changed during concurrent Preview generation.
+The retry started without a store or release outputs. It used the committed draw
+lock and a [disposable cache](../../harness/release.md#optional-image-cache) of
+7,393 PNGs checked by size, signature and SHA-256. The [5D cold builds](#phase-5d-release-comparison)
+exercise reconstruction without those bytes.
+
+The [preparation and verification commands](../../harness/release.md#rehearse-a-release)
+used `v0.40.0-03` as a local rehearsal value and the candidate SHA as source.
+No tag, upload, deployment or live review occurred. The two checkouts each
+reproduced the 58,605,960-byte published manifest and every PNG byte for byte.
+There were 7,396 sample identities, 7,394 distinct current review keys and
+no independent standard datasets. The independent receipt calculation covered all
+7,405 dataset files and 15 GitHub assets and matched `verify:release` at
+`343d211ddc9398077f59d4efca309d16b4bd1eb6c91ed98aee4a17257319d4b5`.
+
+| Content | Active IDs | Target-to-path links | Train / validation credited | Validation paths present / allocated | Fully covered | Backlog tasks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CCSS | 2,652 | 3,268 | 6,002 / 1,362 | 681 / 750 | 461 / 467 | 1 |
+| KMK | 994 | 1,078 | 1,324 / 300 | 150 / 173 | 14 / 205 | 178 |
+
+Both strict audits verified all 7,396 physical samples. The KMK review selection
+adds six companions to its 1,624 credited images. The image audits reported the
+three known within-split CCSS duplicate groups and no KMK warnings. Both split
+reports found zero leaks or redundant tasks. The coverage reports matched 5A.
+Both churn reports against `e8819d18` showed zero changed images or added identities.
+
+Both index checks passed. The union retained 6,028 training images, 1,368
+validation images, 651 shared paths and 7,432 index links across 2,560 label
+sets. The ordered metadata files and split-relative PNGs matched the baseline
+byte for byte. Preview and Latest reproduced the same hierarchy, dispositions,
+package IDs and coverage, including the existing CCSS Modeling warning.
+After verifying the actual revision, commit, channel and timestamps, the
+comparison accounted for those fields and the hashes derived from them.
+All 14 partitions matched the 5A snapshot at
+`b6387f6bcaf4752de107d449b9804ec202c7d7563512d9ed7acb7957bd3b2712`.
+
+**Rollback and return.** Use the [release asset restore](../../harness/release.md)
+with the captured release metadata, files and peeled SHA for one tag at a time.
+The rehearsal used local copies and kept the public deployment active.
+
+- The CCSS-only `v0.40.0-01` checkout at `7c736069` with review tree `4ff4b786`
+  verified all 7,364 sample references, 7,362 distinct keys and its original index
+  and lens catalog. Regenerating coverage preserved all three files after removing
+  timestamps. The candidate restored all four serving files, including the index.
+  Substituting the joint index with its valid digest failed before writing a destination.
+- The joint `v0.40.0-02` checkout restored the 5A export. The asset restore
+  separately reproduced all eleven serving files. The candidate ran `--action=rollback`
+  on that store with the same trusted pin. Both commands audited all 7,396 samples
+  and preserved the 140 historical entries without rendering or live QA.
+  The two releases share all
+  7,364 original CCSS split-relative paths and image digests.
+- Seven local site states exercised the explorer readers across the two releases
+  and back to the staged candidate. A missing catalog returned HTTP 404 on the
+  older release, enabling CCSS alone in Latest. The candidate kept both standards
+  in Preview. Restoring the candidate reproduced all eleven Latest files,
+  ten Preview files and the explorer HTML exactly.
+
+**Checks and policy inventory.** The nine [pool tests](../../../src/lib/evidence-pool.test.ts)
+covered 100% of lines and functions, 98.27% of statements and 96.66% of branches
+in [the changed library](../../../src/lib/evidence-pool.ts). The affected check
+rebuilt its graph from `e8819d18` and passed 124 related tests across 15 files.
+The full suite passed 13,116 tests across all 1,723 files. It skipped the existing
+Windows-incompatible symlink case. The production build and both strict
+label architecture checks passed. All eight repository checks passed with the
+restored store. Strict annotation checks covered 4,212 eligible CCSS samples
+and 666 KMK samples with zero failures.
+
+The [policy inventory](../../harness/checks.md#human-approval-for-policy-changes)
+and the trusted detector from `e8819d18` agreed on four files, with no protected
+changes. The diagnostic, regression test and two plan documents change no review
+criterion, fixture baseline, agent instruction, permission or CI job.
+No new policy decision was required.
+
 ## Handoff to Phase 6
 
-Record the before and after commits, verified release and operational pin, reproducible restore steps, comparison results, removed entry points, any remaining compatibility readers and their reason, and rollback evidence. If a batch fails, revert that batch and restore its matching pin and caches. Keep the last working release active throughout.
+The [5E retirement inventory](#phase-5e-retirement-record) records removal of
+independent stores, adoption, migration preview and `--reset-graph`. Use the
+historical checkout at `e20edf9e` to import an unconverted store. The
+[legacy CCSS reader and aliases](../../harness/standards-explorer.md) remain for
+pre-catalog releases and older clients. Owner-named review caches retain the
+original judgments across standards. Neither compatibility path reads a separate
+generated dataset per standard.
+
+If a later change fails, revert that batch and restore its matching source, pin,
+draw lock and review tree. Restore site assets from one verified release at a time.
+Keep the last working release active until the replacement passes verification.
 
 Resume [Content completion](02-content.md#6-complete-content) with one shared pipeline. Leave new Processes sources, authoring, navigation and statistics to [Phase 7](03-processes.md#7-independent-processes). The eventual dimension selector changes the logical projection only. Neither dimension needs its own physical dataset.
