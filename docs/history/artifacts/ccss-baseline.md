@@ -1,6 +1,6 @@
 # CCSS Content baseline
 
-[Phase 1A](01-foundation.md#1a-capture-the-baseline) · [Capture script](../../../scripts/capture-ccss-baseline.mjs) · [Explorer guide](../../harness/standards-explorer.md)
+[Migration history](../018-multiple-standards.md) · [Capture script](../../../scripts/capture-ccss-baseline.mjs) · [Explorer guide](../../harness/standards-explorer.md)
 
 On December 28, 2026, two independent Preview rebuilds agreed with the [published release](https://github.com/christian-bick/edugraph-dataset/releases/tag/v0.40.0-01).
 **All 2,547 production label sets had released evidence.** The explorer counted **461 of 467 leaves** as fully covered. Four leaves mix active and excluded competencies, one is entirely excluded, and one needs analysis.
@@ -198,6 +198,9 @@ took 74.23 s. Three unchanged refreshes took 13.10, 14.13 and 12.75 s, including
 All three hit the observation and core, hard-linked 7,364 PNGs and wrote zero image bytes.
 
 ## Repeat the capture
+
+Use the [original capture checkout](https://github.com/christian-bick/edugraph-dataset/tree/6bf0f86cdaf7f7eac9127ed19606022c66303caa).
+It includes the script and the CCSS-only explorer format that these measurements describe.
 
 From the repository root with the locked dependencies installed, place `asset-index.json` in `temp/iqb-baseline/` and the release’s `ccss-tree.json`, `ccss-coverage.json` and `coverage-manifest.json` in `temp/iqb-baseline/release/`. Use the four [pinned release assets](https://github.com/christian-bick/edugraph-dataset/releases/tag/v0.40.0-01). All remaining steps run offline.
 

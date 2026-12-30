@@ -23,7 +23,7 @@ from an image owner, an available bundle or the presence of a spec directory alo
 
 The CCSS completion milestone covers in-scope mathematics Content, K–12. German mathematics
 Content has four milestones, Primary (end of grade 4), ESA (grade 9), MSA (grade 10) and AHR
-(Abitur). The [Phase 3 inventory](../plan/iqb/02-content.md#phase-3-handoff) records 205
+(Abitur). The [Phase 3 inventory](../plan/iqb/README.md#6-complete-content) records 205
 requirements, of which 14 have complete support, 127 have partial support and 64 still need
 their first exercises. Use English exercises and summaries. Retain the
 [standards and font notices](../../README.md#third-party-data-attributions) in the repository

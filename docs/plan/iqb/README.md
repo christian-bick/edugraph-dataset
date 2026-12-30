@@ -1,52 +1,161 @@
-# IQB mathematics adoption plan
+# Remaining work for KMK and CCSS mathematics
 
-**Phase 5 complete.** The [joint release `v0.40.0-02`](02-content.md#published-release-and-phase-5-handoff) preserves all 7,364 published CCSS images and adds 32 images for KMK. The [four stage specs](02-content.md#phase-3-handoff) account for all 205 KMK Content requirements. Released exercises cover 14 fully and 127 partially. The other 64 have authored TODOs. [Clean and incremental builds](02-content.md#clean-and-incremental-generation) produced identical images, manifests and metadata. The [reader comparison](02-consolidation.md#phase-5b-reader-comparison) matched the [recovery baseline](02-consolidation.md#phase-5a-recovery-record). The [consumer comparison](02-consolidation.md#phase-5c-consumer-comparison) verified the operational commands using only shared evidence. The [release comparison](02-consolidation.md#phase-5d-release-comparison) verified byte-identical local and hosted builds, including all 7,396 images and 15 GitHub assets. [Phase 5E](02-consolidation.md#phase-5e-retirement-record) retired the independent stores and migration tools. Both standards retained the same physical evidence and reviews. [Phase 5F](02-consolidation.md#phase-5f-acceptance-and-recovery-record) verified all five generation modes, the joint release outputs and rollback to both prior releases. [Phase 6](02-content.md#6-complete-content) resumes in-scope KMK Content work.
+[Backlog](../README.md) · [Sources and rights](research.md) · [Adoption history](../../history/018-multiple-standards.md) · [Shared evidence](../../history/019-shared-evidence.md) · [Release history](../../history/020-reproducible-releases.md)
 
-Release and Preview include the [KMK Content inventory](../../../data/standards/kmk.json) alongside the [CCSS baseline](ccss-baseline.md). The [source updater](../../harness/standards-explorer.md#kmk-content-source) and registry use `kmk` for **Bildungsstandards der KMK**.
+## 6. Complete Content
 
-[Research and rights](research.md) · [Content crosswalk](crosswalk.csv) · [Backlog](../README.md)
+Resolve the [KMK Content backlog](https://coverage.edugraph.io/?standard=kmk) in
+reviewed batches. Prioritize packages that unblock several requirements or stages.
+Refresh both lists before selecting a batch.
 
-## Order of work
+```bash
+npm run show:imp-todos -- --spec=kmk
+npm run show:ont-todos -- --spec=kmk
+```
 
-Start with English exercises for KMK Content alongside CCSS. After the first joint publication, consolidate the infrastructure around the shared evidence store. Complete in-scope Content coverage on that pipeline before introducing Processes, then compare the evidence across dimensions.
+At [v0.40.0-02](https://github.com/christian-bick/edugraph-dataset/releases/tag/v0.40.0-02),
+14 of 205 requirements had full evidence, 127 had partial evidence and 64 still needed
+their first exercise. The table counts requirements in the first two numeric columns
+and pending competencies in the last two. A requirement can need several changes.
 
-| Phase | Deliverable | How to tell it is done |
-|---|---|---|
-| 1. [Sources and identity](01-foundation.md#1-sources-and-identity) | A standards dimension with Content as the default, a CCSS adapter and a pinned KMK Content source | The CCSS baseline survives the migration. The German source can be reproduced and inspected offline. |
-| 2. [Coverage and explorer](01-foundation.md#2-coverage-and-explorer) | Independent navigation, backlog and coverage for each standard, built on the current explorer | A user can browse both Content hierarchies. Existing release links, sample states, cache reuse and keyboard navigation work. |
-| 3A. [Primary pilot](02-content.md#primary-pilot-results) | Review ten KMK requirements and measure overlap with CCSS | Completed with 52 active requested sets, 49 shared with CCSS. |
-| 3B. [Shared generation and evidence](02-shared-evidence.md) | Reuse compatible permutations, images and visual QA across standards | Migrate the pilot without rendering or live QA. Adding a fully overlapping standard schedules no new images. |
-| 3C. [Remaining KMK Content specs](02-content.md#3-kmk-content-specs) | Extend the pilot to all of Primary, then ESA, MSA and AHR | Across all 205 requirements every competency has an active target, an implementation TODO, an ontology TODO or a justified exclusion. Existing capabilities support every active permutation. |
-| 4. [Publication](02-content.md#4-publication) | A joint CCSS and KMK release with explicit remaining gaps | The merged dataset preserves CCSS evidence and supplies evidence for every active KMK permutation. Both backlogs remain visible and rollback is verified. |
-| 5. [Infrastructure consolidation](02-consolidation.md) | Retire independent dataset generation and duplicate readers after the joint release | A clean checkout restores the published pin, passes every audit and reproduces the release with zero draws or live reviews. Incremental generation and rollback work from the shared store alone. |
-| 6. [Complete Content](02-content.md#6-complete-content) | Resolve the KMK ontology and implementation packages in reviewed batches | Every in-scope competency has verified release evidence. Exclusions remain visible. |
-| 7. [Independent Processes](03-processes.md#7-independent-processes) | IQB Processes and CCSS Mathematical Practice | Each has its own hierarchy, authored targets, backlog and statistics. Content totals remain independently reproducible. |
-| 8. [Cross-dimensional analysis](03-processes.md#8-cross-dimensional-analysis) | A comparison of the two dimensions and their supporting exercises | Shared and missing evidence is explainable without changing either dimension’s coverage. |
+| Stage and spec | Partial | No evidence | Implementation TODOs | Ontology TODOs |
+| --- | ---: | ---: | ---: | ---: |
+| [Primary](../../../src/spec/kmk/primary.ts) | 24 | 18 | 71 | 6 |
+| [ESA](../../../src/spec/kmk/secondary-esa.ts) | 40 | 8 | 84 | 7 |
+| [MSA](../../../src/spec/kmk/secondary-msa.ts) | 48 | 9 | 127 | 8 |
+| [AHR](../../../src/spec/kmk/upper-secondary.ts) | 15 | 29 | 67 | 2 |
+| **KMK** | **127** | **64** | **349** | **23** |
 
-The first joint release includes the **complete KMK Content spec inventory** and the **exercises already supported** by the shared generators and views. Open TODOs document remaining work and contribute no samples.
+The 349 implementation definitions span 810 pending permutations in 168 packages.
+The 23 ontology entries use 10 packages. Count [shared packages](../../../src/spec/kmk/_packages.ts)
+once across stages. Candidates with several consumers include `linear-equation-methods`,
+`local-rates`, `measurement-unit-choice` and `everyday-measure-benchmarks`.
 
-## Decisions that apply throughout
+### Review each batch
 
-**Standard → Dimension → standard-specific hierarchy → competency → targets**
+1. **Plan from the source.** Capture the base commit, whole-module matches for both
+   standards and the active evidence pin. Use the [two-pass workflow](../../../.agents/skills/create-spec-from-standard/SKILL.md)
+   and [plan template](../../target-spec-plan-template.md) to review each source ID,
+   action, domain, evidence and proposed disposition. Get batch approval before
+   editing targets.
+   The [crosswalk](crosswalk.csv) suggests reuse candidates. It confers no coverage.
+2. **Resolve missing distinctions.** Follow the [ontology workflow](../../../.agents/skills/update-ontology/SKILL.md).
+   Once the pinned ontology supports a claim, revisit every affected competency.
+   Move it to `implementationTodos` if a capability is missing or to `spec` when
+   all permutations are supported.
+3. **Implement and verify.** Follow the [implementation workflow](../../../.agents/skills/implement-spec/SKILL.md).
+   Reuse or extend coherent generator and view families first. Check the mathematical
+   payload and the action the learner must perform in each view. Retain every source ID.
+4. **Review equivalence at activation.** Compare complete tasks under
+   [TSPEC-8](../../target-spec.md#tspec-8--definitions-must-be-distinct-exact-semantic-identities-must-be-declared).
+   Revisit the two survey candidates, 79 pending groups involving MSA and ten
+   potential AHR equivalences, including instantaneous rate in L 2.1.3 and L 4.1.3.
+   Shared builders or identical wording alone cannot establish equivalence.
+   Keep broader tasks distinct even when they share evidence.
+5. **Verify both standards.** Review [matching and distinctness changes](../../harness/targets-matching.md)
+   and follow the [completion gate](../../content-authoring.md#inner-loop-and-completion-gate).
+   Check question and solution images, review churn and split integrity. Reuse verified
+   evidence and render only missing draws. Run visual QA on new or changed review
+   inputs and the strict offline audit on the pool. Trace every active association through the
+   [joint release rehearsal](../../harness/release.md#rehearse-a-release) and both
+   index checks. Verify published evidence before counting a package as released.
 
-| Standard | Content | Processes |
-|---|---|---|
-| CCSS | Preserve existing grades, high school categories, domains, clusters and leaves. Current completion refers to in-scope Content. | Eight Standards for Mathematical Practice, with their own decomposition. |
-| KMK, using IQB data | 205 source entries across four milestones. Preserve course levels and alternatives. | 126 source entries across primary, shared lower secondary and upper secondary. |
+**Exit condition.** Reconcile each stage against the [source inventory](../../../data/standards/kmk.json),
+including AHR levels and alternatives. Every in-scope competency needs verified release
+evidence. Check each definition even when its parent already has a disposition.
+Leave no unreviewed sources, unresolved TODOs or unsupported active permutations.
+Report full and partial exclusions separately. The 13 current partial exclusions
+cover such limits as fluency, field measurement, data collection and live tool use.
+Keep the assessable parts visible.
 
-**Standards dimensions and ontology dimensions are independent.** Content and Processes can each use Area, Ability and Scope. Each active target needs at least one Area and one precise, observable Ability. Use Scope where it meaningfully distinguishes the task. Starting with an Area for Content or an Ability for Processes is a useful authoring emphasis. It imposes no quotas or restrictions on label choice. See [TSPEC-6, TSPEC-13 and TSPEC-14](../../target-spec.md).
+## 7. Independent Processes
 
-**Coverage follows authored competencies.** A process can use a mathematical context already present in Content. It needs its own review, target and supporting evidence. The [crosswalk](crosswalk.csv) records a manual comparison of Content only. It has no role in generation, coverage assignment or acceptance.
+Start after Phase 6. Freeze the Content release, pin, source keys, denominators,
+requested sets, representatives, matches and sample references for regression checks.
+CCSS completion refers to in-scope Content. A Content Ability cannot establish
+Processes coverage.
 
-**Use English throughout.** Keep prompts, solutions, authored descriptions, interface and dataset language in English. Retain the original source identifiers, editions and references. German localization is deferred. Make no changes to renderer locale or language-specific evidence for this rollout.
+### 7A. Register the source hierarchies
 
-**Share mathematical work.** Keep one spec module and an independent coverage projection per standard. Phase 3B introduces one shared pool of physical samples behind these projections. Keep provenance for every source competency, one release union, one asset index, the three public metadata fields and the existing label-lens contract.
+Use **Standard → Dimension → standard-specific hierarchy → competency → targets**.
+Keep `content` as the default. Add `processes` to each standard's
+[registry](../../../src/lib/standards-registry.ts) with its own hierarchy and
+initially unanalyzed leaves.
 
-## How to start an implementation phase
+| Source | Preserve |
+| --- | --- |
+| IQB Primary | 19 entries in six families with age-appropriate contexts. |
+| IQB lower secondary | 67 entries in seven families, including digital media. Count the shared ESA/MSA hierarchy once and filter by applicability. |
+| IQB AHR | 40 general entries in six families. Preserve K identifiers, qualifications and demand bands separately from Content course levels. |
+| [CCSS Mathematical Practice](https://www.thecorestandards.org/Math/Practice/) | MP1–MP8. Decompose each practice deliberately without replicating it across all grades. |
 
-1. Recheck the relevant paths against the implementation base. Record the base commit and expected outputs for that phase. The standard key is `kmk`. See the [explorer snapshot contract](../../harness/standards-explorer.md#coverage-catalog) and [command reference](../../commands.md).
-2. For shared code, follow [module dependencies](../../harness/module-dependencies.md) and [harness change guidance](../../harness/harness-changes.md). Plan co-located tests for changed library modules, integration tests at consumer boundaries and coverage measurements for the changed code. Document changes in their owning guides.
-3. For each new target batch use the existing [two-pass workflow](../../../.agents/skills/create-spec-from-standard/SKILL.md), [plan template](../../target-spec-plan-template.md) and [content-authoring workflow](../../content-authoring.md). This roadmap does not approve any target batch.
-4. Apply the [policy change inventory and human approval procedure](../../harness/checks.md#human-approval-for-policy-changes) before changing any review rules, CI gates, permissions or instructions. The planned checks below describe what to verify during implementation. They introduce no new repository policy.
+Use the [pinned sources and notices](research.md#source-material) and
+[reviewed update procedure](../../harness/standards-explorer.md#kmk-content-source).
+Verify identifiers, editions, order, relationships, rights and applicability offline.
+Review source diffs before atomic updates. Keep the 126 IQB entries and eight
+practices as separate denominators. Preserve the source demand bands without
+generating every possible combination.
 
-The [pilot comparison](02-content.md#primary-pilot-results) identified cross-split solution duplicates. Verify both modes again during the [infrastructure handoff](02-shared-evidence.md#handoff-to-phase-3c) and at joint release.
+### 7B. Pilot process authoring in each standard
+
+Follow the [batch review](#review-each-batch) and [target rules](../../target-spec.md).
+Author targets directly from each process requirement. Choose a mathematical
+context that requires the intended action. Keep all exercises, solutions,
+summaries and UI in English. Standards dimensions are independent of ontology
+dimensions. Both Content and Processes require at least one Area and one precise,
+observable Ability per active target. Add Scope where meaningful. Emphasizing Area
+for Content or Ability for Processes imposes no label quotas or restrictions.
+
+- For MP3, ask the learner to critique the claim that 0.35 exceeds 0.4 and explain
+  the place-value error. Choosing the larger number alone leaves critique untested.
+- For Primary 5.2, ask for a labelled bar chart from tabular data. Reading a finished
+  chart tests a different action.
+- For Sek I 7.3.5, distinguish writing and checking spreadsheet formulas from operating
+  software. For Primary 2.3, distinguish evaluating a solution from collaborating
+  on it. Record justified exclusions for actions the medium cannot demonstrate.
+
+Apply the same evidence, equivalence, TODO and scope rules to both dimensions.
+Keep targets in the existing standard module. Preserve raw associations before
+normalization and check file order, representatives and seeds. Review the pilots
+before expanding by family and demand band.
+
+### 7C. Carry the dimension through to publication
+
+Trace the dimension through [source associations](../../../src/lib/source-competencies.ts),
+[shared consumers](../../../src/lib/evidence-manifest.ts), the standards graph,
+coverage bundles, tasks and asset resolution. Keep one physical pool, union and
+index. Preserve existing metadata and label lenses. Test overlapping permutations
+within and across dimensions. Keep both source trails for a qualifying shared sample.
+
+Give each dimension independent coverage totals and a backlog. Show the
+dimension selector only when the selected standard and channel offer
+multiple hierarchies. Switch the overview, search, breadcrumbs, details, filters,
+backlog and statistics together while retaining the asset source. Fall back to an
+applicable root. Historical Content links must still open without a fabricated
+Processes denominator.
+
+Use the [harness checks](../../harness/harness-changes.md) and
+[policy approval procedure](../../harness/checks.md#human-approval-for-policy-changes).
+Verify each projection independently in Preview and Latest. Test missing targets,
+TODOs, exclusions, shared sets and different actions on the same payload.
+Compare Content with the frozen baseline and review every change before promotion.
+
+## 8. Cross-dimensional analysis
+
+Build a read-only matrix of Content strands and process families for one standard,
+edition, applicable path and snapshot. Resolve each reviewed definition through its
+requested label sets to concrete exercises. Show both source paths and actions.
+Distinguish a shared context, an identical requested set and a shared sample.
+Include records unique to either dimension.
+
+Show each metric and denominator. Count leaves by source identity, competencies
+by definition and samples by dataset revision, split and path. Preserve question
+and solution modes. Compute margins independently because cells can overlap.
+Distinguish verified zero overlap from missing targets, pending work, exclusions
+and an unavailable index.
+
+Reuse the browser's immutable lookup on demand. Test one-to-many sharing, repeated
+ESA/MSA wording, equal labels without evidence, different actions, disjoint samples
+and failed index requests. Reconcile margins against each dimension's snapshot.
+Enabling analysis must leave coverage, target membership, generation inputs,
+manifests and the union unchanged.
