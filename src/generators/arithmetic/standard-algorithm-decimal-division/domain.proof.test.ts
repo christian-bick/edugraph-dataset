@@ -5,6 +5,7 @@ import {exactDecimal} from '../standard-decimal-helpers.ts';
 import {decimalDivisionMaximum, decimalDivisionSourceProfiles, roundedDivisionPreimages,
     STANDARD_DECIMAL_DIVISION_UPPERS, standardDecimalDivisionCases} from './domain.ts';
 import {buildDecimalStandardDivisionProblem, StandardAlgorithmDecimalDivisionGenerator} from './generator.ts';
+import {decimalDivisionProfiles} from './role-profiles.ts';
 
 afterEach(() => vi.restoreAllMocks());
 const maximum = (data: ReturnType<typeof buildDecimalStandardDivisionProblem>) => Math.max(
@@ -107,18 +108,18 @@ describe('standard decimal division finite prefix and analytic tails', () => {
         const draw = vi.spyOn(rng, 'random');
         const generator = new StandardAlgorithmDecimalDivisionGenerator();
         let endpoints = 0;
-        for (const upper of STANDARD_DECIMAL_DIVISION_UPPERS) {
-            const range = createCanonicalNumericRange(upper), cases = standardDecimalDivisionCases(range);
+        for (const {value: range, cases} of decimalDivisionProfiles) {
             const total = cases.reduce((n, b) => n + b.weight, 0);
             let before = 0;
             for (const b of cases) {
-                if (b.first !== b.last) for (const edge of [0, 1]) {
-                    const inputs = [(before + b.weight / 2) / total, edge ? 1 - 1e-12 : 0, edge ? 1 - 1e-12 : 0];
+                if (b.count > 1) for (const edge of [0, 1]) {
+                    const inputs = [(before + b.weight / 2) / total, edge ? 1 - 1e-12 : 0];
+                    if (range.dividendDigits === null) inputs.push(edge ? 1 - 1e-12 : 0);
                     draw.mockReset().mockImplementation(() => inputs.shift()!);
                     const data = generator.generate({range}).data;
-                    const C = b.first + b.step * (edge ? Math.floor((b.last - b.first) / b.step) : 0);
-                    expect(data.quotient.coefficient / 10 ** data.quotient.scale).toBe(C / 10 ** b.quotientScale);
-                    expect(maximum(data)).toBeLessThanOrEqual(upper);
+                    const C = b.first + b.step * (edge ? b.count - 1 : 0);
+                    expect(data.quotient.coefficient / 10 ** data.quotient.scale).toBe(C / 10 ** b.source.quotientScale);
+                    expect(maximum(data)).toBeLessThanOrEqual(range.max);
                     expect(maximum(data)).toBeGreaterThan(range.maximumAbove);
                     expect(inputs).toEqual([]);
                     endpoints++;
@@ -139,12 +140,12 @@ describe('standard decimal division finite prefix and analytic tails', () => {
 
     it('accepts the exact zero and maximum Mulberry32 draw at every sampling boundary', () => {
         const draw = vi.spyOn(rng, 'random');
-        for (const upper of STANDARD_DECIMAL_DIVISION_UPPERS) for (const value of [0, (2 ** 32 - 1) / 2 ** 32]) {
+        for (const {value: range} of decimalDivisionProfiles) for (const value of [0, (2 ** 32 - 1) / 2 ** 32]) {
             draw.mockReset().mockReturnValue(value);
-            const data = new StandardAlgorithmDecimalDivisionGenerator().generate({range: createCanonicalNumericRange(upper)}).data;
-            expect(maximum(data)).toBeLessThanOrEqual(upper);
-            expect(maximum(data)).toBeGreaterThan(createCanonicalNumericRange(upper).maximumAbove);
-            expect(draw).toHaveBeenCalledTimes(3);
+            const data = new StandardAlgorithmDecimalDivisionGenerator().generate({range}).data;
+            expect(maximum(data)).toBeLessThanOrEqual(range.max);
+            expect(maximum(data)).toBeGreaterThan(range.maximumAbove);
+            expect(draw).toHaveBeenCalledTimes(range.dividendDigits === null ? 3 : 2);
         }
     });
 });

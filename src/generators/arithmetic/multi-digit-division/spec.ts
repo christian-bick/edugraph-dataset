@@ -1,29 +1,32 @@
 import {Area, Scope} from 'edugraph-ts';
 import {GeneratorSpec} from '../../../types/generator-spec.ts';
-import {selectExactLabelMap, selectExactLabelSetMap} from '../../../lib/resolvers.ts';
+import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import {ConfigFromSchema, exactResolver, withLabelChoices} from '../../../types/schema.ts';
 import {canonicalRangeProfiles, resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
 import {partialQuotientDomain} from './domain.ts';
 import {generatorLabelRule} from '../../compatibility-rules.ts';
 import {resolvePartialQuotientZero} from './zero-profile.ts';
 
+// Every partial-quotient decomposition here has quotient >= 1.
 const divisorProfiles = [
-    [Scope.SingleDigitDivisor, Area.ImperfectDivisibility, Scope.NumbersWithoutZero],
-    [Scope.TwoDigitDivisor]
+    [Scope.SingleDigitDivisor, Scope.SingleDigitSmallestOperand, Area.ImperfectDivisibility],
+    [Scope.TwoDigitDivisor, Scope.TwoDigitSmallestOperand]
 ] as const;
 
 const divisorDigitsFromLabels = selectExactLabelSetMap([
     [divisorProfiles[0], 1],
-    [divisorProfiles[1], 2],
-    // The two-digit domain also has a zero-free conditional mathematical profile.
-    [[Scope.TwoDigitDivisor, Scope.NumbersWithoutZero], 2]
+    [divisorProfiles[1], 2]
 ] as const);
 
-const dividendDigitsFromLabels = selectExactLabelMap([
-    [Scope.SingleDigitDividend, 1],
-    [Scope.TwoDigitDividend, 2],
-    [Scope.ThreeDigitDividend, 3],
-    [Scope.FourDigitDividend, 4]
+const dividendProfiles = [
+    [Scope.SingleDigitDividend, Scope.SingleDigitLargestOperand],
+    [Scope.TwoDigitDividend, Scope.TwoDigitLargestOperand],
+    [Scope.ThreeDigitDividend, Scope.ThreeDigitLargestOperand],
+    [Scope.FourDigitDividend, Scope.FourDigitLargestOperand]
+] as const;
+const dividendDigitsFromLabels = selectExactLabelSetMap([
+    [dividendProfiles[0], 1], [dividendProfiles[1], 2],
+    [dividendProfiles[2], 3], [dividendProfiles[3], 4]
 ] as const);
 
 const dividendLabels = [Scope.SingleDigitDividend, Scope.TwoDigitDividend, Scope.ThreeDigitDividend, Scope.FourDigitDividend];
@@ -44,19 +47,20 @@ const ranges = canonicalRangeProfiles.filter(({range}) => range.max <= 10000
     && (range.min === 0 || range.min === 5 && range.max >= 100));
 const rangeChoices = ranges.map(({labels}) => labels);
 const rangeLabels = [...new Set(rangeChoices.flat())];
-const feasibilityLabels = [...contextLabels, ...rangeLabels, Area.ImperfectDivisibility];
+const feasibilityLabels = [...dividendProfiles.flat(), ...divisorProfiles.flat(), ...zeroLabels, ...rangeLabels];
 const admitsRequest = (labels: string[]): boolean => {
     const requested = feasibilityLabels.filter(label => labels.includes(label));
     return ranges.some(profile => dividendLabels.some((dividendLabel, dividendIndex) =>
         divisorLabels.some((divisorLabel, divisorIndex) => zeroLabels.some((zeroLabel, zeroIndex) =>
             requested.every(label => label === dividendLabel || label === divisorLabel || label === zeroLabel
+                || label === dividendProfiles[dividendIndex]![1] || label === divisorProfiles[divisorIndex]![1]
                 || divisorIndex === 0 && label === Area.ImperfectDivisibility || profile.labels.includes(label))
             && partialQuotientDomain(dividendIndex + 1, divisorIndex + 1, zeroIndex === 0, profile.range).count > 0))));
 };
 const resolveDivisorDigits = withLabelChoices(exactResolver((labels: string[]) => {
     const digits = divisorDigitsFromLabels(labels);
     return digits !== undefined && admitsRequest(labels) ? digits : undefined;
-}), {...divisorDigitsFromLabels.labelChoices!, contextLabels: [...dividendLabels, ...rangeLabels, Scope.NumbersWithZero]});
+}), {...divisorDigitsFromLabels.labelChoices!, contextLabels: [...dividendProfiles.flat(), ...rangeLabels, ...zeroLabels]});
 const resolveDividendDigits = withLabelChoices(exactResolver((labels: string[]) => {
     const digits = dividendDigitsFromLabels(labels);
     return digits !== undefined && admitsRequest(labels) ? digits : undefined;
@@ -81,6 +85,8 @@ export const spec: GeneratorSpec = {
         Area.Subtraction,
         Scope.TwoOperands,
         Scope.IntegerNumbers,
+        Scope.IntegerDividend,
+        Scope.IntegerDivisor,
         Scope.Base10,
         Scope.NumbersWithoutNegatives
     ],
@@ -100,24 +106,14 @@ export const spec: GeneratorSpec = {
 
 export const MultiDigitDivisionGeneratorSchema = {
     divisorDigits: [
-        [
-            Scope.SingleDigitDivisor,
-            Scope.TwoDigitDivisor,
-            Area.ImperfectDivisibility,
-            Scope.NumbersWithoutZero
-        ],
+        divisorProfiles.flat(),
         resolveDivisorDigits,
         divisorProfiles
     ],
     dividendDigits: [
-        [
-            Scope.SingleDigitDividend,
-            Scope.TwoDigitDividend,
-            Scope.ThreeDigitDividend,
-            Scope.FourDigitDividend
-        ],
+        dividendProfiles.flat(),
         resolveDividendDigits,
-        dividendLabels.map(label => [label])
+        dividendProfiles
     ],
     requireZero: [
         [Scope.NumbersWithZero, Scope.NumbersWithoutZero],

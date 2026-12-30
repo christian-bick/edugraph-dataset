@@ -3,7 +3,9 @@ import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {type ConfigFromSchema, withLabelChoices} from '../../../types/schema.ts';
 
-const domain = [Area.NumberOperationResultTypes, Area.RationalNumberCharacterization, Scope.NumbersWithZero] as const;
+// The domain exercise includes 0 ÷ n and at least one two-digit dividend.
+const domain = [Area.NumberOperationResultTypes, Area.RationalNumberCharacterization, Scope.NumbersWithZero,
+    Scope.SingleDigitDividend, Scope.SingleDigitLargestOperand] as const;
 export const quotientProfiles = [
     [[...domain, Scope.NumbersWithoutNegatives], 'nonnegative-domain'],
     [[...domain, Scope.NumbersWithNegatives], 'signed-domain'],
@@ -27,5 +29,6 @@ export type IntegerQuotientRelationsGeneratorConfig = ConfigFromSchema<typeof In
 export const spec: GeneratorSpec = {
     generatorId: 'integer-quotient-relations',
     generalLabels: [Area.Division, Scope.IntegerDividend, Scope.IntegerDivisor, Scope.RationalNumbers,
+        Scope.TwoDigitDividend, Scope.SingleDigitDivisor, Scope.SingleDigitSmallestOperand, Scope.TwoDigitLargestOperand,
         Scope.TwoOperands, Scope.NumbersSmaller20]
 };

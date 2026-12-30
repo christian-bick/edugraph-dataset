@@ -14,6 +14,7 @@ export interface ArrayNumericProfile {
     readonly smallestDigits: 1 | 2;
     readonly largestDigits: 1 | 2;
     readonly iterated: boolean;
+    readonly division: boolean;
 }
 
 export function arrayQuantities(data: NumberArrayProblem): number[] {
@@ -24,6 +25,7 @@ export function arrayQuantities(data: NumberArrayProblem): number[] {
 export function arrayCandidates(operation: NumberArrayProblem['operation'], profile: ArrayNumericProfile): NumberArrayProblem[] {
     if (!['addition', 'multiplication', 'partitive-division', 'quotative-division'].includes(operation)
         || ![2, 3, 4, 5].includes(profile.operandCount)) return [];
+    if (profile.division !== (operation === 'partitive-division' || operation === 'quotative-division')) return [];
     if (operation !== 'addition' && profile.operandCount !== 2
         || profile.iterated && (operation !== 'addition' || profile.operandCount === 2)) return [];
     const binaryAddition = operation === 'addition' && profile.operandCount === 2;
@@ -53,17 +55,20 @@ export function arrayOperands(data: NumberArrayProblem): number[] {
         : [data.total, data.operation === 'partitive-division' ? data.groupCount : data.groupSize];
 }
 
-export const arrayCountLabels = [Scope.TwoOperands, Scope.ThreeOperands, Scope.FourOperands, Scope.OperandCardinality] as const;
-// Five addends have no dedicated ontology leaf; only that exact profile uses the eligible root.
+export const arrayCountLabels = [Scope.TwoOperands, Scope.ThreeOperands, Scope.FourOperands, Scope.MultipleOperands] as const;
+// Five addends exceed the last exact operand count.
 export const arrayProfiles = canonicalRangeProfiles.filter(({range}) => range.max <= 100)
     .flatMap(({labels, range}) => ([2, 3, 4, 5] as const).flatMap(operandCount =>
         ([false, true] as const).flatMap(iterated =>
-            ([[1, 1], [1, 2], [2, 2]] as const).flatMap(([smallestDigits, largestDigits]) => {
-                const profile: ArrayNumericProfile = {range, operandCount, iterated, smallestDigits, largestDigits};
+            ([[1, 1, false], [1, 2, false], [2, 2, false], [1, 1, true], [1, 2, true]] as const)
+                .flatMap(([smallestDigits, largestDigits, division]) => {
+                const profile: ArrayNumericProfile = {range, operandCount, iterated, smallestDigits, largestDigits, division};
                 if (!arrayOperations.some(([, operation]) => arrayCandidates(operation, profile).length)) return [];
                 return [{profile, labels: [...labels, arrayCountLabels[operandCount - 2],
                     smallestDigits === 1 ? Scope.SingleDigitSmallestOperand : Scope.TwoDigitSmallestOperand,
                     largestDigits === 1 ? Scope.SingleDigitLargestOperand : Scope.TwoDigitLargestOperand,
+                    ...(division ? [Scope.IntegerDividend, Scope.IntegerDivisor, Scope.SingleDigitDivisor,
+                        largestDigits === 1 ? Scope.SingleDigitDividend : Scope.TwoDigitDividend] : []),
                     ...(iterated ? [Area.IteratedOperation] : [])]}];
             }))));
 export const arrayProfileChoices = arrayProfiles.map(({labels}) => labels);

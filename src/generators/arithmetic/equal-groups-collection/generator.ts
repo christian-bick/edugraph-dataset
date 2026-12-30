@@ -24,6 +24,9 @@ export class EqualGroupsCollectionGenerator implements ProblemGenerator<
             throw new GeneratorValidationError('equal-groups-collection', 'Unsupported collection operation.');
         }
         const range = config.range!;
+        if (![0, 1, 2].includes(range.dividendDigits) || (operation === 'multiplication') !== (range.dividendDigits === 0)) {
+            throw new GeneratorValidationError('equal-groups-collection', 'Inconsistent collection operand roles.');
+        }
         let canonical;
         try {
             canonical = createCanonicalNumericRange(range.max, range.min);

@@ -9,6 +9,26 @@ import {ArithmeticOpsPairsGenerator} from './generator.ts';
 import {spec, type ArithmeticOpsPairsGeneratorConfig} from './spec.ts';
 
 const generator = new ArithmeticOpsPairsGenerator();
+const assertPairClaims = (labels: string[], {num1, num2, operation}: {num1: number; num2: number; operation: string}) => {
+    const digits = (value: number) => String(Math.abs(value)).length;
+    const largest = [Scope.SingleDigitLargestOperand, Scope.TwoDigitLargestOperand,
+        Scope.ThreeDigitLargestOperand, Scope.FourDigitLargestOperand, Scope.MultipleDigitLargestOperand];
+    const smallest = [Scope.SingleDigitSmallestOperand, Scope.TwoDigitSmallestOperand, Scope.ThreeDigitSmallestOperand,
+        Scope.MultipleDigitSmallestOperand];
+    const dividend = [Scope.SingleDigitDividend, Scope.TwoDigitDividend, Scope.ThreeDigitDividend,
+        Scope.FourDigitDividend, Scope.MultipleDigitDividend];
+    const divisor = [Scope.SingleDigitDivisor, Scope.TwoDigitDivisor, Scope.ThreeDigitDivisor, Scope.MultipleDigitDivisor];
+    const assertWidth = (choices: string[], count: number | undefined) => {
+        expect(choices.filter(label => labels.includes(label))).toEqual(count ? [choices[Math.min(count, choices.length) - 1]] : []);
+    };
+    assertWidth(largest, Math.max(digits(num1), digits(num2)));
+    assertWidth(smallest, Math.min(digits(num1), digits(num2)));
+    const division = operation === 'division';
+    expect(labels.includes(Scope.IntegerDividend)).toBe(division);
+    expect(labels.includes(Scope.IntegerDivisor)).toBe(division);
+    assertWidth(dividend, division ? digits(num1) : undefined);
+    assertWidth(divisor, division ? digits(num2) : undefined);
+};
 const plan = (labels: string[]) => planModelCompatibility({id: 'canonical-pair', labels},
     {generatorId: spec.generatorId, generalLabels: spec.generalLabels, schema: generator.schema, spec},
     {viewId: 'canonical-test', generalLabels: [], schema: {}, spec: {viewId: 'canonical-test', generalLabels: []}});
@@ -26,13 +46,30 @@ describe('canonical pair declarations', () => {
             setSeed(seed);
             const direct = extractConfig(generator.schema, labels);
             const data = generator.generate(direct.config)!.data;
+            assertPairClaims(direct.resolvedLabels, data);
             expect(hasCanonicalRangeWitness([data.num1, data.num2, data.answer], direct.config.range!)).toBe(true);
             const resolved = resolvePlannedConfigurations({generatorSchema: generator.schema, viewSchema: {}, plan: result.plan,
                 sampleKey: 'canonical-pair#arithmetic-ops-pairs#canonical-test#train#question#inst:0', seed, attempt: 1});
             const config = resolved.generatorConfig as ArithmeticOpsPairsGeneratorConfig;
             const planned = generator.generate(config)!.data;
+            assertPairClaims(resolved.labels, planned);
             expect(hasCanonicalRangeWitness([planned.num1, planned.num2, planned.answer], config.range!)).toBe(true);
         }
+    });
+    it('reverses dividend and divisor widths for zero and rejects impossible role combinations before sampling', () => {
+        for (const zero of [false, true]) {
+            const labels = [Area.Division, Scope.NumbersSmaller100, Scope.NumbersWithoutNegatives,
+                zero ? Scope.NumbersWithZero : Scope.NumbersWithoutZero, Scope.TwoDigitLargestOperand,
+                Scope.SingleDigitSmallestOperand, zero ? Scope.SingleDigitDividend : Scope.TwoDigitDividend,
+                zero ? Scope.TwoDigitDivisor : Scope.SingleDigitDivisor];
+            expect(plan(labels).supported).toBe(true);
+            const direct = extractConfig(generator.schema, labels);
+            const data = generator.generate(direct.config)!.data;
+            assertPairClaims(direct.resolvedLabels, data);
+            expect(data.num1 === 0).toBe(zero);
+        }
+        expect(plan([Area.Addition, Scope.IntegerDivisor]).supported).toBe(false);
+        expect(plan([Area.Division, Scope.NumbersWithoutZero, Scope.SingleDigitDividend, Scope.TwoDigitDivisor]).supported).toBe(false);
     });
     it('rejects empty two-digit source cells during matching', () => {
         expect(plan([Area.Addition, Scope.TwoDigitLargestOperand, Scope.NumbersLarger10, Scope.NumbersSmaller1000,

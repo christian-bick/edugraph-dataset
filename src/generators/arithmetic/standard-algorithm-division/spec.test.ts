@@ -20,7 +20,17 @@ describe('standard-algorithm-division capability resolution', () => {
     });
 
     it('owns the reviewed whole-number standard-division mathematics', () => {
-        expect(spec.generalLabels).toEqual([...mathematicalLabels, Scope.TwoOperands]);
+        expect(spec.generalLabels).toEqual([Area.DivisionStandardAlgorithm, Scope.IntegerNumbers, Scope.Base10,
+            Scope.NumbersWithoutNegatives, Scope.IntegerDividend, Scope.IntegerDivisor, Scope.TwoOperands]);
+    });
+
+    it('uses the original roles when the divisor is larger than the dividend', () => {
+        const labels = [Scope.TwoDigitDividend, Scope.ThreeDigitDivisor, Scope.NumbersWithZero];
+        const result = generateWithLabels(new StandardAlgorithmDivisionGenerator(), labels)!;
+        expect(result.labels).toEqual(expect.arrayContaining([...labels, Scope.TwoDigitSmallestOperand, Scope.ThreeDigitLargestOperand]));
+        expect(String(result.data.dividend)).toHaveLength(2);
+        expect(String(result.data.divisor)).toHaveLength(3);
+        expect(result.data.quotient).toBe(0);
     });
 
     it('resolves the real Grade 6 target with no magnitude or divisor-width label', () => {

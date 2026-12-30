@@ -11,9 +11,10 @@ export class ArithmeticOpsPairsGenerator implements ProblemGenerator<ArithmeticP
 
     generate(config: ArithmeticOpsPairsGeneratorConfig): ProblemStub<ArithmeticPairProblem> | null {
         validateConfigFields('arithmetic-ops-pairs', config, ['range', 'operation', 'requireNegative', 'requireZero',
-            'requireMultipleOf10', 'requireEqualAddends', 'requireEvenResult', 'largestOperandDigits']);
+            'requireMultipleOf10', 'requireEqualAddends', 'requireEvenResult', 'operandWidths']);
+        validateConfigFields('arithmetic-ops-pairs', config.operandWidths!, ['smallestOperandDigits', 'largestOperandDigits']);
         if (config.operation === 'unsupported') return null;
-        const data = sampleCanonicalPair({...config, operation: operationNames[config.operation!] } as Parameters<typeof sampleCanonicalPair>[0]);
+        const data = sampleCanonicalPair({...config, ...config.operandWidths, operation: operationNames[config.operation!] } as Parameters<typeof sampleCanonicalPair>[0]);
         return data ? {data} : null;
     }
 }

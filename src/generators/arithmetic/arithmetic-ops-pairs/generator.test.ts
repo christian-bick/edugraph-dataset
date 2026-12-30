@@ -5,7 +5,8 @@ import {setSeed} from '../../../lib/random.ts';
 import {ArithmeticOpsPairsGenerator} from './generator.ts';
 
 const generator = new ArithmeticOpsPairsGenerator();
-const base = {operation: Area.Addition as const, range: createCanonicalNumericRange(20), largestOperandDigits: 1 as const,
+const base = {operation: Area.Addition as const, range: createCanonicalNumericRange(20),
+    operandWidths: {largestOperandDigits: 1, smallestOperandDigits: 1} as const,
     requireZero: false, requireNegative: false, requireMultipleOf10: false, requireEqualAddends: false, requireEvenResult: false};
 
 describe('ArithmeticOpsPairsGenerator', () => {
@@ -20,12 +21,14 @@ describe('ArithmeticOpsPairsGenerator', () => {
         expect(generator.type).toBe('arithmetic');
         expect(generator.generate({...base, operation: 'unsupported'})).toBeNull();
         expect(generator.generate({...base, operation: 'unknown'} as never)).toBeNull();
-        expect(generator.generate({...base, range: createCanonicalNumericRange(1000, 10), largestOperandDigits: 2})).toBeNull();
+        expect(generator.generate({...base, range: createCanonicalNumericRange(1000, 10),
+            operandWidths: {largestOperandDigits: 2, smallestOperandDigits: 2}})).toBeNull();
     });
     it.each([Area.Addition, Area.Subtraction, Area.Multiplication, Area.Division] as const)('constructs canonical %s values', operation => {
         for (let seed = 0; seed < 40; seed++) {
             setSeed(seed);
-            const config = {...base, operation, range: createCanonicalNumericRange(100), largestOperandDigits: 2 as const};
+            const config = {...base, operation, range: createCanonicalNumericRange(100),
+                operandWidths: {largestOperandDigits: 2, smallestOperandDigits: 1} as const};
             const data = generator.generate(config)!.data;
             expect(hasCanonicalRangeWitness([data.num1, data.num2, data.answer], config.range)).toBe(true);
         }
@@ -33,7 +36,8 @@ describe('ArithmeticOpsPairsGenerator', () => {
     it('retains both the small-subtrahend and small-difference source classes', () => {
         const samples = Array.from({length: 200}, (_, seed) => {
             setSeed(seed);
-            return generator.generate({...base, operation: Area.Subtraction, largestOperandDigits: 2})!.data;
+            return generator.generate({...base, operation: Area.Subtraction,
+                operandWidths: {largestOperandDigits: 2, smallestOperandDigits: seed % 2 ? 1 : 2}})!.data;
         });
         expect(samples.some(data => data.num2 > data.answer)).toBe(true);
         expect(samples.some(data => data.num2 < data.answer)).toBe(true);

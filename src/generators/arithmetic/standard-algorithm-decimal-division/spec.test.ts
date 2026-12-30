@@ -16,12 +16,13 @@ describe('standard decimal division schema', () => {
         ])!;
         expect(problem.data.kind).toBe('decimal-standard-division');
         expect(problem.data.dividend.coefficient).toBeLessThanOrEqual(1000000);
-        expect(problem.labels).toHaveLength(1);
+        expect(problem.labels).toContain(problem.data.dividend.scale ? Scope.DecimalDividend : Scope.IntegerDividend);
+        expect(problem.labels).toContain(problem.data.divisor.scale ? Scope.DecimalDivisor : Scope.IntegerDivisor);
     });
     it.each([[Scope.NumbersSmaller100000, 100000], [Scope.NumbersSmaller1000000, 1000000]] as const)(
         'resolves real mathematical range %s', (label, bound) => {
             const problem = generateWithLabels(new StandardAlgorithmDecimalDivisionGenerator(), [...mathematics, label])!;
-            expect(problem.labels).toEqual([label]);
+            expect(problem.labels).toContain(label);
             expect(problem.data.normalization.dividend.coefficient / 10 ** problem.data.normalization.dividend.scale).toBeLessThanOrEqual(bound);
         }
     );

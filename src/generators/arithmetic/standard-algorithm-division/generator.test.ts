@@ -9,7 +9,7 @@ import {standardDivisionDomain, standardDivisionDomainRow, standardDivisionQuant
 
 const generator = new StandardAlgorithmDivisionGenerator();
 const config = (divisorDigits: 1 | 2 | 3 = 3, max = 100000): StandardAlgorithmDivisionGeneratorConfig => ({
-    range: createCanonicalNumericRange(max), divisorDigits, requireZero: true
+    range: createCanonicalNumericRange(max), operandWidths: {divisorDigits, dividendDigits: max === 10000 ? 4 : 5}, requireZero: true
 });
 
 const assertTrace = (data: StandardDivisionProblem): void => {
@@ -94,7 +94,7 @@ describe('standard-algorithm-division configuration and variation', () => {
     it('rejects empty and incomplete configuration', () => {
         expect(() => generator.generate({})).toThrow(GeneratorValidationError);
         expect(() => generator.generate({range: createCanonicalNumericRange(10000)})).toThrow(GeneratorValidationError);
-        expect(() => generator.generate({divisorDigits: 1})).toThrow(GeneratorValidationError);
+        expect(() => generator.generate({operandWidths: {divisorDigits: 1, dividendDigits: 2}})).toThrow(GeneratorValidationError);
     });
 
     it.each([null, 0, '10000', {}, {min: 1, max: 10000}, {min: 0, max: 1000},
@@ -104,7 +104,7 @@ describe('standard-algorithm-division configuration and variation', () => {
     });
 
     it.each([0, 4, 1.5, '2'])('rejects invalid divisor width %s', divisorDigits => {
-        expect(() => generator.generate({...config(), divisorDigits} as StandardAlgorithmDivisionGeneratorConfig))
+        expect(() => generator.generate({...config(), operandWidths: {divisorDigits, dividendDigits: 3}} as StandardAlgorithmDivisionGeneratorConfig))
             .toThrow(GeneratorValidationError);
     });
 

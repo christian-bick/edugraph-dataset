@@ -4,8 +4,13 @@ import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../li
 import {setSeed} from '../../../lib/random.ts';
 import type {DecimalStandardDivisionProblem} from '../../../types/problems.ts';
 import {buildDecimalStandardDivisionProblem, StandardAlgorithmDecimalDivisionGenerator} from './generator.ts';
+import {decimalDivisionProfiles} from './role-profiles.ts';
 
 const generator = new StandardAlgorithmDecimalDivisionGenerator();
+const profileFor = (upper: number, seed: number) => {
+    const profiles = decimalDivisionProfiles.filter(({value}) => value.max === upper);
+    return profiles[seed % profiles.length]!.value;
+};
 const parsed = (numeral: string) => {
     const [whole, fractional = ''] = numeral.split('.');
     return {coefficient: BigInt(`${whole}${fractional}`), scale: fractional.length};
@@ -122,7 +127,10 @@ describe('standard decimal division configuration', () => {
             for (let seed = 0; seed < 240; seed++) {
                 setSeed(seed);
                 const range = createCanonicalNumericRange(max);
-                const data = generator.generate({range}).data;
+                const profile = profileFor(max, seed);
+                const data = generator.generate({range: profile}).data;
+                expect(data.dividend.scale ? null : Math.min(5, data.dividend.numeral.length)).toBe(profile.dividendDigits);
+                expect(data.divisor.scale ? null : data.divisor.numeral.length).toBe(profile.divisorDigits);
                 assertDivision(data);
                 expect(Math.max(data.dividend.coefficient / 10 ** data.dividend.scale,
                     data.divisor.coefficient / 10 ** data.divisor.scale)).toBeGreaterThanOrEqual(10);
@@ -148,12 +156,12 @@ describe('standard decimal division configuration', () => {
         let larger = false;
         for (let seed = 0; seed < 30; seed++) {
             setSeed(seed);
-            const first = generator.generate({range: createCanonicalNumericRange(100000)});
+            const first = generator.generate({range: profileFor(100000, seed)});
             setSeed(seed);
-            expect(generator.generate({range: createCanonicalNumericRange(100000)})).toEqual(first);
+            expect(generator.generate({range: profileFor(100000, seed)})).toEqual(first);
             expect(Object.keys(first)).toEqual(['data']);
             setSeed(seed);
-            const second = generator.generate({range: createCanonicalNumericRange(1000000)}).data;
+            const second = generator.generate({range: profileFor(1000000, seed)}).data;
             if (second.dividend.coefficient > 100000 || second.quotient.coefficient > 100000) larger = true;
         }
         expect(larger).toBe(true);

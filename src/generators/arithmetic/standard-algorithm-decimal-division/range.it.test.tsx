@@ -22,10 +22,10 @@ describe('standard decimal division range integration', () => {
                 {generatorId: spec.generatorId, generalLabels: spec.generalLabels, schema, spec},
                 {viewId: viewSpec.viewId, generalLabels: viewSpec.generalLabels, schema: OperationsDecimalStandardDivisionViewSchema, spec: viewSpec});
             expect(plan.supported).toBe(true);
-            const direct = extractConfig(schema, labels), planned = resolveSchemaChoices(schema, labels, {range: [label]});
+            const direct = extractConfig(schema, labels), planned = resolveSchemaChoices(schema, labels, {range: direct.resolvedLabels});
             expect(planned.config).toEqual(direct.config);
             expect(planned.resolvedLabels).toEqual(direct.resolvedLabels);
-            expect(direct.config.range).toEqual(createCanonicalNumericRange(upper));
+            expect(direct.config.range).toMatchObject(createCanonicalNumericRange(upper));
             const generator = new StandardAlgorithmDecimalDivisionGenerator();
             setSeed(upper);
             const result = generator.generate(direct.config), state = getRandomState();

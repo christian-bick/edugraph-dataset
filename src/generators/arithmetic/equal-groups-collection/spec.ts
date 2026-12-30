@@ -2,10 +2,13 @@ import {Area, Scope} from 'edugraph-ts';
 import {selectExactLabelMap} from '../../../lib/resolvers.ts';
 import {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {ConfigFromSchema} from '../../../types/schema.ts';
-import {equalGroupsRangeChoices, equalGroupsRangeLabels, resolveEqualGroupsRange} from './range-profile.ts';
+import {generatorLabelRule} from '../../compatibility-rules.ts';
+import {equalGroupsRangeChoices, equalGroupsRangeLabels, resolveEqualGroupsRange, selectedCollectionRange} from './range-profile.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'equal-groups-collection',
+    compatibility: [generatorLabelRule('collection-division-roles', [Area.Multiplication, Area.PartitiveDivision,
+        Area.QuotativeDivision, ...equalGroupsRangeLabels], selected => selectedCollectionRange(selected) !== undefined)],
     generalLabels: [
         Area.GroupRecognition,
         Scope.EqualShares,
