@@ -2,13 +2,12 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {basename, dirname, resolve} from 'node:path';
 import {radixSortUtf8} from './content-identity.ts';
 import {toPublishedMetadataRow} from './dataset-merge.ts';
-import {datasetOutDir, isUnionSpec, resolveDatasetDir} from './dataset-paths.ts';
-import {readDatasetSnapshot} from './dataset-store.ts';
+import {datasetDirForSpec, isUnionSpec, unionOutDir} from './dataset-paths.ts';
 import {projectEvidence} from './evidence-manifest.ts';
 import {currentReportEvidence} from './evidence-reports.ts';
 import {evidenceRoot, withEvidenceWriter} from './evidence-store.ts';
 
-export interface CoverageEntry {
+interface CoverageEntry {
     file_name: string;
     labels: string[];
     generator?: string;
@@ -36,14 +35,13 @@ function frequencyTable(title: string, column: string, counts: Map<string, numbe
 
 /** Count each credited mode once, regardless of how many paths or aliases refer to it. */
 export async function writeCoverageReport(projectRoot: string, spec: string) {
-    const datasetDir = datasetOutDir(projectRoot, resolveDatasetDir(spec));
-    const union = isUnionSpec(spec);
-    const snapshot = union ? null : await currentReportEvidence(projectRoot);
+    const union = unionOutDir(projectRoot);
+    const snapshot = isUnionSpec(spec) ? null : await currentReportEvidence(projectRoot);
     const entries = snapshot
         ? projectEvidence(snapshot.manifest, [spec]).samples.map(({row}) => ({
             ...toPublishedMetadataRow(row), generator: row.generator
         }))
-        : readCoverageEntries(datasetDir, union);
+        : [...readPublishedSplit(union, 'train'), ...readPublishedSplit(union, 'validation')];
     if (!entries.length) throw new Error(`No coverage entries for ${spec}.`);
     const modules = new Set<string>();
     const labels = new Map<string, number>();
@@ -59,9 +57,9 @@ export async function writeCoverageReport(projectRoot: string, spec: string) {
         frequencyTable('1. Independent Label Frequency', 'Label', labels, entries.length),
         frequencyTable('2. Label Combination Frequency', 'Combination', combinations, entries.length)
     ].join('\n');
-    const reportPath = union
-        ? resolve(datasetDir, 'coverage-report.md')
-        : resolve(projectRoot, 'out', 'reports', basename(datasetDir), 'coverage-report.md');
+    const reportPath = snapshot
+        ? resolve(projectRoot, 'out', 'reports', basename(datasetDirForSpec(spec)), 'coverage-report.md')
+        : resolve(union, 'coverage-report.md');
     const publish = () => {
         mkdirSync(dirname(reportPath), {recursive: true});
         writeFileSync(reportPath, report);
@@ -70,19 +68,4 @@ export async function writeCoverageReport(projectRoot: string, spec: string) {
     else publish();
     return {reportPath, modules: radixSortUtf8([...modules]), total: entries.length,
         labels: labels.size, combinations: combinations.size};
-}
-
-/** Reads coverage rows from either a spec's transactional store or the flat published union. */
-export function readCoverageEntries(datasetDir: string, publishedUnion: boolean): CoverageEntry[] {
-    if (publishedUnion) {
-        return [
-            ...readPublishedSplit(datasetDir, 'train'),
-            ...readPublishedSplit(datasetDir, 'validation')
-        ];
-    }
-    const snapshot = readDatasetSnapshot(datasetDir);
-    return [
-        ...snapshot.rows('train'),
-        ...snapshot.rows('val')
-    ] as unknown as CoverageEntry[];
 }

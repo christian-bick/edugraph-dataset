@@ -1,8 +1,8 @@
-import 'dotenv/config';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import {
     generateSampleByKey,
+    parseSampleKey,
     loadViewCatalog,
     loadGeneratorCatalog,
     computeSampleFilename,
@@ -11,12 +11,9 @@ import {
     buildRenderPayload
 } from '../lib/generation.ts';
 import { renderTasks } from '../lib/render.ts';
-import { computeImageSha256, VqaCacheManager } from '../lib/vqa-cache.ts';
+import { computeImageSha256 } from '../lib/vqa-cache.ts';
 import {getCliOption, parseCliArgs} from '../lib/cli.ts';
-import { evaluateSampleVqa } from '../lib/vqa-evaluator.ts';
-import { datasetDirForSpec, datasetOutDir } from '../lib/dataset-paths.ts';
-import { CANONICAL_RENDERER_ID, currentRendererEnvironment } from '../lib/render-environment.ts';
-import {readDatasetSnapshot} from '../lib/dataset-store.ts';
+import { datasetDirForSpec } from '../lib/dataset-paths.ts';
 import {resolveEvidenceReplay} from '../lib/evidence-replay.ts';
 import {evidenceReviewCaches} from '../lib/evidence-qa.ts';
 import {selectSampleReplay} from '../lib/sample-replay.ts';
@@ -24,8 +21,6 @@ import {selectSampleReplay} from '../lib/sample-replay.ts';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const PROJECT_ROOT = resolve(__dirname, '..', '..');
-const CACHE_DIR = resolve(PROJECT_ROOT, 'cache', 'vqa-validation');
-
 
 /**
  * Replays one exact sample draw from its sample key, renders it to
@@ -52,21 +47,12 @@ async function main() {
         process.exit(1);
     }
 
-    const { parseSampleKey } = await import('../lib/generation.ts');
-    const shared = await resolveEvidenceReplay(PROJECT_ROOT, specName, requestedKey);
-    const sampleKey = shared?.sample.row.sample_key ?? requestedKey;
+    const {sample, physicalTarget} = await resolveEvidenceReplay(PROJECT_ROOT, specName, requestedKey);
+    const sampleKey = sample.row.sample_key;
     const identity = parseSampleKey(sampleKey);
-    const datasetFolderName = datasetDirForSpec(shared?.sample.row.spec ?? specName);
-    const cacheManager = shared
-        ? evidenceReviewCaches(PROJECT_ROOT).managerFor(identity.generatorId, shared.sample.row.spec)
-        : new VqaCacheManager(CACHE_DIR, datasetFolderName, identity.generatorId);
-    const cachedByIdentity = shared ? cacheManager.get(shared.sample.qaKey)
-        : cacheManager.entries().find(e => e.sample_key === sampleKey);
-
-    const metadata = attemptArg === undefined
-        ? shared?.sample.row ?? readDatasetSnapshot(datasetOutDir(PROJECT_ROOT, datasetFolderName)).rows(identity.split)
-            .find(row => row.sample_key === sampleKey)
-        : undefined;
+    const cacheManager = evidenceReviewCaches(PROJECT_ROOT).managerFor(identity.generatorId, sample.row.spec);
+    const cachedByIdentity = cacheManager.get(sample.qaKey);
+    const metadata = attemptArg === undefined ? sample.row : undefined;
     const selected = selectSampleReplay({sampleKey, attempt: attemptArg === undefined ? undefined : Number(attemptArg),
         metadata, cached: cachedByIdentity});
     const {attempt} = selected;
@@ -76,8 +62,8 @@ async function main() {
     console.log(`Sample key: ${sampleKey}`);
     console.log(`Attempt:    ${attempt} (${selected.source === 'fresh' ? 'explicit fresh draw' : `recorded ${selected.source} recipe`})`);
 
-    const {target, targetLabels, seed, stub, plan, preparedView, replay, labels} = await generateSampleByKey({
-        sampleKey, attempt, specName, physicalTarget: shared?.physicalTarget,
+    const {target, targetLabels, seed, stub, preparedView, replay, labels} = await generateSampleByKey({
+        sampleKey, attempt, specName, physicalTarget,
         recordedPlan: selected.recordedPlan, replay: selected.replay
     });
     if (replay.sampleKey !== sampleKey) console.log(`Draw origin: ${replay.sampleKey}`);
@@ -148,55 +134,11 @@ async function main() {
             console.log(`\n🆕 Image differs from the cached render — your change affected this sample.`);
         }
     } else {
-        console.log(`\nℹ️ No cache entry with this sample key in cache/vqa-validation/${datasetFolderName}/${identity.generatorId}.jsonl`);
+        console.log(`\nℹ️ No cache entry with this sample key in cache/vqa-validation/${datasetDirForSpec(sample.row.spec)}/${identity.generatorId}.jsonl`);
     }
 
-    if (shared && shouldValidate) {
-        console.log('Shared replay is read-only. Run validate:dataset on the canonical pool to request visual QA.');
-        return;
-    }
     if (shouldValidate) {
-        const apiKey = process.env.GEMINI_API_KEY;
-        if (!apiKey) {
-            console.log(`\nℹ️ GEMINI_API_KEY not set — skipping live VQA validation (cache comparison only).`);
-            return;
-        }
-        if (currentRendererEnvironment() !== CANONICAL_RENDERER_ID) {
-            throw new Error(
-                'Live VQA cache updates require canonical container images. ' +
-                'Use this command for native cache comparison, then regenerate the relevant dataset scope with ' +
-                'npm run generate:dataset and run validate:dataset.'
-            );
-        }
-
-        console.log(`\n🤖 Running live VQA validation with Gemini API...`);
-        const vqaResult = await evaluateSampleVqa({
-            imagePath,
-            sampleKey,
-            targetId: identity.targetId,
-            generatorId: identity.generatorId,
-            viewId: identity.viewId,
-            modeName: identity.mode,
-            instanceIdx: identity.instanceIdx,
-            attempt,
-            seed,
-            generationPlan: plan,
-            generationReplay: replay,
-            fileName,
-            labels: problem.labels,
-            apiKey,
-            cacheManager
-        });
-
-        if (vqaResult && vqaResult.isLiveEvaluated) {
-            const evalObj = vqaResult.entry.evaluation;
-            if (evalObj.pass) {
-                console.log(`\n✅ Live VQA PASS! Cache updated for ${identity.generatorId}.jsonl`);
-            } else {
-                console.log(`\n❌ Live VQA FAIL!`);
-                console.log(`Reasoning: ${evalObj.reasoning}`);
-            }
-        }
+        console.log('Shared replay is read-only. Run validate:dataset on the canonical pool to request visual QA.');
     }
 }
 

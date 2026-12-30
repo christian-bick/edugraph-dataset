@@ -17,7 +17,7 @@ interface ReleaseTraceOptions {
     baseline?: string;
 }
 
-/** A changed source pin or a missing store affects the entire module, including its aliases. */
+/** A changed source pin affects the entire module, including its aliases. */
 async function releaseScope(specs: string[]) {
     const entries = await Promise.all(specs.map(async spec => {
         const targets = await loadTargets(spec);
@@ -99,9 +99,6 @@ export async function traceReleaseEvidence(options: ReleaseTraceOptions) {
     // Strict selection checks current plans, annotations and cached QA, then verifies
     // both JSONL files and every merged PNG against the same immutable snapshot.
     const result = await readSharedBundle({projectRoot, specNames, repository, revision, requireMergedUnion: true}, eligible);
-    if (!result) {
-        throw new Error(`Release tracing requires a shared evidence snapshot. Missing coverage for ${await releaseScope(eligible)}.`);
-    }
     return traceSelection(projectRoot, eligible, result, index, baseline);
 }
 
@@ -117,7 +114,7 @@ export async function prepareReleaseEvidence(options: ReleasePreparation) {
 }
 
 async function traceSelection(projectRoot: string, eligible: string[],
-    result: NonNullable<Awaited<ReturnType<typeof readSharedBundle>>>, index: AssetIndex, baseline?: string) {
+    result: Awaited<ReturnType<typeof readSharedBundle>>, index: AssetIndex, baseline?: string) {
     const root = evidenceRoot(projectRoot);
     const {bundle, manifest} = result;
     const groups = assetIndexSampleMap(index);

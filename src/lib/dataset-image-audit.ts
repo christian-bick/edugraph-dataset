@@ -1,8 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {digestFile, radixSortUtf8, type ContentDigest} from './content-identity.ts';
-import {toPublishedMetadataRow, type MetadataRow, type PublishedMetadataRow} from './dataset-merge.ts';
-import type {DatasetSnapshot} from './dataset-store.ts';
+import {toPublishedMetadataRow, type PublishedMetadataRow} from './dataset-merge.ts';
 import type {PoolSample} from './evidence-manifest.ts';
 import {evidenceImagePath} from './evidence-store.ts';
 import {SPLIT_DIRS, type SampleSplit} from './generation.ts';
@@ -92,16 +91,6 @@ function imageSample(row: PublishedMetadataRow, split: SampleSplit, imagePath: s
         throw new Error(`Invalid image metadata in ${SPLIT_DIRS[split]}: expected file_name, string labels, and a boolean solution flag.`);
     }
     return {path: `${SPLIT_DIRS[split]}/${row.file_name}`, imagePath, split, labels: row.labels, solution: row.solution};
-}
-
-/** Audits the current logical standard snapshot; obsolete shards are never included. */
-export function auditSnapshotImages(snapshot: DatasetSnapshot): DatasetImageAudit {
-    return auditDatasetImageSamples((Object.keys(SPLIT_DIRS) as SampleSplit[]).flatMap(split =>
-        snapshot.rows(split).map(row => ({
-            ...imageSample(toPublishedMetadataRow(row as MetadataRow), split, snapshot.imagePath(split, row.sample_key)),
-            expectedImage: snapshot.imageIdentity(split, row.sample_key)
-        }))
-    ));
 }
 
 /** Audit the pinned owner's original bytes for each referenced image, including shared draws. */

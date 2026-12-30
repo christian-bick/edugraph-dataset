@@ -3,9 +3,9 @@ import {resolve} from 'node:path';
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import type {EvidenceManifest, PoolSample} from './evidence-manifest.ts';
 import {auditEvidence, currentEvidence} from './evidence-pool.ts';
-import {EvidenceQaFinding, evidenceReviewCaches} from './evidence-qa.ts';
+import {EvidenceQaFinding} from './evidence-qa.ts';
 import {evidenceRoot, publishEvidenceStore} from './evidence-store.ts';
-import {generateValidationReport, validateSharedEvidence} from './evidence-validation.ts';
+import {validateSharedEvidence} from './evidence-validation.ts';
 
 vi.mock('./evidence-pool.ts', () => ({currentEvidence: vi.fn(), auditEvidence: vi.fn()}));
 
@@ -30,7 +30,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    const scratch = resolve(import.meta.dirname, '../../temp/iqb-consolidation/5c/validation');
+    const scratch = resolve(import.meta.dirname, '../../temp/iqb-consolidation/5e/readers');
     mkdirSync(scratch, {recursive: true});
     root = mkdtempSync(resolve(scratch, 'report-'));
     reportPath = resolve(root, 'report.md');
@@ -47,12 +47,12 @@ afterEach(() => {
     rmSync(root, {recursive: true, force: true});
 });
 
-it('falls through only without an adopted store and never enables live QA in an audit', async () => {
-    vi.mocked(currentEvidence).mockReturnValueOnce(null);
-    expect(await run()).toBe(false);
+it('requires a pin and never enables live QA in an audit', async () => {
+    vi.mocked(currentEvidence).mockImplementationOnce(() => { throw new Error('Missing evidence'); });
+    await expect(run()).rejects.toThrow('Missing evidence');
     await expect(validateSharedEvidence(root, 'alias', {...audit, generator: 'add'})).rejects.toThrow('complete dataset');
     await expect(validateSharedEvidence(root, 'alias', {...audit, view: 'sum'})).rejects.toThrow('complete dataset');
-    expect(await run()).toBe(true);
+    await run();
     expect(auditEvidence).toHaveBeenCalledExactlyOnceWith(root, manifest, {});
     expect(existsSync(reportPath)).toBe(false);
     expect(existsSync(resolve(root, 'cache'))).toBe(false);
@@ -62,7 +62,7 @@ it('reports offline QA findings only on request, never excusing bad evidence or 
     const report = {...audit, reportOnly: true};
     vi.mocked(auditEvidence).mockRejectedValue(new EvidenceQaFinding('missing judgment'));
     await expect(run()).rejects.toThrow('missing judgment');
-    expect(await run(report)).toBe(true);
+    await run(report);
     expect(console.error).toHaveBeenCalledWith('missing judgment');
     vi.mocked(auditEvidence).mockRejectedValueOnce(new Error('bad binding'));
     await expect(run(report)).rejects.toThrow('bad binding');
@@ -88,19 +88,16 @@ it('selects physical partners, reads owner verdicts and prints replayable consum
     expect(text).toContain(id);
     expect(existsSync(resolve(root, 'cache/vqa-validation/dataset-alias'))).toBe(false);
     writeFileSync(resolve(dir, 'add.jsonl'), [verdict('question', true), verdict('solution', true)].join('\n'));
-    expect(await run({...audit, audit: false})).toBe(true);
+    await run({...audit, audit: false});
     expect(readFileSync(reportPath, 'utf8')).toContain('No failures detected');
 });
 
 it('retains the partial report when a request fails and never claims an uncached pass', async () => {
     vi.mocked(auditEvidence).mockRejectedValue(new EvidenceQaFinding('partial request'));
     await expect(run({...audit, audit: false})).rejects.toThrow('partial request');
-    expect(await run({audit: false, reportOnly: true})).toBe(true);
+    await run({audit: false, reportOnly: true});
     const text = readFileSync(reportPath, 'utf8');
     expect(text).toContain('partial request');
     expect(text).toContain('3 uncached');
     expect(text).not.toContain('No failures detected');
-    const report = generateValidationReport('owner', [{entry: manifest.samples[0].row}], reportPath,
-        evidenceReviewCaches(root).managerFor, []);
-    expect(report.counts.uncached).toBe(1);
 });

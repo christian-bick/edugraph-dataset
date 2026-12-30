@@ -35,7 +35,7 @@ function manifest(...samples: PoolSample[]): EvidenceManifest {
 describe('physical evidence selection', () => {
     let root: string;
     beforeEach(() => {
-        const scratch = fileURLToPath(new URL('../../temp/iqb-consolidation/5c/reports/', import.meta.url));
+        const scratch = fileURLToPath(new URL('../../temp/iqb-consolidation/5e/readers/', import.meta.url));
         mkdirSync(scratch, {recursive: true});
         root = mkdtempSync(resolve(scratch, 'report-'));
         for (const dir of ['generators/math/numbers', 'visuals/views/actions/explain', 'visuals/views/actions/check']) {
@@ -48,8 +48,8 @@ describe('physical evidence selection', () => {
 
     it('checks one pin against current sources and propagates stale bindings to every report', async () => {
         const snapshot = {id: 'pin', manifest: manifest(sample('one'))};
-        vi.mocked(currentEvidence).mockReturnValueOnce(null).mockReturnValue(snapshot);
-        expect(await currentReportEvidence(root)).toBeNull();
+        vi.mocked(currentEvidence).mockImplementationOnce(() => { throw new Error('Missing evidence'); }).mockReturnValue(snapshot);
+        await expect(currentReportEvidence(root)).rejects.toThrow('Missing evidence');
         expect(assertCurrentEvidence).not.toHaveBeenCalled();
         expect(await currentReportEvidence(root)).toBe(snapshot);
         expect(assertCurrentEvidence).toHaveBeenCalledWith(root, snapshot.manifest);

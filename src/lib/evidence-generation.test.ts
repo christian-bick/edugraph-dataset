@@ -31,7 +31,7 @@ vi.mock('./evidence-rebuild.ts', () => ({regenerateLockedEvidence: vi.fn()}));
 
 const args = (...flags: string[]) => parseCliArgs(flags, GENERATION_CLI_OPTIONS);
 const render = vi.mocked(renderMissingEvidence);
-const rootDir = fileURLToPath(new URL('../../temp/phase3b/', import.meta.url));
+const rootDir = fileURLToPath(new URL('../../temp/evidence-generation/', import.meta.url));
 let root: string;
 let jobs: EvidenceJob[];
 
@@ -47,8 +47,7 @@ function job(id: string, viewId = 'solve', consumers = ['first']): EvidenceJob {
         generator: generatorId, view: viewId, labels,
         consumers: consumers.map(spec => ({
             spec, plan: result.plan, targetIds: [id], isolated: spec === 'preview'
-        })),
-        samples: [], links: [], issues: [], status: 'missing' as const, rejected: []
+        }))
     };
     return {
         pin: {key: evidenceKey(path), spec: 'first', targetId: id, isolated: false, renderHash: id, validationAttempted: false},
@@ -121,7 +120,7 @@ afterEach(() => {
 
 describe('shared generation', () => {
     it('sends locked reconstruction only to the canonical renderer with the verified host pin', async () => {
-        expect(await routeEvidenceGeneration(root, args(), 'first')).toEqual({kind: 'legacy', pin: 'legacy'});
+        await expect(routeEvidenceGeneration(root, args(), 'first')).rejects.toThrow('--from-lock');
         const release = resolve(root, 'data/release');
         mkdirSync(release, {recursive: true});
         writeFileSync(resolve(release, 'draw-lock.json'), '{}');
@@ -131,24 +130,24 @@ describe('shared generation', () => {
         const pin = 'from-lock:' + id;
         expect(await routeEvidenceGeneration(root, cold, 'first')).toEqual({kind: 'render', pin});
         expect(regenerateLockedEvidence).not.toHaveBeenCalled();
-        await expect(routeEvidenceGeneration(root, cold, 'first', 'legacy')).rejects.toThrow('changed since host');
+        await expect(routeEvidenceGeneration(root, cold, 'first', 'stale')).rejects.toThrow('changed since host');
         expect(await routeEvidenceGeneration(root, cold, 'first', pin)).toEqual({kind: 'complete'});
         expect(regenerateLockedEvidence).toHaveBeenCalledExactlyOnceWith(root, cold, 'first', id);
     });
 
-    it('routes every adopted invocation through one plan and preserves another consumer’s training draws on resume', async () => {
+    it('routes every invocation through one plan and preserves another consumer’s training draws on resume', async () => {
         const {id} = bootstrap();
         const train = args('--training-only', '--generator=add');
         jobs = [job('existing-2', 'solve', ['first', 'preview'])];
         expect(await routeEvidenceGeneration(root, train, 'preview')).toEqual({kind: 'render', pin: id});
         expect(await routeEvidenceGeneration(root, train, 'preview', id)).toEqual({kind: 'complete'});
-        const before = currentEvidence(root)!;
+        const before = currentEvidence(root);
         const full = args('--view=solve', '--affected');
         expect(await routeEvidenceGeneration(root, full, 'first')).toEqual({kind: 'render', pin: before.id});
         await routeEvidenceGeneration(root, full, 'first', before.id);
         expect(render.mock.calls[1][0].retained).toEqual(before.manifest.samples);
         expect(render.mock.calls[1][0].validationOnlyPlans).toEqual(new Set([jobs[0].tuple.plan.hash]));
-        const after = currentEvidence(root)!;
+        const after = currentEvidence(root);
         for (const flags of [args(), args('--affected'), args('--rebuild-graph'), train]) {
             expect(await routeEvidenceGeneration(root, flags, 'preview')).toEqual({kind: 'complete'});
         }
@@ -158,7 +157,7 @@ describe('shared generation', () => {
 
     it('keeps initial construction opt-in and binds the host and renderer to the same mode and pin', () => {
         const release = resolve(root, 'data/release');
-        expect(generationSource(root, args(), 'legacy').kind).toBe('legacy');
+        expect(() => generationSource(root, args())).toThrow('--action=restore');
         mkdirSync(release, {recursive: true});
         const lock = resolve(release, 'draw-lock.json');
         const pin = resolve(release, 'shared-evidence.sha256');
@@ -180,12 +179,12 @@ describe('shared generation', () => {
         expect(() => generationSource(root, cold)).toThrow('draw lock');
         const previous = bootstrap();
         expect(() => generationSource(root, cold, host.pin)).toThrow('without an active snapshot');
-        expect(() => generationSource(root, args(), 'legacy')).toThrow('changed since host');
+        expect(() => generationSource(root, args(), 'stale')).toThrow('changed since host');
         expect(generationSource(root, args(), previous.id).kind).toBe('shared');
     });
 
-    it.each(['--generator=add', '--view=solve', '--affected', '--training-only', '--reset-graph'])(
-        'rejects incomplete or destructive --from-lock %s before starting the renderer', flag => {
+    it.each(['--generator=add', '--view=solve', '--affected', '--training-only'])(
+        'rejects incomplete --from-lock %s before starting the renderer', flag => {
             expect(() => generationSource(root, args('--from-lock', flag))).toThrow('full generation');
         });
 
@@ -205,11 +204,16 @@ describe('shared generation', () => {
         const previous = bootstrap();
         const flags = args('--concurrency=2', '--generator=math', '--view=math/solve');
         expect(await generateSharedEvidence(root, flags, 'first', false)).toBe(false);
-        expect(currentEvidence(root)?.id).toBe(previous.id);
+        expect(currentEvidence(root).id).toBe(previous.id);
         expect(render).not.toHaveBeenCalled();
+        vi.mocked(evidenceQaKeys).mockImplementationOnce(async (_, rows) => {
+            expect(readdirSync(evidenceRoot(root)).some(path => path.startsWith('render-'))).toBe(true);
+            return rows.map(s => digestIdentity(s.image));
+        });
         expect(await generateSharedEvidence(root, flags, 'first', true)).toBe(true);
+        expect(readdirSync(evidenceRoot(root)).some(path => path.startsWith('render-'))).toBe(false);
         expect(render).toHaveBeenCalledWith(expect.objectContaining({tuples: [jobs[0].tuple], concurrency: 2, retained: []}));
-        const current = currentEvidence(root)!;
+        const current = currentEvidence(root);
         expect(current.manifest.specs).toEqual(['first']);
         expect(current.manifest.samples).toHaveLength(4);
         expect(current.manifest.samples[0].row).toMatchObject({spec: 'first', target_associations: [{spec: 'first'}]});
@@ -221,13 +225,13 @@ describe('shared generation', () => {
     it('binds distinct authored IDs to their own compatible plans without drawing or replacing reviews', async () => {
         bootstrap();
         await generateSharedEvidence(root, args(), 'first', true);
-        const before = currentEvidence(root)!.manifest;
+        const before = currentEvidence(root).manifest;
         const later = job('another-definition', 'solve', ['preview']);
         jobs[0].path.consumers.push(later.path.consumers[0]);
 
         expect((await planSharedGeneration(root, args(), 'preview')).work).toEqual([]);
         expect(await generateSharedEvidence(root, args(), 'preview', false)).toBe(true);
-        const after = currentEvidence(root)!.manifest;
+        const after = currentEvidence(root).manifest;
         expect(after.paths).toHaveLength(1);
         const [path] = after.paths;
         expect(path.consumers).toMatchObject([
@@ -245,10 +249,10 @@ describe('shared generation', () => {
     it('adds an alias and refreshes changed QA context without drawing', async () => {
         bootstrap();
         await generateSharedEvidence(root, args(), 'first', true);
-        const before = currentEvidence(root)!;
+        const before = currentEvidence(root);
         jobs = [job('existing', 'solve', ['first', 'preview'])];
         expect(await generateSharedEvidence(root, args(), 'preview', false)).toBe(true);
-        const after = currentEvidence(root)!;
+        const after = currentEvidence(root);
         expect(after.id).not.toBe(before.id);
         expect(after.manifest.paths[0].consumers.map(c => c.spec)).toEqual(['first', 'preview']);
         expect(after.manifest.samples).toEqual(before.manifest.samples);
@@ -261,7 +265,7 @@ describe('shared generation', () => {
         expect(currentEvidence(root)).toEqual(after);
         writeFileSync(resolve(cache, 'add.jsonl'), record(true));
         await generateSharedEvidence(root, args('--rebuild-graph'), 'first', false);
-        const refreshed = currentEvidence(root)!;
+        const refreshed = currentEvidence(root);
         expect(refreshed.manifest.samples.map(s => s.image)).toEqual(before.manifest.samples.map(s => s.image));
         expect(refreshed.manifest.samples[0].qaKey).not.toBe(before.manifest.samples[0].qaKey);
         expect(refreshed.manifest.historical).toMatchObject([{validationCacheKey: before.manifest.samples[0].qaKey}]);
@@ -273,7 +277,7 @@ describe('shared generation', () => {
     it('retains the first path when inserting a view and replaces only the stale path on a render change', async () => {
         bootstrap();
         await generateSharedEvidence(root, args(), 'first', true);
-        const before = currentEvidence(root)!;
+        const before = currentEvidence(root);
         jobs.push(job('new', 'reflect'));
         await generateSharedEvidence(root, args('--view=reflect'), 'first', true);
         expect(render.mock.calls[1][0]).toMatchObject({tuples: [jobs[1].tuple], retained: before.manifest.samples});
@@ -283,20 +287,20 @@ describe('shared generation', () => {
         expect(last.tuples).toEqual([jobs[0].tuple]);
         expect(last.retained).toHaveLength(4);
         expect(last.retained.every(sample => sample.row.view === 'reflect')).toBe(true);
-        expect(currentEvidence(root)!.manifest.samples).toHaveLength(8);
+        expect(currentEvidence(root).manifest.samples).toHaveLength(8);
     });
 
     it('resumes a training-only baseline and records validation completion', async () => {
         bootstrap();
         jobs = [job('existing-2')];
         await generateSharedEvidence(root, args('--training-only'), 'first', true);
-        const train = currentEvidence(root)!.manifest;
+        const train = currentEvidence(root).manifest;
         expect(train.samples).toHaveLength(2);
         expect(train.paths[0].validationAttempted).toBe(false);
         expect(await generateSharedEvidence(root, args('--training-only'), 'first', false)).toBe(true);
         expect(await generateSharedEvidence(root, args(), 'first', false)).toBe(false);
         await generateSharedEvidence(root, args(), 'first', true);
-        const full = currentEvidence(root)!.manifest;
+        const full = currentEvidence(root).manifest;
         expect(full.paths[0].validationAttempted).toBe(true);
         expect(full.samples.slice(0, 2)).toEqual(train.samples);
         expect(full.samples).toHaveLength(4);
@@ -307,22 +311,21 @@ describe('shared generation', () => {
     it('finishes training-only paths with no validation allocation on the host', async () => {
         bootstrap();
         await generateSharedEvidence(root, args('--training-only'), 'first', true);
-        const train = currentEvidence(root)!.manifest;
+        const train = currentEvidence(root).manifest;
         expect(train.paths[0].validationAttempted).toBe(false);
         expect(await generateSharedEvidence(root, args(), 'first', false)).toBe(true);
-        const full = currentEvidence(root)!;
+        const full = currentEvidence(root);
         expect(full.manifest.samples).toEqual(train.samples);
         expect(full.manifest.paths[0].validationAttempted).toBe(true);
         expect(await generateSharedEvidence(root, args(), 'first', false)).toBe(true);
-        expect(currentEvidence(root)!.id).toBe(full.id);
+        expect(currentEvidence(root).id).toBe(full.id);
         expect(render).toHaveBeenCalledOnce();
     });
 
     it('rejects unknown modules, incomplete scopes and invalid options before rendering', async () => {
-        await expect(planSharedGeneration(root, args(), 'first')).rejects.toThrow('Missing evidence snapshot');
+        await expect(planSharedGeneration(root, args(), 'first')).rejects.toThrow('Missing shared evidence pointer');
         bootstrap();
         const plan = (...flags: string[]) => planSharedGeneration(root, args(...flags), 'first');
-        await expect(plan('--reset-graph')).rejects.toThrow('Cannot reset');
         await expect(plan('--concurrency=0')).rejects.toThrow('positive integer');
         await expect(plan('--generator=unknown')).rejects.toThrow('Unknown generator');
         await expect(plan('--view=reflect')).rejects.toThrow('outside --view');

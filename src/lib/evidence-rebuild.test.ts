@@ -30,7 +30,7 @@ vi.mock('./evidence-graph.ts', async original => ({
 }));
 vi.mock('./evidence-qa.ts', () => ({evidenceQaKeys: vi.fn()}));
 
-const scratch = fileURLToPath(new URL('../../temp/iqb-phase-4c/rebuild-test/', import.meta.url));
+const scratch = fileURLToPath(new URL('../../temp/evidence-rebuild/', import.meta.url));
 const args = (...flags: string[]) => parseCliArgs(flags, GENERATION_CLI_OPTIONS);
 let root: string;
 
@@ -74,8 +74,8 @@ async function fixture() {
     const jobs: EvidenceJob[] = tuples.map((tuple, i) => {
         const {target: {id, labels}, generatorId, viewId, plan} = tuple;
         const spec = specs[i];
-        const path = {labels, generator: generatorId, view: viewId, samples: [], links: [], rejected: [], issues: [],
-            status: 'missing' as const, consumers: [{spec, targetIds: [id], plan, isolated: false}]};
+        const path = {labels, generator: generatorId, view: viewId,
+            consumers: [{spec, targetIds: [id], plan, isolated: false}]};
         return {tuple, path, pin: {key: evidenceKey(path), spec, targetId: id, isolated: false, renderHash: id, validationAttempted: true}};
     });
     vi.mocked(listUnionSpecs).mockResolvedValue(specs);
@@ -156,7 +156,7 @@ describe('rebuilding shared evidence from a release lock', () => {
         expect(existsSync(evidenceRoot(root))).toBe(false);
     });
 
-    it.each(['--training-only', '--generator=demo', '--view=solve', '--reset-graph'])(
+    it.each(['--training-only', '--generator=demo', '--view=solve'])(
         'requires a full initial generation before %s', async flag => {
             await expect(regenerateLockedEvidence(root, args(flag), 'ccss')).rejects.toThrow('complete generation');
         }

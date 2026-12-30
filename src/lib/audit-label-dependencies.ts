@@ -24,8 +24,11 @@ export async function runLabelDependencyAudit(options: {
     if (!outputRelative || outputRelative.startsWith('..') || isAbsolute(outputRelative)) {
         throw new Error('Audit reports must be written to a subdirectory of temp/.');
     }
-    const current = options.snapshot ? null : await currentReportEvidence(PROJECT_ROOT);
-    const snapshot = current ? annotationSnapshots(current.manifest, current.id, [spec], false)[0].snapshot : options.snapshot;
+    let {snapshot} = options;
+    if (!snapshot) {
+        const current = await currentReportEvidence(PROJECT_ROOT);
+        snapshot = annotationSnapshots(current.manifest, current.id, [spec], false)[0].snapshot;
+    }
     const report = await inspectLabelDependencies({projectRoot: PROJECT_ROOT, spec, maxSelections, snapshot});
     const enforcement = strict ? summarizeLabelDependencyCoverage(report) : undefined;
     const json = enforcement ? {...report, mode: 'strict', strict: enforcement} : report;
@@ -44,8 +47,7 @@ export async function runLabelDependencyAudit(options: {
         writeFileSync(resolve(outputDir, 'audit.json'), `${serialized}\n`);
         writeFileSync(resolve(outputDir, 'audit.md'), (strict ? markdown.replace('Report only.', 'Strict annotation validation.') : markdown) + strictMarkdown);
     };
-    if (snapshot?.shared) withEvidenceWriter(evidenceRoot(PROJECT_ROOT), snapshot.generationId, publish);
-    else publish();
+    withEvidenceWriter(evidenceRoot(PROJECT_ROOT), snapshot.generationId, publish);
     output.log(`=== Label Dependency Audit (${strict ? 'strict annotations' : 'report only'}) ===`);
     output.log(`Spec: ${spec}; selections: ${report.summary.selections}; samples: ${report.summary.samples}`);
     output.log(`Missing annotation facets: ${report.summary.assessments.missing}; conflicts: ${report.summary.conflicts}; incomplete tuples: ${report.summary.incomplete_tuples}`);

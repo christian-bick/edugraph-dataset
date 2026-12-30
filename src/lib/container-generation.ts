@@ -15,7 +15,7 @@ export interface ContainerGenerationOptions {
     npmCacheDir: string;
     packageLock: string;
     generationArgs: string[];
-    evidencePin?: string;
+    evidencePin: string;
     hostUid?: number;
     hostGid?: number;
 }
@@ -40,35 +40,15 @@ export function normalizedGenerationArgs(
         const rebuildGraph = env.npm_config_rebuild_graph;
         if (rebuildGraph === '' || rebuildGraph === 'true') normalized.push('--rebuild-graph');
     }
-    if (!normalized.includes('--reset-graph')) {
-        const resetGraph = env.npm_config_reset_graph;
-        if (resetGraph === '' || resetGraph === 'true') normalized.push('--reset-graph');
+    if (env.npm_config_reset_graph === '' || env.npm_config_reset_graph === 'true') {
+        throw new Error('Unsupported option: --reset-graph. Restore a verified pin or generate from the draw lock.');
     }
     const parsed = parseCliArgs(normalized, GENERATION_CLI_OPTIONS);
-    assertGraphRebuildIsFullOnly({
-        rebuildGraph: parsed.flag('rebuild-graph'),
-        resetGraph: parsed.flag('reset-graph'),
-        affectedOnly: parsed.flag('affected'),
-        scoped: parsed.value('generator') !== undefined || parsed.value('view') !== undefined,
-        trainingOnly: parsed.flag('training-only')
-    });
+    if (parsed.flag('rebuild-graph') && (parsed.flag('affected') || parsed.value('generator')
+        || parsed.value('view') || parsed.flag('training-only'))) {
+        throw new Error('--rebuild-graph is full-only and cannot be combined with --affected, --generator, --view, or --training-only.');
+    }
     return normalized;
-}
-
-/** Shared by the host wrapper and the container, so a scoped rebuild fails before Docker starts. */
-export function assertGraphRebuildIsFullOnly(options: {
-    rebuildGraph: boolean;
-    resetGraph: boolean;
-    affectedOnly: boolean;
-    scoped: boolean;
-    trainingOnly: boolean;
-}): void {
-    if (!options.rebuildGraph && !options.resetGraph) return;
-    if (!options.affectedOnly && !options.scoped && !options.trainingOnly) return;
-    throw new Error(
-        `${options.rebuildGraph ? '--rebuild-graph' : '--reset-graph'} is full-only and cannot be combined with `
-        + '--affected, --generator, --view, or --training-only.'
-    );
 }
 
 export function containerDependencyVolume(packageLock: string): string {
@@ -100,9 +80,7 @@ export function containerGenerationDockerArgs(options: ContainerGenerationOption
         '--workdir', '/workspace',
         '--env', `${RENDERER_ENVIRONMENT_VARIABLE}=${CANONICAL_RENDERER_ID}`,
         '--env', `${RENDERER_PORT_VARIABLE}=${CANONICAL_RENDERER_PORT}`,
-        '--env', 'GIT_DIR=/host-workspace/.git',
-        '--env', 'GIT_WORK_TREE=/workspace',
-        '--env', `EDUGRAPH_EVIDENCE_PIN=${options.evidencePin ?? 'legacy'}`,
+        '--env', `EDUGRAPH_EVIDENCE_PIN=${options.evidencePin}`,
         '--env', 'CI=true',
         '--env', 'TZ=UTC',
         '--env', 'LANG=C.UTF-8'

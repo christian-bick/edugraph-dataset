@@ -1,4 +1,5 @@
 import {localCoverageAssetDigest, type LocalExplorerSnapshotPayload} from '../lib/local-explorer-snapshot.ts';
+import {digestFile} from '../lib/content-identity.ts';
 import {previewSelections} from '../lib/coverage-publication.ts';
 import {coverageSelection, COVERAGE_INPUT_SCHEMA_VERSION, COVERAGE_PRODUCER_EPOCH} from '../lib/coverage-identity.ts';
 import {buildCoverageManifest} from '../lib/standards-coverage.ts';
@@ -6,13 +7,18 @@ import type {AssetIndex} from '../lib/asset-index.ts';
 
 /** A complete preview publication with no authored leaves, for storage and routing tests. */
 export function localSnapshotPayload(
-    generatedAt: string, localAssets = new Map<string, string>()
+    generatedAt: string, localAssets = new Map<string, string>(), evidenceId = 'c'.repeat(64)
 ): LocalExplorerSnapshotPayload {
+    const samples = [...localAssets.keys()].map(key => {
+        const split = key.startsWith('validation/') ? 'validation' as const : 'train' as const;
+        const file_name = key.slice(split.length + 1);
+        return {mode: 'question' as const, split, file_name, generator: file_name.split('/')[0], view: 'sample'};
+    });
     const index: AssetIndex = {
         schema_version: 1, generated_at: generatedAt, dataset: {repository: 'local', revision: 'working-tree'},
-        label_sets: []
+        label_sets: samples.length ? [{requested_labels: ['Counting'], samples}] : []
     };
-    const knownAssetsSha256 = localCoverageAssetDigest(index);
+    const knownAssetsSha256 = localCoverageAssetDigest(index, evidenceId);
     const version = 'v1.0.0';
     const bundles = previewSelections().map(selection => ({
         tree: {
@@ -44,5 +50,6 @@ export function localSnapshotPayload(
             }
         })
     }));
-    return {bundles, index, localAssets};
+    const localDigests = new Map([...localAssets].map(([key, path]) => [key, digestFile(path)]));
+    return {bundles, index, localAssets, evidenceId, localDigests};
 }

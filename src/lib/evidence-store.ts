@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
+import {lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {type ContentDigest, digestContent, digestFile} from './content-identity.ts';
 
@@ -10,7 +10,7 @@ export interface EvidenceSnapshot<T> {
 
 export const evidenceRoot = (projectRoot: string) => resolve(projectRoot, 'out', '.shared-evidence');
 export const drawLockPath = (projectRoot: string) => resolve(projectRoot, 'data/release/draw-lock.json');
-const releasePinPath = (projectRoot: string) => resolve(projectRoot, 'data/release/shared-evidence.sha256');
+export const releasePinPath = (projectRoot: string) => resolve(projectRoot, 'data/release/shared-evidence.sha256');
 
 /** Check the small committed input on the host without parsing the full draw list. */
 export function readReleasePin(projectRoot: string): string {
@@ -74,15 +74,11 @@ export function readEvidenceId(root: string): string | null {
     return digestKey(pointer.id);
 }
 
-/** Only an unadopted project may fall through to the independent readers. */
-export function activeProjectPin(projectRoot: string): string | null {
+/** Operational readers always need a live pin. Only initialization may use readEvidenceId directly. */
+export function activeProjectPin(projectRoot: string): string {
     return evidenceRead(() => {
-        const root = evidenceRoot(projectRoot);
-        const id = readEvidenceId(root);
-        if (!id && (present(releasePinPath(projectRoot)) || present(drawLockPath(projectRoot))
-            || present(resolve(root, 'manifests'), true) || present(resolve(root, 'images'), true))) {
-            throw new Error('Missing shared evidence pointer.');
-        }
+        const id = readEvidenceId(evidenceRoot(projectRoot));
+        if (!id) throw new Error('Missing shared evidence pointer.');
         return id;
     });
 }
@@ -133,7 +129,7 @@ function verifyImage(path: string, digest: ContentDigest, expected: ContentDiges
     }
 }
 
-/** Copy source bytes so original dataset pruning or mutation cannot affect the pool. */
+/** Copy verified bytes into the pool without depending on the lifetime of the source file. */
 export function putEvidenceImage(root: string, imagePath: string, expected?: ContentDigest): ContentDigest {
     present(imagePath);
     const bytes = readFileSync(imagePath);
@@ -143,7 +139,7 @@ export function putEvidenceImage(root: string, imagePath: string, expected?: Con
     return digest;
 }
 
-function imageReferences(manifest: unknown): ContentDigest[] {
+export function imageReferences(manifest: unknown): ContentDigest[] {
     const samples = (manifest as {samples?: Array<{image: ContentDigest}>})?.samples;
     if (!Array.isArray(samples)) throw new Error('Missing shared evidence samples.');
     return samples.map(sample => {
@@ -165,7 +161,7 @@ export function assertEvidencePin(root: string, expected: string | null): void {
     }
 }
 
-/** Only synchronous final publication belongs here. Plan, audit and stage outside the lock. */
+/** Serialize short writer operations and exclusive offline maintenance. Render and audit outside the lock. */
 export function withEvidenceWriter<T>(root: string, previousId: string | null, publish: () => T): T {
     const lock = storeFile(root, 'writer.lock');
     mkdirSync(root, {recursive: true});
@@ -180,6 +176,19 @@ export function withEvidenceWriter<T>(root: string, previousId: string | null, p
         return publish();
     } finally {
         rmSync(lock, {force: true});
+    }
+}
+
+/** Register under the same lock as retention, then leave the stage visible until publication or abort.
+ * A reused PNG can be older than the retention window before the new manifest refers to it. */
+export async function withEvidenceStage<T>(
+    root: string, previousId: string | null, operation: (stagingDir: string) => Promise<T>
+): Promise<T> {
+    const stage = withEvidenceWriter(root, previousId, () => mkdtempSync(resolve(root, 'render-')));
+    try {
+        return await operation(stage);
+    } finally {
+        rmSync(stage, {recursive: true, force: true});
     }
 }
 

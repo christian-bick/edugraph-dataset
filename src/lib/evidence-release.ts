@@ -11,7 +11,7 @@ import {type ContentDigest, digestContent, digestFile} from './content-identity.
 import {auditPublishedImages, formatDatasetImageAudit} from './dataset-image-audit.ts';
 import {type MetadataRow, toPublishedMetadataRow} from './dataset-merge.ts';
 import {rowTargetAssociations} from './dataset-metadata.ts';
-import {datasetOutDir, UNION_DATASET_DIR} from './dataset-paths.ts';
+import {unionOutDir} from './dataset-paths.ts';
 import {readSharedSelection} from './evidence-pool.ts';
 import {evidenceSplitReport} from './evidence-reports.ts';
 import {evidenceRoot, withEvidenceWriter} from './evidence-store.ts';
@@ -117,11 +117,7 @@ function withStagedIndex<T>(output: string, index: AssetIndexBundle['index'], co
 
 export function publishAssetIndex(projectRoot: string, output: string, {index, evidenceId}: AssetIndexBundle): void {
     withStagedIndex(output, index, file =>
-        withEvidenceWriter(evidenceRoot(projectRoot), evidenceId ?? null, () => renameWithRetry(file, output)));
-}
-
-export async function sharedAssetBundle(options: BuildAssetIndexBundleOptions): Promise<AssetIndexBundle | null> {
-    return (await readSharedBundle(options))?.bundle ?? null;
+        withEvidenceWriter(evidenceRoot(projectRoot), evidenceId, () => renameWithRetry(file, output)));
 }
 
 interface SelectionOptions {
@@ -131,7 +127,7 @@ interface SelectionOptions {
     preview?: boolean;
 }
 
-type Selection = NonNullable<Awaited<ReturnType<typeof readSharedSelection>>>;
+type Selection = Awaited<ReturnType<typeof readSharedSelection>>;
 
 function projectRows({samples, ...snapshot}: Selection, specs: readonly string[]) {
     return {...snapshot, specs, rows: releaseRows(samples)};
@@ -145,7 +141,6 @@ async function selectedRows(projectRoot: string, {strict, requested, eligible, p
     const selected = requested ?? release;
     if (!selected?.length && !preview) throw new Error('No non-isolated specs are available for the union.');
     const selection = await readSharedSelection(projectRoot, selected, strict, release);
-    if (!selection) return null;
     return projectRows(selection, selected ?? selection.manifest.specs);
 }
 
@@ -165,8 +160,7 @@ export async function readSharedBundle(options: BuildAssetIndexBundleOptions, el
     const selection = await selectedRows(projectRoot, {
         strict: requireMergedUnion, requested: options.specNames, eligible, preview
     });
-    if (!selection) return null;
-    if (requireMergedUnion) verifyMergedUnion(datasetOutDir(projectRoot, UNION_DATASET_DIR), selection.rows);
+    if (requireMergedUnion) verifyMergedUnion(unionOutDir(projectRoot), selection.rows);
     return {bundle: indexBundle(selection, repository, revision), manifest: selection.manifest};
 }
 
@@ -188,16 +182,14 @@ function writeUnion(stage: string, rows: ReleaseSample[]) {
 }
 
 /** The derived release directory changes only after the complete staged selection passes audit. */
-export async function mergeSharedEvidence(projectRoot: string, specNames?: readonly string[]): Promise<boolean> {
+export async function mergeSharedEvidence(projectRoot: string, specNames?: readonly string[]): Promise<void> {
     const selection = await selectedRows(projectRoot, {strict: true, requested: specNames});
-    if (!selection) return false;
     publishUnion(projectRoot, selection);
-    return true;
 }
 
 function publishUnion(projectRoot: string, selection: ReleaseRows, stagedIndex?: {file: string; output: string}) {
     const {rows} = selection;
-    const union = datasetOutDir(projectRoot, UNION_DATASET_DIR);
+    const union = unionOutDir(projectRoot);
     const parent = dirname(union);
     if (!directory(parent)) mkdirSync(parent, {recursive: true});
     const lock = resolve(parent, '.dataset-merge.lock');
@@ -258,7 +250,7 @@ export async function publishSharedRelease(options: ReleasePreparation) {
     if (!/^[a-f0-9]{64}$/.test(pin)) throw new Error('Expected a release evidence SHA-256 pin.');
     if (!Number.isFinite(Date.parse(generatedAt))) throw new Error('Expected a release timestamp.');
     const shared = await readSharedSelection(projectRoot, eligible, true, eligible, pin);
-    if (!shared || shared.evidenceId !== pin) throw new Error('Missing pinned release evidence.');
+    if (shared.evidenceId !== pin) throw new Error('Missing pinned release evidence.');
     const selection = projectRows(shared, eligible);
     for (const spec of eligible) {
         const report = evidenceSplitReport(selection.manifest, spec);

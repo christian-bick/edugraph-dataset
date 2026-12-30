@@ -53,20 +53,27 @@ beforeEach(() => {
 afterEach(() => rmSync(project, {recursive: true, force: true}));
 
 describe('evidence pool consumers', () => {
+    it('requires a shared pin even in a checkout with only an independent dataset', async () => {
+        const legacy = resolve(project, 'legacy');
+        await expect(readSharedSelection(legacy, ['alpha'], false)).rejects.toThrow('--from-lock');
+        mkdirSync(resolve(legacy, 'out/dataset-alpha'), {recursive: true});
+        await expect(readSharedSelection(legacy, ['alpha'], true)).rejects.toThrow('--action=restore');
+        expect(verifyEvidenceQa).not.toHaveBeenCalled();
+    });
+
     it('serves pinned references without rewriting the physical source and runs QA only for strict reads', async () => {
-        expect(await readSharedSelection(resolve(project, 'legacy'), ['alpha'], false)).toBeNull();
         await expect(readSharedSelection(project, ['alpha'], false)).rejects.toThrow('--action=restore');
         const pin = publishEvidenceStore(root, null, manifest);
-        expect(currentEvidence(project)?.id).toBe(pin.id);
+        expect(currentEvidence(project).id).toBe(pin.id);
         const preview = await readSharedSelection(project, undefined, false);
-        expect(preview!.evidenceId).toBe(pin.id);
-        expect(preview!.samples[0].row.target_id).toBe('request');
-        expect(preview!.samples[0].image).toEqual(manifest.samples[0].image);
+        expect(preview.evidenceId).toBe(pin.id);
+        expect(preview.samples[0].row.target_id).toBe('request');
+        expect(preview.samples[0].image).toEqual(manifest.samples[0].image);
         expect(verifyEvidenceQa).not.toHaveBeenCalled();
         const result = await readSharedSelection(project, ['alpha'], true);
         expect(result).toEqual(preview);
         const options = vi.mocked(verifyEvidenceQa).mock.calls[0][0];
-        expect(options.imagePath(manifest.samples[0].image.sha256)).toBe(result!.samples[0].imagePath);
+        expect(options.imagePath(manifest.samples[0].image.sha256)).toBe(result.samples[0].imagePath);
         expect(options.samples[0].row.spec).toBe('owner');
         await expect(readSharedSelection(project, ['alpha'], true, ['alpha'])).resolves.toEqual(preview);
         await expect(readSharedSelection(project, ['alpha'], true, ['other'])).rejects.toThrow('not eligible');

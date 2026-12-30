@@ -6,8 +6,8 @@ import {fileURLToPath} from 'node:url';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {digestContent, digestIdentity} from './content-identity.ts';
 import {
-    copyEvidenceSnapshot, evidenceImagePath, publishEvidenceStore, putEvidenceImage, readEvidenceId, readEvidenceStore,
-    withEvidenceWriter
+    activeProjectPin, copyEvidenceSnapshot, drawLockPath, evidenceImagePath, evidenceRoot, publishEvidenceStore,
+    putEvidenceImage, readEvidenceId, readEvidenceStore, readReleasePin, releasePinPath, withEvidenceStage, withEvidenceWriter
 } from './evidence-store.ts';
 
 vi.mock('node:fs', async importOriginal => {
@@ -15,7 +15,7 @@ vi.mock('node:fs', async importOriginal => {
     return {...fs, lstatSync: vi.fn(fs.lstatSync), renameSync: vi.fn(fs.renameSync), writeFileSync: vi.fn(fs.writeFileSync)};
 });
 
-const scratch = fileURLToPath(new URL('../../temp/phase3b/', import.meta.url));
+const scratch = fileURLToPath(new URL('../../temp/iqb-consolidation/5e/retention/', import.meta.url));
 let fixture: string;
 let store: string;
 let source: string;
@@ -44,6 +44,43 @@ function seed() {
 }
 
 describe('shared evidence storage', () => {
+    it('requires an active pin for readers even on a plain project and provides recovery instructions', () => {
+        const root = evidenceRoot(fixture);
+        expect(readEvidenceId(root)).toBeNull();
+        expect(() => activeProjectPin(fixture)).toThrow(/Missing shared evidence pointer.*--action=restore.*--from-lock/);
+        expect(existsSync(root)).toBe(false);
+        const {id} = publishEvidenceStore(root, null, {samples: []});
+        expect(activeProjectPin(fixture)).toBe(id);
+        mkdirSync(resolve(fixture, 'data/release'), {recursive: true});
+        writeFileSync(releasePinPath(fixture), id + '\n');
+        expect(() => readReleasePin(fixture)).toThrow('release draw lock');
+        writeFileSync(drawLockPath(fixture), '{}');
+        expect(readReleasePin(fixture)).toBe(id);
+        writeFileSync(releasePinPath(fixture), '../invalid');
+        expect(() => readReleasePin(fixture)).toThrow('valid pin');
+    });
+
+    it('registers staging under the writer lock, keeping it visible across asynchronous work and publication', async () => {
+        const result = await withEvidenceStage(store, null, async stage => {
+            expect(existsSync(resolve(store, 'writer.lock'))).toBe(false);
+            await Promise.resolve();
+            expect(existsSync(stage)).toBe(true);
+            const snapshot = seed();
+            expect(existsSync(stage)).toBe(true);
+            return snapshot;
+        });
+        expect(readEvidenceId(store)).toBe(result.id);
+        expect(readdirSync(store).sort()).toEqual(['current.json', 'images', 'manifests']);
+        await expect(withEvidenceStage(store, null, async () => 0)).rejects.toThrow('snapshot changed');
+        await withEvidenceWriter(store, result.id, () =>
+            expect(withEvidenceStage(store, result.id, async () => 0)).rejects.toThrow('Another shared evidence writer'));
+        await expect(withEvidenceStage(store, result.id, async stage => {
+            writeFileSync(resolve(stage, 'incomplete'), 'pixels');
+            throw new Error('render failure');
+        })).rejects.toThrow('render failure');
+        expect(readdirSync(store).sort()).toEqual(['current.json', 'images', 'manifests']);
+    });
+
     it('passes an immutable audited snapshot to export without loading a second copy', () => {
         const {id} = seed();
         const pinned = readEvidenceStore<typeof manifest>(store, id)!;

@@ -62,9 +62,9 @@ describe('shared sample replay', () => {
         vi.mocked(currentEvidence).mockReturnValue({id: 'pin', manifest});
     });
 
-    it('only falls back to the legacy lookup without an active shared pointer', async () => {
-        vi.mocked(currentEvidence).mockReturnValue(null);
-        expect(await replay('alias')).toBeNull();
+    it('refuses to resolve a sample without an active shared pointer', async () => {
+        vi.mocked(currentEvidence).mockImplementationOnce(() => { throw new Error('Missing evidence'); });
+        await expect(replay('alias')).rejects.toThrow('Missing evidence');
         expect(loadEvidenceCatalog).not.toHaveBeenCalled();
     });
 
@@ -86,7 +86,7 @@ describe('shared sample replay', () => {
         const receipt = binding.selections[0];
         binding.selections.unshift({...receipt, variantHash: 'unrelated'});
         binding.index = 1;
-        expect((await replay('alias'))?.sample).toBe(manifest.samples[1]);
+        expect((await replay('alias')).sample).toBe(manifest.samples[1]);
         binding.selections.reverse();
         await expect(replay('alias')).rejects.toThrow('Invalid shared replay binding');
     });
@@ -106,7 +106,7 @@ describe('shared sample replay', () => {
         const bindings = manifest.paths[0].bindings;
         bindings.push({...bindings[0], index: 1});
         await expect(replay('alias')).rejects.toThrow('Ambiguous shared binding');
-        expect((await replay('hidden'))?.sample).toBe(manifest.samples[1]);
+        expect((await replay('hidden')).sample).toBe(manifest.samples[1]);
         bindings[0].selections = [];
         await expect(replay(physicalId)).rejects.toThrow('Invalid shared replay binding');
     });

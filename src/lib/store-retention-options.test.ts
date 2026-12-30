@@ -2,25 +2,32 @@ import {describe, expect, it} from 'vitest';
 import {parseStoreRetentionArgs} from './store-retention-options.ts';
 
 describe('retention command arguments', () => {
+    const first = '1'.repeat(64);
+    const second = 'b'.repeat(64);
     it('defaults to preview and accepts explicit maintenance options and repeated pins', () => {
-        expect(parseStoreRetentionArgs(['--spec=ccss'], '/project')).toMatchObject({
-            options: {spec: 'ccss', projectRoot: '/project', keepGenerations: []}, apply: undefined, offline: false, json: false,
+        expect(parseStoreRetentionArgs(['--shared'], '/project')).toEqual({
+            options: {shared: true, projectRoot: '/project', keepPins: []}, apply: undefined, offline: false, json: false
         });
-        expect(parseStoreRetentionArgs(['--spec=ccss', '--explorer', '--retain-days=45', '--keep-generation=a',
-            '--keep-generation=b', '--apply=reviewed-plan', '--offline', '--json'], '/project')).toEqual({
-            options: {projectRoot: '/project', spec: 'ccss', explorer: true, retainDays: 45, keepGenerations: ['a', 'b']},
-            apply: 'reviewed-plan', offline: true, json: true,
+        expect(parseStoreRetentionArgs(['--explorer'], '/project')).toMatchObject({options: {explorer: true}});
+        expect(parseStoreRetentionArgs(['--shared', '--explorer', '--retain-days=45', '--keep-pin=' + first,
+            '--keep-pin=' + second, '--apply=' + first, '--offline', '--json'], '/project')).toEqual({
+            options: {projectRoot: '/project', shared: true, explorer: true, retainDays: 45, keepPins: [first, second]},
+            apply: first, offline: true, json: true
         });
     });
 
-    it.each(['--apply=' + 'a'.repeat(64) + '=junk', '--spec=ccss=other', '--retain-days=30=garbage',
-        '--keep-generation=a=', '--explorer=yes', '--json=true', '--retain-days=-1', '--retain-days', '--spec=', '--unknown'])
-    ('rejects malformed option %s instead of silently truncating it', arg => {
-        expect(() => parseStoreRetentionArgs([arg], '/project')).toThrow(/Unknown|requires|does not accept/);
+    it.each(['--apply=' + first + '=junk', '--spec=ccss', '--keep-generation=' + first, '--retain-days=30=garbage',
+        '--keep-pin=' + first + '=', '--keep-pin=invalid', '--explorer=yes', '--json=true', '--retain-days=-1',
+        '--retain-days=0', '--retain-days=999999999999999999999', '--retain-days', '--shared=true', '--unknown'])
+    ('rejects malformed or retired option %s instead of silently truncating it', arg => {
+        expect(() => parseStoreRetentionArgs([arg], '/project')).toThrow(/Unknown|Invalid|requires|does not accept/);
     });
 
-    it('rejects duplicate single-value options and meaningless maintenance acknowledgement', () => {
-        expect(() => parseStoreRetentionArgs(['--spec=a', '--spec=b'], '/project')).toThrow('Duplicate option');
+    it('requires explicit selection, maintenance acknowledgement and the correct store for pins', () => {
+        expect(() => parseStoreRetentionArgs(['--shared', '--shared'], '/project')).toThrow('Duplicate option');
         expect(() => parseStoreRetentionArgs(['--offline'], '/project')).toThrow('only meaningful');
+        expect(() => parseStoreRetentionArgs(['--apply=' + first], '/project')).toThrow('requires --offline');
+        expect(() => parseStoreRetentionArgs(['--json'], '/project')).toThrow('Select');
+        expect(() => parseStoreRetentionArgs(['--explorer', '--keep-pin=' + first], '/project')).toThrow('pins require');
     });
 });

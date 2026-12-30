@@ -2,6 +2,7 @@ import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync}
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {buildAssetIndexBundle} from './asset-index-builder.ts';
 import {requestedLabelKey} from './asset-index.ts';
 import {digestFile} from './content-identity.ts';
 import {type EvidenceManifest, type PoolSample, projectEvidence} from './evidence-manifest.ts';
@@ -16,7 +17,7 @@ vi.mock('./evidence-pool.ts', async original => ({
     ...await original<typeof import('./evidence-pool.ts')>(), readSharedSelection: vi.fn()
 }));
 
-const scratch = fileURLToPath(new URL('../../temp/iqb-phase-4a/trace/', import.meta.url));
+const scratch = fileURLToPath(new URL('../../temp/iqb-consolidation/5e/readers/', import.meta.url));
 const specs = ['first', 'second'];
 const labels = ['Counting'];
 const dataset = {repository: 'owner/exercises', revision: 'v1'};
@@ -69,7 +70,7 @@ function seed(names = specs, mutate?: (manifest: EvidenceManifest) => void) {
 async function fixture(names = specs, mutate?: (manifest: EvidenceManifest) => void) {
     const {baseline} = seed(names, mutate);
     await release.mergeSharedEvidence(projectRoot, names);
-    const {index} = (await release.sharedAssetBundle({projectRoot, specNames: names, ...dataset}))!;
+    const {index} = await buildAssetIndexBundle({projectRoot, specNames: names, ...dataset});
     return {projectRoot, ...dataset, specNames: names, index, baseline};
 }
 
@@ -117,7 +118,7 @@ describe('offline release preparation', () => {
         await expect(prepareReleaseEvidence({...options, generatedAt: ''})).rejects.toThrow('timestamp');
         await expect(prepareReleaseEvidence({...options, pin: 'HEAD'})).rejects.toThrow('SHA-256');
         expect(readSharedSelection).not.toHaveBeenCalled();
-        vi.mocked(readSharedSelection).mockResolvedValueOnce(null).mockRejectedValueOnce(new Error('stale QA'));
+        vi.mocked(readSharedSelection).mockRejectedValueOnce(new Error('Missing pinned evidence')).mockRejectedValueOnce(new Error('stale QA'));
         await expect(prepareReleaseEvidence(options)).rejects.toThrow('Missing pinned');
         await expect(prepareReleaseEvidence(options)).rejects.toThrow('stale QA');
         expect(existsSync(options.indexPath)).toBe(false);
@@ -205,14 +206,6 @@ describe('release evidence trace', () => {
         expect(snapshot()).toEqual(before);
     });
 
-    it('reports the affected modules even when the entire shared dataset is absent', async () => {
-        const options = await fixture();
-        vi.mocked(readSharedSelection).mockResolvedValue(null);
-        await expect(traceReleaseEvidence(options)).rejects.toThrow(/first:a .*second:b/);
-        vi.mocked(loadTargets).mockResolvedValueOnce([]);
-        await expect(traceReleaseEvidence(options)).rejects.toThrow('first (no active targets)');
-    });
-
     it('names every alias when an entire requested label group disappears', async () => {
         const options = await fixture(specs, manifest => {
             manifest.paths[0].consumers = [manifest.paths[0].consumers[1]];
@@ -228,7 +221,7 @@ describe('release evidence trace', () => {
         await expect(traceReleaseEvidence({...options, specNames: [...specs].reverse()})).rejects.toThrow('declared');
         await expect(traceReleaseEvidence({...options, revision: 'v2'})).rejects.toThrow('v2');
         await expect(traceReleaseEvidence({...options, index: {}})).rejects.toThrow('asset index');
-        vi.mocked(readSharedSelection).mockResolvedValue(null);
+        vi.mocked(readSharedSelection).mockRejectedValue(new Error('Restore the shared evidence snapshot'));
         await expect(traceReleaseEvidence(options)).rejects.toThrow('shared evidence snapshot');
     });
 

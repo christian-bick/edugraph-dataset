@@ -12,7 +12,7 @@ type Paths = EvidenceManifest['paths'];
 /** Bind a report to the current source catalog once. The caller rechecks the pin at output. */
 export async function currentReportEvidence(projectRoot: string) {
     const snapshot = currentEvidence(projectRoot);
-    if (snapshot) await assertCurrentEvidence(projectRoot, snapshot.manifest);
+    await assertCurrentEvidence(projectRoot, snapshot.manifest);
     return snapshot;
 }
 
