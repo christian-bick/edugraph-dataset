@@ -187,6 +187,14 @@ exactly one concrete label for a frame-dependent task. Keep LD-FRAME-CONFLICT-01
 | The exercise requires no reference system, such as a bare integer sum | Active, empty |
 | The same or different reference systems cannot be established | Review the task contract and exempt unresolved cases |
 
+The [reference-frame review](reference-frames.md) and its
+[configuration list](reference-frame-configurations.csv) cover every in-scope
+generator and view pair in the pinned CCSS and KMK snapshot. Proposed fixed
+rules cover 3,986 renderings. Another 20 need evidence from the actual draw
+and 220 need a decision on the task interpretation. Keep unresolved omissions
+inactive. The percentage example has identical labels for two different
+reference-frame requirements.
+
 Use these cases to test coverage independently of existing frame annotations.
 
 - All 394 eligible [same-unit word problems](../../src/visuals/views/measurement/measurement-word-problem-same-unit/checklist.md)
@@ -207,7 +215,10 @@ Use these cases to test coverage independently of existing frame annotations.
   physical union, removal tests and saved CCSS predictions.
 - [x] Agree on the first eleven lenses and the two division type lenses.
   Record the ontology dependencies and coverage decisions above.
-- [ ] Decide reference-frame coverage. Keep unreviewed domains on current behavior.
+- [x] Inventory all 254 eligible generator and view pairs for reference frames.
+  Split the seven pairs with distinct configuration branches.
+- [ ] Review the [proposed rules and remaining decisions](reference-frames.md).
+  Check all supported draws before requiring a frame or scoring an empty set.
 - [ ] Verify the released ontology, pin it and resolve the fourteen families.
   Check disjoint membership, concrete leaves, eligibility and exact-count
   ancestry. Recheck decimal forms such as 3.0 against the published definitions.
