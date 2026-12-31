@@ -4,39 +4,95 @@
 still runs in production. The two complete files below were tested together in isolation.
 
 - [Proposed `spec.ts`](#proposed-spects) keeps the target conditions and names the allowed mathematical choices.
+- [How the profiles are built](#how-the-profiles-are-built) traces the operation choices and weights.
 - [Proposed `profiles.ts`](#proposed-profilests) builds those choices and owns the task identifiers.
 - [Comparison results](#what-the-comparison-established) cover types, matching and recorded draws.
 
 ## Does this reduce complexity?
 
-**Most of the work moves.** The spec becomes easier to scan, and four
-rules stop depending on how a task name is spelled. The same 19 restrictions
-still apply. The task resolver, range checks and two stages of grouping
-exercise candidates are as involved as before.
+**Two steps disappear from profile construction.** The draft lists
+the operations each task supports and groups candidates once. The
+[spec](#proposed-spects) keeps all 19 restrictions. A reviewer can read
+the target conditions without knowing how the generator spells its task IDs.
 
 | Version | `spec.ts` | `profiles.ts` | Total lines |
 | --- | ---: | ---: | ---: |
 | Current generator | 326 | — | 326 |
-| First draft at `4f0296fd` | 73 | 271 | 344 |
-| Draft below | 70 | 294 | 364 |
+| First split at `4f0296fd` | 73 | 271 | 344 |
+| Named alternatives at `3fb4333e` | 70 | 294 | 364 |
+| Draft below | 70 | 267 | 337 |
 
-The first split added 18 lines. Naming the alternatives adds another 20
-across the two files. It removes three lines from the spec and adds 23
-at the end of the profile file. The other 271 lines there are unchanged
-from the first draft. Counts include imports, comments and blank lines.
+The new builder saves 27 lines over the previous draft. The two files
+together still cost 11 lines more than the current generator. Counts
+include imports, comments and blank lines.
 
-**What gets simpler?** A reviewer can read a target condition and its
-mathematical meaning together. The old prefix and substring checks for
-unlike fractions, unlike mixed numbers, proper fractions and improper
-fractions become explicit groups of typed IDs. A typo in an ID now
-fails type checking. Adding a task with a similar name no longer
-silently puts it in a group.
+**What moved?** The first 204 lines of [`profiles.ts`](#proposed-profilests)
+cover imports, task resolution, ranges and the native schema. Direct
+calls still use these rules. The much smaller `operationChoices` function
+only needs to handle the 14 canonical task bundles used to build profiles.
 
-**What gets harder?** Eight of the twelve names refer to a single task
-each. They give the spec a consistent vocabulary but add a lookup for
-anyone tracing the implementation. A new task needs an explicit decision
-about group membership. The remaining seven restrictions select profiles
-by label, just as they do today.
+**What does naming the alternatives buy us?** Four restrictions used to
+infer membership from a prefix or substring of a task ID. Their groups
+now list the members explicitly and TypeScript checks each ID. Eight
+other names each stand for a single task. Those names add a lookup when
+tracing an exercise. The remaining seven restrictions select by label.
+
+I'd keep the simpler builder local to fraction arithmetic. The split
+can be judged separately on whether it makes the restrictions easier to
+review. The operation rules below are specific to these tasks.
+
+## How the profiles are built
+
+### Choose the operations directly
+
+The [current builder](../../../src/generators/fraction/fraction-arithmetic/spec.ts)
+tries four combinations of operation labels for each of 14 task bundles.
+Of the 56 pairs, three fail task resolution and `permitsArithmeticCell`
+rejects another 31. The draft's `operationChoices` produces the same 22
+accepted pairs in order. The [range rules](../../../src/generators/fraction/fraction-arithmetic/numeric-domain.ts)
+then give 64 combinations of task, operation and range.
+
+| Canonical tasks | Bundles | Operation labels per bundle | Pairs | With ranges |
+| --- | ---: | --- | ---: | ---: |
+| Tenths and hundredths | 1 | Addition and multiplication together | 1 | 1 |
+| Decompositions | 2 | Addition | 2 | 6 |
+| Whole number times a fraction | 3 | Multiplication | 3 | 7 |
+| Like denominators | 2 | Addition or subtraction | 4 | 10 |
+| Unlike denominators | 6 | Addition or subtraction | 12 | 40 |
+| **Total** | **14** | | **22** | **64** |
+
+Only the two decompositions have `ThreeOperands` in this list. Adding a
+different three-operand task would mean revisiting that branch. For
+products, the [case builder](../../../src/generators/fraction/fraction-arithmetic/cases.ts)
+uses the task itself to select multiplication. Its addition/subtraction
+argument only matters for binary sums and differences.
+
+### Group once and keep every draw
+
+Within each combination, `profilesFor` divides each candidate's weight
+by the total for that combination. Candidates with the same labels share
+a profile. The profile's weight is the sum of their normalized weights.
+
+For example, addition of fractions with a common denominator and upper
+bound 5 gives ten rows with a total weight of 0.6. They form seven
+profiles. Two rows share the labels for thirds that add up to one.
+
+| Exercise | Original weight | Weight after division by 0.6 | Chance once this profile is selected |
+| --- | ---: | ---: | ---: |
+| 1/3 + 2/3 | 0.05 | 1/12 | 1/3 |
+| 2/3 + 1/3 | 0.10 | 1/6 | 2/3 |
+
+The profile has weight 1/4. Drawing uniformly from these two rows would
+change the distribution. Even identical exercises can occur along
+different paths. The draft keeps all 10,581 rows in order and adds
+their weights one at a time to preserve floating-point rounding.
+
+The current builder groups again across combinations. **That second
+pass merged zero profiles.** The first pass produced 1,500 profiles
+with 1,500 distinct label sets. If two future combinations yield the
+same label set, the [exact resolver](../../../src/lib/resolvers.ts)
+will reject the duplicate in this draft. Today's builder would combine
+their candidates and weights.
 
 ## Two examples from the draw lock
 
@@ -142,9 +198,10 @@ available exercises by their claims and accumulates their weights. The
 checks the selected value by object identity, so the spec and generator
 share the same profile instances.
 
-**To inspect just the new logic, start at `forTasks` near the end.** It
-filters the original sequence once per named group. Concatenating separate
-lists for each task could reorder the choices and change a seeded draw.
+**For the changes to construction, start at `operationChoices` and
+`profilesFor` below the native schema.** The last function, `forTasks`,
+filters the resulting sequence once per named group. Concatenating
+separate lists for each task could change the order of a seeded draw.
 
 The groups overlap intentionally. For instance, `properFractionTasks`
 also includes decomposition and product tasks. For a request involving
@@ -335,30 +392,6 @@ const resolveArithmeticRange = withLabelChoices(exactResolver((labels: string[])
     return range && fractionArithmeticUpperBounds(task, operation).includes(range.max) ? range : undefined;
 }), {kind: 'alternatives', alternatives: rangeChoices, contextLabels: rangeContext, resolvedContext: true});
 
-const permitsArithmeticCell = (selected: (label: string) => boolean): boolean => {
-    const addition = selected(Area.Addition);
-    const multiplication = selected(Area.Multiplication);
-    const iterated = selected(Area.IteratedOperation);
-    if (selected(Scope.UnlikeDenominators)) {
-        return !selected(Scope.CommonDenominator) && !iterated && !multiplication
-            && (selected(Scope.FractionNumbers) !== selected(Scope.MixedNumbers))
-            && (addition || selected(Area.Subtraction));
-    }
-    if (selected(Area.FractionEquivalence)) return false;
-    if (multiplication && !addition) {
-        return iterated && selected(Scope.IntegerNumbers) && (
-            selected(Scope.UnitFractions) || selected(Scope.ProperFractions) || selected(Scope.ImproperFractions));
-    }
-    if (!selected(Scope.CommonDenominator) || iterated) return false;
-    if (selected(Scope.TenthFractions)) return addition && multiplication;
-    if (multiplication) return false;
-    if (selected(Scope.ImproperFractions) && selected(Scope.MixedNumbers)) return addition;
-    if ((selected(Scope.ProperFractions) || selected(Scope.ImproperFractions))
-        && !selected(Scope.FractionNumbers) && !selected(Scope.MixedNumbers)) return addition;
-    return (selected(Scope.FractionNumbers) || selected(Scope.MixedNumbers))
-        && (addition || selected(Area.Subtraction));
-};
-
 export const FractionArithmeticNativeSchema = {
     task: [[...fractionArithmeticTaskLabels, Scope.ThreeOperands], resolveTask, canonicalTaskBundles],
     usesCommonDenominator: [
@@ -382,48 +415,45 @@ export const FractionArithmeticNativeSchema = {
     range: [rangeLabels, resolveArithmeticRange, rangeChoices]
 } as const;
 
-const arithmeticChoices = canonicalTaskBundles.flatMap(taskLabels =>
-    ([[Area.Addition], [Area.Subtraction], [Area.Multiplication], [Area.Addition, Area.Multiplication]] as const).flatMap(operationLabels => {
-        const operation = operationLabels.includes(Area.Subtraction as never) ? 'subtraction' : 'addition';
-        const task = resolveTask([...taskLabels, ...operationLabels]);
-        const common = !taskLabels.includes(Scope.UnlikeDenominators as never)
-            && !taskLabels.includes(Area.IteratedOperation as never);
-        const authored: string[] = [...taskLabels, ...operationLabels, ...(common ? [Scope.CommonDenominator] : [])];
-        // Use the existing owner constraints to enumerate exactly the old mathematical cells.
-        if (!task || !permitsArithmeticCell(label => authored.includes(label))) return [];
-        return rangeMappings.flatMap(([label, upper]) => {
-            if (!fractionArithmeticUpperBounds(task, operation).includes(upper)) return [];
-            const range = createCanonicalNumericRange(upper);
-            const rows = fractionArithmeticCases(task, operation, range);
-            const total = rows.reduce((mass, row) => mass + row.weight, 0);
-            const groups = new Map<string, {labels: string[]; rows: typeof rows; mass: number}>();
-            for (const row of rows) {
-                const labels = [...new Set([...authored, label, ...fractionArithmeticNumberLabels(row.data)])].sort();
-                const key = JSON.stringify(labels);
-                const entry = groups.get(key) ?? {labels, rows: [], mass: 0};
-                const mass = row.weight / total;
-                entry.rows.push({data: row.data, weight: mass});
-                entry.mass += mass;
-                groups.set(key, entry);
-            }
-            return [...groups.values()].map(({labels, rows: candidates, mass}) => ({
-                labels, value: {task, range, candidates}, mass
-            }));
-        });
-    })
-);
-
-// The same claim set can be reached through more than one weighted native path.
-const groupedArithmeticChoices = new Map<string, typeof arithmeticChoices[number]>();
-for (const choice of arithmeticChoices) {
-    const key = JSON.stringify(choice.labels), previous = groupedArithmeticChoices.get(key);
-    if (!previous) groupedArithmeticChoices.set(key, choice);
-    else {
-        previous.value.candidates.push(...choice.value.candidates);
-        previous.mass += choice.mass;
-    }
+// Complete only the canonical bundles above. The two three-operand tasks are decompositions.
+function operationChoices(bundle: readonly string[]): string[][] {
+    const add = [...bundle, Area.Addition];
+    const subtract = [...bundle, Area.Subtraction];
+    if (bundle.includes(Area.IteratedOperation)) return [[...bundle, Area.Multiplication]];
+    if (bundle.includes(Scope.TenthFractions)) return [[...add, Area.Multiplication, Scope.CommonDenominator]];
+    if (bundle.includes(Scope.ThreeOperands)) return [[...add, Scope.CommonDenominator]];
+    if (bundle.includes(Scope.UnlikeDenominators)) return [add, subtract];
+    return [[...add, Scope.CommonDenominator], [...subtract, Scope.CommonDenominator]];
 }
-export const fractionArithmeticProfiles = [...groupedArithmeticChoices.values()];
+
+// Normalize within each task, operation and range. Retain every path in its original order.
+function profilesFor(authored: string[]) {
+    const task = resolveTask(authored);
+    if (!task) return [];
+    const operation = authored.includes(Area.Subtraction) ? 'subtraction' : 'addition';
+    const bounds = fractionArithmeticUpperBounds(task, operation);
+    return rangeMappings.flatMap(([label, upper]) => {
+        if (!bounds.includes(upper)) return [];
+        const range = createCanonicalNumericRange(upper);
+        const rows = fractionArithmeticCases(task, operation, range);
+        const total = rows.reduce((mass, row) => mass + row.weight, 0);
+        const groups = new Map<string, {labels: string[]; candidates: typeof rows; mass: number}>();
+        for (const {data, weight} of rows) {
+            const labels = [...new Set([...authored, label, ...fractionArithmeticNumberLabels(data)])].sort();
+            const key = JSON.stringify(labels);
+            const group = groups.get(key) ?? {labels, candidates: [], mass: 0};
+            const mass = weight / total;
+            group.candidates.push({data, weight: mass});
+            group.mass += mass;
+            groups.set(key, group);
+        }
+        return [...groups.values()].map(({labels, candidates, mass}) => ({
+            labels, value: {task, range, candidates}, mass
+        }));
+    });
+}
+
+export const fractionArithmeticProfiles = canonicalTaskBundles.flatMap(operationChoices).flatMap(profilesFor);
 
 // Keep the original profile order and weights when several tasks qualify.
 const forTasks = (...tasks: FractionArithmeticTaskConfig[]) =>
@@ -454,11 +484,12 @@ export const mixedNumberDecompositions = forTasks('decompose-mixed');
 An isolated copy used the draft above and the existing generator and
 tests, adjusting relative import paths for the temporary directory.
 The comparison used the repository's [matcher](../../../src/lib/matching.ts)
-and [planned draws](../../../src/lib/planned-generation.ts) at `4f0296fd`.
+and [planned draws](../../../src/lib/planned-generation.ts) at `3fb4333e`.
 
 | Comparison | Result |
 | --- | --- |
 | Public exports | TypeScript matched the exported names, value types, readonly properties and both configuration types. |
+| Construction | All 22 task and operation pairs and all 64 combinations with ranges matched in order. |
 | Choices | All 1,500 profiles, 10,581 candidate rows and 19 restrictions matched, including order and weights. |
 | CCSS | 2,535 normalized requests across four compatible views gave the same 24 matches, generation plans and 10,116 rejections. |
 | KMK | 603 normalized requests across the same views gave the same 2,412 rejections and zero matches. |

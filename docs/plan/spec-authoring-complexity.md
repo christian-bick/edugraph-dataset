@@ -432,9 +432,15 @@ should occur.
 **Read the proposed spec first.** Can a reviewer find the supported
 choices and restrictions more easily? The [fraction arithmetic spec](spec-authoring-complexity/fraction-arithmetic.md#proposed-spects)
 shrinks from 326 to 70 lines. Its [private profile file](spec-authoring-complexity/fraction-arithmetic.md#proposed-profilests)
-takes 294 lines, bringing the total to 364. Four groups gain explicit
-membership. Eight names each stand for a single task. The [comparison](spec-authoring-complexity/fraction-arithmetic.md#does-this-reduce-complexity)
-weighs that trade-off.
+takes 267 lines, bringing the total to 337. Four groups gain explicit
+membership. Eight names each stand for a single task.
+
+**Judge the builder separately from the split.** The [fraction arithmetic
+example](spec-authoring-complexity/fraction-arithmetic.md#how-the-profiles-are-built)
+constructs the 22 allowed task and operation pairs directly and drops a
+second grouping pass that merged zero profiles. The first pass preserves
+the different weights of exercises such as `1/3 + 2/3` and `2/3 + 1/3`.
+Both changes can stay local to this generator.
 
 **Compare behavior before adoption.** For B, a test can compare the
 current decimal division field with the proposed conversion using the
