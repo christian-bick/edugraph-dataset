@@ -1,0 +1,2 @@
+- **Identity:** Draw the mirror image of one asymmetric figure across a dashed line on an unnumbered square grid.
+- **Modes:** The question leaves the image region empty. The solution preserves the source and mirror line, shows the exact reflected figure, and marks two pairs of corresponding corners at equal distances on opposite sides.

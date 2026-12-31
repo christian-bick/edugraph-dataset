@@ -1,0 +1,2 @@
+- **Identity:** Count the cubes in two solids at the same unit scale and compare their volumes, including equal volumes.
+- **Modes:** Both modes show both assembled solids and their separated layers so every cube can be counted. Question Mode asks for both volumes and their comparison without showing the counts or relation. Solution Mode gives both complete counts in cubic units and the correct comparison, highlighted as the answer.

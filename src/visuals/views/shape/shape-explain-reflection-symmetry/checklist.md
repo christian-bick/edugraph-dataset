@@ -1,0 +1,2 @@
+- **Identity:** Show an entire figure with lettered vertices and a visible fold axis. Ask for a written explanation of how reflection preserves the figure, including the marked vertices.
+- **Modes:** Question Mode withholds which vertices stay fixed and which swap. Solution Mode retains the figure and axis, identifies the fixed vertices and every reflected pair, and shows perpendicular equal-distance pairing so the explanation accounts for the whole outline.

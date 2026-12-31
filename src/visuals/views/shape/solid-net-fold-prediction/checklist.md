@@ -1,0 +1,2 @@
+- **Identity:** Show a complete lettered net with one cut edge highlighted. Ask which other face will meet that edge after folding.
+- **Modes:** Question Mode keeps the matching edge and face unmarked. Solution Mode retains the net, names the exact two neighboring faces, and highlights both edge copies that meet.

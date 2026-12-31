@@ -38,4 +38,14 @@ describe('ShapeLineSymmetryGenerator spec integration', () => {
         expect(stub!.data.figures.filter(figure => figure.validAxes.length > 0)).toHaveLength(3);
         expect(stub!.labels).not.toContain(Ability.VisualArticulation);
     });
+
+    it('selects a whole-figure transformation witness for the two mathematical reflection premises', () => {
+        const labels = [Area.ShapeReflection, Area.Reflection, Area.SymmetryRelation, Scope.Foldable,
+            Ability.SpatialInterpretation, Ability.TextualArticulation];
+        const stub = generateWithLabels(generator, labels);
+        expect(stub?.data.reflectionWitness).toBeDefined();
+        expect(stub?.labels).toEqual(expect.arrayContaining([Area.Reflection, Area.SymmetryRelation]));
+        expect(stub?.labels).not.toContain(Ability.SpatialInterpretation);
+        expect(stub?.labels).not.toContain(Ability.TextualArticulation);
+    });
 });

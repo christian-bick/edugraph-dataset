@@ -34,7 +34,7 @@ function SingleUnitCube({edgeUnit}: {edgeUnit: string}) {
     );
 }
 
-function AssembledPrism({bounds, compact}: {bounds: UnitCubeVolumeProblem['bounds']; compact?: boolean}) {
+export function AssembledPrism({bounds, compact}: {bounds: UnitCubeVolumeProblem['bounds']; compact?: boolean}) {
     const {width, height} = prismViewport(bounds);
     return (
         <svg viewBox={`0 0 ${width} ${height}`}
@@ -48,7 +48,7 @@ function AssembledPrism({bounds, compact}: {bounds: UnitCubeVolumeProblem['bound
     );
 }
 
-function ExplodedLayers({data, isSolutionView, countingTrace}: {
+export function ExplodedLayers({data, isSolutionView, countingTrace}: {
     data: UnitCubeVolumeProblem;
     isSolutionView: boolean;
     countingTrace?: NonNullable<UnitCubeVolumeProblem['countingTrace']>;

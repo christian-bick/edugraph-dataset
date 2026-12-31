@@ -1,0 +1,2 @@
+- **Identity:** Identify the slide, turn or flip from one marked motif to its marked neighbor in a repeated ornament.
+- **Modes:** Question Mode keeps all motion choices neutral and shows no motion guides. Solution Mode marks the motion choice and shows its geometric guide from A to B.

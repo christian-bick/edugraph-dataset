@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ShapeEnvShapesGenerator } from './generator.ts';
-import { setSeed } from '../../../lib/random.ts';
+import { getRandomState, setSeed } from '../../../lib/random.ts';
 import { Area } from 'edugraph-ts';
 import { GeneratorValidationError } from '../../../lib/errors.ts';
 
@@ -18,6 +18,10 @@ describe('ShapeEnvShapesGenerator', () => {
 
     it('should throw validation error when no config is provided', () => {
         expect(() => generator.generate({} as any)).toThrow(GeneratorValidationError);
+    });
+
+    it('returns no draw for a shape outside the environment catalogue', () => {
+        expect(generator.generate({classify: Area.Parallelogram})).toBeNull();
     });
 
     it('should generate clock when Circle is requested', () => {
@@ -51,5 +55,18 @@ describe('ShapeEnvShapesGenerator', () => {
         const stub = generator.generate({ classify: Area.Hexagon });
         expect(stub).not.toBeNull();
         expect(stub!.data).toEqual({ answer: 'hexagon', target: 'honeycomb cell' });
+    });
+
+    it.each([
+        [Area.Cube, 'wooden block', 'cube'],
+        [Area.Sphere, 'rubber ball', 'sphere'],
+        [Area.Cone, 'party hat', 'cone'],
+        [Area.Cylinder, 'food can', 'cylinder']
+    ] as const)('generates the whole-object witness for %s without drawing randomness', (classify, target, answer) => {
+        const before = getRandomState();
+        const first = generator.generate({classify});
+        expect(first?.data).toEqual({target, answer});
+        expect(generator.generate({classify})?.data).not.toBe(first?.data);
+        expect(getRandomState()).toEqual(before);
     });
 });

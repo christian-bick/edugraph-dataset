@@ -1,0 +1,2 @@
+- **Identity:** Match a plan of stack heights to the cube building in the same orientation.
+- **Modes:** Both modes show the numbered plan and three cube buildings from the same marked front. Question Mode keeps the choices neutral. Solution Mode identifies the matching building by comparing the empty positions and stack heights.

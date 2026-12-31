@@ -2410,6 +2410,19 @@ export type MeasurementLinePlotFractionProblem = {
     relation: MeasurementLinePlotFractionRelation;
 };
 
+export type CubeBuildingHeight = 0 | 1 | 2 | 3;
+export type CubeBuildingRow = readonly [CubeBuildingHeight, CubeBuildingHeight, CubeBuildingHeight];
+
+/** Rows run from back to front and columns run left to right as seen from the front. */
+export type CubeBuildingGrid = readonly [CubeBuildingRow, CubeBuildingRow, CubeBuildingRow];
+
+/** The plan and two nonmatching buildings in the same orientation and with the same cube count. */
+export type CubeBuildingPlanProblem = Readonly<{
+    kind: 'cube-building-plan';
+    plan: CubeBuildingGrid;
+    alternatives: readonly [footprint: CubeBuildingGrid, heights: CubeBuildingGrid];
+}>;
+
 export type UnitCubeCell = {
     column: number;
     row: number;
@@ -2941,6 +2954,10 @@ export type ShapeNamingProblem = {
 
 export type LandmarkLayoutProblem = import('./landmark-layout.ts').LandmarkLayoutProblem;
 
+export type ShapeDissectionSceneProblem = import('./shape-dissection-scene.ts').ShapeDissectionSceneProblem;
+export type PlaneModelPartsProblem = import('./plane-model-parts.ts').PlaneModelPartsProblem;
+export type SolidModelPartsProblem = import('./solid-model-parts.ts').SolidModelPartsProblem;
+
 export type ShapePositionProblem = {
     relation: 'above' | 'below' | 'beside' | 'nextTo' | 'behind' | 'ahead';
 };
@@ -3259,6 +3276,8 @@ export type LineSymmetryFigure = {
 
 export type ShapeLineSymmetryProblem = {
     figures: LineSymmetryFigure[];
+    /** A designated axis whose exact vertex correspondences include fixed points and exchanged pairs. */
+    reflectionWitness?: Readonly<{figureKind: LineSymmetryFigure['kind']; axisIndex: number}>;
 };
 
 export type ShapeEdgeCompositionProblem = {
@@ -3374,6 +3393,8 @@ export type ShapeAssemblyRegion =
 export type ShapeAssembly = {region: ShapeAssemblyRegion; parts: ShapeAssembly[]};
 
 export type ShapeAssemblyProblem = ShapeComposeShapesProblem & {assembly: ShapeAssembly};
+
+export type ShapeCompositionChoiceProblem = ShapeComposeShapesProblem | ShapeAssemblyProblem;
 
 export type FractionShape = 'circle' | 'rectangle';
 export type FractionParts = 2 | 3 | 4 | 6 | 8;
@@ -6525,6 +6546,11 @@ export type TriangleSimilarityCorrespondenceProblem = import('./plane-classifica
 export type PlaneMapMetricProblem = import('./plane-classification-problems.ts').PlaneMapMetricProblem;
 export type PolygonSymmetryProblem = import('./plane-classification-problems.ts').PolygonSymmetryProblem;
 export type PlaneTransformationProblem = import('./geometry-problems.ts').PlaneTransformationProblem;
+export type PlaneGridResizingProblem = import('./geometry-problems.ts').PlaneGridResizingProblem;
+export type MotifTransformationProblem = import('./geometry-problems.ts').MotifTransformationProblem;
+export type ShapeModelDissectionProblem = import('./shape-model-dissection.ts').ShapeModelDissectionProblem;
+export type UnitCubeVolumePairProblem = import('./unit-cube-volume-pairs.ts').UnitCubeVolumePairProblem;
+export type PlaneGridMotionProblem = import('./geometry-problems.ts').PlaneGridMotionProblem;
 export type PlanePointFunctionProblem = Readonly<{map: PlaneTransformationProblem}>;
 export type PlaneAngleTheoremProblem = import('./geometry-problems.ts').PlaneAngleTheoremProblem;
 export type TriangleMotionProofProblem = import('./euclidean-proof-problems.ts').TriangleMotionProof;
@@ -6856,6 +6882,9 @@ export interface ViewTypeMap {
     'rigid-motion-image-drawing': PlaneTransformationProblem;
     'rigid-motion-image-correspondence': PlaneTransformationProblem;
     'rigid-motion-image-prediction': PlaneTransformationProblem;
+    'shape-predict-motion': PlaneGridMotionProblem;
+    'shape-draw-mirror-image': PlaneGridMotionProblem;
+    'shape-resize-on-grid': PlaneGridResizingProblem;
     'plane-transformation-decision': PlaneTransformationProblem;
     'rigid-motion-definition': PlaneTransformationProblem;
     'plane-transformation-coordinate-effects': PlaneTransformationProblem;
@@ -7218,6 +7247,7 @@ export interface ViewTypeMap {
     'volume-unit-cube-specification': UnitCubeVolumeProblem;
     'volume-packing-interpretation': UnitCubeVolumeProblem;
     'volume-unit-cube-count': UnitCubeVolumeProblem;
+    'compare-cube-volumes': UnitCubeVolumePairProblem;
     'volume-packing-product-explanation': RectangularPrismVolumeProblem;
     'volume-fractional-packing-count': RectangularPrismVolumeProblem;
     'volume-product-model': RectangularPrismVolumeProblem;
@@ -7268,6 +7298,9 @@ export interface ViewTypeMap {
 
     'shape-naming': ShapeNamingProblem;
     'shape-position': ShapePositionProblem;
+    'shape-predict-parts': ShapeDissectionSceneProblem;
+    'shape-tile-model': PlaneModelPartsProblem;
+    'shape-examine-model': ShapeModelDissectionProblem;
     'landmark-location': LandmarkLayoutProblem;
     'landmark-route': LandmarkLayoutProblem;
     'shape-env-shapes': ShapeEnvShapesProblem;
@@ -7278,11 +7311,13 @@ export interface ViewTypeMap {
     'shape-hierarchy-classification': ShapeCategoryHierarchyProblem;
     'shape-line-symmetry-drawing': ShapeLineSymmetryProblem;
     'shape-line-symmetry-identification': ShapeLineSymmetryProblem;
+    'shape-explain-reflection-symmetry': ShapeLineSymmetryProblem;
     'shape-same-attribute': ShapeSameAttributeProblem;
     'shape-build-shape': ShapePolygonDefinitionProblem;
     'shape-build-from-count': ShapeAttributeCountSpecificationProblem;
     'shape-build-from-parts': ShapeEdgeCompositionProblem;
-    'shape-compose-shapes': ShapeComposeShapesProblem;
+    'shape-build-solid-model': SolidModelPartsProblem;
+    'shape-compose-shapes': ShapeCompositionChoiceProblem;
     'shape-compose-shapes-construction': ShapeAssemblyProblem;
     'shape-partition-equal': ShapePartitionProblem;
     'shape-partition-fraction-interpretation': ShapeFractionRegionProblem;
@@ -7295,6 +7330,8 @@ export interface ViewTypeMap {
     'shape-patterns-identification': ShapePatternProblem;
     'shape-pattern-rule-choice': ShapePatternProblem;
     'shape-pattern-rule-description': ShapePatternProblem;
+    'shape-identify-pattern-motion': MotifTransformationProblem;
+    'shape-describe-pattern-motion': MotifTransformationProblem;
     'shape-equal-square-count': EqualSquarePartitionProblem;
     'shape-equal-square-count-story': EqualSquarePartitionProblem;
     'shape-square-array-partition': EqualSquarePartitionProblem;
@@ -7308,6 +7345,7 @@ export interface ViewTypeMap {
     'scale-drawing-reproduction': ScaleDrawingReproductionProblem;
     'solid-section-description': SolidPlaneSectionProblem;
     'spatial-section-description': SpatialSectionProblem;
+    'match-building-view': CubeBuildingPlanProblem;
     'shape-rectangle-area-story': RectangleAreaProblem;
     'shape-rectangle-area-inversion': RectangleAreaProblem;
     'area-distributive-model': AreaDecompositionProblem;
@@ -7391,6 +7429,7 @@ export interface ViewTypeMap {
     'shape-draw-linear-rotation': ShapePolygonDefinitionProblem;
     'shape-draw-excluded-quadrilateral': ShapeExcludedQuadrilateralProblem;
     'solid-net-construction': PolyhedralNetProblem;
+    'solid-net-fold-prediction': PolyhedralNetProblem;
     'solid-net-construction-story': PolyhedralNetProblem;
     'net-surface-area': PolyhedralNetProblem;
     'net-surface-area-story': PolyhedralNetProblem;

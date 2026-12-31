@@ -1,0 +1,2 @@
+- **Identity:** Describe how to carry out the motion from one marked motif to its marked neighbor in a repeated ornament.
+- **Modes:** Question Mode asks for a directed motion description without giving its type or geometric guide. Solution Mode uses the same marked pair and shows the direction and distance, turn center and angle, or mirror line with matching visual evidence.

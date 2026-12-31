@@ -1,0 +1,2 @@
+- **Identity:** Show the target solid and the appropriate parts for building it. Ask learners to assemble the supplied faces, sticks with connectors, or unit cubes into the complete three-dimensional model.
+- **Modes:** Question Mode withholds the completed assembly. Solution Mode keeps the given parts and shows the closed shell with exact boundary-edge joins, the full frame with all sticks meeting at corners, or all filled layers including hidden cube positions.

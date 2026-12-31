@@ -1,5 +1,6 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
+import * as rng from '../../../lib/random.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {
     LineSymmetryAxis,
@@ -150,9 +151,10 @@ function expectVisibleAsymmetry(figure: LineSymmetryFigure): void {
 }
 
 describe('ShapeLineSymmetryGenerator', () => {
-    it('accepts only its empty neutral configuration', () => {
+    it('preserves the empty neutral catalogue configuration', () => {
         expect(() => generator.generate(null as never)).toThrow(GeneratorValidationError);
         expect(generator.generate({})).not.toBeNull();
+        expect(() => generator.generate({profile: 'unknown'} as never)).toThrow(GeneratorValidationError);
     });
 
     it('provides one canonical catalogue with every valid reflection axis', () => {
@@ -176,5 +178,36 @@ describe('ShapeLineSymmetryGenerator', () => {
         const first = generator.generate({});
         setSeed('line-symmetry-second');
         expect(generator.generate({})).toEqual(first);
+    });
+
+    it('retains the neutral payload and random state under the empty profile selection', () => {
+        setSeed('neutral-reflection-catalogue');
+        const before = rng.getRandomState();
+        expect(generator.generate({profile: 'catalog'})).toEqual(generator.generate({}));
+        expect(rng.getRandomState()).toBe(before);
+    });
+
+    it('selects every exact axis with both fixed and exchanged vertices', () => {
+        const random = vi.spyOn(rng, 'random');
+        try {
+            const choices = [
+                {figureKind: 'isosceles-triangle', axisIndex: 0},
+                {figureKind: 'square', axisIndex: 2},
+                {figureKind: 'square', axisIndex: 3}
+            ];
+            for (const [index, witness] of choices.entries()) {
+                random.mockReturnValueOnce((index + 0.5) / choices.length);
+                const data = generator.generate({profile: 'fixed-and-reflected'})!.data;
+                expect(data.reflectionWitness).toEqual(witness);
+                expect(data.figures).toEqual(generator.generate({})!.data.figures);
+                const figure = data.figures.find(candidate => candidate.kind === witness.figureKind)!;
+                const axis = figure.validAxes[witness.axisIndex]!;
+                expectValidAxis(axis, figure);
+                expect(axis.correspondences.some(pair => pair.firstVertex === pair.secondVertex)).toBe(true);
+                expect(axis.correspondences.some(pair => pair.firstVertex !== pair.secondVertex)).toBe(true);
+            }
+        } finally {
+            random.mockRestore();
+        }
     });
 });
