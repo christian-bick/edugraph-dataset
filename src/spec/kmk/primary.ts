@@ -639,6 +639,10 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.x2f-count-cubes', shared.countCubes()),
     ...toTargets('KMK.P22.i1.x3y-measure-length', measureLength),
     ...toTargets('KMK.P22.i1.x3y-measure-duration', measureDuration),
+    ...toTargets('KMK.P22.i1.x3y-measure-mass', measureMass,
+        'Read the digital scale and give the mass in grams or kilograms.'),
+    ...toTargets('KMK.P22.i1.x3y-measure-capacity', measureCapacity,
+        'Read the liquid level on a graduated vessel and report litres.'),
     ...toTargets('KMK.P22.i1.d2a-estimate-with-reference', shared.estimateWithReference()),
 
     // Patterns and functions
@@ -884,19 +888,6 @@ const measurementSetup = defineImplementationPackage({
     description: 'Contrast correct measurement procedures with plausible errors in instrument setup.',
     generators: [{module: 'measurement-setups', strategy: 'new'}],
     views: [{module: 'measure-setup-choice', strategy: 'new'}]
-});
-
-const observedInstrumentReadings = defineImplementationPackage({
-    id: 'observed-instrument-readings',
-    description: 'Distinguish reading an instrument from estimating with a reference object.',
-    generators: [
-        {module: 'measurement-mass', strategy: 'reuse'},
-        {module: 'measurement-liquid-volume', strategy: 'reuse'}
-    ],
-    views: [
-        {module: 'measure-mass', strategy: 'expand'},
-        {module: 'measure-liquid-volume', strategy: 'expand'}
-    ]
 });
 
 const approximateMeasureCalculations = defineImplementationPackage({
@@ -1148,10 +1139,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'Explain which equal parts make up a half, quarter or three quarters of the unit.'),
     ...toImplementationTodos('KMK.P22.i1.x3y-assess-setup', assessSetup, measurementSetup,
         'Choose a valid setup by checking alignment, timing, taring or the liquid level.'),
-    ...toImplementationTodos('KMK.P22.i1.x3y-measure-mass', measureMass, observedInstrumentReadings,
-        'Read the digital scale and give the mass in grams or kilograms.'),
-    ...toImplementationTodos('KMK.P22.i1.x3y-measure-capacity', measureCapacity, observedInstrumentReadings,
-        'Read the liquid level on a graduated vessel and report litres.'),
     ...toImplementationTodos('KMK.P22.i1.c9f-calculate-approximately', calculateApproximately, approximateMeasureCalculations,
         'Choose convenient approximations for a useful total or difference in the given unit.'),
     ...toImplementationTodos('KMK.P22.i1.c9f-check-plausibility', checkPlausibility, approximateMeasureCalculations,
