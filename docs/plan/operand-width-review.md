@@ -2,8 +2,8 @@
 
 The [shared dependency](lens-supervision.md#require-both-operand-widths)
 is agreed. The **282 images below** each lack one of the two operand
-width families. Groups 1–4 and 9 have agreed repairs for 186 images.
-Groups 5–8 remain under review. No group name, generator or view ID
+width families. Groups 1–5 and 9 have agreed repairs for 228 images.
+Groups 6–8 remain under review. No group name, generator or view ID
 enters the shared rule.
 
 | Group | Images | Missing smallest | Missing largest | Treatment |
@@ -12,7 +12,7 @@ enters the shared rule.
 | [2. Two-number calculations](#2-two-number-calculations) | 48 | 28 | 20 | **Agreed.** Use the original pair and preserve draw probabilities. |
 | [3. Expanded sums and long multiplication](#3-expanded-sums-and-long-multiplication) | 22 | 16 | 6 | **Agreed.** Use nonzero terms or original factors and refine generic widths. |
 | [4. Strategy steps](#4-strategy-steps) | 46 | 34 | 12 | **Agreed.** Include each equation the learner must complete. |
-| [5. Number patterns](#5-number-patterns) | 42 | 0 | 42 | Use the requested transition and any required property explanation. |
+| [5. Number patterns](#5-number-patterns) | 42 | 0 | 42 | **Agreed.** Use the requested transition and any required property explanation. |
 | [6. Scaling by powers of ten](#6-scaling-by-powers-of-ten) | 4 | 4 | 0 | Collect widths across the assessed examples. |
 | [7. Conversion and time](#7-conversion-and-time) | 34 | 34 | 0 | Follow the quantities in the calculation. |
 | [8. Currency](#8-currency) | 16 | 14 | 2 | Compare monetary value, then count the digits in the displayed unit. |
@@ -159,7 +159,7 @@ unchanged. Test crossings of ten in the full counting domain.
 
 ## 5. Number patterns
 
-**Proposal.** Use the calculation required to fill the blank and any
+Use the calculation required to fill the blank and any
 property equation the learner must explain. Keep the whole sequence for
 range coverage. A term displayed solely as context adds no operand width.
 Keep `SingleDigitSmallestOperand` on all 42 preview images.
@@ -203,12 +203,32 @@ the same requested term remains identifiable in solution mode.
 
 ## 6. Scaling by powers of ten
 
-Each [series](../../src/generators/place-value/whole-number-power-ten-scaling/generator.ts)
-asks for an explanation across several multiplications. One includes
-`78 × 1`, `78 × 10`, `78 × 100`, `780 × 10` and `0 × 100`. The smallest
-operands have one or two digits and the largest have two or three.
-All four images need both smallest labels and an additional two-digit
-largest label under this interpretation.
+**Proposal.** Count all five multiplications in each
+[series](../../src/generators/place-value/whole-number-power-ten-scaling/generator.ts).
+The [prompt](../../src/visuals/views/numbers/numbers-power-ten-zero-pattern-explanation/view.tsx)
+asks the learner to explain the pattern across the three powers of ten,
+an input that already ends in zero and zero itself. The equations are
+complete in both modes. The solution adds the reasoning.
+
+| Multiplication | Smallest width | Largest width |
+| --- | ---: | ---: |
+| `78 × 1` | 1 | 2 |
+| `78 × 10` | 2 | 2 |
+| `78 × 100` | 2 | 3 |
+| `780 × 10` | 2 | 3 |
+| `0 × 100` | 1 | 3 |
+
+Count 780 when it becomes an input. The product 7,800 contributes to
+range only. Zero has one digit. The powers and repeated factors shown
+alongside the rows contribute no additional widths.
+
+All four preview images and all 81 supported starting numbers give the
+same sets. Keep `TwoOperands` and `ThreeDigitLargestOperand`. Add
+`SingleDigitSmallestOperand`, `TwoDigitSmallestOperand` and
+`TwoDigitLargestOperand` to the [fixed generator labels](../../src/generators/place-value/whole-number-power-ten-scaling/spec.ts).
+Update the [label assertion](../../src/generators/place-value/whole-number-power-ten-scaling/spec.test.ts)
+and verify both sets in the [existing exhaustive test](../../src/generators/place-value/whole-number-power-ten-scaling/generator.test.ts).
+Keep the target, draws and view unchanged.
 
 ## 7. Conversion and time
 

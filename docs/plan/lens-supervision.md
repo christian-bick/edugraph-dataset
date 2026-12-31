@@ -213,8 +213,11 @@ this change.
   intermediate values within an expression. When a learner must complete
   a separate [strategy step](operand-width-review.md#4-strategy-steps),
   count its operands independently, including a previous result used as
-  an input. Combine distinct widths across assessed equations. A worked
-  step shown only to explain a solution adds no widths.
+  an input. For [number patterns](operand-width-review.md#5-number-patterns),
+  include the calculation for the missing term and any property equation
+  the learner must explain. Other sequence terms still inform numeric
+  range. Combine distinct widths across assessed equations. A worked step
+  shown only to explain a solution adds no widths.
   Exempt expressions with fractional, decimal, mixed
   or symbolic operands where integer widths are undefined. A pure comparison
   or other task with no assessed operation has two empty sets.
@@ -713,6 +716,14 @@ The v0.40.0 review set contains 610 eligible renderings across the
   target constraints, refine 31 generic largest labels and check the
   distinct widths required by the step prompts in both modes. Include
   counting across ten with blanks and with completed steps.
+- [x] Agree to count the operands in the calculation for the missing term
+  and any required property equation in [number patterns](operand-width-review.md#5-number-patterns).
+  Keep the one-digit smallest label on all 42 images. For the largest
+  operand, 24 need one digit, 16 need two digits and two need both widths.
+- [ ] Move blank selection into the generator and preserve the current
+  probabilities. Resolve widths before rendering. Test every allowed
+  position, including three-digit operands, and keep the requested term
+  identifiable in both modes. Check explanation-only tasks separately.
 - [ ] Resolve the [282 potential gaps](operand-width-review.md) by group.
   Check existing claims for precision, preserve valid draws and verify
   each rendering separately. Replace the ID-based checks and test each
