@@ -1,2 +1,4 @@
 - **Identity:** A named unit relation supports two conversions in opposite directions, each with a given measure and requested unit.
-- **Modes:** Question Mode shows both sources, target units and factor but withholds the converted measures; Solution Mode reveals the matching multiplication and division equations and equal measurements.
+- **Modes:** Question Mode shows both sources and target units and withholds the converted values. It gives the scale factor for ordinary conversions. Solution Mode shows the matching multiplication and division equations and equal measurements.
+- **Powered units:** Question Mode gives the length relation. Solution Mode squares or cubes its linear factor to derive the area or volume factor before converting both ways.
+- **Currency:** Both modes preserve the cent precision of each price shown in euros.

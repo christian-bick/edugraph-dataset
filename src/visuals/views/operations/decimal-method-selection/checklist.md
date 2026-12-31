@@ -1,0 +1,2 @@
+- **Identity:** Choose which of two written methods applies to the given decimal calculation and explain its steps and decimal-point placement.
+- **Modes:** Question Mode shows the original calculation and both proposed methods without identifying the valid one or completing the decimal result. Solution Mode identifies the applicable method, shows the written work in order and explains why its decimal point belongs where shown.

@@ -1,5 +1,5 @@
 import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
-import type {CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {rational} from '../../ratio/helpers.ts';
 import {measurementConversionPairSeeds} from '../helpers.ts';
 
@@ -9,6 +9,14 @@ const conversionRatioFacts = [
     })),
     {first: 'inch' as const, second: 'centimeter' as const, firstValue: 50, secondValue: 127}
 ];
+
+export const turnAngleRange = {...createCanonicalNumericRange(1000), kind: 'turn-angle'} as const;
+type MeasurementRatioRange = CanonicalNumericRange & {readonly kind?: typeof turnAngleRange.kind};
+const turnAngleFact = {first: 'turn', second: 'degree', firstValue: 1, secondValue: 360} as const;
+const turnFractions = [2, 3, 4, 5, 6, 8, 10, 12].flatMap(denominator =>
+    Array.from({length: denominator - 1}, (_, index) => rational(index + 1, denominator))
+        .filter(fraction => fraction.denominator === denominator)
+);
 
 /** Required identity1 rules out positive floors; each remaining finite source slice is contiguous. */
 function blocksForRange(range: CanonicalNumericRange) {
@@ -36,15 +44,25 @@ export const conversionRatioDomainFootprint = {
     outcomes: profileDomains.reduce((count, profile) => count + profile.count, 0)
 };
 
-function domainForRange(range: CanonicalNumericRange) {
+function domainForRange(range: MeasurementRatioRange) {
+    if (range?.kind !== undefined) return undefined;
     return profileDomains.find(profile =>
         Object.entries(profile.range).every(([key, value]) => range?.[key as keyof CanonicalNumericRange] === value)
     );
 }
-export const conversionRatioCaseCount = (range: CanonicalNumericRange): number => domainForRange(range)?.count ?? 0;
+const isTurnAngleRange = (range: MeasurementRatioRange) => range?.kind === 'turn-angle'
+    && Object.entries(turnAngleRange).every(([key, value]) => range[key as keyof MeasurementRatioRange] === value);
+
+export const conversionRatioCaseCount = (range: MeasurementRatioRange): number =>
+    isTurnAngleRange(range) ? turnFractions.length : domainForRange(range)?.count ?? 0;
 
 /** Decode one original fact/numerator/denominator draw without materializing its payload at import. */
-export function conversionRatioFrameAt(range: CanonicalNumericRange, index: number) {
+export function conversionRatioFrameAt(range: MeasurementRatioRange, index: number) {
+    if (isTurnAngleRange(range)) {
+        const scaleFactor = turnFractions[index];
+        if (!scaleFactor) throw new RangeError('Unsupported turn-to-degree case index.');
+        return {fact: turnAngleFact, scaleFactor};
+    }
     const domain = domainForRange(range);
     if (!domain || !Number.isSafeInteger(index) || index < 0 || index >= domain.count) {
         throw new RangeError('Unsupported conversion-ratio profile or case index.');

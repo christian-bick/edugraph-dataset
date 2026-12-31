@@ -1,0 +1,2 @@
+- **Identity:** Explain whether two differently sized collections with marked subsets have the same fractional share.
+- **Modes:** Both modes show and distinguish the selected counters within each total. Question Mode leaves the comparison open. Solution Mode relates each selected count to its own total and explains the common factor that changes both counts while preserving the share.

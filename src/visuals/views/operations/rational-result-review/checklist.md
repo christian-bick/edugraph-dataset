@@ -1,0 +1,2 @@
+- **Identity:** The original signed quantities, a proposed result, and a zero reference support an independent recomputation, a correctness judgment, and an explanation of the result's sign and distance from the reference. Story cases name the unit and the decision limit.
+- **Modes:** Question Mode withholds the recomputation and verdicts. Solution Mode retains the proposal, shows the exact recomputation, states whether the proposal is correct, and interprets the corrected or confirmed value relative to the reference and any story limit.

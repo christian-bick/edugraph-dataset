@@ -23,6 +23,40 @@ const composition: UnitDimensionRelationProblem = {
 };
 const text = (markup: string): string => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 
+const angularConversion: MeasurementRatioRelationProblem = {
+    kind: 'measurement-ratio-relation',
+    units: {
+        first: {id: 'turn', name: 'turn', symbol: 'turn', system: 'angular', dimension: 'angle'},
+        second: {id: 'degree', name: 'degree', symbol: '°', system: 'angular', dimension: 'angle'}
+    },
+    unitEquality: {first: {numerator: 1, denominator: 1}, second: {numerator: 360, denominator: 1}},
+    quantityEquality: {first: {numerator: 5, denominator: 12}, second: {numerator: 150, denominator: 1}},
+    scaleFactor: {numerator: 5, denominator: 12},
+    forwardFactor: {numerator: 360, denominator: 1}, reverseFactor: {numerator: 1, denominator: 360}
+};
+
+describe('converting a rotation between turns and degrees', () => {
+    it.each([
+        ['first-to-second', 'degrees', 'turn', '150'],
+        ['second-to-first', 'a fraction of a turn', 'degree', '12']
+    ] as const)('shows exact angle evidence in %s without filling the question answer', (direction, unit, cancelled, answer) => {
+        const question = renderToStaticMarkup(<MeasurementRatioConversionBody data={angularConversion} direction={direction} isSolutionView={false} />);
+        const solution = renderToStaticMarkup(<MeasurementRatioConversionBody data={angularConversion} direction={direction} isSolutionView />);
+        for (const html of [question, solution]) {
+            expect(html).toContain('aria-label="Two rays and a shaded arc show the rotation"');
+            expect(html).toContain('360<span>°</span>');
+            expect(html).toContain(`to ${unit}`);
+        }
+        expect(question).not.toContain('data-result="converted-quantity"');
+        expect(question).not.toMatch(new RegExp(`>${answer}<`));
+        expect(question).not.toContain('ratio equals 1');
+        expect(question).not.toContain('data-cancelled-unit');
+        expect(solution).toContain('data-result="converted-quantity"');
+        expect(solution).toContain(`The ${cancelled} units cancel`);
+        expect(solution.match(/data-cancelled-unit/g)).toHaveLength(2);
+    });
+});
+
 describe('conversion by a dimensioned ratio', () => {
     it('preserves the unit equality and oriented dimensioned factor while withholding the converted measure and explanation', () => {
         const question = renderToStaticMarkup(<MeasurementRatioConversionBody data={conversion} direction="first-to-second" isSolutionView={false} />);

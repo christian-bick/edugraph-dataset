@@ -1,0 +1,2 @@
+- **Identity:** Find the perimeter of a compound figure by following its exposed segments and any exterior semicircular arc.
+- **Modes:** Both modes retain the outline and given dimensions. Question Mode leaves unknown lengths and the perimeter open. Solution Mode highlights only the exterior, recovers any missing straight lengths, excludes internal joins, and adds the exact straight and curved lengths with linear units.

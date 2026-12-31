@@ -1,6 +1,7 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
 import {euroDenominationPair} from '../../../types/euro-denomination.ts';
+import {type NumericConversionPair, poweredConversionPairs} from '../../../types/numeric-conversion-pairs.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
 import type {GenericUnitScaleRelationProblem, MeasurementConversionPair,
     MeasurementConversionValuesProblem, UnitEquivalencePair, UnitEquivalenceProblem} from '../../../types/problems.ts';
@@ -23,13 +24,55 @@ const single = (pair: UnitEquivalencePair, start = 2): UnitEquivalenceProblem =>
     kind: 'unit-equivalence', pair, equivalent: {largerValue: start, smallerValue: start * pair.factor}
 });
 
-function values(pair: MeasurementConversionPair, numberKind: 'integer' | 'decimal'): MeasurementConversionValuesProblem {
-    const quantities = numberKind === 'decimal' ? [125, 225] : [200, 300];
+function values(pair: NumericConversionPair, numberKind: 'integer' | 'decimal',
+    quantities: readonly [number, number] = numberKind === 'decimal' ? [125, 225] : [200, 300]): MeasurementConversionValuesProblem {
     return {pair, numericExamples: {numberKind, equalities: [
         {largerHundredths: quantities[0]!, smallerHundredths: quantities[0]! * pair.factor},
         {largerHundredths: quantities[1]!, smallerHundredths: quantities[1]! * pair.factor}
     ]}};
 }
+
+describe('powered and currency conversions', () => {
+    it.each([
+        ['square-meter-square-centimeter', 'm²', 'cm²', 2, '10,000'],
+        ['cubic-meter-cubic-centimeter', 'm³', 'cm³', 3, '1,000,000']
+    ] as const)('derives the exact factor for %s before performing both conversions', (id, larger, smaller, dimension, factor) => {
+        const data = values(poweredConversionPairs[id], 'decimal', [25, 40]);
+        const question = renderValues(data, false);
+        const solution = renderValues(data, true);
+        expect(question).toContain('1 m = 100 cm');
+        expect(question).toContain(`1 ${larger} = (100 cm)<sup>${dimension}</sup>`);
+        expect(question).toContain(`? ${larger}`);
+        expect(question).toContain(`? ${smaller}`);
+        expect(question).not.toContain(` = ${factor} ${smaller}`);
+        expect(solution).toContain(` = ${factor} ${smaller}`);
+        expect(solution).toContain(`0.25 × ${factor} = ${dimension === 2 ? '2,500' : '250,000'}`);
+        expect(solution).toContain(`${dimension === 2 ? '4,000' : '400,000'} ÷ ${factor} = 0.4`);
+    });
+
+    it('preserves both euro decimal places and gives integral cent amounts', () => {
+        const data = values(euroDenominationPair, 'decimal', [185, 320]);
+        const question = renderValues(data, false);
+        const solution = renderValues(data, true);
+        expect(question).toContain('1 euro = 100 cents');
+        expect(question).toContain('1.85 €');
+        expect(question).toContain('320 ct');
+        expect(question).toContain('? €');
+        expect(solution).toContain('1.85 euros = 185 cents');
+        expect(solution).toContain('320 cents = 3.20 euros');
+    });
+
+    it('rejects a forged linear factor and any unequal cent value', () => {
+        const area = values(poweredConversionPairs['square-meter-square-centimeter'], 'decimal', [25, 40]);
+        const wrongArea = {...area, pair: {...area.pair, factor: 100}} as MeasurementConversionValuesProblem;
+        const currency = values(euroDenominationPair, 'decimal', [185, 320]);
+        const [first, second] = currency.numericExamples.equalities;
+        const wrongCurrency = {...currency, numericExamples: {...currency.numericExamples,
+            equalities: [{...first, smallerHundredths: first.smallerHundredths - 1}, second] as const}};
+        expect(() => renderValues(wrongArea, true)).toThrow('numeric equalities must agree');
+        expect(() => renderValues(wrongCurrency, true)).toThrow('numeric equalities must agree');
+    });
+});
 
 function renderSingle(data: UnitEquivalenceProblem, isSolutionView: boolean): string {
     const payload: ViewRenderPayload<'measure-conversion-to-smaller'> = {

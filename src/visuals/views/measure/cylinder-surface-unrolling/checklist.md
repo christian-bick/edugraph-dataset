@@ -1,0 +1,2 @@
+- **Identity:** A right circular cylinder with labeled radius and height is paired with an unrolled lateral rectangle and two circular disks. The rectangle's width corresponds to the base circumference and its height matches the cylinder's height.
+- **Modes:** Question Mode asks for the width, the component areas, and the total while withholding the calculations. Solution Mode computes the circumference in linear units and adds the lateral rectangle area and twice the disk area, giving the exact total with π in square units.

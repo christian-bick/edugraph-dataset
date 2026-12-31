@@ -1,4 +1,5 @@
-import type {ExactNumericLiteral, ExactNumericalExpressionNode, ExactNumericValue, RationalProblemCalculationProblem} from '../problems.ts';
+import type {ExactNumericLiteral, ExactNumericalExpressionNode, ExactNumericValue, RationalBinaryCalculationProblem,
+    RationalProblemCalculationProblem, RationalResultReviewEvidence} from '../problems.ts';
 import {isCoordinateNotation} from './coordinate.ts';
 import {isExactNumericCalculation} from './exact-numeric-calculation.ts';
 import {isSignedRationalAxis, isSignedRationalLocation} from './signed-rational-axis.ts';
@@ -40,6 +41,23 @@ function isReciprocal(value: unknown, divisor: ExactNumericLiteral): boolean {
         === BigInt(value.value.denominator) * BigInt(divisor.value.denominator);
 }
 
+function isResultReview(value: unknown, [left, right]: readonly [ExactNumericLiteral, ExactNumericLiteral],
+    final: ExactNumericValue): value is RationalResultReviewEvidence {
+    if (!isRecord(value) || !isCanonicalSignedRational(value.proposed) || !isCanonicalSignedRational(value.reference)
+        || !isCanonicalSignedRational(value.distance) || !Array.isArray(value.magnitudes) || value.magnitudes.length !== 2
+        || value.requiredRelation !== 'at-or-below' || value.reference.numerator !== 0 || left.value.numerator >= 0
+        || right.value.numerator <= 0 || final.numerator === 0 || value.proposed.numerator === 0) return false;
+    const [larger, smaller] = value.magnitudes;
+    if (!isCanonicalSignedRational(larger) || !isCanonicalSignedRational(smaller)) return false;
+    const leftMagnitude = {...left.value, numerator: -left.value.numerator};
+    const positiveResult = final.numerator > 0;
+    return value.comparison === (positiveResult ? 1 : -1)
+        && sameValue(value.distance, {...final, numerator: Math.abs(final.numerator)})
+        && sameValue(larger, positiveResult ? right.value : leftMagnitude)
+        && sameValue(smaller, positiveResult ? leftMagnitude : right.value)
+        && value.correctProposal === sameValue(value.proposed, final);
+}
+
 /** Validate exact math and the witnesses each view projects. */
 export function isRationalProblemCalculationProblem(value: unknown): value is RationalProblemCalculationProblem {
     if (!isRecord(value) || value.kind !== 'rational-problem-calculations' || !isExactNumericCalculation(value.calculation)) return false;
@@ -51,6 +69,8 @@ export function isRationalProblemCalculationProblem(value: unknown): value is Ra
             && isLiteral(operands[0]) && isLiteral(operands[1]) && expression.operation === value.operation
             && isOperand(expression.left, operands[0]) && isOperand(expression.right, operands[1])
             && (value.operation !== 'division' || isReciprocal(value.reciprocal, operands[1]))
+            && (value.resultReview === undefined
+                || value.operation === 'addition' && isResultReview(value.resultReview, [operands[0], operands[1]], finalValue))
             && (layout === 'infix' || (layout === 'stacked-fraction' && expression.operation === 'division'
                 && (operands[0].value.denominator > 1 || operands[1].value.denominator > 1)));
     }
@@ -96,4 +116,10 @@ export function isRationalProblemCalculationProblem(value: unknown): value is Ra
     const {lower, upper, proposed} = value;
     return isExactNumericCalculation(lower) && isExactNumericCalculation(upper) && isLiteral(proposed)
         && compareSignedRationals(lower.finalValue, finalValue) <= 0 && compareSignedRationals(finalValue, upper.finalValue) <= 0;
+}
+
+export function isRationalResultReviewProblem(value: unknown): value is RationalBinaryCalculationProblem
+    & Readonly<{operation: 'addition'; resultReview: RationalResultReviewEvidence}> {
+    return isRationalProblemCalculationProblem(value) && value.profile === 'binary'
+        && value.operation === 'addition' && value.resultReview !== undefined;
 }

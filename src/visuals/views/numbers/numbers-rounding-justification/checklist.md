@@ -1,0 +1,2 @@
+- **Identity:** Choose the coarsest adequate rounding place for a stated error limit, round the quantity and justify the choice using the numerical error.
+- **Modes:** The question gives the original quantity, error limit and possible places. The solution compares the resulting quantities and absolute errors, names the coarsest adequate place and explains why its error is within the limit. Show decimal results to the chosen place.

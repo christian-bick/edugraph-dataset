@@ -18,8 +18,9 @@ const positiveRational = (value: unknown): value is RatioRational =>
 const nonemptyText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 const unit = (value: unknown): value is MeasurementRatioUnit => isRecord(value)
     && [value.id, value.name, value.symbol].every(nonemptyText)
-    && ['metric', 'customary', 'time'].includes(String(value.system))
-    && ['length', 'mass', 'volume', 'time'].includes(String(value.dimension));
+    && (value.dimension === 'angle' ? value.system === 'angular'
+        : ['metric', 'customary', 'time'].includes(String(value.system))
+            && ['length', 'mass', 'volume', 'time'].includes(String(value.dimension)));
 
 const productEquals = (left: RatioRational, right: RatioRational, result: RatioRational): boolean =>
     BigInt(left.numerator) * BigInt(right.numerator) * BigInt(result.denominator)
@@ -36,6 +37,12 @@ export function isMeasurementRatioRelation(data: unknown): data is MeasurementRa
         || !positiveRational(data.quantityEquality.second)
         || !positiveRational(data.scaleFactor) || !positiveRational(data.forwardFactor)
         || !positiveRational(data.reverseFactor)) return false;
+    if (data.units.first.dimension === 'angle' && (
+        data.units.first.id !== 'turn' || data.units.first.symbol !== 'turn'
+        || data.units.second.id !== 'degree' || data.units.second.symbol !== '°'
+        || data.unitEquality.first.numerator !== 1 || data.unitEquality.first.denominator !== 1
+        || data.unitEquality.second.numerator !== 360 || data.unitEquality.second.denominator !== 1
+        || data.scaleFactor.numerator >= data.scaleFactor.denominator)) return false;
     return productEquals(data.unitEquality.first, data.scaleFactor, data.quantityEquality.first)
         && productEquals(data.unitEquality.second, data.scaleFactor, data.quantityEquality.second)
         && productEquals(data.unitEquality.first, data.forwardFactor, data.unitEquality.second)

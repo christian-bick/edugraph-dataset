@@ -18,15 +18,18 @@ const signed = Scope.NumbersWithNegatives;
 const noZero = Scope.NumbersWithoutZero;
 export const calculationProfiles = binary.map(([profile, labels]) => [[...labels, Scope.TwoOperands, signed, noZero,
     Scope.NumbersSmaller5], profile] as const);
-const alternatives = calculationProfiles.map(([labels]) => labels);
+export const reviewLabels = [Area.Addition, Scope.TwoOperands, signed, Scope.NumbersWithZero, Scope.NumbersSmaller5] as const;
+const profiles = [...calculationProfiles, [reviewLabels, 'addition-with-zero-reference'] as const];
+const alternatives = profiles.map(([labels]) => labels);
 const supported = [...new Set(alternatives.flat())];
 
 // Select the explicitly requested arithmetic before adding range, sign and zero
 // labels. In particular, progression to a nested fraction or percent is optional.
-const resolveProfile = withLabelChoices(selectExactLabelSetMap(calculationProfiles), {
+const resolveProfile = withLabelChoices(selectExactLabelSetMap(profiles), {
     kind: 'alternatives', alternatives,
     restrictions: [Area.Addition, Area.Subtraction, Area.Multiplication, Area.Division].map(operation => ({
-        whenAll: [operation], whenNone: [Scope.MultiStep, Area.FractionNotation, Scope.FractionDividend, Scope.FractionDivisor],
+        whenAll: [operation], whenNone: [Scope.MultiStep, Area.FractionNotation, Scope.FractionDividend, Scope.FractionDivisor,
+            Scope.NumbersWithZero],
         alternatives: calculationProfiles.filter(([labels]) => labels.some(label => label === operation)
             && !labels.some(label => label === Area.FractionNotation)).map(([labels]) => labels)
     }))

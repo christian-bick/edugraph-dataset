@@ -1,0 +1,2 @@
+- **Identity:** A practical purpose and a labeled specification table supply more measurements than the learner needs. The learner selects the two relevant values and states what each measures with its unit.
+- **Modes:** Question Mode presents each record with equal visual weight. Solution Mode identifies the exact relevant values and explains how their measured quantities serve the stated purpose.

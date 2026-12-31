@@ -13,6 +13,13 @@ export class ElementaryRadicalRelationsGenerator implements ProblemGenerator<Ele
 
     generate(config: ElementaryRadicalRelationsGeneratorConfig): ProblemStub<ElementaryRadicalProblem> {
         validateConfigFields(ID, config, ['domain']);
+        if (config.domain === 'large-positive-power' || config.domain === 'large-negative-cube') {
+            const negative = config.domain === 'large-negative-cube';
+            const index = negative ? 3 : pick([2, 3] as const);
+            const magnitude = index === 2 ? 11 + Math.floor(random() * 21) : 5 + Math.floor(random() * 5);
+            const value = negative ? -magnitude : magnitude;
+            return {data: {kind: 'perfect-power-root', index, radicand: value ** index, value}};
+        }
         // The original distribution gives each square probability 1/12 and each cube 1/4.
         if (config.domain === 'small-square') {
             return {data: {kind: 'perfect-power-root', index: 2, radicand: 16, value: 4}};

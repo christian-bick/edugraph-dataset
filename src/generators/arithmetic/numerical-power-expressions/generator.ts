@@ -6,7 +6,7 @@ import {makeSignedRational} from '../../number/signed-rational-helpers.ts';
 import {buildNumericalPowerExpressionProblem} from '../numerical-power-helpers.ts';
 import {NumericalPowerExpressionsGeneratorSchema, type NumericalPowerExpressionsGeneratorConfig} from './spec.ts';
 import {permitsNumericValues, sampleSinglePowerCandidate} from '../numerical-power-profiles.ts';
-import {isPowerRange, powerExpressionFitsRange, singlePowerRangeCandidates} from './range-profile.ts';
+import {factorPowerRangeCandidates, isPowerRange, powerExpressionFitsRange, singlePowerRangeCandidates} from './range-profile.ts';
 
 const generatorId = 'numerical-power-expressions';
 const constraints: ExactNumericExpressionConstraints = {domain: 'rational', maximumAbsoluteValue: {numerator: 100, denominator: 1},
@@ -63,11 +63,20 @@ export class NumericalPowerExpressionsGenerator implements ProblemGenerator<Nume
     generate(config: NumericalPowerExpressionsGeneratorConfig): ProblemStub<NumericalPowerExpressionProblem> | null {
         validateConfigFields(generatorId, config, ['structure', 'exponents', 'numericProfile', 'range']);
         if ((config.structure !== 'single-power' && config.structure !== 'mixed-four-operands' && config.structure !== 'mixed-many-operands')
-            || (config.exponents !== 'allow-zero' && config.exponents !== 'positive')
+            || (config.exponents !== 'allow-zero' && config.exponents !== 'positive' && config.exponents !== 'factor-positive')
             || ![1, 2, 3, 4].includes(config.numericProfile!) || !isPowerRange(config.range)) {
             throw new GeneratorValidationError(generatorId, 'Choose a supported mathematical expression structure and exponent domain.');
         }
         const positive = config.exponents === 'positive';
+        if (config.exponents === 'factor-positive') {
+            if (config.structure !== 'single-power' || config.numericProfile !== 1) {
+                throw new GeneratorValidationError(generatorId, 'Equal factors require one power with a positive base.');
+            }
+            const candidates = factorPowerRangeCandidates(config.range);
+            const {base, exponent} = candidates[integer(0, candidates.length - 1)]!;
+            const expression = {id: 'power', kind: 'power', base: literal('power-base', {numerator: base, denominator: 1}), exponent} as const;
+            return {data: buildNumericalPowerExpressionProblem(expression, {...constraints, maximumExponent: 6})};
+        }
         let expression: ExactNumericalExpressionNode;
         if (config.structure === 'single-power') {
             const sample = sampleSinglePowerCandidate(singlePowerRangeCandidates(positive, config.numericProfile!, config.range));

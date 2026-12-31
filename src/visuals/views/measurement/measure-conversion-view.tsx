@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import {formatStandardNumeral} from '../../../lib/whole-number-notation.ts';
 import {ViewRenderPayload} from '../../../types/ml-engine.ts';
+import {isPoweredConversionPair} from '../../../types/numeric-conversion-pairs.ts';
 import {
     GenericUnitScaleRelationProblem,
     MeasurementConversionValuesProblem,
@@ -21,6 +22,7 @@ import {validateProblemData, ViewValidationError} from '../../helpers/validation
 import {
     formatConversionHundredths,
     formatConversionMeasurement,
+    getNumericConversionUnitPresentation,
     isValidGenericUnitScaleRelation,
     isValidMeasurementConversionValues
 } from './measure-conversion-helpers.ts';
@@ -43,11 +45,11 @@ const UnitCard = ({unit, role}: {
 );
 
 const UnitPair = ({data}: {
-    data: Pick<UnitEquivalenceProblem, 'pair'>;
+    data: Pick<UnitEquivalenceProblem | MeasurementConversionValuesProblem, 'pair'>;
 }) => (
     <div className="grid grid-cols-[1fr_76px_1fr] items-center gap-3">
         <UnitCard
-            unit={getMeasurementUnitPresentation(data.pair.largerUnit)}
+            unit={getNumericConversionUnitPresentation(data.pair.largerUnit)}
             role="larger"
         />
         <div
@@ -57,7 +59,7 @@ const UnitPair = ({data}: {
             ⇄
         </div>
         <UnitCard
-            unit={getMeasurementUnitPresentation(data.pair.smallerUnit)}
+            unit={getNumericConversionUnitPresentation(data.pair.smallerUnit)}
             role="smaller"
         />
     </div>
@@ -261,9 +263,13 @@ const BidirectionalConversions = ({data, isSolutionView}: {
     data: MeasurementConversionValuesProblem;
     isSolutionView: boolean;
 }) => {
-    const larger = getMeasurementUnitPresentation(data.pair.largerUnit);
-    const smaller = getMeasurementUnitPresentation(data.pair.smallerUnit);
-    const factor = formatStandardNumeral(data.pair.factor);
+    const pair = data.pair;
+    const powered = isPoweredConversionPair(pair);
+    const currency = pair.id === 'euro-cent';
+    const larger = getNumericConversionUnitPresentation(pair.largerUnit);
+    const smaller = getNumericConversionUnitPresentation(pair.smallerUnit);
+    const factor = formatStandardNumeral(pair.factor);
+    const displayedFactor = powered && !isSolutionView ? '?' : factor;
     const [forward, reverse] = data.numericExamples.equalities;
     const rows = [
         {
@@ -291,15 +297,21 @@ const BidirectionalConversions = ({data, isSolutionView}: {
     return (
         <>
             <div className="mt-5 rounded-xl border border-indigo-300 bg-indigo-50 px-5 py-3 text-center">
-                <div className="text-xs font-bold uppercase tracking-[0.12em] text-indigo-700">Given unit relation</div>
-                <div className="mt-1 font-mono text-lg font-bold text-indigo-950">
-                    {formatUnitEquivalence(data.pair)}
+                <div className="text-xs font-bold uppercase tracking-[0.12em] text-indigo-700">
+                    {powered ? 'Given length relation' : 'Given unit relation'}
                 </div>
+                <div className="mt-1 font-mono text-lg font-bold text-indigo-950">
+                    {powered ? `1 m = ${pair.linearFactor} cm` : formatUnitEquivalence(pair)}
+                </div>
+                {powered && <div className="mt-2 font-mono text-lg font-bold text-indigo-950" data-role="powered-unit-factor">
+                    1 {larger.symbol} = ({pair.linearFactor} cm)<sup>{pair.dimension}</sup>
+                    {isSolutionView && ` = (${Array.from({length: pair.dimension}, () => pair.linearFactor).join(' × ')}) ${smaller.symbol} = ${factor} ${smaller.symbol}`}
+                </div>}
             </div>
             <div className="mt-4 space-y-3">
                 {rows.map((row, index) => {
-                    const source = formatConversionHundredths(row.sourceHundredths);
-                    const result = formatConversionHundredths(row.resultHundredths);
+                    const source = formatConversionHundredths(row.sourceHundredths, row.sourceUnit);
+                    const result = formatConversionHundredths(row.resultHundredths, row.resultUnit);
                     const equality = `${formatConversionMeasurement(row.sourceHundredths, row.sourceUnit)} = ${formatConversionMeasurement(row.resultHundredths, row.resultUnit)}`;
                     return (
                         <div className="rounded-xl border-2 border-slate-200 bg-white px-4 py-3" key={row.label}>
@@ -308,21 +320,23 @@ const BidirectionalConversions = ({data, isSolutionView}: {
                             </div>
                             <div className="mt-2 grid grid-cols-[1fr_106px_1fr] items-stretch gap-3">
                                 <div className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-center">
-                                    <div className="text-xs font-semibold text-indigo-700">Given measure</div>
+                                    <div className="text-xs font-semibold text-indigo-700">{currency ? 'Given price' : 'Given measure'}</div>
                                     <div className="font-mono text-xl font-bold text-indigo-950">{source} {row.sourceSymbol}</div>
                                 </div>
                                 <div className="flex items-center justify-center rounded-lg bg-slate-100 font-mono text-lg font-bold text-slate-800">
-                                    {row.operation} {factor}
+                                    {row.operation} {displayedFactor}
                                 </div>
                                 <div className={`rounded-lg border px-3 py-2 text-center ${isSolutionView ? 'border-emerald-400 bg-emerald-50' : 'border-dashed border-sky-300 bg-sky-50'}`}>
-                                    <div className={`text-xs font-semibold ${isSolutionView ? 'text-emerald-700' : 'text-sky-700'}`}>Converted measure</div>
+                                    <div className={`text-xs font-semibold ${isSolutionView ? 'text-emerald-700' : 'text-sky-700'}`}>
+                                        {currency ? 'Converted price' : 'Converted measure'}
+                                    </div>
                                     <div className={`font-mono text-xl font-bold ${isSolutionView ? 'text-emerald-950' : 'text-sky-900'}`}>
                                         {isSolutionView ? result : '?'} {row.resultSymbol}
                                     </div>
                                 </div>
                             </div>
                             <div className={`mt-2 text-center font-mono text-base font-bold ${isSolutionView ? 'text-emerald-900' : 'text-slate-700'}`}>
-                                {source} {row.operation} {factor} = {isSolutionView ? result : '?'}
+                                {source} {row.operation} {displayedFactor} = {isSolutionView ? result : '?'}
                             </div>
                             {isSolutionView ? (
                                 <div className="mt-1 text-center text-sm font-semibold text-emerald-800">{equality}</div>
@@ -415,9 +429,13 @@ export const MeasureConversionBidirectionalView = ({payload}: {
     if (!isValidMeasurementConversionValues(data)) {
         throw new ViewValidationError(viewId, 'The unit pair, scale factor, and numeric equalities must agree.');
     }
+    const currency = data.pair.id === 'euro-cent';
+    const powered = isPoweredConversionPair(data.pair);
     return (
-        <ConversionFrame title="Convert in both directions"
-            prompt="Convert one measure to smaller units and another measure to larger units.">
+        <ConversionFrame title={currency ? 'Convert between euros and cents' : 'Convert in both directions'}
+            prompt={currency ? 'Write each price in the other denomination.'
+                : powered ? 'Use the length relation to find the factor. Convert both measurements.'
+                    : 'Convert one measure to smaller units and another measure to larger units.'}>
             <div className="mt-5"><UnitPair data={data} /></div>
             <BidirectionalConversions data={data} isSolutionView={payload.isSolutionView} />
         </ConversionFrame>

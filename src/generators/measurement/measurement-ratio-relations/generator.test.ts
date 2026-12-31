@@ -5,9 +5,45 @@ import {rational} from '../../ratio/helpers.ts';
 import {measurementConversionPairSeeds} from '../helpers.ts';
 import {conversionProjection, isMeasurementRatioRelation} from '../../../visuals/views/measure/measurement-ratio-presentation.ts';
 import {MeasurementRatioRelationsGenerator} from './generator.ts';
-import {conversionRatioCaseCount, conversionRatioDomainFootprint, conversionRatioFrameAt, conversionRatioRangeProfiles} from './numeric-domain.ts';
+import {conversionRatioCaseCount, conversionRatioDomainFootprint, conversionRatioFrameAt, conversionRatioRangeProfiles,
+    turnAngleRange} from './numeric-domain.ts';
 
 describe('MeasurementRatioRelationsGenerator', () => {
+    it('covers the complete exact turn-to-degree domain in both conversion directions', () => {
+        const generator = new MeasurementRatioRelationsGenerator();
+        const draw = vi.spyOn(rng, 'random');
+        const angleMeasures = new Set<number>();
+        const count = conversionRatioCaseCount(turnAngleRange);
+        const quantity = (value: {numerator: number; denominator: number}) => value.numerator / value.denominator;
+        try {
+            for (let index = 0; index < count; index++) {
+                draw.mockClear().mockReturnValue((index + 0.5) / count);
+                const {data} = generator.generate({range: turnAngleRange});
+                expect(draw).toHaveBeenCalledTimes(1);
+                expect(isMeasurementRatioRelation(data)).toBe(true);
+                expect(data.units).toMatchObject({first: {id: 'turn', dimension: 'angle'}, second: {id: 'degree', dimension: 'angle'}});
+                expect(data.unitEquality).toEqual({first: rational(1), second: rational(360)});
+                const forward = conversionProjection(data, 'first-to-second');
+                const reverse = conversionProjection(data, 'second-to-first');
+                const turn = forward.sourceValue;
+                const degrees = forward.targetValue;
+                expect(turn.denominator).toBeGreaterThan(turn.numerator);
+                expect(degrees.denominator).toBe(1);
+                expect(degrees.numerator * turn.denominator).toBe(360 * turn.numerator);
+                expect(reverse.sourceValue).toEqual(degrees);
+                expect(reverse.targetValue).toEqual(turn);
+                expect(forward.numericFactor).toEqual(rational(360));
+                expect(reverse.numericFactor).toEqual(rational(1, 360));
+                expect(hasCanonicalRangeWitness([1, 360, quantity(turn), quantity(degrees)], turnAngleRange)).toBe(true);
+                angleMeasures.add(degrees.numerator);
+            }
+        } finally { draw.mockRestore(); }
+        expect(angleMeasures.size).toBe(count);
+        expect(angleMeasures).toEqual(new Set([180, 120, 240, 90, 270, 72, 144, 216, 288, 60, 300, 45, 135,
+            225, 315, 36, 108, 252, 324, 30, 150, 210, 330]));
+        expect(() => conversionRatioFrameAt(turnAngleRange, count)).toThrow('case index');
+    });
+
     it('preserves every original unit-fact and scale draw, including equal reduced-rational outcomes', () => {
         const facts = [...Object.values(measurementConversionPairSeeds).map(pair => ({
             first: pair.largerUnit, second: pair.smallerUnit, firstValue: 1, secondValue: pair.factor

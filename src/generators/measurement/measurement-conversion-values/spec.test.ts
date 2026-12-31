@@ -77,6 +77,18 @@ describe('MeasurementConversionValuesGenerator spec integration', () => {
         expect(stub.data).not.toHaveProperty('equivalents');
     });
 
+    it.each([
+        [[Area.UnitMagnitudeScaling, Area.UnitDimensionality, Scope.SquareMeterScale, Scope.SquareCentimeterScale], 'square-meter-square-centimeter'],
+        [[Area.UnitMagnitudeScaling, Area.UnitDimensionality, Scope.CubicMeterScale, Scope.CubicCentimeterScale], 'cubic-meter-cubic-centimeter'],
+        [[Area.UnitMagnitudeScaling, Scope.Euro, Scope.MajorDenomination, Scope.HundredthDenomination], 'euro-cent']
+    ] as const)('selects an explicitly named extended pair %s', (labels, id) => {
+        expect(MeasurementConversionValuesGeneratorSchema.unitPair[1]([...labels])).toBe(id);
+        setSeed(12);
+        const stub = generateWithLabels(generator, [...labels, Scope.DecimalNumbers, Ability.ProcedureExecution])!;
+        expect(stub.data.pair.id).toBe(id);
+        expect(stub.data.numericExamples.numberKind).toBe('decimal');
+    });
+
     it('resolves every finite unit/kind/range cell through planned and direct paths', () => {
         let cells = 0;
         for (const [pairLabels, pairId] of unitPairCases) for (const [label, kind] of [
@@ -93,5 +105,27 @@ describe('MeasurementConversionValuesGenerator spec integration', () => {
             cells++;
         }
         expect(cells).toBe(26);
+    });
+
+    it('requires an explicit target request for extended pairs and a coherent range for every pair', () => {
+        const [pairRule, rangeRule] = spec.compatibility!;
+        const extended = [Area.UnitMagnitudeScaling, Area.UnitDimensionality,
+            Scope.SquareMeterScale, Scope.SquareCentimeterScale];
+        const legacy = unitPairCases[0][0];
+        const acceptsPair = (pair: readonly string[], target: readonly string[]) => pairRule!.predicate({
+            has: (scope, label) => (scope === 'target' ? target : pair).includes(label),
+            exact: (scope, label) => (scope === 'target' ? target : pair).includes(label)
+        });
+        expect(acceptsPair(extended, extended)).toBe(true);
+        expect(acceptsPair(extended, extended.slice(0, -1))).toBe(false);
+        expect(acceptsPair(legacy, [])).toBe(true);
+
+        const acceptsRange = (labels: string[]) => rangeRule!.predicate({
+            has: (_scope, label) => labels.includes(label),
+            exact: (_scope, label) => labels.includes(label)
+        });
+        expect(acceptsRange([])).toBe(false);
+        expect(conversionValueRangeProfiles.some(({labels}) =>
+            acceptsRange([...legacy, Scope.DecimalNumbers, ...labels]))).toBe(true);
     });
 });
