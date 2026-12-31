@@ -34,7 +34,7 @@ new default.
 | [Ontology and catalog](#ontology-dependencies) | Preview pinned. Fourteen separate families contain 108 eligible labels. | Recheck the stable package before a tagged release. |
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Another 22 decimal conversion stories and six coin additions need related changes. | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
-| [Division roles](#division-review-in-the-preview) | Of 26 images missing both types under a division Area, 14 have an agreed treatment and 12 need review. | Review scientific notation and rational properties. Check conversion divisions separately because their operation Area is currently absent. |
+| [Division roles](#division-review-in-the-preview) | Of 26 images missing both types under a division Area, 24 have an agreed treatment and two need review. | Review rational properties. Check scientific unit conversions separately because their operation Area is currently absent. |
 | [Quantities and notation](#boundaries-still-under-review) | The preview has 92 representation or base cases to check and 89 range advisories. | Resolve the evidence for each case and test omissions of related labels together. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
@@ -333,7 +333,8 @@ Within the Area boundary, make `LD-DIVISION-01` a [shared positive
 dependency](../../src/validation/label-dependencies.ts). **Any one** of
 the six resolved Areas below independently requires a member of each
 family, `DividendNumberType` and `DivisorNumberType`, subject to the
-role-specific exemptions below. This holds alongside other operations and
+role-specific exemptions below and the [scientific notation rule](#scientific-notation).
+This holds alongside other operations and
 even when the final labels omit the triggering Area. The generator and
 view determine the concrete members.
 
@@ -519,8 +520,8 @@ Each count covers physical images in the preview.
 | [Contextual rational quotients](#agreed-follow-up-for-contextual-rational-quotients) | 2 | Use the displayed change and elapsed time. |
 | [Unit quotients](#agreed-follow-up-for-unit-quotients) | 2 | Classify the numerical coefficients before unit cancellation. |
 | [Expression classification](#symbolic-quotients-in-expression-classification) | 4 | Apply ordinary role checks on two numeric images. On two symbolic images, require the known dividend and exempt the unknown divisor. |
-| [Scientific notation](#boundaries-still-under-review) | 10 | Review eight calculation images and two magnitude comparisons. |
-| [Rational properties](#boundaries-still-under-review) | 2 | Review the computed dividend and the displayed divisor in the distributive rewrite. |
+| [Scientific notation](#scientific-notation) | 10 | Keep scientific roles active and empty. Supply ordinary roles on four mixed calculations and two magnitude comparisons. |
+| [Rational properties](#rational-properties) | 2 | Review the computed dividend and the displayed divisor in the distributive rewrite. |
 
 The [conversion stories](operand-width-review.md#conversion-stories)
 contain 23 more numerical divisions whose current Areas omit division.
@@ -654,49 +655,51 @@ integer type and one-digit width. The second requires a fraction type
 and is exempt from the divisor width. Check both operand extrema on
 the integer pair.
 
+### Scientific notation
+
+When `ScientificExponentNotation` is present, waive the automatic
+requirement in `LD-DIVISION-01` to supply both role types. The annotation
+can describe an input, a working step or the requested output. It cannot
+identify which operand uses scientific notation. Keep the lenses active
+for scientific operands and apply the ordinary rules to each other operand.
+
+Use the full operands as written in the [requested quotient](../../src/visuals/views/operations/scientific-notation-exercises.tsx).
+An operand written in scientific notation contributes no role type or
+digit count. Even `4 × 10¹` stays in that form. Expanding it to 40 would
+introduce a width the learner never sees. Dividing the coefficients in
+the solution adds no second assessed division.
+
+| Preview example | Images | Dividend | Divisor |
+| --- | ---: | --- | --- |
+| `(6 × 10⁻²) ÷ (8 × 10⁻⁶)` or `(2 × 10⁻²) ÷ (4 × 10¹)` | 4 | Active empty type and width | Active empty type and width |
+| `0.06 ÷ (8 × 10⁻⁶)` and other mixed inputs | 4 | `DecimalDividend` | Active empty type and width |
+| `830000 ÷ 48000` | 1 | `IntegerDividend`, `MultipleDigitDividend` | `IntegerDivisor`, `MultipleDigitDivisor` |
+| `0.0043 ÷ 0.000048` | 1 | `DecimalDividend` | `DecimalDivisor` |
+
+Declare the ordinary operand labels through the existing
+[input format](../../src/visuals/views/operations/scientific-notation-calculation/spec.ts)
+for mixed divisions and [magnitude profiles](../../src/generators/arithmetic/scientific-notation-quantities/spec.ts)
+for ratios of the original measurements. Protect those selections with
+`LD-SELECTION-01`. Each integer role still requires its own width.
+No split by exponent sign or extra rule for negative predictions is needed.
+
 ### Boundaries still under review
 
 The following proposals need review before implementation.
 
-#### Scientific notation
+#### Scientific unit conversions
 
-Which operands does the division assess? Use the full quantities in
-the [requested quotient](../../src/visuals/views/operations/scientific-notation-exercises.tsx).
-Dividing the coefficients in the solution explains the calculation.
-It creates no second assessed division. For the two magnitude problems,
-the prompt explicitly gives the ratio of the original measurements.
+Four [scientific unit conversions](../../src/generators/arithmetic/scientific-measurements/spec.ts)
+currently declare only `UnitConversion` and `UnitScaleRelation`. They fall
+outside the ten division images above. The prompt requests scientific
+notation for the converted rate. Both the original rate and the conversion
+factor use ordinary notation. Should the [conversion decision](operand-width-review.md#conversion-stories)
+apply to these inputs?
 
-| Preview example | Proposed dividend | Proposed divisor |
+| Original rate in metres per year | Proposed operation | Proposed division labels |
 | --- | --- | --- |
-| `0.06 ÷ (8 × 10⁻⁶)` | `DecimalDividend` | No matching type |
-| `(6 × 10⁻²) ÷ (8 × 10⁻⁶)` | No matching type | No matching type |
-| `(2 × 10⁻²) ÷ (4 × 10¹)` | No matching type | 40, so `IntegerDivisor` and `TwoDigitDivisor` |
-| `830000 ÷ 48000` | `IntegerDividend`, `MultipleDigitDividend` | `IntegerDivisor`, `MultipleDigitDivisor` |
-| `0.0043 ÷ 0.000048` | `DecimalDividend` | `DecimalDivisor` |
-
-The [pinned ontology](#ontology-dependencies) explicitly excludes
-scientific notation from `DecimalDividend` and `DecimalDivisor`.
-Of 20 role positions on these ten images, eleven show noninteger values
-in scientific notation. No current type fits them. The proposal is to
-waive required presence for that role and keep the known-empty type set
-active, rejecting all three incorrect types. An unknown operand such as
-`x` remains a separate case. Confirm whether an integer expressed as a
-power-of-ten product should use the integer's expanded width.
-
-The second and third examples have identical current labels and Areas.
-The shared evaluator cannot infer the distinction. The [generator](../../src/generators/arithmetic/scientific-notation-arithmetic/generator.ts)
-can select the exponent class before drawing and the view can declare
-the chosen input format. Verify each supported combination and use
-`LD-SELECTION-01` to catch the loss of a selected claim.
-Do not grant a blanket exemption for `ScientificExponentNotation` or
-derive a waiver from the absence of the type under test. Resolve the
-evidence needed for the waiver before enforcing this rule.
-
-Separately, four [scientific unit conversions](../../src/generators/arithmetic/scientific-measurements/spec.ts)
-currently declare only conversion and scaling Areas. Consider applying the
-[conversion decision](operand-width-review.md#conversion-stories)
-to the requested rate change. Two divide by 1,000 and two multiply
-by 1,000. These four fall outside the ten division images above.
+| 4,000 in the question, 3,000 in the solution | Divide by 1,000 to get kilometres per year. | `IntegerDividend`, `FourDigitDividend`, `IntegerDivisor`, `MultipleDigitDivisor` |
+| 0.005 in the question, 0.007 in the solution | Multiply by 1,000 to get millimetres per year. | All four lenses active and empty. |
 
 #### Rational properties
 
@@ -840,7 +843,14 @@ The v0.40.0 review set contains 610 eligible renderings across the
 | Both types supplied | 104 | 42 integer dividends and 44 integer divisors lack their respective widths. The two counts overlap. |
 | Remaining candidates | 114 | Both types absent. Check the task and operand evidence for each role, including the 24 existing divisor widths. |
 
-- [ ] Resolve the [twelve open division images](#division-review-in-the-preview)
+- [ ] Verify all [ten scientific notation images](#scientific-notation).
+  Reject extra types and widths on scientific operands, including
+  `IntegerDivisor` and `TwoDigitDivisor` for `4 × 10¹`. Remove selected
+  ordinary claims on the six images with ordinary inputs and verify the omissions fail.
+  Check that mixed addition, subtraction and multiplication acquire no
+  division labels.
+- [ ] Resolve the [two rational properties images](#rational-properties)
+  and the [four scientific unit conversions](#scientific-unit-conversions)
   alongside the [range and representation reviews](#boundaries-still-under-review).
   Check all supported forms in each affected task before applying any
   exemption. Keep the range and division decisions independent.
