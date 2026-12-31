@@ -1,0 +1,2 @@
+- **Identity:** Explain a completed written multiplication. Both modes show aligned factor columns, partial products, applicable carries, and the final product.
+- **Modes:** Question Mode asks why work starts at the ones, how carries and place shifts preserve value, and why aligned rows can be added. Solution Mode answers these questions using the displayed calculation.

@@ -1,0 +1,2 @@
+- **Identity:** A completed place-value area model shows the factor decompositions, every partial product and their sum. The task asks why the sum equals the original product.
+- **Modes:** Question Mode withholds the written reason. Solution Mode explains how the regions cover the full product with no gaps or overlap and why each partial product is added once.

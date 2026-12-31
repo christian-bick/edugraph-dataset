@@ -1,0 +1,2 @@
+- **Identity:** A complete sequence asks the learner to write a rule that takes each term to the next.
+- **Modes:** Question Mode shows every term and withholds the operation and its step or factor. Solution Mode retains the sequence, states the rule in words, and checks it against every adjacent pair.

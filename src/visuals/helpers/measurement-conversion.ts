@@ -1,8 +1,9 @@
 import {formatStandardNumeral} from '../../lib/whole-number-notation.ts';
+import {euroDenominationPair} from '../../types/euro-denomination.ts';
 import {
     MeasurementConversionPair,
     MeasurementConversionPairId,
-    MeasurementConversionUnitId,
+    UnitEquivalencePair,
     UnitEquivalenceSequenceProblem,
     UnitEquivalenceProblem
 } from '../../types/problems.ts';
@@ -13,7 +14,9 @@ export type MeasurementUnitPresentation = {
     symbol: string;
 };
 
-const units: Record<MeasurementConversionUnitId, MeasurementUnitPresentation> = {
+type EquivalenceUnitId = UnitEquivalencePair['largerUnit' | 'smallerUnit'];
+
+const units: Record<EquivalenceUnitId, MeasurementUnitPresentation> = {
     kilometer: {singular: 'kilometer', plural: 'kilometers', symbol: 'km'},
     meter: {singular: 'meter', plural: 'meters', symbol: 'm'},
     centimeter: {singular: 'centimeter', plural: 'centimeters', symbol: 'cm'},
@@ -25,7 +28,9 @@ const units: Record<MeasurementConversionUnitId, MeasurementUnitPresentation> = 
     milliliter: {singular: 'milliliter', plural: 'milliliters', symbol: 'mL'},
     hour: {singular: 'hour', plural: 'hours', symbol: 'hr'},
     minute: {singular: 'minute', plural: 'minutes', symbol: 'min'},
-    second: {singular: 'second', plural: 'seconds', symbol: 'sec'}
+    second: {singular: 'second', plural: 'seconds', symbol: 'sec'},
+    euro: {singular: 'euro', plural: 'euros', symbol: '€'},
+    cent: {singular: 'cent', plural: 'cents', symbol: 'ct'}
 };
 
 const pairs: Record<MeasurementConversionPairId, MeasurementConversionPair> = {
@@ -100,7 +105,7 @@ export const isValidMeasurementConversionPair = (
 };
 
 export const getMeasurementUnitPresentation = (
-    unitId: MeasurementConversionUnitId
+    unitId: EquivalenceUnitId
 ): MeasurementUnitPresentation => units[unitId];
 
 export const isValidUnitEquivalenceSequence = (data: UnitEquivalenceSequenceProblem): boolean => {
@@ -118,20 +123,25 @@ export const isValidUnitEquivalenceSequence = (data: UnitEquivalenceSequenceProb
 
 /** A single named equality retains the pair's exact one-unit relation and native source domain. */
 export const isValidUnitEquivalence = (data: UnitEquivalenceProblem): boolean => {
-    if (!data || data.kind !== 'unit-equivalence' || 'equivalents' in data
-        || !isValidMeasurementConversionPair(data.pair) || !data.equivalent) return false;
+    if (!data || data.kind !== 'unit-equivalence' || 'equivalents' in data || !data.pair || !data.equivalent) return false;
+    const pair = data.pair;
+    if (pair.id === 'euro-cent') {
+        if (pair.quantityKind !== euroDenominationPair.quantityKind || pair.scalingKind !== euroDenominationPair.scalingKind
+            || pair.largerUnit !== euroDenominationPair.largerUnit || pair.smallerUnit !== euroDenominationPair.smallerUnit
+            || pair.factor !== euroDenominationPair.factor) return false;
+    } else if (!isValidMeasurementConversionPair(pair)) return false;
     const {largerValue, smallerValue} = data.equivalent;
     return Number.isSafeInteger(largerValue) && largerValue >= 2 && largerValue <= 9
         && Number.isSafeInteger(smallerValue) && smallerValue === largerValue * data.pair.factor;
 };
 
 export const getQuantityName = (
-    quantityKind: MeasurementConversionPair['quantityKind']
-): string => quantityKind === 'liquid-volume' ? 'liquid volume' : quantityKind;
+    quantityKind: UnitEquivalencePair['quantityKind']
+): string => quantityKind === 'liquid-volume' ? 'liquid volume' : quantityKind === 'currency' ? 'amount of money' : quantityKind;
 
 export const formatMeasurement = (
     value: number,
-    unitId: MeasurementConversionUnitId
+    unitId: EquivalenceUnitId
 ): string => {
     const unit = getMeasurementUnitPresentation(unitId);
     return `${formatStandardNumeral(value)} ${value === 1 ? unit.singular : unit.plural}`;
@@ -140,22 +150,22 @@ export const formatMeasurement = (
 export const formatMeasurementEquation = (
     largerValue: number,
     smallerValue: number,
-    pair: MeasurementConversionPair
+    pair: UnitEquivalencePair
 ): string => `${formatMeasurement(largerValue, pair.largerUnit)} = ${formatMeasurement(smallerValue, pair.smallerUnit)}`;
 
-export const formatUnitEquivalence = (pair: MeasurementConversionPair): string => {
+export const formatUnitEquivalence = (pair: UnitEquivalencePair): string => {
     const larger = getMeasurementUnitPresentation(pair.largerUnit);
     const smaller = getMeasurementUnitPresentation(pair.smallerUnit);
     return `1 ${larger.singular} = ${formatStandardNumeral(pair.factor)} ${smaller.plural}`;
 };
 
-export const formatFactorInstruction = (pair: MeasurementConversionPair): string => {
+export const formatFactorInstruction = (pair: UnitEquivalencePair): string => {
     const larger = getMeasurementUnitPresentation(pair.largerUnit);
     const smaller = getMeasurementUnitPresentation(pair.smallerUnit);
     return `Multiply a number of ${larger.plural} by ${formatStandardNumeral(pair.factor)} to find the equivalent number of ${smaller.plural}.`;
 };
 
-export const formatRelativeSizeStatement = (pair: MeasurementConversionPair): string => {
+export const formatRelativeSizeStatement = (pair: UnitEquivalencePair): string => {
     const larger = getMeasurementUnitPresentation(pair.largerUnit);
     const smaller = getMeasurementUnitPresentation(pair.smallerUnit);
     const factor = formatStandardNumeral(pair.factor);
@@ -167,6 +177,9 @@ export const formatRelativeSizeStatement = (pair: MeasurementConversionPair): st
     }
     if (pair.quantityKind === 'liquid-volume') {
         return `One ${larger.singular} holds ${factor} times as much liquid volume as one ${smaller.singular}.`;
+    }
+    if (pair.quantityKind === 'currency') {
+        return `One ${larger.singular} is worth ${factor} times as much as one ${smaller.singular}.`;
     }
     return `One ${larger.singular} lasts ${factor} times as long as one ${smaller.singular}.`;
 };

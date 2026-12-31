@@ -1,0 +1,2 @@
+- **Identity:** The original calculation is followed by two claimed equivalent rewrites and the exact result of the last rewrite. The first loss of equivalence occurs in the second rewrite.
+- **Modes:** Question Mode asks the learner to find and explain the first error, correct the affected work and check the answer. It leaves the error and repair unmarked. Solution Mode identifies the first error and its cause, replaces the affected steps and checks the result with a different equivalent calculation.

@@ -1,8 +1,9 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
+import {euroDenominationPair} from '../../../types/euro-denomination.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
 import type {GenericUnitScaleRelationProblem, MeasurementConversionPair,
-    MeasurementConversionValuesProblem, UnitEquivalenceProblem} from '../../../types/problems.ts';
+    MeasurementConversionValuesProblem, UnitEquivalencePair, UnitEquivalenceProblem} from '../../../types/problems.ts';
 import {getMeasurementUnitPresentation, formatUnitEquivalence} from '../../helpers/measurement-conversion.ts';
 import {formatConversionHundredths} from './measure-conversion-helpers.ts';
 import {MeasureConversionToSmallerView, MeasureConversionBidirectionalView,
@@ -18,7 +19,7 @@ const pairs = [
     {id: 'minute-second', quantityKind: 'time', scalingKind: 'factor', largerUnit: 'minute', smallerUnit: 'second', factor: 60}
 ] as const satisfies readonly MeasurementConversionPair[];
 
-const single = (pair: MeasurementConversionPair, start = 2): UnitEquivalenceProblem => ({
+const single = (pair: UnitEquivalencePair, start = 2): UnitEquivalenceProblem => ({
     kind: 'unit-equivalence', pair, equivalent: {largerValue: start, smallerValue: start * pair.factor}
 });
 
@@ -87,6 +88,20 @@ describe('fixed measurement conversion tasks', () => {
         expect(question).not.toContain('Convert in both directions');
     });
 
+    it('derives 100 cents in one euro from the given equal amount', () => {
+        const data = single(euroDenominationPair, 3);
+        const question = visible(renderDerivation(data, false));
+        const solution = visible(renderDerivation(data, true));
+        expect(question).toContain('Derive a denomination relation');
+        expect(question).toContain('3 euros = 300 cents');
+        expect(question).toContain('1 euro = ? cents');
+        expect(question).not.toContain('1 euro = 100 cents');
+        expect(solution).toContain('Dividing both counts by 3 gives 1 euro = 100 cents');
+        expect(solution).toContain('One euro is worth 100 times as much as one cent');
+        expect(visible(renderSingle(data, false))).toContain('Convert 3 euros to cents');
+        expect(visible(renderSingle(data, true))).toContain('3 euros = 300 cents');
+    });
+
     it.each(pairs)('retains both decimal conversion directions for $id', pair => {
         const data = values(pair, 'decimal');
         const question = visible(renderValues(data, false));
@@ -150,6 +165,8 @@ describe('fixed measurement conversion tasks', () => {
         const rows = single(pairs[0]);
         expect(() => renderSingle({...rows, equivalent: {...rows.equivalent, smallerValue: rows.equivalent.smallerValue + 1}}, false)).toThrow('must agree');
         expect(() => renderDerivation({...rows, pair: {...rows.pair, factor: 100}}, false)).toThrow('must agree');
+        const euros = single(euroDenominationPair, 3);
+        expect(() => renderDerivation({...euros, pair: {...euroDenominationPair, factor: 60}} as never, false)).toThrow('must agree');
         expect(() => renderDerivation({largeUnitCount: 4, unitsPerLarge: 2, smallUnitCount: 9}, false)).toThrow('must agree');
         const numeric = values(pairs[5], 'decimal');
         const examples = numeric.numericExamples;

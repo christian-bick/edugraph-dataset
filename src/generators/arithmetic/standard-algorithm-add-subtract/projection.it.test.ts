@@ -4,7 +4,7 @@ import {Scope} from 'edugraph-ts';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {setSeed} from '../../../lib/random.ts';
-import {standardAlgorithmPresentation} from '../../../visuals/views/operations/operations-standard-algorithm/helpers.ts';
+import {standardAlgorithmPresentation} from '../../../visuals/views/operations/standard-algorithm-helpers.ts';
 import {StandardAlgorithmAddSubtractGenerator} from './generator.ts';
 
 let View: typeof import('../../../visuals/views/operations/operations-standard-algorithm/view.tsx').OperationsStandardAlgorithm;

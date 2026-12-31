@@ -1,0 +1,2 @@
+- **Identity:** Two worked methods preserve the same original calculation. Each shows its given rewrites separately from the arithmetic used to obtain the result.
+- **Modes:** Question Mode asks why both methods work and asks for a justified choice based on how many calculations follow the given rewrites. Solution Mode retains both methods, explains why each preserves the result, counts the shown calculations, and justifies a choice using those counts.

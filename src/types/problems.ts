@@ -55,6 +55,29 @@ export type ArithmeticPairProblem = ArithmeticProblemBase & {
     blankPart?: undefined;
 };
 
+export type ArithmeticTraceLine = {
+    operands: readonly [number, number];
+    result: number;
+};
+
+export type ArithmeticTraceDefect =
+    | 'uncompensated-addend-increase'
+    | 'unmatched-minuend-increase'
+    | 'incorrect-halving-of-factor'
+    | 'incorrect-halving-of-divisor';
+
+/** Each line evaluates exactly. The flawed line is the first invalid rewrite of the original. */
+export type ArithmeticErrorRepairProblem = {
+    kind: 'arithmetic-error-trace';
+    operation: ArithmeticOperation;
+    original: ArithmeticTraceLine;
+    validRewrite: ArithmeticTraceLine;
+    flawedRewrite: ArithmeticTraceLine;
+    correctedRewrite: ArithmeticTraceLine;
+    verification: ArithmeticTraceLine;
+    defect: ArithmeticTraceDefect;
+};
+
 export type ArithmeticTripleProblem = ArithmeticProblemBase & {
     num1: number;
     num2: number;
@@ -103,6 +126,25 @@ export type ArithmeticFourProblem = ArithmeticProblemBase & {
 
 /** Shared payload accepted by arithmetic views that render both pairs and triples. */
 export type ArithmeticProblem = ArithmeticPairProblem | ArithmeticTripleProblem | ArithmeticFourProblem;
+
+export type ArithmeticMethodKind = 'place-value-sums' | 'place-value-differences' | 'round-and-compensate'
+    | 'partial-products' | 'partial-quotients' | 'successive-division';
+
+export type ArithmeticMethod = {
+    kind: ArithmeticMethodKind;
+    /** Each exact expression evaluates to the operand being decomposed, regrouped or rewritten. */
+    rewrites: readonly NumericalExpressionNode[];
+    /** Exact evaluation of the same original calculation after those rewrites. */
+    expression: NumericalExpressionNode;
+};
+
+export type ArithmeticMethodPairProblem = {
+    kind: 'arithmetic-method-pair';
+    operation: ArithmeticOperation;
+    operands: readonly [number, number];
+    result: number;
+    methods: readonly [ArithmeticMethod, ArithmeticMethod];
+};
 
 export type StandardAlgorithmOperation = 'addition' | 'subtraction';
 
@@ -235,6 +277,20 @@ export type MultiDigitMultiplicationProblem = {
     product: number;
 };
 
+export type DividendPartition = {
+    dividend: number;
+    quotient: number;
+};
+
+export type DividendPartitioningProblem = {
+    kind: 'dividend-partitioning';
+    dividend: number;
+    divisor: number;
+    quotient: number;
+    /** Two positive parts that are both exact multiples of the shared divisor. */
+    parts: readonly [DividendPartition, DividendPartition];
+};
+
 /** One multiplicand digit multiplied by one multiplier digit, right to left. */
 export type StandardMultiplicationDigitStep = {
     /** Zero-based decimal place in the unshifted partial product. */
@@ -297,6 +353,17 @@ export type StandardMultiplicationProblem = {
     partialRows: readonly StandardMultiplicationPartialRow[];
     sumColumns: readonly StandardMultiplicationSumColumn[];
 };
+
+/** The first case has the shortcut structure and the second requires the full written steps. */
+export type WrittenAlgorithmChoiceProblem = {
+    kind: 'written-algorithm-choice';
+} & ({
+    operation: StandardAlgorithmOperation;
+    cases: readonly [StandardAlgorithmProblem, StandardAlgorithmProblem];
+} | {
+    operation: 'multiplication';
+    cases: readonly [StandardMultiplicationProblem, StandardMultiplicationProblem];
+});
 
 /** One positional long-division subtraction, ending at the stated original dividend column. */
 export type StandardDivisionStep = {
@@ -1778,6 +1845,18 @@ export type MeasurementConversionPair = {
     factor: 16 | 60 | 100 | 1000;
 };
 
+export type EuroDenominationPair = {
+    id: 'euro-cent';
+    quantityKind: 'currency';
+    scalingKind: 'magnitude';
+    largerUnit: 'euro';
+    smallerUnit: 'cent';
+    factor: 100;
+};
+
+/** A single equivalence can express either a measurement or a monetary value. */
+export type UnitEquivalencePair = MeasurementConversionPair | EuroDenominationPair;
+
 export type GenericUnitScaleRelationProblem = {
     largeUnitCount: number;
     smallUnitCount: number;
@@ -1831,7 +1910,7 @@ export type UnitEquivalenceSequenceProblem = {
 /** One positive integer equality, with largerValue in 2..9 and the pair's one-unit factor. */
 export type UnitEquivalenceProblem = {
     kind: 'unit-equivalence';
-    pair: MeasurementConversionPair;
+    pair: UnitEquivalencePair;
     equivalent: MeasurementUnitEquivalence;
 };
 
@@ -6423,6 +6502,7 @@ export type ComplexPlaneOperationProblem = import('./complex-plane-problems.ts')
 export type ComplexPlaneSegmentProblem = import('./complex-plane-problems.ts').ComplexPlaneSegmentProblem;
 
 export interface ViewTypeMap {
+    'operations-method-comparison': ArithmeticMethodPairProblem;
     'euclidean-construction-drawing': EuclideanConstructionProblem;
     'imaginary-unit-definition': ComplexNumberStructureProblem;
     'complex-standard-form': ComplexNumberStructureProblem;
@@ -6755,6 +6835,7 @@ export interface ViewTypeMap {
     'operations-numerical-expression-write': NumericalExpressionStructureProblem;
     'operations-numerical-expression-interpretation': NumericalExpressionStructureProblem;
     'operations-standard-algorithm': StandardAlgorithmProblem;
+    'operations-standard-algorithm-explanation': StandardAlgorithmProblem;
     'operations-known-fact-derivation': KnownFactDerivationProblem;
     'operations-known-fact-inversion': KnownFactDerivationProblem;
     'operations-add-subtract-strategy-understanding': IntegerAddSubtractStrategyProblem;
@@ -6763,7 +6844,11 @@ export interface ViewTypeMap {
     'operations-multiplicative-comparison': MultiplicativeComparisonProblem;
     'operations-multiplicative-comparison-word-problem': MultiplicativeComparisonProblem;
     'operations-multiplication-area-model': MultiDigitMultiplicationProblem;
+    'operations-partial-products-explanation': MultiDigitMultiplicationProblem;
+    'operations-dividend-partition-explanation': DividendPartitioningProblem;
     'operations-multiplication-standard-algorithm': StandardMultiplicationProblem;
+    'operations-multiplication-standard-algorithm-explanation': StandardMultiplicationProblem;
+    'operations-written-algorithm-choice': WrittenAlgorithmChoiceProblem;
     'operations-division-area-model': MultiDigitDivisionProblem;
     'operations-division-standard-algorithm': StandardDivisionProblem;
     'operations-decimal-standard-add-subtract': DecimalStandardAddSubtractProblem;
@@ -6832,6 +6917,7 @@ export interface ViewTypeMap {
     'operations-properties-explanation': ArithmeticPropertyProblem;
     'operations-decompose': ArithmeticDecomposeProblem;
     'operations-equation-judgment': EquationJudgmentProblem;
+    'operations-error-repair': ArithmeticErrorRepairProblem;
     'operations-answer-reasonableness': AnswerReasonablenessProblem;
     'rational-mathematical-problem': RationalBinaryCalculationProblem;
     'rational-context-problem': RationalBinaryCalculationProblem;
@@ -6843,6 +6929,7 @@ export interface ViewTypeMap {
     'operations-pattern-feature-table': ArithmeticRecurrencePatternProblem;
     'operations-pattern-generation-practice': ArithmeticRecurrencePatternProblem;
     'operations-pattern-generation-table': ArithmeticRecurrencePatternProblem;
+    'operations-pattern-rule-description': ArithmeticRecurrencePatternProblem;
     'operations-pattern-correspondence': ArithmeticPairedPatternProblem;
     'operations-pattern-correspondence-explanation': ArithmeticPairedPatternProblem;
     'operations-paired-pattern-generation': ArithmeticPairedPatternProblem;

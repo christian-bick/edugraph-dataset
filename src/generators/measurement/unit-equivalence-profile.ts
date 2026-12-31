@@ -1,17 +1,23 @@
 import {Scope} from 'edugraph-ts';
 import type {CanonicalNumericRange} from '../../lib/canonical-numeric-range.ts';
 import {selectExactLabelSetMap} from '../../lib/resolvers.ts';
-import {exactResolver, withLabelChoices} from '../../types/schema.ts';
+import type {UnitEquivalencePair} from '../../types/problems.ts';
+import {exactResolver, type ResolverFn, withLabelChoices} from '../../types/schema.ts';
 import {measurementConversionUnitPairSchema} from './conversion-schema.ts';
 import {unitEquivalenceRanges, type UnitEquivalenceContract} from './unit-equivalence-domain.ts';
 
 type RangeMappings = readonly (readonly [readonly string[], CanonicalNumericRange])[];
 
-/** Correlate named-unit and range choices before either direct or planned generation. */
 export function createUnitEquivalenceProfile(contract: UnitEquivalenceContract, mappings: RangeMappings) {
+    return createUnitEquivalenceProfileWithPairs(contract, mappings, measurementConversionUnitPairSchema);
+}
+
+/** Correlate named-unit and range choices before either direct or planned generation. */
+export function createUnitEquivalenceProfileWithPairs<PairId extends UnitEquivalencePair['id']>(contract: UnitEquivalenceContract,
+    mappings: RangeMappings, pairSchema: readonly [readonly string[], ResolverFn<PairId | undefined>, ...unknown[]]) {
     const rangeChoices = mappings.map(([labels]) => [...labels]);
     const rangeLabels = [...new Set(rangeChoices.flat())];
-    const pairLabels = measurementConversionUnitPairSchema[0], exactPair = measurementConversionUnitPairSchema[1];
+    const [pairLabels, exactPair] = pairSchema;
     const contextLabels = [...pairLabels, ...rangeLabels];
     const exactRange = withLabelChoices(selectExactLabelSetMap(mappings),
         {kind: 'alternatives', alternatives: rangeChoices, relation: 'capability'});

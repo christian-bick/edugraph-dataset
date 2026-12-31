@@ -1,8 +1,8 @@
-import {formatStandardNumeral} from '../../../../lib/whole-number-notation.ts';
+import {formatStandardNumeral} from '../../../lib/whole-number-notation.ts';
 import {
     StandardAlgorithmColumnStep,
     StandardAlgorithmProblem
-} from '../../../../types/problems.ts';
+} from '../../../types/problems.ts';
 
 const PLACE_NAMES = new Map<StandardAlgorithmColumnStep['placeValue'], string>([
     [1, 'ones'],

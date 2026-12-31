@@ -60,3 +60,25 @@ export const patternProfiles = (['addition', 'multiplication'] as const).flatMap
                 }));
             });
         })));
+
+/** Completed constant-transition recurrences assess every shown transition. */
+export const ruleDescriptionProfiles = (['addition', 'multiplication'] as const).flatMap(operation =>
+    ranges.flatMap(({range, labels}) => {
+        const domain = patternDomain(operation, false, range);
+        const groups = new Map<string, {widths: string[]; transitions: Transition[]}>();
+        domain.forEach(({recurrence, terms}, index) => {
+            if (recurrence.kind === 'position-multiple') throw new Error('Expected a constant-transition recurrence.');
+            const operand = recurrence.operand;
+            const expressions = terms.slice(0, -1).map(term => [term, operand]);
+            const widths = operandWidthLabels(...expressions).filter(label => label !== Scope.SingleDigitSmallestOperand);
+            const key = widths.join('|');
+            const group = groups.get(key) ?? {widths, transitions: []};
+            group.transitions.push({index});
+            groups.set(key, group);
+        });
+        return [...groups.values()].map(({widths, transitions}) => ({
+            labels: [operation === 'addition' ? Area.Addition : Area.Multiplication, Scope.NumbersWithoutZero, ...labels, ...widths],
+            value: {operation, property: false as const, range, transitions},
+            weight: transitions.length / domain.length
+        }));
+    }));

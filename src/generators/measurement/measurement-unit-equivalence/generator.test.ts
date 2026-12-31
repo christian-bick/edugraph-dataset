@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import * as rng from '../../../lib/random.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import {euroDenominationPair} from '../../../types/euro-denomination.ts';
 import {measurementConversionPairSeeds} from '../helpers.ts';
 import {unitEquivalenceRanges, unitEquivalenceStarts} from '../unit-equivalence-domain.ts';
 import {MeasurementUnitEquivalenceGenerator} from './generator.ts';
@@ -9,7 +10,7 @@ afterEach(() => vi.restoreAllMocks());
 const generator = new MeasurementUnitEquivalenceGenerator();
 
 describe('single named-unit equality generation', () => {
-    it.each(Object.values(measurementConversionPairSeeds))('retains all eight exact equalities and one draw for $id', pair => {
+    it.each([...Object.values(measurementConversionPairSeeds), euroDenominationPair])('produces all eight exact equalities and one draw for $id', pair => {
         const seen = new Set<number>(), draw = vi.spyOn(rng, 'random');
         for (const range of unitEquivalenceRanges('single', pair.id)) {
             const starts = unitEquivalenceStarts('single', pair.id, range);
@@ -42,5 +43,7 @@ describe('single named-unit equality generation', () => {
         for (const unitPair of ['yard-foot', 'constructor', 'toString', '__proto__'])
             expect(() => generator.generate({unitPair, range: createCanonicalNumericRange(1000)} as never)).toThrow(/Unsupported unit pair/);
         expect(() => generator.generate({unitPair: 'hour-minute', range: createCanonicalNumericRange(100)})).toThrow();
+        expect(() => generator.generate({unitPair: 'euro-cent', range: createCanonicalNumericRange(120)})).toThrow('feasible canonical');
+        expect(() => unitEquivalenceRanges('sequence', 'euro-cent')).toThrow('supported equality contract');
     });
 });

@@ -1,0 +1,2 @@
+- **Identity:** Both modes show a completed column addition or subtraction, including named places, aligned operands, column calculations, and any carries or borrows.
+- **Modes:** Question Mode asks for an explanation of the alignment, order, and exchanges and withholds the reasoning. Solution Mode retains the working, explains why lower places are processed first, and shows how a recorded exchange preserves value or why none is needed.

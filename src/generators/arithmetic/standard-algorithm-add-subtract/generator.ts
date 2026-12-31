@@ -2,25 +2,13 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import {random} from '../../../lib/random.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
-import {
-    StandardAlgorithmColumnStep,
-    StandardAlgorithmOperation,
-    StandardAlgorithmProblem
-} from '../../../types/problems.ts';
+import type {StandardAlgorithmProblem} from '../../../types/problems.ts';
+import {buildStandardAddSubtractProblem} from '../standard-add-subtract-work.ts';
 import {
     StandardAlgorithmAddSubtractGeneratorConfig,
     StandardAlgorithmAddSubtractGeneratorSchema
 } from './spec.ts';
 import {isZeroFreeStandardAlgorithm} from './zero-arithmetic.ts';
-
-const placeColumns = [
-    1,
-    10,
-    100,
-    1000,
-    10000,
-    100000
-] as const satisfies readonly StandardAlgorithmColumnStep['placeValue'][];
 
 const forcedRegroupingEndDigits = [5, 6, 7, 8, 9] as const;
 
@@ -43,89 +31,6 @@ const randomRegroupingOperand = (minimum: number, maximum: number): number | nul
         selectedIndex -= progression.count;
     }
     return null;
-};
-
-const digitAt = (value: number, placeValue: number): number =>
-    Math.floor(value / placeValue) % 10;
-
-const buildAdditionColumns = (
-    topValue: number,
-    bottomValue: number,
-    columnCount: number
-): StandardAlgorithmColumnStep[] => {
-    let regroupIn: 0 | 1 = 0;
-
-    return placeColumns.slice(0, columnCount).map(placeValue => {
-        const topDigit = digitAt(topValue, placeValue);
-        const bottomDigit = digitAt(bottomValue, placeValue);
-        const workingValue = topDigit + bottomDigit + regroupIn;
-        const resultDigit = workingValue % 10;
-        const regroupOut = (workingValue >= 10 ? 1 : 0) as 0 | 1;
-
-        const column: StandardAlgorithmColumnStep = {
-            placeValue,
-            topDigit,
-            bottomDigit,
-            regroupIn,
-            regroupOut,
-            workingValue,
-            resultDigit
-        };
-        regroupIn = regroupOut;
-        return column;
-    });
-};
-
-const buildSubtractionColumns = (
-    topValue: number,
-    bottomValue: number,
-    columnCount: number
-): StandardAlgorithmColumnStep[] => {
-    let regroupIn: 0 | 1 = 0;
-
-    return placeColumns.slice(0, columnCount).map(placeValue => {
-        const topDigit = digitAt(topValue, placeValue);
-        const bottomDigit = digitAt(bottomValue, placeValue);
-        const availableTopDigit = topDigit - regroupIn;
-        const regroupOut = (availableTopDigit < bottomDigit ? 1 : 0) as 0 | 1;
-        const workingValue = availableTopDigit + 10 * regroupOut;
-        const resultDigit = workingValue - bottomDigit;
-
-        const column: StandardAlgorithmColumnStep = {
-            placeValue,
-            topDigit,
-            bottomDigit,
-            regroupIn,
-            regroupOut,
-            workingValue,
-            resultDigit
-        };
-        regroupIn = regroupOut;
-        return column;
-    });
-};
-
-const buildProblem = (
-    operation: StandardAlgorithmOperation,
-    firstOperand: number,
-    secondOperand: number
-): StandardAlgorithmProblem => {
-    const additionResult = firstOperand + secondOperand;
-    const topValue = operation === 'addition' ? firstOperand : additionResult;
-    const bottomValue = operation === 'addition' ? secondOperand : firstOperand;
-    const result = operation === 'addition' ? additionResult : secondOperand;
-    const columnCount = String(Math.max(topValue, bottomValue, result)).length;
-    const columns = operation === 'addition'
-        ? buildAdditionColumns(topValue, bottomValue, columnCount)
-        : buildSubtractionColumns(topValue, bottomValue, columnCount);
-    return {
-        task: 'standard-algorithm',
-        operation,
-        topValue,
-        bottomValue,
-        result,
-        columns
-    };
 };
 
 export class StandardAlgorithmAddSubtractGenerator implements ProblemGenerator<
@@ -169,7 +74,9 @@ export class StandardAlgorithmAddSubtractGenerator implements ProblemGenerator<
             if (firstOperand === null) return null;
             const secondOperand = randomRegroupingOperand(fullWidthMinimum, maximum - firstOperand);
             if (secondOperand === null) continue;
-            const data = buildProblem(operation, firstOperand, secondOperand);
+            const data = operation === 'addition'
+                ? buildStandardAddSubtractProblem(operation, firstOperand, secondOperand)
+                : buildStandardAddSubtractProblem(operation, firstOperand + secondOperand, firstOperand);
             if (isZeroFreeStandardAlgorithm(data)) return {data};
         }
         return null;

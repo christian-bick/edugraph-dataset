@@ -642,14 +642,28 @@ export const spec: CompetencyTarget[] = [
         'Mark the named value on an oriented, labelled number line. Include the upper endpoint.'),
     ...toTargets('KMK.P22.i1.g5g-explain-place-partitions', explainPlacePartitions,
         'Explain how the places combine or separate and why an exchange is needed or can be omitted.'),
+    ...toTargets('KMK.P22.i1.g5g-explain-factor-partitions', explainFactorPartitions,
+        'Explain why recombining the partial products or exact partial quotients gives the original result.'),
+    ...toTargets('KMK.P22.i1.g5g-compare-methods', compareMethods,
+        'Explain both approaches, compare their effort or risk of error and justify a choice.'),
+    ...toTargets('KMK.P22.i1.g5g-repair-calculation', repairCalculation,
+        'Find the first incorrect step, explain the cause, correct the affected work and verify the result.'),
     ...toTargets('KMK.P22.i1.c7u-execute-written', executeWritten,
         'Carry out a written algorithm with aligned digits, exchanges or shifted partial products.'),
+    ...toTargets('KMK.P22.i1.c7u-explain-written', explainWritten,
+        'Explain the order of steps, place alignment, exchanges or shifts and how they preserve value.'),
+    ...toTargets('KMK.P22.i1.c7u-choose-written', chooseWritten,
+        'Choose when to use a written algorithm under a stated criterion. Give the rationale in the solution.'),
     ...toTargets('KMK.P22.i1.v2g-unit-relations', deriveUnitRelations,
         'Use an equality between measures to derive the value of one larger unit in smaller units.'),
+    ...toTargets('KMK.P22.i1.v2g-money-relation', deriveMoneyRelation,
+        'Infer the number of cents in one euro from an equality such as 3 euros = 300 cents.'),
     ...toTargets('KMK.P22.i1.f3r-convert-measures', shared.convertMeasures(),
         'Convert an integer or decimal measure to another unit while preserving the quantity.'),
     ...toTargets('KMK.P22.i1.u6f-recognize-number-rule', recognizeNumberRule,
         'Identify the constant change along a row of an addition or multiplication table.'),
+    ...toTargets('KMK.P22.i1.u6f-describe-number-rule', describeNumberRule,
+        'State an additive or multiplicative rule that explains every transition in the displayed sequence.'),
     ...toTargets('KMK.P22.i1.u6f-extend-numbers', shared.extendNumbers(),
         'Apply a stated additive or multiplicative rule to find a missing term.'),
     ...toTargets('KMK.P22.i1.u6f-extend-shapes', extendShapes,
@@ -709,67 +723,6 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.g9x-list-possibilities', listPossibilities,
         'Complete a list, table or tree showing every possible sequence exactly once.')
 ];
-
-const distributiveCalculationExplanations = defineImplementationPackage({
-    id: 'distributive-calculation-explanations',
-    description: 'Elicit explanations of partial products and division by partitioning the dividend into divisible parts.',
-    generators: [
-        {module: 'multi-digit-multiplication', strategy: 'reuse'},
-        {module: 'dividend-partitioning', strategy: 'new'}
-    ],
-    views: [
-        {module: 'operations-partial-products-explanation', strategy: 'new'},
-        {module: 'operations-dividend-partition-explanation', strategy: 'new'}
-    ]
-});
-
-const arithmeticMethodComparison = defineImplementationPackage({
-    id: 'arithmetic-method-comparison',
-    description: 'Show two valid methods for a calculation and ask which suits its operands.',
-    generators: [{module: 'arithmetic-method-pairs', strategy: 'new'}],
-    views: [{module: 'operations-method-comparison', strategy: 'new'}]
-});
-
-const arithmeticErrorRepair = defineImplementationPackage({
-    id: 'arithmetic-error-repair',
-    description: 'Present a plausible arithmetic error and its consequences without revealing the first fault.',
-    generators: [{module: 'arithmetic-error-traces', strategy: 'new'}],
-    views: [{module: 'operations-error-repair', strategy: 'new'}]
-});
-
-const writtenAlgorithmExplanations = defineImplementationPackage({
-    id: 'written-algorithm-explanations',
-    description: 'Use worked columns to elicit a written explanation of each algorithm.',
-    generators: [
-        {module: 'standard-algorithm-add-subtract', strategy: 'reuse'},
-        {module: 'standard-algorithm-multiplication', strategy: 'reuse'}
-    ],
-    views: [
-        {module: 'operations-standard-algorithm-explanation', strategy: 'new'},
-        {module: 'operations-multiplication-standard-algorithm-explanation', strategy: 'new'}
-    ]
-});
-
-const writtenAlgorithmApplicability = defineImplementationPackage({
-    id: 'written-algorithm-applicability',
-    description: 'Contrast calculations suited to written methods with calculations that admit efficient shortcuts.',
-    generators: [{module: 'written-algorithm-choice', strategy: 'new'}],
-    views: [{module: 'operations-written-algorithm-choice', strategy: 'new'}]
-});
-
-const currencyDenominationRelation = defineImplementationPackage({
-    id: 'currency-denomination-relation',
-    description: 'Extend unit equalities to major and minor denominations in the same currency.',
-    generators: [{module: 'measurement-unit-equivalence', strategy: 'expand'}],
-    views: [{module: 'measure-conversion-derivation', strategy: 'expand'}]
-});
-
-const arithmeticPatternRuleDescription = defineImplementationPackage({
-    id: 'arithmetic-pattern-rule-description',
-    description: 'Withhold the generating rule and ask learners to express it in words.',
-    generators: [{module: 'arithmetic-patterns', strategy: 'reuse'}],
-    views: [{module: 'operations-pattern-rule-description', strategy: 'new'}]
-});
 
 const geometricPatternRules = defineImplementationPackage({
     id: 'geometric-pattern-rules',
@@ -1076,20 +1029,6 @@ const primaryDisplayReasoning = defineImplementationPackage({
 });
 
 export const implementationTodos: ImplementationTodo[] = [
-    ...toImplementationTodos('KMK.P22.i1.g5g-explain-factor-partitions', explainFactorPartitions, distributiveCalculationExplanations,
-        'Explain why recombining the partial products or exact partial quotients gives the original result.'),
-    ...toImplementationTodos('KMK.P22.i1.g5g-compare-methods', compareMethods, arithmeticMethodComparison,
-        'Explain both approaches, compare their effort or risk of error and justify a choice.'),
-    ...toImplementationTodos('KMK.P22.i1.g5g-repair-calculation', repairCalculation, arithmeticErrorRepair,
-        'Find the first incorrect step, explain the cause, correct the affected work and verify the result.'),
-    ...toImplementationTodos('KMK.P22.i1.c7u-explain-written', explainWritten, writtenAlgorithmExplanations,
-        'Explain the order of steps, place alignment, exchanges or shifts and how they preserve value.'),
-    ...toImplementationTodos('KMK.P22.i1.c7u-choose-written', chooseWritten, writtenAlgorithmApplicability,
-        'Choose when to use a written algorithm under a stated criterion. Give the rationale in the solution.'),
-    ...toImplementationTodos('KMK.P22.i1.v2g-money-relation', deriveMoneyRelation, currencyDenominationRelation,
-        'Infer the number of cents in one euro from an equality such as 3 euros = 300 cents.'),
-    ...toImplementationTodos('KMK.P22.i1.u6f-describe-number-rule', describeNumberRule, arithmeticPatternRuleDescription,
-        'State an additive or multiplicative rule that explains every transition in the displayed sequence.'),
     ...toImplementationTodos('KMK.P22.i1.u6f-recognize-shape-rule', recognizeShapeRule, geometricPatternRules,
         'Choose the transformation that accounts for all visible transitions between figures.'),
     ...toImplementationTodos('KMK.P22.i1.u6f-describe-shape-rule', describeShapeRule, geometricPatternRules,

@@ -55,7 +55,7 @@ function PropertyBody({data}: {data: ArithmeticRecurrencePatternProblem}) {
     );
 }
 
-function TermStrip({data, hiddenIndex}: {
+export function TermStrip({data, hiddenIndex}: {
     data: ArithmeticRecurrencePatternProblem;
     hiddenIndex: number | null;
 }) {

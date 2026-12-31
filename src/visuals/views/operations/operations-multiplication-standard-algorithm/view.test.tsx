@@ -2,7 +2,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import type {StandardMultiplicationProblem} from '../../../../types/problems.ts';
-import {multiplicationCase} from './fixtures.ts';
+import {multiplicationCase} from '../standard-multiplication-fixtures.ts';
 
 let OperationsMultiplicationStandardAlgorithmCore: typeof import('./view.tsx').OperationsMultiplicationStandardAlgorithmCore;
 beforeAll(async () => {

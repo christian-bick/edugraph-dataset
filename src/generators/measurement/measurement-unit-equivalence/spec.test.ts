@@ -37,8 +37,17 @@ describe('single named-unit capabilities', () => {
             setSeed(seed); const result = generateWithLabels(new MeasurementUnitEquivalenceGenerator(), [Ability.ProcedureExecution])!;
             const maximum = result.data.equivalent.smallerValue;
             const upper = [5, 10, 20, 100, 120, 1000, 10000].find(bound => maximum <= bound)!;
+            expect(result.data.pair.id).not.toBe('euro-cent');
             expect(result.labels).toContain(Scope[`NumbersSmaller${upper}` as keyof typeof Scope]);
             expect(result.labels).not.toContain(Scope.NumbersLarger5);
         }
+    });
+
+    it('binds euro, major denomination and hundredth denomination to a single exact relation', () => {
+        const labels = [Scope.Euro, Scope.MajorDenomination, Scope.HundredthDenomination];
+        const result = generateWithLabels(new MeasurementUnitEquivalenceGenerator(), [...labels, Ability.ConceptDerivation])!;
+        expect(result.labels).toEqual(expect.arrayContaining([...labels, Scope.NumbersSmaller1000]));
+        expect(result.data.pair).toMatchObject({id: 'euro-cent', largerUnit: 'euro', smallerUnit: 'cent', factor: 100});
+        expect(result.data.equivalent.smallerValue).toBe(100 * result.data.equivalent.largerValue);
     });
 });

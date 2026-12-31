@@ -1,0 +1,2 @@
+- **Identity:** The full division and two exact partial divisions use the same divisor, and the two partial dividends add to the original dividend.
+- **Modes:** Question Mode asks why adding the two partial quotients gives the full quotient. Solution Mode retains the given equations, shows the quotient sum, and explains that groups of the same size from both parts account for the original dividend without leftovers.
