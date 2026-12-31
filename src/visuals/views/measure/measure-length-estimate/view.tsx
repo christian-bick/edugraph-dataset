@@ -121,6 +121,30 @@ const SCALE_PROFILES: Record<DistanceScaleLabel, ScaleProfile> = {
     }
 };
 
+/** The inside faces of the end walls are 480 px apart. Show a single benchmark, without tick marks. */
+function HallwayPlan({estimate, unit}: {estimate: number; unit: string}) {
+    const referenceLength = 480 / estimate;
+    return (
+        <svg viewBox="0 0 556 216" role="img" aria-label={`Hallway seen from above with a 1 ${unit} reference`}
+            className="mt-5 w-full rounded-xl bg-slate-50">
+            <path fill="#dbeafe" d="M38 12h480v148H38z" />
+            <rect x="38" y="52" width="480" height="68" fill="#fef3c7" />
+            <path stroke="#475569" strokeWidth="6" fill="none"
+                d="M35 12V160 M521 12V160 M38 49H111 M145 49H411 M445 49H518 M240 12V49
+                   M38 123H312 M346 123H518 M178 123V160" />
+            <g fill="none" stroke="#64748b">
+                <path strokeWidth="3" d="M111 49V15 M445 49V15 M312 123V157" />
+                <path strokeWidth="1.5" d="M111 15a34 34 0 0 1 34 34 M445 15a34 34 0 0 0 -34 34 M312 157a34 34 0 0 0 34 -34" />
+            </g>
+            <text x="278" y="94" textAnchor="middle" fill="#78350f" fontWeight="700" fontSize="24">Hallway</text>
+            <path stroke="#a16207" strokeWidth="2" fill="none"
+                d="M208 86H45l8 -7 M45 86l8 7 M348 86H511l-8 -7 M511 86l-8 7" />
+            <rect x="38" y="183" width={referenceLength} height="6" fill="#0369a1" />
+            <text x={50 + referenceLength} y="192" fill="#075985" fontSize="17" fontWeight="700">1 {unit} reference</text>
+        </svg>
+    );
+}
+
 const MeasureLengthEstimateCore = ({config, payload}: CoreProps) => {
     const data = payload.problem.data;
     validateProblemData('measure-length-estimate', data, ['referenceSize', 'referenceVariant', 'estimateVariant']);
@@ -140,17 +164,20 @@ const MeasureLengthEstimateCore = ({config, payload}: CoreProps) => {
     const profile = SCALE_PROFILES[config.scale.label];
     const reference = profile.references[data.referenceSize][data.referenceVariant];
     const estimate = reference.estimates[data.estimateVariant];
+    const hallway = reference.name === 'Hallway';
 
     return (
         <div className="w-[620px] rounded-2xl bg-white p-8 font-sans shadow-[0_10px_30px_rgba(15,23,42,0.08)]">
             <div className="text-center text-xl font-bold text-slate-800">Estimate the length</div>
-            <div className={`mx-auto mt-6 flex items-center justify-center rounded-xl bg-indigo-100 font-extrabold text-indigo-800 ${reference.sizeClass}`}>
-                {reference.name}
-            </div>
+            {hallway ? <HallwayPlan estimate={estimate} unit={profile.unit} /> : (
+                <div className={`mx-auto mt-6 flex items-center justify-center rounded-xl bg-indigo-100 font-extrabold text-indigo-800 ${reference.sizeClass}`}>
+                    {reference.name}
+                </div>
+            )}
             <div className="mt-5 grid grid-cols-3 gap-2 text-center text-xs font-semibold text-slate-700">
                 <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-3">
-                    <span className="block font-extrabold text-sky-800">1. Choose a unit</span>
-                    Use a familiar 1 {profile.unit} length.
+                    <span className="block font-extrabold text-sky-800">{hallway ? '1. Look at the unit' : '1. Choose a unit'}</span>
+                    {hallway ? `Use the blue 1 ${profile.unit} line.` : `Use a familiar 1 ${profile.unit} length.`}
                 </div>
                 <div className="rounded-lg border border-violet-200 bg-violet-50 px-3 py-3">
                     <span className="block font-extrabold text-violet-800">2. Repeat it mentally</span>
@@ -162,6 +189,9 @@ const MeasureLengthEstimateCore = ({config, payload}: CoreProps) => {
                 </div>
             </div>
             <div className="mt-5 text-center text-lg font-semibold text-slate-700">About how many {profile.unitPlural} long?</div>
+            {hallway && payload.isSolutionView && (
+                <div className="mt-3 text-center font-semibold text-emerald-700">One possible estimate</div>
+            )}
             <div className="mx-auto mt-4 flex h-16 w-44 items-center justify-center rounded-xl border-2 border-slate-700 font-mono text-2xl font-bold text-emerald-700">
                 {payload.isSolutionView ? `${estimate} ${profile.unit}` : ''}
             </div>

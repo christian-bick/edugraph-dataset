@@ -1,18 +1,15 @@
-import {createElement, type ComponentType} from 'react';
+import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
+import {afterAll, describe, expect, it, vi} from 'vitest';
 import {Scope} from 'edugraph-ts';
 import {extractConfig} from '../../../../lib/utils.ts';
 import {resolveRangeFromLabels} from '../../../../lib/ontology.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {MeasureLengthEstimateViewSchema, spec} from './spec.ts';
+import {MeasureLengthEstimate as View} from './view.tsx';
 
 type Payload = ViewRenderPayload<'measure-length-estimate'>;
-let View: ComponentType<{payload: Payload}>;
-beforeAll(async () => {
-    vi.stubGlobal('window', {});
-    View = (await import('./view.tsx')).MeasureLengthEstimate;
-});
+vi.hoisted(() => { vi.stubGlobal('window', {}); });
 afterAll(() => vi.unstubAllGlobals());
 
 const scales = [Scope.CentimeterScale, Scope.MeterScale, Scope.InchScale, Scope.FootScale, Scope.SegmentScale];
@@ -39,7 +36,11 @@ describe('length-estimation numeric annotation contract', () => {
                     return renderToStaticMarkup(createElement(View, {payload}));
                 };
                 const question = render(false), solution = render(true);
-                expect(question).toContain('Use a familiar 1 ');
+                const hallway = referenceSize === 'large' && referenceVariant === 2
+                    && (scale === Scope.MeterScale || scale === Scope.FootScale);
+                expect(question).toContain(hallway ? 'Use the blue 1 ' : 'Use a familiar 1 ');
+                expect(question.includes('<svg')).toBe(hallway);
+                expect(solution.includes('One possible estimate')).toBe(hallway);
                 expect(answer(question)).toBe('');
                 const result = answer(solution);
                 expect(result).toMatch(/^\d+ (?:cm|m|in|ft|segments)$/);
@@ -65,5 +66,31 @@ describe('length-estimation numeric annotation contract', () => {
             const previousUpper = upper === 100 ? 20 : upper === 20 ? 10 : 5;
             return maximum > previousUpper;
         })).toEqual([true, true, true, true, true]);
+    });
+
+    it.each([
+        [Scope.MeterScale, 'm', [5, 8, 10]],
+        [Scope.FootScale, 'ft', [20, 25, 30]]
+    ] as const)('shows a single unmarked reference in proportion to each hallway on %s', (scale, unit, estimates) => {
+        const {config, resolvedLabels} = extractConfig(MeasureLengthEstimateViewSchema, [scale]);
+        for (const estimateVariant of [0, 1, 2] as const) {
+            const render = (isSolutionView: boolean) => renderToStaticMarkup(<View payload={{
+                viewId: spec.viewId, targetLabels: [scale], seed: 17, isSolutionView,
+                problem: {type: 'measurement', data: {referenceSize: 'large', referenceVariant: 2, estimateVariant}, labels: []},
+                preparedView: {version: 1, viewId: spec.viewId, planHash: 'contract', variantHash: 'contract',
+                    config, labels: resolvedLabels, randomState: 17}
+            }} />);
+            const question = render(false), solution = render(true);
+            const plan = question.match(/<svg.*?<\/svg>/s)![0];
+            expect(solution).toContain(plan);
+            expect(plan).toContain('>Hallway</text>');
+            expect(plan).toContain(`>1 ${unit} reference</text>`);
+            const widths = [...plan.matchAll(/<rect [^>]*width="([\d.]+)"/g)].map(match => Number(match[1]));
+            expect(widths).toHaveLength(2);
+            expect(widths[0] / widths[1]).toBeCloseTo(estimates[estimateVariant]);
+            expect(question).not.toContain('One possible estimate');
+            expect(question).not.toContain(`${estimates[estimateVariant]} ${unit}`);
+            expect(answer(solution)).toBe(`${estimates[estimateVariant]} ${unit}`);
+        }
     });
 });
