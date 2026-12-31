@@ -35,7 +35,7 @@ new default.
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
 | [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion images need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the remaining [41 range advisories](#numeric-ranges), starting with integer powers. |
+| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the remaining [29 range advisories](#numeric-ranges), starting with proportionality. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -250,7 +250,7 @@ annotations and 46 valid empty sets](#representation-and-base).
 | `numberKind` | Cover all task-relevant number kinds and applicable refinements, including fractions and decimals. A purely qualitative task with no mathematical quantities has an empty set. |
 | `numberRepresentation` | Include every form that communicates a task quantity in the prompt or required solution, even when the question hides the answer or interpreting the form is incidental to the objective. Ignore identifiers and decorative numbers. |
 | `base` | Annotate ordinary Hindu-Arabic numerals with `Base10` unless another base is indicated, including single digits. Include every applicable base in mixed tasks. No applicable base gives an empty set. |
-| `range` | Apply the [range exemptions](#numeric-ranges) for scientific notation and irrational numbers. Keep `LD-ALGEBRA-RANGE-01` for algebra and variables and exempt verified overflow. Otherwise use the tightest supported inclusive upper bound on absolute values and strongest informative lower bound across assessed inputs, necessary intermediates and required results, including hidden results. |
+| `range` | Apply the [range exemptions](#numeric-ranges) for scientific notation, irrational numbers and exponent laws. Keep `LD-ALGEBRA-RANGE-01` for algebra and variables and exempt verified overflow. Otherwise use the tightest supported inclusive upper bound on absolute values and strongest informative lower bound across assessed inputs, necessary intermediates and required results, including hidden results. |
 | `sign` | Require exactly one of `NumbersWithNegatives` and `NumbersWithoutNegatives` for a numeric task, including negative inputs, exponents, necessary intermediates and hidden results. Keep LD-ALGEBRA-POLARITY-01. |
 | `zero` | Require exactly one of `NumbersWithZero` and `NumbersWithoutZero` over the same quantities and with the same exemption. Count zero as a value. A zero digit in 10 does not qualify. Include a remainder only when assessed. |
 
@@ -934,20 +934,24 @@ labels on regenerated images after implementation.
 ### Numeric ranges
 
 Inside the Area boundary, omit `NumericRange` annotations and leave the
-`range` lens inactive when the exercise carries `ScientificExponentNotation`
-or `IrrationalNumbers`. Either annotation identifies advanced content even
-when the particular values are small. Ignore range predictions on these
-images. All other lenses retain their own rules, including the independent
-[division decisions](#scientific-notation). Use the annotations directly.
-No grade, standard, generator, view or calculation is needed.
+`range` lens inactive when any of the following three conditions holds.
+Each identifies advanced content even when the particular values are small.
+Ignore range predictions on these images. All other lenses retain their own
+rules, including the independent [division decisions](#scientific-notation).
+Use resolved Areas and annotations directly. No grade, standard, generator,
+view or calculation is needed.
 
 | Evidence in the pinned preview | Range advisories resolved | Existing range annotations to remove |
 | --- | ---: | ---: |
 | `ScientificExponentNotation` | 34, including all ten scientific divisions | Four [scientific unit conversions](#scientific-unit-conversions) |
 | `IrrationalNumbers` | Ten [irrational bounds](../../src/generators/number/irrational-rational-bounds/spec.ts) covering comparison, estimation and location | None |
+| Resolved Area `ExponentLaws` | Eight [integer power identities](../../src/generators/arithmetic/numerical-exponent-identities/spec.ts) and four [rational power and radical rewrites](../../src/generators/arithmetic/real-rational-power-relations/spec.ts) | None |
 
-The in-memory check across 7,450 images reduced the 89 advisories to 45.
-The other twelve images carrying `IrrationalNumbers` are already outside the
+The three exemptions resolve 56 of the 89 advisories. Two further images
+with `ExponentLaws` already qualify for the algebra exemption and are
+outside the 89. Keep ordinary exponentiation and powers-of-ten scaling eligible.
+`IntegerExponent` alone does not establish that the task uses exponent laws.
+Twelve further images carrying `IrrationalNumbers` are already outside the
 Area boundary. Keep ordinary approximation tasks eligible. Neither
 `NumericApproximation` nor the `RealNumbers` hierarchy alone identifies
 this exemption.
@@ -969,8 +973,11 @@ assesses the remainders themselves. Neither `DecimalNotation` together with
 `ConceptGeneralization` nor the presence of a radical in the example
 justifies an exemption. All four images carry `RealNumbers`.
 
-Review the remaining 41 advisories by group. Eight concern integer powers,
-four rational powers and radicals, eight proportionality,
+An in-memory check across the 7,450 pinned images applied all three exemptions,
+removed four scientific conversion bounds and added the four interval bounds.
+This left 29 advisories and preserved all other lens requirements.
+
+Review the remaining 29 advisories by group. Eight concern proportionality,
 eight spatial density, four measurement precision, four seat occupancy and
 four complex arithmetic. The last is the known long-multiplication overflow.
 For tasks that retain range supervision, apply the
@@ -1126,17 +1133,19 @@ The v0.40.0 review set contains 610 eligible renderings across the
   original probability of each input. Test all three sums and both divisor
   forms, including the decimal divisor after the reciprocal rewrite.
   Remove either type and then both together to verify coverage.
-- [x] Check the [two range exemptions](#numeric-ranges) against all pinned
+- [x] Check the [three range exemptions](#numeric-ranges) against all pinned
   images and verify matching without the four scientific conversion bounds.
 - [ ] Implement the exemptions and remove the two profile claims. Check
-  all 48 affected images for absent range labels and an inactive range lens.
-  Verify that ordinary rational approximations keep their ranges and
-  scientific conversions keep both profiles and the agreed operation labels.
+  the 56 advisory images and four scientific conversions for absent range
+  labels and an inactive range lens. Test both overlapping algebra cases.
+  Verify that ordinary rational approximations and powers-of-ten exercises
+  keep their ranges and scientific conversions keep both profiles and the
+  agreed operation labels.
 - [x] Agree on `NumbersSmaller10` for the four decimal expansions. Check
   the bound against all 18 supported values and both rendering modes.
 - [ ] Declare the bound on the intervals choice only. Verify the four
   annotations and preserve the CCSS and KMK matches.
-- [ ] Resolve the [remaining 41 range advisories](#numeric-ranges).
+- [ ] Resolve the [remaining 29 range advisories](#numeric-ranges).
   Check all supported forms in each affected task before applying any
   exemption. Keep the range and division decisions independent.
 - [ ] Replace the generator and view checks in `LD-DIVISION-01` with the six
