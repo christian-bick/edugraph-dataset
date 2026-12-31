@@ -6,9 +6,10 @@ import type {GeneratorCompatibilityRule} from '../../types/compatibility.ts';
 import type {FractionProductFractionOperand, FractionProductMixedOperand} from '../../types/problems.ts';
 import {fractionProductDomain, fractionProductProfiles, fractionProductUpperBounds,
     type FractionProductContract, type FractionProductOperands} from './fraction-product-domain.ts';
+import {operandWidthLabels} from '../operand-width-labels.ts';
 import {partitionNumberDomain} from './weighted-number-partitions.ts';
 
-const partition = [Area.Division, Area.FractionNumeratorInterpretation, Area.FractionDenominatorInterpretation,
+const partition = [Area.FractionNumeratorInterpretation, Area.FractionDenominatorInterpretation,
     Scope.FractionNumbers, Scope.EqualShares];
 
 const shapes = {
@@ -35,7 +36,13 @@ export function productNumberLabels(row: FractionProductOperands, contract: Frac
     const quantities = [...factors, written(a * q, b * c), written(b, 1), written(a, 1)];
     if (contract === 'derivation') {
         quantities.push(written(q, b * c), written(a * q, c), written(a, b));
-        return requiredNumberLabels(quantities, [factors]);
+        // Both calculation orders use q/c and (a*q)/c as written, without reduction.
+        // Whole q runs from 1 through 6, and the scaled quantity can reach 102.
+        const scaled = a * q;
+        const roles = c === 1 ? [Scope.IntegerDividend, Scope.SingleDigitDividend,
+            ...(scaled < 10 ? [] : [scaled < 100 ? Scope.TwoDigitDividend : Scope.ThreeDigitDividend]),
+            ...operandWidthLabels([q, b], [a, q], [scaled, b])] : [Scope.FractionDividend];
+        return [...requiredNumberLabels(quantities, [factors]), ...roles];
     }
     // The story gives q/c and the equation uses a/b × q/c, including for mixed factors.
     const equationFactors = [written(a, b), written(q, c)];
@@ -64,6 +71,8 @@ export const originalProductOperandForm: GeneratorCompatibilityRule = {
 export function productNumberRestrictions(contract: FractionProductContract): LabelChoiceRestriction[] {
     const profiles = productNumberProfiles[contract];
     return [
+        // Explaining the two orders still assesses a product. A quotient alone is a different task.
+        {whenAll: [Area.Division], whenNone: [Area.Multiplication], alternatives: []},
         // Integer partition counts cannot make a fractional product an integer arithmetic fact.
         {relation: 'capability', whenAll: [Scope.IntegerNumbers], whenNone: [Scope.FractionNumbers,
             Area.FractionNumeratorInterpretation, Area.FractionDenominatorInterpretation], alternatives: []},

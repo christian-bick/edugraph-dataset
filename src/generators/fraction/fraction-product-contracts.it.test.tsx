@@ -20,8 +20,8 @@ const storyId = 'fractions-product-story-creation';
 const wordId = 'fractions-product-word-problem';
 const viewIds = [interpretationId, storyId, wordId];
 const lineages = [
-    ['5.NF.B.4a-partition-product~084fd55b', interpretationId, derivationId, 305],
-    ['5.NF.B.4a-create-product-story~e715c35f', storyId, relationId, 274],
+    ['5.NF.B.4a-partition-product~084fd55b', interpretationId, derivationId, 329],
+    ['5.NF.B.4a-create-product-story~6ad61fbc', storyId, relationId, 274],
     ['5.NF.B.6-fraction-product-problems~cee4a115', wordId, relationId, 247],
     ['5.NF.B.6-fraction-product-problems~bd96866e', wordId, relationId, 69]
 ] as const;
@@ -104,9 +104,9 @@ const unusedCells = fixtures(fraction(7, 6), fraction(1, 2), true);
 const storageNumerator = fixtures(fraction(1, 2), fraction(17, 6), false);
 const mixedNumbers = fixtures(mixed(1, 1, 2), mixed(3, 5, 6), true);
 const profiles = [
-    {id: 'fraction-partition-proper', data: storageNumerator, labels: [Area.Division, Area.FractionNumeratorInterpretation,
+    {id: 'fraction-partition-proper', data: storageNumerator, labels: [Area.FractionNumeratorInterpretation,
         Area.FractionDenominatorInterpretation, Scope.FractionNumbers, Scope.EqualShares, Scope.ProperFractions], upper: [5, 5]},
-    {id: 'fraction-partition-improper', data: contrast, labels: [Area.Division, Area.FractionNumeratorInterpretation,
+    {id: 'fraction-partition-improper', data: contrast, labels: [Area.FractionNumeratorInterpretation,
         Area.FractionDenominatorInterpretation, Scope.FractionNumbers, Scope.EqualShares, Scope.ImproperFractions], upper: [120, 20]},
     {id: 'fraction-equation-proper', data: fixtures(fraction(1, 2), fraction(17, 6), true),
         labels: [Area.Equation, Scope.FractionNumbers, Scope.SingleFrameOfReference, Scope.ProperFractions], upper: [5, 5]},
@@ -162,7 +162,7 @@ describe('fraction-product derivation and relation contract integration', () => 
             .toEqual([`${derivationId}#${interpretationId}`, `${relationId}#${storyId}`, `${relationId}#${wordId}`].sort());
         expect(tuples.map(tuple => `${tuple.target.id}#${tuple.viewId}#${tuple.generatorId}`).sort())
             .toEqual(lineages.map(([target, view, generator]) => `${target}#${view}#${generator}`).sort());
-        expect(tuples.reduce((total, tuple) => total + enumerateDependencyAuditSelections(tuple.plan).selections.length, 0)).toBe(895);
+        expect(tuples.reduce((total, tuple) => total + enumerateDependencyAuditSelections(tuple.plan).selections.length, 0)).toBe(919);
     }, 30_000);
 
     it.each(profiles)('preserves future $id matching and both-mode runtime acceptance without crossing the family boundary', profile => {
@@ -173,7 +173,7 @@ describe('fraction-product derivation and relation contract integration', () => 
             const view = views.find(view => view.viewId === id)!;
             const upper = profile.upper[interpretation ? 0 : 1];
             const target = {id: `future-${profile.id}-${id}`, labels: [Area.Multiplication, Scope.NumbersWithoutNegatives,
-                ...profile.labels, interpretation ? Ability.Interpretation : id === storyId ? Ability.TextualArticulation
+                ...profile.labels, ...(interpretation ? [Area.Division] : []), interpretation ? Ability.Interpretation : id === storyId ? Ability.TextualArticulation
                     : Ability.TextualReception, ...(!interpretation && id === wordId ? [Ability.ProcedureExecution] : []),
                 `http://edugraph.io/edu/NumbersSmaller${upper}`]};
             expect(matchTarget(target, generator, view).matched).toBe(true);
@@ -283,6 +283,16 @@ describe('fraction-product derivation and relation contract integration', () => 
             expect(draw.labels.map(label => label.slice(label.lastIndexOf('/') + 1)).filter(label => /^Numbers(?:Smaller|Larger)\d+$/.test(label)).sort())
                 .toEqual(canonicalLabels(values));
             expect(draw.labels).toContain(Scope.NumbersWithoutNegatives);
+            const division = draw.labels.filter(label => /(?:Dividend|Divisor|Division)$/.test(label));
+            if (viewId === interpretationId) {
+                const {quantityValue, partition} = draw.stub!.data as FractionProductProblem;
+                const scaled = partition.scaledQuantity.numerator;
+                const widths = scaled < 10 ? [] : [scaled < 100 ? Scope.TwoDigitDividend : Scope.ThreeDigitDividend];
+                const dividends = quantityValue.denominator === 1
+                    ? [Scope.IntegerDividend, Scope.SingleDigitDividend, ...widths] : [Scope.FractionDividend];
+                expect(division.sort()).toEqual([Area.Division, Scope.IntegerDivisor, Scope.SingleDigitDivisor,
+                    ...dividends].sort());
+            } else expect(division).toEqual([]);
             expect(draw.labels).toContain(viewId === wordId ? Scope.NumbersWithoutZero : Scope.NumbersWithZero);
             expect(generatePlannedDraw(input)).toEqual(draw);
         }

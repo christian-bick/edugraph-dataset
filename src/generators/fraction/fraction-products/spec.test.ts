@@ -6,7 +6,7 @@ import {FractionProductsGenerator} from './generator.ts';
 import {FractionProductsGeneratorSchema, spec} from './spec.ts';
 
 const partitionLabels = [
-    Area.Multiplication, Area.Division, Area.FractionNumeratorInterpretation,
+    Area.Multiplication, Area.FractionNumeratorInterpretation,
     Area.FractionDenominatorInterpretation, Scope.FractionNumbers, Scope.EqualShares
 ];
 const fractionEquationLabels = [
@@ -19,9 +19,7 @@ const mixedEquationLabels = [
 ];
 
 const cases = [
-    ['5.NF.B.4a-partition-product', [...partitionLabels, Ability.Interpretation],
-        partitionLabels.slice(1), 'fraction-partition'],
-    ['5.NF.B.4a-create-product-story', [...partitionLabels, Ability.TextualArticulation],
+    ['5.NF.B.4a-partition-product', [...partitionLabels, Area.Division, Ability.Interpretation],
         partitionLabels.slice(1), 'fraction-partition'],
     ['5.NF.B.6-fraction-product-problems fractions',
         [...fractionEquationLabels, Ability.TextualReception, Ability.ProcedureExecution],
@@ -33,7 +31,8 @@ const cases = [
 
 describe('fraction-products schema integration', () => {
     it('owns invariant multiplication and leaves Abilities to the views', () => {
-        expect(spec.generalLabels).toEqual([Area.Multiplication, Scope.NumbersWithoutNegatives, Scope.TwoOperands]);
+        expect(spec.generalLabels).toEqual([Area.Multiplication, Area.Division, Scope.NumbersWithoutNegatives,
+            Scope.TwoOperands, Scope.IntegerDivisor, Scope.SingleDigitDivisor]);
         for (const ability of Object.values(Ability)) {
             expect(spec.generalLabels).not.toContain(ability);
         }

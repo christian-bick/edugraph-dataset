@@ -6,7 +6,7 @@ import {FractionProductRelationsGenerator} from './generator.ts';
 import {FractionProductRelationsGeneratorSchema, spec} from './spec.ts';
 
 const partitionLabels = [
-    Area.Multiplication, Area.Division, Area.FractionNumeratorInterpretation,
+    Area.Multiplication, Area.FractionNumeratorInterpretation,
     Area.FractionDenominatorInterpretation, Scope.FractionNumbers, Scope.EqualShares
 ];
 const fractionEquationLabels = [
@@ -19,8 +19,6 @@ const mixedEquationLabels = [
 ];
 
 const cases = [
-    ['5.NF.B.4a-partition-product', [...partitionLabels, Ability.Interpretation],
-        partitionLabels.slice(1), 'fraction-partition'],
     ['5.NF.B.4a-create-product-story', [...partitionLabels, Ability.TextualArticulation],
         partitionLabels.slice(1), 'fraction-partition'],
     ['5.NF.B.6-fraction-product-problems fractions',

@@ -9,9 +9,9 @@ import {FractionProductRelationsGenerator} from './fraction-product-relations/ge
 import {FractionProductRelationsGeneratorSchema} from './fraction-product-relations/spec.ts';
 
 const profiles = [
-    ['fraction-partition-proper', [Area.Division, Area.FractionNumeratorInterpretation, Area.FractionDenominatorInterpretation,
+    ['fraction-partition-proper', [Area.FractionNumeratorInterpretation, Area.FractionDenominatorInterpretation,
         Scope.FractionNumbers, Scope.EqualShares, Scope.ProperFractions], [5,10,20,100], [5,10]],
-    ['fraction-partition-improper', [Area.Division, Area.FractionNumeratorInterpretation, Area.FractionDenominatorInterpretation,
+    ['fraction-partition-improper', [Area.FractionNumeratorInterpretation, Area.FractionDenominatorInterpretation,
         Scope.FractionNumbers, Scope.EqualShares, Scope.ImproperFractions], [5,10,20,100,120], [5,10,20]],
     ['fraction-equation-proper', [Area.Equation, Scope.FractionNumbers, Scope.ProperFractions], [5,10,20], [5,10]],
     ['fraction-equation-improper', [Area.Equation, Scope.FractionNumbers, Scope.ImproperFractions], [5,10,20,100], [5,10,20]],
@@ -47,7 +47,7 @@ for (const [family, schema, generator, column, rangeBounds] of [
             {name: 'fraction numbers', labels: [Scope.FractionNumbers]},
             {name: 'equations with fraction numbers', labels: [Area.Equation, Scope.FractionNumbers]},
             {name: 'equations with mixed numbers', labels: [Scope.MixedNumbers, Area.Equation]},
-            {name: 'division into equal shares', labels: [Scope.EqualShares, Area.Division]}
+            {name: 'equal shares', labels: [Scope.EqualShares]}
         ];
         it.each(requests)('conditions direct fallbacks for $name', ({labels: requested}) => {
             for (let seed = 0; seed < 3; seed++) {
