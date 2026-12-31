@@ -35,7 +35,7 @@ new default.
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
 | [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 39 images need a division Area and role labels, including two [standing densities](#boarding-counts-and-standing-density). | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation), [244 pictorial changes](#other-physical-representations) and all ten [transit images](#seat-occupancy) are agreed. | Apply these changes and [check for missing annotations](#checks-beyond-the-advisories) before treating absences as negatives. Leave ten frames and base-ten blocks unchanged. |
+| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation), [244 pictorial changes](#other-physical-representations) and all ten [transit images](#seat-occupancy) are agreed. | Apply the agreed changes. [Three follow-up reviews](#deferred-content-reviews) are outside #31. Leave ten frames and base-ten blocks unchanged. |
 | [Numeric ranges](#numeric-ranges) | All 89 advisories have decisions. Exempt 60 and annotate 29, including [long multiplication](#long-multiplication-above-one-million). | Apply the four exemptions, remove four scientific conversion bounds and verify the five multiplication ranges. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
@@ -1238,31 +1238,20 @@ Enumeration confirmed all 8,975,330 ordered pairs fit the five ranges.
 The largest possible product is `9,999 × 999 = 9,989,001`.
 Repeat these checks with the actual package and regenerated samples.
 
-### Checks beyond the advisories
+### Deferred content reviews
 
-The range audit measures family presence on triggered images. Verify the
-[canonical bounds](../history/010-canonical-numeric-ranges.md) in the task
-declarations and tests. Keep the shared evaluator independent of the
-arithmetic. The following checks apply the existing rules to cases a
-presence check alone can miss.
+The following three reviews are outside #31. They do not gate implementation,
+validation or the classifier handover. Retain the agreed coverage rules and
+fix any concrete failures those checks expose. No additional discovery
+pass is required.
 
-- Check the eight [proportionality images](#numeric-ranges) for
-  `ArabicNumerals` and `Base10`. Their tables, graph scales and required
-  ratios use written numerals. They carry `RationalNumbers`, so the
-  `IntegerNumbers` dependency alone misses them. Check the shared view's
-  other consumers before changing a view-wide declaration.
-- Verify both operand extrema on the original integer quantities in
-  [scientific magnitude comparisons](#scientific-notation). For
-  `830000 ÷ 48000` the width labels are `MultipleDigitSmallestOperand`
-  and `MultipleDigitLargestOperand` in addition to the division widths.
-  The shared integer trigger cannot infer this from `RationalNumbers`.
-- Reconcile the 48 in-domain preview images with no active lens.
-  Six have [agreed transit changes](#boarding-counts-and-standing-density).
-  Check the ten [unit and formula images](../../src/generators/measurement/dimensioned-quantity-models/spec.ts)
-  for numerical calculations, unit conversions and reference frames.
-  Review the remaining 32 measurement and shape images, including the
-  calibrated jug and shape counts. Distinguish genuinely qualitative
-  tasks from missing annotations before exporting empty sets.
+- Written numeral and base coverage on the eight proportionality images.
+  Their agreed range changes stay in scope.
+- Additional operand extrema on scientific magnitude comparisons.
+  The agreed division role repairs stay in scope.
+- A separate investigation of the 48 previously unsupervised images,
+  including unit and formula, measurement and shape tasks. Keep the six
+  agreed transit repairs.
 
 ## Work in order
 
@@ -1345,8 +1334,7 @@ presence check alone can miss.
   12 numeric and 266 count cases where removing related annotations can
   disable their own coverage check. For every confirmed requirement, use
   independent evidence and verify that joint omissions fail on final samples.
-  Review deferred jug and shape tasks, visible quantity representations
-  and the 3,218 voluntary base labels.
+  Keep the [deferred reviews](#deferred-content-reviews) out of this check.
 
 ### 2. Verify the direct arithmetic examples end to end
 
@@ -1606,9 +1594,8 @@ The v0.40.0 review set contains 610 eligible renderings across the
 - [ ] Remove `LD-SAME-WHOLE-01` and verify unchanged gold. Test the original
   task declarations directly so an omission from both the selection and
   the final annotations cannot pass unnoticed.
-- [ ] Complete the [checks beyond the advisories](#checks-beyond-the-advisories)
-  and check the remaining task families for missing gold. Test each lens
-  independently for missing, incomplete, extra and conflicting annotations.
+- [ ] Test each agreed lens independently for missing, incomplete, extra
+  and conflicting annotations. Keep the three deferred reviews separate.
 - [ ] Include the 55° + 75° diagram as an outside-domain control, the eight
   out-of-scope partial-quotients positives, and the multiplication pair with
   different range annotations in question and solution. Do not derive coverage
