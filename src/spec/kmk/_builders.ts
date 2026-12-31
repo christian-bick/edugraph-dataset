@@ -39,6 +39,23 @@ export const estimateWithReference = () => new DatasetPermutationBuilder()
         [Area.MeasuringVolume, Scope.LiquidVolumes, Scope.LiterScale]
     ]);
 
+// A learner supplies a familiar reference here. The pictured reference above gives its size.
+export const benchmarkMeasures = [
+    [Area.MeasuringLength, Scope.MeterScale], [Area.MeasuringTime, Scope.MinuteIntervals],
+    [Area.MeasuringWeight, Scope.KilogramScale], [Area.MeasuringVolume, Scope.LiquidVolumes, Scope.LiterScale]
+];
+export const checkWithBenchmark = () => new DatasetPermutationBuilder()
+    .addLabels([Area.Estimation, Ability.PlausibilityEvaluation])
+    .applyLabelVariants(benchmarkMeasures);
+
+// Each task contrasts two scales for the same quantity.
+export const practicalUnitPairs = [
+    [Area.MeasuringLength, Scope.MeterScale, Scope.CentimeterScale],
+    [Area.MeasuringTime, Scope.HourIntervals, Scope.MinuteIntervals],
+    [Area.MeasuringWeight, Scope.KilogramScale, Scope.GramScale],
+    [Area.MeasuringVolume, Scope.LiquidVolumes, Scope.LiterScale, Scope.MilliliterScale]
+];
+
 export const numberPattern = (area: Area, ability: Ability) => new DatasetPermutationBuilder()
     .addLabels([area, Scope.ArabicNumerals, Scope.Base10, ability])
     .applyLabelVariants([[Area.Addition], [Area.Multiplication]]);
@@ -370,7 +387,17 @@ export const contextualIteration = () => new DatasetPermutationBuilder()
         [Area.MeasuringVolume, Area.Cube, Scope.CubeScale]
     ]);
 
-// 2.2 — Converting measures
+// 2.2 — Choosing and converting measures
+export const chooseMeasurementUnit = () => new DatasetPermutationBuilder()
+    .addLabels([Area.UnitScaleRelation, Ability.ProcedureApplicability, Ability.TextualArticulation])
+    .applyLabelVariants([
+        ...practicalUnitPairs,
+        [Scope.Euro, Scope.MajorDenomination, Scope.HundredthDenomination],
+        [Scope.SquareMeterScale, Scope.SquareCentimeterScale],
+        [Area.MeasuringVolume, Scope.CubicMeterScale, Scope.CubicCentimeterScale],
+        [Area.Angle, Scope.DegreeScale, Scope.FractionNumbers]
+    ]);
+
 export const poweredUnits = () => new DatasetPermutationBuilder()
     .addLabels([Area.UnitMagnitudeScaling, Area.UnitDimensionality, Ability.ProcedureExecution])
     .applyLabelVariants([
@@ -381,6 +408,8 @@ export const convertCurrency = () => new DatasetPermutationBuilder()
         Area.UnitMagnitudeScaling, Scope.Euro, Scope.MajorDenomination, Scope.HundredthDenomination,
         Ability.ProcedureExecution
     ]);
+export const convertTurn = () => new DatasetPermutationBuilder()
+    .addLabels([Area.UnitConversion, Area.Angle, Scope.DegreeScale, Scope.FractionNumbers, Ability.ProcedureExecution]);
 
 // 2.4 — Plane measures
 export const rectangleArea = () => new DatasetPermutationBuilder()
@@ -544,18 +573,16 @@ export const interpretForms = () => new DatasetPermutationBuilder()
         Scope.VerbalAlgebraicRepresentation, Ability.Interpretation, Ability.TextualReception
     ]);
 
-// 3.3 — Linked percentage changes
-export const linkedPercent = () => new DatasetPermutationBuilder()
+// 1.14 and 3.3 — Interest keeps the original principal. Linked changes use the previous result.
+const applyRates = () => new DatasetPermutationBuilder()
     .addLabels([
         Area.PercentageRateApplication, Area.ProportionalScaling, Scope.MultiStep, Scope.NumbersWithoutNegatives,
         Scope.RationalNumbers, Ability.ProcedureExecution, Ability.TextualReception
     ]);
-export const percentTool = () => new DatasetPermutationBuilder()
-    .addLabels([
-        Area.PercentageRateApplication, Area.ProportionalScaling, Scope.MultiStep, Scope.NumbersWithoutNegatives,
-        Scope.RationalNumbers, Scope.Spreadsheet, Ability.Formalization, Ability.ProcedureExecution,
-        Ability.TextualReception
-    ]);
+export const linkedPercent = () => applyRates().addLabels([Scope.MultipleFramesOfReference]);
+export const interestBalance = () => applyRates().addLabels([Scope.SingleFrameOfReference]);
+export const explainInterest = () => interestBalance().addLabels([Ability.TextualArticulation]);
+export const percentTool = () => applyRates().addLabels([Scope.Spreadsheet, Ability.Formalization]);
 
 // 3.4 — Scale drawings
 export const readScale = () => new DatasetPermutationBuilder()
@@ -808,6 +835,16 @@ export const classifyTriangles = () => new DatasetPermutationBuilder()
     .addLabels([
         Area.Triangle, Area.ShapeClassification, Scope.ShapeAttributes, Ability.ConceptClassification,
         Ability.TextualArticulation
+    ]);
+export const classifyBySides = () => new DatasetPermutationBuilder()
+    .addLabels([
+        Area.ShapeClassification, Scope.ShapeAttributes, Ability.ConceptClassification,
+        Ability.VisualRecognition, Ability.TextualArticulation
+    ])
+    .applyLabelVariants([
+        [Area.Parallelogram, Area.ParallelismRelation],
+        [Area.Trapezoid, Area.ParallelismRelation],
+        [Area.Kite]
     ]);
 export const classifySolids = () => new DatasetPermutationBuilder()
     .addLabels([

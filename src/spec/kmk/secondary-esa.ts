@@ -128,6 +128,8 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.ESA22.ie.r2s-form-expression', shared.formExpression()),
     ...toTargets('KMK.ESA22.ie.r2s-interpret-forms', shared.interpretForms()),
     ...toTargets('KMK.ESA22.ie.t5u-linked-percent', shared.linkedPercent()),
+    ...toTargets('KMK.ESA22.ie.t5u-interest-balance', shared.interestBalance(),
+        'Find the balance after several years of simple interest on the original principal.'),
     ...toTargets('KMK.ESA22.ie.e9s-read-scale', shared.readScale()),
     ...toTargets('KMK.ESA22.ie.e9s-rescale', shared.rescale()),
     ...toTargets('KMK.ESA22.ie.u6d-model-linear', shared.modelLinear()),
@@ -216,6 +218,8 @@ export const implementationTodos: ImplementationTodo[] = [
         'Start from a known result and the operation on the input. ' +
         'Supply the inverse equation, solve for the input and justify the reversal. ' +
         'Multipliers and divisors must be nonzero.'),
+    ...toImplementationTodos('KMK.ESA22.ie.z2e-explain-interest', shared.explainInterest(), packages.simpleInterest,
+        'Calculate the interest earned over the term and explain why the annual amount stays fixed.'),
     ...toImplementationTodos('KMK.ESA22.ie.z2e-justify-share', shared.justifyShare(), packages.percentBarExplanation,
         'Use the marked whole, part and percent scale to explain why an amount corresponds to a given number per hundred.'),
     ...toImplementationTodos('KMK.ESA22.ie.f3b-explain-power', shared.explainPower(), packages.elementaryPowerMeaning,
@@ -230,11 +234,19 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.ESA22.ie.t7p-contextual-iteration',
         shared.contextualIteration(), packages.contextualUnitIteration,
         'Use a strip, floor tile or packing block specified in a story to find the number of repeated units and convert that count to a standard measure using the supplied scale.'),
+    ...toImplementationTodos('KMK.ESA22.ie.u7y-choose-unit', shared.chooseMeasurementUnit(), packages.measurementUnitChoice,
+        'Choose a scale suited to the purpose, including euros versus cents and degrees versus fractions of a turn. ' +
+        'Explain how the size of the unit affects the numerical value.'),
     ...toImplementationTodos('KMK.ESA22.ie.u7y-powered-units', shared.poweredUnits(), packages.poweredUnitConversion,
         'Convert a surface or solid measure. Exhibit the square or cube of the linear ratio in the solution.'),
     ...toImplementationTodos('KMK.ESA22.ie.u7y-convert-currency',
         shared.convertCurrency(), packages.currencyValueConversion,
         'Give an equivalent price using the requested denomination, preserving cents.'),
+    ...toImplementationTodos('KMK.ESA22.ie.u7y-convert-turn', shared.convertTurn(), packages.turnAngleScale,
+        'Use 360 degrees per turn to convert a fraction of a turn to degrees or a degree measure to a fraction of a turn.'),
+    ...toImplementationTodos('KMK.ESA22.ie.x4h-check-with-benchmark',
+        shared.checkWithBenchmark(), packages.everydayMeasureBenchmarks,
+        'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.'),
     ...toImplementationTodos('KMK.ESA22.ie.v6c-composite-area', shared.compositeArea(), packages.mixedPlaneMeasures,
         'Expose base, height and diameter as needed. ' +
         'Partition the plan, then add nonoverlapping areas using the correct circular fraction.'),
@@ -386,6 +398,10 @@ export const implementationTodos: ImplementationTodo[] = [
         shared.classifyTriangles(), packages.triangleDualClassification,
         'Read side and angle markings on the same triangle. ' +
         'State both its side and angle classes and explain each judgment in writing.'),
+    ...toImplementationTodos('KMK.ESA22.ie.d2a-classify-by-sides',
+        shared.classifyBySides(), packages.quadrilateralSideProperties,
+        'Use side markings to identify parallelograms, trapezoids and kites. Justify each classification. ' +
+        'Include parallelograms among trapezoids because at least one pair of opposite sides is parallel.'),
     ...toImplementationTodos('KMK.ESA22.ie.d2a-solids', shared.classifySolids(), packages.solidFamilyClassification,
         'Sort varied, tilted examples by defining properties, distinguishing curved surfaces, the number of bases and whether edges meet at an apex.'),
     ...toImplementationTodos('KMK.ESA22.ie.b7x-position', shared.describePosition(), packages.linePositionDescription,
@@ -442,16 +458,6 @@ export const implementationTodos: ImplementationTodo[] = [
 ];
 
 export const ontologyTodos: OntologyTodo[] = [
-    toOntologyTodo('KMK.ESA22.ie.z2e', 'Calculate simple interest', packages.simpleInterest,
-        'Explain how a fixed principal, annual rate and term determine the interest earned.'),
-    toOntologyTodo('KMK.ESA22.ie.u7y', 'Choose a suitable measurement unit', packages.measurementUnitChoice,
-        'Justify a unit for a duration, mass, price, length, area, volume or angle given its purpose and magnitude.'),
-    toOntologyTodo('KMK.ESA22.ie.u7y', 'Convert between turns and degrees', packages.turnAngleScale,
-        'Express the same rotation in degrees and as a fraction of a full turn.'),
-    toOntologyTodo('KMK.ESA22.ie.x4h', 'Recall and use a familiar benchmark', packages.everydayMeasureBenchmarks,
-        'Supply a typical magnitude from everyday experience and use it to judge a proposed measurement.'),
-    toOntologyTodo('KMK.ESA22.ie.t5u', 'Model the balance under simple interest', packages.simpleInterest,
-        'Show how the original principal and equal interest increments determine the balance over several periods.'),
     toOntologyTodo('KMK.ESA22.ie.y9y', 'Draw an oblique projection', packages.obliqueSolidRepresentations,
         'Draw a prism or pyramid using the specified front face, receding direction and depth scale.'),
     toOntologyTodo('KMK.ESA22.ie.y9y', 'Read an oblique drawing', packages.obliqueSolidRepresentations,

@@ -15,19 +15,21 @@ export const primaryObservationRecords = defineImplementationPackage({
     views: [{module: 'observation-log', strategy: 'new'}]
 });
 
-export const everydayMeasureBenchmarks = defineOntologyPackage({
+export const everydayMeasureBenchmarks = defineImplementationPackage({
     id: 'everyday-measure-benchmarks',
-    description: 'Relate a familiar object or event to a typical magnitude or to a standard unit.',
-    changes: [{dimension: 'Area', entities: ['MeasurementBenchmark']}]
+    description: 'Use typical ranges for familiar objects and events to choose a unit reference or check a claim.',
+    generators: [{module: 'measurement-benchmarks', strategy: 'new'}],
+    views: [
+        {module: 'measure-unit-representative', strategy: 'new'},
+        {module: 'measure-benchmark-plausibility', strategy: 'new'}
+    ]
 });
 
-export const measurementUnitChoice = defineOntologyPackage({
+export const measurementUnitChoice = defineImplementationPackage({
     id: 'measurement-unit-choice',
-    description: 'Choose a repeatable unit and an appropriate scale for a given measuring purpose.',
-    changes: [
-        {dimension: 'Area', entities: ['MeasurementUnitSelection']},
-        {dimension: 'Scope', entities: ['NonstandardUnit', 'StandardUnit']}
-    ]
+    description: 'Compare candidate units against the required precision or the need to reproduce a measurement.',
+    generators: [{module: 'measurement-unit-contexts', strategy: 'new'}],
+    views: [{module: 'measure-unit-choice', strategy: 'new'}]
 });
 
 export const countsAndParts = defineImplementationPackage({
@@ -154,6 +156,13 @@ export const currencyValueConversion = defineImplementationPackage({
     description: 'Convert between euros and cents in both directions.',
     generators: [{module: 'measurement-conversion-values', strategy: 'expand'}],
     views: [{module: 'measure-conversion-bidirectional', strategy: 'expand'}]
+});
+
+export const turnAngleScale = defineImplementationPackage({
+    id: 'turn-angle-scale',
+    description: 'Use the ratio of 360 degrees to one full turn to convert angular measures in either direction.',
+    generators: [{module: 'measurement-ratio-relations', strategy: 'expand'}],
+    views: [{module: 'measure-ratio-conversion', strategy: 'expand'}]
 });
 
 export const mixedPlaneMeasures = defineImplementationPackage({
@@ -396,6 +405,13 @@ export const triangleDualClassification = defineImplementationPackage({
     views: [{module: 'triangle-dual-classification', strategy: 'new'}]
 });
 
+export const quadrilateralSideProperties = defineImplementationPackage({
+    id: 'quadrilateral-side-properties',
+    description: 'Classify marked quadrilaterals using parallel opposite sides or equal adjacent sides.',
+    generators: [{module: 'quadrilateral-side-relations', strategy: 'new'}],
+    views: [{module: 'quadrilateral-side-classification', strategy: 'new'}]
+});
+
 export const solidFamilyClassification = defineImplementationPackage({
     id: 'solid-family-classification',
     description: 'Sort solids by their bases, faces, edges and curved surfaces.',
@@ -512,16 +528,11 @@ export const simpleEventWeights = defineImplementationPackage({
     ]
 });
 
-export const simpleInterest = defineOntologyPackage({
+export const simpleInterest = defineImplementationPackage({
     id: 'simple-interest',
-    description: 'Distinguish interest on a fixed principal from percentage changes applied to a changing balance.',
-    changes: [{dimension: 'Area', entities: ['SimpleInterest']}]
-});
-
-export const turnAngleScale = defineOntologyPackage({
-    id: 'turn-angle-scale',
-    description: 'Represent the magnitude of an angle as a fraction of a complete turn.',
-    changes: [{dimension: 'Scope', entities: ['TurnScale']}]
+    description: 'Calculate the interest earned and explain why each year contributes the same amount.',
+    generators: [{module: 'multistep-percent-relations', strategy: 'reuse'}],
+    views: [{module: 'simple-interest-explanation', strategy: 'new'}]
 });
 
 export const obliqueSolidRepresentations = defineOntologyPackage({
