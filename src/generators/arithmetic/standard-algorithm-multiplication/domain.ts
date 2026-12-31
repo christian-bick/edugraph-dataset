@@ -2,9 +2,10 @@ import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../../
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
 
-export const STANDARD_MULTIPLICATION_UPPERS = [1000, 10000, 100000, 1000000] as const;
-/** False is the native product domain above the ontology's largest upper threshold. */
-export type StandardMultiplicationRange = CanonicalNumericRange | false;
+export const STANDARD_MULTIPLICATION_UPPERS = [1000, 10000, 100000, 1000000, 10000000] as const;
+export interface StandardMultiplicationRange extends CanonicalNumericRange {
+    readonly widths?: readonly [smallest: number, largest: number];
+}
 
 export interface StandardMultiplicationRow {
     readonly multiplicand: number;
@@ -18,16 +19,15 @@ export interface StandardMultiplicationDomain {
     readonly count: number;
     readonly weight: number;
 }
-const cache = new Map<number | false, StandardMultiplicationDomain>();
+const cache = new Map<string, StandardMultiplicationDomain>();
 
-function rangeKey(range: StandardMultiplicationRange): number | false {
-    if (range === false) return false;
+function rangeKey(range: StandardMultiplicationRange): string {
     if (range && range.min === 0 && STANDARD_MULTIPLICATION_UPPERS.some(upper => upper === range.max)) {
         const expected = createCanonicalNumericRange(range.max);
-        if (range.maximumAbove === expected.maximumAbove && range.minimumBelow === expected.minimumBelow) return range.max;
+        if (range.maximumAbove === expected.maximumAbove && range.minimumBelow === expected.minimumBelow) return [range.max, ...(range.widths ?? [])].join('/');
     }
     throw new GeneratorValidationError('standard-algorithm-multiplication',
-        'Select a supported canonical range or the unlabelled overflow profile.');
+        'Select a supported canonical product range.');
 }
 
 const maximumDigit = (value: number): number => {
@@ -82,13 +82,18 @@ export function standardMultiplicationPairWeight(multiplicand: number, multiplie
         * standardMultiplicationMultiplierWeight(multiplier);
 }
 
-function visitMultipliers(multiplicand: number, key: number | false,
+function visitMultipliers(multiplicand: number, range: StandardMultiplicationRange,
     visit?: (multiplier: number, weight: number) => void): {count: number; weight: number} {
-    const upperIndex = STANDARD_MULTIPLICATION_UPPERS.findIndex(upper => upper === key);
-    const minimumProduct = key === false ? 1000001 : upperIndex === 0 ? 121 : STANDARD_MULTIPLICATION_UPPERS[upperIndex - 1]! + 1;
-    const maximumProduct = key === false ? 9989001 : key;
-    const minimum = Math.max(10, Math.ceil(minimumProduct / multiplicand));
-    const maximum = Math.min(999, Math.floor(maximumProduct / multiplicand));
+    let minimum = Math.max(10, Math.ceil((range.maximumAbove + 1) / multiplicand));
+    let maximum = Math.min(999, Math.floor(range.max / multiplicand));
+    if (range.widths) {
+        const [small, large] = range.widths;
+        const digits = multiplicand < 100 ? 2 : multiplicand < 1000 ? 3 : 4;
+        if (digits !== small && digits !== large) return {count: 0, weight: 0};
+        const width = digits === small ? large : small;
+        minimum = Math.max(minimum, 10 ** (width - 1));
+        maximum = Math.min(maximum, 10 ** width - 1);
+    }
     const largestDigit = maximumDigit(multiplicand);
     let count = 0;
     let weight = 0;
@@ -110,9 +115,9 @@ export function standardMultiplicationDomain(range: StandardMultiplicationRange)
     const rows: StandardMultiplicationRow[] = [];
     let count = 0;
     let weight = 0;
-    const maximum = key === false ? 9999 : Math.min(9999, Math.floor(key / 10));
+    const maximum = Math.min(9999, Math.floor(range.max / 10));
     for (let multiplicand = 10; multiplicand <= maximum; multiplicand++) {
-        const multipliers = visitMultipliers(multiplicand, key);
+        const multipliers = visitMultipliers(multiplicand, range);
         if (!multipliers.count) continue;
         const rowWeight = multipliers.weight * (multiplicand < 100 ? 100 : multiplicand < 1000 ? 10 : 1);
         count += multipliers.count;
@@ -120,6 +125,7 @@ export function standardMultiplicationDomain(range: StandardMultiplicationRange)
         rows.push({multiplicand, count: multipliers.count, multiplierWeight: multipliers.weight,
             weight: rowWeight, cumulativeWeight: weight});
     }
+    if (!count) throw new GeneratorValidationError('standard-algorithm-multiplication', 'Unsupported operand widths.');
     const domain = {rows, count, weight};
     cache.set(key, domain);
     return domain;
@@ -129,11 +135,11 @@ export function standardMultiplicationDomain(range: StandardMultiplicationRange)
 export function standardMultiplicationMultipliers(multiplicand: number, range: StandardMultiplicationRange): readonly {
     multiplier: number; weight: number;
 }[] {
-    const key = rangeKey(range);
+    rangeKey(range);
     if (!Number.isSafeInteger(multiplicand) || multiplicand < 10 || multiplicand > 9999)
         throw new GeneratorValidationError('standard-algorithm-multiplication', 'Select a native 2–4-digit multiplicand.');
     const entries: {multiplier: number; weight: number}[] = [];
-    visitMultipliers(multiplicand, key, (multiplier, weight) => entries.push({multiplier, weight}));
+    visitMultipliers(multiplicand, range, (multiplier, weight) => entries.push({multiplier, weight}));
     return entries;
 }
 

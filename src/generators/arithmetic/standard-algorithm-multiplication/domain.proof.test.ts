@@ -11,7 +11,7 @@ const cells: {name: string; range: StandardMultiplicationRange; count: number; w
     {name: 'upper10000', range: createCanonicalNumericRange(10000), count: 17560, weight: 50384000},
     {name: 'upper100000', range: createCanonicalNumericRange(100000), count: 293772, weight: 166527770},
     {name: 'upper1m', range: createCanonicalNumericRange(1000000), count: 2348923, weight: 210830376},
-    {name: 'overflow', range: false, count: 6314706, weight: 151928854}
+    {name: 'upper10m', range: createCanonicalNumericRange(10000000), count: 6314706, weight: 151928854}
 ];
 afterEach(() => vi.restoreAllMocks());
 
@@ -32,6 +32,10 @@ describe('standard multiplication finite conditional domains', () => {
             expect(standardMultiplicationPairWeight(first!, second!)).toBe(0);
     });
 
+    it('rejects unsupported width pairs', () => {
+        expect(() => standardMultiplicationDomain({...createCanonicalNumericRange(1000), widths: [3, 4]})).toThrow(/widths/);
+    });
+
     it.each(cells)('keeps the exact native support and integer mass in $name', ({range, count, weight}) => {
         const domain = standardMultiplicationDomain(range);
         expect(domain.count).toBe(count);
@@ -48,9 +52,9 @@ describe('standard multiplication finite conditional domains', () => {
         [12, 1000, 20, 180000], [12, 10000, 402, 667100], [12, 100000, 146, 261400],
         [40, 1000, 1, 9000], [40, 10000, 25, 105400], [40, 100000, 164, 237600],
         [987, 100000, 80, 72000], [987, 1000000, 888, 239920],
-        [9999, 1000000, 80, 7200], [9999, false, 888, 23992]
+        [9999, 1000000, 80, 7200], [9999, 10000000, 888, 23992]
     ] as const)('preserves row support and weights for %i in %s', (multiplicand, upper, count, weight) => {
-        const range = upper === false ? false : createCanonicalNumericRange(upper);
+        const range = createCanonicalNumericRange(upper);
         const entries = standardMultiplicationMultipliers(multiplicand, range);
         expect(entries).toHaveLength(count);
         expect(entries.reduce((sum, entry) => sum + standardMultiplicationPairWeight(multiplicand, entry.multiplier), 0)).toBe(weight);
@@ -64,16 +68,16 @@ describe('standard multiplication finite conditional domains', () => {
         }
     });
 
-    it('includes each shared upper endpoint and keeps only the unrepresentable products in overflow', () => {
+    it('includes each shared upper endpoint and separates the final band above one million', () => {
         for (const [multiplicand, multiplier, upper] of [[40, 25, 1000], [400, 25, 10000],
             [4000, 25, 100000], [4000, 250, 1000000]]) {
             expect(standardMultiplicationMultipliers(multiplicand!, createCanonicalNumericRange(upper!))
                 .some(entry => entry.multiplier === multiplier)).toBe(true);
         }
         expect(standardMultiplicationMultipliers(40, createCanonicalNumericRange(1000))).toEqual([{multiplier: 25, weight: 90}]);
-        expect(standardMultiplicationMultipliers(4000, false).some(entry => entry.multiplier === 250)).toBe(false);
-        expect(standardMultiplicationMultipliers(4001, false).some(entry => entry.multiplier === 250)).toBe(true);
-        expect(standardMultiplicationMultipliers(9999, false).at(-1)?.multiplier).toBe(999);
+        expect(standardMultiplicationMultipliers(4000, createCanonicalNumericRange(10000000)).some(entry => entry.multiplier === 250)).toBe(false);
+        expect(standardMultiplicationMultipliers(4001, createCanonicalNumericRange(10000000)).some(entry => entry.multiplier === 250)).toBe(true);
+        expect(standardMultiplicationMultipliers(9999, createCanonicalNumericRange(10000000)).at(-1)?.multiplier).toBe(999);
         expect(cells.reduce((sum, cell) => sum + cell.count, 0)).toBe(8975330);
         expect(cells.reduce((sum, cell) => sum + cell.weight, 0)).toBe(582992000);
     });
@@ -104,7 +108,7 @@ describe('standard multiplication finite conditional domains', () => {
             expect(() => sampleStandardMultiplicationFactors(range as never)).toThrow();
         }
         for (const multiplicand of [9, 10000, 12.5, NaN])
-            expect(() => standardMultiplicationMultipliers(multiplicand, false)).toThrow();
+            expect(() => standardMultiplicationMultipliers(multiplicand, createCanonicalNumericRange(10000000))).toThrow();
         expect(standardMultiplicationMultipliers(10, createCanonicalNumericRange(1000))).toEqual([]);
         expect(draw).not.toHaveBeenCalled();
     });
