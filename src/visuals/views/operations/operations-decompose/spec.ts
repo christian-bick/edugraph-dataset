@@ -5,7 +5,7 @@ import { ConfigFromSchema } from '../../../../types/schema.ts';
 export const spec: ViewSpec = {
     viewId: 'operations-decompose',
     generalLabels: [
-        Scope.PhysicalNumbers,
+        Scope.VisualNumbers,
         Scope.ArabicNumerals,
         Ability.ProcedureUnderstanding
     ]

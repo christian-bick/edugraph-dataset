@@ -124,11 +124,8 @@ const multiplicationEqualGroupsBuilder = new DatasetPermutationBuilder()
         Scope.NumbersWithoutNegatives,
         Scope.NumbersWithoutZero,
         Scope.NumbersSmaller100,
+        Scope.VisualNumbers,
         Ability.Interpretation
-    ])
-    .applyLabelVariants([
-        [Scope.PhysicalNumbers],
-        [Scope.NumberArray]
     ])
     .applyUpperRangeVariants({ bands: [5, 10, 20, 100] });
 
@@ -143,11 +140,8 @@ const partitiveDivisionBuilder = new DatasetPermutationBuilder()
         Scope.NumbersWithoutNegatives,
         Scope.NumbersWithoutZero,
         Scope.NumbersSmaller100,
+        Scope.VisualNumbers,
         Ability.Interpretation
-    ])
-    .applyLabelVariants([
-        [Scope.PhysicalNumbers],
-        [Scope.NumberArray]
     ])
     .applyUpperRangeVariants({ bands: [5, 10, 20, 100] });
 
@@ -161,11 +155,8 @@ const quotativeDivisionBuilder = new DatasetPermutationBuilder()
         Scope.NumbersWithoutNegatives,
         Scope.NumbersWithoutZero,
         Scope.NumbersSmaller100,
+        Scope.VisualNumbers,
         Ability.Interpretation
-    ])
-    .applyLabelVariants([
-        [Scope.PhysicalNumbers],
-        [Scope.NumberArray]
     ])
     .applyUpperRangeVariants({ bands: [5, 10, 20, 100] });
 

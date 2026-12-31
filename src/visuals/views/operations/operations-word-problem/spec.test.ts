@@ -9,7 +9,7 @@ describe('operations-word-problem view spec', () => {
         expect(spec.generalLabels).toEqual([
             Ability.TextualReception,
             Scope.ArabicNumerals,
-            Scope.PhysicalNumbers
+            Scope.VisualNumbers
         ]);
         expect(getTargetPolicyLabels(spec.compatibility, 'reject')).toEqual([
             ...deductAdmitting([Scope.NumbersLarger20]),

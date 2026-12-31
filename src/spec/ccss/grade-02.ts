@@ -79,7 +79,7 @@ const subtractionMakeTenBuilder = new DatasetPermutationBuilder()
 // --- 2.OA.C.3: Classify a collection as evenly or unevenly divisible into two groups ---
 const objectGroupParityBuilder = new DatasetPermutationBuilder()
     .addLabels([
-        Scope.PhysicalNumbers,
+        Scope.VisualNumbers,
         Scope.NumbersSmaller20,
         Ability.ConceptClassification
     ])

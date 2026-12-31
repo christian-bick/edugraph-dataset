@@ -37,7 +37,7 @@ afterAll(() => vi.unstubAllGlobals());
 
 describe('object operation representation compatibility', () => {
     it('keeps presentation capabilities and the original target capacity boundary unchanged', () => {
-        expect(spec.generalLabels).toEqual([Scope.PhysicalNumbers, Scope.ArabicNumerals, Ability.ProcedureExecution]);
+        expect(spec.generalLabels).toEqual([Scope.VisualNumbers, Scope.ArabicNumerals, Ability.ProcedureExecution]);
         expect(schema).toEqual({});
         expect(getTargetPolicyLabels(spec.compatibility, 'reject')).toEqual([...new Set(deductAdmitting([Scope.NumbersLarger10]))].sort());
         const rule = spec.compatibility!.find(rule => rule.id === 'object-operation-domain')!;
@@ -98,8 +98,8 @@ describe('object operation representation compatibility', () => {
     });
 
     it.each([
-        ['K.OA.A.1-represent-operations~0accbd8d', 1], ['K.OA.A.1-represent-operations~3291aa29', 2],
-        ['K.OA.A.1-represent-operations~39fcfac7', 3], ['K.OA.A.1-represent-operations~f2d4af07', 1],
+        ['K.OA.A.1-represent-operations~6215ed06', 1], ['K.OA.A.1-represent-operations~dc0ea482', 2],
+        ['K.OA.A.1-represent-operations~4be9111a', 3], ['K.OA.A.1-represent-operations~ee9f9d5a', 1],
         ['1.OA.C.6-fluency~2853da02', 2], ['1.OA.C.6-fluency~4b33287e', 1],
         ['1.OA.C.6-fluency~ea8845c2', 1], ['1.OA.C.6-fluency~ece10e8a', 3]
     ])('preserves source lineage%s and all%s selections', (targetId, count) => {

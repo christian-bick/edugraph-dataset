@@ -6,7 +6,7 @@ import {MeasurementMassEstimationGeneratorSchema, spec as generatorSpec} from '.
 import {planModelCompatibility} from '../../../../lib/model-compatibility.ts';
 import {generatePlannedDraw} from '../../../../lib/planned-generation.ts';
 import type {MassEstimateProblem} from '../../../../types/problems.ts';
-import {referenceGroups} from './illustrations.tsx';
+import {referenceGroups} from './reference-layout.ts';
 import {MeasureMassEstimateViewSchema, spec as viewSpec} from './spec.ts';
 
 let MeasureMassEstimate: typeof import('./view.tsx')['MeasureMassEstimate'];
@@ -35,7 +35,7 @@ function prepare(unit: MassEstimateProblem['unit'], seed = 0) {
         {...viewSpec, spec: viewSpec, schema: MeasureMassEstimateViewSchema});
     if (!planned.supported) throw new Error(`Fixture was rejected: ${planned.reason}`);
     const draw = generatePlannedDraw({
-        generator: new MeasurementMassEstimationGenerator(), viewSchema: MeasureMassEstimateViewSchema,
+        generator: new MeasurementMassEstimationGenerator(), viewSchema: MeasureMassEstimateViewSchema, viewSpec,
         plan: planned.plan, sampleKey: `${target.id}#${generatorSpec.generatorId}#${viewSpec.viewId}#train#question#inst:0`,
         attempt: 1, seed
     });
@@ -65,6 +65,7 @@ describe('mass estimation evidence', () => {
 
         const picturedGroups = [...question.matchAll(/data-reference-count="(\d+)"/g)].map(match => Number(match[1]));
         expect(picturedGroups).toEqual(profile.groups);
+        expect(viewSpec.formsNumberArray!(payload.problem.data, {})).toBe(profile.count === 10 || profile.count === 12);
         expect(picturedGroups.reduce((total, count) => total + count, 0)).toBe(payload.problem.data.referenceCount);
         expect(referenceGroups(profile.count, profile.unit)).toEqual(picturedGroups);
         if (profile.unit === 'g' && profile.count >= 100) {

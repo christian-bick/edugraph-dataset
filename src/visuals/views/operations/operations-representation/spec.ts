@@ -1,12 +1,16 @@
+import {fillsRectangle} from '../../../helpers/number-array.ts';
 import {rejectTargetLabels} from '../../../../lib/target-policies.ts';
 import {Ability, Area, deductAdmitting, Scope} from 'edugraph-ts';
 import {ConfigFromSchema} from '../../../../types/schema.ts';
 import {ViewSpec} from '../../../../types/view-spec.ts';
 
-export const spec: ViewSpec = {
+export const spec: ViewSpec<typeof OperationsRepresentationViewSchema, 'operations-representation'> = {
     viewId: 'operations-representation',
+    formsNumberArray: ({operation, num1, num2}) => operation === 'addition'
+        ? fillsRectangle(num1, 3) || fillsRectangle(num2, 3)
+        : fillsRectangle(num1, 8),
     generalLabels: [
-        Scope.PhysicalNumbers,
+        Scope.VisualNumbers,
         Scope.ArabicNumerals,
         Ability.ProcedureExecution
     ],

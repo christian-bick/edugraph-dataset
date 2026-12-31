@@ -19,7 +19,7 @@ describe('EqualGroupsCollectionGenerator spec integration', () => {
         const stub = generateWithLabels(generator, [
             area,
             Scope.EqualShares,
-            Scope.PhysicalNumbers,
+            Scope.VisualNumbers,
             Scope.NumbersSmaller100,
             Ability.Interpretation
         ]);

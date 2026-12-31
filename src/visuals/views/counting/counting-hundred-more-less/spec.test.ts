@@ -9,7 +9,7 @@ describe('counting-hundred-more-less view spec', () => {
         expect(spec.generalLabels).toEqual([
             Area.PlaceValue,
             Scope.ArabicNumerals,
-            Scope.PhysicalNumbers,
+            Scope.VisualNumbers,
             Ability.ProcedureUnderstanding
         ]);
         expect(getTargetPolicyLabels(spec.compatibility, 'reject')).toEqual([]);

@@ -114,7 +114,7 @@ const oneLargerBuilder = new DatasetPermutationBuilder()
         Scope.Base10,
         Scope.NumbersWithoutZero,
         Scope.NumbersWithoutNegatives,
-        Scope.PhysicalNumbers,
+        Scope.VisualNumbers,
         Scope.AdditiveCount,
         Scope.StepsOf1,
         Scope.After,
@@ -134,7 +134,7 @@ const howManyBuilder = new DatasetPermutationBuilder()
         Scope.NumbersWithoutZero,
         Scope.NumbersWithoutNegatives,
         Scope.AdditiveCount,
-        Scope.PhysicalNumbers,
+        Scope.VisualNumbers,
         Ability.ProcedureExecution
     ])
     .applyLabelVariants([
@@ -210,7 +210,7 @@ const representOperationsBuilder = new DatasetPermutationBuilder()
         Scope.NumbersWithoutNegatives,
         Scope.NumbersWithoutZero,
         Scope.NumbersSmaller10,
-        Scope.PhysicalNumbers,
+        Scope.VisualNumbers,
         Ability.ProcedureExecution
     ])
     .applyLabelVariants([
@@ -246,7 +246,7 @@ const decomposeBuilder = new DatasetPermutationBuilder()
         Scope.NumbersWithoutNegatives,
         Scope.NumbersWithoutZero,
         Scope.NumbersSmaller10,
-        Scope.PhysicalNumbers,
+        Scope.VisualNumbers,
         Ability.ProcedureUnderstanding
     ])
     .applyUpperRangeVariants({bands: [5, 10]});

@@ -7,7 +7,7 @@ export const spec: ViewSpec = {
     generalLabels: [
         Area.PlaceValue,
         Scope.ArabicNumerals,
-        Scope.PhysicalNumbers,
+        Scope.VisualNumbers,
         Ability.ProcedureUnderstanding
     ]
 };
