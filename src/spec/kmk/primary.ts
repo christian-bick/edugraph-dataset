@@ -626,6 +626,8 @@ export const spec: CompetencyTarget[] = [
         'Explain why exchanging ten ones for a ten or ten tens for a hundred preserves the quantity.'),
     ...toTargets('KMK.P22.i1.f5x-adjacent-place-scaling', deriveAdjacentValue,
         'Derive the value of the same digit in an adjacent place using the factor of ten.'),
+    ...toTargets('KMK.P22.i1.f5x-justify-position', justifyPosition,
+        'Explain in words how grouping by tens accounts for the multiplication and division equations.'),
     ...toTargets('KMK.P22.i1.b2r-write-numerals', writeNumerals,
         'Write the indicated whole number in digits, including zeros in empty places.'),
     ...toTargets('KMK.P22.i1.b2r-expanded-form', expandedForm,
@@ -699,13 +701,6 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.g9x-list-possibilities', listPossibilities,
         'Complete a list, table or tree showing every possible sequence exactly once.')
 ];
-
-const adjacentPlaceExplanation = defineImplementationPackage({
-    id: 'adjacent-place-explanation',
-    description: 'Ask why an adjacent place represents ten times as much for the same digit.',
-    generators: [{module: 'place-value-scaling', strategy: 'reuse'}],
-    views: [{module: 'place-value-scaling-explanation', strategy: 'new'}]
-});
 
 const wholeNumberRepresentationLinks = defineImplementationPackage({
     id: 'whole-number-representation-links',
@@ -1102,8 +1097,6 @@ const primaryDisplayReasoning = defineImplementationPackage({
 });
 
 export const implementationTodos: ImplementationTodo[] = [
-    ...toImplementationTodos('KMK.P22.i1.f5x-justify-position', justifyPosition, adjacentPlaceExplanation,
-        'Explain in words how grouping by tens accounts for the multiplication and division equations.'),
     ...toImplementationTodos('KMK.P22.i1.b2r-link-forms', linkForms, wholeNumberRepresentationLinks,
         'Explain the contribution of every digit, including zeros. Include 999,999 + 1 = 1,000,000.'),
     ...toImplementationTodos('KMK.P22.i1.t7v-order', orderNumbers, wholeNumberOrder,

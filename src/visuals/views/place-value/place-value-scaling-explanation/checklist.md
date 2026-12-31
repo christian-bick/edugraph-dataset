@@ -1,0 +1,2 @@
+- **Identity:** Both modes highlight the same nonzero digit in two adjacent named places and show the complete multiplication and division equations relating their values by a factor of ten.
+- **Modes:** Question Mode asks for a written explanation of both equations and withholds the reasoning. Solution Mode explains how ten units of the lower place make one unit of the higher place and connects that grouping to both equations.

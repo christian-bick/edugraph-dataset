@@ -1,4 +1,4 @@
-import {PlaceValueName, PlaceValueScalingProblem} from '../../../../types/problems.ts';
+import type {PlaceValueName, PlaceValueScalingProblem} from '../../../types/problems.ts';
 
 export const PLACE_NAMES: readonly PlaceValueName[] = [
     'hundred-thousands',
