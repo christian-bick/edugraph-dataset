@@ -1,3 +1,4 @@
+import {hasStaticResolution} from '../../lib/static-resolvers.ts';
 import {fileURLToPath} from 'node:url';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
@@ -117,6 +118,7 @@ describe('place-value offset source correction', () => {
         for (const route of routes) {
             const generator = route.generatorId === 'counting-ten-offset' ? new CountingTenOffsetGenerator() : new CountingHundredOffsetGenerator(),
                 view = views.find(view => view.viewId === route.viewId)!;
+            for (const [, resolver] of Object.values(generator.schema)) expect(hasStaticResolution(resolver)).toBe(true);
             const enumeration = enumerateDependencyAuditSelections(route.plan);
             expect(enumeration.status).toBe('complete');
             expect(enumeration.selections).toHaveLength(1);
