@@ -14,15 +14,25 @@ describe('finite recurrence projections', () => {
                 for (const {range} of canonicalRangeProfiles.filter(({range}) => range.max <= 10000 && [0, 5].includes(range.min))) {
                     for (const data of patternDomain(operation, property, range)) {
                         for (const mode of ['generation', 'feature-classification', 'legacy-explanation', 'generation-practice', 'feature-explanation'] as const) {
-                            for (const isSolutionView of [false, true]) {
-                                const props = {mode, viewId: 'recurrence-projection-test', missingTermIndex: 3,
-                                    payload: {problem: {type: 'arithmetic', data, labels: []}, isSolutionView, seed: 0} as never};
-                                const text = renderToStaticMarkup(mode === 'generation' || mode === 'feature-classification'
+                            const slots = mode === 'generation' || mode === 'generation-practice'
+                                ? [2, 3, 4] as const : mode === 'legacy-explanation' ? [undefined] : [3] as const;
+                            for (const selectedTermIndex of slots) for (const isSolutionView of [false, true]) {
+                                const pattern = selectedTermIndex === undefined ? data : {...data, selectedTermIndex};
+                                const props = {mode, viewId: 'recurrence-projection-test',
+                                    payload: {problem: {type: 'arithmetic', data: pattern, labels: []}, isSolutionView, seed: 0} as never};
+                                const html = renderToStaticMarkup(mode === 'generation' || mode === 'feature-classification'
                                     ? createElement(PatternTableView, {...props, mode})
-                                    : createElement(PatternExplanationView, {...props, mode}))
-                                    .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+                                    : createElement(PatternExplanationView, {...props, mode}));
+                                const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
                                 expect(text).not.toContain('Invalid');
-                                if (isSolutionView) for (const term of data.terms) expect(text).toContain(String(term));
+                                expect(html.includes('>?</div>')).toBe(!isSolutionView && selectedTermIndex !== undefined);
+                                if (isSolutionView) {
+                                    for (const term of data.terms) expect(text).toContain(String(term));
+                                    if (selectedTermIndex !== undefined) {
+                                        const prefix = mode === 'generation-practice' ? 'missing term is ' : 'Missing term: ';
+                                        expect(text).toContain(prefix + data.terms[selectedTermIndex]);
+                                    }
+                                }
                                 if (data.recurrence.kind !== 'position-multiple') expect(text).toContain(String(data.recurrence.operand));
                                 rendered++;
                             }
@@ -31,6 +41,6 @@ describe('finite recurrence projections', () => {
                 }
             }
         }
-        expect(rendered).toBe(810);
+        expect(rendered).toBe(81 * 9 * 2);
     });
 });

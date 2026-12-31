@@ -1,8 +1,7 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
-import {ArithmeticPatternsGenerator} from '../../../generators/arithmetic/arithmetic-patterns/generator.ts';
+import {patternDomain} from '../../../generators/arithmetic/arithmetic-patterns/domain.ts';
 import {operationTableProblem} from '../../../generators/arithmetic/arithmetic-operation-table/domain.ts';
-import {setSeed} from '../../../lib/random.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {AbstractProblem, RenderPayload} from '../../../types/ml-engine.ts';
 import {
@@ -12,21 +11,13 @@ import {
 import {PatternExplanationMode, PatternExplanationView} from './pattern-explanation-view.tsx';
 import {PatternTableView} from './pattern-table-view.tsx';
 
-const generator = new ArithmeticPatternsGenerator();
-
 function tableProblem(): ArithmeticOperationTablePatternProblem {
     return operationTableProblem('multiplication', 3);
 }
 
 function recurrenceProblem(withLaw: boolean): ArithmeticRecurrencePatternProblem {
-    setSeed(17);
-    return generator.generate({
-        operation: 'multiplication',
-        range: createCanonicalNumericRange(100),
-        useCommutativeLaw: false,
-        useAssociativeLaw: false,
-        useDistributiveLaw: withLaw
-    })!.data as ArithmeticRecurrencePatternProblem;
+    const data = patternDomain('multiplication', withLaw ? 'distributive' : false, createCanonicalNumericRange(100))[0]!;
+    return {...data, selectedTermIndex: 3};
 }
 
 function payload<T>(data: T, isSolutionView: boolean): RenderPayload<AbstractProblem<T>> {
@@ -66,7 +57,6 @@ describe('pattern leaf renderers', () => {
                         mode={mode}
                         payload={payload(recurrenceProblem(withLaw), isSolutionView)}
                         viewId={`pattern-${mode}`}
-                        missingTermIndex={3}
                     />
                 );
                 expect(markup).not.toContain('Invalid problem data');
@@ -82,7 +72,6 @@ describe('pattern leaf renderers', () => {
                 mode="generation"
                 payload={payload(data, false)}
                 viewId="pattern-generation"
-                missingTermIndex={3}
             />
         );
         const generationSolution = renderToStaticMarkup(
@@ -90,7 +79,6 @@ describe('pattern leaf renderers', () => {
                 mode="generation"
                 payload={payload(data, true)}
                 viewId="pattern-generation"
-                missingTermIndex={3}
             />
         );
         expect(generationQuestion).toContain('>?</div>');
@@ -128,7 +116,6 @@ describe('pattern leaf renderers', () => {
                         mode={mode}
                         payload={payload(recurrenceProblem(withLaw), isSolutionView)}
                         viewId={`pattern-${mode}`}
-                        missingTermIndex={3}
                     />
                 );
                 expect(markup).not.toContain('Invalid problem data');
@@ -155,7 +142,6 @@ describe('pattern leaf renderers', () => {
                     mode={mode}
                     payload={payload(tableProblem(), false)}
                     viewId={`pattern-${mode}`}
-                    missingTermIndex={3}
                 />
             )).toThrow('requires a recurrence model');
         }

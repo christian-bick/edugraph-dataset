@@ -8,7 +8,8 @@ import {
     isValidRecurrence,
     lawPresentation,
     recurrenceRule,
-    recurrenceStart
+    recurrenceStart,
+    selectedTerm
 } from './pattern-table-helpers.ts';
 
 export type PatternExplanationMode = 'legacy-explanation' | 'generation-practice' | 'feature-explanation';
@@ -17,7 +18,6 @@ interface PatternExplanationViewProps {
     mode: PatternExplanationMode;
     payload: RenderPayload<AbstractProblem<ArithmeticRecurrencePatternProblem>>;
     viewId: string;
-    missingTermIndex?: number;
 }
 
 function fail(viewId: string, message: string): never {
@@ -73,17 +73,12 @@ function TermStrip({data, hiddenIndex}: {
     );
 }
 
-function GenerationPractice({data, missingTermIndex, isSolutionView, viewId}: {
+function GenerationPractice({data, isSolutionView, viewId}: {
     data: ArithmeticRecurrencePatternProblem;
-    missingTermIndex?: number;
     isSolutionView: boolean;
     viewId: string;
 }) {
-    if (!Number.isInteger(missingTermIndex)
-        || missingTermIndex! < 2
-        || missingTermIndex! >= data.terms.length) {
-        fail(viewId, 'The generation view requires a valid configured missing-term index.');
-    }
+    const index = selectedTerm(data, viewId);
     return (
         <div className="w-[760px] rounded-2xl border-l-8 border-violet-500 bg-white p-7 font-sans shadow-[0_10px_30px_rgba(15,23,42,0.08)]">
             <div className="text-sm font-bold uppercase tracking-[0.16em] text-violet-700">Reason through the number pattern</div>
@@ -98,20 +93,21 @@ function GenerationPractice({data, missingTermIndex, isSolutionView, viewId}: {
                     <div className="mt-1 text-lg font-bold text-violet-950">{recurrenceRule(data)}</div>
                 </div>
             </div>
-            <TermStrip data={data} hiddenIndex={isSolutionView ? null : missingTermIndex!} />
+            <TermStrip data={data} hiddenIndex={isSolutionView ? null : index} />
             <div className={`mt-5 rounded-xl border-2 px-5 py-4 text-center text-lg font-bold ${isSolutionView ? 'border-emerald-500 bg-emerald-50 text-emerald-950' : 'border-dashed border-emerald-300 bg-white text-emerald-700'}`}>
-                {isSolutionView ? `The missing term is ${data.terms[missingTermIndex!]}.` : 'Missing term: __________'}
+                {isSolutionView ? `The missing term is ${data.terms[index]}.` : 'Missing term: __________'}
             </div>
         </div>
     );
 }
 
-function Explanation({data, compact, requiresExecution, isSolutionView}: {
+function Explanation({data, compact, endpoint, isSolutionView}: {
     data: ArithmeticRecurrencePatternProblem;
     compact: boolean;
-    requiresExecution: boolean;
+    endpoint: number | null;
     isSolutionView: boolean;
 }) {
+    const requiresExecution = endpoint !== null;
     const propertyName = lawPresentation(data)?.name.toLowerCase() ?? 'pattern rule';
     return (
         <div className={`${compact ? 'w-[760px]' : 'w-[780px]'} rounded-2xl bg-white p-7 font-sans shadow-[0_10px_30px_rgba(15,23,42,0.08)]`}>
@@ -129,10 +125,10 @@ function Explanation({data, compact, requiresExecution, isSolutionView}: {
                     <div className="mt-1 text-base font-bold text-amber-950">Use the {propertyName} and the visible terms.</div>
                 </div>
             </div>
-            <TermStrip data={data} hiddenIndex={requiresExecution && !isSolutionView ? 3 : null} />
+            <TermStrip data={data} hiddenIndex={isSolutionView ? null : endpoint} />
             {requiresExecution && isSolutionView && (
                 <div className="mt-3 text-center font-bold text-emerald-700">
-                    Missing term: {data.terms[3]}
+                    Missing term: {data.terms[endpoint]}
                 </div>
             )}
             <PropertyBody data={data} />
@@ -146,22 +142,20 @@ function Explanation({data, compact, requiresExecution, isSolutionView}: {
 export const PatternExplanationView = ({
     mode,
     payload,
-    viewId,
-    missingTermIndex
+    viewId
 }: PatternExplanationViewProps) => {
     const {problem, isSolutionView} = payload;
     validatePattern(viewId, problem.data);
     return mode === 'generation-practice'
         ? <GenerationPractice
             data={problem.data}
-            missingTermIndex={missingTermIndex}
             isSolutionView={isSolutionView}
             viewId={viewId}
         />
         : <Explanation
             data={problem.data}
             compact={mode === 'legacy-explanation'}
-            requiresExecution={mode === 'feature-explanation'}
+            endpoint={mode === 'feature-explanation' ? selectedTerm(problem.data, viewId) : null}
             isSolutionView={isSolutionView}
         />;
 };

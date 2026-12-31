@@ -785,6 +785,8 @@ export type ArithmeticPatternLawWitness =
 
 export type ArithmeticRecurrencePatternProblem = {
     kind: 'recurrence';
+    /** Zero-based endpoint of the assessed transition, absent for a law explanation alone. */
+    selectedTermIndex?: 2 | 3 | 4;
     recurrence: ArithmeticPatternRecurrence;
     terms: readonly number[];
     emergentFeature: ArithmeticPatternEmergentFeature;

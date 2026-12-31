@@ -4,10 +4,6 @@ import type {ArithmeticPatternOperation, ArithmeticRecurrencePatternProblem} fro
 
 export type PatternProperty = 'commutative' | 'associative' | 'distributive';
 
-export const patternProperty = (commutative: boolean, associative: boolean, distributive: boolean): PatternProperty | false | undefined =>
-    Number(commutative) + Number(associative) + Number(distributive) > 1 ? undefined
-        : commutative ? 'commutative' : associative ? 'associative' : distributive ? 'distributive' : false;
-
 /** The rule, complete sequence (including a missing answer), and any required law calculation. */
 export const patternQuantities = (data: ArithmeticRecurrencePatternProblem): number[] => [
     ...data.terms,

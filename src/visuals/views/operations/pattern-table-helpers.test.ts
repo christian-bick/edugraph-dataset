@@ -1,6 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {ArithmeticPatternsGenerator} from '../../../generators/arithmetic/arithmetic-patterns/generator.ts';
-import {setSeed} from '../../../lib/random.ts';
+import {patternDomain} from '../../../generators/arithmetic/arithmetic-patterns/domain.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {operationTableProblem} from '../../../generators/arithmetic/arithmetic-operation-table/domain.ts';
 import {
@@ -20,23 +19,14 @@ import {
     recurrenceOperation,
     recurrenceRule,
     recurrenceStart,
-    selectMissingTermIndex
+    selectedTerm
 } from './pattern-table-helpers.ts';
-
-const generator = new ArithmeticPatternsGenerator();
 
 function recurrence(
     operation: 'addition' | 'multiplication',
     law?: 'commutative' | 'associative' | 'distributive'
 ): ArithmeticRecurrencePatternProblem {
-    setSeed(17);
-    return generator.generate({
-        operation,
-        range: createCanonicalNumericRange(operation === 'addition' ? 20 : 100),
-        useCommutativeLaw: law === 'commutative',
-        useAssociativeLaw: law === 'associative',
-        useDistributiveLaw: law === 'distributive'
-    })!.data as ArithmeticRecurrencePatternProblem;
+    return patternDomain(operation, law ?? false, createCanonicalNumericRange(operation === 'addition' ? 20 : 100))[0]!;
 }
 
 describe('getPatternTaskIdentity', () => {
@@ -179,13 +169,13 @@ describe('canonical pattern projections', () => {
         })).toBe(false);
     });
 
-    it('resolves a safe fingerprint-visible missing-term index from seeded view entropy', () => {
-        const indices = new Set<number>();
-        for (let seed = 0; seed < 20; seed++) {
-            setSeed(seed);
-            indices.add(selectMissingTermIndex());
+    it('requires an actual generator-selected transition', () => {
+        const data = recurrence('multiplication');
+        for (const index of [2, 3, 4] as const) {
+            expect(selectedTerm({...data, selectedTermIndex: index}, 'pattern')).toBe(index);
         }
-        expect([...indices].sort()).toEqual([2, 3, 4]);
+        expect(() => selectedTerm(data, 'pattern')).toThrow('transition endpoint');
+        expect(() => selectedTerm({...data, selectedTermIndex: 5 as never}, 'pattern')).toThrow('transition endpoint');
     });
 
     it('rejects malformed operation-table dimensions', () => {

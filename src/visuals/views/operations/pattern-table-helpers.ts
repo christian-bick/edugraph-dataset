@@ -1,4 +1,4 @@
-import {random} from '../../../lib/random.ts';
+import {ViewValidationError} from '../../helpers/validation.ts';
 import {
     ArithmeticOperationTablePatternProblem,
     ArithmeticPatternLawWitness,
@@ -15,8 +15,12 @@ export type PatternLawPresentation = {
     result: number;
 };
 
-export function selectMissingTermIndex(): number {
-    return 2 + Math.floor(random() * 3);
+export function selectedTerm(data: ArithmeticRecurrencePatternProblem, viewId: string): number {
+    const index = data.selectedTermIndex;
+    if (index === undefined || ![2, 3, 4].includes(index) || index >= data.terms.length) {
+        throw new ViewValidationError(viewId, 'The pattern must identify a valid transition endpoint.');
+    }
+    return index;
 }
 
 export function getPatternTaskIdentity(task: PatternTableTask) {

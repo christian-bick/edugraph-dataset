@@ -4,8 +4,8 @@ import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
 import {getRandomState, setSeed} from '../../../lib/random.ts';
 import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {extractConfig, findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
-import {resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
-import {patternDomain, patternProperty, patternQuantities} from './domain.ts';
+import {patternProfiles} from './range-profile.ts';
+import {patternQuantities} from './domain.ts';
 import {hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {ArithmeticPatternsGenerator} from './generator.ts';
 import {ArithmeticPatternsGeneratorSchema, spec} from './spec.ts';
@@ -20,41 +20,33 @@ describe('ArithmeticPatternsGenerator spec integration', () => {
                 setSeed(seed);
                 const resolved = extractConfig(ArithmeticPatternsGeneratorSchema, labels);
                 const data = generator.generate(resolved.config)!.data;
-                expect(hasCanonicalRangeWitness(patternQuantities(data), resolved.config.range!)).toBe(true);
+                expect(hasCanonicalRangeWitness(patternQuantities(data), resolved.config.profile!.range)).toBe(true);
                 for (const label of labels) expect(resolved.resolvedLabels).toContain(label);
             }
         }
     });
 
-    it('validates context-free fallbacks and conditions every direct/planned band on its resolved pattern', () => {
+    it('resolves every exact operation, relation, law, range and width bundle identically in both paths', () => {
         const schema = ArithmeticPatternsGeneratorSchema;
         expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
-        expect(schema.range[1]([Scope.NumbersSmaller20, Area.AssociativeLaw])).toBeUndefined();
-        let feasible = 0;
-        for (const operation of [Area.Addition, Area.Multiplication]) {
-            for (const law of [undefined, Area.CommutativeLaw, Area.AssociativeLaw, Area.DistributiveLaw]) {
-                for (const labels of schema.range[2]) {
-                    const context = [operation, ...(law ? [law] : []),
-                        law === Area.DistributiveLaw ? Scope.NumbersWithZero : Scope.NumbersWithoutZero];
-                    const range = resolveCanonicalRangeFromLabels(labels)!;
-                    const property = patternProperty(law === Area.CommutativeLaw, law === Area.AssociativeLaw, law === Area.DistributiveLaw)!;
-                    const target = [...context, ...labels];
-                    if (!patternDomain(operation === Area.Addition ? 'addition' : 'multiplication', property, range).length) {
-                        expect(() => extractConfig(schema, target)).toThrow();
-                        continue;
-                    }
-                    const direct = extractConfig(schema, target);
-                    const bindings = Object.fromEntries(normalizeSchemaChoices(schema, target, 'generator')
-                        .map(field => [field.field, field.alternatives[0]!.labels]));
-                    bindings.range = labels;
-                    const planned = resolveSchemaChoices(schema, target, bindings);
-                    expect(planned.config).toEqual(direct.config);
-                    expect(new Set(planned.resolvedLabels)).toEqual(new Set(direct.resolvedLabels));
-                    feasible++;
-                }
-            }
+        for (const {labels, value} of patternProfiles) {
+            const direct = extractConfig(schema, labels);
+            const [domain] = normalizeSchemaChoices(schema, labels, 'generator');
+            expect(domain!.alternatives).toHaveLength(1);
+            const planned = resolveSchemaChoices(schema, labels, {profile: labels});
+            expect(planned.config).toEqual({profile: value});
+            expect(direct.config).toEqual(planned.config);
+            expect(new Set(direct.resolvedLabels)).toEqual(new Set(labels));
         }
-        expect(feasible).toBe(20);
+    });
+
+    it('rejects impossible mathematical profiles before generation', () => {
+        for (const labels of [[Area.Addition, Area.DistributiveLaw],
+            [Area.Addition, Area.CommutativeLaw, Area.AssociativeLaw],
+            [Area.Addition, Scope.ThreeDigitLargestOperand],
+            [Area.Multiplication, Scope.NumbersSmaller10000, Scope.SingleDigitLargestOperand]]) {
+            expect(() => extractConfig(generator.schema, labels)).toThrow();
+        }
     });
 
     it('keeps only invariant numeric scopes in general capabilities', () => {
@@ -81,8 +73,8 @@ describe('ArithmeticPatternsGenerator spec integration', () => {
 
         expect(stub.data.kind).toBe(model);
         expect(stub.labels).toContain(Area.Addition);
-        expect(stub.labels).not.toContain(Area.PatternGeneration);
-        expect(stub.labels).not.toContain(Area.EmergentFeatureRecognition);
+        expect(stub.labels).toEqual(expect.arrayContaining([...patternAreas]));
+        if (patternAreas.includes(Area.EmergentFeatureRecognition as never)) expect(stub.data.selectedTermIndex).toBe(3);
         expect(stub.labels).not.toContain(Ability.ProcedureExecution);
         expect(stub.labels).not.toContain(Ability.ConceptClassification);
     });
@@ -106,6 +98,7 @@ describe('ArithmeticPatternsGenerator spec integration', () => {
         expect(stub.data.kind).toBe('recurrence');
         if (stub.data.kind !== 'recurrence') throw new Error('Expected a recurrence.');
         expect(stub.data.lawWitness?.law).toBe(propertyLaw);
+        expect(stub.data.selectedTermIndex).toBeUndefined();
         expect(stub.data.lawWitness?.result).toBeTypeOf('number');
         expect(stub.labels).toEqual(expect.arrayContaining([
             operation,
@@ -128,7 +121,8 @@ describe('ArithmeticPatternsGenerator spec integration', () => {
             setSeed(84); const annotated = extractConfig(generator.schema, labels, {spec, owner: 'generator'});
             expect(annotated.config).toEqual(original.config);
             expect(getRandomState()).toBe(state);
-            expect(annotated.resolvedLabels.filter(label => [Scope.ThreeOperands, Scope.FourOperands].includes(label as never))).toEqual(expected);
+            expect(new Set(annotated.resolvedLabels.filter(label => [Scope.ThreeOperands, Scope.FourOperands].includes(label as never))))
+                .toEqual(new Set(expected));
             setSeed(84);
             expect(generateWithLabels(generator, labels)!.labels).toEqual(annotated.resolvedLabels);
             const data = generator.generate(annotated.config)!.data;

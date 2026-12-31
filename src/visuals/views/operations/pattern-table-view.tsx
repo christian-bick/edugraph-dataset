@@ -14,7 +14,8 @@ import {
     isValidRecurrence,
     operationTableRule,
     recurrenceRule,
-    recurrenceStart
+    recurrenceStart,
+    selectedTerm
 } from './pattern-table-helpers.ts';
 
 export type PatternTableMode = 'legacy-classification' | 'generation' | 'feature-classification';
@@ -23,7 +24,6 @@ interface PatternTableViewProps {
     mode: PatternTableMode;
     payload: RenderPayload<AbstractProblem<ArithmeticPatternProblem>>;
     viewId: string;
-    missingTermIndex?: number;
 }
 
 function fail(viewId: string, message: string): never {
@@ -147,24 +147,16 @@ function TermStrip({data, hiddenIndex}: {
     );
 }
 
-function PatternTask({data, mode, seed, isSolutionView, missingTermIndex, viewId}: {
+function PatternTask({data, mode, seed, isSolutionView, viewId}: {
     data: ArithmeticRecurrencePatternProblem;
     mode: Exclude<PatternTableMode, 'legacy-classification'>;
     seed: number;
     isSolutionView: boolean;
-    missingTermIndex?: number;
     viewId: string;
 }) {
-    if (mode === 'generation' && (
-        !Number.isInteger(missingTermIndex)
-        || missingTermIndex! < 2
-        || missingTermIndex! >= data.terms.length
-    )) {
-        fail(viewId, 'The generation view requires a valid configured missing-term index.');
-    }
     const answer = featureStatement(data);
     const options = rotate(featureOptions(data), seed);
-    const hiddenTermIndex = mode === 'generation' ? missingTermIndex! : 3;
+    const hiddenTermIndex = selectedTerm(data, viewId);
     return (
         <div className="w-[780px] rounded-2xl bg-white p-7 font-sans shadow-[0_10px_30px_rgba(15,23,42,0.08)]">
             <PatternHeader data={data} mode={mode} />
@@ -176,7 +168,7 @@ function PatternTask({data, mode, seed, isSolutionView, missingTermIndex, viewId
             )}
             {mode === 'generation' ? (
                 <div className={`mt-5 rounded-xl border-2 px-5 py-4 text-center text-lg font-bold ${isSolutionView ? 'border-emerald-500 bg-emerald-50 text-emerald-950' : 'border-dashed border-emerald-300 bg-white text-emerald-700'}`}>
-                    {isSolutionView ? `Missing term: ${data.terms[missingTermIndex!]}` : 'Missing term: __________'}
+                    {isSolutionView ? `Missing term: ${data.terms[hiddenTermIndex]}` : 'Missing term: __________'}
                 </div>
             ) : (
                 <>
@@ -191,8 +183,7 @@ function PatternTask({data, mode, seed, isSolutionView, missingTermIndex, viewId
 export const PatternTableView = ({
     mode,
     payload,
-    viewId,
-    missingTermIndex
+    viewId
 }: PatternTableViewProps) => {
     const {problem, isSolutionView, seed} = payload;
     validatePattern(viewId, problem.data);
@@ -214,7 +205,6 @@ export const PatternTableView = ({
         mode={mode}
         seed={seed}
         isSolutionView={isSolutionView}
-        missingTermIndex={missingTermIndex}
         viewId={viewId}
     />;
 };

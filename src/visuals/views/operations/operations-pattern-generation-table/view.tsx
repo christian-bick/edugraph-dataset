@@ -15,12 +15,11 @@ interface CoreProps {
     payload: ViewRenderPayload<'operations-pattern-generation-table'>;
 }
 
-const OperationsPatternGenerationTableCore = ({config, payload}: CoreProps) => (
+const OperationsPatternGenerationTableCore = ({payload}: CoreProps) => (
     <PatternTableView
         mode="generation"
         payload={payload}
         viewId={VIEW_ID}
-        missingTermIndex={config.missingTermIndex}
     />
 );
 
