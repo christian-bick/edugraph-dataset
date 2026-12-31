@@ -2,8 +2,8 @@
 
 The [shared dependency](lens-supervision.md#require-both-operand-widths)
 is agreed. The **282 images below** each lack one of the two operand
-width families. Groups 1–3 and 9 have agreed repairs for 140 images.
-Groups 4–8 remain under review. No group name, generator or view ID
+width families. Groups 1–4 and 9 have agreed repairs for 186 images.
+Groups 5–8 remain under review. No group name, generator or view ID
 enters the shared rule.
 
 | Group | Images | Missing smallest | Missing largest | Treatment |
@@ -11,7 +11,7 @@ enters the shared rule.
 | [1. One-digit minimum](#1-one-digit-minimum) | 64 | 64 | 0 | **Agreed.** Declare a one-digit smallest operand. |
 | [2. Two-number calculations](#2-two-number-calculations) | 48 | 28 | 20 | **Agreed.** Use the original pair and preserve draw probabilities. |
 | [3. Expanded sums and long multiplication](#3-expanded-sums-and-long-multiplication) | 22 | 16 | 6 | **Agreed.** Use nonzero terms or original factors and refine generic widths. |
-| [4. Strategy steps](#4-strategy-steps) | 46 | 34 | 12 | Include each equation the learner must complete. |
+| [4. Strategy steps](#4-strategy-steps) | 46 | 34 | 12 | **Agreed.** Include each equation the learner must complete. |
 | [5. Number patterns](#5-number-patterns) | 42 | 0 | 42 | Use the requested transition and any required property explanation. |
 | [6. Scaling by powers of ten](#6-scaling-by-powers-of-ten) | 4 | 4 | 0 | Collect widths across the assessed examples. |
 | [7. Conversion and time](#7-conversion-and-time) | 34 | 34 | 0 | Follow the quantities in the calculation. |
@@ -66,7 +66,8 @@ same frequency. Check these boundaries across the full supported domain.
   range and zero coverage. Only the two inputs determine operand widths.
 - **Counting.** The same addition choice admits `9 + 2` and `10 + 1`.
   The same subtraction choice admits `6 − 1` and `10 − 1`. Use the original
-  pair even when the solution displays a sequence of unit steps.
+  pair when the solution displays a sequence of unit steps. Include any
+  [steps the learner must complete](#4-strategy-steps) independently.
 - **Offsets.** In `74 − 10` and `873 − 10`, the smaller operand is 10.
   The 14 selected profiles constrain the start to be at least the step.
   In unrestricted profiles the start can be smaller. Compare both values
@@ -113,7 +114,7 @@ still match. Retain only the most specific justified labels in final gold.
 
 ## 4. Strategy steps
 
-**Proposal.** Count the original operation and every equation the
+Count the original operation and every equation the
 [strategy view](../../src/visuals/views/operations/operations-add-subtract-strategy-view.tsx)
 asks the learner to complete. Determine widths per equation, then retain
 the distinct labels in each family. Apply the same interpretation to the
@@ -139,8 +140,8 @@ requested equation has two operands, so the count remains `TwoOperands`.
 | Additional largest widths only | 12 |
 | Same widths as the original pair | 4 |
 
-In either interpretation, refine 31 generic largest labels. For the
-proposal, the [strategy generator](../../src/generators/arithmetic/integer-add-subtract-strategies/domain.ts)
+Refine 31 generic largest labels.
+The [strategy generator](../../src/generators/arithmetic/integer-add-subtract-strategies/domain.ts)
 has 38 supported strategy and range combinations. Twelve preview images
 have fixed width sets within their current configuration and 34 vary.
 Group legal draws by their complete sets and preserve existing weights.
@@ -154,22 +155,51 @@ The strategy view can also ask learners to fill in counting steps.
 For `9 + 2` they complete `9 + 1` and `10 + 1`. Including the last
 equation adds a two-digit largest operand only when the step is
 assessed. This distinction leaves all 48 Group 2 preview proposals
-unchanged. Test crossings of ten in the full counting domain if adopted.
+unchanged. Test crossings of ten in the full counting domain.
 
 ## 5. Number patterns
 
-Use the operation for the missing term and any property calculation
-the learner must explain. For `5, 20, 80, ?, 1,280`, the blank requires
-`80 × 4`. The later transition `320 × 4` would change the maximum from two
-digits to three if every displayed transition counted.
+**Proposal.** Use the calculation required to fill the blank and any
+property equation the learner must explain. Keep the whole sequence for
+range coverage. A term displayed solely as context adds no operand width.
+Keep `SingleDigitSmallestOperand` on all 42 preview images.
 
-The 42 images include 14 generation tasks, six feature tables, 12
-explanations and ten combined tasks. Under the proposal, 24 need only
-a one-digit largest label, 16 need only a two-digit label and two need
-both. One combined task uses `18 × 3` for the blank and `(2 × 3) × 3` for
-the property. Resolve the [blank position](../../src/visuals/views/operations/pattern-table-helpers.ts)
-with the [sequence](../../src/generators/arithmetic/arithmetic-patterns/domain.ts)
-before choosing widths. Test every allowed position.
+| Learner task | Images | One-digit largest only | Two-digit largest only | Both |
+| --- | ---: | ---: | ---: | ---: |
+| Fill the blank | 14 | 3 | 11 | 0 |
+| Fill the blank and classify the pattern | 6 | 1 | 5 | 0 |
+| Explain a property | 12 | 12 | 0 | 0 |
+| Fill the blank and explain a property | 10 | 8 | 0 | 2 |
+| **Total** | **42** | **24** | **16** | **2** |
+
+- In `5, 20, 80, ?, 1,280`, multiplying by four requires `80 × 4`.
+  The answer 320 and the later term 1,280 do not enter this calculation.
+  Moving the blank to the fifth position requires `320 × 4` and a
+  three-digit largest label. For a rule based on position, multiply the
+  position by the factor.
+- In `2, 6, 18, ?, 162`, the learner computes `18 × 3` and explains
+  `(2 × 3) × 3 = 2 × (3 × 3)`. The first calculation contributes a
+  two-digit largest operand and the second contributes a one-digit one.
+- On explanation-only tasks, the [current count declarations](../../src/generators/arithmetic/arithmetic-patterns/spec.ts)
+  include the binary pattern rule alongside the property equation.
+  Retain `TwoOperands` where the learner must explain that rule. Check
+  the six associative and two distributive cases separately, since the
+  displayed property alone has three or four operand occurrences.
+
+The [two generation views](../../src/visuals/views/operations/pattern-table-helpers.ts)
+currently choose the third, fourth or fifth position independently. Across
+the 36 sequences without a property, moving the blank changes the largest
+width in 16. Both feature views with blanks use the fourth position.
+Explanation-only tasks have no blank.
+
+Have the [generator](../../src/generators/arithmetic/arithmetic-patterns/domain.ts)
+select the sequence and blank position together, preserving their
+probabilities. Declare the widths before rendering and have the view
+use the selected position.
+Across the current task and generator configurations, 31 preview images
+have fixed width sets and 11 allow different sets. Test every supported
+position, including the three-digit case absent from this preview. Verify
+the same requested term remains identifiable in solution mode.
 
 ## 6. Scaling by powers of ten
 

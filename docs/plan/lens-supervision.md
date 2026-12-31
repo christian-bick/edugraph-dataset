@@ -210,7 +210,12 @@ this change.
 - **`smallestOperandDigits` and `largestOperandDigits`** are independently
   required for every applicable integer expression, including division. Pick
   the smallest and largest operands by absolute value. Exclude results and
-  computed intermediates. Exempt expressions with fractional, decimal, mixed
+  intermediate values within an expression. When a learner must complete
+  a separate [strategy step](operand-width-review.md#4-strategy-steps),
+  count its operands independently, including a previous result used as
+  an input. Combine distinct widths across assessed equations. A worked
+  step shown only to explain a solution adds no widths.
+  Exempt expressions with fractional, decimal, mixed
   or symbolic operands where integer widths are undefined. A pure comparison
   or other task with no assessed operation has two empty sets.
 - **All four width lenses** count digits of the absolute integer, ignoring
@@ -701,6 +706,13 @@ The v0.40.0 review set contains 610 eligible renderings across the
   weighted width choices in the three multiplication ranges that need
   them. Preserve the existing draws and their probabilities. Verify
   the two independent fallback limits and continued CCSS and KMK matches.
+- [x] Agree to include every [independently assessed strategy step](operand-width-review.md#4-strategy-steps)
+  alongside the original equation. Of 46 images, 42 require multiple
+  widths in at least one family. Keep `TwoOperands` on these tasks.
+- [ ] Verify all 38 strategy and range combinations. Preserve original
+  target constraints, refine 31 generic largest labels and check the
+  distinct widths required by the step prompts in both modes. Include
+  counting across ten with blanks and with completed steps.
 - [ ] Resolve the [282 potential gaps](operand-width-review.md) by group.
   Check existing claims for precision, preserve valid draws and verify
   each rendering separately. Replace the ID-based checks and test each
