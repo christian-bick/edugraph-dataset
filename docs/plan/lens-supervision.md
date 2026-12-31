@@ -735,8 +735,8 @@ well. The remaining 36 have only `PhysicalNumbers` in that family.
 | Length differences | 4 | Add both. | Add `BarModel` for the proportional strips. |
 | Mass and liquid volume estimates | 12 | Add both for the written reference quantities. | Add `NumberArray` on two mass images and `VisualNumbers` on six. The four volume estimates need no further representation. |
 | Reading an unnumbered clock, both modes | 14 | Add both for the required numeral response. | Keep `AnalogClock`. The hands add no number representation label. |
-| Sorting collections | 10 | Leave base active and empty. | `VisualNumbers` for the groups of shapes. |
-| Comparing collections and conserving counts | 36 | Leave base active and empty. | Check `VisualNumbers` against the existing `PhysicalNumbers` claims. |
+| Sorting collections | 10 | Leave base active and empty. | Depict shaped counters and add `PhysicalNumbers` to the view. |
+| Comparing collections and conserving counts | 36 | Leave base active and empty. | Keep `PhysicalNumbers` and make the counting pieces clearly recognizable. |
 
 Add `ArabicNumerals` and `Base10` on 46 images and leave the other 46
 base sets active and empty. Count `1 ft`, `1 kg` and `1 L` as mathematical
@@ -792,35 +792,38 @@ These decisions require no new shared dependency.
 
 #### Sorting, comparison and conservation
 
-Should drawings of countable shapes use `VisualNumbers` throughout?
-The proposal covers 46 images with active, empty base sets. The answers
-identify a category, group or relationship without introducing a numeral.
+The [kindergarten standards](../../public/coverage/ccss-tree.json) ask
+learners to classify, compare and count objects. The [existing targets](../../src/spec/ccss/kindergarten.ts)
+and [observability tests](../../src/lib/ccss-label-observability.test.ts)
+specifically require `PhysicalNumbers` for comparison and conservation.
+Keep those claims on 36 images. Add the same label to the ten sorting
+images when they depict tangible sorting pieces. The response in each
+case identifies a category, group or relationship. Keep the base lens
+active and empty across all 46 images.
 
-| Task | Images | Proposed change |
+The proposed design uses painted wooden counters on a plain counting
+mat. Show thickness, a bevel and a contact shadow. Name the counters
+in the prompt and make each piece separately countable. A still image
+can show physical manipulatives but cannot establish that the learner
+handled them.
+
+| Task | Images | Proposed rendering |
 | --- | ---: | --- |
-| [Select the most or least frequent shape](../../src/visuals/views/sorting/sorting-classify-sort/spec.ts) | 10 | Add `VisualNumbers` to the view. |
-| [Compare by counting](../../src/visuals/views/numbers/numbers-compare-counting/spec.ts) | 12 | Replace `PhysicalNumbers` with `VisualNumbers`. |
-| [Compare by matching](../../src/visuals/views/numbers/numbers-compare-matching/spec.ts) | 16 | Make the same replacement. The two columns describe separate sets. |
-| [Conserve the count after changing the spacing](../../src/visuals/views/counting/counting-conservation/spec.ts) | 8 | Make the same replacement. |
+| [Select the most or least frequent shape](../../src/visuals/views/sorting/sorting-classify-sort/spec.ts) | 10 | Mix circular, square and triangular pieces. Vary colour independently of shape. |
+| [Compare by counting](../../src/visuals/views/numbers/numbers-compare-counting/spec.ts) | 12 | Show two loose groups of counters without pairing cues. |
+| [Compare by matching](../../src/visuals/views/numbers/numbers-compare-matching/spec.ts) | 16 | Align pairs one to one and leave unmatched counters visible. |
+| [Conserve the count after changing the spacing](../../src/visuals/views/counting/counting-conservation/spec.ts) | 8 | Keep count, size, shape and colour fixed. Vary the spacing and withhold the answer in the question. |
 
-In the pinned examples each assessed count belongs to a category or
-group. The aligned pairs in a matching task do not represent one combined
-array. Check the supported group of ten in counting comparisons separately
-for a possible two-by-five arrangement.
-
-Changing only the views in memory lost 15 CCSS matches. Changing
-`conservationBuilder` and `createCompareGroupsBuilder` in the
-[kindergarten targets](../../src/spec/ccss/kindergarten.ts) as well
-preserved all 3,055 CCSS and 664 KMK matches. The 15 affected targets
-cover K.CC.B.4b and K.CC.C.6. K.MD.B.3 needs no target edit.
-This comparison held target IDs fixed. Regenerating the IDs after a
-label change can change the draws. Verify the matches and resulting
-examples again during implementation.
-
-Check related uses before generalizing the decision. Outside the 46,
-14 sorting images also request written counts, and 90 images with
-`PhysicalNumbers` use the same counting icons. Review the learner action
-in each family before changing any of those labels.
+Use one [shared component](../implementation-general.md#impl-5--where-shared-code-goes)
+for the pieces. Derive counts and relationships from the generated
+problem and use seeded placement. Check the densest permitted groups,
+ties, equal groups and leftovers in both modes. Adding `PhysicalNumbers`
+only to the sorting view in memory preserved all 3,055 CCSS and 664 KMK
+matches, including all 19 affected target paths. No target edit or
+new lens rule is needed. Limit the first change to the four views.
+A global asset change could
+also affect 90 images using the counting icons. Separately check the
+14 related sorting images that require written counts.
 
 #### Numeric ranges
 
