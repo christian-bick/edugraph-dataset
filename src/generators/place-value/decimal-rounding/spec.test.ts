@@ -18,6 +18,15 @@ describe('DecimalRoundingGenerator spec', () => {
             .map(alternative => alternative.labels)).toEqual([[Scope.NumbersWithZero], [Scope.NumbersWithoutZero]]);
     });
 
+    it('allows an open zero endpoint but rules it out as soon as a positive minimum is requested', () => {
+        const resolveZero = DecimalRoundingGeneratorSchema.requireZeroEndpoint[1];
+        expect(resolveZero([Scope.NumbersWithZero])).toBe(true);
+        for (const floor of [Scope.NumbersLarger5, Scope.NumbersLarger10, Scope.NumbersLarger20]) {
+            expect(resolveZero([Scope.NumbersWithZero, floor])).toBeUndefined();
+            expect(resolveZero([Scope.NumbersWithoutZero, floor])).toBe(false);
+        }
+    });
+
     it('resolves the Grade 5 rounding target to the canonical exact model', () => {
         const stub = generateWithLabels(new DecimalRoundingGenerator(), [
             Area.DecimalRounding,

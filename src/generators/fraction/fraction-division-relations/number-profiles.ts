@@ -67,6 +67,19 @@ export const divisionNumberProfiles = (Object.keys(divisionOperandProfiles) as D
     (['zero', 'positive'] as const).flatMap(group => ranges.flatMap(range =>
         [false, true].flatMap(multiplication => partition(operand, group, range, multiplication)))));
 
+// Select by the original operands. The quotient and the tick scale contribute additional number labels.
+const choicesFor = (matches: (profile: typeof divisionNumberProfiles[number]) => boolean) =>
+    divisionNumberProfiles.filter(matches).map(({labels}) => labels);
+
+export const divisionChoices = {
+    withoutMultiplication: choicesFor(({value}) => !value.withMultiplication),
+    withMultiplication: choicesFor(({value}) => value.withMultiplication),
+    proper: choicesFor(({value}) => divisionOperandProfiles[value.operandProfile].proper),
+    improper: choicesFor(({value}) => !divisionOperandProfiles[value.operandProfile].proper),
+    commonDenominator: choicesFor(profile => profile.commonDenominator),
+    related: choicesFor(profile => profile.commonDenominator || profile.labels.includes(Scope.CommonNumerator))
+};
+
 function profileKey(value: DivisionNumberProfile): string {
     return JSON.stringify([value.operandProfile, value.groupCountProfile, value.range?.max, value.withMultiplication, value.candidateIndices?.[0]]);
 }

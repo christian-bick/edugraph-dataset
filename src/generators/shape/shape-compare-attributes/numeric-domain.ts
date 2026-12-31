@@ -23,6 +23,12 @@ const attributes = {
 } as const;
 
 export const comparisonRanges = [5, 10, 20].map(upper => createCanonicalNumericRange(upper));
+export const isComparisonRange = ({min, max}: CanonicalNumericRange) =>
+    comparisonRanges.some(range => range.min === min && range.max === max);
+
+/** Either field can resolve first. Only a complete pair needs an unequal comparison. */
+export const permitsComparison = (shape: ShapeComparisonName | undefined, range: CanonicalNumericRange | undefined) =>
+    !shape || !range || comparisonTickets(shape, range).length > 0;
 
 /** Tickets retain uniform attributes followed by uniform unequal partners, conditioned on the band. */
 export function comparisonTickets(shape: ShapeComparisonName, range?: CanonicalNumericRange): readonly ShapeCompareAttributesProblem[] {

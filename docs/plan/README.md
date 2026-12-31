@@ -25,12 +25,13 @@ division types, operand hierarchy and ten-million upper bound. The
 [release rehearsal](../harness/release.md#rehearse-a-release) was local.
 Publication and downstream classifier adoption remain separate.
 
-## Spec authoring after lens supervision
+## Generator spec diagnostics
 
-[Reducing the work of writing a spec](spec-authoring-complexity.md) traces
-two-step equations and decimal division from mathematical choices to labels.
-It compares four approaches to simplifying specs while preserving matching
-and sampling. Implementation is deferred until after PR #37.
+The [spec refactor](../history/022-generator-specs-and-profiles.md) kept
+the ordered list of supported widths in the letter-equation domain. When
+the [partition proof](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/domain.proof.test.ts)
+finds a missing combination, show an example equation that requires it
+in the failure message.
 
 ## German mathematics standards alongside CCSS
 

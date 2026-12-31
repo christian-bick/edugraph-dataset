@@ -26,3 +26,29 @@ export const measurementDataProfiles: readonly MeasurementDataProfileEntry[] = (
         ...(subdivisions >= 4 ? [Scope.QuarterFractions] : []),
         ...(subdivisions >= 8 ? [Scope.EighthFractions] : [])])].sort()
 }));
+
+export const profileLabels = [...new Set(measurementDataProfiles.flatMap(entry => entry.labels))];
+const choicesFor = (matches: (profile: MeasurementDataProfile) => boolean) =>
+    measurementDataProfiles.filter(entry => matches(entry.profile)).map(entry => entry.labels);
+
+export const originalKinds = Object.entries(kindLabels).map(([kind, label]) => ({
+    kind, label, alternatives: choicesFor(profile => profile.kind === kind)
+}));
+export const numberChoices = choicesFor(({kind}) => kind === 'integer' || kind === 'fraction');
+
+function supportsFrame(profile: MeasurementDataProfile, singleFrame: boolean) {
+    if (profile.kind === 'fraction') return profile.subdivisions === (singleFrame ? 8 : 4);
+    return profile.kind !== 'integer' || !singleFrame;
+}
+
+export const singleFrameChoices = choicesFor(profile => supportsFrame(profile, true));
+export const otherFrameChoices = choicesFor(profile => supportsFrame(profile, false));
+
+// A completed profile can contain several fraction labels. Only the original kind routes the request.
+export function matchesMeasurement(selected: (label: string) => boolean, requested: (label: string) => boolean) {
+    const labels = profileLabels.filter(selected);
+    const profile = measurementDataProfiles.find(entry =>
+        entry.labels.length === labels.length && entry.labels.every(label => labels.includes(label)))?.profile;
+    return !!profile && originalKinds.every(({kind, label}) => !requested(label) || profile.kind === kind)
+        && supportsFrame(profile, selected(Scope.SingleFrameOfReference));
+}

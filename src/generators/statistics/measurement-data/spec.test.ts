@@ -20,6 +20,14 @@ const kinds = [[Scope.IntegerNumbers, 'integer'], [Scope.FractionNumbers, 'fract
     [Scope.HalfFractions, 'half'], [Scope.QuarterFractions, 'quarter'], [Scope.EighthFractions, 'eighth']] as const;
 
 describe('measurement data profile schema', () => {
+    it('defaults to inches for fractions and centimeters otherwise, respecting explicit units', () => {
+        const resolveScale = MeasurementDataGeneratorSchema.unitScale[1];
+        expect(resolveScale([Scope.FractionNumbers])).toBe('in');
+        expect(resolveScale([Scope.IntegerNumbers])).toBe('cm');
+        expect(resolveScale([Scope.FractionNumbers, Scope.CentimeterScale])).toBe('cm');
+        expect(resolveScale([Scope.IntegerNumbers, Scope.InchScale])).toBe('in');
+    });
+
     it.each(kinds)('preserves original coarse admission and every precise profile for %s', (label, kind) => {
         for (const useSingleFrame of kind === 'integer' ? [false] : [false, true]) {
             const labels = [label, Scope.InchScale, ...(useSingleFrame ? [Scope.SingleFrameOfReference] : [])];

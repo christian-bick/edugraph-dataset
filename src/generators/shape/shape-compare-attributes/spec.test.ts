@@ -54,6 +54,16 @@ describe('shape-compare-attributes generator spec', () => {
         expect(ShapeCompareAttributesGeneratorSchema.range[1]([Area.Cube, Scope.NumbersSmaller20, Scope.NumbersLarger5])).toBeUndefined();
     });
 
+    it('allows either field to resolve first and rejects a completed pair without a comparison', () => {
+        const {shape, range} = ShapeCompareAttributesGeneratorSchema;
+        expect(shape[1]([Area.Triangle])).toBe('triangle');
+        expect(range[1]([Area.Triangle])).toBeUndefined();
+        expect(shape[1]([Scope.NumbersSmaller20])).toBeUndefined();
+        expect(range[1]([Scope.NumbersSmaller20])).toEqual(comparisonRanges[2]);
+        expect(shape[1]([Area.Triangle, Scope.NumbersSmaller20])).toBeUndefined();
+        expect(range[1]([Area.Triangle, Scope.NumbersSmaller20])).toBeUndefined();
+    });
+
     it('completes broad range-only requests with a feasible comparison shape', () => {
         for (const label of [Scope.NumbersSmaller5, Scope.NumbersSmaller10, Scope.NumbersSmaller20]) {
             for (let seed = 0; seed < 60; seed++) {

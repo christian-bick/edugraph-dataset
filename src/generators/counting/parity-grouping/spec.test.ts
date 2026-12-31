@@ -101,7 +101,8 @@ describe('parity-grouping declarations', () => {
         }
     });
     it('completes each direct odd alias only with feasible profiles while retaining its requested band', () => {
-        for (const alias of countingQuantitySchema.parity[2].slice(3)) for (const profile of groupingCountingProfiles) {
+        const oddAliases = [[Area.UnevenDivisibility], [Scope.OddNumbers], [Area.UnevenDivisibility, Scope.OddNumbers]];
+        for (const alias of oddAliases) for (const profile of groupingCountingProfiles) {
             const observed = new Set<string>();
             for (let seed = 0; seed < 32; seed++) {
                 setSeed(seed);

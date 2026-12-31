@@ -104,6 +104,17 @@ export interface RoundingDomain {readonly rows: readonly RoundingCore[]; readonl
 const domains = new Map<string, RoundingDomain>();
 const partitions = new WeakMap<RoundingDomain, ReadonlyMap<string, RoundingDomain>>();
 
+/** Matchable widths in planning order. Each key lists the largest original operand
+ * width, dividend widths and divisor widths. For example, (120 ÷ 3) ÷ 2 gives
+ * 3/23/1 because the dividends are 120 and 40. A width of 5 means five or more digits. */
+export const widthProfiles = [
+    '1//', '1/1/1', '1/2/1',
+    '2//', '2/1/1', '2/2/1', '2/2/2', '2/3/1', '2/3/2', '2/4/1', '2/4/2',
+    '3//', '3/23/1', '3/23/12', '3/23/2', '3/3/1', '3/3/12', '3/3/2', '3/4/2', '3/5/2',
+    '4/24/12', '4/24/2', '4/34/1', '4/34/12', '4/34/2', '4/4/2',
+    '5/35/2', '5/45/2'
+];
+
 /** Preserve each admitted core's proposal probability within its exact width profile. */
 export function roundingWidths(domain: RoundingDomain, operations: Operations) {
     const cached = partitions.get(domain);

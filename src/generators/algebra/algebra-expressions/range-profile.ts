@@ -1,4 +1,4 @@
-import {Scope} from 'edugraph-ts';
+import {Area, Scope} from 'edugraph-ts';
 import type {CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {numericExpressionCaseCount, numericExpressionRangeProfiles, type DivisorForm} from './numeric-domain.ts';
 import {numericProfileBundles, profilesForRelation, type AlgebraNumericProfile} from './numeric-profiles.ts';
@@ -37,3 +37,28 @@ export function expressionFrames<T extends string>(labels: readonly string[], re
     }
     return choices;
 }
+
+// Integer labels on symbolic frames describe the displayed constants and coefficients.
+// Operand counts include nested groups. Quotients also carry the written dividend's role.
+const relations = [
+    [[Area.AlgebraicExpression, Scope.RationalNumbers], 'plain'],
+    [[Area.ArithmeticExpression, Area.Term, Scope.RationalNumbers], 'numeric-terms'],
+    [[Area.AlgebraicExpression, Area.Term, Scope.IntegerNumbers], 'symbolic-terms'],
+    [[Area.ArithmeticExpression, Area.Factor, Scope.RationalNumbers], 'numeric-factors'],
+    [[Area.AlgebraicExpression, Area.Factor, Scope.IntegerNumbers], 'symbolic-factors'],
+    [[Area.AlgebraicExpression, Area.Coefficient, Scope.IntegerNumbers], 'symbolic-coefficient'],
+    [[Area.ArithmeticExpression, Area.Addition, Scope.RationalNumbers, Scope.TwoOperands], 'numeric-sum'],
+    [[Area.AlgebraicExpression, Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands], 'symbolic-sum'],
+    [[Area.ArithmeticExpression, Area.Multiplication, Scope.RationalNumbers, Scope.ThreeOperands], 'numeric-product'],
+    [[Area.AlgebraicExpression, Area.Multiplication, Scope.IntegerNumbers, Scope.ThreeOperands], 'symbolic-product'],
+    [[Area.ArithmeticExpression, Area.Division, Scope.RationalNumbers, Scope.TwoOperands,
+        Scope.IntegerDividend, Scope.SingleDigitDividend], 'numeric-quotient'],
+    [[Area.AlgebraicExpression, Area.Division, Scope.IntegerNumbers, Scope.TwoOperands,
+        Scope.IntegerDividend, Scope.SingleDigitDividend], 'symbolic-quotient'],
+    [[Area.ArithmeticExpression, Area.GroupingSymbol, Area.Operand, Scope.RationalNumbers, Scope.ThreeOperands], 'numeric-grouped'],
+    [[Area.AlgebraicExpression, Area.GroupingSymbol, Area.Operand, Scope.IntegerNumbers], 'symbolic-grouped'],
+    [[Area.AlgebraicExpression, Area.NumericSubstitution, Area.OrderOfOperations], 'substitution'],
+    [[Area.AlgebraicExpression, Area.AlgebraicModeling], 'modeling']
+] as const;
+
+export const frames = relations.flatMap(([labels, relation]) => expressionFrames([...labels], relation));

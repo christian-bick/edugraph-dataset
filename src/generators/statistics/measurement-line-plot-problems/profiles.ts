@@ -1,6 +1,7 @@
 import {Area, Scope} from 'edugraph-ts/generated';
 import type {MeasurementLinePlotFractionProblem, MeasurementLinePlotFractionRelation} from '../../../types/problems.ts';
 import {measurementLinePlotNumberLabels} from '../measurement-number-claims.ts';
+import {measurementLinePlotOperationRelations} from '../measurement-operation-relations.ts';
 
 type Denominator = MeasurementLinePlotFractionProblem['denominator'];
 export type MeasurementLinePlotOperation = MeasurementLinePlotFractionRelation['operation'];
@@ -12,7 +13,7 @@ export type MeasurementLinePlotProfileEntry = {readonly profile: MeasurementLine
 
 const operationLabels = {addition: Area.Addition, subtraction: Area.Subtraction,
     multiplication: Area.Multiplication, division: Area.Division} as const;
-const denominatorLabels = {2: Scope.HalfFractions, 4: Scope.QuarterFractions, 8: Scope.EighthFractions} as const;
+const denominators = [[2, Scope.HalfFractions], [4, Scope.QuarterFractions], [8, Scope.EighthFractions]] as const;
 
 /** Exact ordered native choices before the independent uniform shuffle, with their original masses. */
 export function measurementLinePlotNativeDomain(denominator: Denominator, operation: MeasurementLinePlotOperation): MeasurementLinePlotCandidate[] {
@@ -72,11 +73,10 @@ export function measurementLinePlotNativeDomain(denominator: Denominator, operat
 }
 
 const profiles: MeasurementLinePlotProfileEntry[] = [];
-for (const denominator of [2, 4, 8] as const) for (const operation of Object.keys(operationLabels) as MeasurementLinePlotOperation[]) {
+for (const [denominator, label] of denominators) for (const operation of Object.keys(operationLabels) as MeasurementLinePlotOperation[]) {
     const groups = new Map<string, {labels: string[]; candidates: MeasurementLinePlotCandidate[]}>();
     for (const candidate of measurementLinePlotNativeDomain(denominator, operation)) {
-        const labels = [...new Set([operationLabels[operation], denominatorLabels[denominator],
-            ...measurementLinePlotNumberLabels(candidate.data)])].sort();
+        const labels = [...new Set([operationLabels[operation], label, ...measurementLinePlotNumberLabels(candidate.data)])].sort();
         const key = labels.join('|');
         const group = groups.get(key);
         if (group) group.candidates.push(candidate);
@@ -88,3 +88,16 @@ for (const denominator of [2, 4, 8] as const) for (const operation of Object.key
     });
 }
 export const measurementLinePlotProfiles: readonly MeasurementLinePlotProfileEntry[] = profiles;
+export const numberChoices = profiles.map(entry => entry.labels);
+export const profileLabels = [...new Set(numberChoices.flat())];
+
+// Reduced observations can introduce other fraction labels. Keep the plot's original scale.
+export const originalDenominators = denominators.map(([denominator, label]) => ({
+    denominator, label, alternatives: profiles.filter(entry => entry.profile.denominator === denominator).map(entry => entry.labels)
+}));
+export const denominatorFor = (selected: string[]) => profiles.find(({labels}) =>
+    labels.length === selected.length && labels.every(label => selected.includes(label)))?.profile.denominator;
+
+export const choicesForRelation = (relation: string) => profiles
+    .filter(({candidates}) => candidates.every(({data}) => measurementLinePlotOperationRelations(data).includes(relation)))
+    .map(entry => entry.labels);

@@ -63,6 +63,15 @@ function thirdIntervals(operation: ArithmeticOperation, intermediate: number, fi
 const domains = new Map<string, TwoStepDomain>();
 const partitions = new WeakMap<TwoStepDomain, ReadonlyMap<string, TwoStepDomain>>();
 
+/** Matchable widths in planning order, grouped by the largest original operand.
+ * The other two fields list distinct dividend and divisor widths. For example,
+ * (24 ÷ 3) ÷ 2 gives 2/12/1, while a two-digit story without division gives 2//. */
+export const widthProfiles = [
+    '1//', '1/1/1', '1/2/1',
+    '2//', '2/1/1', '2/12/1', '2/12/12', '2/2/1', '2/2/12', '2/2/2', '2/3/1', '2/3/2',
+    '3//', '3/13/12', '3/13/13', '3/23/1', '3/23/12', '3/23/2', '3/3/1', '3/3/12', '3/3/13', '3/3/2', '3/3/3'
+];
+
 /** The third input is the only varying primitive per row. Split at every decimal band. */
 export function twoStepWidths(domain: TwoStepDomain, operations: Operations) {
     const cached = partitions.get(domain);

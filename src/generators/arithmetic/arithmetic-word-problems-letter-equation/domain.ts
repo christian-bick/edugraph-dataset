@@ -58,6 +58,17 @@ export interface LetterEquationDomain {readonly rows: readonly LetterEquationRow
 const domains = new Map<string, LetterEquationDomain>();
 const partitions = new WeakMap<LetterEquationDomain, ReadonlyMap<string, LetterEquationDomain>>();
 
+/** Widths reachable through the ten matched operation orders, in planning order.
+ * Each key lists the largest original operand width, dividend widths and divisor widths.
+ * For (24 ÷ 3) ÷ 2, the dividends 24 and 8 give 2/12/1. */
+export const widthProfiles = [
+    '1//', '1/1/1', '1/2/1',
+    '2//', '2/1/1', '2/12/1', '2/12/12', '2/2/1', '2/2/12', '2/2/2', '2/3/1', '2/3/2', '2/4/1', '2/4/2',
+    '3//', '3/13/12', '3/23/1', '3/23/12', '3/23/2', '3/3/1', '3/3/12', '3/3/2', '3/4/1', '3/4/2', '3/5/1', '3/5/2',
+    '4//', '4/24/12', '4/24/2', '4/34/1', '4/34/12', '4/34/2', '4/4/1', '4/4/12', '4/4/2', '4/5/1', '4/5/2',
+    '5//', '5/35/12', '5/35/2', '5/45/1', '5/45/12', '5/45/2', '5/5/1', '5/5/12', '5/5/2'
+];
+
 /** Split affine scalar intervals only at digit transitions of the first operand or a
  * second-step dividend. The other primitives are constant throughout the interval. */
 export function letterEquationWidths(domain: LetterEquationDomain, operations: Operations) {

@@ -40,7 +40,10 @@ describe('MultiDigitMultiplicationGenerator spec integration', () => {
             const target = [...widths, ...labels];
             const range = resolveCanonicalRangeFromLabels(labels)!;
             const id = ['one-by-one', 'one-by-two', 'one-by-three', 'one-by-four', 'two-by-two'][index] as Parameters<typeof multiplicationDomain>[0];
-            if (!multiplicationDomain(id, range).length) {
+            const hasProducts = multiplicationDomain(id, range).length > 0;
+            const selected = (scope: string, label: string) => scope === 'generator' && target.includes(label);
+            expect(spec.compatibility!.every(rule => rule.predicate({has: selected, exact: selected}))).toBe(hasProducts);
+            if (!hasProducts) {
                 expect(() => extractConfig(schema, target)).toThrow();
                 continue;
             }
