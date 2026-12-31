@@ -1,0 +1,2 @@
+- **Identity:** Show a story and its two complete connected calculations. Ask what each result counts and why the first result is needed in the second calculation.
+- **Modes:** Question Mode withholds the contextual meanings and connection. Solution Mode keeps the story and both calculations visible and relates their exact results to the story, including how the first result becomes an input to the second.

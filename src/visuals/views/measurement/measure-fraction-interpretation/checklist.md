@@ -1,0 +1,2 @@
+- **Identity:** Explain a half, quarter or three quarters of one metre, hour or litre by interpreting numerator and denominator as counts of equal parts.
+- **Modes:** Both modes show the same fraction and its whole unit divided into equal parts. Question Mode asks what the two numbers mean and leaves the parts unmarked. Solution Mode names each equal part, highlights the specified number of parts, and explains the roles of the numerator and denominator.

@@ -10,6 +10,7 @@ import {
 } from '../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../helpers/validation.ts';
 import {
+    applyOperation,
     getPairUnknown,
     getWordProblemStory,
     isTwoStepProblem,
@@ -61,13 +62,6 @@ function assertOperations(operations: readonly ArithmeticOperation[]) {
         || operations.some(operation => !OPERATIONS.includes(operation))) {
         fail('Expected exactly two supported arithmetic operations.');
     }
-}
-
-function applyOperation(left: number, right: number, operation: ArithmeticOperation): number {
-    if (operation === 'addition') return left + right;
-    if (operation === 'subtraction') return left - right;
-    if (operation === 'multiplication') return left * right;
-    return left / right;
 }
 
 function ValueBox({

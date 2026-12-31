@@ -1,0 +1,2 @@
+- **Identity:** Use a completed basic fact to calculate a second equation of the same operation whose quantities are related by a power of ten.
+- **Modes:** Both modes show the same basic fact and related operands. Question Mode asks the learner to identify the changed terms and solve for the missing result. Solution Mode completes the related equation, states which terms changed by the power of ten and identifies any unchanged term.

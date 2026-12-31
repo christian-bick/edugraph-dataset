@@ -742,31 +742,27 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.a5v-recognize-properties', recognizeProperties,
         'Identify a change in order, grouping or distribution without a property name as a hint.'),
     ...toTargets('KMK.P22.i1.f3p-check-by-inversion', checkByInversion,
-        'Compute the inverse and decide whether it recovers the original quantity.')
-];
+        'Compute the inverse and decide whether it recovers the original quantity.'),
 
-const placeValueFactTransfer = defineImplementationPackage({
-    id: 'place-value-fact-transfer',
-    description: 'Extend known facts to related calculations by scaling quantities by powers of ten.',
-    generators: [{module: 'arithmetic-known-fact-derivation', strategy: 'expand'}],
-    views: [{module: 'operations-scaled-facts', strategy: 'new'}]
-});
+    ...toTargets('KMK.P22.i1.e2q-transfer-facts', transferFacts,
+        'Identify which terms changed and transfer the basic fact to calculate through one million.'),
+    ...toTargets('KMK.P22.i1.x2q-explain-story-steps', explainStorySteps,
+        'Explain what each result counts or measures and why the intermediate quantity is needed.'),
+    ...toTargets('KMK.P22.i1.x2q-solve-stories', solveStories,
+        'Determine and execute both operations from the story. Reserve the equation for the solution.'),
+    ...toTargets('KMK.P22.i1.r9b-interpret-fractional-measures', interpretFractionalMeasures,
+        'Explain which equal parts make up a half, quarter or three quarters of the unit.'),
+    ...toTargets('KMK.P22.i1.r4a-compare-values', compareValues,
+        'Compare two like-unit amounts with the correct relation, including equality.'),
+    ...toTargets('KMK.P22.i1.r4a-order-values', orderValues,
+        'Arrange several distinct amounts in the requested direction and retain their units.')
+];
 
 const arithmeticPropertyShortcuts = defineImplementationPackage({
     id: 'arithmetic-property-shortcuts',
     description: 'Select operands for which a change of order, grouping or distribution simplifies the work.',
     generators: [{module: 'arithmetic-property-relations', strategy: 'expand'}],
     views: [{module: 'operations-simplify-by-property', strategy: 'new'}]
-});
-
-const storyStepInterpretation = defineImplementationPackage({
-    id: 'story-step-interpretation',
-    description: 'Use two-step stories to elicit independent calculation and interpretation of the results.',
-    generators: [{module: 'arithmetic-word-problems-two-step', strategy: 'reuse'}],
-    views: [
-        {module: 'operations-story-step-meaning', strategy: 'new'},
-        {module: 'operations-unscaffolded-story', strategy: 'new'}
-    ]
 });
 
 const purposefulRounding = defineImplementationPackage({
@@ -777,23 +773,6 @@ const purposefulRounding = defineImplementationPackage({
         {module: 'operations-rounding-choice', strategy: 'new'},
         {module: 'operations-contextual-estimate', strategy: 'new'}
     ]
-});
-
-const measuredQuantityOrder = defineImplementationPackage({
-    id: 'measured-quantity-order',
-    description: 'Compare and order written amounts of money, length, time, mass, area and volume.',
-    generators: [{module: 'measured-quantity-sets', strategy: 'new'}],
-    views: [
-        {module: 'measure-quantity-compare', strategy: 'new'},
-        {module: 'measure-quantity-order', strategy: 'new'}
-    ]
-});
-
-const fractionalMeasureMeaning = defineImplementationPackage({
-    id: 'fractional-measure-meaning',
-    description: 'Connect fractions of a metre, hour or litre to equal parts of the whole unit.',
-    generators: [{module: 'fractional-unit-parts', strategy: 'new'}],
-    views: [{module: 'measure-fraction-interpretation', strategy: 'new'}]
 });
 
 const standardUnitIdentification = defineImplementationPackage({
@@ -990,24 +969,14 @@ const primaryDisplayReasoning = defineImplementationPackage({
 export const implementationTodos: ImplementationTodo[] = [
 
     // Number and operations
-    ...toImplementationTodos('KMK.P22.i1.e2q-transfer-facts', transferFacts, placeValueFactTransfer,
-        'Identify which terms changed and transfer the basic fact to calculate through one million.'),
     ...toImplementationTodos('KMK.P22.i1.a5v-simplify-by-property', simplifyByProperty, arithmeticPropertyShortcuts,
         'Construct an easier equivalent calculation using a property and evaluate it.'),
-    ...toImplementationTodos('KMK.P22.i1.x2q-explain-story-steps', explainStorySteps, storyStepInterpretation,
-        'Explain what each result counts or measures and why the intermediate quantity is needed.'),
-    ...toImplementationTodos('KMK.P22.i1.x2q-solve-stories', solveStories, storyStepInterpretation,
-        'Determine and execute both operations from the story. Reserve the equation for the solution.'),
     ...toImplementationTodos('KMK.P22.i1.r6x-choose-precision', choosePrecision, purposefulRounding,
         'Choose the coarsest adequate place and round the quantity.'),
     ...toImplementationTodos('KMK.P22.i1.r6x-estimate-in-context', estimateInContext, purposefulRounding,
         'Choose rounded inputs, combine them and use the estimate to make the decision.'),
 
     // Quantities and measurement
-    ...toImplementationTodos('KMK.P22.i1.r4a-compare-values', compareValues, measuredQuantityOrder,
-        'Compare two like-unit amounts with the correct relation, including equality.'),
-    ...toImplementationTodos('KMK.P22.i1.r4a-order-values', orderValues, measuredQuantityOrder,
-        'Arrange several distinct amounts in the requested direction and retain their units.'),
     ...toImplementationTodos('KMK.P22.i1.v2g-identify-standard-units', identifyStandardUnits, standardUnitIdentification,
         'Select all units that fit an equality such as "length = 5 ___" from a mixed set of units for price, ' +
         'length, duration, capacity and mass. No conversion is needed.'),
@@ -1015,8 +984,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'Choose a familiar object or event close to one given unit and explain why it represents that size or duration.'),
     ...toImplementationTodos('KMK.P22.i1.b7u-check-with-benchmark', shared.checkWithBenchmark(), everydayMeasureBenchmarks,
         'Estimate a familiar magnitude, such as a door height or lesson duration, and use it to judge a related claim.'),
-    ...toImplementationTodos('KMK.P22.i1.r9b-interpret-fractional-measures', interpretFractionalMeasures, fractionalMeasureMeaning,
-        'Explain which equal parts make up a half, quarter or three quarters of the unit.'),
     ...toImplementationTodos('KMK.P22.i1.x2f-choose-repeatable-unit', chooseRepeatableUnit, measurementUnitChoice,
         'Compare a count of identical strips, tiles or cubes with a measure in standard units. ' +
         'Explain which method lets another person reproduce the measurement with the materials available.'),
