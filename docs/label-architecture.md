@@ -284,9 +284,24 @@ Each of the six [division Area roots](../src/validation/label-dependencies.ts)
 requires both role types. An integer dividend independently requires its own
 width, as does an integer divisor. A noninteger role exempts only its own
 width. Symbolic division allows undetermined roles. Scientific notation
-waives mandatory role types while leaving the lenses active. The frame rule
-requires a concrete member for the [seven trigger groups](plan/reference-frames.md#shared-presence-rules).
-A justified positive may also be supplied without a trigger.
+waives mandatory role types while leaving the lenses active.
+
+[LD-FRAME-01](../src/validation/label-dependencies.ts) requires one concrete
+frame when any of these seven groups matches. The learner's task determines
+whether one reference suffices or several must be related.
+
+| Evidence | Resolved Area or Scope annotation |
+| --- | --- |
+| Fraction reference comparison | Area `FractionReferenceComparison` |
+| Common numerator or denominator | Area `FractionCommonNumeratorComparison` or `FractionCommonDenominatorComparison` |
+| Number line | Scope `Numberline` |
+| Cartesian coordinates | Scope `CartesianCoordinateSystem` |
+| Spatial position | Area `SpatialPosition` |
+| Unit conversion or scale relation | Area `UnitConversion` or `UnitScaleRelation` |
+| Percentage rate | Area `PercentageRateApplication` or `PercentageRateDetermination` |
+
+A task can justify a frame without a shared trigger. A partitioned diagram
+or an incidental running score alone does not establish a reference.
 
 Configuration inference is a fallback when ordinary matching-capable declarations do not provide
 a good expression of an additional claim. Invariants, labels on existing choices, and explicit

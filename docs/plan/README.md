@@ -7,20 +7,23 @@ immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are im
 
 ## Per-image lens supervision
 
-The [twelve-lens audit](lens-supervision-audit.md) records the v0.40.0 baseline.
-The [issue #31 plan](lens-supervision.md) records agreed coverage rules for
-fourteen lenses, including separate dividend and divisor types. The
-dataset pins the ontology preview and builds the fourteen-lens catalog.
-The [reference-frame review](reference-frames.md) records seven agreed
-triggers, 106 retained labels, 58 removals and 394 required additions on
-the v0.40.0 snapshot. The [operand width review](operand-width-review.md)
-records the agreed repairs for all 282 flagged preview images. The
-[range review](lens-supervision.md#numeric-ranges) covers all 89 advisories,
-including the [new upper bound for long multiplication](lens-supervision.md#long-multiplication-above-one-million).
-The [implementation status](lens-supervision.md#implementation-status) records
-the completed repairs and the reviews deferred beyond #31.
-See the [release checks](../harness/release.md) for
-the per-image supervision file and verification requirements.
+The [history of #31](../history/021-per-image-lens-supervision.md) explains
+the fourteen-lens evaluator and the [classifier contract](../../README.md#label-lenses-for-classifiers).
+Three optional content reviews remain outside that work.
+
+- Check written numerals and bases on the eight proportionality images.
+- Check for additional operand widths in scientific magnitude comparisons.
+- Review the 48 previously unsupervised images involving units, formulas,
+  measurement and shapes. The six agreed transit repairs are complete.
+
+**Separate sampling question.** Should each release include both whole and
+fractional values of `q` in the Grade 5 fraction-product tasks `(a/b) × q`?
+The generator supports both. Their presence in every release is not guaranteed.
+
+When adopting a stable ontology for a tagged release, recheck the preview's
+division types, operand hierarchy and ten-million upper bound. The
+[release rehearsal](../harness/release.md#rehearse-a-release) was local.
+Publication and downstream classifier adoption remain separate.
 
 ## Spec authoring after lens supervision
 
@@ -138,8 +141,9 @@ domain and supervision expansions wait for a decision to broaden that coverage.
 The separate VQA accuracy benchmark is intentionally not pursued; the production LOW/HIGH
 workflow is retained on the basis of practical experience.
 
-The multiplication-overflow range exception, advisory missing-range policy, three same-label
-duplicate-image warning groups and the existing uncertain-VQA passing policy are retained.
+The three same-label duplicate-image warning groups and the existing uncertain-VQA
+passing policy are retained. Ten frames and base-ten blocks keep their existing
+ontology treatment.
 The broader ontology roadmap belongs to the ontology repository. Further semantic repairs
 require a concrete counterexample and an owning contract; broad completeness is not an open
 consolidation task.
