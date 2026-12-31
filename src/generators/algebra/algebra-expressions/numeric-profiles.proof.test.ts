@@ -4,7 +4,7 @@ import {getRandomState, setSeed} from '../../../lib/random.ts';
 import {extractConfig} from '../../../lib/utils.ts';
 import type {ExactSymbolicExpressionNode as Node} from '../../../types/problems.ts';
 import {AlgebraExpressionsGenerator} from './generator.ts';
-import {inputsMeetNumericProfile, numericProfileBundles, profilesForRelation, resolveNumericProfile} from './numeric-profiles.ts';
+import {inputsMeetNumericProfile, numericProfileBundles, profilesForRelation} from './numeric-profiles.ts';
 import {AlgebraExpressionsGeneratorSchema as schema} from './spec.ts';
 import {numericExpressionCaseCount, numericExpressionRangeProfiles} from './numeric-domain.ts';
 
@@ -76,7 +76,10 @@ describe('algebra numeric-frame and visible-domain profiles', () => {
             for (let seed = 0; seed < 24; seed++) {
                 setSeed(seed);
                 const ranges = numericExpressionRangeProfiles.filter(profile => numericExpressionCaseCount(relation, numericProfile, profile.range));
-                const {data} = generator.generate({relation, power: 'none', numericProfile, range: ranges[seed % ranges.length]!.range})!;
+                const {data} = generator.generate({power: 'none', frame: {
+                    relation, numericProfile, range: ranges[seed % ranges.length]!.range,
+                    divisor: relation === 'numeric-quotient' ? 'integer' : undefined
+                }})!;
                 const participating = literals(data.structuralExpression.expression);
                 const primary = data.structuralRelations[0];
                 if (primary.kind === 'additive-components') {
@@ -100,7 +103,7 @@ describe('algebra numeric-frame and visible-domain profiles', () => {
         const generator = new AlgebraExpressionsGenerator();
         for (const numericProfile of [3, 4] as const) for (let seed = 0; seed < 32; seed++) {
             setSeed(seed);
-            const {data} = generator.generate({relation: 'plain', power: 'none', numericProfile})!;
+            const {data} = generator.generate({power: 'none', frame: {relation: 'plain', numericProfile}})!;
             expect(data.symbols[0].domain).toEqual({kind: 'rational', lower: null, upper: null, excludedValues: []});
             expect(data.expression.kind === 'binary' && data.expression.operation === 'division').toBe(numericProfile === 3);
             expect(data.restrictions.length).toBe(numericProfile === 3 ? 1 : 0);
@@ -112,44 +115,42 @@ describe('algebra numeric-frame and visible-domain profiles', () => {
             'symbolic-product', 'symbolic-quotient', 'symbolic-grouped']) {
             expect(profilesForRelation(relation)).toEqual([0]);
         }
-        expect(resolveNumericProfile([Area.AlgebraicExpression, Area.Term])).toBe(0);
-        expect(resolveNumericProfile([Area.AlgebraicExpression, Area.Term, ...numericProfileBundles[0]])).toBeUndefined();
+        expect(() => extractConfig(schema, [Area.AlgebraicExpression, Area.Term, ...numericProfileBundles[0]])).toThrow();
         const unresolved = extractConfig(schema, [Area.AlgebraicExpression, Area.Term]);
-        expect(unresolved.config.numericProfile).toBe(0);
+        expect(unresolved.config.frame!.numericProfile).toBe(0);
         expect(unresolved.resolvedLabels).not.toContain(Scope.NumbersWithoutZero);
         expect(unresolved.resolvedLabels).not.toContain(Scope.NumbersWithZero);
     });
 
     it('excludes generic polarity claims in every algebraic context, including the writer and quotient', () => {
         const quotient = [Area.AlgebraicExpression, Area.Division];
-        expect(resolveNumericProfile([Scope.NumbersWithoutZero])).toBeUndefined();
-        expect(resolveNumericProfile(quotient)).toBe(0);
+        expect(extractConfig(schema, quotient).config.frame!.numericProfile).toBe(0);
         for (const context of [[Area.AlgebraicExpression, Area.Term],
             [Area.AlgebraicExpression, Scope.RationalNumbers], quotient,
             [Area.AlgebraicExpression, Area.NumericSubstitution],
-            [Area.AlgebraicExpression, Area.AlgebraicModeling],
-            [Area.AlgebraicExpression, Area.ArithmeticExpression, Area.Addition]]) {
-            expect(resolveNumericProfile(context)).toBe(0);
+            [Area.AlgebraicExpression, Area.AlgebraicModeling]]) {
+            expect(extractConfig(schema, context).config.frame!.numericProfile).toBe(0);
             for (const claims of [[Scope.NumbersWithZero], [Scope.NumbersWithNegatives],
                 [Scope.NumbersWithoutNegatives], [Scope.NumbersWithoutZero], ...numericProfileBundles]) {
-                expect(resolveNumericProfile([...context, ...claims])).toBeUndefined();
+                expect(() => extractConfig(schema, [...context, ...claims])).toThrow();
             }
         }
         setSeed('pure-symbolic-quotient'); const state = getRandomState();
-        expect(resolveNumericProfile(quotient)).toBe(0);
+        expect(extractConfig(schema, quotient).config.frame!.numericProfile).toBe(0);
         expect(getRandomState()).toBe(state);
     });
 
     it('resolves purely and rejects a missing or incompatible mathematical profile', () => {
         setSeed('pure-algebra-profile'); const state = getRandomState();
-        expect(resolveNumericProfile([Area.ArithmeticExpression, Area.Addition, ...numericProfileBundles[0]])).toBe(1);
+        expect(extractConfig(schema, [Area.ArithmeticExpression, Area.Addition, ...numericProfileBundles[0],
+            Scope.NumbersSmaller5]).config.frame!.numericProfile).toBe(1);
         expect(getRandomState()).toBe(state);
         const generator = new AlgebraExpressionsGenerator();
-        expect(() => generator.generate({relation: 'numeric-sum', power: 'none'})).toThrow(/numericProfile/);
+        expect(() => generator.generate({power: 'none', frame: {relation: 'numeric-sum'} as never})).toThrow(/numericProfile/);
         for (const relation of numericRelations.filter(relation => relation !== 'numeric-quotient')) {
-            expect(() => generator.generate({relation, power: 'none', numericProfile: 4})).toThrow(/supported expression relation/);
+            expect(() => generator.generate({power: 'none', frame: {relation, numericProfile: 4}})).toThrow(/supported expression relation/);
         }
-        expect(() => generator.generate({relation: 'numeric-quotient', power: 'none', numericProfile: 2})).toThrow();
-        expect(() => generator.generate({relation: 'symbolic-sum', power: 'none', numericProfile: 1})).toThrow();
+        expect(() => generator.generate({power: 'none', frame: {relation: 'numeric-quotient', numericProfile: 2}})).toThrow();
+        expect(() => generator.generate({power: 'none', frame: {relation: 'symbolic-sum', numericProfile: 1}})).toThrow();
     });
 });

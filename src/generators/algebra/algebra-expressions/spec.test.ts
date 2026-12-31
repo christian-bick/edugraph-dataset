@@ -17,8 +17,7 @@ import {spec as formula, AlgebraFormulaEvaluateViewSchema as formulaSchema} from
 import {spec as model, AlgebraExpressionModelViewSchema as modelSchema} from '../../../visuals/views/operations/algebra-expression-model/spec.ts';
 import {AlgebraExpressionsGenerator} from './generator.ts';
 import {AlgebraExpressionsGeneratorSchema, spec} from './spec.ts';
-import {numericProfileLabels, profilesForRelation} from './numeric-profiles.ts';
-import {numericExpressionCaseCount, numericExpressionRangeProfiles} from './numeric-domain.ts';
+import {numericProfileLabels} from './numeric-profiles.ts';
 import {expressionRangeLabels} from './range-profile.ts';
 
 const viewEntries = [[write, writeSchema], [parts, partsSchema], [grouped, groupedSchema], [evaluate, evaluateSchema],
@@ -37,27 +36,21 @@ const plan = (targetId: string, labels: readonly string[], entry: typeof viewEnt
 describe('algebra expression capability ownership and composition', () => {
     it('resolves complete mathematical bundles without invariant expression-kind or Ability claims', () => {
         expect(spec.generalLabels).toEqual([]);
-        expect(Object.keys(AlgebraExpressionsGeneratorSchema)).toEqual(['relation', 'power', 'numericProfile', 'range']);
+        expect(Object.keys(AlgebraExpressionsGeneratorSchema)).toEqual(['frame', 'power']);
         expect(findSchemaFallbackContractIssues(AlgebraExpressionsGeneratorSchema)).toEqual([]);
-        const relationBundles = AlgebraExpressionsGeneratorSchema.relation[2];
-        expect(relationBundles).toHaveLength(16);
+        const frames = AlgebraExpressionsGeneratorSchema.frame[2];
+        expect(frames).toHaveLength(59);
         expect(AlgebraExpressionsGeneratorSchema.power[2]).toEqual([[], [Area.Exponentiation, Scope.IntegerExponent],
             [Area.Exponentiation, Scope.IntegerExponent, Scope.PositiveExponent]]);
-        const values = new Set<string>();
-        for (const relation of relationBundles) for (const power of AlgebraExpressionsGeneratorSchema.power[2]) {
-            const labels = [...relation, ...power];
-            const config = {relation: AlgebraExpressionsGeneratorSchema.relation[1](labels),
-                power: AlgebraExpressionsGeneratorSchema.power[1](labels)};
-            if (power.length && !relation.includes(Area.NumericSubstitution as never)) continue;
-            for (const numericProfile of profilesForRelation(config.relation!)) {
-                values.add(JSON.stringify({...config, numericProfile}));
-                const range = numericExpressionRangeProfiles.find(profile => numericExpressionCaseCount(config.relation!, numericProfile, profile.range))?.range ?? false;
-                const stub = new AlgebraExpressionsGenerator().generate({...config, numericProfile, range})!;
-                expect(stub.data.structuralExpression.kind).toBe(relation.includes(Area.ArithmeticExpression as never) ? 'numeric' : 'symbolic');
-            }
+        const relations = new Set<string>();
+        for (const labels of frames) for (const power of AlgebraExpressionsGeneratorSchema.power[2]) {
+            if (power.length && !labels.includes(Area.NumericSubstitution)) continue;
+            const frame = AlgebraExpressionsGeneratorSchema.frame[1]([...labels])!;
+            relations.add(frame.relation);
+            const stub = new AlgebraExpressionsGenerator().generate({frame, power: AlgebraExpressionsGeneratorSchema.power[1]([...power])})!;
+            expect(stub.data.structuralExpression.kind).toBe(labels.includes(Area.ArithmeticExpression) ? 'numeric' : 'symbolic');
         }
-        // Twenty-eight public configurations plus the two retained private writer replay variants.
-        expect(values.size).toBe(30);
+        expect(relations.size).toBe(16);
     });
 
     it('executes all 21 reviewed actual target plans with exactly their observable claims', () => {
@@ -82,6 +75,15 @@ describe('algebra expression capability ownership and composition', () => {
                         supportedLabels.push(Scope.RationalNumbers);
                     } else if ([parts.viewId, grouped.viewId].includes(intendedViewId)) {
                         supportedLabels.push(Scope.IntegerNumbers);
+                    }
+                    if (target.labels.includes(Area.Division)) {
+                        supportedLabels.push(Scope.IntegerDividend, Scope.SingleDigitDividend);
+                        if (target.labels.includes(Area.ArithmeticExpression)) {
+                            const {substitution} = draw.stub!.data as AlgebraicExpressionProblem;
+                            if (substitution.bindings[0].value.denominator === 1) supportedLabels.push(
+                                Scope.IntegerDivisor, Scope.SingleDigitDivisor, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand);
+                            else supportedLabels.push(Scope.FractionDivisor);
+                        }
                     }
                     expect(new Set(draw.labels.filter(label => !numericProfileLabels.includes(label as never) && !expressionRangeLabels.includes(label) && !operandCountLabels.includes(label as never))))
                         .toEqual(new Set([...target.labels, ...supportedLabels]));
@@ -123,7 +125,7 @@ describe('algebra expression capability ownership and composition', () => {
                 }
             }
         }
-        expect(countSelections).toBe(33);
+        expect(countSelections).toBe(37);
     });
 
     it('keeps every numeric target and its independent polarity capabilities without an unsupported negative-plus-zero conjunction', () => {
@@ -142,7 +144,7 @@ describe('algebra expression capability ownership and composition', () => {
                 .toBe(!target.labels.includes(Area.Division));
             expect(plan('unsupported-joint', [...target.labels, Scope.NumbersWithNegatives, Scope.NumbersWithZero], entry).supported).toBe(false);
         }
-        expect(numericChoices).toBe(45);
+        expect(numericChoices).toBe(49);
     });
 
     it('annotates symbolic integer literals without exporting generic sign/zero classifications', () => {
@@ -161,7 +163,7 @@ describe('algebra expression capability ownership and composition', () => {
             const resolved = extractConfig(AlgebraExpressionsGeneratorSchema, requested);
             expect(resolved.resolvedLabels).toContain(Scope.IntegerNumbers);
             expect(resolved.resolvedLabels).not.toContain(Scope.RationalNumbers);
-            expect(resolved.config.numericProfile).toBe(0);
+            expect(resolved.config.frame!.numericProfile).toBe(0);
             expect(resolved.resolvedLabels.filter(label => numericProfileLabels.includes(label as never))).toEqual([]);
             const evaluated = evaluator.evaluate([...resolved.resolvedLabels, Scope.ArabicNumerals, Scope.Base10]);
             expect(evaluated.context.status).toBe(status);
@@ -208,14 +210,14 @@ describe('algebra expression capability ownership and composition', () => {
         expect(plan('unsupported-term-zero-absence', [Area.AlgebraicExpression, Area.Term,
             Scope.NumbersWithoutZero, Ability.ConceptClassification], viewEntries[1]).supported).toBe(false);
         const generator = new AlgebraExpressionsGenerator();
-        const originalConfig = {relation: 'symbolic-quotient', power: 'none', numericProfile: 0} as const;
+        const originalConfig = {power: 'none', frame: {relation: 'symbolic-quotient', numericProfile: 0}} as const;
         for (let seed = 0; seed < 32; seed++) {
             setSeed(seed); const originalState = getRandomState();
             const originalStub = generator.generate(originalConfig)!;
             const continuation = getRandomState();
             setSeed(seed);
             const direct = extractConfig(AlgebraExpressionsGeneratorSchema, target.labels);
-            expect(direct.config).toEqual({...originalConfig, range: false});
+            expect(direct.config).toEqual(originalConfig);
             expect(direct.resolvedLabels.filter(label => numericProfileLabels.includes(label as never))).toEqual([]);
             expect(getRandomState()).toBe(originalState);
             expect(generator.generate(direct.config)).toEqual(originalStub);
@@ -223,7 +225,7 @@ describe('algebra expression capability ownership and composition', () => {
             const input = {generatorSchema: AlgebraExpressionsGeneratorSchema, viewSchema: partsSchema, plan: result.plan,
                 sampleKey: `${target.id}#${spec.generatorId}#${parts.viewId}#train#question#inst:0`, seed, attempt: 1};
             const resolved = resolvePlannedConfigurations(input);
-            expect(resolved.generatorConfig).toEqual({...originalConfig, range: false});
+            expect(resolved.generatorConfig).toEqual(originalConfig);
             expect(resolved.generatorRandomState).toBe(originalState);
             const draw = generatePlannedDraw({...input, generator});
             expect(draw.stub!.data).toEqual(originalStub.data);
@@ -235,7 +237,10 @@ describe('algebra expression capability ownership and composition', () => {
             expect(expression.kind).toBe('binary');
             if (expression.kind !== 'binary' || expression.left.kind !== 'number') throw new Error('Expected literal numerator');
             expect(expression.operation).toBe('division');
-            expect(expression.left.value.numerator).toBeGreaterThan(0);
+            expect(draw.labels).toEqual(expect.arrayContaining([Scope.IntegerDividend, Scope.SingleDigitDividend]));
+            expect(draw.labels.some(label => label.endsWith('Divisor'))).toBe(false);
+            expect(expression.left.value.numerator).toBeGreaterThanOrEqual(2);
+            expect(expression.left.value.numerator).toBeLessThanOrEqual(9);
             expect(expression.left.value.denominator).toBe(1);
             expect(expression.right).toMatchObject({kind: 'group', expression: {kind: 'variable'}});
         }
@@ -256,10 +261,10 @@ describe('algebra expression capability ownership and composition', () => {
             setSeed(seed);
             const resolved = extractConfig(AlgebraExpressionsGeneratorSchema, requested);
             expect(resolved.resolvedLabels).toContain(Scope.RationalNumbers);
-            expect(resolved.config.relation?.startsWith('symbolic-')).toBe(false);
+            expect(resolved.config.frame!.relation?.startsWith('symbolic-')).toBe(false);
         }
         expect(() => extractConfig(AlgebraExpressionsGeneratorSchema,
-            [Area.AlgebraicExpression, Area.Factor, Area.Coefficient])).toThrow(/Unsupported exact label combination/);
+            [Area.AlgebraicExpression, Area.Factor, Area.Coefficient])).toThrow(/cannot complete/);
     });
 
     it('does not let a prescribed phrase acquire hidden fallback structural or modeling claims', () => {
@@ -267,7 +272,7 @@ describe('algebra expression capability ownership and composition', () => {
         const result = plan('prescribed-phrase', labels, viewEntries[0]);
         expect(result.supported).toBe(true);
         if (!result.supported) throw new Error(result.reason);
-        expect(result.plan.domains.filter(domain => domain.owner === 'generator').map(domain => domain.alternatives.length)).toEqual([1, 1, 1, 1]);
+        expect(result.plan.domains.filter(domain => domain.owner === 'generator').map(domain => domain.alternatives.length)).toEqual([1, 1]);
         for (const extra of [Area.Term, Area.Factor, Area.Coefficient, Area.Addition, Area.Multiplication, Area.Division,
             Area.GroupingSymbol, Area.Operand, Area.NumericSubstitution, Area.OrderOfOperations, Area.AlgebraicModeling, Area.Exponentiation]) {
             expect(plan(`phrase-${extra}`, [...labels, extra], viewEntries[0]).supported).toBe(false);
@@ -290,7 +295,7 @@ describe('algebra expression capability ownership and composition', () => {
         for (let seed = 0; seed < 64; seed++) {
             const input = {generatorSchema: AlgebraExpressionsGeneratorSchema, viewSchema: writeSchema, plan: result.plan,
                 sampleKey: `${target.id}#${spec.generatorId}#${write.viewId}#train#question#inst:0`, seed, attempt: 1};
-            expect(resolvePlannedConfigurations(input).generatorConfig).toEqual({relation: 'plain', power: 'none', numericProfile: 0, range: false});
+            expect(resolvePlannedConfigurations(input).generatorConfig).toEqual({power: 'none', frame: {relation: 'plain', numericProfile: 0}});
             const draw = generatePlannedDraw({...input, generator: new AlgebraExpressionsGenerator()});
             expect(draw.labels.filter(label => numericProfileLabels.includes(label as never))).toEqual([]);
             expect(draw.stub!.data.symbols[0].domain).toEqual({kind: 'rational', lower: null, upper: null, excludedValues: []});

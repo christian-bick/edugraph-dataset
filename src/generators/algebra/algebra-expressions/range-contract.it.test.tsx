@@ -45,7 +45,7 @@ describe('structural numeric range source and consumer contracts', () => {
     afterAll(() => {
         expect(numericTargets).toHaveLength(6);
         expect([...observedNumericSelections.keys()].sort()).toEqual(numericTargets.map(target => target.id).sort());
-        expect([...observedNumericSelections.values()].reduce((sum, count) => sum + count, 0)).toBe(45);
+        expect([...observedNumericSelections.values()].reduce((sum, count) => sum + count, 0)).toBe(49);
     });
     it.each(numericTargets)('executes direct/planned/replay numeric source $id', target => {
         const evaluator = createLabelDependencyEvaluator(), generator = new AlgebraExpressionsGenerator();
@@ -69,8 +69,8 @@ describe('structural numeric range source and consumer contracts', () => {
             expect(draw.stub!.data).toEqual(directStub!.data);
             expect(rng.getRandomState()).toBe(state);
             expect(generatePlannedDraw({...input, generator})).toEqual(draw);
-            const range = direct.range;
-            if (!range) throw new Error('Numeric structural selections must resolve a range.');
+            if (!direct.frame?.range) throw new Error('Numeric structural selections must resolve a range.');
+            const {range} = direct.frame;
             const data = draw.stub!.data as AlgebraicExpressionProblem;
             expect(hasCanonicalRangeWitness(quantities(data), range)).toBe(true);
             const evaluated = evaluator.evaluate(draw.labels);
@@ -100,7 +100,7 @@ describe('structural numeric range source and consumer contracts', () => {
             if (!result.supported) throw new Error('A symbolic source stopped matching.');
             const selection = enumerateDependencyAuditSelections(result.plan).selections;
             expect(selection).toHaveLength(1);
-            expect(extractConfig(schema, selection[0]!.labels).config.range).toBe(false);
+            expect(extractConfig(schema, selection[0]!.labels).config.frame!.numericProfile).toBe(0);
             expect(selection[0]!.labels.some(label => expressionRangeLabels.includes(label))).toBe(false);
             const evaluated = evaluator.evaluate(selection[0]!.labels);
             expect(evaluated.assessments.some(item => item.facet === 'range')).toBe(false);
@@ -122,23 +122,25 @@ describe('structural numeric range source and consumer contracts', () => {
         try {
             for (const relation of ['numeric-terms', 'numeric-factors', 'numeric-sum', 'numeric-product', 'numeric-quotient', 'numeric-grouped'] as const)
                 for (const numericProfile of profilesForRelation(relation)) for (const {range} of numericExpressionRangeProfiles) {
-                    const count = numericExpressionCaseCount(relation, numericProfile, range);
-                    if (!count) continue;
-                    for (const index of new Set([0, Math.floor(count / 2), count - 1])) {
-                        draw.mockClear().mockReturnValue((index + 0.5) / count);
-                        const data = generator.generate({relation, power: 'none', numericProfile, range})!.data;
-                        expect(hasCanonicalRangeWitness(quantities(data), range)).toBe(true);
-                        expect(draw).toHaveBeenCalledTimes(1);
-                        for (const isSolutionView of [false, true]) {
-                            const markup = renderToStaticMarkup(relation === 'numeric-grouped'
-                                ? <AlgebraSubexpressionBody data={data} isSolutionView={isSolutionView} />
-                                : <AlgebraExpressionPartsBody data={data} isSolutionView={isSolutionView} />);
-                            expect(markup).not.toMatch(/NaN|undefined|algebra-final-value|algebra-calculation/);
-                            projections++;
+                    for (const divisor of relation === 'numeric-quotient' ? ['integer', 'fraction'] as const : [undefined]) {
+                        const count = numericExpressionCaseCount(relation, numericProfile, range, divisor);
+                        if (!count) continue;
+                        for (const index of new Set([0, Math.floor(count / 2), count - 1])) {
+                            draw.mockClear().mockReturnValue((index + 0.5) / count);
+                            const data = generator.generate({power: 'none', frame: {relation, numericProfile: numericProfile, range, divisor}})!.data;
+                            expect(hasCanonicalRangeWitness(quantities(data), range)).toBe(true);
+                            expect(draw).toHaveBeenCalledTimes(1);
+                            for (const isSolutionView of [false, true]) {
+                                const markup = renderToStaticMarkup(relation === 'numeric-grouped'
+                                    ? <AlgebraSubexpressionBody data={data} isSolutionView={isSolutionView} />
+                                    : <AlgebraExpressionPartsBody data={data} isSolutionView={isSolutionView} />);
+                                expect(markup).not.toMatch(/NaN|undefined|algebra-final-value|algebra-calculation/);
+                                projections++;
+                            }
                         }
                     }
                 }
-            expect(projections).toBe(270);
+            expect(projections).toBe(294);
         } finally { draw.mockRestore(); }
         const range = createCanonicalNumericRange(10, 5), count = numericExpressionCaseCount('numeric-product', 1, range);
         const index = Array.from({length: count}, (_, index) => index).find(index => {
@@ -147,7 +149,7 @@ describe('structural numeric range source and consumer contracts', () => {
         })!;
         const forced = vi.spyOn(rng, 'random').mockReturnValue((index + 0.5) / count);
         try {
-            const data = generator.generate({relation: 'numeric-product', power: 'none', numericProfile: 1, range})!.data;
+            const data = generator.generate({power: 'none', frame: {relation: 'numeric-product', numericProfile: 1, range}})!.data;
             expect(data.substitution.finalValue.numerator).toBe(126);
             const solution = text(renderToStaticMarkup(<AlgebraExpressionPartsBody data={data} isSolutionView />));
             expect(solution).toContain('9 × ( 8 + 6 )');
