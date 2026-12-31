@@ -13,6 +13,17 @@ import {spec as expandedView} from '../../../visuals/views/place-value/place-val
 describe('PlaceValueExpandedGenerator spec integration', () => {
     const generator = new PlaceValueExpandedGenerator();
 
+    it('can resolve three terms before a range is selected but needs an upper bound to match', () => {
+        const partial = [Scope.ThreeOperands, Scope.NumbersLarger5];
+        expect(PlaceValueExpandedGeneratorSchema.operandCardinality[1](partial)).toBe(Scope.ThreeOperands);
+        const accepts = (labels: string[]) => spec.compatibility!.every(rule => rule.predicate({
+            exact: (_, label) => labels.includes(label), has: (_, label) => labels.includes(label)
+        }));
+        expect(accepts(partial)).toBe(false);
+        expect(accepts([...partial, Scope.NumbersSmaller120])).toBe(true);
+        expect(accepts([Scope.TwoOperands, Scope.NumbersLarger5])).toBe(true);
+    });
+
     it.each([
         [[Scope.NumbersLarger5], Scope.NumbersSmaller1000, Scope.TwoOperands, false],
         [[Scope.NumbersLarger5], Scope.NumbersSmaller1000, Scope.ThreeOperands, false],
