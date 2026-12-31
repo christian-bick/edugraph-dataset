@@ -6,6 +6,8 @@ describe('time-analog view spec', () => {
     it('owns the invariant analog-to-numeral reading task', () => {
         expect(spec.generalLabels).toEqual([
             Scope.AnalogClock,
+            Scope.ArabicNumerals,
+            Scope.Base10,
             Ability.VisualReception,
             Ability.ProcedureExecution,
             Ability.Interpretation,

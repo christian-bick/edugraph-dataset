@@ -5,7 +5,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'perfect-power-root-evaluation',
-    generalLabels: [Ability.ProcedureExecution],
+    generalLabels: [Scope.ArabicNumerals, Scope.Base10, Ability.ProcedureExecution],
     compatibility: [requireTargetLabels('perfect-power-root-evaluation', [Area.Root, Scope.IntegerNumbers, Ability.ProcedureExecution])]
 };
 
