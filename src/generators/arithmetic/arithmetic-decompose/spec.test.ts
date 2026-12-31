@@ -9,6 +9,7 @@ import {ArithmeticDecomposeGeneratorSchema as schema, spec} from './spec.ts';
 
 describe('decomposition range declarations', () => {
     it.each([[Scope.NumbersSmaller5, 5], [Scope.NumbersSmaller10, 10]] as const)('resolves %s in both paths', (label, upper) => {
+        expect(spec.generalLabels).toContain(Scope.SingleDigitSmallestOperand);
         const direct = extractConfig(schema, [label]);
         expect(direct).toEqual(resolveSchemaChoices(schema, [label], {range: [label]}));
         expect(direct.config.range).toEqual(createCanonicalNumericRange(upper));

@@ -11,8 +11,9 @@ export const spec: GeneratorSpec = {
         Scope.IntegerNumbers,
         Scope.NumbersWithoutNegatives,
         Scope.SingleStep,
-        Scope.NumbersSmaller100
-    , Scope.TwoOperands, Scope.TwoDigitLargestOperand]
+        Scope.NumbersSmaller100,
+        Scope.TwoOperands, Scope.TwoDigitSmallestOperand, Scope.TwoDigitLargestOperand
+    ]
 };
 
 export const TimeIntervalArithmeticGeneratorSchema = {

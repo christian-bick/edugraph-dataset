@@ -30,7 +30,7 @@ describe('ArithmeticOperationTableGenerator', () => {
     });
 
     it('partitions every original table/row into exactly one of four canonical cells', () => {
-        expect(spec.generalLabels).toEqual(expect.arrayContaining([Scope.TwoOperands, Scope.SingleDigitLargestOperand]));
+        expect(spec.generalLabels).toEqual(expect.arrayContaining([Scope.TwoOperands, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand]));
         const expected = {addition: [10, 10, 10, 20], multiplication: [20, 20, 100, 100]};
         for (const operation of ['addition', 'multiplication'] as const) {
             for (const [index, row] of [2, 3, 4, 5].entries()) {

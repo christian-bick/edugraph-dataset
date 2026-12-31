@@ -13,7 +13,7 @@ export const spec: GeneratorSpec = {
         Scope.IntegerNumbers,
         Scope.Base10,
         Scope.NumbersWithoutNegatives,
-        Scope.NumbersWithoutZero, Scope.TwoOperands, Scope.SingleDigitLargestOperand
+        Scope.NumbersWithoutZero, Scope.TwoOperands, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand
     ]
 };
 

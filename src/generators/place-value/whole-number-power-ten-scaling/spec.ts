@@ -15,8 +15,11 @@ export const spec: GeneratorSpec = {
         Scope.Base10,
         Scope.IntegerNumbers,
         Scope.NumbersWithZero,
-        Scope.NumbersSmaller10000
-    , Scope.TwoOperands, Scope.ThreeDigitLargestOperand]
+        Scope.NumbersSmaller10000,
+        Scope.TwoOperands,
+        Scope.SingleDigitSmallestOperand, Scope.TwoDigitSmallestOperand,
+        Scope.TwoDigitLargestOperand, Scope.ThreeDigitLargestOperand
+    ]
 };
 
 export const WholeNumberPowerTenScalingGeneratorSchema = {} as const;
