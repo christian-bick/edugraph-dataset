@@ -46,7 +46,7 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
                     <span>{targets.matchedInFullyCovered} matches in fully covered {entries}</span>
                 </li>
                 <li className="flex items-baseline gap-2">
-                    <span className="size-2.5 shrink-0 rounded-full bg-amber-600"/>
+                    <span className="size-2.5 shrink-0 rounded-full bg-coverage-partial"/>
                     <span>{targets.matched - targets.matchedInFullyCovered} matches in partially covered {entries}</span>
                 </li>
             </ul>

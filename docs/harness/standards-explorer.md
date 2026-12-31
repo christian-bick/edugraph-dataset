@@ -113,7 +113,7 @@ The percentage beside the standard picker shows the share of targets matched acr
 all stages or grades for the selected standard and dimension. It reflects the AHR
 course and alternatives and stays visible while browsing, searching or viewing details.
 Both rings split the matched portion into teal for targets in fully covered entries
-and amber for matches in partially covered entries. Gray represents unmatched targets.
+and light green for matches in partially covered entries. Gray represents unmatched targets.
 The displayed percentage combines both matched groups. The overview lists the target
 and entry counts beside the ring and the number of matches in each color below it.
 

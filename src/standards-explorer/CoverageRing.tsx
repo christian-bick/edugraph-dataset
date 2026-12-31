@@ -15,7 +15,7 @@ export function CoverageRing({targets, compact = false}: {targets: TargetCounts;
                 {/* Measure both arcs in targets so their shared boundary needs no rounding. */}
                 {full > 0 && <circle cx="50" cy="50" r="43" pathLength={total} className="stroke-brand"
                     strokeDasharray={`${full} ${total}`}/>}
-                {partial > 0 && <circle cx="50" cy="50" r="43" pathLength={total} className="stroke-amber-600"
+                {partial > 0 && <circle cx="50" cy="50" r="43" pathLength={total} className="stroke-coverage-partial"
                     strokeDasharray={`${partial} ${total}`} strokeDashoffset={-full}/>}
             </svg>
             <span className={compact ? 'text-sm font-semibold tabular-nums' : 'text-xl font-bold tracking-tight'}>
