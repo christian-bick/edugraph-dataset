@@ -27,10 +27,10 @@ Publication and downstream classifier adoption remain separate.
 
 ## Spec authoring after lens supervision
 
-[Reducing the work of writing a spec](spec-authoring-complexity.md) traces
-two-step equations and decimal division from mathematical choices to labels.
-It compares four approaches to simplifying specs while preserving matching
-and sampling. Implementation is deferred until after PR #37.
+[Reducing the work of writing a spec](spec-authoring-complexity.md) revisits
+two proposals from PR #37. Would the specs be easier to read if we moved
+width tables beside the mathematics, or if we shared the code that turns
+weighted choices into a field? The design is open.
 
 ## German mathematics standards alongside CCSS
 

@@ -1,23 +1,26 @@
 # Reducing the work of writing a spec
 
-**Design note for discussion after [PR #37](https://github.com/christian-bick/edugraph-dataset/pull/37).**
-The PR includes this note. The proposed refactors can wait until after
-the merge and leave the current authoring rules in place.
+**Open design question after [PR #37](https://github.com/christian-bick/edugraph-dataset/pull/37).**
+Can someone read a generator spec and see what it offers, which choices
+go together and what the generator receives? Keep the existing exports,
+inferred types and schema fields. The same requests must match the same
+pairs, and the same seeds must produce the same exercises and annotations.
 
 Why does a generator for two-step equations need 46 strings like
 `2/12/1`? And why does a generator that already knows its possible
 exercises have to describe those choices again in `spec.ts`?
 
-These questions have different answers. **A generator needs to know which
-labels it can deliver together before drawing an exercise.** Some of that
-work depends on the mathematics. Much of the remaining work converts the
-same information into several forms for the matcher and planner.
+| What gets in the way? | Smallest change worth comparing | What it costs |
+| --- | --- | --- |
+| The letter-equation spec puts 46 width keys before its schema. | Keep the ordered list beside the width calculation and re-export it from the spec. | Readers open a second file to inspect the list. The author still maintains it. |
+| Decimal division spells out three ways to use one list of profiles. | Assemble the field once with the same weighted resolver. | A helper saves work only where several specs can use it unchanged. |
 
-**Share the conversion first.** Try it on decimal
-long division, where the underlying choices are already explicit. Then
-investigate whether the letter-equation generator can derive its width
-list from its mathematics. The second change has a different cost and
-can succeed or fail independently.
+The original [A](#a-keep-the-lists-and-make-failures-explain-themselves)
+improves diagnostics. Moving the list is a separate readability choice.
+[B](#b-build-a-complete-field-from-one-list-of-profiles) can remove
+repeated code. Both leave the author in charge of the choices and
+their order. Deriving capabilities (C) and changing the planner (D)
+remain outside this first discussion.
 
 - [Why a single digit can change the annotation](#why-a-single-digit-can-change-the-annotation)
 - [Where the work accumulated](#where-the-work-accumulated)
@@ -150,10 +153,35 @@ first experiment in generators.
 
 ### A. Keep the lists and make failures explain themselves
 
-Keep `widthProfiles` explicit. Give the author a description of the key
-format next to its declaration and have the proof show an example for
-each missing key. If someone accidentally dropped `2/12/1`, a useful
-diagnostic could look like this.
+Today the [letter-equation spec](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/spec.ts)
+starts with 46 keys. One option is to group them by largest operand and
+explain `2/12/1` in place. Another is to put the same array by
+[`letterEquationWidths`](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/domain.ts)
+in the file the spec already imports. The relevant part of the spec
+would then read like this.
+
+```ts
+import {letterEquationDomain, letterEquationWidths, widthProfiles} from './domain.ts';
+export {widthProfiles};
+
+const profiles = canonicalRangeProfiles.filter(({range}) => [0, 5, 10, 20].includes(range.min));
+const capabilities = storyCapabilities(
+    'letter-equation-canonical-band',
+    profiles.map(({labels}) => labels),
+    widthProfiles,
+    (operations, range, smallest) =>
+        letterEquationWidths(letterEquationDomain(operations, range, smallest), operations)
+);
+```
+
+The spec still shows which ranges it admits and where feasibility comes
+from. The list records only matchable widths, in the same order. The
+[existing proof](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/domain.proof.test.ts)
+can still import it from the spec and compare it with the partitions.
+No new format, lookup or startup computation is needed.
+
+Better proof messages would help an author *changing* the list. For
+example, if someone dropped `2/12/1`, the proof could show a witness.
 
 ```text
 Missing width profile 2/12/1
@@ -208,10 +236,9 @@ the third preserves whole alternatives. All three are projections of the
 same records. Each new generator that repeats this pattern gives authors
 another opportunity to get the ordering or filtering out of sync.
 
-The proposed authoring form already has a precedent in
-[measurement conversion](../../src/generators/measurement/measurement-conversion-problems/spec.ts).
-With equivalent planning behavior established, the entire field above
-could read as follows.
+The [measurement conversion spec](../../src/generators/measurement/measurement-conversion-problems/spec.ts)
+shows the readability we could aim for. Here `weightedProfiles` sketches
+the desired call. The existing function has [different planning behavior](#the-same-resolver-result-can-hide-different-planning-choices).
 
 ```ts
 export const StandardAlgorithmDecimalDivisionGeneratorSchema = {
@@ -221,23 +248,21 @@ export const StandardAlgorithmDecimalDivisionGeneratorSchema = {
 
 ![The proposed shared builder takes ordered profile records and produces the supported labels, resolver with planning metadata, and alternative label sets.](spec-authoring-complexity/field-builder.svg)
 
-The domain author would still decide how to classify `3.0` and how much
-weight it carries. The shared builder would preserve the order of the
-records, assemble the three field entries and pass through any restrictions
-on which alternatives a target may use. A reviewer could then concentrate
-on the calculation in the profile producer.
+Three specs already have the same unrestricted `{labels, value, weight}`
+records. The field names show what each author would still choose.
 
-For a first trial, have the field builder delegate to the same
-`selectWeightedLabelSetMap` that decimal division uses today. Retain the
-resolver's defaults and information about equivalent choices. Compare
-the behavior of existing `weightedProfiles` callers separately before
-switching them over. A [small example below](#the-same-resolver-result-can-hide-different-planning-choices)
-shows why the two helpers are not interchangeable today.
+| Generator | Field | Ordered records |
+| --- | --- | --- |
+| [Decimal long division](../../src/generators/arithmetic/standard-algorithm-decimal-division/spec.ts) | `range` | `decimalDivisionProfiles` |
+| [Decimal division model](../../src/generators/arithmetic/decimal-division-model/spec.ts) | `groupingProfile` | `decimalDivisionProfiles` from its own domain |
+| [Whole fraction equivalence](../../src/generators/fraction/fraction-whole-equivalence/spec.ts) | `numberProfile` | `wholeFractionProfiles` |
 
-This change can remove repeated work without changing the mathematical
-domains or the shape of the schema consumed by the planner. It still
-leaves the 46 width keys in the letter-equation spec. Option C addresses
-that separate problem.
+The useful part to share is the conversion in the first snippet. It
+would call the same `selectWeightedLabelSetMap`, preserve order and leave
+the classification of `3.0` and its probability with the domain. The
+three current `weightedProfiles` callers could keep their behavior.
+If the conversion needs switches for different defaults, record shapes
+or target restrictions, the few lines saved here are a poor trade.
 
 ### C. Derive the list from reachable mathematics
 
@@ -399,10 +424,17 @@ should occur.
 
 ## How to decide what to adopt
 
-**First experiment — one weighted field.** Use decimal long division
-to compare the existing declaration with a field built from the same
-profile records. Keep the current schema consumers. Compare both direct
-resolution and planned generation before touching the other callers.
+**Read the proposed spec first.** Can a reviewer find the supported
+choices and restrictions more easily? In the 326-line
+[fraction arithmetic spec](../../src/generators/fraction/fraction-arithmetic/spec.ts)
+the final field takes just two lines. Most of the work is in selecting
+tasks, grouping cases and restricting choices. Moving the grouping
+beside the cases would leave the target restrictions visible. A field
+helper alone would barely help.
+
+**Compare behavior before adoption.** For B, a test can compare the
+current decimal division field with the proposed conversion using the
+same records before touching any production import.
 
 | Request or comparison | What to compare |
 | --- | --- |
@@ -412,22 +444,31 @@ resolution and planned generation before touching the other callers.
 | Impossible combination | Same rejection during planning, before a draw |
 | Fixed seed and target | Same choice order, probabilities, exercise and final annotations |
 
-Compare matched targets and review keys as well. A source change can
-invalidate a key even when the exercise is identical. Explain any such
-difference separately from a change in content or distribution.
+For A, compare the exported array in order and retain the independent
+partition proof. Recheck the 100 and 120 cases above and the six group
+sizes. There is no need to derive a new list for this comparison.
 
-**Second experiment — one width list.** Compare the 46 hand-authored
-keys with a derivation limited to reachable orders. Recheck the 100 and
-120 cases above and compare the number of draws in each group. Measure
-cold catalog loading time and memory before choosing when to compute
-the list. Try the same derivation on the two sibling story generators
-only if it makes the first one easier to maintain.
+**Separate output changes from rebuilds.** The [matching diff](../harness/targets-matching.md#srcscriptsreport-matching-diffts)
+compares pairs and generation plan hashes for CCSS and KMK. The
+[render inputs](../../src/lib/evidence-graph.ts) also include the
+[source hash](../../src/lib/model-catalog.ts) of the spec and its runtime
+imports. Even moving an unchanged array can trigger a rebuild.
 
-**The practical test for an author** is whether adding a supported choice
-takes one declaration and a mathematical proof. If the proposed helper
-requires a new flag for each generator or a second set of compatibility
-rules, keep the smaller abstraction. Better diagnostics from option A
-would still be useful even if the other experiments stop there.
+The [draw lock](../../data/release/draw-lock.json) at `ad3349bb` shows
+the difference in scope. Each question and solution counts separately.
+
+| Files under consideration | Generator specs | Locked draws owned by those generators |
+| --- | ---: | ---: |
+| Letter equations only | 1 | 210 |
+| Decimal long division only | 1 | 2 |
+| All three specs with the record shape in B | 3 | 18 |
+| Direct importers of `src/lib/weighted-profiles.ts` | 53 | 1,234 |
+
+The expected number of changed images is zero in every case. Compare
+[locked draws](../harness/generation.md#reproduce-a-release-from-source)
+at their recorded attempts, including selections, payloads, annotations
+and image bytes. If the draw lock itself must stay byte-identical,
+keep the comparison in tests or documentation.
 
 ### Measurement notes
 
