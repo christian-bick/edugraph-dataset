@@ -7,8 +7,9 @@ inferred types and schema fields. The same requests must match the same
 pairs, and the same seeds must produce the same exercises and annotations.
 
 Start with [fraction arithmetic before and after](spec-authoring-complexity/fraction-arithmetic.md).
-The example keeps target restrictions visible and moves profile construction
-into one local file. It uses the current weighted resolver.
+The draft shows both files in full. The spec pairs target conditions
+with named alternatives. The profile file defines which tasks belong
+to each group and preserves the order of the choices.
 
 Why does a generator for two-step equations need 46 strings like
 `2/12/1`? And why does a generator that already knows its possible
@@ -429,10 +430,11 @@ should occur.
 ## How to decide what to adopt
 
 **Read the proposed spec first.** Can a reviewer find the supported
-choices and restrictions more easily? The
-[fraction arithmetic draft](spec-authoring-complexity/fraction-arithmetic.md#proposed-spects)
-takes 73 lines. Including its private profile file, the change adds
-18 lines overall. A shared field helper alone would save very little.
+choices and restrictions more easily? The [fraction arithmetic spec](spec-authoring-complexity/fraction-arithmetic.md#proposed-spects)
+shrinks from 326 to 70 lines. Its [private profile file](spec-authoring-complexity/fraction-arithmetic.md#proposed-profilests)
+takes 294 lines, bringing the total to 364. Four groups gain explicit
+membership. Eight names each stand for a single task. The [comparison](spec-authoring-complexity/fraction-arithmetic.md#does-this-reduce-complexity)
+weighs that trade-off.
 
 **Compare behavior before adoption.** For B, a test can compare the
 current decimal division field with the proposed conversion using the
