@@ -2,9 +2,10 @@
 
 The [shared dependency](lens-supervision.md#require-both-operand-widths)
 is agreed. The **282 images below** each lack one of the two operand
-width families. Groups 1–6 and 9 have agreed repairs for 232 images.
-Groups 7 and 8 remain under review. No group name, generator or view ID
-enters the shared rule.
+width families. Groups 1–6, the conversion stories in Group 7 and Group 9
+have agreed repairs for 252 images. The 14 time intervals and 16 currency
+images remain under review. No group name, generator or view ID enters
+the shared rule.
 
 | Group | Images | Missing smallest | Missing largest | Treatment |
 | --- | ---: | ---: | ---: | --- |
@@ -14,7 +15,7 @@ enters the shared rule.
 | [4. Strategy steps](#4-strategy-steps) | 46 | 34 | 12 | **Agreed.** Include each equation the learner must complete. |
 | [5. Number patterns](#5-number-patterns) | 42 | 0 | 42 | **Agreed.** Use the requested transition and any required property explanation. |
 | [6. Scaling by powers of ten](#6-scaling-by-powers-of-ten) | 4 | 4 | 0 | **Agreed.** Collect widths across all five multiplications. |
-| [7. Conversion and time](#7-conversion-and-time) | 34 | 34 | 0 | Count both requested conversion steps and use the stated time reference. |
+| [7. Conversion and time](#7-conversion-and-time) | 34 | 34 | 0 | **Agreed for 20 conversions.** Count both requested equations. The 14 time intervals remain open. |
 | [8. Currency](#8-currency) | 16 | 14 | 2 | Compare monetary value, then count the digits in the displayed unit. |
 | [9. Multiplicative comparisons](#9-multiplicative-comparisons) | 6 | 2 | 4 | **Agreed.** Select the unknown before resolving widths. |
 | **Total** | **282** | **196** | **86** | |
@@ -234,7 +235,7 @@ Keep the target, draws and view unchanged.
 
 ### Conversion stories
 
-**Proposal.** Apply the [strategy-step decision](#4-strategy-steps) to
+Apply the [strategy-step decision](#4-strategy-steps) to
 both equations the [question](../../src/visuals/views/measurement/measure-conversion-problems/view.tsx)
 asks the learner to write. The converted value is an input to the
 addition. Collect widths across both equations in both modes.
@@ -255,16 +256,15 @@ smallest widths and twelve need two largest widths. Both sets expand
 in ten images. Use `MultipleDigitSmallestOperand` for the four-digit
 minimum in the last row.
 
-**Count decision for review.** Each requested equation has two operands.
-The question asks for the total as a value. Only the solution writes a
-combined equation such as `300 ÷ 60 + 4 = 9`. Recommend `TwoOperands`
-and `MultiStep` in both modes, dropping `ThreeOperands` for that recap.
-Counting the combined expression as an additional task would retain
-`ThreeOperands` alongside `TwoOperands` and leave all 20 width sets unchanged.
+**Operand count.** Replace `ThreeOperands` with `TwoOperands` and keep
+`MultiStep` in both modes. Each requested equation has two operands.
+The question asks for the total as a value. The combined equation in
+the solution, such as `300 ÷ 60 + 4 = 9`, summarizes those same two steps.
 
-**Operation and roles.** The current [generator](../../src/generators/measurement/measurement-conversion-problems/spec.ts)
-declares addition and scaling for both directions. Keep those claims.
-Add `Area.Multiplication` for the 11 conversions into smaller units and
+**Operation and roles.** Keep the [generator's](../../src/generators/measurement/measurement-conversion-problems/spec.ts)
+addition and scaling claims for both directions. Declare the numerical
+operation for the chosen direction in both modes. In the 20 integer
+stories, add `Area.Multiplication` for the 11 conversions into smaller units and
 leave all four division lenses active and empty. Add `Area.Division`
 for the nine conversions into larger units. Require `IntegerDividend`,
 `IntegerDivisor` and their [independent widths](lens-supervision.md#division-types-and-widths).
@@ -272,8 +272,9 @@ The five divisions by 60 need a three-digit dividend and two-digit
 divisor. The two by 100 need three digits for each role. The two by
 1,000 need `FourDigitDividend` and `MultipleDigitDivisor`.
 
-**Related cases outside the 282.** The same generator supplies another
-22 decimal stories. Eight multiply. Twelve divide two integers, such as
+**Related cases outside the 282.** Apply the same operation and count
+rules to the 22 decimal stories from this generator. Eight multiply and
+14 divide. Twelve divide two integers, such as
 `210 ÷ 60 = 3.5`, so both operand widths and all four division labels
 apply to that step. Two divide a decimal by 16. Use `DecimalDividend`,
 `IntegerDivisor` and `TwoDigitDivisor` there and exempt only the dividend

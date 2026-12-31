@@ -732,6 +732,17 @@ The v0.40.0 review set contains 610 eligible renderings across the
   `TwoDigitLargestOperand` to the fixed generator labels. Keep
   `ThreeDigitLargestOperand` and `TwoOperands`. Verify both width sets for
   all 81 starting numbers without changing the target, draws or view.
+- [x] Agree to label the two requested equations in [conversion stories](operand-width-review.md#conversion-stories)
+  independently. Replace `ThreeOperands` with `TwoOperands` and retain
+  `MultiStep`. Keep addition and scaling. Declare `Area.Multiplication`
+  when converting into smaller units and `Area.Division` when converting
+  into larger units. The solution recap adds no operand count.
+- [ ] Resolve the operation and widths before sampling. Check both steps
+  in the 20 integer stories and the 22 related decimal stories outside
+  the 282. Verify both division types and each applicable role width
+  on the 23 divisions. Check all four division lenses are active and
+  empty on the 19 multiplications. Preserve draw probabilities and
+  verify the existing 5.MD.A.1 matches in both directions.
 - [ ] Resolve the [282 potential gaps](operand-width-review.md) by group.
   Check existing claims for precision, preserve valid draws and verify
   each rendering separately. Replace the ID-based checks and test each
