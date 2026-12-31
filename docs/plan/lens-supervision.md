@@ -35,7 +35,7 @@ new default.
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
 | [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion images need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the remaining [45 range advisories](#numeric-ranges), starting with decimal expansions. |
+| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the remaining [41 range advisories](#numeric-ranges), starting with integer powers. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -959,8 +959,18 @@ both profile choices. Update the [profile test](../../src/generators/arithmetic/
 and regenerate the annotations. Dropping selected labels only at export
 would violate `LD-SELECTION-01`. Supplied gold always remains active.
 
-Review the remaining 45 advisories by group. Four concern decimal expansions,
-eight integer powers, four rational powers and radicals, eight proportionality,
+**Decimal expansions (four images).** Keep the range lens active. Add
+`NumbersSmaller10` to the [intervals choice](../../src/generators/number/real-number-characterizations/spec.ts)
+for fractions and radicals in both modes. The [required explanation](../../src/visuals/views/numbers/real-decimal-expansion-explanation/view.tsx)
+divides each interval into ten equal parts and covers zero as an endpoint.
+Ten is an assessed count. The supporting remainder trace illustrates the
+expansion. The [separate periodicity target](../../src/spec/ccss/grade-08.ts)
+assesses the remainders themselves. Neither `DecimalNotation` together with
+`ConceptGeneralization` nor the presence of a radical in the example
+justifies an exemption. All four images carry `RealNumbers`.
+
+Review the remaining 41 advisories by group. Eight concern integer powers,
+four rational powers and radicals, eight proportionality,
 eight spatial density, four measurement precision, four seat occupancy and
 four complex arithmetic. The last is the known long-multiplication overflow.
 For tasks that retain range supervision, apply the
@@ -1122,7 +1132,11 @@ The v0.40.0 review set contains 610 eligible renderings across the
   all 48 affected images for absent range labels and an inactive range lens.
   Verify that ordinary rational approximations keep their ranges and
   scientific conversions keep both profiles and the agreed operation labels.
-- [ ] Resolve the [remaining 45 range advisories](#numeric-ranges).
+- [x] Agree on `NumbersSmaller10` for the four decimal expansions. Check
+  the bound against all 18 supported values and both rendering modes.
+- [ ] Declare the bound on the intervals choice only. Verify the four
+  annotations and preserve the CCSS and KMK matches.
+- [ ] Resolve the [remaining 41 range advisories](#numeric-ranges).
   Check all supported forms in each affected task before applying any
   exemption. Keep the range and division decisions independent.
 - [ ] Replace the generator and view checks in `LD-DIVISION-01` with the six
