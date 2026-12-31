@@ -29,6 +29,23 @@ function shuffle<T>(values: T[]): T[] {
     return values;
 }
 
+function makeBarBaselineComparison(): QuantitativeDisplayProblem {
+    const {quantity, unit, names: [first, second, third]} = pick(frequencies);
+    const increment = pick([2, 4, 5, 10]);
+    const truncatedIntervals = pick([4, 5, 6]);
+    const truncatedReference = truncatedIntervals * increment;
+    const runnerUp = truncatedReference + pick([2, 3]) * increment;
+    const leader = runnerUp + pick([1, 2]);
+    const [a, b, c] = shuffle([truncatedReference + increment, runnerUp, leader]);
+    return {
+        display: 'bar-graph', feature: 'reference', quantity, unit,
+        data: [{name: first, value: a!}, {name: second, value: b!}, {name: third, value: c!}],
+        reference: 0, truncatedReference, increment, alternateIncrement: 2 * increment,
+        intervals: truncatedIntervals + 5, incrementChoices: [Math.floor(increment / 2), increment, 2 * increment],
+        referenceChoices: [0, truncatedReference]
+    };
+}
+
 export class QuantitativeDisplayScalesGenerator implements ProblemGenerator<QuantitativeDisplayProblem, QuantitativeDisplayScalesGeneratorConfig> {
     type: AbstractProblem['type'] = 'statistics';
     schema = QuantitativeDisplayScalesGeneratorSchema;
@@ -38,6 +55,12 @@ export class QuantitativeDisplayScalesGenerator implements ProblemGenerator<Quan
         const {display, feature} = config;
         if (display !== 'coordinate-axis' && display !== 'bar-graph') {
             throw new GeneratorValidationError(generatorId, 'Expected a coordinate axis or a frequency bar graph.');
+        }
+        if (feature === 'compare-baselines') {
+            if (display !== 'bar-graph') {
+                throw new GeneratorValidationError(generatorId, 'Expected a bar graph for paired baselines.');
+            }
+            return {data: makeBarBaselineComparison()};
         }
         if (feature !== 'increment' && feature !== 'reference') {
             throw new GeneratorValidationError(generatorId, 'Expected an increment or a reference value.');

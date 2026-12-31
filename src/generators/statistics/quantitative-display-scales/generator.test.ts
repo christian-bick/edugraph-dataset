@@ -1,5 +1,6 @@
 import {expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
+import {isBarBaselineComparison} from '../../../types/problem-guards/bar-baseline-comparison.ts';
 import generator from './generator.ts';
 import type {QuantitativeDisplayScalesGeneratorConfig} from './spec.ts';
 
@@ -67,4 +68,34 @@ it('rejects missing or unsupported display and feature choices', () => {
     const invalid = (display: string, feature: string) => ({display, feature}) as QuantitativeDisplayScalesGeneratorConfig;
     expect(() => generator.generate(invalid('histogram', 'increment'))).toThrow('frequency bar graph');
     expect(() => generator.generate(invalid('bar-graph', 'area'))).toThrow('reference value');
+});
+
+it('provides varied integer counts with the same top tick and a strictly amplified visual gap', () => {
+    const config = {display: 'bar-graph', feature: 'compare-baselines'} as const;
+    const seen = new Set<string>();
+    const contexts = new Set<string>();
+    for (let seed = 0; seed < 128; seed++) {
+        setSeed(seed);
+        const {data} = generator.generate(config);
+        setSeed(seed);
+        expect(generator.generate(config).data).toEqual(data);
+        expect(isBarBaselineComparison(data)).toBe(true);
+        if (!isBarBaselineComparison(data)) throw new Error('Expected the paired bar scales.');
+        const counts = data.data.map(point => point.value).sort((a, b) => b - a);
+        const gap = counts[0]! - counts[1]!;
+        const top = data.increment * data.intervals;
+        expect(gap).toBeGreaterThanOrEqual(1);
+        expect(gap).toBeLessThanOrEqual(2);
+        expect(top - data.truncatedReference).toBe(5 * data.increment);
+        expect(gap / (top - data.truncatedReference)).toBeGreaterThan(gap / top);
+        expect(data.referenceChoices).toEqual([0, data.truncatedReference]);
+        contexts.add(data.quantity);
+        seen.add(JSON.stringify(data));
+    }
+    expect(contexts.size).toBe(3);
+    expect(seen.size).toBeGreaterThan(32);
+});
+
+it('rejects paired baselines on a coordinate-axis display', () => {
+    expect(() => generator.generate({display: 'coordinate-axis', feature: 'compare-baselines'})).toThrow('bar graph');
 });

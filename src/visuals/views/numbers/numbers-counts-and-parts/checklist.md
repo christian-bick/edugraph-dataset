@@ -1,0 +1,2 @@
+- **Identity:** Read a single situation with a count of whole objects and part of one measured unit. Express both quantities with numerals and their corresponding units.
+- **Modes:** Both modes retain the same story and prompts. Question Mode states the quantities in words and omits the numeral forms. Solution Mode gives the integer count with its objects and the fraction with its measurement unit, relating the numerator and denominator to the used and equal parts.

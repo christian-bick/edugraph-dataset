@@ -44,3 +44,18 @@ it('draws exact base-ten witnesses across the supported choices', () => {
 it('rejects unknown profiles', () => {
     expect(() => new ScientificNotationQuantitiesGenerator().generate({profile: 'invalid'} as never)).toThrow();
 });
+
+it('preserves the exact value and supplies both communication purposes in the contextual profile', () => {
+    const generator = new ScientificNotationQuantitiesGenerator();
+    const purposes = new Set<string>();
+    for (let seed = 0; seed < 30; seed++) {
+        setSeed(seed);
+        const {data} = generator.generate({profile: 'context-form'});
+        if (data.kind !== 'scientific-calculator' || !data.purpose) throw Error('Expected a contextual scalar.');
+        purposes.add(data.purpose);
+        expect(data.value.exponent).toBeGreaterThan(0);
+        expect(Number(data.value.decimal)).toBeLessThan(10000000);
+        expect(Number(data.value.decimal) / 10 ** data.value.exponent).toBeCloseTo(data.value.coefficient, 12);
+    }
+    expect(purposes).toEqual(new Set(['scale-comparison', 'direct-entry']));
+});

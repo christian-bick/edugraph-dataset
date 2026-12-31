@@ -51,6 +51,9 @@ export class ScientificNotationQuantitiesGenerator implements ProblemGenerator<S
             case 'calculator-negative':
                 return {data: {kind: 'scientific-calculator',
                     value: scientificValue(estimate + 0.2, config.profile === 'calculator-positive' ? magnitude : -magnitude)}};
+            case 'context-form':
+                return {data: {kind: 'scientific-calculator', value: scientificValue(estimate + 0.2, magnitude - 1),
+                    purpose: random() < 0.5 ? 'scale-comparison' : 'direct-entry'}};
             default: throw new GeneratorValidationError(ID, 'Expected a supported notation profile.');
         }
     }

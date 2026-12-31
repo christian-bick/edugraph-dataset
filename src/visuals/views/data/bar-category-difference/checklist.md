@@ -1,0 +1,2 @@
+- **Identity:** Find the difference between two named category frequencies by reading their bar heights against a labeled scale.
+- **Modes:** Both modes retain the same bars, category names, baseline and ticks. Question Mode omits individual bar counts and the equation. Solution Mode highlights the two requested bars, labels their counts and shows the completed subtraction and difference.

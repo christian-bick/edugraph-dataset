@@ -1,0 +1,2 @@
+- **Identity:** Show the category totals and ask the learner to organize them into a headed frequency table.
+- **Modes:** Both modes retain the same category totals. Question Mode leaves the headings and table entries blank. Solution Mode labels the category and frequency columns and records each supplied total next to its category.

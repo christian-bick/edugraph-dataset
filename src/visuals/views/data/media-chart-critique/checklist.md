@@ -1,0 +1,2 @@
+- **Identity:** Use the counts and their axis baselines to critique a chart paired with a headline. Infer a plausible editorial purpose and explain one effect on readers.
+- **Modes:** Both modes show the same counts, the two axis baselines and the headline attached to the truncated chart. The solution distinguishes the actual gap from its visual amplification and suggests a plausible intent and reader effect.

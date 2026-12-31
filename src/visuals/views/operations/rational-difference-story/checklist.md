@@ -1,0 +1,2 @@
+- **Identity:** Explain which readings appear in a given signed difference, what it means in context and how reversing those readings changes its sign.
+- **Modes:** Question Mode gives the readings and difference and leaves their interpretation and reversed comparison to the learner. Solution Mode identifies the initial and final operands, explains the decrease and shows that exchanging the readings produces a positive change of equal magnitude in the original unit.

@@ -1,0 +1,2 @@
+- **Identity:** Give a decision that depends on varied responses from a named population. Ask for a written survey plan specifying whom to ask, the survey question, and how to record each response.
+- **Modes:** Question Mode withholds the plan. Solution Mode gives a feasible sample from the stated population, one neutral question asked consistently, and a recording scheme with one comparable response per respondent.

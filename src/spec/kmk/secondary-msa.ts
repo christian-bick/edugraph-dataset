@@ -601,7 +601,47 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.MSA22.im.b9f-read-bars', shared.readBars()),
     ...toTargets('KMK.MSA22.im.b9f-plot-distribution', plotDistribution),
     ...toTargets('KMK.MSA22.im.u2a-observed-rate', shared.observedRate()),
-    ...toTargets('KMK.MSA22.im.g9h-simple-probability', shared.simpleProbability())
+    ...toTargets('KMK.MSA22.im.g9h-simple-probability', shared.simpleProbability()),
+
+    ...toTargets('KMK.MSA22.im.r6x-record-observations',
+        shared.recordResults(),
+        'Transfer a sequence of readings or responses to a headed table, retaining order and repeated values.'),
+    ...toTargets('KMK.MSA22.im.u5b-critique-framing', shared.critiqueFraming(),
+        'Use the axis baselines and counts to explain the impression created, infer a plausible purpose from the ' +
+        'headline and describe an effect on readers.'),
+    ...toTargets('KMK.MSA22.im.d7z-count-combinations',
+        shared.countCombinations(),
+        'Draw a systematic list, grid or tree of the choices, include each combination exactly once and give the ' +
+        'total.'),
+    ...toTargets('KMK.MSA22.im.f7t-use-counts-and-parts',
+        shared.useCountsAndParts(),
+        'Read how many objects are available and how many equal parts of a measured unit are used. Express both ' +
+        'quantities with suitable numerals and units.'),
+    ...toTargets('KMK.MSA22.im.a4x-explain-partial-steps',
+        shared.explainPartialSteps(),
+        'Show an informal calculation in stages, splitting a term, factor or dividend. Explain how each partial ' +
+        'value contributes to the same result.'),
+    ...toTargets('KMK.MSA22.im.d3q-prime-product',
+        shared.primeProduct(),
+        'Show repeated factors in a prime product and check the product against the original number.'),
+    ...toTargets('KMK.MSA22.im.e2b-choose-scientific-form',
+        shared.chooseScientificForm(),
+        'Read the required use, choose a notation and express the same value exactly. Explain the tradeoff ' +
+        'between compact comparison and direct reading.'),
+    ...toTargets('KMK.MSA22.im.q7y-change-story', shared.changeStory(),
+        'Assign the initial and final readings to the two operands. Describe the setting and explain how ' +
+        'reversing the readings changes the sign of the difference in the same unit.'),
+    ...toTargets('KMK.MSA22.im.v5r-need-integers', shared.needIntegers(),
+        'Give a pair of natural numbers with a negative difference and explain why it forces a move to integers.'),
+    ...toTargets('KMK.MSA22.im.v5r-need-fractions',
+        shared.needFractions(),
+        'Choose nondivisible integer inputs and justify why their quotient lies outside the integers but belongs ' +
+        'to the rationals.'),
+    ...toTargets('KMK.MSA22.im.b3c-explain-interest', shared.explainInterest(),
+        'Calculate the interest earned over the term and explain why the annual amount stays fixed.'),
+    ...toTargets('KMK.MSA22.im.b3c-justify-share', shared.justifyShare(),
+        'Use the marked whole, part and percent scale to explain why an amount corresponds to a given number per ' +
+        'hundred.')
 ];
 
 const irrationalRootExtension = defineImplementationPackage({
@@ -827,30 +867,6 @@ const twoStageChanceModels = defineImplementationPackage({
 // Recheck shared pending definitions for equivalence when their packages become active.
 export const implementationTodos: ImplementationTodo[] = [
     // Number and operations
-    ...toImplementationTodos('KMK.MSA22.im.f7t-use-counts-and-parts',
-        shared.useCountsAndParts(), packages.countsAndParts,
-        'Read how many objects are available and how many equal parts of a measured unit are used. Express both ' +
-        'quantities with suitable numerals and units.'),
-    ...toImplementationTodos('KMK.MSA22.im.a4x-explain-partial-steps',
-        shared.explainPartialSteps(), packages.rationalPartialCalculations,
-        'Show an informal calculation in stages, splitting a term, factor or dividend. Explain how each partial ' +
-        'value contributes to the same result.'),
-    ...toImplementationTodos('KMK.MSA22.im.d3q-prime-product',
-        shared.primeProduct(), packages.primeFactorDecomposition,
-        'Show repeated factors in a prime product and check the product against the original number.'),
-    ...toImplementationTodos('KMK.MSA22.im.e2b-choose-scientific-form',
-        shared.chooseScientificForm(), packages.scientificFormChoice,
-        'Read the required use, choose a notation and express the same value exactly. Explain the tradeoff ' +
-        'between compact comparison and direct reading.'),
-    ...toImplementationTodos('KMK.MSA22.im.q7y-change-story', shared.changeStory(), packages.rationalDifferenceContext,
-        'Assign the initial and final readings to the two operands. Describe the setting and explain how ' +
-        'reversing the readings changes the sign of the difference in the same unit.'),
-    ...toImplementationTodos('KMK.MSA22.im.v5r-need-integers', shared.needIntegers(), packages.numberSystemExtensions,
-        'Give a pair of natural numbers with a negative difference and explain why it forces a move to integers.'),
-    ...toImplementationTodos('KMK.MSA22.im.v5r-need-fractions',
-        shared.needFractions(), packages.numberSystemExtensions,
-        'Choose nondivisible integer inputs and justify why their quotient lies outside the integers but belongs ' +
-        'to the rationals.'),
     ...toImplementationTodos('KMK.MSA22.im.v5r-need-irrationals', needIrrationals, irrationalRootExtension,
         'Supply a positive integer that is not a perfect square, use the square-root criterion to exclude ' +
         'rational solutions and explain how a real root solves the problem.'),
@@ -880,11 +896,6 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.MSA22.im.d7d-recover-input', shared.undoOperation(), packages.rationalUndo,
         'Start from a known result and the operation on the input. Supply the inverse equation, solve for the ' +
         'input and justify the reversal. Multipliers and divisors must be nonzero.'),
-    ...toImplementationTodos('KMK.MSA22.im.b3c-explain-interest', shared.explainInterest(), packages.simpleInterest,
-        'Calculate the interest earned over the term and explain why the annual amount stays fixed.'),
-    ...toImplementationTodos('KMK.MSA22.im.b3c-justify-share', shared.justifyShare(), packages.percentBarExplanation,
-        'Use the marked whole, part and percent scale to explain why an amount corresponds to a given number per ' +
-        'hundred.'),
     ...toImplementationTodos('KMK.MSA22.im.c6y-explain-power', shared.explainPower(), packages.elementaryPowerMeaning,
         'Translate a supplied positive integer power into equal factors and explain which number is repeated and ' +
         'how many times.'),
@@ -913,10 +924,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'Write the seed and row formulas using references to fixed inputs and the preceding row. Fill the stated ' +
         'number of updates and give the resulting estimate or bracket. Test that changing the input updates the ' +
         'linked cells.'),
-    ...toImplementationTodos('KMK.MSA22.im.d7z-count-combinations',
-        shared.countCombinations(), packages.primarySystematicCounting,
-        'Draw a systematic list, grid or tree of the choices, include each combination exactly once and give the ' +
-        'total.'),
     ...toImplementationTodos('KMK.MSA22.im.d7z-count-pairs', countPairs, mutualEncounterCounts,
         'Count the encounters recorded by each of n people meeting every other person once. Relate the total to ' +
         'twice the number of encounters and divide by two. Explain the factor of two.'),
@@ -1226,9 +1233,6 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.MSA22.im.u7c-design-study', shared.designStudy(), packages.studyInstrumentDesign,
         'Specify a population and sampling rule. Write a neutral item with response categories or specify an ' +
         'instrument, unit and measurement procedure. Show how to record each observation to answer the question.'),
-    ...toImplementationTodos('KMK.MSA22.im.r6x-record-observations',
-        shared.recordResults(), packages.primaryObservationRecords,
-        'Transfer a sequence of readings or responses to a headed table, retaining order and repeated values.'),
     ...toImplementationTodos('KMK.MSA22.im.r6x-digital-records',
         shared.digitalRecords(), packages.surveyOutputAnalysis,
         'Select the value column, specify a tally formula or grouped counts and draw the chart linked to the ' +
@@ -1256,9 +1260,6 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.MSA22.im.b9f-digital-chart', digitalChart, packages.spreadsheetChartPreview,
         'Mark source cells and chart settings, sketch the resulting chart and interpret a requested feature in ' +
         'terms of its source values.'),
-    ...toImplementationTodos('KMK.MSA22.im.u5b-critique-framing', shared.critiqueFraming(), packages.mediaChartFraming,
-        'Use the axis baselines and counts to explain the impression created, infer a plausible purpose from the ' +
-        'headline and describe an effect on readers.'),
     ...toImplementationTodos('KMK.MSA22.im.t3z-specify-random-event',
         shared.specifyRandomEvent(), packages.everydayChanceAccounts,
         'Name the repeatable situation, its possible outcomes and the outcomes that constitute the event.'),

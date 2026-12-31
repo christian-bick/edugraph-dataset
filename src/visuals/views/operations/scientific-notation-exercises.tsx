@@ -9,11 +9,11 @@ function PowerOfTen({exponent}: {exponent: number}) {
     return <span>10<sup>{exponent < 0 ? `−${-exponent}` : exponent}</sup></span>;
 }
 
-function ScientificValueDisplay({number}: {number: ScientificValue}) {
+export function ScientificValueDisplay({number}: {number: ScientificValue}) {
     return <span className="whitespace-nowrap">{number.coefficient} × <PowerOfTen exponent={number.exponent}/></span>;
 }
 
-function ScientificExercise({prompt, givens, work}: {prompt: string; givens: ReactNode; work?: ReactNode}) {
+export function ScientificExercise({prompt, givens, work}: {prompt: string; givens: ReactNode; work?: ReactNode}) {
     return <article className="w-[720px] space-y-4 rounded-2xl bg-white p-6 font-sans text-slate-800">
         <p className="text-xl font-semibold leading-snug">{prompt}</p>
         <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-lg">{givens}</div>

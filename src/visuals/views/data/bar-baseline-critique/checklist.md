@@ -1,0 +1,2 @@
+- **Identity:** Explain how the starting value on a bar chart changes the impression of a comparison and justify a fairer display.
+- **Modes:** Both modes show the same integer counts on zero and truncated scales with the same top value. The solution uses the unchanged difference and explains why full bar lengths should be proportional to the counts.

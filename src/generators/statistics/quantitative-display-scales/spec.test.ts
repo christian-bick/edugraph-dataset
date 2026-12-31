@@ -21,3 +21,12 @@ it.each(displays.flatMap(display => features.map(feature => ({...display, ...fea
         expect(new Set(stub?.labels)).toEqual(new Set(selected));
     }
 );
+
+it('resolves the full frequency-bar and integer reference request without making it a legacy fallback', () => {
+    const labels = [Area.FrequencyDistribution, Scope.BarGraph, Area.DisplayReferenceValue];
+    const legacy = generateWithLabels(generator, labels);
+    expect(legacy?.data.truncatedReference).toBeUndefined();
+    const paired = generateWithLabels(generator, [...labels, Scope.IntegerNumbers]);
+    expect(paired?.labels).toContain(Scope.IntegerNumbers);
+    expect(paired?.data.truncatedReference).toBeGreaterThan(0);
+});

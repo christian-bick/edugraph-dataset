@@ -1,0 +1,2 @@
+- **Identity:** Record a sequence of observations in a headed table, retaining the order and one row for each individual observation, including repeated values.
+- **Modes:** Both modes show the same original sequence and matching row identifiers. Question Mode provides the column headings and empty result cells. Solution Mode fills the cells in order and visually emphasizes the completed records.

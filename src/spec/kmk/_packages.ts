@@ -1,20 +1,6 @@
 import {defineImplementationPackage, defineOntologyPackage} from '../../lib/dataset-permutation-builder.ts';
 
 // Keep the original package IDs when a later stage needs the same work.
-export const primarySurveyPlanning = defineImplementationPackage({
-    id: 'primary-survey-planning',
-    description: 'Connect a question that admits varied answers to a sampling and recording plan.',
-    generators: [{module: 'survey-planning', strategy: 'new'}],
-    views: [{module: 'simple-survey-plan', strategy: 'new'}]
-});
-
-export const primaryObservationRecords = defineImplementationPackage({
-    id: 'primary-observation-records',
-    description: 'Present a sequence of observations or trials with enough information to record each event.',
-    generators: [{module: 'observation-records', strategy: 'new'}],
-    views: [{module: 'observation-log', strategy: 'new'}]
-});
-
 export const everydayMeasureBenchmarks = defineImplementationPackage({
     id: 'everyday-measure-benchmarks',
     description: 'Use typical ranges for familiar objects and events to choose a unit reference or check a claim.',
@@ -30,48 +16,6 @@ export const measurementUnitChoice = defineImplementationPackage({
     description: 'Compare candidate units against the required precision or the need to reproduce a measurement.',
     generators: [{module: 'measurement-unit-contexts', strategy: 'new'}],
     views: [{module: 'measure-unit-choice', strategy: 'new'}]
-});
-
-export const countsAndParts = defineImplementationPackage({
-    id: 'counts-and-parts',
-    description: 'Contrast a count of whole objects with a measured fraction of a unit in the same situation.',
-    generators: [{module: 'whole-and-fraction-quantities', strategy: 'new'}],
-    views: [{module: 'numbers-counts-and-parts', strategy: 'new'}]
-});
-
-export const rationalPartialCalculations = defineImplementationPackage({
-    id: 'rational-partial-calculations',
-    description: 'Show a split operand and elicit the reasoning that recombines partial results.',
-    generators: [{module: 'rational-partial-calculations', strategy: 'new'}],
-    views: [{module: 'rational-partial-step-explanation', strategy: 'new'}]
-});
-
-export const primeFactorDecomposition = defineImplementationPackage({
-    id: 'prime-factor-decomposition',
-    description: 'Record every prime factor with its multiplicity and verify the product.',
-    generators: [{module: 'prime-factorization', strategy: 'new'}],
-    views: [{module: 'numbers-prime-factorization', strategy: 'new'}]
-});
-
-export const scientificFormChoice = defineImplementationPackage({
-    id: 'scientific-form-choice',
-    description: 'Ask which notation best communicates a magnitude for a specified purpose.',
-    generators: [{module: 'scientific-notation-quantities', strategy: 'expand'}],
-    views: [{module: 'scientific-context-form-choice', strategy: 'new'}]
-});
-
-export const rationalDifferenceContext = defineImplementationPackage({
-    id: 'rational-difference-context',
-    description: 'Relate the sign of a difference to the order of two readings in context.',
-    generators: [{module: 'rational-problem-calculations', strategy: 'reuse'}],
-    views: [{module: 'rational-difference-story', strategy: 'new'}]
-});
-
-export const numberSystemExtensions = defineImplementationPackage({
-    id: 'number-system-extensions',
-    description: 'Use subtraction and division examples to motivate extending the current number system.',
-    generators: [{module: 'number-system-boundaries', strategy: 'new'}],
-    views: [{module: 'numbers-extension-counterexample', strategy: 'new'}]
 });
 
 export const fractionReferenceExamples = defineImplementationPackage({
@@ -108,13 +52,6 @@ export const rationalUndo = defineImplementationPackage({
         {module: 'rational-undo-explanation', strategy: 'new'},
         {module: 'rational-undo-input', strategy: 'new'}
     ]
-});
-
-export const percentBarExplanation = defineImplementationPackage({
-    id: 'percent-bar-explanation',
-    description: 'Explain a percentage as a share of the whole using a scaled bar.',
-    generators: [{module: 'percent-quantity-relations', strategy: 'reuse'}],
-    views: [{module: 'percent-bar-explanation', strategy: 'new'}]
 });
 
 export const elementaryPowerMeaning = defineImplementationPackage({
@@ -490,17 +427,6 @@ export const spreadsheetChartPreview = defineImplementationPackage({
     views: [{module: 'chart-settings-preview', strategy: 'new'}]
 });
 
-export const mediaChartFraming = defineImplementationPackage({
-    id: 'media-chart-framing',
-    description: 'Compare zero and truncated baselines for the same integer counts. In media examples, ' +
-        'also examine how the headline frames the comparison.',
-    generators: [{module: 'quantitative-display-scales', strategy: 'expand'}],
-    views: [
-        {module: 'bar-baseline-critique', strategy: 'new'},
-        {module: 'media-chart-critique', strategy: 'new'}
-    ]
-});
-
 export const everydayChanceAccounts = defineImplementationPackage({
     id: 'everyday-chance-accounts',
     description: 'Describe events, possible outcomes and the likelihoods reported in everyday examples.',
@@ -528,24 +454,10 @@ export const simpleEventWeights = defineImplementationPackage({
     ]
 });
 
-export const simpleInterest = defineImplementationPackage({
-    id: 'simple-interest',
-    description: 'Calculate the interest earned and explain why each year contributes the same amount.',
-    generators: [{module: 'multistep-percent-relations', strategy: 'reuse'}],
-    views: [{module: 'simple-interest-explanation', strategy: 'new'}]
-});
-
 export const obliqueSolidRepresentations = defineOntologyPackage({
     id: 'oblique-solid-representations',
     description: 'Describe a drawing with a front face in true shape and receding edges at a specified angle and scale.',
     changes: [{dimension: 'Scope', entities: ['ObliqueDrawing']}]
-});
-
-export const primarySystematicCounting = defineImplementationPackage({
-    id: 'primary-systematic-counting',
-    description: 'Represent everyday choices whose combinations can be enumerated systematically.',
-    generators: [{module: 'finite-choice-products', strategy: 'new'}],
-    views: [{module: 'systematic-list-and-count', strategy: 'new'}]
 });
 
 export const quadraticEquationMethods = defineImplementationPackage({
