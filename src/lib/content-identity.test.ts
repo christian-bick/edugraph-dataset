@@ -17,6 +17,44 @@ describe('content identity', () => {
         });
     });
 
+    it('uses LF source identities across checkouts but counts the bytes read from disk', () => {
+        const root = mkdtempSync(resolve(tmpdir(), 'edugraph-source-eol-'));
+        const file = resolve(root, 'spec.ts');
+        const lf = 'const unit = "µm";\nexport {unit};\n';
+        try {
+            writeFileSync(file, lf);
+            const hash = () => new SourceContentIndex(root).hash([file]);
+            const expected = hash();
+            for (const text of [lf.replaceAll('\n', '\r\n'), lf.replace(/\n$/, '\r\n')]) {
+                writeFileSync(file, text);
+                const index = new SourceContentIndex(root);
+                expect(index.hash([file])).toBe(expected);
+                expect(index.identities([file])).toEqual([{path: 'spec.ts', ...digestContent(lf)}]);
+                expect(index.stats()).toMatchObject({files_read: 1, bytes_read: Buffer.byteLength(text)});
+                expect(digestFile(file)).toEqual(digestContent(text));
+            }
+            for (const text of [lf.trimEnd(), lf.replace('µm', 'mm'), lf.replace('\n', '\r')]) {
+                writeFileSync(file, text);
+                expect(hash()).not.toBe(expected);
+            }
+        } finally {
+            rmSync(root, {recursive: true, force: true});
+        }
+    });
+
+    it('keeps binary assets, unknown files and review instructions byte-exact', () => {
+        const root = mkdtempSync(resolve(tmpdir(), 'edugraph-source-assets-'));
+        try {
+            for (const name of ['image.png', 'data.bin', 'system-instruction.md']) {
+                const file = resolve(root, name);
+                writeFileSync(file, 'a\r\nb');
+                expect(new SourceContentIndex(root).identities([file])).toEqual([{path: name, ...digestFile(file)}]);
+            }
+        } finally {
+            rmSync(root, {recursive: true, force: true});
+        }
+    });
+
     it('orders UTF-8 paths deterministically without comparison sorting', () => {
         expect(radixSortUtf8(['z/file', 'a/z', 'a/a', 'a', 'ä/file']))
             .toEqual(['a', 'a/a', 'a/z', 'z/file', 'ä/file']);

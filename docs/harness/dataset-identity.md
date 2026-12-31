@@ -21,6 +21,12 @@ the coordinated adoption by generators and consumers.
 
 *   **One active snapshot.** `out/.shared-evidence/current.json` selects a SHA-256 verified manifest in `manifests/`. It records the paths, physical samples, split allocations, bindings, image digests, QA keys and historical references. Several manifests can reference one PNG under `images/`. Keep matching source and owner caches with any [operational export](generation.md#existing-workspaces-and-migration).
 *   **Rebuild the source graph on every plan.** [Current matching](../../src/lib/evidence-catalog.ts) evaluates representatives against compatible pairs. [Render dependencies](../../src/lib/evidence-graph.ts) follow the physical match and its pair's inputs. The planner excludes sibling match edges from the render hash. Adding another consumer can change a binding without changing a pixel. An incomplete scoped update fails before rendering.
+*   **Source identity follows Git line endings.** The [source index](../../src/lib/content-identity.ts)
+    converts CRLF to LF before computing the digest and byte count for code, JSON, styles,
+    HTML and SVG. This keeps matching, render plans and coverage observations consistent
+    across checkouts, including files with mixed endings. A lone carriage return or a missing
+    final newline still changes the identity. Read statistics count physical bytes. Image,
+    review instruction and release artifact checksums cover the original bytes.
 *   **The golden snapshot pins the generation graph.** `src/lib/dataset-manifest.test.ts` compares the complete fixture graph with [the tracked snapshot](../../src/lib/fixtures/dataset-manifest.graph.json). It covers source dependencies, matching, generation and ontology inputs. Separate tests check the physical samples, QA, index and coverage projections. An incorrect dependency can cause stale image reuse. Explain any changed lines by their cause.
     *   **An `edugraph-ts` content change** can affect the relevant ontology nodes and closures.
     *   **`GENERATION_PIPELINE_VERSION`** in `dataset-manifest.ts`: the `pair:` hashes.

@@ -31,7 +31,7 @@ const integralFromLimit = new DatasetPermutationBuilder()
         Ability.ProcedureExecution, Ability.VisualReception
     ]);
 
-// L 1.1.4 — Encode indexed records or network connections
+// L 1.1.4 — The source allows tuples or matrices. Use matrices for keyed records and networks.
 const encodeDataMatrix = new DatasetPermutationBuilder()
     .addLabels([Area.MatrixNotation, Area.MatrixStructure, Ability.Formalization])
     .applyLabelVariants([[], [Area.AdjacencyMatrix]]);
@@ -433,12 +433,7 @@ const variableTypes = new DatasetPermutationBuilder()
 const assessNormalShape = new DatasetPermutationBuilder()
     .addLabels([Area.EmpiricalDistributionShape, Area.NormalDistribution, Ability.ProcedureApplicability]);
 
-// L 5.2.4 — Normal fits and approximations
-const fitNormalModel = new DatasetPermutationBuilder()
-    .addLabels([
-        Area.ArithmeticMean, Area.DataStandardDeviation, Area.NormalDistribution, Area.ParameterEstimation,
-        Ability.ProcedureExecution
-    ]);
+// L 5.2.4 — Investigate when a random process yields approximately normal counts.
 const normalApproximation = new DatasetPermutationBuilder()
     .addLabels([
         Area.BinomialDistribution, Area.NormalApproximation, Ability.ProcedureApplicability,
@@ -483,8 +478,7 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.AHR12.l1.g7x-compound-simulation', shared.compoundSimulation()),
     ...toTargets('KMK.AHR12.l1.g7x-simulated-model-check', simulatedModelCheck),
     ...toTargets('KMK.AHR12.l1.x6t-infer-population', inferPopulation),
-    ...toTargets('KMK.AHR12.l1.r5q-bell-shape', assessNormalShape),
-    ...toTargets('KMK.AHR12.l1.t6v-fit-normal-model', fitNormalModel)
+    ...toTargets('KMK.AHR12.l1.r5q-bell-shape', assessNormalShape)
 ];
 
 const linearEliminationExplanation = defineImplementationPackage({
@@ -1010,12 +1004,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'approximation is reasonable and where skew persists.')
 ];
 
-const orderedTupleNotation = defineOntologyPackage({
-    id: 'ordered-tuple-notation',
-    description: 'Express keyed data as ordered finite records under MathematicalNotation.',
-    changes: [{dimension: 'Area', entities: ['OrderedTupleNotation']}]
-});
-
 const naturalExponentialBase = defineOntologyPackage({
     id: 'natural-exponential-base',
     description: 'Constrain exponential and logarithmic functions to base e under NumericPowers.',
@@ -1023,9 +1011,6 @@ const naturalExponentialBase = defineOntologyPackage({
 });
 
 export const ontologyTodos: OntologyTodo[] = [
-    toOntologyTodo('KMK.AHR12.l1.e9s', 'Encode a situation as an ordered tuple', orderedTupleNotation,
-        'Write the counts in a stated category order, preserving repeated values and zeros. Position carries ' +
-        'meaning without assuming coordinate axes, a vector basis or a matrix.'),
     toOntologyTodo('KMK.AHR12.l1.r3s', 'Use the inverse laws for ln and exp', naturalExponentialBase,
         'Recover inputs using ln(exp t) = t for real t and exp(ln u) = u for positive u. An arbitrary ' +
         'inverse pair cannot guarantee the natural base.')

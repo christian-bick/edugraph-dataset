@@ -532,6 +532,8 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.MSA22.im.u9b-interpret-forms', shared.interpretForms()),
     ...toTargets('KMK.MSA22.im.u9b-interpret-group', interpretGroup),
     ...toTargets('KMK.MSA22.im.z9g-linked-percent', shared.linkedPercent()),
+    ...toTargets('KMK.MSA22.im.z9g-interest-balance', shared.interestBalance(),
+        'Find the balance after several years of simple interest on the original principal.'),
     ...toTargets('KMK.MSA22.im.z4t-read-scale', shared.readScale()),
     ...toTargets('KMK.MSA22.im.z4t-rescale', shared.rescale()),
     ...toTargets('KMK.MSA22.im.z6g-test-function', testFunction),
@@ -646,7 +648,7 @@ const generalizedSequenceContinuation = defineImplementationPackage({
 const coneSphereSurfaces = defineImplementationPackage({
     id: 'cone-sphere-surfaces',
     description: 'Use a cone’s slant height and base or a sphere’s radius to calculate its surface area.',
-    generators: [{module: 'curved-solid-volume-relations', strategy: 'expand'}],
+    generators: [{module: 'curved-solid-surface-relations', strategy: 'new'}],
     views: [{module: 'curved-surface-calculation', strategy: 'new'}]
 });
 
@@ -683,7 +685,7 @@ const nonlinearFunctionComparison = defineImplementationPackage({
     id: 'nonlinear-function-comparison',
     description: 'Compare rates of change of linear, quadratic and inversely proportional quantities over ' +
         'intervals.',
-    generators: [{module: 'paired-function-relations', strategy: 'expand'}],
+    generators: [{module: 'paired-interval-rates', strategy: 'new'}],
     views: [{module: 'compare-changing-rates', strategy: 'new'}]
 });
 
@@ -733,7 +735,7 @@ const linePositionJustification = defineImplementationPackage({
 const geometricContextDecisions = defineImplementationPackage({
     id: 'geometric-context-decisions',
     description: 'Use geometric properties to make a decision in a practical situation.',
-    generators: [{module: 'geometric-idealization-scenes', strategy: 'expand'}],
+    generators: [{module: 'geometric-design-relations', strategy: 'new'}],
     views: [{module: 'geometry-context-decision', strategy: 'new'}]
 });
 
@@ -878,6 +880,8 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.MSA22.im.d7d-recover-input', shared.undoOperation(), packages.rationalUndo,
         'Start from a known result and the operation on the input. Supply the inverse equation, solve for the ' +
         'input and justify the reversal. Multipliers and divisors must be nonzero.'),
+    ...toImplementationTodos('KMK.MSA22.im.b3c-explain-interest', shared.explainInterest(), packages.simpleInterest,
+        'Calculate the interest earned over the term and explain why the annual amount stays fixed.'),
     ...toImplementationTodos('KMK.MSA22.im.b3c-justify-share', shared.justifyShare(), packages.percentBarExplanation,
         'Use the marked whole, part and percent scale to explain why an amount corresponds to a given number per ' +
         'hundred.'),
@@ -926,11 +930,19 @@ export const implementationTodos: ImplementationTodo[] = [
         shared.contextualIteration(), packages.contextualUnitIteration,
         'Use a strip, floor tile or packing block specified in a story to find the number of repeated units and ' +
         'convert that count to a standard measure using the supplied scale.'),
+    ...toImplementationTodos('KMK.MSA22.im.r4u-choose-unit', shared.chooseMeasurementUnit(), packages.measurementUnitChoice,
+        'Choose a scale suited to the purpose, including euros versus cents and degrees versus fractions of a turn. ' +
+        'Explain how the size of the unit affects the numerical value.'),
     ...toImplementationTodos('KMK.MSA22.im.r4u-powered-units', shared.poweredUnits(), packages.poweredUnitConversion,
         'Convert a surface or solid measure. Exhibit the square or cube of the linear ratio in the solution.'),
     ...toImplementationTodos('KMK.MSA22.im.r4u-convert-currency',
         shared.convertCurrency(), packages.currencyValueConversion,
         'Give an equivalent price using the requested denomination, preserving cents.'),
+    ...toImplementationTodos('KMK.MSA22.im.r4u-convert-turn', shared.convertTurn(), packages.turnAngleScale,
+        'Use 360 degrees per turn to convert a fraction of a turn to degrees or a degree measure to a fraction of a turn.'),
+    ...toImplementationTodos('KMK.MSA22.im.c2a-check-with-benchmark',
+        shared.checkWithBenchmark(), packages.everydayMeasureBenchmarks,
+        'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.'),
     ...toImplementationTodos('KMK.MSA22.im.s9z-composite-area', shared.compositeArea(), packages.mixedPlaneMeasures,
         'Expose base, height and diameter as needed. Partition the plan, then add nonoverlapping areas using the ' +
         'correct circular fraction.'),
@@ -1148,6 +1160,10 @@ export const implementationTodos: ImplementationTodo[] = [
         shared.classifyTriangles(), packages.triangleDualClassification,
         'Read side and angle markings on the same triangle. State both its side and angle classes and explain ' +
         'each judgment in writing.'),
+    ...toImplementationTodos('KMK.MSA22.im.q7p-classify-by-sides',
+        shared.classifyBySides(), packages.quadrilateralSideProperties,
+        'Use side markings to identify parallelograms, trapezoids and kites. Justify each classification. ' +
+        'Include parallelograms among trapezoids because at least one pair of opposite sides is parallel.'),
     ...toImplementationTodos('KMK.MSA22.im.q7p-solids', shared.classifySolids(), packages.solidFamilyClassification,
         'Sort varied, tilted examples by defining properties, distinguishing curved surfaces, the number of ' +
         'bases and whether edges meet at an apex.'),
@@ -1287,18 +1303,8 @@ const realLineCompleteness = defineOntologyPackage({
 
 export const ontologyTodos: OntologyTodo[] = [
     toOntologyTodo('KMK.MSA22.im.x2q', 'Explain completeness of the real line', realLineCompleteness,
-        'Explain why shrinking nested closed intervals isolate one real point even when no rational number ' +
-        'lies in all of them. Use rational bounds on the square root of two as an example.'),
-    toOntologyTodo('KMK.MSA22.im.b3c', 'Calculate simple interest', packages.simpleInterest,
-        'Explain how a fixed principal, annual rate and term determine the interest earned.'),
-    toOntologyTodo('KMK.MSA22.im.r4u', 'Choose a suitable measurement unit', packages.measurementUnitChoice,
-        'Justify a unit for a duration, mass, price, length, area, volume or angle given its purpose and magnitude.'),
-    toOntologyTodo('KMK.MSA22.im.r4u', 'Convert between turns and degrees', packages.turnAngleScale,
-        'Express the same rotation in degrees and as a fraction of a full turn.'),
-    toOntologyTodo('KMK.MSA22.im.c2a', 'Recall and use a familiar benchmark', packages.everydayMeasureBenchmarks,
-        'Supply a typical magnitude from everyday experience and use it to judge a proposed measurement.'),
-    toOntologyTodo('KMK.MSA22.im.z9g', 'Model the balance under simple interest', packages.simpleInterest,
-        'Show how the original principal and equal interest increments determine the balance over several periods.'),
+        'Use the diagonal of a unit square to illustrate how a length missing from the rational numbers ' +
+        'has an exact position on the real number line, even though its decimal approximations are inexact.'),
     toOntologyTodo('KMK.MSA22.im.r2a', 'Draw an oblique projection', packages.obliqueSolidRepresentations,
         'Draw a prism or pyramid using the specified front face, receding direction and depth scale.'),
     toOntologyTodo('KMK.MSA22.im.r2a', 'Read an oblique drawing', packages.obliqueSolidRepresentations,
@@ -1563,6 +1569,10 @@ export const equivalentTargets: TargetEquivalence[] = [
         targets: ['KMK.ESA22.ie.t5u-linked-percent', 'KMK.MSA22.im.z9g-linked-percent'],
         reason: 'Both apply successive percentage changes to find the final amount. Fixed-principal interest stays ' +
             'separate.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.t5u-interest-balance', 'KMK.MSA22.im.z9g-interest-balance'],
+        reason: 'Both find the final balance by adding equal annual interest amounts to the original principal.'
     },
     {
         targets: ['KMK.ESA22.ie.e9s-read-scale', 'KMK.MSA22.im.z4t-read-scale'],

@@ -4,7 +4,7 @@ import {defineImplementationPackage, defineOntologyPackage} from '../../lib/data
 export const primarySurveyPlanning = defineImplementationPackage({
     id: 'primary-survey-planning',
     description: 'Connect a question that admits varied answers to a sampling and recording plan.',
-    generators: [{module: 'statistical-questions', strategy: 'expand'}],
+    generators: [{module: 'survey-planning', strategy: 'new'}],
     views: [{module: 'simple-survey-plan', strategy: 'new'}]
 });
 
@@ -15,19 +15,21 @@ export const primaryObservationRecords = defineImplementationPackage({
     views: [{module: 'observation-log', strategy: 'new'}]
 });
 
-export const everydayMeasureBenchmarks = defineOntologyPackage({
+export const everydayMeasureBenchmarks = defineImplementationPackage({
     id: 'everyday-measure-benchmarks',
-    description: 'Relate a familiar object or event to a typical magnitude or to a standard unit.',
-    changes: [{dimension: 'Area', entities: ['MeasurementBenchmark']}]
+    description: 'Use typical ranges for familiar objects and events to choose a unit reference or check a claim.',
+    generators: [{module: 'measurement-benchmarks', strategy: 'new'}],
+    views: [
+        {module: 'measure-unit-representative', strategy: 'new'},
+        {module: 'measure-benchmark-plausibility', strategy: 'new'}
+    ]
 });
 
-export const measurementUnitChoice = defineOntologyPackage({
+export const measurementUnitChoice = defineImplementationPackage({
     id: 'measurement-unit-choice',
-    description: 'Choose a repeatable unit and an appropriate scale for a given measuring purpose.',
-    changes: [
-        {dimension: 'Area', entities: ['MeasurementUnitSelection']},
-        {dimension: 'Scope', entities: ['NonstandardUnit', 'StandardUnit']}
-    ]
+    description: 'Compare candidate units against the required precision or the need to reproduce a measurement.',
+    generators: [{module: 'measurement-unit-contexts', strategy: 'new'}],
+    views: [{module: 'measure-unit-choice', strategy: 'new'}]
 });
 
 export const countsAndParts = defineImplementationPackage({
@@ -82,10 +84,12 @@ export const fractionReferenceExamples = defineImplementationPackage({
     ]
 });
 
+export const contextualRounding = [{module: 'contextual-rounding', strategy: 'new'}] as const;
+
 export const rationalRoundingJustification = defineImplementationPackage({
     id: 'rational-rounding-justification',
-    description: 'Relate the chosen rounding place to the accuracy needed for a decision.',
-    generators: [{module: 'rational-rounding-decisions', strategy: 'new'}],
+    description: 'Justify the precision needed for a decision with an integer or decimal input.',
+    generators: contextualRounding,
     views: [{module: 'numbers-rounding-justification', strategy: 'new'}]
 });
 
@@ -154,6 +158,13 @@ export const currencyValueConversion = defineImplementationPackage({
     views: [{module: 'measure-conversion-bidirectional', strategy: 'expand'}]
 });
 
+export const turnAngleScale = defineImplementationPackage({
+    id: 'turn-angle-scale',
+    description: 'Use the ratio of 360 degrees to one full turn to convert angular measures in either direction.',
+    generators: [{module: 'measurement-ratio-relations', strategy: 'expand'}],
+    views: [{module: 'measure-ratio-conversion', strategy: 'expand'}]
+});
+
 export const mixedPlaneMeasures = defineImplementationPackage({
     id: 'mixed-plane-measures',
     description: 'Partition composite regions for area and trace their exposed boundaries for perimeter.',
@@ -164,17 +175,20 @@ export const mixedPlaneMeasures = defineImplementationPackage({
     ]
 });
 
+// Each scene supplies the selected objects, ordered commands and resulting measures with units.
+const digitalMeasurementViews = [{module: 'measure-digital-procedure', strategy: 'new'}] as const;
+
 export const digitalPlaneMeasurement = defineImplementationPackage({
     id: 'digital-plane-measurement',
     description: 'Record the commands, selected objects and results for a plane measurement.',
     generators: [{module: 'plane-measurement-scenes', strategy: 'new'}],
-    views: [{module: 'measure-plane-procedure', strategy: 'new'}]
+    views: digitalMeasurementViews
 });
 
 export const cylinderSurfacePackage = defineImplementationPackage({
     id: 'cylinder-surface',
     description: 'Unroll the curved surface of a cylinder and account for both bases.',
-    generators: [{module: 'curved-solid-volume-relations', strategy: 'expand'}],
+    generators: [{module: 'curved-solid-surface-relations', strategy: 'new'}],
     views: [{module: 'cylinder-surface-unrolling', strategy: 'new'}]
 });
 
@@ -192,7 +206,7 @@ export const digitalSolidMeasurement = defineImplementationPackage({
     id: 'digital-solid-measurement',
     description: 'Record the construction and commands used to measure volume or surface area.',
     generators: [{module: 'solid-measurement-scenes', strategy: 'new'}],
-    views: [{module: 'measure-solid-procedure', strategy: 'new'}]
+    views: digitalMeasurementViews
 });
 
 export const digitalLengthReadings = defineImplementationPackage({
@@ -217,7 +231,7 @@ export const digitalFigureMeasurement = defineImplementationPackage({
     id: 'digital-figure-measurement',
     description: 'Use a digital construction to check a derived length or angle.',
     generators: [{module: 'figure-measurement-scenes', strategy: 'new'}],
-    views: [{module: 'measure-figure-procedure', strategy: 'new'}]
+    views: digitalMeasurementViews
 });
 
 export const variableUse = defineImplementationPackage({
@@ -286,16 +300,23 @@ export const practicalModelSheet = defineImplementationPackage({
     views: [{module: 'practical-model-sheet', strategy: 'new'}]
 });
 
+// Select the equation family and roots attainable on the trial grid in function-intersections.
+// Method comparisons also need the required precision and available tools.
+const equationMethodGenerators = [
+    {module: 'function-intersections', strategy: 'expand'},
+    {module: 'equation-method-constraints', strategy: 'new'}
+] as const;
+const equationMethodViews = [
+    {module: 'equation-trials', strategy: 'new'},
+    {module: 'equation-intersections', strategy: 'new'},
+    {module: 'equation-method-choice', strategy: 'new'}
+] as const;
+
 export const linearEquationMethods = defineImplementationPackage({
     id: 'linear-equation-methods',
     description: 'Solve linear equations by trials, intersections or digital algebra and compare methods.',
-    generators: [{module: 'single-variable-affine-equations', strategy: 'expand'}],
-    views: [
-        {module: 'linear-equation-trials', strategy: 'new'},
-        {module: 'linear-equation-intersection', strategy: 'new'},
-        {module: 'affine-equation-tool-steps', strategy: 'new'},
-        {module: 'affine-solution-method-choice', strategy: 'new'}
-    ]
+    generators: [...equationMethodGenerators, {module: 'single-variable-affine-equations', strategy: 'reuse'}],
+    views: [...equationMethodViews, {module: 'affine-equation-tool-steps', strategy: 'new'}]
 });
 
 export const affineFeatureCorrespondence = defineImplementationPackage({
@@ -325,7 +346,7 @@ export const linearContextInvention = defineImplementationPackage({
 export const geometricSceneDescription = defineImplementationPackage({
     id: 'geometric-scene-description',
     description: 'Identify geometric features and explain spatial relationships in a real scene.',
-    generators: [{module: 'geometric-idealization-scenes', strategy: 'expand'}],
+    generators: [{module: 'geometric-scene-features', strategy: 'new'}],
     views: [
         {module: 'geometry-scene-naming', strategy: 'new'},
         {module: 'geometry-scene-relations', strategy: 'new'}
@@ -380,8 +401,15 @@ export const angleSizeClasses = defineImplementationPackage({
 export const triangleDualClassification = defineImplementationPackage({
     id: 'triangle-dual-classification',
     description: 'Classify the same triangle by sides and angles, justifying both judgments.',
-    generators: [{module: 'shape-classify-attributes', strategy: 'expand'}],
+    generators: [{module: 'triangle-side-angle-attributes', strategy: 'new'}],
     views: [{module: 'triangle-dual-classification', strategy: 'new'}]
+});
+
+export const quadrilateralSideProperties = defineImplementationPackage({
+    id: 'quadrilateral-side-properties',
+    description: 'Classify marked quadrilaterals using parallel opposite sides or equal adjacent sides.',
+    generators: [{module: 'quadrilateral-side-relations', strategy: 'new'}],
+    views: [{module: 'quadrilateral-side-classification', strategy: 'new'}]
 });
 
 export const solidFamilyClassification = defineImplementationPackage({
@@ -418,10 +446,13 @@ export const surveyOutputAnalysis = defineImplementationPackage({
     ]
 });
 
+// Keep hits and trial counts for each run, distinguishing simulations from recorded observations.
+const repeatedChanceRuns = [{module: 'repeated-chance-runs', strategy: 'new'}] as const;
+
 export const simulationRunDecision = defineImplementationPackage({
     id: 'simulation-run-decision',
     description: 'Compare simulation runs and relate the pooled estimate to a stated benchmark.',
-    generators: [{module: 'chance-frequency-estimate', strategy: 'expand'}],
+    generators: repeatedChanceRuns,
     views: [{module: 'simulation-run-decision', strategy: 'new'}]
 });
 
@@ -461,9 +492,13 @@ export const spreadsheetChartPreview = defineImplementationPackage({
 
 export const mediaChartFraming = defineImplementationPackage({
     id: 'media-chart-framing',
-    description: 'Evaluate how axis choices and the headline influence a reader’s interpretation.',
-    generators: [{module: 'statistical-graphs', strategy: 'expand'}],
-    views: [{module: 'media-chart-critique', strategy: 'new'}]
+    description: 'Compare zero and truncated baselines for the same integer counts. In media examples, ' +
+        'also examine how the headline frames the comparison.',
+    generators: [{module: 'quantitative-display-scales', strategy: 'expand'}],
+    views: [
+        {module: 'bar-baseline-critique', strategy: 'new'},
+        {module: 'media-chart-critique', strategy: 'new'}
+    ]
 });
 
 export const everydayChanceAccounts = defineImplementationPackage({
@@ -479,7 +514,7 @@ export const everydayChanceAccounts = defineImplementationPackage({
 export const trialCountReliability = defineImplementationPackage({
     id: 'trial-count-reliability',
     description: 'Compare variation across repeated batches of different sizes.',
-    generators: [{module: 'trial-count-comparison', strategy: 'new'}],
+    generators: repeatedChanceRuns,
     views: [{module: 'trial-count-interpretation', strategy: 'new'}]
 });
 
@@ -493,16 +528,11 @@ export const simpleEventWeights = defineImplementationPackage({
     ]
 });
 
-export const simpleInterest = defineOntologyPackage({
+export const simpleInterest = defineImplementationPackage({
     id: 'simple-interest',
-    description: 'Distinguish interest on a fixed principal from percentage changes applied to a changing balance.',
-    changes: [{dimension: 'Area', entities: ['SimpleInterest']}]
-});
-
-export const turnAngleScale = defineOntologyPackage({
-    id: 'turn-angle-scale',
-    description: 'Represent the magnitude of an angle as a fraction of a complete turn.',
-    changes: [{dimension: 'Scope', entities: ['TurnScale']}]
+    description: 'Calculate the interest earned and explain why each year contributes the same amount.',
+    generators: [{module: 'multistep-percent-relations', strategy: 'reuse'}],
+    views: [{module: 'simple-interest-explanation', strategy: 'new'}]
 });
 
 export const obliqueSolidRepresentations = defineOntologyPackage({
@@ -522,12 +552,8 @@ export const quadraticEquationMethods = defineImplementationPackage({
     id: 'quadratic-equation-methods',
     description: 'Solve quadratic equations by trials or graphing and compare the efficiency of available ' +
         'methods.',
-    generators: [{module: 'quadratic-equations', strategy: 'expand'}],
-    views: [
-        {module: 'quadratic-root-trials', strategy: 'new'},
-        {module: 'quadratic-equation-intersection', strategy: 'new'},
-        {module: 'quadratic-solution-method-choice', strategy: 'new'}
-    ]
+    generators: equationMethodGenerators,
+    views: equationMethodViews
 });
 
 export const linearSystemMethods = defineImplementationPackage({
@@ -545,7 +571,7 @@ export const digitalSineModel = defineImplementationPackage({
     id: 'digital-sine-model',
     description: 'Model a periodic quantity with an unshifted sine curve and verify the amplitude and period ' +
         'digitally.',
-    generators: [{module: 'sinusoidal-model-relations', strategy: 'expand'}],
+    generators: [{module: 'unshifted-sine-models', strategy: 'new'}],
     views: [{module: 'sine-model-workspace', strategy: 'new'}]
 });
 
@@ -553,6 +579,6 @@ export const studyInstrumentDesign = defineImplementationPackage({
     id: 'study-instrument-design',
     description: 'Design a study with a population, sampling rule and data collection instrument suited to ' +
         'the question.',
-    generators: [{module: 'statistical-questions', strategy: 'expand'}],
+    generators: [{module: 'survey-planning', strategy: 'new'}],
     views: [{module: 'study-protocol', strategy: 'new'}]
 });

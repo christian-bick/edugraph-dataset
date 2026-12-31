@@ -15,19 +15,20 @@ npm run show:ont-todos -- --spec=kmk
 
 At [v0.40.0-02](https://github.com/christian-bick/edugraph-dataset/releases/tag/v0.40.0-02),
 14 of 205 requirements had full evidence, 127 had partial evidence and 64 still needed
-their first exercise. The table counts requirements in the first two numeric columns
-and pending competencies in the last two. A requirement can need several changes.
+their first exercise. The first two numeric columns show that release. The last two
+count pending competencies in the current specs. A requirement can need several changes.
 
 | Stage and spec | Partial | No evidence | Implementation TODOs | Ontology TODOs |
 | --- | ---: | ---: | ---: | ---: |
-| [Primary](../../../src/spec/kmk/primary.ts) | 24 | 18 | 71 | 6 |
-| [ESA](../../../src/spec/kmk/secondary-esa.ts) | 40 | 8 | 84 | 7 |
-| [MSA](../../../src/spec/kmk/secondary-msa.ts) | 48 | 9 | 127 | 8 |
-| [AHR](../../../src/spec/kmk/upper-secondary.ts) | 15 | 29 | 67 | 2 |
-| **KMK** | **127** | **64** | **349** | **23** |
+| [Primary](../../../src/spec/kmk/primary.ts) | 24 | 18 | 74 | 1 |
+| [ESA](../../../src/spec/kmk/secondary-esa.ts) | 40 | 8 | 89 | 2 |
+| [MSA](../../../src/spec/kmk/secondary-msa.ts) | 48 | 9 | 132 | 3 |
+| [AHR](../../../src/spec/kmk/upper-secondary.ts) | 15 | 29 | 67 | 1 |
+| **KMK** | **127** | **64** | **362** | **7** |
 
-The 349 implementation definitions span 810 pending permutations in 168 packages.
-The 23 ontology entries use 10 packages. Count [shared packages](../../../src/spec/kmk/_packages.ts)
+The 362 implementation definitions span 861 pending permutations in 173 packages.
+The seven ontology entries cover mixed units, oblique drawings, completeness of the
+real line and the natural exponential base. Count [shared packages](../../../src/spec/kmk/_packages.ts)
 once across stages. Candidates with several consumers include `linear-equation-methods`,
 `local-rates`, `measurement-unit-choice` and `everyday-measure-benchmarks`.
 
@@ -48,8 +49,9 @@ once across stages. Candidates with several consumers include `linear-equation-m
    payload and the action the learner must perform in each view. Retain every source ID.
 4. **Review equivalence at activation.** Compare complete tasks under
    [TSPEC-8](../../target-spec.md#tspec-8--definitions-must-be-distinct-exact-semantic-identities-must-be-declared).
-   Revisit the two survey candidates, 79 pending groups involving MSA and ten
-   potential AHR equivalences, including instantaneous rate in L 2.1.3 and L 4.1.3.
+   The 90 groups of identical pending definitions include 88 involving MSA and ten
+   involving AHR. Some span three stages, such as checking a measurement against a
+   familiar benchmark.
    Shared builders or identical wording alone cannot establish equivalence.
    Keep broader tasks distinct even when they share evidence.
 5. **Verify both standards.** Review [matching and distinctness changes](../../harness/targets-matching.md)

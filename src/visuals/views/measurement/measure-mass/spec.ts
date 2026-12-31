@@ -4,7 +4,9 @@ import {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'measure-mass',
-    generalLabels: [Scope.ArabicNumerals, Scope.Base10, Ability.ProcedureExecution]
+    generalLabels: [
+        Scope.ObservedMeasurement, Scope.DigitalScale, Scope.ArabicNumerals, Scope.Base10, Ability.ProcedureExecution
+    ]
 };
 
 export const MeasureMassViewSchema = {} as const;

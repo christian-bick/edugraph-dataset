@@ -103,6 +103,16 @@ describe('coverage input observation', () => {
         expect(usage).toHaveBeenCalledTimes(4);
     });
 
+    it('reuses the same coverage inputs after a line-ending-only change in a shared helper', async () => {
+        const {resolveSelection, write} = await parallelStandards();
+        write('shared/range.ts', 'export const maximum = 100;\n');
+        const initial = await resolveSelection(kmk);
+        write('shared/range.ts', 'export const maximum = 100;\r\n');
+        const current = await resolveSelection(kmk);
+        expect(current.reused_observation).toBe(true);
+        expect(coverageInputKey(current.inputs)).toBe(coverageInputKey(initial.inputs));
+    });
+
     it('leaves CCSS warm when only the KMK source or target files change', async () => {
         const {resolveSelection, write, ccss, german} = await parallelStandards();
         write('data/standards/kmk.json', '{"schemes":[1]}');

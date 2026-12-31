@@ -6,8 +6,8 @@ import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
 } from '../../types/ml-engine.ts';
 import {
-    everydayMeasureBenchmarks, measurementUnitChoice, primaryObservationRecords, primarySurveyPlanning,
-    primarySystematicCounting
+    contextualRounding, everydayMeasureBenchmarks, measurementUnitChoice, mediaChartFraming,
+    primaryObservationRecords, primarySurveyPlanning, primarySystematicCounting
 } from './_packages.ts';
 import * as shared from './_builders.ts';
 
@@ -131,7 +131,7 @@ const adaptStrategies = new DatasetPermutationBuilder()
 const explainPlacePartitions = new DatasetPermutationBuilder()
     .addLabels([Scope.TwoOperands, Scope.NumbersSmaller1000, Ability.ProcedureUnderstanding, Ability.TextualArticulation])
     .applyLabelVariants([[Area.AdditionPlaceValuePartitioning], [Area.SubtractionPlaceValuePartitioning]])
-    .applyUpperRangeVariants({bands: [5, 10, 20, 100, 120, 1000]});
+    .applyUpperRangeVariants({bands: [20, 100, 120, 1000]});
 
 const wholeNumberOperands = [
     Scope.TwoOperands, Scope.IntegerNumbers, Scope.Base10, Scope.NumbersWithoutNegatives, Scope.ArabicNumerals
@@ -185,7 +185,7 @@ const chooseWritten = writtenAlgorithm(Ability.ProcedureApplicability);
 const checkByEstimation = new DatasetPermutationBuilder()
     .addLabels([Area.IntegerRounding, Ability.PlausibilityEvaluation])
     .applyLabelVariants(arithmeticSingleOperations)
-    .applyUpperRangeVariants({bands: [10, 20, 100, 120, 1000]});
+    .applyUpperRangeVariants({bands: [100, 120, 1000]});
 const checkByInversion = new DatasetPermutationBuilder()
     .addLabels([...arithmeticOperands, Ability.ProcedureInversion, Ability.CorrectnessEvaluation])
     .applyLabelVariants([[Area.Addition, Area.Subtraction], [Area.Multiplication, Area.Division]]);
@@ -241,6 +241,16 @@ const orderValues = new DatasetPermutationBuilder()
     .applyLabelVariants(measureComparisonUnits)
     .applyLabelVariants(measureDirections);
 
+// 2.1.2 — Classifying units by quantity only requires dimensional compatibility in an equality.
+const identifyStandardUnits = new DatasetPermutationBuilder()
+    .addLabels([Area.UnitDimensionality, Ability.ConceptClassification])
+    .applyLabelVariants([
+        [Scope.Euro, Scope.MajorDenomination, Scope.HundredthDenomination],
+        [Scope.KilometerScale, Scope.MeterScale, Scope.CentimeterScale],
+        [Scope.HourIntervals, Scope.MinuteIntervals, Scope.SecondIntervals],
+        [Scope.LiterScale, Scope.MilliliterScale], [Scope.KilogramScale, Scope.GramScale]
+    ]);
+
 // 2.1.2 and 2.2.3 — Each unit pair determines its own conversion factor and quantity kind.
 const deriveUnitRelations = new DatasetPermutationBuilder()
     .addLabels([Area.UnitScaleRelation, Ability.ConceptDerivation])
@@ -248,6 +258,11 @@ const deriveUnitRelations = new DatasetPermutationBuilder()
 const deriveMoneyRelation = new DatasetPermutationBuilder().addLabels([
     Area.UnitScaleRelation, Scope.Euro, Scope.MajorDenomination, Scope.HundredthDenomination, Ability.ConceptDerivation
 ]);
+
+// 2.1.3 — Choose a familiar example close to one unit and explain the association.
+const representUnit = new DatasetPermutationBuilder()
+    .addLabels([Area.Estimation, Ability.ConceptSpecification, Ability.Interpretation])
+    .applyLabelVariants(shared.benchmarkMeasures);
 
 // 2.1.4 — One metre, hour or litre supplies the whole for each fraction.
 const measureLitres = [Scope.VolumeMeasurement, Scope.LiquidVolumes, Scope.LiterScale];
@@ -263,7 +278,14 @@ const interpretFractionalMeasures = new DatasetPermutationBuilder()
     ])
     .applyLabelVariants([[Scope.MeterScale], [Scope.HourIntervals], measureLitres]);
 
-// 2.2.1 — Subdivide a fixed length, explain unit coverage and count repeated units.
+// 2.2.1 — Contrast uniform pieces of unspecified size with calibrated units.
+const chooseRepeatableUnit = new DatasetPermutationBuilder()
+    .addLabels([Area.Iteration, Ability.ProcedureApplicability, Ability.TextualArticulation])
+    .applyLabelVariants([
+        [Area.MeasuringLength, Scope.SegmentScale, Scope.CentimeterScale],
+        [Area.Square, Scope.TileScale, Scope.SquareCentimeterScale],
+        [Area.MeasuringVolume, Area.Cube, Scope.CubeScale, Scope.CubicCentimeterScale]
+    ]);
 const unitSubdivision = new DatasetPermutationBuilder()
     .addLabels([Area.UnitScaleRelation, Scope.SegmentScale, Ability.ConceptDerivation]);
 const explainTiling = new DatasetPermutationBuilder()
@@ -271,7 +293,10 @@ const explainTiling = new DatasetPermutationBuilder()
 const explainPacking = new DatasetPermutationBuilder()
     .addLabels([...shared.measureCubes, Ability.Interpretation]);
 
-// 2.2.2 — Judge the setup or read the instrument. Exact mass and capacity readings require observation.
+// 2.2.2 — Choose units, judge the setup or read the instrument.
+const choosePracticalUnit = new DatasetPermutationBuilder()
+    .addLabels([Area.UnitScaleRelation, Ability.ProcedureApplicability, Ability.TextualArticulation])
+    .applyLabelVariants(shared.practicalUnitPairs);
 const measureLiquidVolume = [Area.MeasuringVolume, Scope.LiquidVolumes, Scope.LiterScale];
 const assessSetup = new DatasetPermutationBuilder()
     .addLabels([Ability.ProcedureApplicability])
@@ -280,7 +305,7 @@ const assessSetup = new DatasetPermutationBuilder()
         [Area.MeasuringLength, Scope.Tapemeter],
         [Area.MeasuringTime, Scope.DigitalClock],
         [Area.MeasuringWeight, Scope.DigitalScale],
-        measureLiquidVolume
+        [...measureLiquidVolume, Scope.MeasurementTool]
     ]);
 
 const measureLength = new DatasetPermutationBuilder()
@@ -639,6 +664,10 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.x2f-count-cubes', shared.countCubes()),
     ...toTargets('KMK.P22.i1.x3y-measure-length', measureLength),
     ...toTargets('KMK.P22.i1.x3y-measure-duration', measureDuration),
+    ...toTargets('KMK.P22.i1.x3y-measure-mass', measureMass,
+        'Read the digital scale and give the mass in grams or kilograms.'),
+    ...toTargets('KMK.P22.i1.x3y-measure-capacity', measureCapacity,
+        'Read the liquid level on a graduated vessel and report litres.'),
     ...toTargets('KMK.P22.i1.d2a-estimate-with-reference', shared.estimateWithReference()),
 
     // Patterns and functions
@@ -667,7 +696,8 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.b7a-organize-observations', organizeObservations),
     ...toTargets('KMK.P22.i1.v9e-construct-graphs', constructGraphs),
     ...toTargets('KMK.P22.i1.v9e-read-graphs', readGraphs),
-    ...toTargets('KMK.P22.i1.g9x-list-possibilities', listPossibilities)
+    ...toTargets('KMK.P22.i1.g9x-list-possibilities', listPossibilities,
+        'Complete a list, table or tree showing every possible sequence exactly once.')
 ];
 
 const adjacentPlaceExplanation = defineImplementationPackage({
@@ -693,9 +723,10 @@ const wholeNumberOrder = defineImplementationPackage({
 
 const wholeNumberNeighbors = defineImplementationPackage({
     id: 'whole-number-neighbors',
-    description: 'Support neighbors from zero through one million, including transitions across powers of ten.',
+    description: 'Show neighboring numerals from zero through one million, including zero digits and ' +
+        'transitions across powers of ten.',
     generators: [{module: 'counting-inc-dec', strategy: 'expand'}],
-    views: [{module: 'counting-inc-dec', strategy: 'expand'}]
+    views: [{module: 'symbolic-number-neighbors', strategy: 'new'}]
 });
 
 const wholeNumberLocation = defineImplementationPackage({
@@ -855,7 +886,7 @@ const storyStepInterpretation = defineImplementationPackage({
 const purposefulRounding = defineImplementationPackage({
     id: 'purposeful-rounding',
     description: 'Make the required precision depend on a practical decision or tolerance.',
-    generators: [{module: 'contextual-rounding', strategy: 'new'}],
+    generators: contextualRounding,
     views: [
         {module: 'operations-rounding-choice', strategy: 'new'},
         {module: 'operations-contextual-estimate', strategy: 'new'}
@@ -879,24 +910,18 @@ const fractionalMeasureMeaning = defineImplementationPackage({
     views: [{module: 'measure-fraction-interpretation', strategy: 'new'}]
 });
 
+const standardUnitIdentification = defineImplementationPackage({
+    id: 'standard-unit-identification',
+    description: 'Classify standard units by the quantity each can express in a simple equality.',
+    generators: [{module: 'measurement-unit-categories', strategy: 'new'}],
+    views: [{module: 'measure-classify-units', strategy: 'new'}]
+});
+
 const measurementSetup = defineImplementationPackage({
     id: 'measurement-setup',
     description: 'Contrast correct measurement procedures with plausible errors in instrument setup.',
     generators: [{module: 'measurement-setups', strategy: 'new'}],
     views: [{module: 'measure-setup-choice', strategy: 'new'}]
-});
-
-const observedInstrumentReadings = defineImplementationPackage({
-    id: 'observed-instrument-readings',
-    description: 'Distinguish reading an instrument from estimating with a reference object.',
-    generators: [
-        {module: 'measurement-mass', strategy: 'reuse'},
-        {module: 'measurement-liquid-volume', strategy: 'reuse'}
-    ],
-    views: [
-        {module: 'measure-mass', strategy: 'expand'},
-        {module: 'measure-liquid-volume', strategy: 'expand'}
-    ]
 });
 
 const approximateMeasureCalculations = defineImplementationPackage({
@@ -1071,12 +1096,9 @@ const primaryChartComparison = defineImplementationPackage({
 
 const primaryDisplayReasoning = defineImplementationPackage({
     id: 'primary-display-reasoning',
-    description: 'Ask for conclusions from a display and for criticism of misleading visual scales.',
-    generators: [{module: 'statistical-graphs', strategy: 'expand'}],
-    views: [
-        {module: 'category-conclusion', strategy: 'new'},
-        {module: 'bar-baseline-critique', strategy: 'new'}
-    ]
+    description: 'Draw a conclusion about the observed group from the displayed category counts.',
+    generators: [{module: 'statistical-graphs', strategy: 'reuse'}],
+    views: [{module: 'category-conclusion', strategy: 'new'}]
 });
 
 export const implementationTodos: ImplementationTodo[] = [
@@ -1144,14 +1166,23 @@ export const implementationTodos: ImplementationTodo[] = [
         'Compare two like-unit amounts with the correct relation, including equality.'),
     ...toImplementationTodos('KMK.P22.i1.r4a-order-values', orderValues, measuredQuantityOrder,
         'Arrange several distinct amounts in the requested direction and retain their units.'),
+    ...toImplementationTodos('KMK.P22.i1.v2g-identify-standard-units', identifyStandardUnits, standardUnitIdentification,
+        'Select all units that fit an equality such as "length = 5 ___" from a mixed set of units for price, ' +
+        'length, duration, capacity and mass. No conversion is needed.'),
+    ...toImplementationTodos('KMK.P22.i1.b7u-represent-unit', representUnit, everydayMeasureBenchmarks,
+        'Choose a familiar object or event close to one given unit and explain why it represents that size or duration.'),
+    ...toImplementationTodos('KMK.P22.i1.b7u-check-with-benchmark', shared.checkWithBenchmark(), everydayMeasureBenchmarks,
+        'Estimate a familiar magnitude, such as a door height or lesson duration, and use it to judge a related claim.'),
     ...toImplementationTodos('KMK.P22.i1.r9b-interpret-fractional-measures', interpretFractionalMeasures, fractionalMeasureMeaning,
         'Explain which equal parts make up a half, quarter or three quarters of the unit.'),
+    ...toImplementationTodos('KMK.P22.i1.x2f-choose-repeatable-unit', chooseRepeatableUnit, measurementUnitChoice,
+        'Compare a count of identical strips, tiles or cubes with a measure in standard units. ' +
+        'Explain which method lets another person reproduce the measurement with the materials available.'),
+    ...toImplementationTodos('KMK.P22.i1.x3y-choose-practical-unit', choosePracticalUnit, measurementUnitChoice,
+        'Choose a unit for recording length, duration, mass or capacity in whole units. ' +
+        'Explain how unit size affects the count and precision.'),
     ...toImplementationTodos('KMK.P22.i1.x3y-assess-setup', assessSetup, measurementSetup,
         'Choose a valid setup by checking alignment, timing, taring or the liquid level.'),
-    ...toImplementationTodos('KMK.P22.i1.x3y-measure-mass', measureMass, observedInstrumentReadings,
-        'Read the digital scale and give the mass in grams or kilograms.'),
-    ...toImplementationTodos('KMK.P22.i1.x3y-measure-capacity', measureCapacity, observedInstrumentReadings,
-        'Read the liquid level on a graduated vessel and report litres.'),
     ...toImplementationTodos('KMK.P22.i1.c9f-calculate-approximately', calculateApproximately, approximateMeasureCalculations,
         'Choose convenient approximations for a useful total or difference in the given unit.'),
     ...toImplementationTodos('KMK.P22.i1.c9f-check-plausibility', checkPlausibility, approximateMeasureCalculations,
@@ -1228,17 +1259,11 @@ export const implementationTodos: ImplementationTodo[] = [
         'Retrieve both category counts from the chart and calculate the requested difference.'),
     ...toImplementationTodos('KMK.P22.i1.h6p-interpret-data', interpretData, primaryDisplayReasoning,
         'Support a contextual conclusion with displayed counts and limit it to the observed group.'),
-    ...toImplementationTodos('KMK.P22.i1.h6p-critique-scale', critiqueScale, primaryDisplayReasoning,
+    ...toImplementationTodos('KMK.P22.i1.h6p-critique-scale', critiqueScale, mediaChartFraming,
         'Explain how the truncated baseline changes the impression and propose a fairer display.'),
     ...toImplementationTodos('KMK.P22.i1.g9x-count-combinations', shared.countCombinations(), primarySystematicCounting,
         'Organize every possible combination without repetitions and report the total.')
 ];
-
-const standardUnitIdentification = defineOntologyPackage({
-    id: 'standard-unit-identification',
-    description: 'Distinguish identifying a standard unit for a kind of quantity from deriving a unit relationship.',
-    changes: [{dimension: 'Area', entities: ['StandardUnitIdentification']}]
-});
 
 const mixedUnitMeasureNotation = defineOntologyPackage({
     id: 'mixed-unit-measure-notation',
@@ -1247,18 +1272,8 @@ const mixedUnitMeasureNotation = defineOntologyPackage({
 });
 
 export const ontologyTodos: OntologyTodo[] = [
-    toOntologyTodo('KMK.P22.i1.v2g', 'Identify standard units', standardUnitIdentification,
-        'Associate units with monetary value, length, duration, capacity or mass without a supplied conversion.'),
     toOntologyTodo('KMK.P22.i1.f3r', 'Express a measure in mixed units', mixedUnitMeasureNotation,
-        'Relate a decimal measure and its single-unit equivalent to a mixed measure, such as 2.5 km = 2,500 m = 2 km 500 m.'),
-    toOntologyTodo('KMK.P22.i1.b7u', 'Represent a standard unit', everydayMeasureBenchmarks,
-        'Choose an object or event close to one given unit and explain the association.'),
-    toOntologyTodo('KMK.P22.i1.b7u', 'Use everyday benchmarks', everydayMeasureBenchmarks,
-        'Use a typical door height or lesson duration to judge a related claim about size or time.'),
-    toOntologyTodo('KMK.P22.i1.x2f', 'Choose a repeatable unit', measurementUnitChoice,
-        'Decide when uniform informal units suffice and when measurements require a shared standard.'),
-    toOntologyTodo('KMK.P22.i1.x3y', 'Select a practical measurement scale', measurementUnitChoice,
-        'Choose a unit suited to the magnitude and precision needed for length, duration, mass or capacity.')
+        'Relate a decimal measure and its single-unit equivalent to a mixed measure, such as 2.5 km = 2,500 m = 2 km 500 m.')
 ];
 
 export const beyondScope: BeyondScopeEntry[] = [
