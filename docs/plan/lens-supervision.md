@@ -233,23 +233,22 @@ Keep the existing `TwoOperands`, `IntegerNumbers`, `ArabicNumerals` and
 `Base10` declarations wherever the task supports them. `LD-SELECTION-01`
 checks that the final annotations retain selected claims. Verify the
 specific members in generator and view tests. A dependency can detect a
-missing family even when the original selection omitted it. It cannot
-establish which representation the learner saw from the integer alone.
+missing family even when the original selection omitted it. The integer
+alone cannot establish which representations the task uses.
 
 In the pinned preview, `LD-PAIR-01` checks 1,226 images for operand count,
 832 for integer kind and 306 for Arabic numerals and base ten. Of 3,571
 eligible images carrying `IntegerNumbers`, 56 lack a representation. Those
-56 and 36 additional images with only `PhysicalNumbers` lack a base. Review
-the 92 images by rendering. The initial inspection suggests 39 missing
-base annotations and 53 valid empty sets. An unnumbered clock face and a
-solution displaying the time in digits illustrate why the modes can differ.
+56 and 36 additional images with only `PhysicalNumbers` lack a base.
+Including the required solution in both modes gives [46 missing base
+annotations and 46 valid empty sets](#representation-and-base).
 
 ### Quantities and notation
 
 | Lens | Required coverage and exemptions |
 | --- | --- |
 | `numberKind` | Cover all task-relevant number kinds and applicable refinements, including fractions and decimals. A purely qualitative task with no mathematical quantities has an empty set. |
-| `numberRepresentation` | Include every visible form that communicates a task quantity, even when interpreting it is incidental to the objective. Include Arabic numerals, words or diagrams as warranted. Ignore identifiers and decorative numbers. Check question and solution separately. |
+| `numberRepresentation` | Include every form that communicates a task quantity in the prompt or required solution, even when the question hides the answer or interpreting the form is incidental to the objective. Ignore identifiers and decorative numbers. |
 | `base` | Annotate ordinary Hindu-Arabic numerals with `Base10` unless another base is indicated, including single digits. Include every applicable base in mixed tasks. No applicable base gives an empty set. |
 | `range` | Use the tightest supported inclusive upper bound on absolute values and strongest informative lower bound across assessed inputs, necessary intermediates and required results, including hidden results. Keep LD-ALGEBRA-RANGE-01 for algebra and variables. Exempt verified overflow. Review the remaining [range advisories](#boundaries-still-under-review) before export. |
 | `sign` | Require exactly one of `NumbersWithNegatives` and `NumbersWithoutNegatives` for a numeric task, including negative inputs, exponents, necessary intermediates and hidden results. Keep LD-ALGEBRA-POLARITY-01. |
@@ -739,23 +738,24 @@ well. The remaining 36 have only `PhysicalNumbers` in that family.
 | Digital scales, length estimates, ratios and radicals | 16 | Add `ArabicNumerals` and `Base10`. | Distinguish the printed quantity from the illustration. |
 | Length differences | 4 | Add both. | `BarModel` for the proportional strips. |
 | Mass and liquid volume estimates | 12 | Add both for the written reference quantities. | Check the countable reference objects and marked jug. |
-| Reading an unnumbered clock, question | 7 | Leave base active and empty. | `SpatialNumbers` for the hands. |
-| Reading an unnumbered clock, solution | 7 | Add both for the written time. | Keep the hands represented too. |
+| Reading an unnumbered clock, both modes | 14 | Add both for the required numeral response. | `SpatialNumbers` for the hands. |
 | Sorting collections | 10 | Leave base active and empty. | `VisualNumbers` for the groups of shapes. |
 | Comparing collections and conserving counts | 36 | Leave base active and empty. | Check `VisualNumbers` against the existing `PhysicalNumbers` claims. |
 
-This would add `ArabicNumerals` and `Base10` on 39 images and leave 53
+This would add `ArabicNumerals` and `Base10` on 46 images and leave 46
 base sets active and empty. Count `1 ft`, `1 kg` and `1 L` as mathematical
 references. Ignore step numbers and group identifiers.
 
-The [clock view](../../src/visuals/views/time/time-analog-view.tsx) can show
-hands, digits or both. The [current declaration](../../src/visuals/views/time/time-analog/spec.ts)
-applies to both modes. Adding digits there would incorrectly label the
-questions. A solution-only claim needs the rendering mode when assembling
-the view's labels. Keep the shared dependencies independent of view IDs.
-Outside the 92, another 16 clock images already have digits and a base
-and show hands. Six construction questions show blank dials. Check the
-visible evidence before adding `SpatialNumbers`.
+Each sample includes its own required solution in the annotation.
+[Question and solution images can use different draws](../label-architecture.md#four-different-identities),
+so check each task independently. [Reading a clock](../../src/visuals/views/time/time-analog/checklist.md)
+requires a numeral response even when the question hides it. Use the
+[existing view declaration](../../src/visuals/views/time/time-analog/spec.ts)
+for both modes, as [digital clock construction](../../src/visuals/views/time/time-digital-construction/spec.ts)
+already does. [Constructing an analog clock](../../src/visuals/views/time/time-analog-construction/checklist.md)
+likewise requires the hands even when the question shows a blank dial.
+Review `SpatialNumbers` across all 36 analog clock images, including the
+22 outside this group that already have `ArabicNumerals` and `Base10`.
 
 For the 36 collection images, check the [kindergarten targets](../../src/spec/ccss/kindergarten.ts)
 for K.CC.B.4b and K.CC.C.6 alongside their views before changing
