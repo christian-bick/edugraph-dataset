@@ -51,8 +51,7 @@ describe('penny-only canonical ranges', () => {
                     attempt: 1, seed: 0}).view;
                 for (let index = 0; index < rows.length; index++) {
                     draw.mockClear().mockReturnValue((index + 0.5) / rows.length);
-                    const {data} = generator.generate({operation: operationLabel, useCoins: true, useBanknotes: false,
-                        coinDenomination: Scope.HundredthDenomination, range})!;
+                    const {data} = generator.generate({profile: {operation, useBanknotes: false, coinCents: 1, range}})!;
                     const amounts = data.amounts.map(amount => amount.totalCents);
                     const key = [operation, ...amounts, data.answerCents].join(':');
                     seen.set(key, (seen.get(key) ?? 0) + 1);
@@ -95,7 +94,7 @@ describe('penny-only canonical ranges', () => {
                 }));
                 const direct = extractConfig(schema, selection.labels), planned = resolveSchemaChoices(schema, targetLabels, bindings);
                 expect(direct.config).toEqual(planned.config);
-                expect(planned.config.range).not.toBe(false);
+                expect(planned.config.profile!.range).not.toBe(false);
                 const evaluation = evaluator.evaluate(selection.labels);
                 expect(evaluation.errors).toEqual([]);
                 expect(evaluation.conflicts).toEqual([]);
@@ -107,7 +106,7 @@ describe('penny-only canonical ranges', () => {
         for (const labels of [[Area.Addition, Scope.Coins, Scope.QuarterDenomination],
             [Area.Addition, Scope.Coins, Scope.Banknotes, Scope.HundredthDenomination]]) {
             const resolved = extractConfig(schema, labels);
-            expect(resolved.config.range).toBeDefined();
+            expect(resolved.config.profile!.range).toBeDefined();
             const evaluation = evaluator.evaluate([...spec.generalLabels!, ...viewSpec.generalLabels!, ...resolved.resolvedLabels]);
             expect(evaluation.assessments.filter(item => item.status === 'missing')).toEqual([]);
         }
@@ -115,18 +114,17 @@ describe('penny-only canonical ranges', () => {
 
     it('rejects absent or infeasible penny profiles and replays valid profiles exactly', () => {
         const generator = new CurrencyArithmeticGenerator(), draw = vi.spyOn(rng, 'random');
-        const config = {operation: Area.Subtraction, useCoins: true, useBanknotes: false,
-            coinDenomination: Scope.HundredthDenomination} as const;
+        const config = {operation: 'subtraction', useBanknotes: false, coinCents: 1} as const;
         try {
-            expect(() => generator.generate(config)).toThrow();
-            expect(() => generator.generate({...config, range: false} as never)).toThrow();
-            expect(() => generator.generate({...config, range: pennyRangeProfiles[2]!.range})).toThrow();
+            expect(() => generator.generate({profile: config} as never)).toThrow();
+            expect(() => generator.generate({profile: {...config, range: false}} as never)).toThrow();
+            expect(() => generator.generate({profile: {...config, range: pennyRangeProfiles[2]!.range}})).toThrow();
             expect(draw).not.toHaveBeenCalled();
         } finally { draw.mockRestore(); }
         rng.setSeed('penny-replay');
-        const first = generator.generate({...config, range: pennyRangeProfiles[0]!.range}), continuation = rng.random();
+        const first = generator.generate({profile: {...config, range: pennyRangeProfiles[0]!.range}}), continuation = rng.random();
         rng.setSeed('penny-replay');
-        expect(generator.generate({...config, range: pennyRangeProfiles[0]!.range})).toEqual(first);
+        expect(generator.generate({profile: {...config, range: pennyRangeProfiles[0]!.range}})).toEqual(first);
         expect(rng.random()).toBe(continuation);
     });
 });
