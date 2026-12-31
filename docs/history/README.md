@@ -28,6 +28,7 @@ follow [Writing project history](#writing-project-history).
 | December 29, 2026 · PRs #29 and #30 | [019 · Sharing exercise evidence across standards](019-shared-evidence.md) |
 | December 29–30, 2026 · PRs #33–35 | [020 · Reproducible releases from shared evidence](020-reproducible-releases.md) |
 | December 30–31, 2026 · PR #37 | [021 · Per-image lens supervision](021-per-image-lens-supervision.md) |
+| December 31, 2026 | [022 · Separating generator specs from profile calculations](022-generator-specs-and-profiles.md) |
 
 ## Supporting artifacts
 

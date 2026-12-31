@@ -25,16 +25,13 @@ division types, operand hierarchy and ten-million upper bound. The
 [release rehearsal](../harness/release.md#rehearse-a-release) was local.
 Publication and downstream classifier adoption remain separate.
 
-## Spec authoring after lens supervision
+## Generator spec diagnostics
 
-[Reducing the work of writing a spec](spec-authoring-complexity.md) revisits
-two proposals from PR #37. [Fraction arithmetic](spec-authoring-complexity/fraction-arithmetic.md)
-was the first local split. The [prioritized list](spec-authoring-complexity.md#high-value-refactoring-targets)
-tracks 19 more local refactors and their cost. The [helper assessment](spec-authoring-complexity.md#which-helpers-are-worth-sharing)
-compares weighted fields and range resolution across the 20 generators.
-[Five fraction specs](spec-authoring-complexity/weighted-field-assembly.md)
-now share a helper. The [last three local refactors](spec-authoring-complexity.md#should-we-refactor-smaller-specs)
-bring the total to 27 distinct generator specs.
+The [spec refactor](../history/022-generator-specs-and-profiles.md) kept
+the ordered list of supported widths in the letter-equation domain. When
+the [partition proof](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/domain.proof.test.ts)
+finds a missing combination, show an example equation that requires it
+in the failure message.
 
 ## German mathematics standards alongside CCSS
 
