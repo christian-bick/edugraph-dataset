@@ -11,7 +11,9 @@ was the first implementation. Its spec pairs target conditions with named
 alternatives. A local profile file defines the groups and preserves the
 order and weights of the choices. We applied the same principle to 19
 more generators. The [helper assessment](#which-helpers-are-worth-sharing)
-compares all 20. No new shared helper has been implemented.
+compares all 20. The [weighted field comparison](spec-authoring-complexity/weighted-field-assembly.md)
+covers the first shared helper. The [remaining candidates](#should-we-refactor-smaller-specs)
+are local changes only.
 
 ## High-value refactoring targets
 
@@ -59,33 +61,25 @@ recorded draws on 28 physical paths.
 
 ## Which helpers are worth sharing?
 
-**First choice for a trial — assemble a weighted field.** Six of the 20
-specs call [`selectWeightedLabelSetMap`](../../src/lib/weighted-profiles.ts).
-Four build the same field from ordered triples of labels, value and weight.
-The [fraction division spec](../../src/generators/fraction/fraction-division-relations/spec.ts)
-is the clearest example. It builds the triples, extracts the alternatives
-again and flattens those alternatives into a list of supported labels.
+**Five fraction specs now share weighted field assembly.** The
+[before-and-after comparison](spec-authoring-complexity/weighted-field-assembly.md)
+shows how [fraction division](../../src/generators/fraction/fraction-division-relations/spec.ts)
+keeps its eight restrictions while passing the ordered profiles directly
+to [`weightedNumberField`](../../src/lib/weighted-profiles.ts). The
+original idea of accepting triples still required a conversion at
+each call site. All five already produce `labels`, `value` and `mass`.
 
-The [fraction division preview](spec-authoring-complexity/weighted-field-assembly.md)
-compares the original `weightedLabelSetField(mappings, {restrictions})`
-with `weightedNumberField(profiles, restrictions)`. The first takes
-triples. The second takes the `labels`, `value` and `mass` records that
-division and four other fraction specs already build. Both keep the
-existing resolver and the spec's own restrictions.
-
-For division alone, either helper adds nine lines overall. Across all
-five specs, taking profiles directly saves seven lines, a difference
-small enough to depend on formatting. The stronger reason to share
-the conversion is to keep the resolver and the alternatives in sync.
-Keep the scope to these fraction specs if we proceed. Stop if preserving
-their inferred types needs casts at the call sites or the helper needs
-to select a mathematical policy.
+The five specs shrank from 125 lines to 106. The helper adds 11 lines
+beside the existing resolver. The main gain is keeping the resolver's
+inputs and the ordered alternatives together. The specs still own the
+mathematical restrictions. Keep the scope to these five while assessing
+smaller local improvements.
 
 | Other candidate | Recommendation | Reason |
 | --- | --- | --- |
 | [Fraction arithmetic](../../src/generators/fraction/fraction-arithmetic/spec.ts), [algebraic expressions](../../src/generators/algebra/algebra-expressions/spec.ts), [measurement line plots](../../src/generators/statistics/measurement-line-plot-problems/spec.ts) | Compare with fraction division before adopting. | These specs also use choices or labels in their own rules. A shorter field may still leave both projections in the module. |
 | [Measurement data](../../src/generators/statistics/measurement-data/spec.ts), [measurement stories](../../src/generators/measurement/measurement-word-problems/spec.ts) | Keep local. | Measurement data changes the matching relation and offers a subset of choices. The story resolver has an explicit integer default. |
-| [Decimal division and whole fraction equivalence](#b-build-a-complete-field-from-one-list-of-profiles) | Consider only after the trial. | They could use the same conversion if the local mapping to triples stays easy to read. |
+| [Decimal division and whole fraction equivalence](#b-build-a-complete-field-from-one-list-of-profiles) | Keep local. | Both use `weight` and omit restrictions. Adapting their inputs would put a conversion back in each spec. |
 
 The existing [`weightedProfiles`](../../src/generators/weighted-profiles.ts)
 replaces planning metadata. [An empty default or equivalent values](#the-same-resolver-result-can-hide-different-planning-choices)
@@ -108,6 +102,33 @@ by the original number kind. A common filter would still need each of
 these rules. The three story specs already share [`storyCapabilities`](../../src/generators/arithmetic/story-width-capabilities.ts).
 Their remaining differences are the width tables and the domains that
 justify them.
+
+## Should we refactor smaller specs?
+
+**A short follow-up looks worthwhile.** The 20 earlier refactors and
+the five weighted fields overlap in fraction division. Of the 334
+untouched generator specs, 252 have at most 30 lines and the median is
+22. Splitting a short declaration can make a reader open another file
+to understand a single rule. Look for an existing local definition that
+can replace a second copy of a decision.
+
+| Candidate | What the author has to keep in sync | Smallest useful change |
+| --- | --- | --- |
+| [Parity grouping](../../src/generators/counting/parity-grouping/spec.ts) | The first three entries of the [counting schema](../../src/generators/counting/counting-quantity-schema.ts) mean even, the rest odd. The spec repeats the supported labels. | Reuse the supported labels and group the choices by their existing parity meaning. Preserve the order of the nine alternatives, including the two different odd cases. |
+| [Expanded place value](../../src/generators/place-value/place-value-expanded/spec.ts) | The matching rule recreates upper and lower label names that the [range profile](../../src/generators/place-value/place-value-expanded/range-profile.ts) already pairs with bounds. | Read the existing label and bound pairs for the three-term check. Keep requests without three operands unrestricted and ignore the appended width labels. |
+| [Decimal rounding](../../src/generators/place-value/decimal-rounding/spec.ts) | The spec names the three bands allowing a zero endpoint and the positive lower bounds again. The [range profile](../../src/generators/place-value/decimal-rounding/range-profile.ts) already knows both. | Derive the permitted labels from the existing ranges and eligibility check. Keep the distinction between an incomplete request and a completed range. |
+
+These are candidates for one batch without new shared helpers. The
+[integer quotient](../../src/generators/arithmetic/integer-quotient-relations/spec.ts)
+restriction on `alternatives[0]` could also use a named tuple when
+next edited. That one reference alone hardly justifies a separate pass.
+
+Leave [fraction equivalence](../../src/generators/fraction/fraction-equivalence/spec.ts)
+alone. Its two filters express the domain choices directly. The longer
+[writing spec](../../src/generators/writing/spec.ts) also deserves care.
+The original request and the selected labels can differ, and a range
+that permits zero can still require a separate check for a positive
+integer. Combining similar-looking conditions there could change matches.
 
 ## What remains open
 

@@ -32,6 +32,9 @@ two proposals from PR #37. [Fraction arithmetic](spec-authoring-complexity/fract
 was the first local split. The [prioritized list](spec-authoring-complexity.md#high-value-refactoring-targets)
 tracks 19 more local refactors and their cost. The [helper assessment](spec-authoring-complexity.md#which-helpers-are-worth-sharing)
 compares weighted fields and range resolution across the 20 generators.
+[Five fraction specs](spec-authoring-complexity/weighted-field-assembly.md)
+now share a helper. The [next candidates](spec-authoring-complexity.md#should-we-refactor-smaller-specs)
+are three local changes that need no new shared code.
 
 ## German mathematics standards alongside CCSS
 
