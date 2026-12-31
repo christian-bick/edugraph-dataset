@@ -253,6 +253,18 @@ describe('annotation dependency assessment', () => {
         expect(labels).toEqual(before);
     });
 
+    it.each([Area.FractionReferenceComparison, Area.FractionCommonNumeratorComparison,
+        Area.FractionCommonDenominatorComparison, Area.SpatialPosition, Area.UnitConversion, Area.UnitScaleRelation,
+        Area.PercentageRateApplication, Area.PercentageRateDetermination, Scope.Numberline, Scope.CartesianCoordinateSystem])(
+        'requires a concrete frame for %s without preselecting one', trigger => {
+            const status = (...extra: string[]) => core([trigger, ...extra])
+                .assessments.find(a => a.ruleId === 'LD-FRAME-01')?.status;
+            expect(status()).toBe('missing');
+            expect(status(Scope.ReferenceFrameComplexity)).toBe('missing');
+            expect(status(Scope.SingleFrameOfReference)).toBe('satisfied');
+            expect(status(Scope.MultipleFramesOfReference)).toBe('satisfied');
+        });
+
     it.each([Scope.ArabicNumerals, Scope.TwoOperands, Scope.SingleDigitLargestOperand])(
         'recognizes numeric annotations outside the NumericAbstraction subtree: %s', label => {
             const result = core([label]);
