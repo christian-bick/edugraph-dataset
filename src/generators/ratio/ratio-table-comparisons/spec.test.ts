@@ -1,4 +1,5 @@
-import {Ability, Area, Scope} from 'edugraph-ts';
+import {spec as viewSpec} from '../../../visuals/views/ratio/ratio-table-comparison/spec.ts';
+import {Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {extractConfig, generateWithLabels} from '../../../lib/utils.ts';
 import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
@@ -32,7 +33,7 @@ describe('ratio-table-comparisons capabilities', () => {
                 expect(extractConfig(schema, request).config).toEqual({relation, range: profile.range});
                 expect(resolveSchemaChoices(schema, request, {relation: labels, range: profile.labels}).config)
                     .toEqual({relation, range: profile.range});
-                const result = evaluator.evaluate([...spec.generalLabels!, ...request, Ability.ProcedureExecution]);
+                const result = evaluator.evaluate([...spec.generalLabels!, ...request, ...viewSpec.generalLabels]);
                 expect(result.errors).toEqual([]);
                 expect(result.conflicts).toEqual([]);
                 expect(result.assessments.filter(item => item.status === 'missing')).toEqual([]);

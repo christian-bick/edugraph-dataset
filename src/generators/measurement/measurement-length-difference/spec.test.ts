@@ -1,3 +1,4 @@
+import {spec as viewSpec} from '../../../visuals/views/measure/measure-length-difference/spec.ts';
 import {describe, expect, it} from 'vitest';
 import {Ability, Area, Scope} from 'edugraph-ts';
 import {extractConfig, generateWithLabels} from '../../../lib/utils.ts';
@@ -15,7 +16,7 @@ describe('measurement-length-difference schema', () => {
         ]));
         const evaluator = createLabelDependencyEvaluator();
         for (const profile of lengthDifferenceRangeProfiles) {
-            const result = evaluator.evaluate([...spec.generalLabels!, ...profile.labels, Ability.ProcedureExecution]);
+            const result = evaluator.evaluate([...spec.generalLabels!, ...profile.labels, ...viewSpec.generalLabels]);
             expect(result.errors).toEqual([]);
             expect(result.conflicts).toEqual([]);
             expect(result.assessments.filter(item => item.status === 'missing')).toEqual([]);
