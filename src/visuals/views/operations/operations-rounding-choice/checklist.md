@@ -1,0 +1,2 @@
+- **Identity:** Choose the coarsest offered rounding place that keeps a quantity within the stated error limit and give the rounded quantity.
+- **Modes:** Question Mode shows the quantity, maximum error and both place choices with neither rounded value nor choice revealed. Solution Mode shows the rounded quantities and errors, identifies the coarsest acceptable place and gives its result.

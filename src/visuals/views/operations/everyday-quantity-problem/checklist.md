@@ -1,0 +1,2 @@
+- **Identity:** Give a reference pair in an equal-price or equal-group story and ask for the corresponding output at a new input.
+- **Modes:** Question Mode withholds the scale factor and new output. Solution Mode keeps the given pair and question, derives the common scale factor, and gives the scaled output in context.

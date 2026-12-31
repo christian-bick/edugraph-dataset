@@ -1,0 +1,2 @@
+- **Identity:** Choose the coarsest common rounding place that keeps both inputs within the error limit, then calculate an estimate and decide whether it meets the goal.
+- **Modes:** Question Mode shows the practical goal, original inputs, error limit and possible places and withholds the rounding choice, estimate and decision. Solution Mode shows the two rounding errors at each place, calculates with the chosen rounded inputs and states the decision using the stated goal.

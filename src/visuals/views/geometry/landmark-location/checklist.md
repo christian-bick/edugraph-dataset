@@ -1,0 +1,2 @@
+- **Identity:** Locate a named landmark on a rotated plan using the directions and two recognizable landmarks shared by both plans.
+- **Modes:** Both modes show the same two maps, reference landmarks, north arrows and candidate letters. Question Mode asks which letter represents the named landmark without marking either position. Solution Mode highlights the matching positions and explains the turn that aligns the two maps.

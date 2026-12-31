@@ -1,0 +1,2 @@
+- **Identity:** Show a named quantity equal to a number with a unit blank and a mixed bank of standard units for price, length, duration, capacity, and mass. Ask learners to select every unit that fits the named quantity.
+- **Modes:** Question Mode keeps all candidates neutral. Solution Mode preserves the equality and bank, marks exactly the compatible units, and explains that each can fill the blank separately.

@@ -1,0 +1,2 @@
+- **Identity:** Replace a marked term with an easier equal-valued expression, justify the replacement and finish the calculation.
+- **Modes:** Question Mode marks the term in the original calculation and leaves the replacement and result unknown. Solution Mode shows the original and replacement terms sharing one value, then shows the regrouped calculation and final result.

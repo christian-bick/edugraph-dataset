@@ -6,7 +6,7 @@ import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
 } from '../../types/ml-engine.ts';
 import {
-    contextualRounding, everydayMeasureBenchmarks, measurementUnitChoice, mediaChartFraming,
+    everydayMeasureBenchmarks, measurementUnitChoice, mediaChartFraming,
     primaryObservationRecords, primarySurveyPlanning, primarySystematicCounting
 } from './_packages.ts';
 import * as shared from './_builders.ts';
@@ -755,88 +755,42 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.r4a-compare-values', compareValues,
         'Compare two like-unit amounts with the correct relation, including equality.'),
     ...toTargets('KMK.P22.i1.r4a-order-values', orderValues,
-        'Arrange several distinct amounts in the requested direction and retain their units.')
+        'Arrange several distinct amounts in the requested direction and retain their units.'),
+
+    ...toTargets('KMK.P22.i1.a5v-simplify-by-property', simplifyByProperty,
+        'Construct an easier equivalent calculation using a property and evaluate it.'),
+    ...toTargets('KMK.P22.i1.r6x-choose-precision', choosePrecision,
+        'Choose the coarsest adequate place and round the quantity.'),
+    ...toTargets('KMK.P22.i1.r6x-estimate-in-context', estimateInContext,
+        'Choose rounded inputs, combine them and use the estimate to make the decision.'),
+    ...toTargets('KMK.P22.i1.v2g-identify-standard-units', identifyStandardUnits,
+        'Select all units that fit an equality such as "length = 5 ___" from a mixed set of units for price, ' +
+        'length, duration, capacity and mass. No conversion is needed.'),
+    ...toTargets('KMK.P22.i1.x3y-assess-setup', assessSetup,
+        'Choose a valid setup by checking alignment, timing, taring or the liquid level.'),
+    ...toTargets('KMK.P22.i1.c9f-calculate-approximately', calculateApproximately,
+        'Choose convenient approximations for a useful total or difference in the given unit.'),
+    ...toTargets('KMK.P22.i1.c9f-check-plausibility', checkPlausibility,
+        'Judge a proposed result against an independent estimate and explain the verdict in units.'),
+    ...toTargets('KMK.P22.i1.x3h-solve-measure-stories', solveMeasureStories,
+        'Derive the operation from the story, calculate and report the appropriate count or measure.'),
+    ...toTargets('KMK.P22.i1.a9h-express-equal-terms', expressEqualTerms,
+        'Write two distinct composite expressions for the given number and join them with an equal sign.'),
+    ...toTargets('KMK.P22.i1.a9h-substitute-equal-term', substituteEqualTerm,
+        'Replace a marked term with an easier one, justify equality and finish the calculation.'),
+    ...toTargets('KMK.P22.i1.v6v-identify-dependence', identifyDependence,
+        'Identify the input quantity and the quantity that depends on it in a familiar situation.'),
+    ...toTargets('KMK.P22.i1.v6v-describe-dependence', describeDependence,
+        'State in words how the second quantity changes with the first.'),
+    ...toTargets('KMK.P22.i1.g7h-explain-table', explainTable,
+        'Explain the rule behind a table of paired values and check it against several rows.'),
+    ...toTargets('KMK.P22.i1.g7q-solve-quantity-story', solveQuantityStory,
+        'Apply simple direct proportion to a new quantity in a price or grouping problem.'),
+    ...toTargets('KMK.P22.i1.g4q-locate-on-plan', locateOnPlan,
+        'Locate a landmark by aligning its neighbors and direction with a differently oriented view.'),
+    ...toTargets('KMK.P22.i1.g4q-follow-route', followRoute,
+        'Follow turns from a given position and facing direction to identify the destination.')
 ];
-
-const arithmeticPropertyShortcuts = defineImplementationPackage({
-    id: 'arithmetic-property-shortcuts',
-    description: 'Select operands for which a change of order, grouping or distribution simplifies the work.',
-    generators: [{module: 'arithmetic-property-relations', strategy: 'expand'}],
-    views: [{module: 'operations-simplify-by-property', strategy: 'new'}]
-});
-
-const purposefulRounding = defineImplementationPackage({
-    id: 'purposeful-rounding',
-    description: 'Make the required precision depend on a practical decision or tolerance.',
-    generators: contextualRounding,
-    views: [
-        {module: 'operations-rounding-choice', strategy: 'new'},
-        {module: 'operations-contextual-estimate', strategy: 'new'}
-    ]
-});
-
-const standardUnitIdentification = defineImplementationPackage({
-    id: 'standard-unit-identification',
-    description: 'Classify standard units by the quantity each can express in a simple equality.',
-    generators: [{module: 'measurement-unit-categories', strategy: 'new'}],
-    views: [{module: 'measure-classify-units', strategy: 'new'}]
-});
-
-const measurementSetup = defineImplementationPackage({
-    id: 'measurement-setup',
-    description: 'Contrast correct measurement procedures with plausible errors in instrument setup.',
-    generators: [{module: 'measurement-setups', strategy: 'new'}],
-    views: [{module: 'measure-setup-choice', strategy: 'new'}]
-});
-
-const approximateMeasureCalculations = defineImplementationPackage({
-    id: 'approximate-measure-calculations',
-    description: 'Use approximate measurements for contextual calculations and plausibility checks.',
-    generators: [{module: 'approximate-measure-stories', strategy: 'new'}],
-    views: [
-        {module: 'measure-approximate-result', strategy: 'new'},
-        {module: 'measure-result-plausibility', strategy: 'new'}
-    ]
-});
-
-const measurementContextArithmetic = defineImplementationPackage({
-    id: 'measurement-context-arithmetic',
-    description: 'Present same-unit word problems without disclosing the operation or equation.',
-    generators: [{module: 'measurement-word-problems', strategy: 'reuse'}],
-    views: [{module: 'measurement-context-solution', strategy: 'new'}]
-});
-
-const equalValueExpressionWork = defineImplementationPackage({
-    id: 'equal-value-expression-work',
-    description: 'Elicit the construction and substitution of expressions with a common value.',
-    generators: [{module: 'equal-value-expressions', strategy: 'new'}],
-    views: [
-        {module: 'equal-value-expression-writing', strategy: 'new'},
-        {module: 'equal-value-term-replacement', strategy: 'new'}
-    ]
-});
-
-const primaryEverydayDependence = defineImplementationPackage({
-    id: 'primary-everyday-dependence',
-    description: 'Model familiar whole-number relationships in words, paired tables and scaling problems.',
-    generators: [{module: 'everyday-quantity-rules', strategy: 'new'}],
-    views: [
-        {module: 'everyday-dependence-roles', strategy: 'new'},
-        {module: 'everyday-dependence-explanation', strategy: 'new'},
-        {module: 'paired-table-explanation', strategy: 'new'},
-        {module: 'everyday-quantity-problem', strategy: 'new'}
-    ]
-});
-
-const landmarkOrientation = defineImplementationPackage({
-    id: 'landmark-orientation',
-    description: 'Relate landmarks, orientations and routes on a plan to an observer’s position.',
-    generators: [{module: 'landmark-layouts', strategy: 'new'}],
-    views: [
-        {module: 'landmark-location', strategy: 'new'},
-        {module: 'landmark-route', strategy: 'new'}
-    ]
-});
 
 const cubeBuildingPlans = defineImplementationPackage({
     id: 'cube-building-plans',
@@ -969,17 +923,8 @@ const primaryDisplayReasoning = defineImplementationPackage({
 export const implementationTodos: ImplementationTodo[] = [
 
     // Number and operations
-    ...toImplementationTodos('KMK.P22.i1.a5v-simplify-by-property', simplifyByProperty, arithmeticPropertyShortcuts,
-        'Construct an easier equivalent calculation using a property and evaluate it.'),
-    ...toImplementationTodos('KMK.P22.i1.r6x-choose-precision', choosePrecision, purposefulRounding,
-        'Choose the coarsest adequate place and round the quantity.'),
-    ...toImplementationTodos('KMK.P22.i1.r6x-estimate-in-context', estimateInContext, purposefulRounding,
-        'Choose rounded inputs, combine them and use the estimate to make the decision.'),
 
     // Quantities and measurement
-    ...toImplementationTodos('KMK.P22.i1.v2g-identify-standard-units', identifyStandardUnits, standardUnitIdentification,
-        'Select all units that fit an equality such as "length = 5 ___" from a mixed set of units for price, ' +
-        'length, duration, capacity and mass. No conversion is needed.'),
     ...toImplementationTodos('KMK.P22.i1.b7u-represent-unit', representUnit, everydayMeasureBenchmarks,
         'Choose a familiar object or event close to one given unit and explain why it represents that size or duration.'),
     ...toImplementationTodos('KMK.P22.i1.b7u-check-with-benchmark', shared.checkWithBenchmark(), everydayMeasureBenchmarks,
@@ -990,34 +935,10 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.P22.i1.x3y-choose-practical-unit', choosePracticalUnit, measurementUnitChoice,
         'Choose a unit for recording length, duration, mass or capacity in whole units. ' +
         'Explain how unit size affects the count and precision.'),
-    ...toImplementationTodos('KMK.P22.i1.x3y-assess-setup', assessSetup, measurementSetup,
-        'Choose a valid setup by checking alignment, timing, taring or the liquid level.'),
-    ...toImplementationTodos('KMK.P22.i1.c9f-calculate-approximately', calculateApproximately, approximateMeasureCalculations,
-        'Choose convenient approximations for a useful total or difference in the given unit.'),
-    ...toImplementationTodos('KMK.P22.i1.c9f-check-plausibility', checkPlausibility, approximateMeasureCalculations,
-        'Judge a proposed result against an independent estimate and explain the verdict in units.'),
-    ...toImplementationTodos('KMK.P22.i1.x3h-solve-measure-stories', solveMeasureStories, measurementContextArithmetic,
-        'Derive the operation from the story, calculate and report the appropriate count or measure.'),
 
     // Patterns and functions
-    ...toImplementationTodos('KMK.P22.i1.a9h-express-equal-terms', expressEqualTerms, equalValueExpressionWork,
-        'Write two distinct composite expressions for the given number and join them with an equal sign.'),
-    ...toImplementationTodos('KMK.P22.i1.a9h-substitute-equal-term', substituteEqualTerm, equalValueExpressionWork,
-        'Replace a marked term with an easier one, justify equality and finish the calculation.'),
-    ...toImplementationTodos('KMK.P22.i1.v6v-identify-dependence', identifyDependence, primaryEverydayDependence,
-        'Identify the input quantity and the quantity that depends on it in a familiar situation.'),
-    ...toImplementationTodos('KMK.P22.i1.v6v-describe-dependence', describeDependence, primaryEverydayDependence,
-        'State in words how the second quantity changes with the first.'),
-    ...toImplementationTodos('KMK.P22.i1.g7h-explain-table', explainTable, primaryEverydayDependence,
-        'Explain the rule behind a table of paired values and check it against several rows.'),
-    ...toImplementationTodos('KMK.P22.i1.g7q-solve-quantity-story', solveQuantityStory, primaryEverydayDependence,
-        'Apply simple direct proportion to a new quantity in a price or grouping problem.'),
 
     // Space and shape
-    ...toImplementationTodos('KMK.P22.i1.g4q-locate-on-plan', locateOnPlan, landmarkOrientation,
-        'Locate a landmark by aligning its neighbors and direction with a differently oriented view.'),
-    ...toImplementationTodos('KMK.P22.i1.g4q-follow-route', followRoute, landmarkOrientation,
-        'Follow turns from a given position and facing direction to identify the destination.'),
     ...toImplementationTodos('KMK.P22.i1.x9g-plan-to-building', planToBuilding, cubeBuildingPlans,
         'Match the occupied positions and column heights on an oriented plan to the building.'),
     ...toImplementationTodos('KMK.P22.i1.e9q-compose-mentally', composeMentally, mentalShapeComposition,

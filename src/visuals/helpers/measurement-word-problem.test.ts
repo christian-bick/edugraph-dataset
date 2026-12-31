@@ -1,17 +1,17 @@
 import {Area} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
-import {MeasurementWordProblemsGenerator} from '../../../../generators/measurement/measurement-word-problems/generator.ts';
-import {createCanonicalNumericRange} from '../../../../lib/canonical-numeric-range.ts';
-import {setSeed} from '../../../../lib/random.ts';
+import {MeasurementWordProblemsGenerator} from '../../generators/measurement/measurement-word-problems/generator.ts';
+import {createCanonicalNumericRange} from '../../lib/canonical-numeric-range.ts';
+import {setSeed} from '../../lib/random.ts';
 import {
     MeasurementWordProblem,
     MeasurementWordProblemKind,
     MeasurementWordProblemNumberKind
-} from '../../../../types/problems.ts';
+} from '../../types/problems.ts';
 import {
     buildMeasurementWordProblemPresentation,
     isValidMeasurementWordProblem
-} from './helpers.ts';
+} from './measurement-word-problem.ts';
 
 const generator = new MeasurementWordProblemsGenerator();
 const measurementKinds: readonly MeasurementWordProblemKind[] = [

@@ -1,0 +1,2 @@
+- **Identity:** Follow an ordered route from a marked landmark and facing direction to determine the destination.
+- **Modes:** Both modes show the same plan, start, facing direction and ordered directions. Question Mode leaves the route and destination unmarked. Solution Mode shows the path through the map and names its destination.

@@ -1,0 +1,2 @@
+- **Identity:** Show a familiar situation with two named quantities and several exact pairs expressed in words. Ask which quantity is the input and which depends on it.
+- **Modes:** Question Mode keeps the quantity choices neutral. Solution Mode preserves the situation and identifies both roles using the quantities' names.

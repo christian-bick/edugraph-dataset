@@ -1,0 +1,2 @@
+- **Identity:** Determine and perform the operation in a same-unit measurement story and give the result with its unit.
+- **Modes:** Question Mode presents the full story and its contextual question. It withholds the operation name, equation and answer. Solution Mode retains the question, shows a completed equation for the chosen operation, and reports the result in the unit used in the story.
