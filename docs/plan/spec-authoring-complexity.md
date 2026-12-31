@@ -13,13 +13,44 @@ order and weights of the choices. Keep helpers local until all complex
 specs have been refactored. Then compare the implementations to see
 which responsibilities they share.
 
-Why does a generator for two-step equations need 46 strings like
-`2/12/1`? And why does a generator that already knows its possible
-exercises have to describe those choices again in `spec.ts`?
+## High-value refactoring targets
+
+After fraction arithmetic, we screened 358 generator specs. The first
+priority was to make the restrictions visible where a reader had to work
+through calculations to find them. We also looked for duplicate decisions
+and for assumptions hidden in task names. All 16 splits below are complete.
+Each link opens the local code that now owns the calculation or table.
+
+| Priority | Generators | What changed |
+| --- | --- | --- |
+| 1 | [Multi-digit division](../../src/generators/arithmetic/multi-digit-division/profiles.ts), [standard division](../../src/generators/arithmetic/standard-algorithm-division/profiles.ts), [multi-digit multiplication](../../src/generators/arithmetic/multi-digit-multiplication/profiles.ts) | Keep the rules and schema together. Compute feasible widths, zero choices and ranges locally for each algorithm. |
+| 1 | [Known-fact derivation](../../src/generators/arithmetic/arithmetic-known-fact-derivation/profiles.ts), [estimation](../../src/generators/arithmetic/arithmetic-estimation/profiles.ts), [integer rounding](../../src/generators/place-value/integer-rounding/profiles.ts) | Resolve which ranges work for a strategy, operand width or rounding place. Rounding now uses the same range check in both the resolver and the compatibility rule. |
+| 1 | [Place-value arithmetic](../../src/generators/place-value/place-value-arithmetic/operation-profile.ts), [rational properties](../../src/generators/arithmetic/rational-property-relations/profiles.ts), [plane transformations](../../src/generators/geometry/plane-transformation-relations/profiles.ts) | Group alternatives by the operation, law or motion they support. Leave the conditions that select a group in the spec. |
+| 2 | [Algebraic expressions](../../src/generators/algebra/algebra-expressions/range-profile.ts), [fraction division](../../src/generators/fraction/fraction-division-relations/number-profiles.ts) | Use explicit frame labels and operand properties. Renaming a task no longer changes what the spec infers from its spelling. |
+| 2 | [Measurement data](../../src/generators/statistics/measurement-data/profiles.ts), [measurement stories](../../src/generators/measurement/measurement-word-problems/fraction-profiles.ts) | Keep frame choices with the data profiles and operation-specific fraction weights with the feasible operands. |
+| 3 | [Letter equations](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/domain.ts), [two-step stories](../../src/generators/arithmetic/arithmetic-word-problems-two-step/domain.ts), [rounding stories](../../src/generators/arithmetic/arithmetic-word-problems-rounding/domain.ts) | Put each ordered width table beside its calculation. Keep all 46, 23 and 28 keys respectively available through the original spec exports. |
+
+**What got simpler?** Across this batch, `spec.ts` shrank from 1,199 to
+712 lines compared with `2e40ae3c`. Counting the other production files
+as well, the split added 152 lines. The clearest savings came from removing
+duplicate decisions. The story changes only moved the lists. Authors still
+maintain every key.
+
+**What stayed the same?** The batch comparison against `2e40ae3c` covered
+all 57 exports, 125,520 CCSS and KMK matching decisions and 1,640 locked
+draws. The same 802 plans matched. The 667 affected paths needed new
+source hashes. All 7,454 images, annotations and QA keys stayed identical.
+
+Both [decimal division specs](#b-build-a-complete-field-from-one-list-of-profiles)
+already construct their profiles outside the spec. Leave their field
+assembly in place while shared helpers are deferred. A long declaration
+that already shows the choices and restrictions together needs no split.
+
+## What remains open
 
 | What gets in the way? | Smallest change worth comparing | What it costs |
 | --- | --- | --- |
-| The letter-equation spec puts 46 width keys before its schema. | Keep the ordered list beside the width calculation and re-export it from the spec. | Readers open a second file to inspect the list. The author still maintains it. |
+| The letter-equation domain has 46 width keys. | Show an example when the proof detects a missing key. | The author still maintains the list. |
 | Decimal division spells out three ways to use one list of profiles. | Assemble the field once with the same weighted resolver. | A helper saves work only where several specs can use it unchanged. |
 
 The original [A](#a-keep-the-lists-and-make-failures-explain-themselves)
@@ -105,8 +136,8 @@ possible. An author has to trace four pieces of code.
 
 1. The [mathematical domain](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/domain.ts)
    decides which equations exist and partitions them at digit boundaries.
-2. The spec lists the width keys that matching may offer. Its 46 keys
-   summarize all supported ranges and operation choices.
+2. The same file lists the 46 width keys that matching may offer across
+   all supported ranges and operations. The spec re-exports that list.
 3. [Story capabilities](../../src/generators/arithmetic/story-width-capabilities.ts)
    translate keys to labels and check the requested operations, range and
    widths together.
@@ -115,8 +146,8 @@ possible. An author has to trace four pieces of code.
 
 The proof can catch a forgotten key. It also shows that we already know
 how to compute much of what the author has to maintain by hand.
-[Two-step stories](../../src/generators/arithmetic/arithmetic-word-problems-two-step/spec.ts)
-and [rounding stories](../../src/generators/arithmetic/arithmetic-word-problems-rounding/spec.ts)
+[Two-step stories](../../src/generators/arithmetic/arithmetic-word-problems-two-step/domain.ts)
+and [rounding stories](../../src/generators/arithmetic/arithmetic-word-problems-rounding/domain.ts)
 use the same helper with their own lists of 23 and 28 keys.
 
 ### What the changes actually measure
@@ -160,12 +191,10 @@ first experiment in generators.
 
 ### A. Keep the lists and make failures explain themselves
 
-Today the [letter-equation spec](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/spec.ts)
-starts with 46 keys. One option is to group them by largest operand and
-explain `2/12/1` in place. Another is to put the same array by
+The [letter-equation spec](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/spec.ts)
+used to start with 46 keys. The array now lives beside
 [`letterEquationWidths`](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/domain.ts)
-in the file the spec already imports. The relevant part of the spec
-would then read like this.
+in the file the spec already imports.
 
 ```ts
 import {letterEquationDomain, letterEquationWidths, widthProfiles} from './domain.ts';
@@ -417,7 +446,7 @@ should occur.
 ### Local decisions that are easy to lose
 
 - **Which quantity has which role?** In
-  [standard division](../../src/generators/arithmetic/standard-algorithm-division/spec.ts),
+  [standard division](../../src/generators/arithmetic/standard-algorithm-division/profiles.ts),
   the quotient can be zero. In `12 ÷ 125` the divisor is the largest
   operand. A shared shortcut equating the largest operand with the
   dividend would confuse the three-digit maximum with the two-digit dividend.

@@ -29,8 +29,8 @@ Publication and downstream classifier adoption remain separate.
 
 [Reducing the work of writing a spec](spec-authoring-complexity.md) revisits
 two proposals from PR #37. [Fraction arithmetic](spec-authoring-complexity/fraction-arithmetic.md)
-now keeps the weighted choices beside the spec. Refactor the remaining
-complex specs locally before deciding which helpers to share.
+was the first local split. The [prioritized list](spec-authoring-complexity.md#high-value-refactoring-targets)
+tracks 16 more completed splits and their cost. Shared helpers remain open.
 
 ## German mathematics standards alongside CCSS
 
