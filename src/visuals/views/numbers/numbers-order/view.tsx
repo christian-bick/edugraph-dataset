@@ -12,11 +12,13 @@ interface CoreProps {
     payload: ViewRenderPayload<'numbers-order'>;
 }
 
-const NumbersOrderCore = ({ config, payload }: CoreProps) => {
+const wideNumberFormatter = new Intl.NumberFormat('en-US');
+
+export const NumbersOrderCore = ({ config, payload }: CoreProps) => {
     const { problem, isSolutionView } = payload;
     const data = problem.data;
     validateProblemData('numbers-order', data, ['numbers']);
-    if (data.numbers.length !== 5
+    if (!Array.isArray(data.numbers) || data.numbers.length !== 5
         || data.numbers.some(number => !Number.isSafeInteger(number))
         || data.numbers.some((number, index) => index > 0 && data.numbers[index - 1]! >= number)) {
         throw new ViewValidationError(
@@ -25,15 +27,22 @@ const NumbersOrderCore = ({ config, payload }: CoreProps) => {
         );
     }
     const isDesc = config.isDesc;
+    const wide = data.numbers.some(number => Math.abs(number) > 100);
 
     const sortedNumbers = useMemo(() => {
         return sortNumbers(data.numbers, isDesc);
     }, [data.numbers, isDesc]);
     const presentedNumbers = useMemo(() => {
-        return presentNumbers(data.numbers, payload.seed);
-    }, [data.numbers, payload.seed]);
+        const presented = presentNumbers(data.numbers, payload.seed);
+        if (wide && presented.every((number, index) => number === sortedNumbers[index])) {
+            return [...presented.slice(1), presented[0]!];
+        }
+        return presented;
+    }, [data.numbers, payload.seed, sortedNumbers, wide]);
 
     const arrowSymbol = isDesc ? '↘' : '↗';
+    const size = wide ? 'w-[104px] text-base tabular-nums' : 'w-[50px] text-[1.5rem]';
+    const format = (number: number) => wide ? wideNumberFormatter.format(number) : number;
 
     return (
         <div className="flex flex-col items-center p-5 bg-white w-fit">
@@ -45,8 +54,8 @@ const NumbersOrderCore = ({ config, payload }: CoreProps) => {
             <div className="flex flex-row items-center gap-[15px]">
                 <div className="flex gap-2.5 p-2.5 border-2 border-slate-200 rounded-xl bg-slate-50">
                     {presentedNumbers.map((n, i) => (
-                        <div key={i} className="w-[50px] h-[50px] flex justify-center items-center text-[1.5rem] font-bold text-slate-800">
-                            {n}
+                        <div key={i} className={`${size} h-[50px] flex justify-center items-center font-bold text-slate-800`}>
+                            {format(n)}
                         </div>
                     ))}
                 </div>
@@ -57,13 +66,13 @@ const NumbersOrderCore = ({ config, payload }: CoreProps) => {
                 
                 <div className="flex gap-2.5">
                     {sortedNumbers.map((n, i) => {
-                        let cls = 'border-2 border-slate-800 rounded w-[50px] h-[50px] flex justify-center items-center text-[1.5rem] font-mono bg-white';
+                        let cls = `${size} border-2 border-slate-800 rounded h-[50px] flex justify-center items-center font-mono bg-white`;
                         if (isSolutionView) {
                             cls += ' text-emerald-700 border-emerald-600 bg-emerald-50 font-bold';
                         }
                         return (
                             <div key={i} className={cls}>
-                                {isSolutionView ? n : ''}
+                                {isSolutionView ? format(n) : ''}
                             </div>
                         );
                     })}

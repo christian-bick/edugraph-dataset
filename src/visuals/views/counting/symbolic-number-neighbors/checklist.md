@@ -1,0 +1,2 @@
+- **Identity:** Find the whole number immediately before each starting numeral or immediately after each starting numeral. The domain from zero through 1,000,000 is visible. All three rows use the same direction, including one pair involving each endpoint.
+- **Modes:** Question Mode keeps the three neighbors blank. Solution Mode fills the blanks in green with the exact one-step neighbors, staying within zero through 1,000,000.

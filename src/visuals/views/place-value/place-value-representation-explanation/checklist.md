@@ -1,0 +1,2 @@
+- **Identity:** Two complete sum equations pair their result numerals with named place charts, including the regrouping example 999,999 + 1 = 1,000,000.
+- **Modes:** Question Mode asks for an explanation of the links between the sums, numerals and charts, including the zeros and the new million. Solution Mode retains both examples, shows each digit's value, and explains how the exchanges leave six lower places empty in the one-million example.

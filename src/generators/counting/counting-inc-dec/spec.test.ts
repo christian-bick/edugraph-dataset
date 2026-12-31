@@ -1,4 +1,4 @@
-import {spec} from './spec.ts';
+import {CountingIncDecGeneratorSchema, spec} from './spec.ts';
 import {spec as tenSpec} from '../counting-ten-offset/spec.ts';
 import {spec as hundredSpec} from '../counting-hundred-offset/spec.ts';
 import {CountingTenOffsetGenerator} from '../counting-ten-offset/generator.ts';
@@ -6,6 +6,7 @@ import {CountingHundredOffsetGenerator} from '../counting-hundred-offset/generat
 import {beforeEach, describe, expect, it} from 'vitest';
 import {Area, Scope} from 'edugraph-ts';
 import {generateWithLabels} from '../../../lib/utils.ts';
+import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {CountingIncDecGenerator} from './generator.ts';
 
@@ -152,5 +153,36 @@ describe('CountingIncDecGenerator spec integration', () => {
         expect(stub!.data.resultPlaceValue.tens).toBe(stub!.data.startPlaceValue.tens);
         expect(stub!.data.resultPlaceValue.ones).toBe(stub!.data.startPlaceValue.ones);
         expect([...hundredSpec.generalLabels, ...stub!.labels]).toContain(Scope.StepsOf100);
+    });
+
+    it.each([
+        [Area.Increment, Scope.After, Scope.AdditiveCount, 'inc'],
+        [Area.Decrement, Scope.Before, Scope.SubtractiveCount, 'dec']
+    ] as const)('annotates the whole-number endpoint exercise for %s', (area, direction, mode, configuration) => {
+        const stub = generateWithLabels(generator, [
+            Area.NumerationWithIntegers, Scope.IntegerNumbers, Scope.Base10, Scope.NumbersWithoutNegatives,
+            Scope.NumbersSmaller1000000, Scope.StepsOf1, area, direction
+        ]);
+
+        expect(stub!.data.incDecType).toBe(configuration);
+        expect(stub!.data.endpointNeighbors).toBeDefined();
+        expect([...spec.generalLabels, ...stub!.labels]).toEqual(expect.arrayContaining([
+            area, direction, Scope.StepsOf1, Scope.NumbersSmaller1000000, Scope.NumbersWithZero
+        ]));
+        expect(stub!.labels).not.toContain(mode);
+        expect([...spec.generalLabels, ...stub!.labels]).not.toContain(Scope.NumbersWithoutZero);
+    });
+
+    it('preserves zero-free legacy profiles without completing a request to one million', () => {
+        const range = normalizeSchemaChoices(CountingIncDecGeneratorSchema, [], 'generator')
+            .find(domain => domain.field === 'range');
+
+        expect(range!.alternatives).toHaveLength(6);
+        expect(range!.alternatives.every(({labels}) => labels.includes(Scope.NumbersWithoutZero)
+            && !labels.includes(Scope.NumbersSmaller1000000))).toBe(true);
+
+        const stub = generateWithLabels(generator, [Scope.NumbersSmaller10, Scope.After]);
+        expect(stub!.data.endpointNeighbors).toBeUndefined();
+        expect(stub!.labels).toContain(Scope.NumbersWithoutZero);
     });
 });
