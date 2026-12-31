@@ -9,8 +9,8 @@ import {CompatibilityContractError} from './compatibility.ts';
 import {LabelDependencyCoverageError} from './label-dependency-coverage.ts';
 import {InferredLabelContractError} from './inferred-labels.ts';
 
-const fixtureLabels = [Area.Addition, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives,
-    Scope.NumbersWithoutZero, Scope.TwoOperands, Scope.SingleDigitLargestOperand];
+const fixtureLabels = [Area.Addition, Scope.IntegerNumbers, Scope.VisualNumbers, Scope.NumbersWithoutNegatives,
+    Scope.NumbersWithoutZero, Scope.NumbersSmaller10, Scope.TwoOperands, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand];
 
 function fixture(targets: readonly {id: string; labels: string[]}[],
     generate: () => {data: {value: number}}) {
@@ -47,7 +47,7 @@ describe('module sample orchestration', () => {
         const base = fixture([], () => ({data: {value: 1}}));
         let count = 0;
         const generatorLabels = [Area.Addition, Scope.Base10, Scope.NumbersWithoutZero, Scope.NumbersWithoutNegatives,
-            Scope.TwoOperands, Scope.SingleDigitLargestOperand];
+            Scope.NumbersSmaller10, Scope.TwoOperands, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand];
         const entry: GeneratorCatalogEntry = {...base.entry, generalLabels: generatorLabels, labels: generatorLabels,
             generator: {type: 'arithmetic', schema: {}, generate: () => {
                 const num1 = ++count; return {data: {operation: 'addition', num1, num2: 3, answer: num1 + 3}};
@@ -86,7 +86,7 @@ describe('module sample orchestration', () => {
         const base = fixture([], () => ({data: {value: 1}}));
         const generate = vi.fn(() => ({data: {operation: 'addition', num1: 2, num2: 3, answer: 5}}));
         const labels = [Area.Addition, Scope.IntegerNumbers, Scope.NumbersWithoutZero,
-            Scope.NumbersWithoutNegatives, Scope.TwoOperands, Scope.SingleDigitLargestOperand];
+            Scope.NumbersWithoutNegatives, Scope.NumbersSmaller10, Scope.TwoOperands, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand];
         const entry = {...base.entry, generalLabels: labels, labels,
             generator: {type: 'arithmetic', schema: {}, generate}, spec: {generatorId: base.entry.generatorId, generalLabels: labels}} as GeneratorCatalogEntry;
         const viewLabels = [Ability.ProcedureExecution, Scope.ArabicNumerals, Scope.BaseTenBlocks];
@@ -187,12 +187,12 @@ describe('module sample orchestration', () => {
         const entry: GeneratorCatalogEntry = {...base.entry, generatorId: 'arithmetic-ops-pairs',
             generator: {type: 'arithmetic', schema: {}, generate: () => ({data: {
                 num1: 0, num2: 3, operation: 'multiplication', answer: 0
-            }})}, generalLabels: [Area.Multiplication, Scope.IntegerNumbers, Scope.NumbersWithZero, Scope.Base10,
+            }})}, generalLabels: [Area.Multiplication, Scope.IntegerNumbers, Scope.NumbersWithZero, Scope.Base10, Scope.NumbersSmaller5,
                 Scope.NumbersWithoutNegatives, Scope.TwoOperands, Scope.SingleDigitLargestOperand, Scope.SingleDigitSmallestOperand],
-            labels: [Area.Multiplication, Scope.IntegerNumbers, Scope.NumbersWithZero, Scope.Base10,
+            labels: [Area.Multiplication, Scope.IntegerNumbers, Scope.NumbersWithZero, Scope.Base10, Scope.NumbersSmaller5,
                 Scope.NumbersWithoutNegatives, Scope.TwoOperands, Scope.SingleDigitLargestOperand, Scope.SingleDigitSmallestOperand],
             spec: {generatorId: 'arithmetic-ops-pairs', generalLabels: [Area.Multiplication, Scope.IntegerNumbers,
-                Scope.NumbersWithZero, Scope.Base10, Scope.NumbersWithoutNegatives, Scope.TwoOperands,
+                Scope.NumbersWithZero, Scope.Base10, Scope.NumbersSmaller5, Scope.NumbersWithoutNegatives, Scope.TwoOperands,
                 Scope.SingleDigitLargestOperand, Scope.SingleDigitSmallestOperand]}};
         const view: ViewCatalogEntry = {...base.view, viewId: 'operations-boxes-inversion',
             generalLabels: [Ability.ProcedureInversion, Scope.ArabicNumerals], supportedLabels: [Ability.ProcedureInversion, Scope.ArabicNumerals],

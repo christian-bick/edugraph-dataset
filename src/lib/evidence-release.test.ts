@@ -260,7 +260,7 @@ describe('shared release selection', () => {
         for (const {row, split} of selected.samples) {
             Object.assign(row, releaseReplay(row.target_id, row.generator, row.view, Area.NumerationWithIntegers, split));
             row.labels = ['IntegerNumbers', 'NumbersSmaller10', 'NumbersWithoutNegatives', 'NumbersWithoutZero',
-                'NumerationWithIntegers'];
+                'NumerationWithIntegers', 'VisualNumbers'];
         }
         const manifest = {
             ...selected.manifest,

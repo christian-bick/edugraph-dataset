@@ -67,8 +67,8 @@ function setup(ids: string[] = [targetId(true)], values?: number[]) {
         count++;
         return {data: {value}};
     });
-    const labels = [Area.Addition, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives,
-        Scope.NumbersWithoutZero, Scope.TwoOperands, Scope.SingleDigitLargestOperand];
+    const labels = [Area.Addition, Scope.IntegerNumbers, Scope.VisualNumbers, Scope.NumbersWithoutNegatives,
+        Scope.NumbersWithoutZero, Scope.NumbersSmaller10, Scope.TwoOperands, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand];
     const generator = {
         generatorId: 'demo', labels, generalLabels: labels, schema: {},
         generator: {type: 'arithmetic', schema: {}, generate},

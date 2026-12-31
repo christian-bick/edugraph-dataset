@@ -50,8 +50,8 @@ afterEach(() => {
 
 // One physical pair, with a second curriculum owning an association on the question.
 async function fixture() {
-    const labels = [Area.Addition, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero,
-        Scope.TwoOperands, Scope.SingleDigitLargestOperand];
+    const labels = [Area.Addition, Scope.IntegerNumbers, Scope.VisualNumbers, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero,
+        Scope.NumbersSmaller10, Scope.TwoOperands, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand];
     const generator = {
         generatorId: 'demo', labels, generalLabels: labels, schema: {}, problemType: 'ArithmeticPairProblem',
         generator: {type: 'arithmetic', schema: {}, generate: () => ({data: {value: 3}})},
