@@ -58,9 +58,10 @@ export interface LabelDependencyActivation {
     readonly version: 1;
     readonly context: LabelDependencyContext;
     readonly conflicts: readonly {readonly id: string; readonly facet: string; readonly labels: readonly string[]}[];
-    /** Suppress completeness obligations only; supplied annotations remain allowed and unchanged. */
+    /** Unless narrowed to a single effect, waive both presence and supervision of an absent family. */
     readonly exemptions?: readonly {
         readonly id: string;
+        readonly effect?: 'coverage' | 'scoring';
         readonly alternatives: readonly {readonly inputs: readonly DependencyRelationInput[]}[];
         readonly facets: readonly string[];
     }[];
@@ -87,6 +88,7 @@ export interface CompiledLabelDependencyGraph {
     /** These families are exempt from completeness, without prohibiting supplied claims. */
     readonly exemptions?: readonly {
         readonly id: string;
+        readonly effect?: 'coverage' | 'scoring';
         readonly when: DependencyTrigger;
         readonly facets: readonly string[];
     }[];
@@ -120,6 +122,7 @@ export interface LabelDependencyEvaluation {
         readonly outsideAreas: readonly string[];
     };
     readonly errors: readonly string[];
+    readonly exemptions: readonly {id: string; facets: readonly string[]; effect?: 'coverage' | 'scoring'}[];
     readonly triggers: readonly DependencyTriggerResult[];
     readonly assessments: readonly DependencyAssessment[];
     readonly conflicts: readonly DependencyConflict[];

@@ -5,94 +5,100 @@ import {createLabelDependencyEvaluator} from './label-dependencies.ts';
 import {finalizeAnnotationLabels} from './final-annotations.ts';
 
 const evaluator = createLabelDependencyEvaluator();
-const numeric = [Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.Base10, Scope.ArabicNumerals];
+const numeric = [Scope.NumbersSmaller100, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.Base10, Scope.ArabicNumerals];
 const pair = [...numeric, Scope.IntegerNumbers, Scope.TwoOperands, Scope.SingleDigitSmallestOperand, Scope.TwoDigitLargestOperand];
 const roles = [Scope.IntegerDividend, Scope.IntegerDivisor, Scope.TwoDigitDividend, Scope.SingleDigitDivisor];
 const review = (labels: string[], generatorId = 'arithmetic-ops-pairs', viewId = 'operations-boxes',
     kind: 'sample' | 'selection' = 'sample') =>
     assessLabelDependencyCoverage({generatorId, viewId, labels: finalizeAnnotationLabels(labels), kind});
 
-describe('evidence for role-specific supervision', () => {
-    it.each([Area.Addition, Area.Subtraction, Area.Multiplication])('rejects any division claims on a direct %s', operation => {
-        const clean = review([operation, ...pair]);
-        expect(clean.failures).toEqual([]);
-        expect(clean.activeLensIds).toEqual(expect.arrayContaining(['divisorDigits', 'dividendDigits', 'dividendType', 'divisorType']));
-        for (const role of roles) expect(review([operation, ...pair, role]).failures).toContainEqual(
-            expect.objectContaining({code: 'contradiction', ruleId: 'LD-NO-DIVISION-01'}));
+const failures = (labels: string[]) => review(labels).failures.map(x => x.facet).sort();
+const mask = (labels: string[]) => {
+    const result = review(labels);
+    expect(result.failures).toEqual([]);
+    return Object.fromEntries(result.decisions.map(item => [item.id, item.state]));
+};
+
+describe('domain activation from annotation evidence only', () => {
+    it.each([Area.Addition, Area.Subtraction, Area.Multiplication])('supervises empty roles on %s for every producer', operation => {
+        const labels = [operation, ...pair];
+        const result = review(labels);
+        expect(result).toEqual(review(labels, 'brand-new', 'any-view'));
+        expect(result.activeLensIds).toHaveLength(14);
+        expect(mask(labels)).toMatchObject({dividendType: 'inapplicable', divisorType: 'inapplicable',
+            dividendDigits: 'inapplicable', divisorDigits: 'inapplicable'});
+        expect(review(labels, 'producer', 'view', 'selection').activeLensIds).toEqual(result.suppliedLensIds);
     });
 
-    it('checks individual and joint omissions independently from the remaining width labels', () => {
-        const labels = [...pair, Area.Division, ...roles];
-        expect(review(labels).failures).toEqual([]);
-        for (const remove of [...roles, Scope.TwoDigitLargestOperand, Scope.SingleDigitSmallestOperand, Scope.ArabicNumerals]) {
-            expect(review(labels.filter(label => label !== remove)).failures).toHaveLength(1);
+    it.each([Area.Division, Area.PartitiveDivision, Area.QuotativeDivision, Area.DivisionPartialQuotients,
+        Area.DivisionKnownFactDerivation, Area.DivisionStandardAlgorithm])('requires both roles for resolved %s', operation => {
+        const labels = [Area.Multiplication, Area.Subtraction, ...pair];
+        const check = (extra: string[]) => assessLabelDependencyCoverage({kind: 'sample',
+            generatorId: 'any', viewId: 'any', labels: finalizeAnnotationLabels([...labels, ...extra]), resolvedAreas: [operation]});
+        expect(check(roles).failures).toEqual([]);
+        expect(check([]).failures.map(item => item.facet)).toEqual(['dividendType', 'divisorType']);
+        for (const [index, facet] of ['dividendType', 'divisorType', 'dividendDigits', 'divisorDigits'].entries()) {
+            expect(check(roles.filter((_, n) => index !== n)).failures.map(item => item.facet)).toEqual([facet]);
         }
-        expect(review([...pair, Area.Division]).failures.map(f => f.facet).sort()).toEqual(
-            ['dividendDigits', 'dividendType', 'divisorDigits', 'divisorType']);
-        expect(review([Area.Division, ...pair], undefined, undefined, 'selection').failures).toEqual([]);
+        expect(failures([operation, ...pair, ...roles, Scope.ThreeDigitDividend])).toEqual([]);
     });
 
-    it('rejects contradictory individual claims without imposing single widths on two divisions', () => {
-        for (const extra of [Scope.ThreeOperands, Scope.DecimalDivisor, Scope.SingleDigitDividend]) {
-            expect(review([Area.Division, ...pair, ...roles, extra]).failures).toContainEqual(
-                expect.objectContaining({code: 'contradiction'}));
+    it('never substitutes division widths for the two extrema', () => {
+        expect(failures([Area.Division, ...numeric, Scope.IntegerNumbers, Scope.TwoOperands, ...roles]))
+            .toEqual(['largestOperandDigits', 'smallestOperandDigits']);
+    });
+
+    it('permits a justified claim without a trigger and rejects contradictions globally', () => {
+        expect(mask([Area.Addition, ...pair, Scope.SingleFrameOfReference]).referenceFrames).toBe('observed');
+        expect(failures([Area.Equation, Scope.SingleFrameOfReference, Scope.MultipleFramesOfReference])).toContain('referenceFrames');
+        expect(mask([Area.Equation, ...pair]).dividendType).toBe('unobserved');
+        expect(mask([Area.Addition, Area.Equation, ...pair]).dividendType).toBe('inapplicable');
+        expect(mask([Area.Addition, Area.EquationSolving, ...pair]).dividendType).toBe('unobserved');
+        expect(mask([Area.Addition, Area.EquationSolving, ...pair]).numberKind).toBe('observed');
+        expect(failures([Area.Addition, ...pair.filter(label => label !== Scope.NumbersWithoutZero), Scope.NumericZero])).toContain('zero');
+    });
+
+    it('preserves unknown sides of symbolic quotients without disabling known integer checks', () => {
+        const labels = [Area.Division, Area.AlgebraicExpression, Scope.IntegerNumbers, Scope.TwoOperands, Scope.ArabicNumerals, Scope.Base10];
+        for (const [i, facet] of ['dividendDigits', 'divisorDigits'].entries()) {
+            expect(failures([...labels, roles[i]])).toEqual([facet]);
+            const decisions = mask([...labels, roles[i], roles[i + 2]]);
+            expect(decisions[facet]).toBe('observed');
+            expect(decisions[i ? 'dividendType' : 'divisorType']).toBe('unobserved');
+            expect(decisions[i ? 'dividendDigits' : 'divisorDigits']).toBe('unobserved');
+            expect(decisions.smallestOperandDigits).toBe('unobserved');
         }
-        const story = (labels: string[]) => review([Area.Division, ...pair.filter(label => label !== Scope.TwoOperands),
-            Scope.ThreeOperands, ...labels], 'arithmetic-word-problems-two-step', 'operations-word-problem-within-100');
-        expect(story([...roles, Scope.SingleDigitDividend]).failures).toEqual([]);
-        expect(story([]).failures).toHaveLength(4);
     });
 
-    it('establishes division from role-independent evidence in a mixed or specialized task', () => {
-        const fraction = review([Area.Division, ...numeric, Scope.ProperFractions, Scope.TwoOperands],
-            'fraction-division-relations', 'fractions-general-division-execution');
-        expect(fraction.failures.map(f => f.facet).sort()).toEqual(['dividendType', 'divisorType']);
-        for (const area of [Area.QuotativeDivision, Area.PartitiveDivision]) {
-            expect(review([area, ...pair], 'equal-groups-collection', 'operations-equal-groups').failures).toHaveLength(4);
-        }
-        for (const area of [Area.DivisionKnownFactDerivation, Area.MultiplicationKnownFactDerivation]) {
-            const result = review([area, ...pair], 'arithmetic-known-fact-derivation', 'operations-known-fact-inversion');
-            if (area === Area.DivisionKnownFactDerivation) expect(result.failures).toHaveLength(4);
-            else expect(result.activeLensIds).toContain('divisorDigits');
-        }
-        const triple = review([Area.Addition, ...pair.filter(l => l !== Scope.TwoOperands), Scope.ThreeOperands],
-            'arithmetic-ops-triples', 'operations-vertical');
-        expect(triple.failures).toEqual([]);
-        expect(triple.activeLensIds).toContain('divisorDigits');
+    it.each([Scope.FractionDividend, Scope.DecimalDividend])('exempts only absent digit counts for %s', type => {
+        const labels = [Area.Division, Scope.RationalNumbers, ...numeric, type, Scope.TwoOperands, Scope.IntegerDivisor];
+        expect(failures(labels)).toEqual(['divisorDigits']);
+        expect(mask([...labels, Scope.SingleDigitDivisor])).toMatchObject({dividendDigits: 'unobserved', divisorDigits: 'observed'});
+        expect(failures([...labels, Scope.SingleDigitDivisor, Scope.IntegerDividend])).toEqual(['dividendDigits']);
     });
 
-    it('handles partial quotients with no literal Division and protects a known role across symbolic exemptions', () => {
-        const partial = [Area.DivisionPartialQuotients, Area.Multiplication, Area.Subtraction, ...pair];
-        expect(review(partial).failures).toHaveLength(4);
-        expect(review([...partial, ...roles]).failures).toEqual([]);
-        const unknown = [Area.Division, Area.AlgebraicExpression, Scope.IntegerNumbers, Scope.TwoOperands, Scope.IntegerDivisor];
-        expect(review(unknown, 'symbolic').failures.map(f => f.facet)).toEqual(['divisorDigits']);
-        expect(review([...unknown, Scope.TwoDigitDivisor], 'symbolic').failures).toEqual([]);
+    it('keeps scientific role sets active while waiving automatic type coverage', () => {
+        const labels = [Area.Division, Scope.ScientificExponentNotation, Scope.Base10, Scope.RationalNumbers,
+            Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands];
+        expect(mask(labels)).toMatchObject({range: 'unobserved', dividendType: 'inapplicable', divisorType: 'inapplicable',
+            dividendDigits: 'inapplicable', divisorDigits: 'inapplicable'});
+        expect(failures([...labels, Scope.IntegerDividend])).toEqual(['dividendDigits']);
+        expect(mask([...labels, Scope.DecimalDividend])).toMatchObject({dividendType: 'observed', dividendDigits: 'unobserved'});
+        expect(mask([...labels, Scope.NumbersSmaller10]).range).toBe('observed');
     });
 
-    it('requires only the integer role width on a mixed same-unit measurement division', () => {
-        const measure = (extra: string[]) => review([Area.Division, ...numeric, Scope.DecimalNumbers, Scope.TwoOperands,
-            Scope.DecimalDividend, Scope.IntegerDivisor, ...extra], 'measurement-word-problems', 'measurement-word-problem-same-unit');
-        expect(measure([]).failures.map(f => f.facet)).toEqual(['divisorDigits']);
-        const result = measure([Scope.SingleDigitDivisor]);
+    it.each([Scope.IrrationalNumbers, Scope.ComplexNumbers, Area.ExponentLaws])('ignores an omitted range on %s', indicator => {
+        const inputs = [Area.Addition, Scope.TwoOperands, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, indicator];
+        if (indicator === Area.ExponentLaws) inputs.push(Scope.RationalNumbers);
+        const result = review(inputs);
         expect(result.failures).toEqual([]);
-        expect(result.activeLensIds).not.toContain('dividendDigits');
-        const fraction = review([Area.Division, ...numeric, Scope.UnitFractions, Scope.IntegerNumbers,
-            Scope.TwoOperands, Scope.FractionDividend, Scope.IntegerDivisor, Scope.SingleDigitDivisor],
-        'measurement-word-problems', 'measurement-word-problem-same-unit');
-        expect(fraction.failures).toEqual([]);
-        expect(fraction.activeLensIds).not.toContain('dividendDigits');
-    });
-
-    it('keeps new views and mixed Area contexts unresolved and rejects parents as concrete answers', () => {
-        expect(review([Area.Addition, ...pair], undefined, 'new').activeLensIds).not.toContain('divisorType');
-        expect(review([Area.Addition, Area.EquationSolving, ...pair]).activeLensIds).not.toContain('divisorType');
-        expect(review([Area.Addition, ...pair.filter(l => l !== Scope.NumbersWithoutZero), Scope.NumericZero])
-            .failures.map(f => f.facet)).toContain('zero');
+        expect(result.decisions.find(x => x.id === 'range')).toMatchObject({
+            state: 'unobserved', ruleIds: ['LD-ADVANCED-RANGE-01']});
+        expect(mask([...inputs, Scope.NumbersSmaller100]).range).toBe('observed');
     });
 });
 
-describe('frame evidence', () => {
+describe('reference frame coverage', () => {
     it.each([Area.FractionReferenceComparison, Area.FractionCommonNumeratorComparison,
         Area.FractionCommonDenominatorComparison, Area.SpatialPosition, Area.UnitConversion, Area.UnitScaleRelation,
         Area.PercentageRateApplication, Area.PercentageRateDetermination, Scope.Numberline, Scope.CartesianCoordinateSystem])(
@@ -105,29 +111,10 @@ describe('frame evidence', () => {
             expect(status(Scope.MultipleFramesOfReference)).toBe('satisfied');
         });
 
-    it.each([
-        ['fraction-arithmetic', 'fractions-word-problem', Area.Multiplication],
-        ['fraction-arithmetic', 'fractions-operation-model', Area.Addition],
-        ['fraction-equivalence', 'fractions-equivalence-model', Area.FractionEquivalence],
-        ['decimal-notation', 'numbers-decimal-measurement', Area.DecimalEquivalence],
-        ['rational-property-relations', 'rational-multistep-strategy-story', Area.ArithmeticEvaluation]
-    ])('activates an empty lens on %s/%s', (generator, view, area) => {
-        const assess = (...extra: string[]) => review([area, ...numeric, Scope.ProperFractions, Scope.TwoOperands, ...extra], generator, view);
-        expect(assess().failures).toEqual([]);
-        expect(assess().activeLensIds).toContain('referenceFrames');
-        for (const frame of [Scope.SingleFrameOfReference, Scope.MultipleFramesOfReference]) {
-            expect(assess(frame).failures).toContainEqual(expect.objectContaining({facet: 'referenceFrames', code: 'contradiction'}));
-        }
-    });
-    it('distinguishes authored same-whole tasks from pure comparisons and qualitative spatial tasks', () => {
-        const labels = [Area.Addition, ...numeric, Scope.ProperFractions, Scope.TwoOperands];
-        expect(review(labels, 'fraction-arithmetic', 'fractions-word-problem').failures.map(f => f.facet)).toEqual(['referenceFrames']);
-        const compare = review([Area.FractionCommonNumeratorComparison, ...numeric, Scope.ProperFractions, Scope.SingleFrameOfReference],
-            'fraction-comparison', 'fractions-compare-models');
-        expect(compare.failures).toEqual([]);
-        expect(compare.activeLensIds).toContain('operandCount');
-        const shape = review([Area.SpatialPosition, Scope.SingleFrameOfReference], 'shape-position', 'shape-position');
-        expect(shape.failures).toEqual([]);
-        expect(shape.activeLensIds).toContain('range');
+
+    it('keeps qualitative and comparison exercises active with empty sets', () => {
+        const compare = [Area.FractionCommonNumeratorComparison, ...numeric, Scope.ProperFractions, Scope.SingleFrameOfReference];
+        expect(mask(compare).operandCount).toBe('inapplicable');
+        expect(mask([Area.SpatialPosition, Scope.SingleFrameOfReference]).range).toBe('inapplicable');
     });
 });

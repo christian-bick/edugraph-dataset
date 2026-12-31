@@ -49,7 +49,7 @@ describe('annotation audit with real matched declarations', () => {
             expect(selection.labels).toContain(Ability.ProcedureExecution);
             expect(evaluate(selection.labels).context.status).toBe('eligible');
             expect(evaluate(withoutOperandWidths(selection.labels)).assessments
-                .find(item => item.facet === 'operandDigits')?.status).toBe('missing');
+                .find(item => item.facet === 'smallestOperandDigits')?.status).toBe('missing');
         }
     });
     it('reports conditional base obligations alongside an omission without completing any labels', () => {
@@ -91,9 +91,9 @@ describe('annotation audit with real matched declarations', () => {
             dataset: {status: 'available', generationId: 'fixture'}, selectionCoverage: [], evaluate: evaluator.evaluate,
             subjects: [{kind: 'sample', id: 'stored:arithmetic', targetId: tuple.target.id, generatorId: tuple.generatorId,
                 viewId: tuple.viewId, labels: annotations}]});
-        expect(report.findings.filter(finding => finding.facet !== 'range')).toEqual([]);
+        expect(report.findings.map(finding => finding.facet)).toContain('numberRepresentation');
         expect(summarizeLabelDependencyCoverage(report).failures.map(item => item.facet).sort())
-            .toEqual(['base', 'numberRepresentation']);
+            .toEqual(['numberRepresentation']);
         expect(annotations).toEqual(annotationSnapshot);
         expect(selected.labels).toEqual(original);
     });

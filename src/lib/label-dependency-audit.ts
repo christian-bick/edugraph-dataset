@@ -80,7 +80,7 @@ export function dependencyAuditResolvedAreas(row: AnnotationRow): {areas: string
         const final = Array.isArray(row.labels) ? row.labels.filter((label): label is string => typeof label === 'string')
             .map(label => label.includes('://') ? label : `http://edugraph.io/edu/${label}`) : [];
         const finalAreas = final.filter(label => areaLabels.has(label));
-        const issues = ordered(labels).filter(label => labelLensRegistry.activeLensIds([label]).length
+        const issues = ordered(labels).filter(label => labelLensRegistry.suppliedLensIds([label]).length
             && !final.some(actual => capabilitySatisfies(actual, label)))
             .map(label => `LD-SELECTION-01: Stored annotations omit a selected lens claim: ${label}.`);
         const requiredAreas = ordered([...plannedAreas, ...finalAreas]);
@@ -209,7 +209,7 @@ export function buildLabelDependencyAudit(input: DependencyAuditReportInput) {
         summary.row_issues += subject.issues.length;
         summary.contract_errors += evaluation.errors.length;
         summary.conflicts += evaluation.conflicts.length;
-        if (subject.kind === 'sample' && evaluation.assessments.some(item => item.status === 'missing' && item.facet !== 'range')) {
+        if (subject.kind === 'sample' && evaluation.assessments.some(item => item.status === 'missing')) {
             summary.samples_with_missing_dependencies++;
         }
         for (const assessment of evaluation.assessments) {
@@ -241,10 +241,10 @@ export function formatLabelDependencyAudit(report: ReturnType<typeof buildLabelD
         `- Selections checked: ${summary.selections}; stored samples: ${summary.samples}`,
         `- Contexts: ${summary.contexts.eligible} eligible, ${summary.contexts.outside_policy_scope} outside policy, ${summary.contexts.invalid_context} invalid`,
         `- Annotation assessments: ${summary.assessments.satisfied} satisfied, ${summary.assessments.missing} missing; conflicts: ${summary.conflicts}`,
-        `- Stored samples with missing non-range dependencies: ${summary.samples_with_missing_dependencies}`,
+        `- Stored samples with missing dependencies: ${summary.samples_with_missing_dependencies}`,
         `- Row issues: ${summary.row_issues}; label contract errors: ${summary.contract_errors}; incomplete tuples: ${summary.incomplete_tuples}`,
         `- Inference resolution: ${summary.exhaustive_inference_selections} exhaustive, ${summary.pending_inference_selections} pending, ${summary.invalid_inference_selections} invalid selections`, '',
-        'Mandatory coverage uses the Area activation policy. Explicit incompatible claims are checked in every domain. Strict mode enforces finalized samples; missing facets in pre-draw selections remain advisory. Range presence remains report-only. Algebra exemptions waive missing coverage and permit supplied claims.', '',
+        'Mandatory coverage uses the Area activation policy. Explicit incompatible claims are checked in every domain. Strict mode enforces finalized samples. Missing facets in pre-draw selections remain advisory. Algebra exemptions waive missing coverage and permit supplied claims.', '',
         '## Missing annotation dependencies', '',
         '| Source | Generator / view | Rule / facet | Present | Subjects | Reason |',
         '|---|---|---|---|---:|---|'];

@@ -21,6 +21,8 @@ const frameAreas = [
     Area.UnitConversion, Area.UnitScaleRelation, Area.SpatialPosition,
     Area.PercentageRateApplication, Area.PercentageRateDetermination
 ];
+export const divisionAreas = [Area.Division, Area.DivisionKnownFactDerivation, Area.PartitiveDivision,
+    Area.QuotativeDivision, Area.DivisionPartialQuotients, Area.DivisionStandardAlgorithm];
 const operandInputs = [annotation({root: Scope.OperandCardinality}), annotation(operandDigitSelection)];
 const integerKinds: DependencyRelationInput = {
     selection: {root: Scope.NumericSpace}, source: 'annotations',
@@ -35,8 +37,16 @@ const relations = [
     ...alternatives('LD-POSITIONAL-01', [[annotation(positionalRepresentationSelection)],
         [area(Area.PlaceValue)], [area(Area.DecimalNotation)]], [{root: Scope.NumericBase}]),
     ...alternatives('LD-OPERANDS-01', operandInputs.map(input => [input]), [{root: Scope.OperandCardinality}]),
-    ...alternatives('LD-OPERANDS-02', [Area.ArithmeticOperations, Area.IntegerArithmetic].flatMap(root =>
-        operandInputs.map(input => [area(root), integerKinds, input])), [operandDigitSelection]),
+    ...alternatives('LD-REPRESENTATION-01', [[annotation({root: Scope.IntegerNumbers})]],
+        [{root: Scope.NumberRepresentation}]),
+    ...alternatives('LD-EXTREMA-01', [[annotation({root: Scope.OperandCardinality}), integerKinds]],
+        [{root: Scope.SmallestOperandDigitCount}, {root: Scope.LargestOperandDigitCount}]),
+    ...alternatives('LD-DIVISION-01', divisionAreas.map(root => [area(root)]),
+        [{root: Scope.DividendNumberType}, {root: Scope.DivisorNumberType}]),
+    ...alternatives('LD-INTEGER-DIVIDEND-01', [[annotation({root: Scope.IntegerDividend})]],
+        [{root: Scope.DividendDigitCount}]),
+    ...alternatives('LD-INTEGER-DIVISOR-01', [[annotation({root: Scope.IntegerDivisor})]],
+        [{root: Scope.DivisorDigitCount}]),
     ...alternatives('LD-FRACTION-01', [[annotation({root: Scope.FractionNumbers})]],
         [{labels: [Scope.ProperFractions, Scope.ImproperFractions]}]),
     ...alternatives('LD-DECIMAL-01', [[annotation({root: Scope.DecimalNumbers})]], [{root: Scope.NumericBase}]),

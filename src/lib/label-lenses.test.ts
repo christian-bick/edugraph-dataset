@@ -10,22 +10,22 @@ describe('optional annotation lens membership', () => {
     it('pins fourteen disjoint families to eligible ontology members, retaining general eligible claims', () => {
         expect(registry.snapshot.lenses.map(lens => [lens.id, lens.members.length])).toEqual([
             ['base', 5], ['dividendDigits', 5], ['dividendType', 3], ['divisorDigits', 4], ['divisorType', 3],
-            ['largestOperandDigits', 5], ['numberKind', 26], ['numberRepresentation', 19], ['operandCount', 5], ['range', 20],
+            ['largestOperandDigits', 5], ['numberKind', 26], ['numberRepresentation', 19], ['operandCount', 5], ['range', 21],
             ['referenceFrames', 3], ['sign', 3], ['smallestOperandDigits', 4], ['zero', 3]
         ]);
         expect(registry.snapshot.lenses.every(lens => lens.completeness === 'owner-contract')).toBe(true);
         const members = registry.snapshot.lenses.flatMap(lens => lens.members);
         expect(new Set(members).size).toBe(members.length);
         expect(members.every(member => bundledContext.isLabelEligible(member))).toBe(true);
-        expect(registry.activeLensIds([Scope.OperandCardinality])).toEqual([]);
-        expect(registry.activeLensIds([Scope.LargestOperandDigitCount])).toEqual([]);
+        expect(registry.suppliedLensIds([Scope.OperandCardinality])).toEqual([]);
+        expect(registry.suppliedLensIds([Scope.LargestOperandDigitCount])).toEqual([]);
     });
 
     it('exposes only the concrete division types and keeps exact counts under the multiple-operand fallback', () => {
         const members = (id: string) => registry.snapshot.lenses.find(lens => lens.id === id)!.members;
         expect(members('dividendType')).toEqual([Scope.DecimalDividend, Scope.FractionDividend, Scope.IntegerDividend]);
         expect(members('divisorType')).toEqual([Scope.DecimalDivisor, Scope.FractionDivisor, Scope.IntegerDivisor]);
-        expect(registry.activeLensIds(['FractionDividend', Scope.DecimalDivisor, 'TwoDigitDividend']))
+        expect(registry.suppliedLensIds(['FractionDividend', Scope.DecimalDivisor, 'TwoDigitDividend']))
             .toEqual(['dividendDigits', 'dividendType', 'divisorType']);
         expect(members('operandCount')).toEqual([Scope.FourOperands, Scope.MultipleOperands, Scope.SingleOperand,
             Scope.ThreeOperands, Scope.TwoOperands]);
@@ -36,18 +36,18 @@ describe('optional annotation lens membership', () => {
     });
 
     it('activates only supplied families, independently of Areas and other digit roles', () => {
-        expect(registry.activeLensIds([Area.EquationSolving, Scope.ThreeOperands, Scope.SingleDigitLargestOperand]))
+        expect(registry.suppliedLensIds([Area.EquationSolving, Scope.ThreeOperands, Scope.SingleDigitLargestOperand]))
             .toEqual(['largestOperandDigits', 'operandCount']);
-        expect(registry.activeLensIds([])).toEqual([]);
-        expect(registry.activeLensIds(['ThreeOperands', 'SingleDigitLargestOperand', 'EquationSolving', 'unknown']))
-            .toEqual(registry.activeLensIds([Scope.ThreeOperands, Scope.SingleDigitLargestOperand]));
-        expect(registry.activeLensIds(['Addition', 'unknown', 'https://other.example/ThreeOperands'])).toEqual([]);
-        expect(registry.activeLensIds([Area.Addition, 'unknown'])).toEqual([]);
-        expect(registry.activeLensIds([Scope.ProperFractions, Scope.ImproperFractions, Scope.TenthDecimals, Scope.IntegerNumbers]))
+        expect(registry.suppliedLensIds([])).toEqual([]);
+        expect(registry.suppliedLensIds(['ThreeOperands', 'SingleDigitLargestOperand', 'EquationSolving', 'unknown']))
+            .toEqual(registry.suppliedLensIds([Scope.ThreeOperands, Scope.SingleDigitLargestOperand]));
+        expect(registry.suppliedLensIds(['Addition', 'unknown', 'https://other.example/ThreeOperands'])).toEqual([]);
+        expect(registry.suppliedLensIds([Area.Addition, 'unknown'])).toEqual([]);
+        expect(registry.suppliedLensIds([Scope.ProperFractions, Scope.ImproperFractions, Scope.TenthDecimals, Scope.IntegerNumbers]))
             .toEqual(['numberKind']);
-        expect(registry.activeLensIds([Scope.ArabicNumerals, Scope.BaseTenBlocks, Scope.Base10]))
+        expect(registry.suppliedLensIds([Scope.ArabicNumerals, Scope.BaseTenBlocks, Scope.Base10]))
             .toEqual(['base', 'numberRepresentation']);
-        expect(registry.activeLensIds([Scope.NumbersLarger10, Scope.NumbersSmaller100])).toEqual(['range']);
+        expect(registry.suppliedLensIds([Scope.NumbersLarger10, Scope.NumbersSmaller100])).toEqual(['range']);
     });
 
     it('exports a portable snapshot and binds family semantics rather than declaration order', () => {
@@ -103,8 +103,8 @@ describe('optional annotation lens membership', () => {
         const before = createLabelLensRegistry(catalog, createOntologyContext(base));
         const linked = [...base, statement(iri('member'), RELATION_IRIS.partOf, iri('root'))];
         const after = createLabelLensRegistry(catalog, createOntologyContext(linked));
-        expect(before.activeLensIds([iri('member')])).toEqual([]);
-        expect(after.activeLensIds([iri('member')])).toEqual(['fixture']);
+        expect(before.suppliedLensIds([iri('member')])).toEqual([]);
+        expect(after.suppliedLensIds([iri('member')])).toEqual(['fixture']);
         expect(after.policyHash).not.toBe(before.policyHash);
         const clarified = createLabelLensRegistry(catalog, createOntologyContext([...linked,
             {...statement(iri('member'), 'http://www.w3.org/2000/01/rdf-schema#isDefinedBy', 'Clarified meaning.'), objectKind: 'Literal'}]));

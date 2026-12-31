@@ -5,19 +5,21 @@ import {concreteFrameSelection, frameSystemSelection, operandDigitSelection, pos
 /** Stable diagnostic names, not additional ontology nodes or dependency rules. */
 export const labelDependencySelections = {
     numeric: {root: Scope.NumericAbstraction},
-    numberKind: labelLensSelections.numberKind,
+    ...labelLensSelections,
+    integer: {root: Scope.IntegerNumbers},
+    integerDividend: {root: Scope.IntegerDividend},
+    integerDivisor: {root: Scope.IntegerDivisor},
+    nonIntegerDividend: {labels: [Scope.DecimalDividend, Scope.FractionDividend]},
+    nonIntegerDivisor: {labels: [Scope.DecimalDivisor, Scope.FractionDivisor]},
+    scientific: {root: Scope.ScientificExponentNotation},
+    complex: {root: Scope.ComplexNumbers},
+    irrational: {root: Scope.IrrationalNumbers},
     numeralSystem: {root: Scope.Numerals},
     positionalRepresentation: positionalRepresentationSelection,
-    base: labelLensSelections.base,
-    range: labelLensSelections.range,
-    sign: labelLensSelections.sign,
-    zero: labelLensSelections.zero,
-    operandCount: labelLensSelections.operandCount,
     operandDigits: operandDigitSelection,
     fraction: {root: Scope.FractionNumbers},
     fractionMagnitude: {labels: [Scope.ProperFractions, Scope.ImproperFractions]},
     decimal: {root: Scope.DecimalNumbers},
-    referenceFrames: labelLensSelections.referenceFrames,
     frameSystem: frameSystemSelection,
     concreteFrame: concreteFrameSelection
 } as const;

@@ -14,7 +14,7 @@ describe('Area entries for numeric and operand coverage', () => {
             const result = evaluator.evaluate([area]);
             expect(result.assessments.filter(item => item.ruleId === 'LD-NUM-01')
                 .map(item => [item.facet, item.status])).toEqual(numericFacets.map(facet => [facet, 'missing']));
-            expect(result.assessments.some(item => item.facet === 'operandDigits')).toBe(false);
+            expect(result.assessments.some(item => item.ruleId === 'LD-EXTREMA-01')).toBe(false);
         });
 
     it('checks resolved Areas and does not duplicate obligations from annotation and Area entries', () => {
@@ -49,8 +49,8 @@ describe('Area entries for numeric and operand coverage', () => {
             Scope.TwoOperands, Scope.ThreeOperands]);
         expect(result.assessments.find(item => item.facet === 'operandCount'))
             .toMatchObject({status: 'satisfied', labels: [Scope.ThreeOperands, Scope.TwoOperands]});
-        expect(result.assessments.some(item => item.facet === 'operandDigits')).toBe(false);
-        expect(result.assessments.map(item => item.facet)).toEqual(['numberKind', 'operandCount']);
+        expect(result.assessments.some(item => item.ruleId === 'LD-EXTREMA-01')).toBe(false);
+        expect(result.assessments.map(item => item.facet)).toEqual(['numberKind', 'operandCount', 'numberRepresentation']);
         expect(result.conflicts).toEqual([]);
         for (const areas of [[Area.Addition, Area.AlgebraicExpression], [Area.EquationSolving]]) {
             const optional = evaluator.evaluate([...areas, Scope.NumbersWithoutZero]);
@@ -62,12 +62,12 @@ describe('Area entries for numeric and operand coverage', () => {
         }
     });
 
-    it('keeps source omissions advisory and enforces non-range omissions on finalized annotations', () => {
+    it('keeps source omissions advisory and enforces range and other omissions on finalized annotations', () => {
         const input = {generatorId: 'numeric', viewId: 'calculation', labels: [Area.Addition]};
         expect(assessLabelDependencyCoverage({...input, kind: 'selection'}).failures).toEqual([]);
         const sample = assessLabelDependencyCoverage({...input, kind: 'sample'});
-        expect(sample.failures.map(item => item.facet)).toEqual(['numberKind', 'sign', 'zero', 'operandCount']);
-        expect(sample.reportOnlyFacets).toEqual(['LD-NUM-01/range']);
-        expect(sample.checkedFacets.some(facet => facet.endsWith('/operandDigits'))).toBe(false);
+        expect(sample.failures.map(item => item.facet)).toEqual(['numberKind', 'range', 'sign', 'zero', 'operandCount']);
+        expect(sample.reportOnlyFacets).toEqual([]);
+        expect(sample.checkedFacets.some(facet => facet.startsWith('LD-EXTREMA-01/'))).toBe(false);
     });
 });

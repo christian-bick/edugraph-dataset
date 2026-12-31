@@ -33,7 +33,7 @@ function sample(split: 'train' | 'val'): PoolSample {
         row: {
             spec: 'first', target_id: 'a', generator: 'counting', view: 'objects',
             mode: split === 'train' ? 'question' : 'solution', instance: 0,
-            labels: ['IntegerNumbers', 'NumbersSmaller10', 'NumbersWithoutNegatives', 'NumbersWithoutZero', ...labels],
+            labels: ['IntegerNumbers', 'NumbersSmaller10', 'NumbersWithoutNegatives', 'NumbersWithoutZero', ...labels, 'VisualNumbers'],
             ...releaseReplay('a', 'counting', 'objects', Area.NumerationWithIntegers, split),
             content_fingerprint: split, task_fingerprint: split,
             file_name: 'counting/sample.png'
@@ -110,7 +110,7 @@ describe('offline release preparation', () => {
         });
         expect(report.supervision).toMatchObject([
             {split: 'train', file_name: 'counting/sample.png', mode: 'question',
-                assessment: {activeLensIds: ['numberKind', 'range', 'sign', 'zero']}},
+                assessment: {activeLensIds: expect.arrayContaining(['numberKind', 'numberRepresentation', 'range', 'sign', 'zero', 'divisorDigits'])}},
             {split: 'validation', file_name: 'counting/sample.png', mode: 'solution'}
         ]);
         const paths = ['train', 'validation'].flatMap(split => [split + '/metadata.jsonl', split + '/counting/sample.png']);

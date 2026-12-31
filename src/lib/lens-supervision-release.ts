@@ -110,7 +110,7 @@ function publishedGold(directory: string) {
             const {file_name, labels}: PublishedMetadataRow = JSON.parse(line);
             const path = split + '/' + file_name;
             if (gold.has(path)) throw new Error('Duplicate public metadata path: ' + path);
-            gold.set(path, labelLensRegistry.activeLensIds(labels));
+            gold.set(path, labelLensRegistry.suppliedLensIds(labels));
         }
     }
     return gold;

@@ -162,7 +162,7 @@ describe('deterministic annotation reports', () => {
         expect(report.subjects[1].targetAssociations).toEqual(second.targetAssociations);
         expect(first.labels).toEqual(subject('sample:a').labels);
         const markdown = formatLabelDependencyAudit(report);
-        expect(markdown).toContain('Range presence remains report-only. Algebra exemptions waive missing coverage and permit supplied claims.');
+        expect(markdown).toContain('Algebra exemptions waive missing coverage and permit supplied claims.');
         expect(markdown).not.toContain('range-policy work is excluded');
         expect(markdown).toContain('limit_exceeded');
         expect(markdown).not.toMatch(/adapter|supplementary|replay|evidence/i);
@@ -188,7 +188,7 @@ describe('deterministic annotation reports', () => {
     it('reports conflicts independently of missing groups', () => {
         const labels = [Area.Addition, Scope.IntegerNumbers, Scope.ArabicNumerals, Scope.Base10,
             Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.NumbersWithZero, Scope.NumbersSmaller10,
-            Scope.TwoOperands, Scope.SingleDigitLargestOperand];
+            Scope.TwoOperands, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand];
         const report = build([{...subject('conflict'), labels}]);
         expect(report.summary).toMatchObject({conflicts: 1, assessments: {missing: 0}, samples_with_missing_dependencies: 0});
         expect(report.findings).toEqual([]);
@@ -232,14 +232,14 @@ describe('deterministic annotation reports', () => {
         const subjects = [
             {...subject('symbolic'), labels: [Area.AlgebraicExpression, Scope.IntegerNumbers, Scope.NumbersSmaller20]},
             {...subject('bound-equation'), labels: [Area.EquationSolving, Area.Addition, Scope.RationalNumbers, Scope.NumbersSmaller20]},
-            {...subject('arithmetic'), labels: [Area.Addition, Scope.IntegerNumbers,
-                Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands, Scope.SingleDigitLargestOperand]}
+            {...subject('arithmetic'), labels: [Area.Addition, Scope.IntegerNumbers, Scope.VisualNumbers,
+                Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand]}
         ];
         const original = JSON.stringify(subjects);
         const report = build(subjects);
         expect(report.summary).toMatchObject({samples: 3, conflicts: 0,
             contexts: {eligible: 1, outside_policy_scope: 2, invalid_context: 0},
-            assessments: {missing: 1}, samples_with_missing_dependencies: 0});
+            assessments: {missing: 1}, samples_with_missing_dependencies: 1});
         expect(report.findings).toEqual([
             expect.objectContaining({ruleId: 'LD-NUM-01', facet: 'range', subjects: ['arithmetic']})
         ]);
@@ -250,7 +250,7 @@ describe('deterministic annotation reports', () => {
         }
         const markdown = formatLabelDependencyAudit(report);
         expect(markdown).not.toContain('LD-ALGEBRA-RANGE-01/range');
-        expect(markdown).toContain('Range presence remains report-only. Algebra exemptions waive missing coverage and permit supplied claims.');
+        expect(markdown).toContain('Algebra exemptions waive missing coverage and permit supplied claims.');
         expect(markdown).not.toContain('range-policy work is excluded');
         expect(JSON.stringify(subjects)).toBe(original);
     });

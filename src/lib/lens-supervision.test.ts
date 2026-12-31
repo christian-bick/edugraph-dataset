@@ -16,11 +16,11 @@ function pair(area: string, division = false) {
 }
 
 describe('per-rendering supervision', () => {
-    it('records missing range as an advisory without certifying an empty set', () => {
+    it('rejects a missing required range without certifying an empty set', () => {
         const row = pair(Area.Addition);
         const result = assessLensSupervision({...row, labels: row.labels.filter(label => label !== 'NumbersSmaller20')});
-        expect(result.failures).toEqual([]);
-        expect(result.advisories).toEqual(['LD-NUM-01/range']);
+        expect(result.failures.join()).toContain('LD-NUM-01/range');
+        expect(result.advisories).toEqual([]);
         expect(result.activeLensIds).not.toContain('range');
     });
     it('reconstructs the three classifier states with explicit evidence for every lens', () => {
@@ -29,7 +29,7 @@ describe('per-rendering supervision', () => {
         expect(first.failures).toEqual([]);
         expect(first.activeLensIds).toEqual(labelLensRegistry.snapshot.lenses.map(lens => lens.id));
         expect(first.decisions.find(x => x.id === 'divisorDigits')).toEqual({
-            id: 'divisorDigits', state: 'inapplicable', ruleIds: ['LD-NO-DIVISION-01']
+            id: 'divisorDigits', state: 'inapplicable', ruleIds: ['LD-DOMAIN-01']
         });
         expect(first.decisions.every(decision => decision.ruleIds.length > 0)).toBe(true);
         const second = assessLensSupervision(pair(Area.Division, true));

@@ -55,8 +55,8 @@ export function createLabelLensRegistry(catalog: LabelLensCatalog = labelLenses,
         policyHash,
         /** JSON-compatible membership snapshot for audits and downstream supervision. */
         snapshot,
-        /** Presence in ground-truth annotations; accepts stored short names or full IRIs. */
-        activeLensIds: (labels: readonly string[]): string[] => ordered(labels.flatMap(label => {
+        /** Only membership supplied by ground-truth annotations; accepts stored short names or full IRIs. */
+        suppliedLensIds: (labels: readonly string[]): string[] => ordered(labels.flatMap(label => {
             const id = lensByLabel.get(label.includes('://') ? label : `http://edugraph.io/edu/${label}`);
             return id === undefined ? [] : [id];
         }))

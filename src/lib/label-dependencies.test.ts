@@ -20,13 +20,13 @@ const assessment = (labels: readonly string[], facet: string) => core(labels).as
 
 describe('ontology entity and relation authoring', () => {
     it('compiles ontology entities and flat alternatives into diagnostic rules', () => {
-        expect(labelDependencies.relations).toHaveLength(31);
-        expect(graph().rules).toHaveLength(7);
+        expect(labelDependencies.relations).toHaveLength(37);
+        expect(graph().rules).toHaveLength(11);
         expect(labelDependencies.entities.every(iri => bundledContext.lookupDescriptor(iri))).toBe(true);
-        expect(labelDependencies.relations.filter(relation => relation.ruleId === 'LD-OPERANDS-02'))
-            .toHaveLength(4);
-        expect(labelDependencies.relations.filter(relation => relation.ruleId === 'LD-OPERANDS-02')
-            .every(relation => relation.inputs.length === 3)).toBe(true);
+        expect(labelDependencies.relations.filter(relation => relation.ruleId === 'LD-EXTREMA-01'))
+            .toHaveLength(1);
+        expect(labelDependencies.relations.filter(relation => relation.ruleId === 'LD-EXTREMA-01')
+            .every(relation => relation.inputs.length === 2)).toBe(true);
     });
 
     it('selects all 18 eligible operand widths through their ontology root', () => {
@@ -37,8 +37,7 @@ describe('ontology entity and relation authoring', () => {
         expect(labelDependencyFacets.operandDigits).toEqual({root: Scope.OperandDigitCount});
         expect(current).toHaveLength(18);
         for (const width of current) {
-            expect(core([Scope.IntegerNumbers, Scope.TwoOperands, width]).assessments
-                .find(item => item.facet === 'operandDigits')).toMatchObject({status: 'satisfied', labels: [width]});
+            expect(core([width]).triggers.find(item => item.ruleId === 'LD-OPERANDS-01')!.labels).toContain(width);
         }
     });
 
@@ -103,7 +102,7 @@ describe('ontology entity and relation authoring', () => {
         ['within object', (value: any) => {value.relations[0].inputs[0].within = null; return value;}],
         ['within extra field', (value: any) => {value.relations[0].inputs[0].within = {root: Scope.IntegerNumbers, other: true}; return value;}],
         ['within ignore', (value: any) => {value.relations[0].inputs[0].within = {root: Scope.IntegerNumbers, ignore: []}; return value;}],
-        ['unregistered diagnostic', (value: any) => {value.relations[0].inputs[0].selection = {root: Scope.IntegerNumbers}; return value;}],
+        ['unregistered diagnostic', (value: any) => {value.relations[0].inputs[0].selection = {root: Scope.NumbersSmaller100}; return value;}],
         ['Area alternatives', (value: any) => {value.relations[4].inputs[0].source = 'areas'; return value;}],
         ['Area within', (value: any) => {value.relations[5].inputs[0].within = {root: Scope.IntegerNumbers}; return value;}],
         ['Area empty ignore', (value: any) => {value.relations[5].inputs[0].ignore = []; return value;}],
@@ -240,7 +239,7 @@ describe('annotation dependency assessment', () => {
         expect(result.triggers.find(trigger => trigger.ruleId === 'LD-NUM-01')).toEqual({
             ruleId: 'LD-NUM-01', status: 'present', labels: [Area.Addition, Scope.IntegerNumbers]
         });
-        expect(result.assessments).toHaveLength(5);
+        expect(result.assessments).toHaveLength(6);
         expect(assessment(labels, 'zero')).toEqual({ruleId: 'LD-NUM-01', facet: 'zero', status: 'missing', labels: [],
             reason: 'No label from the required annotation family is present.'});
         expect(assessment(labels, 'numberKind').status).toBe('satisfied');
@@ -255,7 +254,7 @@ describe('annotation dependency assessment', () => {
             expect(result.assessments.find(item => item.facet === 'numberKind')!.status).toBe('missing');
         });
 
-    it.each([[Scope.TwoOperands, 'operandDigits'], [Scope.SingleDigitLargestOperand, 'operandCount']])(
+    it.each([[Scope.TwoOperands, 'smallestOperandDigits'], [Scope.SingleDigitLargestOperand, 'operandCount']])(
         'requires the complementary operand annotation family for %s', (label, missing) => {
             expect(assessment([Scope.IntegerNumbers, label], missing).status).toBe('missing');
         });
@@ -374,7 +373,7 @@ describe('algebra coverage exemptions and global supplied claims', () => {
 
     it('uses the authoritative Area context without changing other obligations', () => {
         const result = evaluator.evaluate([Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands], [Area.AlgebraicExpression]);
-        expect(result.assessments.map(item => item.facet).sort()).toEqual(['numberKind', 'operandCount']);
+        expect(result.assessments.map(item => item.facet).sort()).toEqual(['numberKind', 'numberRepresentation', 'operandCount']);
         expect(evaluator.evaluate([Area.Addition, Scope.NumbersSmaller100], [Area.UnknownVariable]).assessments
             .some(item => item.facet === 'range')).toBe(false);
         expect(evaluator.evaluate([Area.Addition, Scope.NumbersWithoutZero], [Area.EquationSolving]).conflicts).toEqual([]);
@@ -436,15 +435,16 @@ describe('conditional notation dependencies', () => {
         ['generic abacus', [Scope.Abacus]],
         ['analog clock', [Scope.AnalogClock]],
         ['mixed visual and Roman numerals', [Scope.VisualNumbers, Scope.RomanNumerals]]
-    ])('does not infer positional or representation completeness for %s', (_name, representation) => {
+    ])('requires a representation independently of base coverage for %s', (_name, representation) => {
         const labels = [Area.NumericOrder, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives,
             Scope.NumbersWithoutZero, ...representation];
         const original = [...labels];
         const result = evaluator.evaluate(labels);
         expect(result.errors).toEqual([]);
         expect(result.assessments.map(item => item.facet).sort())
-            .toEqual(['numberKind', 'range', 'sign', 'zero']);
-        expect(result.assessments.filter(item => item.facet !== 'range').every(item => item.status === 'satisfied')).toBe(true);
+            .toEqual(['numberKind', 'numberRepresentation', 'range', 'sign', 'zero']);
+        expect(result.assessments.find(item => item.facet === 'numberRepresentation')?.status)
+            .toBe(representation.some(label => label !== Scope.AnalogClock) ? 'satisfied' : 'missing');
         expect(result.triggers.find(item => item.ruleId === 'LD-POSITIONAL-01')?.status).toBe('absent');
         expect(labels).toEqual(original);
     });
@@ -515,12 +515,12 @@ describe('conditional notation dependencies', () => {
 
 describe('integer-only operand-digit qualification', () => {
     const digitAssessment = (labels: readonly string[], areas?: readonly string[]) =>
-        evaluator.evaluate(labels, areas).assessments.find(item => item.facet === 'operandDigits');
+        evaluator.evaluate(labels, areas).assessments.find(item => item.facet === 'smallestOperandDigits');
 
     it.each([Area.Addition, Area.Subtraction, Area.Multiplication, Area.Division, Area.AdditionStandardAlgorithm])(
         'requires a width value for integer arithmetic in %s', area => {
             expect(digitAssessment([area, Scope.IntegerNumbers, Scope.TwoOperands]))
-                .toMatchObject({ruleId: 'LD-OPERANDS-02', status: 'missing', labels: []});
+                .toMatchObject({ruleId: 'LD-EXTREMA-01', status: 'missing', labels: []});
         });
 
     it.each([
@@ -540,8 +540,8 @@ describe('integer-only operand-digit qualification', () => {
         const original = [...labels];
         const result = evaluator.evaluate(labels);
         expect(result.context.status).toBe('eligible');
-        expect(result.triggers.find(item => item.ruleId === 'LD-OPERANDS-02')!.status).toBe('absent');
-        expect(result.assessments.some(item => item.facet === 'operandDigits')).toBe(false);
+        expect(result.triggers.find(item => item.ruleId === 'LD-EXTREMA-01')!.status).toBe('absent');
+        expect(result.assessments.some(item => item.facet === 'smallestOperandDigits')).toBe(false);
         expect(result.assessments.find(item => item.facet === 'operandCount')!.status).toBe('satisfied');
         expect(labels).toEqual(original);
     });
@@ -551,13 +551,13 @@ describe('integer-only operand-digit qualification', () => {
             const labels = [Area.Addition, Scope.IntegerNumbers, representation, Scope.TwoOperands];
             const original = [...labels];
             const result = evaluator.evaluate(labels);
-            expect(result.assessments.find(item => item.facet === 'operandDigits'))
-                .toMatchObject({ruleId: 'LD-OPERANDS-02', status: 'missing', labels: []});
+            expect(result.assessments.find(item => item.facet === 'smallestOperandDigits'))
+                .toMatchObject({ruleId: 'LD-EXTREMA-01', status: 'missing', labels: []});
             expect(result.assessments.find(item => item.facet === 'numberKind')?.labels)
                 .toEqual([Scope.IntegerNumbers, representation].sort());
             expect(result.assessments.find(item => item.ruleId === 'LD-DECIMAL-01'))
                 .toMatchObject({facet: 'base', status: 'missing'});
-            expect(result.triggers.find(item => item.ruleId === 'LD-OPERANDS-02')?.labels).not.toContain(representation);
+            expect(result.triggers.find(item => item.ruleId === 'LD-EXTREMA-01')?.labels).not.toContain(representation);
             expect(digitAssessment([...labels, Scope.TwoDigitSmallestOperand]))
                 .toMatchObject({status: 'satisfied', labels: [Scope.TwoDigitSmallestOperand]});
             expect(digitAssessment([Area.EquationSolving, ...labels])).toBeUndefined();
@@ -566,11 +566,11 @@ describe('integer-only operand-digit qualification', () => {
 
     it('leaves an unconfigured family qualifier strict about every selected member', () => {
         const value = graph();
-        const when = (value.rules.find(item => item.id === 'LD-OPERANDS-02')! as any).when;
+        const when = (value.rules.find(item => item.id === 'LD-EXTREMA-01')! as any).when;
         for (const child of triggerLeaves(when)) if ('familyWithin' in child) delete child.familyWithin.ignore;
         const strict = createLabelDependencyEvaluator(value);
         expect(strict.evaluate([Area.Addition, Scope.IntegerNumbers, Scope.DecimalNumbers, Scope.TwoOperands])
-            .assessments.some(item => item.facet === 'operandDigits')).toBe(false);
+            .assessments.some(item => item.facet === 'smallestOperandDigits')).toBe(false);
         expect(strict.policyHash).not.toBe(evaluator.policyHash);
     });
 
@@ -579,7 +579,7 @@ describe('integer-only operand-digit qualification', () => {
         const labels = [Area.Addition, Scope.IntegerNumbers, Scope.DecimalNumbers, Scope.TwoOperands];
         const withIgnoredRoots = (ignore: readonly Scope[]) => {
             const value = graph();
-            const when = (value.rules.find(item => item.id === 'LD-OPERANDS-02')! as any).when;
+            const when = (value.rules.find(item => item.id === 'LD-EXTREMA-01')! as any).when;
             for (const child of triggerLeaves(when)) if ('familyWithin' in child) child.familyWithin.ignore = [...ignore];
             return value;
         };
@@ -597,7 +597,7 @@ describe('integer-only operand-digit qualification', () => {
                 expect(custom.policyHash).toBe(original.policyHash);
                 expect(custom.evaluate(labels)).toEqual(original.evaluate(labels));
             } else {
-                expect(custom.evaluate(labels).assessments.some(item => item.facet === 'operandDigits')).toBe(false);
+                expect(custom.evaluate(labels).assessments.some(item => item.facet === 'smallestOperandDigits')).toBe(false);
                 expect(custom.policyHash).not.toBe(original.policyHash);
             }
         });
@@ -607,10 +607,10 @@ describe('integer-only operand-digit qualification', () => {
         expect(digitAssessment([Area.AdditionStandardAlgorithm, Scope.DecimalNumbers, Scope.TwoOperands])).toBeUndefined();
     });
 
-    it('requires an arithmetic Area and an operand annotation without narrowing the global allowlist', () => {
+    it('requires both widths for integer operands throughout the domain', () => {
         const result = evaluator.evaluate([Area.NumericOrder, Scope.IntegerNumbers, Scope.TwoOperands]);
         expect(result.context.status).toBe('eligible');
-        expect(result.assessments.some(item => item.facet === 'operandDigits')).toBe(false);
+        expect(result.assessments.filter(item => item.ruleId === 'LD-EXTREMA-01')).toHaveLength(2);
         expect(result.assessments.find(item => item.facet === 'operandCount')!.status).toBe('satisfied');
         expect(digitAssessment([Area.Addition, Scope.IntegerNumbers])).toBeUndefined();
         expect(digitAssessment([Area.AlgebraicExpression, Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands]))
@@ -623,9 +623,9 @@ describe('integer-only operand-digit qualification', () => {
         const original = [...labels];
         expect(digitAssessment(labels)).toBeUndefined();
         const result = evaluator.evaluate(labels, [Area.Addition]);
-        expect(result.triggers.find(item => item.ruleId === 'LD-OPERANDS-02'))
-            .toMatchObject({status: 'present', labels: expect.arrayContaining([Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands])});
-        expect(result.assessments.find(item => item.facet === 'operandDigits')).toMatchObject({status: 'missing', labels: []});
+        expect(result.triggers.find(item => item.ruleId === 'LD-EXTREMA-01'))
+            .toMatchObject({status: 'present', labels: [Scope.IntegerNumbers, Scope.TwoOperands]});
+        expect(result.assessments.find(item => item.facet === 'smallestOperandDigits')).toMatchObject({status: 'missing', labels: []});
         expect(labels).toEqual(original);
     });
 
@@ -638,16 +638,17 @@ describe('integer-only operand-digit qualification', () => {
         });
 
     it.each([Scope.SingleDigitSmallestOperand, Scope.TwoDigitLargestOperand, Scope.ThreeDigitDividend, Scope.TwoDigitDivisor])(
-        'accepts concrete width descriptor %s through its declared specialization family', width => {
-            expect(digitAssessment([Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands, width]))
-                .toMatchObject({status: 'satisfied', labels: [width]});
+        'only accepts the requested width family for %s', width => {
+            const result = evaluator.evaluate([Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands, width]);
+            const satisfied = result.assessments.filter(item => item.ruleId === 'LD-EXTREMA-01' && item.status === 'satisfied');
+            expect(satisfied.flatMap(item => item.labels)).toEqual(width.endsWith('Operand') ? [width] : []);
         });
 
     it('retains optional integer-role widths in noninteger tasks and their operand-count requirement', () => {
         const labels = [Area.Division, Scope.FractionNumbers, Scope.SingleDigitDivisor];
         const original = [...labels];
         const result = evaluator.evaluate(labels);
-        expect(result.assessments.some(item => item.facet === 'operandDigits')).toBe(false);
+        expect(result.assessments.some(item => item.facet === 'smallestOperandDigits')).toBe(false);
         expect(result.assessments.find(item => item.facet === 'operandCount'))
             .toMatchObject({ruleId: 'LD-OPERANDS-01', status: 'missing'});
         expect(result.conflicts).toEqual([]);
@@ -656,7 +657,7 @@ describe('integer-only operand-digit qualification', () => {
 
     it('normalizes conjunction order and binds qualifier semantics to the policy identity', () => {
         const value = graph();
-        const rule = value.rules.find(item => item.id === 'LD-OPERANDS-02')!;
+        const rule = value.rules.find(item => item.id === 'LD-EXTREMA-01')!;
         const when = (rule as any).when;
         reverseTrigger(when);
         const reordered = createLabelDependencyEvaluator(value);

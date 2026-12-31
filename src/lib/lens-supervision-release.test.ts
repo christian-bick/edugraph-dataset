@@ -127,7 +127,7 @@ describe('physical supervision audit and release', () => {
         expect(read(privateAudit()).rows).toEqual(audit());
         const [addition, division] = audit();
         expect(addition.assessment.decisions).toContainEqual({
-            id: 'divisorDigits', state: 'inapplicable', ruleIds: ['LD-NO-DIVISION-01']
+            id: 'divisorDigits', state: 'inapplicable', ruleIds: ['LD-DOMAIN-01']
         });
         expect(division.assessment.decisions).toContainEqual(expect.objectContaining({id: 'divisorDigits', state: 'observed'}));
         expect(files.size).toBe(2);
@@ -155,13 +155,13 @@ describe('physical supervision audit and release', () => {
         const {counts} = read(privateAudit());
         expect(counts).toMatchObject({
             images: 3, by_split: {train: 2, validation: 1}, by_view: {[view]: 3}, by_mode: {question: 2, solution: 1},
-            by_lens: {divisorDigits: 3}, by_rule_id: {'LD-NO-DIVISION-01': 8},
+            by_lens: {divisorDigits: 3}, by_rule_id: {'LD-DOMAIN-01': 11},
             failures: 0, advisories: {'LD-EXAMPLE-01/test': 2, 'LD-EXAMPLE-02/test': 1}
         });
         expect(counts.by_state.observed + counts.by_state.inapplicable).toBe(42);
         expect(counts.groups).toHaveLength(28);
         expect(counts.groups).toContainEqual({split: 'train', lens: 'divisorDigits', state: 'inapplicable',
-            view, mode: 'question', images: 2, rule_ids: {'LD-NO-DIVISION-01': 2}});
+            view, mode: 'question', images: 2, rule_ids: {'LD-DOMAIN-01': 2}});
         expect(Object.keys(counts.advisories)).toEqual(['LD-EXAMPLE-01/test', 'LD-EXAMPLE-02/test']);
         expect(readFileSync(path(LENS_SUPERVISION_FILE), 'utf8')).not.toContain('LD-EXAMPLE');
     });

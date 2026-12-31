@@ -80,8 +80,8 @@ describe('immutable annotation inspection', () => {
         const sample = report.subjects.find(subject => subject.kind === 'sample')!;
         expect(sample.targetAssociations).toEqual(row.target_associations);
         expect(sample.labels).toEqual([...labels].sort());
-        expect(sample.evaluation.assessments.find(item => item.facet === 'operandDigits')?.status).toBe('missing');
-        expect(report.findings.some(finding => finding.kind === 'sample' && finding.facet === 'operandDigits')).toBe(true);
+        expect(sample.evaluation.assessments.find(item => item.facet === 'smallestOperandDigits')?.status).toBe('missing');
+        expect(report.findings.some(finding => finding.kind === 'sample' && finding.facet === 'smallestOperandDigits')).toBe(true);
         expect(row.labels).toBe(labels);
         expect(sample).not.toHaveProperty('evidence'); expect(sample).not.toHaveProperty('replay');
     });
