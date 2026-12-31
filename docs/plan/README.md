@@ -17,10 +17,17 @@ the v0.40.0 snapshot. The [operand width review](operand-width-review.md)
 records the agreed repairs for all 282 flagged preview images. The
 [range review](lens-supervision.md#numeric-ranges) covers all 89 advisories,
 including the [new upper bound for long multiplication](lens-supervision.md#long-multiplication-above-one-million).
-The [remaining work](lens-supervision.md#work-in-order) includes domain-wide
-activation, content repairs and release verification.
+The [implementation status](lens-supervision.md#implementation-status) records
+the completed repairs and the reviews deferred beyond #31.
 See the [release checks](../harness/release.md) for
 the per-image supervision file and verification requirements.
+
+## Spec authoring after lens supervision
+
+[Reducing the work of writing a spec](spec-authoring-complexity.md) traces
+two-step equations and decimal division from mathematical choices to labels.
+It compares four approaches to simplifying specs while preserving matching
+and sampling. Implementation is deferred until after PR #37.
 
 ## German mathematics standards alongside CCSS
 
