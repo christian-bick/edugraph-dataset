@@ -35,7 +35,7 @@ new default.
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
 | [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion images need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#boundaries-still-under-review) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars) and [mass and volume estimates](#mass-and-liquid-volume-estimates) are agreed. | Review [46 collection images](#sorting-comparison-and-conservation) and the 89 range advisories. |
+| [Quantities and notation](#boundaries-still-under-review) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [mass and volume estimates](#mass-and-liquid-volume-estimates) and the [46 collection images](#sorting-comparison-and-conservation) are agreed. | Check the [other physical representations](#other-physical-representations) against their standards and review the 89 range advisories. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -788,9 +788,7 @@ appears for every capacity estimate and the container drawings do not
 scale with capacity. The written one-litre reference supplies the value.
 These decisions require no new shared dependency.
 
-### Boundaries still under review
-
-#### Sorting, comparison and conservation
+### Sorting, comparison and conservation
 
 The [kindergarten standards](../../public/coverage/ccss-tree.json) ask
 learners to classify, compare and count objects. The [existing targets](../../src/spec/ccss/kindergarten.ts)
@@ -801,29 +799,70 @@ images when they depict tangible sorting pieces. The response in each
 case identifies a category, group or relationship. Keep the base lens
 active and empty across all 46 images.
 
-The proposed design uses painted wooden counters on a plain counting
-mat. Show thickness, a bevel and a contact shadow. Name the counters
-in the prompt and make each piece separately countable. A still image
-can show physical manipulatives but cannot establish that the learner
-handled them.
+Use one [shared component](../implementation-general.md#impl-5--where-shared-code-goes)
+for painted wooden counters. The prototype uses an SVG viewport to select
+one piece from a transparent PNG sheet. The sheet supplies the grain,
+bevel, thickness and contact shadow. The view places individual pieces
+using the seed and the generated problem. Never generate the whole
+collection as a picture. Each piece must remain recognizable and
+separately countable at the resolution the classifier receives.
 
-| Task | Images | Proposed rendering |
+| Task | Images | Agreed rendering |
 | --- | ---: | --- |
 | [Select the most or least frequent shape](../../src/visuals/views/sorting/sorting-classify-sort/spec.ts) | 10 | Mix circular, square and triangular pieces. Vary colour independently of shape. |
 | [Compare by counting](../../src/visuals/views/numbers/numbers-compare-counting/spec.ts) | 12 | Show two loose groups of counters without pairing cues. |
 | [Compare by matching](../../src/visuals/views/numbers/numbers-compare-matching/spec.ts) | 16 | Align pairs one to one and leave unmatched counters visible. |
 | [Conserve the count after changing the spacing](../../src/visuals/views/counting/counting-conservation/spec.ts) | 8 | Keep count, size, shape and colour fixed. Vary the spacing and withhold the answer in the question. |
 
-Use one [shared component](../implementation-general.md#impl-5--where-shared-code-goes)
-for the pieces. Derive counts and relationships from the generated
-problem and use seeded placement. Check the densest permitted groups,
-ties, equal groups and leftovers in both modes. Adding `PhysicalNumbers`
-only to the sorting view in memory preserved all 3,055 CCSS and 664 KMK
-matches, including all 19 affected target paths. No target edit or
-new lens rule is needed. Limit the first change to the four views.
-A global asset change could
-also affect 90 images using the counting icons. Separately check the
-14 related sorting images that require written counts.
+The local prototype replayed 23 questions and 23 solutions. All content
+fingerprints and piece counts matched. No pieces overlapped or extended
+outside the worksheet, including the two rows of 17. Repeated renders
+were byte-identical. Adding `PhysicalNumbers` only to the sorting view in
+memory preserved all 3,055 CCSS and 664 KMK matches, including all 19
+affected target paths. No target edit or new lens rule is needed here.
+
+Check classification on paired examples with the same wording, layout,
+colours and answers. Replace just the pieces with flat shapes in the
+control. Check both modes and the densest layouts. The prompt must not
+give away the material. Vary colours independently of the correct answer.
+Rendering checks alone cannot establish that a classifier distinguishes
+the representations.
+
+Limit the first change to these four views. A global icon replacement
+would also affect 90 other images. Separately check the 14 related
+sorting images that require written counts.
+
+### Boundaries still under review
+
+#### Other physical representations
+
+**Use the intended task and the standard to decide what to depict.**
+When concrete objects are required, make each manipulative recognizable.
+When a drawing suffices and the image uses flat icons or a diagram, use
+`VisualNumbers` or its most specific applicable descendant. A target that
+currently requests `PhysicalNumbers` can be more restrictive than its
+standard. Check all associated targets before changing a view. Keep this
+decision in the declarations, outside the shared lens evaluator.
+
+The pinned preview contains 440 images labelled `PhysicalNumbers`. The
+36 comparison and conservation images above are included. The ten sorting
+images have yet to gain the label. The remaining **404** break down as
+follows. These are review groups, not a bulk relabelling instruction.
+
+| Existing task | Images | Proposed treatment |
+| --- | ---: | --- |
+| [Word problems](../../src/visuals/views/operations/word-problem-quantity.tsx), direct and inverse | 80 | Replace the physical claim on the illustrated quantities. Use `VisualNumbers` on 61 and `NumberArray` on 19 with a complete multirow rectangle. Include the required solution. |
+| [Counting forward or backward](../../src/visuals/views/counting/counting-inc-dec/view.tsx), [mental offsets](../../src/visuals/views/counting/counting-place-value-offset-view.tsx) and [decomposition](../../src/visuals/views/operations/operations-decompose/view.tsx) | 36 | Review 16 starting collections, 14 diagrams of tens or hundreds and six decompositions. One starting collection is a three-by-five `NumberArray`. The other 35 suggest `VisualNumbers`. |
+| Counting, grouping, parity and representing operations | 128 | Check 68 object-counting images, 28 equal groups, 14 parity tasks and 18 operation models. Distinguish colouring drawn objects from selecting or moving counters. |
+| Place-value models | 126 | Check 106 arithmetic models, 12 hundreds diagrams and eight larger [written counts](../../src/visuals/views/numbers/numbers-write-count/view.tsx). Use `BaseTenBlocks` for recognizable blocks modelling successive places. This specializes `PhysicalNumbers`. |
+| [Ten frames](../../src/visuals/components/TenFrame.tsx) | 34 | Use `TenFrame` for the diagram in 18 place-value images and 16 written counts. Check separately for physical pieces. The two empty frames representing zero have none. |
+
+Of the first 116 images, 107 have no associated target requiring
+`PhysicalNumbers`. Nine touch two [kindergarten target builders](../../src/spec/ccss/kindergarten.ts).
+K.CC.B.4c asks for the successor principle and K.OA.A.3 permits drawings.
+Review the physical requirement on all three successor images, including a
+solution shared with 1.NBT.A.1, and all six decompositions. Verify matching
+and coverage after the declarations change. Count shared images once.
 
 #### Numeric ranges
 
@@ -871,6 +910,15 @@ An advisory alone grants no exemption.
   40 images. The changes affect 14 clock readings and four length comparisons.
 - [x] Agree on the [12 mass and volume estimates](#mass-and-liquid-volume-estimates).
   Check projection and coverage in memory on all 12 pinned rows.
+- [x] Replay the [46 collection images](#sorting-comparison-and-conservation)
+  with realistic counters and matched flat controls. Inventory the
+  [other 404 physical claims](#other-physical-representations) and their targets.
+- [ ] Integrate the shared counter component into the four agreed views.
+  Test the densest supported groups, ties, equal counts and leftovers in
+  both modes. Check paired classifier predictions at input resolution.
+- [ ] Review the pictorial candidates and remaining models against the
+  standard text. Update affected targets and declarations together,
+  preserve coverage and verify the most specific projected labels.
 - [ ] Declare the reference arrangements and test all six
   [mass examples](../../src/generators/measurement/measurement-mass-estimation/numeric-domain.ts)
   and all four container types in both modes. Verify exact representation
