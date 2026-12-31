@@ -131,6 +131,12 @@ describe('ontology entity and relation authoring', () => {
             mutate(structuredClone(labelDependencyActivation)) as any)).toThrow('Label dependency graph:');
     });
 
+    it('rejects unknown exemption effects before evaluating a sample', () => {
+        const policy = structuredClone(compileLabelDependencyGraph(labelDependencies, labelDependencyActivation));
+        (policy as any).exemptions[0].effect = 'silent';
+        expect(() => createLabelDependencyEvaluator(policy)).toThrow('invalid effect');
+    });
+
     it('validates the diagnostic catalog and requires unambiguous selector names', () => {
         for (const facets of [null, {invalid: null}, {...labelDependencyFacets, other: labelDependencyFacets.numeric}]) {
             expect(() => compileLabelDependencyGraph(labelDependencies, labelDependencyActivation, bundledContext, facets as any))

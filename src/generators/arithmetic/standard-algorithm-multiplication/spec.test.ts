@@ -1,5 +1,6 @@
 import {Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
+import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {standardMultiplicationDomain} from './domain.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {normalizeSchemaChoices, resolveSchemaChoices} from '../../../lib/schema-choices.ts';
@@ -20,29 +21,30 @@ describe('StandardAlgorithmMultiplicationGenerator spec', () => {
         expect(findSchemaFallbackContractIssues(StandardAlgorithmMultiplicationGeneratorSchema)).toEqual([]);
     });
 
-    it('preserves every pair and its conditional weight across ten width groups in five equally likely bands', () => {
-        const schema = StandardAlgorithmMultiplicationGeneratorSchema;
-        const alternatives = normalizeSchemaChoices(schema, [Area.MultiplicationStandardAlgorithm], 'generator')[0]!.alternatives;
-        expect(alternatives).toHaveLength(10);
-        const bands = new Map<number, number>();
-        let total = 0;
-        for (const alternative of alternatives) {
-            const planned = resolveSchemaChoices(schema, [Area.MultiplicationStandardAlgorithm], {range: alternative.labels});
-            expect(extractConfig(schema, [...alternative.labels]).config).toEqual(planned.config);
-            const range = planned.config.range!;
-            const group = standardMultiplicationDomain(range);
-            total += group.count;
-            const band = standardMultiplicationDomain({...range, widths: undefined});
-            expect(alternative.weight).toBeCloseTo(group.weight / band.weight, 12);
-            bands.set(range.max, (bands.get(range.max) ?? 0) + group.weight / band.weight);
-            const [small, large] = range.widths!;
-            expect(alternative.labels).toContain(small === 2 ? Scope.TwoDigitSmallestOperand : Scope.ThreeDigitSmallestOperand);
-            expect(alternative.labels).toContain([Scope.TwoDigitLargestOperand, Scope.ThreeDigitLargestOperand, Scope.FourDigitLargestOperand][large - 2]);
-        }
-        expect(total).toBe(8975330);
-        expect(bands.size).toBe(5);
-        for (const mass of bands.values()) expect(mass).toBeCloseTo(1, 12);
-    });
+    it.each([1000, 10000, 100000, 1000000, 10000000])(
+        'preserves every pair and its conditional weight in the equally likely band through %i', upper => {
+            const schema = StandardAlgorithmMultiplicationGeneratorSchema;
+            const alternatives = normalizeSchemaChoices(schema, [Area.MultiplicationStandardAlgorithm], 'generator')[0]!.alternatives;
+            expect(alternatives).toHaveLength(10);
+            const band = standardMultiplicationDomain(createCanonicalNumericRange(upper));
+            let mass = 0;
+            let total = 0;
+            for (const alternative of alternatives) {
+                const planned = resolveSchemaChoices(schema, [Area.MultiplicationStandardAlgorithm], {range: alternative.labels});
+                expect(extractConfig(schema, [...alternative.labels]).config).toEqual(planned.config);
+                const range = planned.config.range!;
+                if (range.max !== upper) continue;
+                const group = standardMultiplicationDomain(range);
+                total += group.count;
+                expect(alternative.weight).toBeCloseTo(group.weight / band.weight, 12);
+                mass += group.weight / band.weight;
+                const [small, large] = range.widths!;
+                expect(alternative.labels).toContain(small === 2 ? Scope.TwoDigitSmallestOperand : Scope.ThreeDigitSmallestOperand);
+                expect(alternative.labels).toContain([Scope.TwoDigitLargestOperand, Scope.ThreeDigitLargestOperand, Scope.FourDigitLargestOperand][large - 2]);
+            }
+            expect(total).toBe(band.count);
+            expect(mass).toBeCloseTo(1, 12);
+        });
 
     it('limits the KMK ceiling to the three supported width pairs', () => {
         const alternatives = normalizeSchemaChoices(StandardAlgorithmMultiplicationGeneratorSchema,
