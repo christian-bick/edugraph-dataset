@@ -260,9 +260,9 @@ describe('standards explorer model', () => {
             M: createCoverage({id: 'M', competencies: [['D']]}),
         }};
         expect(coverageByGrade(data, ['Kindergarten', 'Grade 1', 'High School'])).toEqual([
-            {grade: 'Kindergarten', count: 3, covered: 1, targets: {matched: 4, total: 5}},
-            {grade: 'Grade 1', count: 0, covered: 0, targets: {matched: 0, total: 0}},
-            {grade: 'High School', count: 1, covered: 0, targets: {matched: 0, total: 1}},
+            {grade: 'Kindergarten', count: 3, covered: 1, targets: {matched: 4, matchedInFullyCovered: 2, total: 5}},
+            {grade: 'Grade 1', count: 0, covered: 0, targets: {matched: 0, matchedInFullyCovered: 0, total: 0}},
+            {grade: 'High School', count: 1, covered: 0, targets: {matched: 0, matchedInFullyCovered: 0, total: 1}},
         ]);
     });
 
@@ -478,9 +478,9 @@ describe('projecting a standards hierarchy for the explorer', () => {
             data.coverage[id] = createCoverage({id, dataset_covered: true, competencies: [['A']]});
         }
         for (const view of [hierarchyView(hierarchy, data, null), legacyView(source.tree, source.standardsMap, data)]) {
-            expect(view.targets).toEqual({matched: 3, total: 3});
+            expect(view.targets).toEqual({matched: 3, matchedInFullyCovered: 3, total: 3});
             const [k, ...rest] = view.stages.map(stage => stageCoverage(stage, data.coverage));
-            expect(k.targets).toEqual({matched: 2, total: 2});
+            expect(k.targets).toEqual({matched: 2, matchedInFullyCovered: 2, total: 2});
             expect(k).toMatchObject({covered: 2, total: 24, analysis: 22, inScopeCovered: 2});
             expect(k.breakdown[0]).toMatchObject({notation: 'K.CC', count: 9, covered: 2});
             const hs = rest.at(-1)!;
@@ -507,14 +507,14 @@ describe('projecting a standards hierarchy for the explorer', () => {
             id: alternative.id, dataset_covered: true, competencies: [['C']], matched: [true],
         });
         const view = hierarchyView(kmk, data, null);
-        expect(view.targets).toEqual({matched: 3, total: 5});
+        expect(view.targets).toEqual({matched: 3, matchedInFullyCovered: 1, total: 5});
         const primary = stageCoverage(view.stages[0], data.coverage);
         expect(primary.covered).toBe(0);
-        expect(primary.targets).toEqual({matched: 2, total: 4});
+        expect(primary.targets).toEqual({matched: 2, matchedInFullyCovered: 0, total: 4});
         expect(primary.breakdown[0].targets).toEqual(primary.targets);
         const filtered = hierarchyView(kmk, data, {level: 'advanced', a: 'A1', b: 'B1'});
         expect(filtered.targets).toEqual(primary.targets);
-        expect(filtered.stages[3].targets).toEqual({matched: 0, total: 0});
+        expect(filtered.stages[3].targets).toEqual({matched: 0, matchedInFullyCovered: 0, total: 0});
     });
 
     it('does not turn a grade outside the publication into additional analysis work', () => {

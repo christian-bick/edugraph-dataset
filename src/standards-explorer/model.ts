@@ -111,25 +111,30 @@ export const filterTasks = (
     matchesTaskGrade(task, grade) && (!taskType || task.type === taskType),
 );
 
-interface TargetCounts {
+export interface TargetCounts {
     matched: number;
+    matchedInFullyCovered: number;
     total: number;
 }
 
-const emptyTargetCounts = (): TargetCounts => ({matched: 0, total: 0});
+const emptyTargetCounts = (): TargetCounts => ({matched: 0, matchedInFullyCovered: 0, total: 0});
 
 // Each permutation in the details panel is a target, including pending implementations.
 function addLeafTargets(counts: TargetCounts, leaf: StandardCoverage) {
-    counts.total += leaf.competencies.length + leaf.implementation_todos.length;
+    let matched = 0;
     for (let i = 0; i < leaf.competencies.length; i++) {
-        if (permutationMatched(leaf, i)) counts.matched++;
+        if (permutationMatched(leaf, i)) matched++;
     }
+    counts.total += leaf.competencies.length + leaf.implementation_todos.length;
+    counts.matched += matched;
+    if (fullyCovered(leaf)) counts.matchedInFullyCovered += matched;
 }
 
 function overallTargets(stages: Stage[]): TargetCounts {
     const counts = emptyTargetCounts();
     for (const {targets} of stages) {
         counts.matched += targets.matched;
+        counts.matchedInFullyCovered += targets.matchedInFullyCovered;
         counts.total += targets.total;
     }
     return counts;

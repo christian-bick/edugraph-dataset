@@ -19,6 +19,7 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
     const stage = useMemo(() => stageCoverage(active, coverage ?? {}), [active, coverage]);
     const {targets, covered, total, analysis, inScopeCovered} = all ? view : stage;
     const kmk = useExplorerStore(state => state.standard === 'kmk');
+    const entries = kmk ? 'requirements' : 'standards';
     const course = useExplorerStore(state => state.course);
     const selected = useExplorerStore(state => state.activeTab === 'explorer' && !state.searchActive ? state.activeDomain : null);
     const overall = kmk ? 'All stages' : 'All grades';
@@ -32,17 +33,24 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
                     <button className="source-button" aria-pressed={all} onClick={() => setAll(true)}>{overall}</button>
                 </div>
             )}
-            <div className="flex items-center gap-5 py-6">
-                <CoverageRing covered={targets.matched} total={targets.total}/>
-                <div>
-                    <div className="text-lg font-semibold tabular-nums">{targets.matched} <span className="font-normal text-muted">of {targets.total}</span></div>
-                    <p className="mt-1 text-[13px] leading-5 text-muted">
-                        Targets matched {all ? 'across ' + overall.toLowerCase() : 'in ' + active.name}
-                    </p>
+            <div className="flex items-center gap-4 pt-6 pb-4">
+                <CoverageRing targets={targets}/>
+                <div className="space-y-2 text-[13px] leading-5 text-muted tabular-nums">
+                    <p><strong className="whitespace-nowrap text-ink">{targets.matched} of {targets.total}</strong> targets matched</p>
+                    <p><strong className="whitespace-nowrap text-ink">{covered} of {total}</strong> {entries} fully covered</p>
                 </div>
             </div>
+            <ul className="mb-4 space-y-1 text-xs leading-5 text-muted tabular-nums">
+                <li className="flex items-baseline gap-2">
+                    <span className="size-2.5 shrink-0 rounded-full bg-brand"/>
+                    <span>{targets.matchedInFullyCovered} matches in fully covered {entries}</span>
+                </li>
+                <li className="flex items-baseline gap-2">
+                    <span className="size-2.5 shrink-0 rounded-full bg-amber-600"/>
+                    <span>{targets.matched - targets.matchedInFullyCovered} matches in partially covered {entries}</span>
+                </li>
+            </ul>
             <div className="mb-5 space-y-1 text-[13px] leading-5 text-muted">
-                <p><strong className="text-ink">{covered} of {total}</strong> {kmk ? 'requirements' : 'standards'} fully covered.</p>
                 <p><strong className="text-ink">{total - analysis}</strong> entries have authored work, including exclusions.</p>
                 {inScopeCovered > covered && <p><strong className="text-ink">{inScopeCovered}</strong> have all in-scope
                     competencies covered, including {inScopeCovered - covered} with exclusions.</p>}

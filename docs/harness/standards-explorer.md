@@ -112,6 +112,11 @@ generator and view.
 The percentage beside the standard picker shows the share of targets matched across
 all stages or grades for the selected standard and dimension. It reflects the AHR
 course and alternatives and stays visible while browsing, searching or viewing details.
+Both rings split the matched portion into teal for targets in fully covered entries
+and amber for matches in partially covered entries. Gray represents unmatched targets.
+The displayed percentage combines both matched groups. The overview lists the target
+and entry counts beside the ring and the number of matches in each color below it.
+
 The rings and bars count each label permutation in the details panel once per source
 entry. The total includes active targets and targets awaiting implementation. Each
 matched active target contributes even when other targets in the same entry are
