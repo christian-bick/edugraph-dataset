@@ -7,6 +7,11 @@ Only an explicit exemption can disable an absent lens in that domain.
 The classifier scores each active lens against its complete gold set,
 including an empty set, without a list of negative labels.
 
+**Centralize the lens logic in the dataset and share its decisions with
+the classifier.** Use a [single evaluation path](#one-policy-for-the-dataset-and-classifier)
+for coverage, activation, audits and release. Removing redundant logic
+and unnecessary special cases is part of completing #31.
+
 The [twelve-lens audit](lens-supervision-audit.md) records the v0.40.0 baseline.
 **Coverage rules are agreed for all fourteen lenses.** They include two new
 division type lenses and seven [reference-frame triggers](#reference-frames).
@@ -118,15 +123,57 @@ Keep checks for contradictory labels and invalid Area provenance. Investigate
 specific evidence of missing gold before export. An empty set alone is no
 reason to flag a rendering for review.
 
-These outcomes carry the information requested in #31. The release
-needs only active lens IDs alongside the existing catalog and gold. Keep the
-reason and supporting rule IDs in the audit. No separate negative annotations
-or second set of mathematical rules in Python is needed.
-
 For each catalog lens, a consumer can reconstruct the three states in #31.
 A supplied member means `observed`. An active lens with no members means
 `inapplicable`. An inactive lens with no members means `unobserved`.
 Reject any export that leaves a supplied member inactive.
+
+## One policy for the dataset and classifier
+
+Follow the [module boundaries](../harness/module-dependencies.md) and
+the [labelling review](half-time-review/02-labelling-rollout.md).
+Keep each responsibility small and give each rule one owner.
+
+1. **Declare once.** Keep family membership and conflicts in the
+   [catalog](../../src/validation/label-lenses.ts), positive requirements
+   in the [dependency graph](../../src/validation/label-dependencies.ts)
+   and the domain and exemptions in the [activation policy](../../src/validation/label-dependency-activation.ts).
+   Generators and views supply the exact claims their tasks justify.
+2. **Evaluate once per rendering.** Use the existing
+   [coverage evaluator](../../src/lib/label-dependency-coverage.ts) as
+   the shared entry point. Return the decision, supporting rules and
+   any applicable exemption for each lens. Derive validation findings,
+   audit rows and exported active IDs from that result. Rename the
+   [registry lookup](../../src/lib/label-lenses.ts) from `activeLensIds`
+   to `suppliedLensIds`. Only the evaluator determines activation.
+   Preserve selection replay, concrete-member checks and provenance
+   validation.
+3. **Share the decisions.** Use the [versioned release files](../harness/release.md#per-image-lens-supervision)
+   as the interface to classification. Join `lens-supervision.json`
+   to explicit gold by `(split, file_name)` and use `label-lenses.json`
+   for membership and conflicts. The classifier currently derives
+   activation from gold in `LensCatalog.active_lenses`. For the new
+   contract, make training loss, scored evaluation and diagnostics
+   use the same released active IDs through one mask function.
+   Keep ordinary supervision for labels outside the catalog. For a new
+   release, reject missing or mismatched supervision. Preserve the old
+   gold-based behavior only for releases using the earlier contract.
+4. **Remove redundant code.** Delete generator and view selector tables,
+   the [parallel obligation checks](../../src/lib/lens-applicability.ts),
+   explicit empty rules, duplicate passes and rule reconstruction from
+   [formatted strings](../../src/lib/lens-supervision.ts) as the shared
+   checks replace them. Remove unused wrappers, obsolete migration
+   branches and tests tied solely to deleted implementation details.
+   Keep tests for observable behavior, edge cases and release compatibility.
+   Add no second policy in Python, per-task overrides or parallel registry.
+
+The handover is complete when a consumer can reproduce the expected
+training and scoring masks from the public files and shared fixtures
+alone. Test an extra divisor on an addition, a real division, an explicit
+exemption and an outside-domain positive. Verify identical decisions for
+identical evidence under different generator and view IDs. An unseen
+image has no released gold or active IDs. Keep raw predictions available
+and treat inference filtering as a separate classifier decision.
 
 ## Agreed coverage rules
 
@@ -609,30 +656,100 @@ the integer pair.
 
 ### Boundaries still under review
 
-- **Scientific notation.** Review the [calculation](../../src/visuals/views/operations/scientific-notation-calculation/view.tsx)
-  and [magnitude](../../src/visuals/views/operations/scientific-magnitude-factor/view.tsx)
-  tasks. Determine which quantities serve as dividend and divisor and
-  how their notation affects type and width. All ten division images
-  also belong to the 34 scientific-notation range advisories.
-- **Rational properties.** Review the two [7.NS.A.2c images](../../src/visuals/views/operations/rational-property-strategy/view.tsx)
-  for `((-4/3) + (-2)) ÷ (2/3)` and `((-3/2) + (-3/4)) ÷ 0.75`.
-  Establish the form of the sum being divided and preserve the original
-  divisor when the solution rewrites division as multiplication.
-- **Ranges.** Review all 89 preview advisories, including the 34 above,
-  irrational bounds and a long-multiplication overflow case that is also
-  in the width inventory. Establish the required range or document an
-  applicable exemption. An advisory alone grants no exemption.
-- **Representation and base.** Review the [92 images](#replace-ld-pair-01-with-family-coverage)
-  individually. They include the 56 missing representations. Distinguish
-  positional numerals from quantity displays that use no positional base.
-- For a tagged release, repeat the checks with the stable ontology. A preview
-  can exercise the local commit-based catalog and supervision files. The
-  classifier must adopt the new release contract separately.
+The following proposals need review before implementation.
+
+#### Scientific notation
+
+Which operands does the division assess? Use the full quantities in
+the [requested quotient](../../src/visuals/views/operations/scientific-notation-exercises.tsx).
+Dividing the coefficients in the solution explains the calculation.
+It creates no second assessed division. For the two magnitude problems,
+the prompt explicitly gives the ratio of the original measurements.
+
+| Preview example | Proposed dividend | Proposed divisor |
+| --- | --- | --- |
+| `0.06 ÷ (8 × 10⁻⁶)` | `DecimalDividend` | No matching type |
+| `(6 × 10⁻²) ÷ (8 × 10⁻⁶)` | No matching type | No matching type |
+| `(2 × 10⁻²) ÷ (4 × 10¹)` | No matching type | 40, so `IntegerDivisor` and `TwoDigitDivisor` |
+| `830000 ÷ 48000` | `IntegerDividend`, `MultipleDigitDividend` | `IntegerDivisor`, `MultipleDigitDivisor` |
+| `0.0043 ÷ 0.000048` | `DecimalDividend` | `DecimalDivisor` |
+
+The [pinned ontology](#ontology-dependencies) explicitly excludes
+scientific notation from `DecimalDividend` and `DecimalDivisor`.
+Of 20 role positions on these ten images, eleven show noninteger values
+in scientific notation. No current type fits them. The proposal is to
+waive required presence for that role and keep the known-empty type set
+active, rejecting all three incorrect types. An unknown operand such as
+`x` remains a separate case. Confirm whether an integer expressed as a
+power-of-ten product should use the integer's expanded width.
+
+The second and third examples have identical current labels and Areas.
+The shared evaluator cannot infer the distinction. The [generator](../../src/generators/arithmetic/scientific-notation-arithmetic/generator.ts)
+can select the exponent class before drawing and the view can declare
+the chosen input format. Verify each supported combination and use
+`LD-SELECTION-01` to catch the loss of a selected claim.
+Do not grant a blanket exemption for `ScientificExponentNotation` or
+derive a waiver from the absence of the type under test. Resolve the
+evidence needed for the waiver before enforcing this rule.
+
+Separately, four [scientific unit conversions](../../src/generators/arithmetic/scientific-measurements/spec.ts)
+currently declare only conversion and scaling Areas. Consider applying the
+[conversion decision](operand-width-review.md#conversion-stories)
+to the requested rate change. Two divide by 1,000 and two multiply
+by 1,000. These four fall outside the ten division images above.
+
+#### Rational properties
+
+How should a grouped sum be typed when the solution distributes before
+evaluating it? For the two [7.NS.A.2c images](../../src/visuals/views/operations/rational-property-strategy/view.tsx),
+the proposed rule uses the exact sum of the fraction and integer terms
+as the dividend, and the original divisor before taking its reciprocal.
+Both sums are nonintegral. Keep `ThreeOperands` for the whole expression.
+
+| Original expression | Computed dividend | Proposed types |
+| --- | --- | --- |
+| `((-4/3) + (-2)) ÷ (2/3)` | `−10/3` | `FractionDividend`, `FractionDivisor` |
+| `((-3/2) + (-3/4)) ÷ 0.75` | `−9/4` | `FractionDividend`, `DecimalDivisor` |
+
+Verify the [third supported input](../../src/generators/arithmetic/rational-property-relations/domain.ts)
+with dividend `−12/5` and divisor `0.80` as well. None of these three
+divisions requires an integer role width.
+
+#### Representation and base
+
+Which visual forms convey the quantities? The [92 cases](#replace-ld-pair-01-with-family-coverage)
+include 56 missing representations. The initial reading suggests
+`ArabicNumerals` and `Base10` on 32 measurement, ratio and root images
+and seven clock solutions. The other 53 have no visible positional
+numeral. Keep the base lens active and empty on those images.
+
+Review `SpatialNumbers` for clock hands, `BarModel` for proportional
+length strips and `VisualNumbers` for quantities conveyed by pictures.
+Check whether the existing `PhysicalNumbers` claims on 36 comparison
+and conservation images actually represent manipulable objects.
+Verify both modes separately before changing any claim.
+
+#### Numeric ranges
+
+Which quantities does each task require the learner to use?
+Apply the [canonical range contract](../history/010-canonical-numeric-ranges.md)
+to the 89 advisories. The 34 scientific-notation cases include all ten
+divisions above. Ten more concern irrational bounds, one is the known
+long-multiplication overflow and 44 cover other contexts. Include
+assessed inputs, necessary intermediates and required results. Exclude
+unused calculations. Check representable bounds in the authoring
+declarations and tests. The shared evaluator checks family presence
+without solving exercises. Document verified overflows separately.
+An advisory alone grants no exemption.
 
 ## Work in order
 
 ### 1. Verify the domain and explicit exemptions
 
+- [x] Agree to [centralize lens decisions and simplify the implementation](#one-policy-for-the-dataset-and-classifier).
+- [ ] Move the remaining checks into the shared evaluation path and
+  remove the replaced code in the same changes. Verify the classifier
+  fixtures against that path and the public export.
 - [x] Agree to activate all fourteen lenses by default inside the Area
   boundary. Verify positives and explicit exemptions. Derive empty sets
   from the active lens IDs and final gold.
