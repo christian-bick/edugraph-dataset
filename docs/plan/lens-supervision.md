@@ -35,7 +35,7 @@ new default.
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
 | [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion images need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#boundaries-still-under-review) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [116 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Decide on the [128 object images](#counting-and-grouping-objects) and review the 89 range advisories. |
+| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the [89 range advisories](#numeric-ranges). |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -250,7 +250,7 @@ annotations and 46 valid empty sets](#representation-and-base).
 | `numberKind` | Cover all task-relevant number kinds and applicable refinements, including fractions and decimals. A purely qualitative task with no mathematical quantities has an empty set. |
 | `numberRepresentation` | Include every form that communicates a task quantity in the prompt or required solution, even when the question hides the answer or interpreting the form is incidental to the objective. Ignore identifiers and decorative numbers. |
 | `base` | Annotate ordinary Hindu-Arabic numerals with `Base10` unless another base is indicated, including single digits. Include every applicable base in mixed tasks. No applicable base gives an empty set. |
-| `range` | Use the tightest supported inclusive upper bound on absolute values and strongest informative lower bound across assessed inputs, necessary intermediates and required results, including hidden results. Keep LD-ALGEBRA-RANGE-01 for algebra and variables. Exempt verified overflow. Review the remaining [range advisories](#boundaries-still-under-review) before export. |
+| `range` | Use the tightest supported inclusive upper bound on absolute values and strongest informative lower bound across assessed inputs, necessary intermediates and required results, including hidden results. Keep LD-ALGEBRA-RANGE-01 for algebra and variables. Exempt verified overflow. Review the remaining [range advisories](#numeric-ranges) before export. |
 | `sign` | Require exactly one of `NumbersWithNegatives` and `NumbersWithoutNegatives` for a numeric task, including negative inputs, exponents, necessary intermediates and hidden results. Keep LD-ALGEBRA-POLARITY-01. |
 | `zero` | Require exactly one of `NumbersWithZero` and `NumbersWithoutZero` over the same quantities and with the same exemption. Count zero as a value. A zero digit in 10 does not qualify. Include a remainder only when assessed. |
 
@@ -836,21 +836,24 @@ sorting images that require written counts.
 
 **Use the intended task and the standard to decide what to depict.**
 When concrete objects are required, make each manipulative recognizable.
-When a drawing suffices and the image uses flat icons or a diagram, use
-`VisualNumbers` or its most specific applicable descendant. A target that
+When a drawing suffices and the image uses flat icons or a diagram,
+select the most specific visual representation the evidence supports.
+Use `VisualNumbers` itself only when no descendant applies. A target that
 currently requests `PhysicalNumbers` can be more restrictive than its
 standard. Check all associated targets before changing a view. Keep this
 decision in the declarations, outside the shared lens evaluator.
 
 The pinned preview contains 440 images labelled `PhysicalNumbers`. The
 36 comparison and conservation images above are included. The ten sorting
-images have yet to gain the label. Of the other 404, change 116, leave
-160 unchanged and [review the remaining 128](#counting-and-grouping-objects).
+images have yet to gain the label. Of the other 404, replace the physical
+claim on **244 images** and leave 160 unchanged. On the pinned draws the
+244 replacements project to **208 `VisualNumbers` and 36 `NumberArray`**.
 
 | Existing task | Images | Agreed treatment |
 | --- | ---: | --- |
 | [Word problems](../../src/visuals/views/operations/word-problem-quantity.tsx), direct and inverse | 80 | Replace the physical claim on the illustrated quantities. Use `VisualNumbers` on 61 and `NumberArray` on 19 with a complete multirow rectangle. Include the required solution. |
 | [Counting forward or backward](../../src/visuals/views/counting/counting-inc-dec/view.tsx), [mental offsets](../../src/visuals/views/counting/counting-place-value-offset-view.tsx) and [decomposition](../../src/visuals/views/operations/operations-decompose/view.tsx) | 36 | Use `NumberArray` for the three-by-five starting collection. Use `VisualNumbers` for the other 15 starting collections, 14 diagrams of tens or hundreds and six decompositions. |
+| [Counting and grouping objects](#counting-and-grouping-objects) | 128 | Keep the drawings. Use `VisualNumbers` on 112 and `NumberArray` on 16. Consolidate equal-group targets in both standards. |
 | Place-value models | 126 | Leave the 106 arithmetic models, 12 hundreds diagrams and eight larger written counts unchanged. |
 | Ten frames | 34 | Leave the 18 place-value images and 16 written counts unchanged, including the two empty frames. |
 
@@ -860,14 +863,24 @@ frames alone in #31. The pinned ontology places `BaseTenBlocks` under
 exist. Printing a frame on a card still conveys the quantity through its
 filled positions. Questions about the ontology belong to separate work.
 
-For the **116 agreed changes**, declare visual quantities in the views.
-Project 96 `VisualNumbers` and 20 `NumberArray` on the pinned draws.
-Preserve the other representations and base. Change the declarations
-and regenerate the evidence together. Editing stored labels alone fails
-`LD-SELECTION-01` on all 116 because the original views selected
-`PhysicalNumbers`.
+Declare the visual capability in the view. For each draw, check the
+prompt and required solution against all four descendants in the
+[pinned ontology](#ontology-dependencies).
 
-Of these images, 107 have no target requiring physical objects. Replace
+| Visual label | Evidence |
+| --- | --- |
+| `NumberArray` | A complete rectangle with multiple rows and columns represents a quantity. A group can be the counted unit. |
+| `CountingSymbols` | Marks record a count, as in a tally. The dots and icons in these tasks are themselves the objects being counted. |
+| `NumberTiles` | Number tiles convey a value. Group identifiers and spaces for writing numerals do not qualify. |
+| `TenFrame` | Filled positions in a two-by-five frame convey a quantity. A collection of ten loose objects alone does not establish a frame. |
+
+Preserve independent representations and base. The [final projection](../../src/lib/final-annotations.ts)
+removes the broader `VisualNumbers` when a descendant is supplied.
+Change the declarations and regenerate the evidence together. Editing
+stored labels alone fails `LD-SELECTION-01` on all 244 because the
+original views selected `PhysicalNumbers`.
+
+Of the first 116 images, 107 have no target requiring physical objects. Replace
 the physical requirement with `VisualNumbers` in the [K.CC.B.4c and
 K.OA.A.3 builders](../../src/spec/ccss/kindergarten.ts) and the
 [KMK 1.2.2 decomposition builder](../../src/spec/kmk/primary.ts).
@@ -876,15 +889,15 @@ The nine affected images include three successor tasks, one shared with
 of each evidence path, including aliases. The in-memory change preserved
 all 3,055 CCSS and 664 KMK matches by competency, generator and view.
 
-### Boundaries still under review
-
-#### Counting and grouping objects
+### Counting and grouping objects
 
 The [CCSS tasks](../../public/coverage/ccss-tree.json) and
 [KMK 1.2.1](../../data/standards/kmk.json) allow the existing drawings.
 The targets request physical objects on 120 of these 128 images. The
-other eight serve 1.OA.C.6. The proposal keeps the drawings and replaces
-the physical claim with the most specific visual representation.
+other eight serve 1.OA.C.6. Keep the drawings and replace the physical
+claim in all six views. Update the [K.CC.B.5 and K.OA.A.1](../../src/spec/ccss/kindergarten.ts)
+and [2.OA.C.3](../../src/spec/ccss/grade-02.ts) object targets to request
+`VisualNumbers`. Leave the 1.OA.C.6 target unchanged.
 
 | Learner action | Images | `VisualNumbers` | `NumberArray` | Evidence on the pinned draws |
 | --- | ---: | ---: | ---: | --- |
@@ -893,13 +906,13 @@ the physical claim with the most specific visual representation.
 | [Classify odd or even](../../src/visuals/views/counting/counting-objects-parity/view.tsx) (2.OA.C.3) | 14 | 13 | 1 | The example with 17 dots shows two groups of eight, each in two rows of four, with one dot left over. |
 | [Add or subtract using dots](../../src/visuals/views/operations/operations-representation/view.tsx) (K.OA.A.1 and 1.OA.C.6) | 18 | 16 | 2 | In both 1 + 6 and 2 + 6, six dots form two rows of three. |
 | [Interpret equal groups](../../src/visuals/views/operations/operations-equal-groups/view.tsx) (3.OA.A.1, 3.OA.A.2 and KMK 1.2.1) | 28 | 22 | 6 | Count each bounded group as one unit when the group count is part of the task. Six examples show six groups in two rows of three. |
-| **Proposed total** | **128** | **112** | **16** | Count each image once. |
+| **Agreed total** | **128** | **112** | **16** | Count each image once. |
 
 Check the quantity the layout represents. The [counting layout](../../src/visuals/helpers/counting-helpers.ts)
 can wrap a long line into a rectangle or leave the final row of a box
 incomplete. An arrangement label alone cannot establish `NumberArray`.
-The six arrays of groups above assume the cards convey the group count.
-If they are only layout, the totals become 118 and 10 respectively.
+In the six arrays of groups, the cards convey the number of groups.
+Ignore a rectangular layout of unrelated prompts or answer options.
 
 For equal groups, use one `VisualNumbers` target per operation, role and
 range in [CCSS](../../src/spec/ccss/grade-03.ts) and
@@ -909,15 +922,15 @@ The latter already satisfies a visual target through specialization.
 Keeping a second array target for the same task would match that view
 twice in twelve cases per standard.
 
-The in-memory trial included the 116 agreed changes and this proposal.
+The in-memory trial included all 244 agreed changes.
 It recomputed target IDs, normalized the targets and checked matching.
 Combining the overlapping targets preserved every existing exercise
 format. Two additional K.OA.A.1 matches use [two-row addition arrays](../../src/visuals/views/operations/operations-number-array-total/spec.ts)
 within 5 and 10. CCSS rose from 3,055 to 3,057 matches and KMK stayed at
-664. No target went unmatched. These are matching results, not regenerated
-image counts. Verify sampling and replay after implementation.
+664. No target went unmatched. Verify sampling, replay and the exact
+labels on regenerated images after implementation.
 
-#### Numeric ranges
+### Numeric ranges
 
 Which quantities does each task require the learner to use?
 Apply the [canonical range contract](../history/010-canonical-numeric-ranges.md)
@@ -971,10 +984,13 @@ An advisory alone grants no exemption.
   both modes. Check paired classifier predictions at input resolution.
 - [x] Agree on 116 pictorial changes and leave the 160 ten-frame and
   place-value images unchanged. Check shared CCSS and KMK targets.
-- [ ] Decide on the [128 object images](#counting-and-grouping-objects),
-  including the six arrays of groups and the overlapping target variants.
-- [ ] Update affected targets and declarations together. Preserve coverage
-  and verify the most specific projected labels in both modes.
+- [x] Agree on the [128 object images](#counting-and-grouping-objects),
+  including the six arrays of groups. Check the consolidated targets in memory.
+- [ ] Update targets and declarations together for all 244 images.
+  Consolidate the equal-group targets in CCSS and KMK. Test both views
+  and both modes. Verify complete and incomplete rectangles, retain
+  independent labels and reject a redundant `VisualNumbers` prediction
+  alongside `NumberArray`.
 - [ ] Declare the reference arrangements and test all six
   [mass examples](../../src/generators/measurement/measurement-mass-estimation/numeric-domain.ts)
   and all four container types in both modes. Verify exact representation
@@ -1074,7 +1090,7 @@ The v0.40.0 review set contains 610 eligible renderings across the
   original probability of each input. Test all three sums and both divisor
   forms, including the decimal divisor after the reciprocal rewrite.
   Remove either type and then both together to verify coverage.
-- [ ] Resolve the [range and representation reviews](#boundaries-still-under-review).
+- [ ] Resolve the [89 range advisories](#numeric-ranges).
   Check all supported forms in each affected task before applying any
   exemption. Keep the range and division decisions independent.
 - [ ] Replace the generator and view checks in `LD-DIVISION-01` with the six
