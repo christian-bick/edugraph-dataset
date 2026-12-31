@@ -1,3 +1,4 @@
 - **Identity:** Connects a supplied counting, make-ten, near-doubles, compensation, or think-addition strategy to the original two-number equation through visible ordered steps.
 - **Question:** Names and explains the strategy rewrite while withholding every step result and the final result.
 - **Solution:** Completes the original equation and every ordered strategy step, with an explanation grounded in the same numeric witness.
+- **Operands:** Check the original equation and each step to complete separately, in both modes. For each calculation, determine the digit widths of its smallest and largest operands. Use both addends in a decomposition, including a missing addend. Require evidence for each claimed width in its role across those calculations. For example, 6 + 13 and 6 + 4 have two-digit and single-digit largest operands respectively.
