@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from 'vitest';
 import {Scope} from 'edugraph-ts';
-import {selectWeightedLabelSetMap} from './weighted-profiles.ts';
+import {selectWeightedLabelSetMap, weightedNumberField} from './weighted-profiles.ts';
 import {normalizeSchemaChoices, resolveSchemaChoices, validateSchemaChoiceContracts} from './schema-choices.ts';
 import {hasStaticResolution} from './static-resolvers.ts';
 import {extractConfig} from './utils.ts';
@@ -24,6 +24,27 @@ const buildPlan = () => {
 };
 
 describe('weighted mathematical profiles', () => {
+    it('keeps label order, values and resolver metadata aligned when assembling a number field', () => {
+        const unit = {form: 'unit'};
+        const profiles = [
+            {labels: ['unit', 'proper'], value: unit, mass: 2},
+            {labels: [], value: {form: 'other'}, mass: 3},
+            {labels: ['proper', 'single'], value: unit, mass: 1}
+        ];
+        const restrictions = [{whenAll: ['context'], alternatives: [profiles[0].labels]}];
+        const [supported, resolve, alternatives] = weightedNumberField(profiles, restrictions);
+
+        expect(supported).toEqual(['unit', 'proper', 'single']);
+        expect(alternatives).toEqual([['unit', 'proper'], [], ['proper', 'single']]);
+        expect(resolve(['single', 'proper'])).toBe(unit);
+        expect(resolve([])).toBe(profiles[1].value);
+        expect(hasStaticResolution(resolve)).toBe(true);
+        expect(resolve.labelChoices).toEqual({
+            kind: 'alternatives', alternatives, restrictions, weights: [2, 3, 1],
+            defaults: [{labels: []}], equivalenceGroups: [[profiles[0].labels, profiles[2].labels]]
+        });
+    });
+
     it('keeps every complete broad-request profile regardless of refinement count', () => {
         const plan = buildPlan();
         expect(plan.domains[0].alternatives).toHaveLength(3);

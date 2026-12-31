@@ -14,3 +14,14 @@ export function selectWeightedLabelSetMap<
         ...(options?.restrictions ? {restrictions: options.restrictions} : {})}) as
         ResolverFn<TMappings[number][1] | undefined>;
 }
+
+/** Keep the field's label sets in the same order as the values and masses used for selection. */
+export function weightedNumberField<Labels extends readonly string[], Value>(
+    profiles: readonly {labels: Labels; value: Value; mass: number}[],
+    restrictions: readonly LabelChoiceRestriction[]
+) {
+    const mappings = profiles.map(({labels, value, mass}) => [labels, value, mass] as const);
+    const alternatives = profiles.map(({labels}) => labels);
+    const resolver = selectWeightedLabelSetMap(mappings, {restrictions});
+    return [[...new Set(alternatives.flat())], resolver, alternatives] as const;
+}
