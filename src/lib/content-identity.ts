@@ -5,7 +5,7 @@ import {
     readdirSync,
     statSync
 } from 'node:fs';
-import {relative, resolve} from 'node:path';
+import {extname, relative, resolve} from 'node:path';
 
 export interface ContentDigest {
     sha256: string;
@@ -22,6 +22,18 @@ export function digestContent(content: string | Buffer): ContentDigest {
 
 export function digestFile(path: string): ContentDigest {
     return digestContent(readFileSync(path));
+}
+
+// Only source dependencies use Git's LF representation. Assets, review instructions
+// and published artifacts retain their exact bytes.
+const textSourceExtensions = new Set([
+    '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.json', '.css', '.scss', '.html', '.svg'
+]);
+
+export function digestSourceFile(path: string, content = readFileSync(path)): ContentDigest {
+    if (!textSourceExtensions.has(extname(path)) || !content.includes('\r\n')) return digestContent(content);
+    // Latin-1 maps bytes one-to-one, preserving everything except the CR in CRLF pairs.
+    return digestContent(Buffer.from(content.toString('latin1').replaceAll('\r\n', '\n'), 'latin1'));
 }
 
 /**
@@ -128,7 +140,7 @@ export class SourceContentIndex {
         const cached = this.digestsByFile.get(path);
         if (cached) return cached;
         const content = readFileSync(path);
-        const digest = digestContent(content);
+        const digest = digestSourceFile(path, content);
         this.digestsByFile.set(path, digest);
         this.statsValue.files_read++;
         this.statsValue.bytes_read += content.byteLength;

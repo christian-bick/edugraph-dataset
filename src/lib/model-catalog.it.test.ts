@@ -221,9 +221,13 @@ describe('model catalogs', () => {
         expect(buildCompatibleModulePairIndex(generators, [widened]).orderedPairs).toHaveLength(1);
     });
 
-    it('uses source-root-relative content identity across checkouts', async () => {
+    it('uses the same matching identity across checkout paths and line endings', async () => {
         const first = sourceFixture();
         const second = sourceFixture();
+        for (const [fixture, eol] of [[first, '\n'], [second, '\r\n']] as const) {
+            const helper = resolve(fixture.root, 'src/shared/rules.ts');
+            writeFileSync(helper, readFileSync(helper, 'utf8') + eol);
+        }
         const firstEntries = await Promise.all([first.load('generator'), first.load('view')]);
         const secondEntries = await Promise.all([second.load('generator'), second.load('view')]);
         expect(firstEntries.map(entry => entry.matchingSourceHash))

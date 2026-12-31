@@ -23,7 +23,7 @@ import {
     type CoverageSelectionOptions,
     type OntologyProvenance
 } from './coverage-identity.ts';
-import {digestFile, digestIdentity, radixSortUtf8} from './content-identity.ts';
+import {digestIdentity, digestSourceFile, radixSortUtf8} from './content-identity.ts';
 import {
     captureGitInputObservation,
     inspectGitInputObservation,
@@ -85,7 +85,7 @@ function currentFileRecord(
         if (previous.runtime_inert) Object.assign(record, {runtime_inert: true, missing: true});
         return Object.keys(record).length > 0 ? record : null;
     }
-    if (previous.content) record.content = digestFile(absolutePath);
+    if (previous.content) record.content = digestSourceFile(absolutePath);
     if (previous.generator_problem_type) {
         record.generator_problem_type = {
             generator: previous.generator_problem_type.generator,
@@ -97,7 +97,7 @@ function currentFileRecord(
     }
     if (previous.runtime_inert) {
         if (isRuntimeInertTypeSource(readFileSync(absolutePath, 'utf8'), absolutePath)) record.runtime_inert = true;
-        else record.content = digestFile(absolutePath);
+        else record.content = digestSourceFile(absolutePath);
     }
     return record;
 }
@@ -206,7 +206,7 @@ export async function resolveCurrentCoverageInputs(options: CoverageSelectionOpt
                     const oldRecord = previous.repository.files[normalizePath(path)];
                     if (!oldRecord) {
                         return existsSync(absolutePath)
-                            ? digestIdentity({new_coverage_input: digestFile(absolutePath)})
+                            ? digestIdentity({new_coverage_input: digestSourceFile(absolutePath)})
                             : null;
                     }
                     const record = currentFileRecord(absolutePath, oldRecord);

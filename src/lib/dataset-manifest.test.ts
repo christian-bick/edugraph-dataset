@@ -293,8 +293,10 @@ describe('buildGenerationGraph', () => {
                 "import type {SpecShape} from '../../lib/spec-types.ts';",
                 'export const spec: SpecShape = {allowed};'
             ].join('\n'));
-            writeFileSync(resolve(viewDir, 'view.tsx'), 'export const render = 1;');
+            writeFileSync(resolve(viewDir, 'view.tsx'), 'export const render = 1;\n');
             const sourceBaseline = buildGenerationGraph(graphInput);
+            writeFileSync(resolve(viewDir, 'view.tsx'), 'export const render = 1;\r\n');
+            expect(buildGenerationGraph(graphInput)).toEqual(sourceBaseline);
             expect(sourceBaseline.nodes['generator-capability:demo'].dependencies).toContain('source:src/lib/spec-helper.ts');
             expect(sourceBaseline.nodes['source:src/lib/spec-types.ts']).toBeUndefined();
             writeFileSync(types, 'export interface SpecShape {allowed: boolean; details?: string}');
