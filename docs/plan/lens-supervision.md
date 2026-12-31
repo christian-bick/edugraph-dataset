@@ -34,8 +34,8 @@ new default.
 | [Ontology and catalog](#ontology-dependencies) | Preview pinned. Fourteen separate families contain 108 eligible labels. | Recheck the stable package before a tagged release. |
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
-| [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion, eight [spatial density](#spatial-density) and four [seat occupancy](#seat-occupancy) images need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the six [related transit images](#seat-occupancy) and the [five remaining range advisories](#numeric-ranges). |
+| [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 39 images need a division Area and role labels, including two [standing densities](#boarding-counts-and-standing-density). | Implement the agreed declarations and verify each role independently. |
+| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation), [244 pictorial changes](#other-physical-representations) and all ten [transit images](#seat-occupancy) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the [five remaining range advisories](#numeric-ranges), starting with complex arithmetic. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -522,12 +522,13 @@ Each count covers physical images in the preview.
 | [Scientific notation](#scientific-notation) | 10 | Keep scientific roles active and empty. Supply ordinary roles on four mixed calculations and two magnitude comparisons. |
 | [Rational properties](#rational-properties) | 2 | Use `FractionDividend` for the grouped sum and type the original divisor before taking its reciprocal. |
 
-Another 37 images have agreed repairs for a missing division Area. The
+Another 39 images have agreed repairs for a missing division Area. The
 [conversion stories](operand-width-review.md#conversion-stories) account
 for 23 of them, nine in the 282 width cases and fourteen among the 22
 additional decimal stories. Two are [scientific unit conversions](#scientific-unit-conversions),
-eight assess [spatial density](#spatial-density) and four assess
-[seat occupancy](#seat-occupancy).
+eight assess [spatial density](#spatial-density), four assess
+[seat occupancy](#seat-occupancy) and two assess
+[standing density](#boarding-counts-and-standing-density).
 
 ### Seat occupancy
 
@@ -550,12 +551,54 @@ Only `7/14`, `8/16` and `9/18` have a single-digit dividend and smallest
 operand. The divisor and largest operand always have two digits. Select
 the ranges and fraction labels together with these widths.
 
-The [generator](../../src/generators/measurement/operational-quantity-contexts/spec.ts)
-also supplies four boarding-count images and two standing-density images.
-Their current Areas do not trigger `LD-NUM-01`. Review them separately
-from the 89 range advisories. Keep each of the three targets bound to
-one measure. Adapt the [schema test](../../src/generators/measurement/operational-quantity-contexts/spec.test.ts)
-to allow several label combinations for that measure.
+### Boarding counts and standing density
+
+These six [transit images](../../src/visuals/views/measurement/model-quantity-definition/view.tsx)
+share the seat-occupancy generator. Their current Areas do not trigger
+`LD-NUM-01`, so they are additional to the 89 range advisories. Keep
+`OperationalQuantityDefinition`, `ConceptSpecification` and
+`RelevanceEvaluation`. Add `IntegerNumbers`, `ArabicNumerals`, `Base10`,
+`NumbersWithoutNegatives`, `NumbersWithoutZero` and `TwoOperands` in both
+modes. The survey window determines which records qualify. Its times do
+not enter the calculations or determine numeric bounds.
+
+**Boarding counts.** Add `Area.Addition`. Use both door entry counts
+for the operand widths and include their sum in the range. Exits measure
+passengers leaving and do not contribute even when smaller than both
+entry counts. Keep all four division lenses active and empty.
+
+| Pinned calculation | Smallest and largest operand digits | Range labels |
+| --- | --- | --- |
+| 8 + 4 = 12 | 1 and 1 | `NumbersSmaller20` |
+| 12 + 12 = 24 | 2 and 2 | `NumbersLarger10`, `NumbersSmaller100` |
+| 5 + 10 = 15 | 1 and 2 | `NumbersLarger5`, `NumbersSmaller20` |
+| 15 + 12 = 27 | 2 and 2 | `NumbersLarger10`, `NumbersSmaller100` |
+
+**Standing density.** Keep `UnitDimensionality` for the derivation of
+passengers per square metre. Add `Area.Multiplication`, `Area.Division`
+and `MultiStep`. Use the rectangular dimensions to calculate the usable
+area, then divide the standing count by that area. Keep this as a measure
+definition without a separate geometry objective or `AreaCalculation`
+claim. Exclude passengers seated outside the zone. The square in m²
+describes the unit and adds no operand.
+
+Both images require `NumbersSmaller100`, `IntegerDividend`,
+`TwoDigitDividend` and `IntegerDivisor`. Each calculation has two
+operands. Combine the widths from both calculations.
+
+- For 5 × 3 = 15 and 45 ÷ 15 = 3, use `TwoDigitDivisor` and both
+  one- and two-digit widths for each operand extremum.
+- For 3 × 3 = 9 and 36 ÷ 9 = 4, use `SingleDigitDivisor`, a one-digit
+  smallest operand and both one- and two-digit largest widths.
+
+The in-memory [generator schema](../../src/generators/measurement/operational-quantity-contexts/spec.ts)
+trial preserved all three CCSS matches. Keep the 240 entry pairs, 30 seat
+combinations and 24 standing-zone combinations equally likely within
+each measure. These give 11, seven and four distinct label sets respectively.
+Preserve the independent station, time and irrelevant passenger draws.
+Adapt the [schema test](../../src/generators/measurement/operational-quantity-contexts/spec.test.ts)
+to verify that each target admits only its own measure and all of that
+measure's valid alternatives.
 
 ### Spatial density
 
@@ -1282,10 +1325,12 @@ The v0.40.0 review set contains 610 eligible renderings across the
   and the shared CCSS and KMK matches.
 - [x] Agree on the four [seat occupancy](#seat-occupancy) ranges, number
   forms, division roles, count and widths. Check all 30 combinations.
-- [ ] Implement the occupancy choices with their original probabilities
-  and verify that each target still selects exactly its intended measure.
-- [ ] Review the four boarding counts and two standing densities outside
-  the original range advisories.
+- [x] Agree on the [four boarding counts and two standing densities](#boarding-counts-and-standing-density)
+  outside the 89 advisories. Verify all three transit routes in memory.
+- [ ] Implement the three transit choices with their original probabilities.
+  Verify all 294 arithmetic combinations and ensure that each target
+  still selects exactly its intended measure. Vary excluded counts and
+  observation times independently to confirm that the bounds stay fixed.
 - [ ] Resolve the [remaining five range advisories](#numeric-ranges).
   Check all supported forms in each affected task before applying any
   exemption. Keep the range and division decisions independent.
