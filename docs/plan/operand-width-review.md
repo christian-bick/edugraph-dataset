@@ -2,15 +2,15 @@
 
 The [shared dependency](lens-supervision.md#require-both-operand-widths)
 is agreed. The **282 images below** each lack one of the two operand
-width families. Groups 1, 2 and 9 have agreed repairs for 118 images.
-Groups 3–8 remain under review. No group name, generator or view ID
+width families. Groups 1–3 and 9 have agreed repairs for 140 images.
+Groups 4–8 remain under review. No group name, generator or view ID
 enters the shared rule.
 
 | Group | Images | Missing smallest | Missing largest | Treatment |
 | --- | ---: | ---: | ---: | --- |
 | [1. One-digit minimum](#1-one-digit-minimum) | 64 | 64 | 0 | **Agreed.** Declare a one-digit smallest operand. |
 | [2. Two-number calculations](#2-two-number-calculations) | 48 | 28 | 20 | **Agreed.** Use the original pair and preserve draw probabilities. |
-| [3. Expanded sums and long multiplication](#3-expanded-sums-and-long-multiplication) | 22 | 16 | 6 | Check both widths for precision. |
+| [3. Expanded sums and long multiplication](#3-expanded-sums-and-long-multiplication) | 22 | 16 | 6 | **Agreed.** Use nonzero terms or original factors and refine generic widths. |
 | [4. Strategy steps](#4-strategy-steps) | 46 | 34 | 12 | Include each equation the learner must complete. |
 | [5. Number patterns](#5-number-patterns) | 42 | 0 | 42 | Use the requested transition and any required property explanation. |
 | [6. Scaling by powers of ten](#6-scaling-by-powers-of-ten) | 4 | 4 | 0 | Collect widths across the assessed examples. |
@@ -74,7 +74,7 @@ same frequency. Check these boundaries across the full supported domain.
 
 ## 3. Expanded sums and long multiplication
 
-**Proposal.** Supply the missing family in every image and refine the
+Supply the missing family in every image and refine the
 existing generic label wherever an exact width exists.
 
 | Task | Images | Fixed pair | Variable pair | Existing generic labels to refine |
@@ -113,18 +113,48 @@ still match. Retain only the most specific justified labels in final gold.
 
 ## 4. Strategy steps
 
-The [strategy view](../../src/visuals/views/operations/operations-add-subtract-strategy-understanding/checklist.md)
-asks the learner to complete each equation. For `19 − 13`, the learner
-also completes `13 = 9 + ?`, `19 − 9` and `10 − 4`. Counting only the
-original pair yields two digits for both roles. Including the requested
-steps yields both one- and two-digit labels for each role.
+**Proposal.** Count the original operation and every equation the
+[strategy view](../../src/visuals/views/operations/operations-add-subtract-strategy-view.tsx)
+asks the learner to complete. Determine widths per equation, then retain
+the distinct labels in each family. Apply the same interpretation to the
+corresponding solution. Exclude worked examples, incidental intermediate
+values and repeated explanations.
 
-Count an operand again when it belongs to a separately requested equation.
-Exclude incidental intermediate values and repetitions in the solution.
-Under this interpretation 42 of 46 images need several widths in at least
-one family. In either interpretation, 31 generic largest labels have
-more precise replacements. Verify the [strategy choices](../../src/generators/arithmetic/integer-add-subtract-strategies/domain.ts)
-against each requested equation before combining labels.
+| Equation in one preview question | Operands | Smallest width | Largest width |
+| --- | --- | ---: | ---: |
+| `19 − 13 = ?` | 19 and 13 | 2 | 2 |
+| `13 = 9 + ?` | 9 and 4 | 1 | 1 |
+| `19 − 9 = ?` | 19 and 9 | 1 | 2 |
+| `10 − 4 = ?` | 10 and 4 | 1 | 2 |
+
+The hidden addend 4 is an operand. The 10 from `19 − 9` counts when
+it becomes an input to the last equation.
+Both width families therefore contain one- and two-digit labels. Every
+requested equation has two operands, so the count remains `TwoOperands`.
+
+| Effect of including the requested steps | Images |
+| --- | ---: |
+| Additional widths in both families | 15 |
+| Additional smallest widths only | 15 |
+| Additional largest widths only | 12 |
+| Same widths as the original pair | 4 |
+
+In either interpretation, refine 31 generic largest labels. For the
+proposal, the [strategy generator](../../src/generators/arithmetic/integer-add-subtract-strategies/domain.ts)
+has 38 supported strategy and range combinations. Twelve preview images
+have fixed width sets within their current configuration and 34 vary.
+Group legal draws by their complete sets and preserve existing weights.
+Keep target constraints on the original pair distinct from the additional
+step labels. For example, a near-double with two multi-digit addends
+still uses a one-digit adjustment in the final step.
+
+**Boundary with [Group 2](#2-two-number-calculations).** The counting
+derivation view supplies the steps and asks for the operator alone.
+The strategy view can also ask learners to fill in counting steps.
+For `9 + 2` they complete `9 + 1` and `10 + 1`. Including the last
+equation adds a two-digit largest operand only when the step is
+assessed. This distinction leaves all 48 Group 2 preview proposals
+unchanged. Test crossings of ten in the full counting domain if adopted.
 
 ## 5. Number patterns
 

@@ -693,6 +693,14 @@ The v0.40.0 review set contains 610 eligible renderings across the
   by width before drawing and preserve their original probabilities. Test
   both sides of digit boundaries, false equation claims and unrestricted
   offsets. Check every supported choice, including ones absent from the pin.
+- [x] Agree to use nonzero place-value terms for [expanded sums and the
+  original factors for long multiplication](operand-width-review.md#3-expanded-sums-and-long-multiplication).
+  Supply the missing family in all 22 images. Refine ten generic largest
+  widths in sums and six generic smallest widths in multiplication.
+- [ ] Declare both widths on the 29 expanded-sum range choices. Use
+  weighted width choices in the three multiplication ranges that need
+  them. Preserve the existing draws and their probabilities. Verify
+  the two independent fallback limits and continued CCSS and KMK matches.
 - [ ] Resolve the [282 potential gaps](operand-width-review.md) by group.
   Check existing claims for precision, preserve valid draws and verify
   each rendering separately. Replace the ID-based checks and test each
