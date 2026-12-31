@@ -743,6 +743,13 @@ The v0.40.0 review set contains 610 eligible renderings across the
   on the 23 divisions. Check all four division lenses are active and
   empty on the 19 multiplications. Preserve draw probabilities and
   verify the existing 5.MD.A.1 matches in both directions.
+- [x] Agree to use minutes after the starting hour in all 14
+  [time intervals](operand-width-review.md#time-intervals). Both inputs
+  have two digits for addition and subtraction.
+- [ ] Add `TwoDigitSmallestOperand` to the fixed generator labels. Keep
+  `TwoDigitLargestOperand` and `TwoOperands`. Verify both widths across
+  the 9,360 supported draws and check both clock formats in both modes.
+  Preserve the existing views and draw probabilities.
 - [ ] Resolve the [282 potential gaps](operand-width-review.md) by group.
   Check existing claims for precision, preserve valid draws and verify
   each rendering separately. Replace the ID-based checks and test each

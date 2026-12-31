@@ -2,10 +2,9 @@
 
 The [shared dependency](lens-supervision.md#require-both-operand-widths)
 is agreed. The **282 images below** each lack one of the two operand
-width families. Groups 1–6, the conversion stories in Group 7 and Group 9
-have agreed repairs for 252 images. The 14 time intervals and 16 currency
-images remain under review. No group name, generator or view ID enters
-the shared rule.
+width families. Groups 1–7 and 9 have agreed repairs for 266 images.
+Only the 16 currency images remain under review. No group name,
+generator or view ID enters the shared rule.
 
 | Group | Images | Missing smallest | Missing largest | Treatment |
 | --- | ---: | ---: | ---: | --- |
@@ -15,7 +14,7 @@ the shared rule.
 | [4. Strategy steps](#4-strategy-steps) | 46 | 34 | 12 | **Agreed.** Include each equation the learner must complete. |
 | [5. Number patterns](#5-number-patterns) | 42 | 0 | 42 | **Agreed.** Use the requested transition and any required property explanation. |
 | [6. Scaling by powers of ten](#6-scaling-by-powers-of-ten) | 4 | 4 | 0 | **Agreed.** Collect widths across all five multiplications. |
-| [7. Conversion and time](#7-conversion-and-time) | 34 | 34 | 0 | **Agreed for 20 conversions.** Count both requested equations. The 14 time intervals remain open. |
+| [7. Conversion and time](#7-conversion-and-time) | 34 | 34 | 0 | **Agreed.** Count both conversion equations and use minutes after the starting hour for time intervals. |
 | [8. Currency](#8-currency) | 16 | 14 | 2 | Compare monetary value, then count the digits in the displayed unit. |
 | [9. Multiplicative comparisons](#9-multiplicative-comparisons) | 6 | 2 | 4 | **Agreed.** Select the unknown before resolving widths. |
 | **Total** | **282** | **196** | **86** | |
@@ -290,7 +289,7 @@ across 560 integer and 15,750 decimal combinations. Check that the existing
 
 ### Time intervals
 
-**Proposal.** Use minutes after the starting hour as requested in the
+Use minutes after the starting hour as requested in the
 [clock prompt](../../src/visuals/views/time/time-interval-word-problem/view.tsx).
 The six addition images use start offset plus duration, such as
 `46 + 36`. The eight subtraction images use end offset minus start
@@ -305,17 +304,61 @@ to verify both widths. Keep the clock views and sampling unchanged.
 
 ## 8. Currency
 
-Follow the [existing currency tests](../../src/generators/currency/currency-arithmetic/spec.test.ts).
-Compare values in cents, then count the digits of the selected amount as
-shown. In `$1 − 75¢`, the smaller amount uses two digits and the larger
-uses one. Converting both amounts to cents before counting digits would
-instead give a three-digit largest operand. The view supplies
-`DecimalNumbers` even on these integer profiles.
+**Proposal.** Use the two amounts in the [displayed equation](../../src/visuals/views/currency/currency-word-problem/view.tsx).
+Keep `TwoOperands` and `SingleStep` in both modes. The pictures represent
+the same amounts. The question asks for no separate calculation of coin
+counts, denominations or a conversion.
 
-Fourteen missing widths follow from the current selections. Two nickel
-examples, `15¢ − 5¢` and `10¢ + 30¢`, come from profiles admitting different
-smallest widths. Split those choices by the displayed amounts and preserve
-the existing weights.
+Compare monetary values in cents to identify the smaller and larger
+amounts. Count the digits of each amount in its [displayed unit](../../src/visuals/views/currency/currency-word-problem/helpers.ts).
+In `$1 − 75¢`, the smaller amount is `75¢` and the larger is `$1`. Use
+`TwoDigitSmallestOperand` and `SingleDigitLargestOperand`. The answer
+unit indicates how to report the result. The learner receives the
+equation with both input units already specified.
+
+| Example | Smallest width | Largest width | Images in the 282 |
+| --- | ---: | ---: | ---: |
+| `$4 + $3` or `2¢ + 3¢` | 1 | 1 | 8 |
+| `15¢ − 5¢` | 1 | 2 | 3 |
+| `$1 − 75¢` | 2 | 1 | 1 |
+| `50¢ − 25¢` or `10¢ + 30¢` | 2 | 2 | 4 |
+
+Preserve the existing width on all 16 images. Fourteen missing widths
+follow from the current selections. Two nickel images, `15¢ − 5¢` and
+`10¢ + 30¢`, use selections that allow different smallest widths.
+
+**Six additional images outside the 282.** The [generator](../../src/generators/currency/currency-arithmetic/spec.ts)
+omits `IntegerNumbers` for coin-only dime and quarter additions. The
+[view](../../src/visuals/views/currency/currency-word-problem/spec.ts)
+supplies `DecimalNumbers` for base-ten notation. That label alone does
+not trigger the [shared width check](lens-supervision.md#require-both-operand-widths).
+Both inputs are integers in all six additions, including `50¢ + 25¢ = 75¢`
+and `75¢ + 50¢ = $1.25`. Add `IntegerNumbers` and both two-digit widths
+to these six. Keep `DecimalNumbers`. The 20 other currency images combine
+coins and banknotes and have fractional dollar inputs. Leave their
+integer width sets empty.
+
+**Supported draws.** Across the 18 [2.MD.C.8 targets](../../src/spec/ccss/grade-02.ts),
+252 of 900 original count combinations have integer operands. Seventeen
+of the 21 integer profiles have fixed widths. Split the four variable
+profiles below by width before drawing. The counts include repeated
+outcomes from the [equal-count adjustment](../../src/generators/currency/currency-arithmetic/numeric-domain.ts).
+Preserve the probability of each range and the relative weights within it.
+
+| Coins and operation | Range | Role that varies | One digit | Two digits |
+| --- | --- | --- | ---: | ---: |
+| Nickel addition | 5–100 | Smallest | 6 | 25 |
+| Nickel subtraction | 5–20 | Smallest | 4 | 8 |
+| Nickel subtraction | 5–100 | Smallest | 4 | 17 |
+| Quarter addition | Upper bound 100 only | Largest | 1 | 5 |
+
+The one-digit largest case in quarter addition is `$1 + 75¢`. Test it
+alongside `$1 − 75¢` and ordinary two-digit quarter pairs. Revise the
+[spec assertions](../../src/generators/currency/currency-arithmetic/spec.test.ts)
+that reject integer dime and quarter additions or a two-digit largest
+operand for every quarter subtraction. Verify both width families in the
+[currency integration tests](../../src/generators/currency/currency-label-declarations.it.test.ts)
+and keep all existing targets and views.
 
 ## 9. Multiplicative comparisons
 
