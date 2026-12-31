@@ -220,6 +220,33 @@ this change.
   exact labels through four digits. The smallest operand and divisor have
   exact labels through three. One role cannot satisfy another role's requirement.
 
+### Require both operand widths
+
+Replace the generator and view checks in `LD-EXTREMA-01` with a shared
+positive dependency inside the Area boundary. Require both inputs below.
+
+1. A member of `OperandCardinality` is present.
+2. The existing [integer-kind condition](../../src/validation/label-dependencies.ts)
+   holds. After ignoring the `DecimalNumbers` branch, at least one
+   `NumericSpace` member remains and every remaining member belongs to
+   `IntegerNumbers`. A mixed integer and fraction task fails this condition.
+
+Require at least one member of **each** family, `SmallestOperandDigitCount`
+and `LargestOperandDigitCount`. Apply `LD-SYMBOLIC-WIDTH-01` to both checks.
+Do not require a particular operation Area or look for a width to trigger
+its own coverage. This includes partitive and quotative division. Keep
+count coverage independent so dropping count and widths together still
+fails wherever the count is required.
+
+Check each family separately. The broader `LD-OPERANDS-02` accepts any
+operand width. In 386 preview images that check still passed after both
+extrema were removed because a dividend or divisor width remained. Several
+assessed expressions can justify several widths in the same family.
+
+The [operand width review](operand-width-review.md) covers the 282 preview
+images that supply only one family. Resolve each group before enforcing
+the new dependency. Keep the exact labels in the task declarations.
+
 ### Division types and widths
 
 Within the Area boundary, make `LD-DIVISION-01` a [shared positive
@@ -647,6 +674,16 @@ The v0.40.0 review set contains 610 eligible renderings across the
 - [ ] Remove `LD-EXPRESSION-01` and verify the selected counts are preserved.
   Keep all applicable widths, including the 36 images with multiple
   dividend or divisor widths.
+- [x] Test the [shared width dependency](#require-both-operand-widths)
+  in memory. All 1,994 images currently covered by `LD-EXTREMA-01` qualify.
+  Of 2,536 qualifying images, 2,254 supply both widths, 196 lack the
+  smallest and 86 lack the largest. Removing both families triggers both
+  failures on all 2,536 images.
+- [ ] Resolve the [282 potential gaps](operand-width-review.md) by group.
+  Check existing claims for precision, preserve valid draws and verify
+  each rendering separately. Replace the ID-based checks and test each
+  missing family with the other family and division widths still present.
+  Include algebraic expressions, mixed number kinds and multiple widths.
 - [ ] Test count precision for unary operations, repeated inputs, nested
   operations and counts above four. Verify the two- through four-operand
   labels belong to `MultipleOperands`. Reject a generic `OperandCardinality`

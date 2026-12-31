@@ -1,0 +1,156 @@
+# Operand width review for issue #31
+
+The [shared dependency](lens-supervision.md#require-both-operand-widths)
+is agreed. The **282 images below** each lack one of the two operand
+width families. The proposed annotations are for discussion. Group 9
+already has an agreed [repair](lens-supervision.md#agreed-follow-up-for-multiplicative-comparisons).
+No group name, generator or view ID enters the shared rule.
+
+| Group | Images | Missing smallest | Missing largest | Proposed treatment |
+| --- | ---: | ---: | ---: | --- |
+| [1. One-digit minimum](#1-one-digit-minimum) | 64 | 64 | 0 | Add one fixed label on the applicable profiles. |
+| [2. Two-number calculations](#2-two-number-calculations) | 48 | 28 | 20 | Use the original pair, including a fixed offset. |
+| [3. Expanded sums and long multiplication](#3-expanded-sums-and-long-multiplication) | 22 | 16 | 6 | Check both widths for precision. |
+| [4. Strategy steps](#4-strategy-steps) | 46 | 34 | 12 | Include each equation the learner must complete. |
+| [5. Number patterns](#5-number-patterns) | 42 | 0 | 42 | Use the requested transition and any required property explanation. |
+| [6. Scaling by powers of ten](#6-scaling-by-powers-of-ten) | 4 | 4 | 0 | Collect widths across the assessed examples. |
+| [7. Conversion and time](#7-conversion-and-time) | 34 | 34 | 0 | Follow the quantities in the calculation. |
+| [8. Currency](#8-currency) | 16 | 14 | 2 | Compare monetary value, then count the digits in the displayed unit. |
+| [9. Multiplicative comparisons](#9-multiplicative-comparisons) | 6 | 2 | 4 | Apply the agreed choice of unknown. |
+| **Total** | **282** | **196** | **86** | |
+
+The [per-image inventory](operand-width-review.csv) lists the current width,
+missing family, proposed inputs and proposed final sets. Each bracketed list
+contains operands for one calculation. A vertical bar separates lists or
+distinct labels. Read the sets independently for each rendering. Group 4
+shows the effect of including separately requested steps.
+
+## 1. One-digit minimum
+
+Add `SingleDigitSmallestOperand` and preserve the existing largest width
+on all 64 images. Each of these four cases has a one-digit minimum across
+the relevant choices.
+
+| Task | Images | Reason |
+| --- | ---: | --- |
+| [Integer property exercises and score stories](../../src/generators/arithmetic/rational-property-relations/domain.ts) | 50 | The original three operands include one- and two-digit magnitudes. In `(3 + (−24)) + (−6)` they are 3, 24 and 6. The final adjustment is also one digit. Restrict the declaration to the integer profiles. |
+| [Decomposing a whole number](../../src/generators/arithmetic/arithmetic-decompose/generator.ts) | 6 | Both positive addends are below 10, including in `10 = 7 + 3 = 2 + 8`. The total is a result. |
+| [Operation tables](../../src/generators/arithmetic/arithmetic-operation-table/domain.ts) | 6 | The highlighted row uses 2–5 with inputs 0–6. Outputs such as 30 do not change either width. |
+| [Power notation](../../src/generators/place-value/powers-of-ten/spec.ts) | 2 | The requested power has base 10 and exponent 0, 1 or 2. In `10²`, the exponent is the smaller operand. |
+
+## 2. Two-number calculations
+
+Use the inputs to the original operation. Split a generator choice by
+width only when its legal draws can produce different labels. Preserve
+the distribution of those draws.
+
+| Task | Images | Missing width in the preview |
+| --- | ---: | --- |
+| [Equation judgments](../../src/generators/arithmetic/arithmetic-equation-judgment/domain.ts) | 14 | The smallest is one digit in 13 and two digits in one. In `10 − 9 = 0`, exclude the proposed answer. In `20 − 10 = 10`, both inputs have two digits. |
+| [Counting on or back](../../src/generators/arithmetic/canonical-counting-strategy.ts) | 20 | The largest is one digit in 14 and two digits in six. Examples include `7 + 3` and `19 − 1`. |
+| [Offsets of ten or one hundred](../../src/generators/counting/counting-offset.ts) | 14 | The smallest has two digits in ten images and three in four. Compare both inputs in unrestricted profiles, where the start can be smaller than the offset. |
+
+## 3. Expanded sums and long multiplication
+
+For the 16 [expanded sums](../../src/generators/place-value/place-value-expanded/domain.ts),
+compare the nonzero place-value terms. In `104 = 100 + 4`, the smallest has
+one digit. In `110 = 100 + 10`, it has two. Ten largest widths have an exact
+label. The other six need `MultipleDigitLargestOperand`. In
+`708,000 = 700,000 + 8,000`, both widths exceed their respective catalogs.
+
+For the six [standard multiplications](../../src/generators/arithmetic/standard-algorithm-multiplication/domain.ts),
+use the original factors. For `3,291 × 83`, use `TwoDigitSmallestOperand`
+and `FourDigitLargestOperand`. All six generic smallest labels can be
+refined. Ignore partial products and shifted rows.
+
+## 4. Strategy steps
+
+The [strategy view](../../src/visuals/views/operations/operations-add-subtract-strategy-understanding/checklist.md)
+asks the learner to complete each equation. For `19 − 13`, the learner
+also completes `13 = 9 + ?`, `19 − 9` and `10 − 4`. Counting only the
+original pair yields two digits for both roles. Including the requested
+steps yields both one- and two-digit labels for each role.
+
+Count an operand again when it belongs to a separately requested equation.
+Exclude incidental intermediate values and repetitions in the solution.
+Under this interpretation 42 of 46 images need several widths in at least
+one family. In either interpretation, 31 generic largest labels have
+more precise replacements. Verify the [strategy choices](../../src/generators/arithmetic/integer-add-subtract-strategies/domain.ts)
+against each requested equation before combining labels.
+
+## 5. Number patterns
+
+Use the operation for the missing term and any property calculation
+the learner must explain. For `5, 20, 80, ?, 1,280`, the blank requires
+`80 × 4`. The later transition `320 × 4` would change the maximum from two
+digits to three if every displayed transition counted.
+
+The 42 images include 14 generation tasks, six feature tables, 12
+explanations and ten combined tasks. Under the proposal, 24 need only
+a one-digit largest label, 16 need only a two-digit label and two need
+both. One combined task uses `18 × 3` for the blank and `(2 × 3) × 3` for
+the property. Resolve the [blank position](../../src/visuals/views/operations/pattern-table-helpers.ts)
+with the [sequence](../../src/generators/arithmetic/arithmetic-patterns/domain.ts)
+before choosing widths. Test every allowed position.
+
+## 6. Scaling by powers of ten
+
+Each [series](../../src/generators/place-value/whole-number-power-ten-scaling/generator.ts)
+asks for an explanation across several multiplications. One includes
+`78 × 1`, `78 × 10`, `78 × 100`, `780 × 10` and `0 × 100`. The smallest
+operands have one or two digits and the largest have two or three.
+All four images need both smallest labels and an additional two-digit
+largest label under this interpretation.
+
+## 7. Conversion and time
+
+For the 20 [integer conversion stories](../../src/generators/measurement/measurement-conversion-problems/range-profile.ts),
+use the source value, conversion factor and addend. Add a one-digit
+smallest label. Examples include `3 × 60 + 18` and `300 ÷ 60 + 4`.
+The converted value is an intermediate in the combined calculation.
+
+**Separate division check.** Nine of the 20 convert from a smaller to a
+larger unit by numerical division. Their resolved Areas include scaling
+and addition but none of the six division triggers. Review whether to
+declare the operation and its roles for that direction before exporting
+empty division sets. Scaling alone also covers the other 11 multiplications.
+
+For the 14 [elapsed-time tasks](../../src/generators/time-interval-arithmetic/generator.ts),
+use minutes after the reference hour. From 6:35 to 7:19 the calculation
+is `79 − 35`. Both operands have two digits in all 14 images.
+
+## 8. Currency
+
+Follow the [existing currency tests](../../src/generators/currency/currency-arithmetic/spec.test.ts).
+Compare values in cents, then count the digits of the selected amount as
+shown. In `$1 − 75¢`, the smaller amount uses two digits and the larger
+uses one. Converting both amounts to cents before counting digits would
+instead give a three-digit largest operand. The view supplies
+`DecimalNumbers` even on these integer profiles.
+
+Fourteen missing widths follow from the current selections. Two nickel
+examples, `15¢ − 5¢` and `10¢ + 30¢`, come from profiles admitting different
+smallest widths. Split those choices by the displayed amounts and preserve
+the existing weights.
+
+## 9. Multiplicative comparisons
+
+Apply the [agreed repair](lens-supervision.md#agreed-follow-up-for-multiplicative-comparisons)
+to four products and two divisions. The current division images show
+`18 ÷ 2` and `6 ÷ 2`. Both need a one-digit smallest operand. Cover both
+choices of unknown across all supported draws.
+
+## Reproduction and limits
+
+Use preview pin `aee47c7a3e4b71cdcad0a8f909d035080566275f8bff02e40706f241b9a0492a`.
+Evaluate the [agreed condition](lens-supervision.md#require-both-operand-widths)
+on the resolved Areas and final labels of each physical image. Of 4,280
+eligible images, 2,536 trigger both checks. Of these, 2,254 already supply
+both families. The remaining 282 comprise 222 training and 60 validation
+images, with 141 questions and 141 solutions.
+
+Replay the recorded plans, selections and actual draw origins, including
+five solutions that reuse a question draw. All 282 reproduced their
+stored labels. The inventory covers this pin. Exact width repairs for
+47 generic labels in groups 3 and 4 overlap the 282. Recheck the full
+supported choices and both modes before adopting any changes.
