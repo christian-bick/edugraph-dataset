@@ -4,8 +4,8 @@ import {ConfigFromSchema, exactResolver, withLabelChoices} from '../../../types/
 import {canonicalRangeProfiles, resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
 import {arithmeticOperations, operationNames} from '../helpers.ts';
 import {generatorLabelRule} from '../../compatibility-rules.ts';
-import {hasCanonicalEstimationProfile} from './canonical-domain.ts';
-import {estimationSupportedWidths, hasEstimationRangeSupport} from './profile-support.ts';
+import {derivedWidths} from '../derived-operand-widths.ts';
+import {estimationWidthPairs, hasEstimationRangeSupport} from './profile-support.ts';
 
 const widthLabels = [Scope.SingleDigitSmallestOperand, Scope.TwoDigitSmallestOperand, Scope.ThreeDigitSmallestOperand];
 const widthFromLabels = (labels: string[]) => {
@@ -17,49 +17,52 @@ const contextLabels = [...arithmeticOperations, ...zeros, ...widthLabels];
 const profiles = canonicalRangeProfiles.filter(({range}) => hasEstimationRangeSupport(range));
 const rangeChoices = profiles.map(({labels}) => labels);
 const rangeLabels = [...new Set(rangeChoices.flat())];
-const admits = (labels: string[]): boolean => {
-    const requested = [...contextLabels, ...rangeLabels].filter(label => labels.includes(label));
-    return profiles.some(profile => arithmeticOperations.some(operation => zeros.some((zeroLabel, index) =>
-        estimationSupportedWidths(operationNames[operation], index === 0, profile.range)?.some(width =>
-            requested.every(label => label === operation || label === zeroLabel
-                || label === widthLabels[width - 1] || profile.labels.includes(label))))));
+const widths = derivedWidths(4, [[2, 1], [2, 2], [3, 2]], [...contextLabels, ...rangeLabels], (labels, largest, divisor) => {
+    const operation = arithmeticOperations.find(label => labels.includes(label));
+    const range = resolveCanonicalRangeFromLabels(labels), smallest = widthFromLabels(labels);
+    return !!operation && !!range && (operation === Area.Division ? divisor === smallest : !divisor)
+        && !!estimationWidthPairs(operationNames[operation], labels.includes(Scope.NumbersWithZero), range)
+            ?.some(([min, max]) => min === smallest && max === largest);
+});
+const allLabels = [...contextLabels, ...rangeLabels, ...widths.supported];
+const witnesses = profiles.flatMap(profile => arithmeticOperations.flatMap(operation => zeros.flatMap((zeroLabel, index) =>
+    (estimationWidthPairs(operationNames[operation], index === 0, profile.range) ?? []).map(([min, max]) => {
+        const claims = [operation, zeroLabel, widthLabels[min - 1]!, ...profile.labels];
+        const extra = widths.field[2].find(choice => widths.select([...claims, ...choice]) === max)!;
+        return new Set([...claims, ...extra]);
+    }))));
+const admits = (labels: string[], exactRange = false): boolean => {
+    const requested = allLabels.filter(label => labels.includes(label));
+    return witnesses.some(witness => requested.every(label => witness.has(label))
+        && (!exactRange || rangeLabels.every(label => witness.has(label) === labels.includes(label))));
 };
 const resolveOperation = withLabelChoices(exactResolver((labels: string[]) => {
     const selected = arithmeticOperations.filter(label => labels.includes(label));
     return selected.length === 1 && admits(labels) ? selected[0] : undefined;
-}), {kind: 'alternatives', alternatives: arithmeticOperations.map(label => [label]), contextLabels: [...zeros, ...widthLabels, ...rangeLabels]});
+}), {kind: 'alternatives', alternatives: arithmeticOperations.map(label => [label]),
+    contextLabels: [...zeros, ...widthLabels, ...rangeLabels, ...widths.supported]});
 const resolveZero = withLabelChoices(exactResolver((labels: string[]) => {
     const selected = zeros.filter(label => labels.includes(label));
     return selected.length === 1 && admits(labels) ? selected[0] === Scope.NumbersWithZero : undefined;
-}), {kind: 'alternatives', alternatives: zeros.map(label => [label]), contextLabels: [...arithmeticOperations, ...widthLabels, ...rangeLabels], resolvedContext: true});
-const permitsRange = (labels: string[]): boolean => {
-    if (!contextLabels.some(label => labels.includes(label))) return true;
-    const selectedOperations = arithmeticOperations.filter(label => labels.includes(label));
-    const selectedZeros = zeros.filter(label => labels.includes(label));
-    const range = resolveCanonicalRangeFromLabels(labels);
-    if (selectedOperations.length !== 1 || selectedZeros.length !== 1 || !range) return false;
-    const operation = operationNames[selectedOperations[0]!], zero = selectedZeros[0] === Scope.NumbersWithZero;
-    const width = widthFromLabels(labels);
-    const supported = estimationSupportedWidths(operation, zero, range);
-    if (supported === undefined) return hasCanonicalEstimationProfile(operation, zero, range, width);
-    return width === undefined ? supported.length > 0 : supported.includes(width);
-};
+}), {kind: 'alternatives', alternatives: zeros.map(label => [label]),
+    contextLabels: [...arithmeticOperations, ...widthLabels, ...rangeLabels, ...widths.supported], resolvedContext: true});
 const resolveRange = withLabelChoices(exactResolver((labels: string[]) => {
     const range = resolveCanonicalRangeFromLabels(labels);
-    return range && permitsRange(labels) ? range : undefined;
-}), {kind: 'alternatives', relation: 'capability', alternatives: rangeChoices, contextLabels, resolvedContext: true});
+    return range && admits(labels, true) ? range : undefined;
+}), {kind: 'alternatives', relation: 'capability', alternatives: rangeChoices,
+    contextLabels: [...contextLabels, ...widths.supported], resolvedContext: true});
 
 const resolveWidth = withLabelChoices(exactResolver((labels: string[]) => {
     const width = widthFromLabels(labels);
-    return width !== undefined && admits(labels) ? width : undefined;
+    return width !== undefined && admits(labels, rangeLabels.some(label => labels.includes(label))) ? width : undefined;
 }), {kind: 'alternatives', alternatives: widthLabels.map(label => [label]),
-    contextLabels: [...arithmeticOperations, ...zeros, ...rangeLabels], resolvedContext: true});
+    contextLabels: [...arithmeticOperations, ...zeros, ...rangeLabels, ...widths.supported], resolvedContext: true});
 
 export const spec: GeneratorSpec = {
     generatorId: 'arithmetic-estimation',
-    compatibility: [generatorLabelRule('estimation-canonical-domain', [...contextLabels, ...rangeLabels], selected => {
-        const labels = [...contextLabels, ...rangeLabels].filter(selected);
-        return resolveCanonicalRangeFromLabels(labels) !== undefined && widthFromLabels(labels) !== undefined && permitsRange(labels);
+    compatibility: [generatorLabelRule('estimation-canonical-domain', allLabels, selected => {
+        const labels = allLabels.filter(selected);
+        return witnesses.some(witness => witness.size === labels.length && labels.every(label => witness.has(label)));
     })],
     generalLabels: [Area.IntegerRounding, Scope.IntegerNumbers, Scope.Base10, Scope.NumbersWithoutNegatives, Scope.TwoOperands]
 };
@@ -68,7 +71,8 @@ export const ArithmeticEstimationGeneratorSchema = {
     operation: [arithmeticOperations, resolveOperation, arithmeticOperations.map(label => [label])],
     zeroPresence: [zeros, resolveZero, zeros.map(label => [label])],
     range: [rangeLabels, resolveRange, rangeChoices],
-    smallestOperandDigits: [widthLabels, resolveWidth, widthLabels.map(label => [label])]
+    smallestOperandDigits: [widthLabels, resolveWidth, widthLabels.map(label => [label])],
+    largestOperandDigits: widths.field
 } as const;
 
 export type ArithmeticEstimationGeneratorConfig = ConfigFromSchema<typeof ArithmeticEstimationGeneratorSchema>;

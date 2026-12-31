@@ -8,7 +8,7 @@ export const spec: GeneratorSpec = {
     generatorId: 'percent-quantity-relations',
     generalLabels: [
         Area.PercentageRateApplication, Area.PercentageEquivalence, Area.ProportionalScaling,
-        Scope.RationalNumbers, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero
+        Scope.RationalNumbers, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.SingleFrameOfReference
     ]
 };
 

@@ -1,4 +1,4 @@
-import {Area, Scope} from 'edugraph-ts';
+import {Scope} from 'edugraph-ts';
 import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {ConfigFromSchema, exactResolver, withLabelChoices} from '../../../types/schema.ts';
@@ -14,6 +14,7 @@ import {
     measurementRangeContext,
     measurementRangeLabels,
     permitsMeasurementRange,
+    permitsMeasurementDigits,
     resolveMeasurementOperandDigits,
     resolveMeasurementRange
 } from './range-profile.ts';
@@ -55,32 +56,9 @@ export const spec: GeneratorSpec = {
         Scope.NumbersWithoutNegatives,
         Scope.NumbersWithoutZero
     ],
-    compatibility: [generatorLabelRule('measurement-operand-digits', [
-        Area.Addition,
-        Area.Subtraction,
-        Area.Multiplication,
-        Area.Division,
-        Scope.IntegerNumbers,
-        Scope.FractionNumbers,
-        Scope.DecimalNumbers,
-        Scope.SingleDigitSmallestOperand,
-        Scope.SingleDigitLargestOperand,
-        Scope.TwoDigitLargestOperand,
-        Scope.SingleDigitDivisor
-    ], selected => {
-        const integer = selected(Scope.IntegerNumbers) && !selected(Scope.FractionNumbers);
-        if (selected(Area.Division)) return selected(Scope.SingleDigitDivisor);
-        if (selected(Area.Multiplication)) return integer
-            ? selected(Scope.SingleDigitSmallestOperand)
-            : selected(Scope.SingleDigitLargestOperand);
-        if ((selected(Area.Addition) || selected(Area.Subtraction)) && integer) return (
-            selected(Scope.SingleDigitLargestOperand) || selected(Scope.TwoDigitLargestOperand)
-        );
-        return !selected(Scope.SingleDigitSmallestOperand)
-            && !selected(Scope.SingleDigitLargestOperand)
-            && !selected(Scope.TwoDigitLargestOperand)
-            && !selected(Scope.SingleDigitDivisor);
-    }), generatorLabelRule('measurement-canonical-range', [
+    compatibility: [generatorLabelRule('measurement-operand-digits', measurementRangeContext,
+        selected => permitsMeasurementDigits(measurementRangeContext.filter(selected))),
+    generatorLabelRule('measurement-canonical-range', [
         ...measurementRangeLabels, ...measurementRangeContext
     ], selected => {
         const labels = [...measurementRangeLabels, ...measurementRangeContext].filter(selected);

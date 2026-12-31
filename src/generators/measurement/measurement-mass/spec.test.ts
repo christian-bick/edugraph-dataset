@@ -1,4 +1,5 @@
-import {Ability, Scope} from 'edugraph-ts';
+import {spec as viewSpec} from '../../../visuals/views/measurement/measure-mass/spec.ts';
+import {Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {extractConfig, generateWithLabels} from '../../../lib/utils.ts';
 import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
@@ -21,7 +22,7 @@ describe('measurement-mass spec', () => {
                 expect(extractConfig(schema, labels).config).toEqual({measurement, range: profile.range});
                 expect(resolveSchemaChoices(schema, labels, {measurement: [scale], range: profile.labels}).config)
                     .toEqual({measurement, range: profile.range});
-                const result = evaluator.evaluate([...spec.generalLabels!, ...labels, Ability.ProcedureExecution]);
+                const result = evaluator.evaluate([...spec.generalLabels!, ...labels, ...viewSpec.generalLabels]);
                 expect(result.errors).toEqual([]);
                 expect(result.conflicts).toEqual([]);
                 expect(result.assessments.filter(item => item.status === 'missing')).toEqual([]);

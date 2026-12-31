@@ -196,6 +196,15 @@ describe('Ontology Helper', () => {
     });
 
     describe('resolveRangeFromLabels', () => {
+        it('resolves the upper-only ten million threshold and preserves a narrower requested bound', () => {
+            expect(resolveRangeFromLabels([Scope.NumbersLarger1000000, Scope.NumbersSmaller10000000]))
+                .toEqual({min: 1000000, max: 10000000});
+            expect(resolveRangeFromLabels([Scope.NumbersSmaller10000000, Scope.NumbersSmaller1000000]))
+                .toEqual({min: 0, max: 1000000});
+            expect(bundledContext.authoredAssertions(Scope.NumbersSmaller1000000)).toContainEqual(
+                expect.objectContaining({predicate: RELATION_IRIS.implies, object: Scope.NumbersSmaller10000000}));
+        });
+
         it('should resolve default range when no range labels are present', () => {
             const range = resolveRangeFromLabels([]);
             expect(range.min).toBe(0);

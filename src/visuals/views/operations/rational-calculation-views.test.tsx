@@ -44,7 +44,7 @@ describe('rational mathematical and story calculations', () => {
         ['addition', 'temperature', 'starts at −2 °C and then rises by 0.75 °C', '−1.25 °C'],
         ['subtraction', 'elevation', 'starts at 3/4 m and ends at −1.50 m', '−2.25 m'],
         ['multiplication', 'temperature', 'rate of −2 °C/h for 0.75 hours', '−1.5 °C'],
-        ['division', 'elevation', 'changes by −2.50 m over 2 hours', '−1.25 m/h']
+        ['decimal-by-integer', 'elevation', 'changes by −2.50 m over 2 hours', '−1.25 m/h']
     ] as const)('keeps the quantities and final units correct in the %s story', (profile, context, premise, result) => {
         const data = buildBinary(profile, binaryFrames[profile][0], context);
         const question = renderToStaticMarkup(<RationalContextProblemCore payload={payload('rational-context-problem', false, data)} />);

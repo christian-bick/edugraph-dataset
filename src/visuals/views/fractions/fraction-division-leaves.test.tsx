@@ -224,7 +224,7 @@ describe('general fraction division leaf contracts', () => {
 
     it('declares construction as a fixed visual articulation task', () => {
         expect(modelSpec.generalLabels).toEqual([
-            Ability.VisualArticulation, Scope.ArabicNumerals, Scope.Base10, Scope.Numberline
+            Ability.VisualArticulation, Scope.ArabicNumerals, Scope.Base10, Scope.Numberline, Scope.SingleFrameOfReference
         ]);
         expect(modelSpec.compatibility).toBeUndefined();
     });

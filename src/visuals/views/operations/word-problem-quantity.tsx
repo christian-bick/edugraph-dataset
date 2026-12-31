@@ -1,4 +1,4 @@
-import {WordProblemQuantity} from './arithmetic-word-problem-helpers.ts';
+import {quantityColumns, WordProblemQuantity} from './arithmetic-word-problem-helpers.ts';
 
 function QuantityUnit({unit, part}: Pick<WordProblemQuantity, 'unit' | 'part'>) {
     if (unit === 'group') return (
@@ -25,7 +25,7 @@ export function WordProblemQuantityCard({quantity, hidden, highlighted}: {
     hidden: boolean;
     highlighted: boolean;
 }) {
-    const columns = quantity.value <= 12 ? 4 : 5;
+    const columns = quantityColumns(quantity.value);
     // Reserve the same space in both modes, including for larger valid results.
     const height = Math.max(136, 56 + Math.ceil(quantity.value / columns) * 19);
     return (
@@ -39,7 +39,7 @@ export function WordProblemQuantityCard({quantity, hidden, highlighted}: {
         >
             <div className="mb-1 text-center text-xs font-bold uppercase tracking-wider text-slate-500">{quantity.title}</div>
             {hidden ? <div className="text-3xl font-bold text-slate-400">?</div> : (
-                <div className={`grid items-center justify-items-center gap-[3px] ${quantity.value <= 12 ? 'grid-cols-4' : 'grid-cols-5'}`}>
+                <div className={`grid items-center justify-items-center gap-[3px] ${columns === 4 ? 'grid-cols-4' : 'grid-cols-5'}`}>
                     {Array.from({length: quantity.value}, (_, index) => <QuantityUnit key={index} unit={quantity.unit} part={quantity.part} />)}
                 </div>
             )}

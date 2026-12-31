@@ -7,6 +7,8 @@ export interface CanonicalPairConfig {
     readonly operation: ArithmeticPairProblem['operation'];
     readonly range: CanonicalNumericRange;
     readonly largestOperandDigits: 1 | 2 | 3 | 4 | 'multiple';
+    /** Omit only when checking feasibility before the smaller width has been chosen. */
+    readonly smallestOperandDigits?: 1 | 2 | 3 | 'multiple';
     readonly requireNegative: boolean;
     readonly requireZero: boolean;
     readonly requireMultipleOf10: boolean;
@@ -36,14 +38,18 @@ export const canonicalOperandWidth = (digits: CanonicalPairConfig['largestOperan
     digits === 'multiple' ? [10000, 1000000] : [10 ** (digits - 1), 10 ** digits - 1];
 
 function pairPlans(config: CanonicalPairConfig): PairPlan[] {
-    const {range, operation, largestOperandDigits, requireNegative, requireZero,
+    const {range, operation, largestOperandDigits, smallestOperandDigits, requireNegative, requireZero,
         requireMultipleOf10, requireEqualAddends, requireEvenResult} = config;
     if (!['addition', 'subtraction', 'multiplication', 'division'].includes(operation)
         || !range || ![range.min, range.max, range.maximumAbove, range.minimumBelow].every(Number.isFinite)
         || range.min < 0 || range.min >= range.max || range.max > 1000000
         || ![1, 2, 3, 4, 'multiple'].includes(largestOperandDigits)
+        || smallestOperandDigits !== undefined && ![1, 2, 3, 'multiple'].includes(smallestOperandDigits)
         || requireEqualAddends && (operation !== 'addition' || requireNegative || requireZero)) return [];
     const [widthMin, widthMax] = canonicalOperandWidth(largestOperandDigits);
+    const [smallLow, smallHigh] = smallestOperandDigits === undefined ? [0, range.max]
+        : smallestOperandDigits === 'multiple' ? [1000, range.max] : canonicalOperandWidth(smallestOperandDigits);
+    if (smallLow > widthMax) return [];
     const plans: PairPlan[] = [];
     const add = (plan: PairPlan) => {if (nonempty(plan.first)) plans.push(plan);};
     if (requireZero) {
@@ -55,8 +61,11 @@ function pairPlans(config: CanonicalPairConfig): PairPlan[] {
                 ? [[sign, sign, 0], [sign, 0, sign], ...(requireNegative ? [[0, 1, -1] as const] : [])]
                 : [[0, sign, 0]];
         for (const form of forms) {
+            const zeroOperand = form[0] === 0 || form[1] === 0;
+            if (zeroOperand && smallLow > 1) continue;
             const step = requireMultipleOf10 ? 10 : requireEvenResult && form[2] !== 0 ? 2 : 1;
-            add({first: interval(Math.max(1, widthMin, range.maximumAbove + 1), Math.min(range.max, widthMax), step),
+            add({first: interval(Math.max(1, widthMin, range.maximumAbove + 1, zeroOperand ? 0 : smallLow),
+                Math.min(range.max, widthMax, zeroOperand ? range.max : smallHigh), step),
                 second: () => fixed(0), values: value => form.map(coefficient => coefficient * value) as unknown as readonly [number, number, number]});
         }
         return plans;
@@ -69,17 +78,21 @@ function pairPlans(config: CanonicalPairConfig): PairPlan[] {
     const above = Math.floor(range.maximumAbove / step) + 1;
     const widthLow = Math.max(1, Math.ceil(widthMin / step));
     const widthHigh = Math.floor(widthMax / step);
+    const smallerMin = Math.max(min, Math.ceil(smallLow / step));
+    const smallerMax = Math.min(widthHigh, Math.floor(smallHigh / step));
+    if (smallerMin > smallerMax) return [];
     if (operation === 'addition') {
+        const capSmall = Math.min(smallMax, smallerMax);
+        if (smallerMin > capSmall) return [];
         if (requireEqualAddends) {
-            add({first: interval(Math.max(min, widthLow, Math.ceil(above / 2)),
-                Math.min(smallMax, widthHigh, Math.floor(max / 2))), second: () => fixed(0),
+            add({first: interval(Math.max(smallerMin, widthLow, Math.ceil(above / 2)),
+                Math.min(capSmall, Math.floor(max / 2))), second: () => fixed(0),
                 values: value => [value * step, value * step, 2 * value * step]});
         } else {
-            const capSmall = Math.min(smallMax, widthHigh);
-            add({first: interval(Math.max(2 * min, above, widthLow + min),
+            add({first: interval(Math.max(2 * smallerMin, above, widthLow + smallerMin),
                 Math.min(max, 2 * widthHigh, widthHigh + capSmall), requireEvenResult && step % 2 ? 2 : 1),
                 second: total => interval(Math.max(widthLow, Math.ceil(total / 2), total - capSmall),
-                    Math.min(widthHigh, total - min)),
+                    Math.min(widthHigh, total - smallerMin)),
                 values: (total, largest) => {
                     const sign = requireNegative ? -1 : 1;
                     return [sign * largest * step, sign * (total - largest) * step, sign * total * step];
@@ -89,20 +102,20 @@ function pairPlans(config: CanonicalPairConfig): PairPlan[] {
     }
     if (operation === 'subtraction') {
         const even = requireEvenResult && step % 2 !== 0;
-        const totalMin = Math.max(min + (even ? min + min % 2 : min), above, widthLow);
-        const parityFixed = even && smallMax === min;
-        add({first: interval(totalMin, Math.min(max, widthHigh), parityFixed ? 2 : 1, parityFixed ? min % 2 : 0),
-            second: total => interval(min, Math.min(smallMax, total - min), even ? 2 : 1, even ? total % 2 : 0),
-            values: (total, part) => requireNegative
-                ? [part * step, total * step, -(total - part) * step]
-                : [total * step, part * step, (total - part) * step]});
-        if (even) {
-            const smallEven = min + min % 2;
-            if (smallEven <= smallMax) add({first: interval(Math.max(min + smallEven, above, widthLow), Math.min(max, widthHigh)),
-                second: total => interval(smallEven, Math.min(smallMax, total - min), 2),
+        // Either the smaller operand or the difference can witness the lower range.
+        // Only the former has to fit the selected smallest-operand width.
+        for (const witness of ['operand', 'difference']) {
+            const partMax = witness === 'operand' ? Math.min(smallerMax, smallMax) : smallerMax;
+            const difference = interval(min, witness === 'difference' ? smallMax : max, even ? 2 : 1);
+            if (partMax < smallerMin || !nonempty(difference)) continue;
+            const parityFixed = even && partMax === smallerMin;
+            add({first: interval(Math.max(smallerMin + difference.min, above, widthLow),
+                Math.min(max, widthHigh, partMax + difference.max), parityFixed ? 2 : 1, parityFixed ? smallerMin % 2 : 0),
+                second: total => interval(Math.max(smallerMin, total - difference.max),
+                    Math.min(partMax, total - difference.min), difference.step, even ? total % 2 : 0),
                 values: (total, part) => requireNegative
-                    ? [(total - part) * step, total * step, -part * step]
-                    : [total * step, (total - part) * step, part * step]});
+                    ? [part * step, total * step, -(total - part) * step]
+                    : [total * step, part * step, (total - part) * step]});
         }
         return plans;
     }
@@ -116,14 +129,15 @@ function pairPlans(config: CanonicalPairConfig): PairPlan[] {
         const evenStep = requireEvenResult && (division || first % 2 !== 0) && step % 2 ? 2 : step;
         const second = interval(Math.max(first, factorMin, Math.ceil(productMin / first), division ? 1 : widthMin),
             Math.min(Math.floor(productMax / first), division ? productMax : widthMax), evenStep);
-        add({first: second, second: () => fixed(first), values: (larger, smaller) => {
+        if (first >= smallLow && first <= smallHigh) add({first: second, second: () => fixed(first), values: (larger, smaller) => {
             const sign = requireNegative ? -1 : 1;
             return division ? [sign * smaller * larger, smaller, sign * larger]
                 : [sign * smaller, larger, sign * smaller * larger];
         }});
-        if (division && requireEvenResult && first % 2 === 0) {
-            add({first: interval(Math.max(first, factorMin, Math.ceil(productMin / first)),
-                Math.floor(productMax / first), step), second: () => fixed(first),
+        // The divisor can be the larger factor. It is still the smaller operand of the division.
+        if (division && (!requireEvenResult || first % 2 === 0)) {
+            add({first: interval(Math.max(first, factorMin, Math.ceil(productMin / first), smallLow),
+                Math.min(Math.floor(productMax / first), smallHigh), step), second: () => fixed(first),
                 values: (larger, smaller) => {
                     const sign = requireNegative ? -1 : 1;
                     return [sign * smaller * larger, larger, sign * smaller];
@@ -147,13 +161,6 @@ export function sampleCanonicalPair(config: CanonicalPairConfig): ArithmeticPair
     const values = plan.values(first, draw(secondRange));
     if (!hasCanonicalRangeWitness(values, config.range)) throw new Error('Canonical arithmetic range witness was not constructed.');
     let [num1, num2, answer] = values;
-    if (config.operation === 'subtraction' && !config.requireZero && !config.requireEvenResult && random() < 0.5) {
-        if (config.requireNegative) [num1, answer] = [-answer, -num1];
-        else [num2, answer] = [answer, num2];
-    }
-    if (config.operation === 'division' && !config.requireZero && !config.requireEvenResult && random() < 0.5) {
-        [num2, answer] = [Math.abs(answer), config.requireNegative ? -num2 : num2];
-    }
     if (config.operation === 'multiplication' && config.requireNegative && !config.requireZero && random() < 0.5) {
         [num1, num2] = [-num1, -num2];
     }

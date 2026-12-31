@@ -76,6 +76,33 @@ describe('admitted annotation selections', () => {
 });
 
 describe('annotation provenance without mathematical replay', () => {
+    it('requires a prepared array even when the final drawing retains its selected ancestor', () => {
+        const stored = row(plan([{owner: 'view', field: 'drawing',
+            alternatives: [{id: 'objects', labels: [Scope.VisualNumbers]}]}]));
+        const prepared_view = {version: 1, viewId: 'v', planHash: stored.generation_plan_hash,
+            variantHash: stored.generation_replay.selection.variantHash, config: {}, randomState: 1,
+            labels: [Scope.VisualNumbers, Scope.NumberArray]};
+        expect(dependencyAuditResolvedAreas({...stored, prepared_view, labels: ['Addition', 'NumberArray']}).issues)
+            .toEqual([]);
+        const downgraded = {...stored, labels: ['Addition', 'VisualNumbers']};
+        expect(dependencyAuditResolvedAreas({...downgraded, prepared_view}).issues)
+            .toEqual([expect.stringContaining(`LD-SELECTION-01: Stored annotations omit a selected lens claim: ${Scope.NumberArray}`)]);
+        expect(dependencyAuditResolvedAreas(downgraded).issues).toEqual([]);
+    });
+    it('retains independent receipt evidence even if every numeric claim disappears together', () => {
+        const required = [Scope.IntegerNumbers, Scope.MultipleOperands, Scope.IntegerDividend, Scope.TwoDigitDividend];
+        const planned = plan([{owner: 'generator', field: 'operation',
+            alternatives: [{id: 'division', labels: required}]}]);
+        const stored = row(planned);
+        for (const context of [{}, {resolved_areas: [Area.Addition]}]) {
+            expect(dependencyAuditResolvedAreas({...stored, ...context}).issues)
+                .toEqual([...required].sort().map(label => expect.stringContaining(label)));
+            const labels = ['Addition', 'IntegerNumbers', 'TwoOperands', 'IntegerDividend', 'TwoDigitDividend'];
+            expect(dependencyAuditResolvedAreas({...stored, ...context, labels}).issues).toEqual([]);
+            expect(dependencyAuditResolvedAreas({...stored, ...context, labels: [...labels.slice(0, -1), 'SingleDigitDividend']})
+                .issues).toEqual([expect.stringContaining(Scope.TwoDigitDividend)]);
+        }
+    });
     it('retains explicit persisted inference Areas and every final Area without adding implicit ancestors', () => {
         const stored = {...row(), labels: ['Addition', 'Subtraction'],
             resolved_areas: [Area.Addition, Area.Subtraction].sort()};
@@ -148,7 +175,7 @@ describe('deterministic annotation reports', () => {
         expect(report.subjects[1].targetAssociations).toEqual(second.targetAssociations);
         expect(first.labels).toEqual(subject('sample:a').labels);
         const markdown = formatLabelDependencyAudit(report);
-        expect(markdown).toContain('Range presence remains report-only. Algebra exemptions waive missing coverage and permit supplied claims.');
+        expect(markdown).toContain('Algebra exemptions waive missing coverage and permit supplied claims.');
         expect(markdown).not.toContain('range-policy work is excluded');
         expect(markdown).toContain('limit_exceeded');
         expect(markdown).not.toMatch(/adapter|supplementary|replay|evidence/i);
@@ -174,7 +201,7 @@ describe('deterministic annotation reports', () => {
     it('reports conflicts independently of missing groups', () => {
         const labels = [Area.Addition, Scope.IntegerNumbers, Scope.ArabicNumerals, Scope.Base10,
             Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.NumbersWithZero, Scope.NumbersSmaller10,
-            Scope.TwoOperands, Scope.SingleDigitLargestOperand];
+            Scope.TwoOperands, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand];
         const report = build([{...subject('conflict'), labels}]);
         expect(report.summary).toMatchObject({conflicts: 1, assessments: {missing: 0}, samples_with_missing_dependencies: 0});
         expect(report.findings).toEqual([]);
@@ -206,7 +233,7 @@ describe('deterministic annotation reports', () => {
         expect(symbolic.evaluation.context.status).toBe('outside_policy_scope');
         expect(symbolic.evaluation.assessments).toEqual([]);
         expect(symbolic.evaluation.conflicts).toEqual([]);
-        expect(report.findings.map(finding => finding.facet).sort()).toEqual(['range', 'sign', 'zero']);
+        expect(report.findings.map(finding => finding.facet).sort()).toEqual(['base', 'range', 'sign', 'zero']);
         expect(report.findings.every(finding => finding.subjects.length === 1 && finding.subjects[0] === 'numeric')).toBe(true);
         expect(report.subjects.map(value => [value.id, value.labels])).toEqual(subjects
             .map(value => [value.id, [...value.labels].sort()]).sort(([left], [right]) => String(left).localeCompare(String(right))));
@@ -218,14 +245,14 @@ describe('deterministic annotation reports', () => {
         const subjects = [
             {...subject('symbolic'), labels: [Area.AlgebraicExpression, Scope.IntegerNumbers, Scope.NumbersSmaller20]},
             {...subject('bound-equation'), labels: [Area.EquationSolving, Area.Addition, Scope.RationalNumbers, Scope.NumbersSmaller20]},
-            {...subject('arithmetic'), labels: [Area.Addition, Scope.IntegerNumbers,
-                Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands, Scope.SingleDigitLargestOperand]}
+            {...subject('arithmetic'), labels: [Area.Addition, Scope.IntegerNumbers, Scope.VisualNumbers,
+                Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.TwoOperands, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand]}
         ];
         const original = JSON.stringify(subjects);
         const report = build(subjects);
         expect(report.summary).toMatchObject({samples: 3, conflicts: 0,
             contexts: {eligible: 1, outside_policy_scope: 2, invalid_context: 0},
-            assessments: {missing: 1}, samples_with_missing_dependencies: 0});
+            assessments: {missing: 1}, samples_with_missing_dependencies: 1});
         expect(report.findings).toEqual([
             expect.objectContaining({ruleId: 'LD-NUM-01', facet: 'range', subjects: ['arithmetic']})
         ]);
@@ -236,7 +263,7 @@ describe('deterministic annotation reports', () => {
         }
         const markdown = formatLabelDependencyAudit(report);
         expect(markdown).not.toContain('LD-ALGEBRA-RANGE-01/range');
-        expect(markdown).toContain('Range presence remains report-only. Algebra exemptions waive missing coverage and permit supplied claims.');
+        expect(markdown).toContain('Algebra exemptions waive missing coverage and permit supplied claims.');
         expect(markdown).not.toContain('range-policy work is excluded');
         expect(JSON.stringify(subjects)).toBe(original);
     });

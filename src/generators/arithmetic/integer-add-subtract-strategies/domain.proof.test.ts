@@ -1,6 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
-import {flexibleStrategyRows, type FlexibleStrategy} from './domain.ts';
+import {strategyWidthGroups} from './width-groups.ts';
+import {operandWidthLabels} from '../../operand-width-labels.ts';
+import {buildFlexibleStrategy, flexibleStrategyRows, type FlexibleStrategy} from './domain.ts';
 
 const cases = [
     ['addition-make-ten', 3956], ['addition-near-doubles', 998],
@@ -23,7 +25,18 @@ describe('compact flexible-strategy canonical domains', () => {
         const seen = new Uint8Array(1_000_000);
         let covered = 0;
         for (const {range} of ranges) {
-            const rows = flexibleStrategyRows(strategy, range);
+            const original = flexibleStrategyRows(strategy, range);
+            const total = original.reduce((sum, row) => sum + row.weight, 0);
+            const groups = strategyWidthGroups(strategy, range);
+            for (const group of groups) {
+                expect(group.weight).toBeCloseTo(group.rows.reduce((sum, row) => sum + row.weight, 0) / total);
+                for (const row of group.rows) for (const tail of [row.minimum, row.maximum]) {
+                    const {leftOperand, rightOperand, steps} = buildFlexibleStrategy(strategy, row.anchor, tail);
+                    expect(group.labels).toEqual(operandWidthLabels([leftOperand, rightOperand],
+                        ...steps.map(step => step.kind === 'decomposition' ? step.parts : [step.leftOperand, step.rightOperand])));
+                }
+            }
+            const rows = groups.flatMap(group => group.rows);
             for (const row of rows) {
                 const tailsPerAnchor = strategy === 'addition-near-doubles' ? 2
                     : strategy === 'addition-make-ten' ? 989 : strategy === 'subtraction-make-ten' ? 9

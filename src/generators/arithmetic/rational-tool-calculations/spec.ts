@@ -13,6 +13,6 @@ export type RationalToolCalculationsGeneratorConfig = ConfigFromSchema<typeof Ra
 
 export const spec: GeneratorSpec = {
     generatorId: 'rational-tool-calculations',
-    generalLabels: [Area.ArithmeticEvaluation, Scope.RationalNumbers, Scope.MultiStep,
+    generalLabels: [Area.ArithmeticEvaluation, Scope.RationalNumbers, Scope.Base10, Scope.MultiStep,
         Scope.NumbersWithNegatives, Scope.NumbersWithZero, Scope.NumbersSmaller5]
 };

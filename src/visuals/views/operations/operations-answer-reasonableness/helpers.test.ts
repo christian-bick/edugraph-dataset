@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {Area} from 'edugraph-ts';
 import {ArithmeticEstimationGenerator} from '../../../../generators/arithmetic/arithmetic-estimation/generator.ts';
+import {estimationWidthPairs} from '../../../../generators/arithmetic/arithmetic-estimation/profile-support.ts';
 import {setSeed} from '../../../../lib/random.ts';
 import {ArithmeticEstimationProblem} from '../../../../types/problems.ts';
 import {estimationProposalForSeed} from '../../../../generators/arithmetic/arithmetic-estimation/proposal-domain.ts';
@@ -168,7 +169,8 @@ describe('answer reasonableness projection', () => {
                 setSeed(seed);
                 const zeroPresence = canonicalEstimationDomain(operationNames[operation], true, range).weight > 0;
                 if (!zeroPresence && canonicalEstimationDomain(operationNames[operation], false, range).weight === 0) continue;
-                const generated = generator.generate({operation, range, zeroPresence, smallestOperandDigits: [1, 2, 3].find(digits => canonicalEstimationDomain(operationNames[operation], zeroPresence, range, digits).weight > 0)!});
+                const [smallestOperandDigits, largestOperandDigits] = estimationWidthPairs(operationNames[operation], zeroPresence, range)![0]!;
+                const generated = generator.generate({operation, range, zeroPresence, smallestOperandDigits, largestOperandDigits});
                 expect(generated).not.toBeNull();
                 for (const claimSeed of [2 * seed, 2 * seed + 1]) {
                     const claim = resolveEstimationClaim(generated!.data, claimSeed);

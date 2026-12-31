@@ -1,29 +1,39 @@
-import {Area} from 'edugraph-ts';
-import {resolveOptionalCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
+import {Scope} from 'edugraph-ts';
 import type {CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
-import {exactResolver, withLabelChoices} from '../../../types/schema.ts';
-import {numericExpressionCaseCount, numericExpressionRangeProfiles} from './numeric-domain.ts';
-import {numericContextLabels, numericProfileForLabels, numericProfileLabels} from './numeric-profiles.ts';
+import {numericExpressionCaseCount, numericExpressionRangeProfiles, type DivisorForm} from './numeric-domain.ts';
+import {numericProfileBundles, profilesForRelation, type AlgebraNumericProfile} from './numeric-profiles.ts';
 
-export const expressionRangeChoices = [[], ...numericExpressionRangeProfiles.map(profile => profile.labels)];
-export const expressionRangeLabels = [...new Set(expressionRangeChoices.flat())];
-export const expressionRangeContext = [...numericContextLabels, ...numericProfileLabels];
-function numericRelation(labels: string[]): string | undefined {
-    if (!labels.includes(Area.ArithmeticExpression) || labels.includes(Area.AlgebraicExpression)) return undefined;
-    return labels.includes(Area.Term) ? 'numeric-terms' : labels.includes(Area.Factor) ? 'numeric-factors'
-        : labels.includes(Area.Addition) ? 'numeric-sum' : labels.includes(Area.Multiplication) ? 'numeric-product'
-            : labels.includes(Area.Division) ? 'numeric-quotient'
-                : labels.includes(Area.GroupingSymbol) && labels.includes(Area.Operand) ? 'numeric-grouped' : undefined;
+type Frame<T extends string> = {relation: T; numericProfile: AlgebraNumericProfile; range?: CanonicalNumericRange; divisor?: DivisorForm};
+const forms = [
+    ['integer', [Scope.IntegerDivisor, Scope.SingleDigitDivisor, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand]],
+    ['fraction', [Scope.FractionDivisor]]
+] as const;
+
+export const expressionRangeLabels = [...new Set(numericExpressionRangeProfiles.flatMap(profile => profile.labels))];
+
+/** Split each sign/range cell according to the original rational tickets.
+ * The substitution of -1/2 for zero makes divisor weights depend on the sign. */
+export function expressionFrames<T extends string>(labels: readonly string[], relation: T) {
+    const choices: (readonly [readonly string[], Frame<T>, number])[] = [];
+    if (!relation.startsWith('numeric-')) {
+        choices.push([labels, {relation, numericProfile: 0}, 1]);
+        return choices;
+    }
+    for (const numericProfile of profilesForRelation(relation)) {
+        for (const {range, labels: bounds} of numericExpressionRangeProfiles) {
+            const total = numericExpressionCaseCount(relation, numericProfile, range);
+            if (!total) continue;
+            const claims = [...labels, ...numericProfileBundles[numericProfile - 1]!, ...bounds];
+            const frame = {range, numericProfile, relation};
+            if (relation !== 'numeric-quotient') {
+                choices.push([claims, frame, 1]);
+                continue;
+            }
+            for (const [divisor, roles] of forms) {
+                const count = numericExpressionCaseCount(relation, numericProfile, range, divisor);
+                if (count) choices.push([[...claims, ...roles], {...frame, divisor}, count / total]);
+            }
+        }
+    }
+    return choices;
 }
-export function permitsExpressionRange(labels: string[], range: CanonicalNumericRange | false): boolean {
-    if (!expressionRangeContext.some(label => labels.includes(label))) return true;
-    const relation = numericRelation(labels);
-    if (!relation) return range === false;
-    const profile = numericProfileForLabels(label => labels.includes(label));
-    return range !== false && profile !== undefined && numericExpressionCaseCount(relation, profile, range) > 0;
-}
-export const resolveExpressionRange = withLabelChoices(exactResolver((labels: string[]) => {
-    const range = resolveOptionalCanonicalRangeFromLabels(labels);
-    return range !== undefined && permitsExpressionRange(labels, range) ? range : undefined;
-}), {kind: 'alternatives', alternatives: expressionRangeChoices, relation: 'capability',
-    contextLabels: expressionRangeContext, resolvedContext: true});

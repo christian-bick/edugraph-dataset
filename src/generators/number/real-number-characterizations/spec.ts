@@ -6,7 +6,7 @@ import type {ConfigFromSchema} from '../../../types/schema.ts';
 const domains = [
     [[Area.RationalNumberCharacterization, Scope.IrrationalNumbers], 'nonperiodic'],
     [[Area.Root, Area.RationalNumberCharacterization, Scope.IrrationalNumbers], 'root'],
-    [[Area.DecimalNotation, Scope.RealNumbers, Scope.Base10, Scope.NumbersWithNegatives, Scope.NumbersWithZero], 'intervals']
+    [[Area.DecimalNotation, Scope.RealNumbers, Scope.Base10, Scope.NumbersWithNegatives, Scope.NumbersWithZero, Scope.NumbersSmaller10], 'intervals']
 ] as const;
 
 export const spec: GeneratorSpec = {generatorId: 'real-number-characterizations', generalLabels: []};

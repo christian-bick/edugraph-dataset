@@ -4,7 +4,7 @@ import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../type
 import type {DecimalStandardDivisionProblem, DecimalStandardDivisionStep} from '../../../types/problems.ts';
 import {decimalDivisionStep} from '../decimal-division-step-helpers.ts';
 import {alignedDecimalCoefficient, decimalPowerOfTen, exactDecimal, parseExactDecimal} from '../standard-decimal-helpers.ts';
-import {standardDecimalDivisionCases} from './domain.ts';
+import {coefficientAt, divisionRoleCases} from './role-profiles.ts';
 import {StandardAlgorithmDecimalDivisionGeneratorSchema, type StandardAlgorithmDecimalDivisionGeneratorConfig} from './spec.ts';
 
 const generatorId = 'standard-algorithm-decimal-division';
@@ -74,22 +74,21 @@ export class StandardAlgorithmDecimalDivisionGenerator implements ProblemGenerat
 
     generate(config: StandardAlgorithmDecimalDivisionGeneratorConfig): ProblemStub<DecimalStandardDivisionProblem> {
         validateConfigFields(generatorId, config, ['range']);
-        const cases = standardDecimalDivisionCases(config.range!);
+        const cases = divisionRoleCases(config.range!);
         let remaining = random() * cases.reduce((sum, entry) => sum + entry.weight, 0);
         let profile = cases[cases.length - 1]!;
         for (const entry of cases) {
             remaining -= entry.weight;
             if (remaining < 0) {profile = entry; break;}
         }
-        const {divisorCoefficient, divisorScale, quotientScale} = profile;
-        const quotientCoefficient = profile.first + profile.step
-            * randomInteger(0, Math.floor((profile.last - profile.first) / profile.step));
+        const {divisorCoefficient, divisorScale, quotientScale} = profile.source;
+        const quotientCoefficient = coefficientAt(profile, random());
         const rawCoefficient = divisorCoefficient * quotientCoefficient;
         const rawScale = divisorScale + quotientScale;
         let maximumTrim = 0;
-        while (maximumTrim < rawScale - (divisorScale === 0 ? 1 : 0)
+        while (maximumTrim < rawScale - 1
             && rawCoefficient % 10 ** (maximumTrim + 1) === 0) maximumTrim++;
-        const trim = randomInteger(0, maximumTrim);
+        const trim = config.range!.dividendDigits === null ? randomInteger(0, maximumTrim) : rawScale;
         const dividend = exactDecimal(rawCoefficient / 10 ** trim, rawScale - trim, generatorId);
         const divisor = exactDecimal(divisorCoefficient, divisorScale, generatorId);
         return {data: buildDecimalStandardDivisionProblem(dividend.numeral, divisor.numeral)};

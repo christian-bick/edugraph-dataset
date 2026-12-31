@@ -86,8 +86,7 @@ const arithmeticFactBounds = [...additionFactBounds, Scope.NumbersSmaller100];
 
 // 1.2.1 — A quotient can count either the groups or the objects in each group.
 const arithmeticEqualGroups = () => new DatasetPermutationBuilder()
-    .addLabels([...arithmeticPositive, Scope.TwoOperands, Scope.EqualShares, Ability.Interpretation])
-    .applyLabelVariants([[Scope.PhysicalNumbers], [Scope.NumberArray]])
+    .addLabels([...arithmeticPositive, Scope.TwoOperands, Scope.EqualShares, Scope.VisualNumbers, Ability.Interpretation])
     .applyUpperRangeVariants({through: 100});
 const interpretProducts = arithmeticEqualGroups().addLabels([Area.Multiplication, Area.GroupRecognition]);
 const interpretQuotients = arithmeticEqualGroups().applyLabelVariants([[Area.PartitiveDivision], [Area.QuotativeDivision]]);
@@ -106,7 +105,7 @@ const useInverseRelationships = new DatasetPermutationBuilder()
 // 1.2.2 — Partitions and inverse facts supply observable evidence of the number relationships.
 const decompose = new DatasetPermutationBuilder()
     .addLabels([
-        ...arithmeticPositive, Area.Addition, Area.PartitionOfCollections, Scope.PhysicalNumbers,
+        ...arithmeticPositive, Area.Addition, Area.PartitionOfCollections, Scope.VisualNumbers,
         Ability.ProcedureUnderstanding
     ])
     .applyUpperRangeVariants({through: 10});

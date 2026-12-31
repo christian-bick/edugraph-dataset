@@ -1,4 +1,3 @@
-import {random} from '../../../lib/random.ts';
 import type {MultiplicativeComparisonProblem} from '../../../types/problems.ts';
 import {ViewValidationError} from '../../helpers/validation.ts';
 
@@ -21,29 +20,17 @@ export function validateMultiplicativeComparison(
     if (data.scaleFactor <= 1 || data.comparedQuantity !== data.referenceQuantity * data.scaleFactor) {
         throw new ViewValidationError(viewId, 'The supplied quantities do not form a multiplicative comparison.');
     }
+    if (data.operation === 'division' && !['reference', 'scale-factor'].includes(data.divisorRole)) {
+        throw new ViewValidationError(viewId, 'Division requires a known divisor role.');
+    }
     if (data.operation !== 'multiplication' && data.operation !== 'division') {
-        throw new ViewValidationError(viewId, `Unsupported operation: ${data.operation}`);
+        throw new ViewValidationError(viewId, 'Unsupported multiplicative comparison operation.');
     }
 }
 
-export function selectMultiplicativeComparisonUnknown(
-    operation: MultiplicativeComparisonProblem['operation']
-): MultiplicativeComparisonQuantityRole {
-    if (operation === 'multiplication') return 'compared';
-    return random() < 0.5 ? 'reference' : 'scale-factor';
-}
-
-export function presentMultiplicativeComparison(
-    data: MultiplicativeComparisonProblem,
-    unknownRole: MultiplicativeComparisonQuantityRole
-) {
-    if ((data.operation === 'multiplication' && unknownRole !== 'compared')
-        || (data.operation === 'division' && unknownRole === 'compared')) {
-        throw new ViewValidationError(
-            'multiplicative-comparison-presentation',
-            'The operation does not support the requested unknown role.'
-        );
-    }
+export function presentMultiplicativeComparison(data: MultiplicativeComparisonProblem) {
+    const unknownRole = data.operation === 'multiplication' ? 'compared'
+        : data.divisorRole === 'reference' ? 'scale-factor' : 'reference';
     const comparisonStatement = `${COMPARED_ENTITY} has ${data.scaleFactor} times as many stickers as ${REFERENCE_ENTITY}.`;
 
     if (unknownRole === 'compared') {
@@ -57,7 +44,7 @@ export function presentMultiplicativeComparison(
             givenEquation: `${data.referenceQuantity} × ${data.scaleFactor} = ?`,
             solutionEquation: `${data.referenceQuantity} × ${data.scaleFactor} = ${data.comparedQuantity}`,
             comparisonStatement
-        };
+        } as const;
     }
 
     if (unknownRole === 'reference') {
@@ -71,7 +58,7 @@ export function presentMultiplicativeComparison(
             givenEquation: `${data.comparedQuantity} ÷ ${data.scaleFactor} = ?`,
             solutionEquation: `${data.comparedQuantity} ÷ ${data.scaleFactor} = ${data.referenceQuantity}`,
             comparisonStatement
-        };
+        } as const;
     }
 
     return {
@@ -84,5 +71,5 @@ export function presentMultiplicativeComparison(
         givenEquation: `${data.comparedQuantity} ÷ ${data.referenceQuantity} = ?`,
         solutionEquation: `${data.comparedQuantity} ÷ ${data.referenceQuantity} = ${data.scaleFactor}`,
         comparisonStatement
-    };
+    } as const;
 }

@@ -8,6 +8,8 @@ export const spec: GeneratorSpec = {
     generatorId: 'decimal-division-model',
     generalLabels: [
         Area.Division,
+        Scope.DecimalDividend,
+        Scope.DecimalDivisor,
         Area.PlaceValue,
         Scope.HundredthDecimals,
         Scope.Base10,

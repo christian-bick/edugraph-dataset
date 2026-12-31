@@ -14,6 +14,7 @@ import {loadMatchingTargets} from '../../../lib/spec-validator.ts';
 import type {PreparedViewConfiguration} from '../../../types/generation-plan.ts';
 import type {CurrencyAmount, CurrencyArithmeticProblem} from '../../../types/problems.ts';
 import {CurrencyArithmeticGenerator} from './generator.ts';
+import {currencyProfiles} from './range-profile.ts';
 import type {CurrencyArithmeticGeneratorConfig} from './spec.ts';
 
 const generatorId = 'currency-arithmetic', viewId = 'currency-word-problem';
@@ -143,8 +144,10 @@ const render = (data: CurrencyArithmeticProblem, configuration: PreparedViewConf
 const visible = (markup: string): string => markup.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const configurationFor = (slice: Slice, data: CurrencyArithmeticProblem): PreparedViewConfiguration =>
     prepared.get(`${slice.targetId}#${signature(bounds(data))}`)!;
-const config = (slice: Slice, band: Band): CurrencyArithmeticGeneratorConfig => ({operation: slice.area, useCoins: slice.coins, useBanknotes: slice.bills,
-    coinDenomination: slice.label, range: createCanonicalNumericRange(band.upper, band.lower)});
+const config = (slice: Slice, band: Band): CurrencyArithmeticGeneratorConfig => ({profile: {
+    operation: slice.operation, useBanknotes: slice.bills, coinCents: slice.coins ? slice.cents : null,
+    range: createCanonicalNumericRange(band.upper, band.lower)
+}});
 
 /** Test-side currency spelling, independent of the production formatter. */
 function format(cents: number, dollars: boolean): string {
@@ -161,14 +164,53 @@ function expectedTokens(data: CurrencyArithmeticProblem, solution: boolean): str
 const monetaryTokens = (text: string): string[] => [...text.matchAll(/\$\d+(?:\.\d+)?|\d+¢/g)].map(match => match[0]).sort();
 
 describe('currency mixed-unit canonical range integration', () => {
-    it('preserves all18 source routes and31 selections, with15 existing and16 newly qualified cells', () => {
+    it('preserves all 18 source routes and 31 monetary bands with four width refinements', () => {
         expect(tuples.map(tuple => tuple.target.id).sort()).toEqual(slices.map(slice => slice.targetId).sort());
         expect(tuples.every(tuple => tuple.generatorId === generatorId && tuple.viewId === viewId)).toBe(true);
         expect(slices.filter(slice => !slice.pending).reduce((sum, slice) => sum + cells(slice).length, 0)).toBe(15);
         expect(pending.reduce((sum, slice) => sum + cells(slice).length, 0)).toBe(16);
         expect(pending.reduce((sum, slice) => sum + tickets.get(slice.targetId)!.length, 0)).toBe(702);
         expect(slices.reduce((sum, slice) => sum + tickets.get(slice.targetId)!.length, 0)).toBe(900);
-        expect(tuples.reduce((sum, tuple) => sum + enumerateDependencyAuditSelections(tuple.plan).selections.length, 0)).toBe(31);
+        expect(tuples.reduce((sum, tuple) => sum + enumerateDependencyAuditSelections(tuple.plan).selections.length, 0)).toBe(35);
+    });
+
+    it('preserves the probability of all 900 native tickets when refining by displayed widths', () => {
+        let integerDraws = 0, total = 0;
+        const engine = new CurrencyArithmeticGenerator(), random = vi.spyOn(rng, 'random');
+        try {
+            for (const slice of slices) for (const band of cells(slice)) {
+                const rows = tickets.get(slice.targetId)!.filter(row => signature(row.band) === signature(band));
+                const profiles = currencyProfiles.filter(({value}) => value.operation === slice.operation
+                    && value.useBanknotes === slice.bills && value.coinCents === (slice.coins ? slice.cents : null)
+                    && value.range.min === band.lower && value.range.max === band.upper);
+                const covered: Ticket[] = [];
+                for (const {value, labels, weight} of profiles) {
+                    const bucket = value.indices?.map(index => rows[index]!) ?? rows;
+                    expect(weight).toBeCloseTo(bucket.length / rows.length);
+                    covered.push(...bucket);
+                    bucket.forEach((row, i) => {
+                        random.mockReset();
+                        const draws = slice.pending ? conditionalIntervals(bucket, row.inputs).map(([a, b]) => (a + b) / 2)
+                            : [(i + 0.5) / bucket.length];
+                        for (const draw of draws) random.mockReturnValueOnce(draw);
+                        expect(engine.generate({profile: value})!.data).toEqual(row.data);
+                        const digits = row.data.amounts.map(a => a.totalCents).sort((a, b) => a - b)
+                            .map(cents => format(cents, slice.bills).replace(/[^0-9.]/g, ''));
+                        const integer = digits.every(value => !value.includes('.'));
+                        expect(labels.includes(Scope.IntegerNumbers)).toBe(integer);
+                        const widths = integer ? [
+                            digits[0]!.length === 1 ? Scope.SingleDigitSmallestOperand : Scope.TwoDigitSmallestOperand,
+                            digits[1]!.length === 1 ? Scope.SingleDigitLargestOperand : Scope.TwoDigitLargestOperand
+                        ] : [];
+                        expect(labels.filter(label => label.endsWith('Operand'))).toEqual(widths);
+                        if (integer) integerDraws++;
+                        total++;
+                    });
+                }
+                expect(histogram(covered)).toEqual(histogram(rows));
+            }
+        } finally { random.mockRestore(); }
+        expect({integerDraws, total}).toEqual({integerDraws: 252, total: 900});
     });
 
     it.each(pending)('preserves all native tickets, duplicate weights and hierarchical draws for $name $operation', slice => {
@@ -256,7 +298,10 @@ describe('currency mixed-unit canonical range integration', () => {
         const tuple = tuples.find(tuple => tuple.target.id === slice.targetId)!;
         const enumeration = enumerateDependencyAuditSelections(tuple.plan);
         expect(enumeration.status).toBe('complete');
-        expect(enumeration.selections).toHaveLength(cells(slice).length);
+        const groups = new Set(tickets.get(slice.targetId)!.map(({data, band}) =>
+            [signature(band), ...data.amounts.map(amount => amount.totalCents)
+                .sort((a, b) => a - b).map(value => value >= 100 || value < 10 ? 1 : 2)].join('/')));
+        expect(enumeration.selections).toHaveLength(groups.size);
         for (const selection of enumeration.selections) for (let seed = 0; seed < 8; seed++) {
             const sampleKey = `${slice.targetId}#${generatorId}#${viewId}#train#question#inst:0`;
             const input = {generator: generator.generator, generatorSpec: generator.spec, viewSchema: view.schema, viewSpec: view.spec,

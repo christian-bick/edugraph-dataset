@@ -8,7 +8,7 @@ import {ArithmeticOpsPairsGeneratorSchema, spec as generatorSpec} from '../../..
 describe('operations-number-line-arithmetic view spec', () => {
     it('owns invariant execution and excludes unsupported operations', () => {
         expect(spec.generalLabels).toEqual([
-            Scope.Numberline, Scope.ArabicNumerals, Ability.ProcedureExecution
+            Scope.Numberline, Scope.SingleFrameOfReference, Scope.ArabicNumerals, Ability.ProcedureExecution
         ]);
         expect(getTargetPolicyLabels(spec.compatibility, 'reject')).toEqual(expect.arrayContaining([
             Area.Multiplication,

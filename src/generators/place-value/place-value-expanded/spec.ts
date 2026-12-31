@@ -22,8 +22,7 @@ export const spec: GeneratorSpec<typeof PlaceValueExpandedGeneratorSchema> = {
         Scope.IntegerNumbers,
         Scope.Base10,
         Scope.NumbersWithoutNegatives,
-        Scope.NumbersWithoutZero,
-        Scope.MultipleDigitLargestOperand
+        Scope.NumbersWithoutZero
     ]
 };
 

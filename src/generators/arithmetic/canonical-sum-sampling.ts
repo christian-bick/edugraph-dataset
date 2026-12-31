@@ -6,6 +6,9 @@ export interface CanonicalSumDomain {
     readonly range: CanonicalNumericRange;
     readonly minimumOperand: number;
     readonly maximumOperand: number;
+    /** A selected extrema profile requires at least one operand on each side. */
+    readonly maximumSmallestOperand?: number;
+    readonly minimumLargestOperand?: number;
     readonly step: number;
     /** A separate required zero already supplies the minimum witness. */
     readonly zeroWitness?: boolean;
@@ -20,11 +23,13 @@ function sumBounds(domain: CanonicalSumDomain) {
         || step < 1 || range.min >= range.max) return null;
     const min = Math.ceil(Math.max(1, range.min, domain.minimumOperand) / step);
     const max = Math.floor(Math.min(range.max, domain.maximumOperand) / step);
-    const smallMax = Math.min(max, domain.zeroWitness ? max : Math.ceil(range.minimumBelow / step) - 1);
+    const smallMax = Math.min(max, domain.zeroWitness ? max : Math.ceil(range.minimumBelow / step) - 1,
+        Math.floor((domain.maximumSmallestOperand ?? range.max) / step));
+    const largeMin = Math.max(min, Math.ceil((domain.minimumLargestOperand ?? 1) / step));
     const distinct = domain.distinctOperands ? 1 : 0;
-    const totalMin = Math.max(count * min + distinct, Math.floor(range.maximumAbove / step) + 1);
+    const totalMin = Math.max(count * min + distinct, (count - 1) * min + largeMin, Math.floor(range.maximumAbove / step) + 1);
     const totalMax = Math.min(Math.floor(range.max / step), count * max - distinct, (count - 1) * max + smallMax);
-    return min <= smallMax && totalMin <= totalMax ? {min, max, smallMax, totalMin, totalMax} : null;
+    return min <= smallMax && largeMin <= max && totalMin <= totalMax ? {min, max, smallMax, largeMin, totalMin, totalMax} : null;
 }
 
 export const canSampleCanonicalSum = (domain: CanonicalSumDomain): boolean => sumBounds(domain) !== null;
@@ -34,15 +39,15 @@ const integer = (min: number, max: number): number => min + Math.floor(random() 
 export function sampleCanonicalSum(domain: CanonicalSumDomain): number[] | null {
     const bounds = sumBounds(domain);
     if (!bounds) return null;
-    const {min, max, smallMax} = bounds;
+    const {min, max, smallMax, largeMin} = bounds;
     let remaining = integer(bounds.totalMin, bounds.totalMax);
     const first = integer(Math.max(min, remaining - (domain.count - 1) * max),
-        Math.min(smallMax, remaining - (domain.count - 1) * min));
+        Math.min(smallMax, remaining - (domain.count - 2) * min - largeMin));
     const values = [first];
     remaining -= first;
     for (let index = 1; index < domain.count; index++) {
         const rest = domain.count - index - 1;
-        const value = integer(Math.max(min, remaining - rest * max), Math.min(max, remaining - rest * min));
+        const value = integer(Math.max(index === 1 ? largeMin : min, remaining - rest * max), Math.min(max, remaining - rest * min));
         values.push(value);
         remaining -= value;
     }

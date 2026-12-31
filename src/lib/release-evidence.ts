@@ -110,7 +110,7 @@ export async function prepareReleaseEvidence(options: ReleasePreparation) {
     assertReleaseIndex(index, repository, revision);
     if (index.generated_at !== generatedAt) throw new Error('Released asset index timestamp differs from the release source.');
     const trace = await traceSelection(projectRoot, result.eligible, result, index);
-    return {...trace, files: result.files};
+    return {...trace, files: result.files, supervision: result.supervision};
 }
 
 async function traceSelection(projectRoot: string, eligible: string[],

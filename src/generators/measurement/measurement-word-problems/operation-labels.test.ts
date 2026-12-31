@@ -46,9 +46,9 @@ describe('measurement word-problem operand-digit label resolver', () => {
     it.each([
         [[], false],
         [[Scope.SingleDigitLargestOperand], {role: 'largest', digits: 1}],
-        [[Scope.TwoDigitLargestOperand], {role: 'largest', digits: 2}],
-        [[Scope.SingleDigitSmallestOperand], {role: 'smallest', digits: 1}],
-        [[Scope.SingleDigitDivisor], {role: 'divisor', digits: 1}]
+        [[Scope.SingleDigitSmallestOperand, Scope.TwoDigitLargestOperand], {role: 'integer', smallest: 1, largest: 2}],
+        [[Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand], {role: 'integer', smallest: 1, largest: 1}],
+        [[Scope.SingleDigitDivisor, Scope.IntegerDivisor, Scope.DecimalDividend], {role: 'divisor', digits: 1}]
     ])('resolves the explicit %s profile without consuming entropy', (labels, profile) => {
         setSeed('operand-width-declaration');
         const before = getRandomState();
@@ -58,8 +58,8 @@ describe('measurement word-problem operand-digit label resolver', () => {
 
     it.each([
         [Scope.SingleDigitLargestOperand, Scope.TwoDigitLargestOperand],
-        [Scope.SingleDigitLargestOperand, Scope.SingleDigitSmallestOperand],
-        [Scope.SingleDigitDivisor, Scope.SingleDigitSmallestOperand]
+        [Scope.SingleDigitLargestOperand, Scope.TwoDigitSmallestOperand],
+        [Scope.SingleDigitDivisor, Scope.TwoDigitSmallestOperand]
     ])('rejects conflicting digit claims %s + %s without consuming entropy', (...labels) => {
         setSeed('conflicting-width-binding');
         const before = getRandomState();

@@ -53,6 +53,7 @@ describe('ArithmeticKnownFactDerivationGenerator spec integration', () => {
             const bindings = Object.fromEntries(normalizeSchemaChoices(schema, target, 'generator')
                 .map(field => [field.field, field.alternatives[0]!.labels]));
             bindings.range = labels;
+            bindings.largestOperandDigits = direct.resolvedLabels.filter(label => schema.largestOperandDigits[0].includes(label));
             const planned = resolveSchemaChoices(schema, target, bindings);
             expect(planned.config).toEqual(direct.config);
             expect(new Set(planned.resolvedLabels)).toEqual(new Set(direct.resolvedLabels));
@@ -72,7 +73,7 @@ describe('ArithmeticKnownFactDerivationGenerator spec integration', () => {
             Scope.SingleDigitSmallestOperand, Scope.TwoDigitLargestOperand, Scope.NumbersSmaller1000];
         const resolved = extractConfig(schema, labels);
         expect(resolved.config).toEqual({operation: 'multiplication', arity: Scope.TwoOperands,
-            useCommutativeLaw: false, useAssociativeLaw: false, usePlaceValueScaling: true,
+            useCommutativeLaw: false, useAssociativeLaw: false, usePlaceValueScaling: true, largestOperandDigits: 2,
             range: resolveCanonicalRangeFromLabels([Scope.NumbersSmaller1000])});
         expect(resolved.resolvedLabels).toEqual(expect.arrayContaining([
             Area.PlaceValue, Scope.SingleDigitSmallestOperand, Scope.TwoDigitLargestOperand]));
@@ -84,6 +85,19 @@ describe('ArithmeticKnownFactDerivationGenerator spec integration', () => {
         expect(stub.data.derivedOperands[0]).toBeLessThanOrEqual(9);
         expect(stub.data.derivedOperands[1] % 10).toBe(0);
         expect(stub.labels).not.toContain(Scope.MultiplesOf10);
+    });
+
+    it('assigns the product to the dividend role only for inverse division', () => {
+        for (const width of [Scope.SingleDigitDividend, Scope.TwoDigitDividend]) {
+            const result = generate([Area.DivisionKnownFactDerivation, Scope.TwoOperands, Scope.NumbersSmaller10, width])!;
+            expect(result.labels).toEqual(expect.arrayContaining([Scope.IntegerDividend, Scope.IntegerDivisor,
+                Scope.SingleDigitDivisor, width, width === Scope.SingleDigitDividend
+                    ? Scope.SingleDigitLargestOperand : Scope.TwoDigitLargestOperand]));
+            expect(result.data.derivedOperands[0] < 10).toBe(width === Scope.SingleDigitDividend);
+        }
+        const product = generate([Area.MultiplicationKnownFactDerivation, Scope.TwoOperands, Scope.NumbersSmaller20])!;
+        expect(product.labels).toContain(Scope.SingleDigitLargestOperand);
+        expect(product.labels).not.toContain(Scope.IntegerDividend);
     });
 
     it.each([

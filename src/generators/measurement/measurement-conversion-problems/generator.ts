@@ -7,7 +7,7 @@ import type {
 } from '../../../types/problems.ts';
 import {measurementConversionPairSeeds} from '../helpers.ts';
 import type {CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
-import {conversionStoryWidthTuples} from './numeric-domain.ts';
+import {conversionStoryTuples} from './numeric-domain.ts';
 import {
     MeasurementConversionProblemsGeneratorConfig,
     MeasurementConversionProblemsGeneratorSchema
@@ -16,11 +16,11 @@ import {
 const buildStory = (
     pair: MeasurementConversionPair,
     numberKind: MeasurementConversionStoryProblem['numberKind'],
-    range: CanonicalNumericRange, largestDigits: false | 2 | 3 | 4
+    range: CanonicalNumericRange, indices: readonly number[]
 ): MeasurementConversionStoryProblem => {
-    const tuples = conversionStoryWidthTuples(pair.id, numberKind, range, largestDigits);
-    if (!tuples.length) throw new GeneratorValidationError('measurement-conversion-problems', 'Unsupported canonical range.');
-    const {sourceSide, largerHundredths, additionalTargetHundredths} = tuples[Math.floor(random() * tuples.length)]!;
+    const tuples = conversionStoryTuples(pair.id, numberKind, range);
+    if (!indices.length || indices.some(index => !tuples[index])) throw new GeneratorValidationError('measurement-conversion-problems', 'Unsupported canonical range.');
+    const {sourceSide, largerHundredths, additionalTargetHundredths} = tuples[indices[Math.floor(random() * indices.length)]!]!;
     const smallerHundredths = largerHundredths * pair.factor;
     const convertedTargetHundredths = sourceSide === 'larger'
         ? smallerHundredths
@@ -47,25 +47,12 @@ export class MeasurementConversionProblemsGenerator implements ProblemGenerator<
     generate(
         config: MeasurementConversionProblemsGeneratorConfig
     ): ProblemStub<MeasurementConversionStoryProblem> {
-        validateConfigFields('measurement-conversion-problems', config, [
-            'unitPair', 'numberKind'
-        ]);
-        const pair = measurementConversionPairSeeds[config.unitPair!];
-        if (!pair) {
-            throw new GeneratorValidationError(
-                'measurement-conversion-problems',
-                `Unsupported unit pair "${config.unitPair}".`
-            );
-        }
-        if (config.numberKind !== 'integer' && config.numberKind !== 'decimal') {
-            throw new GeneratorValidationError(
-                'measurement-conversion-problems',
-                `Unsupported number kind "${config.numberKind}".`
-            );
-        }
-
-        validateConfigFields('measurement-conversion-problems', config, ['numericProfile']);
-        validateConfigFields('measurement-conversion-problems', config.numericProfile!, ['range', 'largestDigits']);
-        return {data: buildStory(pair, config.numberKind, config.numericProfile!.range, config.numericProfile!.largestDigits)};
+        validateConfigFields('measurement-conversion-problems', config, ['profile']);
+        const profile = config.profile!;
+        validateConfigFields('measurement-conversion-problems', profile, ['unitPair', 'numberKind', 'range', 'indices']);
+        const pair = measurementConversionPairSeeds[profile.unitPair];
+        if (!pair || !['integer', 'decimal'].includes(profile.numberKind))
+            throw new GeneratorValidationError('measurement-conversion-problems', 'Unsupported unit pair or number kind.');
+        return {data: buildStory(pair, profile.numberKind, profile.range, profile.indices)};
     }
 }

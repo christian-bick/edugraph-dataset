@@ -52,6 +52,8 @@ describe('TimeIntervalArithmeticGenerator', () => {
                         expect(data.endOffsetMinutes).toBe(60 + end);
                         expect(hasCanonicalRangeWitness([0, hour, hour + 1, start, end,
                             data.endOffsetMinutes, data.elapsedMinutes], range)).toBe(true);
+                        const other = operation === Area.Addition ? data.elapsedMinutes : data.endOffsetMinutes;
+                        expect([String(start).length, String(other).length]).toEqual([2, 2]);
                         expect(draw).toHaveBeenCalledTimes(3);
                         count++;
                     }

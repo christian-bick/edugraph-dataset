@@ -70,8 +70,9 @@ The dataset currently contains exercises for:
 ## Structure & Metadata
 
 ### File Layout
-The repository root contains `label-lenses.json`, the versioned annotation-family catalog for
-this dataset revision. The same file is attached to the matching GitHub Release.
+The repository root contains `label-lenses.json`, the annotation-family catalog for
+this revision, and `lens-supervision.json`, the list of active families per image.
+The matching GitHub Release carries the same files.
 
 The root also contains `standards-graph.json`, `standards-graph.schema.json` and
 `release-manifest.json`. Check the SHA-256 digests in the manifest before loading the graph.
@@ -93,41 +94,44 @@ Each entry in `metadata.jsonl` contains:
 - `labels`: List of semantic labels from the EduGraph Ontology.
 - `solution`: Boolean indicating whether the image shows a solved state.
 
-## Optional label lenses
+## Label lenses
 
-Load `label-lenses.json` from the same pinned revision as the images and metadata. It contains
-twelve disjoint annotation families with their resolved member lists, the lens policy hash,
-ontology package provenance, source commit and dataset revision. Members use full IRIs, such as
-`http://edugraph.io/edu/ThreeOperands`; metadata uses short names such as `ThreeOperands`, so
-normalize these identifiers before comparing them.
+A lens groups labels about one property of an exercise. The schema 2 catalog in
+`label-lenses.json` defines fourteen disjoint families, including separate lenses for
+dividend type, divisor type and each role's digit count.
 
-Gold-label presence activates a family for supervision. Compare the complete predicted set
-within an active family to the complete gold set; missing and extra labels both matter. If no
-gold member is present, give neither positive nor negative feedback for that family. Labels
-outside the catalog retain their ordinary training and evaluation behavior. Derive activation
-from gold annotations, never from the model's predictions. No per-row lens field is needed.
+1. Read the catalog and `lens-supervision.json` from the same pinned release. Check both
+   SHA-256 digests against `release-manifest.json` under `lensSupervision`.
+2. Join each image to exactly one entry in the supervision file's `rows` array by
+   `(split, file_name)`. Each entry lists `active_lens_ids`. Question and solution
+   images have independent entries. Reject missing or duplicate entries and unknown IDs.
+3. Normalize short names such as `ThreeOperands` to full IRIs such as
+   `http://edugraph.io/edu/ThreeOperands`. For each active lens, compare the predicted
+   and gold sets of catalog members exactly, without expanding ancestors. Every supplied
+   family must be active. A prediction never activates a lens.
 
-| Gold annotation fragment | Supervision |
-| --- | --- |
-| `ThreeOperands` | Activate `operandCount`; require the exact gold member set, including any independently justified additional counts. |
-| `SingleDigitLargestOperand` | Activate `largestOperandDigits`; this alone does not activate smallest-operand, dividend or divisor widths. |
-| No member of `range` | Mask range-family feedback for this example, even if the model predicts a range label. |
+| Lens in `active_lens_ids` | Gold members | Training and evaluation |
+| --- | --- | --- |
+| Yes | One or more | Penalize any extra or missing member. |
+| Yes | None | Penalize every prediction in this family. |
+| No | None | Give no feedback for this family. |
 
-These are fragments, not complete example annotations. The dataset-side completeness and
-specificity guarantee follows [SPEC-13](https://github.com/christian-bick/edugraph-dataset/blob/main/docs/spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
-Its domain coverage rules decide which lenses the dataset must annotate; they are separate from
-per-example supervision. Use the exported members directly instead of rebuilding families from
-a different ontology version. Inference may filter output to requested lenses, but training on a
-shorter serialized list alone does not guarantee that inactive families receive no feedback.
+For example, on a direct addition with active `divisorDigits` and no gold divisor,
+predicting `SingleDigitDivisor` is an error. On a division whose gold divisor is 4,
+that prediction is correct. Keep labels outside the catalog under ordinary supervision.
+The dataset checks completeness against the task under
+[SPEC-13](https://github.com/christian-bick/edugraph-dataset/blob/main/docs/spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
 
 ## Versioning & Integrity
 
 The dataset version (e.g., `v0.6.0-02`) is strictly tied to the version of the **EduGraph Ontology** it was generated with. This ensures that labels like `http://edugraph.io/edu/ArabicNumerals` have stable, mathematically consistent meanings across all training samples.
 
-The catalog's `schema_version`, `catalog.version`, `lens_policy_hash`, `dataset`, `source` and
-`ontology` fields make this supervision contract inspectable. Pin the dataset revision and retain
-its catalog with training/evaluation artifacts. Older dataset revisions without a catalog do not
-implicitly share this policy. The public row schema above remains unchanged.
+Retain both files with training and evaluation artifacts. The catalog's `lens_policy_hash`
+identifies membership. The supervision file's `supervision_policy_hash` identifies activation
+rules. Both files pin the dataset revision, source commit and ontology package. Schema 2
+requires the companion file even when all labels for a particular image are present.
+For older schema 1 catalogs, activate families only when a member occurs in gold and use
+that revision's membership. Releases without a catalog define no lens policy.
 
 ## License
 

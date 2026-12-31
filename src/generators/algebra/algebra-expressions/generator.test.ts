@@ -37,7 +37,7 @@ function nodes(node: ExactSymbolicExpressionNode): ExactSymbolicExpressionNode[]
     if (node.kind === 'power') return [node, ...nodes(node.base)];
     return [node];
 }
-const relations: NonNullable<AlgebraExpressionsGeneratorConfig['relation']>[] = ['plain', 'numeric-terms', 'symbolic-terms', 'numeric-factors',
+const relations: NonNullable<AlgebraExpressionsGeneratorConfig['frame']>['relation'][] = ['plain', 'numeric-terms', 'symbolic-terms', 'numeric-factors',
     'symbolic-factors', 'symbolic-coefficient', 'numeric-sum', 'symbolic-sum', 'numeric-product', 'symbolic-product',
     'numeric-quotient', 'symbolic-quotient', 'numeric-grouped', 'symbolic-grouped', 'substitution', 'modeling'];
 
@@ -51,8 +51,9 @@ describe('canonical algebra expression mathematics', () => {
             const profiles = profilesForRelation(relation);
             const numericProfile = profiles[seed % profiles.length]!;
             const ranges = numericExpressionRangeProfiles.filter(profile => numericExpressionCaseCount(relation, numericProfile, profile.range));
-            const stub = generator.generate({relation, power: 'none', numericProfile,
-                range: relation.startsWith('numeric-') ? ranges[seed % ranges.length]!.range : false})!, data = stub.data;
+            const range = ranges[seed % ranges.length]?.range;
+            const stub = generator.generate({power: 'none', frame: {relation, numericProfile, range,
+                divisor: relation === 'numeric-quotient' ? 'integer' : undefined}})!, data = stub.data;
             expect(Object.keys(stub)).toEqual(['data']);
             expect(isAlgebraicExpressionProblem(data)).toBe(true);
             expect(fraction(data.substitution.finalValue)).toEqual(evaluate(data.expression, data.substitution.bindings));
@@ -99,7 +100,7 @@ describe('canonical algebra expression mathematics', () => {
         const coefficients = new Set<number>(), features = new Set<string>();
         for (let seed = 0; seed < 160; seed++) {
             setSeed(seed);
-            const coefficient = generator.generate({relation: 'symbolic-coefficient', power: 'none', numericProfile: 0})!.data.structuralRelations[0];
+            const coefficient = generator.generate({power: 'none', frame: {relation: 'symbolic-coefficient', numericProfile: 0}})!.data.structuralRelations[0];
             expect(coefficient.kind).toBe('coefficient');
             if (coefficient.kind === 'coefficient') {
                 coefficients.add(coefficient.coefficient.numerator);
@@ -108,7 +109,7 @@ describe('canonical algebra expression mathematics', () => {
             }
             for (const power of ['none', 'allow-zero', 'positive'] as const) {
                 setSeed(seed);
-                const data = generator.generate({relation: 'substitution', power, numericProfile: 0})!.data;
+                const data = generator.generate({power, frame: {relation: 'substitution', numericProfile: 0}})!.data;
                 expect(isAlgebraicExpressionProblem(data)).toBe(true);
                 expect(fraction(data.substitution.finalValue)).toEqual(evaluate(data.expression, data.substitution.bindings));
                 expect(data.substitution.bindings[0].occurrenceNodeIds).toHaveLength(2);
@@ -127,10 +128,10 @@ describe('canonical algebra expression mathematics', () => {
     });
 
     it('replays exact payloads and rejects missing, unsupported, or incompatible mathematical config', () => {
-        const generator = new AlgebraExpressionsGenerator(), config = {relation: 'substitution', power: 'positive', numericProfile: 0} as const;
+        const generator = new AlgebraExpressionsGenerator(), config = {power: 'positive', frame: {relation: 'substitution', numericProfile: 0}} as const;
         setSeed(17); const first = generator.generate(config);
         setSeed(17); expect(generator.generate(config)).toEqual(first);
-        for (const invalid of [null, undefined, {}, {relation: 'plain'}, {power: 'none'}, {...config, relation: 'evaluate'},
+        for (const invalid of [null, undefined, {}, {relation: 'plain'}, {power: 'none'}, {...config, frame: {...config.frame, relation: 'evaluate'}},
             {...config, power: 'negative'}, {...config, power: false}, {relation: 'modeling', power: 'positive'}, {relation: 'plain', power: 'allow-zero'}]) {
             expect(() => generator.generate(invalid as never)).toThrow(GeneratorValidationError);
         }
@@ -139,19 +140,20 @@ describe('canonical algebra expression mathematics', () => {
     it('excludes zero only at a division denominator and retains zero in ordinary parameter domains', () => {
         const generator = new AlgebraExpressionsGenerator();
         setSeed(70);
-        const plainDivision = generator.generate({relation: 'plain', power: 'none', numericProfile: 3})!.data;
+        const plainDivision = generator.generate({power: 'none', frame: {relation: 'plain', numericProfile: 3}})!.data;
         expect(plainDivision.expression.kind === 'binary' && plainDivision.expression.operation).toBe('division');
         expect(plainDivision.substitution.bindings[0].value).toEqual({numerator: 1, denominator: 2});
         const range = createCanonicalNumericRange(5);
-        const count = numericExpressionCaseCount('numeric-quotient', 3, range);
+        const count = numericExpressionCaseCount('numeric-quotient', 3, range, 'fraction');
         const zeroTicket = Array.from({length: count}, (_, index) => index)
-            .find(index => numericExpressionInputsAt('numeric-quotient', 3, range, index).input.numerator === 0)!;
+            .find(index => numericExpressionInputsAt('numeric-quotient', 3, range, index, 'fraction').input.numerator === 0)!;
         const draw = vi.spyOn(randomness, 'random').mockReturnValueOnce((zeroTicket + 0.5) / count);
-        const quotient = generator.generate({relation: 'numeric-quotient', power: 'none', numericProfile: 3, range})!.data;
+        const quotient = generator.generate({power: 'none', frame: {relation: 'numeric-quotient',
+            numericProfile: 3, range, divisor: 'fraction'}})!.data;
         draw.mockRestore();
         expect(quotient.substitution.bindings[0].value).toEqual({numerator: -1, denominator: 2});
         setSeed(54);
-        const ordinary = generator.generate({relation: 'plain', power: 'none', numericProfile: 4})!.data;
+        const ordinary = generator.generate({power: 'none', frame: {relation: 'plain', numericProfile: 4}})!.data;
         expect(ordinary.substitution.bindings[0].value.numerator).toBe(0);
         expect(ordinary.restrictions).toEqual([]);
         expect(ordinary.symbols[0].domain.excludedValues).toEqual([]);
@@ -162,14 +164,14 @@ describe('canonical algebra expression mathematics', () => {
         const originalDraw = randomness.random;
         for (const numericProfile of [3, 4] as const) for (let seed = 0; seed < 32; seed++) {
             setSeed(seed);
-            const original = generator.generate({relation: 'plain', power: 'none', numericProfile});
+            const original = generator.generate({power: 'none', frame: {relation: 'plain', numericProfile}});
             const continuation = randomness.getRandomState();
             setSeed(seed);
             // Hold the private mixture choice fixed to compare the complete
             // subsequent raw stream with the original conditional sampler.
             const draw = vi.spyOn(randomness, 'random').mockImplementation(originalDraw)
                 .mockImplementationOnce(() => numericProfile === 3 ? 0.25 : 0.75);
-            expect(generator.generate({relation: 'plain', power: 'none', numericProfile: 0})).toEqual(original);
+            expect(generator.generate({power: 'none', frame: {relation: 'plain', numericProfile: 0}})).toEqual(original);
             expect(randomness.getRandomState()).toBe(continuation);
             draw.mockRestore();
         }
@@ -182,7 +184,7 @@ describe('canonical algebra expression mathematics', () => {
             return inputs.a === 2 && inputs.b === 2 && inputs.c === 4 && inputs.input.numerator === -3 && inputs.input.denominator === 2;
         })!;
         vi.spyOn(randomness, 'random').mockReturnValueOnce((ticket + 0.5) / count);
-        const data = new AlgebraExpressionsGenerator().generate({relation: 'numeric-terms', power: 'none', numericProfile: 3, range})!.data;
+        const data = new AlgebraExpressionsGenerator().generate({power: 'none', frame: {relation: 'numeric-terms', numericProfile: 3, range}})!.data;
         const expression = data.structuralExpression.expression;
         expect(nodes(expression).filter(node => node.kind === 'number').map(node => fraction(node.value)))
             .toEqual([[2n, 1n], [-3n, 2n], [2n, 1n], [-3n, 2n], [4n, 1n]]);
@@ -201,7 +203,7 @@ describe('canonical algebra expression mathematics', () => {
         for (const mixtureDraw of [0, 0.25, 0.5, 0.75, 1 - 2 ** -32]) {
             setSeed(17);
             const draw = vi.spyOn(randomness, 'random').mockImplementation(originalDraw).mockReturnValueOnce(mixtureDraw);
-            const data = generator.generate({relation: 'plain', power: 'none', numericProfile: 0})!.data;
+            const data = generator.generate({power: 'none', frame: {relation: 'plain', numericProfile: 0}})!.data;
             expect(data.expression.kind === 'binary' && data.expression.operation === 'division').toBe(mixtureDraw < 0.5);
             draw.mockRestore();
         }

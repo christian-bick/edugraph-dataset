@@ -5,9 +5,10 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {extractConfig} from '../../../lib/utils.ts';
 import {resolveSchemaChoices,normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
 import {PowersOfTenGenerator} from './generator.ts';
-import {PowersOfTenGeneratorSchema as schema} from './spec.ts';
+import {PowersOfTenGeneratorSchema as schema, spec} from './spec.ts';
 describe('power-ten notation canonical declaration', () => {
     it('keeps precisely the original three mathematical outcomes in explicit profiles', () => {
+        expect(spec.generalLabels).toContain(Scope.SingleDigitSmallestOperand);
         const [domain] = normalizeSchemaChoices(schema, [], 'generator');
         expect(domain.alternatives).toHaveLength(3);
         const values = domain.alternatives.map(choice => resolveSchemaChoices(schema, [], {exponent: choice.labels}).config.exponent);

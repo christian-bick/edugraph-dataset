@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="332" viewBox="0 0 960 332" role="img" aria-labelledby="title description">
+  <title id="title">How the first answer changes the second dividend</title>
+  <desc id="description">24 divided by 2 is 12. Dividing 12 by 2 gives 6. Both dividends have two digits. In the second example 24 divided by 3 is 8. Dividing 8 by 2 gives 4. The dividends have one and two digits.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #18334b }
+    .header { font-size: 19px; font-weight: 700 }
+    .equation { font-size: 32px; font-weight: 600 }
+    .role { fill: #006258; font-weight: 700 }
+    .profile { font: bold 25px Consolas, monospace; fill: #523491 }
+    .note { font-size: 19px; fill: #435b70 }
+  </style>
+  <rect width="960" height="332" rx="14" fill="#f5f8fb"/>
+  <path d="M28 55H932 M28 166H932 M28 277H932" stroke="#c6d4df"/>
+  <g class="header">
+    <text x="40" y="36">First division</text>
+    <text x="349" y="36">Second division</text>
+    <text x="617" y="36">Dividend widths</text>
+    <text x="825" y="36">Profile</text>
+  </g>
+  <g fill="#d2efe8">
+    <rect x="34" y="84" width="54" height="50" rx="7"/><rect x="343" y="84" width="54" height="50" rx="7"/>
+    <rect x="34" y="195" width="54" height="50" rx="7"/><rect x="343" y="195" width="54" height="50" rx="7"/>
+  </g>
+  <g class="equation">
+    <text x="43" y="120" class="role">24</text><text x="102" y="120">÷ 2 = 12</text>
+    <text x="352" y="120" class="role">12</text><text x="411" y="120">÷ 2 = 6</text>
+    <text x="43" y="231" class="role">24</text><text x="102" y="231">÷ 3 = 8</text>
+    <text x="361" y="231" class="role">8</text><text x="411" y="231">÷ 2 = 4</text>
+  </g>
+  <path d="M246 109H319m-10 -10 10 10-10 10M246 220H319m-10 -10 10 10-10 10"
+        stroke="#157b70" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-size="22">
+    <text x="617" y="117">2 digits only</text>
+    <text x="617" y="228">1 and 2 digits</text>
+  </g>
+  <g class="profile">
+    <text x="825" y="118">2/2/1</text>
+    <text x="825" y="229">2/12/1</text>
+  </g>
+  <rect x="35" y="298" width="16" height="16" rx="3" fill="#d2efe8" stroke="#157b70"/>
+  <text x="64" y="313" class="note">The highlighted number is the dividend. The first quotient becomes the next dividend.</text>
+</svg>

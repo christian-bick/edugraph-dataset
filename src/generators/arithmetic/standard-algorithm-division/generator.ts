@@ -76,8 +76,10 @@ export class StandardAlgorithmDivisionGenerator implements ProblemGenerator<
     schema = StandardAlgorithmDivisionGeneratorSchema;
 
     generate(config: StandardAlgorithmDivisionGeneratorConfig): ProblemStub<StandardDivisionProblem> | null {
-        validateConfigFields(generatorId, config, ['range', 'divisorDigits', 'requireZero']);
-        const domain = standardDivisionDomain(config.divisorDigits!, config.requireZero!, config.range!);
+        validateConfigFields(generatorId, config, ['range', 'operandWidths', 'requireZero']);
+        validateConfigFields(generatorId, config.operandWidths!, ['divisorDigits', 'dividendDigits']);
+        const {divisorDigits, dividendDigits} = config.operandWidths!;
+        const domain = standardDivisionDomain(divisorDigits, config.requireZero!, config.range!, dividendDigits);
         if (!domain.count) throw new GeneratorValidationError(generatorId, 'The selected canonical division profile is empty.');
         const frame = standardDivisionFrame(domain, random() * domain.weight);
         return {data: buildStandardDivisionProblem(frame.dividend, frame.divisor)};

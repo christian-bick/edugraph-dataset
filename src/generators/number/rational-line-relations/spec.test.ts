@@ -1,9 +1,13 @@
 import {Area, Scope} from 'edugraph-ts';
 import {expect, it} from 'vitest';
 import {createLabelDependencyEvaluator} from '../../../lib/label-dependencies.ts';
+import {assessLabelDependencyCoverage} from '../../../lib/label-dependency-coverage.ts';
+import {finalizeAnnotationLabels, resolvedAnnotationAreas} from '../../../lib/final-annotations.ts';
 import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
 import {findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/grade-07.ts';
+import {spec as directedSum} from '../../../visuals/views/numbers/rational-directed-sum-explanation/spec.ts';
+import {spec as inverse} from '../../../visuals/views/numbers/subtraction-as-inverse-explanation/spec.ts';
 import {RationalLineRelationsGenerator} from './generator.ts';
 import {RationalLineRelationsGeneratorSchema as schema, spec} from './spec.ts';
 
@@ -14,7 +18,6 @@ it('provides the exact mathematics and complete scoped annotations for the Grade
     expect(targets).toHaveLength(2);
     expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
     expect(spec.generalLabels).not.toContain(Scope.Numberline);
-    const evaluator = createLabelDependencyEvaluator();
     for (const target of targets) {
         const relation = target.labels.includes(Area.Subtraction) ? 'subtract-as-inverse' : 'directed-sum';
         expect(schema.relation[1](target.labels)).toBe(relation);
@@ -24,10 +27,14 @@ it('provides the exact mathematics and complete scoped annotations for the Grade
         expect(sample?.labels).toContain(Area.Addition);
         expect(sample?.labels.includes(Area.AbsoluteNumberMagnitude)).toBe(relation === 'directed-sum');
         expect(sample?.labels.includes(Area.InverseElement)).toBe(relation === 'subtract-as-inverse');
-        const annotations = evaluator.evaluate([...new Set([...target.labels, ...spec.generalLabels!, ...sample!.labels])]);
-        expect(annotations.errors).toEqual([]);
-        expect(annotations.conflicts).toEqual([]);
-        expect(annotations.assessments.filter(item => item.status === 'missing')).toEqual([]);
+        const view = relation === 'directed-sum' ? directedSum : inverse;
+        const raw = [...spec.generalLabels, ...sample!.labels, ...view.generalLabels];
+        const labels = finalizeAnnotationLabels(raw);
+        const coverage = assessLabelDependencyCoverage({generatorId: spec.generatorId, viewId: view.viewId,
+            kind: 'sample', labels, resolvedAreas: resolvedAnnotationAreas(raw)});
+        expect(coverage.status).toBe(view === directedSum ? 'checked' : 'outside_policy_scope');
+        expect(labels.includes(Scope.SingleFrameOfReference)).toBe(view === directedSum);
+        expect(coverage.failures).toEqual([]);
     }
 });
 

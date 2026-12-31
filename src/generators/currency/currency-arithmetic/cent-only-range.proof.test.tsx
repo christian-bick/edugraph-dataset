@@ -54,8 +54,8 @@ describe('nickel arithmetic and dime subtraction canonical ranges', () => {
                     attempt: 1, seed: 0}).view;
                 for (let index = 0; index < rows.length; index++) {
                     draw.mockClear().mockReturnValue((index + 0.5) / rows.length);
-                    const {data} = generator.generate({operation: slice.area, useCoins: true, useBanknotes: false,
-                        coinDenomination: slice.label, range})!;
+                    const {data} = generator.generate({profile: {operation: slice.operation, useBanknotes: false,
+                        coinCents: slice.denomination, range}})!;
                     const amounts = data.amounts.map(amount => amount.totalCents);
                     const values = [slice.denomination, ...amounts, data.answerCents];
                     expect(hasCanonicalRangeWitness(values, range)).toBe(true);
@@ -83,7 +83,7 @@ describe('nickel arithmetic and dime subtraction canonical ranges', () => {
         } finally { draw.mockRestore(); }
     });
 
-    it('resolves allseven cells directly/planned with no dependency findings while cross-unit branches stay separate', () => {
+    it('resolves ten width refinements of seven cells directly/planned with no dependency findings while cross-unit branches stay separate', () => {
         const evaluator = createLabelDependencyEvaluator();
         let cells = 0;
         for (const slice of slices) {
@@ -97,7 +97,7 @@ describe('nickel arithmetic and dime subtraction canonical ranges', () => {
                 }));
                 const direct = extractConfig(schema, selection.labels).config;
                 expect(direct).toEqual(resolveSchemaChoices(schema, target, bindings).config);
-                expect(direct.range).not.toBe(false);
+                expect(direct.profile!.range).not.toBe(false);
                 const evaluation = evaluator.evaluate(selection.labels);
                 expect(evaluation.errors).toEqual([]);
                 expect(evaluation.conflicts).toEqual([]);
@@ -105,28 +105,27 @@ describe('nickel arithmetic and dime subtraction canonical ranges', () => {
                 cells++;
             }
         }
-        expect(cells).toBe(7);
+        expect(cells).toBe(10);
         for (const labels of [[Area.Addition, Scope.Coins, Scope.TenthDenomination],
             [Area.Subtraction, Scope.Coins, Scope.Banknotes, Scope.TwentiethDenomination]])
-            expect(extractConfig(schema, labels).config.range).toBeDefined();
+            expect(extractConfig(schema, labels).config.profile!.range).toBeDefined();
     });
 
     it('rejects missing, altered and operation-infeasible profiles before randomness and replays exactly', () => {
         const generator = new CurrencyArithmeticGenerator(), draw = vi.spyOn(rng, 'random');
-        const config = {operation: Area.Addition, useCoins: true, useBanknotes: false,
-            coinDenomination: Scope.TwentiethDenomination} as const;
+        const config = {operation: 'addition', useBanknotes: false, coinCents: 5} as const;
         const profile = centOnlyRangeProfiles.find(profile => profile.range.min === 5 && profile.range.max === 20)!;
         try {
-            expect(() => generator.generate(config)).toThrow();
-            expect(() => generator.generate({...config, range: false} as never)).toThrow();
-            expect(() => generator.generate({...config, range: {...profile.range, minimumBelow: 11}})).toThrow();
+            expect(() => generator.generate({profile: config} as never)).toThrow();
+            expect(() => generator.generate({profile: {...config, range: false}} as never)).toThrow();
+            expect(() => generator.generate({profile: {...config, range: {...profile.range, minimumBelow: 11}}})).toThrow();
             expect(centOnlyRowsForRange('addition', 10, profile.range)).toEqual([]);
             expect(draw).not.toHaveBeenCalled();
         } finally { draw.mockRestore(); }
         rng.setSeed('cent-replay');
-        const first = generator.generate({...config, range: profile.range}), continuation = rng.random();
+        const first = generator.generate({profile: {...config, range: profile.range}}), continuation = rng.random();
         rng.setSeed('cent-replay');
-        expect(generator.generate({...config, range: profile.range})).toEqual(first);
+        expect(generator.generate({profile: {...config, range: profile.range}})).toEqual(first);
         expect(rng.random()).toBe(continuation);
     });
 });

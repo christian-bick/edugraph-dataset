@@ -7,6 +7,8 @@ export const spec: ViewSpec = {
     generalLabels: [
         Scope.ArabicNumerals,
         Scope.VisualNumbers,
+        // The divisor is a single strip of 8 or 16 hundredth cells in both modes.
+        Scope.BarModel,
         Ability.ProcedureExecution,
         Ability.ProcedureUnderstanding,
         Ability.TextualArticulation

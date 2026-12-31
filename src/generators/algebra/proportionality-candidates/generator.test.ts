@@ -15,10 +15,10 @@ describe('ProportionalityCandidatesGenerator', () => {
     it('replays the whole curve, evidence, and random continuation for a fixed seed', () => {
         const generator = new ProportionalityCandidatesGenerator();
         rng.setSeed(728);
-        const problem = generator.generate({});
+        const problem = generator.generate({range: 5});
         const continuation = rng.random();
         rng.setSeed(728);
-        expect(generator.generate({})).toEqual(problem);
+        expect(generator.generate({range: 5})).toEqual(problem);
         expect(rng.random()).toBe(continuation);
     });
 });

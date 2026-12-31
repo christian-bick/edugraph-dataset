@@ -1,3 +1,4 @@
+import {WoodenCounter} from '../../components/WoodenCounter.tsx';
 import {Fragment} from 'react';
 import {AbstractProblem, RenderPayload} from '../../../types/ml-engine.ts';
 import {CountingClassifySortProblem} from '../../../types/problems.ts';
@@ -40,7 +41,10 @@ export function CategoryCountView({payload, viewId, task}: CategoryCountViewProp
     validateCategoryCountData(viewId, data);
     const {isSolutionView, seed} = payload;
     const {items, mappedCategories} = buildShapeClassificationPresentation(data.categories, seed);
-    const {positions, itemSize} = generateScatteredPositions(items.length, 450, 200, 32);
+    const counters = task === 'extremum';
+    const {positions, itemSize} = counters
+        ? generateScatteredPositions(items.length, 562, 260, 62)
+        : generateScatteredPositions(items.length, 450, 200, 32);
     const isDescending = categoryCountIsDescending(data.relation);
     const categoryIds = Object.keys(data.categories).sort();
     const selectedCategories = isDescending ? data.maximumCategories : data.minimumCategories;
@@ -48,7 +52,7 @@ export function CategoryCountView({payload, viewId, task}: CategoryCountViewProp
 
     return (
         <div className="flex justify-center items-center p-[30px] bg-white rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.05)] w-fit font-sans">
-            <div className="flex flex-col items-center w-[480px]">
+            <div className={`flex flex-col items-center ${counters ? 'w-[596px]' : 'w-[480px]'}`}>
                 <div className="text-[1.15rem] font-bold text-slate-700 mb-5 text-center leading-relaxed">
                     {task === 'extremum' ? <>
                         <div>Which {selectedCategories.length > 1 ? 'shapes have' : 'shape has'} the {isDescending ? 'most' : 'fewest'} items?</div>
@@ -60,14 +64,17 @@ export function CategoryCountView({payload, viewId, task}: CategoryCountViewProp
                     </>}
                 </div>
 
-                <div className="relative w-[450px] h-[200px] bg-slate-50 border-2 border-slate-200 rounded-xl overflow-hidden mb-[25px]">
+                <div className={`relative border-2 border-slate-200 rounded-xl overflow-hidden mb-[25px] ${
+                    counters ? 'w-[562px] h-[260px] bg-[#f9f6ef]' : 'w-[450px] h-[200px] bg-slate-50'
+                }`}>
                     {positions.map((position, index) => <div
                         key={index}
                         data-classification-item="true"
-                        className="absolute flex justify-center items-center drop-shadow-[0_2px_4px_rgba(0,0,0,0.1)]"
+                        className={`absolute flex justify-center items-center ${counters ? '' : 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.1)]'}`}
                         style={{left: position.x, top: position.y, width: itemSize, height: itemSize}}
                     >
-                        <ItemSVG item={items[index]!} size={itemSize} />
+                        {counters ? <WoodenCounter {...items[index]!} size={itemSize} />
+                            : <ItemSVG item={items[index]!} size={itemSize} />}
                     </div>)}
                 </div>
 

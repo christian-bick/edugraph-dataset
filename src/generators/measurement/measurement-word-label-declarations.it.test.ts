@@ -200,24 +200,35 @@ const admittedConfigurations = (labels: readonly string[], producer = generator)
 };
 
 const operationValue = (config: Record<string, unknown>) => {
-    const profile = config.operandDigits as {role: string; digits: number} | false | undefined;
+    const profile = config.operandDigits as {role: string; digits: number; largest: number} | false | undefined;
     return {operation: config.operation,
-        largestOperandDigits: profile && profile.role === 'largest' ? profile.digits : undefined};
+        largestOperandDigits: profile && profile.role === 'integer' ? profile.largest : undefined};
 };
 
 const expectOperationRoles = (labels: readonly string[], config: Record<string, unknown>) => {
     const {operation, largestOperandDigits} = operationValue(config);
     expect(labels.includes(Scope.SingleDigitDivisor)).toBe(operation === Area.Division);
-    expect(labels.includes(Scope.SingleDigitSmallestOperand))
-        .toBe(operation === Area.Multiplication && config.numberKind === 'integer');
+    const integer = numberKind(config) === 'integer';
+    const division = operation === Area.Division;
+    expect(labels.includes(Scope.IntegerDivisor)).toBe(division);
+    expect(labels.includes(Scope.IntegerDividend)).toBe(division && integer);
+    expect(labels.includes(Scope.FractionDividend)).toBe(division && numberKind(config) === 'fraction');
+    expect(labels.includes(Scope.DecimalDividend)).toBe(division && numberKind(config) === 'decimal');
+    expect(labels.includes(Scope.SingleDigitDividend)).toBe(division && largestOperandDigits === 1);
+    expect(labels.includes(Scope.TwoDigitDividend)).toBe(division && largestOperandDigits === 2);
+    expect(labels.includes(Scope.SingleDigitSmallestOperand) || labels.includes(Scope.TwoDigitSmallestOperand)).toBe(integer);
     expect(labels.includes(Scope.SingleDigitLargestOperand))
         .toBe(operation === Area.Multiplication && config.numberKind !== 'integer' || largestOperandDigits === 1);
     expect(labels.includes(Scope.TwoDigitLargestOperand)).toBe(largestOperandDigits === 2);
 };
 
-const expectIntegerAdditiveWidth = (labels: readonly string[], data: MeasurementWordProblem) => {
-    if (data.numberKind !== 'integer' || (data.operation !== 'addition' && data.operation !== 'subtraction')) return;
-    const largest = Math.max(...data.operands.map(operand => operand.value.numerator));
+const expectIntegerWidths = (labels: readonly string[], data: MeasurementWordProblem) => {
+    if (data.numberKind !== 'integer') return;
+    const operands = data.operands.map(operand => operand.role === 'group-count' ? operand.count : operand.value.numerator);
+    const largest = Math.max(...operands);
+    const smallest = Math.min(...operands);
+    expect(labels.includes(Scope.SingleDigitSmallestOperand)).toBe(smallest < 10);
+    expect(labels.includes(Scope.TwoDigitSmallestOperand)).toBe(smallest >= 10);
     expect(labels.includes(Scope.SingleDigitLargestOperand)).toBe(largest < 10);
     expect(labels.includes(Scope.TwoDigitLargestOperand)).toBe(largest >= 10);
 };
@@ -236,7 +247,8 @@ const expectedSelectionCount = (labels: readonly string[]): number => {
     expect(upperIndex).toBeGreaterThanOrEqual(0);
     // Independent finite-domain counts, including each feasible strongest-lower/width combination.
     const counts = labels.includes(Area.Addition) ? [1, 2, 5, 4]
-        : labels.includes(Area.Subtraction) ? [1, 3, 3, 2] : [1, 1, 1, 2];
+        : labels.includes(Area.Subtraction) ? [1, 3, 5, 2]
+            : labels.includes(Area.Multiplication) ? [1, 1, 2, 4] : [1, 2, 1, 2];
     return counts[upperIndex]!;
 };
 
@@ -266,7 +278,7 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
         expect(view.schema).toEqual({});
     });
 
-    it('checks 230 source selections without unresolved dependency assessments', () => {
+    it('checks 260 source selections without unresolved dependency assessments', () => {
         const evaluator = createLabelDependencyEvaluator();
         const missingCounts = new Map<string, number>();
         let selectionCount = 0;
@@ -289,14 +301,14 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
                 }
             }
         }
-        expect(selectionCount).toBe(230);
+        expect(selectionCount).toBe(260);
         expect(Object.fromEntries(missingCounts)).toEqual({});
     });
 
     it.each([
-        {name: 'number kind and operation omitted', labels: [], count: 31},
-        {name: 'multiplication with number kind omitted', labels: [Area.Multiplication], count: 5},
-        {name: 'integer kind with operation omitted', labels: [Scope.IntegerNumbers], count: 31},
+        {name: 'number kind and operation omitted', labels: [], count: 37},
+        {name: 'multiplication with number kind omitted', labels: [Area.Multiplication], count: 8},
+        {name: 'integer kind with operation omitted', labels: [Scope.IntegerNumbers], count: 37},
         {name: 'fraction kind with operation omitted', labels: [Scope.FractionNumbers], count: 10},
         {name: 'decimal kind with operation omitted', labels: [Scope.DecimalNumbers], count: 5}
     ])('preserves the complete semantic configuration set for $name', ({labels, count}) => {
@@ -328,7 +340,7 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
                 expectFinalDeclaration(draw, entry.selection.labels, entry.config);
                 const data = draw.stub!.data as unknown as MeasurementWordProblem;
                 expect(data.numberKind).toBe(numberKind(entry.config));
-                expectIntegerAdditiveWidth(draw.labels, data);
+                expectIntegerWidths(draw.labels, data);
                 expectCanonicalRange(draw.labels, entry.config, data);
                 expectPositiveQuantityPresentation(data, mode);
             }
@@ -345,7 +357,8 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
         const current = admittedConfigurations(labels);
         expect([...new Set(current.configurations.map(entry => numberKind(entry.config)))].sort()).toEqual(kinds);
         for (const entry of current.configurations) {
-            expect(entry.config.operation).toBe(Area.Multiplication);
+            if (labels.includes(Area.Multiplication)) expect(entry.config.operation).toBe(Area.Multiplication);
+            else expect([Area.Addition, Area.Subtraction, Area.Division, Area.Multiplication]).toContain(entry.config.operation);
             expect(entry.selection.labels).toEqual(expect.arrayContaining(labels));
             expectOperationRoles(entry.selection.labels, entry.config);
         }
@@ -358,8 +371,8 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
         {name: 'integer subtraction', labels: [Area.Subtraction, Scope.IntegerNumbers], operations: [Area.Subtraction], widths: [1, 2]},
         {name: 'explicit one-digit subtraction', labels: [Area.Subtraction, Scope.SingleDigitLargestOperand], operations: [Area.Subtraction], widths: [1]},
         {name: 'explicit two-digit subtraction', labels: [Area.Subtraction, Scope.TwoDigitLargestOperand], operations: [Area.Subtraction], widths: [2]},
-        {name: 'integer one-digit width with operation omitted', labels: [Scope.IntegerNumbers, Scope.SingleDigitLargestOperand], operations: [Area.Addition, Area.Subtraction], widths: [1, 1]},
-        {name: 'two-digit width with kind and operation omitted', labels: [Scope.TwoDigitLargestOperand], operations: [Area.Addition, Area.Subtraction], widths: [2, 2]}
+        {name: 'integer one-digit width with operation omitted', labels: [Scope.IntegerNumbers, Scope.SingleDigitLargestOperand], operations: [Area.Addition, Area.Division, Area.Multiplication, Area.Subtraction], widths: [1, 1, 1, 1]},
+        {name: 'two-digit width with kind and operation omitted', labels: [Scope.TwoDigitLargestOperand], operations: [Area.Addition, Area.Division, Area.Multiplication, Area.Subtraction], widths: [2, 2, 2, 2]}
     ])('admits exactly the supported integer additive profiles for $name', ({labels, operations, widths}) => {
         const current = admittedConfigurations(labels);
         const semanticProfiles = [...new Map(current.configurations.map(entry => {
@@ -379,19 +392,18 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
         const current = admittedConfigurations([Scope.SingleDigitLargestOperand]);
         const semanticProfiles = [...new Set(current.configurations.map(entry =>
             JSON.stringify([operationValue(entry.config).operation, entry.config.numberKind])))].sort();
-        expect(semanticProfiles).toEqual([[Area.Addition, 'integer'], [Area.Subtraction, 'integer']]
+        expect(semanticProfiles).toEqual([[Area.Addition, 'integer'], [Area.Subtraction, 'integer'],
+            [Area.Division, 'integer'], [Area.Multiplication, 'integer']]
             .map(profile => JSON.stringify(profile)).sort());
         for (const entry of current.configurations) expectOperationRoles(entry.selection.labels, entry.config);
     });
 
     it.each([
-        {name: 'integer multiplication with largest width', labels: [Area.Multiplication, Scope.IntegerNumbers, Scope.SingleDigitLargestOperand]},
-        {name: 'noninteger multiplication width without a number-kind request', labels: [Area.Multiplication, Scope.SingleDigitLargestOperand]},
         {name: 'fraction multiplication with smallest width', labels: [Area.Multiplication, Scope.FractionNumbers, Scope.SingleDigitSmallestOperand]},
         {name: 'decimal multiplication with smallest width', labels: [Area.Multiplication, Scope.DecimalNumbers, Scope.SingleDigitSmallestOperand]},
-        {name: 'both multiplication bundles', labels: [Area.Multiplication, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand]},
-        {name: 'addition with multiplication width', labels: [Area.Addition, Scope.SingleDigitSmallestOperand]},
-        {name: 'division with multiplication width', labels: [Area.Division, Scope.SingleDigitLargestOperand]},
+        {name: 'multiplication with two-digit smallest', labels: [Area.Multiplication, Scope.TwoDigitSmallestOperand]},
+        {name: 'division with two-digit divisor', labels: [Area.Division, Scope.TwoDigitDivisor]},
+        {name: 'fraction with integer dividend', labels: [Area.Division, Scope.FractionNumbers, Scope.IntegerDividend]},
         {name: 'addition with divisor width', labels: [Area.Addition, Scope.SingleDigitDivisor]},
         {name: 'subtraction with divisor width', labels: [Area.Subtraction, Scope.SingleDigitDivisor]},
         {name: 'multiplication with divisor width', labels: [Area.Multiplication, Scope.SingleDigitDivisor]},
@@ -401,7 +413,6 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
         {name: 'fraction subtraction with one-digit width', labels: [Area.Subtraction, Scope.FractionNumbers, Scope.SingleDigitLargestOperand]},
         {name: 'decimal subtraction with two-digit width', labels: [Area.Subtraction, Scope.DecimalNumbers, Scope.TwoDigitLargestOperand]},
         {name: 'subtraction with competing widths', labels: [Area.Subtraction, Scope.SingleDigitLargestOperand, Scope.TwoDigitLargestOperand]},
-        {name: 'subtraction with multiplication width', labels: [Area.Subtraction, Scope.SingleDigitSmallestOperand]},
         {name: 'one-digit addition above twenty', labels: [Area.Addition, Scope.IntegerNumbers, Scope.SingleDigitLargestOperand, Scope.NumbersSmaller100]},
         {name: 'two-digit addition within ten', labels: [Area.Addition, Scope.IntegerNumbers, Scope.TwoDigitLargestOperand, Scope.NumbersSmaller10]},
         {name: 'decimal addition with unsupported upper20', labels: [Area.Addition, Scope.DecimalNumbers, Scope.NumbersSmaller20]},
@@ -447,7 +458,7 @@ describe('measurement word-problem declarations on existing Grade 4 targets', ()
                 expect(coverage.status).toBe('checked');
                 expect(coverage.failures).toEqual([]);
                 const data = draw.stub!.data as unknown as MeasurementWordProblem;
-                expectIntegerAdditiveWidth(draw.labels, data);
+                expectIntegerWidths(draw.labels, data);
                 expectCanonicalRange(draw.labels, config, data);
                 expectPositiveQuantityPresentation(data, mode);
             };

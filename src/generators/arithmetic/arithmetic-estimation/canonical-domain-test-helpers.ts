@@ -5,6 +5,7 @@ import {canonicalEstimationCases, canonicalEstimationDomain, estimationQuantitie
     hasCanonicalEstimationProfile} from './canonical-domain.ts';
 import {estimationRawRows, estimationRelation} from './numeric-domain.ts';
 import {estimationProposalCases, proposalSeedCount} from './proposal-domain.ts';
+import {estimationWidthPairs} from './profile-support.ts';
 
 export const operations = ['addition', 'subtraction', 'multiplication', 'division'] as const;
 type Operation = typeof operations[number];
@@ -71,10 +72,13 @@ export function registerCanonicalOperationProof(operation: Operation): void {
                 const paths = (rows: typeof domain.rows) => rows.flatMap(row => row.seconds.map((second, index) =>
                     `${row.source.minimum}:${row.source.maximum}:${row.first}:${second}:${row.masses[index]}`)).sort();
                 expect(paths(partitions.flatMap(part => part.rows))).toEqual(paths(domain.rows));
+                const pairs = new Set<string>();
                 for (const [index, partition] of partitions.entries()) for (const row of partition.rows) for (const second of row.seconds) {
                     const data = estimationRelation(row.source, row.first, second)!;
                     if (String(Math.min(data.num1, data.num2)).length !== index + 1) throw new Error('Operand width profile is false');
+                    pairs.add([index + 1, String(Math.max(data.num1, data.num2)).length].join());
                 }
+                expect(pairs).toEqual(new Set((estimationWidthPairs(operation, zero, range) ?? []).map(pair => pair.join())));
                 const seen = new Set<string>();
                 for (const row of domain.rows) {
                     const key = `${row.source.minimum}:${row.source.maximum}:${row.first}`;

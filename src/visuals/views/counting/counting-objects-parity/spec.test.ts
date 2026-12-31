@@ -33,7 +33,7 @@ describe('counting-objects-parity capabilities', () => {
         expect(matched.plan.targetLabels).toEqual([...target.labels].sort());
         expect(target.labels).not.toContain(Scope.ArabicNumerals);
         expect(resolved.labels).toEqual(expect.arrayContaining([...target.labels, Scope.ArabicNumerals,
-            Scope.Base10, Scope.PhysicalNumbers]));
+            Scope.Base10, Scope.VisualNumbers]));
         expect(resolved.labels).not.toContain(Scope.AdditiveCount);
         expect(matchTarget({...target, labels: [...target.labels, Scope.AdditiveCount]}, generator, view).matched)
             .toBe(false);

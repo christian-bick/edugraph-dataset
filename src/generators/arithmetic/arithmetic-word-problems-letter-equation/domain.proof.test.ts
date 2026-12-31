@@ -2,7 +2,9 @@ import {describe, expect, it} from 'vitest';
 import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import type {ArithmeticOperation} from '../../../types/problems.ts';
-import {letterEquationDomain, letterEquationFormulas, letterEquationFrame, letterEquationQuantities} from './domain.ts';
+import {checkStoryWidths} from '../story-width-test-helpers.ts';
+import {letterEquationDomain, letterEquationFormulas, letterEquationFrame, letterEquationQuantities, letterEquationWidths} from './domain.ts';
+import {widthProfiles} from './spec.ts';
 
 const profiles = canonicalRangeProfiles.filter(({range}) => [0, 5, 10, 20].includes(range.min));
 const apply = (a: number, b: number, operation: ArithmeticOperation): number => operation === 'addition' ? a + b
@@ -32,19 +34,27 @@ describe('letter-equation scalar interval mathematics', () => {
         }
     });
 
-    it('partitions every scalar frame by the smallest primitive width without counting intermediates or answers', () => {
+    it('partitions every scalar frame by both primitive widths and the roles of each division', () => {
+        const supported = new Set<string>();
         for (const formula of letterEquationFormulas) for (const {range} of profiles) {
             const original = letterEquationDomain(formula.operations, range);
             const parts = [1, 2].map(digits => letterEquationDomain(formula.operations, range, digits as 1 | 2));
             expect(parts.reduce((sum, domain) => sum + domain.count, 0)).toBe(original.count);
-            for (const [offset, domain] of parts.entries()) for (const row of domain.rows) {
-                for (const index of [row.end - (row.last - row.first + 1), row.end - 1]) {
-                    const data = letterEquationFrame(domain, formula.operations, index);
-                    if (String(Math.min(...data.operands)).length !== offset + 1)
-                        throw new Error('Smallest primitive width differs from selected profile');
+            for (const [offset, part] of parts.entries()) {
+                const widths = letterEquationWidths(part, formula.operations);
+                expect([...widths.values()].reduce((sum, item) => sum + item.count, 0)).toBe(part.count);
+                for (const [key, domain] of widths) {
+                    if (letterEquationFormulas.indexOf(formula) < 10) supported.add(key);
+                    for (const row of domain.rows) for (const index of [row.end - (row.last - row.first + 1), row.end - 1]) {
+                        const data = letterEquationFrame(domain, formula.operations, index);
+                        if (String(Math.min(...data.operands)).length !== offset + 1)
+                            throw new Error('Smallest primitive width differs from selected profile');
+                        checkStoryWidths(key, formula.operations, ...data.operands, data.intermediate);
+                    }
                 }
             }
         }
+        expect([...supported].sort()).toEqual(widthProfiles);
         const operations = ['subtraction', 'subtraction'] as const;
         const domain = letterEquationDomain(operations, createCanonicalNumericRange(100), 2);
         const row = domain.rows.find(row => row.second === 10 && row.third === 10)!;

@@ -30,7 +30,7 @@ describe('NumberArrayGenerator spec integration', () => {
         expect(new Set(domain.alternatives.map(item => arrayProfiles.find(row =>
             row.labels.length === item.labels.length && row.labels.every(label => item.labels.includes(label)))!.profile.operandCount)))
             .toEqual(new Set([3, 4, 5]));
-        for (const countLabel of [Scope.ThreeOperands, Scope.FourOperands, Scope.OperandCardinality]) {
+        for (const countLabel of [Scope.ThreeOperands, Scope.FourOperands, Scope.MultipleOperands]) {
             for (let seed = 0; seed < 16; seed++) {
                 setSeed(seed);
                 const stub = generateWithLabels(generator, [Area.Addition, Area.IteratedOperation, countLabel])!;

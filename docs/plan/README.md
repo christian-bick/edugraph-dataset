@@ -5,6 +5,33 @@ Numeric-scope consolidation, the remaining parity and ordinary-range reviews,
 immutable-store retention, ontology adoption and the VQA LOW/HIGH rollout are implemented. See the
 [concise history](../history/README.md); old batch counts are not current backlogs.
 
+## Per-image lens supervision
+
+The [history of #31](../history/021-per-image-lens-supervision.md) explains
+the fourteen-lens evaluator and the [classifier contract](../../README.md#label-lenses-for-classifiers).
+Three optional content reviews remain outside that work.
+
+- Check written numerals and bases on the eight proportionality images.
+- Check for additional operand widths in scientific magnitude comparisons.
+- Review the 48 previously unsupervised images involving units, formulas,
+  measurement and shapes. The six agreed transit repairs are complete.
+
+**Separate sampling question.** Should each release include both whole and
+fractional values of `q` in the Grade 5 fraction-product tasks `(a/b) × q`?
+The generator supports both. Their presence in every release is not guaranteed.
+
+When adopting a stable ontology for a tagged release, recheck the preview's
+division types, operand hierarchy and ten-million upper bound. The
+[release rehearsal](../harness/release.md#rehearse-a-release) was local.
+Publication and downstream classifier adoption remain separate.
+
+## Spec authoring after lens supervision
+
+[Reducing the work of writing a spec](spec-authoring-complexity.md) traces
+two-step equations and decimal division from mathematical choices to labels.
+It compares four approaches to simplifying specs while preserving matching
+and sampling. Implementation is deferred until after PR #37.
+
 ## German mathematics standards alongside CCSS
 
 Use the [IQB adoption plan](iqb/README.md) to resolve the remaining KMK Content
@@ -114,8 +141,9 @@ domain and supervision expansions wait for a decision to broaden that coverage.
 The separate VQA accuracy benchmark is intentionally not pursued; the production LOW/HIGH
 workflow is retained on the basis of practical experience.
 
-The multiplication-overflow range exception, advisory missing-range policy, three same-label
-duplicate-image warning groups and the existing uncertain-VQA passing policy are retained.
+The three same-label duplicate-image warning groups and the existing uncertain-VQA
+passing policy are retained. Ten frames and base-ten blocks keep their existing
+ontology treatment.
 The broader ontology roadmap belongs to the ontology repository. Further semantic repairs
 require a concrete counterexample and an owning contract; broad completeness is not an open
 consolidation task.

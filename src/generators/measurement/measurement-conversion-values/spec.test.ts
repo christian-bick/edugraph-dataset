@@ -25,7 +25,7 @@ describe('MeasurementConversionValuesGenerator spec integration', () => {
 
     it('keeps the number-kind alternatives in the schema with no empty profile or inference', () => {
         expect(spec.generalLabels).toEqual([
-            Area.UnitScaleRelation, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero
+            Area.UnitScaleRelation, Scope.MultipleFramesOfReference, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero
         ]);
         expect(spec.inferredLabels).toBeUndefined();
         expect(MeasurementConversionValuesGeneratorSchema.numericProfile[2]).toEqual([

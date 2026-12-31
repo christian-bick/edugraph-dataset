@@ -3,6 +3,8 @@ import {expect, it} from 'vitest';
 import {finalizeAnnotationLabels, resolvedAnnotationAreas} from '../../../lib/final-annotations.ts';
 import {assessLabelDependencyCoverage} from '../../../lib/label-dependency-coverage.ts';
 import {requiredNumberLabels, type RequiredNumberQuantity} from '../../../lib/fraction-claims.ts';
+import {spec as explanation} from '../../../visuals/views/operations/rational-exponent-definition-explanation/spec.ts';
+import {spec as rewriteView} from '../../../visuals/views/operations/radical-rational-power-rewrite/spec.ts';
 import {powerProfiles} from './profiles.ts';
 import {spec} from './spec.ts';
 
@@ -11,8 +13,10 @@ it('gives each case exactly its assessed exponent quantities, displayed input ca
     for (const {labels, cases: members} of powerProfiles) {
         expect(members.length).toBeGreaterThan(0);
         const claims = [...spec.generalLabels, ...labels];
-        const gate = assessLabelDependencyCoverage({generatorId: spec.generatorId, viewId: 'power-profile',
-            kind: 'sample', labels: finalizeAnnotationLabels(claims), resolvedAreas: resolvedAnnotationAreas(claims)});
+        const view = claims.includes(Area.Root) ? explanation : rewriteView;
+        const sample = [...claims, ...view.generalLabels];
+        const gate = assessLabelDependencyCoverage({generatorId: spec.generatorId, viewId: view.viewId,
+            kind: 'sample', labels: finalizeAnnotationLabels(sample), resolvedAreas: resolvedAnnotationAreas(sample)});
         expect(gate.failures).toEqual([]);
         for (const item of members) {
             const key = JSON.stringify(item);

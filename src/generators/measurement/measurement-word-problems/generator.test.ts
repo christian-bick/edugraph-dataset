@@ -216,7 +216,8 @@ describe('MeasurementWordProblemsGenerator', () => {
                     }
                 }
                 const seen = new Set<string>();
-                const digitChoices = operation === Area.Addition || operation === Area.Subtraction ? [1, 2] as const : [undefined];
+                const digitChoices = [{smallest: 1, largest: 1}, {smallest: 1, largest: 2},
+                    {smallest: 2, largest: 2}] as const;
                 for (const {range} of canonicalRangeProfiles.filter(({range}) => range.max <= 100)) {
                     for (const digits of digitChoices) {
                         const tuples = expected.filter(values => {
@@ -224,14 +225,15 @@ describe('MeasurementWordProblemsGenerator', () => {
                             const tightUpper = [5, 10, 20, 100].find(bound => max <= bound);
                             const tightLower = [0, 5, 10, 20].filter(bound => min >= bound).at(-1);
                             return range.max === tightUpper && range.min === tightLower
-                                && (digits === undefined || String(Math.max(values[0], values[1])).length === digits);
+                                && String(Math.max(values[0], values[1])).length === digits.largest
+                                && String(Math.min(values[0], values[1])).length === digits.smallest;
                         });
                         if (!tuples.length) continue;
                         const profileSeen = new Set<string>();
                         for (let index = 0; index < tuples.length; index++) {
                             random.mockReturnValue((index + 0.5) / tuples.length);
                             const stub = generator.generate({measurementKind, numberKind: 'integer', operation, range,
-                                operandDigits: digits === undefined ? undefined : {role: 'largest', digits}});
+                                operandDigits: {role: 'integer', ...digits}});
                             expectConsistent(stub.data, measurementKind, 'integer', operationNames[operation]);
                             const values = [...stub.data.operands.map(operand => operand.role === 'group-count'
                                 ? operand.count : operand.value.numerator), stub.data.answer.numerator];
@@ -328,7 +330,8 @@ describe('MeasurementWordProblemsGenerator', () => {
                 for (const operationLabel of operations) {
                     const profiles = numberKind === 'integer'
                         && (operationLabel === Area.Addition || operationLabel === Area.Subtraction)
-                        ? ([1, 2] as const).map(digits => ({role: 'largest', digits} as const)) : [undefined];
+                        ? [{role: 'integer', smallest: 1, largest: 1}, {role: 'integer', smallest: 1, largest: 2}] as const
+                        : [undefined];
                     for (const operandDigits of profiles) for (let seed = 0; seed < 40; seed++) {
                         setSeed(`${measurementKind}-${numberKind}-${operationLabel}-${seed}`);
                         const stub = generator.generate({
@@ -337,7 +340,7 @@ describe('MeasurementWordProblemsGenerator', () => {
                             operation: operationLabel,
                             operandDigits,
                             range: numberKind === 'integer'
-                                ? createCanonicalNumericRange(operandDigits?.digits === 2 ? 20 : 5)
+                                ? createCanonicalNumericRange(operandDigits?.largest === 2 ? 20 : 5)
                                 : createCanonicalNumericRange(5)
                         });
                         expectConsistent(
@@ -359,7 +362,7 @@ describe('MeasurementWordProblemsGenerator', () => {
                 measurementKind,
                 numberKind: 'integer',
                 operation: Area.Addition,
-                operandDigits: {role: 'largest', digits: 1}, range: createCanonicalNumericRange(5)
+                operandDigits: {role: 'integer', smallest: 1, largest: 1}, range: createCanonicalNumericRange(5)
             });
             expect(Object.keys(stub)).toEqual(['data']);
         }

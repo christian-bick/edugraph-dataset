@@ -23,7 +23,7 @@ describe('MultiplicativeComparisonGenerator spec integration', () => {
         }
     });
 
-    it('resolves all 11 correlated profiles through both configuration paths', () => {
+    it('resolves all correlated profiles through both configuration paths', () => {
         for (const labels of schema.profile[2]) {
             const direct = extractConfig(schema, [...labels]);
             const planned = resolveSchemaChoices(schema, labels, {profile: labels});

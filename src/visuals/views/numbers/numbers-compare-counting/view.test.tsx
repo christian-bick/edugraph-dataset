@@ -17,13 +17,13 @@ afterAll(() => vi.unstubAllGlobals());
 const fixtures = [
     {data: {num1: 1, num2: 10, relation: 'less'}, seed: 642704194,
         prompt: 'Which group has fewer items?', answer: 'Group A',
-        questionHash: '8b9b495c3e1e2ec10fcc3cf270593d85a3a3aa2ec66629bcd4a20314cc7a7222'},
+        questionHash: '89c3e05aab4b8f1e0914fbfdcd2c66b7c4b799ae2a3d60e3b9cdd87a9d9a0d89'},
     {data: {num1: 10, num2: 1, relation: 'greater'}, seed: 19,
         prompt: 'Which group has more items?', answer: 'Group A',
-        questionHash: '25efd376b4f258ca5e4fd52c496227746b5e7283f2463a6e600343b24228a565'},
+        questionHash: 'd0c1a004020517f41f4e265220442426924c03f6248fcaf15e0c97f917788a93'},
     {data: {num1: 4, num2: 4, relation: 'equal'}, seed: 27,
         prompt: 'Which group has more items?', answer: 'They are equal',
-        questionHash: '8cc71f243525011af9b9523b97f77cbe47eabe0c0093e484b28ae5bd63b9665f'}
+        questionHash: '5e7bd84b32355503c0e5bc6ef13227e50259530321d0b36b5acdcea36e016209'}
 ] as const;
 
 const render = (data: LegacyComparisonProblem, seed: number, solution: boolean) => {
@@ -50,7 +50,7 @@ describe('counting comparison task context', () => {
         }
     });
 
-    // Captured from the original Question projection before restoring Solution context.
+    // Guard the layout and seed-dependent colors of the complete Question projection.
     it.each(fixtures)('keeps Question markup byte-identical for $data.relation', ({data, seed, questionHash}) => {
         expect(createHash('sha256').update(render(data, seed, false)).digest('hex')).toBe(questionHash);
     });
@@ -59,8 +59,9 @@ describe('counting comparison task context', () => {
         const data = Object.freeze({num1: 1, num2: 10, relation: 'less' as const});
         const first = render(data, 642704194, true);
         expect(render(data, 642704194, true)).toBe(first);
-        expect(first).toContain('/icons/counting/triangle.svg');
-        expect(first).toContain('/icons/counting/hexagon.svg');
+        expect(first).toContain('/icons/wooden-counters.png');
+        expect(first.match(/data-color="blue"/g)).toHaveLength(1);
+        expect(first.match(/data-color="green"/g)).toHaveLength(10);
         expect(data).toEqual({num1: 1, num2: 10, relation: 'less'});
         expect(getRandomState()).toBe(17);
     });

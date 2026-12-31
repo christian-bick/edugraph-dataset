@@ -89,6 +89,10 @@ describe('WholeNumberPowerTenScalingGenerator', () => {
                 const quantities = [...data.primarySeries, data.existingZeroWitness, data.zeroWitness]
                     .flatMap(step => [step.original, step.product, step.power.base, step.power.exponent, step.power.value]);
                 expect(hasCanonicalRangeWitness(quantities, createCanonicalNumericRange(10000))).toBe(true);
+                const pairs = [...data.primarySeries, data.existingZeroWitness, data.zeroWitness]
+                    .map(step => [step.original, step.power.value]);
+                expect(new Set(pairs.map(pair => String(Math.min(...pair)).length))).toEqual(new Set([1, 2]));
+                expect(new Set(pairs.map(pair => String(Math.max(...pair)).length))).toEqual(new Set([2, 3]));
                 seen.add(data.primarySeries[0].original);
             }
             expect(seen.size).toBe(81);

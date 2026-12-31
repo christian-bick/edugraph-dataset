@@ -10,6 +10,8 @@ describe('DecimalDivisionModelGenerator spec', () => {
         expect(spec.generatorId).toBe('decimal-division-model');
         expect(spec.generalLabels).toEqual([
         Area.Division,
+        Scope.DecimalDividend,
+        Scope.DecimalDivisor,
         Area.PlaceValue,
         Scope.HundredthDecimals,
         Scope.Base10,

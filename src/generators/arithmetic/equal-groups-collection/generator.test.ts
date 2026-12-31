@@ -3,7 +3,7 @@ import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../li
 import * as randomSource from '../../../lib/random.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {EqualGroupsCollectionGenerator} from './generator.ts';
-import {equalGroupsRangeProfiles} from './range-profile.ts';
+import {equalGroupsProfiles} from './range-profile.ts';
 
 describe('EqualGroupsCollectionGenerator', () => {
     const generator = new EqualGroupsCollectionGenerator();
@@ -19,7 +19,8 @@ describe('EqualGroupsCollectionGenerator', () => {
     ] as const)('generates valid %s collections', (operation, answerField) => {
         for (let seed = 0; seed < 40; seed++) {
             setSeed(seed);
-            const data = generator.generate({operation, range: createCanonicalNumericRange(20)}).data;
+            const data = generator.generate({operation, range: {...createCanonicalNumericRange(20),
+                dividendDigits: operation === 'multiplication' ? 0 : 2}}).data;
             expect(data.groupCount).toBeGreaterThanOrEqual(2);
             expect(data.groupCount).toBeLessThanOrEqual(6);
             expect(data.groupSize).toBeGreaterThanOrEqual(2);
@@ -35,12 +36,14 @@ describe('EqualGroupsCollectionGenerator', () => {
             const seen = new Set<string>();
             const random = vi.spyOn(randomSource, 'random');
             try {
-                for (const {range} of equalGroupsRangeProfiles) {
+                for (const {range} of equalGroupsProfiles) {
+                    if ((operation === 'multiplication') !== (range.dividendDigits === 0)) continue;
                     const expected = [];
                     for (let count = 2; count <= 6; count++) for (let size = 2; size <= 6; size++) {
                         const upper = [5, 10, 20, 100].find(bound => count * size <= bound);
                         const lower = Math.min(count, size) >= 5 ? 5 : 0;
-                        if (range.min === lower && range.max === upper) expected.push(`${count},${size}`);
+                        if (range.min === lower && range.max === upper
+                            && (!range.dividendDigits || String(count * size).length === range.dividendDigits)) expected.push(`${count},${size}`);
                     }
                     const profileSeen = new Set<string>();
                     for (let index = 0; index < expected.length; index++) {

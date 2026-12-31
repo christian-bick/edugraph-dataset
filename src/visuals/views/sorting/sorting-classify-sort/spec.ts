@@ -6,6 +6,7 @@ export const spec: ViewSpec = {
     viewId: 'sorting-classify-sort',
     generalLabels: [
         Ability.ProcedureExecution,
+        Scope.PhysicalNumbers,
         Area.ShapeRecognition
     ],
     compatibility: [{

@@ -5,7 +5,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'rational-directed-sum-explanation',
-    generalLabels: [Scope.Numberline, Ability.ProcedureUnderstanding],
+    generalLabels: [Scope.Numberline, Scope.SingleFrameOfReference, Ability.ProcedureUnderstanding],
     compatibility: [requireTargetLabels('directed-sum-explanation', [Area.Addition, Area.AbsoluteNumberMagnitude, Scope.Numberline])]
 };
 

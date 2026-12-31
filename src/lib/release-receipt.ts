@@ -3,9 +3,11 @@ import {dirname, resolve} from 'node:path';
 import {COVERAGE_CATALOG_FILE, parseCoverageCatalog} from '../types/coverage-catalog.ts';
 import {type ContentDigest, digestContent, digestFile, digestIdentity, radixSortUtf8} from './content-identity.ts';
 import {ccssPaths} from './coverage-publication.ts';
+import {LABEL_LENS_FILE, LENS_SUPERVISION_FILE} from './label-lens-release.ts';
 import type {ReleaseInputs} from './release-inputs.ts';
 
-const common = ['label-lenses.json', 'standards-graph.json', 'standards-graph.schema.json', 'release-manifest.json'];
+const common = ['standards-graph.json', 'standards-graph.schema.json', 'release-manifest.json'];
+const lensFiles = [LABEL_LENS_FILE, LENS_SUPERVISION_FILE];
 const splits = ['train', 'validation'] as const;
 type Inventory = ReadonlyMap<string, ContentDigest>;
 
@@ -56,7 +58,7 @@ function assertDigest(path: string, actual: ContentDigest, expected?: ContentDig
 
 function datasetFiles(projectRoot: string, audited?: Inventory) {
     const tree = releaseTree(projectRoot, 'out/dataset');
-    const paths = new Set<string>();
+    const paths = new Set<string>(lensFiles);
     for (const split of splits) {
         const metadata = `${split}/metadata.jsonl`;
         paths.add(metadata);
@@ -81,12 +83,12 @@ function datasetFiles(projectRoot: string, audited?: Inventory) {
 function githubFiles(projectRoot: string, dataset: Inventory) {
     const tree = releaseTree(projectRoot, 'temp/github-release');
     const catalog = parseCoverageCatalog(JSON.parse(tree.read(COVERAGE_CATALOG_FILE)), 'latest');
-    const expected = new Set([...common, COVERAGE_CATALOG_FILE, 'asset-index.json', ...Object.values(ccssPaths)]);
+    const expected = new Set([...common, ...lensFiles, COVERAGE_CATALOG_FILE, 'asset-index.json', ...Object.values(ccssPaths)]);
     for (const {tree, coverage, manifest} of catalog.bundles) {
         for (const path of [tree, coverage, manifest]) expected.add(path.replaceAll('/', '-'));
     }
     const files = tree.inventory(expected);
-    for (const name of common) assertDigest(name, files.get(name)!, dataset.get(name));
+    for (const name of [...common, ...lensFiles]) assertDigest(name, files.get(name)!, dataset.get(name));
     return files;
 }
 
@@ -111,9 +113,10 @@ export function releaseReceipt(projectRoot: string, inputs: ReleaseInputs, files
     });
     const {revision, sourceSha, generatedAt, pin, specNames, reviews, policy, drawLock} = inputs;
     return {
-        schemaVersion: 1,
+        schemaVersion: 2,
         inputs: {revision, sourceSha, generatedAt, pin, specNames: [...specNames], reviews, policy, drawLock},
-        dataset: {...summary([...dataset]), pngs: summary(pngs), train: split('train'), validation: split('validation')},
+        dataset: {...summary([...dataset]), pngs: summary(pngs), train: split('train'), validation: split('validation'),
+            catalog: dataset.get(LABEL_LENS_FILE)!, supervision: dataset.get(LENS_SUPERVISION_FILE)!},
         github: {...summary([...github]), assets: Object.fromEntries(github)}
     };
 }

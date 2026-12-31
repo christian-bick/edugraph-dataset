@@ -3,7 +3,7 @@ import {createCanonicalNumericRange, hasCanonicalRangeWitness, type CanonicalNum
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import type {CurrencyAmount, CurrencyArithmeticProblem} from '../../../types/problems.ts';
 
-type Operation = 'addition' | 'subtraction';
+export type Operation = 'addition' | 'subtraction';
 /** Retain original ordered count draws, including equal-count adjustment multiplicities. */
 const countedRows = (operation: Operation, maximum: number) => Array.from({length: maximum}, (_, firstIndex) =>
     Array.from({length: maximum}, (_, secondIndex) => {
@@ -48,6 +48,23 @@ export function centOnlyRowsForRange(operation: Operation, denomination: 5 | 10,
     // The named coin face is an assessed monetary input; unasked picture cardinalities are not extra quantities.
     return profile ? pennyRows[operation].filter(row => hasCanonicalRangeWitness(
         [denomination, row.first * denomination, row.second * denomination, row.answer * denomination], profile.range)) : [];
+}
+
+export interface CurrencyProfile {
+    readonly operation: Operation;
+    readonly useBanknotes: boolean;
+    readonly coinCents: number | null;
+    readonly range: CanonicalNumericRange;
+    readonly indices?: readonly number[];
+}
+
+/** Banknotes, pennies, nickels and dime subtraction each use one ordered count draw. */
+export function simpleCurrencyRows({operation, useBanknotes, coinCents, range}: CurrencyProfile) {
+    if (coinCents === null) return useBanknotes ? banknoteRowsForRange(operation, range) : [];
+    if (useBanknotes) return undefined;
+    if (coinCents === 1) return pennyRowsForRange(operation, range);
+    if (coinCents === 5 || coinCents === 10 && operation === 'subtraction') return centOnlyRowsForRange(operation, coinCents, range);
+    return undefined;
 }
 
 export type CurrencyCountTicket = readonly [number, number] | readonly [number, number, number, number];
@@ -101,7 +118,7 @@ export function currencyQuantities(problem: CurrencyArithmeticProblem): readonly
 const upper5 = createCanonicalNumericRange(5), upper10 = createCanonicalNumericRange(10), upper100 = createCanonicalNumericRange(100);
 const lower10Upper100 = createCanonicalNumericRange(100, 10), lower20Upper100 = createCanonicalNumericRange(100, 20);
 
-/** Static feasible cells for the newly adopted branches; no native pools are built during catalog loading. */
+/** Feasible cells with mixed units or dollar answers. */
 export function pendingCurrencyRanges(operation: Operation, useBanknotes: boolean, denomination: number): readonly CanonicalNumericRange[] {
     if (useBanknotes) {
         if (denomination === 25) return [upper100];

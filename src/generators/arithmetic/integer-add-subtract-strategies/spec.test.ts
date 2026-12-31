@@ -1,11 +1,12 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {extractConfig, findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
+import {createLabelDependencyEvaluator} from '../../../lib/label-dependencies.ts';
 import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {planModelCompatibility} from '../../../lib/model-compatibility.ts';
 import * as rng from '../../../lib/random.ts';
 import {IntegerAddSubtractStrategiesGenerator} from './generator.ts';
-import {IntegerAddSubtractStrategiesGeneratorSchema as schema, spec} from './spec.ts';
+import {IntegerAddSubtractStrategiesGeneratorSchema as schema, spec, strategyChoices} from './spec.ts';
 import {spec as viewSpec} from '../../../visuals/views/operations/operations-add-subtract-strategy-understanding/spec.ts';
 
 afterEach(() => vi.restoreAllMocks());
@@ -22,23 +23,23 @@ describe('flexible strategy matching-capable canonical profiles', () => {
         expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
     });
 
-    it('resolves all38 feasible strategy/range choices identically through both configuration paths', () => {
-        let checked = 0;
-        for (const strategy of schema.strategy[2]) for (const range of schema.range[2]) {
-            const labels = [...strategy, ...range, ...viewSpec.generalLabels];
-            const compatibility = planModelCompatibility({id: 'flexible-profile', labels}, model, view);
-            if (!compatibility.supported) {
-                expect(() => extractConfig(schema, labels)).toThrow();
-                continue;
-            }
+    it('resolves every refinement of all 38 original strategy bands through both paths', () => {
+        const mass = new Map<string, number>();
+        const evaluator = createLabelDependencyEvaluator();
+        for (const {labels: profile, value, weight} of strategyChoices) {
+            const labels = [...profile, ...viewSpec.generalLabels];
             const direct = extractConfig(schema, labels);
-            const planned = resolveSchemaChoices(schema, labels, {strategy, range});
+            const planned = resolveSchemaChoices(schema, labels, {profile});
             expect(planned.config).toEqual(direct.config);
+            expect(direct.config.profile).toEqual(value);
             expect(new Set(planned.resolvedLabels)).toEqual(new Set(direct.resolvedLabels));
+            expect(evaluator.evaluate([...spec.generalLabels, ...labels]).conflicts).toEqual([]);
             expect(generator.generate(direct.config)).not.toBeNull();
-            checked++;
+            const key = [value.strategy, value.range.min, value.range.max].join('/');
+            mass.set(key, (mass.get(key) ?? 0) + weight);
         }
-        expect(checked).toBe(38);
+        expect(mass.size).toBe(38);
+        for (const probability of mass.values()) expect(probability).toBeCloseTo(1);
     });
 
     it.each([Scope.NumbersSmaller5, Scope.NumbersSmaller10, Scope.NumbersSmaller20])(
@@ -59,7 +60,7 @@ describe('flexible strategy matching-capable canonical profiles', () => {
         const high = generateWithLabels(generator, [Area.AdditionNearDoubles, Scope.NumbersSmaller1000])!;
         expect(Math.min(high.data.leftOperand, high.data.rightOperand)).toBeGreaterThanOrEqual(10);
         expect(high.labels).toContain(Scope.MultipleDigitSmallestOperand);
-        expect(high.labels).not.toContain(Scope.SingleDigitSmallestOperand);
+        expect(high.labels).toContain(Scope.SingleDigitSmallestOperand);
         const falseWidth = [Area.AdditionNearDoubles, Scope.SingleDigitSmallestOperand, Scope.NumbersSmaller1000, ...viewSpec.generalLabels];
         expect(planModelCompatibility({id: 'false-near-width', labels: falseWidth}, model, view).supported).toBe(false);
         expect(() => extractConfig(schema, falseWidth)).toThrow();
@@ -70,9 +71,10 @@ describe('flexible strategy matching-capable canonical profiles', () => {
             rng.setSeed(seed);
             const resolved = extractConfig(schema, [Area.AdditionNearDoubles]);
             const data = generator.generate(resolved.config).data;
-            const single = resolved.resolvedLabels.includes(Scope.SingleDigitSmallestOperand);
+            const single = resolved.config.profile!.range.max <= 20;
             expect(Math.min(data.leftOperand, data.rightOperand) < 10).toBe(single);
             expect(resolved.resolvedLabels.includes(Scope.MultipleDigitSmallestOperand)).toBe(!single);
+            expect(resolved.resolvedLabels).toContain(Scope.SingleDigitSmallestOperand);
         }
     });
 

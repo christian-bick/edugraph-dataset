@@ -57,6 +57,22 @@ describe('finite structural numeric ranges', () => {
             'numeric-product': 10, 'numeric-quotient': 60, 'numeric-grouped': 10});
     });
 
+    it('partitions every quotient cell by visible divisor without changing raw ticket multiplicities', () => {
+        for (const polarity of [1, 3] as const) for (const {range} of numericExpressionRangeProfiles) {
+            const total = numericExpressionCaseCount('numeric-quotient', polarity, range);
+            let tickets = 0;
+            for (const form of ['integer', 'fraction'] as const) {
+                const count = numericExpressionCaseCount('numeric-quotient', polarity, range, form);
+                tickets += count;
+                for (let index = 0; index < count; index++) {
+                    const {input} = numericExpressionInputsAt('numeric-quotient', polarity, range, index, form);
+                    assert.equal(input.numerator !== 0 && input.denominator === 1, form === 'integer');
+                }
+            }
+            expect(tickets).toBe(total);
+        }
+    });
+
     it('advertises exactly the bands with at least one numeric-domain ticket', () => {
         const feasible = canonicalRangeProfiles.filter(({range}) => relations.some(relation =>
             profilesForRelation(relation).some(profile => numericExpressionCaseCount(relation, profile, range) > 0)));
@@ -79,13 +95,13 @@ describe('finite structural numeric ranges', () => {
 
     it('rejects missing, deferred and infeasible ranges before any mathematical randomness', () => {
         const generator = new AlgebraExpressionsGenerator(), draw = vi.spyOn(rng, 'random');
-        const config = {relation: 'numeric-sum', power: 'none', numericProfile: 1} as const;
+        const config = {power: 'none', frame: {relation: 'numeric-sum', numericProfile: 1}} as const;
         try {
             expect(() => generator.generate(config)).toThrow(/range/);
-            expect(() => generator.generate({...config, range: false})).toThrow(/range/);
-            expect(() => generator.generate({...config, range: createCanonicalNumericRange(100)})).toThrow(/range/);
-            expect(() => generator.generate({...config, range: {...createCanonicalNumericRange(5), maximumAbove: 0}})).toThrow(/range/);
-            expect(() => generator.generate({relation: 'symbolic-sum', power: 'none', numericProfile: 0, range: createCanonicalNumericRange(5)})).toThrow(/Symbolic/);
+            expect(() => generator.generate({...config, frame: {...config.frame, range: createCanonicalNumericRange(5), divisor: 'fraction'}})).toThrow(/range/);
+            expect(() => generator.generate({...config, frame: {...config.frame, range: createCanonicalNumericRange(100)}})).toThrow(/range/);
+            expect(() => generator.generate({...config, frame: {...config.frame, range: {...createCanonicalNumericRange(5), maximumAbove: 0}}})).toThrow(/range/);
+            expect(() => generator.generate({power: 'none', frame: {relation: 'symbolic-sum', numericProfile: 0, range: createCanonicalNumericRange(5)}})).toThrow(/Symbolic/);
             for (const index of [-1, 0.5, NaN, Infinity, numericExpressionCaseCount('numeric-sum', 1, createCanonicalNumericRange(5))])
                 expect(() => numericExpressionInputsAt('numeric-sum', 1, createCanonicalNumericRange(5), index)).toThrow(RangeError);
             expect(numericExpressionCaseCount('symbolic-sum', 0, createCanonicalNumericRange(5))).toBe(0);

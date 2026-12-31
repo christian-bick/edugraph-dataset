@@ -1,39 +1,57 @@
 import {Area, Scope} from 'edugraph-ts';
-import {canonicalRangeProfiles, resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
-import type {CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
-import {exactResolver, withLabelChoices} from '../../../types/schema.ts';
-import {banknoteRangeProfiles, banknoteRowsForRange, pennyRangeProfiles, pennyRowsForRange,
-    centOnlyRangeProfiles, centOnlyRowsForRange, pendingCurrencyRanges} from './numeric-domain.ts';
+import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
+import {buildCurrencyCoinProblem, pendingCurrencyRanges, pendingCurrencyTicketsForRange, simpleCurrencyRows,
+    type CurrencyProfile} from './numeric-domain.ts';
 
-const pendingProfiles = canonicalRangeProfiles.filter(profile =>
-    (['addition', 'subtraction'] as const).some(operation => [false, true].some(banknotes => [1, 5, 10, 25].some(denomination =>
-        pendingCurrencyRanges(operation, banknotes, denomination).some(range => range.min === profile.range.min && range.max === profile.range.max)))));
-export const currencyRangeChoices = [...new Map([...banknoteRangeProfiles, ...pennyRangeProfiles, ...centOnlyRangeProfiles, ...pendingProfiles]
-    .map(profile => [profile.labels.join('|'), profile.labels])).values()];
-export const currencyRangeLabels = [...new Set(currencyRangeChoices.flat())];
-export const currencyRangeContext = [Scope.Coins, Scope.Banknotes, Scope.QuarterDenomination, Scope.HundredthDenomination,
-    Scope.TwentiethDenomination, Scope.TenthDenomination, Area.Addition, Area.Subtraction];
-export function permitsCurrencyRange(labels: string[], range: CanonicalNumericRange): boolean {
-    const coins = labels.includes(Scope.Coins), banknotes = labels.includes(Scope.Banknotes);
-    if (!coins && !banknotes) return true;
-    const pennies = coins && !banknotes && labels.includes(Scope.HundredthDenomination);
-    const nickels = coins && !banknotes && labels.includes(Scope.TwentiethDenomination);
-    const dimeSubtraction = coins && !banknotes && labels.includes(Scope.TenthDenomination) && labels.includes(Area.Subtraction);
-    const operation = labels.includes(Area.Addition) ? 'addition'
-        : labels.includes(Area.Subtraction) ? 'subtraction' : undefined;
-    if (coins && !pennies && !nickels && !dimeSubtraction) {
-        const denomination = labels.includes(Scope.QuarterDenomination) ? 25 : labels.includes(Scope.TenthDenomination) ? 10
-            : labels.includes(Scope.TwentiethDenomination) ? 5 : labels.includes(Scope.HundredthDenomination) ? 1 : undefined;
-        const operations: readonly ('addition' | 'subtraction')[] = operation ? [operation] : ['addition', 'subtraction'];
-        return denomination === undefined || operations.some(operation =>
-            pendingCurrencyRanges(operation, banknotes, denomination).some(candidate => candidate.min === range.min && candidate.max === range.max));
-    }
-    return operation === undefined || (pennies ? pennyRowsForRange(operation, range)
-        : nickels || dimeSubtraction ? centOnlyRowsForRange(operation, nickels ? 5 : 10, range)
-            : banknoteRowsForRange(operation, range)).length > 0;
+const coins = [
+    [Scope.QuarterDenomination, 25], [Scope.TenthDenomination, 10],
+    [Scope.TwentiethDenomination, 5], [Scope.HundredthDenomination, 1]
+] as const;
+export const coinDenominations = coins.map(([label]) => label);
+const bills = [Scope.Banknotes, Scope.MajorDenomination];
+const representations = [
+    {labels: bills, useBanknotes: true, coinCents: null},
+    ...coins.flatMap(([label, coinCents]) => [false, true].map(useBanknotes => ({
+        labels: [Scope.Coins, label, ...(useBanknotes ? bills : [])], useBanknotes, coinCents
+    })))
+];
+
+/** Order by monetary value, then count the digits in the units of the printed equation. */
+function widths(cents: readonly number[]) {
+    const single = (value: number) => (value < 100 ? value : value / 100) < 10;
+    return [
+        single(Math.min(...cents)) ? Scope.SingleDigitSmallestOperand : Scope.TwoDigitSmallestOperand,
+        single(Math.max(...cents)) ? Scope.SingleDigitLargestOperand : Scope.TwoDigitLargestOperand
+    ];
 }
-export const resolveCurrencyRange = withLabelChoices(exactResolver((labels: string[]) => {
-    const range = resolveCanonicalRangeFromLabels(labels);
-    return range !== undefined && permitsCurrencyRange(labels, range) ? range : undefined;
-}), {kind: 'alternatives', alternatives: currencyRangeChoices, relation: 'capability',
-    contextLabels: currencyRangeContext, resolvedContext: true});
+
+function profilesFor(value: CurrencyProfile, labels: string[]) {
+    const {operation, useBanknotes, coinCents, range} = value;
+    const rows = simpleCurrencyRows(value);
+    if (rows === undefined && !pendingCurrencyRanges(operation, useBanknotes, coinCents!)
+        .some(band => band.min === range.min && band.max === range.max)) return [];
+    if (useBanknotes && coinCents !== null) return [{labels, value, weight: 1}];
+
+    const amounts = rows ? rows.map(row => [row.first, row.second].map(count => count * (coinCents ?? 100)))
+        : pendingCurrencyTicketsForRange(operation, false, coinCents!, range).map(ticket =>
+            buildCurrencyCoinProblem(operation, false, coinCents!, ticket).amounts.map(amount => amount.totalCents));
+    const groups = new Map<string, {claims: string[]; indices: number[]}>();
+    amounts.forEach((pair, index) => {
+        const claims = widths(pair);
+        const key = claims.join('|');
+        const group = groups.get(key) ?? {claims, indices: []};
+        group.indices.push(index);
+        groups.set(key, group);
+    });
+    return [...groups.values()].map(({claims, indices}) => ({
+        labels: [...labels, Scope.IntegerNumbers, ...claims],
+        value: groups.size > 1 ? {...value, indices} : value,
+        weight: indices.length / amounts.length
+    }));
+}
+
+export const currencyProfiles = representations.flatMap(({labels, useBanknotes, coinCents}) =>
+    (['addition', 'subtraction'] as const).flatMap(operation => canonicalRangeProfiles
+        .filter(({range}) => range.max <= 100)
+        .flatMap(({range, labels: bounds}) => profilesFor({operation, useBanknotes, coinCents, range},
+            [...labels, operation === 'addition' ? Area.Addition : Area.Subtraction, ...bounds]))));

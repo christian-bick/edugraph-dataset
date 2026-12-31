@@ -1,30 +1,17 @@
-import {Area, Scope} from 'edugraph-ts';
+import {Area} from 'edugraph-ts';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import * as randomSource from '../../../lib/random.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {CurrencyArithmeticGenerator} from './generator.ts';
-import {coinDenominations} from './spec.ts';
-import {banknoteRangeProfiles, pennyRangeProfiles, centOnlyRangeProfiles, centOnlyRowsForRange, pendingCurrencyRanges} from './numeric-domain.ts';
+import {banknoteRangeProfiles, pendingCurrencyRanges} from './numeric-domain.ts';
+import {currencyProfiles} from './range-profile.ts';
 
-const representationProfiles = [
-    {name: 'banknotes', useCoins: false, useBanknotes: true, coinDenomination: 'none' as const, range: banknoteRangeProfiles[0]!.range},
-    ...coinDenominations.flatMap(coinDenomination => [
-        {name: `coins ${coinDenomination}`, useCoins: true, useBanknotes: false, coinDenomination,
-            ...(coinDenomination === Scope.HundredthDenomination ? {range: pennyRangeProfiles[0]!.range} : {})},
-        {name: `mixed ${coinDenomination}`, useCoins: true, useBanknotes: true, coinDenomination}
-    ])
-];
-const operationConfig = (profile: typeof representationProfiles[number], operation: Area) => {
-    const denomination = profile.coinDenomination === Scope.QuarterDenomination ? 25
-        : profile.coinDenomination === Scope.TenthDenomination ? 10
-            : profile.coinDenomination === Scope.TwentiethDenomination ? 5 : 1;
-    const centOnly = !profile.useBanknotes && (profile.coinDenomination === Scope.TwentiethDenomination
-        || profile.coinDenomination === Scope.TenthDenomination && operation === Area.Subtraction);
-    const range = centOnly ? centOnlyRangeProfiles.find(profile =>
-        centOnlyRowsForRange(operation === Area.Addition ? 'addition' : 'subtraction', denomination as 5 | 10, profile.range).length)!.range
-        : profile.range ?? pendingCurrencyRanges(operation === Area.Addition ? 'addition' : 'subtraction', profile.useBanknotes, denomination)[0];
-    return {...profile, operation, range};
-};
+const representationProfiles = [null, 1, 5, 10, 25].flatMap(coinCents => (coinCents === null ? [true] : [false, true])
+    .map(useBanknotes => ({name: String(coinCents) + '/' + useBanknotes, coinCents, useBanknotes})));
+const operationConfig = (profile: typeof representationProfiles[number], operation: Area) => ({
+    profile: currencyProfiles.find(({value}) => value.coinCents === profile.coinCents && value.useBanknotes === profile.useBanknotes
+        && value.operation === (operation === Area.Addition ? 'addition' : 'subtraction'))!.value
+});
 
 describe('CurrencyArithmeticGenerator', () => {
     const generator = new CurrencyArithmeticGenerator();
@@ -32,15 +19,14 @@ describe('CurrencyArithmeticGenerator', () => {
     beforeEach(() => setSeed(42));
 
     const config = {
-        operation: Area.Addition,
-        useCoins: true,
+        operation: 'addition',
         useBanknotes: false,
-        coinDenomination: Scope.QuarterDenomination,
+        coinCents: 25,
         range: pendingCurrencyRanges('addition', false, 25)[0]!
     } as const;
 
     it('generates denomination-consistent coin amounts', () => {
-        const problem = generator.generate(config)!;
+        const problem = generator.generate({profile: config})!;
 
         expect(problem.data.amounts.flatMap(amount => amount.items)).toEqual(
             expect.arrayContaining([
@@ -53,12 +39,12 @@ describe('CurrencyArithmeticGenerator', () => {
     });
 
     it('generates mixed amounts with both representations in each operand', () => {
-        const problem = generator.generate({
+        const problem = generator.generate({profile: {
             ...config,
             useBanknotes: true,
-            coinDenomination: Scope.TwentiethDenomination,
+            coinCents: 5,
             range: pendingCurrencyRanges('addition', true, 5)[0]!
-        })!;
+        }})!;
 
         for (const amount of problem.data.amounts) {
             expect(amount.items.map(item => item.kind).sort()).toEqual(['banknote', 'coin']);
@@ -71,7 +57,7 @@ describe('CurrencyArithmeticGenerator', () => {
     it('orders subtraction amounts to produce a positive difference', () => {
         for (let seed = 0; seed < 30; seed++) {
             setSeed(seed);
-            const problem = generator.generate({...config, operation: Area.Subtraction});
+            const problem = generator.generate({profile: {...config, operation: 'subtraction'}});
             if (!problem) continue;
             const [first, second] = problem.data.amounts;
             expect(first.totalCents).toBeGreaterThan(second.totalCents);
@@ -80,13 +66,12 @@ describe('CurrencyArithmeticGenerator', () => {
     });
 
     it('generates banknote-only operands in whole dollars', () => {
-        const problem = generator.generate({
-            operation: Area.Addition,
-            useCoins: false,
+        const problem = generator.generate({profile: {
+            operation: 'addition',
             useBanknotes: true,
-            coinDenomination: 'none',
+            coinCents: null,
             range: banknoteRangeProfiles[0]!.range
-        })!;
+        }})!;
 
         expect(problem.data.amounts.every(amount => amount.totalCents % 100 === 0)).toBe(true);
         expect(problem.data.amounts.flatMap(amount => amount.items).every(item => item.kind === 'banknote')).toBe(true);
@@ -134,8 +119,8 @@ describe('CurrencyArithmeticGenerator', () => {
     it.each([2, 6])('preserves positive subtraction for original ordered count ticket %s', ticket => {
         const random = vi.spyOn(randomSource, 'random').mockReturnValue((ticket + 0.5) / 9);
         try {
-            const problem = generator.generate({operation: Area.Subtraction, useCoins: false,
-                useBanknotes: true, coinDenomination: 'none', range: banknoteRangeProfiles[0]!.range})!.data;
+            const problem = generator.generate({profile: {operation: 'subtraction',
+                useBanknotes: true, coinCents: null, range: banknoteRangeProfiles[0]!.range}})!.data;
             expect(problem.amounts.map(amount => amount.totalCents)).toEqual([300, 100]);
             expect(problem.answerCents).toBe(200);
         } finally {
@@ -144,13 +129,13 @@ describe('CurrencyArithmeticGenerator', () => {
     });
 
     it('returns no problem for an unsupported operation', () => {
-        expect(generator.generate({...config, operation: Area.Multiplication as typeof Area.Addition})).toBeNull();
+        expect(generator.generate({profile: {...config, operation: 'multiplication'}} as never)).toBeNull();
     });
 
     it('rejects incomplete or contradictory configurations', () => {
         expect(() => generator.generate({})).toThrow();
-        expect(() => generator.generate({...config, useCoins: false, useBanknotes: false, coinDenomination: 'none'})).toThrow();
-        expect(() => generator.generate({...config, coinDenomination: 'none'})).toThrow();
-        expect(() => generator.generate({...config, useCoins: false, useBanknotes: true})).toThrow();
+        expect(() => generator.generate({profile: {...config, coinCents: null}})).toThrow();
+        expect(() => generator.generate({profile: {...config, coinCents: 3}})).toThrow();
+        expect(() => generator.generate({profile: {...config, indices: [900]}})).toThrow();
     });
 });

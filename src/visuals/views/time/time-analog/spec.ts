@@ -6,6 +6,8 @@ export const spec: ViewSpec = {
     viewId: 'time-analog',
     generalLabels: [
         Scope.AnalogClock,
+        Scope.ArabicNumerals,
+        Scope.Base10,
         Ability.VisualReception,
         Ability.ProcedureExecution,
         Ability.Interpretation,

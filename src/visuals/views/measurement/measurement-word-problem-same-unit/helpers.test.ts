@@ -42,8 +42,7 @@ const generate = (
         numberKind,
         operation: operationArea,
         range: createCanonicalNumericRange(5),
-        operandDigits: numberKind === 'integer' && (operation === 'addition' || operation === 'subtraction')
-            ? {role: 'largest', digits: 1} : undefined
+        operandDigits: numberKind === 'integer' ? {role: 'integer', smallest: 1, largest: 1} : undefined
     }).data;
 };
 

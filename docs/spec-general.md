@@ -424,9 +424,13 @@ annotation/audit checks. Purity and the universal mathematical claim also requir
 A lens is a reviewed family of annotations in the versioned
 [label-lens catalog](../src/validation/label-lenses.ts). Supplying any member commits the
 artifact to all the most-specific justified claims in that family. Missing, incorrect,
-redundant and unnecessarily broad claims are defects. An absent optional lens makes no
-positive or negative claim about that family. Coverage rules separately require lenses
-in their declared contexts; a coverage exemption never forbids a truthful annotation.
+redundant and unnecessarily broad claims are defects. Positive coverage rules require at least one member
+of each triggered family. Within the [Area boundary](label-architecture.md)
+every lens is active on a valid final sample unless an explicit scoring
+exemption applies. An active lens with no gold labels rejects every prediction
+in its family. A truthful supplied claim always activates its family, even
+outside the boundary. The [supervision policy](../src/validation/lens-supervision.ts)
+applies per rendering. Include the intended answer when the solution is hidden.
 
 Completeness follows the owning mathematical or presentation contract and its assessed
 quantities, not every incidental numeral on the page. Preserve the existing resolver,
@@ -440,7 +444,7 @@ labels alone.
 A lens can contain several independent claims: separate assessed expressions may require
 both `ThreeOperands` and `FourOperands`, and a task may involve proper and improper
 fractions. Operand widths have independent smallest, largest, dividend and divisor lenses;
-annotating one role does not activate the others. Range annotations retain their owner's
+each role needs its own evidence. Range annotations retain their owner's
 quantity and correlated-bound contract. Do not invent a finite upper bound, a narrower
 number kind or a missing role from family presence alone. A broader descriptor remains
 valid when no narrower descriptor expresses the supported evidence under

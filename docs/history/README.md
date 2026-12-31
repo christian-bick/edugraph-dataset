@@ -27,6 +27,7 @@ follow [Writing project history](#writing-project-history).
 | December 28, 2026 · PR #28 | [018 · A second mathematics standard in the explorer](018-multiple-standards.md) |
 | December 29, 2026 · PRs #29 and #30 | [019 · Sharing exercise evidence across standards](019-shared-evidence.md) |
 | December 29–30, 2026 · PRs #33–35 | [020 · Reproducible releases from shared evidence](020-reproducible-releases.md) |
+| December 30–31, 2026 · PR #37 | [021 · Per-image lens supervision](021-per-image-lens-supervision.md) |
 
 ## Supporting artifacts
 

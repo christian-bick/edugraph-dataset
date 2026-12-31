@@ -12,6 +12,7 @@ it('selects one mathematical witness per authored label combination', () => {
     for (const [labels, expected] of cases) {
         const [domain] = normalizeSchemaChoices(schema, labels, 'generator');
         expect(domain?.alternatives).toHaveLength(1);
+        if (expected === 'intervals') expect(domain!.alternatives[0]!.labels).toContain(Scope.NumbersSmaller10);
         expect(resolveSchemaChoices(schema, labels, {domain: domain!.alternatives[0]!.labels}).config.domain).toBe(expected);
     }
 });

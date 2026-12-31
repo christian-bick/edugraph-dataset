@@ -7,6 +7,7 @@ export const spec: ViewSpec = {
     generalLabels: [
         Scope.ArabicNumerals,
         Scope.VisualNumbers,
+        Scope.BaseTenBlocks,
         Ability.ProcedureExecution,
         Ability.ProcedureUnderstanding,
         Ability.TextualArticulation

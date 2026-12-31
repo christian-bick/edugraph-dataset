@@ -2,7 +2,7 @@ import {Area, Scope} from 'edugraph-ts';
 import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
 import {GeneratorSpec} from '../../../types/generator-spec.ts';
-import {ConfigFromSchema} from '../../../types/schema.ts';
+import {ConfigFromSchema, withLabelChoices} from '../../../types/schema.ts';
 import {judgmentDomain} from './domain.ts';
 
 export const spec: GeneratorSpec<typeof ArithmeticEquationJudgmentGeneratorSchema> = {
@@ -29,9 +29,20 @@ export const ArithmeticEquationJudgmentGeneratorSchema = {
                 [Scope.SingleDigitLargestOperand, 1], [Scope.TwoDigitLargestOperand, 2]
             ] as const).map(([widthLabel, largestOperandDigits]) =>
                 [[...relationLabels, ...labels, widthLabel], {relation, range, largestOperandDigits}] as const))
-            .filter(([, profile]) => judgmentDomain(profile).length > 0));
-        return [[...new Set(profiles.flatMap(([labels]) => labels))], selectExactLabelSetMap(profiles),
-            profiles.map(([labels]) => labels)] as const;
+            .flatMap(([bundle, profile]) => {
+                const total = judgmentDomain(profile).length;
+                return ([1, 2] as const).flatMap(smallestOperandDigits => {
+                    const refined = {...profile, smallestOperandDigits};
+                    const count = judgmentDomain(refined).length;
+                    const width = smallestOperandDigits === 1 ? Scope.SingleDigitSmallestOperand : Scope.TwoDigitSmallestOperand;
+                    return count ? [{labels: [...bundle, width], refined, weight: count / total}] : [];
+                });
+            }));
+        const choices = profiles.map(({labels}) => labels);
+        const resolve = selectExactLabelSetMap(profiles.map(({labels, refined}) => [labels, refined] as const));
+        return [[...new Set(choices.flat())], withLabelChoices(resolve, {
+            kind: 'alternatives', alternatives: choices, weights: profiles.map(profile => profile.weight)
+        }), choices] as const;
     })()
 } as const;
 

@@ -1,4 +1,5 @@
-import {Ability, Scope} from 'edugraph-ts';
+import {spec as viewSpec} from '../../../visuals/views/measurement/measure-liquid-volume-estimate/spec.ts';
+import {Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {extractConfig, generateWithLabels} from '../../../lib/utils.ts';
 import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
@@ -13,7 +14,7 @@ describe('measurement-liquid-volume-estimation spec', () => {
         for (const profile of liquidEstimateRangeProfiles) {
             expect(extractConfig(schema, profile.labels).config.range).toEqual(profile.range);
             expect(resolveSchemaChoices(schema, profile.labels, {range: profile.labels}).config.range).toEqual(profile.range);
-            const result = createLabelDependencyEvaluator().evaluate([...spec.generalLabels!, ...profile.labels, Ability.ProcedureExecution]);
+            const result = createLabelDependencyEvaluator().evaluate([...spec.generalLabels!, ...profile.labels, ...viewSpec.generalLabels]);
             expect(result.errors).toEqual([]);
             expect(result.conflicts).toEqual([]);
             expect(result.assessments.filter(item => item.status === 'missing')).toEqual([]);

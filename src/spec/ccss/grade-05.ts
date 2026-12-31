@@ -624,7 +624,6 @@ const fractionPartitionProductBuilder = new DatasetPermutationBuilder().addLabel
 
 const fractionProductStoryCreationBuilder = new DatasetPermutationBuilder().addLabels([
     Area.Multiplication,
-    Area.Division,
     Area.FractionNumeratorInterpretation,
     Area.FractionDenominatorInterpretation,
     Scope.FractionNumbers,

@@ -15,7 +15,7 @@ const choices = ranges.map(([labels]) => [...labels]);
 
 export const spec: GeneratorSpec = {
     generatorId: 'measurement-unit-count-relations',
-    generalLabels: [Area.UnitScaleRelation, Scope.SegmentScale, Scope.IntegerNumbers,
+    generalLabels: [Area.UnitScaleRelation, Scope.MultipleFramesOfReference, Scope.SegmentScale, Scope.IntegerNumbers,
         Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]
 };
 export const MeasurementUnitCountRelationsGeneratorSchema = {

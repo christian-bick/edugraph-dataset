@@ -6,7 +6,7 @@ import {selectExactLabelMap} from '../../../lib/resolvers.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'measurement-unit-scale',
-    generalLabels: [Area.UnitScaleRelation, Scope.SegmentScale, Scope.IntegerNumbers,
+    generalLabels: [Area.UnitScaleRelation, Scope.MultipleFramesOfReference, Scope.SegmentScale, Scope.IntegerNumbers,
         Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]
 };
 

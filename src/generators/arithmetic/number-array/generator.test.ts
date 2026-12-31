@@ -39,9 +39,14 @@ describe('NumberArrayGenerator canonical profiles', () => {
                     const operands = arrayOperands(data), count = operands.length;
                     expect(count).toBe(profile.operandCount);
                     expect(labels).toContain(arrayCountLabels[count - 2]);
-                    expect(labels.includes(Scope.OperandCardinality)).toBe(count === 5);
+                    expect(labels.includes(Scope.MultipleOperands)).toBe(count === 5);
                     expect(Math.min(...operands) < 10 ? 1 : 2).toBe(profile.smallestDigits);
                     expect(Math.max(...operands) < 10 ? 1 : 2).toBe(profile.largestDigits);
+                    const division = operation === 'partitive-division' || operation === 'quotative-division';
+                    expect(labels.includes(Scope.IntegerDividend)).toBe(division);
+                    expect(labels.includes(Scope.IntegerDivisor)).toBe(division);
+                    expect(labels.includes(Scope.SingleDigitDivisor)).toBe(division);
+                    expect(labels.includes(data.total < 10 ? Scope.SingleDigitDividend : Scope.TwoDigitDividend)).toBe(division);
                     expect(hasCanonicalRangeWitness(arrayQuantities(data), profile.range)).toBe(true);
                     const key = `${data.rows}x${data.columns}`;
                     expect(seen.has(key)).toBe(false); seen.add(key);

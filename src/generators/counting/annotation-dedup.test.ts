@@ -49,7 +49,7 @@ describe('counting annotations retain target evidence through task deduplication
     it('associates the successor-principle target after broad counting targets exhaust its four tasks', () => {
         const {entry, view} = catalogs(new CountingIncDecGenerator(), offsetSpec, offsetView,
             CountingIncDecViewSchema, 'CountingOneOffsetProblem');
-        const narrow = 'K.CC.B.4c-one-larger~762240a1';
+        const narrow = 'K.CC.B.4c-one-larger~2f1e9e36';
         const targets = [
             target('1.NBT.A.1-count-to-120~7f589ee2'),
             target('2.NBT.A.2-count-within-1000~5b4c7d86'),

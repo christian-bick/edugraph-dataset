@@ -99,10 +99,10 @@ describe('Canonical arithmetic operand-width declarations', () => {
     });
 
     it.each([
-        [Area.Division, Scope.NumbersSmaller10, Scope.SingleDigitSmallestOperand],
-        [Area.Addition, Scope.NumbersSmaller100, Scope.SingleDigitSmallestOperand],
+        [Area.Division, Scope.NumbersSmaller5, Scope.TwoDigitSmallestOperand],
+        [Area.Addition, Scope.NumbersSmaller100, Scope.ThreeDigitSmallestOperand],
         [Area.Addition, Scope.NumbersSmaller5, Scope.TwoDigitLargestOperand],
-        [Area.Subtraction, Scope.NumbersSmaller100, Scope.TwoDigitSmallestOperand]
+        [Area.Subtraction, Scope.NumbersSmaller100, Scope.ThreeDigitSmallestOperand]
     ])('rejects an unsupported explicit pair width for %s', (operation, range, width) => {
         expect(plan(new ArithmeticOpsPairsGenerator(), pairSpec,
             [operation, range, width, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]).supported).toBe(false);
@@ -116,7 +116,8 @@ describe('Canonical arithmetic operand-width declarations', () => {
         if (!result.supported) return;
         const draw = generatePlannedDraw({generator, viewSchema: {}, plan: result.plan,
             sampleKey: 'width-test#arithmetic-ops-triples#width-proof#train#question#inst:0', seed: 7, attempt: 1});
-        expect(draw.labels).toContain(Scope.NumbersLarger10);
+        const smallest = Math.min(...[draw.stub!.data.num1, draw.stub!.data.num2, draw.stub!.data.num3].map(Number));
+        expect(draw.labels).toContain(smallest >= 20 ? Scope.NumbersLarger20 : Scope.NumbersLarger10);
         expect(draw.labels).toContain(Scope.TwoDigitSmallestOperand);
         expect(draw.stub).not.toBeNull();
         assertClaims(draw.stub!.data, draw.labels);

@@ -6,6 +6,8 @@ import {createGenerationSelectionReceipt, validateGenerationPlan} from './compat
 import {digestIdentity} from './content-identity.ts';
 import {parseSampleKey} from './generation.ts';
 import {readSampleReplayRecord} from './sample-replay.ts';
+import {labelLensRegistry} from './label-lenses.ts';
+import {capabilitySatisfies} from './ontology.ts';
 import type {DependencyAuditAnnotationResolution} from './label-dependency-annotation-resolution.ts';
 
 export const MAX_DEPENDENCY_AUDIT_SELECTIONS = 4096;
@@ -66,7 +68,8 @@ export function enumerateDependencyAuditSelections(planValue: GenerationPlan, li
     return {status: 'complete' as const, total: count.toString(), selections};
 }
 
-/** Recover explicit Area provenance; legacy rows cannot recover removed inferred ancestors. */
+/** Recover Area provenance and verify that the final projection retained each selected
+ * lens claim. A more specific member may replace its ancestor during finalization. */
 export function dependencyAuditResolvedAreas(row: AnnotationRow): {areas: string[]; issues: string[]} {
     try {
         const {recordedPlan: plan, replay} = readSampleReplayRecord(row.sample_key, row);
@@ -74,16 +77,23 @@ export function dependencyAuditResolvedAreas(row: AnnotationRow): {areas: string
         const labels = [...plan.generatorLabels, ...plan.viewLabels, ...replay.selection.choices.flatMap(choice =>
             domains.get(fieldKey(choice))!.alternatives.find(alternative => alternative.id === choice.alternativeId)!.labels)];
         const plannedAreas = labels.filter(label => areaLabels.has(label));
-        const finalAreas = Array.isArray(row.labels) ? row.labels.filter((label): label is string => typeof label === 'string')
-            .map(label => label.includes('://') ? label : `http://edugraph.io/edu/${label}`)
-            .filter(label => areaLabels.has(label)) : [];
+        const final = Array.isArray(row.labels) ? row.labels.filter((label): label is string => typeof label === 'string')
+            .map(label => label.includes('://') ? label : `http://edugraph.io/edu/${label}`) : [];
+        const finalAreas = final.filter(label => areaLabels.has(label));
+        // The view can refine a planned VisualNumbers collection to NumberArray on the draw.
+        // Preserve that more specific evidence even if the stored annotation keeps its parent.
+        const prepared = row.prepared_view as {labels?: unknown} | undefined;
+        const preparedLabels = Array.isArray(prepared?.labels)
+            ? prepared.labels.filter((label): label is string => typeof label === 'string') : [];
+        const issues = ordered([...labels, ...preparedLabels]).filter(label => labelLensRegistry.suppliedLensIds([label]).length
+            && !final.some(actual => capabilitySatisfies(actual, label)))
+            .map(label => `LD-SELECTION-01: Stored annotations omit a selected lens claim: ${label}.`);
         const requiredAreas = ordered([...plannedAreas, ...finalAreas]);
-        if (!Object.hasOwn(row, 'resolved_areas')) return {areas: requiredAreas, issues: []};
+        if (!Object.hasOwn(row, 'resolved_areas')) return {areas: requiredAreas, issues};
         const recorded = row.resolved_areas;
         const validAreas = Array.isArray(recorded)
             ? recorded.filter((label): label is string => typeof label === 'string' && areaLabels.has(label)) : [];
         const canonical = ordered(validAreas);
-        const issues: string[] = [];
         if (!Array.isArray(recorded) || recorded.length !== canonical.length
             || recorded.some((label, index) => label !== canonical[index])
             || validAreas.some(label => !bundledContext.isLabelEligible(label))) {
@@ -204,7 +214,7 @@ export function buildLabelDependencyAudit(input: DependencyAuditReportInput) {
         summary.row_issues += subject.issues.length;
         summary.contract_errors += evaluation.errors.length;
         summary.conflicts += evaluation.conflicts.length;
-        if (subject.kind === 'sample' && evaluation.assessments.some(item => item.status === 'missing' && item.facet !== 'range')) {
+        if (subject.kind === 'sample' && evaluation.assessments.some(item => item.status === 'missing')) {
             summary.samples_with_missing_dependencies++;
         }
         for (const assessment of evaluation.assessments) {
@@ -236,10 +246,10 @@ export function formatLabelDependencyAudit(report: ReturnType<typeof buildLabelD
         `- Selections checked: ${summary.selections}; stored samples: ${summary.samples}`,
         `- Contexts: ${summary.contexts.eligible} eligible, ${summary.contexts.outside_policy_scope} outside policy, ${summary.contexts.invalid_context} invalid`,
         `- Annotation assessments: ${summary.assessments.satisfied} satisfied, ${summary.assessments.missing} missing; conflicts: ${summary.conflicts}`,
-        `- Stored samples with missing non-range dependencies: ${summary.samples_with_missing_dependencies}`,
+        `- Stored samples with missing dependencies: ${summary.samples_with_missing_dependencies}`,
         `- Row issues: ${summary.row_issues}; label contract errors: ${summary.contract_errors}; incomplete tuples: ${summary.incomplete_tuples}`,
         `- Inference resolution: ${summary.exhaustive_inference_selections} exhaustive, ${summary.pending_inference_selections} pending, ${summary.invalid_inference_selections} invalid selections`, '',
-        'Mandatory coverage uses the Area activation policy. Explicit incompatible claims are checked in every domain. Strict mode enforces finalized samples; missing facets in pre-draw selections remain advisory. Range presence remains report-only. Algebra exemptions waive missing coverage and permit supplied claims.', '',
+        'Mandatory coverage uses the Area activation policy. Explicit incompatible claims are checked in every domain. Strict mode enforces finalized samples. Missing facets in pre-draw selections remain advisory. Algebra exemptions waive missing coverage and permit supplied claims.', '',
         '## Missing annotation dependencies', '',
         '| Source | Generator / view | Rule / facet | Present | Subjects | Reason |',
         '|---|---|---|---|---:|---|'];

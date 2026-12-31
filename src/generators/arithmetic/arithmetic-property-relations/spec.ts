@@ -6,7 +6,7 @@ import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {type ConfigFromSchema, exactResolver, withLabelChoices} from '../../../types/schema.ts';
 import {generatorLabelRule} from '../../compatibility-rules.ts';
 import {arithmeticTripleLabels} from '../arithmetic-triple-schema.ts';
-import {canonicalTripleFields, canonicalTripleDomainRule, canonicalTripleWidthRule, resolveCanonicalTripleRange} from '../canonical-triple-schema.ts';
+import {canonicalTripleFields, canonicalTripleDomainRule, canonicalTripleWidths, resolveCanonicalTripleRange} from '../canonical-triple-schema.ts';
 
 const laws = [Area.CommutativeLaw, Area.AssociativeLaw, Area.DistributiveLaw] as const;
 
@@ -21,16 +21,7 @@ const resolvePropertyRange = registerStaticResolver(withLabelChoices(
 export const spec: GeneratorSpec<typeof ArithmeticPropertyRelationsGeneratorSchema> = {
     generatorId: 'arithmetic-property-relations',
     generalLabels: arithmeticTripleLabels,
-    // Three factors of at least 10 would give a product of at least 1,000. This follows
-    // from the operation and bound together. Keep the existing width choices for sums
-    // and distribution without introducing a new factor profile or changing sampling.
-    inferredLabels: [{
-        produces: [Scope.SingleDigitSmallestOperand],
-        infer: config => config.operation === Area.Multiplication && !config.useDistributiveLaw
-            && config.range && config.range.max < 1000 ? [Scope.SingleDigitSmallestOperand] : []
-    }],
     compatibility: [
-        canonicalTripleWidthRule,
         canonicalTripleDomainRule,
         generatorLabelRule('exactly-one-property-law', laws,
             selected => laws.filter(selected).length === 1),
@@ -58,7 +49,8 @@ export const ArithmeticPropertyRelationsGeneratorSchema = {
             [[Area.Addition, Area.Multiplication], Area.Multiplication]
         ] as const)
     ],
-    range: [canonicalRangeLabels, resolvePropertyRange, canonicalRangeLabelChoices()]
+    range: [canonicalRangeLabels, resolvePropertyRange, canonicalRangeLabelChoices()],
+    operandWidths: canonicalTripleWidths
 } as const;
 
 export type ArithmeticPropertyRelationsGeneratorConfig = ConfigFromSchema<typeof ArithmeticPropertyRelationsGeneratorSchema>;

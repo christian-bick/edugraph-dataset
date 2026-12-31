@@ -4,21 +4,16 @@ import {hasAllLabels, hasLabel} from '../../../lib/resolvers.ts';
 import {ConfigFromSchema} from '../../../types/schema.ts';
 import {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {arithmeticOperations, resolveDeclaredOperation} from '../helpers.ts';
-import {canSampleCanonicalPair} from '../canonical-pair-sampling.ts';
 import {generatorLabelRule} from '../../compatibility-rules.ts';
-import {canonicalPairConfigFromSelection, canonicalPairContextLabels, largestOperandWidthLabels, largestOperandWidthValue, resolveLargestOperandDigits} from './operand-width.ts';
+import {canonicalPairContextLabels, feasiblePairWidths, operandWidthChoices, operandWidthLabels, resolveOperandWidths} from './operand-width.ts';
 import {resolveZeroOccurrence} from './zero-occurrence.ts';
 import {resolveCanonicalPairRange} from './canonical-range.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'arithmetic-ops-pairs',
     compatibility: [generatorLabelRule('canonical-pair-domain', [
-        ...canonicalPairContextLabels, ...largestOperandWidthLabels
-    ], selected => {
-        const widths = largestOperandWidthLabels.filter(selected);
-        const config = widths.length === 1 ? canonicalPairConfigFromSelection(selected, largestOperandWidthValue(widths[0]!)) : null;
-        return config !== null && canSampleCanonicalPair(config);
-    })],
+        ...canonicalPairContextLabels, ...operandWidthLabels
+    ], selected => feasiblePairWidths(selected) !== undefined)],
     generalLabels: [Scope.IntegerNumbers, Scope.Base10, Scope.TwoOperands, Scope.SingleStep]
 };
 
@@ -32,8 +27,7 @@ export const ArithmeticOpsPairsGeneratorSchema = {
     requireEqualAddends: [[Area.IteratedOperation], hasAllLabels([Area.Addition, Area.IteratedOperation])],
     requireEvenResult: [[Scope.EvenNumbers], hasLabel(Scope.EvenNumbers)],
     range: [canonicalRangeLabels, resolveCanonicalPairRange, canonicalRangeLabelChoices()],
-    largestOperandDigits: [largestOperandWidthLabels, resolveLargestOperandDigits,
-        largestOperandWidthLabels.map(label => [label])]
+    operandWidths: [operandWidthLabels, resolveOperandWidths, operandWidthChoices]
 } as const;
 
 export type ArithmeticOpsPairsGeneratorConfig = ConfigFromSchema<typeof ArithmeticOpsPairsGeneratorSchema>;

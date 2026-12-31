@@ -7,6 +7,7 @@ export const spec: ViewSpec = {
     generalLabels: [
         Scope.ArabicNumerals,
         Scope.VisualNumbers,
+        Scope.AreaModel,
         // The required place-value explanation derives one cell as 1/100 × 1/100.
         Scope.UnitFractions,
         Scope.CommonDenominator,

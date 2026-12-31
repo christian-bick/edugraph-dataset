@@ -32,7 +32,7 @@ const pendingCases = [[Scope.QuarterDenomination, 25], [Scope.TenthDenomination,
 describe('banknotes-only canonical ranges', () => {
     it('retains every original count draw with exact duplicate weights and both question/solution projections', () => {
         const expected = new Map<string, number>(), seen = new Map<string, number>();
-        for (const operation of ['addition', 'subtraction']) for (let first = 1; first <= 3; first++) for (let second = 1; second <= 3; second++) {
+        for (const operation of ['addition', 'subtraction'] as const) for (let first = 1; first <= 3; first++) for (let second = 1; second <= 3; second++) {
             let left = first === second ? first + 1 : first, right = second;
             if (operation === 'subtraction' && left < right) [left, right] = [right, left];
             const answer = operation === 'addition' ? left + right : left - right;
@@ -56,8 +56,7 @@ describe('banknotes-only canonical ranges', () => {
                     attempt: 1, seed: 0}).view;
                 for (let index = 0; index < rows.length; index++) {
                     draw.mockClear().mockReturnValue((index + 0.5) / rows.length);
-                    const {data} = generator.generate({operation: operation === 'addition' ? Area.Addition : Area.Subtraction,
-                        useCoins: false, useBanknotes: true, coinDenomination: 'none', range})!;
+                    const {data} = generator.generate({profile: {operation, useBanknotes: true, coinCents: null, range}})!;
                     const dollars = data.amounts.map(amount => amount.totalCents / 100);
                     const answer = data.answerCents / 100;
                     const key = [operation, ...dollars, answer].join(':');
@@ -84,7 +83,7 @@ describe('banknotes-only canonical ranges', () => {
         } finally { draw.mockRestore(); }
     });
 
-    it.each(pendingCases)('preserves the original pending tickets for $denominationCents cents, banknotes=$useBanknotes, $operation', ({coinDenomination, denominationCents, useBanknotes, operation}) => {
+    it.each(pendingCases)('preserves the original pending tickets for $denominationCents cents, banknotes=$useBanknotes, $operation', ({denominationCents, useBanknotes, operation}) => {
         const generator = new CurrencyArithmeticGenerator(), draw = vi.spyOn(rng, 'random');
         let cases = 0;
         try {
@@ -126,7 +125,9 @@ describe('banknotes-only canonical ranges', () => {
                         });
                         draw.mockClear();
                         for (const value of values) draw.mockReturnValueOnce(value);
-                        const actual = generator.generate({operation, useCoins: true, useBanknotes, coinDenomination, range})!;
+                        const actual = generator.generate({profile: {
+                            operation: operation === Area.Addition ? 'addition' : 'subtraction', useBanknotes, coinCents: denominationCents, range
+                        }})!;
                         expect(actual.data).toEqual(expected);
                         expect(draw).toHaveBeenCalledTimes(useBanknotes ? 4 : 2);
                         cases++;
@@ -154,7 +155,7 @@ describe('banknotes-only canonical ranges', () => {
                 }));
                 const direct = extractConfig(schema, selection.labels), planned = resolveSchemaChoices(schema, targetLabels, bindings);
                 expect(direct.config).toEqual(planned.config);
-                expect(planned.config.range).not.toBe(false);
+                expect(planned.config.profile!.range).not.toBe(false);
                 const evaluation = evaluator.evaluate(selection.labels);
                 expect(evaluation.errors).toEqual([]);
                 expect(evaluation.conflicts).toEqual([]);
@@ -164,20 +165,20 @@ describe('banknotes-only canonical ranges', () => {
         }
         expect(banknoteCells).toBe(3);
         const resolved = extractConfig(schema, [Area.Addition, Scope.Coins, Scope.QuarterDenomination]);
-        expect(resolved.config.range).toBeDefined();
+        expect(resolved.config.profile!.range).toBeDefined();
         const evaluation = evaluator.evaluate([...spec.generalLabels!, ...viewSpec.generalLabels!, ...resolved.resolvedLabels]);
         expect(evaluation.assessments.filter(item => item.status === 'missing')).toEqual([]);
     });
 
     it('rejects missing banknote profiles and infeasible banknote or coin range claims', () => {
         const generator = new CurrencyArithmeticGenerator(), draw = vi.spyOn(rng, 'random');
-        const base = {operation: Area.Addition, useCoins: false, useBanknotes: true, coinDenomination: 'none'} as const;
+        const base = {operation: 'addition', useBanknotes: true, coinCents: null} as const;
         try {
-            expect(() => generator.generate(base)).toThrow();
-            expect(() => generator.generate({...base, range: false} as never)).toThrow();
-            expect(() => generator.generate({...base, operation: Area.Subtraction, range: banknoteRangeProfiles[1]!.range})).toThrow();
-            expect(() => generator.generate({...base, useCoins: true, coinDenomination: Scope.QuarterDenomination,
-                range: banknoteRangeProfiles[0]!.range})).toThrow();
+            expect(() => generator.generate({profile: base} as never)).toThrow();
+            expect(() => generator.generate({profile: {...base, range: false}} as never)).toThrow();
+            expect(() => generator.generate({profile: {...base, operation: 'subtraction', range: banknoteRangeProfiles[1]!.range}})).toThrow();
+            expect(() => generator.generate({profile: {...base, coinCents: 25,
+                range: banknoteRangeProfiles[0]!.range}})).toThrow();
             expect(draw).not.toHaveBeenCalled();
         } finally { draw.mockRestore(); }
     });

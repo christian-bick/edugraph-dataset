@@ -3,6 +3,7 @@ import type {CanonicalNumericRange} from '../../../lib/canonical-numeric-range.t
 import {makeSignedRational} from '../../number/signed-rational-helpers.ts';
 import type {AlgebraNumericProfile, ExpressionInputs} from './numeric-profiles.ts';
 
+export type DivisorForm = 'integer' | 'fraction';
 type NumericFamily = 'terms' | 'pair' | 'grouped' | 'quotient';
 const familyFor = (relation: string): NumericFamily | undefined => relation === 'numeric-terms' ? 'terms'
     : relation === 'numeric-sum' ? 'pair' : relation === 'numeric-quotient' ? 'quotient'
@@ -51,25 +52,32 @@ function familyDomains(family: NumericFamily): ReadonlyMap<string, Uint16Array> 
             throw new Error('A structural numeric input has no canonical range.');
         }
         const key = domainKey(family, profile, chosen.range);
-        if (!cells.has(key)) cells.set(key, []);
-        cells.get(key)!.push(index);
+        // The zero ticket becomes -1/2 before the quotient is shown. Preserve
+        // all raw tickets, including different inputs for the same reduced number.
+        const keys = [key];
+        if (family === 'quotient') keys.push(key + (numerators[1]! % d === 0 ? ':integer' : ':fraction'));
+        for (const cell of keys) {
+            if (!cells.has(cell)) cells.set(cell, []);
+            cells.get(cell)!.push(index);
+        }
     }
     const domains = new Map([...cells].map(([key, indices]) => [key, Uint16Array.from(indices)]));
     domainsByFamily.set(family, domains);
     return domains;
 }
-function domainFor(relation: string, profile: AlgebraNumericProfile, range: CanonicalNumericRange) {
+function domainFor(relation: string, profile: AlgebraNumericProfile, range: CanonicalNumericRange, divisor?: DivisorForm) {
     const family = familyFor(relation);
     const validRange = range && !Object.is(range.min, -0) && candidates.find(candidate =>
         Object.entries(candidate.range).every(([key, value]) => range[key as keyof CanonicalNumericRange] === value));
-    return family && validRange ? familyDomains(family).get(domainKey(family, profile, range)) : undefined;
+    return family && validRange ? familyDomains(family).get(domainKey(family, profile, range) + (divisor ? ':' + divisor : '')) : undefined;
 }
-export const numericExpressionCaseCount = (relation: string, profile: AlgebraNumericProfile, range: CanonicalNumericRange): number =>
-    domainFor(relation, profile, range)?.length ?? 0;
+export const numericExpressionCaseCount = (relation: string, profile: AlgebraNumericProfile,
+    range: CanonicalNumericRange, divisor?: DivisorForm): number =>
+    domainFor(relation, profile, range, divisor)?.length ?? 0;
 
 export function numericExpressionInputsAt(relation: string, profile: AlgebraNumericProfile,
-    range: CanonicalNumericRange, index: number): ExpressionInputs {
-    const domain = domainFor(relation, profile, range);
+    range: CanonicalNumericRange, index: number, divisor?: DivisorForm): ExpressionInputs {
+    const domain = domainFor(relation, profile, range, divisor);
     if (!domain || !Number.isInteger(index) || index < 0 || index >= domain.length) {
         throw new RangeError('Unsupported structural numeric profile or case index.');
     }

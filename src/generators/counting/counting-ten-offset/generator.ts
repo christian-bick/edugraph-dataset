@@ -1,12 +1,13 @@
 import {validateConfigFields} from '../../../lib/errors.ts';
 import {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import {CountingTenOffsetProblem} from '../../../types/problems.ts';
-import {CountingTenOffsetGeneratorConfig, CountingTenOffsetGeneratorSchema} from './spec.ts';
+import {spec, CountingTenOffsetGeneratorConfig, CountingTenOffsetGeneratorSchema} from './spec.ts';
 import {buildCountingOffsetProblem} from '../counting-offset.ts';
 import {placeValueOffsetStarts} from '../place-value-offset-domain.ts';
 import {random} from '../../../lib/random.ts';
 export class CountingTenOffsetGenerator implements ProblemGenerator<CountingTenOffsetProblem, CountingTenOffsetGeneratorConfig> {
     type: AbstractProblem['type'] = 'counting';
+    readonly spec = spec;
     schema = CountingTenOffsetGeneratorSchema;
 
     generate(config: CountingTenOffsetGeneratorConfig): ProblemStub<CountingTenOffsetProblem> | null {

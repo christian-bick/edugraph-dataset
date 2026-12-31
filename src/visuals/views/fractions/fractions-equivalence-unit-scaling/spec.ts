@@ -5,7 +5,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'fractions-equivalence-unit-scaling',
-    generalLabels: [Ability.Interpretation, Scope.ArabicNumerals, Scope.Base10, Scope.NumbersWithoutZero],
+    generalLabels: [Ability.Interpretation, Scope.BarModel, Scope.ArabicNumerals, Scope.Base10, Scope.NumbersWithoutZero],
     compatibility: [
         requireTargetLabels('fraction-unit-scaling-request', [Area.ProportionalScaling]),
         {

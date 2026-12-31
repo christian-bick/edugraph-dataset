@@ -1,3 +1,4 @@
+import {referenceLayout} from './reference-layout.ts';
 import type {MassEstimateProblem} from '../../../../types/problems.ts';
 
 export const TargetObject = ({object}: {object: MassEstimateProblem['object']}) => {
@@ -40,24 +41,13 @@ export const TargetObject = ({object}: {object: MassEstimateProblem['object']}) 
     </g>;
 };
 
-/** Groups only the provided reference collection; it never infers mass from picture size. */
-export function referenceGroups(referenceCount: number, unit: MassEstimateProblem['unit']): number[] {
-    const groupSize = unit === 'g' && referenceCount >= 100 ? 100 : 1;
-    return [
-        ...Array.from({length: Math.floor(referenceCount / groupSize)}, () => groupSize),
-        ...Array.from({length: referenceCount % groupSize}, () => 1)
-    ];
-}
-
 const Paperclip = () => <path
     d="M27 7 C39 7 42 19 34 27 L17 44 C7 54 -5 42 5 32 L24 13 C30 7 38 15 32 21 L13 40"
     fill="none" stroke="#475569" strokeWidth="3.5" strokeLinecap="round"
 />;
 
 export const ReferenceObjects = ({referenceCount, unit}: Pick<MassEstimateProblem, 'referenceCount' | 'unit'>) => {
-    const groups = referenceGroups(referenceCount, unit);
-    const boxed = groups.some(count => count > 1);
-    const columns = boxed ? 2 : unit === 'g' ? 5 : Math.min(4, groups.length);
+    const {groups, boxed, columns} = referenceLayout({referenceCount, unit});
     const width = boxed ? 120 : unit === 'g' ? 45 : 59;
     const height = boxed ? 64 : unit === 'g' ? 70 : 68;
     const rows = Math.ceil(groups.length / columns);

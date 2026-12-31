@@ -121,13 +121,11 @@ describe('catalog label choice contracts', () => {
 
     it('includes division profile and tool choices without resolver probing', () => {
         const divisor = {divisorDigits: MultiDigitDivisionGeneratorSchema.divisorDigits};
-        const legacyProfile = [
-            Area.ImperfectDivisibility, Scope.NumbersWithoutZero, Scope.SingleDigitDivisor
-        ];
-        expect(choices(divisor, [])[0].alternatives.map(choice => choice.labels))
-            .toEqual([legacyProfile, [Scope.TwoDigitDivisor]]);
-        expect(resolveSchemaChoices(divisor, [], {divisorDigits: legacyProfile}).config.divisorDigits).toBe(1);
-        expect(resolveSchemaChoices(divisor, [], {divisorDigits: [Scope.TwoDigitDivisor]}).config.divisorDigits).toBe(2);
+        const single = [Area.ImperfectDivisibility, Scope.SingleDigitDivisor, Scope.SingleDigitSmallestOperand];
+        const double = [Scope.TwoDigitDivisor, Scope.TwoDigitSmallestOperand];
+        expect(choices(divisor, [])[0].alternatives.map(choice => choice.labels)).toEqual([single, double]);
+        expect(resolveSchemaChoices(divisor, [], {divisorDigits: single}).config.divisorDigits).toBe(1);
+        expect(resolveSchemaChoices(divisor, [], {divisorDigits: double}).config.divisorDigits).toBe(2);
         const tool = {tool: MeasurementLengthGeneratorSchema.tool};
         expect(resolveSchemaChoices(tool, [Scope.PhysicalRuler], {tool: [Scope.PhysicalRuler]}).config.tool)
             .toBe(Scope.PhysicalRuler);

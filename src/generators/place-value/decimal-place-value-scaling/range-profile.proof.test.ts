@@ -10,14 +10,15 @@ import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {extractConfig} from '../../../lib/utils.ts';
 import {spec as viewSpec, NumbersDecimalPlaceValueScalingViewSchema as viewSchema} from '../../../visuals/views/numbers/numbers-decimal-place-value-scaling/spec.ts';
 import {DecimalPlaceValueScalingGenerator} from './generator.ts';
-import {scalingRangePairs, resolveScalingRange} from './range-profile.ts';
+import {scalingProfiles, scalingRangePairs} from './range-profile.ts';
 import {DecimalPlaceValueScalingGeneratorSchema as schema, type DecimalPlaceValueScalingGeneratorConfig, spec} from './spec.ts';
 
 describe('decimal-place-value-scaling range configurations', () => {
     it.each(scalingRangePairs)('resolves %s identically in direct and planned paths', (bound, upper) => {
-        const direct = extractConfig(schema, [bound]), planned = resolveSchemaChoices(schema, [bound], {range: [bound]});
-        expect(planned).toEqual(direct);
-        expect(direct.config).toEqual({range: createCanonicalNumericRange(upper)});
+        const direct = extractConfig(schema, [bound]);
+        const planned = resolveSchemaChoices(schema, [bound], {range: direct.resolvedLabels});
+        expect(planned.config).toEqual(direct.config);
+        expect(direct.config).toMatchObject({range: createCanonicalNumericRange(upper)});
         const data = new DecimalPlaceValueScalingGenerator().generate(direct.config)!.data;
         expect(hasCanonicalRangeWitness([data.numberInThousandths / 1000, data.higherPlace.digitValueInThousandths / 1000, data.lowerPlace.digitValueInThousandths / 1000, data.scale.factor, data.scale.reciprocalNumerator / data.scale.reciprocalDenominator], direct.config.range!)).toBe(true);
     });
@@ -31,7 +32,7 @@ describe('decimal-place-value-scaling range configurations', () => {
         if (!match.supported) throw new Error(match.reason);
         const enumeration = enumerateDependencyAuditSelections(match.plan);
         expect(enumeration.status).toBe('complete');
-        expect(enumeration.selections).toHaveLength([10, 20, 100, 120, 1000].length);
+        expect(enumeration.selections).toHaveLength(scalingProfiles.length);
         const uppers = new Set<number>();
         for (const selection of enumeration.selections) {
             const sampleKey = `${target.id}#${spec.generatorId}#${viewSpec.viewId}#train#question#inst:0`;
@@ -43,7 +44,7 @@ describe('decimal-place-value-scaling range configurations', () => {
             const config: DecimalPlaceValueScalingGeneratorConfig = resolved.generatorConfig;
             const range = config.range;
             if (!range) throw new Error('The planned decimal scaling selection must resolve a range.');
-            expect(range).toEqual(createCanonicalNumericRange(range.max));
+            expect(range).toMatchObject(createCanonicalNumericRange(range.max));
             uppers.add(range.max);
             expect(draw.stub).not.toBeNull();
             expect(generatePlannedDraw(input)).toEqual(draw);
@@ -53,9 +54,10 @@ describe('decimal-place-value-scaling range configurations', () => {
     });
 
     it('rejects ambiguous bounds and leaves absent bounds to schema fallback', () => {
+        const resolveScalingRange = schema.range[1];
         expect(resolveScalingRange([])).toBeUndefined();
         expect(() => resolveScalingRange(scalingRangePairs.slice(0, 2).map(([label]) => label)))
-            .toThrow(/Ambiguous/);
+            .toThrow(/Unsupported/);
         expect([10, 20, 100, 120, 1000]).toContain(extractConfig(schema, []).config.range!.max);
     });
 

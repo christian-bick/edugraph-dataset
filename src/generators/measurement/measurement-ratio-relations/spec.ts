@@ -6,7 +6,7 @@ import {conversionRatioRangeProfiles} from './numeric-domain.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'measurement-ratio-relations',
-    generalLabels: [Area.UnitConversion, Area.RatioEquivalence, Scope.RationalNumbers,
+    generalLabels: [Area.UnitConversion, Scope.MultipleFramesOfReference, Area.RatioEquivalence, Scope.RationalNumbers,
         Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero]
 };
 const rangeChoices = conversionRatioRangeProfiles.map(profile => profile.labels);

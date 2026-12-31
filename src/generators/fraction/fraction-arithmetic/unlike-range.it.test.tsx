@@ -11,7 +11,7 @@ import type {UnlikeFractionOperationProblem, UnlikeMixedOperationProblem} from '
 import {FractionArithmeticView} from '../../../visuals/views/fractions/fraction-arithmetic-view.tsx';
 import {presentFractionArithmeticProblem} from '../../../visuals/views/fractions/fraction-arithmetic-presentation.ts';
 import {spec as modelSpec} from '../../../visuals/views/fractions/fractions-operation-model/spec.ts';
-import {spec as wordSpec} from '../../../visuals/views/fractions/fractions-word-problem/spec.ts';
+import {FractionsWordProblemViewSchema as wordSchema, spec as wordSpec} from '../../../visuals/views/fractions/fractions-word-problem/spec.ts';
 import {createUnlikeFractionOperationProblem, createUnlikeMixedOperationProblem, FractionArithmeticGenerator,
     unlikeFractionMagnitudeRows, unlikeMixedRangeRows} from './generator.ts';
 import {FractionArithmeticGeneratorSchema as schema, spec} from './spec.ts';
@@ -122,11 +122,13 @@ describe('prescribed common-part fraction ranges', () => {
         let routes = 0, selections = 0;
         for (const target of targets) for (const viewSpec of [modelSpec, wordSpec]) {
             const matched = planModelCompatibility(target, {generatorId: spec.generatorId, generalLabels: spec.generalLabels, schema, spec},
-                {viewId: viewSpec.viewId, generalLabels: viewSpec.generalLabels, schema: {}, spec: viewSpec});
+                {viewId: viewSpec.viewId, generalLabels: viewSpec.generalLabels,
+                    schema: viewSpec === wordSpec ? wordSchema : {}, spec: viewSpec});
             if (!matched.supported) continue;
             routes++;
             const firstSelectionOnRoute = selections;
             for (const choice of enumerateDependencyAuditSelections(matched.plan).selections) {
+                expect(choice.labels.includes(Scope.SingleFrameOfReference)).toBe(viewSpec === wordSpec);
                 const choices = Object.fromEntries(choice.choices.filter(c => c.owner === 'generator').map(c => [c.field,
                     matched.plan.domains.find(d => d.owner === c.owner && d.field === c.field)!.alternatives
                         .find(alternative => alternative.id === c.alternativeId)!.labels]));

@@ -6,7 +6,7 @@ import {OperationsEqualGroupsViewSchema, spec} from './spec.ts';
 describe('operations-equal-groups view spec', () => {
     it('owns one invariant equal-groups interpretation action', () => {
         expect(spec.generalLabels).toEqual([
-            Scope.PhysicalNumbers,
+            Scope.VisualNumbers,
             Scope.ArabicNumerals,
             Ability.Interpretation
         ]);

@@ -38,7 +38,7 @@ describe('general division execution split', () => {
     it('declares the numerical scale and proportional bars while leaving zero ownership to the producer', () => {
         expect(FractionsGeneralDivisionExecutionViewSchema).toEqual({});
         expect(spec.generalLabels).toEqual([Ability.ProcedureExecution, Scope.ArabicNumerals, Scope.Base10,
-            Scope.Numberline, Scope.BarModel]);
+            Scope.Numberline, Scope.SingleFrameOfReference, Scope.BarModel]);
         expect(spec).not.toHaveProperty('inferredLabels');
         expect(spec.compatibility).toBeUndefined();
     });

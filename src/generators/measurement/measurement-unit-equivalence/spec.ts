@@ -16,7 +16,7 @@ const profile = createUnitEquivalenceProfile('single', ranges);
 
 export const spec: GeneratorSpec = {
     generatorId: 'measurement-unit-equivalence',
-    generalLabels: [Area.UnitScaleRelation, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero],
+    generalLabels: [Area.UnitScaleRelation, Scope.MultipleFramesOfReference, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero],
     compatibility: [generatorLabelRule('unit-equality-range-pair', profile.contextLabels, profile.permits)]
 };
 export const MeasurementUnitEquivalenceGeneratorSchema = {

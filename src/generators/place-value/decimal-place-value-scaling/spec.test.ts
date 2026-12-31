@@ -5,7 +5,7 @@ import {findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib
 import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
 import {DecimalPlaceValueScalingGenerator} from './generator.ts';
 import {DecimalPlaceValueScalingGeneratorSchema as schema, spec} from './spec.ts';
-import {scalingRangePairs} from './range-profile.ts';
+import {scalingProfiles} from './range-profile.ts';
 
 describe('decimal-place-value-scaling truthful zero ownership', () => {
     it('keeps zero absence invariant and only mathematical ranges parameterized', () => {
@@ -20,17 +20,19 @@ describe('decimal-place-value-scaling truthful zero ownership', () => {
         expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
         const [field] = normalizeSchemaChoices(schema, [], 'generator');
         expect(field!.alternatives.map(choice => choice.labels.join('|')).sort())
-            .toEqual(scalingRangePairs.map(([label]) => label).sort());
+            .toEqual(scalingProfiles.map(({labels}) => [...labels].sort().join('|')).sort());
     });
 
-    it.each(scalingRangePairs)('resolves %s before creating positive assessed quantities', (bound) => {
+    it.each(scalingProfiles)('resolves $labels before creating positive assessed quantities', ({labels, range}) => {
         const generator = new DecimalPlaceValueScalingGenerator();
-        const stub = generateWithLabels(generator, [bound])!;
-        expect(stub.labels).toEqual([bound]);
+        const stub = generateWithLabels(generator, labels)!;
+        expect(new Set(stub.labels)).toEqual(new Set(labels));
         const data = stub.data;
         expect(data.scale).toEqual({factor: 10, reciprocalNumerator: 1, reciprocalDenominator: 10});
         const quantities = [data.numberInThousandths / 1000, data.higherPlace.digitValueInThousandths / 1000, data.lowerPlace.digitValueInThousandths / 1000, data.scale.factor, data.scale.reciprocalNumerator / data.scale.reciprocalDenominator];
         expect(quantities.every(value => value > 0)).toBe(true);
-        expect(hasCanonicalRangeWitness(quantities, schema.range[1]([bound])!)).toBe(true);
+        const dividend = data.higherPlace.digitValueInThousandths / 1000;
+        expect(Number.isInteger(dividend) ? String(dividend).length : 'decimal').toBe(range.dividendDigits);
+        expect(hasCanonicalRangeWitness(quantities, range)).toBe(true);
     });
 });

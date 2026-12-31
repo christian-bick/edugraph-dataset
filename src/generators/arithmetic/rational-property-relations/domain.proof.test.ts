@@ -62,7 +62,13 @@ it('proves every possible frame and selected numeric label against complete exac
             expect(quantities.some(value => value.numerator < 0)).toBe(profile.signed);
             expect(quantities.some(value => value.numerator === 0)).toBe(hasZero);
             expect(hasCanonicalRangeWitness(quantities.map(value => value.numerator / value.denominator), range)).toBe(true);
+            if (profile.divisor) {
+                expect(bundle).toContain(Scope.FractionDividend);
+                expect(bundle).toContain(originals.at(-1)!.notation.kind === 'decimal' ? Scope.DecimalDivisor : Scope.FractionDivisor);
+            }
             if (profile.form === 'integer') {
+                expect(bundle).toContain(Scope.SingleDigitSmallestOperand);
+                expect(Math.min(...originals.map(({value}) => Math.abs(value.numerator)))).toBeLessThan(10);
                 expect(quantities.every(value => value.denominator === 1)).toBe(true);
                 expect(String(Math.max(...originals.map(({value}) => Math.abs(value.numerator)))).length).toBe(2);
             }

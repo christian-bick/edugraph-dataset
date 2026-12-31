@@ -5,7 +5,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'complex-arithmetic-calculation',
-    generalLabels: [Ability.ProcedureExecution],
+    generalLabels: [Scope.ArabicNumerals, Scope.Base10, Ability.ProcedureExecution],
     compatibility: [requireTargetLabels('complex-arithmetic-calculation', [Area.CommutativeLaw, Scope.ComplexNumbers, Ability.ProcedureExecution])]
 };
 export const ComplexArithmeticCalculationViewSchema = {} as const;

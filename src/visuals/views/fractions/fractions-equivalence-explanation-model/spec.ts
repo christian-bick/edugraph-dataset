@@ -4,7 +4,7 @@ import {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'fractions-equivalence-explanation-model',
-    generalLabels: [Scope.VisualNumbers, Scope.SingleFrameOfReference, Ability.Formalization,
+    generalLabels: [Scope.VisualNumbers, Ability.Formalization,
         Ability.ProcedureUnderstanding, Scope.ArabicNumerals, Scope.Base10, Scope.NumbersWithoutZero],
     compatibility: [{
         id: 'equivalence-explanation-multiplication',

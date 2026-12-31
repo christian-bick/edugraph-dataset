@@ -8,7 +8,7 @@ const boundedRanges = [Scope.NumbersSmaller5, Scope.NumbersSmaller10,
 
 export const spec: ViewSpec = {
     viewId: 'operations-number-line-representation',
-    generalLabels: [Scope.Numberline, Scope.ArabicNumerals, Ability.VisualArticulation],
+    generalLabels: [Scope.Numberline, Scope.SingleFrameOfReference, Scope.ArabicNumerals, Ability.VisualArticulation],
     compatibility: [
         rejectTargetLabels('number-line-domain', [
             Scope.NumbersWithoutZero,

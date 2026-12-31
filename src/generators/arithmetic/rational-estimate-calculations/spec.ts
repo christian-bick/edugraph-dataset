@@ -8,7 +8,7 @@ export type RationalEstimateCalculationsGeneratorConfig = ConfigFromSchema<typeo
 
 export const spec: GeneratorSpec = {
     generatorId: 'rational-estimate-calculations',
-    generalLabels: [Area.ArithmeticEvaluation, Area.NumericApproximation, Scope.RationalNumbers, Scope.MultiStep,
+    generalLabels: [Area.ArithmeticEvaluation, Area.NumericApproximation, Scope.RationalNumbers, Scope.Base10, Scope.MultiStep,
         Scope.ThreeOperands, Scope.NumbersWithNegatives, Scope.NumbersWithoutZero, Scope.NumbersSmaller10],
     compatibility: [requireTargetLabels('rational-multistep-estimation', [Scope.MultiStep, Area.NumericApproximation])]
 };

@@ -23,7 +23,7 @@ const actualTarget = (targets: readonly CompetencyTarget[], id: string): Compete
 describe('operations-number-line-representation view spec', () => {
     it('owns invariant visual articulation on a number line', () => {
         expect(spec.generalLabels).toEqual([
-            Scope.Numberline, Scope.ArabicNumerals, Ability.VisualArticulation
+            Scope.Numberline, Scope.SingleFrameOfReference, Scope.ArabicNumerals, Ability.VisualArticulation
         ]);
         expect(getTargetPolicyLabels(spec.compatibility, 'require')).toEqual([]);
         expect(spec.compatibility?.find(rule => rule.id === 'number-line-bounded-domain')?.dependencies)

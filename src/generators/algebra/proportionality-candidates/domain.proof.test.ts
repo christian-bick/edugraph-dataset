@@ -15,13 +15,13 @@ it('gives both verdicts under each fixed axis frame and verifies the displayed r
     try {
         for (const [coefficientIndex, coefficient] of coefficients.entries()) {
             for (const [endpointIndex, endpoint] of endpoints.entries()) for (const exponent of [1, 2] as const) {
-                draw.mockClear()
-                    .mockReturnValueOnce((coefficientIndex + 0.5) / coefficients.length)
-                    .mockReturnValueOnce((endpointIndex + 0.5) / endpoints.length)
-                    .mockReturnValueOnce(exponent === 1 ? 0.25 : 0.75);
-                const {data} = generator.generate({});
+                const range = coefficient * endpoint ** exponent > 5 ? 10 : 5;
+                const index = coefficientIndex * 4 + endpointIndex * 2 + exponent - 1;
+                draw.mockClear();
+                if (range === 5) draw.mockReturnValueOnce((index + 0.5) / 11);
+                const {data} = generator.generate({range});
                 expect(isProportionalityClassificationProblem(data)).toBe(true);
-                expect(draw).toHaveBeenCalledTimes(3);
+                expect(draw).toHaveBeenCalledTimes(range === 5 ? 1 : 0);
                 expect(data.exponent).toBe(exponent);
                 expect(data.coefficient).toEqual({numerator: coefficient, denominator: 1});
                 expect(data.axes.x.ticks.map(value)).toEqual(Array.from({length: 4 * endpoint + 1}, (_, tick) => tick / 4));

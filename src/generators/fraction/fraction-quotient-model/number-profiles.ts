@@ -6,9 +6,10 @@ import {numericProfiles, type QuotientNumericProfile} from './numeric-profiles.t
 import {quotientRangeMappings, quotientUpperBounds} from './range-profile.ts';
 
 const relationProfiles = [
-    {name: 'fraction-as-quotient', role: 'notation', labels: [Scope.FractionNumbers]},
+    {name: 'fraction-as-quotient', role: 'notation', labels: [Scope.FractionNumbers, Scope.IntegerDividend,
+        Scope.IntegerDivisor, Scope.SingleDigitDivisor, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand]},
     {name: 'whole-sharing-equation', role: 'whole-sharing', labels: [Area.Equation, Scope.IntegerDividend,
-        Scope.IntegerDivisor, Scope.FractionQuotient, Scope.SingleDigitLargestOperand]},
+        Scope.IntegerDivisor, Scope.SingleDigitDivisor, Scope.FractionQuotient, Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand]},
     {name: 'unit-divisor-basic', role: 'unit-divisor', labels: [Scope.IntegerDividend, Scope.FractionDivisor]},
     {name: 'unit-divisor-inverse', role: 'unit-divisor', labels: [Area.Multiplication, Scope.IntegerDividend, Scope.FractionDivisor]},
     {name: 'unit-divisor-equation', role: 'unit-divisor', labels: [Area.Equation, Scope.IntegerDividend, Scope.FractionDivisor]}

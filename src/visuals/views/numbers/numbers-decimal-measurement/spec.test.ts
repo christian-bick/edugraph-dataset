@@ -11,7 +11,6 @@ describe('numbers-decimal-measurement view spec', () => {
             Scope.MeterScale,
             Scope.EqualShares,
             Scope.Equal,
-            Scope.SingleFrameOfReference,
             Scope.ArabicNumerals,
             Scope.Base10,
             Scope.NumbersWithZero,

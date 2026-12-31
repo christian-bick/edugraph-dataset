@@ -56,15 +56,13 @@ describe('MultiDigitDivisionGenerator spec integration', () => {
                 const direct = extractConfig(schema, target);
                 const bindings = Object.fromEntries(normalizeSchemaChoices(schema, target, 'generator')
                     .map(field => [field.field, field.alternatives[0]!.labels]));
-                // A range-aware resolver now rejects the contradictory extra absence
-                // alternative rather than silently ignoring its conflict with presence.
-                bindings.divisorDigits = divisor === 1
-                    ? [Scope.SingleDigitDivisor, Area.ImperfectDivisibility, Scope.NumbersWithoutZero]
-                    : [Scope.TwoDigitDivisor, ...(!zero ? [Scope.NumbersWithoutZero] : [])];
                 bindings.range = labels;
                 const planned = resolveSchemaChoices(schema, target, bindings);
                 expect(planned.config).toEqual(direct.config);
                 expect(new Set(planned.resolvedLabels)).toEqual(new Set(direct.resolvedLabels));
+                expect(direct.resolvedLabels).toContain(divisor === 1 ? Scope.SingleDigitSmallestOperand : Scope.TwoDigitSmallestOperand);
+                expect(direct.resolvedLabels).toContain([Scope.SingleDigitLargestOperand, Scope.TwoDigitLargestOperand,
+                    Scope.ThreeDigitLargestOperand, Scope.FourDigitLargestOperand][digits - 1]);
                 feasible++;
             }
         }
@@ -79,6 +77,8 @@ describe('MultiDigitDivisionGenerator spec integration', () => {
             Area.Subtraction,
             Scope.TwoOperands,
             Scope.IntegerNumbers,
+            Scope.IntegerDividend,
+            Scope.IntegerDivisor,
             Scope.Base10,
             Scope.NumbersWithoutNegatives
         ]));

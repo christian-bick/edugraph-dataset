@@ -5,7 +5,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'rational-multistep-strategy-story',
-    generalLabels: [Ability.ProcedureIdentification, Ability.ProcedureExecution, Ability.TextualReception],
+    generalLabels: [Ability.ProcedureIdentification, Ability.ProcedureExecution, Ability.TextualReception, Scope.ArabicNumerals, Scope.Base10],
     compatibility: [requireTargetLabels('multistep-rational-property-story', [
         Area.ArithmeticEvaluation, Scope.MultiStep, Ability.TextualReception
     ])]

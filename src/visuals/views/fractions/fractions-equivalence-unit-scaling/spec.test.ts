@@ -5,7 +5,7 @@ import {spec} from './spec.ts';
 
 describe('fractions-equivalence-unit-scaling view spec', () => {
     it('owns interpretation and requires the explicit scaling target', () => {
-        expect(spec.generalLabels).toEqual([Ability.Interpretation, Scope.ArabicNumerals, Scope.Base10, Scope.NumbersWithoutZero]);
+        expect(spec.generalLabels).toEqual([Ability.Interpretation, Scope.BarModel, Scope.ArabicNumerals, Scope.Base10, Scope.NumbersWithoutZero]);
         expect(getTargetPolicyLabels(spec.compatibility, 'require')).toEqual([Area.ProportionalScaling]);
     });
 });

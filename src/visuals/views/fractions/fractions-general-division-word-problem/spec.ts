@@ -6,7 +6,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 export const spec: ViewSpec = {
     viewId: 'fractions-general-division-word-problem',
     generalLabels: [Ability.TextualReception, Ability.ProcedureExecution, Scope.ArabicNumerals, Scope.Base10,
-        Scope.Numberline, Scope.BarModel],
+        Scope.Numberline, Scope.SingleFrameOfReference, Scope.BarModel],
     compatibility: [requireTargetLabels('fraction-general-division-contextual-equation', [Area.Equation])]
 };
 

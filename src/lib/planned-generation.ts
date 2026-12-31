@@ -1,4 +1,6 @@
+import {Scope} from 'edugraph-ts/generated';
 import type {GenerationPlan, GenerationSelectionReceipt} from '../types/compatibility.ts';
+import type {AnyViewSpec} from '../types/view-spec.ts';
 import type {ConfigSchema} from '../types/schema.ts';
 import type {AnyModuleSpec} from '../types/module-spec.ts';
 import type {ProblemGenerator, ResolvedProblemStub} from '../types/ml-engine.ts';
@@ -6,7 +8,7 @@ import type {GenerationReplay, PreparedViewConfiguration} from '../types/generat
 import {CompatibilityContractError, createGenerationSelectionReceipt, sampleGenerationPlan, validateGenerationPlan,
     validateGenerationSelectionReceipt} from './compatibility.ts';
 import {resolveSchemaChoices, type SchemaChoiceSelection} from './schema-choices.ts';
-import {getRandomState, random, setRandomState, setSeed} from './random.ts';
+import {getRandomState, random, setRandomState, setSeed, withoutRandomness} from './random.ts';
 import {assertInferredPairOwnership, resolveInferredLabels} from './inferred-labels.ts';
 import {finalizeAnnotationLabels, resolvedAnnotationAreas} from './final-annotations.ts';
 
@@ -99,7 +101,7 @@ export function generatePlannedDraw(input: {
     generator: ProblemGenerator;
     viewSchema: ConfigSchema;
     generatorSpec?: AnyModuleSpec;
-    viewSpec?: AnyModuleSpec;
+    viewSpec?: AnyModuleSpec & Pick<AnyViewSpec, 'formsNumberArray'>;
     plan: GenerationPlan;
     sampleKey: string;
     attempt: number;
@@ -110,6 +112,20 @@ export function generatePlannedDraw(input: {
         generatorSpec: input.generatorSpec ?? input.generator.spec});
     setRandomState(resolved.generatorRandomState);
     const stub = input.generator.generate(resolved.generatorConfig);
+    // The same layout can produce a full rectangle or a short last row. The count is
+    // only known after the draw. This refinement cannot admit a match or select a layout.
+    const formsArray = input.viewSpec?.formsNumberArray;
+    if (stub && formsArray) {
+        if (!input.plan.viewLabels.includes(Scope.VisualNumbers)) {
+            throw new CompatibilityContractError('A number array requires the view to declare VisualNumbers.');
+        }
+        const complete = withoutRandomness(() => formsArray(structuredClone(stub.data), structuredClone(resolved.view.config)));
+        if (typeof complete !== 'boolean') throw new CompatibilityContractError('formsNumberArray must return a boolean.');
+        if (complete) {
+            resolved.view = {...resolved.view, labels: [...resolved.view.labels, Scope.NumberArray]};
+            resolved.labels = finalizeAnnotationLabels([...resolved.labels, Scope.NumberArray]);
+        }
+    }
     return {stub: stub ? {...stub, labels: resolved.generatorLabels} : null,
         view: resolved.view, labels: resolved.labels, resolvedAreas: resolved.resolvedAreas, replay: resolved.replay};
 }

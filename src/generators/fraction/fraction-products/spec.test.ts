@@ -6,7 +6,7 @@ import {FractionProductsGenerator} from './generator.ts';
 import {FractionProductsGeneratorSchema, spec} from './spec.ts';
 
 const partitionLabels = [
-    Area.Multiplication, Area.Division, Area.FractionNumeratorInterpretation,
+    Area.Multiplication, Area.FractionNumeratorInterpretation,
     Area.FractionDenominatorInterpretation, Scope.FractionNumbers, Scope.EqualShares
 ];
 const fractionEquationLabels = [
@@ -19,21 +19,20 @@ const mixedEquationLabels = [
 ];
 
 const cases = [
-    ['5.NF.B.4a-partition-product', [...partitionLabels, Ability.Interpretation],
-        partitionLabels.slice(1), 'fraction-partition'],
-    ['5.NF.B.4a-create-product-story', [...partitionLabels, Ability.TextualArticulation],
+    ['5.NF.B.4a-partition-product', [...partitionLabels, Area.Division, Ability.Interpretation],
         partitionLabels.slice(1), 'fraction-partition'],
     ['5.NF.B.6-fraction-product-problems fractions',
         [...fractionEquationLabels, Ability.TextualReception, Ability.ProcedureExecution],
-        fractionEquationLabels.slice(1), 'fraction-equation'],
+        [Area.Equation, Scope.FractionNumbers], 'fraction-equation'],
     ['5.NF.B.6-fraction-product-problems mixed numbers',
         [...mixedEquationLabels, Ability.TextualReception, Ability.ProcedureExecution],
-        mixedEquationLabels.slice(1), 'mixed-equation']
+        [Area.Equation, Scope.MixedNumbers], 'mixed-equation']
 ] as const;
 
 describe('fraction-products schema integration', () => {
     it('owns invariant multiplication and leaves Abilities to the views', () => {
-        expect(spec.generalLabels).toEqual([Area.Multiplication, Scope.NumbersWithoutNegatives, Scope.TwoOperands]);
+        expect(spec.generalLabels).toEqual([Area.Multiplication, Area.Division, Scope.NumbersWithoutNegatives,
+            Scope.TwoOperands, Scope.IntegerDivisor, Scope.SingleDigitDivisor]);
         for (const ability of Object.values(Ability)) {
             expect(spec.generalLabels).not.toContain(ability);
         }
@@ -50,6 +49,7 @@ describe('fraction-products schema integration', () => {
                 ? Scope.ProperFractions : Scope.ImproperFractions,
                 Scope[`NumbersSmaller${resolved.config.numberProfile!.upper}` as keyof typeof Scope]];
             expect(resolved.resolvedLabels).toEqual(expect.arrayContaining(expectedLabels));
+            expect(resolved.resolvedLabels).not.toContain(Scope.SingleFrameOfReference);
 
             setSeed(17);
             const generated = generateWithLabels(new FractionProductsGenerator(), [...requested])!;

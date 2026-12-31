@@ -1,5 +1,7 @@
 import {finalAnnotationIssues} from './final-annotations.ts';
 import {labelLensRegistry} from './label-lenses.ts';
+import {supervisionPolicy} from '../validation/lens-supervision.ts';
+import type {LensDecision} from '../types/lens-supervision.ts';
 import type {LabelDependencyEvaluation} from '../types/label-dependencies.ts';
 import {labelDependencyCoverage} from '../validation/label-dependency-coverage.ts';
 import {digestIdentity} from './content-identity.ts';
@@ -9,7 +11,8 @@ import type {DependencyAuditCoverage, DependencyAuditSubject} from './label-depe
 
 const ordered = (values: readonly string[]) => [...new Set(values)].sort();
 const evaluator = createLabelDependencyEvaluator();
-export const LABEL_DEPENDENCY_COVERAGE_HASH = digestIdentity({coverage: labelDependencyCoverage, dependencyPolicy: evaluator.policyHash, lenses: labelLensRegistry.policyHash});
+export const LABEL_DEPENDENCY_COVERAGE_HASH = digestIdentity({coverage: labelDependencyCoverage,
+    dependencyPolicy: evaluator.policyHash, lenses: labelLensRegistry.policyHash, supervisionPolicy});
 
 export interface LabelDependencyCoverageFailure {
     code: 'context' | 'contract' | 'missing' | 'contradiction' | 'annotation' | 'enumeration' | 'dataset';
@@ -31,11 +34,14 @@ export interface LabelDependencyCoverageInput {
 export interface LabelDependencyCoverageResult {
     version: 3;
     activeLensIds: string[];
+    suppliedLensIds: string[];
+    decisions: LensDecision[];
     coverageHash: string;
     status: 'checked' | 'outside_policy_scope' | 'invalid_context';
     completenessEnforced: boolean;
     checkedFacets: string[];
     reportOnlyFacets: string[];
+    advisories: string[];
     failures: LabelDependencyCoverageFailure[];
 }
 
@@ -50,8 +56,10 @@ export function assessLabelDependencyCoverage(input: LabelDependencyCoverageInpu
 function coverageFromEvaluation(input: LabelDependencyCoverageInput, evaluation: LabelDependencyEvaluation,
     issues: readonly string[]): LabelDependencyCoverageResult {
     const completenessEnforced = !labelDependencyCoverage.reportOnlyCompletenessKinds.some(kind => kind === input.kind);
-    const result: LabelDependencyCoverageResult = {version: 3, activeLensIds: labelLensRegistry.activeLensIds(input.labels), coverageHash: LABEL_DEPENDENCY_COVERAGE_HASH,
-        status: 'checked', completenessEnforced, checkedFacets: [], reportOnlyFacets: [], failures: []};
+    const suppliedLensIds = labelLensRegistry.suppliedLensIds(input.labels);
+    const result: LabelDependencyCoverageResult = {version: 3, activeLensIds: [...suppliedLensIds], suppliedLensIds,
+        decisions: [], coverageHash: LABEL_DEPENDENCY_COVERAGE_HASH,
+        status: 'checked', completenessEnforced, checkedFacets: [], reportOnlyFacets: [], advisories: [], failures: []};
     const fail = (code: LabelDependencyCoverageFailure['code'], message: string, extra: {ruleId?: string; facet?: string} = {}) =>
         result.failures.push({code, message, ...extra});
     for (const issue of ordered(issues)) fail('annotation', issue);
@@ -59,23 +67,53 @@ function coverageFromEvaluation(input: LabelDependencyCoverageInput, evaluation:
     if (evaluation.context.status === 'invalid_context') {
         result.status = 'invalid_context';
         fail('context', 'The complete resolved Area context is invalid.');
-        return result;
+        return decide(result, evaluation);
     }
     for (const conflict of evaluation.conflicts) fail('contradiction',
         `${conflict.ruleId}/${conflict.facet}: ${conflict.reason}`, {ruleId: conflict.ruleId, facet: conflict.facet});
     if (evaluation.context.status === 'outside_policy_scope') {
         result.status = 'outside_policy_scope';
-        return result;
+        return decide(result, evaluation);
     }
     for (const assessment of evaluation.assessments) {
         const key = facetKey(assessment.ruleId, assessment.facet);
         const reportOnly = !completenessEnforced || (labelDependencyCoverage.reportOnlyFacets as readonly string[]).includes(assessment.facet);
         (reportOnly ? result.reportOnlyFacets : result.checkedFacets).push(key);
+        if (reportOnly && assessment.status === 'missing') result.advisories.push(key);
         if (!reportOnly && assessment.status === 'missing') fail('missing',
             `${key}: ${assessment.reason}`, {ruleId: assessment.ruleId, facet: assessment.facet});
     }
+    for (const {id, parent} of supervisionPolicy.concrete) {
+        if (completenessEnforced && input.labels.includes(parent)) fail('missing',
+            'LD-CONCRETE-01/' + id + ': A generic parent cannot replace a concrete member.',
+            {ruleId: 'LD-CONCRETE-01', facet: id});
+    }
     result.checkedFacets = ordered(result.checkedFacets);
     result.reportOnlyFacets = ordered(result.reportOnlyFacets);
+    result.advisories = ordered(result.advisories);
+    return decide(result, evaluation);
+}
+
+/** Positive requirements and the scoring mask share the same resolved ontology evidence.
+ * Failed rows and provisional selections must never create implicit negatives. */
+function decide(result: LabelDependencyCoverageResult, evaluation: LabelDependencyEvaluation) {
+    const eligible = result.status === 'checked' && result.completenessEnforced && !result.failures.length;
+    result.decisions = labelLensRegistry.snapshot.lenses.map(({id}): LensDecision => {
+        const supplied = result.suppliedLensIds.includes(id);
+        const requirements = evaluation.assessments.filter(item => item.facet === id
+            || (item.facet === 'concreteFrame' && id === 'referenceFrames')
+            || (item.facet === 'fractionMagnitude' && id === 'numberKind'));
+        const exemptions = evaluation.exemptions.filter(item => item.facets.includes(id));
+        const exempt = !requirements.length && exemptions.some(item => item.effect !== 'coverage');
+        const active = eligible && !exempt;
+        const rules = [...requirements.map(item => item.ruleId), ...exemptions.map(item => item.id)];
+        if (supplied) rules.push('gold');
+        else if (active) rules.push(supervisionPolicy.defaultRule);
+        else if (!eligible) rules.push(result.failures.length ? 'invalid' :
+            result.status !== 'checked' ? result.status : 'selection');
+        return {id, state: supplied ? 'observed' : active ? 'inapplicable' : 'unobserved', ruleIds: ordered(rules)};
+    });
+    result.activeLensIds = result.decisions.filter(item => item.state !== 'unobserved').map(item => item.id);
     return result;
 }
 

@@ -16,13 +16,14 @@ it('draws every context and fractional pair with exact division and per-one evid
 
     try {
         for (const [contextIndex, [context, firstUnit, secondUnit]] of contexts.entries()) {
-            for (const [firstIndex, [firstNumerator, firstDenominator]] of measures.entries()) {
-                for (const [secondIndex, [secondNumerator, secondDenominator]] of measures.entries()) {
+            let smallPair = 0;
+            for (const [firstNumerator, firstDenominator] of measures) {
+                for (const [secondNumerator, secondDenominator] of measures) {
+                    const upper = firstNumerator * secondDenominator > 5 * secondNumerator * firstDenominator ? 10 : 5;
                     draw.mockClear()
                         .mockReturnValueOnce((contextIndex + 0.5) / contexts.length)
-                        .mockReturnValueOnce((firstIndex + 0.5) / measures.length)
-                        .mockReturnValueOnce((secondIndex + 0.5) / measures.length);
-                    const {data} = generator.generate({range: 'fractional-operands'});
+                        .mockReturnValueOnce(upper === 5 ? (smallPair++ + 0.5) / 48 : 0.5);
+                    const {data} = generator.generate({range: upper});
                     const {unitRate, scaleFactor, scaled} = data;
                     expect(data).toMatchObject({
                         kind: 'unit-rate',
@@ -34,7 +35,7 @@ it('draws every context and fractional pair with exact division and per-one evid
                         .toBe(firstNumerator * secondDenominator * unitRate.denominator);
                     expect(scaleFactor).toEqual({numerator: secondDenominator, denominator: secondNumerator});
                     expect(scaled).toEqual({antecedent: unitRate, consequent: {numerator: 1, denominator: 1}});
-                    expect(draw).toHaveBeenCalledTimes(3);
+                    expect(draw).toHaveBeenCalledTimes(2);
                     sawWholeRate ||= unitRate.denominator === 1;
                     sawFractionalRate ||= unitRate.denominator > 1;
                 }

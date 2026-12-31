@@ -11,6 +11,20 @@ import {
 } from '../../../types/problems.ts';
 import {ArithmeticWordProblemsTwoStepGenerator} from './generator.ts';
 
+import {twoStepDomain, twoStepWidths} from './domain.ts';
+import {letterEquationDomain, letterEquationWidths} from '../arithmetic-word-problems-letter-equation/domain.ts';
+import {roundingDomain, roundingWidths} from '../arithmetic-word-problems-rounding/domain.ts';
+import {operationNames, type TwoStepOperationLabels} from '../helpers.ts';
+
+function widths(operations: TwoStepOperationLabels, family: 'letter' | 'rounding' | 'story') {
+    const names = [operationNames[operations[0]], operationNames[operations[1]]] as const;
+    const range = createCanonicalNumericRange(family === 'story' ? 100 : 1000000);
+    const groups = family === 'letter' ? letterEquationWidths(letterEquationDomain(names, range, 1), names)
+        : family === 'story' ? twoStepWidths(twoStepDomain(names, range, 1), names)
+        : roundingWidths(roundingDomain(names, range, 1), names);
+    return groups.keys().next().value!;
+}
+
 const operationSequences = [
     [Area.Addition, Area.Addition],
     [Area.Subtraction, Area.Subtraction],
@@ -58,7 +72,7 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
             for (let seed = 0; seed < 40; seed++) {
                 setSeed(seed);
                 const stub = generator.generate({
-                    smallestOperandDigits: 1,
+                    smallestOperandDigits: 1, operandWidths: widths(operations, 'story'),
                     operations,
                     range: createCanonicalNumericRange(100)
                 });
@@ -80,7 +94,7 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
     it('retains the direct-only three-digit division/product corner without advertising a public profile', () => {
         expect(generator.schema.smallestOperandDigits[0]).toHaveLength(2);
         const data = generator.generate({operations: [Area.Division, Area.Multiplication],
-            range: createCanonicalNumericRange(100), smallestOperandDigits: 3})!.data;
+            range: createCanonicalNumericRange(100), smallestOperandDigits: 3, operandWidths: '3/3/3'})!.data;
         expect(data).toMatchObject({num1: 100, num2: 100, num3: 100, intermediate: 1, answer: 100});
         expect(() => generator.generate({operations: [Area.Addition, Area.Addition], range: createCanonicalNumericRange(100)})).toThrow('smallestOperandDigits');
     });
@@ -89,7 +103,7 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
         for (const operations of operationSequences) {
             setSeed(9);
             const stub = generator.generate({
-                smallestOperandDigits: 1,
+                smallestOperandDigits: 1, operandWidths: widths(operations, 'story'),
                 operations,
                 range: createCanonicalNumericRange(100)
             });
@@ -134,7 +148,7 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
             for (let seed = 0; seed < 20; seed++) {
                 setSeed(seed);
                 const stub = equationGenerator.generate({
-                    smallestOperandDigits: 1,
+                    smallestOperandDigits: 1, operandWidths: widths(operations, 'letter'),
                     operations,
                     range: createCanonicalNumericRange(1000000)
                 });
@@ -153,7 +167,7 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
     it('supports a direct addition-then-division sequence through the abstract operation contract', () => {
         setSeed(12);
         const stub = equationGenerator.generate({
-            smallestOperandDigits: 1,
+            smallestOperandDigits: 1, operandWidths: widths([Area.Addition, Area.Division], 'letter'),
             operations: [Area.Addition, Area.Division],
             range: createCanonicalNumericRange(1000000)
         });
@@ -178,7 +192,7 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
             for (let seed = 0; seed < 30; seed++) {
                 setSeed(seed);
                 const stub = roundingGenerator.generate({
-                    smallestOperandDigits: 1,
+                    smallestOperandDigits: 1, operandWidths: widths(operations, 'rounding'),
                     operations,
                     range: createCanonicalNumericRange(1000000)
                 });
@@ -211,16 +225,18 @@ describe('ArithmeticWordProblemsTwoStepGenerator', () => {
                 ? [Area.Division, Area.Division] as const
                 : [Area.Multiplication, Area.Addition] as const;
             setSeed(`grade4-${task}`);
-            const first = generators[task].generate({smallestOperandDigits: 1, operations, range: createCanonicalNumericRange(1000000)});
+            const first = generators[task].generate({smallestOperandDigits: 1, operations,
+                operandWidths: widths(operations, task === 'letter-equation' ? 'letter' : 'rounding'), range: createCanonicalNumericRange(1000000)});
             setSeed(`grade4-${task}`);
-            const second = generators[task].generate({smallestOperandDigits: 1, operations, range: createCanonicalNumericRange(1000000)});
+            const second = generators[task].generate({smallestOperandDigits: 1, operations,
+                operandWidths: widths(operations, task === 'letter-equation' ? 'letter' : 'rounding'), range: createCanonicalNumericRange(1000000)});
             expect(second).toEqual(first);
         }
     });
 
     it('returns null for unsupported operations, incompatible tasks, and infeasible ranges', () => {
         expect(generator.generate({
-            smallestOperandDigits: 1,
+            smallestOperandDigits: 1, operandWidths: '2//',
             operations: 'unsupported',
             range: createCanonicalNumericRange(100)
         })).toBeNull();

@@ -1,3 +1,4 @@
+import {fillsRectangle} from '../../helpers/number-array.ts';
 import {random, setSeed} from '../../../lib/random.ts';
 import {ArithmeticProblem} from '../../../types/problems.ts';
 
@@ -32,6 +33,13 @@ export function getWordProblemQuantities(data: ArithmeticProblem): WordProblemQu
         const [title, unit] = roles[data.operation][index]!;
         return {part, value, title, unit};
     });
+}
+
+export const quantityColumns = (count: number) => count <= 12 ? 4 : 5;
+
+// Include the required solution even when its card is hidden in the question.
+export function wordProblemArray(data: ArithmeticProblem): boolean {
+    return getWordProblemQuantities(data).some(({value}) => fillsRectangle(value, quantityColumns(value)));
 }
 
 export function selectUnknownPart(seed: number, hasThirdOperand: boolean): UnknownPart {

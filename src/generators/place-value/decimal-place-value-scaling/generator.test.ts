@@ -1,11 +1,11 @@
 import {describe, expect, it} from 'vitest';
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import {scalingProfiles} from './range-profile.ts';
 import {setSeed} from '../../../lib/random.ts';
 import type {DecimalAdjacentPlaceScalingProblem} from '../../../types/problems.ts';
 import {DecimalPlaceValueScalingGenerator} from './generator.ts';
 
 const generator = new DecimalPlaceValueScalingGenerator();
-const bounds = [10, 20, 100, 120, 1000];
+
 const names = ['hundreds', 'tens', 'ones', 'tenths', 'hundredths', 'thousandths'] as const;
 const exponents = [2, 1, 0, -1, -2, -3] as const;
 const units = [100000, 10000, 1000, 100, 10, 1] as const;
@@ -56,7 +56,7 @@ describe('DecimalPlaceValueScalingGenerator', () => {
         const domains = new Set<string>();
         for (let seed = 0; seed < 300; seed++) {
             setSeed(seed);
-            const data = generator.generate({range: createCanonicalNumericRange(bounds[seed % bounds.length]!)}).data;
+            const data = generator.generate({range: scalingProfiles[seed % scalingProfiles.length]!.range}).data;
             checkExactScaling(data);
             higherIndices.add(data.higherPlace.digitIndex);
             repeatedDigits.add(data.repeatedDigit);
@@ -76,16 +76,16 @@ describe('DecimalPlaceValueScalingGenerator', () => {
 
     it('replays the same exact chart under the same seed', () => {
         setSeed('decimal-adjacent-place-scaling');
-        const first = generator.generate({range: createCanonicalNumericRange(1000)});
+        const first = generator.generate({range: scalingProfiles.at(-1)!.range});
         setSeed('decimal-adjacent-place-scaling');
-        expect(generator.generate({range: createCanonicalNumericRange(1000)})).toEqual(first);
+        expect(generator.generate({range: scalingProfiles.at(-1)!.range})).toEqual(first);
     });
 
     it('preserves incidental zero glyphs while every assessed quantity is positive', () => {
         const zeroStates = new Set<boolean>();
         for (let seed = 0; seed < 300; seed++) {
             setSeed(seed);
-            const data = generator.generate({range: createCanonicalNumericRange(bounds[seed % bounds.length]!)}).data;
+            const data = generator.generate({range: scalingProfiles[seed % scalingProfiles.length]!.range}).data;
             checkExactScaling(data);
             zeroStates.add(data.digits.includes(0));
             expect([data.numberInThousandths, data.higherPlace.digitValueInThousandths,

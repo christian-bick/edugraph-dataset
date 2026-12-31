@@ -135,7 +135,7 @@
   <p class="lead">Coverage rules decide which families must be present. Each supplied lens promises complete, precise claims justified by the task's mathematical and presentation contracts.</p>
   <p>The interactive graph and catalog below come from the authored policy. The <a href="spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence">authoring rules</a> and <a href="label-architecture.md">label architecture</a> define the contract.</p>
   <div class="meta" id="graph-metadata"><span class="tag">Source-backed graph, activation and lens catalog</span></div>
-  <nav aria-label="Reference sections"><a href="#graph">Coverage graph</a><a href="#lenses">Optional lenses</a><a href="#examples">Annotation examples</a><a href="#sources">Sources and maintenance</a></nav>
+  <nav aria-label="Reference sections"><a href="#graph">Coverage graph</a><a href="#lenses">Supervision lenses</a><a href="#examples">Annotation examples</a><a href="#sources">Sources and maintenance</a></nav>
 </header>
 <main>
 <section id="graph">
@@ -153,12 +153,12 @@
     </svg>
   </div>
   <noscript><p>The executable graph definition is linked below. Enable JavaScript to use the diagram and its rule table.</p></noscript>
-  <div class="legend"><span>Required on finalized samples within scope</span><span class="advisory">Missing range remains advisory</span><span class="cycle">Requirement returns to an input selector</span></div>
+  <div class="legend"><span>Required on finalized samples within scope</span><span class="cycle">Requirement returns to an input selector</span></div>
   <div id="rule-detail" aria-live="polite"></div>
   <details id="rule-table"><summary>Exact relation inputs, outputs and diagnostic selectors</summary>
     <div class="table-scroll"><table class="wide"><thead><tr><th>Rule / alternative</th><th>Inputs · every condition must hold</th><th>Required selectors · every selector must be satisfied</th></tr></thead><tbody id="rule-rows"></tbody></table></div>
     <div class="table-scroll"><table><thead><tr><th>Facet</th><th>Current selector</th></tr></thead><tbody id="facet-rows"></tbody></table></div>
-    <p class="small">Family roots and Area membership use structural ancestry. Explicit label lists include eligible specializations. Graph selectors can overlap, so a fraction label can trigger both numeric and fraction coverage rules inside the Area boundary. Optional supervision lenses are disjoint; coverage selectors are not training masks. The evaluator inspects the supplied labels once. It neither recursively fills gaps nor chooses a missing value. Numeral system has no global obligation; reference frames have a conflict check only.</p>
+    <p class="small">Family roots and Area membership use structural ancestry. Explicit label lists include eligible specializations. Graph selectors can overlap, so a fraction label can trigger both numeric and fraction coverage rules inside the Area boundary. The supervision lenses are disjoint. The mask also uses reviewed task evidence. The evaluator inspects the supplied labels once. It neither recursively fills gaps nor chooses a missing value. Arabic numerals require a base. The frame rule requires one concrete member and rejects conflicts.</p>
   </details>
   <div class="policy-panel">
   <h3>Activation and enforcement</h3>
@@ -166,24 +166,24 @@
   <p class="small">Missing-coverage obligations skip contexts outside the activation scope. Canonical annotation checks and declared incompatible pairs apply in every domain. Graph inputs inspect supplied annotations once. A required entity does not become an annotation, and cycles do not trigger automatic completion.</p>
   <h3>Declared incompatible pairs</h3>
   <div class="conflicts" id="conflict-list"></div>
-  <h3>Completeness exemptions</h3>
-  <div class="table-scroll"><table><thead><tr><th>Current condition · alternatives joined by OR</th><th>Exempt selectors</th><th>Rule</th></tr></thead><tbody id="exemption-rows"></tbody></table></div>
-  <p>An exemption waives missing coverage only. Both algebra rules retain their exact Area conditions, and the symbolic operand-width exemption remains. Variable context alone waives range coverage, leaving sign and zero obligations available when the outer gate applies. Supplied claims must still be correct; other obligations and explicit conflicts remain in force.</p>
+  <h3>Coverage and scoring exemptions</h3>
+  <div class="table-scroll"><table><thead><tr><th>Current condition · alternatives joined by OR</th><th>Exempt selectors</th><th>Effect</th><th>Rule</th></tr></thead><tbody id="exemption-rows"></tbody></table></div>
+  <p>Coverage exemptions waive a requirement to supply a family. Scoring exemptions leave an absent family unobserved when no independent requirement applies. A supplied family always stays active. Every other family on a valid in-domain sample is scored, including empty sets.</p>
   <p class="small source-hash" id="source-hash"></p>
   </div>
 </section>
 
 <section id="lenses">
-  <div class="kicker">2 / Optional supervision</div>
-  <h2>Presence activates one lens.</h2>
-  <p class="intro">Any ground-truth label from a family activates that lens for the annotation. Its claims must then be complete, correct and as precise as the task supports. An absent lens is unassessed unless the coverage graph requires it. Presence does not activate another lens merely because two families are related.</p>
+  <div class="kicker">2 / Image supervision</div>
+  <h2>What does each image supervise?</h2>
+  <p class="intro">A ground-truth member activates its family. A reviewed task can also establish an empty family. For example, 1 + 2 rejects any dividend or divisor type or width. An unresolved omission stays unassessed.</p>
   <div class="triple">
-    <div class="option"><h3>Coverage</h3><p>The Area boundary and dependency graph decide which missing families are errors. Existing range and pre-draw selection omissions remain advisory.</p></div>
+    <div class="option"><h3>Coverage</h3><p>The Area boundary and dependency graph decide which missing families are errors. Final samples enforce required ranges. Omissions in pre-draw selections remain advisory.</p></div>
     <div class="option"><h3>Supplied claims</h3><p>Final annotations are sorted, deduplicated and stripped of redundant specialization ancestors. Stored violations and declared incompatible pairs fail in every domain.</p></div>
     <div class="option"><h3>Mathematical truth</h3><p>Existing generator/view contracts justify completeness and precision. The catalog cannot infer missing labels from a picture or prove an isolated broad label too vague. It does not impose one label per family.</p></div>
   </div>
-  <p class="callout">For training, derive active lenses from ground-truth annotations, never from predicted labels. Loss masking and inference filtering belong in the classification repository; the dataset supplies the versioned membership contract. See the <a href="../README.md#label-lenses-for-classifiers">classifier lens contract</a>.</p>
-  <div class="table-scroll" tabindex="0" role="region" aria-label="Optional lens catalog, scroll horizontally on small screens">
+  <p class="callout">For schema 2 use the released <code>active_lens_ids</code> for this image. Compare every active family against its exact gold set, even when empty. Schema 1 uses gold presence. See the <a href="../README.md#label-lenses-for-classifiers">classifier lens contract</a>.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Supervision lens catalog, scroll horizontally on small screens">
     <table class="wide"><caption id="lens-summary"></caption><thead><tr><th>Lens / ontology family</th><th>Eligible labels</th><th>How to read this family</th></tr></thead><tbody id="lens-rows"></tbody></table>
   </div>
   <p class="small source-hash" id="lens-policy-hash"></p>
@@ -225,22 +225,40 @@
 <script id="label-dependency-data" type="application/json">
 {
   "version": 1,
-  "ontologyVersion": "0.40.0",
+  "ontologyVersion": "0.42.0-pre.3.af50b1fc8f7e",
   "graph": {
     "version": 2,
     "entities": [
+      "http://edugraph.io/edu/ArabicNumerals",
       "http://edugraph.io/edu/Arithmetic",
       "http://edugraph.io/edu/ArithmeticEvaluation",
       "http://edugraph.io/edu/ArithmeticExpression",
       "http://edugraph.io/edu/ArithmeticOperations",
       "http://edugraph.io/edu/BaseTenBlocks",
+      "http://edugraph.io/edu/CartesianCoordinateSystem",
       "http://edugraph.io/edu/DecimalNotation",
       "http://edugraph.io/edu/DecimalNumbers",
+      "http://edugraph.io/edu/DividendDigitCount",
+      "http://edugraph.io/edu/DividendNumberType",
+      "http://edugraph.io/edu/Division",
+      "http://edugraph.io/edu/DivisionKnownFactDerivation",
+      "http://edugraph.io/edu/DivisionPartialQuotients",
+      "http://edugraph.io/edu/DivisionStandardAlgorithm",
+      "http://edugraph.io/edu/DivisorDigitCount",
+      "http://edugraph.io/edu/DivisorNumberType",
+      "http://edugraph.io/edu/FractionCommonDenominatorComparison",
+      "http://edugraph.io/edu/FractionCommonNumeratorComparison",
       "http://edugraph.io/edu/FractionNumbers",
+      "http://edugraph.io/edu/FractionReferenceComparison",
       "http://edugraph.io/edu/ImproperFractions",
-      "http://edugraph.io/edu/IntegerArithmetic",
+      "http://edugraph.io/edu/IntegerDividend",
+      "http://edugraph.io/edu/IntegerDivisor",
       "http://edugraph.io/edu/IntegerNumbers",
+      "http://edugraph.io/edu/LargestOperandDigitCount",
+      "http://edugraph.io/edu/MultipleFramesOfReference",
+      "http://edugraph.io/edu/NumberRepresentation",
       "http://edugraph.io/edu/NumberSense",
+      "http://edugraph.io/edu/Numberline",
       "http://edugraph.io/edu/Numerals",
       "http://edugraph.io/edu/NumericAbstraction",
       "http://edugraph.io/edu/NumericBase",
@@ -251,11 +269,20 @@
       "http://edugraph.io/edu/Operand",
       "http://edugraph.io/edu/OperandCardinality",
       "http://edugraph.io/edu/OperandDigitCount",
+      "http://edugraph.io/edu/PartitiveDivision",
+      "http://edugraph.io/edu/PercentageRateApplication",
+      "http://edugraph.io/edu/PercentageRateDetermination",
       "http://edugraph.io/edu/PlaceValue",
       "http://edugraph.io/edu/ProperFractions",
       "http://edugraph.io/edu/ProportionSense",
+      "http://edugraph.io/edu/QuotativeDivision",
       "http://edugraph.io/edu/RodNumerals",
       "http://edugraph.io/edu/ScientificExponentNotation",
+      "http://edugraph.io/edu/SingleFrameOfReference",
+      "http://edugraph.io/edu/SmallestOperandDigitCount",
+      "http://edugraph.io/edu/SpatialPosition",
+      "http://edugraph.io/edu/UnitConversion",
+      "http://edugraph.io/edu/UnitScaleRelation",
       "http://edugraph.io/edu/WritingNumbers"
     ],
     "relations": [
@@ -370,6 +397,7 @@
           {
             "selection": {
               "labels": [
+                "http://edugraph.io/edu/ArabicNumerals",
                 "http://edugraph.io/edu/RodNumerals",
                 "http://edugraph.io/edu/BaseTenBlocks",
                 "http://edugraph.io/edu/ScientificExponentNotation"
@@ -453,49 +481,31 @@
         ]
       },
       {
-        "id": "LD-OPERANDS-02-1",
-        "ruleId": "LD-OPERANDS-02",
+        "id": "LD-REPRESENTATION-01-1",
+        "ruleId": "LD-REPRESENTATION-01",
         "inputs": [
           {
             "selection": {
-              "root": "http://edugraph.io/edu/ArithmeticOperations"
+              "root": "http://edugraph.io/edu/IntegerNumbers"
             },
-            "source": "areas"
-          },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
           {
-            "selection": {
-              "root": "http://edugraph.io/edu/NumericSpace"
-            },
-            "source": "annotations",
-            "within": {
-              "root": "http://edugraph.io/edu/IntegerNumbers",
-              "ignore": [
-                "http://edugraph.io/edu/DecimalNumbers"
-              ]
-            }
-          },
+            "root": "http://edugraph.io/edu/NumberRepresentation"
+          }
+        ]
+      },
+      {
+        "id": "LD-EXTREMA-01-1",
+        "ruleId": "LD-EXTREMA-01",
+        "inputs": [
           {
             "selection": {
               "root": "http://edugraph.io/edu/OperandCardinality"
             },
             "source": "annotations"
-          }
-        ],
-        "outputs": [
-          {
-            "root": "http://edugraph.io/edu/OperandDigitCount"
-          }
-        ]
-      },
-      {
-        "id": "LD-OPERANDS-02-2",
-        "ruleId": "LD-OPERANDS-02",
-        "inputs": [
-          {
-            "selection": {
-              "root": "http://edugraph.io/edu/ArithmeticOperations"
-            },
-            "source": "areas"
           },
           {
             "selection": {
@@ -508,87 +518,168 @@
                 "http://edugraph.io/edu/DecimalNumbers"
               ]
             }
-          },
-          {
-            "selection": {
-              "root": "http://edugraph.io/edu/OperandDigitCount"
-            },
-            "source": "annotations"
           }
         ],
         "outputs": [
           {
-            "root": "http://edugraph.io/edu/OperandDigitCount"
+            "root": "http://edugraph.io/edu/SmallestOperandDigitCount"
+          },
+          {
+            "root": "http://edugraph.io/edu/LargestOperandDigitCount"
           }
         ]
       },
       {
-        "id": "LD-OPERANDS-02-3",
-        "ruleId": "LD-OPERANDS-02",
+        "id": "LD-DIVISION-01-1",
+        "ruleId": "LD-DIVISION-01",
         "inputs": [
           {
             "selection": {
-              "root": "http://edugraph.io/edu/IntegerArithmetic"
+              "root": "http://edugraph.io/edu/Division"
             },
             "source": "areas"
-          },
-          {
-            "selection": {
-              "root": "http://edugraph.io/edu/NumericSpace"
-            },
-            "source": "annotations",
-            "within": {
-              "root": "http://edugraph.io/edu/IntegerNumbers",
-              "ignore": [
-                "http://edugraph.io/edu/DecimalNumbers"
-              ]
-            }
-          },
-          {
-            "selection": {
-              "root": "http://edugraph.io/edu/OperandCardinality"
-            },
-            "source": "annotations"
           }
         ],
         "outputs": [
           {
-            "root": "http://edugraph.io/edu/OperandDigitCount"
+            "root": "http://edugraph.io/edu/DividendNumberType"
+          },
+          {
+            "root": "http://edugraph.io/edu/DivisorNumberType"
           }
         ]
       },
       {
-        "id": "LD-OPERANDS-02-4",
-        "ruleId": "LD-OPERANDS-02",
+        "id": "LD-DIVISION-01-2",
+        "ruleId": "LD-DIVISION-01",
         "inputs": [
           {
             "selection": {
-              "root": "http://edugraph.io/edu/IntegerArithmetic"
+              "root": "http://edugraph.io/edu/DivisionKnownFactDerivation"
             },
             "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/DividendNumberType"
           },
           {
+            "root": "http://edugraph.io/edu/DivisorNumberType"
+          }
+        ]
+      },
+      {
+        "id": "LD-DIVISION-01-3",
+        "ruleId": "LD-DIVISION-01",
+        "inputs": [
+          {
             "selection": {
-              "root": "http://edugraph.io/edu/NumericSpace"
+              "root": "http://edugraph.io/edu/PartitiveDivision"
             },
-            "source": "annotations",
-            "within": {
-              "root": "http://edugraph.io/edu/IntegerNumbers",
-              "ignore": [
-                "http://edugraph.io/edu/DecimalNumbers"
-              ]
-            }
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/DividendNumberType"
           },
           {
+            "root": "http://edugraph.io/edu/DivisorNumberType"
+          }
+        ]
+      },
+      {
+        "id": "LD-DIVISION-01-4",
+        "ruleId": "LD-DIVISION-01",
+        "inputs": [
+          {
             "selection": {
-              "root": "http://edugraph.io/edu/OperandDigitCount"
+              "root": "http://edugraph.io/edu/QuotativeDivision"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/DividendNumberType"
+          },
+          {
+            "root": "http://edugraph.io/edu/DivisorNumberType"
+          }
+        ]
+      },
+      {
+        "id": "LD-DIVISION-01-5",
+        "ruleId": "LD-DIVISION-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/DivisionPartialQuotients"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/DividendNumberType"
+          },
+          {
+            "root": "http://edugraph.io/edu/DivisorNumberType"
+          }
+        ]
+      },
+      {
+        "id": "LD-DIVISION-01-6",
+        "ruleId": "LD-DIVISION-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/DivisionStandardAlgorithm"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/DividendNumberType"
+          },
+          {
+            "root": "http://edugraph.io/edu/DivisorNumberType"
+          }
+        ]
+      },
+      {
+        "id": "LD-INTEGER-DIVIDEND-01-1",
+        "ruleId": "LD-INTEGER-DIVIDEND-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/IntegerDividend"
             },
             "source": "annotations"
           }
         ],
         "outputs": [
           {
-            "root": "http://edugraph.io/edu/OperandDigitCount"
+            "root": "http://edugraph.io/edu/DividendDigitCount"
+          }
+        ]
+      },
+      {
+        "id": "LD-INTEGER-DIVISOR-01-1",
+        "ruleId": "LD-INTEGER-DIVISOR-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/IntegerDivisor"
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "root": "http://edugraph.io/edu/DivisorDigitCount"
           }
         ]
       },
@@ -789,6 +880,189 @@
             "root": "http://edugraph.io/edu/OperandCardinality"
           }
         ]
+      },
+      {
+        "id": "LD-FRAME-01-1",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "labels": [
+                "http://edugraph.io/edu/Numberline",
+                "http://edugraph.io/edu/CartesianCoordinateSystem"
+              ]
+            },
+            "source": "annotations"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-2",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/FractionReferenceComparison"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-3",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/FractionCommonNumeratorComparison"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-4",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/FractionCommonDenominatorComparison"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-5",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/UnitConversion"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-6",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/UnitScaleRelation"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-7",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/SpatialPosition"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-8",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/PercentageRateApplication"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-FRAME-01-9",
+        "ruleId": "LD-FRAME-01",
+        "inputs": [
+          {
+            "selection": {
+              "root": "http://edugraph.io/edu/PercentageRateDetermination"
+            },
+            "source": "areas"
+          }
+        ],
+        "outputs": [
+          {
+            "labels": [
+              "http://edugraph.io/edu/SingleFrameOfReference",
+              "http://edugraph.io/edu/MultipleFramesOfReference"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -906,7 +1180,59 @@
         ]
       },
       {
+        "id": "LD-ADVANCED-RANGE-01",
+        "facets": [
+          "range"
+        ],
+        "alternatives": [
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/ScientificExponentNotation"
+                },
+                "source": "annotations"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/IrrationalNumbers"
+                },
+                "source": "annotations"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/ComplexNumbers"
+                },
+                "source": "annotations"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/ExponentLaws"
+                },
+                "source": "areas"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "id": "LD-SYMBOLIC-WIDTH-01",
+        "facets": [
+          "smallestOperandDigits",
+          "largestOperandDigits"
+        ],
         "alternatives": [
           {
             "inputs": [
@@ -918,15 +1244,343 @@
               }
             ]
           }
-        ],
+        ]
+      },
+      {
+        "id": "LD-NONINTEGER-EXTREMA-01",
+        "effect": "scoring",
         "facets": [
-          "operandDigits"
+          "smallestOperandDigits",
+          "largestOperandDigits"
+        ],
+        "alternatives": [
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/OperandCardinality"
+                },
+                "source": "annotations"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/DecimalNumbers"
+                },
+                "source": "annotations"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/OperandCardinality"
+                },
+                "source": "annotations"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/FractionNumbers"
+                },
+                "source": "annotations"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/OperandCardinality"
+                },
+                "source": "annotations"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/ComplexNumbers"
+                },
+                "source": "annotations"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-SCIENTIFIC-DIVISION-01",
+        "effect": "coverage",
+        "facets": [
+          "dividendType",
+          "divisorType"
+        ],
+        "alternatives": [
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/ScientificExponentNotation"
+                },
+                "source": "annotations"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-SYMBOLIC-DIVISION-01",
+        "facets": [
+          "dividendType",
+          "divisorType"
+        ],
+        "alternatives": [
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/Division"
+                },
+                "source": "areas"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/DivisionKnownFactDerivation"
+                },
+                "source": "areas"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/PartitiveDivision"
+                },
+                "source": "areas"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/QuotativeDivision"
+                },
+                "source": "areas"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/DivisionPartialQuotients"
+                },
+                "source": "areas"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/DivisionStandardAlgorithm"
+                },
+                "source": "areas"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-SYMBOLIC-ROLE-WIDTH-01",
+        "effect": "scoring",
+        "facets": [
+          "dividendDigits",
+          "divisorDigits"
+        ],
+        "alternatives": [
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/Division"
+                },
+                "source": "areas"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/DivisionKnownFactDerivation"
+                },
+                "source": "areas"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/PartitiveDivision"
+                },
+                "source": "areas"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/QuotativeDivision"
+                },
+                "source": "areas"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/DivisionPartialQuotients"
+                },
+                "source": "areas"
+              }
+            ]
+          },
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/AlgebraicExpression"
+                },
+                "source": "areas"
+              },
+              {
+                "selection": {
+                  "root": "http://edugraph.io/edu/DivisionStandardAlgorithm"
+                },
+                "source": "areas"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-NONINTEGER-DIVIDEND-01",
+        "effect": "scoring",
+        "facets": [
+          "dividendDigits"
+        ],
+        "alternatives": [
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "labels": [
+                    "http://edugraph.io/edu/DecimalDividend",
+                    "http://edugraph.io/edu/FractionDividend"
+                  ]
+                },
+                "source": "annotations"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "LD-NONINTEGER-DIVISOR-01",
+        "effect": "scoring",
+        "facets": [
+          "divisorDigits"
+        ],
+        "alternatives": [
+          {
+            "inputs": [
+              {
+                "selection": {
+                  "labels": [
+                    "http://edugraph.io/edu/DecimalDivisor",
+                    "http://edugraph.io/edu/FractionDivisor"
+                  ]
+                },
+                "source": "annotations"
+              }
+            ]
+          }
         ]
       }
     ],
-    "reportOnlyFacets": [
-      "range"
-    ],
+    "reportOnlyFacets": [],
     "reportOnlyCompletenessKinds": [
       "selection"
     ]
@@ -938,15 +1592,8 @@
     "numberKind": {
       "root": "http://edugraph.io/edu/NumericSpace"
     },
-    "numeralSystem": {
-      "root": "http://edugraph.io/edu/Numerals"
-    },
-    "positionalRepresentation": {
-      "labels": [
-        "http://edugraph.io/edu/RodNumerals",
-        "http://edugraph.io/edu/BaseTenBlocks",
-        "http://edugraph.io/edu/ScientificExponentNotation"
-      ]
+    "numberRepresentation": {
+      "root": "http://edugraph.io/edu/NumberRepresentation"
     },
     "base": {
       "root": "http://edugraph.io/edu/NumericBase"
@@ -964,6 +1611,68 @@
     "operandCount": {
       "root": "http://edugraph.io/edu/OperandCardinality"
     },
+    "smallestOperandDigits": {
+      "root": "http://edugraph.io/edu/SmallestOperandDigitCount"
+    },
+    "largestOperandDigits": {
+      "root": "http://edugraph.io/edu/LargestOperandDigitCount"
+    },
+    "dividendType": {
+      "root": "http://edugraph.io/edu/DividendNumberType"
+    },
+    "divisorType": {
+      "root": "http://edugraph.io/edu/DivisorNumberType"
+    },
+    "dividendDigits": {
+      "root": "http://edugraph.io/edu/DividendDigitCount"
+    },
+    "divisorDigits": {
+      "root": "http://edugraph.io/edu/DivisorDigitCount"
+    },
+    "referenceFrames": {
+      "root": "http://edugraph.io/edu/ReferenceFrameComplexity"
+    },
+    "integer": {
+      "root": "http://edugraph.io/edu/IntegerNumbers"
+    },
+    "integerDividend": {
+      "root": "http://edugraph.io/edu/IntegerDividend"
+    },
+    "integerDivisor": {
+      "root": "http://edugraph.io/edu/IntegerDivisor"
+    },
+    "nonIntegerDividend": {
+      "labels": [
+        "http://edugraph.io/edu/DecimalDividend",
+        "http://edugraph.io/edu/FractionDividend"
+      ]
+    },
+    "nonIntegerDivisor": {
+      "labels": [
+        "http://edugraph.io/edu/DecimalDivisor",
+        "http://edugraph.io/edu/FractionDivisor"
+      ]
+    },
+    "scientific": {
+      "root": "http://edugraph.io/edu/ScientificExponentNotation"
+    },
+    "complex": {
+      "root": "http://edugraph.io/edu/ComplexNumbers"
+    },
+    "irrational": {
+      "root": "http://edugraph.io/edu/IrrationalNumbers"
+    },
+    "numeralSystem": {
+      "root": "http://edugraph.io/edu/Numerals"
+    },
+    "positionalRepresentation": {
+      "labels": [
+        "http://edugraph.io/edu/ArabicNumerals",
+        "http://edugraph.io/edu/RodNumerals",
+        "http://edugraph.io/edu/BaseTenBlocks",
+        "http://edugraph.io/edu/ScientificExponentNotation"
+      ]
+    },
     "operandDigits": {
       "root": "http://edugraph.io/edu/OperandDigitCount"
     },
@@ -979,8 +1688,17 @@
     "decimal": {
       "root": "http://edugraph.io/edu/DecimalNumbers"
     },
-    "referenceFrames": {
-      "root": "http://edugraph.io/edu/ReferenceFrameComplexity"
+    "frameSystem": {
+      "labels": [
+        "http://edugraph.io/edu/Numberline",
+        "http://edugraph.io/edu/CartesianCoordinateSystem"
+      ]
+    },
+    "concreteFrame": {
+      "labels": [
+        "http://edugraph.io/edu/SingleFrameOfReference",
+        "http://edugraph.io/edu/MultipleFramesOfReference"
+      ]
     }
   },
   "entities": [
@@ -1002,6 +1720,16 @@
       ],
       "definitions": [
         "The form and meaning of mathematical expressions containing variables, symbolic parameters, function applications beyond arithmetic operations, or conditional branches. Explicit limits, derivatives, integrals, and infinite sums or products are excluded."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/ArabicNumerals",
+      "name": "ArabicNumerals",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Number representations using the digit symbols 0 through 9."
       ]
     },
     {
@@ -1055,6 +1783,46 @@
       ]
     },
     {
+      "iri": "http://edugraph.io/edu/CartesianCoordinateSystem",
+      "name": "CartesianCoordinateSystem",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Positions or relationships represented relative to perpendicular coordinate axes with defined origins and scales."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/ComplexNumbers",
+      "name": "ComplexNumbers",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A numerical context using the complex number system, admitting values a + bi with real a and b and i^2 = -1."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/DecimalDividend",
+      "name": "DecimalDividend",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A division context in which the dividend is expressed as a base-ten decimal numeral with an explicit decimal separator and at least one fractional-place digit, including whole-valued decimals. Dividends written without fractional decimal places, as fractions or mixed numbers, or in scientific notation are excluded."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/DecimalDivisor",
+      "name": "DecimalDivisor",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A division context in which the divisor is expressed as a base-ten decimal numeral with an explicit decimal separator and at least one fractional-place digit, including whole-valued decimals. Divisors written without fractional decimal places, as fractions or mixed numbers, or in scientific notation are excluded."
+      ]
+    },
+    {
       "iri": "http://edugraph.io/edu/DecimalNotation",
       "name": "DecimalNotation",
       "dimensions": [
@@ -1075,6 +1843,96 @@
       ]
     },
     {
+      "iri": "http://edugraph.io/edu/DividendDigitCount",
+      "name": "DividendDigitCount",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Digit-count distinctions for the dividend of a mathematical operation."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/DividendNumberType",
+      "name": "DividendNumberType",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "The numeric form or number system of the dividend, the quantity being divided in a division operation, excluding the divisor, the quotient, and operand digit counts."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/Division",
+      "name": "Division",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Finding the value that, when multiplied by a nonzero divisor, gives the dividend."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/DivisionKnownFactDerivation",
+      "name": "DivisionKnownFactDerivation",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Deriving a division result from a known multiplication or division fact through inverse-operation and number relationships."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/DivisionPartialQuotients",
+      "name": "DivisionPartialQuotients",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Dividing by successively removing convenient multiples of the divisor and combining the associated partial quotients."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/DivisionStandardAlgorithm",
+      "name": "DivisionStandardAlgorithm",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The conventional base-ten division algorithm that determines successive quotient places through repeated estimation, multiplication, subtraction, and redistribution of the remaining value."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/DivisorDigitCount",
+      "name": "DivisorDigitCount",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Digit-count distinctions for the divisor of a mathematical operation."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/DivisorNumberType",
+      "name": "DivisorNumberType",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "The numeric form or number system of the divisor, the quantity by which the dividend is divided in a division operation, excluding the dividend, the quotient, and operand digit counts."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/ExponentLaws",
+      "name": "ExponentLaws",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The identities relating products, quotients, and powers of powers to operations on exponents, with base and exponent restrictions that make each identity valid."
+      ]
+    },
+    {
       "iri": "http://edugraph.io/edu/FormalMathematics",
       "name": "FormalMathematics",
       "dimensions": [
@@ -1082,6 +1940,46 @@
       ],
       "definitions": [
         "The syntax and meaning of symbolic representations of mathematical concepts, expressions, and statements."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/FractionCommonDenominatorComparison",
+      "name": "FractionCommonDenominatorComparison",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Comparing fraction magnitudes that share an equal denominator by comparing their counts of equal-sized parts."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/FractionCommonNumeratorComparison",
+      "name": "FractionCommonNumeratorComparison",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Comparing fraction magnitudes that share an equal numerator by reasoning inversely about the sizes of their unit-fraction parts."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/FractionDividend",
+      "name": "FractionDividend",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A division context in which the dividend is expressed as a fraction."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/FractionDivisor",
+      "name": "FractionDivisor",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A division context in which the divisor is expressed as a fraction."
       ]
     },
     {
@@ -1095,6 +1993,16 @@
       ]
     },
     {
+      "iri": "http://edugraph.io/edu/FractionReferenceComparison",
+      "name": "FractionReferenceComparison",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Comparing fraction magnitudes against a shared reference value."
+      ]
+    },
+    {
       "iri": "http://edugraph.io/edu/ImproperFractions",
       "name": "ImproperFractions",
       "dimensions": [
@@ -1105,13 +2013,23 @@
       ]
     },
     {
-      "iri": "http://edugraph.io/edu/IntegerArithmetic",
-      "name": "IntegerArithmetic",
+      "iri": "http://edugraph.io/edu/IntegerDividend",
+      "name": "IntegerDividend",
       "dimensions": [
-        "http://edugraph.io/edu#Area"
+        "http://edugraph.io/edu#Scope"
       ],
       "definitions": [
-        "Understanding and operating on numbers with no fractional part, including positive integers, negative integers, and zero."
+        "A division context in which the dividend is an integer."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/IntegerDivisor",
+      "name": "IntegerDivisor",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "A division context in which the divisor is an integer."
       ]
     },
     {
@@ -1135,6 +2053,26 @@
       ]
     },
     {
+      "iri": "http://edugraph.io/edu/IrrationalNumbers",
+      "name": "IrrationalNumbers",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Real numbers that cannot be expressed as a quotient of two integers."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/LargestOperandDigitCount",
+      "name": "LargestOperandDigitCount",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Digit-count distinctions for the largest operand of a mathematical operation."
+      ]
+    },
+    {
       "iri": "http://edugraph.io/edu/MultipleFramesOfReference",
       "name": "MultipleFramesOfReference",
       "dimensions": [
@@ -1145,6 +2083,16 @@
       ]
     },
     {
+      "iri": "http://edugraph.io/edu/NumberRepresentation",
+      "name": "NumberRepresentation",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Physical, visual, or symbolic forms used to express numerical values."
+      ]
+    },
+    {
       "iri": "http://edugraph.io/edu/NumberSense",
       "name": "NumberSense",
       "dimensions": [
@@ -1152,6 +2100,16 @@
       ],
       "definitions": [
         "Intuitive understanding of numbers, their magnitudes, and their relationships."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/Numberline",
+      "name": "Numberline",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Numbers represented by positions on a line with an origin, direction, and numerical scale."
       ]
     },
     {
@@ -1295,6 +2253,36 @@
       ]
     },
     {
+      "iri": "http://edugraph.io/edu/PartitiveDivision",
+      "name": "PartitiveDivision",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "A division of collections in which the cardinality of the source collection and the required number of equal subcollections are given. Every source object is assigned to exactly one subcollection, and the quotient is the shared cardinality of each resulting subcollection."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/PercentageRateApplication",
+      "name": "PercentageRateApplication",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Using a specified percentage rate to determine the corresponding amount from a reference quantity, or recover the reference quantity from a known amount when the rate is nonzero."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/PercentageRateDetermination",
+      "name": "PercentageRateDetermination",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Determining the unknown percentage rate represented by a quantity relative to a specified nonzero reference quantity of the same kind."
+      ]
+    },
+    {
       "iri": "http://edugraph.io/edu/PlaceValue",
       "name": "PlaceValue",
       "dimensions": [
@@ -1322,6 +2310,16 @@
       ],
       "definitions": [
         "Understanding and reasoning about relative quantities through ratios and proportional relationships."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/QuotativeDivision",
+      "name": "QuotativeDivision",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "A division of collections in which the cardinality of the source collection and the required cardinality of each equal subcollection are given. Every source object is assigned to exactly one subcollection, and the quotient is the number of resulting subcollections."
       ]
     },
     {
@@ -1362,6 +2360,46 @@
       ],
       "definitions": [
         "Interpreting or operating on quantities, relations, or representations within one consistent frame of reference."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/SmallestOperandDigitCount",
+      "name": "SmallestOperandDigitCount",
+      "dimensions": [
+        "http://edugraph.io/edu#Scope"
+      ],
+      "definitions": [
+        "Digit-count distinctions for the smallest operand of a mathematical operation."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/SpatialPosition",
+      "name": "SpatialPosition",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Understanding the location, orientation, and direction of objects in space relative to other objects or a frame of reference."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/UnitConversion",
+      "name": "UnitConversion",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "Expressing the same measured quantity in a different unit by applying the relationship between the units."
+      ]
+    },
+    {
+      "iri": "http://edugraph.io/edu/UnitScaleRelation",
+      "name": "UnitScaleRelation",
+      "dimensions": [
+        "http://edugraph.io/edu#Area"
+      ],
+      "definitions": [
+        "The foundational understanding of the inverse relationship between the size of a measurement unit and the numerical value obtained, specifically that measuring the same quantity with a larger unit results in a smaller number."
       ]
     },
     {
@@ -1413,6 +2451,16 @@
         ]
       },
       {
+        "id": "dividendType",
+        "root": "http://edugraph.io/edu/DividendNumberType",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/DecimalDividend",
+          "http://edugraph.io/edu/FractionDividend",
+          "http://edugraph.io/edu/IntegerDividend"
+        ]
+      },
+      {
         "id": "divisorDigits",
         "root": "http://edugraph.io/edu/DivisorDigitCount",
         "completeness": "owner-contract",
@@ -1421,6 +2469,16 @@
           "http://edugraph.io/edu/SingleDigitDivisor",
           "http://edugraph.io/edu/ThreeDigitDivisor",
           "http://edugraph.io/edu/TwoDigitDivisor"
+        ]
+      },
+      {
+        "id": "divisorType",
+        "root": "http://edugraph.io/edu/DivisorNumberType",
+        "completeness": "owner-contract",
+        "members": [
+          "http://edugraph.io/edu/DecimalDivisor",
+          "http://edugraph.io/edu/FractionDivisor",
+          "http://edugraph.io/edu/IntegerDivisor"
         ]
       },
       {
@@ -1500,7 +2558,8 @@
         "completeness": "owner-contract",
         "members": [
           "http://edugraph.io/edu/FourOperands",
-          "http://edugraph.io/edu/OperandCardinality",
+          "http://edugraph.io/edu/MultipleOperands",
+          "http://edugraph.io/edu/SingleOperand",
           "http://edugraph.io/edu/ThreeOperands",
           "http://edugraph.io/edu/TwoOperands"
         ]
@@ -1526,6 +2585,7 @@
           "http://edugraph.io/edu/NumbersSmaller10000",
           "http://edugraph.io/edu/NumbersSmaller100000",
           "http://edugraph.io/edu/NumbersSmaller1000000",
+          "http://edugraph.io/edu/NumbersSmaller10000000",
           "http://edugraph.io/edu/NumbersSmaller120",
           "http://edugraph.io/edu/NumbersSmaller20",
           "http://edugraph.io/edu/NumbersSmaller5",
@@ -1601,8 +2661,8 @@
       }
     ]
   },
-  "lensPolicyHash": "ed0bf899a331793d5fc2fa1e5e6c5bb53b1c181fa15bec585c1dbfcd2330db5c",
-  "sourceHash": "47cdb12685ce396cad98828065d36b6a01e574aa4ac749af6f3cb0bc1ff24162"
+  "lensPolicyHash": "97362c187d464f31f4790f975e41f3c8d58942401562154b6fddb955b97855e7",
+  "sourceHash": "ab8158035c88dea0d026eb4cfebc360f4512c5063b49f523179ab4ab64618bb3"
 }
 </script>
 <!-- label-dependency-review:end -->
@@ -1798,7 +2858,7 @@
     ? `At least one resolved Area must belong under ${activation.context.anyAreasWithin.map(name).join(' or ')}`
     : 'At least one Area must be present';
   document.getElementById('activation-summary').textContent = `${requiredArea}, and every resolved Area must belong under ${activation.context.allAreasWithin.map(name).join(', ')}. A task without that qualifying Area or with an Area outside the allowed roots skips ordinary completeness checks. Supplied-claim integrity and explicit conflicts are checked in every domain.`;
-  document.getElementById('enforcement-summary').textContent = `Missing ${activation.reportOnlyFacets.map(facet => shortSelector(facets[facet])).join(', ')} annotations remain advisory. Missing annotations for ${activation.reportOnlyCompletenessKinds.join(', ')} subjects remain advisory. Other required annotation groups are enforced for finalized samples in scope. Canonical final sets and declared incompatible pairs are checked even outside mandatory coverage; mathematical truth remains an owner contract.`;
+  document.getElementById('enforcement-summary').textContent = `Required families are enforced on finalized samples in scope. Missing annotations for ${activation.reportOnlyCompletenessKinds.join(', ')} subjects remain advisory. Canonical final sets and declared incompatible pairs are checked in every domain.`;
   for (const conflict of activation.conflicts) {
     const card = document.createElement('div');
     card.className = 'conflict';
@@ -1813,6 +2873,7 @@
     const outputs = document.createElement('td');
     addList(outputs, exemption.facets.map(facet => selectorText(facets[facet])));
     row.append(conditions, outputs);
+    addText(row, 'td', exemption.effect ?? 'coverage and scoring');
     addText(row, 'td', exemption.id);
     document.getElementById('exemption-rows').append(row);
   }

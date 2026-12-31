@@ -73,7 +73,7 @@ describe('measurement label declarations on existing competency targets', () => 
             expect(view.generalLabels).not.toContain(label);
         }
         expect(Object.keys(generator.schema!).sort()).toEqual(
-            generatorId === 'measurement-number-line' ? ['numberProfile'] : ['numberKind', 'numericProfile', 'unitPair']
+            generatorId === 'measurement-number-line' ? ['numberProfile'] : ['profile']
         );
         expect(view.schema).toEqual({});
     });

@@ -23,10 +23,9 @@ const targets = [
         Scope.FractionNumbers,
         Scope.EqualShares,
         Scope.Equal,
-        Scope.SingleFrameOfReference,
         Scope.VisualNumbers,
         Ability.Formalization
-    ], '2ad815fe'],
+    ], 'f4299edb'],
     ['decimal to fraction', [
         Area.DecimalNotation,
         Area.DecimalEquivalence,
@@ -35,10 +34,9 @@ const targets = [
         Scope.FractionNumbers,
         Scope.EqualShares,
         Scope.Equal,
-        Scope.SingleFrameOfReference,
         Scope.VisualNumbers,
         Ability.Interpretation
-    ], '9e9450df'],
+    ], '6153e29a'],
     ['decimal number line', [
         Area.NumerationWithDecimals,
         Area.DecimalNotation,
@@ -56,9 +54,8 @@ const targets = [
         Scope.MeterScale,
         Scope.EqualShares,
         Scope.Equal,
-        Scope.SingleFrameOfReference,
         Ability.Formalization
-    ], '663b6dcf']
+    ], '282d9544']
 ] as const;
 
 describe('DecimalNotationGenerator spec integration', () => {
@@ -67,7 +64,7 @@ describe('DecimalNotationGenerator spec integration', () => {
     const views = {'fraction to decimal': fractionToDecimal, 'decimal to fraction': decimalToFraction,
         'decimal number line': line, 'decimal measurement': measurement};
 
-    it.each(targets)('replays all mathematical profiles of the original %s target', (name, labels, expectedHash) => {
+    it.each(targets)('replays all mathematical profiles of the %s target', (name, labels, expectedHash) => {
         expect(labelSetHash([...labels])).toBe(expectedHash);
         const view = views[name];
         const target = {id: 'decimal-notation~' + expectedHash, labels: [...labels]};
@@ -84,6 +81,7 @@ describe('DecimalNotationGenerator spec integration', () => {
                     sampleKey, selection: createGenerationSelectionReceipt(planned.plan, selection.choices)}};
             const draw = generatePlannedDraw(input);
             expect(generatePlannedDraw(input)).toEqual(draw);
+            expect(draw.labels.includes(Scope.SingleFrameOfReference)).toBe(view === line);
             const {value} = draw.stub!.data as DecimalNotationProblem;
             expect(draw.labels).toContain(value.denominator === 10 ? Scope.TenthDecimals : Scope.HundredthDecimals);
             expect(draw.labels.includes(Scope.UnitFractions)).toBe(view !== line && value.numerator === 1);

@@ -15,7 +15,7 @@ describe('PlaceValueScalingGenerator spec integration', () => {
     const generator = new PlaceValueScalingGenerator();
     it('declares binary scaling independently of passive numeral glyphs', () => {
         expect(spec.generalLabels).toEqual(expect.arrayContaining([Scope.TwoOperands,
-            Scope.NumbersWithoutZero, Scope.NumbersSmaller1000000]));
+            Scope.NumbersWithoutZero, Scope.NumbersSmaller1000000, Scope.IntegerDividend, Scope.IntegerDivisor, Scope.TwoDigitDivisor]));
         expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
         expect(normalizeSchemaChoices(schema, [], 'generator')[0]!.alternatives).toHaveLength(5);
     });
@@ -28,6 +28,8 @@ describe('PlaceValueScalingGenerator spec integration', () => {
             setSeed(seed);
             const {data} = generator.generate(direct.config);
             const operands = [data.leftPlace.value, data.rightPlace.value, data.scaleFactor];
+            expect(direct.resolvedLabels).toContain([Scope.TwoDigitDividend, Scope.ThreeDigitDividend,
+                Scope.FourDigitDividend, Scope.MultipleDigitDividend][Math.min(5, String(data.leftPlace.value).length) - 2]);
             expect(profile.largestDigits === 'five-or-more' ? String(Math.max(...operands)).length >= 5
                 : String(Math.max(...operands)).length === profile.largestDigits).toBe(true);
             expect(Math.min(...operands)).toBeGreaterThanOrEqual(profile.range.min);

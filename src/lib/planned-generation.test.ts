@@ -14,9 +14,9 @@ import {InferredLabelContractError} from './inferred-labels.ts';
 const generatorSchema = {kind: ['a', 'b']} as const;
 const viewSchema = {layout: ['grid', 'row'], decoration: ontologyNeutral(() => Math.floor(random() * 100))} as const;
 const sampleKey = 't#g#v#train#question#inst:0';
-function plan(targetId = 't', restrict = true): GenerationPlan {
+function plan(targetId = 't', restrict = true, viewLabels: string[] = []): GenerationPlan {
     const result = planCompatibility({identity: {targetId, generatorId: 'g', viewId: 'v'},
-        targetLabels: [], generatorLabels: [], viewLabels: [],
+        targetLabels: [], generatorLabels: [], viewLabels,
         fields: [...normalizeSchemaChoices(generatorSchema, [], 'generator'), ...normalizeSchemaChoices(viewSchema, [], 'view')],
         viewRules: restrict ? [{id: 'matching-layout', dependencies: [{scope: 'generator', label: 'a'}, {scope: 'view', label: 'grid'}],
             predicate: labels => labels.exact('generator', 'a') === labels.exact('view', 'grid')}] : []});
@@ -27,6 +27,45 @@ const generator: ProblemGenerator = {type: 'statistics', schema: generatorSchema
     generate: config => ({data: {kind: config.kind, number: Math.floor(random() * 100)}})};
 
 describe('planned generation handover', () => {
+    it('refines only the final drawing and its prepared labels, preserving selection, entropy and replay', () => {
+        const generalLabels = [Scope.VisualNumbers];
+        const viewSpec = {generalLabels, formsNumberArray: (data: {count: number}, config: {layout: string}) =>
+            config.layout === 'grid' && data.count === 6};
+        const accepted = plan('t', false, generalLabels);
+        const outcomes = new Set<boolean>();
+        for (const count of [5, 6]) for (const seed of [1, 2, 3, 4, 5]) {
+            const args = {generator: {...generator, generate: () => ({data: {count}})},
+                viewSchema, plan: accepted, sampleKey, attempt: 1, seed};
+            const original = generatePlannedDraw(args);
+            const continuation = getRandomState();
+            const draw = generatePlannedDraw({...args, viewSpec});
+            expect(draw.stub).toEqual(original.stub);
+            expect(draw.view.config).toEqual(original.view.config);
+            expect(draw.replay).toEqual(original.replay);
+            expect(getRandomState()).toEqual(continuation);
+            const complete = draw.view.config.layout === 'grid' && count === 6;
+            outcomes.add(complete);
+            expect(draw.labels.includes(Scope.NumberArray)).toBe(complete);
+            expect(draw.labels.includes(Scope.VisualNumbers)).toBe(!complete);
+            expect(draw.view.labels.includes(Scope.NumberArray)).toBe(complete);
+            expect(generatePlannedDraw({...args, viewSpec, replay: draw.replay})).toEqual(draw);
+        }
+        expect(outcomes.size).toBe(2);
+    });
+
+    it('rejects unauthorized, nonboolean and random refinements and skips failed draws', () => {
+        const generalLabels = [Scope.VisualNumbers];
+        const input = {generator, viewSchema, plan: plan('t', false, generalLabels), sampleKey, attempt: 1, seed: 3};
+        const viewSpec = {generalLabels, formsNumberArray: vi.fn(() => true)};
+        expect(() => generatePlannedDraw({...input, viewSpec, plan: plan()})).toThrow('declare VisualNumbers');
+        expect(generatePlannedDraw({...input, generator: {...generator, generate: () => null}, viewSpec}).stub).toBeNull();
+        expect(viewSpec.formsNumberArray).not.toHaveBeenCalled();
+        expect(() => generatePlannedDraw({...input, viewSpec: {...viewSpec,
+            formsNumberArray: () => [] as unknown as boolean}})).toThrow('return a boolean');
+        expect(() => generatePlannedDraw({...input, viewSpec: {...viewSpec,
+            formsNumberArray: () => random() < 0.1}})).toThrow('Randomness');
+    });
+
     it('merges both owners after complete resolution and replays without changing payloads or random continuation', () => {
         const generatorInfer = vi.fn(config => {
             expect(['a', 'b']).toContain(config.kind);

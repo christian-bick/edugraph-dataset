@@ -51,7 +51,7 @@ function drawInputs(relation: string): ExpressionInputs {
     return inputs;
 }
 
-function mathematicalInstance(config: Required<Pick<AlgebraExpressionsGeneratorConfig, 'relation' | 'power' | 'numericProfile'>>,
+function mathematicalInstance(config: NonNullable<AlgebraExpressionsGeneratorConfig['frame']> & Required<Pick<AlgebraExpressionsGeneratorConfig, 'power'>>,
     inputs?: ExpressionInputs): AlgebraicExpressionProblem {
     if (config.relation === 'modeling') return purchase();
     const {a, b, c} = inputs!;
@@ -104,40 +104,42 @@ export class AlgebraExpressionsGenerator implements ProblemGenerator<AlgebraicEx
     type: AbstractProblem['type'] = 'arithmetic';
     schema = AlgebraExpressionsGeneratorSchema;
 
-    generate(config: AlgebraExpressionsGeneratorConfig): ProblemStub<AlgebraicExpressionProblem> | null {
-        validateConfigFields(generatorId, config, ['relation', 'power', 'numericProfile']);
+    generate(input: AlgebraExpressionsGeneratorConfig): ProblemStub<AlgebraicExpressionProblem> | null {
+        validateConfigFields(generatorId, input, ['frame', 'power']);
+        validateConfigFields(generatorId, input.frame!, ['relation', 'numericProfile']);
+        const config = {...input.frame!, power: input.power!};
         if (!config.relation || !config.power || !['plain', 'numeric-terms', 'symbolic-terms', 'numeric-factors', 'symbolic-factors', 'symbolic-coefficient',
             'numeric-sum', 'symbolic-sum', 'numeric-product', 'symbolic-product', 'numeric-quotient', 'symbolic-quotient',
             'numeric-grouped', 'symbolic-grouped', 'substitution', 'modeling'].includes(config.relation)
             || !['none', 'allow-zero', 'positive'].includes(config.power) || (config.relation !== 'substitution' && config.power !== 'none')
-            || !profilesForRelation(config.relation).includes(config.numericProfile!)) {
+            || !profilesForRelation(config.relation).includes(config.numericProfile)) {
             throw new GeneratorValidationError(generatorId, 'Choose a supported expression relation and its compatible power domain.');
         }
-        const complete = {relation: config.relation, power: config.power, numericProfile: config.numericProfile!};
         if (config.relation.startsWith('numeric-')) {
-            validateConfigFields(generatorId, config, ['range']);
-            if (!config.range) throw new GeneratorValidationError(generatorId, 'Choose a feasible canonical structural numeric range.');
-            const count = numericExpressionCaseCount(config.relation, config.numericProfile!, config.range);
+            const {relation, numericProfile, range, divisor} = config;
+            if (!range || (relation === 'numeric-quotient') !== Boolean(divisor)) {
+                throw new GeneratorValidationError(generatorId, 'Choose a numeric range and any applicable divisor form.');
+            }
+            const count = numericExpressionCaseCount(relation, numericProfile, range, divisor);
             if (!count) throw new GeneratorValidationError(generatorId, 'Choose a feasible canonical structural numeric range.');
-            const inputs = numericExpressionInputsAt(config.relation, config.numericProfile!,
-                config.range, Math.floor(random() * count));
-            return {data: mathematicalInstance(complete, inputs)};
+            const inputs = numericExpressionInputsAt(relation, numericProfile, range, Math.floor(random() * count), divisor);
+            return {data: mathematicalInstance(config, inputs)};
         }
-        if (config.range !== undefined && config.range !== false) {
+        if (config.range || config.divisor) {
             throw new GeneratorValidationError(generatorId, 'Symbolic expressions have no adopted numeric range.');
         }
-        if (config.relation === 'modeling') return {data: mathematicalInstance(complete)};
+        if (config.relation === 'modeling') return {data: mathematicalInstance(config)};
         // The writer formerly selected its two conditional samplers through
         // sign/zero annotations. Keep their 50/50 mathematical mixture private
         // now that algebraic examples do not carry those classification labels.
         const numericProfile = config.relation === 'plain' && config.numericProfile === 0
-            ? random() < 0.5 ? 3 : 4 : config.numericProfile!;
+            ? random() < 0.5 ? 3 : 4 : config.numericProfile;
         // Condition the original raw draws before constructing a payload. The complete
         // finite parameter-domain proof establishes acceptance >= 1/100 for every profile.
         for (let attempt = 0; attempt < 4096; attempt++) {
             const inputs = drawInputs(config.relation);
             if (inputsMeetNumericProfile(config.relation, inputs, numericProfile)) {
-                return {data: mathematicalInstance(complete, inputs)};
+                return {data: mathematicalInstance(config, inputs)};
             }
         }
         return null;

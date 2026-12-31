@@ -2,13 +2,16 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseCliArgs} from '../lib/cli.ts';
-import {buildLabelLensRelease, DEFAULT_LABEL_LENS_REPOSITORY} from '../lib/label-lens-release.ts';
+import {
+    buildLabelLensRelease, DEFAULT_LABEL_LENS_REPOSITORY, LABEL_LENS_FILE, LENS_SUPERVISION_FILE
+} from '../lib/label-lens-release.ts';
+import {supervisionBinding} from '../lib/lens-supervision-release.ts';
 import {buildStandardsGraph, standardsGraphFiles} from '../lib/standards-graph.ts';
 
 const projectRoot = fileURLToPath(new URL('../..', import.meta.url));
 const args = parseCliArgs(process.argv.slice(2), {
     command: 'npx vite-node -c vite.node.config.js src/scripts/generate-standards-graph.ts',
-    values: ['revision', 'output-dir'], flags: ['check']
+    values: ['revision', 'output-dir'], flags: ['check', 'with-supervision']
 });
 const revision = args.value('revision');
 if (!revision) throw new Error('Missing required --revision=<release-tag>.');
@@ -18,7 +21,10 @@ const {source, ontology} = buildLabelLensRelease({projectRoot, revision, reposit
 const graph = await buildStandardsGraph(projectRoot, {
     release: revision, sourceSha: source.sha, ontologyVersion: ontology.version
 });
-const files = standardsGraphFiles(graph);
+const binding = args.flag('with-supervision')
+    ? supervisionBinding(resolve(directory, LABEL_LENS_FILE), resolve(directory, LENS_SUPERVISION_FILE))
+    : undefined;
+const files = standardsGraphFiles(graph, binding);
 if (!args.flag('check')) mkdirSync(directory, {recursive: true});
 for (const [name, bytes] of Object.entries(files)) {
     const path = resolve(directory, name);

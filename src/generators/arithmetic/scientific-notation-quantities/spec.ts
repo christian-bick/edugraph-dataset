@@ -6,8 +6,11 @@ import type {ConfigFromSchema} from '../../../types/schema.ts';
 const profiles = [
     [[Area.NumericApproximation, Scope.PositiveExponent, Scope.IntegerNumbers, Scope.NumbersWithoutNegatives], 'large'],
     [[Area.NumericApproximation, Scope.NegativeExponent, Scope.RationalNumbers, Scope.NumbersWithNegatives], 'small'],
-    [[Area.NumericApproximation, Area.Division, Scope.RationalNumbers, Scope.NumbersWithoutNegatives], 'factor-large'],
-    [[Area.NumericApproximation, Area.Division, Scope.RationalNumbers, Scope.NumbersWithNegatives], 'factor-small'],
+    [[Area.NumericApproximation, Area.Division, Scope.RationalNumbers, Scope.NumbersWithoutNegatives,
+        Scope.IntegerDividend, Scope.IntegerDivisor, Scope.MultipleDigitDividend, Scope.MultipleDigitDivisor,
+        Scope.MultipleDigitSmallestOperand, Scope.MultipleDigitLargestOperand], 'factor-large'],
+    [[Area.NumericApproximation, Area.Division, Scope.RationalNumbers, Scope.NumbersWithNegatives,
+        Scope.DecimalDividend, Scope.DecimalDivisor], 'factor-small'],
     [[Area.Exponentiation, Scope.RationalNumbers, Scope.NumbersWithoutNegatives], 'calculator-positive'],
     [[Area.Exponentiation, Scope.RationalNumbers, Scope.NumbersWithNegatives], 'calculator-negative']
 ] as const;

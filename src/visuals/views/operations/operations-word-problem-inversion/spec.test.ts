@@ -9,7 +9,7 @@ describe('operations-word-problem-inversion view spec', () => {
             Ability.TextualReception,
             Ability.ProcedureInversion,
             Scope.ArabicNumerals,
-            Scope.PhysicalNumbers
+            Scope.VisualNumbers
         ]);
         expect(getTargetPolicyLabels(spec.compatibility, 'reject')?.toSorted()).toEqual([
             ...deductAdmitting([Scope.NumbersLarger20]),

@@ -7,7 +7,7 @@ import {assessLabelDependencyCoverage} from './label-dependency-coverage.ts';
 import {buildLabelDependencyReview} from './label-dependency-review.ts';
 
 const evaluator = createLabelDependencyEvaluator();
-const symbolic = [Area.AlgebraicExpression, Scope.IntegerNumbers, Scope.TwoOperands];
+const symbolic = [Area.AlgebraicExpression, Scope.IntegerNumbers, Scope.TwoOperands, Scope.VisualNumbers];
 
 describe('completeness exemptions', () => {
     it.each([Area.Addition, Area.Multiplication, Area.Division])(
@@ -16,14 +16,14 @@ describe('completeness exemptions', () => {
             const result = evaluator.evaluate(labels);
             expect(result.context.status).toBe('eligible');
             expect(result.assessments.find(item => item.facet === 'operandCount')?.status).toBe('satisfied');
-            expect(result.assessments.some(item => item.facet === 'operandDigits')).toBe(false);
+            expect(result.assessments.some(item => item.facet === 'smallestOperandDigits')).toBe(false);
             expect(result.conflicts).toEqual([]);
             expect(assessLabelDependencyCoverage({generatorId: 'symbolic', viewId: 'interpret', labels}).failures).toEqual([]);
         });
 
     it('uses the complete resolved Area context even when emitted Areas omit the symbolic claim', () => {
         const result = evaluator.evaluate([Area.Addition, Scope.IntegerNumbers, Scope.TwoOperands], [Area.AlgebraicExpression]);
-        expect(result.assessments.some(item => item.facet === 'operandDigits')).toBe(false);
+        expect(result.assessments.some(item => item.facet === 'smallestOperandDigits')).toBe(false);
         expect(result.assessments.find(item => item.facet === 'operandCount')?.status).toBe('satisfied');
     });
 
@@ -31,7 +31,7 @@ describe('completeness exemptions', () => {
         const labels = [Area.AlgebraicExpression, Area.Addition, Scope.IntegerNumbers, Scope.SingleDigitLargestOperand];
         const before = [...labels];
         const result = evaluator.evaluate(labels);
-        expect(result.assessments.some(item => item.facet === 'operandDigits')).toBe(false);
+        expect(result.assessments.some(item => item.facet === 'smallestOperandDigits')).toBe(false);
         expect(result.assessments.find(item => item.facet === 'operandCount')?.status).toBe('missing');
         expect(result.conflicts).toEqual([]);
         expect(labels).toEqual(before);
@@ -40,7 +40,7 @@ describe('completeness exemptions', () => {
     it('still requires widths for numerical expressions and arithmetic laws', () => {
         for (const companion of [Area.ArithmeticExpression, Area.CommutativeLaw]) {
             const result = evaluator.evaluate([Area.Addition, companion, Scope.IntegerNumbers, Scope.TwoOperands]);
-            expect(result.assessments.find(item => item.facet === 'operandDigits')?.status).toBe('missing');
+            expect(result.assessments.find(item => item.facet === 'smallestOperandDigits')?.status).toBe('missing');
         }
     });
 
@@ -57,7 +57,7 @@ describe('completeness exemptions', () => {
         delete (compiled as {exemptions?: unknown}).exemptions;
         const old = createLabelDependencyEvaluator(compiled);
         expect(old.evaluate([...symbolic, Area.Addition]).assessments
-            .find(item => item.facet === 'operandDigits')?.status).toBe('missing');
+            .find(item => item.facet === 'smallestOperandDigits')?.status).toBe('missing');
         expect(old.policyHash).not.toBe(evaluator.policyHash);
         const activation = {...labelDependencyActivation};
         delete (activation as {exemptions?: unknown}).exemptions;
@@ -67,7 +67,7 @@ describe('completeness exemptions', () => {
     it('normalizes exemption ordering and records changed conditions in policy and review identities', () => {
         const original = compileLabelDependencyGraph();
         const reordered = structuredClone(original);
-        (reordered.exemptions!.find(rule => rule.id === 'LD-SYMBOLIC-WIDTH-01')!.facets as string[]).push('operandDigits');
+        (reordered.exemptions!.find(rule => rule.id === 'LD-SYMBOLIC-WIDTH-01')!.facets as string[]).push('smallestOperandDigits');
         (reordered.exemptions as unknown[]).reverse();
         expect(createLabelDependencyEvaluator(reordered).policyHash).toBe(evaluator.policyHash);
         const changed = {...labelDependencyActivation, exemptions: labelDependencyActivation.exemptions.map(rule =>
@@ -83,11 +83,11 @@ describe('completeness exemptions', () => {
 
     it.each([
         null, [null], [{id: '', alternatives: [], facets: []}],
-        [{id: 'test', alternatives: [], facets: ['operandDigits']}],
-        [{id: 'test', alternatives: [null], facets: ['operandDigits']}],
-        [{id: 'test', alternatives: [{inputs: []}], facets: ['operandDigits']}],
+        [{id: 'test', alternatives: [], facets: ['smallestOperandDigits']}],
+        [{id: 'test', alternatives: [null], facets: ['smallestOperandDigits']}],
+        [{id: 'test', alternatives: [{inputs: []}], facets: ['smallestOperandDigits']}],
         [{id: 'test', alternatives: [{inputs: [{source: 'areas', selection: {root: Area.AlgebraicExpression}}]}], facets: ['unknown']}],
-        [{id: 'LD-NUM-01', alternatives: [{inputs: [{source: 'areas', selection: {root: Area.AlgebraicExpression}}]}], facets: ['operandDigits']}]
+        [{id: 'LD-NUM-01', alternatives: [{inputs: [{source: 'areas', selection: {root: Area.AlgebraicExpression}}]}], facets: ['smallestOperandDigits']}]
     ].map(exemptions => [exemptions]))('rejects malformed authored exemptions: %j', exemptions => {
         expect(() => createLabelDependencyEvaluator(compileLabelDependencyGraph(labelDependencies, {...labelDependencyActivation, exemptions} as never)))
             .toThrow('Label dependency graph:');

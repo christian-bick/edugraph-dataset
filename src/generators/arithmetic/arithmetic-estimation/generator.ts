@@ -10,13 +10,14 @@ export class ArithmeticEstimationGenerator implements ProblemGenerator<Arithmeti
     schema = ArithmeticEstimationGeneratorSchema;
 
     generate(config: ArithmeticEstimationGeneratorConfig): ProblemStub<ArithmeticEstimationProblem> | null {
-        validateConfigFields('arithmetic-estimation', config, ['operation', 'range', 'zeroPresence', 'smallestOperandDigits']);
+        validateConfigFields('arithmetic-estimation', config, ['operation', 'range', 'zeroPresence',
+            'smallestOperandDigits', 'largestOperandDigits']);
         if (!config.operation) return null;
         if (typeof config.zeroPresence !== 'boolean') {
             throw new GeneratorValidationError('arithmetic-estimation', 'Zero presence must be a boolean.');
         }
         const data = sampleCanonicalEstimation(operationNames[config.operation] as ArithmeticOperation,
-            config.zeroPresence, config.range!, config.smallestOperandDigits!);
+            config.zeroPresence, config.range!, config.smallestOperandDigits!, config.largestOperandDigits!);
         return data ? {data} : null;
     }
 }

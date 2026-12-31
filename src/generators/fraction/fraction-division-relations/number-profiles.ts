@@ -41,6 +41,8 @@ function partition(operandProfile: DivisionOperandProfile, groupCountProfile: Di
     // The primary operand's magnitude routes the target even when another assessed value supplies a second magnitude.
     const primary = [kind === 'integer-by-fraction' ? Scope.IntegerDividend : Scope.FractionDividend,
         kind === 'fraction-by-integer' ? Scope.IntegerDivisor : Scope.FractionDivisor,
+        ...(kind === 'integer-by-fraction' ? [Scope.SingleDigitDividend] : []),
+        ...(kind === 'fraction-by-integer' ? [Scope.SingleDigitDivisor] : []),
         proper ? Scope.ProperFractions : Scope.ImproperFractions,
         groupCountProfile === 'zero' ? Scope.NumbersWithZero : Scope.NumbersWithoutZero, band];
     const groups = new Map<string, {labels: string[]; indices: number[]; mass: number; commonDenominator: boolean}>();

@@ -48,6 +48,7 @@ describe('ArithmeticWordProblemsTwoStepGenerator spec integration', () => {
                 .map(field => [field.field, field.alternatives[0]!.labels]));
             bindings.range = labels;
             bindings.smallestOperandDigits = direct.resolvedLabels.filter(label => schema.smallestOperandDigits[0].includes(label as never));
+            bindings.operandWidths = direct.resolvedLabels.filter(label => schema.operandWidths[0].includes(label));
             const planned = resolveSchemaChoices(schema, target, bindings);
             expect(planned.config).toEqual(direct.config);
             expect(new Set(planned.resolvedLabels)).toEqual(new Set(direct.resolvedLabels));
@@ -68,6 +69,26 @@ describe('ArithmeticWordProblemsTwoStepGenerator spec integration', () => {
             }
         }
     );
+
+    it('claims both distinct dividend widths on repeated division and no role widths without division', () => {
+        const requested = [Area.Division, Scope.NumbersSmaller100, Scope.SingleDigitDividend, Scope.TwoDigitDividend];
+        const problem = generateWithLabels(generator, requested)!;
+        const {num1, num2} = problem.data;
+        expect(num1).toBeGreaterThanOrEqual(10);
+        expect(num1 / num2).toBeLessThan(10);
+        expect(problem.labels).toEqual(expect.arrayContaining([...requested, Scope.IntegerDividend, Scope.IntegerDivisor]));
+        const sum = generateWithLabels(generator, [Area.Addition, Scope.NumbersSmaller100])!;
+        expect(sum.labels.filter(label => /Dividend|Divisor/.test(label))).toEqual([]);
+    });
+
+    it('distinguishes a three-digit intermediate dividend from two-digit primitive operands', () => {
+        const problem = generateWithLabels(generator, [Area.Multiplication, Area.Division, Scope.NumbersSmaller100,
+            Scope.TwoDigitLargestOperand, Scope.ThreeDigitDividend])!;
+        const {num1, num2, num3} = problem.data;
+        expect(num1 * num2).toBe(100);
+        expect(Math.max(num1, num2, num3)).toBeLessThan(100);
+        expect(problem.labels).toEqual(expect.arrayContaining([Scope.ThreeDigitDividend, Scope.TwoDigitLargestOperand]));
+    });
 
     it('declares invariant multi-step and sign constraints', () => {
         expect(spec.generalLabels).toEqual(expect.arrayContaining([

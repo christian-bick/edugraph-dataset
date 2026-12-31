@@ -1,6 +1,8 @@
 import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../lib/canonical-numeric-range.ts';
 import type {AdditionCountingOnProblem, SubtractionCountingBackProblem} from '../../types/problems.ts';
 
+export type CountingRange = CanonicalNumericRange & {readonly leftDigits?: number};
+
 /** Each pair contains the positive base and a count of one to three unit steps. */
 export function countingStrategyPairs(range: CanonicalNumericRange): readonly (readonly [number, number])[] {
     if (!range || range.min !== 0 || ![5, 10, 20].includes(range.max)) {
@@ -18,13 +20,14 @@ export function countingStrategyPairs(range: CanonicalNumericRange): readonly (r
     return pairs;
 }
 
-export function sampleCountingStrategy(range: CanonicalNumericRange, operation: 'addition', draw: () => number): AdditionCountingOnProblem;
-export function sampleCountingStrategy(range: CanonicalNumericRange, operation: 'subtraction', draw: () => number): SubtractionCountingBackProblem;
+export function sampleCountingStrategy(range: CountingRange, operation: 'addition', draw: () => number): AdditionCountingOnProblem;
+export function sampleCountingStrategy(range: CountingRange, operation: 'subtraction', draw: () => number): SubtractionCountingBackProblem;
 /** One draw selects a feasible ordered pair; all explicit unit-step witnesses are retained. */
 export function sampleCountingStrategy(
-    range: CanonicalNumericRange, operation: 'addition' | 'subtraction', draw: () => number
+    range: CountingRange, operation: 'addition' | 'subtraction', draw: () => number
 ): AdditionCountingOnProblem | SubtractionCountingBackProblem {
-    const pairs = countingStrategyPairs(range);
+    const pairs = countingStrategyPairs(range).filter(([base, count]) => !range.leftDigits ||
+        String(operation === 'addition' ? base : base + count).length === range.leftDigits);
     const [base, rightOperand] = pairs[Math.floor(draw() * pairs.length)]!;
     const direction = operation === 'addition' ? 1 : -1;
     const leftOperand = operation === 'addition' ? base : base + rightOperand;

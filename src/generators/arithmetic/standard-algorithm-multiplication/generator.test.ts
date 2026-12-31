@@ -10,8 +10,7 @@ import {STANDARD_MULTIPLICATION_UPPERS, type StandardMultiplicationRange} from '
 
 const generator = new StandardAlgorithmMultiplicationGenerator();
 const profiles: {name: string; range: StandardMultiplicationRange}[] = [
-    ...STANDARD_MULTIPLICATION_UPPERS.map(upper => ({name: `upper ${upper}`, range: createCanonicalNumericRange(upper)})),
-    {name: 'overflow', range: false}
+    ...STANDARD_MULTIPLICATION_UPPERS.map(upper => ({name: `upper ${upper}`, range: createCanonicalNumericRange(upper)}))
 ];
 
 const digitAt = (value: number, placeIndex: number): number =>
@@ -93,7 +92,7 @@ describe('StandardAlgorithmMultiplicationGenerator', () => {
         const state = getRandomState();
         expect(() => generator.generate(null as never)).toThrow();
         expect(() => generator.generate({})).toThrow('range');
-        for (const range of [undefined, null, true, {}, createCanonicalNumericRange(120), createCanonicalNumericRange(1000, 5),
+        for (const range of [undefined, null, true, false, {}, createCanonicalNumericRange(120), createCanonicalNumericRange(1000, 5),
             {...createCanonicalNumericRange(1000), maximumAbove: 0}, {...createCanonicalNumericRange(1000), minimumBelow: 10}])
             expect(() => generator.generate({range} as never)).toThrow();
         expect(getRandomState()).toBe(state);
@@ -126,11 +125,8 @@ describe('StandardAlgorithmMultiplicationGenerator', () => {
             setSeed(seed);
             const data = generator.generate({range}).data;
             expectExactAlgorithm(data);
-            if (range === false) expect(data.product).toBeGreaterThan(1000000);
-            else {
-                expect(data.product).toBeGreaterThan(range.maximumAbove);
-                expect(data.product).toBeLessThanOrEqual(range.max);
-            }
+            expect(data.product).toBeGreaterThan(range.maximumAbove);
+            expect(data.product).toBeLessThanOrEqual(range.max);
             expect(data.partialRows.some(row => row.columns.some(column => column.carryOut > 0))).toBe(true);
             expect(data.sumColumns.some(column => column.carryOut > 0)).toBe(true);
         }

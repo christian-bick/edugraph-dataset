@@ -1,5 +1,6 @@
-import {Area} from 'edugraph-ts';
+import {Area, Scope} from 'edugraph-ts';
 import {expect, it} from 'vitest';
+import {enumerateDependencyAuditSelections} from '../../../lib/label-dependency-audit.ts';
 import {matchTargets} from '../../../lib/matching.ts';
 import {getAcceptedGeneratorProblemTypes, getGeneratorProblemType, getViewToProblemTypeMap} from '../../../lib/type-parser.ts';
 import {spec as proportionalitySource} from '../../../spec/ccss/grade-07.ts';
@@ -25,4 +26,11 @@ it('matches both Grade 7 representations to the two narrow producers', () => {
     for (const target of targets) expect(tuples.filter(tuple => tuple.target.id === target.id).map(tuple => tuple.generatorId).sort())
         .toEqual([affine.generatorId, throughOrigin.generatorId].sort());
     expect(affine.generalLabels).toEqual([Area.NumericFunction, Area.Equation, Area.ProportionIdentification]);
+    for (const tuple of tuples) {
+        const {selections} = enumerateDependencyAuditSelections(tuple.plan);
+        expect(selections).toHaveLength(1);
+        const {labels} = selections[0];
+        expect(labels.includes(Scope.SingleFrameOfReference)).toBe(
+            tuple.generatorId === throughOrigin.generatorId && labels.includes(Scope.CartesianCoordinateSystem));
+    }
 });

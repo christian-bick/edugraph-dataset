@@ -14,7 +14,7 @@ export class NumberArrayGenerator implements ProblemGenerator<NumberArrayProblem
             'operation',
             'profile'
         ]);
-        validateConfigFields('number-array', config.profile!, ['range', 'operandCount', 'smallestDigits', 'largestDigits', 'iterated']);
+        validateConfigFields('number-array', config.profile!, ['range', 'operandCount', 'smallestDigits', 'largestDigits', 'iterated', 'division']);
 
         const candidates = arrayCandidates(config.operation!, config.profile!);
         if (!candidates.length) return null;

@@ -14,7 +14,6 @@ describe('multiplicative comparison range projections', () => {
         vi.stubGlobal('window', {});
         const {OperationsMultiplicativeComparison} = await import('../../../visuals/views/operations/operations-multiplicative-comparison/view.tsx');
         const {OperationsMultiplicativeComparisonWordProblem} = await import('../../../visuals/views/operations/operations-multiplicative-comparison-word-problem/view.tsx');
-        const random = vi.spyOn(rng, 'random');
         let rendered = 0;
         for (const labels of schema.profile[2]) {
             for (const data of comparisonDomain(extractConfig(schema, [...labels]).config.profile!)) {
@@ -22,9 +21,7 @@ describe('multiplicative comparison range projections', () => {
                     ? ['operations-multiplicative-comparison', 'operations-multiplicative-comparison-word-problem']
                     : ['operations-multiplicative-comparison-word-problem'];
                 for (const viewId of views) {
-                    const roles = data.operation === 'multiplication' ? ['compared'] as const : ['reference', 'scale-factor'] as const;
-                    for (const role of roles) for (const isSolutionView of [false, true]) {
-                        random.mockReturnValue(role === 'scale-factor' ? 0.75 : 0.25);
+                    for (const isSolutionView of [false, true]) {
                         rng.setSeed(42);
                         const payload = {problem: {type: 'arithmetic', data, labels: []}, viewId, isSolutionView, seed: 42,
                             preparedView: {version: 1, viewId, planHash: 'projection-contract', variantHash: 'projection-contract',
@@ -32,7 +29,7 @@ describe('multiplicative comparison range projections', () => {
                         const component = viewId === 'operations-multiplicative-comparison'
                             ? OperationsMultiplicativeComparison : OperationsMultiplicativeComparisonWordProblem;
                         const text = renderToStaticMarkup(createElement(component, {payload: payload as never})).replace(/<[^>]*>/g, ' ');
-                        const presentation = presentMultiplicativeComparison(data, role);
+                        const presentation = presentMultiplicativeComparison(data);
                         if (viewId === 'operations-multiplicative-comparison') {
                             expect(text).toContain('Interpret the multiplication equation as a comparison.');
                             expect(text).toContain(`${data.referenceQuantity}`);

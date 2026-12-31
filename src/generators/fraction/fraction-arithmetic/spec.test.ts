@@ -12,7 +12,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
         expect({generatorId: spec.generatorId, generalLabels: spec.generalLabels}).toEqual({
             generatorId: 'fraction-arithmetic',
             generalLabels: [
-                Scope.SingleFrameOfReference,
                 Scope.NumbersWithoutNegatives,
                 Scope.NumbersWithoutZero, Scope.TwoOperands
             ]
@@ -51,7 +50,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
                 Area.Equation,
                 Scope.ProperFractions,
                 Scope.CommonDenominator,
-                Scope.SingleFrameOfReference,
                 Ability.ProcedureUnderstanding,
                 Ability.Formalization
             ],
@@ -65,7 +63,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
                 Scope.ImproperFractions,
                 Scope.MixedNumbers,
                 Scope.CommonDenominator,
-                Scope.SingleFrameOfReference,
                 Ability.ProcedureUnderstanding,
                 Ability.Formalization
             ],
@@ -77,7 +74,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
                 Area.Addition,
                 Scope.MixedNumbers,
                 Scope.CommonDenominator,
-                Scope.SingleFrameOfReference,
                 Ability.ProcedureExecution
             ],
             'mixed-operation'
@@ -88,7 +84,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
                 Area.Subtraction,
                 Scope.MixedNumbers,
                 Scope.CommonDenominator,
-                Scope.SingleFrameOfReference,
                 Ability.ProcedureExecution
             ],
             'mixed-operation'
@@ -125,7 +120,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
                 Area.Equation,
                 Scope.UnitFractions,
                 Scope.IntegerNumbers,
-                Scope.SingleFrameOfReference,
                 Ability.Interpretation
             ],
             'unit-fraction-multiple'
@@ -137,7 +131,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
                 Area.IteratedOperation,
                 Area.Equation,
                 Scope.IntegerNumbers,
-                Scope.SingleFrameOfReference,
                 Ability.ProcedureUnderstanding,
                 Scope.ProperFractions
             ],
@@ -150,7 +143,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
                 Area.IteratedOperation,
                 Area.Equation,
                 Scope.IntegerNumbers,
-                Scope.SingleFrameOfReference,
                 Ability.ProcedureUnderstanding,
                 Scope.ImproperFractions
             ],
@@ -162,7 +154,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
                 Area.Multiplication,
                 Area.IteratedOperation,
                 Scope.IntegerNumbers,
-                Scope.SingleFrameOfReference,
                 Ability.ProcedureExecution,
                 Ability.TextualReception,
                 Scope.ProperFractions
@@ -175,7 +166,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
                 Area.Multiplication,
                 Area.IteratedOperation,
                 Scope.IntegerNumbers,
-                Scope.SingleFrameOfReference,
                 Ability.ProcedureExecution,
                 Ability.TextualReception,
                 Scope.ImproperFractions
@@ -189,7 +179,6 @@ describe('FractionArithmeticGenerator spec integration', () => {
                 Area.Multiplication,
                 Scope.CommonDenominator,
                 Scope.TenthFractions,
-                Scope.SingleFrameOfReference,
                 Ability.ProcedureExecution
             ],
             'tenths-hundredths-addition'

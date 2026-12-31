@@ -86,7 +86,7 @@ const kinds: Record<Law, 'addition' | 'multiplication' | 'distribution' | 'divis
 
 export function propertyFrames(profile: PropertyStrategyProfile): readonly Frame[] {
     const kind = kinds[profile.law];
-    if (kind === 'division') return rationalDivisions;
+    if (kind === 'division') return rationalDivisions.filter(([first]) => first.notation.kind === profile.divisor);
     if (profile.form !== 'rational') return evaluated[profile.form][kind];
     if (kind === 'addition') return rationalAddends;
     return kind === 'multiplication' ? rationalFactors : rationalProducts;

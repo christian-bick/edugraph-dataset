@@ -11,7 +11,7 @@ import type {
 import {digestIdentity} from './content-identity.ts';
 
 const AREA_DIMENSION = 'http://edugraph.io/edu#Area';
-const EVALUATOR_VERSION = 10;
+const EVALUATOR_VERSION = 11;
 const ordered = (values: readonly string[]): string[] => [...new Set(values)].sort();
 const fail = (message: string): never => {throw new Error(`Label dependency graph: ${message}`);};
 const nonempty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
@@ -128,9 +128,9 @@ export function compileLabelDependencyGraph(
     if (activation.exemptions !== undefined && !Array.isArray(activation.exemptions)) fail('activation exemptions must be an array.');
     const exemptions = (activation.exemptions ?? []).map((exemption: NonNullable<LabelDependencyActivation['exemptions']>[number]) => {
         if (!object(exemption)) fail('activation exemption must be an object.');
-        knownKeys(exemption, ['id', 'alternatives', 'facets'], 'activation exemption');
+        knownKeys(exemption, ['id', 'alternatives', 'facets', 'effect'], 'activation exemption');
         if (!Array.isArray(exemption.alternatives) || !exemption.alternatives.length) fail('exemption needs nonempty alternatives.');
-        return {id: exemption.id, facets: exemption.facets, when: anyAlternatives(exemption.alternatives.map(alternative => {
+        return {id: exemption.id, facets: exemption.facets, effect: exemption.effect, when: anyAlternatives(exemption.alternatives.map(alternative => {
             if (!object(alternative)) fail('exemption alternative must be an object.');
             knownKeys(alternative, ['inputs'], 'exemption alternative');
             return allInputs(alternative.inputs, false);
@@ -265,10 +265,13 @@ function validateCompiledLabelDependencyGraph(graph: CompiledLabelDependencyGrap
     if (exemptions !== undefined && !Array.isArray(exemptions)) fail('exemptions must be an array.');
     for (const exemption of exemptions ?? []) {
         if (!object(exemption) || !nonempty(exemption.id)) fail('exemptions need nonempty IDs.');
-        knownKeys(exemption, ['id', 'when', 'facets'], `exemption '${exemption.id}'`);
+        knownKeys(exemption, ['id', 'when', 'facets', 'effect'], `exemption '${exemption.id}'`);
         if (ids.has(exemption.id)) fail(`duplicate rule '${exemption.id}'.`);
         ids.add(exemption.id);
         validateTrigger(exemption.when);
+        if (exemption.effect !== undefined && exemption.effect !== 'coverage' && exemption.effect !== 'scoring') {
+            fail(`exemption '${exemption.id}' has an invalid effect.`);
+        }
         if (!Array.isArray(exemption.facets) || !exemption.facets.length) fail(`exemption '${exemption.id}' needs facets.`);
         for (const facet of exemption.facets) {
             if (!Object.hasOwn(graph.facets, facet)) fail(`exemption '${exemption.id}' names an unknown facet.`);
@@ -356,7 +359,7 @@ function buildEvaluator(compiled: CompiledLabelDependencyGraph, context: Ontolog
             }),
             rules: rules.map(rule => ({id: rule.id, when: normalizeTrigger(rule.when), assess: ordered(rule.assess)})),
             conflicts: conflictRules.map(rule => ({id: rule.id, facet: rule.facet, labels: ordered(rule.labels)})),
-            exemptions: exemptionRules.map(rule => ({id: rule.id, when: normalizeTrigger(rule.when), facets: ordered(rule.facets)}))
+            exemptions: exemptionRules.map(rule => ({id: rule.id, effect: rule.effect ?? 'both', when: normalizeTrigger(rule.when), facets: ordered(rule.facets)}))
         },
         ontology: ordered([...relevant]).map(label => ({
             descriptor: context.lookupDescriptor(label),
@@ -384,7 +387,7 @@ function buildEvaluator(compiled: CompiledLabelDependencyGraph, context: Ontolog
         const status = errors.length ? 'invalid_context'
             : outsideAreas.length || !hasRequiredArea ? 'outside_policy_scope' : 'eligible';
         const resultContext = {status, areas, outsideAreas} as LabelDependencyEvaluation['context'];
-        if (status === 'invalid_context') return {context: resultContext, errors: ordered(errors), triggers: [], assessments: [], conflicts: []};
+        if (status === 'invalid_context') return {context: resultContext, errors: ordered(errors), exemptions: [], triggers: [], assessments: [], conflicts: []};
         const selected = new Map([...families].map(([name, members]) => [name, labels.filter(label => members.has(label))]));
 
         const triggerResult = (trigger: DependencyTrigger): Omit<DependencyTriggerResult, 'ruleId'> => {
@@ -415,14 +418,14 @@ function buildEvaluator(compiled: CompiledLabelDependencyGraph, context: Ontolog
         };
 
         const activeExemptions = exemptionRules.filter(rule => triggerResult(rule.when).status === 'present');
-        const exemptFacets = new Set(activeExemptions.flatMap(rule => rule.facets));
+        const exemptFacets = new Set(activeExemptions.flatMap(rule => rule.effect === 'scoring' ? [] : rule.facets));
         const conflicts = conflictRules.flatMap(rule => {
             const choices = rule.labels.filter(candidate => selected.get(rule.facet)!.some(label => capabilityAncestors.get(label)!.has(candidate)));
             return choices.length < 2 ? [] : [{ruleId: rule.id, facet: rule.facet,
                 labels: selected.get(rule.facet)!.filter(label => choices.some(candidate => capabilityAncestors.get(label)!.has(candidate))),
                 reason: 'Mutually exclusive annotation claims are present together.'}];
         });
-        if (status === 'outside_policy_scope') return {context: resultContext, errors: [], triggers: [], assessments: [], conflicts};
+        if (status === 'outside_policy_scope') return {context: resultContext, errors: [], exemptions: [], triggers: [], assessments: [], conflicts};
 
         const assessAnnotation = (ruleId: string, facet: string): DependencyAssessment => {
             const current = selected.get(facet)!;
@@ -438,7 +441,8 @@ function buildEvaluator(compiled: CompiledLabelDependencyGraph, context: Ontolog
         const assessments = triggers.flatMap((trigger, index) => trigger.status === 'present'
             ? ordered(rules[index].assess).filter(facet => !exemptFacets.has(facet))
                 .map(facet => assessAnnotation(trigger.ruleId, facet)) : []);
-        return {context: resultContext, errors: ordered(errors), triggers, assessments, conflicts};
+        return {context: resultContext, errors: ordered(errors), triggers, assessments, conflicts,
+            exemptions: activeExemptions.map(({id, facets, effect}) => ({id, facets, effect}))};
     };
     return {policyHash, evaluate};
 }

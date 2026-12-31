@@ -6,6 +6,7 @@ import {FractionProductFixtureGenerator as FractionProductsGenerator, productRel
 import type {FractionProductProblem} from '../../../types/problems.ts';
 import {spec as interpretationSpec} from './fractions-product-partition-interpretation/spec.ts';
 import {spec as storySpec} from './fractions-product-story-creation/spec.ts';
+import {spec as wordSpec} from './fractions-product-word-problem/spec.ts';
 import {Scope} from 'edugraph-ts';
 
 const leafIds = [
@@ -43,10 +44,11 @@ const render = (id: LeafId, data: FractionProductProblem, isSolutionView: boolea
 describe('fraction product leaf contracts', () => {
     it.each(profiles)('evidences the declared bars and number lines for %s in both modes', productProfile => {
         const generator = new FractionProductsGenerator();
-        expect(interpretationSpec.generalLabels).toContain(Scope.Numberline);
-        expect(storySpec.generalLabels).toContain(Scope.Numberline);
-        expect(interpretationSpec.generalLabels).toContain(Scope.BarModel);
-        expect(storySpec.generalLabels).toContain(Scope.BarModel);
+        for (const view of [interpretationSpec, storySpec, wordSpec]) {
+            expect(view.generalLabels).toEqual(expect.arrayContaining([
+                Scope.Numberline, Scope.SingleFrameOfReference, Scope.BarModel
+            ]));
+        }
             for (let seed = 0; seed < 20; seed++) {
                 setSeed(`fraction-product-leaf-${productProfile}-${seed}`);
                 const data = generator.generate({productProfile}).data;

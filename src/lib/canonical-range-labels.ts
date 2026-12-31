@@ -16,7 +16,8 @@ const bounds = [
 ] as const;
 
 /** Pre-generation alternatives. Excluding equal endpoints prevents the conflicting singleton cell. */
-export const canonicalRangeProfiles = bounds.flatMap(([upper, upperLabel]) => [
+const uppers = [...bounds, [10000000, Scope.NumbersSmaller10000000]] as const;
+const profiles = uppers.flatMap(([upper, upperLabel]) => [
     { labels: [upperLabel] as string[], range: createCanonicalNumericRange(upper) },
     ...bounds.filter(([lower]) => lower < upper).map(([lower, , lowerLabel]) => ({
         labels: [upperLabel, lowerLabel] as string[],
@@ -24,14 +25,16 @@ export const canonicalRangeProfiles = bounds.flatMap(([upper, upperLabel]) => [
     }))
 ]);
 
+// Existing general producers support both directions through one million.
+export const canonicalRangeProfiles = profiles.filter(profile => profile.range.max <= 1000000);
 export const canonicalRangeLabels = [...new Set(canonicalRangeProfiles.flatMap(profile => profile.labels))];
 
 /** Restrict a producer's supported upper bands without changing the catalog predecessors. */
 export function canonicalRangeLabelChoices(uppers: readonly number[] = CANONICAL_RANGE_THRESHOLDS): string[][] {
-    if (uppers.length === 0 || uppers.some(upper => !bounds.some(([value]) => value === upper))) {
+    if (uppers.length === 0 || uppers.some(upper => !profiles.some(profile => profile.range.max === upper))) {
         throw new Error('Canonical range choices require supported upper thresholds.');
     }
-    return canonicalRangeProfiles.filter(profile => uppers.includes(profile.range.max))
+    return profiles.filter(profile => uppers.includes(profile.range.max))
         .map(profile => [...profile.labels]);
 }
 

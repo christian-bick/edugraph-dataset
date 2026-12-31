@@ -14,7 +14,8 @@ const configFor = (strategy: KnownFactDerivationStrategy, upper: number, lower =
     operation: strategy === 'inverse-division' ? 'division' : 'multiplication',
     arity: strategy === 'associative' ? Scope.ThreeOperands : Scope.TwoOperands,
     useCommutativeLaw: strategy === 'commutative', useAssociativeLaw: strategy === 'associative',
-    usePlaceValueScaling: strategy === 'place-value-scaling', range: createCanonicalNumericRange(upper, lower)
+    usePlaceValueScaling: strategy === 'place-value-scaling', range: createCanonicalNumericRange(upper, lower),
+    largestOperandDigits: strategy === 'place-value-scaling' ? 2 : 1
 });
 const key = (data: KnownFactDerivationProblem): string => JSON.stringify([data.strategy,
     data.knownFact.firstFactor, data.knownFact.secondFactor, data.knownFact.product, data.derivedOperands, data.answer]);
@@ -24,11 +25,13 @@ describe('canonical known-fact derivation', () => {
         'partitions all %s facts by their strongest bounds and reaches each fact with one uniform draw', (strategy, count) => {
             const random = vi.spyOn(rng, 'random');
             const seen = new Set<string>();
-            for (const {range} of canonicalRangeProfiles.filter(profile => profile.range.max <= 1000 && [0, 5].includes(profile.range.min))) {
-                const candidates = knownFactDomain(strategy, range);
+            const profiles = canonicalRangeProfiles.filter(({range}) => range.max <= 1000 && [0, 5].includes(range.min));
+            for (const {range} of profiles) for (const largestOperandDigits of [1, 2]) {
+                const candidates = knownFactDomain(strategy, range, largestOperandDigits);
                 for (const [index, expected] of candidates.entries()) {
                     random.mockReset().mockReturnValue((index + 0.5) / candidates.length);
-                    const {data} = generator.generate(configFor(strategy, range.max, range.min))!;
+                    const {data} = generator.generate({...configFor(strategy, range.max, range.min), largestOperandDigits})!;
+                    expect(String(Math.max(...data.derivedOperands)).length).toBe(largestOperandDigits);
                     expect(data).toEqual(expected);
                     expect(random).toHaveBeenCalledTimes(1);
                     const {firstFactor, secondFactor, product} = data.knownFact;

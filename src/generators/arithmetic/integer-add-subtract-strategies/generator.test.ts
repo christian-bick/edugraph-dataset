@@ -2,7 +2,8 @@ import {IntegerAdditionCountingOnGenerator} from '../integer-addition-counting-o
 import {IntegerSubtractionCountingBackGenerator} from '../integer-subtraction-counting-back/generator.ts';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import * as rng from '../../../lib/random.ts';
-import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
+import {strategyChoices} from './spec.ts';
+import {strategyWidthGroups} from './width-groups.ts';
 import {hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {flexibleStrategyRows} from './domain.ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
@@ -192,16 +193,16 @@ describe('IntegerAddSubtractStrategiesGenerator canonical construction', () => {
 
     it.each(strategies)('constructs exact %s proofs across every feasible canonical profile', strategy => {
         const random = vi.spyOn(rng, 'random');
-        for (const {range} of canonicalRangeProfiles.filter(profile => profile.range.max <= 1000 && [0, 5].includes(profile.range.min))) {
-            const rows = flexibleStrategyRows(strategy, range);
-            if (!rows.length) continue;
+        for (const {value: profile} of strategyChoices.filter(choice => choice.value.strategy === strategy)) {
+            const {range, group} = profile;
+            const {rows} = strategyWidthGroups(strategy, range)[group]!;
             const total = rows.reduce((sum, row) => sum + row.weight, 0);
             for (const row of rows) {
                 const cumulative = rows.slice(0, rows.indexOf(row)).reduce((sum, current) => sum + current.weight, 0);
                 for (const tail of [row.minimum, row.maximum]) {
                     random.mockReset().mockReturnValueOnce((cumulative + row.weight / 2) / total)
                         .mockReturnValueOnce((tail - row.minimum + 0.5) / (row.maximum - row.minimum + 1));
-                    const {data} = generator.generate({strategy, range});
+                    const {data} = generator.generate({profile});
                     expect(random).toHaveBeenCalledTimes(2);
                     expectCommonInvariants(data);
                     expectExactStrategy(data);
@@ -219,8 +220,12 @@ describe('IntegerAddSubtractStrategiesGenerator canonical construction', () => {
         }
         expect(flexibleStrategyRows('subtraction-make-ten', createCanonicalNumericRange(20, 5)).reduce((sum, row) => sum + row.maximum - row.minimum + 1, 0)).toBe(5);
         const random = vi.spyOn(rng, 'random').mockReturnValue(0.999999);
-        expect(generator.generate({strategy: 'addition-make-ten', range: createCanonicalNumericRange(20)}).data.answer).toBe(20);
-        expect(generator.generate({strategy: 'subtraction-think-addition', range: createCanonicalNumericRange(20, 5)}).data.leftOperand).toBe(20);
+        const profiles = strategyChoices.map(choice => choice.value).filter(profile => profile.range.max === 20);
+        const addition = profiles.find(p => p.strategy === 'addition-make-ten' && p.group === strategyWidthGroups(p.strategy, p.range).length - 1)!;
+        const subtraction = profiles.find(p => p.strategy === 'subtraction-think-addition' && p.range.min === 5
+            && p.group === strategyWidthGroups(p.strategy, p.range).length - 1)!;
+        expect(generator.generate({profile: addition}).data.answer).toBe(20);
+        expect(generator.generate({profile: subtraction}).data.leftOperand).toBe(20);
         expect(random).toHaveBeenCalledTimes(4);
     });
 
@@ -233,13 +238,14 @@ describe('IntegerAddSubtractStrategiesGenerator canonical construction', () => {
             {strategy: 'addition-near-doubles', range: createCanonicalNumericRange(100, 10)},
             {strategy: 'addition-near-doubles', range: createCanonicalNumericRange(20, 5)},
             {strategy: 'addition-compensation-single', range: createCanonicalNumericRange(1000)}]) {
-            expect(() => generator.generate(config as never)).toThrow();
+            expect(() => generator.generate({profile: config} as never)).toThrow();
         }
         expect(random).not.toHaveBeenCalled();
     });
 
     it('replays with fresh typed-step objects and unchanged random continuation', () => {
-        const config = {strategy: 'subtraction-think-addition' as const, range: createCanonicalNumericRange(1000, 5)};
+        const config = {profile: strategyChoices.find(({value}) => value.strategy === 'subtraction-think-addition'
+            && value.range.max === 1000 && value.range.min === 5)!.value};
         rng.setSeed('integer-strategy');
         const first = generator.generate(config), expected = structuredClone(first), continuation = rng.getRandomState();
         (first.data.steps as unknown as {result?: number}[])[0]!.result = 999;

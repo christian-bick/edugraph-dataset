@@ -1,6 +1,7 @@
 # Release and deployment
 
-The dataset publishes a standards graph, asset index, coverage bundles and label lenses.
+The dataset publishes a standards graph, asset index, coverage bundles, label lenses and
+per-image supervision.
 
 ## Deployment and release workflows
 
@@ -62,7 +63,8 @@ For a changed candidate, follow the [shared generation procedure](generation.md#
 to update the lock and pin from the audited incremental result. To prove reproducibility,
 repeat generation and merge in a fresh checkout of that candidate with no previous `out/`
 or downloaded images. Compare the manifest digest, split membership, ordered public
-`metadata.jsonl` bytes and PNG digests with the incremental result. Investigate differences
+`metadata.jsonl` bytes and PNG digests with the incremental result. For the same source
+and revision, also compare both lens files byte for byte. Investigate differences
 before tagging. A missing review requires separate authoring and validation. Release and
 deployment never call live Gemini QA.
 
@@ -110,14 +112,14 @@ npm run verify:release -- --revision="$tag" --source-sha="$sha" --digest="$diges
    that same audited selection under the pin lock. [Trace](../../src/lib/release-evidence.ts)
    every authored ID and generator/view path against the serialized index, including
    aliases. Run `validate:asset-index` separately for each eligible module.
-3. Build and verify the graph, schema, manifest, label lenses, coverage report and
+3. Build and verify the label catalog and supervision file, graph, schema, manifest, coverage report and
    Latest catalog. The index and Latest bundles use the source commit time in UTC,
    so the catalog paths are repeatable. Preview retains its ordinary generation time.
    Stage the exact tracked license and dataset card with the public rows and images.
 4. Write [one receipt](../../src/lib/release-receipt.ts) to `temp/release-assets/receipt.json`
    after validating the exact contents of `out/dataset/` and `temp/github-release/`.
-   The receipt records the pin, draw lock digest, source, policy and review tree IDs,
-   split counts, metadata and PNG hashes, all GitHub assets and both payload digests.
+   The schema 2 receipt records the pin, draw lock digest, source, policy and review tree IDs,
+   split counts, metadata, PNG, catalog and supervision hashes, all GitHub assets and both payload digests.
    Each tree hash covers the UTF-8 ordered relative paths, lengths and SHA-256 values.
    The receipt stays outside both uploads.
 
@@ -139,12 +141,12 @@ commit guarded by the recorded branch head. The pinned client's batched uploader
 that guard only to its first commit, so the action disables batching. It tags the returned
 commit and verifies that the new tag resolves to it.
 The workflow rechecks both trees against the same digest before creating GitHub Latest. Existing releases are never
-overwritten. The staged JSON includes `asset-index.json`, the identical `label-lenses.json`,
+overwritten. The staged JSON includes `asset-index.json`, `label-lenses.json`, `lens-supervision.json`,
 `coverage-catalog.json`, versioned bundle files and three legacy CCSS aliases
 (`ccss-tree.json`, `ccss-coverage.json`, `coverage-manifest.json`). GitHub filenames flatten
 the catalog paths using hyphens. Only the catalog decides where these files belong on restore.
 The release also includes the [standards graph](#srcscriptsgenerate-standards-graphts),
-its schema and `release-manifest.json`. Verify that those files and the lens catalog are
+its schema and `release-manifest.json`. Verify that those files and both lens artifacts are
 byte-identical across Hugging Face and GitHub at that tag.
 
 [Deployment](../../.github/workflows/deploy.yaml) runs from the validated main commit. A
@@ -152,7 +154,9 @@ successful push validation supplies its exact SHA. Manual and release dispatches
 quality gates on the triggering main SHA. The workflow rebuilds Preview, resolves Latest
 once, records the GitHub asset digests, fetches the tag commit and downloads that tag’s JSON.
 The restore step verifies digests, revision, source, ontology, bundle membership, CCSS aliases,
-index and lens provenance before building the site. A pre-catalog release such as
+index and lens provenance before building the site. For schema 2 lens catalogs it also
+checks the supervision file against the release manifest and the distinct indexed image
+paths. It uses that release's catalog, even when today's registry differs. A pre-catalog release such as
 `v0.40.0-01` uses its original CCSS files. A broken catalog cannot fall back to those files.
 
 ```bash
@@ -195,12 +199,13 @@ required and rejects `main`, ensuring browser URLs remain release-pinned.
   `HEAD`; an explicit `--source-sha` must equal it. A release tag must match the locked ontology
   version; mutable branches such as `main` are rejected. Both commands require a clean worktree,
   allowing ignored generated output. They do not generate images, alter annotations or call VQA.
-* **Artifact**: `schema_version: 1`; `dataset` contains repository and immutable revision; `source`
-  contains the exact SHA; `ontology` records package, version, dependency, resolved URL and package
-  integrity; `lens_policy_hash` binds the resolved policy. `catalog` contains its own version,
-  twelve disjoint lenses and explicit conflicts. Each lens has `id`, `root`,
+* The outer `schema_version` is 2. `supervision` names the required companion file and its schema.
+  `dataset` contains the repository and immutable revision. `source` contains the exact SHA.
+  `ontology` records package, version, dependency, resolved URL and package integrity.
+  `lens_policy_hash` binds the resolved membership policy. `catalog` contains its own version,
+  fourteen disjoint lenses and explicit conflicts. Each lens has `id`, `root`,
   `completeness: "owner-contract"`, and sorted resolved `members`. Roots, members and conflict
-  labels use full ontology IRIs. The current pinned catalog has 101 eligible members.
+  labels use full ontology IRIs. The current pinned catalog has 109 eligible members.
 
 ## `src/scripts/validate-label-lenses.ts`
 
@@ -218,15 +223,36 @@ npm run generate:label-lenses -- --output=out/dataset/label-lenses.json --revisi
 npm run validate:label-lenses -- --catalog=out/dataset/label-lenses.json --revision=<candidate-tag>
 ```
 
-Downstream consumers normalize short annotation names to the exported full IRIs and derive active
-lens IDs only from **gold/reference presence**. For each active lens, compare the predicted member
-set with the complete gold member set; missing, extra or less-specific substitutions are errors.
-An absent family is masked for that example, including predictions within it. Keep labels outside
-the catalog under the classifier's ordinary supervision. The four operand-width roles are separate
-families. Do not expand ontology ancestors during this exact-set comparison or use predicted
-presence to activate supervision. The dataset-side authoring contract is
-[SPEC-13](../spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence);
-its coverage activation graph is not a classifier loss mask. No public metadata field is added.
+### Per-image lens supervision
+
+The two standalone commands above check only the catalog. Run `prepare:release` in a fresh
+checkout for the complete export. The [supervision writer](../../src/lib/lens-supervision-release.ts)
+uses the original physical owner rows of the audited eligible selection. It evaluates each
+rendering once, before projection to the unchanged public metadata schema. An alias or another
+standard sharing the image cannot add a second row. An isolated-only rendering receives no row.
+The complete assessments, including the generator, view and mode, stay in
+`temp/release-assets/lens-supervision-audit.json` outside both uploads.
+
+`lens-supervision.json` has `schema_version` 1. Its `dataset`, `source` and `ontology` match the
+catalog. `catalog_sha256` hashes the complete catalog file. `evidence_sha256` pins the audited
+manifest. `supervision_policy_hash` identifies the activation policy, including exemptions and
+the evaluator version. `rows` contains one object per `(split, file_name)` in ascending path
+order. Use the public split names `train` and `validation`. The array `active_lens_ids` contains
+sorted unique catalog IDs. The writer checks the exact path set and every supplied family
+against both public metadata files. The receipt checks both staged copies against the
+independently retained hashes of the audited export.
+
+Normalize short names to the exported full IRIs. Compare each active lens's predicted set
+with its entire explicit gold set. An active lens with no gold members rejects every predicted
+member. An inactive lens with no gold members receives no feedback. A supplied family must
+always be active. Unknown IDs, missing rows, duplicate rows and suppressed gold are invalid.
+Keep labels outside the catalog under ordinary supervision. Do not expand ontology ancestors
+or let predictions activate supervision. See the [dataset card](../../HF_README.md#label-lenses)
+and [SPEC-13](../spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
+
+Legacy schema 1 catalogs retain their original membership and gold-presence activation.
+In particular, their dividend and divisor type labels remain under ordinary supervision.
+A schema 2 catalog missing its supervision file is invalid.
 
 ## `src/scripts/generate-standards-graph.ts`
 
@@ -240,12 +266,15 @@ npx vite-node -c vite.node.config.js src/scripts/generate-standards-graph.ts --r
 
 The workflow writes three files to the merged dataset root and attaches the same bytes
 to the new GitHub release. The read-only `--check` rebuilds all three files
-from the checkout and rejects any byte difference before upload. The command requires
-no generated samples, matching catalog or VQA results.
+from the checkout and rejects any byte difference before upload. Standalone graph generation
+requires no generated samples, matching catalog or VQA results. Release preparation passes
+`--with-supervision` to both generation and verification after creating the two lens artifacts.
 
 - `release-manifest.json` records the release, commit, ontology tag, graph filename,
   schema version and SHA-256 digests of the graph and schema. Each edition reports
   counts by level and mapping status, total nodes, leaves, mapped leaves and alternatives.
+  A full release adds `lensSupervision` with both artifact names and SHA-256 digests, the
+  supervision schema version, evidence pin and supervision policy hash.
   The explorer's `coverage-manifest.json` remains independent.
 - [standards-graph.schema.json](../../data/standards/standards-graph.schema.json) is the
   draft-07 schema. The release workflow validates the exported files with Python

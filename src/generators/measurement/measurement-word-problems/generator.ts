@@ -66,14 +66,14 @@ const decimalValue = (tenths: number, measurementKind: MeasurementWordProblemKin
         : {numerator: tenths, denominator: 10};
 
 const sampleInteger = (
-    operation: ArithmeticOperation, range: CanonicalNumericRange, largestOperandDigits?: 1 | 2
+    operation: ArithmeticOperation, range: CanonicalNumericRange, largestOperandDigits?: 1 | 2, smallestOperandDigits?: 1 | 2
 ): MathSample => {
     if (operation === 'addition' || operation === 'subtraction') {
         if (largestOperandDigits === undefined) {
             throw new GeneratorValidationError('measurement-word-problems', `Integer ${operation} requires a largest-operand digit choice.`);
         }
     }
-    const tuples = measurementIntegerTuples(operation, range, largestOperandDigits);
+    const tuples = measurementIntegerTuples(operation, range, largestOperandDigits, smallestOperandDigits);
     if (!tuples.length) {
         throw new GeneratorValidationError('measurement-word-problems', 'Unsupported integer range/operand-width combination.');
     }
@@ -138,9 +138,10 @@ const sampleMath = (
     measurementKind: MeasurementWordProblemKind,
     range: CanonicalNumericRange,
     largestOperandDigits?: 1 | 2,
-    profile?: MeasurementFractionProfile
+    profile?: MeasurementFractionProfile,
+    smallestOperandDigits?: 1 | 2
 ): MathSample => {
-    if (numberKind === 'integer') return sampleInteger(operation, range, largestOperandDigits);
+    if (numberKind === 'integer') return sampleInteger(operation, range, largestOperandDigits, smallestOperandDigits);
     if (numberKind === 'fraction') {
         const candidates = profile ? measurementFractionRowsFor(operation, profile) : measurementFractionRows[operation];
         if (!candidates.length) throw new GeneratorValidationError('measurement-word-problems', 'Choose an admitted fraction profile.');
@@ -245,17 +246,19 @@ export class MeasurementWordProblemsGenerator implements ProblemGenerator<
         const operandDigits = config.operandDigits;
         if (operandDigits !== undefined && operandDigits !== false) {
             const valid = operandDigits !== null && (
-                (numberKind === 'integer' && (operation === 'addition' || operation === 'subtraction')
-                    && operandDigits.role === 'largest' && [1, 2].includes(operandDigits.digits))
-                || (operation === 'multiplication' && operandDigits.digits === 1
-                    && operandDigits.role === (numberKind === 'integer' ? 'smallest' : 'largest'))
-                || (operation === 'division' && operandDigits.role === 'divisor' && operandDigits.digits === 1)
+                (numberKind === 'integer' && operandDigits.role === 'integer'
+                    && [1, 2].includes(operandDigits.largest) && [1, 2].includes(operandDigits.smallest))
+                || (numberKind !== 'integer' && operation === 'multiplication'
+                    && operandDigits.role === 'largest' && operandDigits.digits === 1)
+                || (numberKind !== 'integer' && operation === 'division'
+                    && operandDigits.role === 'divisor' && operandDigits.digits === 1)
             );
             if (!valid) throw new GeneratorValidationError('measurement-word-problems', 'Unsupported operand digit choice.');
         }
         const data = buildProblem(
             sampleMath(numberKind as MeasurementWordProblemNumberKind, operation, measurementKind, range,
-                operandDigits && operandDigits.role === 'largest' ? operandDigits.digits : undefined, profile),
+                operandDigits && operandDigits.role === 'integer' ? operandDigits.largest : undefined, profile,
+                operandDigits && operandDigits.role === 'integer' ? operandDigits.smallest : undefined),
             measurementKind,
             numberKind as MeasurementWordProblemNumberKind
         );

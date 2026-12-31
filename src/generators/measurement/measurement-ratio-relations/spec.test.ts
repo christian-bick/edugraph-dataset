@@ -11,6 +11,7 @@ import {spec as viewSpec} from '../../../visuals/views/measure/measure-ratio-con
 
 describe('measurement-ratio-relations capabilities', () => {
     it('resolves every finite canonical band with required multiplicative identity1 and no positive floor', () => {
+        expect(spec.generalLabels).toContain(Scope.MultipleFramesOfReference);
         expect(conversionRatioRangeProfiles.map(({range}) => [range.min, range.max]))
             .toEqual([[0, 20], [0, 100], [0, 120], [0, 1000], [0, 10000], [0, 100000]]);
         const evaluator = createLabelDependencyEvaluator();

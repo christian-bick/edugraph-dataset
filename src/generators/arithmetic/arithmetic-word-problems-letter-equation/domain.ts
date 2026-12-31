@@ -1,6 +1,7 @@
 import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import type {ArithmeticOperation, ArithmeticWordProblemLetterEquation} from '../../../types/problems.ts';
+import {storyWidths, widthKey} from '../story-operand-widths.ts';
 
 type Term = readonly [coefficient: number, constant: number];
 type Terms = readonly [Term, Term, Term, Term, Term];
@@ -55,6 +56,37 @@ export interface LetterEquationRow {readonly second: number; readonly third: num
     readonly first: number; readonly last: number; readonly end: number}
 export interface LetterEquationDomain {readonly rows: readonly LetterEquationRow[]; readonly count: number}
 const domains = new Map<string, LetterEquationDomain>();
+const partitions = new WeakMap<LetterEquationDomain, ReadonlyMap<string, LetterEquationDomain>>();
+
+/** Split affine scalar intervals only at digit transitions of the first operand or a
+ * second-step dividend. The other primitives are constant throughout the interval. */
+export function letterEquationWidths(domain: LetterEquationDomain, operations: Operations) {
+    const cached = partitions.get(domain);
+    if (cached) return cached;
+    const groups = new Map<string, {rows: LetterEquationRow[]; count: number}>();
+    const formula = letterEquationFormulas.find(f => f.operations.join() === operations.join())!;
+    for (const {second, third, first, last} of domain.rows) {
+        const [a, b, c, intermediate] = formula.terms(second, third);
+        const cuts = [first, last + 1];
+        for (const [slope, constant] of operations[1] === 'division' ? [a, intermediate] : [a]) {
+            for (const power of [10, 100, 1000, 10000]) {
+                const start = Math.ceil((power - constant) / slope);
+                if (start > first && start <= last && !cuts.includes(start)) cuts.push(start);
+            }
+        }
+        cuts.sort((x, y) => x - y);
+        for (let i = 1; i < cuts.length; i++) {
+            const low = cuts[i - 1]!, high = cuts[i]! - 1;
+            const key = widthKey(storyWidths(operations, low * a[0] + a[1], b[1], c[1],
+                low * intermediate[0] + intermediate[1]));
+            const group = groups.get(key) ?? {rows: [], count: 0};
+            group.rows.push({second, third, first: low, last: high, end: group.count += high - low + 1});
+            groups.set(key, group);
+        }
+    }
+    partitions.set(domain, groups);
+    return groups;
+}
 
 export const letterEquationQuantities = (data: ArithmeticWordProblemLetterEquation): number[] =>
     [...data.operands, data.intermediate, data.answer];

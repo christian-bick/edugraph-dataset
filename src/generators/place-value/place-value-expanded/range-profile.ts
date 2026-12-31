@@ -1,3 +1,4 @@
+import {operandWidthLabels} from '../../operand-width-labels.ts';
 import {Scope} from 'edugraph-ts';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
 import {selectExactLabelSetMap, selectExactMatch} from '../../../lib/resolvers.ts';
@@ -7,7 +8,11 @@ import {expandedRangeBounds, hasExpandedCardinalityDomain} from './domain.ts';
 
 const mappings = expandedRangeBounds.map(([upper, lower]) => [[`http://edugraph.io/edu/NumbersSmaller${upper}`,
     ...(lower ? [`http://edugraph.io/edu/NumbersLarger${lower}`] : [])], createCanonicalNumericRange(upper, lower)] as const);
-export const expandedRangeChoices = mappings.map(([labels]) => labels);
+// Nonzero terms start in the place of the lower witness. Both of the
+// smallest bands contain three-digit numerals, with a hundreds term.
+export const expandedRangeChoices = mappings.map(([labels, range]) => [
+    ...labels, ...operandWidthLabels([range.min, range.max <= 1000 ? 100 : range.max / 10])
+]);
 export const expandedRangeLabels = [...new Set(expandedRangeChoices.flat())];
 const selectRange = selectExactLabelSetMap(mappings);
 export const expandedCardinalityLabels = [Scope.TwoOperands, Scope.ThreeOperands] as const;

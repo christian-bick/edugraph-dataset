@@ -20,7 +20,7 @@ describe('MeasurementUnitEquivalencesGenerator spec integration', () => {
 
     it('owns integer, positive, nonzero unit relations as ordinary invariants', () => {
         expect(spec.generalLabels).toEqual([
-            Area.UnitScaleRelation, Scope.IntegerNumbers,
+            Area.UnitScaleRelation, Scope.MultipleFramesOfReference, Scope.IntegerNumbers,
             Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero
         ]);
         expect(spec.inferredLabels).toBeUndefined();

@@ -1,4 +1,14 @@
+import {Scope} from 'edugraph-ts';
+import {fillsRectangle} from './number-array.ts';
 import { setSeed, random } from '../../lib/random.ts';
+
+const boxColumns = (count: number) => Math.ceil(Math.sqrt(count));
+const lineColumns = (count: number) => count <= 10 ? count : Math.ceil(count / 2);
+
+export function countingArray(count: number, arrangement: string): boolean {
+    if (arrangement === Scope.BoxArrangement) return fillsRectangle(count, boxColumns(count));
+    return arrangement === Scope.LinearArrangement && fillsRectangle(count, lineColumns(count));
+}
 
 export interface Position {
     x: number;
@@ -29,7 +39,7 @@ export function generatePositions(
             });
         }
     } else if (actualArrangement === 'array') {
-        const cols = Math.ceil(Math.sqrt(numObjects));
+        const cols = boxColumns(numObjects);
         const rows = Math.ceil(numObjects / cols);
         const colSpacing = Math.min(60, (width - 60) / cols);
         const rowSpacing = Math.min(60, (height - 60) / rows);
@@ -72,7 +82,7 @@ export function generatePositions(
         }
     } else {
         // line (single line if <= 10, multiple rows if > 10)
-        if (numObjects <= 10) {
+        if (lineColumns(numObjects) === numObjects) {
             const spacing = Math.min(55, (width - 60) / numObjects);
             const startX = width / 2 - ((numObjects - 1) * spacing) / 2;
             const y = height / 2 - 20;
@@ -84,7 +94,7 @@ export function generatePositions(
             }
         } else {
             const rows = 2;
-            const cols = Math.ceil(numObjects / rows);
+            const cols = lineColumns(numObjects);
             const colSpacing = Math.min(55, (width - 60) / cols);
             const rowSpacing = 60;
             const startY = height / 2 - ((rows - 1) * rowSpacing) / 2 - 20;

@@ -7,7 +7,7 @@ const taskLabels = [Ability.ProcedureIdentification, Ability.ProcedureExecution,
 
 export const spec: ViewSpec = {
     viewId: 'rational-form-choice',
-    generalLabels: taskLabels,
+    generalLabels: [...taskLabels, Scope.ArabicNumerals, Scope.Base10],
     compatibility: [requireTargetLabels('convert-rational-form-to-calculate', [
         Area.ArithmeticEvaluation, Scope.MultiStep, Scope.RationalNumbers, ...taskLabels
     ])]

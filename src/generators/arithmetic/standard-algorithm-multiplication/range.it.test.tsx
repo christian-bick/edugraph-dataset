@@ -29,13 +29,14 @@ const profiles = [
     {upper: 10000, previous: 1000, examples: [[43, 25], [400, 25]]},
     {upper: 100000, previous: 10000, examples: [[401, 25], [4000, 25]]},
     {upper: 1000000, previous: 100000, examples: [[4001, 25], [4000, 250]]},
-    {upper: false, previous: 1000000, examples: [[4001, 250], [9999, 999]]}
+    {upper: 10000000, previous: 1000000, examples: [[4001, 250], [3718, 394], [9999, 999]]}
 ] as const;
 type Profile = typeof profiles[number];
-const rangeFor = (profile: Profile): StandardMultiplicationRange => profile.upper === false ? false
-    : {min: 0, max: profile.upper, maximumAbove: profile.previous, minimumBelow: 5};
+const rangeFor = (profile: Profile): StandardMultiplicationRange => ({
+    min: 0, max: profile.upper, maximumAbove: profile.previous, minimumBelow: 5
+});
 const profileContains = (profile: Profile, product: number) => product > profile.previous
-    && (profile.upper === false || product <= profile.upper);
+    && product <= profile.upper;
 const numeral = (number: number) => String(number).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const visible = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 const digits = (number: number) => String(number).split('').reverse().map(Number);
@@ -88,7 +89,7 @@ let generator: GeneratorCatalogEntry, decimalGenerator: GeneratorCatalogEntry;
 let view: ViewCatalogEntry, decimalView: ViewCatalogEntry;
 let tuple: MatchTuple;
 let View: typeof import('../../../visuals/views/operations/operations-multiplication-standard-algorithm/view.tsx')['OperationsMultiplicationStandardAlgorithm'];
-const selections = new Map<number | false, ReturnType<typeof enumerateDependencyAuditSelections>['selections'][number]>();
+const selections = new Map<number, ReturnType<typeof enumerateDependencyAuditSelections>['selections'][number]>();
 beforeAll(async () => {
     vi.stubGlobal('window', {});
     const root = fileURLToPath(new URL('../../../../', import.meta.url));
@@ -112,7 +113,7 @@ beforeAll(async () => {
     tuple = routes[0]!;
     for (const selection of enumerateDependencyAuditSelections(tuple.plan).selections) {
         const label = selection.labels.find(label => /\/NumbersSmaller\d+$/.test(label));
-        selections.set(label ? Number(label.match(/\d+$/)![0]) : false, selection);
+        selections.set(Number(label!.match(/\d+$/)![0]), selection);
     }
 });
 // Build each independent finite fixture in its own ordinary hook. Catalog/source setup and
@@ -127,16 +128,16 @@ function render(data: unknown, solution: boolean, configuration?: PreparedViewCo
     return renderToStaticMarkup(<View payload={payload} />);
 }
 
-describe('whole-number standard multiplication ranges and retained overflow', () => {
-    it('retains the exact broad source lineage with four labelled selections and one exclusive overflow selection', () => {
+describe('whole-number standard multiplication ranges and operand widths', () => {
+    it('retains the exact broad source lineage with five labelled bands and ten width groups', () => {
         expect(tuple.target.id).toBe(sourceId);
         expect(tuple.generatorId).toBe(generatorId);
         expect(tuple.viewId).toBe(viewId);
         expect(tuple.target.labels.some(label => /\/Numbers(?:Smaller|Larger)/.test(label))).toBe(false);
         const enumeration = enumerateDependencyAuditSelections(tuple.plan);
         expect(enumeration.status).toBe('complete');
-        expect(enumeration.selections).toHaveLength(5);
-        expect([...selections.keys()].sort()).toEqual([false, 1000, 10000, 100000, 1000000].sort());
+        expect(enumeration.selections).toHaveLength(10);
+        expect([...selections.keys()].sort()).toEqual([1000, 10000, 100000, 1000000, 10000000].sort());
         expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
         expect(view.schema).toEqual({});
         expect(generator.problemType).toBe('StandardMultiplicationProblem');
@@ -144,7 +145,7 @@ describe('whole-number standard multiplication ranges and retained overflow', ()
         for (const profile of profiles) {
             const selection = selections.get(profile.upper)!;
             const selectedRanges = selection.labels.filter(label => /\/Numbers(?:Smaller|Larger)/.test(label));
-            expect(selectedRanges).toEqual(profile.upper === false ? [] : [upperLabel(profile.upper)]);
+            expect(selectedRanges).toEqual([upperLabel(profile.upper)]);
             expect(selection.labels).toContain(Scope.NumbersWithZero);
         }
     });
@@ -159,10 +160,9 @@ describe('whole-number standard multiplication ranges and retained overflow', ()
                 plan: tuple.plan, sampleKey, seed, attempt: 1,
                 replay: {version: 1 as const, sampleKey, seed, attempt: 1, selection: receipt}};
             const resolved = resolvePlannedConfigurations({...input, generatorSchema: schema});
-            expect(resolved.generatorConfig).toEqual({range: rangeFor(profile)});
+            expect(resolved.generatorConfig).toMatchObject({range: rangeFor(profile)});
             expect(resolveSchemaChoices(schema, tuple.target.labels, binding.generator).config).toEqual(resolved.generatorConfig);
-            if (profile.upper !== false)
-                expect(extractConfig(schema, [upperLabel(profile.upper)]).config).toEqual(resolved.generatorConfig);
+            expect(extractConfig(schema, [...selection.labels]).config).toEqual(resolved.generatorConfig);
             rng.setRandomState(resolved.generatorRandomState);
             const direct = generator.generator.generate(resolved.generatorConfig)!, continuation = rng.getRandomState();
             const planned = generatePlannedDraw(input);
@@ -224,15 +224,16 @@ describe('whole-number standard multiplication ranges and retained overflow', ()
         }
     });
 
-    it.each(profiles.filter(profile => profile.upper !== false))('admits the explicit finite upper $upper with the same mathematical contract', profile => {
+    it.each(profiles)('admits the explicit finite upper $upper with the same mathematical contract', profile => {
         const target = {id: `whole-standard-upper-${profile.upper}`, labels: [Area.MultiplicationStandardAlgorithm,
             Scope.IntegerNumbers, Ability.ProcedureExecution, upperLabel(profile.upper)]};
         const routes = matchTargets([target], [generator], [view]).tuples;
         expect(routes).toHaveLength(1);
         const result = enumerateDependencyAuditSelections(routes[0]!.plan);
         expect(result.status).toBe('complete');
-        expect(result.selections).toHaveLength(1);
-        expect(result.selections[0]!.labels).toContain(upperLabel(profile.upper));
+        const exact = enumerateDependencyAuditSelections(tuple.plan).selections.filter(item =>
+            item.labels.includes(upperLabel(profile.upper)));
+        expect(result.selections.map(item => item.labels).sort()).toEqual(exact.map(item => item.labels).sort());
     });
 
     it('rejects too-small uppers and positive lower descriptors rather than inventing support', () => {
@@ -251,7 +252,7 @@ describe('whole-number standard multiplication ranges and retained overflow', ()
         for (const solution of [false, true]) expect(() => render(foreign, solution)).toThrow('inconsistent');
     });
 
-    it.each(profiles)('keeps all required arithmetic and threshold/overflow endpoints visible in $upper solutions', profile => {
+    it.each(profiles)('keeps all required arithmetic and threshold endpoints visible in $upper solutions', profile => {
         for (const [a, b] of profile.examples) {
             const data = buildStandardMultiplicationProblem(a, b), oracle = mathematics(a, b);
             expect(data.product).toBe(oracle.product);

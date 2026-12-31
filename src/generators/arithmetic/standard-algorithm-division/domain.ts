@@ -134,16 +134,29 @@ function visitSource(divisorDigits: number, visit: Visit): SourceControls {
     return controls;
 }
 
-function sourceStats(divisorDigits: number): SourceStats {
-    if (!statistics.has(divisorDigits)) {
+/** Clip compact remainder rows to the selected original dividend width, including quotient zero. */
+function constrainDividend(digits: number | undefined, visit: Visit): Visit {
+    if (digits === undefined) return visit;
+    if (![2, 3, 4, 5].includes(digits)) throw new GeneratorValidationError(generatorId, 'Expected 2..5 dividend digits.');
+    const min = 10 ** (digits - 1), max = 10 ** digits - 1;
+    return (index, divisor, quotient, first, last, weight) => {
+        const product = divisor * quotient;
+        const start = Math.max(first, min - product), end = Math.min(last, max - product);
+        if (start <= end) visit(index, divisor, quotient, start, end, weight);
+    };
+}
+
+function sourceStats(divisorDigits: number, dividendDigits?: number): SourceStats {
+    const key = divisorDigits * 10 + (dividendDigits ?? 0);
+    if (!statistics.has(key)) {
         const profiles = Array.from({length: uppers.length * 3}, (): ProfileStats => ({rows: 0, count: 0, weight: 0}));
-        const controls = visitSource(divisorDigits, (index, _divisor, _quotient, first, last, pointWeight) => {
+        const controls = visitSource(divisorDigits, constrainDividend(dividendDigits, (index, _divisor, _quotient, first, last, pointWeight) => {
             const profile = profiles[index]!;
             profile.rows++; profile.count += last - first + 1; profile.weight += (last - first + 1) * pointWeight;
-        });
-        statistics.set(divisorDigits, {profiles, controls});
+        }));
+        statistics.set(key, {profiles, controls});
     }
-    return statistics.get(divisorDigits)!;
+    return statistics.get(key)!;
 }
 
 function profileIndex(divisorDigits: number, zero: boolean, range: CanonicalNumericRange): number {
@@ -158,31 +171,32 @@ function profileIndex(divisorDigits: number, zero: boolean, range: CanonicalNume
     return zero && range.min !== 0 ? -1 : uppers.findIndex(upper => range.max === upper) * 3 + (zero ? 0 : range.min === 0 ? 1 : 2);
 }
 
-export const standardDivisionProfileCount = (divisorDigits: number, zero: boolean, range: CanonicalNumericRange): number => {
+export const standardDivisionProfileCount = (divisorDigits: number, zero: boolean, range: CanonicalNumericRange, dividendDigits?: number): number => {
     const index = profileIndex(divisorDigits, zero, range);
-    return index < 0 ? 0 : sourceStats(divisorDigits).profiles[index]!.count;
+    return index < 0 ? 0 : sourceStats(divisorDigits, dividendDigits).profiles[index]!.count;
 };
 
 /** Small metadata controls also prove the complete old mixture and mathematical envelope. */
 export const standardDivisionSourceControls = (divisorDigits: 1 | 2 | 3): Readonly<SourceControls> => sourceStats(divisorDigits).controls;
 
-export function standardDivisionDomain(divisorDigits: number, zero: boolean, range: CanonicalNumericRange): StandardDivisionDomain {
+export function standardDivisionDomain(divisorDigits: number, zero: boolean, range: CanonicalNumericRange, dividendDigits?: number): StandardDivisionDomain {
     const index = profileIndex(divisorDigits, zero, range);
-    if (index < 0 || sourceStats(divisorDigits).profiles[index]!.count === 0) return empty;
-    if (!corpora.has(divisorDigits)) {
-        const stats = sourceStats(divisorDigits);
+    const key = divisorDigits * 10 + (dividendDigits ?? 0);
+    if (index < 0 || sourceStats(divisorDigits, dividendDigits).profiles[index]!.count === 0) return empty;
+    if (!corpora.has(key)) {
+        const stats = sourceStats(divisorDigits, dividendDigits);
         const domains = stats.profiles.map(profile => ({rows: new Float64Array(profile.rows * fieldsPerRow),
             count: profile.count, weight: profile.weight}));
         const positions = new Uint32Array(domains.length), masses = new Float64Array(domains.length);
-        visitSource(divisorDigits, (profile, divisor, quotient, first, last, pointWeight) => {
+        visitSource(divisorDigits, constrainDividend(dividendDigits, (profile, divisor, quotient, first, last, pointWeight) => {
             const offset = positions[profile]!++ * fieldsPerRow, data = domains[profile]!.rows;
             masses[profile]! += (last - first + 1) * pointWeight;
             data[offset] = divisor; data[offset + 1] = quotient; data[offset + 2] = first;
             data[offset + 3] = last; data[offset + 4] = pointWeight; data[offset + 5] = masses[profile]!;
-        });
-        corpora.set(divisorDigits, domains);
+        }));
+        corpora.set(key, domains);
     }
-    return corpora.get(divisorDigits)![index]!;
+    return corpora.get(key)![index]!;
 }
 
 export function standardDivisionDomainRow(domain: StandardDivisionDomain, index: number): StandardDivisionDomainRow {

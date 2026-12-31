@@ -31,9 +31,11 @@ describe('canonical arithmetic property declarations', () => {
                 expect(resolved.generatorConfig).toEqual(original.generatorConfig);
                 expect(resolved.generatorRandomState).toBe(original.generatorRandomState);
                 expect(resolved.replay).toEqual(original.replay);
-                // At the next band, 10 × 10 × 10 is a valid associative example.
+                const data = generator.generate(resolved.generatorConfig as ArithmeticPropertyRelationsGeneratorConfig)!.data;
                 expect(resolved.labels.includes(Scope.SingleDigitSmallestOperand))
-                    .toBe(upper !== Scope.NumbersSmaller1000);
+                    .toBe(Math.min(data.num1, data.num2, data.num3) < 10);
+                expect(resolved.labels.includes(Scope.SingleDigitLargestOperand))
+                    .toBe(Math.max(data.num1, data.num2, data.num3) < 10);
                 const audit = enumerateDependencyAuditSelections(result.plan);
                 expect(audit.status).toBe('complete');
                 expect(audit.selections.length).toBeGreaterThan(0);
@@ -41,9 +43,11 @@ describe('canonical arithmetic property declarations', () => {
                     const {annotationResolution, labels} = resolveDependencyAuditAnnotation({
                         id: 'bounded-product', plan: result.plan, selection, generator: {schema: generator.schema, spec}
                     });
-                    expect(annotationResolution.status).toBe('exhaustive');
-                    expect(labels.includes(Scope.SingleDigitSmallestOperand))
-                        .toBe(upper !== Scope.NumbersSmaller1000);
+                    // The width declarations now come directly from the selected profile.
+                    expect(annotationResolution.status).toBe('not_required');
+                    expect(labels.filter(label => [Scope.SingleDigitSmallestOperand, Scope.TwoDigitSmallestOperand]
+                        .some(width => width === label))).toHaveLength(1);
+                    if (upper !== Scope.NumbersSmaller1000) expect(labels).toContain(Scope.SingleDigitSmallestOperand);
                 }
             }
         }

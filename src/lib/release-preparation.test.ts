@@ -2,9 +2,10 @@ import {execFileSync} from 'node:child_process';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {digestFile} from './content-identity.ts';
+import {digestContent, digestFile} from './content-identity.ts';
 import {buildCoverageBundles} from './coverage-bundles.ts';
 import {publishEvidenceStore} from './evidence-store.ts';
+import {writeReleaseSupervision} from './lens-supervision-release.ts';
 import {stageReleaseAssets} from './release-assets.ts';
 import {prepareReleaseEvidence} from './release-evidence.ts';
 import {releaseInputs} from './release-inputs.ts';
@@ -17,6 +18,11 @@ vi.mock('node:child_process', async original => ({
 vi.mock('./coverage-bundles.ts', () => ({buildCoverageBundles: vi.fn()}));
 vi.mock('./coverage-publication.ts', () => ({publishCoverage: vi.fn()}));
 vi.mock('./coverage-report.ts', () => ({writeCoverageReport: vi.fn()}));
+vi.mock('./label-lens-release.ts', () => ({
+    buildLabelLensRelease: () => ({schema_version: 2}), LABEL_LENS_FILE: 'label-lenses.json',
+    DEFAULT_LABEL_LENS_REPOSITORY: 'owner/exercises'
+}));
+vi.mock('./lens-supervision-release.ts', () => ({writeReleaseSupervision: vi.fn()}));
 vi.mock('./release-assets.ts', () => ({stageReleaseAssets: vi.fn()}));
 vi.mock('./release-evidence.ts', () => ({prepareReleaseEvidence: vi.fn()}));
 vi.mock('./release-inputs.ts', () => ({releaseInputs: vi.fn()}));
@@ -28,7 +34,9 @@ const inputs = {
     revision: 'v1.0.0-01', sourceSha: 'a'.repeat(40), generatedAt: '2025-01-01T00:00:00.000Z',
     specNames: ['first', 'second'], pin: '', drawLock: 'lock', reviews: 'reviews', policy: 'policy'
 };
-const files = new Map();
+const files = new Map([['train/metadata.jsonl', digestContent('metadata')]]);
+const lensFiles = new Map([['label-lenses.json', digestContent('catalog')], ['lens-supervision.json', digestContent('sidecar')]]);
+const supervision = [{split: 'train', file_name: 'example/image.png'}];
 let root: string;
 const path = (name: string) => resolve(root, name);
 const receipt = 'temp/release-assets/receipt.json';
@@ -55,9 +63,10 @@ beforeEach(() => {
     vi.mocked(execFileSync).mockReturnValue(Buffer.from('tracked'));
     vi.mocked(prepareReleaseEvidence).mockImplementation(async ({indexPath}) => {
         write(indexPath, 'verified');
-        return {files} as Awaited<ReturnType<typeof prepareReleaseEvidence>>;
+        return {files, supervision} as Awaited<ReturnType<typeof prepareReleaseEvidence>>;
     });
     vi.mocked(stageReleaseAssets).mockImplementation(() => write('temp/github-release/asset-index.json', 'verified'));
+    vi.mocked(writeReleaseSupervision).mockReturnValue(lensFiles);
     vi.mocked(releaseInputs).mockResolvedValue(inputs);
     vi.mocked(releaseReceipt).mockReturnValue({inputs} as ReturnType<typeof releaseReceipt>);
 });
@@ -76,12 +85,14 @@ describe('one offline release operation', () => {
         expect(prepareReleaseEvidence).toHaveBeenCalledWith(expect.objectContaining(inputs));
         expect(run.mock.calls.map(([name]) => name)).toEqual([
             'generate-dataset-container', 'validate-asset-index', 'validate-asset-index',
-            'generate-standards-graph', 'generate-label-lenses', 'validate-label-lenses',
+            'generate-label-lenses', 'validate-label-lenses', 'generate-standards-graph',
             'validate-coverage', 'generate-standards-graph'
         ]);
         expect(run.mock.calls[0]).toContain('--from-lock');
         expect(run.mock.calls[1]).toContain('--spec=first');
         expect(run.mock.calls[2]).toContain('--spec=second');
+        expect(run.mock.calls[5]).toContain('--with-supervision');
+        expect(run.mock.calls.at(-1)).toContain('--with-supervision');
         expect(run.mock.calls.at(-1)).toContain('--check');
         expect(execFileSync).toHaveBeenCalledWith('python', expect.any(Array), expect.any(Object));
         expect(buildCoverageBundles).toHaveBeenCalledWith(expect.objectContaining({
@@ -89,7 +100,8 @@ describe('one offline release operation', () => {
             channel: 'latest', rebuildGraph: true
         }));
         expect(readFileSync(path('out/dataset/README.md'), 'utf8')).toBe('tracked');
-        expect(releaseReceipt).toHaveBeenCalledWith(root, inputs, files);
+        expect(writeReleaseSupervision).toHaveBeenCalledExactlyOnceWith(root, {schema_version: 2}, inputs.pin, supervision);
+        expect(releaseReceipt).toHaveBeenCalledWith(root, inputs, new Map([...files, ...lensFiles]));
         verifyRelease(root, inputs, hash);
         expect(prepareReleaseEvidence).toHaveBeenCalledTimes(1);
     });

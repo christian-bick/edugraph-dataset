@@ -1,0 +1,447 @@
+# Reducing the work of writing a spec
+
+**Design note for discussion after [PR #37](https://github.com/christian-bick/edugraph-dataset/pull/37).**
+The PR includes this note. The proposed refactors can wait until after
+the merge and leave the current authoring rules in place.
+
+Why does a generator for two-step equations need 46 strings like
+`2/12/1`? And why does a generator that already knows its possible
+exercises have to describe those choices again in `spec.ts`?
+
+These questions have different answers. **A generator needs to know which
+labels it can deliver together before drawing an exercise.** Some of that
+work depends on the mathematics. Much of the remaining work converts the
+same information into several forms for the matcher and planner.
+
+**Share the conversion first.** Try it on decimal
+long division, where the underlying choices are already explicit. Then
+investigate whether the letter-equation generator can derive its width
+list from its mathematics. The second change has a different cost and
+can succeed or fail independently.
+
+- [Why a single digit can change the annotation](#why-a-single-digit-can-change-the-annotation)
+- [Where the work accumulated](#where-the-work-accumulated)
+- [Four ways to simplify the specs](#four-ways-to-simplify-the-specs)
+- [What a refactor could accidentally change](#what-a-refactor-could-accidentally-change)
+- [How to decide what to adopt](#how-to-decide-what-to-adopt)
+
+## Why a single digit can change the annotation
+
+Start with two exercises from the same
+[letter-equation generator](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/generator.ts).
+Both ask for two divisions. Both have three original operands, the largest
+with two digits and the smallest with one. Change just the first divisor
+from 2 to 3.
+
+![In the first exercise 24 and 12 are the dividends. In the second they are 24 and 8, adding a one-digit dividend.](spec-authoring-complexity/dividend-widths.svg)
+
+A **profile** groups exercises that make the same set of claims for a
+particular choice. Here the claim is about widths. Read the
+[width key](../../src/generators/arithmetic/story-width-capabilities.ts)
+`2/12/1` from left to right.
+
+| Part | Question | Answer for `(24 ÷ 3) ÷ 2` |
+| --- | --- | --- |
+| `2` | How wide is the largest original operand? | 24 has two digits. |
+| `12` | Which widths occur among the dividends? | 24 and 8 give two distinct widths, 1 and 2. |
+| `1` | Which widths occur among the divisors? | 3 and 2 both have one digit. |
+
+The middle `12` lists the widths 1 and 2 in ascending order, even though
+24 comes before 8. The [width calculation](../../src/generators/arithmetic/story-operand-widths.ts)
+uses `5` as a catch-all for five or more digits. The smallest original
+operand has its own field, `smallestOperandDigits`. For a story with no
+division, a key such as `2//` leaves both role lists empty.
+
+The distinction matters for scoring. Predicting `SingleDigitDividend`
+is an extra claim for the first exercise and a required claim for the
+second. The intermediate counts even if the question hides it. In both
+cases the division lenses are active. Changing the lens activation rule
+cannot tell us which calculation was chosen.
+
+### Why the spec needs to know before generation
+
+Follow the division variant of the
+[Grade 4 letter-equation target](../../src/spec/ccss/grade-04.ts),
+`4.OA.A.3-multistep-letter-equations~cdc7a60d`. It requests division and
+the upper band of 100. It leaves the operand widths open.
+
+| Stage | What happens in this example | Who has the information? |
+| --- | --- | --- |
+| Match | The target can use this generator. A more specific target could ask for a one-digit dividend. | The spec advertises supported labels and which sets can occur together. |
+| Plan | Two divisions and this range leave six possible width profiles. Suppose the planner selects `2/12/1`. | The shared planner checks the generator's constraints and records its selections. |
+| Draw | `(24 ÷ 3) ÷ 2` is one of 37 draws for that profile. | The generator knows how to construct an equation from the selected group. |
+| Supervise | The gold set for dividend width contains both `SingleDigitDividend` and `TwoDigitDividend`. | The shared lens evaluator determines coverage and activation from Areas, annotations and ontology relationships. |
+
+A simpler-looking design would compute every width from the completed
+equation. That would give accurate annotations for an unconstrained
+draw. But a target asking for a one-digit dividend needs a guarantee
+*during matching*. A label inferred only after generation cannot provide
+it. This is the reason for the distinction between declared capabilities
+and inferred annotations in [SPEC-12 and SPEC-13](../spec-general.md)
+and for feasible choices in [SPEC-G3](../spec-generator.md).
+
+The [lens evaluator](../../src/lib/label-dependency-coverage.ts) can
+require a choice from a family without knowing the ID of any generator
+or view. It has no reason to know what `2/12/1` means. Moving the width
+tables there would tie classification to the mechanics of generating a
+particular kind of story.
+
+## Where the work accumulated
+
+The shortest way to see the maintenance problem is to imagine extending
+the [letter-equation spec](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/spec.ts).
+Suppose a change in the allowed divisors makes a new width combination
+possible. An author has to trace four pieces of code.
+
+1. The [mathematical domain](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/domain.ts)
+   decides which equations exist and partitions them at digit boundaries.
+2. The spec lists the width keys that matching may offer. Its 46 keys
+   summarize all supported ranges and operation choices.
+3. [Story capabilities](../../src/generators/arithmetic/story-width-capabilities.ts)
+   translate keys to labels and check the requested operations, range and
+   widths together.
+4. The [domain proof](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/domain.proof.test.ts)
+   independently collects reachable keys and compares them with the list.
+
+The proof can catch a forgotten key. It also shows that we already know
+how to compute much of what the author has to maintain by hand.
+[Two-step stories](../../src/generators/arithmetic/arithmetic-word-problems-two-step/spec.ts)
+and [rounding stories](../../src/generators/arithmetic/arithmetic-word-problems-rounding/spec.ts)
+use the same helper with their own lists of 23 and 28 keys.
+
+### What the changes actually measure
+
+Across the generator specs touched by the PR, the files got shorter in
+aggregate. The surrounding TypeScript grew substantially.
+
+| Files changed from `039366b7` to `021565bc` | Files | Lines added | Lines removed | Net |
+| --- | ---: | ---: | ---: | ---: |
+| Generator specs | 68 | 591 | 761 | −170 |
+| View specs | 76 | 163 | 109 | +54 |
+| Generator implementations named `generator.ts` | 34 | 212 | 248 | −36 |
+| Other generator TypeScript, including domain and profile helpers | 53 | 1,292 | 398 | +894 |
+
+A longer comparison helps explain why writing a spec feels more involved
+today. The earlier letter-equation spec simply reused a sibling's schema.
+
+| Snapshot | Lines in the same 45 generator specs | Letter-equation spec alone |
+| --- | ---: | ---: |
+| `v0.31.0-01` | 1,519 | 13 |
+| `v0.37.0-03` | 2,328 | 56 |
+| PR base `039366b7` | 2,352 | 56 |
+| PR snapshot `021565bc` | 2,114 | 28 |
+
+These counts include unrelated changes and useful mathematical work.
+They cannot isolate the cost of lenses. A better clue to what we can
+share is the jump from **7 to 24 of the 68 generator specs** calling a
+weighted choice helper. At the PR snapshot, 21 call
+`selectWeightedLabelSetMap` and three call `weightedProfiles`. None of
+the 76 changed view specs call either helper. That points to a focused
+first experiment in generators.
+
+## Four ways to simplify the specs
+
+| Option | What the author would write | What the shared code would do | Main cost |
+| --- | --- | --- | --- |
+| A. Keep explicit lists | The keys and the mathematics that justify them | Explain missing or obsolete entries | Two descriptions can still drift |
+| B. Build a field from profiles | One ordered list of labels, values and weights | Assemble the field and its planning metadata | Existing helpers differ in subtle ways |
+| C. Derive the available profiles | The mathematical domain and how to group it | Collect the groups reachable through matching | Catalog startup cost or a generated file |
+| D. Describe several fields together | A relation between operations, range and widths | Answer partial and complete requests from that relation | A larger change to how the planner understands a spec |
+
+### A. Keep the lists and make failures explain themselves
+
+Keep `widthProfiles` explicit. Give the author a description of the key
+format next to its declaration and have the proof show an example for
+each missing key. If someone accidentally dropped `2/12/1`, a useful
+diagnostic could look like this.
+
+```text
+Missing width profile 2/12/1
+  Requested operations    division, division
+  Upper band              100
+  Smallest operand        1 digit
+  Example                 (24 ÷ 3) ÷ 2 = 4
+  Dividends               24, 8
+  Divisors                3, 2
+```
+
+An obsolete key has no such example. The report could distinguish a key
+reachable only through direct calls from one that has disappeared from
+the mathematics entirely.
+
+This option keeps catalog loading cheap and makes small changes easy to
+review. It is also a reasonable stopping point if the lists rarely change.
+An author would still update both the domain and the list whenever the
+set of reachable profiles changes.
+
+### B. Build a complete field from one list of profiles
+
+Consider [decimal long division](../../src/generators/arithmetic/standard-algorithm-decimal-division/spec.ts).
+Its [role profiles](../../src/generators/arithmetic/standard-algorithm-decimal-division/role-profiles.ts)
+already separate a dividend written as `3` from one written as `3.0`.
+The values are numerically equal, but only the first spelling makes an
+integer dividend claim. The generator also accounts for how often each
+spelling can occur when it trims trailing zeros.
+
+Once that work is done, each profile already contains `labels`, a
+configuration `value` and a `weight`, plus the cases used to generate
+an exercise. Here is how the spec currently turns those records into
+a field, with layout simplified.
+
+```ts
+const choices = decimalDivisionProfiles.map(profile => profile.labels);
+
+export const StandardAlgorithmDecimalDivisionGeneratorSchema = {
+    range: [
+        [...new Set(choices.flat())],
+        selectWeightedLabelSetMap(decimalDivisionProfiles.map(
+            ({labels, value, weight}) => [labels, value, weight] as const
+        )),
+        choices
+    ]
+} as const;
+```
+
+The author has to recognize that the first entry is the union of possible
+labels, the second is a resolver with planning information attached, and
+the third preserves whole alternatives. All three are projections of the
+same records. Each new generator that repeats this pattern gives authors
+another opportunity to get the ordering or filtering out of sync.
+
+The proposed authoring form already has a precedent in
+[measurement conversion](../../src/generators/measurement/measurement-conversion-problems/spec.ts).
+With equivalent planning behavior established, the entire field above
+could read as follows.
+
+```ts
+export const StandardAlgorithmDecimalDivisionGeneratorSchema = {
+    range: weightedProfiles(decimalDivisionProfiles)
+} as const;
+```
+
+![The proposed shared builder takes ordered profile records and produces the supported labels, resolver with planning metadata, and alternative label sets.](spec-authoring-complexity/field-builder.svg)
+
+The domain author would still decide how to classify `3.0` and how much
+weight it carries. The shared builder would preserve the order of the
+records, assemble the three field entries and pass through any restrictions
+on which alternatives a target may use. A reviewer could then concentrate
+on the calculation in the profile producer.
+
+For a first trial, have the field builder delegate to the same
+`selectWeightedLabelSetMap` that decimal division uses today. Retain the
+resolver's defaults and information about equivalent choices. Compare
+the behavior of existing `weightedProfiles` callers separately before
+switching them over. A [small example below](#the-same-resolver-result-can-hide-different-planning-choices)
+shows why the two helpers are not interchangeable today.
+
+This change can remove repeated work without changing the mathematical
+domains or the shape of the schema consumed by the planner. It still
+leaves the 46 width keys in the letter-equation spec. Option C addresses
+that separate problem.
+
+### C. Derive the list from reachable mathematics
+
+The letter-equation domain already splits intervals wherever the width of
+the original operand or the second dividend changes. We could reuse those
+partitions to collect the keys. The difficult word here is *reachable*.
+
+The domain can evaluate all 16 ordered pairs of operations. The
+[operation resolver](../../src/generators/arithmetic/helpers.ts) receives
+an unordered set of Area labels. For each mixed pair it chooses one
+order. Only ten orders can be selected through a target.
+
+| First operation ↓ / second → | Add | Subtract | Multiply | Divide |
+| --- | --- | --- | --- | --- |
+| Add | Match | Match | Direct only | Direct only |
+| Subtract | Direct only | Match | Direct only | Direct only |
+| Multiply | Match | Match | Match | Match |
+| Divide | Match | Match | Direct only | Match |
+
+For example, a direct call can construct `(100 − 2) ÷ 2`. Its largest
+original operand is 100 and its only dividend is 98, so the key is
+`3/2/1`. A target supplying subtraction and division selects **division
+first**. Collecting all 16 orders would advertise 52 keys, including
+`3/2/1`. Only 46 are reachable through matching.
+
+The current proof uses the first ten formulas. A derivation could instead
+ask the resolver for the supported orders, enumerate the permitted ranges
+and smallest widths, and collect distinct keys from the partitions.
+This avoids relying on the position of a formula in an array. It also
+avoids constructing every individual exercise.
+
+There are two plausible places to do that work.
+
+| When to derive the list | Benefit | What would decide against it? |
+| --- | --- | --- |
+| When loading specs | Authors change the mathematics once. No file to regenerate. | Every consumer may pay for constructing and retaining domains, even when it never draws an equation. |
+| During development, with a checked-in declaration | The matcher reads a small static list. The proof can detect drift. | Authors need a regeneration step. Noisy diffs or fragile ordering could cost more time than maintaining the list. |
+
+First compare both the **set and order** of the derived keys with the
+current declaration. If we cannot preserve order cheaply, retain the
+explicit list until we understand the effect on seeded draws. A proof
+that simply calls the same derivation twice would give little assurance.
+Keep independent checks on the exercises at partition boundaries.
+
+### D. Describe the valid combinations of several fields once
+
+Even a perfectly derived list of 46 keys answers only which profiles exist
+*somewhere*. The planner also needs to know which ones remain possible
+for a particular target. Consider two divisions, a one-digit smallest
+operand and the following requests.
+
+| Requested widths | Upper band | Possible? | Example or reason |
+| --- | ---: | --- | --- |
+| Three-digit largest operand | 100 | Yes | `(100 ÷ 2) ÷ 2` |
+| A one-digit dividend | 100 | Yes | `(24 ÷ 3) ÷ 2` |
+| Both together | 100 | No | The first operand must be 100. The allowed exact first divisions leave 50, 25, 20 or 10. |
+| Both together | 120 | Yes | `(108 ÷ 12) ÷ 3` makes 9 the second dividend. |
+
+The third row is the trap. An independent check for each label would
+accept an impossible request. The last row shows why a general prohibition
+on that pair of widths would also be wrong.
+
+[Story capabilities](../../src/generators/arithmetic/story-width-capabilities.ts)
+already handle this dependency locally. If several unrelated generators
+repeat the same machinery, a shared representation could describe one
+valid combination per row, with columns for operations, range, smallest
+width and width profile. A partial request would keep rows that can
+satisfy it. A completed selection would have to resolve to a valid row.
+The generator could supply a lookup function where a full table would
+be too large.
+
+This approach could remove repeated checks across fields. It would also
+need to preserve ontology matching, defaults, priorities and probabilities.
+It risks creating a second way to express the planner's existing rules.
+Defer it until we can point to several generators where the shared
+representation would be easier to review than a local compatibility
+function.
+
+## What a refactor could accidentally change
+
+### The same resolver result can hide different planning choices
+
+The [library helper](../../src/lib/weighted-profiles.ts) adds weights to
+the [exact resolver's](../../src/lib/resolvers.ts) existing description
+of its choices. The [generator helper](../../src/generators/weighted-profiles.ts)
+builds a whole field and replaces that description. The distinction
+matters when an empty set is the default or several label sets resolve
+to the same value.
+
+Take a small hypothetical field with no other constraints. Let `A`
+stand for an optional label. Both alternatives are in the fallback list.
+
+| Labels | Value | Weight |
+| --- | --- | ---: |
+| `[]` | plain | 1 |
+| `[A]` | marked | 3 |
+
+What happens when the target requests no label from this field?
+
+| Check | Library resolver with the full field | Generator field helper |
+| --- | --- | --- |
+| Call the resolver directly with `[]` | plain | plain |
+| Ask the planner for eligible alternatives | Only the empty default | Both alternatives |
+| Sample after eligibility is decided | Always plain | 25% plain, 75% marked |
+
+A test of the direct return value alone would miss this difference.
+[Counting strategies](../../src/generators/arithmetic/counting-strategy-profiles.ts)
+also give a real example of two label sets sharing a value. A single-digit
+start can cross ten. When the steps themselves are assessed, the generator
+can add a two-digit width claim while keeping the same numeric configuration.
+Restrictions tied to `ProcedureUnderstanding` distinguish the choices.
+
+This is a reason to compare the two paths before consolidating them.
+The hypothetical example does not establish an error in today's targets.
+
+### The same exercises can have different probabilities
+
+Return to the Grade 4 target. The two divisions must be exact, and the
+smallest original operand has one digit. The [canonical range](../../src/lib/canonical-numeric-range.ts)
+also matters. For the 100 band with no positive lower bound requested,
+the largest assessed quantity must exceed 20 and be at most 100. At
+least one quantity must be below 5. This explains why simply listing all
+possible divisions up to 100 would give a different count.
+
+The [domain](../../src/generators/arithmetic/arithmetic-word-problems-letter-equation/domain.ts)
+contains 269 draws in six groups. The [planner](../../src/lib/compatibility.ts)
+gives the six eligible, unweighted profiles equal chances. The generator
+then samples uniformly inside the chosen profile.
+
+![All six profiles have a 16.7 percent chance today. Sampling equations uniformly would give the six groups of 188, 37, 17, 17, 6 and 4 draws shares of 69.9, 13.8, 6.3, 6.3, 2.2 and 1.5 percent.](spec-authoring-complexity/sampling.svg)
+
+For the first group the current probability is `1/6`. Flattening the
+groups into a single list of equations would make it `188/269`. The
+smallest group would fall from `1/6` to `4/269`. These probabilities
+describe one draw before retries or deduplication. The frequencies in
+released images can differ.
+
+Uniform sampling of equations would be a separate design decision.
+[Long multiplication](../../src/generators/arithmetic/standard-algorithm-multiplication/spec.ts)
+offers another example of why the distinction matters. It gives equal
+mass to product bands and assigns weights within each band. A shared
+builder can carry those weights without deciding how often a band
+should occur.
+
+### Local decisions that are easy to lose
+
+- **Which quantity has which role?** In
+  [standard division](../../src/generators/arithmetic/standard-algorithm-division/spec.ts),
+  the quotient can be zero. In `12 ÷ 125` the divisor is the largest
+  operand. A shared shortcut equating the largest operand with the
+  dividend would confuse the three-digit maximum with the two-digit dividend.
+- **Which quantity is visible?** The
+  [counting-out view](../../src/visuals/views/counting/counting-objects-count-out/spec.ts)
+  passes `availableCount` to `countingArray`. The
+  [simple counting view](../../src/visuals/views/counting/counting-objects-simple/spec.ts)
+  passes `numObjects`. The shared helper handles the arrangement.
+  Keeping the choice of quantity in the view lets a reviewer see
+  exactly what the array represents.
+
+## How to decide what to adopt
+
+**First experiment — one weighted field.** Use decimal long division
+to compare the existing declaration with a field built from the same
+profile records. Keep the current schema consumers. Compare both direct
+resolution and planned generation before touching the other callers.
+
+| Request or comparison | What to compare |
+| --- | --- |
+| No field labels | Defaults, fallback choices and order |
+| Broad or partial request | Eligible completions, including ontology descendants and target restrictions |
+| Exact bundle | Configuration, selected labels and the record of how they were selected |
+| Impossible combination | Same rejection during planning, before a draw |
+| Fixed seed and target | Same choice order, probabilities, exercise and final annotations |
+
+Compare matched targets and review keys as well. A source change can
+invalidate a key even when the exercise is identical. Explain any such
+difference separately from a change in content or distribution.
+
+**Second experiment — one width list.** Compare the 46 hand-authored
+keys with a derivation limited to reachable orders. Recheck the 100 and
+120 cases above and compare the number of draws in each group. Measure
+cold catalog loading time and memory before choosing when to compute
+the list. Try the same derivation on the two sibling story generators
+only if it makes the first one easier to maintain.
+
+**The practical test for an author** is whether adding a supported choice
+takes one declaration and a mathematical proof. If the proposed helper
+requires a new flag for each generator or a second set of compatibility
+rules, keep the smaller abstraction. Better diagnostics from option A
+would still be useful even if the other experiments stop there.
+
+### Measurement notes
+
+The file comparison uses `git diff --numstat 039366b7 021565bc` under
+`src/generators/` and `src/visuals/views/`. The other-generator row counts
+remaining `.ts` files after excluding `spec.ts`, `generator.ts`, tests,
+test helpers and fixtures. The historical comparison uses only changed
+generator specs present at identical paths in all four snapshots.
+Weighted usage counts distinct changed specs calling either helper
+directly.
+
+To reproduce the six groups, evaluate `letterEquationDomain` for
+`['division', 'division']`, `createCanonicalNumericRange(100)` and
+smallest width `1`. Group it with `letterEquationWidths` and read the
+`count` of each partition. For the complete key list, repeat across the
+supported ranges and both smallest widths, keeping the operation orders
+selected by `resolveTwoStepOperations`.

@@ -42,6 +42,9 @@ describe('ArithmeticEquationJudgmentGenerator', () => {
                 expect(judgmentQuantities(data).includes(0)).toBe(profile.relation.endsWith('-zero'));
                 const operandDigits = String(Math.max(data.num1, data.num2)).length;
                 expect(operandDigits).toBe(profile.largestOperandDigits);
+                const smallest = String(Math.min(data.num1, data.num2)).length;
+                expect(smallest).toBe(profile.smallestOperandDigits);
+                expect(labels).toContain(smallest === 1 ? Scope.SingleDigitSmallestOperand : Scope.TwoDigitSmallestOperand);
                 expect(labels).toContain(operandDigits === 1 ? Scope.SingleDigitLargestOperand : Scope.TwoDigitLargestOperand);
                 expect(data).not.toHaveProperty('isTrue');
                 expect(seen.has(key(data))).toBe(false);

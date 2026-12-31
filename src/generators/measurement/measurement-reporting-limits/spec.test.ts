@@ -10,12 +10,12 @@ import {MeasurementReportingLimitsGeneratorSchema as schema, spec} from './spec.
 it.each([[Scope.ObservedMeasurement, 'instrument'], [Scope.ProvidedMeasurement, 'record']] as const)(
     'keeps the reading source in the view for %s', (source, mode) => {
         const labels = [Area.NumericApproximation, Area.DecimalPrecision, Ability.CorrectnessEvaluation, source];
-        expect(normalizeSchemaChoices(schema, labels, 'generator')[0]?.alternatives.map(choice => choice.labels))
+        expect(normalizeSchemaChoices(schema, labels, 'generator').find(entry => entry.field === 'readingPlaces')?.alternatives.map(choice => choice.labels))
             .toEqual([[Scope.HundredthDecimals], [Scope.ThousandthDecimals]]);
         for (const [precision, places] of [[Scope.HundredthDecimals, 2], [Scope.ThousandthDecimals, 3]] as const) {
-            expect(extractConfig(schema, [...labels, precision]).config).toEqual({readingPlaces: places});
+            expect(extractConfig(schema, [...labels, precision, Scope.NumbersSmaller20]).config).toEqual({readingPlaces: places, range: 20});
             expect(assessLabelDependencyCoverage({generatorId: spec.generatorId, viewId: view.viewId,
-                labels: [...spec.generalLabels!, precision, source, Ability.CorrectnessEvaluation].sort(),
+                labels: [...spec.generalLabels!, ...view.generalLabels!, precision, source, Scope.NumbersSmaller20].sort(),
                 resolvedAreas: [Area.NumericApproximation, Area.DecimalPrecision]}).failures).toEqual([]);
         }
         expect(extractConfig(viewSchema, labels).config.source).toBe(mode);

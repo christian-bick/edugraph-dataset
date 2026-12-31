@@ -12,7 +12,7 @@ export class ArithmeticKnownFactDerivationGenerator implements ProblemGenerator<
 
     generate(config: ArithmeticKnownFactDerivationGeneratorConfig): ProblemStub<KnownFactDerivationProblem> | null {
         validateConfigFields('arithmetic-known-fact-derivation', config, [
-            'operation', 'arity', 'useCommutativeLaw', 'useAssociativeLaw', 'usePlaceValueScaling', 'range'
+            'operation', 'arity', 'useCommutativeLaw', 'useAssociativeLaw', 'usePlaceValueScaling', 'range', 'largestOperandDigits'
         ]);
         const {operation, arity, useCommutativeLaw, useAssociativeLaw, usePlaceValueScaling, range} = config;
         if (operation !== 'multiplication' && operation !== 'division') {
@@ -24,7 +24,7 @@ export class ArithmeticKnownFactDerivationGenerator implements ProblemGenerator<
         const strategy = knownFactStrategy(operation, arity === Scope.TwoOperands ? 2 : 3,
             useCommutativeLaw!, useAssociativeLaw!, usePlaceValueScaling!);
         if (!strategy) return null;
-        const candidates = knownFactDomain(strategy, range!);
+        const candidates = knownFactDomain(strategy, range!, config.largestOperandDigits);
         if (!candidates.length) return null;
         const selected = candidates[Math.floor(random() * candidates.length)]!;
         return {data: {...selected, knownFact: {...selected.knownFact}, derivedOperands: [...selected.derivedOperands]}};

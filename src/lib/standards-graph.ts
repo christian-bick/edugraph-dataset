@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import type {LensSupervisionBinding} from '../types/lens-supervision-release.ts';
 import type {AuthoredCompetency, SourceNode, StandardKey} from '../types/standards.ts';
 import {ccssHierarchy} from './ccss-hierarchy.ts';
 import {IQB_LICENSE, IQB_PUBLISHER} from './kmk-source.ts';
@@ -130,13 +131,14 @@ function counts(values: string[]) {
     return Object.fromEntries([...Map.groupBy(values, value => value)].map(([key, group]) => [key, group.length]));
 }
 
-export function standardsGraphFiles(graph: Graph) {
+export function standardsGraphFiles(graph: Graph, lensSupervision?: LensSupervisionBinding) {
     validateStandardsGraph(graph);
     const {frameworks, ...provenance} = graph;
     const content = serialize(graph);
     const schemaContent = serialize(schema);
     const manifest = {
         ...provenance,
+        ...(lensSupervision ? {lensSupervision} : {}),
         standardsGraph: {filename: 'standards-graph.json', sha256: sha256(content), schemaVersion: graph.schemaVersion,
             schema: {filename: 'standards-graph.schema.json', sha256: sha256(schemaContent)}},
         frameworks: frameworks.map(({framework, edition, nodes}) => {

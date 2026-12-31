@@ -19,7 +19,7 @@ export class ArithmeticPropertyRelationsGenerator implements ProblemGenerator<Ar
 
     generate(config: ArithmeticPropertyRelationsGeneratorConfig): ProblemStub<ArithmeticPropertyProblem> | null {
         validateConfigFields('arithmetic-property-relations', config, [
-            'range', 'operation', 'requireZero', 'requireMultipleOf10',
+            'range', 'operation', 'requireZero', 'requireMultipleOf10', 'operandWidths',
             'useCommutativeLaw', 'useAssociativeLaw', 'useDistributiveLaw'
         ]);
         if ([config.useCommutativeLaw, config.useAssociativeLaw, config.useDistributiveLaw].filter(Boolean).length !== 1

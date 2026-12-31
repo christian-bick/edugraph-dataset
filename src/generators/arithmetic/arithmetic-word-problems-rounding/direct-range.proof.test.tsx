@@ -6,7 +6,7 @@ import * as rng from '../../../lib/random.ts';
 import {ArithmeticWordProblemWithin100View} from '../../../visuals/views/operations/arithmetic-word-problem-within-100-view.tsx';
 import {spec as viewSpec} from '../../../visuals/views/operations/operations-word-problem-reasoning/spec.ts';
 import type {TwoStepOperationLabels} from '../helpers.ts';
-import {canonicalProposalInterval, roundingCores, roundingDomain, roundingRangeProfiles} from './domain.ts';
+import {canonicalProposalInterval, roundingCores, roundingDomain, roundingRangeProfiles, roundingWidths} from './domain.ts';
 import {ArithmeticWordProblemsRoundingGenerator} from './generator.ts';
 import {spec} from './spec.ts';
 
@@ -71,7 +71,9 @@ describe('rounding-story direct-only operation support', () => {
         for (const operations of directPairs) for (const {range} of roundingRangeProfiles) {
             if (!roundingDomain(operations, range).weight) continue;
             const smallestOperandDigits = ([1, 2] as const).find(digits => roundingDomain(operations, range, digits).weight > 0)!;
-            const config = {operations: operations.map(op => operationLabels[op]) as unknown as TwoStepOperationLabels, range, smallestOperandDigits};
+            const operandWidths = roundingWidths(roundingDomain(operations, range, smallestOperandDigits), operations).keys().next().value!;
+            const config = {operations: operations.map(op => operationLabels[op]) as unknown as TwoStepOperationLabels,
+                range, smallestOperandDigits, operandWidths};
             const draw = vi.spyOn(rng, 'random');
             for (const boundary of [0, (2 ** 32 - 1) / 2 ** 32]) {
                 draw.mockReset().mockReturnValue(boundary);

@@ -4,13 +4,14 @@ import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {getRandomState, setSeed, withoutRandomness} from '../../../lib/random.ts';
 import {canSampleCanonicalTriple} from '../canonical-triple-sampling.ts';
+import {tripleWidths} from '../canonical-triple-schema.ts';
 import {operationNames} from '../helpers.ts';
 import {ArithmeticPropertyRelationsGenerator} from './generator.ts';
 import type {ArithmeticPropertyRelationsGeneratorConfig} from './spec.ts';
 
 const generator = new ArithmeticPropertyRelationsGenerator();
 const base = {operation: Area.Addition as const, range: createCanonicalNumericRange(20), requireZero: false,
-    requireMultipleOf10: false, useCommutativeLaw: true, useAssociativeLaw: false, useDistributiveLaw: false};
+    requireMultipleOf10: false, operandWidths: {smallest: 1, largest: 1}, useCommutativeLaw: true, useAssociativeLaw: false, useDistributiveLaw: false};
 
 describe('canonical arithmetic property relations', () => {
     it('strictly requires every mathematical configuration field', () => {
@@ -20,9 +21,9 @@ describe('canonical arithmetic property relations', () => {
     it('constructs all admitted finite law profiles with structured evidence and visible commutativity', () => {
         let count = 0;
         for (const {range, labels} of canonicalRangeProfiles) for (const operation of [Area.Addition, Area.Multiplication] as const)
-            for (const law of ['commutative', 'associative', 'distributive'])
+            for (const law of ['commutative', 'associative', 'distributive']) for (const {value: operandWidths} of tripleWidths)
                 for (const requireZero of [false, true]) for (const requireMultipleOf10 of [false, true]) {
-                    const config: ArithmeticPropertyRelationsGeneratorConfig = {...base, operation, range, requireZero, requireMultipleOf10,
+                    const config: ArithmeticPropertyRelationsGeneratorConfig = {...base, operation, range, requireZero, requireMultipleOf10, operandWidths,
                         useCommutativeLaw: law === 'commutative', useAssociativeLaw: law === 'associative', useDistributiveLaw: law === 'distributive'};
                     const feasible = !(config.useDistributiveLaw && (requireZero || requireMultipleOf10))
                         && canSampleCanonicalTriple({...config, operation: operationNames[operation], requireTwoDigitOperands: false} as Parameters<typeof canSampleCanonicalTriple>[0]);
@@ -38,6 +39,8 @@ describe('canonical arithmetic property relations', () => {
                         setSeed(seed);
                         const data = generator.generate(config)!.data;
                         const values = [data.num1, data.num2, data.num3, data.answer];
+                        expect(Math.min(4, String(Math.min(data.num1, data.num2, data.num3)).length)).toBe(operandWidths.smallest);
+                        expect(Math.min(5, String(Math.max(data.num1, data.num2, data.num3)).length)).toBe(operandWidths.largest);
                         expect(data.propertyLaw).toBe(law);
                         if (law === 'distributive' && data.propertyLaw === 'distributive') {
                             expect(data.combinedFactor).toBe(data.num2 + data.num3);

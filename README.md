@@ -65,19 +65,23 @@ CCSS and KMK independently of image availability. Select a framework and edition
 
 ## Label lenses for classifiers
 
-Dataset releases include `label-lenses.json` at the Hugging Face repository root and as a
-GitHub Release asset. Load it from the **same immutable dataset revision** as the images and
-metadata. It resolves the twelve reviewed lens families to their exact members and records the
-policy hash, ontology package provenance, source commit and dataset revision. Older releases
-without this file do not implicitly acquire the new supervision policy.
+Use the catalog and supervision files from the **same immutable dataset revision**
+as the images and metadata. Schema 2 of `label-lenses.json` resolves fourteen
+disjoint families to their exact members. Its companion `lens-supervision.json`
+contains a sorted list of `active_lens_ids` for every `(split, file_name)`.
+Normalize short gold labels to the catalog's full IRIs before comparing them.
 
-For each gold annotation, a nonempty intersection with a lens's members activates that lens.
-Training and evaluation then assess its complete exact label set; an absent optional lens
-contributes neither positive nor negative feedback. Operand-width roles are separate lenses,
-so a largest-operand label does not activate smallest, dividend or divisor widths. Labels outside
-the catalog keep their ordinary treatment. The file uses full ontology IRIs; normalize the public
-metadata's short names to the same identifiers before comparing them. Public rows remain
-`file_name`, `labels`, and `solution`, with no additional per-row lens field.
+For each active family, train and evaluate against the exact set of supplied
+members. An active lens with no members rejects every prediction in that family.
+For example, the reviewed addition exercise 1 + 2 has empty dividend and
+divisor lenses. Ignore inactive families. Never choose the active set from
+predictions. A supplied member with an inactive family indicates invalid data.
+
+Schema 1 catalogs retain their original gold-presence semantics. A missing
+companion file for schema 2 is an error. Images predating the catalog retain
+their original evaluation contract. Labels outside the catalog keep their
+ordinary treatment. Public image metadata remains `file_name`, `labels`
+and `solution`.
 
 The dataset authoring guarantee is [SPEC-13](docs/spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
 The [export commands](docs/harness/release.md#srcscriptsgenerate-label-lensests)
@@ -230,10 +234,10 @@ npm run audit:label-dependencies -- --spec=ccss --strict
 ```
 The audit writes deterministic Markdown and JSON under `temp/label-dependencies/ccss/`.
 The default command reports findings without failing for them. `--strict` rejects missing
-non-range dependencies and declared annotation conflicts for every eligible finalized sample,
+required families, including range, and declared annotation conflicts for every eligible finalized sample,
 independently of generator, view, or payload. Runtime generation, dataset
 validation, repository checks, and union-source validation use the same gate. Pre-draw
-selection omissions and range-presence findings stay report-only. The audit reads annotations
+selection omissions stay report-only. The audit reads annotations
 and ontology membership without running generators or changing labels. See the
 [completed implementation record](docs/history/008-label-dependencies.md#after).
 

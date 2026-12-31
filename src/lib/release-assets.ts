@@ -1,5 +1,6 @@
 import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
+import {isDeepStrictEqual} from 'node:util';
 import type {ExplorerCoverageManifest} from '../standards-explorer/types.ts';
 import {COVERAGE_CATALOG_FILE, parseCoverageCatalog} from '../types/coverage-catalog.ts';
 import {assertHierarchy} from '../types/standards.ts';
@@ -7,10 +8,13 @@ import {isAssetIndex} from './asset-index-reader.ts';
 import {digestFile} from './content-identity.ts';
 import {coverageInputKey} from './coverage-identity.ts';
 import {ccssPaths, readCoveragePublication, type CoverageBundle} from './coverage-publication.ts';
-import {DEFAULT_LABEL_LENS_REPOSITORY, type LabelLensRelease} from './label-lens-release.ts';
+import {
+    DEFAULT_LABEL_LENS_REPOSITORY, LABEL_LENS_FILE, LENS_SUPERVISION_FILE, type LabelLensRelease
+} from './label-lens-release.ts';
+import {supervisionBinding} from './lens-supervision-release.ts';
 
 const indexName = 'asset-index.json';
-const lensName = 'label-lenses.json';
+const manifestName = 'release-manifest.json';
 const read = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
 const assetName = (path: string) => path.replaceAll('/', '-');
 
@@ -30,17 +34,28 @@ function coveragePaths(catalogPath: string) {
 type Snapshot = Omit<CoverageBundle, 'manifest'> & {manifest: ExplorerCoverageManifest};
 
 /** Recheck the published identities without substituting the current main checkout's ontology or specs. */
-function verifyRelease({revision, sourceSha}: Release, directory: string, indexPath: string, lensesPath?: string) {
+function verifyRelease({revision, sourceSha}: Release, directory: string, indexPath: string, lensesPath?: string,
+    supervision?: {sidecar: string; manifest: string}) {
     const tag = /^v(\d+\.\d+\.\d+)(?:-\d+)?$/.exec(revision);
     if (!tag || !/^[a-f0-9]{40}$/.test(sourceSha)) throw new Error('Expected an immutable release tag and commit SHA.');
     const index = read(indexPath);
     if (!isAssetIndex(index) || index.dataset.revision !== revision
         || index.dataset.repository !== DEFAULT_LABEL_LENS_REPOSITORY) throw new Error('Invalid released asset index.');
-    const lenses: LabelLensRelease | undefined = lensesPath ? read(lensesPath) : undefined;
-    if (lensesPath && (lenses?.schema_version !== 1 || lenses.dataset?.revision !== revision
+    type Legacy = Omit<LabelLensRelease, 'schema_version' | 'supervision'> & {schema_version: 1};
+    const lenses: LabelLensRelease | Legacy | undefined = lensesPath ? read(lensesPath) : undefined;
+    if (lensesPath && (lenses?.schema_version !== (supervision ? 2 : 1) || lenses.dataset?.revision !== revision
         || lenses.dataset.repository !== index.dataset.repository || lenses.source?.sha !== sourceSha
         || !lenses.catalog?.lenses?.length || !/^[a-f0-9]{64}$/.test(lenses.lens_policy_hash))) {
         throw new Error('Invalid released label-lens catalog.');
+    }
+    if (supervision) {
+        if (!lensesPath || !lenses) throw new Error('Missing released label-lens catalog.');
+        const manifest = read(supervision.manifest);
+        const binding = supervisionBinding(lensesPath, supervision.sidecar, index);
+        if (manifest.release !== revision || manifest.sourceSha !== sourceSha
+            || manifest.ontologyVersion !== lenses.ontology?.version || !isDeepStrictEqual(manifest.lensSupervision, binding)) {
+            throw new Error('Lens supervision does not match the release manifest.');
+        }
     }
 
     const catalogued = existsSync(resolve(directory, COVERAGE_CATALOG_FILE));
@@ -81,12 +96,16 @@ function verifyRelease({revision, sourceSha}: Release, directory: string, indexP
 export function stageReleaseAssets(options: Release & {coverageDir: string; index: string; lenses: string}) {
     const {coverageDir, index, lenses, outputDir} = options;
     const paths = coveragePaths(resolve(coverageDir, COVERAGE_CATALOG_FILE));
-    verifyRelease(options, coverageDir, index, lenses);
+    const sidecar = resolve(dirname(lenses), LENS_SUPERVISION_FILE);
+    const manifest = resolve(dirname(lenses), manifestName);
+    verifyRelease(options, coverageDir, index, lenses, {sidecar, manifest});
     mkdirSync(outputDir, {recursive: true});
     if (readdirSync(outputDir).length) throw new Error('Expected an empty release staging directory.');
     for (const path of paths) copyFileSync(resolve(coverageDir, path), resolve(outputDir, assetName(path)));
     copyFileSync(index, resolve(outputDir, indexName));
-    copyFileSync(lenses, resolve(outputDir, lensName));
+    copyFileSync(lenses, resolve(outputDir, LABEL_LENS_FILE));
+    copyFileSync(sidecar, resolve(outputDir, LENS_SUPERVISION_FILE));
+    copyFileSync(manifest, resolve(outputDir, manifestName));
 }
 
 interface GitHubRelease {
@@ -114,7 +133,10 @@ export function restoreReleaseAssets(options: Release & {inputDir: string; relea
         throw new Error('Unreferenced coverage bundle in release.');
     }
     const index = verified(indexName);
-    const lenses = catalogued || digests.has(lensName) ? verified(lensName) : undefined;
+    const lenses = catalogued || digests.has(LABEL_LENS_FILE) ? verified(LABEL_LENS_FILE) : undefined;
+    const supervision = digests.has(LENS_SUPERVISION_FILE)
+        ? {sidecar: verified(LENS_SUPERVISION_FILE), manifest: verified(manifestName)}
+        : undefined;
     const destination = resolve(outputDir, 'coverage/latest');
     const publicIndex = resolve(outputDir, 'dataset', indexName);
     if (existsSync(destination) || existsSync(publicIndex)) throw new Error('Release output already exists.');
@@ -125,7 +147,7 @@ export function restoreReleaseAssets(options: Release & {inputDir: string; relea
             mkdirSync(dirname(file), {recursive: true});
             copyFileSync(verified(assetName(path)), file);
         }
-        verifyRelease(options, stage, index, lenses);
+        verifyRelease(options, stage, index, lenses, supervision);
         mkdirSync(dirname(destination), {recursive: true});
         mkdirSync(dirname(publicIndex), {recursive: true});
         renameSync(stage, destination);

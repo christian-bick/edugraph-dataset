@@ -1,19 +1,15 @@
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import {patternProfiles} from './range-profile.ts';
 import {ArithmeticRecurrencePatternProblem} from '../../../types/problems.ts';
 import {ArithmeticPatternsGenerator} from './generator.ts';
 
 describe('ArithmeticPatternsGenerator', () => {
     const generator = new ArithmeticPatternsGenerator();
-    const config = (
-        operation: 'addition' | 'multiplication'
-    ) => ({
-        operation,
-        useCommutativeLaw: false,
-        useAssociativeLaw: false,
-        useDistributiveLaw: false,
-        range: createCanonicalNumericRange(100)
+    const config = (operation: 'addition' | 'multiplication',
+        property: false | 'commutative' | 'associative' | 'distributive' = false) => ({
+        profile: patternProfiles.find(({value}) => value.operation === operation && value.property === property
+            && value.range.max === (operation === 'addition' && property ? 20 : 100))!.value
     });
 
     it('strictly validates configuration', () => {
@@ -41,6 +37,7 @@ describe('ArithmeticPatternsGenerator', () => {
                 expect(data).not.toHaveProperty('explanation');
                 expect(data).not.toHaveProperty('task');
                 expect(data).not.toHaveProperty('missingTermIndex');
+                expect([2, 3, 4]).toContain(data.selectedTermIndex);
 
                 const recurrence = data.recurrence;
                 expect(recurrence.kind).not.toBe('position-multiple');
@@ -63,13 +60,7 @@ describe('ArithmeticPatternsGenerator', () => {
         ['multiplication', 'distributive']
     ] as const)('preserves a structured %s %s witness', (operation, propertyLaw) => {
         setSeed(27);
-        const data = generator.generate({
-            ...config(operation),
-            range: createCanonicalNumericRange(operation === 'addition' ? 20 : 100),
-            useCommutativeLaw: propertyLaw === 'commutative',
-            useAssociativeLaw: propertyLaw === 'associative',
-            useDistributiveLaw: propertyLaw === 'distributive'
-        })!.data as ArithmeticRecurrencePatternProblem;
+        const data = generator.generate(config(operation, propertyLaw))!.data as ArithmeticRecurrencePatternProblem;
 
         expect(data.kind).toBe('recurrence');
         expect(data.lawWitness?.law).toBe(propertyLaw);
@@ -96,16 +87,9 @@ describe('ArithmeticPatternsGenerator', () => {
         }
     });
 
-    it('rejects unsupported and contradictory mathematical configurations', () => {
-        expect(generator.generate({...config('addition'), operation: 'unsupported'} as never)).toBeNull();
-        expect(generator.generate({
-            ...config('multiplication'),
-            useCommutativeLaw: true,
-            useAssociativeLaw: true
-        })).toBeNull();
-        expect(generator.generate({
-            ...config('addition'),
-            useDistributiveLaw: true
-        })).toBeNull();
+    it('rejects a missing or out-of-domain transition', () => {
+        const {profile} = config('addition');
+        expect(generator.generate({profile: {...profile, transitions: []}})).toBeNull();
+        expect(generator.generate({profile: {...profile, transitions: [{index: -1}]}})).toBeNull();
     });
 });

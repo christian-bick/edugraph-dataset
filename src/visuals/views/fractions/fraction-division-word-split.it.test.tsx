@@ -81,7 +81,7 @@ describe('fraction division word-problem family separation', () => {
             const generalView = views.find(view => view.viewId === generalId)!;
             expect(generalView.problemType).toBe('FractionDivisionRelationProblem');
             expect(generalView.generalLabels).toEqual([Ability.TextualReception, Ability.ProcedureExecution,
-                Scope.ArabicNumerals, Scope.Base10, Scope.Numberline, Scope.BarModel]);
+                Scope.ArabicNumerals, Scope.Base10, Scope.Numberline, Scope.SingleFrameOfReference, Scope.BarModel]);
             expect(generalView.schema).toEqual({});
             expect(generalView.spec).not.toHaveProperty('inferredLabels');
             const allFixtures = [...fixtures.values()].flat();
@@ -151,7 +151,7 @@ describe('fraction division word-problem family separation', () => {
                     plan: result.plan, sampleKey, seed: 17, attempt: 1, replay};
                 const draw = generatePlannedDraw(input);
                 expect(draw.stub?.data.kind).toBe('fraction-division-relation');
-                expect(draw.labels).toEqual(expect.arrayContaining([Scope.Numberline, Scope.BarModel]));
+                expect(draw.labels).toEqual(expect.arrayContaining([Scope.Numberline, Scope.SingleFrameOfReference, Scope.BarModel]));
                 const zero = draw.stub!.data.model.completeGroups === 0;
                 expect(draw.labels).toContain(zero ? Scope.NumbersWithZero : Scope.NumbersWithoutZero);
                 expect(draw.labels).not.toContain(zero ? Scope.NumbersWithoutZero : Scope.NumbersWithZero);

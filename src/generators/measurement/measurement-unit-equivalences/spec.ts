@@ -20,7 +20,7 @@ const profile = createUnitEquivalenceProfile('sequence', ranges);
 export const spec: GeneratorSpec = {
     generatorId: 'measurement-unit-equivalences',
     generalLabels: [
-        Area.UnitScaleRelation,
+        Area.UnitScaleRelation, Scope.MultipleFramesOfReference,
         Scope.IntegerNumbers,
         Scope.NumbersWithoutNegatives,
         Scope.NumbersWithoutZero

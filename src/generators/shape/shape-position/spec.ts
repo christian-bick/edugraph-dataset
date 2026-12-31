@@ -11,7 +11,7 @@ export const spec: GeneratorSpec = {
         Scope.Above, Scope.Below, Scope.Beside, Scope.Behind, Scope.Ahead
     ], selected => [Scope.Above, Scope.Below, Scope.Beside, Scope.Behind, Scope.Ahead].some(selected))],
     generalLabels: [
-        Area.SpatialPosition
+        Area.SpatialPosition, Scope.SingleFrameOfReference
     ]
 };
 

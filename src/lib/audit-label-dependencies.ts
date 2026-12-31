@@ -35,7 +35,7 @@ export async function runLabelDependencyAudit(options: {
     const strictMarkdown = enforcement ? [
         '', '## Strict annotation validation', '',
         `- Coverage policy: \`${enforcement.coverage_hash}\``,
-        '- Range presence and pre-draw missing facets remain report-only. All eligible finalized annotations are checked directly.',
+        '- Missing facets in pre-draw selections remain report-only. All eligible finalized annotations are checked directly.',
         `- Subjects: ${enforcement.counts.samples_checked} samples checked, ${enforcement.counts.selections_checked} selections checked, ${enforcement.counts.outside_policy_scope} outside policy scope, ${enforcement.counts.invalid_context} invalid contexts`,
         `- Strict failures: ${enforcement.counts.failures}`, '',
         ...enforcement.failures.map(failure => `- \`${failure.subject}\` [${failure.code}]: ${failure.message}`), ''

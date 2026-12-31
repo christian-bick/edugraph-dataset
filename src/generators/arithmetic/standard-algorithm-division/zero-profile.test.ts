@@ -71,7 +71,7 @@ describe('preselected standard-division zero mathematics', () => {
         });
 
     it('requires a declared boolean before sampling', () => {
-        const config = {range: createCanonicalNumericRange(10000), divisorDigits: 1 as const};
+        const config = {range: createCanonicalNumericRange(10000), operandWidths: {divisorDigits: 1, dividendDigits: 4}};
         expect(() => generator.generate(config)).toThrow('requireZero');
         expect(() => generator.generate({...config, requireZero: 'zero'} as never)).toThrow('profile');
         expect(plan([Scope.NumbersWithZero, Scope.NumbersWithoutZero]).supported).toBe(false);
@@ -79,7 +79,8 @@ describe('preselected standard-division zero mathematics', () => {
 
     it('constructs an admitted zero-free trace even with the first weighted random position', () => {
         const draw = vi.spyOn(random, 'random').mockReturnValue(0);
-        const problem = generator.generate({range: createCanonicalNumericRange(10000), divisorDigits: 1, requireZero: false});
+        const problem = generator.generate({range: createCanonicalNumericRange(10000),
+            operandWidths: {divisorDigits: 1, dividendDigits: 4}, requireZero: false});
         expect(standardDivisionHasZero(problem!.data)).toBe(false);
         expect(draw).toHaveBeenCalledTimes(1);
     });

@@ -9,7 +9,8 @@ export const admittedPartitions = profiles.map(({value}) => value);
 
 export const spec: GeneratorSpec = {
     generatorId: 'fraction-products',
-    generalLabels: [Area.Multiplication, Scope.NumbersWithoutNegatives, Scope.TwoOperands],
+    generalLabels: [Area.Multiplication, Area.Division, Scope.NumbersWithoutNegatives, Scope.TwoOperands,
+        Scope.IntegerDivisor, Scope.SingleDigitDivisor],
     compatibility: [originalProductOperandForm]
 };
 

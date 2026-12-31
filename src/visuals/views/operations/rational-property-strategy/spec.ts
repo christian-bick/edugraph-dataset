@@ -1,4 +1,4 @@
-import {Ability} from 'edugraph-ts';
+import {Ability, Scope} from 'edugraph-ts';
 import {requireTargetLabels} from '../../../../lib/target-policies.ts';
 import type {ConfigFromSchema} from '../../../../types/schema.ts';
 import type {ViewSpec} from '../../../../types/view-spec.ts';
@@ -7,7 +7,7 @@ const taskAbilities = [Ability.ProcedureIdentification, Ability.ProcedureExecuti
 
 export const spec: ViewSpec = {
     viewId: 'rational-property-strategy',
-    generalLabels: taskAbilities,
+    generalLabels: [...taskAbilities, Scope.ArabicNumerals, Scope.Base10],
     compatibility: [requireTargetLabels('choose-and-use-rational-property', taskAbilities)]
 };
 

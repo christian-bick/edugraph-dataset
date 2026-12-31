@@ -1,3 +1,5 @@
+import {Scope} from 'edugraph-ts';
+import {productNumberProfiles} from './fraction-product-number-profiles.ts';
 import {describe, expect, it} from 'vitest';
 import {createCanonicalNumericRange} from '../../lib/canonical-numeric-range.ts';
 import {buildFractionProduct, buildFractionProductRelation, fractionProductDomain, fractionProductNativeDomain,
@@ -37,6 +39,21 @@ describe('fraction-product weighted mathematical domains', () => {
     });
 
     for (const contract of ['derivation', 'relation'] as const) {
+        it(contract + ' classifies both displayed dividends only for a derivation', () => {
+            for (const {value, labels} of productNumberProfiles[contract]) {
+                const rows = fractionProductDomain(contract, value.shape, createCanonicalNumericRange(value.upper));
+                const actual = labels.filter(label => label.endsWith('Dividend')).sort();
+                for (const index of value.candidateIndices) {
+                    const row = rows[index]!;
+                    const [a] = originalValue(row.multiplier), [q, c] = originalValue(row.quantity);
+                    const widths = [Scope.SingleDigitDividend, Scope.TwoDigitDividend, Scope.ThreeDigitDividend];
+                    const expected = c === 1 ? [Scope.IntegerDividend, ...new Set([q, a * q].map(n =>
+                        widths[String(n).length - 1]!))] : [Scope.FractionDividend];
+                    expect(actual).toEqual(contract === 'derivation' ? expected.sort() : []);
+                }
+            }
+        });
+
         it.each(fractionProductProfiles)(`${contract} / %s partitions complete native support before drawing`, profile => {
             const native = fractionProductNativeDomain(profile), seen = new Set<string>();
             const actualBounds = new Set(native.map(row => expectedUpper(row, contract)));

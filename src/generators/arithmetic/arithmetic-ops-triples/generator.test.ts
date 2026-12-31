@@ -5,13 +5,13 @@ import {ArithmeticOpsTriplesGenerator} from './generator.ts';
 
 const generator = new ArithmeticOpsTriplesGenerator();
 const base = {operation: Area.Addition as const, range: createCanonicalNumericRange(20), requireZero: false,
-    requireMultipleOf10: false, requireTwoDigitOperands: false, useCommutativeLaw: false, useAssociativeLaw: false, useDistributiveLaw: false};
+    requireMultipleOf10: false, operandWidths: {smallest: 1, largest: 1}, useCommutativeLaw: false, useAssociativeLaw: false, useDistributiveLaw: false};
 describe('ArithmeticOpsTriplesGenerator', () => {
     it('validates required configuration and rejects unsupported operations', () => {
         expect(() => generator.generate({} as never)).toThrow();
         expect(generator.generate({...base, operation: 'unsupported'})).toBeNull();
         expect(generator.generate({...base, operation: 'unknown'} as never)).toBeNull();
-        expect(generator.generate({...base, requireTwoDigitOperands: true, range: createCanonicalNumericRange(20, 10)})).toBeNull();
+        expect(generator.generate({...base, operandWidths: {smallest: 2, largest: 2}, range: createCanonicalNumericRange(20, 10)})).toBeNull();
         expect(generator.type).toBe('arithmetic');
     });
     it('keeps the complete arithmetic payload within its canonical profile', () => {

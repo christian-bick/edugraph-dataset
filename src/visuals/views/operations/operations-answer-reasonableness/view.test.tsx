@@ -1,6 +1,6 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {Ability, Area, Scope} from 'edugraph-ts';
-import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
+import {afterAll, describe, expect, it, vi} from 'vitest';
 import {ArithmeticEstimationGenerator} from '../../../../generators/arithmetic/arithmetic-estimation/generator.ts';
 import {ArithmeticEstimationGeneratorSchema, spec as generatorSpec} from '../../../../generators/arithmetic/arithmetic-estimation/spec.ts';
 import {buildEstimate} from '../../../../generators/arithmetic/rational-calculation-domain.ts';
@@ -9,6 +9,7 @@ import {generatePlannedDraw} from '../../../../lib/planned-generation.ts';
 import type {ArithmeticEstimationProblem} from '../../../../types/problems.ts';
 import {resolveEstimationClaim} from './helpers.ts';
 import {OperationsAnswerReasonablenessViewSchema, spec as viewSpec} from './spec.ts';
+import {OperationsAnswerReasonableness} from './view.tsx';
 
 const targets = [Area.Addition, Area.Subtraction].map(operation => ({
     id: `small-number-${operation.split('/').at(-1)}`,
@@ -29,11 +30,8 @@ const text = (markup: string) => markup.replace(/<[^>]+>/g, ' ').replace(/\s+/g,
 const symbols = {addition: '+', subtraction: '−', multiplication: '×', division: '÷'} as const;
 const comparisonMethod = 'Round the proposed answer and the estimate to the nearest ten.';
 
-let OperationsAnswerReasonableness: typeof import('./view.tsx')['OperationsAnswerReasonableness'];
-beforeAll(async () => {
-    vi.stubGlobal('window', {});
-    ({OperationsAnswerReasonableness} = await import('./view.tsx'));
-});
+// The view installs its browser entry point at module load.
+vi.hoisted(() => { vi.stubGlobal('window', {}); });
 afterAll(() => vi.unstubAllGlobals());
 
 function prepare(target = targets[0], seed = 0) {

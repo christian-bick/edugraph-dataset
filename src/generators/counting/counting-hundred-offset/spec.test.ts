@@ -14,7 +14,7 @@ describe('counting-hundred-offset declarations', () => {
         expect(labels).toEqual(expect.arrayContaining([Area.Increment, Area.Decrement]));
         for (const label of countingLabels) expect(labels).not.toContain(label);
         expect(generator.schema).not.toHaveProperty('stepMagnitude');
-        expect(spec).not.toHaveProperty('inferredLabels');
+        expect(spec.inferredLabels).toHaveLength(1);
     });
     it('makes zero involvement requestable and rejects false global floors', () => {
         expect(spec.generalLabels).not.toContain(Scope.NumbersWithoutZero);
@@ -47,8 +47,7 @@ describe('counting-hundred-offset declarations', () => {
         const stub = generateWithLabels(generator, labels)!;
         expect(stub.data.numObjects).toBeLessThan(100);
         expect([...Object.values(stub.data.startPlaceValue), ...Object.values(stub.data.resultPlaceValue)]).toContain(0);
-        expect(stub.labels).not.toContain(Scope.TwoDigitLargestOperand);
-        expect(stub.labels).not.toContain(Scope.ThreeDigitLargestOperand);
+        expect(stub.labels).toEqual(expect.arrayContaining([Scope.TwoDigitSmallestOperand, Scope.ThreeDigitLargestOperand]));
     });
     it('resolves an unspecified direction only among feasible arithmetic choices', () => {
         const seen = new Set<string>();

@@ -6,7 +6,6 @@ export const spec: ViewSpec = {
     viewId: 'fractions-equivalence-model',
     generalLabels: [
         Scope.VisualNumbers,
-        Scope.SingleFrameOfReference,
         Ability.ConceptClassification,
         Scope.ArabicNumerals,
         Scope.Base10,

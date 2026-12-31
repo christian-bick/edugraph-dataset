@@ -3,8 +3,10 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import {hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import * as rng from '../../../lib/random.ts';
 import type {TwoStepOperationLabels} from '../helpers.ts';
+import {checkStoryWidths} from '../story-width-test-helpers.ts';
+import {widthProfiles} from './spec.ts';
 import {canonicalProposalInterval, roundingCores, roundingDomain, roundingOperationProfiles,
-    roundingRangeProfiles, selectRoundingCore, type RoundingCore} from './domain.ts';
+    roundingRangeProfiles, roundingWidths, selectRoundingCore, type RoundingCore} from './domain.ts';
 import {ArithmeticWordProblemsRoundingGenerator} from './generator.ts';
 
 afterEach(() => vi.restoreAllMocks());
@@ -60,6 +62,14 @@ describe('rounding-story finite cores and monotone proposal intervals', () => {
             const original = roundingDomain(operations, range);
             const one = roundingDomain(operations, range, 1), two = roundingDomain(operations, range, 2);
             expect(one.weight + two.weight).toBeCloseTo(original.weight, 5);
+            for (const part of [one, two]) {
+                const widths = roundingWidths(part, operations);
+                expect([...widths.values()].reduce((sum, item) => sum + item.weight, 0)).toBeCloseTo(part.weight, 5);
+                for (const [key, domain] of widths) {
+                    expect(widthProfiles).toContain(key);
+                    for (const row of domain.rows) checkStoryWidths(key, operations, row.a, row.b, row.c, row.intermediate);
+                }
+            }
             for (let index = 0; index < original.rows.length; index++) {
                 const row = original.rows[index]!, digits = String(Math.min(row.a, row.b, row.c)).length;
                 const increment = (domain: typeof original) => domain.cumulative[index]! - (domain.cumulative[index - 1] ?? 0);
@@ -80,7 +90,9 @@ describe('rounding-story finite cores and monotone proposal intervals', () => {
             for (const value of [0, (2 ** 32 - 1) / 2 ** 32]) {
                 draw.mockReset().mockReturnValue(value);
                 const smallestOperandDigits = ([1, 2] as const).find(digits => roundingDomain(profile.operations, range, digits).weight > 0)!;
-                const data = generator.generate({operations, range, smallestOperandDigits})!.data;
+                const operandWidths = roundingWidths(roundingDomain(profile.operations, range, smallestOperandDigits),
+                    profile.operations).keys().next().value!;
+                const data = generator.generate({operations, range, smallestOperandDigits, operandWidths})!.data;
                 expect(hasCanonicalRangeWitness([...data.operands, data.intermediate, data.answer, data.roundedAnswer,
                     data.proposal.proposedAnswer, data.proposal.roundedProposedAnswer], range)).toBe(true);
                 expect(data.operands.every(n => n > 0) && data.intermediate > 0 && data.answer > 0

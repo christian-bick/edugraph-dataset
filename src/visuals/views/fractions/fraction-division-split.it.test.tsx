@@ -121,7 +121,7 @@ describe('supplied general division model migrations', () => {
             expect(view.problemType).toBe('FractionDivisionRelationProblem');
             expect(view.schema).toEqual({});
             expect(view.generalLabels).toEqual([entry.ability, Scope.ArabicNumerals, Scope.Base10,
-                Scope.Numberline, Scope.BarModel]);
+                Scope.Numberline, Scope.SingleFrameOfReference, Scope.BarModel]);
             expect(view.spec).not.toHaveProperty('inferredLabels');
             const allFixtures = [...fixtures.values()].flat();
             expect(allFixtures).toHaveLength(176);
@@ -201,7 +201,7 @@ describe('supplied general division model migrations', () => {
                     const draw = generatePlannedDraw(input);
                     expect(draw.stub).not.toBeNull();
                     expect(draw.stub!.data.kind).toBe('fraction-division-relation');
-                    expect(draw.labels).toEqual(expect.arrayContaining([Scope.Numberline, Scope.BarModel,
+                    expect(draw.labels).toEqual(expect.arrayContaining([Scope.Numberline, Scope.SingleFrameOfReference, Scope.BarModel,
                         draw.stub!.data.model.completeGroups === 0 ? Scope.NumbersWithZero : Scope.NumbersWithoutZero]));
                     expect(draw.replay).toEqual(replay);
                     expect(generatePlannedDraw(input)).toEqual(draw);

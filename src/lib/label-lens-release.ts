@@ -5,14 +5,17 @@ import {resolveOntologyProvenance, type OntologyProvenance} from './coverage-ide
 import {labelLensRegistry} from './label-lenses.ts';
 import {parseCliArgs} from './cli.ts';
 
-export const LABEL_LENS_RELEASE_SCHEMA_VERSION = 1;
+export const LABEL_LENS_RELEASE_SCHEMA_VERSION = 2;
+export const LABEL_LENS_FILE = 'label-lenses.json';
+export const LENS_SUPERVISION_FILE = 'lens-supervision.json';
 export const DEFAULT_LABEL_LENS_REPOSITORY = 'christian-bick/edugraph-exercises';
 const require = createRequire(import.meta.url);
 const installedOntologyVersion: string = require('edugraph-ts/package.json').version;
 
 /** Release sidecar; public image metadata and the authored catalog remain separate. */
 export interface LabelLensRelease {
-    schema_version: 1;
+    schema_version: 2;
+    supervision: {filename: typeof LENS_SUPERVISION_FILE; schema_version: 1};
     dataset: {repository: string; revision: string};
     source: {sha: string};
     ontology: OntologyProvenance;
@@ -55,6 +58,7 @@ export function buildLabelLensRelease(options: LabelLensReleaseOptions): LabelLe
     }
     return {
         schema_version: LABEL_LENS_RELEASE_SCHEMA_VERSION,
+        supervision: {filename: LENS_SUPERVISION_FILE, schema_version: 1},
         dataset: {repository: options.repository, revision: options.revision},
         source: {sha: head}, ontology,
         lens_policy_hash: labelLensRegistry.policyHash,
