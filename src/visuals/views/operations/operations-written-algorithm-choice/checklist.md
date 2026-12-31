@@ -1,0 +1,2 @@
+- **Identity:** Compare two same-operation calculations and choose where to use the written algorithm under the stated shortcut rule.
+- **Modes:** Question Mode presents both aligned setups and leaves the choice and results unmarked. Solution Mode identifies the calculation suited to the written algorithm, shows its completed column work, and uses the stated shortcut on the other calculation with an explanation based on its place values.

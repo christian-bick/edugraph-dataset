@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
-import type {StandardMultiplicationProblem} from '../../../../types/problems.ts';
-import {multiplicationCase} from './fixtures.ts';
-import {formatMultiplicationNumeral, partialRowDigits, validStandardMultiplication, workColumnCount} from './helpers.ts';
+import type {StandardMultiplicationProblem} from '../../../types/problems.ts';
+import {multiplicationCase} from './standard-multiplication-fixtures.ts';
+import {formatMultiplicationNumeral, partialRowDigits, validStandardMultiplication, workColumnCount} from './standard-multiplication-helpers.ts';
 
 const withRow = (
     data: StandardMultiplicationProblem,

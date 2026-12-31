@@ -3,7 +3,7 @@ import {getRandomState, setSeed} from '../../../lib/random.ts';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import * as random from '../../../lib/random.ts';
 import {StandardAlgorithmColumnStep, StandardAlgorithmProblem} from '../../../types/problems.ts';
-import {standardAlgorithmPresentation} from '../../../visuals/views/operations/operations-standard-algorithm/helpers.ts';
+import {standardAlgorithmPresentation} from '../../../visuals/views/operations/standard-algorithm-helpers.ts';
 import {StandardAlgorithmAddSubtractGenerator} from './generator.ts';
 
 const targetRange = createCanonicalNumericRange(1000000);

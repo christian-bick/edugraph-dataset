@@ -1,9 +1,10 @@
-import {formatStandardNumeral} from '../../../../lib/whole-number-notation.ts';
+import {validateProblemData, ViewValidationError} from '../../helpers/validation.ts';
+import {formatStandardNumeral} from '../../../lib/whole-number-notation.ts';
 import {
     MultiDigitMultiplicationProblem,
     MultiplicationOperandDecomposition,
     MultiplicationPlaceValuePart
-} from '../../../../types/problems.ts';
+} from '../../../types/problems.ts';
 
 const PLACE_NAMES = new Map<
     MultiplicationPlaceValuePart['placeValue'],
@@ -192,3 +193,26 @@ export const isValidMultiDigitMultiplicationProblem = (
 
     return true;
 };
+
+export function validateAndPresentMultiDigitMultiplication(
+    viewId: string, data: MultiDigitMultiplicationProblem
+): MultiDigitMultiplicationPresentation {
+    validateProblemData(viewId, data, [
+        'task',
+        'largestOperand',
+        'smallestOperand',
+        'largestOperandDigits',
+        'smallestOperandDigits',
+        'largestDecomposition',
+        'smallestDecomposition',
+        'partialProducts',
+        'product'
+    ]);
+    if (!isValidMultiDigitMultiplicationProblem(data)) {
+        throw new ViewValidationError(
+            viewId,
+            'The operands, decompositions, and partial products must agree.'
+        );
+    }
+    return multiDigitMultiplicationPresentation(data);
+}

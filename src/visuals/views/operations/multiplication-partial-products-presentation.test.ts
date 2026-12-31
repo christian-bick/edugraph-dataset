@@ -3,11 +3,11 @@ import {
     MultiDigitMultiplicationProblem,
     MultiplicationOperandDecomposition,
     MultiplicationPlaceValuePart
-} from '../../../../types/problems.ts';
+} from '../../../types/problems.ts';
 import {
     isValidMultiDigitMultiplicationProblem,
     multiDigitMultiplicationPresentation
-} from './helpers.ts';
+} from './multiplication-partial-products-presentation.ts';
 
 const decompose = (operand: number): MultiplicationOperandDecomposition => {
     const digits = String(operand).split('').map(Number);

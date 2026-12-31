@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import type {StandardAlgorithmColumnStep, StandardAlgorithmProblem} from '../../../types/problems.ts';
-import {isValidStandardAlgorithmProblem} from '../../../visuals/views/operations/operations-standard-algorithm/helpers.ts';
+import {isValidStandardAlgorithmProblem} from '../../../visuals/views/operations/standard-algorithm-helpers.ts';
 import {isZeroFreeStandardAlgorithm} from './zero-arithmetic.ts';
 
 type ColumnValues = readonly [number, number, 0 | 1, 0 | 1, number, number];

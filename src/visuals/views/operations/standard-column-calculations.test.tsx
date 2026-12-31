@@ -1,7 +1,7 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
-import {multiplicationCase} from './operations-multiplication-standard-algorithm/fixtures.ts';
-import {partialRowDigits} from './operations-multiplication-standard-algorithm/helpers.ts';
+import {multiplicationCase} from './standard-multiplication-fixtures.ts';
+import {partialRowDigits} from './standard-multiplication-helpers.ts';
 import {columnUnit, MultiplicationColumnCalculations, sumEquation} from './standard-column-calculations.tsx';
 
 const visible = (markup: string): string => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');

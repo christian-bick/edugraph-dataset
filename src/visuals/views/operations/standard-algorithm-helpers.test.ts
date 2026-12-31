@@ -1,9 +1,9 @@
 import {describe, expect, it} from 'vitest';
-import {StandardAlgorithmProblem} from '../../../../types/problems.ts';
+import {StandardAlgorithmProblem} from '../../../types/problems.ts';
 import {
     isValidStandardAlgorithmProblem,
     standardAlgorithmPresentation
-} from './helpers.ts';
+} from './standard-algorithm-helpers.ts';
 
 const addition: StandardAlgorithmProblem = {
     task: 'standard-algorithm',

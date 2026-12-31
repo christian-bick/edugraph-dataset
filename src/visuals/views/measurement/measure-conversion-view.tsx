@@ -379,8 +379,9 @@ export const MeasureConversionDerivationView = ({payload}: {
         throw new ViewValidationError(viewId, 'The unit pair, scale factor, and equivalent quantities must agree.');
     }
     const prompt = `Use the equivalent ${getQuantityName(data.pair.quantityKind)} to determine how many ${getMeasurementUnitPresentation(data.pair.smallerUnit).plural} equal 1 ${getMeasurementUnitPresentation(data.pair.largerUnit).singular}.`;
+    const title = data.pair.quantityKind === 'currency' ? 'Derive a denomination relation' : 'Derive a unit-size relation';
     return (
-        <ConversionFrame title="Derive a unit-size relation" prompt={prompt}>
+        <ConversionFrame title={title} prompt={prompt}>
             <div className="mt-5"><UnitPair data={data} /></div>
             <RelativeUnitSize data={data} isSolutionView={payload.isSolutionView} />
         </ConversionFrame>

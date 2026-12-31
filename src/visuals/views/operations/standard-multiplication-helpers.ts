@@ -1,4 +1,5 @@
-import type {StandardMultiplicationProblem} from '../../../../types/problems.ts';
+import type {StandardMultiplicationProblem} from '../../../types/problems.ts';
+import {validateProblemData, ViewValidationError} from '../../helpers/validation.ts';
 
 export const PLACE_NAMES = ['ones', 'tens', 'hundreds'] as const;
 
@@ -96,4 +97,11 @@ export function partialRowDigits(data: StandardMultiplicationProblem, rowIndex: 
         const unshiftedPlace = place - row.shiftPlaces;
         return unshiftedPlace < unshiftedDigits ? digitAt(row.unshiftedProduct, unshiftedPlace) : null;
     });
+}
+
+export function validateStandardMultiplication(viewId: string, data: StandardMultiplicationProblem): void {
+    validateProblemData(viewId, data, ['kind', 'multiplicand', 'multiplier', 'product', 'partialRows', 'sumColumns']);
+    if (!validStandardMultiplication(data)) {
+        throw new ViewValidationError(viewId, 'The multiplication passes, carries, place shifts, or final sum are inconsistent.');
+    }
 }

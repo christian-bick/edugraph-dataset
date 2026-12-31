@@ -2,7 +2,7 @@ import type {
     StandardMultiplicationPartialRow,
     StandardMultiplicationProblem,
     StandardMultiplicationSumColumn
-} from '../../../../types/problems.ts';
+} from '../../../types/problems.ts';
 
 const digit = (value: number, place: number): number => Math.floor(value / 10 ** place) % 10;
 
