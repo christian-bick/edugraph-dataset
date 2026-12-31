@@ -57,6 +57,16 @@ export type NumericalExpressionProblem = {
     };
 };
 
+type EqualValueCompositeTerm = Extract<NumericalExpressionNode, {kind: 'operation'}>;
+
+/** Two distinct terms with the same value and an outer addition made easier by replacement. */
+export type EqualValueExpressionProblem = Readonly<{
+    kind: 'equal-value-expressions';
+    terms: readonly [EqualValueCompositeTerm, EqualValueCompositeTerm];
+    addend: number;
+    result: number;
+}>;
+
 type ArithmeticProblemBase = {
     operation: ArithmeticOperation;
     answer: number;
@@ -1055,6 +1065,25 @@ export type IntegerRoundingProblem =
     | LegacyIntegerRoundingProblem
     | MultiDigitIntegerRoundingProblem;
 
+/** The quantity, tolerance and offered rounding quanta share the same exact fixed-point scale. */
+export type ContextualRoundingProblem = Readonly<{
+    kind: 'contextual-rounding';
+    quantity: number;
+    tolerance: number;
+    unitsPerWhole: 1 | 10 | 100 | 1000;
+    places: readonly [number, number];
+}>;
+
+/** Round both operands to a common place before evaluating an integer result against the threshold. */
+export type ContextualRoundingEstimateProblem = Readonly<{
+    kind: 'contextual-rounding-estimate';
+    operation: ArithmeticOperation;
+    operands: readonly [number, number];
+    tolerance: number;
+    places: readonly [10, 100];
+    threshold: number;
+}>;
+
 /** One requested decimal rounding place and its exact unit in ten-thousandths. */
 export type DecimalRoundingPlace =
     | {name: 'hundreds'; quantumInTenThousandths: 1000000}
@@ -1856,11 +1885,59 @@ export type MeasurementStandardProblem = {
     tool?: 'ruler' | 'tape';
 };
 
+export type ApproximateMeasurementUnit = 'metre' | 'kilogram' | 'minute';
+
+/** Given measurements and a nearby tens estimate with its rounding error bound. */
+export type ApproximateMeasurementStoryProblem = {
+    kind: 'approximate-measurement-story';
+    unit: ApproximateMeasurementUnit;
+    operation: 'addition' | 'subtraction';
+    measured: readonly [number, number];
+    rounded: readonly [number, number];
+    estimate: number;
+    roundingErrorBound: number;
+    proposed: number;
+};
+
 export type MeasurementEstimateProblem = {
     referenceSize: 'small' | 'large';
     estimateVariant: 0 | 1 | 2;
     referenceVariant: 0 | 1 | 2 | 3;
 };
+
+type MeasurementSetupVariants<T> = Readonly<{
+    kind: 'measurement-setup';
+    valid: T;
+    alternate: T;
+}>;
+
+/** Two preparations for the same measurement, with one usable setup and one specific defect. */
+export type MeasurementSetupProblem =
+    | MeasurementSetupVariants<Readonly<{startCentimetres: number}>> & Readonly<{
+        instrument: 'ruler';
+        lengthCentimetres: number;
+        scaleLengthCentimetres: number;
+    }>
+    | MeasurementSetupVariants<Readonly<{slackCentimetres: number}>> & Readonly<{
+        instrument: 'tape';
+        lengthCentimetres: number;
+        scaleLengthCentimetres: number;
+    }>
+    | MeasurementSetupVariants<readonly [number, number]> & Readonly<{
+        instrument: 'digital-clock';
+        /** Start and finish of the event, expressed in minutes since midnight. */
+        eventMinutes: readonly [number, number];
+    }>
+    | MeasurementSetupVariants<Readonly<{emptyGrams: number; loadedGrams: number}>> & Readonly<{
+        instrument: 'digital-scale';
+        containerGrams: number;
+        contentsGrams: number;
+    }>
+    | MeasurementSetupVariants<Readonly<{sightlineMarkLitres: number}>> & Readonly<{
+        instrument: 'measuring-jug';
+        capacityLitres: number;
+        fillLitres: number;
+    }>;
 
 export type MeasurementToolSelectionProblem = {
     object: 'pencil' | 'book' | 'table' | 'door';
@@ -1910,6 +1987,8 @@ export type EuroDenominationPair = {
 
 /** A single equivalence can express either a measurement or a monetary value. */
 export type UnitEquivalencePair = MeasurementConversionPair | EuroDenominationPair;
+
+export type StandardUnitCategoryProblem = import('./standard-unit-categories.ts').StandardUnitCategoryProblem;
 
 export type GenericUnitScaleRelationProblem = {
     largeUnitCount: number;
@@ -2859,6 +2938,8 @@ export type ShapeNamingProblem = {
     shape: ShapeNamingName;
     definition?: ShapeDefinition;
 };
+
+export type LandmarkLayoutProblem = import('./landmark-layout.ts').LandmarkLayoutProblem;
 
 export type ShapePositionProblem = {
     relation: 'above' | 'below' | 'beside' | 'nextTo' | 'behind' | 'ahead';
@@ -6543,6 +6624,7 @@ export type ContextualInequalityProblem = import('./contextual-solution-problems
 export type ContextualEquationProblem = ContextualAffineQuadraticEquationProblem | RestrictedDomainEquationProblem | GrowthModelProblem;
 export type ContextualQuadraticFormProblem = import('./contextual-quadratic-form-problems.ts').ContextualQuadraticFormProblem;
 export type ContextualFunctionGraphProblem = import('./contextual-function-graph-problems.ts').ContextualFunctionGraphProblem;
+export type EverydayQuantityRuleProblem = import('./everyday-quantity-rules.ts').EverydayQuantityRuleProblem;
 export type PlaneSimilarityDecisionProblem = import('./plane-classification-problems.ts').PlaneSimilarityDecisionProblem;
 export type TrigonometricIdentityProblem = import('./trigonometric-identity-problems.ts').TrigonometricIdentityProblem;
 export type UnitCircleProblem = import('./unit-circle-problems.ts').UnitCircleProblem;
@@ -6853,6 +6935,10 @@ export interface ViewTypeMap {
     'inverse-system-solve': MatrixLinearSystemsProblem;
     'proportionality-constant-identification': DirectProportionCovariationProblem;
     'algebra-covariation-interpretation': AlgebraCovariationProblem;
+    'everyday-dependence-roles': EverydayQuantityRuleProblem;
+    'everyday-dependence-explanation': EverydayQuantityRuleProblem;
+    'paired-table-explanation': EverydayQuantityRuleProblem;
+    'everyday-quantity-problem': EverydayQuantityRuleProblem;
     'algebra-relation-scaled-graph': ScaledAlgebraRelationProblem;
     'signed-affine-model-construction': SignedAffineQuantityProblem;
     'affine-parameter-determination': SignedAffineQuantityProblem;
@@ -6994,8 +7080,11 @@ export interface ViewTypeMap {
     'operations-properties': ArithmeticPropertyProblem;
     'operations-properties-explanation': ArithmeticPropertyProblem;
     'operations-property-identification': ArithmeticPropertyProblem;
+    'operations-simplify-by-property': ArithmeticPropertyProblem;
     'operations-decompose': ArithmeticDecomposeProblem;
     'operations-equation-judgment': EquationJudgmentProblem;
+    'equal-value-expression-writing': EqualValueExpressionProblem;
+    'equal-value-term-replacement': EqualValueExpressionProblem;
     'operations-additive-meaning': AdditiveChangeProblem;
     'operations-error-repair': ArithmeticErrorRepairProblem;
     'operations-inverse-check': ArithmeticInverseCheckProblem;
@@ -7021,6 +7110,8 @@ export interface ViewTypeMap {
     'coordinate-context-plotting': ContextualCoordinateProblem;
     'coordinate-context-interpretation': ContextualCoordinateProblem;
     'numbers-rounding-line': IntegerRoundingProblem;
+    'operations-rounding-choice': ContextualRoundingProblem;
+    'operations-contextual-estimate': ContextualRoundingEstimateProblem;
     'numbers-decimal-rounding-line': DecimalRoundingProblem;
     'numbers-fraction-line': FractionNumberLineProblem;
     'numbers-fraction-line-classification': ProperFractionUnitScalingProblem;
@@ -7078,7 +7169,9 @@ export interface ViewTypeMap {
     'measure-length-decimal': MeasurementStandardProblem;
     'measure-length-decimal-drawing': MeasurementStandardProblem;
     'measure-select-tool': MeasurementToolSelectionProblem;
+    'measure-setup-choice': MeasurementSetupProblem;
     'measure-unit-scale-relation': GenericUnitCountRelationProblem;
+    'measure-classify-units': StandardUnitCategoryProblem;
     'measure-conversion-derivation': MeasurementConversionProblem;
     'measure-conversion-to-smaller': UnitEquivalenceProblem;
     'measure-conversion-bidirectional': MeasurementConversionValuesProblem;
@@ -7092,6 +7185,8 @@ export interface ViewTypeMap {
     'measure-order': MeasurementOrderProblem;
     'measure-quantity-compare': MeasuredQuantitySetProblem;
     'measure-quantity-order': MeasuredQuantitySetProblem;
+    'measure-approximate-result': ApproximateMeasurementStoryProblem;
+    'measure-result-plausibility': ApproximateMeasurementStoryProblem;
 
     'numbers-compare': ComparisonProblem;
     'numbers-compare-matching': ComparisonProblem;
@@ -7136,6 +7231,7 @@ export interface ViewTypeMap {
     'composite-surface-area': CompositePrismSurfaceProblem;
     'composite-surface-area-story': CompositePrismSurfaceProblem;
     'measurement-word-problem-same-unit': MeasurementWordProblem;
+    'measurement-context-solution': MeasurementWordProblem;
     'measurement-number-line': MeasurementNumberLineProblem;
     'data-picture-graph': StatisticalGraphProblem;
     'data-bar-graph': StatisticalGraphProblem;
@@ -7172,6 +7268,8 @@ export interface ViewTypeMap {
 
     'shape-naming': ShapeNamingProblem;
     'shape-position': ShapePositionProblem;
+    'landmark-location': LandmarkLayoutProblem;
+    'landmark-route': LandmarkLayoutProblem;
     'shape-env-shapes': ShapeEnvShapesProblem;
     'shape-classify-dim': ShapeClassifyDimProblem;
     'shape-compare-attributes': ShapeCompareAttributesProblem;

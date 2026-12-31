@@ -1,0 +1,2 @@
+- **Identity:** Judge a proposed measurement result against an independent estimate made from the two readings.
+- **Modes:** Both modes show the same story, given measurements, proposed result and allowed distance from the estimate. Question Mode asks for a justified judgment without marking the proposal. Solution Mode rounds and combines the readings, gives the interval in the same unit, and explains whether the proposal falls inside it.

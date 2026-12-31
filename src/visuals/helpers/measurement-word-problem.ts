@@ -4,7 +4,7 @@ import {
     MeasurementWordProblemNumberKind,
     MeasurementWordProblemUnit,
     MeasurementWordProblemValue
-} from '../../../../types/problems.ts';
+} from '../../types/problems.ts';
 
 const UNIT_BY_KIND: Record<MeasurementWordProblemKind, MeasurementWordProblemUnit> = {
     length: {id: 'meter', singular: 'meter', plural: 'meters', symbol: 'm', symbolPlacement: 'suffix'},

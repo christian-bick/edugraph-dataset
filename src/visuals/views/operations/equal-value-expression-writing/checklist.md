@@ -1,0 +1,2 @@
+- **Identity:** Write an equation with two different composite expressions that both equal the given number.
+- **Modes:** Question Mode shows the common value and leaves both expressions unwritten. Solution Mode supplies one equation with a different composite expression on each side and retains the given value.

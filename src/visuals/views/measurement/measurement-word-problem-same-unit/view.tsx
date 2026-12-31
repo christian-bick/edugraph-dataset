@@ -2,7 +2,7 @@ import {createRoot} from 'react-dom/client';
 import {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
-import {buildMeasurementWordProblemPresentation} from './helpers.ts';
+import {buildMeasurementWordProblemPresentation} from '../../../helpers/measurement-word-problem.ts';
 import {
     MeasurementWordProblemViewConfig,
     MeasurementWordProblemSameUnitViewSchema

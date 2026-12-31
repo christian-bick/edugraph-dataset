@@ -1,0 +1,2 @@
+- **Identity:** Choose which of two setups would give the requested measurement for the same object or event.
+- **Modes:** Question Mode presents both candidates neutrally and makes their relevant difference visible. Solution Mode marks the valid setup and explains why its alignment, tautness, timing, zeroing or eye level yields the intended measurement.

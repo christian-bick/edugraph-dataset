@@ -1,0 +1,2 @@
+- **Identity:** Choose convenient values for two given measurements and use them to estimate a total or difference in the same unit.
+- **Modes:** Both modes show the same measurement story and its two readings. Question Mode asks for an estimate and withholds the rounded operands and result. Solution Mode shows the rounding of both operands and combines those values into an estimate in the stated unit.

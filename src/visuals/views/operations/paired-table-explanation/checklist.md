@@ -1,0 +1,2 @@
+- **Identity:** Show a complete two-column table of named paired quantities and ask learners to explain how the inputs give the outputs and check the rule across several rows.
+- **Modes:** Question Mode withholds the rule and checks. Solution Mode keeps the table visible and uses the same rule to verify several exact pairs.

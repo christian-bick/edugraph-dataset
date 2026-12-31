@@ -1,0 +1,2 @@
+- **Identity:** Give several input-output pairs in a familiar situation using words and ask how the second quantity changes with the first.
+- **Modes:** Question Mode withholds the rule. Solution Mode preserves the pairs and explains the exact change per input unit and any starting amount in words.

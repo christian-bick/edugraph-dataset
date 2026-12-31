@@ -19,7 +19,7 @@ import type {MeasurementWordProblem, MeasurementWordProblemValue} from '../../ty
 import {spec as measurementStorySource} from '../../spec/ccss/grade-04.ts';
 import {MeasurementWordProblemsGenerator} from './measurement-word-problems/generator.ts';
 import {resolveMeasurementNumberKind} from './measurement-word-problems/range-profile.ts';
-import {buildMeasurementWordProblemPresentation, isValidMeasurementWordProblem} from '../../visuals/views/measurement/measurement-word-problem-same-unit/helpers.ts';
+import {buildMeasurementWordProblemPresentation, isValidMeasurementWordProblem} from '../../visuals/helpers/measurement-word-problem.ts';
 
 const generatorId = 'measurement-word-problems';
 const viewId = 'measurement-word-problem-same-unit';

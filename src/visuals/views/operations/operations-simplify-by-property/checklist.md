@@ -1,0 +1,2 @@
+- **Identity:** Give a calculation that can be made easier by a change of order, grouping, or distribution. Ask learners to choose an easier equivalent form and evaluate it.
+- **Modes:** Question Mode withholds the rewrite and value. Solution Mode keeps the given calculation, shows a valid equivalent rewrite and its exact evaluation, and identifies the numerical feature that makes that rewrite easier.
