@@ -63,3 +63,16 @@ export const measurementFractionProfiles = [...new Map(Object.values(measurement
 export const measurementFractionMass = (profile: MeasurementFractionProfile) =>
     Math.min(...measurementFractionAreas.map(([, operation]) => measurementFractionRowsFor(operation, profile).length)
         .filter(count => count > 0));
+
+// Integer and decimal choices support every operation. A fraction needs a matching row.
+export const measurementNumberProfiles = [
+    [[Scope.IntegerNumbers], 'integer', 1],
+    [[Scope.DecimalNumbers], 'decimal', 1],
+    ...measurementFractionProfiles.map(profile => [profile.labels, profile, measurementFractionMass(profile)] as const)
+] as const;
+
+export function measurementNumberChoicesFor(operation: ArithmeticOperation) {
+    return measurementNumberProfiles
+        .filter(([, value]) => typeof value === 'string' || measurementFractionRowsFor(operation, value).length > 0)
+        .map(([labels]) => labels);
+}

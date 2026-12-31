@@ -147,6 +147,17 @@ describe('MeasurementWordProblemsGenerator spec integration', () => {
         expect(MeasurementWordProblemsGeneratorSchema.numberKind[1]([])).toBe('integer');
     });
 
+    it('gives common numerators one of four fraction addition paths and none of the subtraction paths', () => {
+        const [addition] = normalizeSchemaChoices(numberSchema, [Scope.FractionNumbers, Area.Addition], 'generator');
+        const [subtraction] = normalizeSchemaChoices(numberSchema, [Scope.FractionNumbers, Area.Subtraction], 'generator');
+        const common = addition.alternatives.find(choice => choice.labels.includes(Scope.CommonNumerator));
+        const distinct = addition.alternatives.find(choice => !choice.labels.includes(Scope.CommonNumerator));
+        expect(addition.alternatives).toHaveLength(2);
+        expect(common?.weight).toBe(1);
+        expect(distinct?.weight).toBe(3);
+        expect(subtraction.alternatives.map(choice => choice.labels)).toEqual([distinct!.labels]);
+    });
+
     it.each([
         ['partial fraction request', [Scope.FractionNumbers]],
         ['explicit proper-fraction request', [Scope.ProperFractions]],
