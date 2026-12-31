@@ -3,7 +3,7 @@ import {CountingHundredOffsetGenerator} from '../counting-hundred-offset/generat
 import {beforeEach, describe, expect, it} from 'vitest';
 import {Scope} from 'edugraph-ts';
 import {setSeed} from '../../../lib/random.ts';
-import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
+import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {CountingIncDecGenerator} from './generator.ts';
 
 describe('CountingIncDecGenerator', () => {
@@ -173,5 +173,30 @@ describe('CountingIncDecGenerator', () => {
         } as never)).toBeNull();
     });
 
+    it.each(['inc', 'dec'] as const)('supplies both endpoints and an interior power crossing for %s', direction => {
+        const range = createCanonicalNumericRange(1_000_000);
+        const crossovers = new Set<number>();
+        for (let seed = 0; seed < 80; seed++) {
+            setSeed(seed);
+            const data = generator.generate({range, direction})!.data;
+            const step = direction === 'inc' ? 1 : -1;
 
+            expect(data.incDecType).toBe(direction);
+            expect(data.stepSize).toBe(1);
+            expect(data.incDecAnswer).toBe(data.numObjects + step);
+            expect(data.endpointNeighbors).toEqual(direction === 'inc'
+                ? [{start: 0, neighbor: 1}, {start: 999_999, neighbor: 1_000_000}]
+                : [{start: 1, neighbor: 0}, {start: 1_000_000, neighbor: 999_999}]);
+
+            const values = [data.numObjects, data.incDecAnswer,
+                ...data.endpointNeighbors!.flatMap(({start, neighbor}) => [start, neighbor])];
+            expect(hasCanonicalRangeWitness(values, range)).toBe(true);
+            crossovers.add(Math.max(data.numObjects, data.incDecAnswer));
+        }
+        expect(crossovers).toEqual(new Set([10, 100, 1000, 10000, 100000]));
+    });
+
+    it('rejects a million profile that excludes its zero endpoint', () => {
+        expect(generator.generate({range: createCanonicalNumericRange(1_000_000, 5), direction: 'inc'})).toBeNull();
+    });
 });

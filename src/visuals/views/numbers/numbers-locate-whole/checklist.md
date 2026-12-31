@@ -1,0 +1,2 @@
+- **Identity:** Locate each named whole number on its own increasing number line. Equally spaced ticks and two labelled anchors establish each line's scale, including the line ending at one million.
+- **Modes:** Question Mode names each value and leaves both lines unmarked. Solution Mode marks and labels each value in green at its exact tick, with one million at the rightmost tick of its line.

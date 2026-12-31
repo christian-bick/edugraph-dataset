@@ -1,8 +1,11 @@
 import {beforeEach, describe, expect, it} from 'vitest';
 import {OrderingGenerator} from './generator.ts';
 import {setSeed} from '../../lib/random.ts';
-import {Area, Scope} from 'edugraph-ts';
+import {Ability, Area, Scope} from 'edugraph-ts';
+import {planModelCompatibility} from '../../lib/model-compatibility.ts';
 import {generateWithLabels} from '../../lib/utils.ts';
+import {NumbersOrderViewSchema, spec as viewSpec} from '../../visuals/views/numbers/numbers-order/spec.ts';
+import {spec} from './spec.ts';
 
 describe('OrderingGenerator Spec Integration', () => {
     let generator: OrderingGenerator;
@@ -53,5 +56,32 @@ describe('OrderingGenerator Spec Integration', () => {
                 Scope.NumbersWithoutNegatives
             ]));
         }
+    });
+
+    it('resolves the whole-number range and default zero absence before drawing', () => {
+        const stub = generateWithLabels(generator, [
+            Area.NumericOrder, Scope.NumbersWithoutNegatives, Scope.NumbersSmaller1000000
+        ]);
+        expect(stub!.data.numbers.at(-1)).toBeGreaterThan(100_000);
+        expect(stub!.labels).toEqual(expect.arrayContaining([
+            Scope.NumbersSmaller1000000, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero
+        ]));
+    });
+
+    it.each([
+        [[Scope.NumbersSmaller100, Scope.NumbersWithoutZero], true],
+        [[Scope.NumbersSmaller1000000, Scope.NumbersWithoutZero, Scope.NumbersLarger10], true],
+        [[Scope.NumbersSmaller1000000, Scope.NumbersWithZero], true],
+        [[Scope.NumbersSmaller1000000, Scope.NumbersWithZero, Scope.NumbersLarger10], false]
+    ] as const)('checks compatible range and zero choices for %j', (constraints, supported) => {
+        const target = {id: 'ordering-range', labels: [
+            Area.NumericOrder, Scope.NumbersWithoutNegatives, Scope.AscendingOrder,
+            Ability.ProcedureExecution, ...constraints
+        ]};
+        const match = planModelCompatibility(target,
+            {generatorId: spec.generatorId, generalLabels: spec.generalLabels, schema: generator.schema, spec},
+            {viewId: viewSpec.viewId, generalLabels: viewSpec.generalLabels, schema: NumbersOrderViewSchema, spec: viewSpec});
+
+        expect(match.supported).toBe(supported);
     });
 });

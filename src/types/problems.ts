@@ -1054,6 +1054,29 @@ export type PlaceValueExpandedProblem =
     | LegacyPlaceValueExpandedProblem
     | MultiDigitPlaceValueExpandedProblem;
 
+export type WholeNumberRepresentation = {
+    number: number;
+    placeValues: readonly WholeNumberPlaceValue[];
+    sumOperands: readonly [number, number];
+};
+
+export type WholeNumberRepresentationsProblem = {
+    /** A varied whole number followed by the regrouping example at one million. */
+    representations: readonly [WholeNumberRepresentation, WholeNumberRepresentation];
+};
+
+export type WholeNumberInterval = {
+    /** Three to seven equally spaced, increasing ticks. The first two supply the scale. */
+    ticks: readonly [number, number, number, ...number[]];
+    pointIndex: number;
+};
+
+export type WholeNumberIntervalProblem = {
+    kind: 'whole-number-interval';
+    /** A varied location followed by a location at the one-million endpoint. */
+    intervals: readonly [WholeNumberInterval, WholeNumberInterval];
+};
+
 export type PlaceValueDigits = {hundreds: number; tens: number; ones: number};
 
 export type PlaceValueArithmeticOperandProfile =
@@ -1669,7 +1692,15 @@ export type CountingOffsetProblem<TStep extends 1 | 10 | 100> = {
     resultPlaceValue: {hundreds?: number; tens: number; ones: number};
 };
 
-export type CountingOneOffsetProblem = CountingOffsetProblem<1>;
+export type CountingOneOffsetProblem = CountingOffsetProblem<1> & {
+    /** Same-direction relations at the lower and upper endpoints of the whole-number domain. */
+    endpointNeighbors?: readonly [CountingNeighborRelation, CountingNeighborRelation];
+};
+
+export type CountingNeighborRelation = {
+    start: number;
+    neighbor: number;
+};
 export type CountingTenOffsetProblem = CountingOffsetProblem<10>;
 export type CountingHundredOffsetProblem = CountingOffsetProblem<100>;
 export type CountingSmallOffsetProblem = CountingOneOffsetProblem | CountingTenOffsetProblem;
@@ -6765,6 +6796,7 @@ export interface ViewTypeMap {
     'coordinate-point-plotting': CoordinatePointsProblem;
     'coordinate-point-reading': CoordinatePointsProblem;
     'numbers-rational-line-positioning': RationalNumberlineValuesProblem;
+    'numbers-locate-whole': WholeNumberIntervalProblem;
     'numbers-rational-line-reading': RationalNumberlineValuesProblem;
     'numbers-inequality-line-interpretation': RationalOrderRelationProblem;
     'numbers-contextual-order-explanation': RationalOrderContextProblem;
@@ -6839,6 +6871,7 @@ export interface ViewTypeMap {
     'place-value-hundreds-bundles': PlaceValueHundredsBundlesProblem;
     'place-value-hundreds-bundles-explanation': PlaceValueHundredsBundlesProblem;
     'place-value-expanded-form': PlaceValueExpandedProblem;
+    'place-value-representation-explanation': WholeNumberRepresentationsProblem;
     'place-value-arithmetic-model': PlaceValueArithmeticProblem;
     'place-value-arithmetic-written-method': PlaceValueArithmeticProblem;
     'place-value-arithmetic-explanation': PlaceValueArithmeticProblem;
@@ -6863,6 +6896,7 @@ export interface ViewTypeMap {
     'counting-objects-count-out': CountingSelectionProblem;
     'counting-objects-parity': ParityGroupingProblem;
     'counting-inc-dec': CountingSmallOffsetProblem;
+    'symbolic-number-neighbors': CountingOneOffsetProblem;
     'counting-ten-more-less': CountingTenOffsetProblem;
     'counting-hundred-more-less': CountingHundredOffsetProblem;
     'counting-number-sequence': CountingSequenceProblem;

@@ -632,6 +632,14 @@ export const spec: CompetencyTarget[] = [
         'Write the indicated whole number in digits, including zeros in empty places.'),
     ...toTargets('KMK.P22.i1.b2r-expanded-form', expandedForm,
         'Express a whole number as the sum of its nonzero place values.'),
+    ...toTargets('KMK.P22.i1.b2r-link-forms', linkForms,
+        'Explain the contribution of every digit, including zeros. Include 999,999 + 1 = 1,000,000.'),
+    ...toTargets('KMK.P22.i1.t7v-order', orderNumbers,
+        'Order distinct numerals in the specified direction, including close values and different digit lengths.'),
+    ...toTargets('KMK.P22.i1.t7v-neighbors', findNeighbors,
+        'Give the immediate predecessor or successor. At either endpoint request only the direction that stays in range.'),
+    ...toTargets('KMK.P22.i1.t7v-locate', locateNumber,
+        'Mark the named value on an oriented, labelled number line. Include the upper endpoint.'),
     ...toTargets('KMK.P22.i1.g5g-explain-place-partitions', explainPlacePartitions,
         'Explain how the places combine or separate and why an exchange is needed or can be omitted.'),
     ...toTargets('KMK.P22.i1.c7u-execute-written', executeWritten,
@@ -701,35 +709,6 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.g9x-list-possibilities', listPossibilities,
         'Complete a list, table or tree showing every possible sequence exactly once.')
 ];
-
-const wholeNumberRepresentationLinks = defineImplementationPackage({
-    id: 'whole-number-representation-links',
-    description: 'Connect numerals, place charts and sums through one million, including regrouped sums at the endpoint.',
-    generators: [{module: 'whole-number-representations', strategy: 'new'}],
-    views: [{module: 'place-value-representation-explanation', strategy: 'new'}]
-});
-
-const wholeNumberOrder = defineImplementationPackage({
-    id: 'whole-number-order',
-    description: 'Extend list ordering and its layout to whole numbers through one million.',
-    generators: [{module: 'ordering', strategy: 'expand'}],
-    views: [{module: 'numbers-order', strategy: 'expand'}]
-});
-
-const wholeNumberNeighbors = defineImplementationPackage({
-    id: 'whole-number-neighbors',
-    description: 'Show neighboring numerals from zero through one million, including zero digits and ' +
-        'transitions across powers of ten.',
-    generators: [{module: 'counting-inc-dec', strategy: 'expand'}],
-    views: [{module: 'symbolic-number-neighbors', strategy: 'new'}]
-});
-
-const wholeNumberLocation = defineImplementationPackage({
-    id: 'whole-number-location',
-    description: 'Supply scaled intervals with exact ticks for placing whole numbers through one million.',
-    generators: [{module: 'whole-number-interval', strategy: 'new'}],
-    views: [{module: 'numbers-locate-whole', strategy: 'new'}]
-});
 
 const distributiveCalculationExplanations = defineImplementationPackage({
     id: 'distributive-calculation-explanations',
@@ -1097,14 +1076,6 @@ const primaryDisplayReasoning = defineImplementationPackage({
 });
 
 export const implementationTodos: ImplementationTodo[] = [
-    ...toImplementationTodos('KMK.P22.i1.b2r-link-forms', linkForms, wholeNumberRepresentationLinks,
-        'Explain the contribution of every digit, including zeros. Include 999,999 + 1 = 1,000,000.'),
-    ...toImplementationTodos('KMK.P22.i1.t7v-order', orderNumbers, wholeNumberOrder,
-        'Order distinct numerals in the specified direction, including close values and different digit lengths.'),
-    ...toImplementationTodos('KMK.P22.i1.t7v-neighbors', findNeighbors, wholeNumberNeighbors,
-        'Give the immediate predecessor or successor. At either endpoint request only the direction that stays in range.'),
-    ...toImplementationTodos('KMK.P22.i1.t7v-locate', locateNumber, wholeNumberLocation,
-        'Mark the named value on an oriented, labelled number line. Include the upper endpoint.'),
     ...toImplementationTodos('KMK.P22.i1.g5g-explain-factor-partitions', explainFactorPartitions, distributiveCalculationExplanations,
         'Explain why recombining the partial products or exact partial quotients gives the original result.'),
     ...toImplementationTodos('KMK.P22.i1.g5g-compare-methods', compareMethods, arithmeticMethodComparison,
