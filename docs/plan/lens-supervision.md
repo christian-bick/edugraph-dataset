@@ -31,11 +31,12 @@ new default.
 
 | Work | Status | Next step |
 | --- | --- | --- |
-| [Ontology and catalog](#ontology-dependencies) | Preview pinned. Fourteen separate families contain 108 eligible labels. | Recheck the stable package before a tagged release. |
+| [Ontology and catalog](#ontology-dependencies) | The pinned preview has 108 labels in fourteen families. Adding the ten-million upper bound alone gives 109 in the same fourteen families. | Pin the build containing ontology #128, verify the catalog changes and recheck the stable package before a tagged release. |
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
 | [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 39 images need a division Area and role labels, including two [standing densities](#boarding-counts-and-standing-density). | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation), [244 pictorial changes](#other-physical-representations), all ten [transit images](#seat-occupancy) and [complex arithmetic](#numeric-ranges) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the last [range advisory](#numeric-ranges) for long multiplication above 1,000,000. |
+| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation), [244 pictorial changes](#other-physical-representations) and all ten [transit images](#seat-occupancy) are agreed. | Apply these changes and [check for missing annotations](#checks-beyond-the-advisories) before treating absences as negatives. Leave ten frames and base-ten blocks unchanged. |
+| [Numeric ranges](#numeric-ranges) | All 89 advisories have decisions. Exempt 60 and annotate 29, including [long multiplication](#long-multiplication-above-one-million). | Apply the four exemptions, remove four scientific conversion bounds and verify the five multiplication ranges. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -45,9 +46,24 @@ widths are included in those 282. Review counts measure decisions to
 check, including valid exemptions. The [implementation checklist](#work-in-order)
 tracks the remaining edits and tests separately from the agreements.
 
+## Implementation sequence
+
+1. **Verify the ontology and the fourteen families.** Check membership
+   and conflicts against the pinned preview. Add the ten-million upper
+   bound to the existing range family.
+2. **Centralize the decisions.** Compute activation and required coverage
+   once from resolved Areas, annotations and ontology relationships.
+   Compare the new decisions against the pinned images before enforcement.
+3. **Repair the annotations.** Use direct arithmetic as the first end-to-end
+   test. Update the generators, views and targets that supply the claims.
+   Check for missing evidence, especially where no rule currently fires.
+4. **Enforce and export.** Reject missing required claims and verify that
+   extra predictions fail on active empty sets. Rebuild and audit both
+   standards. Deliver the [local release sample and classifier fixtures](#4-export-and-verify-the-agreed-mask).
+
 ## Ontology dependencies
 
-Both changes are present in the [ontology source at d889ce35](https://github.com/christian-bick/edugraph-ontology/blob/d889ce35ee126f94ea49af0019d3e057dece129e/core-scopes-math.ttl)
+The first two changes are present in the [ontology source at d889ce35](https://github.com/christian-bick/edugraph-ontology/blob/d889ce35ee126f94ea49af0019d3e057dece129e/core-scopes-math.ttl)
 and the [TypeScript preview 0.42.0-pre.2.d889ce35ee12](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.42.0-pre.2.d889ce35ee12).
 The preview's generated Scope names, bundled relationships and decimal
 definitions match the expected changes. The `edugraph-ts.tgz` SHA-256
@@ -66,6 +82,17 @@ definitions when adopting a stable ontology for a tagged release.
   operand occurrences. `TwoOperands`, `ThreeOperands` and `FourOperands`
   specialize it. The source also provides `SingleOperand` for unary
   expressions. Both changes fit the existing count lens.
+- The plan assumes [ontology #128](https://github.com/christian-bick/edugraph-ontology/issues/128)
+  supplies `NumbersSmaller10000000` under `NumericRange`. It covers
+  absolute values up to and including 10,000,000. The one-million bound
+  implies the new bound. Keep only the tightest applicable upper bound
+  in gold. The pinned preview above predates this change.
+
+An in-memory projection with this one additional eligible Scope gives
+21 members in `range` and 109 across the catalog. The other thirteen
+families are unchanged. Compare the actual package against that projection
+and account for any other ontology changes before updating the
+[catalog test](../../src/lib/label-lens-release.test.ts).
 
 ## Why v0.40.0 missed the errors
 
@@ -105,6 +132,12 @@ projection. Apply the same rule to every generator and view, including new ones.
    view declare the actual members. Check these against the selected
    configuration and learner action. Generator IDs, view IDs and predictions
    never influence activation.
+
+Record required coverage and scoring separately. For example,
+`ScientificExponentNotation` disables the range lens when no range
+is supplied. For division, it only waives the automatic two-type
+requirement. A quotient of two scientific operands keeps all four role
+sets active and empty. Ordinary operands still contribute their labels.
 
 | Lens active? | Explicit members in gold | Training and scored evaluation |
 | --- | --- | --- |
@@ -250,7 +283,7 @@ annotations and 46 valid empty sets](#representation-and-base).
 | `numberKind` | Cover all task-relevant number kinds and applicable refinements, including fractions and decimals. A purely qualitative task with no mathematical quantities has an empty set. |
 | `numberRepresentation` | Include every form that communicates a task quantity in the prompt or required solution, even when the question hides the answer or interpreting the form is incidental to the objective. Ignore identifiers and decorative numbers. |
 | `base` | Annotate ordinary Hindu-Arabic numerals with `Base10` unless another base is indicated, including single digits. Include every applicable base in mixed tasks. No applicable base gives an empty set. |
-| `range` | Apply the [range exemptions](#numeric-ranges) for scientific notation, irrational numbers, exponent laws and complex numbers. Keep `LD-ALGEBRA-RANGE-01` for algebra and variables and exempt verified overflow. Otherwise use the tightest supported inclusive upper bound on absolute values and strongest informative lower bound across assessed inputs, necessary intermediates and required results, including hidden results. |
+| `range` | Apply the [range exemptions](#numeric-ranges) for scientific notation, irrational numbers, exponent laws and complex numbers. Keep `LD-ALGEBRA-RANGE-01` for algebra and variables. Otherwise use the tightest supported inclusive upper bound on absolute values and strongest informative lower bound across assessed inputs, necessary intermediates and required results, including hidden results. [Long multiplication](#long-multiplication-above-one-million) stays active. |
 | `sign` | Require exactly one of `NumbersWithNegatives` and `NumbersWithoutNegatives` for a numeric task, including negative inputs, exponents, necessary intermediates and hidden results. Keep LD-ALGEBRA-POLARITY-01. |
 | `zero` | Require exactly one of `NumbersWithZero` and `NumbersWithoutZero` over the same quantities and with the same exemption. Count zero as a value. A zero digit in 10 does not qualify. Include a remainder only when assessed. |
 
@@ -394,6 +427,10 @@ other division. The [measurement generator](../../src/generators/measurement/mea
 chooses a group count from two to six and declares `IntegerDivisor` and
 `SingleDigitDivisor`. Verify those exact choices in its tests.
 
+In the table, **Exempt** means ignore the absent family for that role.
+**Empty** means reject predictions in that active family. When several
+operations share an image, any supplied member keeps its family active.
+
 | Task | Dividend type | Divisor type | Dividend width | Divisor width |
 | --- | --- | --- | --- | --- |
 | 16 ÷ 4 | IntegerDividend | IntegerDivisor | TwoDigitDividend | SingleDigitDivisor |
@@ -450,7 +487,8 @@ separates these decisions from the exploratory audit.
 
 ## Implementation and verification
 
-The preview catalog has 108 eligible members in fourteen disjoint families.
+The [pinned preview](#ontology-dependencies) has 108 eligible members in
+fourteen disjoint families, before adding the ten-million upper bound.
 The [task rules](../../src/validation/lens-supervision.ts) identify reviewed
 contexts. On the v0.40.0 baseline all 7,396 stored renderings retained every
 selected lens claim, allowing a more specific annotation to replace a parent.
@@ -836,7 +874,7 @@ All [92 images](#replace-ld-pair-01-with-family-coverage) have
 `IntegerNumbers` and lack a base. The first 56 lack a representation as
 well. The remaining 36 have only `PhysicalNumbers` in that family.
 
-| Pinned renderings | Images | Agreed numeral and base treatment | Other representation decisions and open questions |
+| Pinned renderings | Images | Agreed numeral and base treatment | Other representation decisions |
 | --- | ---: | --- | --- |
 | Digital scales, length estimates, ratios and radicals | 16 | Add `ArabicNumerals` and `Base10`. | Distinguish the printed quantity from the illustration. |
 | Length differences | 4 | Add both. | Add `BarModel` for the proportional strips. |
@@ -1151,20 +1189,88 @@ out a positive lower bound. All four pinned examples need
 `7/14` through `10/20` need `NumbersSmaller20` and the other 26 need
 `NumbersSmaller100`.
 
-The in-memory range check across all 7,450 pinned images resolved 60
-advisories through exemptions and 28 through proposed annotations.
-The four scientific conversion removals are separate from the 89.
-The only remaining advisory is the long-multiplication overflow.
-For tasks that retain range supervision, apply the
-[canonical range contract](../history/010-canonical-numeric-ranges.md).
-Check representable bounds in the authoring declarations and tests. The
-shared evaluator checks family presence without solving exercises. Document
-verified overflows separately. An advisory alone grants no exemption.
+#### Long multiplication above one million
+
+Keep the range lens active in both modes. Use `NumbersSmaller10000000`
+for `3,718 × 394 = 1,464,892`. The aligned ones column adds
+`2 + 0 + 0`, ruling out a positive lower bound. The [widths](operand-width-review.md#3-expanded-sums-and-long-multiplication)
+describe the original factors. They cannot establish the range, since
+`6,264 × 126 = 789,264` has the same widths.
+
+Replace the empty [generator choice](../../src/generators/arithmetic/standard-algorithm-multiplication/spec.ts)
+and the [domain's](../../src/generators/arithmetic/standard-algorithm-multiplication/domain.ts)
+`false` branch with the fifth ordinary range. Retain the native factor
+limits, both carry requirements and all five sampling choices.
+
+| Product | Tightest upper label | Supported ordered pairs |
+| --- | --- | ---: |
+| Up to 1,000 | `NumbersSmaller1000` | 369 |
+| 1,001 to 10,000 | `NumbersSmaller10000` | 17,560 |
+| 10,001 to 100,000 | `NumbersSmaller100000` | 293,772 |
+| 100,001 to 1,000,000 | `NumbersSmaller1000000` | 2,348,923 |
+| 1,000,001 to 10,000,000 | `NumbersSmaller10000000` | 6,314,706 |
+
+The [CCSS 5.NBT.B.5 target](../../src/spec/ccss/grade-05.ts) admits all
+five ranges. Preserve a one-fifth chance for each range and the original
+relative weights within each range when splitting by operand widths.
+The [KMK written algorithm target](../../src/spec/kmk/primary.ts)
+continues to require `NumbersSmaller1000000` explicitly. Preserve both
+target definitions and exact matching. No overflow exemption, temporary
+label or classifier rule is needed.
+
+Extend the [canonical thresholds](../../src/lib/canonical-numeric-range.ts)
+and [label choices](../../src/lib/canonical-range-labels.ts) to support
+the new upper bound independently of any matching lower bound. Check
+the [range resolver](../../src/lib/ontology.ts) and [target expansion](../../src/lib/target-range-variants.ts)
+against the same thresholds. Keep the supported ranges of other
+generators and targets unchanged, including those that currently take
+all default choices.
+
+#### Range review results
+
+The in-memory projection with the new Scope and the agreed range edits
+reduced the 89 missing-range advisories to zero across 7,450 pinned images.
+The four exemptions cover 60 images. The 29 additions cover four decimal
+expansions, eight proportionality exercises, eight spatial densities,
+four measurement precision tasks, four seat occupancies and one long
+multiplication. The four scientific conversion removals are separate.
+Enumeration confirmed all 8,975,330 ordered pairs fit the five ranges.
+The largest possible product is `9,999 × 999 = 9,989,001`.
+Repeat these checks with the actual package and regenerated samples.
+
+### Checks beyond the advisories
+
+The range audit measures family presence on triggered images. Verify the
+[canonical bounds](../history/010-canonical-numeric-ranges.md) in the task
+declarations and tests. Keep the shared evaluator independent of the
+arithmetic. The following checks apply the existing rules to cases a
+presence check alone can miss.
+
+- Check the eight [proportionality images](#numeric-ranges) for
+  `ArabicNumerals` and `Base10`. Their tables, graph scales and required
+  ratios use written numerals. They carry `RationalNumbers`, so the
+  `IntegerNumbers` dependency alone misses them. Check the shared view's
+  other consumers before changing a view-wide declaration.
+- Verify both operand extrema on the original integer quantities in
+  [scientific magnitude comparisons](#scientific-notation). For
+  `830000 ÷ 48000` the width labels are `MultipleDigitSmallestOperand`
+  and `MultipleDigitLargestOperand` in addition to the division widths.
+  The shared integer trigger cannot infer this from `RationalNumbers`.
+- Reconcile the 48 in-domain preview images with no active lens.
+  Six have [agreed transit changes](#boarding-counts-and-standing-density).
+  Check the ten [unit and formula images](../../src/generators/measurement/dimensioned-quantity-models/spec.ts)
+  for numerical calculations, unit conversions and reference frames.
+  Review the remaining 32 measurement and shape images, including the
+  calibrated jug and shape counts. Distinguish genuinely qualitative
+  tasks from missing annotations before exporting empty sets.
 
 ## Work in order
 
 ### 1. Verify the domain and explicit exemptions
 
+- [ ] Pin the ontology build with [the ten-million bound](#ontology-dependencies).
+  Verify the generated Scope, inclusive definition, implication and
+  membership in exactly one lens. Recompute the catalog and policy digests.
 - [x] Agree to [centralize lens decisions and simplify the implementation](#one-policy-for-the-dataset-and-classifier).
 - [ ] Move the remaining checks into the shared evaluation path and
   remove the replaced code in the same changes. Verify the classifier
@@ -1348,8 +1454,19 @@ The v0.40.0 review set contains 610 eligible renderings across the
 - [ ] Declare `ArabicNumerals` and `Base10` in the complex arithmetic view.
   Verify both modes for addition, subtraction and multiplication. Check
   that representation and base remain active on the two multiplications.
-- [ ] Resolve the [last range advisory](#numeric-ranges) for long
-  multiplication. Check both sides of the largest supported upper bound.
+- [x] Agree to use [the fifth multiplication range](#long-multiplication-above-one-million).
+  Project all 89 range decisions and enumerate all five existing domains.
+- [ ] Replace the unlabelled multiplication choice and verify direct and
+  planned selection. Test `4,000 × 250` at 1,000,000, `4,001 × 250`
+  above it, the pinned example and the maximum product in both modes.
+  Verify the inclusive 10,000,000 boundary and reject 10,000,001 in the
+  range helper. Check the five CCSS weights and the KMK cap. Regenerate
+  affected selections and compare matching, draws and QA inputs.
+- [ ] After verifying the range repairs, remove `range` from the
+  [report-only facets](../../src/validation/label-dependency-activation.ts).
+  Test that a required range missing from a final image fails validation
+  while the four explicit exemptions remain valid. Keep the existing
+  distinction between a provisional selection and a finalized sample.
 - [ ] Replace the generator and view checks in `LD-DIVISION-01` with the six
   alternative Area triggers. For each trigger, remove either type and then
   both types and widths together. Verify that every missing required family
@@ -1489,9 +1606,9 @@ The v0.40.0 review set contains 610 eligible renderings across the
 - [ ] Remove `LD-SAME-WHOLE-01` and verify unchanged gold. Test the original
   task declarations directly so an omission from both the selection and
   the final annotations cannot pass unnoticed.
-- [ ] Check the remaining task families for missing gold. Test each lens
+- [ ] Complete the [checks beyond the advisories](#checks-beyond-the-advisories)
+  and check the remaining task families for missing gold. Test each lens
   independently for missing, incomplete, extra and conflicting annotations.
-  Keep the range overflow exception separate from omissions requiring repair.
 - [ ] Include the 55° + 75° diagram as an outside-domain control, the eight
   out-of-scope partial-quotients positives, and the multiplication pair with
   different range annotations in question and solution. Do not derive coverage

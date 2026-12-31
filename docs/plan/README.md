@@ -15,7 +15,9 @@ The [reference-frame review](reference-frames.md) records seven agreed
 triggers, 106 retained labels, 58 removals and 394 required additions on
 the v0.40.0 snapshot. The [operand width review](operand-width-review.md)
 records the agreed repairs for all 282 flagged preview images. The
-[remaining work](lens-supervision.md#work-in-order) includes domain-wide
+[range review](lens-supervision.md#numeric-ranges) covers all 89 advisories,
+including the [new upper bound for long multiplication](lens-supervision.md#long-multiplication-above-one-million).
+The [remaining work](lens-supervision.md#work-in-order) includes domain-wide
 activation, content repairs and release verification.
 See the [release checks](../harness/release.md) for
 the per-image supervision file and verification requirements.

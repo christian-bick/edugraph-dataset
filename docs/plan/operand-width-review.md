@@ -104,10 +104,12 @@ The [generator](../../src/generators/arithmetic/standard-algorithm-multiplicatio
 admits 8,975,330 ordered pairs across five product ranges. Two ranges
 have a fixed width pair and three need weighted choices. The preview
 includes one product above 1,000,000 with a fixed three- and four-digit
-pair. The other five images share a range admitting two and four, three
-and three, or three and four digits.
+pair. Label that [fifth range](lens-supervision.md#long-multiplication-above-one-million)
+with `NumbersSmaller10000000`. The other five images share a range
+admitting two and four, three and three, or three and four digits.
 
-Group the pairs by their widths within each range. Use the original
+Keep each of the five ranges equally likely for the unrestricted CCSS
+target. Group the pairs by their widths within each range. Use the original
 combined weight of each group, then preserve the relative weights of its
 pairs. Verify that both exact smallest widths satisfy the
 [5.NBT.B.5 target](../../src/spec/ccss/grade-05.ts) and that CCSS and KMK
