@@ -7,11 +7,11 @@ inferred types and schema fields. The same requests must match the same
 pairs, and the same seeds must produce the same exercises and annotations.
 
 The [fraction arithmetic split](spec-authoring-complexity/fraction-arithmetic.md)
-is the first implementation. Its spec pairs target conditions with named
+was the first implementation. Its spec pairs target conditions with named
 alternatives. A local profile file defines the groups and preserves the
-order and weights of the choices. Keep helpers local until all complex
-specs have been refactored. Then compare the implementations to see
-which responsibilities they share.
+order and weights of the choices. We applied the same principle to 19
+more generators. The [helper assessment](#which-helpers-are-worth-sharing)
+compares all 20. No new shared helper has been implemented.
 
 ## High-value refactoring targets
 
@@ -41,10 +41,73 @@ all 57 exports, 125,520 CCSS and KMK matching decisions and 1,640 locked
 draws. The same 802 plans matched. The 667 affected paths needed new
 source hashes. All 7,454 images, annotations and QA keys stayed identical.
 
-Both [decimal division specs](#b-build-a-complete-field-from-one-list-of-profiles)
-already construct their profiles outside the spec. Leave their field
-assembly in place while shared helpers are deferred. A long declaration
-that already shows the choices and restrictions together needs no split.
+### Final three local refactors
+
+The last pass focused on decisions repeated in short specs. A long
+declaration that already shows the choices together needs no split.
+
+| Generator | Repeated decision removed | Distinction preserved |
+| --- | --- | --- |
+| [Numerical power expressions](../../src/generators/arithmetic/numerical-power-expressions/spec.ts) | The existing numeric resolver decides which sign and zero combinations are possible. The spec no longer interprets an array position as a mathematical restriction. | A range can resolve on its own. Matching needs a complete numeric profile. |
+| [Measurement line plots](../../src/generators/statistics/measurement-line-plot-problems/profiles.ts) | One ordered list pairs each denominator with its label for generation, matching and restrictions. | Reducing a measurement can introduce a different denominator from the original plot scale. |
+| [Shape comparisons](../../src/generators/shape/shape-compare-attributes/spec.ts) | The domain owns the allowed ranges and feasible comparisons. Matching calls the same range resolver as the schema. | Either field can resolve first. A completed pair needs an unequal comparison in the selected range. |
+
+Compared with `051209b0`, these specs went from 144 lines to 123. Their
+production files together grew by four lines. The batch comparison found
+the same 9,414 matching decisions across CCSS and KMK and the same 64
+recorded draws on 28 physical paths.
+
+## Which helpers are worth sharing?
+
+**First choice for a trial — assemble a weighted field.** Six of the 20
+specs call [`selectWeightedLabelSetMap`](../../src/lib/weighted-profiles.ts).
+Four build the same field from ordered triples of labels, value and weight.
+The [fraction division spec](../../src/generators/fraction/fraction-division-relations/spec.ts)
+is the clearest example. It builds the triples, extracts the alternatives
+again and flattens those alternatives into a list of supported labels.
+
+One possible call is `weightedLabelSetField(mappings, {restrictions})`.
+The helper would derive the labels in first-seen order, use the existing
+resolver unchanged and return the ordered alternatives. The spec would
+still show what triggers each restriction. The domain would still decide
+the weights. Accepting the same triples as the resolver also avoids
+teaching the helper about fields named `mass`, `weight`, `profile` or `value`.
+
+The clearest test of reuse is just outside the original 20. Both
+[fraction products](../../src/generators/fraction/fraction-products/spec.ts)
+and [fraction scaling](../../src/generators/fraction/fraction-scaling/spec.ts)
+build the same field as fraction division. They each compute a separate
+list of alternatives solely to assemble the field. Try those three
+call sites together. Stop if preserving their inferred types needs casts
+at the call sites or the helper needs to select a mathematical policy.
+
+| Other candidate | Recommendation | Reason |
+| --- | --- | --- |
+| [Fraction arithmetic](../../src/generators/fraction/fraction-arithmetic/spec.ts), [algebraic expressions](../../src/generators/algebra/algebra-expressions/spec.ts), [measurement line plots](../../src/generators/statistics/measurement-line-plot-problems/spec.ts) | Compare with fraction division before adopting. | These specs also use choices or labels in their own rules. A shorter field may still leave both projections in the module. |
+| [Measurement data](../../src/generators/statistics/measurement-data/spec.ts), [measurement stories](../../src/generators/measurement/measurement-word-problems/spec.ts) | Keep local. | Measurement data changes the matching relation and offers a subset of choices. The story resolver has an explicit integer default. |
+| [Decimal division and whole fraction equivalence](#b-build-a-complete-field-from-one-list-of-profiles) | Consider only after the trial. | They could use the same conversion if the local mapping to triples stays easy to read. |
+
+The existing [`weightedProfiles`](../../src/generators/weighted-profiles.ts)
+replaces planning metadata. [An empty default or equivalent values](#the-same-resolver-result-can-hide-different-planning-choices)
+can therefore change which exercises are eligible. Compare those cases,
+including choice order and weights, before adopting any conversion.
+
+**Second choice — a canonical range resolver.** [Partial products](../../src/generators/arithmetic/multi-digit-multiplication/profiles.ts),
+[partial quotients](../../src/generators/arithmetic/multi-digit-division/profiles.ts)
+and [known-fact derivation](../../src/generators/arithmetic/arithmetic-known-fact-derivation/profiles.ts)
+all resolve a canonical range, check it against a local predicate and
+declare the same capability relation with resolved context. A helper
+could take the ordered choices, context labels and predicate. First try
+reusing the local resolver in the matching rule, as shape comparison now
+does. If that leaves only a few lines of repetition, stop there.
+
+**Keep the mathematical decisions local.** A shape comparison accepts a
+partial request where a completed power match requires more information.
+Line plots group by the original denominator and measurement data groups
+by the original number kind. A common filter would still need each of
+these rules. The three story specs already share [`storyCapabilities`](../../src/generators/arithmetic/story-width-capabilities.ts).
+Their remaining differences are the width tables and the domains that
+justify them.
 
 ## What remains open
 
