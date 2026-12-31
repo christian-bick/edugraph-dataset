@@ -2,14 +2,14 @@
 
 The [shared dependency](lens-supervision.md#require-both-operand-widths)
 is agreed. The **282 images below** each lack one of the two operand
-width families. Groups 1 and 9 have agreed repairs for 70 images.
-Groups 2–8 remain under review. No group name, generator or view ID
+width families. Groups 1, 2 and 9 have agreed repairs for 118 images.
+Groups 3–8 remain under review. No group name, generator or view ID
 enters the shared rule.
 
 | Group | Images | Missing smallest | Missing largest | Treatment |
 | --- | ---: | ---: | ---: | --- |
 | [1. One-digit minimum](#1-one-digit-minimum) | 64 | 64 | 0 | **Agreed.** Declare a one-digit smallest operand. |
-| [2. Two-number calculations](#2-two-number-calculations) | 48 | 28 | 20 | Use the original pair, including a fixed offset. |
+| [2. Two-number calculations](#2-two-number-calculations) | 48 | 28 | 20 | **Agreed.** Use the original pair and preserve draw probabilities. |
 | [3. Expanded sums and long multiplication](#3-expanded-sums-and-long-multiplication) | 22 | 16 | 6 | Check both widths for precision. |
 | [4. Strategy steps](#4-strategy-steps) | 46 | 34 | 12 | Include each equation the learner must complete. |
 | [5. Number patterns](#5-number-patterns) | 42 | 0 | 42 | Use the requested transition and any required property explanation. |
@@ -42,7 +42,7 @@ and sampling logic unchanged.
 
 ## 2. Two-number calculations
 
-**Proposal.** Use the two inputs to the original operation. Keep every
+Use the two inputs to the original operation. Keep every
 existing width. A width is fixed when all legal draws for the selected
 configuration give the same missing label. The counts below are images,
 so a configuration can occur more than once.
@@ -74,16 +74,42 @@ same frequency. Check these boundaries across the full supported domain.
 
 ## 3. Expanded sums and long multiplication
 
-For the 16 [expanded sums](../../src/generators/place-value/place-value-expanded/domain.ts),
-compare the nonzero place-value terms. In `104 = 100 + 4`, the smallest has
-one digit. In `110 = 100 + 10`, it has two. Ten largest widths have an exact
-label. The other six need `MultipleDigitLargestOperand`. In
-`708,000 = 700,000 + 8,000`, both widths exceed their respective catalogs.
+**Proposal.** Supply the missing family in every image and refine the
+existing generic label wherever an exact width exists.
 
-For the six [standard multiplications](../../src/generators/arithmetic/standard-algorithm-multiplication/domain.ts),
-use the original factors. For `3,291 × 83`, use `TwoDigitSmallestOperand`
-and `FourDigitLargestOperand`. All six generic smallest labels can be
-refined. Ignore partial products and shifted rows.
+| Task | Images | Fixed pair | Variable pair | Existing generic labels to refine |
+| --- | ---: | ---: | ---: | ---: |
+| Expanded sums | 16 | 16 | 0 | 10 largest |
+| Long multiplication | 6 | 1 | 5 | 6 smallest |
+| **Total** | **22** | **17** | **5** | **16** |
+
+**Expanded sums.** Compare the nonzero place-value terms, including terms
+the learner must fill in. In `104 = 100 + 4`, the smallest has one digit.
+In `110 = 100 + 10`, it has two. Across all 50 feasible combinations of
+range and term count, each of the 29 [range choices](../../src/generators/place-value/place-value-expanded/range-profile.ts)
+determines both catalog labels. Attach them to that choice and preserve
+the existing [selection of numerals](../../src/generators/place-value/place-value-expanded/domain.ts).
+
+Use the fallback independently for each family. Six largest terms exceed
+the four-digit limit. In `708,000 = 700,000 + 8,000` the smallest term also
+exceeds its three-digit limit, so keep `MultipleDigitLargestOperand` and
+add `MultipleDigitSmallestOperand`.
+
+**Long multiplication.** Compare the original factors. Ignore partial
+products, shifted rows and carries. For `3,291 × 83`, use
+`TwoDigitSmallestOperand` and `FourDigitLargestOperand`.
+The [generator](../../src/generators/arithmetic/standard-algorithm-multiplication/domain.ts)
+admits 8,975,330 ordered pairs across five product ranges. Two ranges
+have a fixed width pair and three need weighted choices. The preview
+includes one product above 1,000,000 with a fixed three- and four-digit
+pair. The other five images share a range admitting two and four, three
+and three, or three and four digits.
+
+Group the pairs by their widths within each range. Use the original
+combined weight of each group, then preserve the relative weights of its
+pairs. Verify that both exact smallest widths satisfy the
+[5.NBT.B.5 target](../../src/spec/ccss/grade-05.ts) and that CCSS and KMK
+still match. Retain only the most specific justified labels in final gold.
 
 ## 4. Strategy steps
 

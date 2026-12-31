@@ -685,6 +685,14 @@ The v0.40.0 review set contains 610 eligible renderings across the
 - [ ] Update those generator declarations and test the supported draws.
   Keep the existing largest widths and sampling logic. Verify that
   noninteger property profiles receive no new width from this change.
+- [x] Agree to use the original two inputs for the 48
+  [two-number calculations](operand-width-review.md#2-two-number-calculations).
+  Preserve every existing width. The selected configurations determine
+  the missing width for 40 images and allow different widths for eight.
+- [ ] Declare fixed widths directly. For variable choices, group legal pairs
+  by width before drawing and preserve their original probabilities. Test
+  both sides of digit boundaries, false equation claims and unrestricted
+  offsets. Check every supported choice, including ones absent from the pin.
 - [ ] Resolve the [282 potential gaps](operand-width-review.md) by group.
   Check existing claims for precision, preserve valid draws and verify
   each rendering separately. Replace the ID-based checks and test each
