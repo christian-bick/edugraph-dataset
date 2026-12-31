@@ -33,8 +33,8 @@ was the first local split. The [prioritized list](spec-authoring-complexity.md#h
 tracks 19 more local refactors and their cost. The [helper assessment](spec-authoring-complexity.md#which-helpers-are-worth-sharing)
 compares weighted fields and range resolution across the 20 generators.
 [Five fraction specs](spec-authoring-complexity/weighted-field-assembly.md)
-now share a helper. The [next candidates](spec-authoring-complexity.md#should-we-refactor-smaller-specs)
-are three local changes that need no new shared code.
+now share a helper. The [last three local refactors](spec-authoring-complexity.md#should-we-refactor-smaller-specs)
+bring the total to 27 distinct generator specs.
 
 ## German mathematics standards alongside CCSS
 

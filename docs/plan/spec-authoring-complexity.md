@@ -12,8 +12,8 @@ alternatives. A local profile file defines the groups and preserves the
 order and weights of the choices. We applied the same principle to 19
 more generators. The [helper assessment](#which-helpers-are-worth-sharing)
 compares all 20. The [weighted field comparison](spec-authoring-complexity/weighted-field-assembly.md)
-covers the first shared helper. The [remaining candidates](#should-we-refactor-smaller-specs)
-are local changes only.
+covers the first shared helper. The [last three local changes](#should-we-refactor-smaller-specs)
+bring the total to 27 distinct generator specs.
 
 ## High-value refactoring targets
 
@@ -43,9 +43,9 @@ all 57 exports, 125,520 CCSS and KMK matching decisions and 1,640 locked
 draws. The same 802 plans matched. The 667 affected paths needed new
 source hashes. All 7,454 images, annotations and QA keys stayed identical.
 
-### Final three local refactors
+### Completing the first 20 refactors
 
-The last pass focused on decisions repeated in short specs. A long
+This batch focused on decisions repeated in short specs. A long
 declaration that already shows the choices together needs no split.
 
 | Generator | Repeated decision removed | Distinction preserved |
@@ -72,8 +72,7 @@ each call site. All five already produce `labels`, `value` and `mass`.
 The five specs shrank from 125 lines to 106. The helper adds 11 lines
 beside the existing resolver. The main gain is keeping the resolver's
 inputs and the ordered alternatives together. The specs still own the
-mathematical restrictions. Keep the scope to these five while assessing
-smaller local improvements.
+mathematical restrictions. We kept the helper limited to these five.
 
 | Other candidate | Recommendation | Reason |
 | --- | --- | --- |
@@ -105,23 +104,31 @@ justify them.
 
 ## Should we refactor smaller specs?
 
-**A short follow-up looks worthwhile.** The 20 earlier refactors and
-the five weighted fields overlap in fraction division. Of the 334
-untouched generator specs, 252 have at most 30 lines and the median is
-22. Splitting a short declaration can make a reader open another file
-to understand a single rule. Look for an existing local definition that
-can replace a second copy of a decision.
+**We refactored three more specs and stopped there.** Before this pass
+we had changed 24 distinct generator specs, including fraction division
+in both the initial 20 and the five weighted fields. Of the 334 remaining
+specs, 252 had at most 30 lines and the median was 22. In each of the
+three below, an existing local definition could replace a second copy
+of a decision.
 
-| Candidate | What the author has to keep in sync | Smallest useful change |
+| Generator | What changed | What stayed the same |
 | --- | --- | --- |
-| [Parity grouping](../../src/generators/counting/parity-grouping/spec.ts) | The first three entries of the [counting schema](../../src/generators/counting/counting-quantity-schema.ts) mean even, the rest odd. The spec repeats the supported labels. | Reuse the supported labels and group the choices by their existing parity meaning. Preserve the order of the nine alternatives, including the two different odd cases. |
-| [Expanded place value](../../src/generators/place-value/place-value-expanded/spec.ts) | The matching rule recreates upper and lower label names that the [range profile](../../src/generators/place-value/place-value-expanded/range-profile.ts) already pairs with bounds. | Read the existing label and bound pairs for the three-term check. Keep requests without three operands unrestricted and ignore the appended width labels. |
-| [Decimal rounding](../../src/generators/place-value/decimal-rounding/spec.ts) | The spec names the three bands allowing a zero endpoint and the positive lower bounds again. The [range profile](../../src/generators/place-value/decimal-rounding/range-profile.ts) already knows both. | Derive the permitted labels from the existing ranges and eligibility check. Keep the distinction between an incomplete request and a completed range. |
+| [Parity grouping](../../src/generators/counting/parity-grouping/spec.ts) | The [counting schema](../../src/generators/counting/counting-quantity-schema.ts) supplies both the supported labels and the meaning of each parity choice. Moving an alias across the old three-entry boundary can no longer turn even into odd. | All nine alternatives retain their order. A singleton odd collection still has a zero group size. |
+| [Expanded place value](../../src/generators/place-value/place-value-expanded/spec.ts) | The three-term check reads the [range profile](../../src/generators/place-value/place-value-expanded/range-profile.ts) instead of reconstructing ontology names. Matching and both resolvers use the same test for a feasible three-term range. | A partial request can resolve the operand count. Matching three terms still needs an upper bound. |
+| [Decimal rounding](../../src/generators/place-value/decimal-rounding/spec.ts) | The [range profile](../../src/generators/place-value/decimal-rounding/range-profile.ts) supplies the labels for positive lower bounds and derives the ranges that allow zero. | An open request can select zero. A positive lower bound rules it out even before the upper bound is known. |
 
-These are candidates for one batch without new shared helpers. The
-[integer quotient](../../src/generators/arithmetic/integer-quotient-relations/spec.ts)
-restriction on `alternatives[0]` could also use a named tuple when
-next edited. That one reference alone hardly justifies a separate pass.
+Compared with `f7559116`, the three specs shrank from 111 lines to 103.
+Counting the two existing range profiles brings the total from 171 to
+174. We added no shared helper. The batch comparison preserved all nine
+exports and their types, 19,145 direct checks of resolution and
+compatibility, 9,414 matching decisions across CCSS and KMK, and all 30
+recorded draws on 14 physical paths. The renderer regenerated those 30
+samples. Comparing by sample identity confirmed that all 7,454 samples
+kept their image bytes, annotations, review keys and split assignments.
+
+The [integer quotient](../../src/generators/arithmetic/integer-quotient-relations/spec.ts)
+restriction on `alternatives[0]` could use a named tuple when next
+edited. That one reference alone hardly justifies a separate pass.
 
 Leave [fraction equivalence](../../src/generators/fraction/fraction-equivalence/spec.ts)
 alone. Its two filters express the domain choices directly. The longer
