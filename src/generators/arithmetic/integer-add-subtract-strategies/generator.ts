@@ -3,7 +3,8 @@ import {random} from '../../../lib/random.ts';
 import {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import {IntegerFlexibleStrategyProblem} from '../../../types/problems.ts';
 import {IntegerAddSubtractStrategiesGeneratorConfig, IntegerAddSubtractStrategiesGeneratorSchema, spec} from './spec.ts';
-import {buildFlexibleStrategy, flexibleStrategyRows} from './domain.ts';
+import {buildFlexibleStrategy} from './domain.ts';
+import {strategyWidthGroups} from './width-groups.ts';
 
 export class IntegerAddSubtractStrategiesGenerator implements ProblemGenerator<IntegerFlexibleStrategyProblem, IntegerAddSubtractStrategiesGeneratorConfig> {
     type: AbstractProblem['type'] = 'arithmetic';
@@ -11,9 +12,10 @@ export class IntegerAddSubtractStrategiesGenerator implements ProblemGenerator<I
     readonly spec = spec;
 
     generate(config: IntegerAddSubtractStrategiesGeneratorConfig): ProblemStub<IntegerFlexibleStrategyProblem> {
-        validateConfigFields('integer-add-subtract-strategies', config, ['strategy', 'range']);
-        const rows = flexibleStrategyRows(config.strategy!, config.range!);
-        if (!rows.length) throw new GeneratorValidationError('integer-add-subtract-strategies', 'The selected profile has no mathematical strategy frames.');
+        validateConfigFields('integer-add-subtract-strategies', config, ['profile']);
+        const {strategy, range, group} = config.profile!;
+        const rows = strategyWidthGroups(strategy, range)[group]?.rows;
+        if (!rows?.length) throw new GeneratorValidationError('integer-add-subtract-strategies', 'The selected profile has no mathematical strategy frames.');
         let position = random() * rows.reduce((sum, row) => sum + row.weight, 0);
         const row = rows.find(candidate => {
             if (position < candidate.weight) return true;
@@ -21,6 +23,6 @@ export class IntegerAddSubtractStrategiesGenerator implements ProblemGenerator<I
             return false;
         }) ?? rows.at(-1)!;
         const tail = row.minimum + Math.floor(random() * (row.maximum - row.minimum + 1));
-        return {data: buildFlexibleStrategy(config.strategy!, row.anchor, tail)};
+        return {data: buildFlexibleStrategy(strategy, row.anchor, tail)};
     }
 }
