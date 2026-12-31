@@ -1,35 +1,48 @@
-import {Scope} from 'edugraph-ts';
-import {selectExactLabelMap} from '../../../lib/resolvers.ts';
-import {exactResolver, withLabelChoices} from '../../../types/schema.ts';
+import {Area, Scope} from 'edugraph-ts';
+import {operandWidthLabels} from '../../operand-width-labels.ts';
 import {measurementConversionUnitPairSchema} from '../conversion-schema.ts';
-import {conversionStoryRangeProfiles, conversionStoryWidthTuples} from './numeric-domain.ts';
+import {measurementConversionPairSeeds} from '../helpers.ts';
+import {conversionStoryRangeProfiles, conversionStoryTuples, type StoryTuple} from './numeric-domain.ts';
 
-export const resolveStoryNumberKind = selectExactLabelMap([
-    [Scope.IntegerNumbers, 'integer'], [Scope.DecimalNumbers, 'decimal']
-] as const);
-export const storyRangeContext = [...measurementConversionUnitPairSchema[0], Scope.IntegerNumbers, Scope.DecimalNumbers];
+const dividends = [Scope.SingleDigitDividend, Scope.TwoDigitDividend, Scope.ThreeDigitDividend, Scope.FourDigitDividend];
 
-export const storyNumericProfiles = conversionStoryRangeProfiles.flatMap(({labels, range}) =>
-    ([false, 2, 3, 4] as const).map(largestDigits => ({range, largestDigits,
-        labels: [...labels, ...(largestDigits === false ? [] : [largestDigits === 2 ? Scope.TwoDigitLargestOperand
-            : largestDigits === 3 ? Scope.ThreeDigitLargestOperand : Scope.FourDigitLargestOperand])]})));
-export const storyNumericChoices = storyNumericProfiles.map(({labels}) => labels);
-export const storyNumericLabels = [...new Set(storyNumericChoices.flat())];
-
-export function permitsStoryNumericProfile(labels: string[], profile: typeof storyNumericProfiles[number]): boolean {
-    const kind = resolveStoryNumberKind(labels), pair = measurementConversionUnitPairSchema[1](labels);
-    if (kind !== undefined && (kind === 'integer' ? profile.largestDigits === false : profile.largestDigits !== false)) return false;
-    return pair === undefined || kind === undefined
-        || conversionStoryWidthTuples(pair, kind, profile.range, profile.largestDigits).length > 0;
+/** The converted amount is the first input of a second, separately requested equation. */
+function equationLabels({largerHundredths, sourceSide, additionalTargetHundredths}: StoryTuple, factor: number) {
+    const divide = sourceSide === 'smaller';
+    const source = (divide ? largerHundredths * factor : largerHundredths) / 100;
+    const converted = (divide ? largerHundredths : largerHundredths * factor) / 100;
+    const equations = [[source, factor], [converted, additionalTargetHundredths / 100]];
+    const widths = operandWidthLabels(...equations.filter(pair => pair.every(Number.isInteger)));
+    return divide ? [Area.Division, Scope.IntegerDivisor,
+        factor === 1000 ? Scope.MultipleDigitDivisor : factor === 100 ? Scope.ThreeDigitDivisor : Scope.TwoDigitDivisor,
+        ...Number.isInteger(source) ? [Scope.IntegerDividend, dividends[String(source).length - 1]!] : [Scope.DecimalDividend],
+        ...widths] : [Area.Multiplication, ...widths];
 }
-export function storyNumericProfileFromLabels(labels: string[]) {
-    const selected = labels.filter(label => storyNumericLabels.includes(label));
-    return storyNumericProfiles.find(profile => profile.labels.length === selected.length
-        && profile.labels.every(label => selected.includes(label)));
-}
-export const resolveStoryNumericProfile = withLabelChoices(exactResolver((labels: string[]) => {
-    const profile = storyNumericProfileFromLabels(labels);
-    return profile && permitsStoryNumericProfile(labels, profile)
-        ? {range: profile.range, largestDigits: profile.largestDigits} : undefined;
-}), {kind: 'alternatives', alternatives: storyNumericChoices,
-    contextLabels: storyRangeContext, resolvedContext: true});
+
+export const storyNumericProfiles = measurementConversionUnitPairSchema[2].flatMap(pairLabels => {
+    const unitPair = measurementConversionUnitPairSchema[1]([...pairLabels])!;
+    const {factor} = measurementConversionPairSeeds[unitPair];
+    return (['integer', 'decimal'] as const).flatMap(numberKind =>
+        conversionStoryRangeProfiles.flatMap(({labels, range}) => {
+            const tuples = conversionStoryTuples(unitPair, numberKind, range);
+            // Old cells were uniform by largest input width for integer stories, by range for decimals.
+            const totals = new Map<number, number>();
+            const groups = new Map<string, {claims: string[]; band: number; indices: number[]}>();
+            tuples.forEach((tuple, index) => {
+                const band = numberKind === 'decimal' ? 0 : String(tuple.sourceSide === 'larger'
+                    ? factor : tuple.largerHundredths * factor / 100).length;
+                totals.set(band, (totals.get(band) ?? 0) + 1);
+                const claims = equationLabels(tuple, factor);
+                const key = claims.join('|');
+                const group = groups.get(key) ?? {claims, band, indices: []};
+                group.indices.push(index);
+                groups.set(key, group);
+            });
+            return [...groups.values()].map(({claims, indices, band}) => ({
+                labels: [...pairLabels, numberKind === 'integer' ? Scope.IntegerNumbers : Scope.DecimalNumbers,
+                    ...labels, ...claims],
+                value: {unitPair, numberKind, range, indices},
+                weight: indices.length / totals.get(band)!
+            }));
+        }));
+});

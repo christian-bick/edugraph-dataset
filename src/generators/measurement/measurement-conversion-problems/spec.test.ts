@@ -6,8 +6,8 @@ import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
 import {MeasurementConversionProblemsGenerator} from './generator.ts';
 import {MeasurementConversionProblemsGeneratorSchema as schema, spec} from './spec.ts';
-import {storyNumericLabels, storyNumericProfiles, permitsStoryNumericProfile} from './range-profile.ts';
-import {conversionStoryTuples, conversionStoryWidthTuples, conversionStoryOperands} from './numeric-domain.ts';
+import {storyNumericProfiles} from './range-profile.ts';
+import {conversionStoryTuples} from './numeric-domain.ts';
 import {createLabelDependencyEvaluator} from '../../../lib/label-dependencies.ts';
 import {findSchemaFallbackContractIssues} from '../../../lib/utils.ts';
 
@@ -30,7 +30,7 @@ describe('MeasurementConversionProblemsGenerator spec integration', () => {
             Area.UnitScaleRelation, Scope.MultipleFramesOfReference,
             Area.Addition,
             Scope.MultiStep,
-            Scope.ThreeOperands,
+            Scope.TwoOperands,
             Scope.NumbersWithoutNegatives,
             Scope.NumbersWithoutZero
         ]));
@@ -56,63 +56,63 @@ describe('MeasurementConversionProblemsGenerator spec integration', () => {
             expect(stub.data.kind).toBe('measurement-conversion-story');
             expect(stub.data.pair.id).toBe(pairId);
             expect(stub.data.numberKind).toBe(numberKind);
-            expect(new Set(stub.labels.filter(label => !storyNumericLabels.includes(label))))
-                .toEqual(new Set([...pairLabels, numberLabel]));
+            expect(stub.labels).toEqual(expect.arrayContaining([...pairLabels, numberLabel]));
         }
     });
 
-    it('rejects unsupported pair and number-kind combinations', () => {
-        expect(() => generateWithLabels(generator, [
-            Area.UnitMagnitudeScaling,
-            Scope.KilometerScale,
-            Scope.CentimeterScale,
-            Scope.IntegerNumbers
-        ])).toThrow('Unsupported exact label combination');
-        expect(() => generateWithLabels(generator, [
-            Area.UnitFactorScaling,
-            Scope.PoundScale,
-            Scope.OunceScale,
-            Scope.IntegerNumbers,
-            Scope.DecimalNumbers
-        ])).toThrow('Ambiguous exact label mapping');
+    it('rejects mismatched scales and contradictory number kinds', () => {
+        expect(() => extractConfig(schema, [Scope.KilometerScale, Scope.CentimeterScale])).toThrow();
+        expect(() => extractConfig(schema, [Scope.IntegerNumbers, Scope.DecimalNumbers])).toThrow();
     });
 
-    it('resolves every feasible unit/kind/range/width profile before drawing', () => {
+    it('resolves every equation profile with both original probabilities and role widths', () => {
         expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
         const evaluator = createLabelDependencyEvaluator();
-        for (const [pairLabels] of pairCases) for (const [label] of [
-            [Scope.IntegerNumbers, 'integer'], [Scope.DecimalNumbers, 'decimal']
-        ] as const) for (const profile of storyNumericProfiles) {
-            const labels = [...pairLabels, label, ...profile.labels];
-            if (!permitsStoryNumericProfile(labels, profile)) continue;
+        const total = {integer: 0, decimal: 0};
+        const mass = {integer: 0, decimal: 0};
+        for (const {labels, value, weight} of storyNumericProfiles) {
+            const {unitPair, numberKind, range, indices} = value;
             const direct = extractConfig(schema, labels);
-            const planned = resolveSchemaChoices(schema, labels,
-                {unitPair: pairLabels, numberKind: [label], numericProfile: profile.labels});
+            const planned = resolveSchemaChoices(schema, labels, {profile: labels});
             expect(direct.config).toEqual(planned.config);
-            expect(direct.config.numericProfile).toEqual({range: profile.range, largestDigits: profile.largestDigits});
+            expect(direct.config.profile).toEqual(value);
             const evaluation = evaluator.evaluate([...spec.generalLabels, ...planned.resolvedLabels]);
-            expect(evaluation.assessments.filter(item => ['operandCount', 'operandDigits'].includes(item.facet))
-                .every(item => item.status === 'satisfied')).toBe(true);
+            expect(evaluation.conflicts).toEqual([]);
             const {data} = generator.generate(direct.config);
             expect(hasCanonicalRangeWitness([1, data.pair.factor, data.conversion.largerHundredths / 100,
                 data.conversion.smallerHundredths / 100, data.additionalTargetHundredths / 100,
-                data.totalTargetHundredths / 100], profile.range)).toBe(true);
-        }
-    });
-    it('partitions every original story exactly once by the given three operands', () => {
-        for (const [, pairId] of pairCases) for (const kind of ['integer', 'decimal'] as const) {
-            const actual = new Set<string>(), expected = new Set<string>();
-            for (const profile of storyNumericProfiles) {
-                for (const tuple of conversionStoryTuples(pairId, kind, profile.range)) expected.add(JSON.stringify(tuple));
-                for (const tuple of conversionStoryWidthTuples(pairId, kind, profile.range, profile.largestDigits)) {
-                    const key = JSON.stringify(tuple);
-                    expect(actual.has(key)).toBe(false); actual.add(key);
-                    const operands = conversionStoryOperands(pairId, tuple);
-                    expect(operands).toHaveLength(3);
-                    if (profile.largestDigits !== false) expect(String(Math.max(...operands)).length).toBe(profile.largestDigits);
+                data.totalTargetHundredths / 100], range)).toBe(true);
+            const tuples = conversionStoryTuples(unitPair, numberKind, range);
+            total[numberKind] += indices.length;
+            mass[numberKind] += weight;
+            for (const index of indices) {
+                const tuple = tuples[index]!;
+                const factor = data.pair.factor;
+                const divide = tuple.sourceSide === 'smaller';
+                const source = tuple.largerHundredths * (divide ? factor : 1) / 100;
+                const converted = tuple.largerHundredths * (divide ? 1 : factor) / 100;
+                const pairs = [[source, factor], [converted, tuple.additionalTargetHundredths / 100]]
+                    .filter(pair => pair.every(Number.isInteger));
+                const names = ['Single', 'Two', 'Three', 'Four'];
+                const expected = new Set(pairs.flatMap(pair => {
+                    const min = String(Math.min(...pair)).length;
+                    return [(min > 3 ? 'Multiple' : names[min - 1]) + 'DigitSmallestOperand',
+                        names[String(Math.max(...pair)).length - 1] + 'DigitLargestOperand'];
+                }));
+                if (divide) {
+                    expected.add('IntegerDivisor');
+                    expected.add((factor === 1000 ? 'Multiple' : names[String(factor).length - 1]) + 'DigitDivisor');
+                    expected.add(Number.isInteger(source) ? 'IntegerDividend' : 'DecimalDividend');
+                    if (Number.isInteger(source)) expected.add(names[String(source).length - 1] + 'DigitDividend');
                 }
+                const actual = labels.filter(label => /Operand$|Dividend$|Divisor$/.test(label));
+                if (!labels.includes(divide ? Area.Division : Area.Multiplication)
+                    || actual.length !== expected.size || actual.some(label => !expected.has(label.split('/').at(-1)!)))
+                    throw new Error('Incomplete conversion labels: ' + JSON.stringify({tuple, factor, labels}));
             }
-            expect(actual).toEqual(expected);
         }
+        expect(total).toEqual({integer: 560, decimal: 15750});
+        expect(mass.integer).toBeCloseTo(15);
+        expect(mass.decimal).toBeCloseTo(17);
     });
 });
