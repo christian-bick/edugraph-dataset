@@ -1,14 +1,13 @@
+import {counterColor, WoodenCounter} from '../../../components/WoodenCounter.tsx';
 import { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ViewRenderPayload } from '../../../../types/ml-engine.ts';
-import { getIconIndexes, getCorrectChoice } from './helpers.ts';
+import { getCorrectChoice } from './helpers.ts';
 import {validatePictorialComparisonCounts} from '../helpers.ts';
 import { NumbersCompareMatchingViewConfig, NumbersCompareMatchingViewSchema } from './spec.ts';
 import { withConfig } from '../../withConfig.tsx';
 import { validateProblemData } from '../../../helpers/validation.ts';
 import '../../../../tailwind.css';
-
-const ICONS = ['circle.svg', 'square.svg', 'triangle.svg', 'star.svg', 'pentagon.svg', 'hexagon.svg', 'heart.svg', 'diamond.svg'];
 
 interface CoreProps {
     config: NumbersCompareMatchingViewConfig;
@@ -28,13 +27,11 @@ const NumbersCompareMatchingCore = ({ payload }: CoreProps) => {
     const isFewerQuestion = relation === 'less';
     const promptText = isFewerQuestion ? "Which group has fewer items?" : "Which group has more items?";
 
-    const { iconA, iconB } = useMemo(() => {
-        const { iconAIndex, iconBIndex } = getIconIndexes(payload.seed, ICONS.length);
-        return { iconA: ICONS[iconAIndex], iconB: ICONS[iconBIndex] };
-    }, [payload.seed]);
+    const colorA = counterColor(payload.seed);
+    const colorB = counterColor(payload.seed + 1);
 
     const maxCount = Math.max(num1, num2);
-    const spacing = 42;
+    const spacing = 52;
     const startY = 20;
 
     const correctChoice = useMemo(() => {
@@ -53,19 +50,17 @@ const NumbersCompareMatchingCore = ({ payload }: CoreProps) => {
 
     return (
         <div className="flex justify-center items-center p-[30px] bg-white rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.05)] w-fit">
-            <div className="flex flex-col items-center w-[480px]">
-                {!isSolutionView && (
-                    <div className="text-[1.4rem] font-bold text-slate-700 mb-[25px] text-center leading-relaxed font-sans">
-                        {promptText}
-                    </div>
-                )}
+            <div className="flex flex-col items-center w-[640px]">
+                <div className="text-[1.4rem] font-bold text-slate-700 mb-[25px] text-center leading-relaxed font-sans">
+                    {promptText}
+                </div>
                 
                 <div 
-                    className="relative w-[360px] bg-slate-50 border-2 border-slate-200 rounded-xl mb-[25px] p-5"
+                    className="relative w-[360px] bg-[#f9f6ef] border-2 border-slate-200 rounded-xl mb-[25px] p-5"
                     style={{ height: `${Math.max(220, (maxCount * spacing) + 80)}px` }}
                 >
-                    <div className="absolute top-2 text-[0.95rem] font-extrabold text-slate-400 uppercase tracking-[0.5px] left-[45px]">Group A</div>
-                    <div className="absolute top-2 text-[0.95rem] font-extrabold text-slate-400 uppercase tracking-[0.5px] left-[225px]">Group B</div>
+                    <div className="absolute top-2 text-[0.95rem] font-extrabold text-slate-600 uppercase tracking-[0.5px] left-[45px]">Group A</div>
+                    <div className="absolute top-2 text-[0.95rem] font-extrabold text-slate-600 uppercase tracking-[0.5px] left-[225px]">Group B</div>
                     
                     <div className="relative w-full h-full mt-[25px]">
                         {/* Group A Items */}
@@ -76,12 +71,12 @@ const NumbersCompareMatchingCore = ({ payload }: CoreProps) => {
                             return (
                                 <div 
                                     key={`a-${i}`}
-                                    className={`absolute w-[35px] h-[35px] flex justify-center items-center z-10 ${
+                                    className={`absolute w-[48px] h-[48px] flex justify-center items-center z-10 ${
                                         highlight ? 'border-2 border-dashed border-red-500 rounded-md p-0.5 bg-red-500/5 -translate-x-1 -translate-y-1 content-box' : ''
                                     }`}
                                     style={{ top: `${y}px`, left: '60px' }}
                                 >
-                                    <img src={`/icons/counting/${iconA}`} alt="Group A object" className="w-[35px] h-[35px] drop-shadow-[0_2px_4px_rgba(0,0,0,0.08)]" />
+                                    <WoodenCounter shape="circle" color={colorA} size={48} alt="Group A object" />
                                 </div>
                             );
                         })}
@@ -94,12 +89,12 @@ const NumbersCompareMatchingCore = ({ payload }: CoreProps) => {
                             return (
                                 <div 
                                     key={`b-${i}`}
-                                    className={`absolute w-[35px] h-[35px] flex justify-center items-center z-10 ${
+                                    className={`absolute w-[48px] h-[48px] flex justify-center items-center z-10 ${
                                         highlight ? 'border-2 border-dashed border-red-500 rounded-md p-0.5 bg-red-500/5 -translate-x-1 -translate-y-1 content-box' : ''
                                     }`}
-                                    style={{ top: `${y}px`, left: '240px' }}
+                                    style={{ top: `${y}px`, left: '233px' }}
                                 >
-                                    <img src={`/icons/counting/${iconB}`} alt="Group B object" className="w-[35px] h-[35px] drop-shadow-[0_2px_4px_rgba(0,0,0,0.08)]" />
+                                    <WoodenCounter shape="circle" color={colorB} size={48} alt="Group B object" />
                                 </div>
                             );
                         })}
@@ -110,13 +105,13 @@ const NumbersCompareMatchingCore = ({ payload }: CoreProps) => {
                             style={{ height: `${(maxCount * spacing) + startY}px` }}
                         >
                             {Array.from({ length: Math.min(num1, num2) }).map((_, i) => {
-                                const y = startY + i * spacing + 18;
+                                const y = startY + i * spacing + 24;
                                 return (
                                     <line 
                                         key={i}
-                                        x1="100" 
+                                        x1="111"
                                         y1={y} 
-                                        x2="240" 
+                                        x2="229"
                                         y2={y} 
                                         stroke="#94a3b8" 
                                         strokeWidth="2" 

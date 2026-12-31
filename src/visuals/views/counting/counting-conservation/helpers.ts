@@ -1,12 +1,12 @@
 import {ViewValidationError} from '../../../helpers/validation.ts';
 
 const MAX_COUNT = 20;
-const MAX_ICON_SIZE = 35;
+const MAX_ICON_SIZE = 50;
 const MIN_ICON_SIZE = 20;
 const MIN_FAR_GAP = 8;
-const MAX_FAR_GAP = 24;
+const MAX_FAR_GAP = 37;
 const MAX_CLOSE_GAP = 4;
-export const CONSERVATION_ROW_WIDTH = 650;
+export const CONSERVATION_ROW_WIDTH = 806;
 
 export interface ConservationLayout {
     iconSize: number;
