@@ -49,6 +49,13 @@ const CountingObjectsOneToOneCore = ({ config, payload }: CoreProps) => {
                 )}
                 
                 <div className="relative w-[450px] h-[300px] bg-slate-50 border-2 border-slate-200 rounded-xl overflow-hidden shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]">
+                    {/* One or two points alone cannot show the circle. Its 110px radius runs through the 32px icons' centers. */}
+                    {arrangement === 'circle' && numObjects <= 2 && (
+                        <div
+                            aria-hidden="true"
+                            className="absolute left-[110px] top-[35px] w-[222px] h-[222px] rounded-full border-2 border-dashed border-slate-300/80"
+                        />
+                    )}
                     {positions.map((pos, i) => (
                         <div 
                             key={i}
