@@ -35,7 +35,7 @@ new default.
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
 | [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 39 images need a division Area and role labels, including two [standing densities](#boarding-counts-and-standing-density). | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation), [244 pictorial changes](#other-physical-representations) and all ten [transit images](#seat-occupancy) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the [five remaining range advisories](#numeric-ranges), starting with complex arithmetic. |
+| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation), [244 pictorial changes](#other-physical-representations), all ten [transit images](#seat-occupancy) and [complex arithmetic](#numeric-ranges) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the last [range advisory](#numeric-ranges) for long multiplication above 1,000,000. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -250,7 +250,7 @@ annotations and 46 valid empty sets](#representation-and-base).
 | `numberKind` | Cover all task-relevant number kinds and applicable refinements, including fractions and decimals. A purely qualitative task with no mathematical quantities has an empty set. |
 | `numberRepresentation` | Include every form that communicates a task quantity in the prompt or required solution, even when the question hides the answer or interpreting the form is incidental to the objective. Ignore identifiers and decorative numbers. |
 | `base` | Annotate ordinary Hindu-Arabic numerals with `Base10` unless another base is indicated, including single digits. Include every applicable base in mixed tasks. No applicable base gives an empty set. |
-| `range` | Apply the [range exemptions](#numeric-ranges) for scientific notation, irrational numbers and exponent laws. Keep `LD-ALGEBRA-RANGE-01` for algebra and variables and exempt verified overflow. Otherwise use the tightest supported inclusive upper bound on absolute values and strongest informative lower bound across assessed inputs, necessary intermediates and required results, including hidden results. |
+| `range` | Apply the [range exemptions](#numeric-ranges) for scientific notation, irrational numbers, exponent laws and complex numbers. Keep `LD-ALGEBRA-RANGE-01` for algebra and variables and exempt verified overflow. Otherwise use the tightest supported inclusive upper bound on absolute values and strongest informative lower bound across assessed inputs, necessary intermediates and required results, including hidden results. |
 | `sign` | Require exactly one of `NumbersWithNegatives` and `NumbersWithoutNegatives` for a numeric task, including negative inputs, exponents, necessary intermediates and hidden results. Keep LD-ALGEBRA-POLARITY-01. |
 | `zero` | Require exactly one of `NumbersWithZero` and `NumbersWithoutZero` over the same quantities and with the same exemption. Count zero as a value. A zero digit in 10 does not qualify. Include a remainder only when assessed. |
 
@@ -1040,7 +1040,7 @@ labels on regenerated images after implementation.
 ### Numeric ranges
 
 Inside the Area boundary, omit `NumericRange` annotations and leave the
-`range` lens inactive when any of the following three conditions holds.
+`range` lens inactive when any of the following four conditions holds.
 Each identifies advanced content even when the particular values are small.
 Ignore range predictions on these images. All other lenses retain their own
 rules, including the independent [division decisions](#scientific-notation).
@@ -1052,8 +1052,9 @@ view or calculation is needed.
 | `ScientificExponentNotation` | 34, including all ten scientific divisions | Four [scientific unit conversions](#scientific-unit-conversions) |
 | `IrrationalNumbers` | Ten [irrational bounds](../../src/generators/number/irrational-rational-bounds/spec.ts) covering comparison, estimation and location | None |
 | Resolved Area `ExponentLaws` | Eight [integer power identities](../../src/generators/arithmetic/numerical-exponent-identities/spec.ts) and four [rational power and radical rewrites](../../src/generators/arithmetic/real-rational-power-relations/spec.ts) | None |
+| `ComplexNumbers` | Two additions and two subtractions in [complex arithmetic](../../src/generators/arithmetic/complex-arithmetic-relations/spec.ts) | None |
 
-The three exemptions resolve 56 of the 89 advisories. Two further images
+The four exemptions resolve 60 of the 89 advisories. Two further images
 with `ExponentLaws` already qualify for the algebra exemption and are
 outside the 89. Keep ordinary exponentiation and powers-of-ten scaling eligible.
 `IntegerExponent` alone does not establish that the task uses exponent laws.
@@ -1068,6 +1069,18 @@ bounds. Matching in memory preserved the 8.EE.A.4 unit-selection target and
 both profile choices. Update the [profile test](../../src/generators/arithmetic/scientific-measurements/spec.test.ts)
 and regenerate the annotations. Dropping selected labels only at export
 would violate `LD-SELECTION-01`. Supplied gold always remains active.
+
+**Complex arithmetic (six images).** The four in-domain tasks ask for
+standard form. For example, the result `−1 + 10i` has a largest absolute
+coefficient of 10 and a modulus of √101. Computing the modulus is outside
+the task. The other 70 images carrying `ComplexNumbers`, including both
+multiplications, are already outside the Area boundary.
+
+Add `ArabicNumerals` and `Base10` to the [shared view](../../src/visuals/views/operations/complex-arithmetic-calculation/spec.ts)
+for the displayed coefficients in all six images. Both families remain
+active wherever these labels are supplied. Keep `MultipleOperands` and
+the existing sign and zero annotations. Matching in memory preserved
+all three N-CN.A.2 targets.
 
 **Decimal expansions (four images).** Keep the range lens active. Add
 `NumbersSmaller10` to the [intervals choice](../../src/generators/number/real-number-characterizations/spec.ts)
@@ -1138,11 +1151,10 @@ out a positive lower bound. All four pinned examples need
 `7/14` through `10/20` need `NumbersSmaller20` and the other 26 need
 `NumbersSmaller100`.
 
-The in-memory range check across all 7,450 pinned images resolved 56
+The in-memory range check across all 7,450 pinned images resolved 60
 advisories through exemptions and 28 through proposed annotations.
 The four scientific conversion removals are separate from the 89.
-The five remaining advisories cover four complex arithmetic images
-and the known long-multiplication overflow.
+The only remaining advisory is the long-multiplication overflow.
 For tasks that retain range supervision, apply the
 [canonical range contract](../history/010-canonical-numeric-ranges.md).
 Check representable bounds in the authoring declarations and tests. The
@@ -1296,10 +1308,10 @@ The v0.40.0 review set contains 610 eligible renderings across the
   original probability of each input. Test all three sums and both divisor
   forms, including the decimal divisor after the reciprocal rewrite.
   Remove either type and then both together to verify coverage.
-- [x] Check the [three range exemptions](#numeric-ranges) against all pinned
+- [x] Check the [four range exemptions](#numeric-ranges) against all pinned
   images and verify matching without the four scientific conversion bounds.
 - [ ] Implement the exemptions and remove the two profile claims. Check
-  the 56 advisory images and four scientific conversions for absent range
+  the 60 advisory images and four scientific conversions for absent range
   labels and an inactive range lens. Test both overlapping algebra cases.
   Verify that ordinary rational approximations and powers-of-ten exercises
   keep their ranges and scientific conversions keep both profiles and the
@@ -1331,9 +1343,13 @@ The v0.40.0 review set contains 610 eligible renderings across the
   Verify all 294 arithmetic combinations and ensure that each target
   still selects exactly its intended measure. Vary excluded counts and
   observation times independently to confirm that the bounds stay fixed.
-- [ ] Resolve the [remaining five range advisories](#numeric-ranges).
-  Check all supported forms in each affected task before applying any
-  exemption. Keep the range and division decisions independent.
+- [x] Agree on the `ComplexNumbers` range exemption and coefficient notation.
+  Check all six arithmetic images and all three target matches in memory.
+- [ ] Declare `ArabicNumerals` and `Base10` in the complex arithmetic view.
+  Verify both modes for addition, subtraction and multiplication. Check
+  that representation and base remain active on the two multiplications.
+- [ ] Resolve the [last range advisory](#numeric-ranges) for long
+  multiplication. Check both sides of the largest supported upper bound.
 - [ ] Replace the generator and view checks in `LD-DIVISION-01` with the six
   alternative Area triggers. For each trigger, remove either type and then
   both types and widths together. Verify that every missing required family
