@@ -35,7 +35,7 @@ new default.
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
 | [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion images need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the remaining [29 range advisories](#numeric-ranges), starting with proportionality. |
+| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the remaining [21 range advisories](#numeric-ranges), starting with spatial density. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -973,13 +973,30 @@ assesses the remainders themselves. Neither `DecimalNotation` together with
 `ConceptGeneralization` nor the presence of a radical in the example
 justifies an exemption. All four images carry `RealNumbers`.
 
-An in-memory check across the 7,450 pinned images applied all three exemptions,
-removed four scientific conversion bounds and added the four interval bounds.
-This left 29 advisories and preserved all other lens requirements.
+**Proportionality (eight images).** Keep the range lens active for
+[7.RP.A.2a](../../src/spec/ccss/grade-07.ts). `ProportionIdentification`
+also applies to elementary ratio tasks. Include the three coordinate pairs
+and both output-to-input ratios from the [worked solution](../../src/visuals/views/operations/proportional-relationship-classification/view.tsx)
+in both modes. The origin rules out a positive lower bound. Exclude unused
+axis ticks, drawing coordinates and the hidden formula.
 
-Review the remaining 29 advisories by group. Eight concern proportionality,
-eight spatial density, four measurement precision, four seat occupancy and
-four complex arithmetic. The last is the known long-multiplication overflow.
+All four graphs and three tables need `NumbersSmaller5`. The table with
+the pair (1.50, 6.75) needs `NumbersSmaller10`. Declare the bounds in the
+[arithmetic generator](../../src/generators/algebra/proportionality-candidates/spec.ts)
+so the affine tasks sharing the view remain unchanged. Preserve all twelve
+equally likely [input combinations](../../src/generators/algebra/proportionality-candidates/generator.ts).
+Eleven stay within 5. Only the quadratic case with coefficient 3 and
+endpoint 1.5 reaches 6.75. Its linear counterpart ends at 4.5 even though
+the vertical scale extends to 6.75.
+
+An in-memory check across the 7,450 pinned images applied all three
+exemptions, removed four scientific conversion bounds and added four
+interval and eight proportionality bounds. This left 21 of the original
+89 advisories and preserved all other lens requirements.
+
+Review the remaining 21 advisories by group. Eight concern spatial density,
+four measurement precision, four seat occupancy and four complex arithmetic.
+The last is the known long-multiplication overflow.
 For tasks that retain range supervision, apply the
 [canonical range contract](../history/010-canonical-numeric-ranges.md).
 Check representable bounds in the authoring declarations and tests. The
@@ -1145,9 +1162,19 @@ The v0.40.0 review set contains 610 eligible renderings across the
   the bound against all 18 supported values and both rendering modes.
 - [ ] Declare the bound on the intervals choice only. Verify the four
   annotations and preserve the CCSS and KMK matches.
-- [ ] Resolve the [remaining 29 range advisories](#numeric-ranges).
+- [x] Agree on the eight proportionality ranges and check the bounds across
+  all twelve possible inputs.
+- [ ] Declare both proportionality bounds with their original 11 to 1
+  sampling weights. Verify graphs and tables in both modes, including
+  the two draws that share a vertical scale ending at 6.75.
+- [ ] Resolve the [remaining 21 range advisories](#numeric-ranges).
   Check all supported forms in each affected task before applying any
   exemption. Keep the range and division decisions independent.
+- [ ] Review the [spatial density calculation](../../src/visuals/views/geometry/spatial-density-model/view.tsx)
+  separately for operation coverage. The [current declarations](../../src/generators/measurement/spatial-density-relations/spec.ts)
+  omit both numerical operations. The learner divides to find a density
+  and multiplies to estimate a second amount. Check the division roles
+  independently of unit cancellation.
 - [ ] Replace the generator and view checks in `LD-DIVISION-01` with the six
   alternative Area triggers. For each trigger, remove either type and then
   both types and widths together. Verify that every missing required family
