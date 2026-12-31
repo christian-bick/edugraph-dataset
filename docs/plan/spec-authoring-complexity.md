@@ -6,10 +6,12 @@ go together and what the generator receives? Keep the existing exports,
 inferred types and schema fields. The same requests must match the same
 pairs, and the same seeds must produce the same exercises and annotations.
 
-Start with [fraction arithmetic before and after](spec-authoring-complexity/fraction-arithmetic.md).
-The draft shows both files in full. The spec pairs target conditions
-with named alternatives. The profile file defines which tasks belong
-to each group and preserves the order of the choices.
+The [fraction arithmetic split](spec-authoring-complexity/fraction-arithmetic.md)
+is the first implementation. Its spec pairs target conditions with named
+alternatives. A local profile file defines the groups and preserves the
+order and weights of the choices. Keep helpers local until all complex
+specs have been refactored. Then compare the implementations to see
+which responsibilities they share.
 
 Why does a generator for two-step equations need 46 strings like
 `2/12/1`? And why does a generator that already knows its possible
@@ -429,9 +431,9 @@ should occur.
 
 ## How to decide what to adopt
 
-**Read the proposed spec first.** Can a reviewer find the supported
-choices and restrictions more easily? The [fraction arithmetic spec](spec-authoring-complexity/fraction-arithmetic.md#proposed-spects)
-shrinks from 326 to 70 lines. Its [private profile file](spec-authoring-complexity/fraction-arithmetic.md#proposed-profilests)
+**Read the spec first.** Can a reviewer find the supported choices
+and restrictions more easily? The [fraction arithmetic spec](../../src/generators/fraction/fraction-arithmetic/spec.ts)
+shrank from 326 to 70 lines. Its [private profile file](../../src/generators/fraction/fraction-arithmetic/profiles.ts)
 takes 267 lines, bringing the total to 337. Four groups gain explicit
 membership. Eight names each stand for a single task.
 

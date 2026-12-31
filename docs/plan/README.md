@@ -28,9 +28,9 @@ Publication and downstream classifier adoption remain separate.
 ## Spec authoring after lens supervision
 
 [Reducing the work of writing a spec](spec-authoring-complexity.md) revisits
-two proposals from PR #37. Would the specs be easier to read if we moved
-width tables beside the mathematics, or if we shared the code that turns
-weighted choices into a field? The design is open.
+two proposals from PR #37. [Fraction arithmetic](spec-authoring-complexity/fraction-arithmetic.md)
+now keeps the weighted choices beside the spec. Refactor the remaining
+complex specs locally before deciding which helpers to share.
 
 ## German mathematics standards alongside CCSS
 
