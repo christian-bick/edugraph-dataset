@@ -1,0 +1,2 @@
+- **Identity:** Justify a radical using the power named by its index and explain the sign of the value.
+- **Modes:** The question shows a radical and asks for the value and explanation. The solution gives the exact defining power, explains the index and distinguishes the nonnegative square-root convention from the sign of a cube root.

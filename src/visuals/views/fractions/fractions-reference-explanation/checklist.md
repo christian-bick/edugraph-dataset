@@ -1,0 +1,2 @@
+- **Identity:** Use the given equal-part strips to give an example of a fraction and explain what its numerator and denominator count.
+- **Modes:** Question Mode shows the reference strip lengths and empty partitions. Solution Mode shades the selected pieces and identifies one whole. Different-size strips use a common scale and show different selected lengths for the same fraction. An example across equal-size strips distinguishes the completed whole from the extra pieces.

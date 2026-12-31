@@ -199,96 +199,97 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.ESA22.ie.z2e-explain-interest', shared.explainInterest(),
         'Calculate the interest earned over the term and explain why the annual amount stays fixed.'),
     ...toTargets('KMK.ESA22.ie.z2e-justify-share', shared.justifyShare(),
-        'Use the marked whole, part and percent scale to explain why an amount corresponds to a given number per hundred.')
+        'Use the marked whole, part and percent scale to explain why an amount corresponds to a given number per hundred.'),
+
+    ...toTargets('KMK.ESA22.ie.e2b-explain-reference-whole',
+        shared.explainReferenceWhole(),
+        'Give an example partitioning one whole. ' +
+        'In the comparison case give two whole sizes and explain why the same fraction describes different amounts. ' +
+        'Name the equal parts and the count taken.'),
+    ...toTargets('KMK.ESA22.ie.e2b-parts-of-several',
+        shared.partsOfSeveral(),
+        'Describe an example such as seven fourths assembled across two equal bars. ' +
+        'Identify the unit whole, quarters taken and any complete wholes.'),
+    ...toTargets('KMK.ESA22.ie.e2b-relative-share',
+        shared.relativeShare(),
+        'Compare collections with different totals but the same share. ' +
+        'Explain how each chosen count relates to its own total.'),
+    ...toTargets('KMK.ESA22.ie.f4p-round-for-purpose',
+        shared.roundForPurpose(),
+        'Read the acceptable error or practical decision, name the coarsest adequate place, round the input and explain why the precision suffices.'),
+    ...toTargets('KMK.ESA22.ie.c6p-check-and-interpret',
+        shared.checkAndInterpret(),
+        'Recompute a proposed value independently, judge its correctness and explain its sign and magnitude against an original reference. ' +
+        'In the story case use the required units and named constraint.'),
+    ...toTargets('KMK.ESA22.ie.e5c-reverse-addition', shared.reverseAddition(),
+        'Give a signed rational example and trace adding then subtracting the same amount, explaining the return to the start.'),
+    ...toTargets('KMK.ESA22.ie.e5c-recover-input', shared.undoOperation(),
+        'Start from a known result and the operation on the input. ' +
+        'Supply the inverse equation, solve for the input and justify the reversal. ' +
+        'Multipliers and divisors must be nonzero.'),
+    ...toTargets('KMK.ESA22.ie.f3b-explain-power', shared.explainPower(),
+        'Translate a supplied positive integer power into equal factors and explain which number is repeated and how many times.'),
+    ...toTargets('KMK.ESA22.ie.f3b-explain-root', shared.explainRoot(),
+        'Justify the radical value with its defining square or cube. ' +
+        'Explain the sign convention and how the index determines the power.'),
+    ...toTargets('KMK.ESA22.ie.h5x-select-and-describe',
+        shared.selectAndDescribe(),
+        'Select an applicable procedure from competing methods for a decimal calculation. ' +
+        'Describe its steps in order and justify the placement of the decimal point.'),
+    ...toTargets('KMK.ESA22.ie.t7p-contextual-iteration',
+        shared.contextualIteration(),
+        'Use a strip, floor tile or packing block specified in a story to find the number of repeated units and convert that count to a standard measure using the supplied scale.'),
+    ...toTargets('KMK.ESA22.ie.u7y-powered-units', shared.poweredUnits(),
+        'Convert a surface or solid measure. Exhibit the square or cube of the linear ratio in the solution.'),
+    ...toTargets('KMK.ESA22.ie.u7y-convert-currency',
+        shared.convertCurrency(),
+        'Give an equivalent price using the requested denomination, preserving cents.'),
+    ...toTargets('KMK.ESA22.ie.u7y-convert-turn', shared.convertTurn(),
+        'Use 360 degrees per turn to convert a fraction of a turn to degrees or a degree measure to a fraction of a turn.'),
+    ...toTargets('KMK.ESA22.ie.v6c-composite-area', shared.compositeArea(),
+        'Expose base, height and diameter as needed. ' +
+        'Partition the plan, then add nonoverlapping areas using the correct circular fraction.'),
+    ...toTargets('KMK.ESA22.ie.v6c-composite-boundary',
+        shared.compositeBoundary(),
+        'Trace exposed edges and arcs. Exclude joins, recover unlabelled edges and sum the exterior lengths.'),
+    ...toTargets('KMK.ESA22.ie.v6c-digital-measure',
+        shared.measurePlaneDigitally(),
+        'Produce an ordered construction and measurement record, distinguishing a filled region from its boundary. ' +
+        'Name the selected objects, commands and resulting measure with units.'),
+    ...toTargets('KMK.ESA22.ie.v9e-cylinder-surface',
+        shared.cylinderSurface(),
+        'Unroll the lateral surface. Use circumference for its width and include both disks in the total.'),
+    ...toTargets('KMK.ESA22.ie.v9e-mixed-volume', mixedVolume,
+        'Apply each component formula with the correct height, then add nonoverlapping volumes.'),
+    ...toTargets('KMK.ESA22.ie.v9e-mixed-surface', mixedSurface,
+        'Match the footprints at each join, remove both hidden regions and sum the remaining plane or curved surfaces.'),
+    ...toTargets('KMK.ESA22.ie.v9e-digital-measure',
+        measureSolidDigitally,
+        'Produce an ordered construction and measurement record, distinguishing exposed surface from enclosed volume. ' +
+        'Name the selected objects, commands and resulting measure with units.'),
+    ...toTargets('KMK.ESA22.ie.q9g-digital-readings',
+        shared.digitalReadings(),
+        'Read a digital rangefinder from its indicated reference point and record the displayed distance in metres, preserving the decimal places.'),
+    ...toTargets('KMK.ESA22.ie.q9g-source-extraction',
+        shared.sourceExtraction(),
+        'Identify the required dimensions or masses in a printed table or digital specification with distractors. ' +
+        'Preserve units and explain what each value measures.'),
+    ...toTargets('KMK.ESA22.ie.q9g-evaluate-method',
+        shared.evaluateMethod(),
+        'Compare the range, resolution and setup with the stated purpose and justify whether the proposed procedure is fit.'),
+    ...toTargets('KMK.ESA22.ie.q9g-evaluate-outcome',
+        shared.evaluateOutcome(),
+        'Compare a computed value with a capacity, clearance or tolerance, then explain whether the conclusion follows in context.')
 ];
 
 // Recheck pending identities across stages when their shared packages become active.
 export const implementationTodos: ImplementationTodo[] = [
-    ...toImplementationTodos('KMK.ESA22.ie.e2b-explain-reference-whole',
-        shared.explainReferenceWhole(), packages.fractionReferenceExamples,
-        'Give an example partitioning one whole. ' +
-        'In the comparison case give two whole sizes and explain why the same fraction describes different amounts. ' +
-        'Name the equal parts and the count taken.'),
-    ...toImplementationTodos('KMK.ESA22.ie.e2b-parts-of-several',
-        shared.partsOfSeveral(), packages.fractionReferenceExamples,
-        'Describe an example such as seven fourths assembled across two equal bars. ' +
-        'Identify the unit whole, quarters taken and any complete wholes.'),
-    ...toImplementationTodos('KMK.ESA22.ie.e2b-relative-share',
-        shared.relativeShare(), packages.fractionReferenceExamples,
-        'Compare collections with different totals but the same share. ' +
-        'Explain how each chosen count relates to its own total.'),
-    ...toImplementationTodos('KMK.ESA22.ie.f4p-round-for-purpose',
-        shared.roundForPurpose(), packages.rationalRoundingJustification,
-        'Read the acceptable error or practical decision, name the coarsest adequate place, round the input and explain why the precision suffices.'),
-    ...toImplementationTodos('KMK.ESA22.ie.c6p-check-and-interpret',
-        shared.checkAndInterpret(), packages.rationalResultReview,
-        'Recompute a proposed value independently, judge its correctness and explain its sign and magnitude against an original reference. ' +
-        'In the story case use the required units and named constraint.'),
-    ...toImplementationTodos('KMK.ESA22.ie.e5c-reverse-addition', shared.reverseAddition(), packages.rationalUndo,
-        'Give a signed rational example and trace adding then subtracting the same amount, explaining the return to the start.'),
-    ...toImplementationTodos('KMK.ESA22.ie.e5c-recover-input', shared.undoOperation(), packages.rationalUndo,
-        'Start from a known result and the operation on the input. ' +
-        'Supply the inverse equation, solve for the input and justify the reversal. ' +
-        'Multipliers and divisors must be nonzero.'),
-    ...toImplementationTodos('KMK.ESA22.ie.f3b-explain-power', shared.explainPower(), packages.elementaryPowerMeaning,
-        'Translate a supplied positive integer power into equal factors and explain which number is repeated and how many times.'),
-    ...toImplementationTodos('KMK.ESA22.ie.f3b-explain-root', shared.explainRoot(), packages.elementaryPowerMeaning,
-        'Justify the radical value with its defining square or cube. ' +
-        'Explain the sign convention and how the index determines the power.'),
-    ...toImplementationTodos('KMK.ESA22.ie.h5x-select-and-describe',
-        shared.selectAndDescribe(), packages.decimalMethodSelection,
-        'Select an applicable procedure from competing methods for a decimal calculation. ' +
-        'Describe its steps in order and justify the placement of the decimal point.'),
-    ...toImplementationTodos('KMK.ESA22.ie.t7p-contextual-iteration',
-        shared.contextualIteration(), packages.contextualUnitIteration,
-        'Use a strip, floor tile or packing block specified in a story to find the number of repeated units and convert that count to a standard measure using the supplied scale.'),
     ...toImplementationTodos('KMK.ESA22.ie.u7y-choose-unit', shared.chooseMeasurementUnit(), packages.measurementUnitChoice,
         'Choose a scale suited to the purpose, including euros versus cents and degrees versus fractions of a turn. ' +
         'Explain how the size of the unit affects the numerical value.'),
-    ...toImplementationTodos('KMK.ESA22.ie.u7y-powered-units', shared.poweredUnits(), packages.poweredUnitConversion,
-        'Convert a surface or solid measure. Exhibit the square or cube of the linear ratio in the solution.'),
-    ...toImplementationTodos('KMK.ESA22.ie.u7y-convert-currency',
-        shared.convertCurrency(), packages.currencyValueConversion,
-        'Give an equivalent price using the requested denomination, preserving cents.'),
-    ...toImplementationTodos('KMK.ESA22.ie.u7y-convert-turn', shared.convertTurn(), packages.turnAngleScale,
-        'Use 360 degrees per turn to convert a fraction of a turn to degrees or a degree measure to a fraction of a turn.'),
     ...toImplementationTodos('KMK.ESA22.ie.x4h-check-with-benchmark',
         shared.checkWithBenchmark(), packages.everydayMeasureBenchmarks,
         'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.'),
-    ...toImplementationTodos('KMK.ESA22.ie.v6c-composite-area', shared.compositeArea(), packages.mixedPlaneMeasures,
-        'Expose base, height and diameter as needed. ' +
-        'Partition the plan, then add nonoverlapping areas using the correct circular fraction.'),
-    ...toImplementationTodos('KMK.ESA22.ie.v6c-composite-boundary',
-        shared.compositeBoundary(), packages.mixedPlaneMeasures,
-        'Trace exposed edges and arcs. Exclude joins, recover unlabelled edges and sum the exterior lengths.'),
-    ...toImplementationTodos('KMK.ESA22.ie.v6c-digital-measure',
-        shared.measurePlaneDigitally(), packages.digitalPlaneMeasurement,
-        'Produce an ordered construction and measurement record, distinguishing a filled region from its boundary. ' +
-        'Name the selected objects, commands and resulting measure with units.'),
-    ...toImplementationTodos('KMK.ESA22.ie.v9e-cylinder-surface',
-        shared.cylinderSurface(), packages.cylinderSurfacePackage,
-        'Unroll the lateral surface. Use circumference for its width and include both disks in the total.'),
-    ...toImplementationTodos('KMK.ESA22.ie.v9e-mixed-volume', mixedVolume, packages.mixedSolidMeasures,
-        'Apply each component formula with the correct height, then add nonoverlapping volumes.'),
-    ...toImplementationTodos('KMK.ESA22.ie.v9e-mixed-surface', mixedSurface, packages.mixedSolidMeasures,
-        'Match the footprints at each join, remove both hidden regions and sum the remaining plane or curved surfaces.'),
-    ...toImplementationTodos('KMK.ESA22.ie.v9e-digital-measure',
-        measureSolidDigitally, packages.digitalSolidMeasurement,
-        'Produce an ordered construction and measurement record, distinguishing exposed surface from enclosed volume. ' +
-        'Name the selected objects, commands and resulting measure with units.'),
-    ...toImplementationTodos('KMK.ESA22.ie.q9g-digital-readings',
-        shared.digitalReadings(), packages.digitalLengthReadings,
-        'Read a digital rangefinder from its indicated reference point and record the displayed distance in metres, preserving the decimal places.'),
-    ...toImplementationTodos('KMK.ESA22.ie.q9g-source-extraction',
-        shared.sourceExtraction(), packages.measurementSourceDecisions,
-        'Identify the required dimensions or masses in a printed table or digital specification with distractors. ' +
-        'Preserve units and explain what each value measures.'),
-    ...toImplementationTodos('KMK.ESA22.ie.q9g-evaluate-method',
-        shared.evaluateMethod(), packages.measurementSourceDecisions,
-        'Compare the range, resolution and setup with the stated purpose and justify whether the proposed procedure is fit.'),
-    ...toImplementationTodos('KMK.ESA22.ie.q9g-evaluate-outcome',
-        shared.evaluateOutcome(), packages.measurementSourceDecisions,
-        'Compare a computed value with a capacity, clearance or tolerance, then explain whether the conclusion follows in context.'),
     ...toImplementationTodos('KMK.ESA22.ie.q3d-digital-measure',
         measureFigureDigitally, packages.digitalFigureMeasurement,
         'Produce an ordered construction and measurement record, constructing the missing segment or angle before checking the measure. ' +
@@ -493,6 +494,94 @@ export const beyondScope: BeyondScopeEntry[] = [
 
 // A declaration contains the entire family, including later stages.
 export const equivalentTargets: TargetEquivalence[] = [
+    {
+        targets: ['KMK.ESA22.ie.e2b-explain-reference-whole', 'KMK.MSA22.im.r4d-explain-reference-whole'],
+        reason: 'Both compare equal written fractions based on different reference wholes and explain the different quantities.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.e2b-parts-of-several', 'KMK.MSA22.im.r4d-parts-of-several'],
+        reason: 'Both split and regroup equal parts of several wholes to determine the fractional amount.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.e2b-relative-share', 'KMK.MSA22.im.r4d-relative-share'],
+        reason: 'Both compare shares with different group sizes and justify the ordering relative to their reference totals.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.f4p-round-for-purpose', 'KMK.MSA22.im.b4p-round-for-purpose'],
+        reason: 'Both compare candidate precision levels with the tolerance or reporting purpose stated in the same context.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.c6p-check-and-interpret', 'KMK.MSA22.im.h3q-check-and-interpret'],
+        reason: 'Both check the exact rational result under the given constraints and interpret its meaning in the stated situation or relation.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.e5c-reverse-addition', 'KMK.MSA22.im.d7d-reverse-addition'],
+        reason: 'Both explain why subtracting the stated rational increase reverses an earlier addition.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.e5c-recover-input', 'KMK.MSA22.im.d7d-recover-input'],
+        reason: 'Both recover a rational input from its stated output using the inverse operation and verify the result by substitution.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.f3b-explain-power', 'KMK.MSA22.im.c6y-explain-power'],
+        reason: 'Both distinguish base and exponent and justify the power by writing repeated factors.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.f3b-explain-root', 'KMK.MSA22.im.c6y-explain-root'],
+        reason: 'Both identify a square or cube root using the corresponding exact power and explain how the index determines the power.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.h5x-select-and-describe', 'KMK.MSA22.im.a6r-select-and-describe'],
+        reason: 'Both choose and explain a decimal calculation method suited to the positions and values of the supplied operands.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.t7p-contextual-iteration', 'KMK.MSA22.im.h5b-contextual-iteration'],
+        reason: 'Both use repeated congruent length, area or volume units without gaps or overlaps and relate the informal count to a named standard unit.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.u7y-powered-units', 'KMK.MSA22.im.r4u-powered-units'],
+        reason: 'Both derive and apply the squared or cubed conversion factor from the common linear factor.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.u7y-convert-currency', 'KMK.MSA22.im.r4u-convert-currency'],
+        reason: 'Both convert the same euro and cent denominations by applying the fixed factor of one hundred.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.u7y-convert-turn', 'KMK.MSA22.im.r4u-convert-turn'],
+        reason: 'Both convert a fraction of a turn and its equivalent degree measure by using the common full-turn relation.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.v6c-composite-area', 'KMK.MSA22.im.s9z-composite-area'],
+        reason: 'Both partition the same composite plane region and combine the areas of its component shapes.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.v6c-composite-boundary', 'KMK.MSA22.im.s9z-composite-boundary'],
+        reason: 'Both sum the same exterior boundary and account for shared internal segments in the decomposition.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.v6c-digital-measure', 'KMK.MSA22.im.s9z-digital-measure'],
+        reason: 'Both construct and use the same digital length, area and boundary measurements, and check readings against the constructed figure.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.v9e-cylinder-surface', 'KMK.MSA22.im.a5s-cylinder-surface'],
+        reason: 'Both unroll a cylinder, relate the mantle width to the circumference of its circular bases and calculate its total surface.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.q9g-digital-readings', 'KMK.MSA22.im.d4p-digital-readings'],
+        reason: 'Both interpret the displayed laser reading and its reference edge with the proper unit and display precision.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.q9g-source-extraction', 'KMK.MSA22.im.d4p-source-extraction'],
+        reason: 'Both isolate the needed observations and units from the same length or mass measurement log.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.q9g-evaluate-method', 'KMK.MSA22.im.d4p-evaluate-method'],
+        reason: 'Both judge the same measuring setup by its range, resolution and suitability for the stated purpose.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.q9g-evaluate-outcome', 'KMK.MSA22.im.d4p-evaluate-outcome'],
+        reason: 'Both decide whether a measured outcome meets the stated requirement and discuss what the measuring precision permits.'
+    },
     {
         targets: ['KMK.P22.i1.b7a-plan-survey', 'KMK.ESA22.ie.h6d-plan-survey'],
         reason: 'Both plan a sample by selecting respondents, posing a neutral question and specifying how to record comparable responses. Collecting responses belongs to the separate observation task.'

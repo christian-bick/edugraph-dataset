@@ -1,0 +1,2 @@
+- **Identity:** Find the exposed surface of an assembly by removing matching contact regions from the component surfaces.
+- **Modes:** Both modes retain the assembled figure and its relevant dimensions. Question Mode leaves the identification and calculation to the learner. Solution Mode marks each contact, subtracts both covered faces at every join, and gives the exposed area with square units. A circular footprint on a larger face leaves the rest of that face exposed.

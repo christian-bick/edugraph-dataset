@@ -1,0 +1,2 @@
+- **Identity:** Count repeated equal units and use their supplied scale to find a standard length, area or volume.
+- **Modes:** Both modes retain the story, individual unit measure and a complete model of the strips, tiles or blocks. Layer drawings show every block exactly once. Question Mode leaves the count and total measure open. Solution Mode explains the count and shows the conversion using the corresponding standard unit.

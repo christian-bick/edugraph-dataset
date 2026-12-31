@@ -6,7 +6,7 @@ import {random} from '../../../lib/random.ts';
 import {conversionRatioCaseCount, conversionRatioFrameAt} from './numeric-domain.ts';
 import {MeasurementRatioRelationsGeneratorSchema, type MeasurementRatioRelationsGeneratorConfig} from './spec.ts';
 
-type UnitId = MeasurementConversionUnitId | 'inch';
+type UnitId = MeasurementConversionUnitId | 'inch' | 'turn' | 'degree';
 type UnitMetadata = Pick<MeasurementRatioUnit, 'symbol' | 'system' | 'dimension'>;
 
 const unitMetadata = {
@@ -22,7 +22,9 @@ const unitMetadata = {
     hour: {symbol: 'h', system: 'time', dimension: 'time'},
     minute: {symbol: 'min', system: 'time', dimension: 'time'},
     second: {symbol: 's', system: 'time', dimension: 'time'},
-    inch: {symbol: 'in', system: 'customary', dimension: 'length'}
+    inch: {symbol: 'in', system: 'customary', dimension: 'length'},
+    turn: {symbol: 'turn', system: 'angular', dimension: 'angle'},
+    degree: {symbol: '°', system: 'angular', dimension: 'angle'}
 } as const satisfies Record<UnitId, UnitMetadata>;
 
 const namedUnit = (id: UnitId): MeasurementRatioUnit => ({id, name: id, ...unitMetadata[id]});

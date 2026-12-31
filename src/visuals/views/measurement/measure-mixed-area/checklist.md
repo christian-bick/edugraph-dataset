@@ -1,0 +1,2 @@
+- **Identity:** Find the area of a compound figure by splitting it into a rectangle and the indicated triangle, semicircle or both.
+- **Modes:** Both modes retain the exact outline and dimensions, including the perpendicular triangle height or semicircle diameter when applicable. Question Mode leaves component and total areas open. Solution Mode marks the disjoint regions, shows the appropriate triangle or half-circle calculation, and adds the components with square units.

@@ -10,12 +10,38 @@ import {NumericalPowerExpressionsGenerator} from './generator.ts';
 import {NumericalPowerExpressionsGeneratorSchema, spec} from './spec.ts';
 import {spec as view, NumericalPowerExpressionEvaluateViewSchema as viewSchema} from '../../../visuals/views/operations/numerical-power-expression-evaluate/spec.ts';
 import {numericProfileBundles, singlePowerCandidates, sampleSinglePowerCandidate, type NumericProfile} from '../numerical-power-profiles.ts';
-import {isPowerRange, powerRangeLabels, powerRanges, powerValuesFitRange, resolvePowerRange, singlePowerRangeCandidates} from './range-profile.ts';
+import {factorPowerRangeCandidates, isPowerRange, powerExpressionFitsRange, powerRangeLabels,
+    powerRanges, powerValuesFitRange, resolvePowerRange, singlePowerRangeCandidates} from './range-profile.ts';
 
 afterEach(() => vi.restoreAllMocks());
 const fraction = (n: number, d = 1) => ({numerator: n, denominator: d});
 
 describe('power evaluation canonical bands', () => {
+    it('proves every elementary factor sample against its selected canonical range', () => {
+        const random = vi.spyOn(rng, 'random');
+        const generator = new NumericalPowerExpressionsGenerator();
+        for (const range of powerRanges) {
+            const candidates = factorPowerRangeCandidates(range);
+            expect(candidates.length).toBeGreaterThan(0);
+            for (const [index, {base, exponent}] of candidates.entries()) {
+                random.mockReturnValue((index + 0.5) / candidates.length);
+                const data = generator.generate({structure: 'single-power', exponents: 'factor-positive', numericProfile: 1, range})!.data;
+                const [fact] = data.powerFacts;
+                expect(powerExpressionFitsRange(data, range)).toBe(true);
+                expect(fact.kind).toBe('positive-exponent');
+                if (fact.kind !== 'positive-exponent') throw new Error('Expected equal factors.');
+                expect(fact.baseValue).toEqual(fraction(base));
+                expect(fact.exponent).toBe(exponent);
+                expect(fact.factors).toEqual(Array.from({length: exponent}, () => fraction(base)));
+                expect(fact.result).toEqual(fraction(base ** exponent));
+            }
+        }
+        expect(() => generator.generate({structure: 'mixed-four-operands', exponents: 'factor-positive', numericProfile: 1, range: powerRanges[0]}))
+            .toThrow('one power');
+        expect(() => generator.generate({structure: 'single-power', exponents: 'factor-positive', numericProfile: 2, range: powerRanges[0]}))
+            .toThrow('positive base');
+    });
+
     it('compares exact mathematical magnitudes and rejects unsupported or weakened profiles', () => {
         expect(powerValuesFitRange([fraction(3), fraction(27)], createCanonicalNumericRange(100))).toBe(true);
         expect(powerValuesFitRange([fraction(300, 100), fraction(3)], createCanonicalNumericRange(5))).toBe(true);

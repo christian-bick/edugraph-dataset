@@ -1,0 +1,2 @@
+- **Identity:** Find the volume of a solid assembled from the given unlike components.
+- **Modes:** Both modes retain the assembled figure and the relevant dimensions for each component. Question Mode leaves component volumes and the total open. Solution Mode uses the correct height for each component and adds the nonoverlapping volumes with cubic units. When there are two hemispherical caps, it shows their combined volume as one sphere.

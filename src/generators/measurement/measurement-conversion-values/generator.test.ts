@@ -66,6 +66,32 @@ describe('MeasurementConversionValuesGenerator', () => {
         }
     });
 
+    it.each([
+        ['euro-cent', 100, 1000],
+        ['square-meter-square-centimeter', 10_000, 10_000],
+        ['cubic-meter-cubic-centimeter', 1_000_000, 1_000_000]
+    ] as const)('builds exact decimal conversions for the additional pair %s', (unitPair, factor, upper) => {
+        const range = createCanonicalNumericRange(upper);
+        const tuples = conversionValueTuples(unitPair, 'decimal', range);
+        expect(tuples.length).toBeGreaterThan(30);
+        expect(conversionValueTuples(unitPair, 'integer', range)).toEqual([]);
+        for (let seed = 0; seed < 24; seed++) {
+            setSeed(seed);
+            const {data} = generator.generate({unitPair, numericProfile: 'decimal', range});
+            expect(data.pair).toMatchObject({id: unitPair, factor});
+            const [forward, reverse] = data.numericExamples.equalities;
+            expect(forward.largerHundredths).not.toBe(reverse.largerHundredths);
+            for (const equality of [forward, reverse]) {
+                expect(equality.largerHundredths % 100).not.toBe(0);
+                expect(equality.smallerHundredths).toBe(equality.largerHundredths * factor);
+                expect(equality.smallerHundredths / 100).toBeLessThanOrEqual(upper);
+            }
+            if (unitPair !== 'euro-cent') {
+                expect(reverse.smallerHundredths / 100).toBeGreaterThan(range.maximumAbove);
+            }
+        }
+    });
+
     it.each(['integer', 'decimal'] as const)('uses one draw within the selected canonical pool for %s', numericProfile => {
         setSeed('conversion-values-continuation');
         random();

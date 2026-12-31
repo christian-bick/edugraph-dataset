@@ -1,0 +1,2 @@
+- **Identity:** Recover a signed rational input by undoing a known operation with an exact inverse.
+- **Modes:** Both modes retain the original equation with the given operand, operation and result. Question Mode leaves the input and inverse equation open. Solution Mode applies subtraction or division by the same operand, shows the exact input and explains the reversal. A multiplier and its corresponding divisor are nonzero.

@@ -1,0 +1,2 @@
+- **Identity:** Explain how adding and subtracting the same nonzero signed rational amount returns to the starting number.
+- **Modes:** Both modes retain the starting number. Question Mode asks the learner to choose a signed amount and trace both operations, leaving the choice and explanation open. Solution Mode gives a complete addition and subtraction with the same amount and explains why the operations undo each other.

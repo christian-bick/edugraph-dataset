@@ -2,6 +2,7 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {RationalBinaryCalculationProblem} from '../../../types/problems.ts';
 import {binaryFrames, buildBinary, drawCalculationFrame, metricContexts} from '../rational-calculation-domain.ts';
+import {buildAdditionWithZeroReference, proposals} from './review-domain.ts';
 import {RationalProblemCalculationsGeneratorSchema, type RationalProblemCalculationsGeneratorConfig} from './spec.ts';
 
 const generatorId = 'rational-problem-calculations';
@@ -16,6 +17,9 @@ export class RationalProblemCalculationsGenerator implements ProblemGenerator<
         validateConfigFields(generatorId, config, ['profile']);
         const {profile} = config;
         switch (profile) {
+            case 'addition-with-zero-reference': return {data: buildAdditionWithZeroReference(
+                drawCalculationFrame(binaryFrames.addition), drawCalculationFrame(metricContexts), drawCalculationFrame(proposals)
+            )};
             case 'addition':
             case 'subtraction':
             case 'multiplication':

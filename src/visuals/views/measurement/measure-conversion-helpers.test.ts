@@ -71,14 +71,14 @@ describe('measure-conversion validation', () => {
     });
 
     it('requires two present, distinct, exact equalities with the declared number kind', () => {
-        const numeric: MeasurementConversionValuesProblem = {
+        const numeric = {
             pair: {id: 'hour-minute', quantityKind: 'time', scalingKind: 'factor',
                 largerUnit: 'hour', smallerUnit: 'minute', factor: 60},
             numericExamples: {numberKind: 'decimal', equalities: [
                 {largerHundredths: 125, smallerHundredths: 7500},
                 {largerHundredths: 225, smallerHundredths: 13500}
             ]}
-        };
+        } satisfies MeasurementConversionValuesProblem;
         const examples = numeric.numericExamples;
         expect(isValidMeasurementConversionValues(numeric)).toBe(true);
         expect(isValidMeasurementConversionValues(null as never)).toBe(false);

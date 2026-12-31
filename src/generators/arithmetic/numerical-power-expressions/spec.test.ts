@@ -79,6 +79,21 @@ describe('exact expression structure/exponent capability bundles', () => {
         }
     });
 
+    it('selects the factor structure only when both roles are requested', () => {
+        const labels = [Area.PowerBase, Area.Exponent, Scope.PositiveExponent];
+        const domains = normalizeSchemaChoices(NumericalPowerExpressionsGeneratorSchema, labels, 'generator');
+        expect(domains.find(domain => domain.field === 'structure')?.alternatives.map(choice => new Set(choice.labels)))
+            .toEqual([new Set([Scope.TwoOperands])]);
+        expect(domains.find(domain => domain.field === 'exponents')?.alternatives.map(choice => new Set(choice.labels)))
+            .toEqual([new Set(labels)]);
+        expect(domains.find(domain => domain.field === 'numericProfile')?.alternatives.map(choice => new Set(choice.labels)))
+            .toEqual([new Set([Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero])]);
+        const draw = generateWithLabels(new NumericalPowerExpressionsGenerator(), labels);
+        expect(draw?.data.expression.kind).toBe('power');
+        expect(draw?.data.powerFacts[0].exponent).toBeGreaterThanOrEqual(2);
+        expect(draw?.labels).toEqual(expect.arrayContaining(labels));
+    });
+
     it('rejects a future written-order claim at the writer without narrowing its uniform payload type', () => {
         const labels = [Area.ArithmeticExpression, Area.Exponentiation, Area.OrderOfOperations, Scope.IntegerExponent,
             Scope.ArabicNumerals, Ability.Formalization, Ability.TextualReception];

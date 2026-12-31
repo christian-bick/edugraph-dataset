@@ -1,0 +1,2 @@
+- **Identity:** Read a depicted laser rangefinder and record its distance in metres from the marked reference edge.
+- **Modes:** Both modes show the same instrument readout, reference edge, and wall. The beam starts at the front lens, and the measurement marker starts at the selected front or rear edge. Question Mode leaves the recording to the learner. Solution Mode records the reading with every displayed decimal digit, including trailing zeros.

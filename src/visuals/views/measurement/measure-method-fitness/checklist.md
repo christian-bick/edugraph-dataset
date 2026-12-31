@@ -1,0 +1,2 @@
+- **Identity:** The purpose specifies the required measuring extent and resolution. A distinct proposed procedure states the tool's range, resolution, and setup for the same quantity and unit.
+- **Modes:** Question Mode asks whether the proposed procedure is suitable and withholds the judgment. Solution Mode checks all three conditions against the stated purpose and explains the resulting decision.

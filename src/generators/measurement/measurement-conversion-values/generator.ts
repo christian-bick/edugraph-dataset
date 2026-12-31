@@ -1,9 +1,9 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {MeasurementConversionValuesProblem} from '../../../types/problems.ts';
-import {measurementConversionPairSeeds} from '../helpers.ts';
 import {random} from '../../../lib/random.ts';
 import {conversionValueTuples} from './numeric-domain.ts';
+import {numericConversionPairs} from './unit-pair-profile.ts';
 import {
     MeasurementConversionValuesGeneratorConfig,
     MeasurementConversionValuesGeneratorSchema
@@ -20,13 +20,13 @@ export class MeasurementConversionValuesGenerator implements ProblemGenerator<
         config: MeasurementConversionValuesGeneratorConfig
     ): ProblemStub<MeasurementConversionValuesProblem> {
         validateConfigFields('measurement-conversion-values', config, ['unitPair', 'numericProfile']);
-        if (!Object.hasOwn(measurementConversionPairSeeds, config.unitPair!)) {
+        if (!Object.hasOwn(numericConversionPairs, config.unitPair!)) {
             throw new GeneratorValidationError(
                 'measurement-conversion-values',
                 `Unsupported unit pair "${config.unitPair}".`
             );
         }
-        const pair = measurementConversionPairSeeds[config.unitPair!];
+        const pair = numericConversionPairs[config.unitPair!];
         if (config.numericProfile !== 'integer' && config.numericProfile !== 'decimal') {
             throw new GeneratorValidationError(
                 'measurement-conversion-values',

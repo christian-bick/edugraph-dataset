@@ -1,0 +1,2 @@
+- **Identity:** Translate one power into equal factors and explain the roles of the base and exponent.
+- **Modes:** The question shows the power and asks for the product and explanation. The solution shows the base repeated exactly as many times as the exponent specifies and explains both roles.

@@ -40,6 +40,14 @@ export function singlePowerRangeCandidates(positive: boolean, profile: NumericPr
     ], range));
 }
 
+const factorPowers = [2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap(base => [2, 3, 4, 5, 6].map(exponent => ({base, exponent})));
+
+export function factorPowerRangeCandidates(range: CanonicalNumericRange) {
+    return factorPowers.filter(({base, exponent}) => powerValuesFitRange([
+        {numerator: base, denominator: 1}, {numerator: exponent, denominator: 1}, {numerator: base ** exponent, denominator: 1}
+    ], range));
+}
+
 export function permitsPowerRange(labels: readonly string[], range: CanonicalNumericRange): boolean {
     if (labels.includes(Area.OrderOfOperations) || !numericProfileLabels.some(label => labels.includes(label))) return true;
     const profile = resolveNumericProfile([...labels]);

@@ -1,15 +1,15 @@
 import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
 import {CANONICAL_RANGE_THRESHOLDS, type CanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
-import type {MeasurementConversionPairId, MeasurementConversionNumericExamples} from '../../../types/problems.ts';
-import {decimalLargerHundredths, integerLargerHundredths, measurementConversionPairSeeds} from '../helpers.ts';
+import {isPoweredConversionPair, type NumericConversionPairId, poweredConversionPairs} from '../../../types/numeric-conversion-pairs.ts';
+import type {MeasurementConversionNumericExamples} from '../../../types/problems.ts';
+import {decimalLargerHundredths, integerLargerHundredths} from '../helpers.ts';
+import {numericConversionPairs} from './unit-pair-profile.ts';
 
 type NumberKind = MeasurementConversionNumericExamples['numberKind'];
 type Tuple = readonly [number, number];
 
-/** Both required equalities, their factor and the given one-unit relation determine the profile. */
-const domains = new Map<string, Map<number, Tuple[]>>();
-for (const factor of [16, 60, 100, 1000]) for (const kind of ['integer', 'decimal'] as const) {
-    const candidates = kind === 'integer' ? integerLargerHundredths : decimalLargerHundredths;
+/** Both required equalities and their factor determine the canonical range. */
+function valueGroups(factor: number, candidates: readonly number[]): Map<number, Tuple[]> {
     const groups = new Map<number, Tuple[]>();
     for (const first of candidates) for (const second of candidates) {
         if (first === second) continue;
@@ -18,17 +18,29 @@ for (const factor of [16, 60, 100, 1000]) for (const kind of ['integer', 'decima
         if (!groups.has(upper)) groups.set(upper, []);
         groups.get(upper)!.push([first, second]);
     }
-    domains.set(`${factor}:${kind}`, groups);
+    return groups;
+}
+
+const domains = new Map<string, Map<number, Tuple[]>>();
+for (const factor of [16, 60, 100, 1000]) {
+    domains.set(`${factor}:integer`, valueGroups(factor, integerLargerHundredths));
+    domains.set(`${factor}:decimal`, valueGroups(factor, decimalLargerHundredths));
+}
+// Both displayed sources witness the intended range even when the powered factor is still unknown.
+const poweredLargerHundredths = decimalLargerHundredths.filter(value => value > 10 && value < 100);
+for (const {factor} of Object.values(poweredConversionPairs)) {
+    domains.set(`${factor}:decimal`, valueGroups(factor, poweredLargerHundredths));
 }
 
 export const conversionValueRangeProfiles = canonicalRangeProfiles.filter(profile => profile.range.min === 0
     && [...domains.values()].some(groups => groups.has(profile.range.max)));
 
 export function conversionValueTuples(
-    pairId: MeasurementConversionPairId, kind: NumberKind, range: CanonicalNumericRange
+    pairId: NumericConversionPairId, kind: NumberKind, range: CanonicalNumericRange
 ): readonly Tuple[] {
     if (!conversionValueRangeProfiles.some(profile => Object.entries(profile.range)
         .every(([key, value]) => range?.[key as keyof CanonicalNumericRange] === value))) return [];
-    const factor = measurementConversionPairSeeds[pairId]?.factor;
-    return domains.get(`${factor}:${kind}`)?.get(range.max) ?? [];
+    const pair = numericConversionPairs[pairId];
+    if (!pair || kind === 'integer' && (pair.id === 'euro-cent' || isPoweredConversionPair(pair))) return [];
+    return domains.get(`${pair.factor}:${kind}`)?.get(range.max) ?? [];
 }

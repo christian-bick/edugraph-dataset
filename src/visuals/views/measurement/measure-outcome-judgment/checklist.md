@@ -1,0 +1,2 @@
+- **Identity:** A computed measurement and a practical limit use the same named unit. A reported conclusion is shown for the learner to judge against that limit.
+- **Modes:** Question Mode gives the computed measurement, limit, and proposed conclusion while withholding the judgment. Solution Mode compares the exact values, interprets the limit in context, and confirms or corrects the conclusion.

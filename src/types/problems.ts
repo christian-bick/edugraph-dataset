@@ -474,6 +474,8 @@ export type ExactDecimalValue = {
     numeral: string;
 };
 
+export type DecimalMethodComparisonProblem = import('./decimal-method-comparison.ts').DecimalMethodComparisonProblem;
+
 /** One addition or subtraction column, ordered from the rightmost place upward. */
 export type DecimalStandardAddSubtractColumn = {
     placeExponent: number;
@@ -1911,6 +1913,8 @@ type MeasurementSetupVariants<T> = Readonly<{
     alternate: T;
 }>;
 
+export type ContextualMeasurementSourceProblem = import('./contextual-measurement-source-problems.ts').ContextualMeasurementSourceProblem;
+
 /** Two preparations for the same measurement, with one usable setup and one specific defect. */
 export type MeasurementSetupProblem =
     | MeasurementSetupVariants<Readonly<{startCentimetres: number}>> & Readonly<{
@@ -1938,6 +1942,8 @@ export type MeasurementSetupProblem =
         capacityLitres: number;
         fillLitres: number;
     }>;
+
+export type LaserDistanceObservationProblem = import('./laser-distance-observation.ts').LaserDistanceObservationProblem;
 
 export type MeasurementToolSelectionProblem = {
     object: 'pencil' | 'book' | 'table' | 'door';
@@ -2049,7 +2055,7 @@ export type UnitEquivalenceProblem = {
 
 /** Exact symmetric unit equalities; the consuming view chooses direction and unknowns. */
 export type MeasurementConversionValuesProblem = {
-    pair: MeasurementConversionPair;
+    pair: import('./numeric-conversion-pairs.ts').NumericConversionPair;
     numericExamples: MeasurementConversionNumericExamples;
 };
 
@@ -3495,6 +3501,7 @@ export type FractionEquivalenceProblem =
     | TenthsToHundredthsProblem;
 
 export type FractionScalingProblem = ProperFractionUnitScalingProblem | TenthsToHundredthsProblem;
+export type FractionReferenceQuantitiesProblem = import('./fraction-reference-quantities.ts').FractionReferenceQuantitiesProblem;
 
 export type FractionLineProblem = FractionNumberLineProblem | FractionEquivalenceProblem;
 
@@ -4966,9 +4973,10 @@ export type MeasurementRatioUnit = {
     id: string;
     name: string;
     symbol: string;
-    system: 'metric' | 'customary' | 'time';
-    dimension: 'length' | 'mass' | 'volume' | 'time';
-};
+} & (
+    | {system: 'metric' | 'customary' | 'time'; dimension: 'length' | 'mass' | 'volume' | 'time'}
+    | {system: 'angular'; dimension: 'angle'}
+);
 
 /**
  * Both equalities denote the same physical quantity in the two named units.
@@ -5159,11 +5167,22 @@ type RationalCalculationBase = Readonly<{
     calculation: ExactNumericCalculation;
 }>;
 
+export type RationalResultReviewEvidence = Readonly<{
+    proposed: ExactNumericValue;
+    reference: ExactNumericValue;
+    requiredRelation: 'at-or-below';
+    comparison: -1 | 1;
+    correctProposal: boolean;
+    magnitudes: readonly [ExactNumericValue, ExactNumericValue];
+    distance: ExactNumericValue;
+}>;
+
 export type RationalBinaryCalculationProblem = RationalCalculationBase & Readonly<{
         profile: 'binary';
         operands: readonly [ExactNumericLiteral, ExactNumericLiteral];
         layout: 'infix' | 'stacked-fraction';
         context: Extract<SignedRationalContextMetadata, {kind: 'temperature' | 'elevation'}>;
+        resultReview?: RationalResultReviewEvidence;
 }> & (
     | Readonly<{operation: 'division'; reciprocal: ExactNumericLiteral}>
     | Readonly<{operation: Exclude<ArithmeticOperation, 'division'>}>
@@ -6546,6 +6565,9 @@ export type TriangleSimilarityCorrespondenceProblem = import('./plane-classifica
 export type PlaneMapMetricProblem = import('./plane-classification-problems.ts').PlaneMapMetricProblem;
 export type PolygonSymmetryProblem = import('./plane-classification-problems.ts').PolygonSymmetryProblem;
 export type PlaneTransformationProblem = import('./geometry-problems.ts').PlaneTransformationProblem;
+export type PlaneMeasurementSceneProblem = import('./plane-measurement-scene.ts').PlaneMeasurementSceneProblem;
+export type SolidMeasurementSceneProblem = import('./solid-measurement-scene.ts').SolidMeasurementSceneProblem;
+export type DigitalMeasurementSceneProblem = PlaneMeasurementSceneProblem | SolidMeasurementSceneProblem;
 export type PlaneGridResizingProblem = import('./geometry-problems.ts').PlaneGridResizingProblem;
 export type MotifTransformationProblem = import('./geometry-problems.ts').MotifTransformationProblem;
 export type ShapeModelDissectionProblem = import('./shape-model-dissection.ts').ShapeModelDissectionProblem;
@@ -6568,6 +6590,7 @@ export type EuclideanTheoremProofProblem = CoordinateLineProblem | TriangleMotio
 export type PythagoreanProofProblem = import('./geometry-problems.ts').PythagoreanProofProblem;
 export type PythagoreanLengthProblem = import('./geometry-problems.ts').PythagoreanLengthProblem;
 export type CurvedSolidVolumeProblem = import('./geometry-problems.ts').CurvedSolidVolumeProblem;
+export type CurvedSolidSurfaceProblem = import('./curved-solid-surface-problems.ts').CurvedSolidSurfaceProblem;
 export type PyramidVolumeProblem = import('./pyramid-volume-problems.ts').PyramidVolumeProblem;
 export type VolumeFormulaProblem = PrismVolumeFormulaProblem | CurvedSolidVolumeProblem;
 export type FunctionCorrespondencesProblem = import('./functions-and-bivariate-statistics.ts').FunctionCorrespondencesProblem;
@@ -6608,6 +6631,10 @@ export type MeasurementReportingLimitProblem = import('./measurement-reporting-p
 export type RealRationalPowerProblem = import('./real-number-problems.ts').RealRationalPowerProblem;
 export type RealNumberOperationProofProblem = import('./real-number-problems.ts').RealNumberOperationProofProblem;
 export type QuantitativeDisplayProblem = import('./quantitative-display-problems.ts').QuantitativeDisplayProblem;
+type RationalInverseRelationProblem = import('./rational-inverse-relation.ts').RationalInverseRelationProblem;
+type RepeatedUnitModelProblem = import('./repeated-unit-model.ts').RepeatedUnitModelProblem;
+type MixedPlaneFigureProblem = import('./mixed-plane-figure.ts').MixedPlaneFigureProblem;
+type MixedSolidAssemblyProblem = import('./mixed-solid-assembly.ts').MixedSolidAssemblyProblem;
 
 export type FiniteChoiceProductProblem = import('./finite-choice-product.ts').FiniteChoiceProductProblem;
 export type NumberSystemBoundaryProblem = import('./number-system-boundary.ts').NumberSystemBoundaryProblem;
@@ -6863,6 +6890,7 @@ export interface ViewTypeMap {
     'numerical-power-law-rewrite': NumericalExponentIdentityProblem;
     'radical-equation-solution-notation': ElementaryRadicalProblem;
     'perfect-power-root-evaluation': ElementaryRadicalProblem;
+    'root-index-explanation': ElementaryRadicalProblem;
     'irrational-bound-comparison': IrrationalRationalBoundsProblem;
     'irrational-numberline-positioning': IrrationalRationalBoundsProblem;
     'irrational-expression-estimation': IrrationalRationalBoundsProblem;
@@ -6874,6 +6902,13 @@ export interface ViewTypeMap {
     'numbers-prime-factorization': PrimeFactorizationProblem;
     'numbers-extension-counterexample': NumberSystemBoundaryProblem;
     'rational-partial-step-explanation': RationalPartialCalculationProblem;
+    'rational-undo-explanation': RationalInverseRelationProblem;
+    'rational-undo-input': RationalInverseRelationProblem;
+    'measure-repeated-unit-story': RepeatedUnitModelProblem;
+    'measure-mixed-area': MixedPlaneFigureProblem;
+    'measure-mixed-boundary': MixedPlaneFigureProblem;
+    'mixed-solid-volume': MixedSolidAssemblyProblem;
+    'mixed-solid-surface': MixedSolidAssemblyProblem;
     'rational-difference-story': RationalBinaryCalculationProblem;
     'simple-interest-explanation': MultistepPercentProblem;
     'percent-bar-explanation': PercentQuantityProblem;
@@ -6991,6 +7026,7 @@ export interface ViewTypeMap {
     'rational-decimal-periodicity-explanation': RationalDecimalExpansionProblem;
     'repeating-decimal-to-fraction': RationalDecimalExpansionProblem;
     'polygon-area-composition': PolygonAreaDissectionProblem;
+    'measure-digital-procedure': DigitalMeasurementSceneProblem;
     'polygon-area-composition-story': PolygonAreaDissectionProblem;
     'polygon-area-decomposition': PolygonAreaDecompositionProblem;
     'polygon-area-decomposition-story': PolygonAreaDecompositionStoryProblem;
@@ -7040,6 +7076,7 @@ export interface ViewTypeMap {
     'algebra-equivalent-form-interpretation': AlgebraScoreContextProblem;
     'algebra-expression-equivalence-judge': AlgebraExpressionEquivalenceProblem;
     'numerical-power-expression-evaluate': NumericalPowerExpressionProblem;
+    'power-factor-explanation': NumericalPowerExpressionProblem;
     'numerical-power-expression-write': NumericalPowerExpressionSyntaxProblem;
     'algebra-expression-write': AlgebraicExpressionProblem;
     'algebra-expression-parts': AlgebraicExpressionProblem;
@@ -7091,6 +7128,7 @@ export interface ViewTypeMap {
     'operations-decimal-standard-add-subtract': DecimalStandardAddSubtractProblem;
     'operations-decimal-standard-multiplication': DecimalStandardMultiplicationProblem;
     'operations-decimal-standard-division': DecimalDivisionWorkProblem;
+    'decimal-method-selection': DecimalMethodComparisonProblem;
     'rational-decimal-classification': RationalDecimalExpansionProblem;
     'operations-full-common-factor': FullCommonFactorDistributionProblem;
     'numbers-greatest-common-factor': CommonFactorMultipleProblem;
@@ -7164,6 +7202,7 @@ export interface ViewTypeMap {
     'operations-error-repair': ArithmeticErrorRepairProblem;
     'operations-inverse-check': ArithmeticInverseCheckProblem;
     'operations-answer-reasonableness': AnswerReasonablenessProblem;
+    'rational-result-review': RationalBinaryCalculationProblem;
     'rational-mathematical-problem': RationalBinaryCalculationProblem;
     'rational-context-problem': RationalBinaryCalculationProblem;
     'rational-form-choice': RationalFormCalculationProblem;
@@ -7186,6 +7225,7 @@ export interface ViewTypeMap {
     'coordinate-context-interpretation': ContextualCoordinateProblem;
     'numbers-rounding-line': IntegerRoundingProblem;
     'operations-rounding-choice': ContextualRoundingProblem;
+    'numbers-rounding-justification': ContextualRoundingProblem;
     'operations-contextual-estimate': ContextualRoundingEstimateProblem;
     'numbers-decimal-rounding-line': DecimalRoundingProblem;
     'numbers-fraction-line': FractionNumberLineProblem;
@@ -7245,6 +7285,10 @@ export interface ViewTypeMap {
     'measure-length-decimal-drawing': MeasurementStandardProblem;
     'measure-select-tool': MeasurementToolSelectionProblem;
     'measure-setup-choice': MeasurementSetupProblem;
+    'measure-source-extraction': ContextualMeasurementSourceProblem;
+    'measure-method-fitness': ContextualMeasurementSourceProblem;
+    'measure-outcome-judgment': ContextualMeasurementSourceProblem;
+    'measure-laser-reading': LaserDistanceObservationProblem;
     'measure-unit-scale-relation': GenericUnitCountRelationProblem;
     'measure-classify-units': StandardUnitCategoryProblem;
     'measure-conversion-derivation': MeasurementConversionProblem;
@@ -7299,6 +7343,7 @@ export interface ViewTypeMap {
     'volume-product-model': RectangularPrismVolumeProblem;
     'volume-formula-execution': VolumeFormulaProblem;
     'volume-formula-story': VolumeFormulaProblem;
+    'cylinder-surface-unrolling': CurvedSolidSurfaceProblem;
     'volume-additivity-explanation': CompositePrismVolumeProblem;
     'volume-composite-execution': CompositePrismVolumeProblem;
     'volume-composite-story': CompositePrismVolumeProblem;
@@ -7467,6 +7512,8 @@ export interface ViewTypeMap {
     'fractions-scaling-comparison': FractionScaleRelationProblem;
     'fractions-scaling-explanation': FractionScaleComparisonProblem;
     'fractions-interpretation-model': FractionArithmeticProblem;
+    'fractions-reference-explanation': FractionReferenceQuantitiesProblem;
+    'fractions-relative-share': FractionReferenceQuantitiesProblem;
     'fractions-operation-model': FractionArithmeticProblem;
     'fractions-understanding-model': FractionArithmeticProblem;
     'fractions-word-problem': FractionArithmeticProblem;
