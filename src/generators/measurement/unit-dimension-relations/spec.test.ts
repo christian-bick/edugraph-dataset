@@ -5,7 +5,7 @@ import {extractConfig, generateWithLabels} from '../../../lib/utils.ts';
 import {resolveSchemaChoices} from '../../../lib/schema-choices.ts';
 import {createLabelDependencyEvaluator} from '../../../lib/label-dependencies.ts';
 import {UnitDimensionRelationsGenerator} from './generator.ts';
-import {UnitDimensionRelationsGeneratorSchema as schema, spec} from './spec.ts';
+import {dimensionProfiles, UnitDimensionRelationsGeneratorSchema as schema, spec} from './spec.ts';
 import {dimensionRelationCaseCount, dimensionRelationRangeProfiles} from './numeric-domain.ts';
 import {spec as viewSpec} from '../../../visuals/views/measure/measure-unit-composition/spec.ts';
 
@@ -25,14 +25,19 @@ describe('unit-dimension-relations capabilities', () => {
                 count += cases;
                 if (!cases) continue;
                 cells++;
-                const labels = [label, ...profile.labels];
-                expect(extractConfig(schema, labels).config).toEqual({operation, range: profile.range});
-                expect(resolveSchemaChoices(schema, labels, {operation: [label], range: profile.labels}).config)
-                    .toEqual({operation, range: profile.range});
-                const result = evaluator.evaluate([...spec.generalLabels!, ...viewSpec.generalLabels!, ...labels]);
-                expect(result.errors).toEqual([]);
-                expect(result.conflicts).toEqual([]);
-                expect(result.assessments.filter(item => item.status === 'missing')).toEqual([]);
+                const groups = dimensionProfiles.filter(group => group.operation === operation && group.range === profile.range);
+                expect(groups.reduce((sum, group) => sum + group.weight, 0)).toBeCloseTo(1);
+                for (const group of groups) {
+                    const {labels} = group;
+                    expect(labels).toContain(label);
+                    const config = {profile: dimensionProfiles.indexOf(group)};
+                    expect(extractConfig(schema, labels).config).toEqual(config);
+                    expect(resolveSchemaChoices(schema, labels, {profile: labels}).config).toEqual(config);
+                    const result = evaluator.evaluate([...spec.generalLabels!, ...viewSpec.generalLabels!, ...labels]);
+                    expect(result.errors).toEqual([]);
+                    expect(result.conflicts).toEqual([]);
+                    expect(result.assessments.filter(item => item.status === 'missing')).toEqual([]);
+                }
             }
             expect(count).toBe(operation === 'multiplication' ? 9216 : 13824);
         }

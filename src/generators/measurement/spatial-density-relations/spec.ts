@@ -1,23 +1,20 @@
 import {Area, Scope} from 'edugraph-ts';
-import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
+import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
+import {densityProfiles} from './domain.ts';
 
-const cases = [
-    [[Scope.ImperialAreaScale], 'imperial-area'],
-    [[Scope.MetricAreaScale], 'metric-area'],
-    [[Scope.ImperialVolumeScale], 'imperial-volume'],
-    [[Scope.MetricVolumeScale], 'metric-volume']
-] as const;
-const labelSets = cases.map(([labels]) => labels);
 export const spec: GeneratorSpec = {
     generatorId: 'spatial-density-relations',
     generalLabels: [
-        Area.UnitDimensionality, Area.ProportionalScaling, Scope.RationalNumbers, Scope.ArabicNumerals, Scope.Base10,
-        Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero
+        Area.UnitDimensionality, Area.ProportionalScaling, Area.Multiplication, Area.Division,
+        Scope.MultiStep, Scope.TwoOperands, Scope.RationalNumbers, Scope.ArabicNumerals, Scope.Base10,
+        Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero, Scope.IntegerDividend, Scope.IntegerDivisor
     ]
 };
+const choices = densityProfiles.map(({labels}) => labels.filter(label => !spec.generalLabels.includes(label)));
 export const SpatialDensityRelationsGeneratorSchema = {
-    profile: [[...new Set(labelSets.flat())], selectExactLabelSetMap(cases), labelSets]
+    profile: [[...new Set(choices.flat())], selectWeightedLabelSetMap(choices.map((labels, index) =>
+        [labels, index, densityProfiles[index]!.weight] as const)), choices]
 } as const;
 export type SpatialDensityRelationsGeneratorConfig = ConfigFromSchema<typeof SpatialDensityRelationsGeneratorSchema>;

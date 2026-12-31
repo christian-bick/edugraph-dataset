@@ -1,3 +1,5 @@
+import {Scope} from 'edugraph-ts';
+import {dimensionProfiles} from './spec.ts';
 import {describe, expect, it, vi} from 'vitest';
 import * as rng from '../../../lib/random.ts';
 import {hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
@@ -24,12 +26,26 @@ describe('UnitDimensionRelationsGenerator', () => {
         const generator = new UnitDimensionRelationsGenerator(), draw = vi.spyOn(rng, 'random');
         let cases = 0;
         try {
-            for (const operation of ['multiplication', 'division'] as const) for (const {range} of dimensionRelationRangeProfiles) {
-                const count = dimensionRelationCaseCount(operation, range);
+            for (const [profile, {labels, operation, rows, range}] of dimensionProfiles.entries()) {
+                const count = rows.length;
+                const has = (label: string) => labels.includes(label);
                 for (let index = 0; index < count; index++) {
                     draw.mockClear().mockReturnValue((index + 0.5) / count);
-                    const {data} = generator.generate({operation, range});
+                    const {data} = generator.generate({profile});
                     expect(isUnitDimensionRelation(data)).toBe(true);
+                    const l = data.left.value, r = data.right.value;
+                    if (operation === 'division') {
+                        expect(has(l.denominator > 1 ? Scope.FractionDividend : Scope.IntegerDividend)).toBe(true);
+                        expect(has(r.denominator > 1 ? Scope.FractionDivisor : Scope.IntegerDivisor)).toBe(true);
+                        expect(has(Scope.SingleDigitDividend)).toBe(l.denominator === 1 && l.numerator < 10);
+                        expect(has(Scope.TwoDigitDividend)).toBe(l.denominator === 1 && l.numerator >= 10);
+                        expect(has(Scope.SingleDigitDivisor)).toBe(r.denominator === 1 && r.numerator < 10);
+                        expect(has(Scope.TwoDigitDivisor)).toBe(r.denominator === 1 && r.numerator >= 10);
+                    } else expect(labels.some(label => /Dividend|Divisor/.test(label))).toBe(false);
+                    if (l.denominator === 1 && r.denominator === 1) {
+                        expect(has(Math.max(l.numerator, r.numerator) >= 10 ? Scope.TwoDigitLargestOperand : Scope.SingleDigitLargestOperand)).toBe(true);
+                        expect(has(Math.min(l.numerator, r.numerator) >= 10 ? Scope.TwoDigitSmallestOperand : Scope.SingleDigitSmallestOperand)).toBe(true);
+                    } else expect(labels.some(label => label.endsWith('Operand'))).toBe(false);
                     const signature = [data.left.units, data.right.units].map(unit => [unit.m, unit.s, unit.kg].join(',')).join('|');
                     const key = [operation, signature, fractionKey(data.left.value), fractionKey(data.right.value)].join(':');
                     seen.set(key, (seen.get(key) ?? 0) + 1);
@@ -54,9 +70,7 @@ describe('UnitDimensionRelationsGenerator', () => {
         const generator = new UnitDimensionRelationsGenerator(), draw = vi.spyOn(rng, 'random');
         const range = dimensionRelationRangeProfiles[0]!.range;
         try {
-            for (const config of [null, {}, {operation: null}, {operation: ''}, {operation: 'addition'},
-                {operation: 'division'}, {operation: 'division', range: {min: 0, max: 5}},
-                {operation: 'division', range: dimensionRelationRangeProfiles.at(-1)!.range}]) {
+            for (const config of [null, {}, {profile: null}, {profile: -1}, {profile: '1'}, {profile: 1.5}]) {
                 expect(() => generator.generate(config as never)).toThrow();
             }
             expect(dimensionRelationCaseCount('addition', range)).toBe(0);
@@ -69,7 +83,7 @@ describe('UnitDimensionRelationsGenerator', () => {
 
     it('replays values and continuation while isolating mutable output from the domain', () => {
         const generator = new UnitDimensionRelationsGenerator();
-        const config = {operation: 'division', range: dimensionRelationRangeProfiles[0]!.range} as const;
+        const config = {profile: dimensionProfiles.findIndex(p => p.operation === 'division')};
         rng.setSeed(456);
         const first = generator.generate(config), continuation = rng.random();
         rng.setSeed(456);

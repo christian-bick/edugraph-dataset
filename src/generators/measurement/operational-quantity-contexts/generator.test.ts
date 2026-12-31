@@ -1,4 +1,5 @@
 import {describe, expect, it} from 'vitest';
+import {transitProfiles} from './domain.ts';
 import {setSeed} from '../../../lib/random.ts';
 import {isOperationalQuantityContext} from '../../../types/problem-guards/operational-quantity.ts';
 import {OperationalQuantityContextsGenerator} from './generator.ts';
@@ -7,14 +8,16 @@ const generator = new OperationalQuantityContextsGenerator();
 const profiles = ['boarding-count', 'seat-occupancy', 'standing-density'] as const;
 
 describe('observations for a reproducible transit measure', () => {
-    it.each(profiles)('draws exact %s observations and replays them from a seed', measure => {
+    it.each(profiles)('draws exact %s observations and replays them from a seed', kind => {
         const stations = new Set<string>();
         const results = new Set<number>();
         for (let seed = 0; seed < 80; seed++) {
+            const options = transitProfiles.map((p, index) => ({...p, index})).filter(p => p.kind === kind);
+            const measure = options[seed % options.length]!.index;
             setSeed(seed);
             const {data} = generator.generate({measure});
             expect(isOperationalQuantityContext(data)).toBe(true);
-            expect(data.kind).toBe(measure);
+            expect(data.kind).toBe(kind);
             expect(data.windowEndMinute - data.windowStartMinute).toBe(15);
             expect(data.service).toBe('weekday-eastbound');
             stations.add(data.station);

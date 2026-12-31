@@ -3,8 +3,8 @@ import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../type
 import type {DimensionedRational, DimensionUnitPowers, DimensionUnitSymbol, RatioRational, UnitDimensionRelationProblem} from '../../../types/problems.ts';
 import {rational} from '../../ratio/helpers.ts';
 import {random} from '../../../lib/random.ts';
-import {dimensionRelationCaseCount, dimensionRelationFrameAt} from './numeric-domain.ts';
-import {UnitDimensionRelationsGeneratorSchema, type UnitDimensionRelationsGeneratorConfig} from './spec.ts';
+import {dimensionRelationFrameAt} from './numeric-domain.ts';
+import {dimensionProfiles, UnitDimensionRelationsGeneratorSchema, type UnitDimensionRelationsGeneratorConfig} from './spec.ts';
 
 const symbols: readonly DimensionUnitSymbol[] = ['m', 's', 'kg'];
 const quantity = (units: Readonly<DimensionUnitPowers>, value: RatioRational): DimensionedRational => ({
@@ -34,15 +34,13 @@ export class UnitDimensionRelationsGenerator implements ProblemGenerator<UnitDim
     schema = UnitDimensionRelationsGeneratorSchema;
 
     generate(config: UnitDimensionRelationsGeneratorConfig): ProblemStub<UnitDimensionRelationProblem> {
-        validateConfigFields('unit-dimension-relations', config, ['operation']);
-        const operation = config.operation;
-        if (operation !== 'multiplication' && operation !== 'division') {
-            throw new GeneratorValidationError('unit-dimension-relations', 'Operation must be multiplication or division.');
+        validateConfigFields('unit-dimension-relations', config, ['profile']);
+        const profile = dimensionProfiles[config.profile!];
+        if (!profile || !Number.isInteger(config.profile)) {
+            throw new GeneratorValidationError('unit-dimension-relations', 'Choose a supported unit and coefficient profile.');
         }
-        validateConfigFields('unit-dimension-relations', config, ['range']);
-        const count = dimensionRelationCaseCount(operation, config.range!);
-        if (count === 0) throw new GeneratorValidationError('unit-dimension-relations', 'Unsupported canonical range for this operation.');
-        const frame = dimensionRelationFrameAt(operation, config.range!, Math.floor(random() * count));
+        const {operation, range, rows} = profile;
+        const frame = dimensionRelationFrameAt(operation, range, rows[Math.floor(random() * rows.length)]!);
         const left = quantity(frame.units[0], frame.leftValue);
         const right = quantity(frame.units[1], frame.rightValue);
         const sign = operation === 'multiplication' ? 1 : -1;
