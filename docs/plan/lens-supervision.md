@@ -16,6 +16,30 @@ The current [preview](#local-preview-evidence) builds the
 It still activates empty sets only for selected tasks. The domain-wide
 default and the remaining gold repairs are planned changes.
 
+## Status and next steps
+
+The [pinned preview](#local-preview-evidence) contains 7,450 physical
+images across CCSS and KMK. Of the 4,280 inside the Area boundary, 390
+currently have all fourteen lenses active. The next implementation pass
+must account for each inactive lens before the classifier can use the
+new default.
+
+| Work | Status | Next step |
+| --- | --- | --- |
+| [Ontology and catalog](#ontology-dependencies) | Preview pinned. Fourteen separate families contain 108 eligible labels. | Recheck the stable package before a tagged release. |
+| [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
+| [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Another 22 decimal conversion stories and six coin additions need related changes. | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
+| [Division roles](#division-review-in-the-preview) | Of 26 images missing both types under a division Area, 14 have an agreed treatment and 12 need review. | Review scientific notation and rational properties. Check conversion divisions separately because their operation Area is currently absent. |
+| [Quantities and notation](#boundaries-still-under-review) | The preview has 92 representation or base cases to check and 89 range advisories. | Resolve the evidence for each case and test omissions of related labels together. |
+| [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
+| [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
+
+Counts describe the pinned preview and overlap. For example, the two
+division comparisons are also in the 282. The 47 refinements of generic
+widths are included in those 282. Review counts measure decisions to
+check, including valid exemptions. The [implementation checklist](#work-in-order)
+tracks the remaining edits and tests separately from the agreements.
+
 ## Ontology dependencies
 
 Both changes are present in the [ontology source at d889ce35](https://github.com/christian-bick/edugraph-ontology/blob/d889ce35ee126f94ea49af0019d3e057dece129e/core-scopes-math.ttl)
@@ -94,7 +118,7 @@ Keep checks for contradictory labels and invalid Area provenance. Investigate
 specific evidence of missing gold before export. An empty set alone is no
 reason to flag a rendering for review.
 
-These outcomes carry the information requested in #31. The proposed release
+These outcomes carry the information requested in #31. The release
 needs only active lens IDs alongside the existing catalog and gold. Keep the
 reason and supporting rule IDs in the audit. No separate negative annotations
 or second set of mathematical rules in Python is needed.
@@ -251,9 +275,10 @@ operand width. In 386 preview images that check still passed after both
 extrema were removed because a dividend or divisor width remained. Several
 assessed expressions can justify several widths in the same family.
 
-The [operand width review](operand-width-review.md) covers the 282 preview
-images that supply only one family. Resolve each group before enforcing
-the new dependency. Keep the exact labels in the task declarations.
+The [operand width review](operand-width-review.md) records agreed
+repairs for the 282 preview images that supply only one family. Implement
+the nine groups before enforcing the new dependency. Keep the exact
+labels in the task declarations.
 
 ### Division types and widths
 
@@ -394,12 +419,14 @@ and dropping its dividend type fails independently of its widths.
 
 ### Local preview evidence
 
-These counts precede the domain-wide default. The current
-[coverage evaluator](../../src/lib/label-dependency-coverage.ts) starts with
+These counts use the [evidence pin](../../data/release/shared-evidence.sha256)
+and the local audit from commit `b262b109`. They precede the domain-wide
+default. The [coverage evaluator](../../src/lib/label-dependency-coverage.ts) starts with
 supplied families and adds empty sets only for matching task rules. In the
 preview, 4,280 images meet the Area boundary. Only 390 have all fourteen
 lenses active. Of the 3,890 with at least one inactive lens, 1,830 have
-all four division lenses inactive. These counts include genuine exemptions.
+all four division lenses inactive and 48 have no active lens at all.
+These counts include genuine exemptions.
 Use the audit to distinguish them from missing annotations and empty sets.
 
 The regenerated preview has 7,450 physical images, 6,076 in training and
@@ -424,6 +451,35 @@ The 2,811 additional judgments cover 981 new images and 1,830 images with
 changed QA inputs. The split reports found no cross-split leakage or within-split
 redundancy. One CCSS mass-estimation solution changed its seed when duplicate
 exhaustion triggered the existing question-reuse fallback.
+
+The preview passed the repository checks with evidence and both strict
+dependency audits. A combined test run timed out in several suites.
+All 427 tests in the targeted rerun passed. Repeat the full suite and
+the release checks after implementing the agreed rules. The 2,811
+reviews above cover the pinned preview. Recompute the review list from
+the final images and QA inputs.
+
+### Division review in the preview
+
+The [six Area triggers](#division-types-and-widths) cover 620 images.
+Of those, 594 supply both role types. The remaining 26 split as follows.
+Each count covers physical images in the preview.
+
+| Task | Images | Treatment |
+| --- | ---: | --- |
+| [Multiplicative comparisons](#agreed-follow-up-for-multiplicative-comparisons) | 2 | Select the unknown before declaring the divisor and widths. |
+| [Fraction products](#agreed-follow-up-for-fraction-products) | 4 | Cover both division orders on two partition images. Remove the division Area from two story-creation images. |
+| [Contextual rational quotients](#agreed-follow-up-for-contextual-rational-quotients) | 2 | Use the displayed change and elapsed time. |
+| [Unit quotients](#agreed-follow-up-for-unit-quotients) | 2 | Classify the numerical coefficients before unit cancellation. |
+| [Expression classification](#symbolic-quotients-in-expression-classification) | 4 | Apply ordinary role checks on two numeric images. On two symbolic images, require the known dividend and exempt the unknown divisor. |
+| [Scientific notation](#boundaries-still-under-review) | 10 | Review eight calculation images and two magnitude comparisons. |
+| [Rational properties](#boundaries-still-under-review) | 2 | Review the computed dividend and the displayed divisor in the distributive rewrite. |
+
+The [conversion stories](operand-width-review.md#conversion-stories)
+contain 23 more numerical divisions whose current Areas omit division.
+Nine are in the 282 width cases and fourteen are among the 22 additional
+decimal stories. Add the operation at its source so the same shared
+dependency applies.
 
 ### Agreed follow-up for multiplicative comparisons
 
@@ -545,13 +601,30 @@ generator tests. Use LD-SELECTION-01 to retain the selected claims and
 the dividend dependency to require its width. No role inference from
 `IntegerNumbers` or new exemption for expression classification is needed.
 When both operands are shown numerically, apply the ordinary division rules.
+The two `numeric-quotient` images show `2 ÷ (3)` and `8 ÷ (3/4)`.
+Both dividends are one-digit integers. The first divisor requires an
+integer type and one-digit width. The second requires a fraction type
+and is exempt from the divisor width. Check both operand extrema on
+the integer pair.
 
 ### Boundaries still under review
 
-- Review the 89 preview range advisories, including scientific notation and
-  irrational bounds. Establish the required range or document an applicable
-  exemption such as verified overflow. An advisory alone grants no exemption.
-- Review scientific notation independently.
+- **Scientific notation.** Review the [calculation](../../src/visuals/views/operations/scientific-notation-calculation/view.tsx)
+  and [magnitude](../../src/visuals/views/operations/scientific-magnitude-factor/view.tsx)
+  tasks. Determine which quantities serve as dividend and divisor and
+  how their notation affects type and width. All ten division images
+  also belong to the 34 scientific-notation range advisories.
+- **Rational properties.** Review the two [7.NS.A.2c images](../../src/visuals/views/operations/rational-property-strategy/view.tsx)
+  for `((-4/3) + (-2)) ÷ (2/3)` and `((-3/2) + (-3/4)) ÷ 0.75`.
+  Establish the form of the sum being divided and preserve the original
+  divisor when the solution rewrites division as multiplication.
+- **Ranges.** Review all 89 preview advisories, including the 34 above,
+  irrational bounds and a long-multiplication overflow case that is also
+  in the width inventory. Establish the required range or document an
+  applicable exemption. An advisory alone grants no exemption.
+- **Representation and base.** Review the [92 images](#replace-ld-pair-01-with-family-coverage)
+  individually. They include the 56 missing representations. Distinguish
+  positional numerals from quantity displays that use no positional base.
 - For a tagged release, repeat the checks with the stable ontology. A preview
   can exercise the local commit-based catalog and supervision files. The
   classifier must adopt the new release contract separately.
@@ -568,8 +641,10 @@ When both operands are shown numerically, apply the ordinary division rules.
   in the same change. Verify that every former active empty case still
   rejects any prediction in that family against unchanged gold.
   Separate explicit exemptions, outside-domain omissions and unresolved
-  reviews. Record the reason for every inactive lens. Reconcile all 4,280
-  eligible preview images and report the changes by lens and task.
+  reviews. Replace the [combined audit reason](../../src/lib/lens-supervision.ts)
+  `unresolved-or-exempt` with a specific reason and supporting rule for
+  each inactive lens. Reconcile all 4,280 eligible preview images and
+  report the changes by lens and task.
 - [ ] Remove `LD-PAIR-01` and add the [integer representation dependency](#replace-ld-pair-01-with-family-coverage).
   Check identical resolved evidence under different generator and view IDs.
   Remove representation and base together from an integer example and
@@ -648,6 +723,10 @@ The v0.40.0 review set contains 610 eligible renderings across the
 | Both types supplied | 104 | 42 integer dividends and 44 integer divisors lack their respective widths. The two counts overlap. |
 | Remaining candidates | 114 | Both types absent. Check the task and operand evidence for each role, including the 24 existing divisor widths. |
 
+- [ ] Resolve the [twelve open division images](#division-review-in-the-preview)
+  alongside the [range and representation reviews](#boundaries-still-under-review).
+  Check all supported forms in each affected task before applying any
+  exemption. Keep the range and division decisions independent.
 - [ ] Replace the generator and view checks in `LD-DIVISION-01` with the six
   alternative Area triggers. For each trigger, remove either type and then
   both types and widths together. Verify that every missing required family
@@ -750,10 +829,27 @@ The v0.40.0 review set contains 610 eligible renderings across the
   `TwoDigitLargestOperand` and `TwoOperands`. Verify both widths across
   the 9,360 supported draws and check both clock formats in both modes.
   Preserve the existing views and draw probabilities.
-- [ ] Resolve the [282 potential gaps](operand-width-review.md) by group.
-  Check existing claims for precision, preserve valid draws and verify
-  each rendering separately. Replace the ID-based checks and test each
-  missing family with the other family and division widths still present.
+- [x] Agree to compare the two [currency amounts](operand-width-review.md#8-currency)
+  by value and count digits in their displayed units. Keep `TwoOperands`
+  and `SingleStep`. Include the six coin-only additions outside the 282
+  even when the answer is a decimal dollar amount.
+- [ ] Supply the missing widths on the 16 flagged currency images. Add
+  `IntegerNumbers` and both widths to the six additional images, retaining
+  `DecimalNumbers`. Preserve the weights of the three variable nickel
+  profiles and one quarter profile. Check all 900 count combinations,
+  including mixed banknotes and coins with fractional inputs.
+- [x] Agree on repairs for all [282 flagged width cases](operand-width-review.md)
+  across nine groups. Of these, 196 lack the smallest width and 86 lack
+  the largest. The [six multiplicative comparisons](#agreed-follow-up-for-multiplicative-comparisons)
+  complete the inventory.
+- [ ] Move the multiplicative comparison's choice of unknown into the
+  generator. Check the four products and two divisions, then verify both
+  orientations across the supported draws.
+- [ ] Implement and verify the agreed groups, including the 47 generic
+  width refinements. Check each rendering separately. Replace the ID-based
+  `LD-EXTREMA-01` checks and extend `LD-SYMBOLIC-WIDTH-01` to both
+  independent width checks. Test each missing family with the other
+  family and division widths still present.
   Include algebraic expressions, mixed number kinds and multiple widths.
 - [ ] Test count precision for unary operations, repeated inputs, nested
   operations and counts above four. Verify the two- through four-operand

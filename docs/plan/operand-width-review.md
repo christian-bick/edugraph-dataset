@@ -2,9 +2,10 @@
 
 The [shared dependency](lens-supervision.md#require-both-operand-widths)
 is agreed. The **282 images below** each lack one of the two operand
-width families. Groups 1–7 and 9 have agreed repairs for 266 images.
-Only the 16 currency images remain under review. No group name,
-generator or view ID enters the shared rule.
+width families. All nine groups have agreed repairs. Implementation and
+verification are pending. The 22 decimal conversion stories and six
+coin additions discussed below fall outside the original 282. No group
+name, generator or view ID enters the shared rule.
 
 | Group | Images | Missing smallest | Missing largest | Treatment |
 | --- | ---: | ---: | ---: | --- |
@@ -15,12 +16,12 @@ generator or view ID enters the shared rule.
 | [5. Number patterns](#5-number-patterns) | 42 | 0 | 42 | **Agreed.** Use the requested transition and any required property explanation. |
 | [6. Scaling by powers of ten](#6-scaling-by-powers-of-ten) | 4 | 4 | 0 | **Agreed.** Collect widths across all five multiplications. |
 | [7. Conversion and time](#7-conversion-and-time) | 34 | 34 | 0 | **Agreed.** Count both conversion equations and use minutes after the starting hour for time intervals. |
-| [8. Currency](#8-currency) | 16 | 14 | 2 | Compare monetary value, then count the digits in the displayed unit. |
+| [8. Currency](#8-currency) | 16 | 14 | 2 | **Agreed.** Compare monetary value, then count the digits in the displayed unit. |
 | [9. Multiplicative comparisons](#9-multiplicative-comparisons) | 6 | 2 | 4 | **Agreed.** Select the unknown before resolving widths. |
 | **Total** | **282** | **196** | **86** | |
 
 The [per-image inventory](operand-width-review.csv) lists the current width,
-missing family, proposed inputs and proposed final sets. Each bracketed list
+missing family, assessed inputs and agreed final sets. Each bracketed list
 contains operands for one calculation. A vertical bar separates lists or
 distinct labels. Read the sets independently for each rendering. Group 4
 shows the effect of including separately requested steps.
@@ -154,7 +155,7 @@ derivation view supplies the steps and asks for the operator alone.
 The strategy view can also ask learners to fill in counting steps.
 For `9 + 2` they complete `9 + 1` and `10 + 1`. Including the last
 equation adds a two-digit largest operand only when the step is
-assessed. This distinction leaves all 48 Group 2 preview proposals
+assessed. This distinction leaves all 48 Group 2 width decisions
 unchanged. Test crossings of ten in the full counting domain.
 
 ## 5. Number patterns
@@ -304,7 +305,7 @@ to verify both widths. Keep the clock views and sampling unchanged.
 
 ## 8. Currency
 
-**Proposal.** Use the two amounts in the [displayed equation](../../src/visuals/views/currency/currency-word-problem/view.tsx).
+Use the two amounts in the [displayed equation](../../src/visuals/views/currency/currency-word-problem/view.tsx).
 Keep `TwoOperands` and `SingleStep` in both modes. The pictures represent
 the same amounts. The question asks for no separate calculation of coin
 counts, denominations or a conversion.
@@ -333,8 +334,10 @@ omits `IntegerNumbers` for coin-only dime and quarter additions. The
 supplies `DecimalNumbers` for base-ten notation. That label alone does
 not trigger the [shared width check](lens-supervision.md#require-both-operand-widths).
 Both inputs are integers in all six additions, including `50¢ + 25¢ = 75¢`
-and `75¢ + 50¢ = $1.25`. Add `IntegerNumbers` and both two-digit widths
-to these six. Keep `DecimalNumbers`. The 20 other currency images combine
+and `75¢ + 50¢ = $1.25`. Add `IntegerNumbers`, `TwoDigitSmallestOperand`
+and `TwoDigitLargestOperand` to these six preview images. Keep
+`DecimalNumbers`. Apply the displayed-unit rule to every supported draw,
+including the one-dollar input below. The 20 other currency images combine
 coins and banknotes and have fractional dollar inputs. Leave their
 integer width sets empty.
 
@@ -380,4 +383,4 @@ Replay the recorded plans, selections and actual draw origins, including
 five solutions that reuse a question draw. All 282 reproduced their
 stored labels. The inventory covers this pin. Exact width repairs for
 47 generic labels in groups 3 and 4 overlap the 282. Recheck the full
-supported choices and both modes before adopting any changes.
+supported choices and both modes when implementing the agreed repairs.
