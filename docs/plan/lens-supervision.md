@@ -34,8 +34,8 @@ new default.
 | [Ontology and catalog](#ontology-dependencies) | Preview pinned. Fourteen separate families contain 108 eligible labels. | Recheck the stable package before a tagged release. |
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
-| [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion images and eight [spatial density images](#spatial-density) need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the remaining [nine range advisories](#numeric-ranges), starting with seat occupancy. |
+| [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion, eight [spatial density](#spatial-density) and four [seat occupancy](#seat-occupancy) images need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
+| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the six [related transit images](#seat-occupancy) and the [five remaining range advisories](#numeric-ranges). |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -522,11 +522,40 @@ Each count covers physical images in the preview.
 | [Scientific notation](#scientific-notation) | 10 | Keep scientific roles active and empty. Supply ordinary roles on four mixed calculations and two magnitude comparisons. |
 | [Rational properties](#rational-properties) | 2 | Use `FractionDividend` for the grouped sum and type the original divisor before taking its reciprocal. |
 
-Another 33 images assess division but lack the operation Area. The
+Another 37 images have agreed repairs for a missing division Area. The
 [conversion stories](operand-width-review.md#conversion-stories) account
 for 23 of them, nine in the 282 width cases and fourteen among the 22
-additional decimal stories. Two are [scientific unit conversions](#scientific-unit-conversions)
-and eight assess [spatial density](#spatial-density).
+additional decimal stories. Two are [scientific unit conversions](#scientific-unit-conversions),
+eight assess [spatial density](#spatial-density) and four assess
+[seat occupancy](#seat-occupancy).
+
+### Seat occupancy
+
+For the four [N-Q.A.2](../../src/spec/ccss/highschool-n-q.ts) occupancy
+images, retain both ratio interpretation Areas. The [worked definition](../../src/visuals/views/measurement/model-quantity-definition/view.tsx)
+divides occupied seats by usable seats. Add `Area.Division`, `TwoOperands`,
+`IntegerDividend` and `IntegerDivisor`. Count the original seats for
+both role widths and both operand extrema. All four pinned examples
+have two-digit operands. Reducing the fraction adds no second division.
+
+Add `ArabicNumerals`, `Base10` and `IntegerNumbers`. Use the
+[number quantity helper](../../src/lib/fraction-claims.ts) for the reduced
+answer. For example, `11/22 = 1/2` gives `UnitFractions` and `HalfFractions`.
+For `14/21 = 2/3` use `NonUnitFractions` and `ThirdFractions`. Project away
+the redundant `ProperFractions` ancestor. Keep the existing sign and zero
+labels in both modes.
+
+Preserve all 30 equally likely [seat-count combinations](../../src/generators/measurement/operational-quantity-contexts/generator.ts).
+Only `7/14`, `8/16` and `9/18` have a single-digit dividend and smallest
+operand. The divisor and largest operand always have two digits. Select
+the ranges and fraction labels together with these widths.
+
+The [generator](../../src/generators/measurement/operational-quantity-contexts/spec.ts)
+also supplies four boarding-count images and two standing-density images.
+Their current Areas do not trigger `LD-NUM-01`. Review them separately
+from the 89 range advisories. Keep each of the three targets bound to
+one measure. Adapt the [schema test](../../src/generators/measurement/operational-quantity-contexts/spec.test.ts)
+to allow several label combinations for that measure.
 
 ### Spatial density
 
@@ -1058,14 +1087,19 @@ the equal probability of kilograms and degrees Celsius at each reading
 precision. For kilograms the bounds 5, 10 and 20 have relative weights
 4, 5 and 2. For Celsius the bounds 20 and 100 have weights 8 and 15.
 
-An in-memory range check across all 7,450 pinned images applied three
-exemptions, removed four scientific conversion bounds and added bounds
-for four interval, eight proportionality, eight density and four precision
-images. This left nine of the original 89 advisories.
+**[Seat occupancy](#seat-occupancy) (four images).** Include the occupied
+and usable seat counts, their ratio and the full-occupancy benchmark of
+one. Exclude standing passengers and the survey times. The fraction rules
+out a positive lower bound. All four pinned examples need
+`NumbersSmaller100`. Across the full generator, the four pairs from
+`7/14` through `10/20` need `NumbersSmaller20` and the other 26 need
+`NumbersSmaller100`.
 
-Review the remaining nine advisories by group. Four concern seat
-occupancy and four complex arithmetic.
-The last is the known long-multiplication overflow.
+The in-memory range check across all 7,450 pinned images resolved 56
+advisories through exemptions and 28 through proposed annotations.
+The four scientific conversion removals are separate from the 89.
+The five remaining advisories cover four complex arithmetic images
+and the known long-multiplication overflow.
 For tasks that retain range supervision, apply the
 [canonical range contract](../history/010-canonical-numeric-ranges.md).
 Check representable bounds in the authoring declarations and tests. The
@@ -1246,7 +1280,13 @@ The v0.40.0 review set contains 610 eligible renderings across the
 - [ ] Declare the precision ranges and numeral labels. Test the boundaries
   at 5, 10 and 20, both measurement sources, the original unit frequencies
   and the shared CCSS and KMK matches.
-- [ ] Resolve the [remaining nine range advisories](#numeric-ranges).
+- [x] Agree on the four [seat occupancy](#seat-occupancy) ranges, number
+  forms, division roles, count and widths. Check all 30 combinations.
+- [ ] Implement the occupancy choices with their original probabilities
+  and verify that each target still selects exactly its intended measure.
+- [ ] Review the four boarding counts and two standing densities outside
+  the original range advisories.
+- [ ] Resolve the [remaining five range advisories](#numeric-ranges).
   Check all supported forms in each affected task before applying any
   exemption. Keep the range and division decisions independent.
 - [ ] Replace the generator and view checks in `LD-DIVISION-01` with the six
