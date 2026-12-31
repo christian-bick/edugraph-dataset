@@ -6843,6 +6843,7 @@ export interface ViewTypeMap {
     'place-value-arithmetic-written-method': PlaceValueArithmeticProblem;
     'place-value-arithmetic-explanation': PlaceValueArithmeticProblem;
     'place-value-scaling': PlaceValueScalingProblem;
+    'place-value-scaling-explanation': PlaceValueScalingProblem;
     'numbers-decimal-place-value-scaling': DecimalAdjacentPlaceScalingProblem;
     'numbers-power-ten-zero-pattern-explanation': WholeNumberPowerTenScalingProblem;
     'numbers-power-ten-decimal-pattern-explanation': DecimalPowerTenScalingProblem;

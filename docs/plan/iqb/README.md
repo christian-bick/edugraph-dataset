@@ -20,13 +20,13 @@ count pending competencies in the current specs. A requirement can need several 
 
 | Stage and spec | Partial | No evidence | Implementation TODOs | Ontology TODOs |
 | --- | ---: | ---: | ---: | ---: |
-| [Primary](../../../src/spec/kmk/primary.ts) | 24 | 18 | 74 | 1 |
+| [Primary](../../../src/spec/kmk/primary.ts) | 24 | 18 | 73 | 1 |
 | [ESA](../../../src/spec/kmk/secondary-esa.ts) | 40 | 8 | 89 | 2 |
 | [MSA](../../../src/spec/kmk/secondary-msa.ts) | 48 | 9 | 132 | 3 |
 | [AHR](../../../src/spec/kmk/upper-secondary.ts) | 15 | 29 | 67 | 1 |
-| **KMK** | **127** | **64** | **362** | **7** |
+| **KMK** | **127** | **64** | **361** | **7** |
 
-The 362 implementation definitions span 861 pending permutations in 173 packages.
+The 361 implementation definitions span 860 pending permutations in 172 packages.
 The seven ontology entries cover mixed units, oblique drawings, completeness of the
 real line and the natural exponential base. Count [shared packages](../../../src/spec/kmk/_packages.ts)
 once across stages. Candidates with several consumers include `linear-equation-methods`,

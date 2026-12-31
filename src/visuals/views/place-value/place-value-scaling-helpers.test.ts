@@ -1,10 +1,10 @@
 import {describe, expect, it} from 'vitest';
-import {PlaceValueScalingProblem} from '../../../../types/problems.ts';
+import type {PlaceValueScalingProblem} from '../../../types/problems.ts';
 import {
     displayPlaceName,
     isValidPlaceValueScalingProblem,
     placeValueScalingPresentation
-} from './helpers.ts';
+} from './place-value-scaling-helpers.ts';
 
 const validProblem: PlaceValueScalingProblem = {
     task: 'adjacent-place-scaling',
