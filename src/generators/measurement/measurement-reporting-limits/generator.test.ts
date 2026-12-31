@@ -9,8 +9,12 @@ it.each([2, 3] as const)('draws positive measurements and distinct choices for r
     const observed = new Set<string>();
     for (let seed = 0; seed < 180; seed++) {
         setSeed(seed);
-        const {data} = generator.generate({readingPlaces});
+        const range = ([5, 10, 20, 100] as const)[seed % 4]!;
+        const {data} = generator.generate({readingPlaces, range});
         const {reading, report, candidates, uncertainty} = data;
+        const value = reading.coefficient / 10 ** reading.places;
+        expect([5, 10, 20, 100].find(upper => value <= upper)).toBe(range);
+        expect(data.unit).toBe(value < 12 ? 'kg' : '°C');
         observed.add([data.unit, report.places, report === candidates.upper ? 'upper' : 'lower'].join('/'));
         expect(isMeasurementReportingLimit(data)).toBe(true);
         expect(reading.places).toBe(readingPlaces);
@@ -22,7 +26,7 @@ it.each([2, 3] as const)('draws positive measurements and distinct choices for r
         expect(report.places).toBe(uncertainty.places);
         expect(new Set(Object.values(candidates).map(c => JSON.stringify([c.coefficient, c.places]))).size).toBe(4);
         setSeed(seed);
-        expect(generator.generate({readingPlaces}).data).toEqual(data);
+        expect(generator.generate({readingPlaces, range}).data).toEqual(data);
     }
     expect(observed.size).toBe(4);
 });

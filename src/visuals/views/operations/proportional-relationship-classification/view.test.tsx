@@ -24,7 +24,7 @@ function candidate(exponent: 1 | 2) {
     const generator = new ProportionalityCandidatesGenerator();
     for (let seed = 0; seed < 30; seed++) {
         setSeed(seed);
-        const {data} = generator.generate({});
+        const {data} = generator.generate({range: 5});
         if (data.exponent === exponent) return data;
     }
     throw new Error(`No degree-${exponent} candidate was generated.`);
@@ -81,7 +81,7 @@ describe('proportional relationship classification', () => {
 
     it('rejects repeated ratio witnesses from the same input row', () => {
         setSeed(12);
-        const {data} = new ProportionalityCandidatesGenerator().generate({});
+        const {data} = new ProportionalityCandidatesGenerator().generate({range: 5});
         const [check] = data.proportionClassification.ratioChecks;
         expect(() => renderClassification({...data, proportionClassification: {
             kind: 'different-ratios', ratioChecks: [check, check]

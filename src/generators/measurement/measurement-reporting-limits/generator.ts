@@ -10,15 +10,20 @@ export class MeasurementReportingLimitsGenerator implements ProblemGenerator<Mea
     schema = MeasurementReportingLimitsGeneratorSchema;
 
     generate(config: MeasurementReportingLimitsGeneratorConfig): ProblemStub<MeasurementReportingLimitProblem> {
-        validateConfigFields('measurement-reporting-limits', config, ['readingPlaces']);
+        validateConfigFields('measurement-reporting-limits', config, ['readingPlaces', 'range']);
         const readingPlaces = config.readingPlaces;
         if (readingPlaces !== 2 && readingPlaces !== 3) {
             throw new GeneratorValidationError('measurement-reporting-limits', 'The reading must end at hundredths or thousandths.');
         }
-        const unit = pick(['kg', '°C'] as const);
+        const range = config.range!;
+        // Only the 10–20 band spans both units. Condition the original unit weights on that band.
+        const kg = range <= 10 || (range === 20 && random() < 2 * 23 / (2 * 23 + 8 * 11));
+        const unit = kg ? 'kg' : '°C';
+        const [start, end] = range === 5 ? [1, 5] : range === 10 ? [5, 10]
+            : range === 100 ? [20, 35] : kg ? [10, 12] : [12, 20];
         const places: 1 | 2 = readingPlaces === 2 ? 1 : 2;
         const scale = 10 ** places;
-        const lower = {places, coefficient: unit === 'kg' ? randomInteger(scale, 12 * scale - 1) : randomInteger(12 * scale, 35 * scale - 1)};
+        const lower = {places, coefficient: randomInteger(start * scale, end * scale - 1)};
         const upper = {places, coefficient: lower.coefficient + 1};
         const lastDigit = pick([1, 2, 3, 4, 6, 7, 8, 9] as const);
         const reading = {places: readingPlaces, coefficient: 10 * lower.coefficient + lastDigit};

@@ -6,8 +6,9 @@ import {makeCoordinateAxis, makeCoordinatePoint} from '../../coordinate/coordina
 import {makeSignedRational} from '../../number/signed-rational-helpers.ts';
 import {ProportionalityCandidatesGeneratorSchema, type ProportionalityCandidatesGeneratorConfig} from './spec.ts';
 
-const coefficients = [1, 2, 3] as const;
-const endpointHalves = [2, 3] as const;
+// Only y = 3x² at x = 1.5 exceeds five. An unused tick on the axis is not an assessed value.
+const candidates = [1, 2, 3].flatMap(coefficient => [2, 3].flatMap(halves =>
+    ([1, 2] as const).map(exponent => ({coefficient, halves, exponent}))));
 
 export class ProportionalityCandidatesGenerator implements
     ProblemGenerator<ProportionalityCandidateProblem, ProportionalityCandidatesGeneratorConfig> {
@@ -15,10 +16,9 @@ export class ProportionalityCandidatesGenerator implements
     schema = ProportionalityCandidatesGeneratorSchema;
 
     generate(config: ProportionalityCandidatesGeneratorConfig): ProblemStub<ProportionalityCandidateProblem> {
-        validateConfigFields('proportionality-candidates', config, []);
-        const coefficient = coefficients[Math.floor(random() * coefficients.length)]!;
-        const halves = endpointHalves[Math.floor(random() * endpointHalves.length)]!;
-        const exponent = random() < 0.5 ? 1 : 2;
+        validateConfigFields('proportionality-candidates', config, ['range']);
+        const index = config.range === 10 ? candidates.length - 1 : Math.floor(random() * (candidates.length - 1));
+        const {coefficient, halves, exponent} = candidates[index]!;
         const lastYTick = exponent === 1 ? 2 * halves : halves * halves;
         const axes = {
             x: makeCoordinateAxis(makeSignedRational(1, 4), 0, 2 * halves, 'decimal'),

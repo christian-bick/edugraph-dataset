@@ -20,7 +20,7 @@ describe('proportionality classification evidence', () => {
 
     it('rejects incorrect ratios, an incorrect quadratic, and changed curve control geometry', () => {
         setSeed(12);
-        const {data} = new ProportionalityCandidatesGenerator().generate({});
+        const {data} = new ProportionalityCandidatesGenerator().generate({range: 5});
         expect(isProportionalityClassificationProblem(data)).toBe(true);
         const {kind, ratioChecks} = data.proportionClassification;
         expect(isProportionalityClassificationProblem({

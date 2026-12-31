@@ -5,7 +5,7 @@ import type {ViewSpec} from '../../../../types/view-spec.ts';
 
 export const spec: ViewSpec = {
     viewId: 'measurement-precision-choice',
-    generalLabels: [Ability.CorrectnessEvaluation]
+    generalLabels: [Ability.CorrectnessEvaluation, Scope.ArabicNumerals]
 };
 export const MeasurementPrecisionChoiceViewSchema = {
     source: [[Scope.ObservedMeasurement, Scope.ProvidedMeasurement], selectExactLabelMap([

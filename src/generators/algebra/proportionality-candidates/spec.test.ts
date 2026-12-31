@@ -13,10 +13,10 @@ it('provides a proportion classification candidate without selecting a represent
     expect(assessLabelDependencyCoverage({
         generatorId: spec.generatorId, viewId: 'proportional-relationship-classification',
         kind: 'sample', labels: [
-            ...spec.generalLabels!, Ability.ConceptClassification, Scope.TabularAlgebraicRepresentation
+            ...spec.generalLabels!, Scope.NumbersSmaller5, Ability.ConceptClassification, Scope.TabularAlgebraicRepresentation
         ].sort()
     }).failures).toEqual([]);
-    const problem = generateWithLabels(new ProportionalityCandidatesGenerator(), [Area.ProportionIdentification]);
-    expect(problem?.labels).toEqual([]);
+    const problem = generateWithLabels(new ProportionalityCandidatesGenerator(), [Area.ProportionIdentification, Scope.NumbersSmaller10]);
+    expect(problem?.labels).toEqual([Scope.NumbersSmaller10]);
     expect(problem?.data.kind).toBe('proportionality-candidate');
 });
