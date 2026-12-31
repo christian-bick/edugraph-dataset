@@ -66,20 +66,20 @@ The [fraction division spec](../../src/generators/fraction/fraction-division-rel
 is the clearest example. It builds the triples, extracts the alternatives
 again and flattens those alternatives into a list of supported labels.
 
-One possible call is `weightedLabelSetField(mappings, {restrictions})`.
-The helper would derive the labels in first-seen order, use the existing
-resolver unchanged and return the ordered alternatives. The spec would
-still show what triggers each restriction. The domain would still decide
-the weights. Accepting the same triples as the resolver also avoids
-teaching the helper about fields named `mass`, `weight`, `profile` or `value`.
+The [fraction division preview](spec-authoring-complexity/weighted-field-assembly.md)
+compares the original `weightedLabelSetField(mappings, {restrictions})`
+with `weightedNumberField(profiles, restrictions)`. The first takes
+triples. The second takes the `labels`, `value` and `mass` records that
+division and four other fraction specs already build. Both keep the
+existing resolver and the spec's own restrictions.
 
-The clearest test of reuse is just outside the original 20. Both
-[fraction products](../../src/generators/fraction/fraction-products/spec.ts)
-and [fraction scaling](../../src/generators/fraction/fraction-scaling/spec.ts)
-build the same field as fraction division. They each compute a separate
-list of alternatives solely to assemble the field. Try those three
-call sites together. Stop if preserving their inferred types needs casts
-at the call sites or the helper needs to select a mathematical policy.
+For division alone, either helper adds nine lines overall. Across all
+five specs, taking profiles directly saves seven lines, a difference
+small enough to depend on formatting. The stronger reason to share
+the conversion is to keep the resolver and the alternatives in sync.
+Keep the scope to these fraction specs if we proceed. Stop if preserving
+their inferred types needs casts at the call sites or the helper needs
+to select a mathematical policy.
 
 | Other candidate | Recommendation | Reason |
 | --- | --- | --- |
