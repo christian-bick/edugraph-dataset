@@ -1,0 +1,2 @@
+- **Identity:** Find the interest earned over a fixed term and explain how simple interest uses a constant principal.
+- **Modes:** Both modes retain the principal, annual rate and term. Question Mode asks for total interest and the reason for equal annual contributions, leaving both to the learner. Solution Mode computes one annual amount, shows that the original principal is reused each year, and multiplies that annual interest by the term to give the total interest with units.

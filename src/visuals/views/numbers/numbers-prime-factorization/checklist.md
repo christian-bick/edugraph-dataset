@@ -1,0 +1,2 @@
+- **Identity:** Factor a composite number into primes and verify the resulting product.
+- **Modes:** Both modes show the same composite. Question Mode asks for all prime factors and a multiplication check, withholding the factorization. Solution Mode lists each prime with its full multiplicity in a product equal to the original composite and identifies the repeated factors.

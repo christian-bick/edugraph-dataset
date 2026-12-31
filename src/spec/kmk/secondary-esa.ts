@@ -166,32 +166,44 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.ESA22.ie.c7z-draw-bars', shared.drawBars()),
     ...toTargets('KMK.ESA22.ie.c7z-read-bars', shared.readBars()),
     ...toTargets('KMK.ESA22.ie.v3d-observed-rate', shared.observedRate()),
-    ...toTargets('KMK.ESA22.ie.x3u-simple-probability', shared.simpleProbability())
+    ...toTargets('KMK.ESA22.ie.x3u-simple-probability', shared.simpleProbability()),
+
+    ...toTargets('KMK.ESA22.ie.h6d-plan-survey', shared.planSurvey(),
+        'State whom to ask, write a neutral question admitting varied answers and specify how each answer will be recorded.'),
+    ...toTargets('KMK.ESA22.ie.q6r-record-observations',
+        shared.recordResults(),
+        'Transfer a sequence of readings or responses to a headed table, retaining order and repeated values.'),
+    ...toTargets('KMK.ESA22.ie.a7b-critique-framing', shared.critiqueFraming(),
+        'Use the axis baselines and counts to explain the impression created, infer a plausible purpose from the headline and describe an effect on readers.'),
+    ...toTargets('KMK.ESA22.ie.s7d-use-counts-and-parts',
+        shared.useCountsAndParts(),
+        'Read how many objects are available and how many equal parts of a measured unit are used. ' +
+        'Express both quantities with suitable numerals and units.'),
+    ...toTargets('KMK.ESA22.ie.t4y-explain-partial-steps',
+        shared.explainPartialSteps(),
+        'Show an informal calculation in stages, splitting a term, factor or dividend. ' +
+        'Explain how each partial value contributes to the same result.'),
+    ...toTargets('KMK.ESA22.ie.t4x-prime-product', shared.primeProduct(),
+        'Show repeated factors in a prime product and check the product against the original number.'),
+    ...toTargets('KMK.ESA22.ie.c3t-choose-scientific-form',
+        shared.chooseScientificForm(),
+        'Read the required use, choose a notation and express the same value exactly. ' +
+        'Explain the tradeoff between compact comparison and direct reading.'),
+    ...toTargets('KMK.ESA22.ie.f5h-change-story', shared.changeStory(),
+        'Assign the initial and final readings to the two operands. ' +
+        'Describe the setting and explain how reversing the readings changes the sign of the difference in the same unit.'),
+    ...toTargets('KMK.ESA22.ie.g4a-need-integers', shared.needIntegers(),
+        'Give a pair of natural numbers with a negative difference and explain why it forces a move to integers.'),
+    ...toTargets('KMK.ESA22.ie.g4a-need-fractions', shared.needFractions(),
+        'Choose nondivisible integer inputs and justify why their quotient lies outside the integers but belongs to the rationals.'),
+    ...toTargets('KMK.ESA22.ie.z2e-explain-interest', shared.explainInterest(),
+        'Calculate the interest earned over the term and explain why the annual amount stays fixed.'),
+    ...toTargets('KMK.ESA22.ie.z2e-justify-share', shared.justifyShare(),
+        'Use the marked whole, part and percent scale to explain why an amount corresponds to a given number per hundred.')
 ];
 
 // Recheck pending identities across stages when their shared packages become active.
 export const implementationTodos: ImplementationTodo[] = [
-    ...toImplementationTodos('KMK.ESA22.ie.s7d-use-counts-and-parts',
-        shared.useCountsAndParts(), packages.countsAndParts,
-        'Read how many objects are available and how many equal parts of a measured unit are used. ' +
-        'Express both quantities with suitable numerals and units.'),
-    ...toImplementationTodos('KMK.ESA22.ie.t4y-explain-partial-steps',
-        shared.explainPartialSteps(), packages.rationalPartialCalculations,
-        'Show an informal calculation in stages, splitting a term, factor or dividend. ' +
-        'Explain how each partial value contributes to the same result.'),
-    ...toImplementationTodos('KMK.ESA22.ie.t4x-prime-product', shared.primeProduct(), packages.primeFactorDecomposition,
-        'Show repeated factors in a prime product and check the product against the original number.'),
-    ...toImplementationTodos('KMK.ESA22.ie.c3t-choose-scientific-form',
-        shared.chooseScientificForm(), packages.scientificFormChoice,
-        'Read the required use, choose a notation and express the same value exactly. ' +
-        'Explain the tradeoff between compact comparison and direct reading.'),
-    ...toImplementationTodos('KMK.ESA22.ie.f5h-change-story', shared.changeStory(), packages.rationalDifferenceContext,
-        'Assign the initial and final readings to the two operands. ' +
-        'Describe the setting and explain how reversing the readings changes the sign of the difference in the same unit.'),
-    ...toImplementationTodos('KMK.ESA22.ie.g4a-need-integers', shared.needIntegers(), packages.numberSystemExtensions,
-        'Give a pair of natural numbers with a negative difference and explain why it forces a move to integers.'),
-    ...toImplementationTodos('KMK.ESA22.ie.g4a-need-fractions', shared.needFractions(), packages.numberSystemExtensions,
-        'Choose nondivisible integer inputs and justify why their quotient lies outside the integers but belongs to the rationals.'),
     ...toImplementationTodos('KMK.ESA22.ie.e2b-explain-reference-whole',
         shared.explainReferenceWhole(), packages.fractionReferenceExamples,
         'Give an example partitioning one whole. ' +
@@ -218,10 +230,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'Start from a known result and the operation on the input. ' +
         'Supply the inverse equation, solve for the input and justify the reversal. ' +
         'Multipliers and divisors must be nonzero.'),
-    ...toImplementationTodos('KMK.ESA22.ie.z2e-explain-interest', shared.explainInterest(), packages.simpleInterest,
-        'Calculate the interest earned over the term and explain why the annual amount stays fixed.'),
-    ...toImplementationTodos('KMK.ESA22.ie.z2e-justify-share', shared.justifyShare(), packages.percentBarExplanation,
-        'Use the marked whole, part and percent scale to explain why an amount corresponds to a given number per hundred.'),
     ...toImplementationTodos('KMK.ESA22.ie.f3b-explain-power', shared.explainPower(), packages.elementaryPowerMeaning,
         'Translate a supplied positive integer power into equal factors and explain which number is repeated and how many times.'),
     ...toImplementationTodos('KMK.ESA22.ie.f3b-explain-root', shared.explainRoot(), packages.elementaryPowerMeaning,
@@ -421,11 +429,6 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.ESA22.ie.a7h-compare-runs', shared.compareRuns(), packages.simulationRunDecision,
         'Use pooled hits and valid trial totals to decide whether an event looks more likely than a stated benchmark. ' +
         'Explain the effect of variation across runs.'),
-    ...toImplementationTodos('KMK.ESA22.ie.h6d-plan-survey', shared.planSurvey(), packages.primarySurveyPlanning,
-        'State whom to ask, write a neutral question admitting varied answers and specify how each answer will be recorded.'),
-    ...toImplementationTodos('KMK.ESA22.ie.q6r-record-observations',
-        shared.recordResults(), packages.primaryObservationRecords,
-        'Transfer a sequence of readings or responses to a headed table, retaining order and repeated values.'),
     ...toImplementationTodos('KMK.ESA22.ie.q6r-digital-records', shared.digitalRecords(), packages.surveyOutputAnalysis,
         'Select the value column, specify a tally formula or grouped counts and draw the chart linked to the indicated source cells.'),
     ...toImplementationTodos('KMK.ESA22.ie.v5d-extremes-range', shared.extremesRange(), packages.observedRange,
@@ -440,8 +443,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'Describe a change and identify its time interval from the joined observations.'),
     ...toImplementationTodos('KMK.ESA22.ie.c7z-digital-chart', digitalChart, packages.spreadsheetChartPreview,
         'Mark source cells and chart settings, sketch the resulting chart and interpret a requested feature in terms of its source values.'),
-    ...toImplementationTodos('KMK.ESA22.ie.a7b-critique-framing', shared.critiqueFraming(), packages.mediaChartFraming,
-        'Use the axis baselines and counts to explain the impression created, infer a plausible purpose from the headline and describe an effect on readers.'),
     ...toImplementationTodos('KMK.ESA22.ie.g6y-specify-random-event',
         shared.specifyRandomEvent(), packages.everydayChanceAccounts,
         'Name the repeatable situation, its possible outcomes and the outcomes that constitute the event.'),
@@ -492,6 +493,58 @@ export const beyondScope: BeyondScopeEntry[] = [
 
 // A declaration contains the entire family, including later stages.
 export const equivalentTargets: TargetEquivalence[] = [
+    {
+        targets: ['KMK.P22.i1.b7a-plan-survey', 'KMK.ESA22.ie.h6d-plan-survey'],
+        reason: 'Both plan a sample by selecting respondents, posing a neutral question and specifying how to record comparable responses. Collecting responses belongs to the separate observation task.'
+    },
+    {
+        targets: ['KMK.P22.i1.b7a-record-results', 'KMK.ESA22.ie.q6r-record-observations', 'KMK.MSA22.im.r6x-record-observations'],
+        reason: 'All three transfer individual observations into a headed log in sequence, retaining repeated readings as separate rows. Digital aggregation and analysis stay separate.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.a7b-critique-framing', 'KMK.MSA22.im.u5b-critique-framing'],
+        reason: 'Both compare chart baselines for the same counts, infer a plausible purpose for the headline and describe its potential effect on readers.'
+    },
+    {
+        targets: ['KMK.P22.i1.g9x-count-combinations', 'KMK.MSA22.im.d7z-count-combinations'],
+        reason: 'Both enumerate and count the complete product of two sets of everyday choices, keeping each pair once. Formal counting rules are outside these definitions.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.s7d-use-counts-and-parts', 'KMK.MSA22.im.f7t-use-counts-and-parts'],
+        reason: 'Both express the whole-object count and the measured fraction of an equal-part unit from one situation. Each quantity keeps its own unit.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.t4y-explain-partial-steps', 'KMK.MSA22.im.a4x-explain-partial-steps'],
+        reason: 'Both explain how the stages of a split calculation recombine to the same exact rational result across the four operations.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.t4x-prime-product', 'KMK.MSA22.im.d3q-prime-product'],
+        reason: 'Both write a composite as a product of primes with multiplicity and verify the product against the original number.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.c3t-choose-scientific-form', 'KMK.MSA22.im.e2b-choose-scientific-form'],
+        reason: 'Both choose ordinary decimal or scientific notation for a stated communication purpose and express the same value exactly.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.f5h-change-story', 'KMK.MSA22.im.q7y-change-story'],
+        reason: 'Both assign initial and final readings to a rational difference and explain how reversing the readings reverses its sign in the same unit.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.g4a-need-integers', 'KMK.MSA22.im.v5r-need-integers'],
+        reason: 'Both use a negative difference of natural numbers to show why the integers are needed for subtraction.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.g4a-need-fractions', 'KMK.MSA22.im.v5r-need-fractions'],
+        reason: 'Both supply an integer division with a noninteger quotient and justify that the exact quotient is rational.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.z2e-explain-interest', 'KMK.MSA22.im.b3c-explain-interest'],
+        reason: 'Both compute the interest earned over a term and explain that each year uses the same fixed starting principal and annual rate.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.z2e-justify-share', 'KMK.MSA22.im.b3c-justify-share'],
+        reason: 'Both explain the percentage using a marked reference whole, corresponding amount and common bar scale.'
+    },
     {
         targets: [
             'KMK.P22.i1.x2f-count-squares',

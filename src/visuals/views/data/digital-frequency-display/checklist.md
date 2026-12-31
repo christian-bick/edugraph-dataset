@@ -1,0 +1,2 @@
+- **Identity:** A digital editor supplies source frequencies and asks the learner to select the two named records, choose both labels, and build the requested table, bar graph, or picture graph.
+- **Modes:** Question Mode shows the available records, unfilled controls, and empty preview. Solution Mode selects exactly the requested records, sets meaningful labels, and shows their exact frequencies in the requested display.

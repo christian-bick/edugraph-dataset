@@ -1,13 +1,12 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
-    defineImplementationPackage, defineOntologyPackage, toImplementationTodos, toOntologyTodo, toTargets
+    defineOntologyPackage, toImplementationTodos, toOntologyTodo, toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
 } from '../../types/ml-engine.ts';
 import {
-    everydayMeasureBenchmarks, measurementUnitChoice, mediaChartFraming,
-    primaryObservationRecords, primarySurveyPlanning, primarySystematicCounting
+    everydayMeasureBenchmarks, measurementUnitChoice
 } from './_packages.ts';
 import * as shared from './_builders.ts';
 
@@ -824,39 +823,28 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.v7d-recognize-pattern-motion', recognizePatternMotion,
         'Identify the slide, turn or flip connecting the selected neighboring motifs.'),
     ...toTargets('KMK.P22.i1.v7d-describe-pattern-motion', describePatternMotion,
-        'Give the displacement, center and angle of rotation, or mirror line that maps one copy to the next.')
+        'Give the displacement, center and angle of rotation, or mirror line that maps one copy to the next.'),
+
+    ...toTargets('KMK.P22.i1.v9e-construct-table', constructTable,
+        'Create a headed table from category totals and check the counts.'),
+    ...toTargets('KMK.P22.i1.v9e-read-table', readTable,
+        'Locate the requested category and read its frequency under the appropriate heading.'),
+    ...toTargets('KMK.P22.i1.v9e-digital-display', digitalDisplay,
+        'Specify the data selection and labels, then produce the corresponding table or graph.'),
+    ...toTargets('KMK.P22.i1.h6p-compare-frequencies', compareFrequencies,
+        'Retrieve both category counts from the chart and calculate the requested difference.'),
+    ...toTargets('KMK.P22.i1.h6p-interpret-data', interpretData,
+        'Support a contextual conclusion with displayed counts and limit it to the observed group.'),
+
+    ...toTargets('KMK.P22.i1.b7a-plan-survey', shared.planSurvey(),
+        'Choose respondents, phrase the survey question and specify how to record comparable responses.'),
+    ...toTargets('KMK.P22.i1.b7a-record-results', shared.recordResults(),
+        'Complete one row per trial in order, retaining repeated values.'),
+    ...toTargets('KMK.P22.i1.h6p-critique-scale', critiqueScale,
+        'Explain how the truncated baseline changes the impression and propose a fairer display.'),
+    ...toTargets('KMK.P22.i1.g9x-count-combinations', shared.countCombinations(),
+        'Organize every possible combination without repetitions and report the total.')
 ];
-
-const primaryFrequencyTables = defineImplementationPackage({
-    id: 'primary-frequency-tables',
-    description: 'Support constructing and reading simple category frequency tables.',
-    generators: [{module: 'statistical-graphs', strategy: 'reuse'}],
-    views: [
-        {module: 'category-table-construction', strategy: 'new'},
-        {module: 'category-table-lookup', strategy: 'new'}
-    ]
-});
-
-const digitalFrequencyDisplays = defineImplementationPackage({
-    id: 'digital-frequency-displays',
-    description: 'Show a digital editor and require choices that determine the resulting display.',
-    generators: [{module: 'statistical-graphs', strategy: 'reuse'}],
-    views: [{module: 'digital-frequency-display', strategy: 'new'}]
-});
-
-const primaryChartComparison = defineImplementationPackage({
-    id: 'primary-chart-comparison',
-    description: 'Withhold the counts and equation so the comparison requires reading the bars and scale.',
-    generators: [{module: 'statistical-graphs', strategy: 'reuse'}],
-    views: [{module: 'bar-category-difference', strategy: 'new'}]
-});
-
-const primaryDisplayReasoning = defineImplementationPackage({
-    id: 'primary-display-reasoning',
-    description: 'Draw a conclusion about the observed group from the displayed category counts.',
-    generators: [{module: 'statistical-graphs', strategy: 'reuse'}],
-    views: [{module: 'category-conclusion', strategy: 'new'}]
-});
 
 export const implementationTodos: ImplementationTodo[] = [
 
@@ -879,24 +867,6 @@ export const implementationTodos: ImplementationTodo[] = [
     // Space and shape
 
     // Data and chance
-    ...toImplementationTodos('KMK.P22.i1.b7a-plan-survey', shared.planSurvey(), primarySurveyPlanning,
-        'Choose respondents, phrase the survey question and specify how to record comparable responses.'),
-    ...toImplementationTodos('KMK.P22.i1.b7a-record-results', shared.recordResults(), primaryObservationRecords,
-        'Complete one row per trial in order, retaining repeated values.'),
-    ...toImplementationTodos('KMK.P22.i1.v9e-construct-table', constructTable, primaryFrequencyTables,
-        'Create a headed table from category totals and check the counts.'),
-    ...toImplementationTodos('KMK.P22.i1.v9e-read-table', readTable, primaryFrequencyTables,
-        'Locate the requested category and read its frequency under the appropriate heading.'),
-    ...toImplementationTodos('KMK.P22.i1.v9e-digital-display', digitalDisplay, digitalFrequencyDisplays,
-        'Specify the data selection and labels, then produce the corresponding table or graph.'),
-    ...toImplementationTodos('KMK.P22.i1.h6p-compare-frequencies', compareFrequencies, primaryChartComparison,
-        'Retrieve both category counts from the chart and calculate the requested difference.'),
-    ...toImplementationTodos('KMK.P22.i1.h6p-interpret-data', interpretData, primaryDisplayReasoning,
-        'Support a contextual conclusion with displayed counts and limit it to the observed group.'),
-    ...toImplementationTodos('KMK.P22.i1.h6p-critique-scale', critiqueScale, mediaChartFraming,
-        'Explain how the truncated baseline changes the impression and propose a fairer display.'),
-    ...toImplementationTodos('KMK.P22.i1.g9x-count-combinations', shared.countCombinations(), primarySystematicCounting,
-        'Organize every possible combination without repetitions and report the total.')
 ];
 
 const mixedUnitMeasureNotation = defineOntologyPackage({

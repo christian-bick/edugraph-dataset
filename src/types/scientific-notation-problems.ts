@@ -7,7 +7,11 @@ export type ScientificNotationQuantitiesProblem =
         leftRaw: string; rightRaw: string;
         left: ScientificValue; right: ScientificValue; factor: ScientificValue;
     }>
-    | Readonly<{kind: 'scientific-calculator'; value: ScientificValue}>;
+    | Readonly<{
+        kind: 'scientific-calculator';
+        value: ScientificValue;
+        purpose?: 'scale-comparison' | 'direct-entry';
+    }>;
 
 export type ScientificNotationArithmeticProblem = Readonly<{
     kind: 'scientific-notation-arithmetic';

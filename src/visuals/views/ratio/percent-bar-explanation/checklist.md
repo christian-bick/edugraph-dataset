@@ -1,0 +1,2 @@
+- **Identity:** Explain a percent as the compared amount per hundred of a named reference whole, using bars on the same scale.
+- **Modes:** Both modes retain the whole at 100%, the compared amount and its corresponding percentage. Bar lengths match the quantities for below, at or above 100%. Question Mode withholds the explanation. Solution Mode connects the bars to scaling the whole to 100 and states the equivalent ratio.

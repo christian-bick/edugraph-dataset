@@ -1,0 +1,2 @@
+- **Identity:** Read the frequency of a named category from a headed table.
+- **Modes:** Both modes show the complete table and ask about the same named category. Question Mode leaves the response blank and gives every row equal emphasis. Solution Mode highlights the corresponding row and states its frequency below the table.

@@ -27,7 +27,8 @@ function rational(numerator: bigint, denominator: bigint): ExactNumericValue {
     return {numerator: n === 0 ? 0 : n, denominator: d};
 }
 
-function calculate(operation: ArithmeticOperation, a: ExactNumericValue, b: ExactNumericValue): ExactNumericValue {
+/** Evaluate a binary operation on two canonical values and return the reduced exact result. */
+export function calculateExactBinaryValue(operation: ArithmeticOperation, a: ExactNumericValue, b: ExactNumericValue): ExactNumericValue {
     const an = BigInt(a.numerator), ad = BigInt(a.denominator), bn = BigInt(b.numerator), bd = BigInt(b.denominator);
     if (operation === 'addition') return rational(an * bd + bn * ad, ad * bd);
     if (operation === 'subtraction') return rational(an * bd - bn * ad, ad * bd);
@@ -182,7 +183,7 @@ export function evaluateNumericExpression(expression: Node, suppliedFacts?: Read
         const operands = children(node).map(([, child]) => visit(child));
         let value: ExactNumericValue;
         if (node.kind === 'number') value = {...node.value};
-        else if (node.kind === 'binary') value = calculate(node.operation, operands[0]!, operands[1]!);
+        else if (node.kind === 'binary') value = calculateExactBinaryValue(node.operation, operands[0]!, operands[1]!);
         else if (node.kind === 'negation') value = rational(-BigInt(operands[0]!.numerator), BigInt(operands[0]!.denominator));
         else if (node.kind === 'group') value = {...operands[0]!};
         else {
@@ -201,7 +202,7 @@ export function evaluateNumericExpression(expression: Node, suppliedFacts?: Read
             const factors: ExactNumericValue[] = [];
             const cumulativeProducts: ExactNumericValue[] = [];
             for (let index = 0; index < node.exponent; index++) {
-                value = calculate('multiplication', value, base);
+                value = calculateExactBinaryValue('multiplication', value, base);
                 check?.(value);
                 if (supplied?.kind === 'positive-exponent' && (!isCanonicalSignedRational(supplied.factors[index]) || !same(supplied.factors[index]!, base)
                     || (index > 0 && (!isCanonicalSignedRational(supplied.cumulativeProducts[index - 1]) || !same(supplied.cumulativeProducts[index - 1]!, value))))) {

@@ -1,0 +1,2 @@
+- **Identity:** Use the displayed frequencies to draw and support a conclusion about the observed collection.
+- **Modes:** Both modes retain the same data in the requested table, picture graph or bar graph. Question Mode asks for a conclusion and supporting counts, leaving the conclusion unstated. Solution Mode identifies the most frequent category, cites the counts for all three and limits the claim to the observed collection.

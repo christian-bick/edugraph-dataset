@@ -10,6 +10,8 @@ export type QuantitativeDisplayProblem = Readonly<{
         Readonly<{name: string; value: number}>
     ];
     reference: number;
+    /** A second bar-axis start with the same increment, top tick and category counts. */
+    truncatedReference?: number;
     increment: number;
     alternateIncrement: number;
     intervals: number;

@@ -1,0 +1,2 @@
+- **Identity:** The original signed rational calculation, a two-part split of one operand, and both exact partial calculations are visible. Subtraction applies both parts of the subtrahend in order, and division splits the dividend while using the same divisor in both parts.
+- **Modes:** Question Mode asks why the partial steps give the original result. Solution Mode retains the given work and explains how both partial steps preserve the calculation, with an exact recombination equation.

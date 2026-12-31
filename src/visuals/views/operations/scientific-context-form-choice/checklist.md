@@ -1,0 +1,2 @@
+- **Identity:** Choose a notation for a stated communication purpose and express the recorded magnitude exactly in that notation.
+- **Modes:** Both modes retain the same purpose and recorded value in a single given form. Question Mode leaves the choice, equivalent form, and explanation to the learner. Solution Mode emphasizes the chosen form, equates both representations, and explains how the form serves compact comparison or direct entry.

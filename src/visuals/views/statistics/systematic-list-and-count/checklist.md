@@ -1,0 +1,2 @@
+- **Identity:** Organize and count all combinations made by choosing one option from each of two given groups.
+- **Modes:** Question Mode shows the choice groups and asks for an organized representation containing every pair exactly once and for the total. Solution Mode shows every pair once in a complete organized grid and reports its cardinality.

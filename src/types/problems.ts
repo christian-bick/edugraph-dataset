@@ -6608,6 +6608,44 @@ export type MeasurementReportingLimitProblem = import('./measurement-reporting-p
 export type RealRationalPowerProblem = import('./real-number-problems.ts').RealRationalPowerProblem;
 export type RealNumberOperationProofProblem = import('./real-number-problems.ts').RealNumberOperationProofProblem;
 export type QuantitativeDisplayProblem = import('./quantitative-display-problems.ts').QuantitativeDisplayProblem;
+
+export type FiniteChoiceProductProblem = import('./finite-choice-product.ts').FiniteChoiceProductProblem;
+export type NumberSystemBoundaryProblem = import('./number-system-boundary.ts').NumberSystemBoundaryProblem;
+export type SurveyPlanningProblem = import('./survey-planning.ts').SurveyPlanningProblem;
+
+/** Observations are retained in collection order, including repeated values. */
+export type ObservationRecordProblem = Readonly<{
+    kind: 'observation-record';
+    context: string;
+    variable: string;
+    observations: readonly string[];
+}>;
+
+/** A whole-object count and a proper part of one measured unit in the same context. */
+export type WholeAndFractionQuantityProblem = Readonly<{
+    kind: 'whole-and-fraction-quantity';
+    context: 'planting' | 'decorating' | 'baking';
+    count: number;
+    usedParts: number;
+    equalParts: number;
+}>;
+
+/** Exact prime factors of a composite, with repeated entries for multiplicity. */
+export type PrimeFactorizationProblem = Readonly<{
+    kind: 'prime-factorization';
+    composite: number;
+    factors: readonly number[];
+}>;
+
+export type RationalPartialCalculationProblem = Readonly<{
+    kind: 'rational-partial-calculation';
+    operands: readonly [SignedRational, SignedRational];
+    parts: readonly [SignedRational, SignedRational];
+    result: SignedRational;
+}> & (
+    | Readonly<{operation: 'addition' | 'subtraction'; intermediate: SignedRational}>
+    | Readonly<{operation: 'multiplication' | 'division'; partialResults: readonly [SignedRational, SignedRational]}>
+);
 export type PolynomialOperationProblem = import('./polynomial-operation-problems.ts').PolynomialOperationProblem;
 export type PolynomialFormsProblem = import('./polynomial-form-problems.ts').PolynomialFormsProblem;
 export type BinomialExpansionProblem = import('./binomial-expansion-problems.ts').BinomialExpansionProblem;
@@ -6831,6 +6869,14 @@ export interface ViewTypeMap {
     'scientific-magnitude-estimation': ScientificNotationQuantitiesProblem;
     'scientific-magnitude-factor': ScientificNotationQuantitiesProblem;
     'scientific-calculator-interpretation': ScientificNotationQuantitiesProblem;
+    'scientific-context-form-choice': ScientificNotationQuantitiesProblem;
+    'numbers-counts-and-parts': WholeAndFractionQuantityProblem;
+    'numbers-prime-factorization': PrimeFactorizationProblem;
+    'numbers-extension-counterexample': NumberSystemBoundaryProblem;
+    'rational-partial-step-explanation': RationalPartialCalculationProblem;
+    'rational-difference-story': RationalBinaryCalculationProblem;
+    'simple-interest-explanation': MultistepPercentProblem;
+    'percent-bar-explanation': PercentQuantityProblem;
     'scientific-notation-calculation': ScientificNotationArithmeticProblem;
     'scientific-measurement-unit-selection': ScientificMeasurementProblem;
     'quantity-unit-chain': DimensionedQuantityModelProblem;
@@ -7264,6 +7310,13 @@ export interface ViewTypeMap {
     'measurement-context-solution': MeasurementWordProblem;
     'measurement-number-line': MeasurementNumberLineProblem;
     'data-picture-graph': StatisticalGraphProblem;
+    'category-table-construction': StatisticalGraphProblem;
+    'category-table-lookup': StatisticalGraphProblem;
+    'digital-frequency-display': StatisticalGraphProblem;
+    'bar-category-difference': StatisticalGraphProblem;
+    'category-conclusion': StatisticalGraphProblem;
+    'bar-baseline-critique': QuantitativeDisplayProblem;
+    'media-chart-critique': QuantitativeDisplayProblem;
     'data-bar-graph': StatisticalGraphProblem;
     'data-bar-graph-arithmetic': StatisticalGraphProblem;
     'data-bar-graph-classification': StatisticalGraphProblem;
@@ -7441,6 +7494,9 @@ export interface ViewTypeMap {
     'numerical-distribution-plot': NumericalDataProblem;
     'data-observation-count': NumericalDataProblem;
     'data-attribute-description': NumericalDataProblem;
+    'observation-log': ObservationRecordProblem;
+    'simple-survey-plan': SurveyPlanningProblem;
+    'systematic-list-and-count': FiniteChoiceProductProblem;
     'contextual-center-summary': NumericalDataProblem;
     'contextual-variation-summary': NumericalDataProblem;
     'statistical-summary-selection': NumericalDataProblem;

@@ -1,0 +1,2 @@
+- **Identity:** Choose two allowed operands and use a counterexample to explain why the result requires a larger number system.
+- **Modes:** The question gives the operation and choice interval. The solution shows one exact witness and explains why its result lies outside the starting number system and belongs to the larger one.
