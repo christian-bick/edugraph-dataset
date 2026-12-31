@@ -1,0 +1,2 @@
+- **Identity:** Ask for the final quantity in a story whose second action uses the quantity produced by the first action.
+- **Modes:** Question Mode gives the story and its final question without a calculation or intermediate prompt. Solution Mode keeps the story visible, gives both ordered calculations with the intermediate reused, and states the final quantity in context.

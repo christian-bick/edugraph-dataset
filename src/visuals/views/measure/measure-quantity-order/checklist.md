@@ -1,0 +1,2 @@
+- **Identity:** Arrange several distinct like-unit measurements in the requested direction.
+- **Modes:** Question Mode presents the measurements out of the requested order and asks for that order. Solution Mode displays the ordered sequence while retaining every unit.

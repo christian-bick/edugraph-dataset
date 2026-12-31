@@ -142,3 +142,10 @@ export function operationSymbol(operation: ArithmeticOperation): string {
     };
     return symbols[operation];
 }
+
+export function applyOperation(left: number, right: number, operation: ArithmeticOperation): number {
+    if (operation === 'addition') return left + right;
+    if (operation === 'subtraction') return left - right;
+    if (operation === 'multiplication') return left * right;
+    return left / right;
+}

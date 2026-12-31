@@ -1,0 +1,2 @@
+- **Identity:** Compare two written measurements in the same unit using a greater-than, less-than or equality sign.
+- **Modes:** Question Mode shows the two measurements and leaves the relation sign unknown. Solution Mode fills the sign and keeps the original measurements and their units.

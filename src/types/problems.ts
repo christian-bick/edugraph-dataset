@@ -220,6 +220,16 @@ export type KnownFactDerivationProblem = {
     answer: number;
 };
 
+/** Both equations use the same operation. Powers record the decimal shifts of their operands and result. */
+export type ScaledArithmeticFactProblem = {
+    strategy: 'scaled-fact-transfer';
+    operation: ArithmeticOperation;
+    knownFact: {operands: readonly [number, number]; result: number};
+    derivedOperands: readonly [number, number];
+    answer: number;
+    placeShifts: readonly [number, number, number];
+};
+
 export type IntegerAddSubtractStrategy =
     | 'addition-counting-on'
     | 'subtraction-counting-back'
@@ -1831,6 +1841,14 @@ export type CountingClassifySortProblem = {
     maximumCategories: string[];
 };
 
+export type FractionalUnitWhole = 'metre' | 'hour' | 'litre';
+
+export type FractionalUnitPartsProblem = {
+    kind: 'fractional-unit-parts';
+    unit: FractionalUnitWhole;
+    fraction: Readonly<{numerator: 1; denominator: 2 | 4}> | Readonly<{numerator: 3; denominator: 4}>;
+};
+
 export type MeasurementStandardProblem = {
     bandLength: number;
     problemLength: number;
@@ -2083,6 +2101,15 @@ export type MeasurementCompareProblem = {
         smaller: number;
         larger: number;
     };
+};
+
+export type MeasuredQuantityUnit = 'euro' | 'metre' | 'minute' | 'kilogram' | 'square-metre' | 'cubic-metre';
+
+/** Four measurements in the same written unit. The first two readings may coincide. */
+export type MeasuredQuantitySetProblem = {
+    kind: 'measured-quantity-set';
+    unit: MeasuredQuantityUnit;
+    values: readonly [number, number, number, number];
 };
 
 export type MeasurementOrderProblem = {
@@ -6547,6 +6574,7 @@ export type ComplexPlaneOperationProblem = import('./complex-plane-problems.ts')
 export type ComplexPlaneSegmentProblem = import('./complex-plane-problems.ts').ComplexPlaneSegmentProblem;
 
 export interface ViewTypeMap {
+    'measure-fraction-interpretation': FractionalUnitPartsProblem;
     'operations-method-comparison': ArithmeticMethodPairProblem;
     'euclidean-construction-drawing': EuclideanConstructionProblem;
     'imaginary-unit-definition': ComplexNumberStructureProblem;
@@ -6883,6 +6911,7 @@ export interface ViewTypeMap {
     'operations-standard-algorithm-explanation': StandardAlgorithmProblem;
     'operations-known-fact-derivation': KnownFactDerivationProblem;
     'operations-known-fact-inversion': KnownFactDerivationProblem;
+    'operations-scaled-facts': ScaledArithmeticFactProblem;
     'operations-add-subtract-strategy-understanding': IntegerAddSubtractStrategyProblem;
     'operations-additive-fact-inversion': IntegerFlexibleStrategyProblem;
     'operations-adaptive-strategy': ArithmeticAdaptiveStrategyProblem;
@@ -6957,6 +6986,8 @@ export interface ViewTypeMap {
     'operations-word-problem-inversion': ArithmeticProblem;
     'operations-word-problem-within-100': ArithmeticWordProblemWithin100;
     'operations-word-problem-within-100-inversion': ArithmeticPairProblem;
+    'operations-story-step-meaning': ArithmeticWordProblemTwoStep;
+    'operations-unscaffolded-story': ArithmeticWordProblemTwoStep;
     'operations-word-problem-remainder-interpretation': ArithmeticWordProblemInterpretedRemainder;
     'operations-word-problem-equation-formalization': ArithmeticWordProblemLetterEquation;
     'operations-word-problem-reasoning': ArithmeticWordProblemRounding;
@@ -7059,6 +7090,8 @@ export interface ViewTypeMap {
     'measure-compare': MeasurementCompareProblem;
     'measure-mediated-comparison': MediatedLengthComparisonProblem;
     'measure-order': MeasurementOrderProblem;
+    'measure-quantity-compare': MeasuredQuantitySetProblem;
+    'measure-quantity-order': MeasuredQuantitySetProblem;
 
     'numbers-compare': ComparisonProblem;
     'numbers-compare-matching': ComparisonProblem;
