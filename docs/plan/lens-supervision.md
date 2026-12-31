@@ -15,36 +15,103 @@ and unnecessary special cases is part of completing #31.
 The [twelve-lens audit](lens-supervision-audit.md) records the v0.40.0 baseline.
 **Coverage rules are agreed for all fourteen lenses.** They include two new
 division type lenses and seven [reference-frame triggers](#reference-frames).
-The current [preview](#local-preview-evidence) builds the
-[catalog](../../src/validation/label-lenses.ts) and exports
-[per-image supervision](../../src/lib/lens-supervision-release.ts).
-It still activates empty sets only for selected tasks. The domain-wide
-default and the remaining gold repairs are planned changes.
+The [shared evaluator](../../src/lib/label-dependency-coverage.ts) now checks
+the required families and produces the decisions used by the
+[release writer](../../src/lib/lens-supervision-release.ts). The classifier
+uses the [catalog and active IDs](../../README.md#label-lenses-for-classifiers)
+directly.
 
-## Status and next steps
+## Implementation status
 
-The [pinned preview](#local-preview-evidence) contains 7,450 physical
-images across CCSS and KMK. Of the 4,280 inside the Area boundary, 390
-currently have all fourteen lenses active. The next implementation pass
-must account for each inactive lens before the classifier can use the
-new default.
+The default activation rule and the agreed generator, view and target
+repairs are implemented. The [three additional reviews](#deferred-content-reviews)
+remain outside #31. Ten frames and base-ten blocks keep their existing
+ontology treatment.
 
-| Work | Status | Next step |
-| --- | --- | --- |
-| [Ontology and catalog](#ontology-dependencies) | Preview af50b1fc8f7e has 109 eligible labels across fourteen families. | Recheck the stable package before a tagged release. |
-| [Activation and coverage](#agreed-coverage-rules) | The shared evaluator uses resolved Areas, annotations and ontology relationships. | Audit the new decisions before export. |
-| [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
-| [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 39 images need a division Area and role labels, including two [standing densities](#boarding-counts-and-standing-density). | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation), [244 pictorial changes](#other-physical-representations) and all ten [transit images](#seat-occupancy) are agreed. | Apply the agreed changes. [Three follow-up reviews](#deferred-content-reviews) are outside #31. Leave ten frames and base-ten blocks unchanged. |
-| [Numeric ranges](#numeric-ranges) | All 89 advisories have decisions. Exempt 60 and annotate 29, including [long multiplication](#long-multiplication-above-one-million). | Apply the four exemptions, remove four scientific conversion bounds and verify the five multiplication ranges. |
-| [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
-| [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
+The [previous preview](#local-preview-evidence) had 7,450 physical images.
+The new evaluator admitted the same 4,280 in-domain images. Of those,
+3,902 already met the new coverage requirements, gaining 12,396 active
+lens decisions with no losses. The remaining 378 required repairs before
+their empty sets could be scored. The [width review](operand-width-review.md)
+and [frame review](reference-frames.md) document the overlapping cohorts.
 
-Counts describe the pinned preview and overlap. For example, the two
-division comparisons are also in the 282. The 47 refinements of generic
-widths are included in those 282. Review counts measure decisions to
-check, including valid exemptions. The [implementation checklist](#work-in-order)
-tracks the remaining edits and tests separately from the agreements.
+On the matched counter controls, Gemini classified all 46 rendered
+manipulatives as tangible objects and all 46 flat controls as graphic marks.
+Each request used one image at its original resolution with the same prompt
+and no filename or expected result. This checks visual distinguishability.
+The downstream classifier still needs its own evaluation.
+
+### Rebuilt evidence
+
+The rebuilt union contains **7,454 images** on 3,070 physical generation
+paths. Two additional CCSS matches use two-row addition arrays. They add
+four images. Both standards keep all agreed targets after consolidating
+the equal-group definitions. CCSS has 3,057 matches and KMK has 664.
+
+Of 4,284 valid in-domain images, 3,722 activate all fourteen lenses.
+The remaining omissions have explicit exemptions. Among 7,290 matching
+sample keys, four previously active families became inactive. All four
+are the agreed scientific-measurement range exemptions. The 50 same-whole
+examples and 98 measurement divisions retain their exact gold sets. All
+750 expression images retain their counts and applicable widths. All 58
+reviewed frame removals remain active with empty gold.
+
+On those same keys 543 label sets and 202 images changed. Of the images
+that changed with an unchanged task fingerprint, 46 show the new
+manipulatives and two show a hallway with a reference line. There are
+164 new keys and 160 retired keys. Both split reports found zero
+cross-split leaks and zero redundant
+tasks within splits. The three pre-existing warnings for byte-identical
+images involve the same image hashes as before.
+
+The strict audits checked 17,610 CCSS and 3,248 KMK selections. Neither
+audit found a missing family, conflict, invalid context or incomplete
+selection. On the rebuilt in-domain images, all 36,457 individual family
+removals and all 26,357 grouped removals failed validation. The retained
+selection catches joint omissions even when a trigger disappears.
+The previous preview also passed the historical 12 numeric and 266
+operand-count deletion checks.
+
+### Visual review corrections
+
+The first live review found two missing visual cues. A circular guide
+now shows the arrangement when only one or two objects are present.
+The hallway estimate shows a floor plan and an ungraduated reference
+of one meter or one foot. Both cues appear in question and solution
+mode. Neither change alters the numerical task or its annotations.
+
+The [strategy checklist](../../src/visuals/views/operations/operations-add-subtract-strategy-understanding/checklist.md)
+applies the [agreed operand rule](operand-width-review.md#4-strategy-steps)
+to the original equation and each step the learner completes. For example,
+the largest operands in `6 + 13` and `6 + 4` have different widths.
+Each claimed width must have its own evidence. The central checklist
+and acceptance thresholds are unchanged.
+
+All 7,454 physical images have passing judgments. The CCSS report
+covers 7,422 images and the KMK report covers 1,628, including four
+paired renderings. The reports share images. Across both standards
+there are 7,452 distinct review keys. The new reviews supply 746 of
+those keys. The historical inventory retains 45 other passing reviews
+for superseded inputs. All twelve rejected drafts have new inputs and
+passing reviews. Incomplete responses were retried.
+
+### Local handoff
+
+The [release pin](../../data/release/shared-evidence.sha256) for this
+preview is
+`90e18db64c5f70a3d7d64a693668a23908b5e9a0d723d4822264f4d628ee1739`.
+The draw lock covers 6,078 training images and 1,376 validation images.
+The test suite passed 13,219 tests with one Windows-specific skip.
+All 68 affected generator files passed the coverage thresholds.
+The changed libraries reached 97.68% statement and 96.24% branch coverage.
+
+Use the source commit as the local revision for the preview ontology.
+Replay the lock and compare independently generated catalogs and masks
+byte for byte. The classifier example takes the exported catalog, mask
+and explicit metadata labels. It checks missing, incomplete, extra and
+conflicting predictions as well as predictions on inactive families.
+The handoff includes JSON Schemas, examples and the audit counts.
+Classifier integration, training and publication remain separate work.
 
 ## Implementation sequence
 
@@ -496,17 +563,16 @@ and dropping its dividend type fails independently of its widths.
 
 ### Local preview evidence
 
-These counts use the [evidence pin](../../data/release/shared-evidence.sha256)
-and the local audit from commit `b262b109`. They precede the domain-wide
-default. The [coverage evaluator](../../src/lib/label-dependency-coverage.ts) starts with
-supplied families and adds empty sets only for matching task rules. In the
+These historical counts use the audit from commit `b262b109` and pin
+`aee47c7a3e4b71cdcad0a8f909d035080566275f8bff02e40706f241b9a0492a`.
+The original evaluator started with supplied families and added empty sets only for matching task rules. In the
 preview, 4,280 images meet the Area boundary. Only 390 have all fourteen
 lenses active. Of the 3,890 with at least one inactive lens, 1,830 have
 all four division lenses inactive and 48 have no active lens at all.
 These counts include genuine exemptions.
 Use the audit to distinguish them from missing annotations and empty sets.
 
-The regenerated preview has 7,450 physical images, 6,076 in training and
+That earlier preview had 7,450 physical images, 6,076 in training and
 1,374 in validation. The mask audit found zero invalid rows. The direct
 boxes and vertical calculation cohort now contains 116 non-divisions and
 20 divisions. All 136 have both operand extrema. All four division families
@@ -517,12 +583,11 @@ frame fails on each rendering. There are 394 added frames on matching
 sample keys and two on a new fraction division question and solution.
 Across the union this gives 554 supplied frames, 440 supervised empty sets
 and 6,456 unobserved frames. Of those unobserved frames, 3,118 are outside
-the boundary and 3,338 are inside. Recheck the latter for required positives
-and score the remaining valid empty sets. The release audit counts each
+the boundary and 3,338 are inside. The [rebuilt evidence](#rebuilt-evidence) checks required positives
+and scores the remaining valid empty sets. The release audit counts each
 physical image once even when both standards use it.
 
-The [draw lock](../../data/release/draw-lock.json) reproduces the
-[candidate pin](../../data/release/shared-evidence.sha256) for 3,068 paths.
+The original draw lock reproduced that pin for 3,068 paths.
 Both offline audits found a passing review for every physical image.
 The 2,811 additional judgments cover 981 new images and 1,830 images with
 changed QA inputs. The split reports found no cross-split leakage or within-split
@@ -1249,17 +1314,17 @@ pass is required.
 
 ### 1. Verify the domain and explicit exemptions
 
-- [ ] Pin the ontology build with [the ten-million bound](#ontology-dependencies).
+- [x] Pin the ontology build with [the ten-million bound](#ontology-dependencies).
   Verify the generated Scope, inclusive definition, implication and
   membership in exactly one lens. Recompute the catalog and policy digests.
 - [x] Agree to [centralize lens decisions and simplify the implementation](#one-policy-for-the-dataset-and-classifier).
-- [ ] Move the remaining checks into the shared evaluation path and
+- [x] Move the remaining checks into the shared evaluation path and
   remove the replaced code in the same changes. Verify the classifier
   fixtures against that path and the public export.
 - [x] Agree to activate all fourteen lenses by default inside the Area
   boundary. Verify positives and explicit exemptions. Derive empty sets
   from the active lens IDs and final gold.
-- [ ] Update the coverage evaluator and audit to implement that default.
+- [x] Update the coverage evaluator and audit to implement that default.
   [Retire the seven explicit empty rules](#retire-explicit-empty-rules)
   in the same change. Verify that every former active empty case still
   rejects any prediction in that family against unchanged gold.
@@ -1268,7 +1333,7 @@ pass is required.
   `unresolved-or-exempt` with a specific reason and supporting rule for
   each inactive lens. Reconcile all 4,280 eligible preview images and
   report the changes by lens and task.
-- [ ] Remove `LD-PAIR-01` and add the [integer representation dependency](#replace-ld-pair-01-with-family-coverage).
+- [x] Remove `LD-PAIR-01` and add the [integer representation dependency](#replace-ld-pair-01-with-family-coverage).
   Check identical resolved evidence under different generator and view IDs.
   Remove representation and base together from an integer example and
   verify the representation failure. Restore Arabic numerals alone and
@@ -1284,23 +1349,23 @@ pass is required.
 - [x] Replay the [46 collection images](#sorting-comparison-and-conservation)
   with realistic counters and matched flat controls. Inventory the
   [other 404 physical claims](#other-physical-representations) and their targets.
-- [ ] Integrate the shared counter component into the four agreed views.
+- [x] Integrate the shared counter component into the four agreed views.
   Test the densest supported groups, ties, equal counts and leftovers in
   both modes. Check paired classifier predictions at input resolution.
 - [x] Agree on 116 pictorial changes and leave the 160 ten-frame and
   place-value images unchanged. Check shared CCSS and KMK targets.
 - [x] Agree on the [128 object images](#counting-and-grouping-objects),
   including the six arrays of groups. Check the consolidated targets in memory.
-- [ ] Update targets and declarations together for all 244 images.
+- [x] Update targets and declarations together for all 244 images.
   Consolidate the equal-group targets in CCSS and KMK. Test both views
   and both modes. Verify complete and incomplete rectangles, retain
   independent labels and reject a redundant `VisualNumbers` prediction
   alongside `NumberArray`.
-- [ ] Declare the reference arrangements and test all six
+- [x] Declare the reference arrangements and test all six
   [mass examples](../../src/generators/measurement/measurement-mass-estimation/numeric-domain.ts)
   and all four container types in both modes. Verify exact representation
   sets, preserve draw probabilities and check existing 3.MD.A.2 matches.
-- [ ] Add both numeral and base labels for 32 measurement, ratio and root
+- [x] Add both numeral and base labels for 32 measurement, ratio and root
   images and all 14 clock readings. Include `BarModel` on the four length
   comparisons. Verify that an extra `SpatialNumbers` prediction fails on
   clocks and bars and that a base prediction fails on all 46 collection images.
@@ -1321,7 +1386,7 @@ pass is required.
   ancestry. Include `SingleOperand`, `MultipleOperands` and decimal forms such as 3.0.
   Update the [policy inventory](../harness/checks.md#human-approval-for-policy-changes)
   for the planned declaration, test, documentation and validation changes.
-- [ ] Re-run the [baseline checks](lens-supervision-audit.md) for all fourteen
+- [x] Re-run the [baseline checks](lens-supervision-audit.md) for all fourteen
   families. Include joint removals of roles, widths and counts. Check the
   12 numeric and 266 count cases where removing related annotations can
   disable their own coverage check. For every confirmed requirement, use
@@ -1344,7 +1409,7 @@ v0.40.0 baseline. All supplied only the largest width.
 | Multiplication | 16 | 0 | All four empty. Add a test fixture for the missing validation case. |
 | Division | 16 | 4 | Both integer types and both widths required |
 
-- [ ] Verify every admitted configuration and both modes. Prove the operation
+- [x] Verify every admitted configuration and both modes. Prove the operation
   and direct result task from the complete selection and view contract. A single
   Area match, module name or missing literal Division cannot establish this.
 - [x] Complete smallest and largest widths independently on all 134 candidates.
@@ -1358,7 +1423,7 @@ v0.40.0 baseline. All supplied only the largest width.
   width into a direct addition and require rejection. Test the two example
   predictions above at the individual label level. Review existing positives
   for precision.
-- [ ] Treat gold repairs separately from the export. Predict and measure effects
+- [x] Treat gold repairs separately from the export. Predict and measure effects
   on draws, metadata, QA inputs and the evidence pin using the
   [harness guide](../harness/harness-changes.md). Preserve atomic splits and
   image identities wherever the underlying task is unchanged. Review any churn
@@ -1375,7 +1440,7 @@ The v0.40.0 review set contains 610 eligible renderings across the
 | Both types supplied | 104 | 42 integer dividends and 44 integer divisors lack their respective widths. The two counts overlap. |
 | Remaining candidates | 114 | Both types absent. Check the task and operand evidence for each role, including the 24 existing divisor widths. |
 
-- [ ] Verify all [ten scientific notation images](#scientific-notation).
+- [x] Verify all [ten scientific notation images](#scientific-notation).
   Reject extra types and widths on scientific operands, including
   `IntegerDivisor` and `TwoDigitDivisor` for `4 × 10¹`. Remove selected
   ordinary claims on the six images with ordinary inputs and verify the omissions fail.
@@ -1383,20 +1448,20 @@ The v0.40.0 review set contains 610 eligible renderings across the
   division labels.
 - [x] Agree to label the four [scientific unit conversions](#scientific-unit-conversions)
   separately from the 42 conversion stories and the 26 division cases.
-- [ ] Declare both operations on their respective profiles and add
+- [x] Declare both operations on their respective profiles and add
   `TwoOperands` to both. Test all seven coefficients from 2 through 8 in
   each direction, in question and solution mode. Verify both role types
   and all four widths on divisions, and reject any division label on
   multiplications. Preserve the existing 8.EE.A.4 target match.
 - [x] Agree on the [two rational properties images](#rational-properties)
   and the third supported input. This completes the 26 division decisions.
-- [ ] Declare both role types for the distributive quotient. Preserve the
+- [x] Declare both role types for the distributive quotient. Preserve the
   original probability of each input. Test all three sums and both divisor
   forms, including the decimal divisor after the reciprocal rewrite.
   Remove either type and then both together to verify coverage.
 - [x] Check the [four range exemptions](#numeric-ranges) against all pinned
   images and verify matching without the four scientific conversion bounds.
-- [ ] Implement the exemptions and remove the two profile claims. Check
+- [x] Implement the exemptions and remove the two profile claims. Check
   the 60 advisory images and four scientific conversions for absent range
   labels and an inactive range lens. Test both overlapping algebra cases.
   Verify that ordinary rational approximations and powers-of-ten exercises
@@ -1404,50 +1469,50 @@ The v0.40.0 review set contains 610 eligible renderings across the
   agreed operation labels.
 - [x] Agree on `NumbersSmaller10` for the four decimal expansions. Check
   the bound against all 18 supported values and both rendering modes.
-- [ ] Declare the bound on the intervals choice only. Verify the four
+- [x] Declare the bound on the intervals choice only. Verify the four
   annotations and preserve the CCSS and KMK matches.
 - [x] Agree on the eight proportionality ranges and check the bounds across
   all twelve possible inputs.
-- [ ] Declare both proportionality bounds with their original 11 to 1
+- [x] Declare both proportionality bounds with their original 11 to 1
   sampling weights. Verify graphs and tables in both modes, including
   the two draws that share a vertical scale ending at 6.75.
 - [x] Agree on [spatial density](#spatial-density) ranges and both
   operations. Check every supported draw and verify target matching in memory.
-- [ ] Declare the density ranges, operations, count, step complexity and
+- [x] Declare the density ranges, operations, count, step complexity and
   role and operand widths together. Verify the original probabilities and
   both modes, including fractional rates and five-digit dividends.
 - [x] Agree on the four precision ranges and the missing `ArabicNumerals`
   claims. Verify both units and both reading precisions across the domain.
-- [ ] Declare the precision ranges and numeral labels. Test the boundaries
+- [x] Declare the precision ranges and numeral labels. Test the boundaries
   at 5, 10 and 20, both measurement sources, the original unit frequencies
   and the shared CCSS and KMK matches.
 - [x] Agree on the four [seat occupancy](#seat-occupancy) ranges, number
   forms, division roles, count and widths. Check all 30 combinations.
 - [x] Agree on the [four boarding counts and two standing densities](#boarding-counts-and-standing-density)
   outside the 89 advisories. Verify all three transit routes in memory.
-- [ ] Implement the three transit choices with their original probabilities.
+- [x] Implement the three transit choices with their original probabilities.
   Verify all 294 arithmetic combinations and ensure that each target
   still selects exactly its intended measure. Vary excluded counts and
   observation times independently to confirm that the bounds stay fixed.
 - [x] Agree on the `ComplexNumbers` range exemption and coefficient notation.
   Check all six arithmetic images and all three target matches in memory.
-- [ ] Declare `ArabicNumerals` and `Base10` in the complex arithmetic view.
+- [x] Declare `ArabicNumerals` and `Base10` in the complex arithmetic view.
   Verify both modes for addition, subtraction and multiplication. Check
   that representation and base remain active on the two multiplications.
 - [x] Agree to use [the fifth multiplication range](#long-multiplication-above-one-million).
   Project all 89 range decisions and enumerate all five existing domains.
-- [ ] Replace the unlabelled multiplication choice and verify direct and
+- [x] Replace the unlabelled multiplication choice and verify direct and
   planned selection. Test `4,000 × 250` at 1,000,000, `4,001 × 250`
   above it, the pinned example and the maximum product in both modes.
   Verify the inclusive 10,000,000 boundary and reject 10,000,001 in the
   range helper. Check the five CCSS weights and the KMK cap. Regenerate
   affected selections and compare matching, draws and QA inputs.
-- [ ] After verifying the range repairs, remove `range` from the
+- [x] After verifying the range repairs, remove `range` from the
   [report-only facets](../../src/validation/label-dependency-activation.ts).
   Test that a required range missing from a final image fails validation
   while the four explicit exemptions remain valid. Keep the existing
   distinction between a provisional selection and a finalized sample.
-- [ ] Replace the generator and view checks in `LD-DIVISION-01` with the six
+- [x] Replace the generator and view checks in `LD-DIVISION-01` with the six
   alternative Area triggers. For each trigger, remove either type and then
   both types and widths together. Verify that every missing required family
   fails coverage even when the triggering Area appears only in the resolved
@@ -1455,12 +1520,12 @@ The v0.40.0 review set contains 610 eligible renderings across the
 - [x] Verify that all 493 eligible preview images with `IntegerDividend`
   and all 526 with `IntegerDivisor` supply the corresponding width.
   Multiple widths occur on 28 images for dividends and 21 for divisors.
-- [ ] Split `LD-INTEGER-ROLE-01` into the two [role dependencies](#division-types-and-widths).
+- [x] Split `LD-INTEGER-ROLE-01` into the two [role dependencies](#division-types-and-widths).
   Remove each width family in turn with both types present and check that
   only the affected role fails. Repeat with a fractional, decimal or
   symbolic counterpart. Accept multiple widths and verify the exact set
   against the selected claims.
-- [ ] Test partial quotients with Multiplication and Subtraction
+- [x] Test partial quotients with Multiplication and Subtraction
   and no literal Division. A general width must never satisfy a required role.
   Preserve LD-SYMBOLIC-WIDTH-01 for undetermined widths. Check known division
   roles independently, including both orders of an unknown and an integer.
@@ -1469,7 +1534,7 @@ The v0.40.0 review set contains 610 eligible renderings across the
 - [x] Verify that the 98 same-unit measurement divisions already supply both
   types and all required widths. All have a one-digit integer divisor.
   The dividends are 74 integers, 12 fractions and 12 decimals.
-- [ ] Remove `LD-MEASURE-DIVISION-01` with the shared type checks. Verify
+- [x] Remove `LD-MEASURE-DIVISION-01` with the shared type checks. Verify
   unchanged gold on all 98 images. On the 24 mixed cases, remove both
   types together and check both failures. Separately remove just the
   divisor width and check that only its width is required. Test reversed
@@ -1478,7 +1543,7 @@ The v0.40.0 review set contains 610 eligible renderings across the
   the 750 preview images covered by `LD-EXPRESSION-01`. `LD-OPERANDS-01`
   detected every missing count across 48 two-operand, 644 three-operand
   and 58 four-operand images.
-- [ ] Remove `LD-EXPRESSION-01` and verify the selected counts are preserved.
+- [x] Remove `LD-EXPRESSION-01` and verify the selected counts are preserved.
   Keep all applicable widths, including the 36 images with multiple
   dividend or divisor widths.
 - [x] Test the [shared width dependency](#require-both-operand-widths)
@@ -1489,14 +1554,14 @@ The v0.40.0 review set contains 610 eligible renderings across the
 - [x] Agree to add `SingleDigitSmallestOperand` to the four
   [one-digit minimum cases](operand-width-review.md#1-one-digit-minimum)
   covering 64 preview images.
-- [ ] Update those generator declarations and test the supported draws.
+- [x] Update those generator declarations and test the supported draws.
   Keep the existing largest widths and sampling logic. Verify that
   noninteger property profiles receive no new width from this change.
 - [x] Agree to use the original two inputs for the 48
   [two-number calculations](operand-width-review.md#2-two-number-calculations).
   Preserve every existing width. The selected configurations determine
   the missing width for 40 images and allow different widths for eight.
-- [ ] Declare fixed widths directly. For variable choices, group legal pairs
+- [x] Declare fixed widths directly. For variable choices, group legal pairs
   by width before drawing and preserve their original probabilities. Test
   both sides of digit boundaries, false equation claims and unrestricted
   offsets. Check every supported choice, including ones absent from the pin.
@@ -1504,14 +1569,14 @@ The v0.40.0 review set contains 610 eligible renderings across the
   original factors for long multiplication](operand-width-review.md#3-expanded-sums-and-long-multiplication).
   Supply the missing family in all 22 images. Refine ten generic largest
   widths in sums and six generic smallest widths in multiplication.
-- [ ] Declare both widths on the 29 expanded-sum range choices. Use
+- [x] Declare both widths on the 29 expanded-sum range choices. Use
   weighted width choices in the three multiplication ranges that need
   them. Preserve the existing draws and their probabilities. Verify
   the two independent fallback limits and continued CCSS and KMK matches.
 - [x] Agree to include every [independently assessed strategy step](operand-width-review.md#4-strategy-steps)
   alongside the original equation. Of 46 images, 42 require multiple
   widths in at least one family. Keep `TwoOperands` on these tasks.
-- [ ] Verify all 38 strategy and range combinations. Preserve original
+- [x] Verify all 38 strategy and range combinations. Preserve original
   target constraints, refine 31 generic largest labels and check the
   distinct widths required by the step prompts in both modes. Include
   counting across ten with blanks and with completed steps.
@@ -1519,7 +1584,7 @@ The v0.40.0 review set contains 610 eligible renderings across the
   and any required property equation in [number patterns](operand-width-review.md#5-number-patterns).
   Keep the one-digit smallest label on all 42 images. For the largest
   operand, 24 need one digit, 16 need two digits and two need both widths.
-- [ ] Move blank selection into the generator and preserve the current
+- [x] Move blank selection into the generator and preserve the current
   probabilities. Resolve widths before rendering. Test every allowed
   position, including three-digit operands, and keep the requested term
   identifiable in both modes. Check explanation-only tasks separately.
@@ -1527,7 +1592,7 @@ The v0.40.0 review set contains 610 eligible renderings across the
   [scaling by powers of ten](operand-width-review.md#6-scaling-by-powers-of-ten)
   images. The learner must explain the whole series, including both
   special cases involving zero.
-- [ ] Add `SingleDigitSmallestOperand`, `TwoDigitSmallestOperand` and
+- [x] Add `SingleDigitSmallestOperand`, `TwoDigitSmallestOperand` and
   `TwoDigitLargestOperand` to the fixed generator labels. Keep
   `ThreeDigitLargestOperand` and `TwoOperands`. Verify both width sets for
   all 81 starting numbers without changing the target, draws or view.
@@ -1536,7 +1601,7 @@ The v0.40.0 review set contains 610 eligible renderings across the
   `MultiStep`. Keep addition and scaling. Declare `Area.Multiplication`
   when converting into smaller units and `Area.Division` when converting
   into larger units. The solution recap adds no operand count.
-- [ ] Resolve the operation and widths before sampling. Check both steps
+- [x] Resolve the operation and widths before sampling. Check both steps
   in the 20 integer stories and the 22 related decimal stories outside
   the 282. Verify both division types and each applicable role width
   on the 23 divisions. Check all four division lenses are active and
@@ -1545,7 +1610,7 @@ The v0.40.0 review set contains 610 eligible renderings across the
 - [x] Agree to use minutes after the starting hour in all 14
   [time intervals](operand-width-review.md#time-intervals). Both inputs
   have two digits for addition and subtraction.
-- [ ] Add `TwoDigitSmallestOperand` to the fixed generator labels. Keep
+- [x] Add `TwoDigitSmallestOperand` to the fixed generator labels. Keep
   `TwoDigitLargestOperand` and `TwoOperands`. Verify both widths across
   the 9,360 supported draws and check both clock formats in both modes.
   Preserve the existing views and draw probabilities.
@@ -1553,7 +1618,7 @@ The v0.40.0 review set contains 610 eligible renderings across the
   by value and count digits in their displayed units. Keep `TwoOperands`
   and `SingleStep`. Include the six coin-only additions outside the 282
   even when the answer is a decimal dollar amount.
-- [ ] Supply the missing widths on the 16 flagged currency images. Add
+- [x] Supply the missing widths on the 16 flagged currency images. Add
   `IntegerNumbers` and both widths to the six additional images, retaining
   `DecimalNumbers`. Preserve the weights of the three variable nickel
   profiles and one quarter profile. Check all 900 count combinations,
@@ -1562,16 +1627,16 @@ The v0.40.0 review set contains 610 eligible renderings across the
   across nine groups. Of these, 196 lack the smallest width and 86 lack
   the largest. The [six multiplicative comparisons](#agreed-follow-up-for-multiplicative-comparisons)
   complete the inventory.
-- [ ] Move the multiplicative comparison's choice of unknown into the
+- [x] Move the multiplicative comparison's choice of unknown into the
   generator. Check the four products and two divisions, then verify both
   orientations across the supported draws.
-- [ ] Implement and verify the agreed groups, including the 47 generic
+- [x] Implement and verify the agreed groups, including the 47 generic
   width refinements. Check each rendering separately. Replace the ID-based
   `LD-EXTREMA-01` checks and extend `LD-SYMBOLIC-WIDTH-01` to both
   independent width checks. Test each missing family with the other
   family and division widths still present.
   Include algebraic expressions, mixed number kinds and multiple widths.
-- [ ] Test count precision for unary operations, repeated inputs, nested
+- [x] Test count precision for unary operations, repeated inputs, nested
   operations and counts above four. Verify the two- through four-operand
   labels belong to `MultipleOperands`. Reject a generic `OperandCardinality`
   as a substitute. Test two- and five-operand expressions together and a
@@ -1583,24 +1648,24 @@ The v0.40.0 review set contains 610 eligible renderings across the
 - [x] Verify that `LD-SELECTION-01` catches deletion or replacement of
   `SingleFrameOfReference` with `MultipleFramesOfReference` in all 50
   preview images covered by `LD-SAME-WHOLE-01`.
-- [ ] Remove `LD-SAME-WHOLE-01` and verify unchanged gold. Test the original
+- [x] Remove `LD-SAME-WHOLE-01` and verify unchanged gold. Test the original
   task declarations directly so an omission from both the selection and
   the final annotations cannot pass unnoticed.
-- [ ] Test each agreed lens independently for missing, incomplete, extra
+- [x] Test each agreed lens independently for missing, incomplete, extra
   and conflicting annotations. Keep the three deferred reviews separate.
-- [ ] Include the 55° + 75° diagram as an outside-domain control, the eight
+- [x] Include the 55° + 75° diagram as an outside-domain control, the eight
   out-of-scope partial-quotients positives, and the multiplication pair with
   different range annotations in question and solution. Do not derive coverage
   from the other rendering or a curriculum alias.
 
 ### 4. Export and verify the agreed mask
 
-- [ ] Test an eligible generator and view with no task-specific rule.
+- [x] Test an eligible generator and view with no task-specific rule.
   Confirm all fourteen lenses start active, then verify that each explicit
   exemption affects only its own lens. Supply a justified member on an
   exempt lens and check that it stays active. Test FormalMathematics alone,
   a permitted companion and an unrelated Area outside the boundary.
-- [ ] Reject unexplained inactive lenses in eligible rows. Test a required
+- [x] Reject unexplained inactive lenses in eligible rows. Test a required
   member missing from both the authored choices and final gold. Surface
   unresolved cases in the audit before exporting the mask. Verify that an
   extra divisor prediction fails on a multiplication with no special rule.
@@ -1622,12 +1687,12 @@ The v0.40.0 review set contains 610 eligible renderings across the
   sealing the [release receipt](../../src/lib/release-receipt.ts). Reject unknown
   IDs, suppressed positives, duplicate, missing or extra rows, stale pins and
   byte mismatches.
-- [ ] Add colocated tests and measure library coverage. Run the affected checks,
+- [x] Add colocated tests and measure library coverage. Run the affected checks,
   full tests, documentation and evidence checks, strict dependency and dataset
   audits for CCSS and KMK, and split and churn reports. Regenerate the sidecar
   twice from one pin and compare bytes. The export alone should leave images,
   public rows, bindings and QA inputs unchanged.
-- [ ] Complete the [local rehearsal](../harness/release.md#rehearse-a-release).
+- [x] Complete the [local rehearsal](../harness/release.md#rehearse-a-release).
   Hand back the schema, example release, shared fixtures with expected masks,
   and counts by split, lens, state, view and mode with failures, advisories
   and rule IDs. Demonstrate scoring using just the catalog, explicit labels
