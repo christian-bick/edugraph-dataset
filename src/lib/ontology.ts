@@ -101,6 +101,8 @@ export const resolveRangeFromLabels = registerStaticResolver(compositionalResolv
         max = 100000;
     } else if (labels.includes(Scope.NumbersSmaller1000000)) {
         max = 1000000;
+    } else if (labels.includes(Scope.NumbersSmaller10000000)) {
+        max = 10000000;
     }
 
     // 3. Resolve minimum boundary from LargerThan scopes
@@ -140,6 +142,7 @@ withLabelChoices(resolveRangeFromLabels, {
         Scope.NumbersSmaller10000,
         Scope.NumbersSmaller100000,
         Scope.NumbersSmaller1000000,
+        Scope.NumbersSmaller10000000,
         Scope.NumbersLarger5,
         Scope.NumbersLarger10,
         Scope.NumbersLarger20,

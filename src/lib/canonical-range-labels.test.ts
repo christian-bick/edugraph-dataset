@@ -17,6 +17,15 @@ describe('canonical range declarations', () => {
         }
     });
 
+    it('offers the upper-only ten million band on explicit request', () => {
+        const choices = canonicalRangeLabelChoices([10000000]);
+        expect(choices).toHaveLength(10);
+        expect(choices.at(-1)).toEqual([Scope.NumbersSmaller10000000, Scope.NumbersLarger1000000]);
+        expect(createCanonicalNumericRange(10000000, 1000000)).toEqual({
+            min: 1000000, max: 10000000, maximumAbove: 1000000, minimumBelow: 10000000
+        });
+    });
+
     it('restricts upper bands, deduplicates order-insensitively and copies its choices', () => {
         const choices = canonicalRangeLabelChoices([20, 5, 20]);
         expect(choices).toEqual([

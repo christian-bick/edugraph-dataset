@@ -10,7 +10,8 @@ const RANGE_BOUNDS = [
     { value: 1000, upper: Scope.NumbersSmaller1000, lower: Scope.NumbersLarger1000 },
     { value: 10000, upper: Scope.NumbersSmaller10000, lower: Scope.NumbersLarger10000 },
     { value: 100000, upper: Scope.NumbersSmaller100000, lower: Scope.NumbersLarger100000 },
-    { value: 1000000, upper: Scope.NumbersSmaller1000000, lower: Scope.NumbersLarger1000000 }
+    { value: 1000000, upper: Scope.NumbersSmaller1000000, lower: Scope.NumbersLarger1000000 },
+    { value: 10000000, upper: Scope.NumbersSmaller10000000, lower: undefined }
 ] as const;
 
 export type UpperRangeBound = typeof RANGE_BOUNDS[number]['value'];
@@ -49,7 +50,7 @@ export function expandUpperRangeVariants(
     const unique = new Map<string, GeneratorInput>();
     for (const permutation of permutations) {
         const declaredUpper = RANGE_BOUNDS.filter(bound => permutation.labels.includes(bound.upper));
-        const declaredLower = RANGE_BOUNDS.filter(bound => permutation.labels.includes(bound.lower));
+        const declaredLower = RANGE_BOUNDS.filter(bound => bound.lower && permutation.labels.includes(bound.lower));
         const ceiling = Math.min(...declaredUpper.map(bound => bound.value));
         const floor = Math.max(0, ...declaredLower.map(bound => bound.value));
         const retained = permutation.labels.filter(label =>

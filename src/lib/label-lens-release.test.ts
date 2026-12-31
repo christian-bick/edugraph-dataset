@@ -53,7 +53,7 @@ describe('portable label-lens release', () => {
                 dependency, resolved: dependency, integrity: 'sha512-exact-release'},
             lens_policy_hash: labelLensRegistry.policyHash, catalog: labelLensRegistry.snapshot});
         expect(artifact.catalog.lenses).toHaveLength(14);
-        expect(artifact.catalog.lenses.flatMap(lens => lens.members)).toHaveLength(108);
+        expect(artifact.catalog.lenses.flatMap(lens => lens.members)).toHaveLength(109);
         expect(artifact.catalog.lenses.every(lens => lens.root.startsWith('http://edugraph.io/edu/')
             && lens.members.every(label => label.startsWith('http://edugraph.io/edu/')))).toBe(true);
         expect(childProcess.execFileSync).toHaveBeenCalledWith('git', ['rev-parse', '--verify', 'HEAD'], {cwd: projectRoot, encoding: 'utf8'});
