@@ -24,7 +24,7 @@ export function validateMultiplicativeComparison(
         throw new ViewValidationError(viewId, 'Division requires a known divisor role.');
     }
     if (data.operation !== 'multiplication' && data.operation !== 'division') {
-        throw new ViewValidationError(viewId, `Unsupported operation: ${data.operation}`);
+        throw new ViewValidationError(viewId, 'Unsupported multiplicative comparison operation.');
     }
 }
 
@@ -44,7 +44,7 @@ export function presentMultiplicativeComparison(data: MultiplicativeComparisonPr
             givenEquation: `${data.referenceQuantity} × ${data.scaleFactor} = ?`,
             solutionEquation: `${data.referenceQuantity} × ${data.scaleFactor} = ${data.comparedQuantity}`,
             comparisonStatement
-        };
+        } as const;
     }
 
     if (unknownRole === 'reference') {
@@ -58,7 +58,7 @@ export function presentMultiplicativeComparison(data: MultiplicativeComparisonPr
             givenEquation: `${data.comparedQuantity} ÷ ${data.scaleFactor} = ?`,
             solutionEquation: `${data.comparedQuantity} ÷ ${data.scaleFactor} = ${data.referenceQuantity}`,
             comparisonStatement
-        };
+        } as const;
     }
 
     return {
@@ -71,5 +71,5 @@ export function presentMultiplicativeComparison(data: MultiplicativeComparisonPr
         givenEquation: `${data.comparedQuantity} ÷ ${data.referenceQuantity} = ?`,
         solutionEquation: `${data.comparedQuantity} ÷ ${data.referenceQuantity} = ${data.scaleFactor}`,
         comparisonStatement
-    };
+    } as const;
 }
