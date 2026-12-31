@@ -49,7 +49,7 @@ const OperationsMultiplicativeComparisonCore = ({config: _config, payload}: Core
         );
     }
 
-    const presentation = presentMultiplicativeComparison(data, 'compared');
+    const presentation = presentMultiplicativeComparison(data);
     const referenceWidth = MODEL_WIDTH / data.scaleFactor;
     const questionStatement = presentation.comparisonStatement.replace(
         String(data.scaleFactor),

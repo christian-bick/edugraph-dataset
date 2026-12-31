@@ -5,7 +5,6 @@ import {withConfig} from '../../withConfig.tsx';
 import {
     MultiplicativeComparisonQuantityRole,
     presentMultiplicativeComparison,
-    selectMultiplicativeComparisonUnknown,
     validateMultiplicativeComparison
 } from '../multiplicative-comparison-presentation.ts';
 import {
@@ -109,8 +108,8 @@ const OperationsMultiplicativeComparisonWordProblemCore = ({config: _config, pay
         'operation'
     ]);
     validateMultiplicativeComparison(VIEW_ID, data);
-    const unknownRole = selectMultiplicativeComparisonUnknown(data.operation);
-    const presentation = presentMultiplicativeComparison(data, unknownRole);
+    const presentation = presentMultiplicativeComparison(data);
+    const {unknownRole} = presentation;
 
     return (
         <div className="w-[760px] rounded-3xl bg-white p-8 font-sans shadow-[0_12px_34px_rgba(15,23,42,0.1)]">

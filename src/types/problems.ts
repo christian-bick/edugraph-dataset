@@ -204,8 +204,7 @@ export type MultiplicativeComparisonProblem = {
     referenceQuantity: number;
     scaleFactor: number;
     comparedQuantity: number;
-    operation: 'multiplication' | 'division';
-};
+} & ({operation: 'multiplication'} | {operation: 'division'; divisorRole: 'reference' | 'scale-factor'});
 
 export type MultiplicationPlaceValuePart = {
     digit: number;

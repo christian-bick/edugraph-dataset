@@ -6,7 +6,7 @@ import {
     MultiplicativeComparisonGeneratorConfig,
     MultiplicativeComparisonGeneratorSchema
 } from './spec.ts';
-import {comparisonDomain} from './domain.ts';
+import {comparisonDomain, referencesForScale} from './domain.ts';
 
 export class MultiplicativeComparisonGenerator implements ProblemGenerator<
     MultiplicativeComparisonProblem,
@@ -25,7 +25,7 @@ export class MultiplicativeComparisonGenerator implements ProblemGenerator<
         }
         const rows = [...new Set(candidates.map(data => data.scaleFactor))].map(scale => {
             const values = candidates.filter(data => data.scaleFactor === scale);
-            const originalCount = Math.min(12, Math.floor(100 / scale)) - 1;
+            const originalCount = referencesForScale(scale);
             return {values, weight: values.length / originalCount};
         });
         // Preserve the old uniform-scale/uniform-reference law conditional on the selected profile.

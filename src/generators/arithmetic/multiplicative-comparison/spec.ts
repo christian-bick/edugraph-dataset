@@ -1,9 +1,9 @@
 import {Area, Scope} from 'edugraph-ts';
-import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
+import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
 import {GeneratorSpec} from '../../../types/generator-spec.ts';
 import {ConfigFromSchema} from '../../../types/schema.ts';
 import {canonicalRangeProfiles} from '../../../lib/canonical-range-labels.ts';
-import {comparisonDomain} from './domain.ts';
+import {comparisonDomain, referencesForScale, type ComparisonOperation} from './domain.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'multiplicative-comparison',
@@ -18,23 +18,34 @@ export const spec: GeneratorSpec = {
     ]
 };
 
-const operationProfiles = [
-    [[Area.Multiplication, Scope.SingleDigitSmallestOperand], 'multiplication'],
-    [[Area.Division, Scope.SingleDigitLargestOperand], 'division-single'],
-    [[Area.Division, Scope.TwoDigitLargestOperand], 'division-two']
-] as const;
+function widthLabels(operation: ComparisonOperation, wide: boolean) {
+    if (operation === 'multiplication') return [Area.Multiplication, Scope.SingleDigitSmallestOperand,
+        wide ? Scope.TwoDigitLargestOperand : Scope.SingleDigitLargestOperand];
+    const single = operation === 'division-single';
+    return [Area.Division, Scope.IntegerDividend, Scope.IntegerDivisor,
+        single ? Scope.SingleDigitLargestOperand : Scope.TwoDigitLargestOperand,
+        single ? Scope.SingleDigitDividend : Scope.TwoDigitDividend,
+        wide ? Scope.TwoDigitSmallestOperand : Scope.SingleDigitSmallestOperand,
+        wide ? Scope.TwoDigitDivisor : Scope.SingleDigitDivisor];
+}
 
+const operations: ComparisonOperation[] = ['multiplication', 'division-single', 'division-two'];
+const profiles = operations.flatMap(operation => canonicalRangeProfiles.filter(p => p.range.max <= 100)
+    .flatMap(({labels, range}) => {
+        // Split each existing band by the width of the reference (product) or the
+        // actual divisor. Both possible division directions contribute equal mass.
+        const parts = [false, true].map(wide => {
+            const profile = {operation, range, wide};
+            const weight = comparisonDomain(profile).reduce((sum, row) => sum + 1 / referencesForScale(row.scaleFactor), 0);
+            return {profile, weight};
+        });
+        const total = parts[0]!.weight + parts[1]!.weight;
+        return parts.filter(p => p.weight > 0).map(({profile, weight}) =>
+            [[...widthLabels(operation, profile.wide), ...labels], profile, weight / total] as const);
+    }));
+const choices = profiles.map(([labels]) => labels);
 export const MultiplicativeComparisonGeneratorSchema = {
-    profile: (() => {
-        const profiles = operationProfiles.flatMap(([operationLabels, operation]) => canonicalRangeProfiles
-            .filter(({range}) => range.max <= 100)
-            .map(({labels, range}) => [[...operationLabels, ...labels], {operation, range}] as const)
-            .filter(([, profile]) => comparisonDomain(profile).length > 0));
-        return [[...new Set(profiles.flatMap(([labels]) => labels))], selectExactLabelSetMap(profiles),
-            profiles.map(([labels]) => labels)] as const;
-    })()
+    profile: [[...new Set(choices.flat())], selectWeightedLabelSetMap(profiles), choices]
 } as const;
 
-export type MultiplicativeComparisonGeneratorConfig = ConfigFromSchema<
-    typeof MultiplicativeComparisonGeneratorSchema
->;
+export type MultiplicativeComparisonGeneratorConfig = ConfigFromSchema<typeof MultiplicativeComparisonGeneratorSchema>;

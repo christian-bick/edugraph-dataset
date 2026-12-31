@@ -1,3 +1,4 @@
+import {Scope} from 'edugraph-ts';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import * as rng from '../../../lib/random.ts';
 import {createCanonicalNumericRange, hasCanonicalRangeWitness} from '../../../lib/canonical-numeric-range.ts';
@@ -11,13 +12,14 @@ afterEach(() => vi.restoreAllMocks());
 describe('MultiplicativeComparisonGenerator', () => {
     const generator = new MultiplicativeComparisonGenerator();
 
-    it('preserves every original factor pair exactly once per operation across 11 feasible profiles', () => {
+    it('preserves every original factor pair in each direction and selects exact widths', () => {
         const random = vi.spyOn(rng, 'random');
         const covered = {multiplication: new Set<string>(), division: new Set<string>()};
-        expect(schema.profile[2]).toHaveLength(11);
+        const originalBands = new Set<string>();
         for (const labels of schema.profile[2]) {
             const config = extractConfig(schema, [...labels]).config;
             const profile = config.profile!;
+            originalBands.add(JSON.stringify([profile.operation, profile.range]));
             const candidates = comparisonDomain(profile);
             const rows = [...new Set(candidates.map(data => data.scaleFactor))].map(scale => ({scale,
                 values: candidates.filter(data => data.scaleFactor === scale)
@@ -37,9 +39,18 @@ describe('MultiplicativeComparisonGenerator', () => {
                     if (data.operation === 'division') {
                         expect(data.comparedQuantity < 10).toBe(profile.operation === 'division-single');
                     }
+                    if (data.operation === 'division') {
+                        const divisor = data.divisorRole === 'reference' ? data.referenceQuantity : data.scaleFactor;
+                        expect(labels).toContain(divisor < 10 ? Scope.SingleDigitDivisor : Scope.TwoDigitDivisor);
+                        expect(labels).toContain(divisor < 10 ? Scope.SingleDigitSmallestOperand : Scope.TwoDigitSmallestOperand);
+                        expect(labels).toContain(data.comparedQuantity < 10 ? Scope.SingleDigitDividend : Scope.TwoDigitDividend);
+                    } else {
+                        expect(labels).toContain(data.referenceQuantity < 10 ? Scope.SingleDigitLargestOperand : Scope.TwoDigitLargestOperand);
+                        expect(labels).not.toContain(Scope.IntegerDividend);
+                    }
                     const key = `${data.scaleFactor}:${data.referenceQuantity}`;
-                    expect(covered[data.operation].has(key)).toBe(false);
-                    covered[data.operation].add(key);
+                    expect(covered[data.operation].has(key + (data.operation === 'division' ? data.divisorRole : ''))).toBe(false);
+                    covered[data.operation].add(key + (data.operation === 'division' ? data.divisorRole : ''));
                 }
                 cumulativeWeight += weights[rowIndex]!;
             }
@@ -52,7 +63,8 @@ describe('MultiplicativeComparisonGenerator', () => {
         }
         expect(oldPairs.size).toBe(87);
         expect(covered.multiplication).toEqual(oldPairs);
-        expect(covered.division).toEqual(oldPairs);
+        expect(originalBands.size).toBe(11);
+        expect(covered.division).toEqual(new Set([...oldPairs].flatMap(key => [key + 'reference', key + 'scale-factor'])));
     });
 
     it('strictly rejects malformed or impossible profiles before consuming randomness', () => {
