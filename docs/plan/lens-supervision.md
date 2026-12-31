@@ -35,7 +35,7 @@ new default.
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
 | [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion images and eight [spatial density images](#spatial-density) need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the remaining [13 range advisories](#numeric-ranges), starting with measurement precision. |
+| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the remaining [nine range advisories](#numeric-ranges), starting with seat occupancy. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -1039,13 +1039,32 @@ Each rendering has its own draw. Across the full generator, imperial
 area admits eleven combinations of bounds and each other profile admits
 seven. Select the bounds for the actual quantities independently of mode.
 
-An in-memory range check across all 7,450 pinned images applied three
-exemptions, removed four scientific conversion bounds and added four
-interval, eight proportionality and eight density bounds. This left
-13 of the original 89 advisories.
+**Measurement precision (four images).** Keep the range lens active for
+both recorded and observed measurements. Add `ArabicNumerals` to the
+[view declarations](../../src/visuals/views/measure/measurement-precision-choice/spec.ts)
+and keep the existing `Base10`. The [task](../../src/visuals/views/measure/measurement-precision-choice/view.tsx)
+asks the learner to judge all four proposed reports. Include their values,
+the original reading, the rounded answer, the uncertainty magnitude and
+the last-place increment in the displayed unit. The uncertainty rules
+out a positive lower bound. No interval endpoints are requested.
 
-Review the remaining 13 advisories by group. Four concern measurement
-precision, four seat occupancy and four complex arithmetic.
+The readings 17.719 °C and 13.68 °C require `NumbersSmaller20`.
+The readings 32.26 °C and 20.68 °C require `NumbersSmaller100`.
+Count the four images once across [CCSS](../../src/spec/ccss/highschool-n-q.ts)
+and [KMK](../../src/spec/kmk/_builders.ts). Across all 179,520 supported
+[generator combinations](../../src/generators/measurement/measurement-reporting-limits/generator.ts),
+the other assessed values fit the reading's tightest upper bound. Preserve
+the equal probability of kilograms and degrees Celsius at each reading
+precision. For kilograms the bounds 5, 10 and 20 have relative weights
+4, 5 and 2. For Celsius the bounds 20 and 100 have weights 8 and 15.
+
+An in-memory range check across all 7,450 pinned images applied three
+exemptions, removed four scientific conversion bounds and added bounds
+for four interval, eight proportionality, eight density and four precision
+images. This left nine of the original 89 advisories.
+
+Review the remaining nine advisories by group. Four concern seat
+occupancy and four complex arithmetic.
 The last is the known long-multiplication overflow.
 For tasks that retain range supervision, apply the
 [canonical range contract](../history/010-canonical-numeric-ranges.md).
@@ -1222,7 +1241,12 @@ The v0.40.0 review set contains 610 eligible renderings across the
 - [ ] Declare the density ranges, operations, count, step complexity and
   role and operand widths together. Verify the original probabilities and
   both modes, including fractional rates and five-digit dividends.
-- [ ] Resolve the [remaining 13 range advisories](#numeric-ranges).
+- [x] Agree on the four precision ranges and the missing `ArabicNumerals`
+  claims. Verify both units and both reading precisions across the domain.
+- [ ] Declare the precision ranges and numeral labels. Test the boundaries
+  at 5, 10 and 20, both measurement sources, the original unit frequencies
+  and the shared CCSS and KMK matches.
+- [ ] Resolve the [remaining nine range advisories](#numeric-ranges).
   Check all supported forms in each affected task before applying any
   exemption. Keep the range and division decisions independent.
 - [ ] Replace the generator and view checks in `LD-DIVISION-01` with the six
