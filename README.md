@@ -234,10 +234,10 @@ npm run audit:label-dependencies -- --spec=ccss --strict
 ```
 The audit writes deterministic Markdown and JSON under `temp/label-dependencies/ccss/`.
 The default command reports findings without failing for them. `--strict` rejects missing
-non-range dependencies and declared annotation conflicts for every eligible finalized sample,
+required families, including range, and declared annotation conflicts for every eligible finalized sample,
 independently of generator, view, or payload. Runtime generation, dataset
 validation, repository checks, and union-source validation use the same gate. Pre-draw
-selection omissions and range-presence findings stay report-only. The audit reads annotations
+selection omissions stay report-only. The audit reads annotations
 and ontology membership without running generators or changing labels. See the
 [completed implementation record](docs/history/008-label-dependencies.md#after).
 

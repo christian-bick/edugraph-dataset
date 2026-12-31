@@ -424,12 +424,13 @@ annotation/audit checks. Purity and the universal mathematical claim also requir
 A lens is a reviewed family of annotations in the versioned
 [label-lens catalog](../src/validation/label-lenses.ts). Supplying any member commits the
 artifact to all the most-specific justified claims in that family. Missing, incorrect,
-redundant and unnecessarily broad claims are defects. Coverage rules can require a
-nonempty answer or establish that a family is empty for a reviewed task. In the
-second case, supplying any member contradicts the task. An absent, unresolved or
-exempt family stays inactive. A coverage exemption permits a truthful annotation.
-The [supervision policy](../src/validation/lens-supervision.ts) applies per rendering,
-including the question and solution separately.
+redundant and unnecessarily broad claims are defects. Positive coverage rules require at least one member
+of each triggered family. Within the [Area boundary](label-architecture.md)
+every lens is active on a valid final sample unless an explicit scoring
+exemption applies. An active lens with no gold labels rejects every prediction
+in its family. A truthful supplied claim always activates its family, even
+outside the boundary. The [supervision policy](../src/validation/lens-supervision.ts)
+applies per rendering. Include the intended answer when the solution is hidden.
 
 Completeness follows the owning mathematical or presentation contract and its assessed
 quantities, not every incidental numeral on the page. Preserve the existing resolver,
@@ -443,7 +444,7 @@ labels alone.
 A lens can contain several independent claims: separate assessed expressions may require
 both `ThreeOperands` and `FourOperands`, and a task may involve proper and improper
 fractions. Operand widths have independent smallest, largest, dividend and divisor lenses;
-annotating one role does not activate the others. Range annotations retain their owner's
+each role needs its own evidence. Range annotations retain their owner's
 quantity and correlated-bound contract. Do not invent a finite upper bound, a narrower
 number kind or a missing role from family presence alone. A broader descriptor remains
 valid when no narrower descriptor expresses the supported evidence under

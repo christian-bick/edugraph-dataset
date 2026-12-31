@@ -31,8 +31,8 @@ new default.
 
 | Work | Status | Next step |
 | --- | --- | --- |
-| [Ontology and catalog](#ontology-dependencies) | The pinned preview has 108 labels in fourteen families. Adding the ten-million upper bound alone gives 109 in the same fourteen families. | Pin the build containing ontology #128, verify the catalog changes and recheck the stable package before a tagged release. |
-| [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
+| [Ontology and catalog](#ontology-dependencies) | Preview af50b1fc8f7e has 109 eligible labels across fourteen families. | Recheck the stable package before a tagged release. |
+| [Activation and coverage](#agreed-coverage-rules) | The shared evaluator uses resolved Areas, annotations and ontology relationships. | Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
 | [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 39 images need a division Area and role labels, including two [standing densities](#boarding-counts-and-standing-density). | Implement the agreed declarations and verify each role independently. |
 | [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation), [244 pictorial changes](#other-physical-representations) and all ten [transit images](#seat-occupancy) are agreed. | Apply the agreed changes. [Three follow-up reviews](#deferred-content-reviews) are outside #31. Leave ten frames and base-ten blocks unchanged. |
@@ -63,14 +63,10 @@ tracks the remaining edits and tests separately from the agreements.
 
 ## Ontology dependencies
 
-The first two changes are present in the [ontology source at d889ce35](https://github.com/christian-bick/edugraph-ontology/blob/d889ce35ee126f94ea49af0019d3e057dece129e/core-scopes-math.ttl)
-and the [TypeScript preview 0.42.0-pre.2.d889ce35ee12](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.42.0-pre.2.d889ce35ee12).
-The preview's generated Scope names, bundled relationships and decimal
-definitions match the expected changes. The `edugraph-ts.tgz` SHA-256
-matches the published digest
-`72b26cc96526565d75fb7be64d0c1c61822068563d837265f462fe915822cac6`.
-The package and lock now pin this preview and its integrity. Recheck these
-definitions when adopting a stable ontology for a tagged release.
+The package and lock now pin [TypeScript preview 0.42.0-pre.3.af50b1fc8f7e](https://github.com/christian-bick/edugraph-ontology/releases/tag/preview-0.42.0-pre.3.af50b1fc8f7e).
+The published `edugraph-ts.tgz` SHA-256 is
+`5c3cb4def96c1a6f5fb253f0075a9232d37cc82b5aea4f4d7491640aeeceddce`.
+Recheck the definitions when adopting a stable ontology for a tagged release.
 
 - [Ontology #125](https://github.com/christian-bick/edugraph-ontology/issues/125)
   provides `DividendNumberType` and `DivisorNumberType` under `ValueNumberType`.
@@ -82,17 +78,14 @@ definitions when adopting a stable ontology for a tagged release.
   operand occurrences. `TwoOperands`, `ThreeOperands` and `FourOperands`
   specialize it. The source also provides `SingleOperand` for unary
   expressions. Both changes fit the existing count lens.
-- The plan assumes [ontology #128](https://github.com/christian-bick/edugraph-ontology/issues/128)
+- [Ontology #128](https://github.com/christian-bick/edugraph-ontology/issues/128)
   supplies `NumbersSmaller10000000` under `NumericRange`. It covers
   absolute values up to and including 10,000,000. The one-million bound
   implies the new bound. Keep only the tightest applicable upper bound
-  in gold. The pinned preview above predates this change.
+  in gold.
 
-An in-memory projection with this one additional eligible Scope gives
-21 members in `range` and 109 across the catalog. The other thirteen
-families are unchanged. Compare the actual package against that projection
-and account for any other ontology changes before updating the
-[catalog test](../../src/lib/label-lens-release.test.ts).
+The [catalog test](../../src/lib/label-lens-release.test.ts) verifies 109 members.
+Only `range` grew, from 20 members to 21.
 
 ## Why v0.40.0 missed the errors
 
@@ -192,7 +185,7 @@ Keep each responsibility small and give each rule one owner.
    release, reject missing or mismatched supervision. Preserve the old
    gold-based behavior only for releases using the earlier contract.
 4. **Remove redundant code.** Delete generator and view selector tables,
-   the [parallel obligation checks](../../src/lib/lens-applicability.ts),
+   the parallel obligation checks,
    explicit empty rules, duplicate passes and rule reconstruction from
    [formatted strings](../../src/lib/lens-supervision.ts) as the shared
    checks replace them. Remove unused wrappers, obsolete migration
@@ -228,7 +221,7 @@ elsewhere in the image cannot hide a missing claim.
 ### Retire explicit empty rules
 
 When domain-wide activation lands, remove the `empty` obligations from the
-[applicability evaluator](../../src/lib/lens-applicability.ts) and the
+former applicability evaluator and the
 corresponding activation branch in the [coverage evaluator](../../src/lib/label-dependency-coverage.ts).
 This retires `LD-BARE-01`, `LD-NO-DIVISION-01`, `LD-COMPARISON-01`,
 `LD-REWRITE-01`, `LD-FRACTION-MODEL-01`, `LD-SCORE-01` and `LD-QUALITATIVE-01`
@@ -243,7 +236,7 @@ tests scoring. Adding an annotation changes the gold itself.
 ### Replace LD-PAIR-01 with family coverage
 
 Remove all four `LD-PAIR-01` requirements from the
-[applicability evaluator](../../src/lib/lens-applicability.ts). Use the
+former applicability evaluator. Use the
 [shared dependencies](../../src/validation/label-dependencies.ts) below
 within the Area boundary. A coverage check requires a choice from a family.
 The exercise determines which members are correct.
@@ -294,7 +287,7 @@ arbitrary equations to establish a range.
 
 ### Operand count and widths
 
-Remove `LD-EXPRESSION-01` from the [applicability evaluator](../../src/lib/lens-applicability.ts).
+Remove `LD-EXPRESSION-01` from the former applicability evaluator.
 `LD-OPERANDS-01` requires a member of `OperandCardinality` from the resolved
 operation. The seven affected generators declare the actual count.
 `LD-SELECTION-01` checks that the final annotations retain it. Keep the
@@ -468,7 +461,7 @@ spatial position, unit conversions or scale relations, and percentage rates.
 Any one trigger requires a frame. Determine the correct member from the
 actual task, separately for the question and solution.
 
-Remove both `LD-SAME-WHOLE-01` checks from the [applicability evaluator](../../src/lib/lens-applicability.ts).
+Remove both `LD-SAME-WHOLE-01` checks from the former applicability evaluator.
 Keep all 50 affected `SingleFrameOfReference` annotations in the preview.
 `LD-FRAME-01` independently requires a frame on 16 fraction comparisons.
 The [same-whole tasks](reference-frames.md#same-whole-requirements) account
@@ -487,10 +480,9 @@ separates these decisions from the exploratory audit.
 
 ## Implementation and verification
 
-The [pinned preview](#ontology-dependencies) has 108 eligible members in
-fourteen disjoint families, before adding the ten-million upper bound.
-The [task rules](../../src/validation/lens-supervision.ts) identify reviewed
-contexts. On the v0.40.0 baseline all 7,396 stored renderings retained every
+The [pinned preview](#ontology-dependencies) has 109 eligible members in
+fourteen disjoint families. The [shared evaluator](../../src/lib/label-dependency-coverage.ts)
+checks each resolved context. On the v0.40.0 baseline all 7,396 stored renderings retained every
 selected lens claim, allowing a more specific annotation to replace a parent.
 LD-SELECTION-01 now checks that invariant against the recorded choices. It
 catches joint omissions even when no related final label remains to trigger a

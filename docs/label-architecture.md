@@ -194,19 +194,18 @@ belong to number kind. Exact counts from two to four specialize
 `MultipleOperands`. Use the latter above four and `SingleOperand` for unary
 operations on one explicit operand. A bare value has no assessed operation.
 
-The registry computes the families present in gold. For finalized samples,
-[task declarations](../src/validation/lens-supervision.ts) and the
-[applicability checks](../src/lib/lens-applicability.ts) independently
-establish required members and empty families from the reviewed task and
-resolved Areas. A known integer division role requires its own width even
-when its counterpart is undetermined. A reviewed task with no division
-activates all four division lenses with empty gold. The frame rule requires
-one concrete member for the [seven trigger groups](plan/reference-frames.md#shared-presence-rules).
-Task-specific checks keep same-whole requirements and exclude incidental
-frames in reviewed rewrites. Unresolved omissions remain unobserved.
+The [shared evaluator](../src/lib/label-dependency-coverage.ts) uses the resolved
+Areas, annotations and ontology relationships. It checks positive requirements
+before assigning the mask. A missing required family fails validation. On a
+valid finalized sample inside the Area boundary all fourteen lenses start
+active. An absent member of an active family is a negative example, including
+an entire empty family. Explicit exemptions can leave an absent family
+unobserved. Every supplied family stays active, including outside the boundary.
+Generator and view IDs are diagnostic context only.
 
-The [release evaluator](../src/lib/lens-supervision.ts) combines verified
-empty families with supplied families before projection to public metadata.
+The [release evaluator](../src/lib/lens-supervision.ts) uses these same decisions
+before projection to public metadata. Consumers compare the complete explicit
+gold set with the predictions in each active lens, including empty sets.
 The complete-when-present contract and its owner-level guarantees are in
 [SPEC-13](spec-general.md#spec-13--an-annotated-lens-is-complete-and-precise-coverage-only-requires-its-presence).
 
@@ -229,10 +228,13 @@ does not disqualify an arithmetic/intuitive path. Purely formal and other-domain
 mandatory coverage; their supplied labels still reach the global checks. Those checks establish
 structural consistency, while semantic completeness remains with the owning contracts and tests.
 
-Admitted-selection omissions and missing range coverage remain advisory during the transition.
-Invalid contexts and supplied contradictions fail independently of those advisory settings. Targets
-remain partial requests, and matching never evaluates a payload. A policy exemption suppresses an
-absence obligation; it does not remove a supplied annotation or treat it as a negative claim.
+Missing labels in provisional selections remain advisory. Finalized samples
+enforce all required families, including range. A failed sample cannot create
+implicit negatives. The [activation policy](../src/validation/label-dependency-activation.ts)
+distinguishes waivers of required coverage from scoring exemptions. By default
+an exemption covers both. Specific positive claims remain the responsibility
+of the content owners. Stored selections protect those claims against removal
+and allow a justified specialization.
 
 The graph also enters from Areas when an entire lens is absent. Within that outer gate,
 `Arithmetic`, `NumberSense`, `WritingNumbers` or `ProportionSense` ancestry directly requires
@@ -256,40 +258,35 @@ contracts; relaxing a prohibition does not establish those interpretations. Posi
 exponent labels remain separate families. The `areaWithin.ignore` selector affects qualification
 only and never filters Area annotations.
 
+An integer requires a number representation, including a representation used
+only in the answer. Count the question and its intended solution together even
+when the solution is hidden. Views that render pictorial collections may refine
+an already selected `VisualNumbers` to `NumberArray` through `formsNumberArray`
+when the prepared layout fills a rectangular array. This refinement cannot
+create a matching capability or influence the generator.
+
 Require a base for `ArabicNumerals`, `RodNumerals`, `BaseTenBlocks`,
 `ScientificExponentNotation`, and Areas within `PlaceValue` or
 `DecimalNotation`. The decimal-to-base rule also applies. Supply `Base10`
 for ordinary Hindu-Arabic notation including single digits, unless another
 base is indicated. The owner checks every representation communicating a
-task quantity independently for question and solution. Decorative numbers
+task quantity. Decorative numbers
 and identifiers do not count.
 
-Operand-digit completeness has a narrower, rule-specific context: at least one resolved
-Area must be structurally within `ArithmeticOperations` or `IntegerArithmetic`, and the
-declared number-kind family must be nonempty and entirely within `IntegerNumbers` after
-excluding the `DecimalNumbers` representation branch from this qualification. Decimal
-notation includes whole-number notation, so an explicit integer claim retains its digit
-obligation when decimal representation is also declared. Decimal representation alone,
-fraction, other mixed and unspecified number-kind contexts do not acquire that obligation.
-The graph's optional `familyWithin.ignore` roots filter only this condition; they do not
-remove annotations or affect other facets. The remaining family must still be nonempty.
-Missing number-kind annotations remain findings under the numeric rule. Operand-count
-requirements remain independent of this qualification, and the global all-Area allowlist
-still applies to the complete annotation context.
+An operand count and exclusively integer kinds require both smallest and
+largest operand widths. Decimal representation is ignored when testing the
+integer kinds. An algebraic expression exempts these extrema. For decimal,
+fraction and complex calculations with a count, missing extrema are exempt
+from scoring unless an independent requirement applies. Scientific notation,
+irrational numbers, complex numbers and exponent laws exempt range.
 
-`LD-SYMBOLIC-WIDTH-01` suppresses operand-width completeness when a resolved Area is within
-`AlgebraicExpression`. Integer constants do not establish widths for symbolic operands.
-This separate `exemptions` policy leaves operand-count obligations and supplied width labels
-intact. It does not create an annotation prohibition or relax other applicable conflicts.
-
-The digit facet selects eligible structural members of `OperandDigitCount`, including actual
-single/multiple-digit role descriptors and their exact-width specializations. In ontology
-`0.34.0`, the organizational `SmallestOperandDigitCount`, `LargestOperandDigitCount`,
-`DividendDigitCount` and `DivisorDigitCount` groups have constituent children and are ineligible
-as annotations. The same structural selector reaches all concrete widths while global ontology
-eligibility rejects the groups. Their genuine concrete `specializes` relations retain capability
-substitution. The [adoption record](history/011-arithmetic-and-formal-boundaries.md) documents replacement of
-the earlier explicit width list.
+Each of the six [division Area roots](../src/validation/label-dependencies.ts)
+requires both role types. An integer dividend independently requires its own
+width, as does an integer divisor. A noninteger role exempts only its own
+width. Symbolic division allows undetermined roles. Scientific notation
+waives mandatory role types while leaving the lenses active. The frame rule
+requires a concrete member for the [seven trigger groups](plan/reference-frames.md#shared-presence-rules).
+A justified positive may also be supplied without a trigger.
 
 Configuration inference is a fallback when ordinary matching-capable declarations do not provide
 a good expression of an additional claim. Invariants, labels on existing choices, and explicit

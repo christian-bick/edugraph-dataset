@@ -146,23 +146,23 @@ The audit matches current targets against the indexed model catalogs on every ru
   to the graph, evaluator, and ontology. Nonexhaustive subtype selectors, such as unit/nonunit
   fractions and the currently cataloged decimal precisions, are outside the graph's requirements.
 * **Enforcement**: The default command remains report-only. `--strict` uses the versioned
-  annotation policy and adds an enforcement summary to both reports. Missing non-range
+  annotation policy and adds an enforcement summary to both reports. Missing required
   dependencies fail for eligible finalized samples. Supplied contradictions and noncanonical sets fail in every domain,
   as do invalid contexts, structural row/contract failures, missing snapshots, and incomplete
   selection enumeration. Admitted-selection omissions remain advisory in the static report;
   strict completeness applies to actual artifact annotations. Selection conflicts and invalid
-  contexts fail. Missing range coverage remains report-only; invalid supplied range claims are not exempt.
+  contexts fail. Final samples enforce required range coverage.
   Enforcement schema version 3 separates `suppliedLensIds` from `activeLensIds`. The latter
-  also includes reviewed empty families on valid, finalized samples. The
-  [task rules](../../src/validation/lens-supervision.ts) constrain generator, view and
-  resolved Area combinations, with a separate width obligation for each explicit integer
-  division role. `obligations` identifies the rule and expected family or member.
+  includes every family in valid in-domain samples except explicit scoring exemptions.
+  The [shared evaluator](../../src/lib/label-dependency-coverage.ts) applies positive
+  dependencies to resolved Areas and annotations. Each integer division role requires
+  its own width. `decisions` records the state and rule IDs per lens.
   `advisories` records unmet report-only checks. `lens_policy_hash` identifies the catalog
   and `coverage_hash` also covers dependency evaluation and the versioned task rules.
   LD-SELECTION-01 checks every recorded invariant and selected lens member against the
   final labels. A supplied specialization may cover its ancestor. Removing all numeric
   or operand claims together still fails if the recorded selection requires them.
-  Missing provenance, exemptions and unresolved omissions never activate an empty family.
+  Invalid rows and provisional selections never activate an empty family.
 * **Area provenance**: Operational rows record `resolved_areas` as the sorted unique full IRIs of explicit resolved Area claims, before final projection. Stored inspection validates this context against the recorded plan and final annotations. Legacy rows fall back to plan selections and final Areas; their old format cannot recover a removed inferred Area. The accepted migration baseline contains no such case. Published training rows and replay receipts are unchanged.
 * **Shared gates**: Generation checks resolved annotations before retries, fallback, or
   deduplicated reuse can hide a contract failure. Shared standards checks enumerate selections

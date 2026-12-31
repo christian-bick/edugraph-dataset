@@ -205,7 +205,7 @@ required and rejects `main`, ensuring browser URLs remain release-pinned.
   `lens_policy_hash` binds the resolved membership policy. `catalog` contains its own version,
   fourteen disjoint lenses and explicit conflicts. Each lens has `id`, `root`,
   `completeness: "owner-contract"`, and sorted resolved `members`. Roots, members and conflict
-  labels use full ontology IRIs. The current pinned catalog has 108 eligible members.
+  labels use full ontology IRIs. The current pinned catalog has 109 eligible members.
 
 ## `src/scripts/validate-label-lenses.ts`
 
