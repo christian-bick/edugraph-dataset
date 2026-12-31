@@ -2,41 +2,11 @@ import {Area, Scope} from 'edugraph-ts';
 import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
+import {motionKinds, motionLabels, relations, relationLabels} from './profiles.ts';
 
-const relations = [
-    [[Area.Line], 'line'],
-    [[Area.LineSegment, Area.MeasuringLength], 'segment'],
-    [[Area.Line, Area.ParallelismRelation], 'dilation-lines'],
-    [[Area.LineSegment, Area.MeasuringLength, Area.ProportionalScaling], 'dilation-segments'],
-    [[Area.Angle], 'angle'],
-    [[Area.ParallelismRelation], 'parallel'],
-    [[Area.CongruenceRelation, Scope.TwoDimensional], 'congruence'],
-    [[Area.CongruenceRelation, Area.GeometricTransformations, Scope.TwoDimensional], 'congruence-decision'],
-    [[Area.GeometricTransformations, Scope.TwoDimensional], 'coordinates'],
-    [[Area.OrderedCoordinatePair, Scope.TwoDimensional], 'coordinates'],
-    [[Scope.TwoDimensional], 'coordinates'],
-    [[Area.FunctionCorrespondence, Area.FunctionDomain, Area.FunctionCodomain, Scope.TwoDimensional], 'coordinates'],
-    [[Area.Point, Area.Angle, Area.Circle], 'coordinates'],
-    [[Area.PerpendicularityRelation, Area.LineSegment], 'coordinates'],
-    [[Area.ParallelismRelation, Area.LineSegment], 'coordinates'],
-    [[Area.SimilarityRelation, Scope.TwoDimensional], 'similarity']
-] as const;
-const motionKinds = [
-    [[], 'concealed'],
-    [[Area.Rotation], ['rotation']],
-    [[Area.Reflection], ['reflection']],
-    [[Area.Translation], ['translation']],
-    [[Area.Rotation, Area.Reflection, Area.Translation], ['rotation', 'reflection', 'translation']],
-    [[Area.Dilation], ['dilation']],
-    [[Area.Dilation, Area.Rotation], ['dilation', 'rotation']],
-    [[Area.Dilation, Area.Reflection], ['dilation', 'reflection']],
-    [[Area.Dilation, Area.Translation], ['dilation', 'translation']],
-    [[Area.Dilation, Area.Rotation, Area.Reflection, Area.Translation], ['dilation', 'rotation', 'reflection', 'translation']]
-] as const;
-const relationLabels = [...new Set(relations.flatMap(([labels]) => [...labels]))];
-const motionLabels = [Area.Rotation, Area.Reflection, Area.Translation, Area.Dilation] as const;
 const definingClaims = [Area.FunctionCorrespondence, Area.FunctionDomain, Area.FunctionCodomain,
     Area.Point, Area.Circle, Area.PerpendicularityRelation];
+const requestedRelations = [Area.GeometricTransformations, Area.ProportionalScaling, Area.Line, Area.ParallelismRelation];
 
 export const spec: GeneratorSpec = {
     generatorId: 'plane-transformation-relations',
@@ -52,26 +22,25 @@ export const spec: GeneratorSpec = {
         id: 'plane-motion-evidences-configured-relation',
         dependencies: [
             ...[...relationLabels, ...motionLabels].map(label => ({scope: 'generator' as const, label})),
-            ...[Area.GeometricTransformations,Area.ProportionalScaling,Area.Line,Area.ParallelismRelation].map(label=>({scope:'target' as const,label}))
+            ...requestedRelations.map(label => ({scope: 'target' as const, label}))
         ],
         predicate: context => {
-            const count = motionLabels.filter(label => context.exact('generator', label)).length;
-            const dilation = context.exact('generator', Area.Dilation);
-            if ((context.exact('generator', Area.Line) && context.exact('generator', Area.ParallelismRelation))
-                || context.exact('generator',Area.ProportionalScaling)) {
-                return dilation && count===1 && (context.exact('generator',Area.ProportionalScaling)
-                    ? context.exact('target',Area.ProportionalScaling)
-                    : context.exact('target',Area.Line) && context.exact('target',Area.ParallelismRelation));
+            const selected = (label: string) => context.exact('generator', label);
+            const requested = (label: string) => context.exact('target', label);
+            const count = motionLabels.filter(selected).length;
+            const dilation = selected(Area.Dilation);
+            const scaling = selected(Area.ProportionalScaling);
+            if (scaling || (selected(Area.Line) && selected(Area.ParallelismRelation))) {
+                return dilation && count === 1 && (scaling
+                    ? requested(Area.ProportionalScaling)
+                    : requested(Area.Line) && requested(Area.ParallelismRelation));
             }
-            if (context.exact('generator', Area.GeometricTransformations)) {
-                return context.exact('target', Area.GeometricTransformations) && count === 0;
-            }
+            if (selected(Area.GeometricTransformations)) return requested(Area.GeometricTransformations) && count === 0;
             if (count === 0) return false;
-            if (context.exact('generator', Area.SimilarityRelation)) return dilation;
-            if (context.exact('generator', Area.CongruenceRelation)) return !dilation;
-            const pointMap = context.exact('generator', Area.OrderedCoordinatePair)
-                || context.exact('generator', Area.FunctionCorrespondence)
-                || context.exact('generator', Scope.TwoDimensional);
+            if (selected(Area.SimilarityRelation)) return dilation;
+            if (selected(Area.CongruenceRelation)) return !dilation;
+            const pointMap = selected(Area.OrderedCoordinatePair) || selected(Area.FunctionCorrespondence)
+                || selected(Scope.TwoDimensional);
             return count === 1 && (!dilation || pointMap);
         }
     }]
