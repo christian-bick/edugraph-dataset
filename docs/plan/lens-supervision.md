@@ -35,7 +35,7 @@ new default.
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
 | [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion images need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#boundaries-still-under-review) | [Base coverage](#representation-and-base) is agreed for all 92 images. The additional representations and 89 range advisories remain under review. | Review [clock hands and proportional bars](#clock-hands-and-proportional-bars), then the other visual quantities. |
+| [Quantities and notation](#boundaries-still-under-review) | [Base coverage](#representation-and-base), [clock hands and proportional bars](#clock-hands-and-proportional-bars) are agreed. | Review [other visual representations](#other-visual-representations) and the 89 range advisories. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -729,12 +729,12 @@ All [92 images](#replace-ld-pair-01-with-family-coverage) have
 `IntegerNumbers` and lack a base. The first 56 lack a representation as
 well. The remaining 36 have only `PhysicalNumbers` in that family.
 
-| Pinned renderings | Images | Agreed numeral and base treatment | Other representation to review |
+| Pinned renderings | Images | Agreed numeral and base treatment | Other representation decisions and open questions |
 | --- | ---: | --- | --- |
 | Digital scales, length estimates, ratios and radicals | 16 | Add `ArabicNumerals` and `Base10`. | Distinguish the printed quantity from the illustration. |
-| Length differences | 4 | Add both. | `BarModel` for the proportional strips. |
+| Length differences | 4 | Add both. | Add `BarModel` for the proportional strips. |
 | Mass and liquid volume estimates | 12 | Add both for the written reference quantities. | Check the countable reference objects and marked jug. |
-| Reading an unnumbered clock, both modes | 14 | Add both for the required numeral response. | `SpatialNumbers` for the hands. |
+| Reading an unnumbered clock, both modes | 14 | Add both for the required numeral response. | Keep `AnalogClock`. The hands add no number representation label. |
 | Sorting collections | 10 | Leave base active and empty. | `VisualNumbers` for the groups of shapes. |
 | Comparing collections and conserving counts | 36 | Leave base active and empty. | Check `VisualNumbers` against the existing `PhysicalNumbers` claims. |
 
@@ -751,30 +751,24 @@ for both modes, as [digital clock construction](../../src/visuals/views/time/tim
 already does. [Constructing an analog clock](../../src/visuals/views/time/time-analog-construction/checklist.md)
 likewise requires the hands even when the question shows a blank dial.
 
+### Clock hands and proportional bars
+
+Keep `AnalogClock` for the measurement tool. Clock hands do not qualify
+as `SpatialNumbers`. In all 36 analog clock images the representation
+set is `ArabicNumerals` and the base is `Base10`. Add those two labels
+to the 14 clock readings above. The 12 construction images, eight
+interval stories and two elapsed-time images already have both.
+
+Add `BarModel`, `ArabicNumerals` and `Base10` to the
+[length difference view](../../src/visuals/views/measure/measure-length-difference/spec.ts)
+for all four 2.MD.A.4 images. The [two strips](../../src/visuals/views/measure/measure-length-difference/view.tsx)
+share a starting point and a scale of 20 pixels per centimetre. Their
+lengths communicate the quantities alongside the printed measurements.
+`BarModel` specializes `SpatialNumbers`, so the [final projection](../../src/lib/final-annotations.ts)
+omits the broader label. Preserve the selected claims with `LD-SELECTION-01`.
+Neither decision needs a new shared dependency.
+
 ### Boundaries still under review
-
-#### Clock hands and proportional bars
-
-The proposed additions use the existing representation lens. Declare the
-forms in the views and preserve the selected claims with `LD-SELECTION-01`.
-Neither proposal needs a new shared dependency.
-
-| Task | Images | Proposed representation set |
-| --- | ---: | --- |
-| Analog clock reading and construction | 14 reading, 12 construction | `SpatialNumbers`, `ArabicNumerals` |
-| Analog [interval stories](../../src/visuals/views/time/time-interval-word-problem/spec.ts) and [elapsed time](../../src/visuals/views/time/time-elapsed/spec.ts) | 8 stories, 2 elapsed | `SpatialNumbers`, `ArabicNumerals` on the analog choice |
-| [Length differences](../../src/visuals/views/measure/measure-length-difference/view.tsx) | 4 | `BarModel`, `ArabicNumerals` |
-
-Clock hands encode time by position. Keep `AnalogClock` as the measurement
-tool. It lies outside `NumberRepresentation`. Of the 36 analog images,
-14 are in the base review above and 22 already carry `ArabicNumerals` and
-`Base10`. Leave the digital clock choices unchanged.
-
-Both length strips start at the same point and use 20 pixels per
-centimetre. Their lengths communicate the quantities alongside the
-printed measurements. `BarModel` specializes `SpatialNumbers`, so the
-[final projection](../../src/lib/final-annotations.ts) keeps only the
-more specific member for the strips.
 
 #### Other visual representations
 
@@ -823,9 +817,13 @@ An advisory alone grants no exemption.
   Preserve the selected members and verify the 56 representation omissions.
 - [x] Agree on [base coverage for the 92 images](#representation-and-base).
   Include the required response even when the question hides it.
+- [x] Check [clock and bar decisions](#clock-hands-and-proportional-bars)
+  in memory on the pinned rows. Projection and coverage passed for all
+  40 images. The changes affect 14 clock readings and four length comparisons.
 - [ ] Add both numeral and base labels for 32 measurement, ratio and root
-  images and all 14 clock readings. Verify that predicting a base fails on
-  the remaining 46 collection images in both modes.
+  images and all 14 clock readings. Include `BarModel` on the four length
+  comparisons. Verify that an extra `SpatialNumbers` prediction fails on
+  clocks and bars and that a base prediction fails on all 46 collection images.
 - [x] Audit the twelve released lenses against both standards, the pinned
   physical union, removal tests and saved CCSS predictions.
 - [x] Agree on the first eleven lenses and the two division type lenses.
