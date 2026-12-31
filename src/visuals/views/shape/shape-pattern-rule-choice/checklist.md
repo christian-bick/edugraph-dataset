@@ -1,0 +1,2 @@
+- **Identity:** Six complete figures show either growth by one square or successive turns of the same triangle. The options propose different rules for the displayed pattern.
+- **Modes:** Question Mode presents the rules without marking a choice. Solution Mode marks the matching rule and checks it against the changes from one figure to the next.

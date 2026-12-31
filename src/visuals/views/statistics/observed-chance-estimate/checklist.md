@@ -1,0 +1,2 @@
+- **Identity:** Both modes show recorded number-cube counts, the total number of rolls, and a named event. The task estimates how often the event could occur in another batch of the same size.
+- **Modes:** Question Mode withholds the estimate and asks for a reason based on the record. Solution Mode uses the event count out of the total to explain the predicted number of occurrences.

@@ -1,0 +1,2 @@
+- **Identity:** Both modes show a starting collection, the counters added or removed, the resulting collection, and the complete matching equation. The changed counters remain recognizable wherever they appear.
+- **Modes:** Question Mode asks what each number in the equation represents. Solution Mode relates the actual numbers to the starting group, the added or removed group, and the result.

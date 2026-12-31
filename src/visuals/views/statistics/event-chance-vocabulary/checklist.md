@@ -1,0 +1,2 @@
+- **Identity:** One labeled spinner shows its complete set of possible colors. Three event conditions match every, some or none of those colors.
+- **Modes:** Question Mode asks the learner to name each chance in words and withholds the vocabulary. Solution Mode retains the spinner and events, names each chance and identifies the matching colors or their absence.

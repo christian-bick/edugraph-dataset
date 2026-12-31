@@ -1,5 +1,5 @@
-import type {ChanceEventAssignment, ChanceEventSelection, ChanceFrequencyLog, ChanceLikelihood, ChanceNumberCube,
-    ChanceProcessProblem, ChanceSpinner, SignedRational, UniformChanceRule} from '../problems.ts';
+import type {ChanceEventAssignment, ChanceEventSelection, ChanceFrequencyLog, ChanceLikelihood, ChanceLikelihoodVocabularyProblem,
+    ChanceNumberCube, ChanceProcessProblem, ChanceSpinner, ChanceVocabularyEvents, SignedRational, UniformChanceRule} from '../problems.ts';
 import {compareSignedRationals, isCanonicalSignedRational, rationalDivisor} from './signed-rational.ts';
 import {isDenseArray, isRecord, isSafeInteger, isTrimmedNonemptyString} from './values.ts';
 
@@ -186,6 +186,23 @@ export function orderedChanceGroups(assignments: readonly ChanceEventAssignment[
     return groups;
 }
 
+export const vocabularyCertainSelection = 'any color shown on the spinner';
+
+function validVocabularyEvents(value: unknown, experiment: ChanceSpinner, assigned: ChanceEventAssignment): value is ChanceVocabularyEvents {
+    const {outcomes} = experiment;
+    if (outcomes.length !== 4 || !outcomes.every(outcome => exactFrequency(outcome.probability, 1, outcomes.length))
+        || !isDenseArray(value) || value.length !== 3 || !value.every(event => isChanceAssignment(event, experiment))) return false;
+    const certain = value[0]!, possible = value[1]!, impossible = value[2]!;
+    const impossibleColor = /^Land on ([a-z]+)$/.exec(impossible.label)?.[1];
+    const possibleColors = possible.outcomeIndices.map(index => outcomes[index]!.label.toLowerCase()).join(' or ');
+    return new Set(value.map(event => event.id)).size === value.length
+        && certain.outcomeIndices.length === outcomes.length && certain.label === `Land on ${vocabularyCertainSelection}`
+        && possible.outcomeIndices.length === 2 && possible.label === `Land on ${possibleColors}`
+        && possible.id === assigned.id && possible.label === assigned.label && sameSequence(assigned.outcomeIndices, possible.outcomeIndices)
+        && impossible.outcomeIndices.length === 0 && impossibleColor !== undefined
+        && outcomes.every(outcome => outcome.label.toLowerCase() !== impossibleColor);
+}
+
 /** Verify the exact finite model, the assigned event subset and complete tied order where supplied. */
 export function isChanceProcessProblem(value: unknown): value is ChanceProcessProblem {
     if (!isRecord(value) || value.kind !== 'chance-process') return false;
@@ -201,7 +218,8 @@ export function isChanceProcessProblem(value: unknown): value is ChanceProcessPr
     if (value.profile === 'interpret-likelihood') {
         if (!isChanceAssignment(value.assignment, experiment)) return false;
         const likelihood = authoredChanceLikelihood(value.assignment.probability);
-        return likelihood !== undefined && likelihood === value.likelihood;
+        return likelihood !== undefined && likelihood === value.likelihood
+            && (value.vocabularyEvents === undefined || validVocabularyEvents(value.vocabularyEvents, experiment, value.assignment));
     }
     if (value.profile !== 'order-likelihood') return false;
     const {assignments, ascending} = value;
@@ -214,4 +232,9 @@ export function isChanceProcessProblem(value: unknown): value is ChanceProcessPr
             const supplied = ascending[index];
             return isDenseArray(supplied) && supplied.length === group.length && group.every(id => supplied.includes(id));
         });
+}
+
+/** Narrows the existing interpretation payload to a complete same-spinner event tuple. */
+export function isChanceVocabularyProblem(value: unknown): value is ChanceLikelihoodVocabularyProblem {
+    return isChanceProcessProblem(value) && value.profile === 'interpret-likelihood' && value.vocabularyEvents !== undefined;
 }

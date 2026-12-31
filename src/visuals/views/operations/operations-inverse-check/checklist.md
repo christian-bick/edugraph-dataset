@@ -1,0 +1,2 @@
+- **Identity:** Use the inverse operation to decide whether a proposed arithmetic answer is correct.
+- **Modes:** Both modes identify the original equation as a proposed answer. Question Mode asks for the inverse calculation and correctness decision and withholds both. Solution Mode uses the proposed answer in the inverse calculation, compares its result with the original first number and states the decision.

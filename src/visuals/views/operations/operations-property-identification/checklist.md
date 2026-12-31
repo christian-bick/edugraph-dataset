@@ -1,0 +1,2 @@
+- **Identity:** Show two complete equivalent expressions and ask which statement describes the change in order, grouping, or distribution.
+- **Modes:** Question Mode keeps all choices visually neutral and withholds the property name. Solution Mode marks the matching choice, names the property, and explains the change using the visible quantities while preserving the expressions.

@@ -1,0 +1,2 @@
+- **Identity:** Both modes show the counts for all six faces from the same set of number-cube rolls and the total number of rolls.
+- **Modes:** Question Mode asks the learner to order the estimated chances of each face on a future roll and to group ties. It withholds the order. Solution Mode uses the shared total to explain the comparison, lists the faces from least to most likely, and groups equal counts.
