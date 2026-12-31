@@ -13,6 +13,21 @@ import {NumericalPowerExpressionsGenerator} from './generator.ts';
 import {NumericalPowerExpressionsGeneratorSchema, spec} from './spec.ts';
 
 describe('exact expression structure/exponent capability bundles', () => {
+    it('can resolve a range alone but requires a complete numeric profile for matching', () => {
+        const range = Scope.NumbersSmaller5;
+        const accepts = (labels: string[]) => {
+            const selected = (scope: string, label: string) => scope === 'generator' && labels.includes(label);
+            return spec.compatibility!.every(rule => rule.predicate({has: selected, exact: selected}));
+        };
+        expect(NumericalPowerExpressionsGeneratorSchema.range[1]([range])?.max).toBe(5);
+        expect(accepts([range])).toBe(false);
+        const signedWithZero = [Scope.NumbersWithNegatives, Scope.NumbersWithZero];
+        expect(accepts(signedWithZero)).toBe(false);
+        expect(accepts([...signedWithZero, range])).toBe(true);
+        expect(accepts([...signedWithZero, range, Scope.PositiveExponent])).toBe(false);
+        expect(accepts([...signedWithZero, range, Scope.PositiveExponent, Area.OrderOfOperations])).toBe(true);
+    });
+
     it('owns precisely the reviewed invariants and two genuine mathematical choices', () => {
         expect(spec.generalLabels).toEqual([Area.ArithmeticExpression, Area.Exponentiation,
             Scope.IntegerExponent, Scope.RationalNumbers]);

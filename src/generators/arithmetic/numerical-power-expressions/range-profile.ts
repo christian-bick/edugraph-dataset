@@ -3,13 +3,14 @@ import {createCanonicalNumericRange, type CanonicalNumericRange} from '../../../
 import {selectExactLabelMap} from '../../../lib/resolvers.ts';
 import type {ExactNumericValue, NumericalPowerExpressionProblem} from '../../../types/problems.ts';
 import {exactResolver, withLabelChoices} from '../../../types/schema.ts';
-import {numericProfileBundles, numericProfileLabels, singlePowerCandidates, type NumericProfile} from '../numerical-power-profiles.ts';
+import {numericProfileBundles, numericProfileLabels, resolveNumericProfile, singlePowerCandidates, type NumericProfile} from '../numerical-power-profiles.ts';
 
 export const powerRangeLabels = [Scope.NumbersSmaller5, Scope.NumbersSmaller10,
     Scope.NumbersSmaller20, Scope.NumbersSmaller100] as const;
 export const powerRanges = [5, 10, 20, 100].map(upper => createCanonicalNumericRange(upper));
 const selectPowerRange = selectExactLabelMap(powerRangeLabels.map((label, index) => [label, powerRanges[index]!] as const));
-export const powerRangeContext = [Area.OrderOfOperations, Scope.PositiveExponent, ...numericProfileLabels];
+const exponentContext = [Area.OrderOfOperations, Scope.PositiveExponent];
+export const powerRangeContext = [...exponentContext, ...numericProfileLabels];
 export const resolvePowerRange = withLabelChoices(exactResolver((labels: string[]) => {
     const selected = labels.filter(label => powerRangeLabels.includes(label as never));
     if (selected.length !== 1) return undefined;
@@ -40,11 +41,16 @@ export function singlePowerRangeCandidates(positive: boolean, profile: NumericPr
 }
 
 export function permitsPowerRange(labels: readonly string[], range: CanonicalNumericRange): boolean {
-    if (labels.includes(Area.OrderOfOperations)) return true;
-    const selected = labels.filter(label => numericProfileLabels.includes(label as never));
-    if (selected.length === 0) return true;
-    const profile = numericProfileBundles.findIndex(bundle => bundle.length === selected.length && bundle.every(label => selected.includes(label)));
-    return profile >= 0 && singlePowerRangeCandidates(labels.includes(Scope.PositiveExponent), (profile + 1) as NumericProfile, range).length > 0;
+    if (labels.includes(Area.OrderOfOperations) || !numericProfileLabels.some(label => labels.includes(label))) return true;
+    const profile = resolveNumericProfile([...labels]);
+    return profile !== undefined && singlePowerRangeCandidates(labels.includes(Scope.PositiveExponent), profile, range).length > 0;
+}
+
+/** Matching needs a complete numeric profile even when the range alone would resolve. */
+export function matchesPowerRange(selected: (label: string) => boolean): boolean {
+    const range = powerRangeLabels.find(selected);
+    const profile = numericProfileBundles.find(bundle => bundle.every(selected));
+    return !!range && !!profile && resolvePowerRange([range, ...profile, ...exponentContext.filter(selected)]) !== undefined;
 }
 
 export function powerExpressionFitsRange(data: NumericalPowerExpressionProblem, range: CanonicalNumericRange): boolean {
