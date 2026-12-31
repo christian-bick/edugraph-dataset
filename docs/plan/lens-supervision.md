@@ -34,8 +34,8 @@ new default.
 | [Ontology and catalog](#ontology-dependencies) | Preview pinned. Fourteen separate families contain 108 eligible labels. | Recheck the stable package before a tagged release. |
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
-| [Division roles](#division-review-in-the-preview) | Of 26 images missing both types under a division Area, 24 have an agreed treatment and two need review. Another 25 conversion images need a division Area and role labels. | Decide how to label the grouped dividend in [rational properties](#rational-properties). |
-| [Quantities and notation](#boundaries-still-under-review) | The preview has 92 representation or base cases to check and 89 range advisories. | Resolve the evidence for each case and test omissions of related labels together. |
+| [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion images need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
+| [Quantities and notation](#boundaries-still-under-review) | The preview has [92 representation or base cases](#representation-and-base) and 89 range advisories. | Confirm which renderings need a base, then review the additional visual representations. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -521,7 +521,7 @@ Each count covers physical images in the preview.
 | [Unit quotients](#agreed-follow-up-for-unit-quotients) | 2 | Classify the numerical coefficients before unit cancellation. |
 | [Expression classification](#symbolic-quotients-in-expression-classification) | 4 | Apply ordinary role checks on two numeric images. On two symbolic images, require the known dividend and exempt the unknown divisor. |
 | [Scientific notation](#scientific-notation) | 10 | Keep scientific roles active and empty. Supply ordinary roles on four mixed calculations and two magnitude comparisons. |
-| [Rational properties](#rational-properties) | 2 | Review the computed dividend and the displayed divisor in the distributive rewrite. |
+| [Rational properties](#rational-properties) | 2 | Use `FractionDividend` for the grouped sum and type the original divisor before taking its reciprocal. |
 
 Another 25 images assess division but lack the operation Area. The
 [conversion stories](operand-width-review.md#conversion-stories) account
@@ -703,19 +703,14 @@ The small profile has a decimal input and is exempt from integer extrema.
 Protect selected labels with `LD-SELECTION-01` even though
 `ScientificExponentNotation` waives the automatic two-type requirement.
 
-### Boundaries still under review
+### Rational properties
 
-The following proposals need review before implementation.
-
-#### Rational properties
-
-Should a grouped sum count as `FractionDividend` when its exact value
-is a fraction but the learner never sees the sum written as one?
-The [7.NS.A.2c solution](../../src/visuals/views/operations/rational-property-strategy/view.tsx)
-replaces division by 0.75 with multiplication by 4/3, distributes and
-adds −2 and −1. It never writes −9/4. The ontology describes a dividend
-expressed as a fraction. Using the exact sum here would be an authoring
-convention for computed operands.
+For the 7.NS.A.2c distributive rewrite, declare `FractionDividend` on all
+three supported inputs. Use the exact value of the grouped sum even when
+the [worked solution](../../src/visuals/views/operations/rational-property-strategy/view.tsx)
+distributes before evaluating it. For example, the solution replaces
+division by 0.75 with multiplication by 4/3 and adds −2 and −1 without
+writing −9/4. The original divisor still requires `DecimalDivisor`.
 
 | [Supported input](../../src/generators/arithmetic/rational-property-relations/domain.ts) | Exact sum | Original divisor type |
 | --- | --- | --- |
@@ -723,24 +718,48 @@ convention for computed operands.
 | Preview solution · `((-3/2) + (-3/4)) ÷ 0.75` | `−9/4` | `DecimalDivisor` |
 | Third input · `((-8/5) + (-4/5)) ÷ 0.80` | `−12/5` | `DecimalDivisor` |
 
-The proposal is to declare `FractionDividend` on all three forms, use
-the divisor as written before taking its reciprocal and keep `ThreeOperands`.
-None requires an integer role width. The shared rule would check family
-presence without evaluating the sum.
+Keep `ThreeOperands` for the expression. None of the three divisions
+requires an integer role width. Select the divisor form in the
+[generator profile](../../src/generators/arithmetic/rational-property-relations/spec.ts)
+before drawing the example. The shared dependency requires both type
+families without evaluating sums or inspecting the rewrite.
+
+### Boundaries still under review
+
+The following proposals need review before implementation.
 
 #### Representation and base
 
-Which visual forms convey the quantities? The [92 cases](#replace-ld-pair-01-with-family-coverage)
-include 56 missing representations. The initial reading suggests
-`ArabicNumerals` and `Base10` on 32 measurement, ratio and root images
-and seven clock solutions. The other 53 have no visible positional
-numeral. Keep the base lens active and empty on those images.
+All [92 images](#replace-ld-pair-01-with-family-coverage) have
+`IntegerNumbers` and lack a base. The first 56 lack a representation as
+well. The remaining 36 have only `PhysicalNumbers` in that family.
 
-Review `SpatialNumbers` for clock hands, `BarModel` for proportional
-length strips and `VisualNumbers` for quantities conveyed by pictures.
-Check whether the existing `PhysicalNumbers` claims on 36 comparison
-and conservation images actually represent manipulable objects.
-Verify both modes separately before changing any claim.
+| Pinned renderings | Images | Proposed numeral and base treatment | Other representation to review |
+| --- | ---: | --- | --- |
+| Digital scales, length estimates, ratios and radicals | 16 | Add `ArabicNumerals` and `Base10`. | Distinguish the printed quantity from the illustration. |
+| Length differences | 4 | Add both. | `BarModel` for the proportional strips. |
+| Mass and liquid volume estimates | 12 | Add both for the written reference quantities. | Check the countable reference objects and marked jug. |
+| Reading an unnumbered clock, question | 7 | Leave base active and empty. | `SpatialNumbers` for the hands. |
+| Reading an unnumbered clock, solution | 7 | Add both for the written time. | Keep the hands represented too. |
+| Sorting collections | 10 | Leave base active and empty. | `VisualNumbers` for the groups of shapes. |
+| Comparing collections and conserving counts | 36 | Leave base active and empty. | Check `VisualNumbers` against the existing `PhysicalNumbers` claims. |
+
+This would add `ArabicNumerals` and `Base10` on 39 images and leave 53
+base sets active and empty. Count `1 ft`, `1 kg` and `1 L` as mathematical
+references. Ignore step numbers and group identifiers.
+
+The [clock view](../../src/visuals/views/time/time-analog-view.tsx) can show
+hands, digits or both. The [current declaration](../../src/visuals/views/time/time-analog/spec.ts)
+applies to both modes. Adding digits there would incorrectly label the
+questions. A solution-only claim needs the rendering mode when assembling
+the view's labels. Keep the shared dependencies independent of view IDs.
+Outside the 92, another 16 clock images already have digits and a base
+and show hands. Six construction questions show blank dials. Check the
+visible evidence before adding `SpatialNumbers`.
+
+For the 36 collection images, check the [kindergarten targets](../../src/spec/ccss/kindergarten.ts)
+for K.CC.B.4b and K.CC.C.6 alongside their views before changing
+`PhysicalNumbers`. Verify that the intended targets still match.
 
 #### Numeric ranges
 
@@ -866,8 +885,13 @@ The v0.40.0 review set contains 610 eligible renderings across the
   each direction, in question and solution mode. Verify both role types
   and all four widths on divisions, and reject any division label on
   multiplications. Preserve the existing 8.EE.A.4 target match.
-- [ ] Resolve the [two rational properties images](#rational-properties)
-  alongside the [range and representation reviews](#boundaries-still-under-review).
+- [x] Agree on the [two rational properties images](#rational-properties)
+  and the third supported input. This completes the 26 division decisions.
+- [ ] Declare both role types for the distributive quotient. Preserve the
+  original probability of each input. Test all three sums and both divisor
+  forms, including the decimal divisor after the reciprocal rewrite.
+  Remove either type and then both together to verify coverage.
+- [ ] Resolve the [range and representation reviews](#boundaries-still-under-review).
   Check all supported forms in each affected task before applying any
   exemption. Keep the range and division decisions independent.
 - [ ] Replace the generator and view checks in `LD-DIVISION-01` with the six
