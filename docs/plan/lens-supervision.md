@@ -35,7 +35,7 @@ new default.
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
 | [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion images need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#boundaries-still-under-review) | [Base coverage](#representation-and-base), [clock hands and proportional bars](#clock-hands-and-proportional-bars) are agreed. | Review [other visual representations](#other-visual-representations) and the 89 range advisories. |
+| [Quantities and notation](#boundaries-still-under-review) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars) and [mass and volume estimates](#mass-and-liquid-volume-estimates) are agreed. | Review [46 collection images](#sorting-comparison-and-conservation) and the 89 range advisories. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -733,7 +733,7 @@ well. The remaining 36 have only `PhysicalNumbers` in that family.
 | --- | ---: | --- | --- |
 | Digital scales, length estimates, ratios and radicals | 16 | Add `ArabicNumerals` and `Base10`. | Distinguish the printed quantity from the illustration. |
 | Length differences | 4 | Add both. | Add `BarModel` for the proportional strips. |
-| Mass and liquid volume estimates | 12 | Add both for the written reference quantities. | Check the countable reference objects and marked jug. |
+| Mass and liquid volume estimates | 12 | Add both for the written reference quantities. | Add `NumberArray` on two mass images and `VisualNumbers` on six. The four volume estimates need no further representation. |
 | Reading an unnumbered clock, both modes | 14 | Add both for the required numeral response. | Keep `AnalogClock`. The hands add no number representation label. |
 | Sorting collections | 10 | Leave base active and empty. | `VisualNumbers` for the groups of shapes. |
 | Comparing collections and conserving counts | 36 | Leave base active and empty. | Check `VisualNumbers` against the existing `PhysicalNumbers` claims. |
@@ -768,13 +768,59 @@ lengths communicate the quantities alongside the printed measurements.
 omits the broader label. Preserve the selected claims with `LD-SELECTION-01`.
 Neither decision needs a new shared dependency.
 
+### Mass and liquid volume estimates
+
+Keep the written reference and answer quantities covered by `ArabicNumerals`
+and `Base10` in both modes of 3.MD.A.2. The [mass reference objects](../../src/visuals/views/measurement/measure-mass-estimate/illustrations.tsx)
+also convey the number of units. Use the most specific representation for
+the arrangement that the learner counts.
+
+| Reference arrangement | Pinned images | Additional representation |
+| --- | ---: | --- |
+| Ten paperclips in two rows of five, or twelve bags in three rows of four | 2 | `NumberArray` |
+| One row or an incomplete final row of bags or boxes of 100 paperclips | 6 | `VisualNumbers` |
+| The [fixed one-litre jug](../../src/visuals/views/measurement/measure-liquid-volume-estimate/view.tsx) alongside a container | 4 | None |
+
+`NumberArray` specializes `VisualNumbers`. Keep only the more specific
+label for the complete arrays. Count the labelled boxes as groups of 100.
+The paperclip icons inside a box illustrate its contents. The same jug
+appears for every capacity estimate and the container drawings do not
+scale with capacity. The written one-litre reference supplies the value.
+These decisions require no new shared dependency.
+
 ### Boundaries still under review
 
-#### Other visual representations
+#### Sorting, comparison and conservation
 
-For the 36 collection images, check the [kindergarten targets](../../src/spec/ccss/kindergarten.ts)
-for K.CC.B.4b and K.CC.C.6 alongside their views before changing
-`PhysicalNumbers`. Verify that the intended targets still match.
+Should drawings of countable shapes use `VisualNumbers` throughout?
+The proposal covers 46 images with active, empty base sets. The answers
+identify a category, group or relationship without introducing a numeral.
+
+| Task | Images | Proposed change |
+| --- | ---: | --- |
+| [Select the most or least frequent shape](../../src/visuals/views/sorting/sorting-classify-sort/spec.ts) | 10 | Add `VisualNumbers` to the view. |
+| [Compare by counting](../../src/visuals/views/numbers/numbers-compare-counting/spec.ts) | 12 | Replace `PhysicalNumbers` with `VisualNumbers`. |
+| [Compare by matching](../../src/visuals/views/numbers/numbers-compare-matching/spec.ts) | 16 | Make the same replacement. The two columns describe separate sets. |
+| [Conserve the count after changing the spacing](../../src/visuals/views/counting/counting-conservation/spec.ts) | 8 | Make the same replacement. |
+
+In the pinned examples each assessed count belongs to a category or
+group. The aligned pairs in a matching task do not represent one combined
+array. Check the supported group of ten in counting comparisons separately
+for a possible two-by-five arrangement.
+
+Changing only the views in memory lost 15 CCSS matches. Changing
+`conservationBuilder` and `createCompareGroupsBuilder` in the
+[kindergarten targets](../../src/spec/ccss/kindergarten.ts) as well
+preserved all 3,055 CCSS and 664 KMK matches. The 15 affected targets
+cover K.CC.B.4b and K.CC.C.6. K.MD.B.3 needs no target edit.
+This comparison held target IDs fixed. Regenerating the IDs after a
+label change can change the draws. Verify the matches and resulting
+examples again during implementation.
+
+Check related uses before generalizing the decision. Outside the 46,
+14 sorting images also request written counts, and 90 images with
+`PhysicalNumbers` use the same counting icons. Review the learner action
+in each family before changing any of those labels.
 
 #### Numeric ranges
 
@@ -820,6 +866,12 @@ An advisory alone grants no exemption.
 - [x] Check [clock and bar decisions](#clock-hands-and-proportional-bars)
   in memory on the pinned rows. Projection and coverage passed for all
   40 images. The changes affect 14 clock readings and four length comparisons.
+- [x] Agree on the [12 mass and volume estimates](#mass-and-liquid-volume-estimates).
+  Check projection and coverage in memory on all 12 pinned rows.
+- [ ] Declare the reference arrangements and test all six
+  [mass examples](../../src/generators/measurement/measurement-mass-estimation/numeric-domain.ts)
+  and all four container types in both modes. Verify exact representation
+  sets, preserve draw probabilities and check existing 3.MD.A.2 matches.
 - [ ] Add both numeral and base labels for 32 measurement, ratio and root
   images and all 14 clock readings. Include `BarModel` on the four length
   comparisons. Verify that an extra `SpatialNumbers` prediction fails on
