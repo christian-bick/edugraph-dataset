@@ -2,8 +2,8 @@
 
 The [shared dependency](lens-supervision.md#require-both-operand-widths)
 is agreed. The **282 images below** each lack one of the two operand
-width families. Groups 1–5 and 9 have agreed repairs for 228 images.
-Groups 6–8 remain under review. No group name, generator or view ID
+width families. Groups 1–6 and 9 have agreed repairs for 232 images.
+Groups 7 and 8 remain under review. No group name, generator or view ID
 enters the shared rule.
 
 | Group | Images | Missing smallest | Missing largest | Treatment |
@@ -13,8 +13,8 @@ enters the shared rule.
 | [3. Expanded sums and long multiplication](#3-expanded-sums-and-long-multiplication) | 22 | 16 | 6 | **Agreed.** Use nonzero terms or original factors and refine generic widths. |
 | [4. Strategy steps](#4-strategy-steps) | 46 | 34 | 12 | **Agreed.** Include each equation the learner must complete. |
 | [5. Number patterns](#5-number-patterns) | 42 | 0 | 42 | **Agreed.** Use the requested transition and any required property explanation. |
-| [6. Scaling by powers of ten](#6-scaling-by-powers-of-ten) | 4 | 4 | 0 | Collect widths across the assessed examples. |
-| [7. Conversion and time](#7-conversion-and-time) | 34 | 34 | 0 | Follow the quantities in the calculation. |
+| [6. Scaling by powers of ten](#6-scaling-by-powers-of-ten) | 4 | 4 | 0 | **Agreed.** Collect widths across all five multiplications. |
+| [7. Conversion and time](#7-conversion-and-time) | 34 | 34 | 0 | Count both requested conversion steps and use the stated time reference. |
 | [8. Currency](#8-currency) | 16 | 14 | 2 | Compare monetary value, then count the digits in the displayed unit. |
 | [9. Multiplicative comparisons](#9-multiplicative-comparisons) | 6 | 2 | 4 | **Agreed.** Select the unknown before resolving widths. |
 | **Total** | **282** | **196** | **86** | |
@@ -203,7 +203,7 @@ the same requested term remains identifiable in solution mode.
 
 ## 6. Scaling by powers of ten
 
-**Proposal.** Count all five multiplications in each
+Count all five multiplications in each
 [series](../../src/generators/place-value/whole-number-power-ten-scaling/generator.ts).
 The [prompt](../../src/visuals/views/numbers/numbers-power-ten-zero-pattern-explanation/view.tsx)
 asks the learner to explain the pattern across the three powers of ten,
@@ -232,20 +232,75 @@ Keep the target, draws and view unchanged.
 
 ## 7. Conversion and time
 
-For the 20 [integer conversion stories](../../src/generators/measurement/measurement-conversion-problems/range-profile.ts),
-use the source value, conversion factor and addend. Add a one-digit
-smallest label. Examples include `3 × 60 + 18` and `300 ÷ 60 + 4`.
-The converted value is an intermediate in the combined calculation.
+### Conversion stories
 
-**Separate division check.** Nine of the 20 convert from a smaller to a
-larger unit by numerical division. Their resolved Areas include scaling
-and addition but none of the six division triggers. Review whether to
-declare the operation and its roles for that direction before exporting
-empty division sets. Scaling alone also covers the other 11 multiplications.
+**Proposal.** Apply the [strategy-step decision](#4-strategy-steps) to
+both equations the [question](../../src/visuals/views/measurement/measure-conversion-problems/view.tsx)
+asks the learner to write. The converted value is an input to the
+addition. Collect widths across both equations in both modes.
 
-For the 14 [elapsed-time tasks](../../src/generators/time-interval-arithmetic/generator.ts),
-use minutes after the reference hour. From 6:35 to 7:19 the calculation
-is `79 − 35`. Both operands have two digits in all 14 images.
+| Conversion | Addition | Smallest widths | Largest widths | Images |
+| --- | --- | --- | --- | ---: |
+| `3 × 60 = 180` | `180 + 18 = 198` | 1, 2 | 2, 3 | 1 |
+| `7 × 16 = 112` | `112 + 4 = 116` | 1 | 2, 3 | 2 |
+| `6 × 100 = 600` | `600 + 50 = 650` | 1, 2 | 3 | 2 |
+| `6 × 1,000 = 6,000` | `6,000 + 500 = 6,500` | 1, 3 | 4 | 6 |
+| `300 ÷ 60 = 5` | `5 + 4 = 9` | 1, 2 | 1, 3 | 5 |
+| `900 ÷ 100 = 9` | `9 + 4 = 13` | 1, 3 | 1, 3 | 2 |
+| `5,000 ÷ 1,000 = 5` | `5 + 2 = 7` | 1, 4 | 1, 4 | 2 |
+
+Each row gives one example per operation and factor. Using only the
+combined expression misses a width in all 20 images. Eighteen need two
+smallest widths and twelve need two largest widths. Both sets expand
+in ten images. Use `MultipleDigitSmallestOperand` for the four-digit
+minimum in the last row.
+
+**Count decision for review.** Each requested equation has two operands.
+The question asks for the total as a value. Only the solution writes a
+combined equation such as `300 ÷ 60 + 4 = 9`. Recommend `TwoOperands`
+and `MultiStep` in both modes, dropping `ThreeOperands` for that recap.
+Counting the combined expression as an additional task would retain
+`ThreeOperands` alongside `TwoOperands` and leave all 20 width sets unchanged.
+
+**Operation and roles.** The current [generator](../../src/generators/measurement/measurement-conversion-problems/spec.ts)
+declares addition and scaling for both directions. Keep those claims.
+Add `Area.Multiplication` for the 11 conversions into smaller units and
+leave all four division lenses active and empty. Add `Area.Division`
+for the nine conversions into larger units. Require `IntegerDividend`,
+`IntegerDivisor` and their [independent widths](lens-supervision.md#division-types-and-widths).
+The five divisions by 60 need a three-digit dividend and two-digit
+divisor. The two by 100 need three digits for each role. The two by
+1,000 need `FourDigitDividend` and `MultipleDigitDivisor`.
+
+**Related cases outside the 282.** The same generator supplies another
+22 decimal stories. Eight multiply. Twelve divide two integers, such as
+`210 ÷ 60 = 3.5`, so both operand widths and all four division labels
+apply to that step. Two divide a decimal by 16. Use `DecimalDividend`,
+`IntegerDivisor` and `TwoDigitDivisor` there and exempt only the dividend
+width among the division lenses. Check each equation independently.
+
+Refine the [numeric profiles](../../src/generators/measurement/measurement-conversion-problems/range-profile.ts)
+by operation and supported label sets before sampling. Across the seven
+unit pairs, five of 15 integer profiles and all 17 decimal profiles
+currently allow both conversion directions. Preserve relative
+weights and verify every [legal input](../../src/generators/measurement/measurement-conversion-problems/numeric-domain.ts)
+across 560 integer and 15,750 decimal combinations. Check that the existing
+[5.MD.A.1 targets](../../src/spec/ccss/grade-05.ts) still match in both directions.
+
+### Time intervals
+
+**Proposal.** Use minutes after the starting hour as requested in the
+[clock prompt](../../src/visuals/views/time/time-interval-word-problem/view.tsx).
+The six addition images use start offset plus duration, such as
+`46 + 36`. The eight subtraction images use end offset minus start
+offset. From 6:35 to 7:19 the equation is `79 − 35 = 44` relative to 6:00.
+
+The [generator](../../src/generators/time-interval-arithmetic/generator.ts)
+produces starts of 35–54 minutes, ends of 65–90 minutes and durations
+of 11–55 minutes. Add `TwoDigitSmallestOperand` to the fixed labels.
+Keep `TwoDigitLargestOperand` and `TwoOperands`. Extend the
+[9,360-case test](../../src/generators/time-interval-arithmetic/generator.test.ts)
+to verify both widths. Keep the clock views and sampling unchanged.
 
 ## 8. Currency
 

@@ -724,6 +724,14 @@ The v0.40.0 review set contains 610 eligible renderings across the
   probabilities. Resolve widths before rendering. Test every allowed
   position, including three-digit operands, and keep the requested term
   identifiable in both modes. Check explanation-only tasks separately.
+- [x] Agree to include all five multiplications in each of the four
+  [scaling by powers of ten](operand-width-review.md#6-scaling-by-powers-of-ten)
+  images. The learner must explain the whole series, including both
+  special cases involving zero.
+- [ ] Add `SingleDigitSmallestOperand`, `TwoDigitSmallestOperand` and
+  `TwoDigitLargestOperand` to the fixed generator labels. Keep
+  `ThreeDigitLargestOperand` and `TwoOperands`. Verify both width sets for
+  all 81 starting numbers without changing the target, draws or view.
 - [ ] Resolve the [282 potential gaps](operand-width-review.md) by group.
   Check existing claims for precision, preserve valid draws and verify
   each rendering separately. Replace the ID-based checks and test each
