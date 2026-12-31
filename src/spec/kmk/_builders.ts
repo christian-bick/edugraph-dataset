@@ -947,7 +947,7 @@ export const readSeries = () => new DatasetPermutationBuilder()
 // 5.7 — Judging how a chart frames a claim
 export const critiqueFraming = () => new DatasetPermutationBuilder()
     .addLabels([
-        Area.FrequencyDistribution, Area.DisplayReferenceValue, Scope.BarGraph, Ability.BiasDetection,
+        Area.FrequencyDistribution, Area.DisplayReferenceValue, Scope.BarGraph, Scope.IntegerNumbers, Ability.BiasDetection,
         Ability.IntentIdentification, Ability.TextualArticulation
     ]);
 

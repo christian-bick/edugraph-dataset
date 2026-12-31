@@ -646,7 +646,7 @@ const generalizedSequenceContinuation = defineImplementationPackage({
 const coneSphereSurfaces = defineImplementationPackage({
     id: 'cone-sphere-surfaces',
     description: 'Use a cone’s slant height and base or a sphere’s radius to calculate its surface area.',
-    generators: [{module: 'curved-solid-volume-relations', strategy: 'expand'}],
+    generators: [{module: 'curved-solid-surface-relations', strategy: 'new'}],
     views: [{module: 'curved-surface-calculation', strategy: 'new'}]
 });
 
@@ -683,7 +683,7 @@ const nonlinearFunctionComparison = defineImplementationPackage({
     id: 'nonlinear-function-comparison',
     description: 'Compare rates of change of linear, quadratic and inversely proportional quantities over ' +
         'intervals.',
-    generators: [{module: 'paired-function-relations', strategy: 'expand'}],
+    generators: [{module: 'paired-interval-rates', strategy: 'new'}],
     views: [{module: 'compare-changing-rates', strategy: 'new'}]
 });
 
@@ -733,7 +733,7 @@ const linePositionJustification = defineImplementationPackage({
 const geometricContextDecisions = defineImplementationPackage({
     id: 'geometric-context-decisions',
     description: 'Use geometric properties to make a decision in a practical situation.',
-    generators: [{module: 'geometric-idealization-scenes', strategy: 'expand'}],
+    generators: [{module: 'geometric-design-relations', strategy: 'new'}],
     views: [{module: 'geometry-context-decision', strategy: 'new'}]
 });
 

@@ -6,8 +6,8 @@ import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
 } from '../../types/ml-engine.ts';
 import {
-    everydayMeasureBenchmarks, measurementUnitChoice, primaryObservationRecords, primarySurveyPlanning,
-    primarySystematicCounting
+    contextualRounding, everydayMeasureBenchmarks, measurementUnitChoice, mediaChartFraming,
+    primaryObservationRecords, primarySurveyPlanning, primarySystematicCounting
 } from './_packages.ts';
 import * as shared from './_builders.ts';
 
@@ -697,9 +697,10 @@ const wholeNumberOrder = defineImplementationPackage({
 
 const wholeNumberNeighbors = defineImplementationPackage({
     id: 'whole-number-neighbors',
-    description: 'Support neighbors from zero through one million, including transitions across powers of ten.',
+    description: 'Show neighboring numerals from zero through one million, including zero digits and ' +
+        'transitions across powers of ten.',
     generators: [{module: 'counting-inc-dec', strategy: 'expand'}],
-    views: [{module: 'counting-inc-dec', strategy: 'expand'}]
+    views: [{module: 'symbolic-number-neighbors', strategy: 'new'}]
 });
 
 const wholeNumberLocation = defineImplementationPackage({
@@ -859,7 +860,7 @@ const storyStepInterpretation = defineImplementationPackage({
 const purposefulRounding = defineImplementationPackage({
     id: 'purposeful-rounding',
     description: 'Make the required precision depend on a practical decision or tolerance.',
-    generators: [{module: 'contextual-rounding', strategy: 'new'}],
+    generators: contextualRounding,
     views: [
         {module: 'operations-rounding-choice', strategy: 'new'},
         {module: 'operations-contextual-estimate', strategy: 'new'}
@@ -1062,12 +1063,9 @@ const primaryChartComparison = defineImplementationPackage({
 
 const primaryDisplayReasoning = defineImplementationPackage({
     id: 'primary-display-reasoning',
-    description: 'Ask for conclusions from a display and for criticism of misleading visual scales.',
-    generators: [{module: 'statistical-graphs', strategy: 'expand'}],
-    views: [
-        {module: 'category-conclusion', strategy: 'new'},
-        {module: 'bar-baseline-critique', strategy: 'new'}
-    ]
+    description: 'Draw a conclusion about the observed group from the displayed category counts.',
+    generators: [{module: 'statistical-graphs', strategy: 'reuse'}],
+    views: [{module: 'category-conclusion', strategy: 'new'}]
 });
 
 export const implementationTodos: ImplementationTodo[] = [
@@ -1215,7 +1213,7 @@ export const implementationTodos: ImplementationTodo[] = [
         'Retrieve both category counts from the chart and calculate the requested difference.'),
     ...toImplementationTodos('KMK.P22.i1.h6p-interpret-data', interpretData, primaryDisplayReasoning,
         'Support a contextual conclusion with displayed counts and limit it to the observed group.'),
-    ...toImplementationTodos('KMK.P22.i1.h6p-critique-scale', critiqueScale, primaryDisplayReasoning,
+    ...toImplementationTodos('KMK.P22.i1.h6p-critique-scale', critiqueScale, mediaChartFraming,
         'Explain how the truncated baseline changes the impression and propose a fairer display.'),
     ...toImplementationTodos('KMK.P22.i1.g9x-count-combinations', shared.countCombinations(), primarySystematicCounting,
         'Organize every possible combination without repetitions and report the total.')
