@@ -34,8 +34,8 @@ new default.
 | [Ontology and catalog](#ontology-dependencies) | Preview pinned. Fourteen separate families contain 108 eligible labels. | Recheck the stable package before a tagged release. |
 | [Activation and coverage](#agreed-coverage-rules) | The domain and positive dependencies are agreed. The preview still uses generator and view IDs. | Replace those checks with resolved Areas, annotations and ontology relationships. Audit the new decisions before export. |
 | [Operand widths](operand-width-review.md) | All nine groups have agreed repairs for 282 flagged images. Related changes cover 22 decimal conversion stories, six coin additions and four [scientific unit conversions](#scientific-unit-conversions). | Implement the declarations and preserve the original draw probabilities. Verify both renderings independently. |
-| [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion images need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
-| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the remaining [21 range advisories](#numeric-ranges), starting with spatial density. |
+| [Division roles](#division-review-in-the-preview) | All 26 images missing both types under a division Area have an agreed treatment. Another 25 conversion images and eight [spatial density images](#spatial-density) need a division Area and role labels. | Implement the agreed declarations and verify each role independently. |
+| [Quantities and notation](#quantities-and-notation) | [Base coverage](#representation-and-base), [clocks and bars](#clock-hands-and-proportional-bars), [estimates](#mass-and-liquid-volume-estimates), [46 collection images](#sorting-comparison-and-conservation) and [244 pictorial changes](#other-physical-representations) are agreed. Leave ten frames and base-ten blocks unchanged. | Review the remaining [13 range advisories](#numeric-ranges), starting with measurement precision. |
 | [Reference frames](#reference-frames) | Seven triggers and the reviewed annotation edits are in the preview. | Retire the task-specific check, preserve justified positives and verify empty sets across the domain. |
 | [Release contract](#4-export-and-verify-the-agreed-mask) | Catalog, per-image active IDs, audit and integrity checks exist. | Repeat the end-to-end checks with the final rules and hand over a local release sample. |
 
@@ -522,10 +522,44 @@ Each count covers physical images in the preview.
 | [Scientific notation](#scientific-notation) | 10 | Keep scientific roles active and empty. Supply ordinary roles on four mixed calculations and two magnitude comparisons. |
 | [Rational properties](#rational-properties) | 2 | Use `FractionDividend` for the grouped sum and type the original divisor before taking its reciprocal. |
 
-Another 25 images assess division but lack the operation Area. The
+Another 33 images assess division but lack the operation Area. The
 [conversion stories](operand-width-review.md#conversion-stories) account
 for 23 of them, nine in the 282 width cases and fourteen among the 22
-additional decimal stories. The other two are [scientific unit conversions](#scientific-unit-conversions).
+additional decimal stories. Two are [scientific unit conversions](#scientific-unit-conversions)
+and eight assess [spatial density](#spatial-density).
+
+### Spatial density
+
+All eight [G-MG.A.2 images](../../src/spec/ccss/highschool-g-mg.ts) require
+two calculations. Keep `UnitDimensionality` and `ProportionalScaling`.
+Add `Area.Division`, `Area.Multiplication`, `MultiStep` and `TwoOperands`
+to the [generator declarations](../../src/generators/measurement/spatial-density-relations/spec.ts).
+Use both calculations in question and solution mode.
+
+1. Divide the measured amount by the original area or volume. Declare
+   `IntegerDividend`, `IntegerDivisor`, both role widths and both operand
+   extrema. Compare the operands by magnitude. In 180 supported draws
+   the dividend is smaller than the divisor.
+2. Multiply the density by the second area or volume. A fraction is one
+   operand. Add this calculation's extrema only for whole-number densities
+   (five pinned images). Keep the first calculation's widths in every case.
+   The [unit cancellation](../../src/visuals/views/geometry/spatial-density-model/view.tsx)
+   adds no further operation.
+
+For example, `9,600 ÷ 30 = 320` and `320 × 40 = 12,800` require
+`FourDigitDividend`, `TwoDigitDivisor`, `TwoDigitSmallestOperand`,
+`FourDigitLargestOperand` and `ThreeDigitLargestOperand`. The final
+estimate contributes to the [range](#numeric-ranges) only.
+
+Preserve the [generator's](../../src/generators/measurement/spatial-density-relations/generator.ts)
+1,500 imperial-area draws and 1,600 draws for each of the other three
+profiles. Weight joint range and width choices by their original draw
+counts within each profile. The in-memory check covered all 6,300 draws
+and preserved the four CCSS matches and zero KMK matches. Twenty draws
+have a five-digit dividend. Use `MultipleDigitDividend` and the generic
+largest width for that step. In twelve of these draws a more specific
+largest width from the multiplication removes the generic ancestor
+during final projection. Verify both steps before projection.
 
 ### Agreed follow-up for multiplicative comparisons
 
@@ -989,13 +1023,29 @@ Eleven stay within 5. Only the quadratic case with coefficient 3 and
 endpoint 1.5 reaches 6.75. Its linear counterpart ends at 4.5 even though
 the vertical scale extends to 6.75.
 
-An in-memory check across the 7,450 pinned images applied all three
-exemptions, removed four scientific conversion bounds and added four
-interval and eight proportionality bounds. This left 21 of the original
-89 advisories and preserved all other lens requirements.
+**[Spatial density](#spatial-density) (eight images).** Keep the range
+lens active. Include both areas or volumes, the measured amount, the
+density as one value and the estimate. A unit such as “per square mile”
+introduces no separate quantity of one.
 
-Review the remaining 21 advisories by group. Eight concern spatial density,
-four measurement precision, four seat occupancy and four complex arithmetic.
+| Pinned examples | Upper bounds in question and solution order | Lower bound in both modes |
+| --- | --- | --- |
+| Garden plots | `NumbersSmaller100`, `NumbersSmaller120` | None |
+| Neighborhoods | `NumbersSmaller10000`, `NumbersSmaller100000` | `NumbersLarger20` |
+| Mulch | `NumbersSmaller120`, `NumbersSmaller1000` | None |
+| Packing material | `NumbersSmaller100`, `NumbersSmaller1000` | None |
+
+Each rendering has its own draw. Across the full generator, imperial
+area admits eleven combinations of bounds and each other profile admits
+seven. Select the bounds for the actual quantities independently of mode.
+
+An in-memory range check across all 7,450 pinned images applied three
+exemptions, removed four scientific conversion bounds and added four
+interval, eight proportionality and eight density bounds. This left
+13 of the original 89 advisories.
+
+Review the remaining 13 advisories by group. Four concern measurement
+precision, four seat occupancy and four complex arithmetic.
 The last is the known long-multiplication overflow.
 For tasks that retain range supervision, apply the
 [canonical range contract](../history/010-canonical-numeric-ranges.md).
@@ -1167,14 +1217,14 @@ The v0.40.0 review set contains 610 eligible renderings across the
 - [ ] Declare both proportionality bounds with their original 11 to 1
   sampling weights. Verify graphs and tables in both modes, including
   the two draws that share a vertical scale ending at 6.75.
-- [ ] Resolve the [remaining 21 range advisories](#numeric-ranges).
+- [x] Agree on [spatial density](#spatial-density) ranges and both
+  operations. Check every supported draw and verify target matching in memory.
+- [ ] Declare the density ranges, operations, count, step complexity and
+  role and operand widths together. Verify the original probabilities and
+  both modes, including fractional rates and five-digit dividends.
+- [ ] Resolve the [remaining 13 range advisories](#numeric-ranges).
   Check all supported forms in each affected task before applying any
   exemption. Keep the range and division decisions independent.
-- [ ] Review the [spatial density calculation](../../src/visuals/views/geometry/spatial-density-model/view.tsx)
-  separately for operation coverage. The [current declarations](../../src/generators/measurement/spatial-density-relations/spec.ts)
-  omit both numerical operations. The learner divides to find a density
-  and multiplies to estimate a second amount. Check the division roles
-  independently of unit cancellation.
 - [ ] Replace the generator and view checks in `LD-DIVISION-01` with the six
   alternative Area triggers. For each trigger, remove either type and then
   both types and widths together. Verify that every missing required family
