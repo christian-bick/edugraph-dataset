@@ -6,6 +6,10 @@ go together and what the generator receives? Keep the existing exports,
 inferred types and schema fields. The same requests must match the same
 pairs, and the same seeds must produce the same exercises and annotations.
 
+Start with [fraction arithmetic before and after](spec-authoring-complexity/fraction-arithmetic.md).
+The example keeps target restrictions visible and moves profile construction
+into one local file. It uses the current weighted resolver.
+
 Why does a generator for two-step equations need 46 strings like
 `2/12/1`? And why does a generator that already knows its possible
 exercises have to describe those choices again in `spec.ts`?
@@ -425,12 +429,10 @@ should occur.
 ## How to decide what to adopt
 
 **Read the proposed spec first.** Can a reviewer find the supported
-choices and restrictions more easily? In the 326-line
-[fraction arithmetic spec](../../src/generators/fraction/fraction-arithmetic/spec.ts)
-the final field takes just two lines. Most of the work is in selecting
-tasks, grouping cases and restricting choices. Moving the grouping
-beside the cases would leave the target restrictions visible. A field
-helper alone would barely help.
+choices and restrictions more easily? The
+[fraction arithmetic draft](spec-authoring-complexity/fraction-arithmetic.md#proposed-spects)
+takes 73 lines. Including its private profile file, the change adds
+18 lines overall. A shared field helper alone would save very little.
 
 **Compare behavior before adoption.** For B, a test can compare the
 current decimal division field with the proposed conversion using the
@@ -467,8 +469,7 @@ the difference in scope. Each question and solution counts separately.
 The expected number of changed images is zero in every case. Compare
 [locked draws](../harness/generation.md#reproduce-a-release-from-source)
 at their recorded attempts, including selections, payloads, annotations
-and image bytes. If the draw lock itself must stay byte-identical,
-keep the comparison in tests or documentation.
+and image bytes. A new source hash and the resulting rebuild are expected.
 
 ### Measurement notes
 
