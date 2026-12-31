@@ -80,7 +80,12 @@ export function dependencyAuditResolvedAreas(row: AnnotationRow): {areas: string
         const final = Array.isArray(row.labels) ? row.labels.filter((label): label is string => typeof label === 'string')
             .map(label => label.includes('://') ? label : `http://edugraph.io/edu/${label}`) : [];
         const finalAreas = final.filter(label => areaLabels.has(label));
-        const issues = ordered(labels).filter(label => labelLensRegistry.suppliedLensIds([label]).length
+        // The view can refine a planned VisualNumbers collection to NumberArray on the draw.
+        // Preserve that more specific evidence even if the stored annotation keeps its parent.
+        const prepared = row.prepared_view as {labels?: unknown} | undefined;
+        const preparedLabels = Array.isArray(prepared?.labels)
+            ? prepared.labels.filter((label): label is string => typeof label === 'string') : [];
+        const issues = ordered([...labels, ...preparedLabels]).filter(label => labelLensRegistry.suppliedLensIds([label]).length
             && !final.some(actual => capabilitySatisfies(actual, label)))
             .map(label => `LD-SELECTION-01: Stored annotations omit a selected lens claim: ${label}.`);
         const requiredAreas = ordered([...plannedAreas, ...finalAreas]);

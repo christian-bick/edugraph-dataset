@@ -76,6 +76,19 @@ describe('admitted annotation selections', () => {
 });
 
 describe('annotation provenance without mathematical replay', () => {
+    it('requires a prepared array even when the final drawing retains its selected ancestor', () => {
+        const stored = row(plan([{owner: 'view', field: 'drawing',
+            alternatives: [{id: 'objects', labels: [Scope.VisualNumbers]}]}]));
+        const prepared_view = {version: 1, viewId: 'v', planHash: stored.generation_plan_hash,
+            variantHash: stored.generation_replay.selection.variantHash, config: {}, randomState: 1,
+            labels: [Scope.VisualNumbers, Scope.NumberArray]};
+        expect(dependencyAuditResolvedAreas({...stored, prepared_view, labels: ['Addition', 'NumberArray']}).issues)
+            .toEqual([]);
+        const downgraded = {...stored, labels: ['Addition', 'VisualNumbers']};
+        expect(dependencyAuditResolvedAreas({...downgraded, prepared_view}).issues)
+            .toEqual([expect.stringContaining(`LD-SELECTION-01: Stored annotations omit a selected lens claim: ${Scope.NumberArray}`)]);
+        expect(dependencyAuditResolvedAreas(downgraded).issues).toEqual([]);
+    });
     it('retains independent receipt evidence even if every numeric claim disappears together', () => {
         const required = [Scope.IntegerNumbers, Scope.MultipleOperands, Scope.IntegerDividend, Scope.TwoDigitDividend];
         const planned = plan([{owner: 'generator', field: 'operation',
