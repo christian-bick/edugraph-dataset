@@ -1,3 +1,5 @@
+import {operandWidthLabels} from '../../operand-width-labels.ts';
+import {expandedRangeChoices} from './range-profile.ts';
 import {Scope} from 'edugraph-ts';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
@@ -106,4 +108,16 @@ describe('integer expanded-form canonical domains', () => {
         }
         expect(draw).not.toHaveBeenCalled();
     });
+});
+
+it('the two extreme nonzero terms determine the exact width labels throughout each range', () => {
+    for (const [index, [upper, lower]] of expandedRangeBounds.entries()) {
+        const labels = expandedRangeChoices[index]!;
+        const expected = new Set<string>();
+        for (const count of [2, 3]) if (hasExpandedCardinalityDomain(upper, lower, count)) {
+            for (const value of expandedNumbers(createCanonicalNumericRange(upper, lower), count))
+                expected.add(operandWidthLabels(termsOf(value)).join('|'));
+        }
+        expect([...expected]).toEqual([labels.filter(label => label.endsWith('Operand')).sort().join('|')]);
+    }
 });

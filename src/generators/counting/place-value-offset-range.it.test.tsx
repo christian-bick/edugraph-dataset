@@ -123,7 +123,7 @@ describe('place-value offset source correction', () => {
             const selection = enumeration.selections[0]!, sampleKey = `${route.target.id}#${route.generatorId}#${route.viewId}#train#question#inst:0`,
                 seed = 41, replay = {version: 1 as const, sampleKey, seed, attempt: 1,
                     selection: createGenerationSelectionReceipt(route.plan, selection.choices)};
-            const input = {generatorSchema: generator.schema, viewSchema: view.schema, plan: route.plan,
+            const input = {generatorSpec: generator.spec, generatorSchema: generator.schema, viewSchema: view.schema, plan: route.plan,
                 sampleKey, seed, attempt: 1, replay};
             const resolved = resolvePlannedConfigurations(input), direct = extractConfig(generator.schema, selection.labels).config;
             expect(direct).toEqual(resolved.generatorConfig);
@@ -131,7 +131,7 @@ describe('place-value offset source correction', () => {
             const draw = generatePlannedDraw({...input, generator});
             expect(draw.stub).not.toBeNull();
             expect(generatePlannedDraw({...input, generator})).toEqual(draw);
-            const evaluated = evaluator.evaluate(selection.labels);
+            const evaluated = evaluator.evaluate(draw.labels);
             expect(evaluated.errors).toEqual([]);
             expect(evaluated.conflicts).toEqual([]);
             expect(evaluated.assessments.filter(item => item.status === 'missing')).toEqual([]);

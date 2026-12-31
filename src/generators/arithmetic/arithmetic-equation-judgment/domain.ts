@@ -9,6 +9,7 @@ export interface JudgmentProfile {
     readonly relation: JudgmentRelation;
     readonly range: CanonicalNumericRange;
     readonly largestOperandDigits: 1 | 2;
+    readonly smallestOperandDigits?: 1 | 2;
 }
 
 /** The stated proposal is an input, including when it is false. */
@@ -34,7 +35,7 @@ for (let first = 1; first <= 20; first++) {
 const domains = new Map<string, readonly EquationJudgmentProblem[]>();
 
 /** A configuration selects a mathematical pool before generation; it never derives labels from a payload. */
-export function judgmentDomain({relation, range, largestOperandDigits}: JudgmentProfile): readonly EquationJudgmentProblem[] {
+export function judgmentDomain({relation, range, largestOperandDigits, smallestOperandDigits}: JudgmentProfile): readonly EquationJudgmentProblem[] {
     if (!['addition-positive', 'addition-zero', 'subtraction-positive', 'subtraction-zero'].includes(relation)
         || !range || ![5, 10, 20].includes(range.max) || ![1, 2].includes(largestOperandDigits)) {
         throw new GeneratorValidationError('arithmetic-equation-judgment', 'Unsupported relation, operand width, or canonical source band.');
@@ -57,5 +58,7 @@ export function judgmentDomain({relation, range, largestOperandDigits}: Judgment
             && (Math.max(data.num1, data.num2) < 10 ? 1 : 2) === largestOperandDigits
             && hasCanonicalRangeWitness(judgmentQuantities(data), range)));
     }
-    return domains.get(key)!;
+    const claims = domains.get(key)!;
+    return smallestOperandDigits === undefined ? claims : claims.filter(({num1, num2}) =>
+        String(Math.min(num1, num2)).length === smallestOperandDigits);
 }

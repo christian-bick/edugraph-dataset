@@ -1,3 +1,4 @@
+import {operandWidthLabels} from '../operand-width-labels.ts';
 import {Scope} from 'edugraph-ts';
 import {selectExactLabelMap} from '../../lib/resolvers.ts';
 import {exactResolver, withLabelChoices} from '../../types/schema.ts';
@@ -53,6 +54,18 @@ export function placeValueOffsetSchema<T extends typeof arithmeticOffsetOperandP
         range: [rangeLabels, range, rangeChoices]
     } as const;
 }
+// The start can lie below the step only in an unrestricted increment.
+// The joint range, direction and zero selections fix both widths.
+export function offsetWidths(step: 10 | 100, config: {
+    readonly direction?: 'inc' | 'dec';
+    readonly operandProfile?: 'unrestricted' | 'two-digit' | 'three-digit';
+    readonly requireZero?: boolean;
+    readonly range?: Parameters<typeof placeValueOffsetStarts>[1];
+}) {
+    const starts = placeValueOffsetStarts(step, config.range!, config.direction!, config.operandProfile!, config.requireZero!);
+    return operandWidthLabels([starts[0]!, step]);
+}
+
 export function placeValueOffsetRule(step: 10 | 100) {
     const labels = [...directionLabels, ...profileLabels, ...zeroLabels,
         ...placeValueOffsetRangeProfiles(step).flatMap(profile => profile.labels)];

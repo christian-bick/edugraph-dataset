@@ -45,7 +45,11 @@ const generatorMatchModel = {...generatorModel, labels: [...spec.generalLabels, 
 const viewMatchModel = {...viewModel, supportedLabels: [...viewSpec.generalLabels], problemType: 'PlaceValueExpandedProblem'};
 const generator = new PlaceValueExpandedGenerator();
 const labelsFor = (upper: number, lower: number) => ['http://edugraph.io/edu/NumbersSmaller' + upper,
-    ...(lower ? ['http://edugraph.io/edu/NumbersLarger' + lower] : [])];
+    ...(lower ? ['http://edugraph.io/edu/NumbersLarger' + lower] : []),
+    lower < 10 ? Scope.SingleDigitSmallestOperand : lower < 100 ? Scope.TwoDigitSmallestOperand
+        : lower < 1000 ? Scope.ThreeDigitSmallestOperand : Scope.MultipleDigitSmallestOperand,
+    upper <= 1000 ? Scope.ThreeDigitLargestOperand : upper === 10000 ? Scope.FourDigitLargestOperand
+        : Scope.MultipleDigitLargestOperand];
 
 function assertQuantities(data: PlaceValueExpandedProblem, range: CanonicalNumericRange) {
     const terms = termsOf(data.number), minimum = Math.min(data.number, ...terms);
