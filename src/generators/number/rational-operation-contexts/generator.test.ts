@@ -13,7 +13,7 @@ describe('RationalOperationContextsGenerator', () => {
         } finally { draw.mockRestore(); }
     });
 
-    it.each(['addition', 'multiplication', 'division'] as const)('replays %s and random continuation', operation => {
+    it.each(['addition', 'multiplication', 'division-decimals', 'division-mixed', 'division-integers'] as const)('replays %s and random continuation', operation => {
         const generator = new RationalOperationContextsGenerator();
         rng.setSeed(81);
         const first = generator.generate({operation});

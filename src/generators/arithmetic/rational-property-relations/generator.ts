@@ -16,7 +16,7 @@ export class RationalPropertyRelationsGenerator
         validateConfigFields(generatorId, config, ['profile']);
         const request = config.profile;
         const profile = propertyProfiles.find(([, candidate]) => candidate.law === request?.law
-            && candidate.form === request?.form && candidate.signed === request?.signed)?.[1];
+            && candidate.form === request?.form && candidate.signed === request?.signed && candidate.divisor === request?.divisor)?.[1];
         if (!profile) throw new GeneratorValidationError(generatorId, 'Choose a supported property, number form, and sign profile.');
         const frames = propertyFrames(profile);
         return {data: buildPropertyRelation(profile, frames[Math.floor(random() * frames.length)]!)};

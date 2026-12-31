@@ -4,7 +4,7 @@ import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../type
 import type {RationalOperationContextProblem} from '../../../types/problems.ts';
 import {orderedContextMetadata} from '../ordered-context-helpers.ts';
 import {makeSignedRational} from '../signed-rational-helpers.ts';
-import {RationalOperationContextsGeneratorSchema, type RationalOperationContextsGeneratorConfig} from './spec.ts';
+import {rateDomains, RationalOperationContextsGeneratorSchema, type RationalOperationContextsGeneratorConfig} from './spec.ts';
 
 const generatorId = 'rational-operation-contexts';
 const measurementContexts = ['temperature', 'elevation'] as const;
@@ -14,9 +14,6 @@ const quarterChanges = [-5, -3, -2, -1, 1, 2, 3, 5];
 const additionFrames = quarterStarts.flatMap(start => quarterChanges
     .filter(change => (start < 0 || change < 0) && start + change !== 0)
     .map(change => ({start, change, end: start + change})));
-const quarterRates = [-1, -2, -3, -5];
-const halfHours = [1, 2, 3, 4, 5];
-
 const draw = <Value>(values: readonly Value[]): Value => values[Math.floor(random() * values.length)]!;
 
 export class RationalOperationContextsGenerator
@@ -36,16 +33,16 @@ export class RationalOperationContextsGenerator
             const context = orderedContextMetadata(contextKind);
             return {data: {kind: 'rational-operation-context', operation, context, start, change, end}};
         }
-        if (operation !== 'multiplication' && operation !== 'division') {
+        if (!operation || !Object.hasOwn(rateDomains, operation)) {
             throw new GeneratorValidationError(generatorId, 'Choose addition, multiplication, or division.');
         }
         const contextKind = draw(measurementContexts);
-        const rateTicks = draw(quarterRates);
-        const hoursTicks = draw(halfHours);
+        const {rate: rateTicks, hours: hoursTicks} = draw(rateDomains[operation]);
         const rate = makeSignedRational(rateTicks, 4);
         const elapsedHours = makeSignedRational(hoursTicks, 2);
         const change = makeSignedRational(rateTicks * hoursTicks, 8);
         const context = orderedContextMetadata(contextKind);
-        return {data: {kind: 'rational-operation-context', operation, context, rate, elapsedHours, change}};
+        return {data: {kind: 'rational-operation-context', operation: operation === 'multiplication' ? operation : 'division',
+            context, rate, elapsedHours, change}};
     }
 }

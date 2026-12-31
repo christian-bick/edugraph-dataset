@@ -16,22 +16,26 @@ const laws = [
 ] as const;
 
 const forms = [
-    ['integer', [Scope.IntegerNumbers, Scope.TwoDigitLargestOperand, Scope.NumbersSmaller100]],
+    ['integer', [Scope.IntegerNumbers, Scope.SingleDigitSmallestOperand, Scope.TwoDigitLargestOperand, Scope.NumbersSmaller100]],
     ['fraction', [Scope.ProperFractions, Scope.NumbersSmaller5]],
     ['decimal', [Scope.DecimalNumbers, Scope.NumbersSmaller5]]
 ] as const;
 const signs = [[false, Scope.NumbersWithoutNegatives], [true, Scope.NumbersWithNegatives]] as const;
 
-const signedRationalProfiles = laws.map(([law, labels]) => {
+const signedRationalProfiles = laws.flatMap(([law, labels]) => {
     const additiveInverse = law === 'commute-after-subtraction' || law === 'associate-after-subtraction';
-    return [[...labels, Scope.RationalNumbers, Scope.NumbersWithNegatives, Scope.NumbersSmaller5,
+    const inputs = law === 'replace-division' || law === 'distribute-quotient'
+        ? ['fraction', 'decimal'] as const : [undefined];
+    return inputs.map(divisor => [[...labels, ...(divisor ? [Scope.FractionDividend,
+        divisor === 'fraction' ? Scope.FractionDivisor : Scope.DecimalDivisor] : []),
+        Scope.RationalNumbers, Scope.NumbersWithNegatives, Scope.NumbersSmaller5,
         additiveInverse ? Scope.NumbersWithZero : Scope.NumbersWithoutZero,
-        law === 'replace-division' ? Scope.TwoOperands : Scope.ThreeOperands], {law, form: 'rational', signed: true}] as const;
+        law === 'replace-division' ? Scope.TwoOperands : Scope.ThreeOperands], {law, form: 'rational', signed: true, divisor}] as const);
 });
 
 const evaluatedProfiles = laws.slice(0, 5).flatMap(([law, labels]) => forms.flatMap(([form, numericLabels]) =>
     signs.map(([signed, sign]) => [[...labels, Area.ArithmeticEvaluation, Scope.MultiStep, ...numericLabels,
-        sign, Scope.NumbersWithoutZero, Scope.ThreeOperands], {law, form, signed}] as const)));
+        sign, Scope.NumbersWithoutZero, Scope.ThreeOperands], {law, form, signed, divisor: undefined}] as const)));
 
 export const propertyProfiles = [...signedRationalProfiles, ...evaluatedProfiles];
 const variants = propertyProfiles.map(([labels]) => labels);
@@ -45,6 +49,7 @@ const requestedForms = [
 // request for a law alone into that law plus subtraction, division, or a follow-up.
 const resolveProfile = withLabelChoices(selectExactLabelSetMap(propertyProfiles), {
     kind: 'alternatives', alternatives: variants,
+    weights: propertyProfiles.map(([, p]) => p.divisor === 'fraction' ? 1 / 3 : p.divisor === 'decimal' ? 2 / 3 : 1),
     restrictions: [
         ...laws.map(([law, labels]) => ({whenAll: labels,
             whenNone: lawLabels.filter(label => !labels.some(member => member === label)),

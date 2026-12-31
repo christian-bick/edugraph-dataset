@@ -1,3 +1,5 @@
+import {Scope} from 'edugraph-ts';
+import {rateDomains, RationalOperationContextsGeneratorSchema as schema} from './spec.ts';
 import {expect, it, vi} from 'vitest';
 import * as rng from '../../../lib/random.ts';
 import {hasCanonicalRangeWitness, createCanonicalNumericRange} from '../../../lib/canonical-numeric-range.ts';
@@ -41,30 +43,36 @@ it('exhausts the 44 signed addition frames in all three measurement contexts', (
     } finally { draw.mockRestore(); }
 });
 
-it.each(['multiplication', 'division'] as const)('checks every exact rate and duration pair in %s', operation => {
-    const contexts = ['temperature', 'elevation'];
-    const rates = [-0.25, -0.5, -0.75, -1.25];
-    const durations = [0.5, 1, 1.5, 2, 2.5];
+it('preserves all 40 rate and duration draws in each operation and labels division before sampling', () => {
     const generator = new RationalOperationContextsGenerator();
     const draw = vi.spyOn(rng, 'random');
+    const seen = {multiplication: new Set<string>(), division: new Set<string>()};
     try {
-        for (const [contextIndex, context] of contexts.entries()) {
-            for (const [rateIndex, rate] of rates.entries()) {
-                for (const [durationIndex, duration] of durations.entries()) {
-                    draw.mockClear().mockReturnValueOnce((contextIndex + 0.5) / contexts.length)
-                        .mockReturnValueOnce((rateIndex + 0.5) / rates.length)
-                        .mockReturnValueOnce((durationIndex + 0.5) / durations.length);
-                    const {data} = generator.generate({operation});
-                    expect(data.operation).toBe(operation);
-                    if (data.operation === 'addition') throw new Error('Expected a contextual rate relation.');
-                    expect(isRationalOperationContextProblem(data)).toBe(true);
-                    expect(data.context.kind).toBe(context);
-                    expect([value(data.rate), value(data.elapsedHours), value(data.change)])
-                        .toEqual([rate, duration, rate * duration]);
-                    expect(hasCanonicalRangeWitness([rate, duration, rate * duration], range)).toBe(true);
-                    expect(draw).toHaveBeenCalledTimes(3);
-                }
+        for (const labels of schema.operation[2]) {
+            const operation = schema.operation[1]([...labels])!;
+            if (operation === 'addition') continue;
+            const size = rateDomains[operation].length;
+            for (const [i, context] of ['temperature', 'elevation'].entries()) for (let j = 0; j < size; j++) {
+                draw.mockReturnValueOnce((i + 0.5) / 2).mockReturnValueOnce((j + 0.5) / size);
+                const {data} = generator.generate({operation});
+                if (data.operation === 'addition') throw new Error('Expected contextual rate.');
+                expect(isRationalOperationContextProblem(data)).toBe(true);
+                expect(data.context.kind).toBe(context);
+                const [rate, duration, change] = [value(data.rate), value(data.elapsedHours), value(data.change)];
+                expect(change).toBe(rate * duration);
+                expect(hasCanonicalRangeWitness([rate, duration, change], range)).toBe(true);
+                seen[data.operation].add([context, rate, duration].join(':'));
+                if (data.operation === 'division') {
+                    expect(labels).toContain(Number.isInteger(change) ? Scope.IntegerDividend : Scope.DecimalDividend);
+                    expect(labels).toContain(Number.isInteger(duration) ? Scope.IntegerDivisor : Scope.DecimalDivisor);
+                    expect(labels.includes(Scope.SingleDigitDividend as never)).toBe(Number.isInteger(change));
+                    expect(labels.includes(Scope.SingleDigitDivisor as never)).toBe(Number.isInteger(duration));
+                    expect(labels.includes(Scope.SingleDigitSmallestOperand as never)).toBe(Number.isInteger(change));
+                    expect(labels.includes(Scope.SingleDigitLargestOperand as never)).toBe(Number.isInteger(change));
+                } else expect(labels).toHaveLength(1);
             }
         }
+        expect(seen.division.size).toBe(40);
+        expect(seen.division).toEqual(seen.multiplication);
     } finally { draw.mockRestore(); }
 });

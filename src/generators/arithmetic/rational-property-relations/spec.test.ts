@@ -20,7 +20,7 @@ it('resolves all approved targets to the exact mathematical strategy and complet
     expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
     for (const target of targets) {
         const [field] = normalizeSchemaChoices(schema, target.labels, 'generator');
-        expect(field?.alternatives, target.id).toHaveLength(1);
+        expect(field?.alternatives, target.id).toHaveLength(target.labels.includes(Area.Division) ? 2 : 1);
         const {config, resolvedLabels} = resolveSchemaChoices(schema, target.labels, {profile: field!.alternatives[0]!.labels});
         const {law, form, signed} = config.profile!;
         expect(form === 'rational').toBe(target.id.startsWith('7.NS'));
@@ -40,5 +40,5 @@ it('resolves all approved targets to the exact mathematical strategy and complet
         profiles.add(`${law}:${form}:${signed}`);
     }
     expect(profiles.size).toBe(39);
-    expect(profiles.size).toBe(propertyProfiles.length);
+    expect(propertyProfiles).toHaveLength(41);
 });

@@ -3,12 +3,15 @@ import {expect, it} from 'vitest';
 import {normalizeSchemaChoices} from '../../../lib/schema-choices.ts';
 import {ScientificMeasurementsGeneratorSchema as schema, spec} from './spec.ts';
 
-it('declares its owned mathematics', () => {
-    for (const [sign, bound] of [[Scope.NumbersWithNegatives, Scope.NumbersSmaller1000],
-        [Scope.NumbersWithoutNegatives, Scope.NumbersSmaller10000]]) {
-        const [domain] = normalizeSchemaChoices(schema, [sign], 'generator');
-        expect(domain.alternatives).toHaveLength(1);
-        expect(domain.alternatives[0].labels).toContain(bound);
-    }
-    expect(spec.generalLabels).toEqual([Area.UnitScaleRelation, Scope.MultipleFramesOfReference, Area.UnitConversion, Scope.NumbersWithZero]);
+it('uses the original rate and conversion factor for both operation and widths, with no range claim', () => {
+    const labels = (sign: string) => normalizeSchemaChoices(schema, [sign], 'generator')[0]!.alternatives[0]!.labels;
+    expect(labels(Scope.NumbersWithNegatives)).toEqual([
+        Scope.RationalNumbers, Scope.NumbersWithNegatives, Area.Multiplication
+    ].sort());
+    expect(labels(Scope.NumbersWithoutNegatives)).toEqual([
+        Scope.IntegerNumbers, Scope.NumbersWithoutNegatives, Area.Division, Scope.IntegerDividend,
+        Scope.FourDigitDividend, Scope.IntegerDivisor, Scope.MultipleDigitDivisor,
+        Scope.MultipleDigitSmallestOperand, Scope.FourDigitLargestOperand
+    ].sort());
+    expect(spec.generalLabels).toContain(Scope.TwoOperands);
 });

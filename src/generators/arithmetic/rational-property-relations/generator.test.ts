@@ -8,7 +8,7 @@ import {propertyProfiles} from './spec.ts';
 it('rejects missing and unsupported mathematical profiles', () => {
     const generator = new RationalPropertyRelationsGenerator();
     expect(() => generator.generate({})).toThrow(GeneratorValidationError);
-    expect(() => generator.generate({profile: {law: 'replace-division', form: 'decimal', signed: false}}))
+    expect(() => generator.generate({profile: {law: 'replace-division', form: 'decimal', signed: false, divisor: undefined}}))
         .toThrow(GeneratorValidationError);
 });
 
