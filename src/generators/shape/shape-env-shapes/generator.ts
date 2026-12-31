@@ -4,44 +4,25 @@ import {ShapeEnvShapesGeneratorConfig, ShapeEnvShapesGeneratorSchema} from "./sp
 import {Area} from "edugraph-ts";
 import {validateConfigFields} from "../../../lib/errors.ts";
 
+const environmentShapes = new Map<string, ShapeEnvShapesProblem>([
+    [Area.Circle, {target: 'clock', answer: 'circle'}],
+    [Area.Square, {target: 'window', answer: 'square'}],
+    [Area.Rectangle, {target: 'table', answer: 'rectangle'}],
+    [Area.Triangle, {target: 'pennant', answer: 'triangle'}],
+    [Area.Hexagon, {target: 'honeycomb cell', answer: 'hexagon'}],
+    [Area.Cube, {target: 'wooden block', answer: 'cube'}],
+    [Area.Sphere, {target: 'rubber ball', answer: 'sphere'}],
+    [Area.Cone, {target: 'party hat', answer: 'cone'}],
+    [Area.Cylinder, {target: 'food can', answer: 'cylinder'}]
+]);
+
 export class ShapeEnvShapesGenerator implements ProblemGenerator<ShapeEnvShapesProblem, ShapeEnvShapesGeneratorConfig> {
     type: AbstractProblem['type'] = 'shape';
     schema = ShapeEnvShapesGeneratorSchema;
 
-    generate(config: ShapeEnvShapesGeneratorConfig): ProblemStub | null {
+    generate(config: ShapeEnvShapesGeneratorConfig): ProblemStub<ShapeEnvShapesProblem> | null {
         validateConfigFields('shape-env-shapes', config, ['classify']);
-        const label = config.classify;
-        
-        let answer: string;
-        
-        if (label === Area.Circle) {
-            answer = 'circle';
-        } else if (label === Area.Square) {
-            answer = 'square';
-        } else if (label === Area.Rectangle) {
-            answer = 'rectangle';
-        } else if (label === Area.Triangle) {
-            answer = 'triangle';
-        } else if (label === Area.Hexagon) {
-            answer = 'hexagon';
-        } else {
-            return null;
-        }
-        
-        const envMap: Record<string, string> = {
-            circle: 'clock',
-            square: 'window',
-            rectangle: 'table',
-            triangle: 'pennant',
-            hexagon: 'honeycomb cell'
-        };
-        const target = envMap[answer];
-
-        return {
-            data: {
-                target,
-                answer
-            }
-        };
+        const shape = environmentShapes.get(config.classify!);
+        return shape ? {data: {...shape}} : null;
     }
 }

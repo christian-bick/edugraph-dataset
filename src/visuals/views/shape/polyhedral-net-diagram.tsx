@@ -1,5 +1,6 @@
 import type {NetPlanarFace, NetPoint2, NetScalar, PolyhedralNetProblem as Problem} from '../../../types/problems.ts';
 import {ViewValidationError} from '../../helpers/validation.ts';
+import {foldFaceMark, type MarkedNetSeam} from './polyhedral-net-folding.ts';
 import {netBaseNames, netDimensionName, netFaceName, netNumber, netVertexName} from './polyhedral-net-format.tsx';
 
 type Point = Readonly<{x: number; y: number}>;
@@ -87,14 +88,20 @@ export function NetSolidDiagram({data, seed}: {data: Problem; seed: number}) {
     </svg>;
 }
 
-export function NetPlanarDiagram({data, solved}: {data: Problem; solved: boolean}) {
-    const width = 700, height = 420, color = solved ? '#047857' : '#475569';
+function planarProjection(data: Problem, width: number, height: number, margin: number, includeAltitudes: boolean) {
     const origin = data.net.faces[0].vertices[0].point;
     const xy = (point: NetPoint2): Point => ({x: relativeNumber(point.x, origin.x), y: relativeNumber(point.y, origin.y)});
     const all = data.net.faces.flatMap(face => face.vertices.map(vertex => xy(vertex.point)));
-    const feet = data.net.faces.flatMap(face => face.measure.kind === 'triangle' ? [xy(face.measure.altitudeFoot)] : []);
-    const screen = transform([...all, ...feet], width, height, 72);
+    const feet = includeAltitudes
+        ? data.net.faces.flatMap(face => face.measure.kind === 'triangle' ? [xy(face.measure.altitudeFoot)] : []) : [];
+    const screen = transform([...all, ...feet], width, height, margin);
     const byFace = new Map(data.net.faces.map(face => [face.faceId, face.vertices.map(vertex => screen.point(xy(vertex.point)))]));
+    return {screen, byFace, xy};
+}
+
+export function NetPlanarDiagram({data, solved}: {data: Problem; solved: boolean}) {
+    const width = 700, height = 420, color = solved ? '#047857' : '#475569';
+    const {screen, byFace, xy} = planarProjection(data, width, height, 72, true);
     const geometry: Segment[] = [...byFace.values()].flatMap(pairs), heightSegments: Segment[] = [];
     const requests: {id: string; text: string; point: Point}[] = data.net.faces.map(face => { const vertices = byFace.get(face.faceId)!; return {id: `face-${face.faceId}`, text: netFaceName(data, face.faceId), point: {x: vertices.reduce((total, p) => total + p.x, 0) / vertices.length, y: vertices.reduce((total, p) => total + p.y, 0) / vertices.length}}; });
     const marks = new Map<string, {point: Point; names: Set<string>}>();
@@ -126,6 +133,49 @@ export function NetPlanarDiagram({data, solved}: {data: Problem; solved: boolean
         {altitudes.map(value => <g key={value.id} data-role="net-face-altitude"><line x1={value.a.x} y1={value.a.y} x2={value.foot.x} y2={value.foot.y} stroke={color} strokeDasharray="2 4" /><line x1={value.b.x} y1={value.b.y} x2={value.foot.x} y2={value.foot.y} stroke={color} strokeDasharray="2 4" /><line x1={value.foot.x} y1={value.foot.y} x2={value.apex.x} y2={value.apex.y} stroke={color} strokeDasharray="3 3" /><polyline points={value.mark} fill="none" stroke={color} strokeWidth="1.4" /></g>)}
         <DiagramLabels labels={labels} color={color} />
     </svg>;
+}
+
+export function NetFoldPredictionDiagram({data, seam, solved}: {data: Problem; seam: MarkedNetSeam; solved: boolean}) {
+    const width = 620, height = 350;
+    const {byFace} = planarProjection(data, width, height, 32, false);
+    const edgePoints = (faceId: string, vertexIds: readonly [string, string]): Segment => {
+        const face = data.net.faces.find(value => value.faceId === faceId)!;
+        const points = byFace.get(faceId)!;
+        return [points[face.vertices.findIndex(vertex => vertex.solidVertexId === vertexIds[0])]!,
+            points[face.vertices.findIndex(vertex => vertex.solidVertexId === vertexIds[1])]!];
+    };
+    const requests = data.net.faces.map(face => {
+        const points = byFace.get(face.faceId)!;
+        const center = {x: points.reduce((total, point) => total + point.x, 0) / points.length,
+            y: points.reduce((total, point) => total + point.y, 0) / points.length};
+        return {id: `face-${face.faceId}`, text: foldFaceMark(data, face.faceId), point: center};
+    });
+    const labels = placeLabels(requests, [], [...byFace.values()].flatMap(pairs), width, height);
+    const highlighted = solved ? [seam.marked, seam.mate] : [seam.marked];
+    return (
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{maxWidth: '100%'}}
+            data-role="fold-prediction-net" aria-label="Lettered solid net with a highlighted boundary edge">
+            {data.net.faces.map(face => {
+                const fill = face.faceId === seam.marked.faceId ? '#dbeafe'
+                    : solved && face.faceId === seam.mate.faceId ? '#dcfce7' : '#f8fafc';
+                return <polygon key={face.faceId} data-role="marked-net-face" data-face={foldFaceMark(data, face.faceId)}
+                    points={byFace.get(face.faceId)!.map(point => `${point.x},${point.y}`).join(' ')}
+                    fill={fill} stroke="#475569" strokeWidth="1.8" />;
+            })}
+            {data.net.hinges.map(hinge => {
+                const sourceEdge = data.solid.edges.find(edge => edge.edgeId === hinge.solidEdgeId)!;
+                const [a, b] = edgePoints(hinge.incidences[0].faceId, sourceEdge.vertexIds);
+                return <line key={hinge.solidEdgeId} x1={a.x} y1={a.y} x2={b.x} y2={b.y}
+                    stroke="#e2e8f0" strokeWidth="3" strokeDasharray="5 5" data-role="fold-hinge" />;
+            })}
+            {highlighted.map(({faceId}) => {
+                const [a, b] = edgePoints(faceId, seam.sourceEdge.vertexIds);
+                return <line key={faceId} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#2563eb"
+                    strokeWidth="5" strokeLinecap="round" data-role="highlighted-fold-edge" data-face={foldFaceMark(data, faceId)} />;
+            })}
+            <DiagramLabels labels={labels} color="#1e293b" />
+        </svg>
+    );
 }
 
 /** Each card has an independent frame, so the given congruence key reveals no unfolding. */

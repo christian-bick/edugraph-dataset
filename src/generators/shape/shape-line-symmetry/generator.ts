@@ -1,4 +1,5 @@
-import {validateConfigFields} from '../../../lib/errors.ts';
+import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
+import {random} from '../../../lib/random.ts';
 import {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import {
     LineSymmetryAxis,
@@ -129,6 +130,12 @@ const FIGURES: readonly LineSymmetryFigure[] = [
     PARALLELOGRAM
 ];
 
+const REFLECTION_WITNESSES = FIGURES.flatMap(({kind, validAxes}) => validAxes.flatMap(({correspondences}, axisIndex) =>
+    correspondences.some(({firstVertex, secondVertex}) => firstVertex === secondVertex)
+    && correspondences.some(({firstVertex, secondVertex}) => firstVertex !== secondVertex)
+        ? [{figureKind: kind, axisIndex}] : []
+));
+
 export class ShapeLineSymmetryGenerator implements ProblemGenerator<
     ShapeLineSymmetryProblem,
     ShapeLineSymmetryGeneratorConfig
@@ -138,6 +145,13 @@ export class ShapeLineSymmetryGenerator implements ProblemGenerator<
 
     generate(config: ShapeLineSymmetryGeneratorConfig): ProblemStub<ShapeLineSymmetryProblem> | null {
         validateConfigFields('shape-line-symmetry', config, []);
+        if (config.profile === 'fixed-and-reflected') {
+            const witness = REFLECTION_WITNESSES[Math.floor(random() * REFLECTION_WITNESSES.length)]!;
+            return {data: {figures: [...FIGURES], reflectionWitness: {...witness}}};
+        }
+        if (config.profile !== undefined && config.profile !== 'catalog') {
+            throw new GeneratorValidationError('shape-line-symmetry', 'Choose the catalogue or a complete reflection witness.');
+        }
         return {
             data: {figures: [...FIGURES]}
         };

@@ -1,0 +1,2 @@
+- **Identity:** Predict the two pieces a marked straight cut produces in a plane figure.
+- **Modes:** Both modes show the same original rectangle, slanted cut and three pairs of candidate pieces at the same scale. Question Mode asks which pair results from the cut and presents all choices neutrally. Solution Mode identifies the matching pair and shows how its two pieces correspond to the regions above and below the cut.

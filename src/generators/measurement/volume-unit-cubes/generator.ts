@@ -1,7 +1,8 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
 import {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
-import {UnitCubeCell, UnitCubeVolumeProblem} from '../../../types/problems.ts';
+import {UnitCubeVolumeProblem} from '../../../types/problems.ts';
+import {createUnitCubePacking} from '../unit-cube-packing.ts';
 import {VolumeUnitCubesGeneratorConfig, VolumeUnitCubesGeneratorSchema} from './spec.ts';
 
 export class VolumeUnitCubesGenerator implements ProblemGenerator<UnitCubeVolumeProblem, VolumeUnitCubesGeneratorConfig> {
@@ -21,25 +22,6 @@ export class VolumeUnitCubesGenerator implements ProblemGenerator<UnitCubeVolume
         const columns = (2 + Math.floor(random() * 3)) as 2 | 3 | 4;
         const rows = (2 + Math.floor(random() * 2)) as 2 | 3;
         const layers = (1 + Math.floor(random() * 2)) as 1 | 2;
-        const occupiedCells: UnitCubeCell[] = [];
-        for (let layer = 0; layer < layers; layer++) {
-            for (let row = 0; row < rows; row++) {
-                for (let column = 0; column < columns; column++) {
-                    occupiedCells.push({column, row, layer});
-                }
-            }
-        }
-
-        return {data: {
-            kind: 'unit-cube-packing',
-            unitId: config.unitId,
-            unitCubeEdgeLength: 1,
-            bounds: {columns, rows, layers},
-            occupiedCells,
-            ...(config.countingModel === 'enumerated'
-                ? {countingTrace: occupiedCells.map((cell, index) => ({cell, ordinal: index + 1}))}
-                : {}),
-            cubeCount: columns * rows * layers
-        }};
+        return {data: createUnitCubePacking({columns, rows, layers}, config.unitId, config.countingModel === 'enumerated')};
     }
 }

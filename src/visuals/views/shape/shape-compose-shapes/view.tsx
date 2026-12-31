@@ -1,6 +1,7 @@
 import {createRoot} from 'react-dom/client';
 import {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {
+    ShapeAssembly,
     ShapeComposeShapesProblem,
     ShapeCompositionComposite,
     ShapeCompositionNode,
@@ -18,6 +19,7 @@ import {
     ShapeCompositionOption,
     validateShapeComposition
 } from '../shape-composition-presentation.ts';
+import {ShapeAssemblyDrawing, validateShapeAssembly} from '../shape-composition-geometry.tsx';
 import '../../../../tailwind.css';
 
 interface CoreProps {
@@ -46,10 +48,12 @@ function OptionRow({options, isSolutionView}: {options: readonly ShapeCompositio
 
 function SingleLevelLayout({
     data,
+    assembly,
     options,
     isSolutionView
 }: {
     data: ShapeComposeShapesProblem;
+    assembly?: ShapeAssembly;
     options: readonly ShapeCompositionOption[];
     isSolutionView: boolean;
 }) {
@@ -65,10 +69,11 @@ function SingleLevelLayout({
 
                 <div className="flex justify-center items-center w-[420px] h-[220px] bg-slate-50 border-2 border-slate-200 rounded-xl mb-[25px] p-[15px] box-border">
                     <div className="flex flex-col items-center gap-3">
-                        <CompositionDiagram
+                        <CompositionTargetDiagram
                             target={target}
                             componentShape={data.compositionTree.inputs[0].shape}
                             showSeams={isSolutionView}
+                            assembly={assembly}
                         />
                         <span className="font-bold text-slate-500 uppercase">Target: {shapeCompositionLabel(target)}</span>
                     </div>
@@ -142,19 +147,22 @@ const groupInputs = (inputs: ShapeCompositionNode[]): Array<{shape: ShapeComposi
 function IntermediateDiagram({
     shape,
     componentShape,
-    showSeams
+    showSeams,
+    assembly
 }: {
     shape: ShapeCompositionShapeId;
     componentShape: ShapeCompositionShapeId;
     showSeams: boolean;
+    assembly?: ShapeAssembly;
 }) {
     return (
-        <CompositionDiagram
+        <CompositionTargetDiagram
             target={shapeCompositionDiagramTarget(shape)}
             componentShape={componentShape}
             showSeams={showSeams}
             width={92}
             height={66}
+            assembly={assembly}
         />
     );
 }
@@ -162,11 +170,13 @@ function IntermediateDiagram({
 function IntermediateCard({
     node,
     multiplicity,
-    showSeams
+    showSeams,
+    assembly
 }: {
     node: ShapeCompositionComposite;
     multiplicity: number;
     showSeams: boolean;
+    assembly?: ShapeAssembly;
 }) {
     return (
         <div className="relative flex items-center gap-2 bg-slate-50 border-2 border-slate-200 rounded-xl p-2.5 pt-8 min-w-[278px]">
@@ -182,7 +192,7 @@ function IntermediateCard({
             </div>
             <span className="text-2xl font-bold text-blue-500" aria-hidden="true">→</span>
             <div className="flex flex-col items-center">
-                <IntermediateDiagram shape={node.shape} componentShape={node.inputs[0].shape} showSeams={showSeams} />
+                <IntermediateDiagram shape={node.shape} componentShape={node.inputs[0].shape} showSeams={showSeams} assembly={assembly} />
                 <span className="text-[0.7rem] font-bold text-blue-700">Intermediate piece</span>
                 <span className="text-[0.68rem] text-slate-600">{shapeCompositionLabel(node.shape)}</span>
             </div>
@@ -205,10 +215,12 @@ const groupIntermediates = (
 
 function MultiLevelLayout({
     data,
+    assembly,
     options,
     isSolutionView
 }: {
     data: ShapeComposeShapesProblem;
+    assembly?: ShapeAssembly;
     options: readonly ShapeCompositionOption[];
     isSolutionView: boolean;
 }) {
@@ -236,6 +248,7 @@ function MultiLevelLayout({
                                     node={node}
                                     multiplicity={multiplicity}
                                     showSeams={isSolutionView}
+                                    assembly={assembly?.parts[data.compositionTree.inputs.indexOf(node)]}
                                 />
                             ))}
                         </div>
@@ -248,12 +261,13 @@ function MultiLevelLayout({
 
                     <section className={`w-[245px] border-2 rounded-xl p-3 flex flex-col items-center ${isSolutionView ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-slate-50'}`}>
                         <div className={`text-[0.78rem] uppercase tracking-wide font-bold mb-2 ${isSolutionView ? 'text-emerald-700' : 'text-slate-600'}`}>2. Build the final target</div>
-                        <CompositionDiagram
+                        <CompositionTargetDiagram
                             target={target}
                             componentShape={data.compositionTree.inputs[0].shape}
                             showSeams={isSolutionView}
                             width={205}
                             height={154}
+                            assembly={assembly}
                         />
                         <span className="font-bold text-slate-600 uppercase text-[0.78rem]">Final: {shapeCompositionLabel(target)}</span>
                     </section>
@@ -273,11 +287,13 @@ export const ShapeComposeShapesCore = ({config: _config, payload}: CoreProps) =>
         'compositionDepth'
     ]);
     validateShapeComposition(data);
+    if ('assembly' in data) validateShapeAssembly(data);
+    const assembly = 'assembly' in data ? data.assembly : undefined;
     const options = shapeCompositionOptions(data, seed);
 
     return data.compositionDepth === 1
-        ? <SingleLevelLayout data={data} options={options} isSolutionView={isSolutionView} />
-        : <MultiLevelLayout data={data} options={options} isSolutionView={isSolutionView} />;
+        ? <SingleLevelLayout data={data} assembly={assembly} options={options} isSolutionView={isSolutionView} />
+        : <MultiLevelLayout data={data} assembly={assembly} options={options} isSolutionView={isSolutionView} />;
 };
 
 interface DiagramProps {
@@ -286,6 +302,18 @@ interface DiagramProps {
     showSeams: boolean;
     width?: number;
     height?: number;
+}
+
+function CompositionTargetDiagram({assembly, ...legacy}: DiagramProps & {assembly?: ShapeAssembly}) {
+    if (!assembly) return <CompositionDiagram {...legacy} />;
+
+    const {target, showSeams, width = 230, height = 160} = legacy;
+    const label = `${shapeCompositionLabel(target)} ${showSeams ? 'with joined pieces' : 'without seams'}`;
+    return (
+        <div style={{width, height}}>
+            <ShapeAssemblyDrawing assembly={assembly} showParts={showSeams} neutral={!showSeams} label={label} />
+        </div>
+    );
 }
 
 const CompositionDiagram = ({target, componentShape, showSeams, width = 230, height = 160}: DiagramProps) => {

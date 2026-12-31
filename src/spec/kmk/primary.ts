@@ -789,105 +789,43 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.g4q-locate-on-plan', locateOnPlan,
         'Locate a landmark by aligning its neighbors and direction with a differently oriented view.'),
     ...toTargets('KMK.P22.i1.g4q-follow-route', followRoute,
-        'Follow turns from a given position and facing direction to identify the destination.')
+        'Follow turns from a given position and facing direction to identify the destination.'),
+
+    ...toTargets('KMK.P22.i1.x9g-plan-to-building', planToBuilding,
+        'Match the occupied positions and column heights on an oriented plan to the building.'),
+    ...toTargets('KMK.P22.i1.e9q-compose-mentally', composeMentally,
+        'Predict which pieces can form the given figure or solid in one join.'),
+    ...toTargets('KMK.P22.i1.e9q-predict-parts', predictParts,
+        'Visualize the parts produced by the marked cut before seeing the separated pieces.'),
+    ...toTargets('KMK.P22.i1.e9q-fold-net', foldNet,
+        'Predict which faces will share an edge after folding the net.'),
+    ...toTargets('KMK.P22.i1.e9q-predict-motion', predictMotion,
+        'Choose the image of an asymmetric figure after a given slide, turn or flip.'),
+    ...toTargets('KMK.P22.i1.d9e-reflect-on-grid', reflectOnGrid,
+        'Draw the mirror image with corresponding vertices equally distant from the given axis.'),
+    ...toTargets('KMK.P22.i1.a5x-recognize-solids', recognizeSolids,
+        'Name the solid suggested by the entire object, distinguishing it from its outline or face.'),
+    ...toTargets('KMK.P22.i1.v9y-build-surface', buildSurface,
+        'Fold the faces into a closed shell and show which edges join.'),
+    ...toTargets('KMK.P22.i1.v9y-build-frame', buildFrame,
+        'Construct the edge model so that the sticks meet at the required vertices.'),
+    ...toTargets('KMK.P22.i1.v9y-build-filled', buildFilled,
+        'Fill every layer of the solid with physical or virtual cubes, including concealed positions.'),
+    ...toTargets('KMK.P22.i1.v9y-tile-plane-model', tilePlaneModel,
+        'Form the plane model by fitting the pieces together without gaps or overlaps.'),
+    ...toTargets('KMK.P22.i1.v9y-investigate-models', investigateModels,
+        'Separate the parts and explain which tiles, cubes, faces or edges met and where.'),
+    ...toTargets('KMK.P22.i1.g3t-compare-volumes', compareVolumes,
+        'Count the cubes in each solid and compare their volumes, allowing equal volumes.'),
+    ...toTargets('KMK.P22.i1.d9e-resize-on-grid', resizeOnGrid,
+        'Draw the resized outline from a marked point with proportional corresponding lengths.'),
+    ...toTargets('KMK.P22.i1.y6u-explain-reflection', explainReflection,
+        'Explain how reflection across the axis takes the whole figure onto itself.'),
+    ...toTargets('KMK.P22.i1.v7d-recognize-pattern-motion', recognizePatternMotion,
+        'Identify the slide, turn or flip connecting the selected neighboring motifs.'),
+    ...toTargets('KMK.P22.i1.v7d-describe-pattern-motion', describePatternMotion,
+        'Give the displacement, center and angle of rotation, or mirror line that maps one copy to the next.')
 ];
-
-const cubeBuildingPlans = defineImplementationPackage({
-    id: 'cube-building-plans',
-    description: 'Supply corresponding plan and oblique views of a stack of cubes.',
-    generators: [{module: 'cube-building-plans', strategy: 'new'}],
-    views: [{module: 'match-building-view', strategy: 'new'}]
-});
-
-const mentalShapeComposition = defineImplementationPackage({
-    id: 'mental-shape-composition',
-    description: 'Make the choice view accept the assembly problem while hiding the finished arrangement.',
-    generators: [{module: 'shape-compose-shapes', strategy: 'reuse'}],
-    views: [{module: 'shape-compose-shapes', strategy: 'expand'}]
-});
-
-const shapeDissectionPrediction = defineImplementationPackage({
-    id: 'shape-dissection-prediction',
-    description: 'Generate a cut through a figure and plausible alternatives for the resulting pieces.',
-    generators: [{module: 'shape-dissection-scenes', strategy: 'new'}],
-    views: [{module: 'shape-predict-parts', strategy: 'new'}]
-});
-
-const solidNetFolding = defineImplementationPackage({
-    id: 'solid-net-folding',
-    description: 'Relate face markings on an unfolded box to adjacency in the folded solid.',
-    generators: [{module: 'polyhedral-nets', strategy: 'reuse'}],
-    views: [{module: 'solid-net-fold-prediction', strategy: 'new'}]
-});
-
-const planeGridMotions = defineImplementationPackage({
-    id: 'plane-grid-motions',
-    description: 'Support predicting and drawing transformed figures on an unnumbered grid.',
-    generators: [{module: 'plane-grid-motions', strategy: 'new'}],
-    views: [
-        {module: 'shape-predict-motion', strategy: 'new'},
-        {module: 'shape-draw-mirror-image', strategy: 'new'}
-    ]
-});
-
-const contextualSolids = defineImplementationPackage({
-    id: 'contextual-solids',
-    description: 'Extend everyday shape recognition to whole objects with visible depth cues.',
-    generators: [{module: 'shape-env-shapes', strategy: 'expand'}],
-    views: [{module: 'shape-env-shapes', strategy: 'expand'}]
-});
-
-const solidModelConstruction = defineImplementationPackage({
-    id: 'solid-model-construction',
-    description: 'Represent a solid by its joined faces, its edges or a complete filling of unit cubes.',
-    generators: [{module: 'solid-model-parts', strategy: 'new'}],
-    views: [{module: 'shape-build-solid-model', strategy: 'new'}]
-});
-
-const planeModelConstruction = defineImplementationPackage({
-    id: 'plane-model-construction',
-    description: 'Supply physical or digital tiles and an exactly coverable region.',
-    generators: [{module: 'plane-model-parts', strategy: 'new'}],
-    views: [{module: 'shape-tile-model', strategy: 'new'}]
-});
-
-const modelInvestigation = defineImplementationPackage({
-    id: 'model-investigation',
-    description: 'Support taking apart plane and solid models, including with digital tools.',
-    generators: [{module: 'shape-model-dissection', strategy: 'new'}],
-    views: [{module: 'shape-examine-model', strategy: 'new'}]
-});
-
-const unitCubeVolumeComparison = defineImplementationPackage({
-    id: 'unit-cube-volume-comparison',
-    description: 'Supply two solids with recoverable cube counts at a common unit scale.',
-    generators: [{module: 'volume-unit-cubes', strategy: 'expand'}],
-    views: [{module: 'compare-cube-volumes', strategy: 'new'}]
-});
-
-const planeGridResizing = defineImplementationPackage({
-    id: 'plane-grid-resizing',
-    description: 'Supply a grid polygon and a doubling or halving factor with integral image lengths.',
-    generators: [{module: 'plane-grid-resizing', strategy: 'new'}],
-    views: [{module: 'shape-resize-on-grid', strategy: 'new'}]
-});
-
-const reflectionSymmetryExplanation = defineImplementationPackage({
-    id: 'reflection-symmetry-explanation',
-    description: 'Show corresponding points and fixed points on a figure with a symmetry axis.',
-    generators: [{module: 'shape-line-symmetry', strategy: 'expand'}],
-    views: [{module: 'shape-explain-reflection-symmetry', strategy: 'new'}]
-});
-
-const motifTransformations = defineImplementationPackage({
-    id: 'motif-transformations',
-    description: 'Relate marked copies of an asymmetric motif in a repeating design by an unambiguous motion.',
-    generators: [{module: 'motif-transformations', strategy: 'new'}],
-    views: [
-        {module: 'shape-identify-pattern-motion', strategy: 'new'},
-        {module: 'shape-describe-pattern-motion', strategy: 'new'}
-    ]
-});
 
 const primaryFrequencyTables = defineImplementationPackage({
     id: 'primary-frequency-tables',
@@ -939,40 +877,6 @@ export const implementationTodos: ImplementationTodo[] = [
     // Patterns and functions
 
     // Space and shape
-    ...toImplementationTodos('KMK.P22.i1.x9g-plan-to-building', planToBuilding, cubeBuildingPlans,
-        'Match the occupied positions and column heights on an oriented plan to the building.'),
-    ...toImplementationTodos('KMK.P22.i1.e9q-compose-mentally', composeMentally, mentalShapeComposition,
-        'Predict which pieces can form the given figure or solid in one join.'),
-    ...toImplementationTodos('KMK.P22.i1.e9q-predict-parts', predictParts, shapeDissectionPrediction,
-        'Visualize the parts produced by the marked cut before seeing the separated pieces.'),
-    ...toImplementationTodos('KMK.P22.i1.e9q-fold-net', foldNet, solidNetFolding,
-        'Predict which faces will share an edge after folding the net.'),
-    ...toImplementationTodos('KMK.P22.i1.e9q-predict-motion', predictMotion, planeGridMotions,
-        'Choose the image of an asymmetric figure after a given slide, turn or flip.'),
-    ...toImplementationTodos('KMK.P22.i1.a5x-recognize-solids', recognizeSolids, contextualSolids,
-        'Name the solid suggested by the entire object, distinguishing it from its outline or face.'),
-    ...toImplementationTodos('KMK.P22.i1.v9y-build-surface', buildSurface, solidModelConstruction,
-        'Fold the faces into a closed shell and show which edges join.'),
-    ...toImplementationTodos('KMK.P22.i1.v9y-build-frame', buildFrame, solidModelConstruction,
-        'Construct the edge model so that the sticks meet at the required vertices.'),
-    ...toImplementationTodos('KMK.P22.i1.v9y-build-filled', buildFilled, solidModelConstruction,
-        'Fill every layer of the solid with physical or virtual cubes, including concealed positions.'),
-    ...toImplementationTodos('KMK.P22.i1.v9y-tile-plane-model', tilePlaneModel, planeModelConstruction,
-        'Form the plane model by fitting the pieces together without gaps or overlaps.'),
-    ...toImplementationTodos('KMK.P22.i1.v9y-investigate-models', investigateModels, modelInvestigation,
-        'Separate the parts and explain which tiles, cubes, faces or edges met and where.'),
-    ...toImplementationTodos('KMK.P22.i1.g3t-compare-volumes', compareVolumes, unitCubeVolumeComparison,
-        'Count the cubes in each solid and compare their volumes, allowing equal volumes.'),
-    ...toImplementationTodos('KMK.P22.i1.d9e-resize-on-grid', resizeOnGrid, planeGridResizing,
-        'Draw the resized outline from a marked point with proportional corresponding lengths.'),
-    ...toImplementationTodos('KMK.P22.i1.d9e-reflect-on-grid', reflectOnGrid, planeGridMotions,
-        'Draw the mirror image with corresponding vertices equally distant from the given axis.'),
-    ...toImplementationTodos('KMK.P22.i1.y6u-explain-reflection', explainReflection, reflectionSymmetryExplanation,
-        'Explain how reflection across the axis takes the whole figure onto itself.'),
-    ...toImplementationTodos('KMK.P22.i1.v7d-recognize-pattern-motion', recognizePatternMotion, motifTransformations,
-        'Identify the slide, turn or flip connecting the selected neighboring motifs.'),
-    ...toImplementationTodos('KMK.P22.i1.v7d-describe-pattern-motion', describePatternMotion, motifTransformations,
-        'Give the displacement, center and angle of rotation, or mirror line that maps one copy to the next.'),
 
     // Data and chance
     ...toImplementationTodos('KMK.P22.i1.b7a-plan-survey', shared.planSurvey(), primarySurveyPlanning,

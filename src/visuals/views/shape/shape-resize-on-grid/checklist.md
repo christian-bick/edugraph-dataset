@@ -1,0 +1,2 @@
+- **Identity:** Draw the resized outline from a fixed marked corner. Double or halve all corresponding side lengths as instructed.
+- **Modes:** Both modes show the original outline and use grids with the same square spacing and marked corner. Question Mode shows no resized outline. Solution Mode shows the completed outline at the fixed corner, facing the same way, with each side scaled by the stated factor.

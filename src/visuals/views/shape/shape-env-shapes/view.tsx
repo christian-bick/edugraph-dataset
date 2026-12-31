@@ -15,9 +15,14 @@ const objectImages = {
     window: {src: '/icons/environment-objects/window.png', subject: 'window frame', alt: 'A window in a wall'},
     table: {src: '/icons/environment-objects/table.png', subject: 'tabletop', alt: 'A wooden table viewed from above'},
     pennant: {src: '/icons/environment-objects/pennant.png', subject: 'pennant', alt: 'A fabric pennant on a wooden staff'},
-    'honeycomb cell': {src: '/icons/environment-objects/honeycomb.png', subject: 'opening of a honeycomb cell', alt: 'Open cells in a wax honeycomb'}
+    'honeycomb cell': {src: '/icons/environment-objects/honeycomb.png', subject: 'opening of a honeycomb cell', alt: 'Open cells in a wax honeycomb'},
+    'wooden block': {src: '/icons/environment-objects/wooden-block.png', alt: 'A freestanding wooden block', answer: 'cube', foil: 'square'},
+    'rubber ball': {src: '/icons/environment-objects/rubber-ball.png', alt: 'A rubber ball resting on a surface', answer: 'sphere', foil: 'circle'},
+    'party hat': {src: '/icons/environment-objects/party-hat.png', alt: 'An upright paper party hat', answer: 'cone', foil: 'triangle'},
+    'food can': {src: '/icons/environment-objects/food-can.png', alt: 'An upright food can', answer: 'cylinder', foil: 'circle'}
 } as const;
-const options = ['circle', 'square', 'rectangle', 'triangle', 'hexagon'];
+const outlineOptions = ['circle', 'square', 'rectangle', 'triangle', 'hexagon'];
+const wholeObjectOptions = ['cube', 'sphere', 'cone', 'cylinder'];
 
 export const ShapeEnvShapesCore = ({ config: _config, payload }: CoreProps) => {
     const { problem, isSolutionView } = payload;
@@ -27,15 +32,18 @@ export const ShapeEnvShapesCore = ({ config: _config, payload }: CoreProps) => {
     const target = data.target;
     const answer = data.answer;
 
-    if (target !== 'table' && target !== 'window' && target !== 'clock' && target !== 'pennant' && target !== 'honeycomb cell') {
+    if (!Object.hasOwn(objectImages, target)) {
         throw new ViewValidationError('shape-env-shapes', `Unsupported target environment shape: ${target}`);
     }
-    if (!options.includes(answer)) {
+    const objectImage = objectImages[target as keyof typeof objectImages];
+    const options = 'foil' in objectImage ? [...wholeObjectOptions, objectImage.foil] : outlineOptions;
+    if (!options.includes(answer) || ('answer' in objectImage && answer !== objectImage.answer)) {
         throw new ViewValidationError('shape-env-shapes', `Unsupported shape answer: ${answer}`);
     }
 
-    const objectImage = objectImages[target];
-    const promptText = `What shape is the ${objectImage.subject}?`;
+    const promptText = 'subject' in objectImage
+        ? `What shape is the ${objectImage.subject}?`
+        : 'Which shape best describes this whole object?';
 
     const getBtnClass = (opt: string) => {
         let cls = "flex-1 min-w-[120px] py-3 px-2.5 border-2 rounded-lg text-center font-semibold text-[1rem] transition-all duration-200 cursor-pointer ";

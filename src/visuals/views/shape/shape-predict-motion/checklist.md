@@ -1,0 +1,2 @@
+- **Identity:** Choose one rigid image of the same asymmetric source from three equally scaled unnumbered grids. The prompt specifies one movement and shows its mirror line, marked pivot and turn, or directed slide as applicable.
+- **Modes:** The question shows no selected option. The solution marks the exact image and explains the specified movement while preserving the original figure and cue.

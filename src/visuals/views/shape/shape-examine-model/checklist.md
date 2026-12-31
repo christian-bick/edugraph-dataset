@@ -1,0 +1,2 @@
+- **Identity:** Take apart the assembled model and explain which pieces meet at its marked join.
+- **Modes:** The initial question shows the assembled model and one marked join. The solution shows the separated pieces, identifies their shared edge, face or corner, and explains how they met.
