@@ -111,26 +111,52 @@ export const filterTasks = (
     matchesTaskGrade(task, grade) && (!taskType || task.type === taskType),
 );
 
+interface TargetCounts {
+    matched: number;
+    total: number;
+}
+
+const emptyTargetCounts = (): TargetCounts => ({matched: 0, total: 0});
+
+// Each permutation in the details panel is a target, including pending implementations.
+function addLeafTargets(counts: TargetCounts, leaf: StandardCoverage) {
+    counts.total += leaf.competencies.length + leaf.implementation_todos.length;
+    for (let i = 0; i < leaf.competencies.length; i++) {
+        if (permutationMatched(leaf, i)) counts.matched++;
+    }
+}
+
+function overallTargets(stages: Stage[]): TargetCounts {
+    const counts = emptyTargetCounts();
+    for (const {targets} of stages) {
+        counts.matched += targets.matched;
+        counts.total += targets.total;
+    }
+    return counts;
+}
+
 export const calculateStats = (coverageData: CoverageData | null) => {
     const metadata = coverageData?.metadata;
-    const leafCount = metadata?.total_leaves_scanned ?? 0;
-    const coveredCount = metadata?.covered_count ?? 0;
+    const counts = emptyTargetCounts();
+    for (const leaf of Object.values(coverageData?.coverage ?? {})) addLeafTargets(counts, leaf);
+    const {matched, total} = counts;
     return {
-        coverage: `${leafCount > 0 ? Math.round((coveredCount / leafCount) * 100) : 0}% (${coveredCount}/${leafCount})`,
+        coverage: `${total ? Math.round(100 * matched / total) : 0}% (${matched}/${total})`,
         missingImplementation: metadata?.missing_generator_count ?? 0,
         missingOntology: metadata?.missing_ontology_count ?? 0,
         analysisNeeded: metadata?.analysis_needed_count ?? 0,
-        leafStandards: leafCount,
+        leafStandards: metadata?.total_leaves_scanned ?? 0,
     };
 };
 
 /** Match the snapshot's covered_count definition, including partial scope exclusions. */
 export function coverageByGrade(data: Pick<CoverageData, 'coverage'> | null, grades: string[]) {
-    const groups = new Map(grades.map(grade => [grade, {grade, count: 0, covered: 0}]));
+    const groups = new Map(grades.map(grade => [grade, {grade, count: 0, covered: 0, targets: emptyTargetCounts()}]));
     for (const leaf of Object.values(data?.coverage ?? {})) {
         const group = groups.get(gradeNameFromId(leaf.id));
         if (!group) continue;
         group.count++;
+        addLeafTargets(group.targets, leaf);
         if (fullyCovered(leaf)) {
             group.covered++;
         }
@@ -165,6 +191,7 @@ interface Stage {
     subjects: Subject[];
     count: number;
     covered: number;
+    targets: TargetCounts;
     tasks: BacklogTask[];
 }
 
@@ -173,6 +200,7 @@ export interface ExplorerView {
     tasks: BacklogTask[];
     total: number;
     covered: number;
+    targets: TargetCounts;
     inScopeCovered: number;
     analysis: number;
     visible: ReadonlySet<string>;
@@ -194,23 +222,25 @@ export function stageCoverage(stage: Stage, coverage: CoverageData['coverage']) 
     const breakdown = groups.map(({id, notation, title, ids}) => {
         let count = 0;
         let covered = 0;
+        const targets = emptyTargetCounts();
         for (const leafId of ids) {
             const leaf = coverage[leafId];
             if (!leaf) continue;
             count++;
+            addLeafTargets(targets, leaf);
             if (!leaf.spec_covered) analysis++;
             if (inScopeCovered(leaf)) inScope++;
             if (fullyCovered(leaf)) covered++;
         }
-        return {id, notation, title, count, covered};
+        return {id, notation, title, count, covered, targets};
     });
-    return {total: stage.count, covered: stage.covered, analysis, inScopeCovered: inScope, breakdown};
+    return {total: stage.count, covered: stage.covered, targets: stage.targets, analysis, inScopeCovered: inScope, breakdown};
 }
 
 /** Schema 2/4 snapshots have no source hierarchy. Confine grade inference to those snapshots. */
 export function legacyView(tree: GradesTree, map: Record<string, StandardNode>, data: CoverageData): ExplorerView {
-    const stages = coverageByGrade(data, Object.keys(tree)).map(({grade, count, covered}) => ({
-        key: grade, name: grade, description: grade, count, covered,
+    const stages = coverageByGrade(data, Object.keys(tree)).map(({grade, count, covered, targets}) => ({
+        key: grade, name: grade, description: grade, count, covered, targets,
         tasks: filterTasks(data.tasks, grade, null),
         subjects: getDomains(tree, grade).map(domain => ({
             id: domain.id, notation: domain.id, title: domain.name.replace(domain.id + ' - ', ''),
@@ -221,7 +251,7 @@ export function legacyView(tree: GradesTree, map: Record<string, StandardNode>, 
         }))
     }));
     return {
-        stages, tasks: data.tasks, visible: new Set(Object.keys(map)),
+        stages, targets: overallTargets(stages), tasks: data.tasks, visible: new Set(Object.keys(map)),
         total: data.metadata.total_leaves_scanned, covered: data.metadata.covered_count, analysis: data.metadata.analysis_needed_count,
         inScopeCovered: Object.values(data.coverage).filter(inScopeCovered).length,
         search: query => searchStandards(map, query)
@@ -270,7 +300,7 @@ export function hierarchyView(hierarchy: StandardsHierarchy, data: CoverageData,
         const grade = root.kind === 'grade';
         const stage: Stage = {
             key: grade ? root.description : root.id, name: grade ? root.description : root.notation,
-            description: root.description, subjects: [], count: 0, covered: 0, tasks: []
+            description: root.description, subjects: [], count: 0, covered: 0, targets: emptyTargetCounts(), tasks: []
         };
         const visit = (item: SourceNode) => {
             if (!appliesToCourse(item.applicability, course)) return;
@@ -281,6 +311,7 @@ export function hierarchyView(hierarchy: StandardsHierarchy, data: CoverageData,
                 if (!coverage) return;
                 leaves.set(item.id, stage);
                 stage.count++;
+                addLeafTargets(stage.targets, coverage);
                 if (!coverage.spec_covered) analysis++;
                 if (inScopeCovered(coverage)) inScope++;
                 if (fullyCovered(coverage)) {
@@ -318,7 +349,7 @@ export function hierarchyView(hierarchy: StandardsHierarchy, data: CoverageData,
     };
     return {
         stages: leaves.size ? stages.filter(stage => stage.count > 0) : stages,
-        tasks, visible, total: leaves.size, covered, inScopeCovered: inScope, analysis, search
+        tasks, visible, total: leaves.size, covered, targets: overallTargets(stages), inScopeCovered: inScope, analysis, search
     };
 }
 

@@ -5,11 +5,11 @@ import {Icon} from './Icon.tsx';
 import {isLocalExplorerHost, useExplorerStore} from './store.ts';
 
 function OverallCoverage() {
-    const {covered, total} = useExplorerView();
+    const {matched, total} = useExplorerView().targets;
     return (
-        <span className="ml-2 flex shrink-0 items-center gap-1 whitespace-nowrap" title={`${covered} of ${total} fully covered`}>
-            <CoverageRing compact covered={covered} total={total}/>
-            <span className="text-[13px] text-muted max-sm:sr-only">overall <span className="max-xl:sr-only">coverage</span></span>
+        <span className="ml-2 flex shrink-0 items-center gap-1 whitespace-nowrap" title={`${matched} of ${total} targets matched overall`}>
+            <CoverageRing compact covered={matched} total={total}/>
+            <span className="text-[13px] text-muted max-sm:sr-only"><span className="max-xl:sr-only">overall </span>target coverage</span>
         </span>
     );
 }

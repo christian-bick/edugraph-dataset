@@ -109,9 +109,16 @@ can be newer than Latest. Standard details show coverage status, common labels a
 Only authored, matched permutations can display samples. Open a sample to see its
 generator and view.
 
-The percentage beside the standard picker shows overall coverage across all stages
-or grades for the selected standard and dimension. It reflects the AHR course and
-alternatives and stays visible while browsing, searching or viewing details.
+The percentage beside the standard picker shows the share of targets matched across
+all stages or grades for the selected standard and dimension. It reflects the AHR
+course and alternatives and stays visible while browsing, searching or viewing details.
+The rings and bars count each label permutation in the details panel once per source
+entry. The total includes active targets and targets awaiting implementation. Each
+matched active target contributes even when other targets in the same entry are
+pending. Ontology tasks, scope exclusions and entries awaiting analysis have no
+target permutations of their own. Older snapshots without individual match results
+use the entry's dataset coverage flag for all its active targets.
+
 The coverage panel opens on the selected KMK stage or CCSS grade and breaks it down
 by strand or domain. A highlighted row marks the current strand or domain while the
 totals stay scoped to the whole stage or grade. Navigation and coverage use the same
@@ -121,14 +128,13 @@ expectations in the results heading. Choose **All stages** or **All grades** to 
 the whole standard. Cross-stage search opens that overall view. The AHR course and
 alternatives apply in both views.
 
-The overview counts each selected terminal source entry once. An entry with any active
+The overview also counts each selected terminal source entry once. An entry with any active
 target, TODO or exclusion counts as authored. All its in-scope work is covered when it
 has active targets, every permutation matches and there are no implementation or ontology
 gaps. An entry with both completed work and exclusions contributes to this in-scope count.
-The main percentage keeps the CCSS definition and excludes mixed-scope entries from its
-numerator. Its denominator includes every selected entry, even those fully excluded or
-awaiting analysis. The current CCSS figures are 466 authored, 465 with all in-scope work
-covered and 461 fully covered out of 467.
+The separate fully covered count excludes mixed-scope entries. The entry total includes
+every selected entry, even those fully excluded or awaiting analysis. The current CCSS
+figures are 466 authored, 465 with all in-scope work covered and 461 fully covered out of 467.
 
 ## `src/scripts/map-standards.ts`
 * **Execution**: `npm run generate:standards-explorer -- [--output-dir=<path>] [--channel=latest|preview] [--source-ref=<ref>] [--source-sha=<sha>] [--rebuild-graph]`

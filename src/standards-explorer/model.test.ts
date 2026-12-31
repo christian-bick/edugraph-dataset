@@ -254,36 +254,52 @@ describe('standards explorer model', () => {
 
     it('summarizes fully covered leaves in navigation order and includes High School Modeling', () => {
         const data = {coverage: {
-            K: createCoverage({dataset_covered: true}),
-            partial: createCoverage({id: 'K.CC.B.4b', dataset_covered: true, partially_beyond_scope: true}),
-            todo: createCoverage({id: 'K.CC.B.4c', dataset_covered: true, implementation_todos: [pendingImplementationTodo]}),
-            M: createCoverage({id: 'M'}),
+            K: createCoverage({dataset_covered: true, competencies: [['A'], ['B']]}),
+            partial: createCoverage({id: 'K.CC.B.4b', dataset_covered: true, competencies: [['A']], partially_beyond_scope: true}),
+            todo: createCoverage({id: 'K.CC.B.4c', dataset_covered: true, competencies: [['C']], implementation_todos: [pendingImplementationTodo]}),
+            M: createCoverage({id: 'M', competencies: [['D']]}),
         }};
         expect(coverageByGrade(data, ['Kindergarten', 'Grade 1', 'High School'])).toEqual([
-            {grade: 'Kindergarten', count: 3, covered: 1},
-            {grade: 'Grade 1', count: 0, covered: 0},
-            {grade: 'High School', count: 1, covered: 0},
+            {grade: 'Kindergarten', count: 3, covered: 1, targets: {matched: 4, total: 5}},
+            {grade: 'Grade 1', count: 0, covered: 0, targets: {matched: 0, total: 0}},
+            {grade: 'High School', count: 1, covered: 0, targets: {matched: 0, total: 1}},
         ]);
     });
 
-    it('calculates display statistics and common labels', () => {
-        const coverageData = {
+    it('calculates display statistics from individual target matches and pending implementations', () => {
+        const coverageData: CoverageData = {
+            tasks: [],
+            coverage: {
+                partial: createCoverage({
+                    competencies: [['A'], ['B'], ['C']], matched: [true, false, true],
+                    implementation_todos: [pendingImplementationTodo],
+                }),
+            },
             metadata: {
+                generated_at: 'fixed',
+                ontology_version: 'test',
+                spec_covered_count: 47,
+                beyond_scope_count: 0,
+                fully_beyond_scope_count: 0,
                 total_leaves_scanned: 467,
                 covered_count: 46,
                 missing_generator_count: 2,
                 missing_ontology_count: 3,
                 analysis_needed_count: 420,
             },
-        } as CoverageData;
+        };
 
         expect(calculateStats(coverageData)).toEqual({
-            coverage: '10% (46/467)',
+            coverage: '50% (2/4)',
             missingImplementation: 2,
             missingOntology: 3,
             analysisNeeded: 420,
             leafStandards: 467,
         });
+        expect(calculateStats(null).coverage).toBe('0% (0/0)');
+    });
+
+    it('finds common labels', () => {
         expect(intersectLabels([['Area', 'Scope A'], ['Area', 'Scope B']])).toEqual(['Area']);
         expect(intersectLabels([])).toEqual([]);
     });
@@ -459,10 +475,12 @@ describe('projecting a standards hierarchy for the explorer', () => {
         const hierarchy = ccssHierarchy(source);
         const data = dataFor(hierarchy);
         for (const id of ['K.CC.B.4b', 'K.CC.B.4c', 'A-SSE.A.1a']) {
-            data.coverage[id] = createCoverage({id, dataset_covered: true});
+            data.coverage[id] = createCoverage({id, dataset_covered: true, competencies: [['A']]});
         }
         for (const view of [hierarchyView(hierarchy, data, null), legacyView(source.tree, source.standardsMap, data)]) {
+            expect(view.targets).toEqual({matched: 3, total: 3});
             const [k, ...rest] = view.stages.map(stage => stageCoverage(stage, data.coverage));
+            expect(k.targets).toEqual({matched: 2, total: 2});
             expect(k).toMatchObject({covered: 2, total: 24, analysis: 22, inScopeCovered: 2});
             expect(k.breakdown[0]).toMatchObject({notation: 'K.CC', count: 9, covered: 2});
             const hs = rest.at(-1)!;
@@ -471,6 +489,32 @@ describe('projecting a standards hierarchy for the explorer', () => {
             expect(hs.breakdown.reduce((sum, group) => sum + group.count, 0)).toBe(180);
             expect(hs.breakdown.reduce((sum, group) => sum + group.covered, 0)).toBe(1);
         }
+    });
+
+    it('weights targets equally across partial requirements, strands and selected AHR alternatives', () => {
+        const data = dataFor(kmk);
+        const leaves = sourceLeaves(kmk);
+        const [first, second] = leaves;
+        const alternative = leaves.find(node => node.applicability.alternative === 'A2')!;
+        data.coverage[first.id] = createCoverage({
+            id: first.id, competencies: [['A'], ['B']], matched: [false, true],
+            implementation_todos: [pendingImplementationTodo],
+        });
+        data.coverage[second.id] = createCoverage({
+            id: second.id, dataset_covered: true, competencies: [['B']], matched: [true], partially_beyond_scope: true,
+        });
+        data.coverage[alternative.id] = createCoverage({
+            id: alternative.id, dataset_covered: true, competencies: [['C']], matched: [true],
+        });
+        const view = hierarchyView(kmk, data, null);
+        expect(view.targets).toEqual({matched: 3, total: 5});
+        const primary = stageCoverage(view.stages[0], data.coverage);
+        expect(primary.covered).toBe(0);
+        expect(primary.targets).toEqual({matched: 2, total: 4});
+        expect(primary.breakdown[0].targets).toEqual(primary.targets);
+        const filtered = hierarchyView(kmk, data, {level: 'advanced', a: 'A1', b: 'B1'});
+        expect(filtered.targets).toEqual(primary.targets);
+        expect(filtered.stages[3].targets).toEqual({matched: 0, total: 0});
     });
 
     it('does not turn a grade outside the publication into additional analysis work', () => {

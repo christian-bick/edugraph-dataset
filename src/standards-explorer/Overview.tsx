@@ -17,7 +17,7 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
     const [all, setAll] = useState(initiallyAll && view.stages.length > 1);
     const coverage = useExplorerStore(state => state.coverageData?.coverage);
     const stage = useMemo(() => stageCoverage(active, coverage ?? {}), [active, coverage]);
-    const {covered, total, analysis, inScopeCovered} = all ? view : stage;
+    const {targets, covered, total, analysis, inScopeCovered} = all ? view : stage;
     const kmk = useExplorerStore(state => state.standard === 'kmk');
     const course = useExplorerStore(state => state.course);
     const selected = useExplorerStore(state => state.activeTab === 'explorer' && !state.searchActive ? state.activeDomain : null);
@@ -33,36 +33,36 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
                 </div>
             )}
             <div className="flex items-center gap-5 py-6">
-                <CoverageRing covered={covered} total={total}/>
+                <CoverageRing covered={targets.matched} total={targets.total}/>
                 <div>
-                    <div className="text-lg font-semibold tabular-nums">{covered} <span className="font-normal text-muted">of {total}</span></div>
+                    <div className="text-lg font-semibold tabular-nums">{targets.matched} <span className="font-normal text-muted">of {targets.total}</span></div>
                     <p className="mt-1 text-[13px] leading-5 text-muted">
-                        {kmk ? 'Requirements' : 'Standards'} fully covered {all ? 'across ' + overall.toLowerCase() : 'in ' + active.name}
+                        Targets matched {all ? 'across ' + overall.toLowerCase() : 'in ' + active.name}
                     </p>
                 </div>
             </div>
             <div className="mb-5 space-y-1 text-[13px] leading-5 text-muted">
+                <p><strong className="text-ink">{covered} of {total}</strong> {kmk ? 'requirements' : 'standards'} fully covered.</p>
                 <p><strong className="text-ink">{total - analysis}</strong> entries have authored work, including exclusions.</p>
-                <p><strong className="text-ink">{inScopeCovered}</strong> have all in-scope competencies covered.</p>
-                {inScopeCovered > covered && <p>The full count above excludes {inScopeCovered - covered} of these entries
-                    because part of each lies outside the dataset scope.</p>}
+                {inScopeCovered > covered && <p><strong className="text-ink">{inScopeCovered}</strong> have all in-scope
+                    competencies covered, including {inScopeCovered - covered} with exclusions.</p>}
             </div>
             <div className="border-y border-line py-5">
-                <h3 className="eyebrow mb-4">Coverage by {all ? (kmk ? 'stage' : 'grade') : (kmk ? 'strand' : 'domain')}</h3>
+                <h3 className="eyebrow mb-4">Targets matched by {all ? (kmk ? 'stage' : 'grade') : (kmk ? 'strand' : 'domain')}</h3>
                 <div className={all ? 'space-y-3' : 'subject-list gap-y-3'}>
-                    {all ? view.stages.map(({key, name, count, covered}) => (
-                        <div key={key} className={`grid grid-cols-[6rem_1fr_3.5rem] items-center gap-2 text-xs ${active.key === key ? 'font-semibold text-brand' : 'text-muted'}`}>
+                    {all ? view.stages.map(({key, name, targets}) => (
+                        <div key={key} className={`grid grid-cols-[6rem_1fr_4.5rem] items-center gap-2 text-xs ${active.key === key ? 'font-semibold text-brand' : 'text-muted'}`}>
                             {name}
-                            <CoverageBar count={count} covered={covered}/>
-                            <span className="text-right tabular-nums">{covered}/{count}</span>
+                            <CoverageBar count={targets.total} covered={targets.matched}/>
+                            <span className="text-right tabular-nums">{targets.matched}/{targets.total}</span>
                         </div>
-                    )) : stage.breakdown.map(({id, notation, title, count, covered}) => (
+                    )) : stage.breakdown.map(({id, notation, title, targets}) => (
                         <div key={id} aria-current={id === selected || undefined}
                             className="subject-row gap-y-1.5 text-xs leading-5 text-muted aria-current:text-brand">
                             <SubjectLabel notation={notation} title={title}>
-                                <span className="shrink-0 font-medium tabular-nums">{covered}/{count}</span>
+                                <span className="shrink-0 font-medium tabular-nums">{targets.matched}/{targets.total}</span>
                             </SubjectLabel>
-                            <CoverageBar count={count} covered={covered} className="col-span-full"/>
+                            <CoverageBar count={targets.total} covered={targets.matched} className="col-span-full"/>
                         </div>
                     ))}
                 </div>
@@ -72,8 +72,8 @@ function CoveragePanel({initiallyAll}: {initiallyAll: boolean}) {
                 {analysis} {kmk ? 'requirement' : 'standard'}{analysis === 1 ? '' : 's'} awaiting competency analysis
             </p>}
             <p className="mt-5 text-xs leading-5 text-muted">
-                {kmk ? 'Each requirement counts once in its strand.' + (showCourse ? ' The AHR course selection also applies to search results and backlog tasks.' : '')
-                    : 'Coverage counts the most specific standards in each group. Select a row to see its labels and sample images.'}
+                Each label permutation counts as one target, including those awaiting implementation.
+                {showCourse && ' The AHR course selection also applies to search results and backlog tasks.'}
             </p>
             <p className="mt-3 text-xs leading-5 text-muted">
                 {kmk ? <>
