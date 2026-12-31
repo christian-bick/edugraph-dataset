@@ -1,0 +1,2 @@
+- **Identity:** Six complete figures show either growth by one square or successive turns of the same triangle. The learner writes how each figure follows from the one before.
+- **Modes:** Question Mode withholds the rule and any options. Solution Mode states what changes and what stays the same, and checks the rule against all five transitions.

@@ -4,6 +4,7 @@ import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
 import {weightedProfiles} from '../../weighted-profiles.ts';
 import {integerStrategyLabels} from '../integer-strategy-labels.ts';
+import {factInversionProfiles} from './fact-inversion-profile.ts';
 import {strategyWidthGroups} from './width-groups.ts';
 
 const strategyProfiles = [
@@ -41,8 +42,13 @@ export const spec: GeneratorSpec = {
     generalLabels: integerStrategyLabels
 };
 
+type StrategyProfile = (typeof strategyChoices)[number]['value'] | (typeof factInversionProfiles)[number]['value'];
+
 export const IntegerAddSubtractStrategiesGeneratorSchema = {
-    profile: weightedProfiles(strategyChoices, originalWidths)
+    profile: weightedProfiles<StrategyProfile>([...strategyChoices, ...factInversionProfiles], [
+        ...originalWidths,
+        {whenNone: [Area.Equation], alternatives: strategyChoices.map(({labels}) => labels)}
+    ])
 } as const;
 
 export type IntegerAddSubtractStrategiesGeneratorConfig = ConfigFromSchema<typeof IntegerAddSubtractStrategiesGeneratorSchema>;

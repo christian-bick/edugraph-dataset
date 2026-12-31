@@ -721,49 +721,29 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.v9e-construct-graphs', constructGraphs),
     ...toTargets('KMK.P22.i1.v9e-read-graphs', readGraphs),
     ...toTargets('KMK.P22.i1.g9x-list-possibilities', listPossibilities,
-        'Complete a list, table or tree showing every possible sequence exactly once.')
+        'Complete a list, table or tree showing every possible sequence exactly once.'),
+
+    ...toTargets('KMK.P22.i1.u6f-recognize-shape-rule', recognizeShapeRule,
+        'Choose the transformation that accounts for all visible transitions between figures.'),
+    ...toTargets('KMK.P22.i1.u6f-describe-shape-rule', describeShapeRule,
+        'Describe what stays the same and what changes so another person could reproduce the figures.'),
+    ...toTargets('KMK.P22.i1.q4q-name-event-chance', nameEventChance,
+        'Use the terms “certain”, “possible but not certain” and “impossible” to classify the events.'),
+    ...toTargets('KMK.P22.i1.c5f-estimate-from-observations', estimateFromObservations,
+        'Use observed counts to estimate how often the event might occur in another batch of the same size.'),
+    ...toTargets('KMK.P22.i1.c5f-compare-from-observations', compareFromObservations,
+        'Order the estimated chances of events using the same trial log and allow ties.'),
+    ...toTargets('KMK.P22.i1.x7y-interpret-additive-models', interpretAdditiveModels,
+        'Explain the roles of the initial set, the objects joined or removed and the resulting set.'),
+    ...toTargets('KMK.P22.i1.e9u-recover-differences', recoverDifferences,
+        'Use the supplied sum to find the difference directly, without counting up.'),
+    ...toTargets('KMK.P22.i1.q3h-adapt-strategies', adaptStrategies,
+        'Choose a strategy suited to the operands, adapt it and show the intermediate calculations.'),
+    ...toTargets('KMK.P22.i1.a5v-recognize-properties', recognizeProperties,
+        'Identify a change in order, grouping or distribution without a property name as a hint.'),
+    ...toTargets('KMK.P22.i1.f3p-check-by-inversion', checkByInversion,
+        'Compute the inverse and decide whether it recovers the original quantity.')
 ];
-
-const geometricPatternRules = defineImplementationPackage({
-    id: 'geometric-pattern-rules',
-    description: 'Show a sequence of growing or rotating figures without disclosing its rule.',
-    generators: [{module: 'shape-patterns', strategy: 'expand'}],
-    views: [
-        {module: 'shape-pattern-rule-choice', strategy: 'new'},
-        {module: 'shape-pattern-rule-description', strategy: 'new'}
-    ]
-});
-
-const qualitativeEventVocabulary = defineImplementationPackage({
-    id: 'qualitative-event-vocabulary',
-    description: 'Represent events covering all, some or none of the possible outcomes of a simple experiment.',
-    generators: [{module: 'chance-likelihood', strategy: 'expand'}],
-    views: [{module: 'event-chance-vocabulary', strategy: 'new'}]
-});
-
-const observedEventChances = defineImplementationPackage({
-    id: 'observed-event-chances',
-    description: 'Use recorded trials to estimate and compare chances on a common trial count.',
-    generators: [{module: 'chance-frequency-estimate', strategy: 'reuse'}],
-    views: [
-        {module: 'observed-chance-estimate', strategy: 'new'},
-        {module: 'observed-chance-comparison', strategy: 'new'}
-    ]
-});
-
-const additiveModelMeaning = defineImplementationPackage({
-    id: 'additive-model-meaning',
-    description: 'Depict a change to a collection and ask how the quantities relate to the operation.',
-    generators: [{module: 'additive-change-models', strategy: 'new'}],
-    views: [{module: 'operations-additive-meaning', strategy: 'new'}]
-});
-
-const additiveFactInversion = defineImplementationPackage({
-    id: 'additive-fact-inversion',
-    description: 'Link an addition fact to the subtraction that recovers a missing part.',
-    generators: [{module: 'integer-add-subtract-strategies', strategy: 'expand'}],
-    views: [{module: 'operations-additive-fact-inversion', strategy: 'new'}]
-});
 
 const placeValueFactTransfer = defineImplementationPackage({
     id: 'place-value-fact-transfer',
@@ -772,32 +752,11 @@ const placeValueFactTransfer = defineImplementationPackage({
     views: [{module: 'operations-scaled-facts', strategy: 'new'}]
 });
 
-const adaptiveArithmetic = defineImplementationPackage({
-    id: 'adaptive-arithmetic',
-    description: 'Provide calculations that admit useful splits, adjustments or other mental strategies.',
-    generators: [{module: 'arithmetic-strategy-adaptation', strategy: 'new'}],
-    views: [{module: 'operations-adaptive-strategy', strategy: 'new'}]
-});
-
-const arithmeticPropertyRecognition = defineImplementationPackage({
-    id: 'arithmetic-property-recognition',
-    description: 'Present equivalent expressions related by a single unnamed arithmetic property.',
-    generators: [{module: 'arithmetic-property-relations', strategy: 'reuse'}],
-    views: [{module: 'operations-property-identification', strategy: 'new'}]
-});
-
 const arithmeticPropertyShortcuts = defineImplementationPackage({
     id: 'arithmetic-property-shortcuts',
     description: 'Select operands for which a change of order, grouping or distribution simplifies the work.',
     generators: [{module: 'arithmetic-property-relations', strategy: 'expand'}],
     views: [{module: 'operations-simplify-by-property', strategy: 'new'}]
-});
-
-const inverseArithmeticChecks = defineImplementationPackage({
-    id: 'inverse-arithmetic-checks',
-    description: 'Supply a candidate answer and require verification by reversing the operation.',
-    generators: [{module: 'arithmetic-inverse-checks', strategy: 'new'}],
-    views: [{module: 'operations-inverse-check', strategy: 'new'}]
 });
 
 const storyStepInterpretation = defineImplementationPackage({
@@ -1029,32 +988,12 @@ const primaryDisplayReasoning = defineImplementationPackage({
 });
 
 export const implementationTodos: ImplementationTodo[] = [
-    ...toImplementationTodos('KMK.P22.i1.u6f-recognize-shape-rule', recognizeShapeRule, geometricPatternRules,
-        'Choose the transformation that accounts for all visible transitions between figures.'),
-    ...toImplementationTodos('KMK.P22.i1.u6f-describe-shape-rule', describeShapeRule, geometricPatternRules,
-        'Describe what stays the same and what changes so another person could reproduce the figures.'),
-    ...toImplementationTodos('KMK.P22.i1.q4q-name-event-chance', nameEventChance, qualitativeEventVocabulary,
-        'Use the terms “certain”, “possible but not certain” and “impossible” to classify the events.'),
-    ...toImplementationTodos('KMK.P22.i1.c5f-estimate-from-observations', estimateFromObservations, observedEventChances,
-        'Use observed counts to estimate how often the event might occur in another batch of the same size.'),
-    ...toImplementationTodos('KMK.P22.i1.c5f-compare-from-observations', compareFromObservations, observedEventChances,
-        'Order the estimated chances of events using the same trial log and allow ties.'),
 
     // Number and operations
-    ...toImplementationTodos('KMK.P22.i1.x7y-interpret-additive-models', interpretAdditiveModels, additiveModelMeaning,
-        'Explain the roles of the initial set, the objects joined or removed and the resulting set.'),
-    ...toImplementationTodos('KMK.P22.i1.e9u-recover-differences', recoverDifferences, additiveFactInversion,
-        'Use the supplied sum to find the difference directly, without counting up.'),
     ...toImplementationTodos('KMK.P22.i1.e2q-transfer-facts', transferFacts, placeValueFactTransfer,
         'Identify which terms changed and transfer the basic fact to calculate through one million.'),
-    ...toImplementationTodos('KMK.P22.i1.q3h-adapt-strategies', adaptStrategies, adaptiveArithmetic,
-        'Choose a strategy suited to the operands, adapt it and show the intermediate calculations.'),
-    ...toImplementationTodos('KMK.P22.i1.a5v-recognize-properties', recognizeProperties, arithmeticPropertyRecognition,
-        'Identify a change in order, grouping or distribution without a property name as a hint.'),
     ...toImplementationTodos('KMK.P22.i1.a5v-simplify-by-property', simplifyByProperty, arithmeticPropertyShortcuts,
         'Construct an easier equivalent calculation using a property and evaluate it.'),
-    ...toImplementationTodos('KMK.P22.i1.f3p-check-by-inversion', checkByInversion, inverseArithmeticChecks,
-        'Compute the inverse and decide whether it recovers the original quantity.'),
     ...toImplementationTodos('KMK.P22.i1.x2q-explain-story-steps', explainStorySteps, storyStepInterpretation,
         'Explain what each result counts or measures and why the intermediate quantity is needed.'),
     ...toImplementationTodos('KMK.P22.i1.x2q-solve-stories', solveStories, storyStepInterpretation,

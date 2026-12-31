@@ -1,4 +1,5 @@
-import {
+import {isDenseArray} from '../../../types/problem-guards/values.ts';
+import type {
     ShapePatternProblem,
     ShapePatternTerm
 } from '../../../types/problems.ts';
@@ -22,8 +23,8 @@ export type ShapePatternPresentation = {
 
 function validateTerm(viewId: string, term: ShapePatternTerm, expectedPosition: number) {
     if (
-        term.position !== expectedPosition
-        || !Array.isArray(term.tokens)
+        !term || term.position !== expectedPosition
+        || !isDenseArray(term.tokens)
         || term.tokens.length === 0
     ) {
         throw new ViewValidationError(viewId, `Invalid figure at position ${expectedPosition}.`);
@@ -31,7 +32,7 @@ function validateTerm(viewId: string, term: ShapePatternTerm, expectedPosition: 
 
     for (const token of term.tokens) {
         if (
-            !['square', 'triangle'].includes(token.shape)
+            !token || !['square', 'triangle'].includes(token.shape)
             || ![0, 90, 180, 270].includes(token.orientation)
         ) {
             throw new ViewValidationError(viewId, `Invalid geometry token at position ${expectedPosition}.`);
@@ -43,7 +44,7 @@ export function validateShapePattern(data: ShapePatternProblem, viewId = DEFAULT
     if (!['growth-parity', 'rotation-axis'].includes(data.patternKind)) {
         throw new ViewValidationError(viewId, `Unsupported pattern kind: ${data.patternKind}`);
     }
-    if (!Array.isArray(data.sequence) || data.sequence.length !== 6) {
+    if (!isDenseArray(data.sequence) || data.sequence.length !== 6) {
         throw new ViewValidationError(viewId, 'Expected a complete six-term pattern witness.');
     }
     data.sequence.forEach((term, index) => validateTerm(viewId, term, index + 1));
@@ -51,7 +52,7 @@ export function validateShapePattern(data: ShapePatternProblem, viewId = DEFAULT
     if (data.patternKind === 'growth-parity') {
         if (
             data.recurrence?.kind !== 'add-square'
-            || data.recurrence.initialSquareCount !== 1
+            || (data.recurrence.initialSquareCount !== 1 && data.recurrence.initialSquareCount !== 3)
             || data.recurrence.squareCountIncrease !== 1
             || data.emergentFeature?.kind !== 'position-count-parity'
         ) {
@@ -59,10 +60,10 @@ export function validateShapePattern(data: ShapePatternProblem, viewId = DEFAULT
         }
         for (const term of data.sequence) {
             if (
-                term.tokens.length !== term.position
+                term.tokens.length !== data.recurrence.initialSquareCount + term.position - 1
                 || term.tokens.some(token => token.shape !== 'square' || token.orientation !== 0)
             ) {
-                throw new ViewValidationError(viewId, 'Growth figures must supply one square per position count.');
+                throw new ViewValidationError(viewId, 'Growth figures must match their starting count and add one square each time.');
             }
         }
         return;
@@ -70,18 +71,18 @@ export function validateShapePattern(data: ShapePatternProblem, viewId = DEFAULT
 
     if (
         data.recurrence?.kind !== 'quarter-turn-clockwise'
-        || data.recurrence.initialOrientation !== 0
+        || (data.recurrence.initialOrientation !== 0 && data.recurrence.initialOrientation !== 180)
         || data.recurrence.quarterTurnsPerTerm !== 1
         || data.emergentFeature?.kind !== 'position-axis-parity'
     ) {
         throw new ViewValidationError(viewId, 'Rotation recurrence and emergent feature must agree.');
     }
-    const expectedOrientations = [0, 90, 180, 270, 0, 90];
+    const initialOrientation = data.recurrence.initialOrientation;
     data.sequence.forEach((term, index) => {
         if (
             term.tokens.length !== 1
             || term.tokens[0].shape !== 'triangle'
-            || term.tokens[0].orientation !== expectedOrientations[index]
+            || term.tokens[0].orientation !== (initialOrientation + index * 90) % 360
         ) {
             throw new ViewValidationError(viewId, 'Rotation figures must supply the complete quarter-turn triangle sequence.');
         }
@@ -99,12 +100,14 @@ function shuffled<T>(values: readonly T[], seed: number): T[] {
     return result;
 }
 
-const DIRECTION_NAMES = {
+export const DIRECTION_NAMES = {
     0: 'up',
     90: 'right',
     180: 'down',
     270: 'left'
 } as const;
+
+const squareCount = (count: number): string => `${count} ${count === 1 ? 'square' : 'squares'}`;
 
 export function buildShapePatternPresentation(
     data: ShapePatternProblem,
@@ -119,28 +122,26 @@ export function buildShapePatternPresentation(
 
     const growth = data.patternKind === 'growth-parity';
     const rule = growth
-        ? 'Start with 1 square. Add 1 square to make each new figure.'
-        : 'Start with an upward-pointing triangle. Turn it one quarter-turn clockwise to make each new term.';
+        ? `Start with ${squareCount(data.recurrence.initialSquareCount)}. Add 1 square to make each new figure.`
+        : `Start with ${data.recurrence.initialOrientation === 0 ? 'an upward-pointing' : 'a downward-pointing'} triangle. Turn it one quarter-turn clockwise to make each new term.`;
     const feature = growth
         ? 'Odd-positioned figures contain an odd number of squares, and even-positioned figures contain an even number.'
         : 'Triangles in odd positions point vertically, and triangles in even positions point horizontally.';
     const sequence = data.sequence.map(term => ({
         ...term,
         caption: growth
-            ? `${term.tokens.length} ${term.tokens.length === 1 ? 'square' : 'squares'}`
+            ? squareCount(term.tokens.length)
             : `Triangle points ${DIRECTION_NAMES[term.tokens[0].orientation]}`
     }));
-    const evidence = growth
-        ? [
-            {positions: [1, 3, 5], observation: 'The square counts are 1, 3, and 5.'},
-            {positions: [2, 4, 6], observation: 'The square counts are 2, 4, and 6.'}
-        ]
-        : [
-            {positions: [1, 3, 5], observation: 'The triangles point up, down, and up.'},
-            {positions: [2, 4, 6], observation: 'The triangles point right, left, and right.'}
-        ];
+    const evidence = [[1, 3, 5], [2, 4, 6]].map(positions => {
+        const [first, second, third] = positions.map(position => {
+            const term = data.sequence[position - 1];
+            return growth ? term.tokens.length : DIRECTION_NAMES[term.tokens[0].orientation];
+        });
+        return {positions, observation: `${growth ? 'The square counts are' : 'The triangles point'} ${first}, ${second}, and ${third}.`};
+    });
     const explanation = growth
-        ? 'The pattern starts with 1 square and adds 1 each time. Adding 1 switches odd to even and even to odd, so the square-count parity continues to match the position parity.'
+        ? `The pattern starts with ${squareCount(data.recurrence.initialSquareCount)} and adds 1 each time. Adding 1 switches odd to even and even to odd, so the square-count parity continues to match the position parity.`
         : 'Each quarter-turn switches the triangle between a vertical and a horizontal direction. Because the first triangle is vertical, odd positions stay vertical and even positions stay horizontal.';
     const distractors = growth
         ? [

@@ -8,17 +8,17 @@ import {
     validateShapePattern
 } from './shape-patterns-helpers.ts';
 
-function growthProblem(): ShapePatternProblem {
+function growthProblem(initialSquareCount: 1 | 3 = 1): ShapePatternProblem {
     return {
         patternKind: 'growth-parity',
         recurrence: {
             kind: 'add-square',
-            initialSquareCount: 1,
+            initialSquareCount,
             squareCountIncrease: 1
         },
         sequence: Array.from({length: 6}, (_, index) => ({
             position: index + 1,
-            tokens: Array.from({length: index + 1}, () => ({
+            tokens: Array.from({length: index + initialSquareCount}, () => ({
                 shape: 'square' as const,
                 orientation: 0 as const
             }))
@@ -27,13 +27,13 @@ function growthProblem(): ShapePatternProblem {
     };
 }
 
-function rotationProblem(): ShapePatternProblem {
-    const orientations = [0, 90, 180, 270, 0, 90] as const;
+function rotationProblem(initialOrientation: 0 | 180 = 0): ShapePatternProblem {
+    const orientations = initialOrientation === 0 ? [0, 90, 180, 270, 0, 90] as const : [180, 270, 0, 90, 180, 270] as const;
     return {
         patternKind: 'rotation-axis',
         recurrence: {
             kind: 'quarter-turn-clockwise',
-            initialOrientation: 0,
+            initialOrientation,
             quarterTurnsPerTerm: 1
         },
         sequence: orientations.map((orientation, index) => ({
@@ -75,6 +75,18 @@ describe('shape-pattern view helpers', () => {
         expect(presentation.explanation).toContain('switches the triangle');
     });
 
+    it('projects the correct starting rule, captions and parity observations for alternate starts', () => {
+        const growth = buildShapePatternPresentation(growthProblem(3), 'explain', 29);
+        expect(growth.rule).toBe('Start with 3 squares. Add 1 square to make each new figure.');
+        expect(growth.sequence.map(term => term.caption)).toEqual(['3 squares', '4 squares', '5 squares', '6 squares', '7 squares', '8 squares']);
+        expect(growth.evidence[0].observation).toBe('The square counts are 3, 5, and 7.');
+        expect(growth.explanation).toContain('starts with 3 squares');
+        const rotation = buildShapePatternPresentation(rotationProblem(180), 'explain', 29);
+        expect(rotation.rule).toContain('Start with a downward-pointing triangle');
+        expect(rotation.sequence[1].caption).toBe('Triangle points left');
+        expect(rotation.evidence[0].observation).toBe('The triangles point down, up, and down.');
+    });
+
     it('shuffles identification options deterministically from the render seed', () => {
         const data = growthProblem();
         expect(buildShapePatternPresentation(data, 'identify', 17).featureOptions)
@@ -89,6 +101,9 @@ describe('shape-pattern view helpers', () => {
         const incomplete = growthProblem();
         incomplete.sequence.pop();
         expect(() => validateShapePattern(incomplete)).toThrow();
+        const sparse = rotationProblem();
+        delete sparse.sequence[2];
+        expect(() => validateShapePattern(sparse)).toThrow('six-term');
 
         const invalidRecurrence = growthProblem();
         if (invalidRecurrence.patternKind !== 'growth-parity') throw new Error('Expected growth pattern.');

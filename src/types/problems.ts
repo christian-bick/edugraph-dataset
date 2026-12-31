@@ -1,5 +1,20 @@
 export type ArithmeticOperation = 'addition' | 'subtraction' | 'multiplication' | 'division';
 
+export type ArithmeticAdaptiveStrategyKind = 'complete-ten' | 'add-by-compensation'
+    | 'subtract-by-counting-up' | 'subtract-by-equal-adjustment'
+    | 'multiply-by-distribution' | 'multiply-by-doubling-and-halving'
+    | 'divide-by-splitting' | 'divide-by-scaling';
+
+/** An original calculation and one operand-appropriate, mathematically equivalent rewrite. */
+export type ArithmeticAdaptiveStrategyProblem = {
+    kind: 'arithmetic-adaptive-strategy';
+    operation: ArithmeticOperation;
+    operands: readonly [number, number];
+    result: number;
+    strategy: ArithmeticAdaptiveStrategyKind;
+    rewrite: NumericalExpressionNode;
+};
+
 /**
  * A numerical expression with mathematical grouping independent of its displayed delimiter.
  * Every value is exact: operation values equal the result of their children, and a group
@@ -55,9 +70,27 @@ export type ArithmeticPairProblem = ArithmeticProblemBase & {
     blankPart?: undefined;
 };
 
+/** Object ids refer to the same items wherever they occur in the initial, changed and result sets. */
+export type AdditiveChangeProblem = Readonly<{
+    kind: 'additive-change';
+    operation: 'addition' | 'subtraction';
+    initialObjectIds: readonly number[];
+    changedObjectIds: readonly number[];
+    resultObjectIds: readonly number[];
+}>;
+
 export type ArithmeticTraceLine = {
     operands: readonly [number, number];
     result: number;
+};
+
+/** A candidate result and the exact calculation that checks it by recovering the first operand. */
+export type ArithmeticInverseCheckProblem = {
+    kind: 'arithmetic-inverse-check';
+    operation: ArithmeticOperation;
+    operands: readonly [number, number];
+    candidate: number;
+    inverse: ArithmeticTraceLine & {operation: ArithmeticOperation};
 };
 
 export type ArithmeticTraceDefect =
@@ -227,7 +260,10 @@ export type AdditionNearDoublesProblem = IntegerAddSubtractStrategyEvidence<'add
 export type AdditionCompensationProblem = IntegerAddSubtractStrategyEvidence<'addition-compensation'>;
 export type SubtractionCompensationProblem = IntegerAddSubtractStrategyEvidence<'subtraction-compensation'>;
 export type SubtractionMakeTenProblem = IntegerAddSubtractStrategyEvidence<'subtraction-make-ten'>;
-export type SubtractionThinkAdditionProblem = IntegerAddSubtractStrategyEvidence<'subtraction-think-addition'>;
+export type SubtractionThinkAdditionProblem = IntegerAddSubtractStrategyEvidence<'subtraction-think-addition'> & {
+    /** A supplied whole–part equality in the direct additive fact profile. */
+    knownAdditionFact?: Readonly<{firstAddend: number; secondAddend: number; sum: number}>;
+};
 
 export type IntegerFlexibleStrategyProblem =
     | AdditionMakeTenProblem
@@ -2666,6 +2702,12 @@ export type UniformChanceRule = Readonly<{kind: 'even' | 'odd'}> | Readonly<{kin
 type ChanceProcessKind = Readonly<{kind: 'chance-process'}>;
 export type ChanceLikelihoodInterpretationProblem = ChanceProcessKind & Readonly<{
     profile: 'interpret-likelihood'; experiment: ChanceSpinner; assignment: ChanceEventAssignment; likelihood: ChanceLikelihood;
+    /** Events containing all, some, and none of the same spinner's outcomes, in that order. */
+    vocabularyEvents?: ChanceVocabularyEvents;
+}>;
+export type ChanceVocabularyEvents = readonly [ChanceEventAssignment, ChanceEventAssignment, ChanceEventAssignment];
+export type ChanceLikelihoodVocabularyProblem = ChanceLikelihoodInterpretationProblem & Readonly<{
+    vocabularyEvents: ChanceVocabularyEvents;
 }>;
 export type ChanceLikelihoodOrderProblem = ChanceProcessKind & Readonly<{
     profile: 'order-likelihood'; experiment: ChanceSpinner; assignments: readonly ChanceEventAssignment[]; ascending: readonly (readonly string[])[];
@@ -4078,6 +4120,7 @@ export type ShapePatternTerm = {
 };
 
 type ShapePatternProblemBase = {
+    /** Six consecutive positions, starting at one. */
     sequence: ShapePatternTerm[];
 };
 
@@ -4086,7 +4129,8 @@ export type ShapePatternProblem = ShapePatternProblemBase & (
         patternKind: 'growth-parity';
         recurrence: {
             kind: 'add-square';
-            initialSquareCount: 1;
+            /** An odd start keeps square-count parity aligned with position parity. */
+            initialSquareCount: 1 | 3;
             squareCountIncrease: 1;
         };
         emergentFeature: {
@@ -4097,7 +4141,8 @@ export type ShapePatternProblem = ShapePatternProblemBase & (
         patternKind: 'rotation-axis';
         recurrence: {
             kind: 'quarter-turn-clockwise';
-            initialOrientation: 0;
+            /** Up or down gives a vertical axis at every odd position. */
+            initialOrientation: 0 | 180;
             quarterTurnsPerTerm: 1;
         };
         emergentFeature: {
@@ -6839,6 +6884,8 @@ export interface ViewTypeMap {
     'operations-known-fact-derivation': KnownFactDerivationProblem;
     'operations-known-fact-inversion': KnownFactDerivationProblem;
     'operations-add-subtract-strategy-understanding': IntegerAddSubtractStrategyProblem;
+    'operations-additive-fact-inversion': IntegerFlexibleStrategyProblem;
+    'operations-adaptive-strategy': ArithmeticAdaptiveStrategyProblem;
     'operations-counting-on-operation-derivation': AdditionCountingOnProblem;
     'operations-counting-back-operation-derivation': SubtractionCountingBackProblem;
     'operations-multiplicative-comparison': MultiplicativeComparisonProblem;
@@ -6915,9 +6962,12 @@ export interface ViewTypeMap {
     'operations-word-problem-reasoning': ArithmeticWordProblemRounding;
     'operations-properties': ArithmeticPropertyProblem;
     'operations-properties-explanation': ArithmeticPropertyProblem;
+    'operations-property-identification': ArithmeticPropertyProblem;
     'operations-decompose': ArithmeticDecomposeProblem;
     'operations-equation-judgment': EquationJudgmentProblem;
+    'operations-additive-meaning': AdditiveChangeProblem;
     'operations-error-repair': ArithmeticErrorRepairProblem;
+    'operations-inverse-check': ArithmeticInverseCheckProblem;
     'operations-answer-reasonableness': AnswerReasonablenessProblem;
     'rational-mathematical-problem': RationalBinaryCalculationProblem;
     'rational-context-problem': RationalBinaryCalculationProblem;
@@ -7068,8 +7118,11 @@ export interface ViewTypeMap {
     'compound-simulation-design': CompoundSimulationDesignProblem;
     'compound-simulation-estimate': CompoundSimulationEstimateProblem;
     'event-likelihood-interpretation': ChanceLikelihoodInterpretationProblem;
+    'event-chance-vocabulary': ChanceLikelihoodInterpretationProblem;
     'event-likelihood-order': ChanceLikelihoodOrderProblem;
     'frequency-probability-estimate': ChanceFrequencyEstimateProblem;
+    'observed-chance-estimate': ChanceFrequencyEstimateProblem;
+    'observed-chance-comparison': ChanceFrequencyEstimateProblem;
     'probability-frequency-prediction': ChanceModelFrequencyProblem;
     'uniform-model-construction': UniformChanceModelProblem;
     'uniform-event-probability': UniformChanceEventProbabilityProblem;
@@ -7109,6 +7162,8 @@ export interface ViewTypeMap {
     'shape-patterns': ShapePatternProblem;
     'shape-patterns-explanation': ShapePatternProblem;
     'shape-patterns-identification': ShapePatternProblem;
+    'shape-pattern-rule-choice': ShapePatternProblem;
+    'shape-pattern-rule-description': ShapePatternProblem;
     'shape-equal-square-count': EqualSquarePartitionProblem;
     'shape-equal-square-count-story': EqualSquarePartitionProblem;
     'shape-square-array-partition': EqualSquarePartitionProblem;

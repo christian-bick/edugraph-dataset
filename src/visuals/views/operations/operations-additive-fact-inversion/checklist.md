@@ -1,0 +1,2 @@
+- **Identity:** A complete addition fact gives the whole and both parts for a related subtraction. The learner uses the fact to recover the difference directly.
+- **Modes:** Question Mode keeps the addition equation complete and leaves only the difference blank. Solution Mode fills the difference and checks it against the same whole and parts in the given addition equality.

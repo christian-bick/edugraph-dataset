@@ -86,7 +86,7 @@ function PropertyEquations({data, completed, highlighted}: {
     );
 }
 
-function PropertiesFrame({children}: {children: ReactNode}) {
+export function PropertiesFrame({children}: {children: ReactNode}) {
     return (
         <div className="flex justify-center items-center p-8 bg-white rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.05)] w-fit">
             <div className="flex flex-col items-center w-[650px]">{children}</div>

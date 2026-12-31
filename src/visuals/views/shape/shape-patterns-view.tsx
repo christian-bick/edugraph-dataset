@@ -40,7 +40,7 @@ function SquareToken() {
     );
 }
 
-function GeometryToken({token}: {token: ShapePatternToken}) {
+export function GeometryToken({token}: {token: ShapePatternToken}) {
     return token.shape === 'triangle'
         ? <TriangleToken orientation={token.orientation} />
         : <SquareToken />;

@@ -1,0 +1,2 @@
+- **Identity:** Choose and use a strategy suited to the displayed calculation.
+- **Modes:** Question Mode shows the original operands and operation, asks for a suitable rewrite, intermediate calculations and the result, and withholds all three. Solution Mode gives one strategy, explains how it uses the operands, and shows an equivalent rewrite, its intermediate calculations and the result.
