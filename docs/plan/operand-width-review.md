@@ -2,13 +2,13 @@
 
 The [shared dependency](lens-supervision.md#require-both-operand-widths)
 is agreed. The **282 images below** each lack one of the two operand
-width families. The proposed annotations are for discussion. Group 9
-already has an agreed [repair](lens-supervision.md#agreed-follow-up-for-multiplicative-comparisons).
-No group name, generator or view ID enters the shared rule.
+width families. Groups 1 and 9 have agreed repairs for 70 images.
+Groups 2–8 remain under review. No group name, generator or view ID
+enters the shared rule.
 
-| Group | Images | Missing smallest | Missing largest | Proposed treatment |
+| Group | Images | Missing smallest | Missing largest | Treatment |
 | --- | ---: | ---: | ---: | --- |
-| [1. One-digit minimum](#1-one-digit-minimum) | 64 | 64 | 0 | Add one fixed label on the applicable profiles. |
+| [1. One-digit minimum](#1-one-digit-minimum) | 64 | 64 | 0 | **Agreed.** Declare a one-digit smallest operand. |
 | [2. Two-number calculations](#2-two-number-calculations) | 48 | 28 | 20 | Use the original pair, including a fixed offset. |
 | [3. Expanded sums and long multiplication](#3-expanded-sums-and-long-multiplication) | 22 | 16 | 6 | Check both widths for precision. |
 | [4. Strategy steps](#4-strategy-steps) | 46 | 34 | 12 | Include each equation the learner must complete. |
@@ -16,7 +16,7 @@ No group name, generator or view ID enters the shared rule.
 | [6. Scaling by powers of ten](#6-scaling-by-powers-of-ten) | 4 | 4 | 0 | Collect widths across the assessed examples. |
 | [7. Conversion and time](#7-conversion-and-time) | 34 | 34 | 0 | Follow the quantities in the calculation. |
 | [8. Currency](#8-currency) | 16 | 14 | 2 | Compare monetary value, then count the digits in the displayed unit. |
-| [9. Multiplicative comparisons](#9-multiplicative-comparisons) | 6 | 2 | 4 | Apply the agreed choice of unknown. |
+| [9. Multiplicative comparisons](#9-multiplicative-comparisons) | 6 | 2 | 4 | **Agreed.** Select the unknown before resolving widths. |
 | **Total** | **282** | **196** | **86** | |
 
 The [per-image inventory](operand-width-review.csv) lists the current width,
@@ -27,9 +27,11 @@ shows the effect of including separately requested steps.
 
 ## 1. One-digit minimum
 
-Add `SingleDigitSmallestOperand` and preserve the existing largest width
-on all 64 images. Each of these four cases has a one-digit minimum across
-the relevant choices.
+Declare `SingleDigitSmallestOperand` in the four generators below. For
+property exercises, add it only to the integer profiles. Preserve the
+existing largest width on all 64 images. The minimum has one digit for
+every supported draw in these profiles, so keep the mathematical inputs
+and sampling logic unchanged.
 
 | Task | Images | Reason |
 | --- | ---: | --- |
@@ -40,15 +42,35 @@ the relevant choices.
 
 ## 2. Two-number calculations
 
-Use the inputs to the original operation. Split a generator choice by
-width only when its legal draws can produce different labels. Preserve
-the distribution of those draws.
+**Proposal.** Use the two inputs to the original operation. Keep every
+existing width. A width is fixed when all legal draws for the selected
+configuration give the same missing label. The counts below are images,
+so a configuration can occur more than once.
 
-| Task | Images | Missing width in the preview |
-| --- | ---: | --- |
-| [Equation judgments](../../src/generators/arithmetic/arithmetic-equation-judgment/domain.ts) | 14 | The smallest is one digit in 13 and two digits in one. In `10 − 9 = 0`, exclude the proposed answer. In `20 − 10 = 10`, both inputs have two digits. |
-| [Counting on or back](../../src/generators/arithmetic/canonical-counting-strategy.ts) | 20 | The largest is one digit in 14 and two digits in six. Examples include `7 + 3` and `19 − 1`. |
-| [Offsets of ten or one hundred](../../src/generators/counting/counting-offset.ts) | 14 | The smallest has two digits in ten images and three in four. Compare both inputs in unrestricted profiles, where the start can be smaller than the offset. |
+| Task | Missing family | Fixed | Varies | Widths in the actual preview draws |
+| --- | --- | ---: | ---: | --- |
+| [Equation judgments](../../src/generators/arithmetic/arithmetic-equation-judgment/domain.ts) | Smallest | 12 | 2 | 13 one-digit, 1 two-digit |
+| [Counting on](../../src/generators/arithmetic/canonical-counting-strategy.ts) | Largest | 10 | 4 | 10 one-digit, 4 two-digit |
+| [Counting back](../../src/generators/arithmetic/canonical-counting-strategy.ts) | Largest | 4 | 2 | 4 one-digit, 2 two-digit |
+| [Offsets of ten](../../src/generators/counting/place-value-offset-domain.ts) | Smallest | 10 | 0 | All two-digit |
+| [Offsets of one hundred](../../src/generators/counting/place-value-offset-domain.ts) | Smallest | 4 | 0 | All three-digit |
+| **Total** | | **40** | **8** | |
+
+Declare the missing width directly on fixed choices. For variable choices,
+group the legal pairs by width before drawing. Weight each group by its
+original probability so all existing exercises remain possible at the
+same frequency. Check these boundaries across the full supported domain.
+
+- **Equation judgments.** In `10 − 9 = 0` and `10 − 10 = 0`, the smallest
+  operand changes from 9 to 10. The proposed answer still contributes to
+  range and zero coverage. Only the two inputs determine operand widths.
+- **Counting.** The same addition choice admits `9 + 2` and `10 + 1`.
+  The same subtraction choice admits `6 − 1` and `10 − 1`. Use the original
+  pair even when the solution displays a sequence of unit steps.
+- **Offsets.** In `74 − 10` and `873 − 10`, the smaller operand is 10.
+  The 14 selected profiles constrain the start to be at least the step.
+  In unrestricted profiles the start can be smaller. Compare both values
+  before assigning a fixed width to an entire profile.
 
 ## 3. Expanded sums and long multiplication
 

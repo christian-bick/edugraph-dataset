@@ -679,6 +679,12 @@ The v0.40.0 review set contains 610 eligible renderings across the
   Of 2,536 qualifying images, 2,254 supply both widths, 196 lack the
   smallest and 86 lack the largest. Removing both families triggers both
   failures on all 2,536 images.
+- [x] Agree to add `SingleDigitSmallestOperand` to the four
+  [one-digit minimum cases](operand-width-review.md#1-one-digit-minimum)
+  covering 64 preview images.
+- [ ] Update those generator declarations and test the supported draws.
+  Keep the existing largest widths and sampling logic. Verify that
+  noninteger property profiles receive no new width from this change.
 - [ ] Resolve the [282 potential gaps](operand-width-review.md) by group.
   Check existing claims for precision, preserve valid draws and verify
   each rendering separately. Replace the ID-based checks and test each
