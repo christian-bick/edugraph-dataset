@@ -42,7 +42,7 @@ describe('AngleMeasurementGenerator spec integration', () => {
         expect(select([Area.ShapeClassification])).toBe('classify-opening');
         const draw = generateWithLabels(new AngleMeasurementGenerator(), [Area.ShapeClassification], spec);
         expect(draw?.labels).toContain(Area.ShapeClassification);
-        expect(draw?.data.openingStartDegrees).toBeDefined();
+        expect(draw?.data.angleMeasure).toBeGreaterThan(0);
     });
 
     it.each(cases)('resolves generator-owned labels for each corrected angle target', ({

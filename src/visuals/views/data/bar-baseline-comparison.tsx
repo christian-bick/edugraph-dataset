@@ -36,7 +36,7 @@ export function BarBaselineComparisonCard({data, seed, solution, media}: {
                 <QuantityDisplay data={chart} increment={chart.increment} />
             </figure>)}
         </div>
-        {solution ? <div className="space-y-2 rounded-lg border border-slate-300 bg-slate-50 p-3" data-role="baseline-explanation">
+        {solution ? <div className="space-y-2 rounded-lg border border-emerald-300 bg-emerald-50 p-3" data-role="baseline-explanation">
             <p>{truncatedName} starts at {data.truncatedReference}. The gap between the bars takes up more of that chart.
                 {' '}{leader!.name} has {leader!.value} {data.unit} and {runnerUp!.name} has {runnerUp!.value},
                 a difference of {leader!.value - runnerUp!.value} in both charts.</p>

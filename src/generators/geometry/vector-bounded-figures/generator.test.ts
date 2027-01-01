@@ -22,3 +22,7 @@ it.each([2, 3] as const)('builds exact paths and edge relations in %s dimensions
     }
     expect(outcomes.size).toBe(2);
 });
+
+it('rejects an empty configuration', () => {
+    expect(() => new VectorBoundedFiguresGenerator().generate({})).toThrow('Required field "dimension" is missing.');
+});

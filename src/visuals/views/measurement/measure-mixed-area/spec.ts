@@ -12,8 +12,11 @@ export const spec: ViewSpec = {
             Ability.ProcedureExecution, Ability.VisualDecomposition
         ]), {
             id: 'assemble-rectangle-with-triangle-or-semicircle',
-            dependencies: [Area.Triangle, Area.HalfCircle].map(label => ({scope: 'generator' as const, label})),
-            predicate: labels => labels.exact('generator', Area.Triangle) || labels.exact('generator', Area.HalfCircle)
+            dependencies: [Area.Triangle, Area.HalfCircle].flatMap(label => [
+                {scope: 'target' as const, label}, {scope: 'generator' as const, label}
+            ]),
+            predicate: labels => [Area.Triangle, Area.HalfCircle].some(label =>
+                labels.has('target', label) && labels.exact('generator', label))
         }
     ]
 };

@@ -61,7 +61,7 @@ function PairOfLines({position, answer}: {position: LinePosition; answer: boolea
                         paintOrder="stroke" stroke="white" strokeWidth="3" fontWeight="bold">{line.name}</text>
                 </g>;
             })}
-            {rightAngle.length > 0 && <polyline points={rightAngle.map(project).join(' ')} fill="none" stroke="#334155" strokeWidth="1.5" />}
+            {answer && rightAngle.length > 0 && <polyline data-role="right-angle" points={rightAngle.map(project).join(' ')} fill="none" stroke="#334155" strokeWidth="1.5" />}
             {answer && intersection && <g><circle cx={xAt(intersection[0])} cy={yAt(intersection[1])} r="4" fill="#047857" />
                 <text x={xAt(intersection[0]) - 7} y={yAt(intersection[1]) - 10} textAnchor="end" fill="#065f46"
                     fontSize="15" paintOrder="stroke" stroke="white" strokeWidth="3">P</text></g>}

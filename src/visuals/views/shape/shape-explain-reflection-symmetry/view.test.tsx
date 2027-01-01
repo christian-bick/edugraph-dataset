@@ -4,7 +4,7 @@ import {ShapeLineSymmetryGenerator} from '../../../../generators/shape/shape-lin
 import type {ShapeLineSymmetryProblem} from '../../../../types/problems.ts';
 import {ShapeExplainReflectionSymmetryCore} from './view.tsx';
 
-const catalog = new ShapeLineSymmetryGenerator().generate({})!.data;
+const catalog = new ShapeLineSymmetryGenerator().generate({profile: 'catalog'})!.data;
 const cases = [
     {figureKind: 'isosceles-triangle', axisIndex: 0, fixedCount: 1, pair: 'B and C', fixedText: 'A</strong> stays'},
     {figureKind: 'square', axisIndex: 2, fixedCount: 2, pair: 'B and D', fixedText: 'A and C</strong> stay'},
@@ -37,8 +37,8 @@ describe('explain how the whole figure reflects onto itself', () => {
             expect(solution).toContain('The reflected outline and the original outline coincide.');
         });
 
-    it('can project the established catalogue by using its fixed-vertex triangle witness', () => {
-        expect(render(catalog, true)).toContain('<strong>B and C</strong> swap places.');
+    it('rejects a catalogue without a supplied reflection witness', () => {
+        expect(() => render(catalog, true)).toThrow('Expected one supplied symmetry axis');
     });
 
     it('rejects a designated axis that lacks a fixed marked vertex', () => {

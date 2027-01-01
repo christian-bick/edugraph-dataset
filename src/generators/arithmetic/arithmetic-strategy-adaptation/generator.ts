@@ -14,13 +14,11 @@ export class ArithmeticStrategyAdaptationGenerator implements ProblemGenerator<A
     readonly spec = spec;
 
     generate(config: ArithmeticStrategyAdaptationGeneratorConfig): ProblemStub<ArithmeticAdaptiveStrategyProblem> {
-        validateConfigFields(generatorId, config, ['operation']);
-        const operation = config.operation!;
-        if (!Object.hasOwn(arithmeticAdaptations, operation)) {
-            throw new GeneratorValidationError(generatorId, 'Expected one of the four arithmetic operations.');
-        }
-        const variants = arithmeticAdaptations[operation];
-        const [strategy, candidates] = variants[Math.floor(random() * variants.length)]!;
+        validateConfigFields(generatorId, config, ['strategy']);
+        const strategy = config.strategy!;
+        const adaptation = Object.values(arithmeticAdaptations).flat().find(([kind]) => kind === strategy);
+        if (!adaptation) throw new GeneratorValidationError(generatorId, 'Expected a supported arithmetic adaptation.');
+        const [, candidates] = adaptation;
         const operands = candidates[Math.floor(random() * candidates.length)]!;
         const data = buildArithmeticAdaptiveStrategy(strategy, [...operands]);
         if (!data) throw new GeneratorValidationError(generatorId, 'The selected operands have no exact adaptation.');

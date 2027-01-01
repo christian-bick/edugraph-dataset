@@ -7,10 +7,12 @@ it('draws bounded finite groups with integral unordered pair counts', () => {
     const contexts = new Set<string>();
     for (let seed = 0; seed < 100; seed++) {
         setSeed(seed);
-        const {count, context} = generator.generate().data;
+        const {count, context, counting} = generator.generate().data;
         expect(count).toBeGreaterThanOrEqual(5);
         expect(count).toBeLessThanOrEqual(16);
-        expect(count * (count - 1) % 2).toBe(0);
+        expect(counting.encountersPerParticipant).toBe(count - 1);
+        expect(counting.orderedRecords).toBe(count * (count - 1));
+        expect(counting.distinctEncounters).toBe(counting.orderedRecords / 2);
         contexts.add(context);
     }
     expect(contexts).toEqual(new Set(['handshakes', 'team-matches', 'class-projects']));

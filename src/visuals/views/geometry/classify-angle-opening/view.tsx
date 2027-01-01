@@ -37,17 +37,16 @@ function OpeningDiagram({start, angle, benchmark = false}: {start: number; angle
 export function ClassifyAngleOpeningCore({payload}: {
     payload: ViewRenderPayload<typeof VIEW_ID>; config: ClassifyAngleOpeningViewConfig;
 }) {
-    const {angleMeasure, openingStartDegrees = 0} = payload.problem.data;
+    const {angleMeasure} = payload.problem.data;
     const group = groups.find(({limit}) => angleMeasure < limit);
-    if (!isSafeInteger(angleMeasure) || angleMeasure <= 0 || !group
-        || !isSafeInteger(openingStartDegrees) || openingStartDegrees < 0 || openingStartDegrees >= 360) {
+    if (!isSafeInteger(angleMeasure) || angleMeasure <= 0 || !group) {
         throw new ViewValidationError(VIEW_ID, 'Expected one marked opening between zero and one full turn.');
     }
 
     return <ExerciseCard title="Classify the marked angle">
         <p>Is the blue opening acute, right, obtuse, straight or reflex? Compare it with the right and straight angle benchmarks.</p>
         <div className="flex flex-wrap items-center justify-center gap-6 rounded-lg border border-slate-200">
-            <OpeningDiagram start={openingStartDegrees} angle={angleMeasure} />
+            <OpeningDiagram start={(payload.seed >>> 0) % 360} angle={angleMeasure} />
             <div className="flex gap-2 text-center text-base">
                 <figure><OpeningDiagram start={0} angle={90} benchmark /><figcaption>Right · 90°</figcaption></figure>
                 <figure><OpeningDiagram start={0} angle={180} benchmark /><figcaption>Straight · 180°</figcaption></figure>

@@ -1,6 +1,6 @@
 import {arithmeticTraceResult} from '../../../types/problem-guards/arithmetic-error-trace.ts';
 import {contextualEstimateOptions, roundContextualQuantity} from '../../../types/problem-guards/contextual-rounding.ts';
-import type {ArithmeticOperation, ContextualRoundingEstimateProblem} from '../../../types/problems.ts';
+import type {ArithmeticOperation} from '../../../types/problems.ts';
 
 type Operands = readonly [number, number];
 type Place = 10 | 100;
@@ -36,10 +36,7 @@ function divisionOperands(place: Place): Operands[] {
 
 function frame(operation: ArithmeticOperation, operands: Operands, intendedPlace: Place): Frame | undefined {
     const tolerance = Math.max(...operands.map(value => Math.abs(value - roundContextualQuantity(value, intendedPlace))));
-    const sample: ContextualRoundingEstimateProblem = {
-        kind: 'contextual-rounding-estimate', operation, operands, tolerance, places: estimatePlaces, threshold: 1
-    };
-    const options = contextualEstimateOptions(sample).filter(option => option.adequate);
+    const options = contextualEstimateOptions({operands, tolerance, places: estimatePlaces}).filter(option => option.adequate);
     if (options.at(-1)?.place !== intendedPlace) return undefined;
 
     const results = [arithmeticTraceResult(operation, operands),

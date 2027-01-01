@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {ViewValidationError} from '../../../helpers/validation.ts';
+import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
 import {withConfig} from '../../withConfig.tsx';
 import {IntegralRegionPlot} from '../integral-region-plot.tsx';
@@ -12,8 +12,14 @@ type Payload = ViewRenderPayload<typeof id>;
 
 export function XAxisRevolutionVolumeCore({payload}: {payload: Payload}) {
     const data = payload.problem.data;
+    validateProblemData(id, data, ['profile', 'end', 'outerStart', 'inner', 'piCoefficientNumerator']);
     if (data.profile !== 'volume') throw new ViewValidationError(id, 'Expected a region above the axis of revolution.');
     const {end, outerStart, inner, piCoefficientNumerator} = data;
+    if (![end, outerStart, inner, piCoefficientNumerator].every(Number.isFinite) || end <= 0
+        || inner < 0 || outerStart <= inner || piCoefficientNumerator <= 0
+        || piCoefficientNumerator !== (end + outerStart) ** 3 - outerStart ** 3 - 3 * inner ** 2 * end) {
+        throw new ViewValidationError(id, 'Expected consistent dimensions and an exact volume of revolution.');
+    }
     const volume = piCoefficientNumerator % 3 ? `(${piCoefficientNumerator}/3)π` : `${piCoefficientNumerator / 3}π`;
     return <ExerciseCard title="Find a volume of revolution">
         <p>Rotate the shaded region for 0 ≤ x ≤ {end} around the x-axis.</p>

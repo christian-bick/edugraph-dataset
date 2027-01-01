@@ -33,3 +33,7 @@ it.each(profiles)('gives incident, perpendicular feet for %s', profile => {
         }
     }
 });
+
+it('rejects an empty configuration', () => {
+    expect(() => new SpatialDistanceConfigurationsGenerator().generate({})).toThrow('Required field "profile" is missing.');
+});

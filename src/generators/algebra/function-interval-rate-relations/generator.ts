@@ -11,7 +11,7 @@ export class FunctionIntervalRateRelationsGenerator implements ProblemGenerator<
     schema = FunctionIntervalRateRelationsGeneratorSchema;
 
     generate(config: FunctionIntervalRateRelationsGeneratorConfig): ProblemStub<FunctionIntervalRateProblem> {
-        validateConfigFields('function-interval-rate-relations', config, ['estimated']);
+        validateConfigFields('function-interval-rate-relations', config, ['estimated', 'quadratic']);
         const firstInput = integer(1, 3);
         const length = integer(2, 4) * 2;
         const lastInput = firstInput + length;

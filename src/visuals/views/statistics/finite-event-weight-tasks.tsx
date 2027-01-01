@@ -1,7 +1,6 @@
-import {useState} from 'react';
 import type {FiniteEventRule, FiniteEventWeightsProblem} from '../../../types/finite-event-weights.ts';
 import {ExerciseCard, WorkedAnswer} from '../quantitative-display.tsx';
-import {evaluateEventWeightFormula, eventWeightFormula, worksheetRow} from './event-weight-formula.ts';
+import {eventWeightFormula, worksheetRow} from './event-weight-formula.ts';
 
 const cell = 'border border-slate-300 px-3 py-1.5 text-center';
 const heading = 'bg-slate-100 font-semibold text-slate-700';
@@ -44,19 +43,16 @@ export function WrittenWeightTask({data, solved}: {data: FiniteEventWeightsProbl
 }
 
 export function SpreadsheetWeightTask({data, solved}: {data: FiniteEventWeightsProblem; solved: boolean}) {
-    const [formula, setFormula] = useState(() => solved ? eventWeightFormula(data) : '');
-    const actual = evaluateEventWeightFormula(formula, data);
+    const formula = solved ? eventWeightFormula(data) : '';
     return <ExerciseCard title="Calculate an event probability in a spreadsheet">
         <p>A device displays one number when it runs. {data.distribution === 'uniform' && 'All its outcomes are equally likely. '}
             Event E is displaying {eventName(data.event.rule)}.</p>
         <p>Use the relevant probability cells in column B to write a formula in C2. Report the event probability.</p>
         <section className="overflow-hidden rounded-lg border border-slate-300" data-role="event-probability-sheet">
             <div className="flex items-center gap-2 border-b border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm">
-                <label htmlFor="event-weight-formula" className="rounded border border-slate-300 bg-white px-2 py-1">C2</label>
+                <span className="rounded border border-slate-300 bg-white px-2 py-1">C2</span>
                 <span aria-hidden="true">fx</span>
-                <input id="event-weight-formula" className="min-w-0 flex-1 rounded border border-blue-500 bg-white px-2 py-1.5"
-                    aria-label="Formula for C2" value={formula} maxLength={100} spellCheck={false}
-                    placeholder="Enter a formula using cells in column B" onChange={event => setFormula(event.target.value)} />
+                <span className="min-h-8 min-w-0 flex-1 rounded border border-slate-300 bg-white px-2 py-1.5">{formula}</span>
             </div>
             <table className="w-full border-collapse font-mono text-base" aria-label="Spreadsheet outcomes and numeric probability cells">
                 <thead>
@@ -75,9 +71,8 @@ export function SpreadsheetWeightTask({data, solved}: {data: FiniteEventWeightsP
                         </td>
                         {index === 0
                             ? <td className={`${cell} ${solved ? 'bg-emerald-100' : 'bg-blue-50'} font-semibold`} data-cell="C2"
-                                data-role="event-formula-result" aria-live="polite">
-                                {actual === undefined ? <span className="text-slate-500">{formula.trim() ? 'Check formula' : '—'}</span>
-                                    : probability(actual, data.totalWeight)}
+                                data-role="event-formula-result">
+                                {solved ? probability(data.event.totalWeight, data.totalWeight) : '—'}
                             </td> : <td className={cell} />}
                     </tr>;
                 })}</tbody>

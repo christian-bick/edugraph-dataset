@@ -25,6 +25,8 @@ it.each(cases)('constructs, derives and measures the same object for %j', scene 
     const question = render(data, false);
     const solution = render(data, true);
     const constructedRole = data.goal.kind === 'length' ? 'constructed-segment' : 'constructed-angle';
+    expect(question).toContain('Geometry tool commands');
+    expect(question).not.toMatch(/<(button|form|input|select)\b/);
     expect(question).not.toContain(`data-role="${constructedRole}"`);
     expect(question).not.toContain('data-role="measurement-step"');
     expect(solution).toContain(`data-role="${constructedRole}"`);

@@ -1,4 +1,3 @@
-import {useState} from 'react';
 import type {PlaneCoordinatePair} from '../../../types/geometry-problems.ts';
 import {isTheoremConstruction} from '../../../types/problem-guards/theorem-construction.ts';
 import {type ConstructionTriangle, constructionTriangle, pointDistanceSquared,
@@ -66,54 +65,37 @@ export function ConstructionDiagram({points, stage, right, prime, marks, compare
     </svg>;
 }
 
-export function DigitalConstruction({data, angleAtB = false}: {data: TheoremConstructionProblem; angleAtB?: boolean}) {
-    const [stage, setStage] = useState(0);
-    const [amount, setAmount] = useState('');
-    const [feedback, report] = useState('');
-    const [constructed, setConstructed] = useState<ConstructionTriangle>([[0, 0], [1, 0], [0, 1]]);
+export function DigitalConstruction({data, answer, angleAtB = false}: {
+    data: TheoremConstructionProblem; answer: boolean; angleAtB?: boolean;
+}) {
     const py = data.theorem === 'pythagoras';
     const source = constructionTriangle(data);
-    const next = () => {
-        const entered = Number(amount);
-        if (stage === 0 && (!(entered > 0) || entered > (py ? 12 : 2.5))) {
-            report(py ? 'Enter a positive base length up to 12 cm.' : 'Enter a positive scale factor up to 2.5.');
-            return;
-        }
-        if (stage === 1 && py && (!(entered > 0) || entered > 12)) {
-            report('Enter a positive height up to 12 cm.');
-            return;
-        }
-        if (stage === 0) {
-            setConstructed(py ? [[0, 0], [entered, 0], [0, 1]] : scaleConstruction(source, entered));
-        }
-        if (stage === 1 && py) setConstructed([constructed[0], constructed[1], [0, entered]]);
-        setStage(stage + 1);
-        setAmount('');
-        report('');
-    };
-    const parameterNeeded = stage === 0 || (stage === 1 && py);
-    const steps = py ? ['Draw base segment', 'Construct perpendicular leg', 'Join the leg endpoints']
-        : ['Scale the base from A', 'Plot the image on the second ray', 'Join the image vertices'];
-    const checked = stage >= 3 && (py
-        ? constructed[1][0] === data.legs[0] && constructed[2][1] === data.legs[1]
-        : constructed[1][0] === source[1][0] * data.factor);
-    return <div className="space-y-2">
-        <ConstructionDiagram points={constructed} stage={stage} right={py} prime={!py} marks={false} angleAtB={angleAtB} />
-        <div className="flex flex-wrap items-end gap-2">
-            {stage < 3 && <>
-                {parameterNeeded && <label className="text-sm font-semibold">
-                    {py ? stage === 0 ? 'Base length (cm)' : 'Perpendicular length (cm)' : 'Scale factor'}
-                    <input type="number" step="any" className="ml-1 w-20 rounded border border-slate-400 px-1" value={amount}
-                        onChange={event => setAmount(event.target.value)} />
-                </label>}
-                <button type="button" className="rounded bg-blue-800 px-3 py-1 text-white" onClick={next}>{steps[stage]}</button>
-            </>}
-            <button type="button" className="rounded border border-slate-400 px-3 py-1"
-                onClick={() => {setStage(0); setAmount(''); report('');}}>Reset</button>
-        </div>
-        {feedback && <p role="status">{feedback}</p>}
-        {stage >= 3 && <p role="status">{checked ? 'The construction meets the given dimensions.' : 'Check the constructed lengths against the given constraints.'}</p>}
-    </div>;
+    const points = py ? source : scaleConstruction(source, data.factor);
+    const commands = py ? [
+        `B = PointAlongRay(A, 0°, ${data.legs[0]} cm)`,
+        'p = Perpendicular(A, Line(A, B))',
+        `C = PointOnRay(A, p upward, ${data.legs[1]} cm)`,
+        'Segment(A, B), Segment(A, C), Segment(B, C)'
+    ] : [
+        `B′ = Dilate(B, A, ${data.factor})`,
+        `C′ = Dilate(C, A, ${data.factor})`,
+        'Polygon(A, B′, C′)'
+    ];
+    return <section className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm" aria-label="Digital geometry workspace">
+        <h2 className="font-semibold">Digital geometry workspace</h2>
+        <ConstructionDiagram points={points} stage={answer ? 3 : 0} right={py} prime={!py} marks={false}
+            angleAtB={angleAtB} compareAngles={answer && !py} />
+        {answer
+            ? <div className="space-y-1 rounded bg-white p-2" data-role="construction-command-record">
+                <h3 className="font-semibold">Executed commands</h3>
+                <ol className="list-decimal space-y-0.5 pl-5">
+                    {commands.map(command => <li key={command}><code>{command}</code></li>)}
+                </ol>
+            </div>
+            : <p className="rounded border border-blue-200 bg-white p-2 text-blue-900">
+                {py ? 'Point · Segment · Perpendicular · Length' : 'Point · Dilate · Polygon · Angle'}
+            </p>}
+    </section>;
 }
 
 function PaperConstructionTools() {
@@ -137,32 +119,31 @@ export function TheoremConstructionTask({data, viewId, theorem, digital, answer}
     const py = data.theorem === 'pythagoras';
     const source = constructionTriangle(data);
     const result = py ? source : scaleConstruction(source, data.factor);
-    const commands = py ? [
-        `Draw the segment AB of length ${data.legs[0]} cm.`,
-        `Draw a perpendicular at A and mark C on it ${data.legs[1]} cm from A.`,
-        'Join B to C and retain the right-angle and length marks.'
+    const paperSteps = py ? [
+        `Draw a ray from A with the straightedge. Set the compass to ${data.legs[0]} cm and mark B on the ray.`,
+        `Construct a perpendicular at A with compass arcs and a straightedge. Set the compass to ${data.legs[1]} cm and mark C on it.`,
+        'Join B to C with the straightedge and retain the compass arcs.'
     ] : [
-        `Use A as the fixed center and mark B′ on ray AB at ${data.factor} times the original distance.`,
-        `On ray AC, mark C′ at ${data.factor} times the original distance from A.`,
-        'Join B′C′ and mark corresponding angles. The image of A stays at A.'
+        'Draw rays AB and AC with the straightedge.',
+        `Set the compass to ${data.factor} times AB to mark B′ on ray AB. Reset it to ${data.factor} times AC to mark C′ on ray AC.`,
+        'Join B′ to C′ with the straightedge and mark corresponding angles. The image of A stays at A.'
     ];
     const squared = (triangle: ConstructionTriangle) => [[0, 1], [1, 2], [0, 2]].map(([a, b]) =>
         pointDistanceSquared(triangle[a!]!, triangle[b!]!));
-    const tools = digital ? 'Use the digital workspace and record its commands.' : 'Use a straightedge and compass and keep the construction marks.';
+    const tools = digital ? 'Use a digital geometry tool and record the commands you run.' : 'Use a straightedge and compass and keep the construction marks.';
     return <ExerciseCard title={py ? 'Construct a segment using Pythagoras' : 'Construct a similar triangle'}>
         <p>{py ? `Construct segment BC with squared length ${data.targetSquared} cm², using perpendicular legs of ${data.legs[0]} cm and ${data.legs[1]} cm.`
             : `Construct an image of triangle ABC at scale factor ${data.factor}. Keep A fixed. A ${formatPoint(source[0])}, B ${formatPoint(source[1])} and C ${formatPoint(source[2])} are in centimetres.`}</p>
         <p>{tools} {py ? 'Use the Pythagorean theorem to check the squared length of BC.'
             : 'Use triangle similarity to check that corresponding sides have the stated scale factor and corresponding angles agree.'}</p>
-        {!digital && !answer && <PaperConstructionTools />}
+        {!digital && <PaperConstructionTools />}
         <div className="grid gap-3 md:grid-cols-2">
             {!py && <ConstructionDiagram points={source} stage={3} right={false} prime={false} marks={false} compareAngles={answer} />}
-            {answer ? <ConstructionDiagram points={result} stage={3} right={py} prime={!py} marks={!digital} compareAngles={!py} />
-                : digital ? <DigitalConstruction data={data} />
-                    : <ConstructionDiagram points={source} stage={0} right={py} prime={!py} marks={false} />}
+            {digital ? <DigitalConstruction data={data} answer={answer} />
+                : <ConstructionDiagram points={result} stage={answer ? 3 : 0} right={py} prime={!py} marks={answer} compareAngles={!py} />}
         </div>
         {answer && <WorkedAnswer>
-            <ol className="list-decimal space-y-1 pl-5">{commands.map(command => <li key={command}>{command}</li>)}</ol>
+            {!digital && <ol className="list-decimal space-y-1 pl-5">{paperSteps.map(step => <li key={step}>{step}</li>)}</ol>}
             {py ? <p>{data.legs[0]}² + {data.legs[1]}² = {data.targetSquared}, so BC = √{data.targetSquared} cm.</p>
                 : <p>The squared side lengths change from {squared(source).join(', ')} to {squared(result).join(', ')} cm².
                     Each ratio of squared lengths is {data.factor ** 2}, giving the same side scale {data.factor} and equal corresponding angles.</p>}

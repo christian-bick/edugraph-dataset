@@ -9,7 +9,7 @@ const VIEW_ID = 'joint-event-tool';
 type Payload = ViewRenderPayload<typeof VIEW_ID>;
 export function JointEventToolCore({payload, config}: {payload: Payload; config: JointEventToolViewConfig}) {
     return <TwoStageJointTask data={payload.problem.data} representation={config.representation} digital={true}
-        answer={payload.isSolutionView} seed={payload.seed} />;
+        answer={payload.isSolutionView} />;
 }
 
 const View = withConfig(JointEventToolViewSchema, JointEventToolCore);

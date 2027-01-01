@@ -52,11 +52,10 @@ describe('build a solid model from supplied parts', () => {
         expect(question.match(/data-role="cube-layer"/g)).toHaveLength(data.bounds.layers);
         expect(question).not.toContain('data-filled="true"');
         if (medium === 'virtual-cubes') {
-            expect(question).toContain('Click a cell to place a cube.');
+            expect(question).toContain('Virtual cube workspace');
             expect(question.match(/data-role="virtual-cube-cell"/g)).toHaveLength(data.occupiedCells.length);
-            expect(question).toContain('aria-pressed="false"');
-            expect(solution).toContain('Clear cubes');
-            expect(solution.match(/aria-pressed="true"/g)).toHaveLength(data.occupiedCells.length);
+            expect(question + solution).not.toContain('<button');
+            expect(solution).toContain('Every layer is full.');
         } else {
             expect(question).toContain('data-role="unit-cube-part"');
             expect(question).toContain('Use identical physical unit cubes.');

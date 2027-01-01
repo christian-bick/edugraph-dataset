@@ -2,6 +2,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {expect, it} from 'vitest';
 import {measurementConversionPairSeeds} from '../../../../generators/measurement/helpers.ts';
 import type {MeasurementConversionValuesProblem} from '../../../../types/problems.ts';
+import {ViewValidationError} from '../../../helpers/validation.ts';
 import {formatConversionHundredths} from '../measure-conversion-helpers.ts';
 import {MeasureConversionMixedUnitsCore} from './view.tsx';
 
@@ -41,4 +42,16 @@ it('also projects a valid existing nonmixed numeric example', () => {
     }} />);
     expect(result).toContain('1 hr 0.6 min');
     expect(result).toContain('0 hr 30 min');
+});
+
+it('rejects a mixed measure whose supplied remainder does not match the equality', () => {
+    const pair = measurementConversionPairSeeds['hour-minute'];
+    const data: MeasurementConversionValuesProblem = {pair, numericExamples: {numberKind: 'decimal', equalities: [
+        {largerHundredths: 125, smallerHundredths: 7500, mixedParts: {wholeLarger: 1, remainderSmallerHundredths: 1500}},
+        {largerHundredths: 275, smallerHundredths: 16500, mixedParts: {wholeLarger: 2, remainderSmallerHundredths: 4000}}
+    ]}};
+    expect(() => renderToStaticMarkup(<MeasureConversionMixedUnitsCore payload={{
+        problem: {type: 'measurement', data, labels: []}, viewId: 'measure-conversion-mixed-units',
+        targetLabels: [], seed: 1, isSolutionView: true
+    }} />)).toThrow(ViewValidationError);
 });

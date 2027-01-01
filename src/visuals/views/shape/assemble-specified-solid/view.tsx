@@ -13,7 +13,7 @@ export function AssembleSpecifiedSolidCore({config, payload}: {config: AssembleS
     const {medium} = config;
     if (medium !== 'digital' && medium !== 'sticks') throw new ViewValidationError(id, 'Choose a digital or stick assembly medium.');
     if (!isDimensionedSolidModelProblem(data)) throw new ViewValidationError(id, 'Expected one exact dimensioned solid and all its components.');
-    return <SpecifiedSolidAssembly data={data} medium={medium} solved={payload.isSolutionView} seed={payload.seed} />;
+    return <SpecifiedSolidAssembly data={data} medium={medium} solved={payload.isSolutionView} />;
 }
 export const AssembleSpecifiedSolid = withConfig(AssembleSpecifiedSolidViewSchema, AssembleSpecifiedSolidCore);
 let root: ReturnType<typeof createRoot> | undefined;

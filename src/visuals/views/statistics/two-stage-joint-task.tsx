@@ -30,8 +30,8 @@ function JointAnswer({data, paths, representation}: {
     </WorkedAnswer>;
 }
 
-export function TwoStageJointTask({data, representation, digital, answer, seed}: {
-    data: TwoStageExperimentProblem; representation: ChanceRepresentation | undefined; digital: boolean; answer: boolean; seed: number;
+export function TwoStageJointTask({data, representation, digital, answer}: {
+    data: TwoStageExperimentProblem; representation: ChanceRepresentation | undefined; digital: boolean; answer: boolean;
 }) {
     if (!isTwoStageExperimentProblem(data) || data.query.kind !== 'joint' || !representation) {
         throw new ViewValidationError('two-stage-joint-task', 'Expected two disjoint paths and a resolved probability display.');
@@ -45,8 +45,8 @@ export function TwoStageJointTask({data, representation, digital, answer, seed}:
             {' '}“{pathLabel(data, paths[0])}” or “{pathLabel(data, paths[1])}”. Find the event probability and show your calculation.</p>
         {digital && <p>{answer
             ? `Set the first variable to ${context.stages[0].name} and the second to ${context.stages[1].name}. Use ${representation === 'tree' ? 'conditional branch probabilities' : 'joint counts'}.`
-            : `Choose the variables in experiment order and preview ${representation === 'tree' ? 'conditional branch probabilities' : 'joint counts'} to make the calculation.`}</p>}
-        {digital ? <JointPreviewTool key={`${seed}/${answer}`} data={data} representation={representation} workedPaths={answer ? paths : undefined} />
+            : `Record the stage order and display setting you would use in the statistics tool. Use the software’s displayed ${representation === 'tree' ? 'tree' : 'table'} for your calculation.`}</p>}
+        {digital ? <JointPreviewTool data={data} representation={representation} workedPaths={answer ? paths : undefined} />
             : <TwoStageDisplay data={data} representation={representation} mode={mode} highlighted={answer ? paths : undefined} />}
         {answer && <JointAnswer data={data} paths={paths} representation={representation} />}
     </ExerciseCard>;

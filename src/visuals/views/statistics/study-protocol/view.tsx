@@ -10,24 +10,21 @@ import '../../../../tailwind.css';
 
 const id = 'study-protocol';
 const classes = ['A', 'B', 'C'] as const;
-const field = 'mt-1 block w-full resize-y rounded border border-slate-400 px-2 py-1 text-base';
 const cell = 'border border-emerald-200 px-2 py-1 text-left';
 
 function ProtocolDraft() {
-    return <div className="grid gap-3 md:grid-cols-2" aria-label="Editable study protocol" data-role="study-protocol-draft">
-        <label className="text-sm font-semibold">Population and statistical question
-            <textarea rows={2} className={field} placeholder="Whose preferences will this study describe, and what will it ask?" />
-        </label>
-        <label className="text-sm font-semibold">Sampling rule
-            <textarea rows={2} className={field} placeholder="Describe how you would choose respondents." />
-        </label>
-        <label className="text-sm font-semibold">Neutral questionnaire item
-            <textarea rows={2} className={field} placeholder="Write the item each person receives." />
-        </label>
-        <label className="text-sm font-semibold">Recording rule
-            <textarea rows={2} className={field} placeholder="Show the fields for one observation." />
-        </label>
-    </div>;
+    const prompts = [
+        ['Population and statistical question', 'Whose preferences will this study describe, and what will it ask?'],
+        ['Sampling rule', 'Describe how you would choose respondents.'],
+        ['Neutral questionnaire item', 'Write the item each person receives.'],
+        ['Recording rule', 'Show the fields for one observation.']
+    ];
+    return <dl className="grid gap-3 md:grid-cols-2" aria-label="Study protocol template" data-role="study-protocol-draft">
+        {prompts.map(([label, prompt]) => <div key={label}>
+            <dt className="text-sm font-semibold">{label}</dt>
+            <dd className="mt-1 min-h-16 rounded border border-slate-400 px-2 py-1 text-base text-slate-500">{prompt}</dd>
+        </div>)}
+    </dl>;
 }
 
 export function StudyProtocolCore({payload}: {payload: ViewRenderPayload<typeof id>}) {
@@ -63,7 +60,7 @@ export function StudyProtocolCore({payload}: {payload: ViewRenderPayload<typeof 
                     </table>
                 </div>
             </div>
-        </WorkedAnswer> : <ProtocolDraft key={`${payload.seed}/${data.topic}/${data.studentsPerClass}`} />}
+        </WorkedAnswer> : <ProtocolDraft />}
     </ExerciseCard>;
 }
 export const StudyProtocol = withConfig(StudyProtocolViewSchema, StudyProtocolCore);

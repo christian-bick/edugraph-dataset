@@ -10,25 +10,29 @@ const event = (name: string, selected: readonly number[]) => ({name, outcomeIds:
 
 const trials = [
     {
-        context: 'A club wheel has four equal sectors. Spin it once and record the label at the pointer. A new spin starts another trial.',
+        apparatus: 'wheel',
+        context: 'An activity club uses this wheel. The fixed pointer determines which label is recorded.',
         trial: 'one spin of the club wheel',
         labels: ['Blue', 'Red', 'Green', 'Yellow'],
         events: [['landing on red or yellow', [1, 3]], ['landing on blue', [0]], ['landing on blue or green', [0, 2]]]
     },
     {
-        context: 'A library mixes identical cards marked with these animals. Draw one, record its animal, and replace it before mixing again.',
+        apparatus: 'cards',
+        context: 'A library uses these cards. They have identical backs and are mixed face down. Any card used goes back into the set.',
         trial: 'drawing one card after mixing',
         labels: ['Fox', 'Owl', 'Hare', 'Otter', 'Sparrow'],
         events: [['drawing a bird', [1, 4]], ['drawing a mammal', [0, 2, 3]], ['drawing an otter', [3]]]
     },
     {
-        context: 'A game device displays one of these numbers with equal likelihood. Clear the display and run the same program for each trial.',
+        apparatus: 'device',
+        context: 'A game device uses the same program every time. Each available number is equally likely.',
         trial: 'one run of the number display',
         labels: ['1', '2', '3', '4', '5'],
         events: [['displaying an even number', [1, 3]], ['displaying a number above 3', [3, 4]], ['displaying an odd number', [0, 2, 4]]]
     },
     {
-        context: 'A market raffle has four identical tokens, one for each symbol shown. Mix the bag before taking a token and then return it.',
+        apparatus: 'tokens',
+        context: 'A market raffle uses these tokens in an opaque bag. The tokens feel alike, and any token used goes back in the bag.',
         trial: 'drawing one token from the mixed bag',
         labels: ['Star', 'Circle', 'Square', 'Triangle'],
         events: [['drawing a circle', [1]], ['drawing a triangle or square', [2, 3]], ['drawing a star or triangle', [0, 3]]]
@@ -77,7 +81,7 @@ export class EverydayChanceCasesGenerator implements ProblemGenerator<EverydayCh
             const choices = outcomes(trial.labels);
             const rotated = [...choices.slice(start), ...choices.slice(0, start)];
             return {data: {
-                kind: 'everyday-chance-case', context: trial.context, trial: trial.trial,
+                kind: 'everyday-chance-case', apparatus: trial.apparatus, context: trial.context, trial: trial.trial,
                 outcomes: rotated, event: event(name, selected),
                 report: {source: 'Activity club notice', subject: trial.trial, interval: 'the next trial', percent: selected.length * 100 / trial.labels.length}
             }};

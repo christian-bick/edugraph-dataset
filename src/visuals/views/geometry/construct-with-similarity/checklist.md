@@ -1,3 +1,3 @@
 - **Identity:** A given triangle and a scale factor determine a similar image. The task names the center and requests the corresponding side and angle checks.
 - **Question Mode:** The source triangle and selected tool are shown. The completed image and its verification are withheld.
-- **Solution Mode:** The complete image has the same corresponding angles and one common side scale. Its construction steps or instrument marks are visible, and the computation verifies the given scale factor.
+- **Solution Mode:** The complete image has the same corresponding angles and one common side scale, which the computation verifies. The paper variant shows straightedge and compass steps and marks. The digital variant shows the completed workspace and executed commands.

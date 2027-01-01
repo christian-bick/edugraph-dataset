@@ -1,4 +1,5 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
+import {splitMixedMeasurement} from '../../../types/measurement-conversion-mixed.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {MeasurementConversionValuesProblem} from '../../../types/problems.ts';
 import {random} from '../../../lib/random.ts';
@@ -38,8 +39,11 @@ export class MeasurementConversionValuesGenerator implements ProblemGenerator<
         const tuples = conversionValueTuples(config.unitPair!, numericProfile, config.range!);
         if (!tuples.length) throw new GeneratorValidationError('measurement-conversion-values', 'Unsupported canonical range.');
         const selected = tuples[Math.floor(random() * tuples.length)]!;
-        const equality = (largerHundredths: number) => ({largerHundredths,
-            smallerHundredths: largerHundredths * pair.factor});
+        const equality = (largerHundredths: number) => ({
+            largerHundredths,
+            smallerHundredths: largerHundredths * pair.factor,
+            ...(numericProfile === 'mixed-decimal' ? {mixedParts: splitMixedMeasurement(largerHundredths, pair.factor)} : {})
+        });
         return {data: {pair: {...pair}, numericExamples: {numberKind: numericProfile === 'mixed-decimal' ? 'decimal' : numericProfile,
             equalities: [equality(selected[0]), equality(selected[1])]}}};
     }

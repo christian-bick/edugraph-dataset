@@ -1,6 +1,5 @@
 import {useId} from 'react';
 import type {PlaneCoordinatePair, PlaneMotion} from '../../../types/geometry-problems.ts';
-import {transformPoint} from '../../../types/plane-motion-math.ts';
 import type {PlaneTransformationProblem} from '../../../types/problems.ts';
 import {ViewValidationError} from '../../helpers/validation.ts';
 import {formatPoint} from './plane-motion-rendering.tsx';
@@ -26,20 +25,6 @@ export function imageCommand(motion: PlaneMotion): string {
         case 'reflection': return `Reflect(${motion.axis === 'x' || motion.axis === 'y' ? motion.axis + '-axis' : motion.axis})`;
         case 'translation': return `Translate(${formatPoint(motion.offset)})`;
     }
-}
-
-export function enteredPoints(inputs: readonly string[]): readonly PlaneCoordinatePair[] | undefined {
-    const points = inputs.map(input => {
-        const pair = input.trim().replace(/^\((.*)\)$/, '$1');
-        const [, x, y] = pair.match(/^\s*(-?\d{1,2})\s*,\s*(-?\d{1,2})\s*$/) ?? [];
-        return x !== undefined && y !== undefined ? [Number(x), Number(y)] as const : undefined;
-    });
-    return points.every(point => point !== undefined) && new Set(points.map(formatPoint)).size === points.length
-        ? points : undefined;
-}
-
-export function applyCoordinateImage(points: readonly PlaneCoordinatePair[], motion: PlaneMotion) {
-    return points.map(point => transformPoint(point, motion));
 }
 
 const colors = {source: '#1e40af', image: '#166534', center: '#9a3412'};

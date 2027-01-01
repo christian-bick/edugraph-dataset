@@ -41,7 +41,7 @@ function PooledDecision({data}: {data: Simulated}) {
     const conclusion = left > right ? 'The pooled estimate is above the benchmark.'
         : left < right ? 'The pooled estimate is below the benchmark.' : 'The pooled estimate equals the benchmark.';
     const rates = runs.map(run => run.hits / run.trials);
-    return <section className="space-y-2 rounded-md bg-sky-50 p-4" data-role="pooled-decision">
+    return <section className="space-y-2 rounded-lg border border-emerald-300 bg-emerald-50 p-3" data-role="pooled-decision">
         <h2 className="text-xl font-semibold">{conclusion}</h2>
         <p data-role="pooled-estimate">Pooled estimate: {hits} hits ÷ {trials} valid trials = {hits}/{trials} (about {percent.format(hits / trials)}).</p>
         <p>Compare {hits} × {benchmark.denominator} with {trials} × {benchmark.numerator}. Since {left} {comparison} {right}, the estimate is {comparison} {benchmark.numerator}/{benchmark.denominator}.</p>

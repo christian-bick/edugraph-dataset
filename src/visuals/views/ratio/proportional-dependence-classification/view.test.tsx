@@ -4,7 +4,7 @@ import type {ProportionalDependencePairProblem} from '../../../../types/proporti
 import {ProportionalDependenceClassificationCore} from './view.tsx';
 
 const data: ProportionalDependencePairProblem = {
-    kind: 'proportional-dependence-pair', inverseFirst: true,
+    kind: 'proportional-dependence-pair',
     direct: {rate: 5, rows: [[2, 10], [4, 20], [8, 40]]},
     inverse: {product: 32, rows: [[2, 16], [4, 8], [8, 4]]}
 };

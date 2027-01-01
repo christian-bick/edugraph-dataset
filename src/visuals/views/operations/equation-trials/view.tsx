@@ -19,7 +19,7 @@ export function EquationTrialsCore({config, payload}: {config: EquationTrialsVie
     if (isExactQuadraticIntersection(data)) {
         if (typeof config.spreadsheet !== 'boolean') throw new ViewValidationError(id, 'Expected a prepared presentation mode.');
         return <QuadraticEquationTrials data={data} spreadsheet={config.spreadsheet}
-            solved={payload.isSolutionView} key={`${payload.seed}/${payload.isSolutionView}/${data.horizontalShift}/${data.verticalShift}/${data.quadraticLinearSlope}/${data.level}`} />;
+            solved={payload.isSolutionView} />;
     }
     validateExactLinearIntersection(id, data);
     const {spreadsheet} = config, solved = payload.isSolutionView;

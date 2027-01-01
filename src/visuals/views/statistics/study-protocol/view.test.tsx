@@ -13,7 +13,8 @@ it.each(topics)('reuses the established survey case while composing a complete %
         viewId: 'study-protocol', problem: {type: 'statistics', data, labels: []}, seed: 1, targetLabels: [], isSolutionView: solved
     }} />);
     const q = render(false), s = render(true);
-    expect(q.match(/<textarea/g)).toHaveLength(4);
+    expect(q.match(/<dd class=/g)).toHaveLength(4);
+    expect(q).not.toContain('<textarea');
     expect(q).not.toContain('study-protocol-sampling');
     for (const role of ['population', 'sampling', 'instrument', 'recording']) expect(s).toContain(`study-protocol-${role}`);
     expect(s).toContain('Randomly draw 4 different students');

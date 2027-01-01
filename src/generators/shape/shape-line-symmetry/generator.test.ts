@@ -151,14 +151,14 @@ function expectVisibleAsymmetry(figure: LineSymmetryFigure): void {
 }
 
 describe('ShapeLineSymmetryGenerator', () => {
-    it('preserves the empty neutral catalogue configuration', () => {
+    it('requires an explicit catalogue or witness selection', () => {
         expect(() => generator.generate(null as never)).toThrow(GeneratorValidationError);
-        expect(generator.generate({})).not.toBeNull();
+        expect(() => generator.generate({})).toThrow(GeneratorValidationError);
         expect(() => generator.generate({profile: 'unknown'} as never)).toThrow(GeneratorValidationError);
     });
 
     it('provides one canonical catalogue with every valid reflection axis', () => {
-        const figures = generator.generate({})!.data.figures;
+        const figures = generator.generate({profile: 'catalog'})!.data.figures;
         expect(figures.map(figure => figure.kind)).toEqual([
             'isosceles-triangle',
             'rectangle',
@@ -175,15 +175,15 @@ describe('ShapeLineSymmetryGenerator', () => {
 
     it('is independent of presentation seeds', () => {
         setSeed('line-symmetry-first');
-        const first = generator.generate({});
+        const first = generator.generate({profile: 'catalog'});
         setSeed('line-symmetry-second');
-        expect(generator.generate({})).toEqual(first);
+        expect(generator.generate({profile: 'catalog'})).toEqual(first);
     });
 
-    it('retains the neutral payload and random state under the empty profile selection', () => {
+    it('retains the neutral payload and random state under the catalogue selection', () => {
         setSeed('neutral-reflection-catalogue');
         const before = rng.getRandomState();
-        expect(generator.generate({profile: 'catalog'})).toEqual(generator.generate({}));
+        expect(generator.generate({profile: 'catalog'})!.data.reflectionWitness).toBeUndefined();
         expect(rng.getRandomState()).toBe(before);
     });
 
@@ -199,7 +199,7 @@ describe('ShapeLineSymmetryGenerator', () => {
                 random.mockReturnValueOnce((index + 0.5) / choices.length);
                 const data = generator.generate({profile: 'fixed-and-reflected'})!.data;
                 expect(data.reflectionWitness).toEqual(witness);
-                expect(data.figures).toEqual(generator.generate({})!.data.figures);
+                expect(data.figures).toEqual(generator.generate({profile: 'catalog'})!.data.figures);
                 const figure = data.figures.find(candidate => candidate.kind === witness.figureKind)!;
                 const axis = figure.validAxes[witness.axisIndex]!;
                 expectValidAxis(axis, figure);

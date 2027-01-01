@@ -1,4 +1,4 @@
-import type {PlaneMeasurementGeometry, PlaneMeasurementPoint, PlaneMeasurementPointId} from '../../../types/plane-measurement-scene.ts';
+import type {PlaneMeasurementGeometry, PlaneMeasurementPoint} from '../../../types/plane-measurement-scene.ts';
 import {constructionPoints, type PlaneMeasurementWorkspace} from './plane-measurement-workspace.ts';
 
 type Point = Pick<PlaneMeasurementPoint, 'x' | 'y'>;
@@ -61,17 +61,15 @@ function DimensionGuides({geometry, state, project}: {
         <Dimension key={index} from={project(from!)} to={project(to!)} label={`${geometry.sides[index]} cm`} />)}</>;
 }
 
-export function PlaneMeasurementDiagram({geometry, state, onPoint}: {
+export function PlaneMeasurementDiagram({geometry, state}: {
     geometry: PlaneMeasurementGeometry;
     state: PlaneMeasurementWorkspace;
-    onPoint?: (id: PlaneMeasurementPointId) => void;
 }) {
     const {project, step, xOffset, yOffset} = viewport(geometry);
     const points = constructionPoints(geometry);
     const fill = state.selectedObject === 'region' ? '#bfdbfe' : '#f8fafc';
     const stroke = state.selectedObject === 'boundary' ? '#a64b0b' : '#334155';
     const strokeWidth = state.selectedObject === 'boundary' ? 3.5 : 2;
-    const selection = state.points.map(id => project(points.find(point => point.id === id)!));
 
     return <div className="relative aspect-[496/254] w-full rounded-lg border border-slate-300 bg-white" data-role="plane-workspace">
         <svg viewBox={`0 0 ${width} ${height}`} className="absolute inset-0 w-full" role="img"
@@ -80,8 +78,6 @@ export function PlaneMeasurementDiagram({geometry, state, onPoint}: {
                 <path d={`M ${step} 0 H 0 V ${step}`} fill="none" stroke="#dbeafe" strokeWidth="1" />
             </pattern></defs>
             <rect width={width} height={height} fill="url(#plane-workspace-grid)" />
-            {!state.constructed && selection.length > 1 && <polyline points={selection.map(({x, y}) => `${x},${y}`).join(' ')}
-                stroke="#1d4ed8" strokeWidth="2" strokeDasharray="5 4" fill="none" />}
             {state.constructed && (geometry.figure === 'circle'
                 ? <circle cx={project(geometry.center).x} cy={project(geometry.center).y} r={geometry.radius * step}
                     fill={fill} stroke={stroke} strokeWidth={strokeWidth} data-role="constructed-figure" />
@@ -91,16 +87,11 @@ export function PlaneMeasurementDiagram({geometry, state, onPoint}: {
         </svg>
         {points.map(point => {
             const {x, y} = project(point);
-            const selected = state.points.includes(point.id);
             const position = {left: `${x / width * 100}%`, top: `${y / height * 100}%`};
-            const className = 'absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border text-xs font-bold';
-            return onPoint && !state.constructed
-                ? <button key={point.id} type="button" aria-label={`Select point ${point.id}`} aria-pressed={selected}
-                    onClick={() => onPoint(point.id)} style={position}
-                    className={`${className} ${selected ? 'border-blue-700 bg-blue-700 text-white' : 'border-slate-600 bg-white text-slate-900'}`}>
-                    {point.id}
-                </button>
-                : <span key={point.id} style={position} className={`${className} border-slate-600 bg-white text-slate-900`}>{point.id}</span>;
+            return <span key={point.id} style={position}
+                className="absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-slate-600 bg-white text-xs font-bold text-slate-900">
+                {point.id}
+            </span>;
         })}
     </div>;
 }

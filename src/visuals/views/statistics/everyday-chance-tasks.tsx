@@ -1,14 +1,55 @@
 import type {EverydayChanceCaseProblem} from '../../../types/everyday-chance-case.ts';
 import {ExerciseCard, WorkedAnswer} from '../quantitative-display.tsx';
 
+const wheelPaint = new Map([
+    ['Blue', 'bg-blue-700 text-white'], ['Red', 'bg-red-700 text-white'],
+    ['Green', 'bg-emerald-700 text-white'], ['Yellow', 'bg-yellow-300 text-slate-950']
+]);
+const tokenMarks = new Map([['Star', '★'], ['Circle', '●'], ['Square', '■'], ['Triangle', '▲']]);
+
+function ChanceApparatus({data}: {data: EverydayChanceCaseProblem}) {
+    const {apparatus, outcomes} = data;
+    switch (apparatus) {
+        case 'wheel': return <div className="relative w-fit pt-2" role="img" aria-label="Wheel with four labeled sectors" data-role="case-apparatus">
+            <div className="grid size-48 grid-cols-2 grid-rows-2 overflow-hidden rounded-full border-2 border-slate-700">
+                {outcomes.map(({id, label}) => <div key={id}
+                    className={`grid place-items-center border border-white font-semibold ${wheelPaint.get(label) ?? 'bg-slate-100'}`}>{label}</div>)}
+            </div>
+            <span className="absolute left-[calc(50%-8px)] top-0 size-0 border-x-[8px] border-t-[18px] border-x-transparent border-t-slate-950" />
+        </div>;
+        case 'cards': return <div className="flex flex-wrap gap-2" aria-label="Faces of the library cards" data-role="case-apparatus">
+            {outcomes.map(({id, label}) => <div key={id}
+                className="grid h-24 w-20 place-items-center rounded-lg border-2 border-slate-400 bg-slate-50 text-sm font-semibold shadow-sm">
+                <span className="grid h-16 w-16 place-items-center rounded border border-slate-300">{label}</span>
+            </div>)}
+        </div>;
+        case 'device': {
+            const values = outcomes.map(({label}) => Number(label));
+            const first = Math.min(...values), last = Math.max(...values);
+            return <div className="w-fit rounded-xl border-4 border-slate-700 bg-slate-800 px-5 py-3" data-role="case-apparatus">
+                <p className="rounded border border-emerald-700 bg-emerald-100 p-2 text-sm text-emerald-950">
+                    Whole-number output <strong className="block font-mono text-lg">{first}–{last}</strong>
+                </p>
+            </div>;
+        }
+        case 'tokens': return <div className="flex flex-wrap gap-2" aria-label="Raffle tokens" data-role="case-apparatus">
+            {outcomes.map(({id, label}) => <div key={id} role="img" aria-label={label}
+                className="grid size-16 place-items-center rounded-full border-2 border-amber-700 bg-amber-100 text-3xl text-amber-900">
+                {tokenMarks.get(label) ?? label}
+            </div>)}
+        </div>;
+        default: return <div className="flex flex-wrap gap-2 rounded-lg bg-slate-50 p-3" aria-label="Observation categories">
+            {outcomes.map(({id, label}) => <span className="rounded border border-slate-300 bg-white px-3 py-1" key={id}>{label}</span>)}
+        </div>;
+    }
+}
+
 export function EverydayEventTask({data, solved}: {data: EverydayChanceCaseProblem; solved: boolean}) {
     const {context, event, outcomes, trial} = data;
     const involved = outcomes.filter(outcome => event.outcomeIds.includes(outcome.id));
     return <ExerciseCard title="Describe the event">
         <p>{context}</p>
-        <div className="flex flex-wrap gap-2 rounded-lg bg-slate-50 p-3" aria-label="Labels in the situation">
-            {outcomes.map(outcome => <span className="rounded border border-slate-300 bg-white px-3 py-1" key={outcome.id}>{outcome.label}</span>)}
-        </div>
+        <ChanceApparatus data={data} />
         <p>The event is <strong>{event.name}</strong>. Describe one repeatable trial, list all its possible outcomes,
             and say which outcomes make the event occur.</p>
         {solved && <WorkedAnswer>

@@ -11,7 +11,7 @@ import {
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const generator = new ShapeLineSymmetryGenerator();
-const problem = (): ShapeLineSymmetryProblem => generator.generate({})!.data;
+const problem = (): ShapeLineSymmetryProblem => generator.generate({profile: 'catalog'})!.data;
 
 describe('shape-line-symmetry canonical validation', () => {
     it('accepts the complete five-figure catalogue', () => {

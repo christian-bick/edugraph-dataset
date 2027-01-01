@@ -1,3 +1,3 @@
 - **Identity:** Two perpendicular legs with stated lengths determine a segment whose squared length is prescribed.
 - **Question Mode:** The task gives both lengths and asks for a construction with the selected tool. The finished triangle, hypotenuse and verification are withheld.
-- **Solution Mode:** The two legs and the right angle are visible in the completed triangle. The hypotenuse joins their free ends and its squared length matches the sum of the squares. The view records the construction steps or retains the instrument marks.
+- **Solution Mode:** The two legs and the right angle are visible in the completed triangle. The hypotenuse joins their free ends and its squared length matches the sum of the squares. The paper variant shows straightedge and compass steps and marks. The digital variant shows the completed workspace and executed commands.

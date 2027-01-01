@@ -26,12 +26,18 @@ it.each(['tree', 'table'] as const)('calculates the same exact disjoint event fr
     expect(solution).toContain(representation === 'tree' ? '12/42 × 10/12' : '10 + 12 = 22');
     const digitalQuestion = renderToStaticMarkup(<JointEventToolCore config={config}
         payload={{viewId: 'joint-event-tool', ...input(joint, false)}} />);
-    expect(digitalQuestion).toContain('Build preview');
-    expect(digitalQuestion).not.toContain('data-role="two-stage-' + representation + '"');
+    expect(digitalQuestion).toContain('data-role="joint-preview-tool"');
+    expect(digitalQuestion).toContain('Two-stage statistics tool');
+    expect(digitalQuestion).toContain(representation === 'tree'
+        ? 'Conditional branch probabilities or Joint probabilities at the leaves'
+        : 'Joint counts or Relative frequencies within rows');
+    expect(digitalQuestion).toContain('data-role="two-stage-' + representation + '"');
+    expect(digitalQuestion).not.toContain('data-selected="true"');
+    expect(digitalQuestion).not.toContain('data-role="joint-result"');
     const digitalSolution = renderToStaticMarkup(<JointEventToolCore config={config}
         payload={{viewId: 'joint-event-tool', ...input(joint, true)}} />);
-    expect(digitalSolution).toContain('Build preview');
-    expect(digitalSolution).toContain(`value="${representation === 'tree' ? 'branches' : 'counts'}" selected=""`);
+    expect(digitalSolution).toContain('data-role="joint-preview-tool"');
+    expect(digitalSolution).toContain(representation === 'tree' ? 'Conditional branch probabilities</dd>' : 'Joint counts</dd>');
     expect(digitalSolution.match(/data-selected="true"/g)).toHaveLength(2);
     expect(digitalSolution).toContain('11/21');
 });
@@ -52,12 +58,12 @@ it.each(['tree', 'table'] as const)('distinguishes the restricted denominator, r
     expect(result.match(/data-kept="true"/g)).toHaveLength(2);
     const digitalQuestion = renderToStaticMarkup(<ConditionFilterPreviewCore config={config}
         payload={{viewId: 'condition-filter-preview', ...input(conditional, false)}} />);
-    expect(digitalQuestion).toContain('Apply filter');
+    expect(digitalQuestion).toContain('Filter variable</dt>');
+    expect(digitalQuestion).not.toContain('Workshop B</dd>');
     expect(digitalQuestion.match(/data-kept="true"/g)).toHaveLength(6);
     const digitalSolution = renderToStaticMarkup(<ConditionFilterPreviewCore config={config}
         payload={{viewId: 'condition-filter-preview', ...input(conditional, true)}} />);
-    expect(digitalSolution).toContain('Clear filter');
-    expect(digitalSolution).toContain('value="1" selected="">Workshop B');
+    expect(digitalSolution).toContain('Workshop B</dd>');
     expect(digitalSolution.match(/data-kept="true"/g)).toHaveLength(2);
     expect(digitalSolution).toContain('9 out of 15');
 });

@@ -7,7 +7,7 @@ const profiles = [
     [[Area.Exponentiation, Scope.PositiveExponent, Scope.IntegerExponent, Scope.IntegerNumbers,
         Scope.NumbersSmaller1000000, Scope.NumbersWithoutZero, Scope.TwoOperands,
         Scope.SingleDigitSmallestOperand, Scope.SingleDigitLargestOperand], 'power'],
-    [[Area.Root, Area.NumericApproximation, Scope.IrrationalNumbers, Scope.NumbersSmaller1000, Scope.NumbersWithZero, Scope.SingleOperand], 'root']
+    [[Area.Root, Area.NumericApproximation, Scope.IrrationalNumbers, Scope.NumbersSmaller100, Scope.NumbersWithZero, Scope.SingleOperand], 'root']
 ] as const;
 const alternatives = profiles.map(([labels]) => labels);
 

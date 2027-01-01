@@ -8,7 +8,7 @@ import '../../../../tailwind.css';
 const VIEW_ID = 'construct-with-similarity';
 const View = withConfig(ConstructWithSimilarityViewSchema, ({payload, config}: {
     payload: ViewRenderPayload<typeof VIEW_ID>; config: ConstructWithSimilarityViewConfig;
-}) => <TheoremConstructionTask key={`${payload.seed}-${payload.isSolutionView}`} data={payload.problem.data}
+}) => <TheoremConstructionTask data={payload.problem.data}
     viewId={VIEW_ID} theorem="similarity" digital={config.tool === 'digital'} answer={payload.isSolutionView} />);
 
 let root: ReturnType<typeof createRoot> | undefined;

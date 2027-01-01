@@ -10,25 +10,20 @@ const doubledArea = (polygon: readonly TriangleLatticePoint[]) => Math.abs(polyg
 }, 0));
 
 describe('plane model tiles', () => {
-    it.each(['pattern-blocks', 'digital-tiles'] as const)('builds exact, varied %s tilings', material => {
+    it('builds exact, varied tilings', () => {
         const sizes = new Set<number>();
         for (let seed = 0; seed < 80; seed++) {
             setSeed(seed);
-            const {data} = generator.generate({material});
-            expect(data.material).toBe(material);
+            const {data} = generator.generate();
             const {boundary, placedTiles} = data;
             expect(new Set(placedTiles.map(piece => piece.join('/'))).size).toBe(placedTiles.length);
             expect(placedTiles.every(piece => doubledArea(piece) === 1)).toBe(true);
             expect(doubledArea(boundary)).toBe(placedTiles.length);
             sizes.add(placedTiles.length);
             setSeed(seed);
-            expect(generator.generate({material}).data).toEqual(data);
+            expect(generator.generate().data).toEqual(data);
         }
         expect(sizes).toEqual(new Set([2, 3, 6]));
     });
 
-    it('rejects unknown tiling media', () => {
-        expect(() => generator.generate({material: 'clay'} as never)).toThrow('Expected physical pattern blocks');
-        expect(() => generator.generate({})).toThrow();
-    });
 });

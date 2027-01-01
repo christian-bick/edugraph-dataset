@@ -34,11 +34,11 @@ export function TwoStageConditionTask({data, representation, digital, answer, se
         <p className="font-semibold">{given === 0
             ? `Among ${context.subject} from “${condition},” what is the probability of “${event}”?`
             : `Among ${context.subject} with the result “${condition},” what is the probability the source is “${event}”?`}</p>
-        {digital ? <ConditionFilterTool key={`${seed}/${answer}`} data={data} representation={representation}
+        {digital ? <ConditionFilterTool data={data} representation={representation}
             worked={answer ? {filter, path} : undefined} />
             : <TwoStageDisplay data={data} representation={representation} mode={representation === 'tree' ? 'branches' : 'counts'}
                 filter={answer ? filter : undefined} highlighted={answer ? [path] : undefined} />}
-        <p>{digital ? 'Use the filter to check which outcomes remain. ' : ''}Which expression matches the question?
+        <p>{digital ? 'Record which variable and group the filter should keep. ' : ''}Which expression matches the question?
             Identify what must be given and which event is sought.</p>
         <ul className="list-disc space-y-1 pl-6">{options.map(option => <li key={option}>{option}</li>)}</ul>
         {answer && <WorkedAnswer>

@@ -17,3 +17,7 @@ it.each(['quadratic', 'exponential', 'inverse'] as const)('generates varied cohe
     expect(identities.size).toBeGreaterThan(10);
     expect(() => generator.generate({family: 'linear'} as never)).toThrow('fixed-product');
 });
+
+it('rejects an empty configuration', () => {
+    expect(() => new NonlinearContextRulesGenerator().generate({})).toThrow('Required field "family" is missing.');
+});

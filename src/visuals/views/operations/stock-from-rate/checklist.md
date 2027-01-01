@@ -1,2 +1,2 @@
 - **Identity:** Both modes give the same starting amount, start and end times, signed rate rule and units.
-- **Modes:** The question asks for the final amount using signed integration. The solution evaluates the exact integral over the stated interval, adds that signed change to the starting amount and reports the result with units.
+- **Modes:** The question asks for the amount as a function of time and for its value at the stated end time. The solution writes the signed integral with a variable upper limit, evaluates it at the end time, adds the change to the starting amount and reports the result with units.

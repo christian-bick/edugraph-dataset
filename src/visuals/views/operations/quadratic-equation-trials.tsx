@@ -1,10 +1,9 @@
-import {useState} from 'react';
 import type {PolynomialSide} from '../../../types/equation-method-problems.ts';
 import type {FunctionComparison} from '../../../types/function-intersection-problems.ts';
-import {evaluatePolynomialSide, exactQuadraticTrials, quadraticIntersectionSides,
+import {exactQuadraticTrials, quadraticIntersectionSides,
     type ExactQuadraticIntersectionProblem} from '../../../types/problem-guards/quadratic-function-intersections.ts';
 import {ExerciseCard, WorkedAnswer} from '../quantitative-display.tsx';
-import {parsePolynomialInput, polynomialInputText} from './equation-polynomial-input.ts';
+import {polynomialInputText} from './equation-polynomial-input.ts';
 import {equationNumber as number} from './linear-equation-method-rendering.tsx';
 import {PolynomialEquationPremise, QuadraticSubstitution} from './quadratic-equation-method-rendering.tsx';
 
@@ -13,15 +12,10 @@ type FormulaPair = readonly [PolynomialSide, PolynomialSide];
 const cell = 'border border-slate-300 px-3 py-1 text-center';
 const heading = 'bg-slate-100 font-semibold text-slate-700';
 const blank = <span className="inline-block w-10 border-b border-slate-400" aria-label="Blank entry">&nbsp;</span>;
-const formulaField = 'w-full rounded border border-indigo-400 px-1.5 py-1 font-mono text-sm';
+const formulaField = 'min-h-8 rounded border border-indigo-400 px-1.5 py-1 font-mono text-sm';
 
 function displayInput(numberValue: number) {
     return number(Number(numberValue.toFixed(7)));
-}
-
-function decimalEntry(value: string) {
-    const normalized = value.trim().replace('−', '-').replace(',', '.');
-    return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized) ? Number(normalized) : NaN;
 }
 
 function interval(group: TrialGroup) {
@@ -45,31 +39,13 @@ function TrialTable({groups, solved}: {groups: readonly TrialGroup[]; solved: bo
 }
 
 function QuadraticTrialWorksheet({groups, sides, solved}: {groups: readonly TrialGroup[]; sides: FormulaPair; solved: boolean}) {
-    const [formulaF, setFormulaF] = useState(() => solved ? polynomialInputText(sides[0], 'A2') : '');
-    const [formulaG, setFormulaG] = useState(() => solved ? polynomialInputText(sides[1], 'A2') : '');
-    const [inputs, setInputs] = useState(() => groups.map(group => solved ? String(group.refinement.x) : ''));
-    const [evaluators, setEvaluators] = useState<FormulaPair | undefined>(() => solved ? sides : undefined);
-    const [message, setMessage] = useState('');
-    const fill = () => {
-        const f = parsePolynomialInput(formulaF, 'A2'), g = parsePolynomialInput(formulaG, 'A2');
-        if (!f || !g) {
-            setMessage('Enter expanded formulas using A2 as the input cell.');
-            setEvaluators(undefined);
-            return;
-        }
-        setMessage('');
-        setEvaluators([f, g]);
-    };
-
     return <section className="overflow-hidden rounded-lg border border-slate-300" data-role="quadratic-trial-worksheet">
-        <div className="grid gap-2 border-b border-slate-300 bg-slate-50 p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-            <label className="flex items-center gap-1 text-sm">B2 <input aria-label="Left side formula B2" className={formulaField} value={formulaF}
-                placeholder="Left formula" onChange={event => setFormulaF(event.target.value)} /></label>
-            <label className="flex items-center gap-1 text-sm">C2 <input aria-label="Right side formula C2" className={formulaField} value={formulaG}
-                placeholder="Right formula" onChange={event => setFormulaG(event.target.value)} /></label>
-            <button type="button" className="rounded border border-indigo-400 bg-white px-2 py-1 text-sm text-indigo-900" onClick={fill}>Fill down</button>
-        </div>
-        {message && <p className="px-3 py-1 text-sm" role="status">{message}</p>}
+        <dl className="grid gap-2 border-b border-slate-300 bg-slate-50 p-2 sm:grid-cols-2">
+            {['B2 · Left side formula', 'C2 · Right side formula'].map((label, index) => <div key={label}>
+                <dt className="text-sm font-semibold">{label}</dt>
+                <dd className={formulaField}>{solved ? polynomialInputText(sides[index]!, 'A2') : '—'}</dd>
+            </div>)}
+        </dl>
         <table className="w-full border-collapse font-mono text-sm" aria-label="Spreadsheet of trial inputs and side formulas">
             <thead>
                 <tr className={heading}><td className={cell} /><td className={cell} />
@@ -79,21 +55,14 @@ function QuadraticTrialWorksheet({groups, sides, solved}: {groups: readonly Tria
             </thead>
             <tbody>{groups.flatMap((group, groupIndex) => [...group.coarse, group.refinement].map((row, i) => {
                 const refined = i === group.coarse.length, rowId = 2 + groupIndex * (group.coarse.length + 1) + i;
-                const text = inputs[groupIndex]!;
-                const x = refined ? decimalEntry(text) : row.x;
-                const usable = Number.isFinite(x) && x >= group.coarse[0]!.x && x <= group.coarse.at(-1)!.x;
-                const invalid = refined && !!text.trim() && !usable;
-                const values = usable && evaluators ? evaluators.map(side => evaluatePolynomialSide(side, x)) : undefined;
-                const equal = !!values && values[0] === values[1];
+                const equal = solved && row.f === row.g;
                 return <tr key={rowId} className={equal ? 'bg-emerald-100' : undefined}
                     data-role={equal ? 'matching-quadratic-trial' : undefined}>
                     <th scope="row" className={`${cell} ${heading}`}>{rowId}</th>
                     {i === 0 && <th scope="rowgroup" className={cell} rowSpan={group.coarse.length + 1}>{interval(group)}</th>}
-                    <td className={cell}>{refined ? <input type="text" inputMode="decimal" className="w-16 rounded border border-indigo-400 px-1 text-center"
-                        aria-label={`Refined input A${rowId}`} aria-invalid={invalid || undefined} value={text} onChange={event =>
-                            setInputs(inputs.map((input, index) => index === groupIndex ? event.target.value : input))} /> : number(row.x)}</td>
-                    <td className={cell} data-cell={`B${rowId}`}>{values ? displayInput(values[0]!) : '—'}</td>
-                    <td className={cell} data-cell={`C${rowId}`}>{values ? displayInput(values[1]!) : '—'}</td>
+                    <td className={cell}>{!refined || solved ? number(row.x) : blank}</td>
+                    <td className={cell} data-cell={`B${rowId}`}>{solved ? displayInput(row.f!) : '—'}</td>
+                    <td className={cell} data-cell={`C${rowId}`}>{solved ? displayInput(row.g) : '—'}</td>
                 </tr>;
             }))}</tbody>
         </table>
@@ -107,8 +76,8 @@ export function QuadraticEquationTrials({data, spreadsheet, solved}: {data: Exac
         <p>In each search interval, compare the sides at the listed whole-number inputs.
             Refine with a half-unit trial where the gap is smallest or the order changes. Identify every match.</p>
         {spreadsheet ? <>
-            <p>Enter expanded formulas using A2, with A2^2 for its square, then fill them down.
-                Enter one refined input per interval.</p>
+            <p>Write expanded formulas using A2, with A2^2 for its square, then fill them down.
+                Record one refined input per interval.</p>
             <QuadraticTrialWorksheet groups={groups} sides={sides} solved={solved} />
         </> : <TrialTable groups={groups} solved={solved} />}
         {solved && <WorkedAnswer>

@@ -1,5 +1,6 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
+import {contextualEstimateEvidence} from '../../../types/problem-guards/contextual-rounding.ts';
 import type {ContextualRoundingEstimateProblem, ContextualRoundingProblem} from '../../../types/problems.ts';
 import {OperationsContextualEstimateCore} from './operations-contextual-estimate/view.tsx';
 import {OperationsRoundingChoiceCore} from './operations-rounding-choice/view.tsx';
@@ -25,7 +26,10 @@ const scalar = (quantity: number, tolerance: number, unitsPerWhole: ContextualRo
 const binary = (
     operation: ContextualRoundingEstimateProblem['operation'], operands: readonly [number, number],
     tolerance: number, threshold: number
-): ContextualRoundingEstimateProblem => ({kind: 'contextual-rounding-estimate', operation, operands, tolerance, threshold, places: [10, 100]});
+): ContextualRoundingEstimateProblem => {
+    const premise = {kind: 'contextual-rounding-estimate', operation, operands, tolerance, threshold, places: [10, 100]} as const;
+    return {...premise, evidence: contextualEstimateEvidence(premise)!};
+};
 
 function option(html: string, role: 'chosen-place' | 'other-place'): string {
     return html.match(new RegExp(`data-role="${role}">(.*?)</tr>`))?.[1] ?? '';

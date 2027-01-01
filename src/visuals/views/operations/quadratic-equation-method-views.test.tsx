@@ -5,7 +5,7 @@ import {QuadraticEquationMethodConstraintsGenerator} from '../../../generators/a
 import {setSeed} from '../../../lib/random.ts';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
 import type {ViewTypeMap} from '../../../types/problems.ts';
-import {parsePolynomialInput, polynomialInputText} from './equation-polynomial-input.ts';
+import {polynomialInputText} from './equation-polynomial-input.ts';
 import {EquationIntersectionsCore} from './equation-intersections/view.tsx';
 import {EquationMethodChoiceCore} from './equation-method-choice/view.tsx';
 import {EquationTrialsCore} from './equation-trials/view.tsx';
@@ -29,6 +29,7 @@ it.each([false, true])('shows every exact refined trial for crossings and tangen
         expect(s.match(/data-role="matching-quadratic-trial"/g)).toHaveLength(data.roots.length);
         expect(s.match(/data-role="quadratic-substitution"/g)).toHaveLength(data.roots.length);
         expect(q.includes('quadratic-trial-worksheet')).toBe(spreadsheet);
+        expect(q).not.toMatch(/<(form|button|input|select)\b/);
         expect(s.includes('in row 5')).toBe(spreadsheet);
         witnessed.add(data.roots.length);
     }
@@ -50,6 +51,7 @@ it.each([false, true])('graphs both sides and marks every precise crossing or ta
         expect(s).toContain(`data-manner="${data.roots[0]!.manner}"`);
         expect(s.match(/data-role="quadratic-substitution"/g)).toHaveLength(data.roots.length);
         expect(q.includes('quadratic-graphing-tool')).toBe(digital);
+        expect(q).not.toMatch(/<(form|button|input|select)\b/);
         expect(s.includes('quadratic-plot-output')).toBe(digital);
         witnessed.add(data.roots.length);
     }
@@ -74,13 +76,8 @@ it('compares available trials, graph resolution and exact algebra for both quadr
     expect(witnessed).toEqual(new Set(['integer-pair', 'irrational-pair']));
 });
 
-it('round trips expanded formulas, accepts equivalent notation, and rejects other addresses or invalid terms', () => {
+it('formats expanded rules with the graphing variable or spreadsheet cell', () => {
     const rule = {square: 1, slope: -3, intercept: 3.25};
-    expect(parsePolynomialInput(polynomialInputText(rule, 'A2'), 'A2')).toEqual(rule);
-    expect(parsePolynomialInput(polynomialInputText(rule, 'x'), 'x')).toEqual(rule);
-    expect(parsePolynomialInput('y = x² − 3x + 3.25', 'x')).toEqual(rule);
-    expect(parsePolynomialInput('=a2^2-3*a2+3.25', 'A2')).toEqual(rule);
-    for (const invalid of ['=B2', '=A3', '=A2^3', '=A2++2', '=*A2', '=2/A2', '=1e+20']) {
-        expect(parsePolynomialInput(invalid, 'A2')).toBeUndefined();
-    }
+    expect(polynomialInputText(rule, 'A2')).toBe('=A2^2-3*A2+3.25');
+    expect(polynomialInputText(rule, 'x')).toBe('x^2-3*x+3.25');
 });

@@ -9,13 +9,13 @@ import '../../../../tailwind.css';
 
 const VIEW_ID = 'sine-model-workspace';
 const View = withConfig(SineModelWorkspaceViewSchema, ({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) => {
-    const {problem: {data}, seed, isSolutionView} = payload;
+    const {problem: {data}, isSolutionView} = payload;
     if (!data || data.kind !== 'unshifted-sine-model'
         || ![data.amplitude, data.period].every(value => isSafeInteger(value) && value > 0)
         || (data.phase !== 'early-descent' && data.phase !== 'returning')) {
         throw new ViewValidationError(VIEW_ID, 'Expected one contextual function and an input in its model domain.');
     }
-    return <ContextualFunctionTool key={`${seed}-${isSolutionView}`} workspace={sineWorkspace(data)} answer={isSolutionView} />;
+    return <ContextualFunctionTool workspace={sineWorkspace(data)} answer={isSolutionView} />;
 });
 
 let root: ReturnType<typeof createRoot> | undefined;

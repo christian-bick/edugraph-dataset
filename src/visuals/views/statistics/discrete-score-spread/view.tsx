@@ -1,6 +1,8 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {ViewValidationError} from '../../../helpers/validation.ts';
+import {isCanonicalSignedRational} from '../../../../types/problem-guards/signed-rational.ts';
+import {isDenseArray, isRecord, isSafeInteger} from '../../../../types/problem-guards/values.ts';
+import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
 import {withConfig} from '../../withConfig.tsx';
 import {exactNumericValue} from '../../operations/numerical-power-expression-format.tsx';
@@ -11,8 +13,20 @@ const id = 'discrete-score-spread';
 type Payload = ViewRenderPayload<typeof id>;
 
 export function DiscreteScoreSpreadCore({payload}: {payload: Payload}) {
-    const {spread, distribution, total} = payload.problem.data;
-    if (!spread || spread.rows.length !== distribution.length) throw new ViewValidationError(id, 'Expected a discrete law and complete probability-weighted deviations.');
+    const data = payload.problem.data;
+    validateProblemData(id, data, ['spread', 'distribution', 'total']);
+    const {spread, distribution, total} = data;
+    if (!isDenseArray(distribution) || !distribution.every(row => isRecord(row) && isSafeInteger(row.value)
+        && isSafeInteger(row.count) && row.count > 0) || !isSafeInteger(total) || total <= 0
+        || distribution.reduce((sum, row) => sum + row.count, 0) !== total
+        || new Set(distribution.map(row => row.value)).size !== distribution.length
+        || !isRecord(spread) || !isCanonicalSignedRational(spread.expectation)
+        || !isCanonicalSignedRational(spread.variance) || spread.variance.numerator < 0
+        || !isDenseArray(spread.rows) || spread.rows.length !== distribution.length
+        || !spread.rows.every(row => isRecord(row) && isCanonicalSignedRational(row.difference)
+            && isCanonicalSignedRational(row.weightedSquare) && row.weightedSquare.numerator >= 0)) {
+        throw new ViewValidationError(id, 'Expected a discrete law and complete probability-weighted deviations.');
+    }
     const {expectation, variance, rows} = spread;
     const deviation = Math.sqrt(variance.numerator / variance.denominator);
     return <ExerciseCard title="Find the spread of a random score">

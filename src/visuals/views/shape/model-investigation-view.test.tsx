@@ -42,7 +42,7 @@ it.each([
         expect(roleCount(html, 'assembled-contact')).toBe(1);
         expect(roleCount(html, 'investigation-net')).toBe(Number(medium === 'geometric-net'));
     }
-    expect(question).toContain('Explain which pieces meet at the mark and how they touch.');
+    expect(question).toContain('the pieces that meet at the mark and explain how they touch.');
     expect(roleCount(question, 'separated-parts')).toBe(0);
     expect(roleCount(question, matched)).toBe(0);
     expect(roleCount(question, 'contact-explanation')).toBe(0);
@@ -62,17 +62,20 @@ it.each([
     }
 });
 
-it('provides separate and reassemble controls only in the digital workspace', () => {
+it('shows static assembled and separated views in the digital workspace', () => {
     const data = inventory('tiles');
     const question = render(data, 'digital-tool');
     const solution = render(data, 'digital-tool', true);
     expect(question).toContain('data-role="investigation-workspace"');
-    expect(question).toMatch(/<button[^>]*type="button" class="[^"]*">Separate the parts/);
-    expect(question).toMatch(/<button[^>]*disabled=""[^>]*>Reassemble/);
-    expect(solution).toMatch(/<button[^>]*disabled=""[^>]*>Separate the parts/);
+    expect(question).toContain('Predict what the Separate parts tool will reveal');
+    expect(question).toContain('Original model with marked join');
+    expect(question).toContain('Assembled view');
+    expect(solution).toContain('Assembled and separated views');
+    expect(solution).toContain('Separated model displayed');
+    expect(question + solution).not.toContain('<button');
     const physical = render(data, 'pattern-blocks');
     expect(physical).not.toContain('investigation-workspace');
-    expect(physical).not.toContain('Reassemble');
+    expect(physical).not.toContain('Separate parts tool');
 });
 
 it('rejects a material that cannot show the supplied inventory', () => {

@@ -42,18 +42,19 @@ it('constructs both representations from the verbal rule on paper', () => {
     expect(solution).toContain('(1, 5), (2, 8), (3, 11), (4, 14), (5, 17)');
 });
 
-it('gives editable blanks and axis controls for the digital construction', () => {
+it('gives blank output and axis-column fields in the digital question and shows the worked projection', () => {
     const render = (solution: boolean) => renderToStaticMarkup(<FunctionRecordConstructionCore
         payload={payload('function-record-construction', solution)} config={{digital: true}} />);
     const question = render(false);
     const solution = render(true);
-    expect(count(question, 'type="number"')).toBe(5);
+    expect(count(question, 'Blank output for input')).toBe(5);
     expect(question).toContain('Horizontal axis column');
     expect(question).toContain('Vertical axis column');
-    expect(question).toContain('disabled=""');
+    expect(count(question, 'Choose a column')).toBe(2);
+    expect(question).not.toMatch(/<(form|button|input|select)\b/);
     expect(question).not.toContain('data-point=');
     expect(count(solution, 'data-point="plotted"')).toBe(5);
-    expect(solution).not.toContain('disabled=""');
+    expect(solution).not.toContain('Choose a column');
 });
 
 it.each([false, true])('transfers disjoint pairs, with digital graphing %s', digital => {
@@ -65,7 +66,7 @@ it.each([false, true])('transfers disjoint pairs, with digital graphing %s', dig
     expect(question).toContain('data-point="given" data-x="1" data-y="5"');
     expect(question).toContain('data-point="given" data-x="4" data-y="14"');
     expect(question).not.toContain('data-point="plotted"');
-    expect(count(question, digital ? 'type="number"' : '>□</td>')).toBe(2);
+    expect(count(question, digital ? 'Blank output for input' : '>□</td>')).toBe(2);
     expect(question).toContain('>8</td>');
     expect(question).toContain('>11</td>');
     expect(question).toContain('>17</td>');

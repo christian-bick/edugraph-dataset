@@ -19,8 +19,7 @@ export class TriangleSideAngleAttributesGenerator implements
         const sides = triangles[Math.floor(random() * triangles.length)]!;
         const [ab, bc, ca] = permutations[Math.floor(random() * permutations.length)]!;
         const factor = 1 + Math.floor(random() * 2);
-        const rotationDegrees = Math.floor(random() * 360);
         return {data: {kind: 'triangle-side-angle-attributes',
-            squaredSides: [factor * factor * sides[ab], factor * factor * sides[bc], factor * factor * sides[ca]], rotationDegrees}};
+            squaredSides: [factor * factor * sides[ab], factor * factor * sides[bc], factor * factor * sides[ca]]}};
     }
 }

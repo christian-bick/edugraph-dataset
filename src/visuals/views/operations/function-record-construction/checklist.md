@@ -1,2 +1,2 @@
-- **Identity:** A contextual rule given in words supplies the values for a table and a Cartesian plot. The graphing-panel version includes editable rows and controls for selecting the horizontal and vertical columns.
+- **Identity:** A contextual rule given in words supplies the values for a table and a Cartesian plot. The graphing panel shows fields for the horizontal and vertical columns, blank in the question and filled in the solution.
 - **Modes:** Question Mode gives the input values but leaves their outputs and plotted positions unresolved. Solution Mode gives the matching table and separate plotted points in the correct input-output order.

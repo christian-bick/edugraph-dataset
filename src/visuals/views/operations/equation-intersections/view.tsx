@@ -50,7 +50,7 @@ export function EquationIntersectionsCore({config, payload}: {config: EquationIn
     if (isExactQuadraticIntersection(data)) {
         if (typeof config.digital !== 'boolean') throw new ViewValidationError(id, 'Expected a prepared presentation mode.');
         return <QuadraticEquationIntersections data={data} digital={config.digital}
-            solved={payload.isSolutionView} key={`${payload.seed}/${payload.isSolutionView}/${data.horizontalShift}/${data.verticalShift}/${data.quadraticLinearSlope}/${data.level}`} />;
+            solved={payload.isSolutionView} />;
     }
     validateExactLinearIntersection(id, data);
     const solved = payload.isSolutionView;
@@ -62,21 +62,13 @@ export function EquationIntersectionsCore({config, payload}: {config: EquationIn
             ? 'Enter both plot rules, then use the intersection tool to find their common point.'
             : 'Plot the left side and the right side as two lines on the same grid. Mark where they meet.'}
             {' '}Give the input that solves the equation and check it in both sides.</p>
-        {!solved && <fieldset className="grid grid-cols-3 gap-3 rounded-lg border border-slate-300 bg-slate-50 p-2 text-sm" data-role="graphing-tool">
-            <label className="font-semibold">Plot 1 rule
-                <input aria-label="Plot 1 rule" className="block w-full rounded border border-slate-400 bg-white px-2 py-1 font-mono" />
-            </label>
-            <label className="font-semibold">Plot 2 rule
-                <input aria-label="Plot 2 rule" className="block w-full rounded border border-slate-400 bg-white px-2 py-1 font-mono" />
-            </label>
-            <label className="font-semibold">Intersection (x, y)
-                <input aria-label="Intersection coordinates" className="block w-full rounded border border-slate-400 bg-white px-2 py-1 font-mono" />
-            </label>
-        </fieldset>}
-        {config.digital && solved && <dl className="grid grid-cols-[auto_1fr] gap-x-4 rounded-lg border border-slate-300 bg-slate-50 p-2 text-base" data-role="graphing-tool">
-            <dt>Plot 1</dt><dd className="font-mono">y = {affineSideText(sides[0])}</dd>
-            <dt>Plot 2</dt><dd className="font-mono">y = {affineSideText(sides[1])}</dd>
-            <dt>Intersect plots 1 and 2</dt><dd className="font-mono">{`(${number(point.x)}, ${number(point.y)})`}</dd>
+        {config.digital && <dl className="grid grid-cols-3 gap-3 rounded-lg border border-slate-300 bg-slate-50 p-2 text-sm" data-role="graphing-tool">
+            {['Plot 1 rule', 'Plot 2 rule', 'Intersection (x, y)'].map((label, index) => <div key={label}>
+                <dt className="font-semibold">{label}</dt>
+                <dd className="min-h-8 rounded border border-slate-400 bg-white px-2 py-1 font-mono">
+                    {solved ? index === 2 ? `(${number(point.x)}, ${number(point.y)})` : 'y = ' + affineSideText(sides[index]!) : '—'}
+                </dd>
+            </div>)}
         </dl>}
         <EquationGraph data={data} solved={solved} />
         {solved && <WorkedAnswer>

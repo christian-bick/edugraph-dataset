@@ -3,10 +3,12 @@ import type {MultiDigitMultiplicationPresentation} from './multiplication-partia
 
 const AreaModelGrid = ({
     presentation,
-    showProducts
+    showProducts,
+    emphasizeProducts
 }: {
     presentation: MultiDigitMultiplicationPresentation;
     showProducts: boolean;
+    emphasizeProducts: boolean;
 }) => {
     const columnCount = presentation.largestDecomposition.parts.length;
 
@@ -47,15 +49,15 @@ const AreaModelGrid = ({
                         return (
                             <div
                                 key={`${rowPart.placeValue}-${columnPart.placeValue}`}
-                                className={`flex min-h-[112px] items-center justify-center border-b border-r border-indigo-200 px-2 text-center last:border-r-0 ${showProducts ? 'bg-emerald-50' : 'bg-white'}`}
+                                className={`flex min-h-[112px] items-center justify-center border-b border-r border-indigo-200 px-2 text-center last:border-r-0 ${emphasizeProducts ? 'bg-emerald-50' : 'bg-white'}`}
                             >
                                 <div>
-                                    <div className={`font-mono text-[0.92rem] font-bold leading-snug ${showProducts ? 'text-emerald-900' : 'text-slate-700'}`}>
+                                    <div className={`font-mono text-[0.92rem] font-bold leading-snug ${emphasizeProducts ? 'text-emerald-900' : 'text-slate-700'}`}>
                                         {showProducts
                                             ? partialProduct.solutionEquation
                                             : partialProduct.questionEquation}
                                     </div>
-                                    <div className={`mx-auto mt-2 h-1 w-12 rounded-full ${showProducts ? 'bg-emerald-400' : 'bg-indigo-200'}`} />
+                                    <div className={`mx-auto mt-2 h-1 w-12 rounded-full ${emphasizeProducts ? 'bg-emerald-400' : 'bg-indigo-200'}`} />
                                 </div>
                             </div>
                         );
@@ -66,9 +68,10 @@ const AreaModelGrid = ({
     );
 };
 
-export function MultiplicationPartialProductModel({presentation, showProducts}: {
+export function MultiplicationPartialProductModel({presentation, showProducts, emphasizeProducts = showProducts}: {
     presentation: MultiDigitMultiplicationPresentation;
     showProducts: boolean;
+    emphasizeProducts?: boolean;
 }) {
     return (
         <>
@@ -92,7 +95,7 @@ export function MultiplicationPartialProductModel({presentation, showProducts}: 
             </div>
 
             <div className="mt-4">
-                <AreaModelGrid presentation={presentation} showProducts={showProducts} />
+                <AreaModelGrid presentation={presentation} showProducts={showProducts} emphasizeProducts={emphasizeProducts} />
             </div>
         </>
     );

@@ -13,7 +13,7 @@ export class ProportionalDependencePairsGenerator implements ProblemGenerator<Pr
         const [first, second, third] = inputOptions[Math.floor(random() * inputOptions.length)]!;
         const rate = 3 + Math.floor(random() * 5);
         const product = (third === 8 ? 8 : 12) * (3 + Math.floor(random() * 4));
-        return {data: {kind: 'proportional-dependence-pair', inverseFirst: random() < 0.5,
+        return {data: {kind: 'proportional-dependence-pair',
             direct: {rate, rows: [[first, first * rate], [second, second * rate], [third, third * rate]]},
             inverse: {product, rows: [[first, product / first], [second, product / second], [third, product / third]]}}};
     }

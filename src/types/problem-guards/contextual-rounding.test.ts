@@ -1,12 +1,13 @@
 import {expect, it} from 'vitest';
-import type {ContextualRoundingEstimateProblem, ContextualRoundingProblem} from '../problems.ts';
-import {contextualEstimateOptions, contextualRoundingOptions, isContextualRoundingEstimateProblem, isContextualRoundingProblem,
-    roundContextualQuantity, solveContextualEstimate} from './contextual-rounding.ts';
+import type {ContextualRoundingProblem} from '../problems.ts';
+import {contextualEstimateEvidence, contextualEstimateOptions, contextualRoundingOptions, isContextualRoundingEstimateProblem,
+    isContextualRoundingProblem, roundContextualQuantity} from './contextual-rounding.ts';
 
 const precision: ContextualRoundingProblem = {kind: 'contextual-rounding', quantity: 237, tolerance: 4, unitsPerWhole: 1, places: [10, 100]};
-const estimate: ContextualRoundingEstimateProblem = {
+const premise = {
     kind: 'contextual-rounding-estimate', operation: 'addition', operands: [237, 171], tolerance: 3, places: [10, 100], threshold: 405
-};
+} as const;
+const estimate = {...premise, evidence: contextualEstimateEvidence(premise)!};
 
 it('rounds nearest with ties upward, including fixed-point decimal quantities', () => {
     expect(roundContextualQuantity(244, 10)).toBe(240);
@@ -29,9 +30,9 @@ it('computes both errors and selects the coarsest jointly adequate place', () =>
         {place: 10, roundedOperands: [240, 170], errors: [3, 1], adequate: true},
         {place: 100, roundedOperands: [200, 200], errors: [37, 29], adequate: false}
     ]);
-    expect(solveContextualEstimate(estimate)).toMatchObject({place: 10, estimate: 410, meetsThreshold: true});
-    expect(solveContextualEstimate({...estimate, threshold: 411})?.meetsThreshold).toBe(false);
-    expect(solveContextualEstimate({...estimate, tolerance: 2})).toBeUndefined();
+    expect(estimate.evidence.coarsest).toEqual({place: 10, estimate: 410, meetsThreshold: true});
+    expect(contextualEstimateEvidence({...premise, threshold: 411})?.coarsest.meetsThreshold).toBe(false);
+    expect(contextualEstimateEvidence({...premise, tolerance: 2})).toBeUndefined();
 });
 
 it.each([
@@ -44,10 +45,12 @@ it.each([
 });
 
 it.each([
-    null, {}, {...estimate, kind: 'other'}, {...estimate, operation: 'power'}, {...estimate, places: [1, 10]},
+    null, {}, premise, {...estimate, kind: 'other'}, {...estimate, operation: 'power'}, {...estimate, places: [1, 10]},
     {...estimate, operands: [237, ]}, {...estimate, operands: [237, 0]}, {...estimate, tolerance: 0}, {...estimate, threshold: -1},
     {...estimate, tolerance: 2}, {...estimate, threshold: 410}, {...estimate, operation: 'division'},
-    {...estimate, operands: [23, 45], tolerance: 5}, {...estimate, operation: 'division', operands: [672, 168], tolerance: 2}
+    {...estimate, operands: [23, 45], tolerance: 5}, {...estimate, operation: 'division', operands: [672, 168], tolerance: 2},
+    {...estimate, evidence: {...estimate.evidence, options: [...estimate.evidence.options].reverse()}},
+    {...estimate, evidence: {...estimate.evidence, coarsest: {...estimate.evidence.coarsest, meetsThreshold: false}}}
 ])('rejects invalid or decision-changing estimates %#', value => {
     expect(isContextualRoundingEstimateProblem(value)).toBe(false);
 });

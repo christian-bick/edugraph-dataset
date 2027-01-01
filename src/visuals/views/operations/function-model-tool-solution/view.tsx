@@ -9,14 +9,14 @@ import '../../../../tailwind.css';
 
 const VIEW_ID = 'function-model-tool-solution';
 const View = withConfig(FunctionModelToolSolutionViewSchema, ({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) => {
-    const {problem: {data}, seed, isSolutionView} = payload;
+    const {problem: {data}, isSolutionView} = payload;
     if (!data || data.kind !== 'contextual-function-workspace'
         || !['linear', 'quadratic', 'exponential'].includes(data.family)
         || ![data.coefficient, data.other, data.maxInput, data.requestedInput].every(value => isSafeInteger(value) && value > 0)
         || data.requestedInput >= data.maxInput) {
         throw new ViewValidationError(VIEW_ID, 'Expected one contextual function and an input in its model domain.');
     }
-    return <ContextualFunctionTool key={`${seed}-${isSolutionView}`} workspace={contextWorkspace(data)} answer={isSolutionView} />;
+    return <ContextualFunctionTool workspace={contextWorkspace(data)} answer={isSolutionView} />;
 });
 
 let root: ReturnType<typeof createRoot> | undefined;

@@ -11,7 +11,6 @@ export type TriangleSideAngleAttributesProblem = Readonly<{
     kind: 'triangle-side-angle-attributes';
     /** Squared lengths of AB, BC and CA. */
     squaredSides: ThreeSides;
-    rotationDegrees: number;
 }>;
 
 export function triangleClasses({squaredSides}: TriangleSideAngleAttributesProblem) {
@@ -26,10 +25,9 @@ export function triangleClasses({squaredSides}: TriangleSideAngleAttributesProbl
 
 export function isTriangleSideAngleAttributesProblem(value: unknown): value is TriangleSideAngleAttributesProblem {
     if (!isRecord(value) || value.kind !== 'triangle-side-angle-attributes') return false;
-    const {squaredSides, rotationDegrees} = value;
+    const {squaredSides} = value;
     if (!isDenseArray(squaredSides) || squaredSides.length !== 3
-        || !squaredSides.every((side): side is number => isSafeInteger(side) && side > 0 && side <= 400)
-        || !isSafeInteger(rotationDegrees) || rotationDegrees < 0 || rotationDegrees >= 360) return false;
+        || !squaredSides.every((side): side is number => isSafeInteger(side) && side > 0 && side <= 400)) return false;
     const [a, b, c] = [...squaredSides].sort((x, y) => x - y) as [number, number, number];
     const difference = c - a - b;
     return difference < 0 || difference ** 2 < 4 * a * b;
@@ -72,13 +70,9 @@ export function isQuadrilateralSideRelationsProblem(value: unknown): value is Qu
 }
 
 export type SolidFamily = 'prism' | 'pyramid' | 'cylinder' | 'cone' | 'sphere';
-export type SolidFamilyShape = Readonly<{
-    radius: number;
-    tiltDegrees: number;
-}> & Readonly<
-    | {family: 'prism' | 'pyramid'; height: number; baseSides: 3 | 4 | 5; baseRotationDegrees: number}
-    | {family: 'cylinder' | 'cone'; height: number}
-    | {family: 'sphere'}
+export type SolidFamilyShape = Readonly<
+    | {family: 'prism' | 'pyramid'; baseSides: 3 | 4 | 5}
+    | {family: 'cylinder' | 'cone' | 'sphere'}
 >;
 export type SolidFamilyAttributesProblem = Readonly<{
     kind: 'solid-family-attributes';
@@ -87,21 +81,14 @@ export type SolidFamilyAttributesProblem = Readonly<{
 
 function isSolidFamilyShape(value: unknown): value is SolidFamilyShape {
     if (!isRecord(value)) return false;
-    const {family, radius, height, tiltDegrees, baseSides, baseRotationDegrees} = value;
-    if (!isSafeInteger(radius) || radius < 20 || radius > 40 || !isSafeInteger(tiltDegrees)
-        || Math.abs(tiltDegrees) < 12 || Math.abs(tiltDegrees) > 40) return false;
-    if (family === 'sphere') return height === undefined && baseSides === undefined && baseRotationDegrees === undefined;
-    if (!isSafeInteger(height) || height < 55 || height > 92) return false;
-    if (family === 'cylinder' || family === 'cone') return baseSides === undefined && baseRotationDegrees === undefined;
-    return (family === 'prism' || family === 'pyramid') && (baseSides === 3 || baseSides === 4 || baseSides === 5)
-        && isSafeInteger(baseRotationDegrees) && baseRotationDegrees >= 0 && baseRotationDegrees < 360;
+    const {family, baseSides} = value;
+    if (family === 'sphere' || family === 'cylinder' || family === 'cone') return baseSides === undefined;
+    return (family === 'prism' || family === 'pyramid') && (baseSides === 3 || baseSides === 4 || baseSides === 5);
 }
 
 export function isSolidFamilyAttributesProblem(value: unknown): value is SolidFamilyAttributesProblem {
     if (!isRecord(value) || value.kind !== 'solid-family-attributes') return false;
     const {solids} = value;
     if (!isDenseArray(solids) || solids.length !== 3 || !solids.every(isSolidFamilyShape)) return false;
-    return new Set(solids.map(solid => solid.family)).size === 2
-        && new Set(solids.map(solid => solid.radius)).size === 3
-        && solids.some(solid => solid.tiltDegrees > 0) && solids.some(solid => solid.tiltDegrees < 0);
+    return new Set(solids.map(solid => solid.family)).size === 2;
 }

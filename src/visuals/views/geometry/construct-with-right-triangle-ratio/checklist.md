@@ -1,3 +1,3 @@
 - **Identity:** A supplied sine, cosine or tangent ratio and one reference side length constrain a right triangle at a fixed scale.
 - **Question Mode:** The ratio, known length and selected construction tool are provided. The other lengths and completed triangle are withheld.
-- **Solution Mode:** The right angle, reference angle and completed sides are visible. The construction steps match the selected tool and the calculated side lengths verify the specified ratio and scale.
+- **Solution Mode:** The right angle, reference angle and completed sides are visible. The paper variant shows straightedge and compass steps and marks. The digital variant shows the completed workspace and executed commands. The calculated side lengths verify the specified ratio and scale.

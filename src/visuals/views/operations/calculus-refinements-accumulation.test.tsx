@@ -47,10 +47,11 @@ it('evaluates from the given start and adds the signed change to the stock', () 
     const {data} = new RateAccumulationsGenerator().generate({task: 'stock'});
     const render = (solved: boolean) => renderToStaticMarkup(
         <StockFromRateCore config={{}} payload={payload('stock-from-rate', data, solved)} />);
-    expect(render(false)).toContain('Show the signed change');
+    expect(render(false)).toContain('Write the amount S(t) as a function of time');
     expect(render(false)).not.toContain('Worked answer');
     expect(render(true)).toContain('Add the starting amount');
     expect(render(true)).toContain('One primitive of the rate');
+    expect(render(true)).toContain('<sup>t</sup> r(u) du');
 });
 
 it.each(['formula', 'graph'] as const)('interprets the net contribution in the selected %s mode', format => {
@@ -61,6 +62,7 @@ it.each(['formula', 'graph'] as const)('interprets the net contribution in the s
     const question = render(false), solution = render(true);
     expect(question.includes('<svg')).toBe(format === 'graph');
     expect(question).not.toContain('Worked answer');
+    expect(question).not.toContain('A positive rate adds');
     expect(solution).toContain('negative contribution');
     expect(solution).toContain('when the initial amount is zero');
 });

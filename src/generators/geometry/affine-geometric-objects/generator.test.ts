@@ -21,3 +21,7 @@ it.each(['line-2d', 'line-3d', 'plane-parametric', 'plane-normal'] as const)('ge
         }
     }
 });
+
+it('rejects an empty configuration', () => {
+    expect(() => new AffineGeometricObjectsGenerator().generate({})).toThrow('Required field "profile" is missing.');
+});

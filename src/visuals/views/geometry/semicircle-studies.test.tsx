@@ -35,8 +35,11 @@ it.each([false, true])('shows the tangent proof premises and confines the deduct
     expect(question).not.toContain('data-role="inferred-right-angle"');
     expect(solution).toContain('data-role="inferred-right-angle"');
     expect(solution).toContain('every exterior P and either intersection');
-    expect(question.includes('Construction record')).toBe(digitalGeometry);
-    expect(solution.includes('Construction record')).toBe(digitalGeometry);
+    expect(question.includes('Digital construction record')).toBe(digitalGeometry);
+    expect(solution.includes('Digital construction record')).toBe(digitalGeometry);
+    expect(question).not.toContain('type="range"');
+    expect(question.match(/data-role="diameter-tangent-diagram"/g)).toHaveLength(digitalGeometry ? 2 : 1);
+    expect(solution.match(/data-role="inferred-right-angle"/g)).toHaveLength(digitalGeometry ? 2 : 1);
 });
 
 it('renders an arbitrary right triangle and reveals the three ratios only in the proof', () => {

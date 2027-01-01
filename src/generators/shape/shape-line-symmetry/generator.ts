@@ -144,12 +144,12 @@ export class ShapeLineSymmetryGenerator implements ProblemGenerator<
     schema = ShapeLineSymmetryGeneratorSchema;
 
     generate(config: ShapeLineSymmetryGeneratorConfig): ProblemStub<ShapeLineSymmetryProblem> | null {
-        validateConfigFields('shape-line-symmetry', config, []);
+        validateConfigFields('shape-line-symmetry', config, ['profile']);
         if (config.profile === 'fixed-and-reflected') {
             const witness = REFLECTION_WITNESSES[Math.floor(random() * REFLECTION_WITNESSES.length)]!;
             return {data: {figures: [...FIGURES], reflectionWitness: {...witness}}};
         }
-        if (config.profile !== undefined && config.profile !== 'catalog') {
+        if (config.profile !== 'catalog') {
             throw new GeneratorValidationError('shape-line-symmetry', 'Choose the catalogue or a complete reflection witness.');
         }
         return {

@@ -73,7 +73,7 @@ function ReliabilityProof({data}: {data: Observed}) {
     const closestSmall = smallRuns.reduce((best, run) => errorNumerator(run) < errorNumerator(best) ? run : best);
     const furthestLarge = largeRuns.reduce((furthest, run) => errorNumerator(run) > errorNumerator(furthest) ? run : furthest);
     const movedAway = errorNumerator(furthestLarge) * closestSmall.trials > errorNumerator(closestSmall) * furthestLarge.trials;
-    return <section className="space-y-2 rounded-md bg-sky-50 p-4" data-role="observed-reliability-proof">
+    return <section className="space-y-2 rounded-lg border border-emerald-300 bg-emerald-50 p-3" data-role="observed-reliability-proof">
         <h2 className="text-xl font-semibold">{comparison}</h2>
         <p>Smaller runs: {small.maximumHits}/{small.trials} − {small.minimumHits}/{small.trials} = {small.width}/{small.trials},
             about {decimal.format(100 * small.width / small.trials)} percentage points.</p>

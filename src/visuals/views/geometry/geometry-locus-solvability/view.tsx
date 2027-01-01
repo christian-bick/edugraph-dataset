@@ -11,8 +11,7 @@ const id = 'geometry-locus-solvability';
 export function GeometryLocusSolvabilityCore({payload}: {payload: ViewRenderPayload<typeof id>}) {
     const {data} = payload.problem;
     if (!isLocusIntersectionConstraintsProblem(data)) throw new ViewValidationError(id, 'Expected valid loci, radius bounds and intersection cases.');
-    return <LocusSolvabilityTask data={data} solved={payload.isSolutionView}
-        key={`${payload.seed}/${payload.isSolutionView}/${data.arrangement}/${data.distance}/${data.tangentRadii.join(',')}/${data.initialRadius}`} />;
+    return <LocusSolvabilityTask data={data} solved={payload.isSolutionView} />;
 }
 export const GeometryLocusSolvability = withConfig(GeometryLocusSolvabilityViewSchema, GeometryLocusSolvabilityCore);
 let root: ReturnType<typeof createRoot> | undefined;
