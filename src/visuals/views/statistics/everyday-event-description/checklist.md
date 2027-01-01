@@ -1,0 +1,2 @@
+- **Identity:** Describe one repeatable trial, its possible outcomes and the outcomes belonging to the stated everyday event.
+- **Modes:** The question supplies enough context and labels to recover the sample space and event. The solution explicitly identifies the trial and separates the full sample space from the event outcomes.

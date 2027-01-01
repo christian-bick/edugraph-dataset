@@ -3,6 +3,7 @@ import {validateConfigFields} from '../../../lib/errors.ts';
 import {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import {GeometryPrimitiveKind, GeometryPrimitivesProblem} from '../../../types/problems.ts';
 import {pick} from '../../ratio/helpers.ts';
+import {isLinePositionProfile, positionProblem} from './line-positions.ts';
 import {
     GeometryPrimitivesGeneratorConfig,
     GeometryPrimitivesGeneratorSchema
@@ -31,6 +32,9 @@ export class GeometryPrimitivesGenerator implements ProblemGenerator<
 
     generate(config: GeometryPrimitivesGeneratorConfig): ProblemStub<GeometryPrimitivesProblem> | null {
         validateConfigFields('geometry-primitives', config, ['primitive']);
+        if (isLinePositionProfile(config.primitive)) {
+            return {data: positionProblem(config.primitive, pick([['ℓ', 'm'], ['p', 'q'], ['g', 'h']] as const))};
+        }
         const primitiveKind = PRIMITIVE_KINDS.get(config.primitive);
         if (primitiveKind) return {data: {primitiveKind}};
         const [first, point, second] = pick([['A', 'O', 'B'], ['C', 'M', 'D'], ['X', 'V', 'Y']] as const);

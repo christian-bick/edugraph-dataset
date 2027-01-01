@@ -36,10 +36,10 @@ const plan = (target: typeof targets[number], entry: typeof entries[number]) => 
 });
 
 describe('numerical-data capability ownership and exact selection', () => {
-    it('declares twelve genuine theorem bundles with no invariant statistical Area or Ability', () => {
+    it('declares thirteen genuine theorem bundles with no invariant statistical Area or Ability', () => {
         expect(spec.generalLabels).toEqual([]);
         expect(Object.keys(schema)).toEqual(['relations']);
-        expect(schema.relations[2]).toHaveLength(12);
+        expect(schema.relations[2]).toHaveLength(13);
         expect(findSchemaFallbackContractIssues(schema)).toEqual([]);
         for (const labels of schema.relations[2]) expect(Object.values(sets)).toContainEqual(schema.relations[1]([...labels]));
     });

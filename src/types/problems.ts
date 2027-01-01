@@ -2963,6 +2963,7 @@ export type LandmarkLayoutProblem = import('./landmark-layout.ts').LandmarkLayou
 export type ShapeDissectionSceneProblem = import('./shape-dissection-scene.ts').ShapeDissectionSceneProblem;
 export type PlaneModelPartsProblem = import('./plane-model-parts.ts').PlaneModelPartsProblem;
 export type SolidModelPartsProblem = import('./solid-model-parts.ts').SolidModelPartsProblem;
+export type DimensionedSolidModelProblem = import('./dimensioned-solid-model.ts').DimensionedSolidModelProblem;
 
 export type ShapePositionProblem = {
     relation: 'above' | 'below' | 'beside' | 'nextTo' | 'behind' | 'ahead';
@@ -4445,8 +4446,13 @@ export type SketchAngleMeasure = 30 | 45 | 60 | 75 | 90 | 105 | 120 | 135 | 150;
 export type AngleMeasure = ProtractorAngleMeasure | SketchAngleMeasure;
 
 export type AngleMeasurementProblem = {
-    angleMeasure: AngleMeasure;
+    angleMeasure: AngleMeasure | import('./geometry-classification.ts').ClassifiedAngleMeasure;
+    openingStartDegrees?: number;
 };
+
+export type TriangleSideAngleAttributesProblem = import('./geometry-classification.ts').TriangleSideAngleAttributesProblem;
+export type QuadrilateralSideRelationsProblem = import('./geometry-classification.ts').QuadrilateralSideRelationsProblem;
+export type SolidFamilyAttributesProblem = import('./geometry-classification.ts').SolidFamilyAttributesProblem;
 
 export type AngleArithmeticProblem = {
     operation: 'addition' | 'subtraction';
@@ -4525,6 +4531,7 @@ export type GeometryPrimitiveCandidate = {
 
 export type GeometryPrimitivesProblem = {
     primitiveKind: GeometryPrimitiveKind;
+    position?: import('./line-position.ts').LinePosition;
     /** The five definition tasks name the defining points, lines or distances. */
     definition?:
         | {kind: 'angle'; vertex: string; first: string; second: string; radius: number}
@@ -6585,6 +6592,7 @@ export type TriangleMotionProofProblem = import('./euclidean-proof-problems.ts')
 export type ModelReferenceProblem = import('./model-reference-problems.ts').ModelReferenceProblem;
 export type SamplingErrorProblem = import('./randomized-inference-problems.ts').SamplingErrorProblem;
 export type RandomizedTreatmentProblem = import('./randomized-inference-problems.ts').RandomizedTreatmentProblem;
+export type SurveyOutputProblem = import('./survey-output.ts').SurveyOutputProblem;
 export type StudyDesignProblem = import('./study-design-problems.ts').StudyDesignProblem;
 export type StatisticalReportProblem = PopulationSamplingFrameProblem | StudyDesignProblem | SamplingErrorProblem;
 export type CoordinateFigureProofProblem = import('./coordinate-proof-problems.ts').CoordinateFigureProofProblem;
@@ -6646,6 +6654,7 @@ type MixedSolidAssemblyProblem = import('./mixed-solid-assembly.ts').MixedSolidA
 
 export type FiniteChoiceProductProblem = import('./finite-choice-product.ts').FiniteChoiceProductProblem;
 export type NumberSystemBoundaryProblem = import('./number-system-boundary.ts').NumberSystemBoundaryProblem;
+export type RepeatedChanceRunsProblem = import('./repeated-chance-runs.ts').RepeatedChanceRunsProblem;
 export type SurveyPlanningProblem = import('./survey-planning.ts').SurveyPlanningProblem;
 
 /** Observations are retained in collection order, including repeated values. */
@@ -6702,6 +6711,7 @@ export type TriangleTrigonometricProblem = import('./triangle-trigonometric-prob
 export type GeometricDesignProblem = import('./geometric-design-problems.ts').GeometricDesignProblem;
 export type GeometricIdealizationProblem = import('./geometric-idealization-problems.ts').GeometricIdealizationProblem;
 export type SinusoidalModelProblem = import('./sinusoidal-model-problems.ts').SinusoidalModelProblem;
+export type FiniteEventWeightsProblem = import('./finite-event-weights.ts').FiniteEventWeightsProblem;
 export type TwoEventProbabilityProblem = import('./two-event-probability-problems.ts').TwoEventProbabilityProblem;
 export type EventSetDescriptionProblem = import('./two-event-probability-problems.ts').EventSetDescriptionProblem;
 export type EventSubsetProblem = CompoundEventIdentificationProblem | EventSetDescriptionProblem;
@@ -6758,7 +6768,25 @@ export type ProportionalDependencePairProblem = import('./proportional-dependenc
 export type FixedProductQuantityProblem = import('./fixed-product-quantity.ts').FixedProductQuantityProblem;
 export type PracticalFunctionAssignmentProblem = import('./practical-function-assignment.ts').PracticalFunctionAssignmentProblem;
 
+export type TheoremConstructionProblem = import('./theorem-construction.ts').TheoremConstructionProblem;
+export type CategorySharesProblem = import('./category-shares.ts').CategorySharesProblem;
+export type DatedObservationsProblem = import('./dated-observations.ts').DatedObservationsProblem;
+
+export type ChartSourceRangeProblem = import('./chart-source-range.ts').ChartSourceRangeProblem;
+export type EverydayChanceCaseProblem = import('./everyday-chance-case.ts').EverydayChanceCaseProblem;
+export type RationalRootBoundaryProblem = import('./rational-root-boundary.ts').RationalRootBoundaryProblem;
+
 export interface ViewTypeMap {
+    'everyday-event-description': EverydayChanceCaseProblem;
+    'reported-risk-description': EverydayChanceCaseProblem;
+    'irrational-root-counterexample': RationalRootBoundaryProblem;
+    'chart-settings-preview': ChartSourceRangeProblem;
+    'construct-with-pythagoras': TheoremConstructionProblem;
+    'construct-with-similarity': TheoremConstructionProblem;
+    'pie-chart-draw': CategorySharesProblem;
+    'pie-chart-read': CategorySharesProblem;
+    'time-series-draw': DatedObservationsProblem;
+    'time-series-read': DatedObservationsProblem;
     'dilation-image-drawing': PlaneTransformationProblem;
     'coordinate-image-commands': PlaneTransformationProblem;
     'solid-from-net': PolyhedralNetProblem;
@@ -7411,6 +7439,8 @@ export interface ViewTypeMap {
     'compound-sample-space': CompoundTrialEnumerationProblem;
     'compound-event-identification': EventSubsetProblem;
     'compound-simulation-design': CompoundSimulationDesignProblem;
+    'simulation-run-decision': RepeatedChanceRunsProblem;
+    'trial-count-interpretation': RepeatedChanceRunsProblem;
     'compound-simulation-estimate': CompoundSimulationEstimateProblem;
     'event-likelihood-interpretation': ChanceLikelihoodInterpretationProblem;
     'event-chance-vocabulary': ChanceLikelihoodInterpretationProblem;
@@ -7420,6 +7450,8 @@ export interface ViewTypeMap {
     'observed-chance-comparison': ChanceFrequencyEstimateProblem;
     'probability-frequency-prediction': ChanceModelFrequencyProblem;
     'uniform-model-construction': UniformChanceModelProblem;
+    'simple-event-sum': FiniteEventWeightsProblem;
+    'probability-formula': FiniteEventWeightsProblem;
     'uniform-event-probability': UniformChanceEventProbabilityProblem;
     'empirical-model-construction': ChanceModelFrequencyProblem;
     'probability-model-agreement': ChanceModelFrequencyProblem;
@@ -7453,6 +7485,8 @@ export interface ViewTypeMap {
     'shape-build-from-count': ShapeAttributeCountSpecificationProblem;
     'shape-build-from-parts': ShapeEdgeCompositionProblem;
     'shape-build-solid-model': SolidModelPartsProblem;
+    'assemble-specified-solid': DimensionedSolidModelProblem;
+    'identify-model-solid': DimensionedSolidModelProblem;
     'shape-compose-shapes': ShapeCompositionChoiceProblem;
     'shape-compose-shapes-construction': ShapeAssemblyProblem;
     'shape-partition-equal': ShapePartitionProblem;
@@ -7495,6 +7529,10 @@ export interface ViewTypeMap {
     'geometry-angle-one-degree-derivation': AngleUnitPartitionProblem;
     'geometry-angle-degree-iteration': AngleUnitIterationProblem;
     'geometry-protractor': AngleMeasurementProblem;
+    'classify-angle-opening': AngleMeasurementProblem;
+    'triangle-dual-classification': TriangleSideAngleAttributesProblem;
+    'quadrilateral-side-classification': QuadrilateralSideRelationsProblem;
+    'classify-solid-properties': SolidFamilyAttributesProblem;
     'geometry-angle-drawing': AngleMeasurementProblem;
     'geometry-angle-arithmetic': AngleArithmeticProblem;
     'geometry-angle-arithmetic-execution': AngleArithmeticProblem;
@@ -7518,6 +7556,7 @@ export interface ViewTypeMap {
     'radian-definition': ArcSectorMeasuresProblem;
     'sector-area-derivation': ArcSectorMeasuresProblem;
     'geometry-primitives-drawing': GeometryPrimitivesProblem;
+    'describe-line-position': GeometryPrimitivesProblem;
     'euclidean-definition-writing': GeometryPrimitivesProblem;
     'geometry-primitives-identification': GeometryPrimitivesProblem;
     'fractions-equivalence-model': ProperFractionUnitScalingProblem;
@@ -7577,11 +7616,14 @@ export interface ViewTypeMap {
     'center-summary-interpretation': NumericalDataProblem;
     'variation-summary-interpretation': NumericalDataProblem;
     'numerical-distribution-plot': NumericalDataProblem;
+    'survey-output-interpretation': SurveyOutputProblem;
+    'survey-linked-table-chart': SurveyOutputProblem;
     'data-observation-count': NumericalDataProblem;
     'data-attribute-description': NumericalDataProblem;
     'observation-log': ObservationRecordProblem;
     'simple-survey-plan': SurveyPlanningProblem;
     'systematic-list-and-count': FiniteChoiceProductProblem;
+    'contextual-range-summary': NumericalDataProblem;
     'contextual-center-summary': NumericalDataProblem;
     'contextual-variation-summary': NumericalDataProblem;
     'statistical-summary-selection': NumericalDataProblem;
@@ -8094,7 +8136,15 @@ export type NumericalSensitivityProof = Readonly<{
     spreadChangeRelation: 'less' | 'equal' | 'greater';
 }>;
 
-export type NumericalDataRelation = NumericalMeanProof | NumericalMedianProof | NumericalQuartileProof
+export type NumericalRangeProof = Readonly<{
+    kind: 'data-range';
+    orderedRecordIds: NumericalDataSummaryCore['orderedRecordIds'];
+    minimumRecordIds: readonly string[];
+    maximumRecordIds: readonly string[];
+    subtraction: ExactCoefficientArithmetic;
+}>;
+
+export type NumericalDataRelation = NumericalRangeProof | NumericalMeanProof | NumericalMedianProof | NumericalQuartileProof
     | NumericalMadProof | NumericalIqrProof | NumericalFrequencyProof | NumericalSampleProof | NumericalVariableProof
     | NumericalShapeProof | NumericalVariabilityProof | NumericalOutlierProof | NumericalSensitivityProof;
 

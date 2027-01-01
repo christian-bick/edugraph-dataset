@@ -19,6 +19,11 @@ export const spec: ViewSpec = {
     compatibility: [
         requireTargetLabels('build-the-solid-model', [Area.ShapeSynthesis, Scope.ThreeDimensional, Ability.SpatialGeneration]),
         {
+            id: 'keep-given-parts-construction-scoped-to-boxes-and-cubes',
+            dependencies: [{scope: 'target', label: Area.Prism}],
+            predicate: labels => !labels.exact('target', Area.Prism)
+        },
+        {
             id: 'solid-model-parts-and-medium',
             dependencies: [
                 {scope: 'generator', label: Area.Cube},

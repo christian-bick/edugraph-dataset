@@ -1,0 +1,2 @@
+- **Identity:** Calculate the event probability by referencing the relevant numeric probability cells in a spreadsheet formula.
+- **Modes:** The question shows row and column references, the event rule and the highlighted formula destination. The solution shows the exact cell references in a valid formula and the matching evaluated probability.

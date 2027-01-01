@@ -1,0 +1,2 @@
+- **Identity:** Select the source cells of a survey variable, tabulate its observed categories, and construct a chart linked to those counts.
+- **Modes:** The question lets the learner choose the range and enter grouped counts that drive the chart. The solution shows the correct range, tally formula, count table, and corresponding bars.

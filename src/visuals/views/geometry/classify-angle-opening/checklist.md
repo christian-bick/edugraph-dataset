@@ -1,0 +1,3 @@
+- **Task identity:** Both modes show the same marked opening and separate 90° and 180° benchmarks. The marked arc follows the shaded sector, including the semicircle for a straight angle and the longer path for a reflex angle.
+- **Question Mode:** Ask for the angle class using the benchmarks. Withhold the measure and answer for the marked opening.
+- **Solution Mode:** Name the correct angle class, give its degree measure and explain its relation to the appropriate benchmark or benchmarks.

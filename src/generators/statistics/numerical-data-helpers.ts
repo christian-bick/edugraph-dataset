@@ -16,7 +16,7 @@ export type NumericalDataBuildInput = NumericalDataBackboneInput & Readonly<{
 
 const kinds: readonly NumericalDataRelation['kind'][] = ['arithmetic-mean', 'median', 'quartiles',
     'mean-absolute-deviation', 'interquartile-range', 'frequency-partition', 'sample-cardinality',
-    'variable-recording', 'empirical-shape', 'observed-variability', 'criterion-backed-departure', 'single-record-replacement'];
+    'variable-recording', 'empirical-shape', 'observed-variability', 'criterion-backed-departure', 'single-record-replacement', 'data-range'];
 const fail = (message: string): never => { throw new GeneratorValidationError('numerical-data', message); };
 function makeMiddleProof(value: NumericalMiddle): NumericalMiddleProof {
     return {middle: value, arithmetic: value.centralValues.length === 1
@@ -73,6 +73,12 @@ function makeProof(kind: NumericalDataRelation['kind'], backbone: NumericalDataB
         case 'quartiles': return makeQuartiles(summary);
         case 'mean-absolute-deviation': return makeMad(records, summary);
         case 'interquartile-range': return makeIqr(summary);
+        case 'data-range': {
+            const {orderedRecordIds, minimum, maximum} = summary;
+            const endpoints = (value: NumericalDataScalar) => records.filter(row => equalAffineScalars(row.value, value)).map(row => row.id);
+            return {kind, orderedRecordIds, minimumRecordIds: endpoints(minimum), maximumRecordIds: endpoints(maximum),
+                subtraction: affineCoefficientArithmetic('subtraction', maximum, minimum)};
+        }
         case 'frequency-partition': {
             const classRow = (row: NumericalDataBackbone['frequencies'][number]) => ({frequencyId: row.id, recordIds: row.recordIds, count: row.count});
             return {kind, classes: [classRow(backbone.frequencies[0]), ...backbone.frequencies.slice(1).map(classRow)],

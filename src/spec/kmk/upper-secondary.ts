@@ -495,7 +495,12 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.AHR12.l1.p9a-recover-input',
         shared.recoverFunctionInput(),
         'Identify the required output from the situation. Work backward from a stated nonconstant rule, ' +
-        'verify the input lies in the model interval and explain its meaning with units.')
+        'verify the input lies in the model interval and explain its meaning with units.'),
+
+    ...toTargets('KMK.AHR12.l1.g7x-compare-runs',
+        shared.compareRuns(),
+        'Use pooled hits and valid trial totals to decide whether an event looks more likely than a stated ' +
+        'benchmark. Explain the effect of variation across runs.')
 ];
 
 const linearEliminationExplanation = defineImplementationPackage({
@@ -975,10 +980,6 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.AHR12.l1.f4f-binomial-summaries', binomialSummaries, binomialCountModels,
         'Obtain the mean np and standard deviation from the square root of np(1-p). Interpret both in ' +
         'numbers of successes and compare an observed count with that scale.'),
-    ...toImplementationTodos('KMK.AHR12.l1.g7x-compare-runs',
-        shared.compareRuns(), packages.simulationRunDecision,
-        'Use pooled hits and valid trial totals to decide whether an event looks more likely than a stated ' +
-        'benchmark. Explain the effect of variation across runs.'),
     ...toImplementationTodos('KMK.AHR12.l1.f9p-estimate-success-probability',
         estimateSuccessProbability, binomialEstimation,
         'Use the success count and trial total to estimate p by the observed fraction. Explain why ' +

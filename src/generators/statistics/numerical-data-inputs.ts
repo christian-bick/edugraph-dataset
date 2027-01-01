@@ -10,7 +10,7 @@ export const numericalRelationSets = {
     distributionMedian: ['empirical-shape', 'observed-variability', 'median', 'interquartile-range'],
     mean: ['arithmetic-mean'], median: ['median'], mad: ['mean-absolute-deviation'], iqr: ['interquartile-range'],
     frequency: ['frequency-partition'], quartiles: ['quartiles', 'median'], sample: ['sample-cardinality'],
-    variable: ['variable-recording'], departure: ['empirical-shape', 'criterion-backed-departure'],
+    variable: ['variable-recording'], range: ['data-range'], departure: ['empirical-shape', 'criterion-backed-departure'],
     sensitivity: ['arithmetic-mean', 'median', 'mean-absolute-deviation', 'interquartile-range', 'empirical-shape', 'single-record-replacement']
 } as const;
 
@@ -116,12 +116,16 @@ export function numericalDataInput(relations: Relations, selection: number): Num
         occasionId: occasion(source.selection === 'distinct-units' ? 0 : index).id, value: scale(value)});
     const [first, second, third, fourth, ...rest] = source.values, [firstEdge, secondEdge, ...otherEdges] = source.edges;
     const [step, firstTick, lastTick] = source.valueScale, criterion = source.criterion, replacement = source.replacement;
+    const records = [record(first, 0), record(second, 1), record(third, 2), record(fourth, 3), ...rest.map((value, i) => record(value, i + 4))] as const;
+    // Keep each observation tied to its source. Present the range profile in collection order without presorting the values.
+    const sourceOrder = relations.includes('data-range')
+        ? [records[2], records[0], records[3], records[1], ...records.slice(4).reverse()] as const : records;
     return {study: {id: 'study', populationName: source.populationName, observationalUnitName: source.observationalUnitName,
         units: [unit(0), ...Array.from({length: unitCount - 1}, (_, i) => unit(i + 1))],
         occasions: [occasion(0), ...Array.from({length: occasionCount - 1}, (_, i) => occasion(i + 1))],
         selection: source.selection, attribute: source.attribute.kind === 'count' ? {...source.attribute}
             : {...source.attribute, precision: {...source.attribute.precision}}, goal: {...source.goal}},
-        records: [record(first, 0), record(second, 1), record(third, 2), record(fourth, 3), ...rest.map((value, i) => record(value, i + 4))],
+        records: sourceOrder,
         axes: {value: makeSignedRationalAxis(scale(step), firstTick, lastTick), count: makeSignedRationalAxis(q(1), 0, source.countMaximum)},
         histogramEdges: [scale(firstEdge), scale(secondEdge), ...otherEdges.map(scale)],
         quartileConvention: 'median-of-halves-excluding-odd-center', whiskerConvention: 'observed-minimum-maximum',

@@ -1,0 +1,2 @@
+- **Identity:** Use valid simulated trials and pooled hits to compare one estimated chance with a benchmark.
+- **Modes:** The question shows unequal run sizes, counts and discarded attempts. The solution compares exact fractions and explains how run size and variation affect the estimate.

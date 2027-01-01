@@ -1,0 +1,3 @@
+- **Identity:** Build a specified dimensioned prism or pyramid using the stated material and base plan.
+- **Modes:** The question shows the base dimensions, rise, and assembly instructions. The solution shows the completed structure and connects corresponding base corners or base corners to the apex.
+- **Essential specifics:** The stick and paper drawings use one scale and give the needed sticks and joints. The digital view shows a 3D coordinate and face construction workspace, with usable vertex records and joined faces in the completed model.

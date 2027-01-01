@@ -834,15 +834,79 @@ export const spec: CompetencyTarget[] = [
         'cite geometric evidence.'),
     ...toTargets('KMK.MSA22.im.p6d-predict-space', shared.predictSpace(),
         'Use a directional marker on a solid with a given axis, mirror plane or displacement. Predict the new ' +
-        'location and facing of the marker, then explain.')
-];
+        'location and facing of the marker, then explain.'),
 
-const irrationalRootExtension = defineImplementationPackage({
-    id: 'irrational-root-extension',
-    description: 'Use a length whose exact value cannot be expressed as a ratio of integers.',
-    generators: [{module: 'rational-root-boundaries', strategy: 'new'}],
-    views: [{module: 'irrational-root-counterexample', strategy: 'new'}]
-});
+    ...toTargets('KMK.MSA22.im.r2a-construct-model',
+        shared.constructModel(),
+        'Build a frame with edges and joins or give a reproducible digital solid with labelled dimensions. Show ' +
+        'the correspondence to the specified bases and apex or lateral edges.'),
+    ...toTargets('KMK.MSA22.im.r2a-identify-model', shared.identifyModel(),
+        'Use a frame or rendered model to name the solid and identify its base or bases.'),
+    ...toTargets('KMK.MSA22.im.q7p-angles', shared.classifyAngles(),
+        'Use a marked angle, including straight and reflex cases, to classify the opening with reference to ' +
+        'right and straight angles.'),
+    ...toTargets('KMK.MSA22.im.q7p-triangles',
+        shared.classifyTriangles(),
+        'Read side and angle markings on the same triangle. State both its side and angle classes and explain ' +
+        'each judgment in writing.'),
+    ...toTargets('KMK.MSA22.im.q7p-classify-by-sides',
+        shared.classifyBySides(),
+        'Use side markings to identify parallelograms, trapezoids and kites. Justify each classification. ' +
+        'Include parallelograms among trapezoids because at least one pair of opposite sides is parallel.'),
+    ...toTargets('KMK.MSA22.im.q7p-solids', shared.classifySolids(),
+        'Sort varied, tilted examples by defining properties, distinguishing curved surfaces, the number of ' +
+        'bases and whether edges meet at an apex.'),
+    ...toTargets('KMK.MSA22.im.p5g-position', shared.describePosition(),
+        'Name the relevant lines and explain whether they intersect and how, including the perpendicular case.'),
+    ...toTargets('KMK.MSA22.im.d9y-construct-pythagoras',
+        shared.constructPythagoras(),
+        'Construct a segment of prescribed squared length from given legs. Retain the right-angle and length ' +
+        'marks, then verify the square relation. Leave instrument marks or a reproducible digital command ' +
+        'sequence.'),
+    ...toTargets('KMK.MSA22.im.d9y-construct-similarity',
+        shared.constructSimilarity(),
+        'Construct a similar triangle to scale with corresponding angles and sides marked. Check the common ' +
+        'scale factor. Leave instrument marks or a reproducible digital command sequence.'),
+    ...toTargets('KMK.MSA22.im.t6x-analyze-output', shared.analyzeOutput(),
+        'Trace the filtered rows or plotted categories and cite the denominator and count that support or refute ' +
+        'the claim.'),
+    ...toTargets('KMK.MSA22.im.r6x-digital-records',
+        shared.digitalRecords(),
+        'Select the value column, specify a tally formula or grouped counts and draw the chart linked to the ' +
+        'indicated source cells.'),
+    ...toTargets('KMK.MSA22.im.e2q-compare-runs', shared.compareRuns(),
+        'Use pooled hits and valid trial totals to decide whether an event looks more likely than a stated ' +
+        'benchmark. Explain the effect of variation across runs.'),
+    ...toTargets('KMK.MSA22.im.t4e-extremes-range', shared.extremesRange(),
+        'Order the observations, identify the least and greatest values, subtract and explain both endpoints and ' +
+        'the observed spread in context.'),
+    ...toTargets('KMK.MSA22.im.b9f-draw-sectors', shared.drawSectors(),
+        'Use the category shares to partition a circle proportionally and label all sectors.'),
+    ...toTargets('KMK.MSA22.im.b9f-read-sectors', shared.readSectors(),
+        'State the share of the whole represented by a labeled sector and explain the denominator.'),
+    ...toTargets('KMK.MSA22.im.b9f-draw-series', shared.drawSeries(),
+        'Place dated measurements on labeled axes and join them in time order.'),
+    ...toTargets('KMK.MSA22.im.b9f-read-series', shared.readSeries(),
+        'Describe a change and identify its time interval from the joined observations.'),
+    ...toTargets('KMK.MSA22.im.b9f-digital-chart', digitalChart,
+        'Mark source cells and chart settings, sketch the resulting chart and interpret a requested feature in ' +
+        'terms of its source values.'),
+    ...toTargets('KMK.MSA22.im.t3z-specify-random-event',
+        shared.specifyRandomEvent(),
+        'Name the repeatable situation, its possible outcomes and the outcomes that constitute the event.'),
+    ...toTargets('KMK.MSA22.im.u2a-stability', shared.stability(),
+        'Compare the spread of estimates across repeated small and large batches under one fixed chance model. ' +
+        'Explain why more trials usually help and why an individual estimate can still move away.'),
+    ...toTargets('KMK.MSA22.im.g9h-weighted-event', shared.weightedEvent(),
+        'Select the outcomes that constitute the event and add their supplied weights.'),
+    ...toTargets('KMK.MSA22.im.g9h-digital-probability',
+        shared.digitalProbability(),
+        'Complete the formula for a highlighted spreadsheet cell using the relevant outcome rows, then report ' +
+        'the event probability.'),
+    ...toTargets('KMK.MSA22.im.v5r-need-irrationals', needIrrationals,
+        'Supply a positive integer that is not a perfect square, use the square-root criterion to exclude ' +
+        'rational solutions and explain how a real root solves the problem.')
+];
 
 const decimalMethodEvaluation = defineImplementationPackage({
     id: 'decimal-method-evaluation',
@@ -1060,9 +1124,6 @@ const twoStageChanceModels = defineImplementationPackage({
 // Recheck shared pending definitions for equivalence when their packages become active.
 export const implementationTodos: ImplementationTodo[] = [
     // Number and operations
-    ...toImplementationTodos('KMK.MSA22.im.v5r-need-irrationals', needIrrationals, irrationalRootExtension,
-        'Supply a positive integer that is not a perfect square, use the square-root criterion to exclude ' +
-        'rational solutions and explain how a real root solves the problem.'),
     ...toImplementationTodos('KMK.MSA22.im.a6r-evaluate-decimal-method',
         evaluateDecimalMethod, decimalMethodEvaluation,
         'Trace the work through the place-value columns. Identify the first invalid regrouping or placement and ' +
@@ -1161,28 +1222,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'product in that setting and verify example values. Accept any coherent story.'),
 
     // Space and shape
-    ...toImplementationTodos('KMK.MSA22.im.r2a-construct-model',
-        shared.constructModel(), packages.specifiedSolidModels,
-        'Build a frame with edges and joins or give a reproducible digital solid with labelled dimensions. Show ' +
-        'the correspondence to the specified bases and apex or lateral edges.'),
-    ...toImplementationTodos('KMK.MSA22.im.r2a-identify-model', shared.identifyModel(), packages.specifiedSolidModels,
-        'Use a frame or rendered model to name the solid and identify its base or bases.'),
-    ...toImplementationTodos('KMK.MSA22.im.q7p-angles', shared.classifyAngles(), packages.angleSizeClasses,
-        'Use a marked angle, including straight and reflex cases, to classify the opening with reference to ' +
-        'right and straight angles.'),
-    ...toImplementationTodos('KMK.MSA22.im.q7p-triangles',
-        shared.classifyTriangles(), packages.triangleDualClassification,
-        'Read side and angle markings on the same triangle. State both its side and angle classes and explain ' +
-        'each judgment in writing.'),
-    ...toImplementationTodos('KMK.MSA22.im.q7p-classify-by-sides',
-        shared.classifyBySides(), packages.quadrilateralSideProperties,
-        'Use side markings to identify parallelograms, trapezoids and kites. Justify each classification. ' +
-        'Include parallelograms among trapezoids because at least one pair of opposite sides is parallel.'),
-    ...toImplementationTodos('KMK.MSA22.im.q7p-solids', shared.classifySolids(), packages.solidFamilyClassification,
-        'Sort varied, tilted examples by defining properties, distinguishing curved surfaces, the number of ' +
-        'bases and whether edges meet at an apex.'),
-    ...toImplementationTodos('KMK.MSA22.im.p5g-position', shared.describePosition(), packages.linePositionDescription,
-        'Name the relevant lines and explain whether they intersect and how, including the perpendicular case.'),
     ...toImplementationTodos('KMK.MSA22.im.p5g-justify-symmetry', justifySymmetry, symmetryJustification,
         'Track vertices and edges under the given map. Explain why the complete boundary coincides, or give a ' +
         'counterexample to the proposed symmetry.'),
@@ -1193,15 +1232,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'Read the design constraints. Decide whether a pattern can be mirrored, a part will fit, a scale plan is ' +
         'faithful, or a guide rail has the required alignment. Explain the decision using the relevant geometric ' +
         'invariant.'),
-    ...toImplementationTodos('KMK.MSA22.im.d9y-construct-pythagoras',
-        shared.constructPythagoras(), packages.theoremLedConstructions,
-        'Construct a segment of prescribed squared length from given legs. Retain the right-angle and length ' +
-        'marks, then verify the square relation. Leave instrument marks or a reproducible digital command ' +
-        'sequence.'),
-    ...toImplementationTodos('KMK.MSA22.im.d9y-construct-similarity',
-        shared.constructSimilarity(), packages.theoremLedConstructions,
-        'Construct a similar triangle to scale with corresponding angles and sides marked. Check the common ' +
-        'scale factor. Leave instrument marks or a reproducible digital command sequence.'),
     ...toImplementationTodos('KMK.MSA22.im.d9y-ratio-measure', ratioMeasure(), rightTriangleMeasurement,
         'Identify the opposite, adjacent and hypotenuse relative to the reference angle. Choose and state a ' +
         'suitable ratio, substitute the given measures, solve for a length or recover an angle, and report ' +
@@ -1227,60 +1257,24 @@ export const implementationTodos: ImplementationTodo[] = [
         'distinct fixed centers for two circles.'),
 
     // Data and chance
-    ...toImplementationTodos('KMK.MSA22.im.t6x-analyze-output', shared.analyzeOutput(), packages.surveyOutputAnalysis,
-        'Trace the filtered rows or plotted categories and cite the denominator and count that support or refute ' +
-        'the claim.'),
-    ...toImplementationTodos('KMK.MSA22.im.e2q-compare-runs', shared.compareRuns(), packages.simulationRunDecision,
-        'Use pooled hits and valid trial totals to decide whether an event looks more likely than a stated ' +
-        'benchmark. Explain the effect of variation across runs.'),
     ...toImplementationTodos('KMK.MSA22.im.u7c-design-study', shared.designStudy(), packages.studyInstrumentDesign,
         'Specify a population and sampling rule. Write a neutral item with response categories or specify an ' +
         'instrument, unit and measurement procedure. Show how to record each observation to answer the question.'),
-    ...toImplementationTodos('KMK.MSA22.im.r6x-digital-records',
-        shared.digitalRecords(), packages.surveyOutputAnalysis,
-        'Select the value column, specify a tally formula or grouped counts and draw the chart linked to the ' +
-        'indicated source cells.'),
-    ...toImplementationTodos('KMK.MSA22.im.t4e-extremes-range', shared.extremesRange(), packages.observedRange,
-        'Order the observations, identify the least and greatest values, subtract and explain both endpoints and ' +
-        'the observed spread in context.'),
     ...toImplementationTodos('KMK.MSA22.im.t4e-quartiles', quartiles, quartileSummary,
         'Use the stated median-of-halves rule to find both quartiles. Explain each cut point in the original ' +
         'units and allow for ties.'),
-    ...toImplementationTodos('KMK.MSA22.im.b9f-draw-sectors', shared.drawSectors(), packages.categoryShares,
-        'Use the category shares to partition a circle proportionally and label all sectors.'),
-    ...toImplementationTodos('KMK.MSA22.im.b9f-draw-series', shared.drawSeries(), packages.timeSeriesDisplays,
-        'Place dated measurements on labeled axes and join them in time order.'),
-    ...toImplementationTodos('KMK.MSA22.im.b9f-read-sectors', shared.readSectors(), packages.categoryShares,
-        'State the share of the whole represented by a labeled sector and explain the denominator.'),
-    ...toImplementationTodos('KMK.MSA22.im.b9f-read-series', shared.readSeries(), packages.timeSeriesDisplays,
-        'Describe a change and identify its time interval from the joined observations.'),
     ...toImplementationTodos('KMK.MSA22.im.b9f-read-distribution', readDistribution, readDistributionPlots,
         'Read the count in a specified interval with the correct endpoints, or read the median and boundaries of ' +
         'the middle half. Explain the result using the variable and units.'),
     ...toImplementationTodos('KMK.MSA22.im.b9f-justify-display', justifyDisplay, chartChoice,
         'From a table and an analysis goal, choose a bar, pie, line, histogram or box display. Explain which ' +
         'feature it shows and what a plausible alternative would conceal.'),
-    ...toImplementationTodos('KMK.MSA22.im.b9f-digital-chart', digitalChart, packages.spreadsheetChartPreview,
-        'Mark source cells and chart settings, sketch the resulting chart and interpret a requested feature in ' +
-        'terms of its source values.'),
-    ...toImplementationTodos('KMK.MSA22.im.t3z-specify-random-event',
-        shared.specifyRandomEvent(), packages.everydayChanceAccounts,
-        'Name the repeatable situation, its possible outcomes and the outcomes that constitute the event.'),
     ...toImplementationTodos('KMK.MSA22.im.t3z-interpret-media-risk', interpretMediaRisk, mediaRiskInterpretation,
         'Identify the event, reference group and time horizon. Use the visual denominator and highlighted part ' +
         'to explain what the reported probability does and does not predict.'),
-    ...toImplementationTodos('KMK.MSA22.im.u2a-stability', shared.stability(), packages.trialCountReliability,
-        'Compare the spread of estimates across repeated small and large batches under one fixed chance model. ' +
-        'Explain why more trials usually help and why an individual estimate can still move away.'),
     ...toImplementationTodos('KMK.MSA22.im.u2a-interpret-estimate', interpretEstimate, trialEstimateMeaning,
         'Use the observed proportion to state what is being estimated under the same conditions. Explain why the ' +
         'estimate does not dictate the next outcome.'),
-    ...toImplementationTodos('KMK.MSA22.im.g9h-weighted-event', shared.weightedEvent(), packages.simpleEventWeights,
-        'Select the outcomes that constitute the event and add their supplied weights.'),
-    ...toImplementationTodos('KMK.MSA22.im.g9h-digital-probability',
-        shared.digitalProbability(), packages.simpleEventWeights,
-        'Complete the formula for a highlighted spreadsheet cell using the relevant outcome rows, then report ' +
-        'the event probability.'),
     ...toImplementationTodos('KMK.MSA22.im.g9h-joint-probability', jointProbability, twoStageChanceModels,
         'Trace the disjoint paths that satisfy the event, multiply along each and sum. In the table variant ' +
         'combine the corresponding joint counts and divide by the grand total.'),

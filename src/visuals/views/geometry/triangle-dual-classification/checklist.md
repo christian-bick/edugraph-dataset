@@ -1,0 +1,3 @@
+- **Task identity:** Both modes show the same triangle with side length group markings and its largest opening compared against a right angle. The markings accurately describe the displayed triangle.
+- **Question Mode:** Ask for both its most specific side class and angle class and a written explanation using the markings. Withhold the classification and reasons.
+- **Solution Mode:** Name both classes and explain the side equality and how the largest angle compares with 90°.
