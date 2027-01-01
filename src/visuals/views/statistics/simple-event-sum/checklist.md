@@ -1,0 +1,2 @@
+- **Identity:** Select outcomes belonging to the given event and add their supplied probabilities.
+- **Modes:** The question shows the full numeric distribution and the event rule. The solution shows the selected rows, their sum and the correct event probability.

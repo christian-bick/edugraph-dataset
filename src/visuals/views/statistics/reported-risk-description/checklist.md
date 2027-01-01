@@ -1,0 +1,2 @@
+- **Identity:** Read an example chance report and restate its event, subject, interval and likelihood in context.
+- **Modes:** The question gives the source statement and requests an interpretation. The solution links its stated likelihood to the same event, subject and interval and leaves room for other outcomes.

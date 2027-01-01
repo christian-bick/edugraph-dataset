@@ -1,0 +1,3 @@
+- **Task identity:** A time-series line joins six dated observations. The task specifies an interval using dates on the axis.
+- **Question Mode:** The plotted values are available and the overall change is withheld.
+- **Solution Mode:** The two interval endpoints are marked. The written interpretation names the dates and measurements, subtracts the starting value from the ending value, and states the direction and unit of the change.

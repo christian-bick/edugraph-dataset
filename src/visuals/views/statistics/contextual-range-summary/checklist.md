@@ -1,0 +1,2 @@
+- **Identity:** Order observed numerical records, identify their endpoint values, and interpret the range in the recording context.
+- **Modes:** The question shows the source observations without their sorted order or spread. The solution traces the endpoints to the source records and shows greatest minus least in the original unit.

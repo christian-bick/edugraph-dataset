@@ -1,0 +1,2 @@
+- **Identity:** Compare the variation in repeated empirical estimates from smaller and larger batches under one fixed chance model.
+- **Modes:** The question shows both batch sizes and their observed proportions on a common scale. The solution compares exact observed spreads and explains the usual gain in stability and the variation that remains.

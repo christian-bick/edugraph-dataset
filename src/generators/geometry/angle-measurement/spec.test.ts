@@ -2,7 +2,7 @@ import {Ability, Area, Scope} from 'edugraph-ts';
 import {describe, expect, it} from 'vitest';
 import {generateWithLabels, labelSetHash} from '../../../lib/utils.ts';
 import {AngleMeasurementGenerator} from './generator.ts';
-import {spec} from './spec.ts';
+import {AngleMeasurementGeneratorSchema, spec} from './spec.ts';
 
 const cases = [
     {
@@ -33,6 +33,16 @@ describe('AngleMeasurementGenerator spec integration', () => {
             Area.Angle,
             Scope.DegreeScale
         ]);
+    });
+
+    it('uses the marked-opening family only for a classification request', () => {
+        const [, select] = AngleMeasurementGeneratorSchema.useProtractorMeasurement;
+        expect(select([Area.AngleCalculation])).toBe(true);
+        expect(select([])).toBe(false);
+        expect(select([Area.ShapeClassification])).toBe('classify-opening');
+        const draw = generateWithLabels(new AngleMeasurementGenerator(), [Area.ShapeClassification], spec);
+        expect(draw?.labels).toContain(Area.ShapeClassification);
+        expect(draw?.data.openingStartDegrees).toBeDefined();
     });
 
     it.each(cases)('resolves generator-owned labels for each corrected angle target', ({

@@ -1,0 +1,2 @@
+- **Identity:** Disprove rational closure under square roots with a square whose integer area gives an irrational side length.
+- **Modes:** The question gives a whole-number area interval and asks for a counterexample and justification. The solution supplies one nonsquare area, excludes a rational root using the integer-square criterion and identifies the exact real length.

@@ -387,7 +387,69 @@ export const spec: CompetencyTarget[] = [
         'Require their relation in words and cite geometric evidence.'),
     ...toTargets('KMK.ESA22.ie.h4q-predict-space', shared.predictSpace(),
         'Use a directional marker on a solid with a given axis, mirror plane or displacement. ' +
-        'Predict the new location and facing of the marker, then explain.')
+        'Predict the new location and facing of the marker, then explain.'),
+
+    ...toTargets('KMK.ESA22.ie.y9y-construct-model', shared.constructModel(),
+        'Build a frame with edges and joins or give a reproducible digital solid with labelled dimensions. ' +
+        'Show the correspondence to the specified bases and apex or lateral edges.'),
+    ...toTargets('KMK.ESA22.ie.y9y-identify-model', shared.identifyModel(),
+        'Use a frame or rendered model to name the solid and identify its base or bases.'),
+    ...toTargets('KMK.ESA22.ie.d2a-angles', shared.classifyAngles(),
+        'Use a marked angle, including straight and reflex cases, to classify the opening with reference to right and straight angles.'),
+    ...toTargets('KMK.ESA22.ie.d2a-triangles',
+        shared.classifyTriangles(),
+        'Read side and angle markings on the same triangle. ' +
+        'State both its side and angle classes and explain each judgment in writing.'),
+    ...toTargets('KMK.ESA22.ie.d2a-classify-by-sides',
+        shared.classifyBySides(),
+        'Use side markings to identify parallelograms, trapezoids and kites. Justify each classification. ' +
+        'Include parallelograms among trapezoids because at least one pair of opposite sides is parallel.'),
+    ...toTargets('KMK.ESA22.ie.d2a-solids', shared.classifySolids(),
+        'Sort varied, tilted examples by defining properties, distinguishing curved surfaces, the number of bases and whether edges meet at an apex.'),
+    ...toTargets('KMK.ESA22.ie.b7x-position', shared.describePosition(),
+        'Name the relevant lines and explain whether they intersect and how, including the perpendicular case.'),
+    ...toTargets('KMK.ESA22.ie.y7z-construct-pythagoras',
+        shared.constructPythagoras(),
+        'Construct a segment of prescribed squared length from given legs. ' +
+        'Retain the right-angle and length marks, then verify the square relation. ' +
+        'Leave instrument marks or a reproducible digital command sequence.'),
+    ...toTargets('KMK.ESA22.ie.y7z-construct-similarity',
+        shared.constructSimilarity(),
+        'Construct a similar triangle to scale with corresponding angles and sides marked. ' +
+        'Check the common scale factor. ' +
+        'Leave instrument marks or a reproducible digital command sequence.'),
+    ...toTargets('KMK.ESA22.ie.b9b-analyze-output', shared.analyzeOutput(),
+        'Trace the filtered rows or plotted categories and cite the denominator and count that support or refute the claim.'),
+    ...toTargets('KMK.ESA22.ie.q6r-digital-records', shared.digitalRecords(),
+        'Select the value column, specify a tally formula or grouped counts and draw the chart linked to the indicated source cells.'),
+    ...toTargets('KMK.ESA22.ie.a7h-compare-runs', shared.compareRuns(),
+        'Use pooled hits and valid trial totals to decide whether an event looks more likely than a stated benchmark. ' +
+        'Explain the effect of variation across runs.'),
+    ...toTargets('KMK.ESA22.ie.v5d-extremes-range', shared.extremesRange(),
+        'Order the observations, identify the least and greatest values, subtract and explain both endpoints and the observed spread in context.'),
+    ...toTargets('KMK.ESA22.ie.c7z-draw-sectors', shared.drawSectors(),
+        'Use the category shares to partition a circle proportionally and label all sectors.'),
+    ...toTargets('KMK.ESA22.ie.c7z-read-sectors', shared.readSectors(),
+        'State the share of the whole represented by a labeled sector and explain the denominator.'),
+    ...toTargets('KMK.ESA22.ie.c7z-draw-series', shared.drawSeries(),
+        'Place dated measurements on labeled axes and join them in time order.'),
+    ...toTargets('KMK.ESA22.ie.c7z-read-series', shared.readSeries(),
+        'Describe a change and identify its time interval from the joined observations.'),
+    ...toTargets('KMK.ESA22.ie.c7z-digital-chart', digitalChart,
+        'Mark source cells and chart settings, sketch the resulting chart and interpret a requested feature in terms of its source values.'),
+    ...toTargets('KMK.ESA22.ie.g6y-specify-random-event',
+        shared.specifyRandomEvent(),
+        'Name the repeatable situation, its possible outcomes and the outcomes that constitute the event.'),
+    ...toTargets('KMK.ESA22.ie.g6y-media-description', mediaDescription,
+        'Read a short forecast or risk headline, specify whose event over what interval is represented and restate its likelihood without implying certainty.'),
+    ...toTargets('KMK.ESA22.ie.v3d-stability', shared.stability(),
+        'Compare the spread of estimates across repeated small and large batches under one fixed chance model. ' +
+        'Explain why more trials usually help and why an individual estimate can still move away.'),
+    ...toTargets('KMK.ESA22.ie.x3u-weighted-event', shared.weightedEvent(),
+        'Select the outcomes that constitute the event and add their supplied weights.'),
+    ...toTargets('KMK.ESA22.ie.x3u-digital-probability',
+        shared.digitalProbability(),
+        'Complete the formula for a highlighted spreadsheet cell using the relevant outcome rows, then report the event probability.')
 ];
 
 // Recheck pending identities across stages when their shared packages become active.
@@ -398,67 +460,6 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.ESA22.ie.x4h-check-with-benchmark',
         shared.checkWithBenchmark(), packages.everydayMeasureBenchmarks,
         'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.'),
-    ...toImplementationTodos('KMK.ESA22.ie.y9y-construct-model', shared.constructModel(), packages.specifiedSolidModels,
-        'Build a frame with edges and joins or give a reproducible digital solid with labelled dimensions. ' +
-        'Show the correspondence to the specified bases and apex or lateral edges.'),
-    ...toImplementationTodos('KMK.ESA22.ie.y9y-identify-model', shared.identifyModel(), packages.specifiedSolidModels,
-        'Use a frame or rendered model to name the solid and identify its base or bases.'),
-    ...toImplementationTodos('KMK.ESA22.ie.d2a-angles', shared.classifyAngles(), packages.angleSizeClasses,
-        'Use a marked angle, including straight and reflex cases, to classify the opening with reference to right and straight angles.'),
-    ...toImplementationTodos('KMK.ESA22.ie.d2a-triangles',
-        shared.classifyTriangles(), packages.triangleDualClassification,
-        'Read side and angle markings on the same triangle. ' +
-        'State both its side and angle classes and explain each judgment in writing.'),
-    ...toImplementationTodos('KMK.ESA22.ie.d2a-classify-by-sides',
-        shared.classifyBySides(), packages.quadrilateralSideProperties,
-        'Use side markings to identify parallelograms, trapezoids and kites. Justify each classification. ' +
-        'Include parallelograms among trapezoids because at least one pair of opposite sides is parallel.'),
-    ...toImplementationTodos('KMK.ESA22.ie.d2a-solids', shared.classifySolids(), packages.solidFamilyClassification,
-        'Sort varied, tilted examples by defining properties, distinguishing curved surfaces, the number of bases and whether edges meet at an apex.'),
-    ...toImplementationTodos('KMK.ESA22.ie.b7x-position', shared.describePosition(), packages.linePositionDescription,
-        'Name the relevant lines and explain whether they intersect and how, including the perpendicular case.'),
-    ...toImplementationTodos('KMK.ESA22.ie.y7z-construct-pythagoras',
-        shared.constructPythagoras(), packages.theoremLedConstructions,
-        'Construct a segment of prescribed squared length from given legs. ' +
-        'Retain the right-angle and length marks, then verify the square relation. ' +
-        'Leave instrument marks or a reproducible digital command sequence.'),
-    ...toImplementationTodos('KMK.ESA22.ie.y7z-construct-similarity',
-        shared.constructSimilarity(), packages.theoremLedConstructions,
-        'Construct a similar triangle to scale with corresponding angles and sides marked. ' +
-        'Check the common scale factor. ' +
-        'Leave instrument marks or a reproducible digital command sequence.'),
-    ...toImplementationTodos('KMK.ESA22.ie.b9b-analyze-output', shared.analyzeOutput(), packages.surveyOutputAnalysis,
-        'Trace the filtered rows or plotted categories and cite the denominator and count that support or refute the claim.'),
-    ...toImplementationTodos('KMK.ESA22.ie.a7h-compare-runs', shared.compareRuns(), packages.simulationRunDecision,
-        'Use pooled hits and valid trial totals to decide whether an event looks more likely than a stated benchmark. ' +
-        'Explain the effect of variation across runs.'),
-    ...toImplementationTodos('KMK.ESA22.ie.q6r-digital-records', shared.digitalRecords(), packages.surveyOutputAnalysis,
-        'Select the value column, specify a tally formula or grouped counts and draw the chart linked to the indicated source cells.'),
-    ...toImplementationTodos('KMK.ESA22.ie.v5d-extremes-range', shared.extremesRange(), packages.observedRange,
-        'Order the observations, identify the least and greatest values, subtract and explain both endpoints and the observed spread in context.'),
-    ...toImplementationTodos('KMK.ESA22.ie.c7z-draw-sectors', shared.drawSectors(), packages.categoryShares,
-        'Use the category shares to partition a circle proportionally and label all sectors.'),
-    ...toImplementationTodos('KMK.ESA22.ie.c7z-draw-series', shared.drawSeries(), packages.timeSeriesDisplays,
-        'Place dated measurements on labeled axes and join them in time order.'),
-    ...toImplementationTodos('KMK.ESA22.ie.c7z-read-sectors', shared.readSectors(), packages.categoryShares,
-        'State the share of the whole represented by a labeled sector and explain the denominator.'),
-    ...toImplementationTodos('KMK.ESA22.ie.c7z-read-series', shared.readSeries(), packages.timeSeriesDisplays,
-        'Describe a change and identify its time interval from the joined observations.'),
-    ...toImplementationTodos('KMK.ESA22.ie.c7z-digital-chart', digitalChart, packages.spreadsheetChartPreview,
-        'Mark source cells and chart settings, sketch the resulting chart and interpret a requested feature in terms of its source values.'),
-    ...toImplementationTodos('KMK.ESA22.ie.g6y-specify-random-event',
-        shared.specifyRandomEvent(), packages.everydayChanceAccounts,
-        'Name the repeatable situation, its possible outcomes and the outcomes that constitute the event.'),
-    ...toImplementationTodos('KMK.ESA22.ie.g6y-media-description', mediaDescription, packages.everydayChanceAccounts,
-        'Read a short forecast or risk headline, specify whose event over what interval is represented and restate its likelihood without implying certainty.'),
-    ...toImplementationTodos('KMK.ESA22.ie.v3d-stability', shared.stability(), packages.trialCountReliability,
-        'Compare the spread of estimates across repeated small and large batches under one fixed chance model. ' +
-        'Explain why more trials usually help and why an individual estimate can still move away.'),
-    ...toImplementationTodos('KMK.ESA22.ie.x3u-weighted-event', shared.weightedEvent(), packages.simpleEventWeights,
-        'Select the outcomes that constitute the event and add their supplied weights.'),
-    ...toImplementationTodos('KMK.ESA22.ie.x3u-digital-probability',
-        shared.digitalProbability(), packages.simpleEventWeights,
-        'Complete the formula for a highlighted spreadsheet cell using the relevant outcome rows, then report the event probability.')
 ];
 
 export const ontologyTodos: OntologyTodo[] = [
@@ -496,6 +497,90 @@ export const beyondScope: BeyondScopeEntry[] = [
 
 // A declaration contains the entire family, including later stages.
 export const equivalentTargets: TargetEquivalence[] = [
+    {
+        targets: ['KMK.ESA22.ie.y9y-construct-model', 'KMK.MSA22.im.r2a-construct-model'],
+        reason: 'Both construct dimensioned prism and pyramid models from stated constraints using sticks and joints or a digital workspace.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.y9y-identify-model', 'KMK.MSA22.im.r2a-identify-model'],
+        reason: 'Both identify prism or pyramid families and their defining bases from a dimensioned model.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.d2a-angles', 'KMK.MSA22.im.q7p-angles'],
+        reason: 'Both classify the marked opening using right and straight angles as benchmarks.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.d2a-triangles', 'KMK.MSA22.im.q7p-triangles'],
+        reason: 'Both classify one triangle by its side lengths and separately by its angle sizes.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.d2a-classify-by-sides', 'KMK.MSA22.im.q7p-classify-by-sides'],
+        reason: 'Both use the same parallel-side and adjacent equal-side properties, with parallelograms included among trapezoids.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.d2a-solids', 'KMK.MSA22.im.q7p-solids'],
+        reason: 'Both sort tilted examples into the same solid families using bases, vertices and curved surfaces.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.b7x-position', 'KMK.MSA22.im.p5g-position'],
+        reason: 'Both name two lines and describe whether they run parallel or meet at a right or non-right angle.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.y7z-construct-pythagoras', 'KMK.MSA22.im.d9y-construct-pythagoras'],
+        reason: 'Both construct the hypotenuse from the stated perpendicular legs and verify the specified squared length using the Pythagorean theorem.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.y7z-construct-similarity', 'KMK.MSA22.im.d9y-construct-similarity'],
+        reason: 'Both construct a scaled triangle from the given original and verify the common factor and corresponding angles.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.b9b-analyze-output', 'KMK.MSA22.im.t6x-analyze-output'],
+        reason: 'Both interpret the same survey summaries using the filtered denominator and relevant category counts.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.q6r-digital-records', 'KMK.MSA22.im.r6x-digital-records'],
+        reason: 'Both link survey records to a spreadsheet tally and chart with the correct source range.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.a7h-compare-runs', 'KMK.MSA22.im.e2q-compare-runs', 'KMK.AHR12.l1.g7x-compare-runs'],
+        reason: 'All three compare repeated simulation runs, calculate a pooled estimate and interpret the decision against the same stated benchmark.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.v5d-extremes-range', 'KMK.MSA22.im.t4e-extremes-range'],
+        reason: 'Both identify the least and greatest observations, calculate their difference and interpret all three quantities in context.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.c7z-draw-sectors', 'KMK.MSA22.im.b9f-draw-sectors'],
+        reason: 'Both draw and label a proportional sector for each category in the same whole.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.c7z-read-sectors', 'KMK.MSA22.im.b9f-read-sectors'],
+        reason: 'Both interpret a marked sector as a share of the complete circle and explain the denominator.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.c7z-draw-series', 'KMK.MSA22.im.b9f-draw-series'],
+        reason: 'Both plot all dated observations with their units and join the points chronologically.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.c7z-read-series', 'KMK.MSA22.im.b9f-read-series'],
+        reason: 'Both compare dated values at the endpoints of a stated interval and interpret the measured change.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.g6y-specify-random-event', 'KMK.MSA22.im.t3z-specify-random-event'],
+        reason: 'Both specify the repeatable experiment, list its possible outcomes and select the outcomes in the event.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.v3d-stability', 'KMK.MSA22.im.u2a-stability'],
+        reason: 'Both compare the variation among observed proportions for two trial counts under the same fixed chance model.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.x3u-weighted-event', 'KMK.MSA22.im.g9h-weighted-event'],
+        reason: 'Both identify all outcomes in the event and add their supplied exact probabilities.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.x3u-digital-probability', 'KMK.MSA22.im.g9h-digital-probability'],
+        reason: 'Both enter spreadsheet formulas referencing the outcome-weight cells to obtain the event probability.'
+    },
     {
         targets: ['KMK.ESA22.ie.q9f-name-features', 'KMK.MSA22.im.x9g-name-features'],
         reason: 'Both identify and name the same seven marked geometric features in familiar scenes.'

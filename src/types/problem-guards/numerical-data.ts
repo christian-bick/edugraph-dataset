@@ -147,6 +147,14 @@ function selectedProof(value: unknown, backbone: NumericalDataBackbone): boolean
         return summaryProof(value, backbone.records, backbone.summary);
     }
     switch (value.kind) {
+        case 'data-range': {
+            const {orderedRecordIds, minimum, maximum} = backbone.summary;
+            const endpoints = (target: NumericalDataScalar) =>
+                backbone.records.filter(row => equalAffineScalars(row.value, target)).map(row => row.id);
+            return equalList(value.orderedRecordIds, orderedRecordIds) &&
+                idSet(value.minimumRecordIds, endpoints(minimum)) && idSet(value.maximumRecordIds, endpoints(maximum)) &&
+                work(value.subtraction, 'subtraction', maximum, minimum, affineCoefficientArithmetic('subtraction', maximum, minimum).result);
+        }
         case 'frequency-partition': {
             if (!dense(value.classes, backbone.frequencies.length) || !dense(value.histogramMemberships, backbone.plots.histogram.bins.length)
                 || !whole(value.totalCount, backbone.records.length)) return false;

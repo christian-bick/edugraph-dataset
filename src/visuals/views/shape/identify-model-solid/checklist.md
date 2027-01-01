@@ -1,0 +1,2 @@
+- **Identity:** Name the solid shown and identify its base or bases using the visible corner labels.
+- **Modes:** The question shows a solid with neutral face styling and conceals its name and marked bases. The solution names the solid and distinctly outlines the actual base or bases on the same model.

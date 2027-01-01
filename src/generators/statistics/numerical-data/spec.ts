@@ -12,12 +12,12 @@ const choices = [
     [[Area.MeanAbsoluteDeviation], relations.mad], [[Area.InterquartileRange], relations.iqr],
     [[Area.FrequencyDistribution], relations.frequency], [[Area.Quartile, Area.Median], relations.quartiles],
     [[Area.StatisticalSample, Area.NumerationWithIntegers, Scope.QuantityMeasurement], relations.sample],
-    [[Area.StatisticalVariable], relations.variable],
+    [[Area.StatisticalVariable], relations.variable], [[Area.DataRange, Area.NumericOrder], relations.range],
     [[Area.EmpiricalDistributionShape, Area.StatisticalOutlier], relations.departure],
     [[Area.ArithmeticMean, Area.Median, Area.MeanAbsoluteDeviation, Area.InterquartileRange, Area.EmpiricalDistributionShape], relations.sensitivity]
 ] as const;
 const labels = [Area.EmpiricalDistributionShape, Area.StatisticalVariability, Area.ArithmeticMean, Area.MeanAbsoluteDeviation,
     Area.Median, Area.InterquartileRange, Area.FrequencyDistribution, Area.Quartile, Area.StatisticalSample,
-    Area.NumerationWithIntegers, Scope.QuantityMeasurement, Area.StatisticalVariable, Area.StatisticalOutlier] as const;
+    Area.NumerationWithIntegers, Scope.QuantityMeasurement, Area.StatisticalVariable, Area.StatisticalOutlier, Area.DataRange, Area.NumericOrder] as const;
 export const NumericalDataGeneratorSchema = {relations: [labels, selectExactLabelSetMap(choices), choices.map(([set]) => set)]} as const;
 export type NumericalDataGeneratorConfig = ConfigFromSchema<typeof NumericalDataGeneratorSchema>;

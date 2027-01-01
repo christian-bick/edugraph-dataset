@@ -1,0 +1,3 @@
+- **Task identity:** A category count table and a blank circle establish the same whole for all categories. The task asks the learner to draw and label the proportional sectors.
+- **Question Mode:** The sector boundaries and angles are withheld apart from a single starting ray.
+- **Solution Mode:** The four sectors cover the circle without gaps or overlaps. The labels match the table and the worked angles are proportional to the counts and sum to 360°.

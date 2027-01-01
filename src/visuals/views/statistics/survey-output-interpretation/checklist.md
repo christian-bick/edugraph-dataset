@@ -1,0 +1,2 @@
+- **Identity:** Read grouped output for a filtered survey and evaluate a claim about that sample group.
+- **Modes:** The question shows a filtered spreadsheet or chart with a claim. The solution traces the category count and group denominator to the displayed output and compares exact shares.

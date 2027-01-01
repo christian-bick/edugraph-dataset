@@ -1,9 +1,11 @@
+import {Area} from 'edugraph-ts';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
 import {SolidModelPartsGenerator} from '../../../../generators/shape/solid-model-parts/generator.ts';
 import {setSeed} from '../../../../lib/random.ts';
 import type {SolidModelPartsProblem} from '../../../../types/solid-model-parts.ts';
 import type {SolidModelMedium} from '../solid-model-view.tsx';
+import {spec} from './spec.ts';
 import {ShapeBuildSolidModelCore} from './view.tsx';
 
 const generator = new SolidModelPartsGenerator();
@@ -68,4 +70,13 @@ describe('build a solid model from supplied parts', () => {
         const {data} = generator.generate({parts: 'boundary'});
         expect(() => render(data, 'virtual-cubes', false)).toThrow('The supplied parts and medium must assemble this complete solid.');
     });
+});
+
+it('reserves an explicit general prism request for the separate dimensioned construction task', () => {
+    const rule = spec.compatibility!.find(rule => rule.id === 'keep-given-parts-construction-scoped-to-boxes-and-cubes')!;
+    const allows = (...target: string[]) => rule.predicate({has: (_, label) => target.includes(label), exact: (_, label) => target.includes(label)});
+    expect(allows(Area.Prism)).toBe(false);
+    expect(allows(Area.Cube)).toBe(true);
+    expect(allows(Area.RectangularPrism)).toBe(true);
+    expect(allows()).toBe(true);
 });

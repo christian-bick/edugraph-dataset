@@ -35,6 +35,28 @@ describe('AngleMeasurementGenerator', () => {
         expect(measurement).toEqual(sketch);
     });
 
+    it('adds reproducible complete openings with both benchmark boundaries and reflex angles', () => {
+        const categories = new Set<string>();
+        const orientations = new Set<number>();
+        const config = {useProtractorMeasurement: 'classify-opening'} as const;
+        for (let seed = 0; seed < 100; seed++) {
+            setSeed(seed);
+            const {data} = generator.generate(config)!;
+            const {angleMeasure, openingStartDegrees} = data;
+            expect(angleMeasure).toBeGreaterThan(0);
+            expect(angleMeasure).toBeLessThan(360);
+            expect(openingStartDegrees).toBeGreaterThanOrEqual(0);
+            expect(openingStartDegrees).toBeLessThan(360);
+            orientations.add(openingStartDegrees!);
+            categories.add(angleMeasure < 90 ? 'acute' : angleMeasure === 90 ? 'right'
+                : angleMeasure < 180 ? 'obtuse' : angleMeasure === 180 ? 'straight' : 'reflex');
+            setSeed(seed);
+            expect(generator.generate(config)).toEqual({data});
+        }
+        expect(categories.size).toBe(5);
+        expect(orientations.size).toBeGreaterThan(40);
+    });
+
     it.each([true, false] as const)(
         'is deterministic when protractor measurement is %s',
         useProtractorMeasurement => {
