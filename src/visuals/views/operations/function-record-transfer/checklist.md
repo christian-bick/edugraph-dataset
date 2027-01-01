@@ -1,0 +1,2 @@
+- **Identity:** The table and coordinate plot show complementary pairs from one contextual function. The learner reads points to fill the missing table entries and plots different pairs from the remaining rows. The graphing-panel version supplies editable table cells and axis-column controls.
+- **Modes:** Question Mode preserves both sets of givens without filling their missing counterparts. Solution Mode completes both representations, keeps given and added points distinguishable, and states which pairs were transferred in each direction.

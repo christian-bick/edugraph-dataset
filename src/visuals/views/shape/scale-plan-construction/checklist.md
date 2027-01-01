@@ -1,0 +1,2 @@
+- **Identity:** Construct a rectangular plan from actual dimensions given in prose and a specified scale.
+- **Modes:** Both modes retain the written dimensions and scale with the centimetre grid. Question Mode has a blank grid and asks for the footprint, scale key and length checks. Solution Mode draws the footprint to scale, labels the key and checks both plan lengths against their actual measures.

@@ -1,0 +1,3 @@
+- **Identity:** Solve the given affine equality by testing both sides at successive inputs and refining between two trials.
+- **Modes:** The question includes the same equation, whole-number candidates and blank output/refinement cells. The solution shows the tested inputs, each side's results and the exact equality at the refined input.
+- **Spreadsheet:** Give adjacent output columns and recognizable cell references. The solution shows formulas tied to the input cell and identifies the matching row.

@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {setSeed} from '../../../lib/random.ts';
 import type {FunctionPairFamily} from '../../../types/function-intersection-problems.ts';
+import {exactIntersectionTrials, isExactLinearIntersection} from '../../../types/problem-guards/equation-method.ts';
 import {isFunctionIntersectionProblem} from '../../../types/problem-guards/function-intersection.ts';
 import type {FunctionIntersectionProblem} from '../../../types/problems.ts';
 import {FunctionIntersectionsGenerator} from './generator.ts';
@@ -78,4 +79,32 @@ describe('common solutions of two function rules', () => {
         expect(generator.generate({profile: 'approximation'})).toEqual(first);
         expect(() => generator.generate({profile: 'invalid'} as never)).toThrow('function equality profile');
     });
+});
+
+it.each(['exact-trials', 'exact-graph'] as const)('certifies the whole- and half-step work in the %s profile', profile => {
+    const examples = new Set<string>();
+    for (let seed = 0; seed < 140; seed++) {
+        setSeed(seed);
+        const {data} = generator.generate({profile});
+        expect(isExactLinearIntersection(data)).toBe(true);
+        const {coarse, refinement} = exactIntersectionTrials(data);
+        const lower = Math.floor(refinement.x);
+        expect(coarse.map(row => row.x)).toEqual([lower - 1, lower, lower + 1]);
+        expect(coarse[1]!.f!).toBeLessThan(coarse[1]!.g);
+        expect(coarse[2]!.f!).toBeGreaterThan(coarse[2]!.g);
+        expect(refinement.f).toEqual(refinement.g);
+        expect(refinement.x).toEqual(data.roots[0]!.point.x);
+        expect(refinement.g).toEqual(data.roots[0]!.point.y);
+        examples.add(JSON.stringify(data));
+    }
+    expect(examples.size).toBeGreaterThan(60);
+});
+
+it('rejects inaccurate trial, graph and root data from the exact profile', () => {
+    const {data} = generator.generate({profile: 'exact-trials'});
+    expect(isExactLinearIntersection({...data, table: [{x: 0, f: 0, g: 0}]})).toBe(false);
+    expect(isExactLinearIntersection({...data, curves: {...data.curves, g: data.curves.f}})).toBe(false);
+    expect(isExactLinearIntersection({...data, roots: data.roots.map(root => ({...root, point: {...root.point, y: 1 + root.point.y}}))})).toBe(false);
+    const original = generator.generate({profile: 'approximation'}).data;
+    expect(isExactLinearIntersection(original)).toBe(false);
 });

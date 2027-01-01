@@ -1,0 +1,3 @@
+- **Task identity:** Both modes supply a real situation, a signed affine rule, the input and output units and an inclusive elapsed-time interval. The requested input is inside the interval.
+- **Question Mode:** State an input and ask for the predicted output and its contextual meaning. Withhold the substitution and result.
+- **Solution Mode:** Show the exact substitution and evaluated result. Identify the output unit and explain the meaning of its sign relative to the scenario’s reference.

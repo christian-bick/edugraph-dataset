@@ -478,7 +478,24 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.AHR12.l1.g7x-compound-simulation', shared.compoundSimulation()),
     ...toTargets('KMK.AHR12.l1.g7x-simulated-model-check', simulatedModelCheck),
     ...toTargets('KMK.AHR12.l1.x6t-infer-population', inferPopulation),
-    ...toTargets('KMK.AHR12.l1.r5q-bell-shape', assessNormalShape)
+    ...toTargets('KMK.AHR12.l1.r5q-bell-shape', assessNormalShape),
+
+    ...toTargets('KMK.AHR12.l1.p9a-model-inverse',
+        shared.modelInverse(),
+        'Choose the quantities and admissible values. Derive a fixed-product equation from constraints such ' +
+        'as a fixed route and a new speed. Solve and report the time with units.'),
+    ...toTargets('KMK.AHR12.l1.b3c-compare-methods',
+        shared.compareMethods(),
+        'For the given equation, required accuracy and available grid, recommend a method and justify how ' +
+        'another would differ in precision or effort.'),
+    ...toTargets('KMK.AHR12.l1.p9a-predict-quantity',
+        shared.predictQuantity(),
+        'Use a stated input inside the model interval. Evaluate the rule and explain the result with units ' +
+        'and sign in the situation.'),
+    ...toTargets('KMK.AHR12.l1.p9a-recover-input',
+        shared.recoverFunctionInput(),
+        'Identify the required output from the situation. Work backward from a stated nonconstant rule, ' +
+        'verify the input lies in the model interval and explain its meaning with units.')
 ];
 
 const linearEliminationExplanation = defineImplementationPackage({
@@ -745,10 +762,6 @@ const randomVariableTypes = defineImplementationPackage({
 // Keep shared TODOs under their original package until the complete tasks can be matched.
 export const implementationTodos: ImplementationTodo[] = [
     // Numbers and algorithms
-    ...toImplementationTodos('KMK.AHR12.l1.b3c-compare-methods',
-        shared.compareMethods(), packages.linearEquationMethods,
-        'For the given equation, required accuracy and available grid, recommend a method and justify how ' +
-        'another would differ in precision or effort.'),
     ...toImplementationTodos('KMK.AHR12.l1.b3c-compare-quadratic-methods',
         shared.compareQuadraticMethods(), packages.quadraticEquationMethods,
         'Weigh trial, graph and algebra using the supplied quadratic equation, precision and available ' +
@@ -872,18 +885,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'Justify the classification.'),
 
     // Functions
-    ...toImplementationTodos('KMK.AHR12.l1.p9a-predict-quantity',
-        shared.predictQuantity(), packages.linearContextApplication,
-        'Use a stated input inside the model interval. Evaluate the rule and explain the result with units ' +
-        'and sign in the situation.'),
-    ...toImplementationTodos('KMK.AHR12.l1.p9a-recover-input',
-        shared.recoverFunctionInput(), packages.linearContextApplication,
-        'Identify the required output from the situation. Work backward from a stated nonconstant rule, ' +
-        'verify the input lies in the model interval and explain its meaning with units.'),
-    ...toImplementationTodos('KMK.AHR12.l1.p9a-model-inverse',
-        shared.modelInverse(), packages.inverseProportionalApplications,
-        'Choose the quantities and admissible values. Derive a fixed-product equation from constraints such ' +
-        'as a fixed route and a new speed. Solve and report the time with units.'),
     ...toImplementationTodos('KMK.AHR12.l1.p9a-model-periodic',
         shared.modelPeriodic(), packages.digitalSineModel,
         'Read the peak displacement and period of motion starting at equilibrium. Enter the sine rule in ' +

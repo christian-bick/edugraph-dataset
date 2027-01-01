@@ -34,6 +34,37 @@ describe('signed affine quantity evidence', () => {
         expect(() => producer.generate({relations: 'quantitative-origin' as never})).toThrow('signed affine relationship');
     });
 
+    it.each(['signed-prediction', 'signed-inversion'] as const)('builds exact, varied %s cases within the model domain', source => {
+        const producer = new SignedAffineQuantityGenerator();
+        const contexts = new Set<string>(), signs = new Set<number>(), rates = new Set<number>();
+        for (let seed = 0; seed < 100; seed++) {
+            setSeed(seed);
+            const {data} = producer.generate({relations: source});
+            expect(isSignedAffineQuantityProblem(data)).toBe(true);
+            expect(data.source).toBe(source);
+            const application = data.application!;
+            const {context, interval, point} = application;
+            const {slope, intercept} = data.relation;
+            contexts.add(context);
+            signs.add(Math.sign(point.y));
+            rates.add(Math.sign(slope));
+            expect(interval).toEqual([0, data.relation.points.at(-1)!.x]);
+            expect(point.x).toBeGreaterThan(0);
+            expect(point.x).toBeLessThan(interval[1]);
+            expect(point.y).toBe(slope * point.x + intercept);
+            if (source === 'signed-inversion') {
+                expect(slope).not.toBe(0);
+                expect((point.y - intercept) / slope).toBe(point.x);
+            }
+            expect(isSignedAffineQuantityProblem({...data, application: {...application, point: {x: point.x, y: point.y + 1}}})).toBe(false);
+            expect(isSignedAffineQuantityProblem({...data, application: {...application, interval: [1, interval[1]]}})).toBe(false);
+            expect(isSignedAffineQuantityProblem({...data, input: {name: data.input.name, unit: 'days'}})).toBe(false);
+        }
+        expect(contexts).toEqual(new Set(['temperature', 'elevation', 'position']));
+        expect(signs).toEqual(new Set([-1, 0, 1]));
+        expect(rates).toEqual(new Set(source === 'signed-prediction' ? [-1, 0, 1] : [-1, 1]));
+    });
+
     it('uses a nonhorizontal equation when both coordinates vary and keeps the initial-value unit witness', () => {
         const producer = new SignedAffineQuantityGenerator();
         const observed = new Set<number>();

@@ -1,0 +1,2 @@
+- **Identity:** Describe the geometric relation of two paths in a recognizable street scene and cite visible evidence.
+- **Modes:** The question shows both paths without the classification or witness marks. The solution states the relation in words and adds the geometric witness.

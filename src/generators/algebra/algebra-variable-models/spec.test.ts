@@ -16,13 +16,15 @@ function plan(labels: readonly string[], id='variable-role') {
         fields:[...normalizeSchemaChoices(AlgebraVariableModelsGeneratorSchema,labels,'generator'),...normalizeSchemaChoices(AlgebraVariableInterpretationViewSchema,labels,'view')]});
 }
 describe('exact variable-role ownership and complete fallbacks', () => {
-    it('owns exactly the two mathematical roles while the fixed view owns Interpretation', () => {
+    it('adds explicitly requested variation while preserving the original role fallbacks', () => {
         expect(spec.generalLabels).toEqual([]); expect(Object.keys(AlgebraVariableModelsGeneratorSchema)).toEqual(['role']);
         expect(view.generalLabels).toEqual([Ability.Interpretation]); expect(AlgebraVariableInterpretationViewSchema).toEqual({});
         expect(findSchemaFallbackContractIssues(AlgebraVariableModelsGeneratorSchema)).toEqual([]);
         expect(AlgebraVariableModelsGeneratorSchema.role[2]).toEqual([[Area.UnknownVariable],[Area.GeneralizedVariable]]);
         expect(AlgebraVariableModelsGeneratorSchema.role[2].map(labels=>AlgebraVariableModelsGeneratorSchema.role[1]([...labels])))
             .toEqual(['particular-unknown','arbitrary-generalized-number']);
+        expect(AlgebraVariableModelsGeneratorSchema.role[1]([Area.VaryingVariable])).toBe('varying-quantity');
+        expect(plan([Area.VaryingVariable, Ability.Interpretation]).supported).toBe(false);
     });
 
     it('executes both actual reviewed target plans with precisely their original role and Ability claims', () => {

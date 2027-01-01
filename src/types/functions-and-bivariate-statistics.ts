@@ -61,9 +61,19 @@ export type FunctionPropertyEvidence = Readonly<
 >;
 
 export type MeasuredQuantity = Readonly<{name: string; unit: string}>;
-export type SignedAffineQuantityProblem = Readonly<{
+export const signedAffineContexts = {
+    temperature: {input: {name: 'Elapsed time', unit: 'hours'}, output: {name: 'Air temperature', unit: '°C'}},
+    elevation: {input: {name: 'Elapsed time', unit: 'seconds'}, output: {name: 'Height relative to a marker', unit: 'meters'}},
+    position: {input: {name: 'Elapsed time', unit: 'minutes'}, output: {name: 'Position relative to a checkpoint', unit: 'meters'}}
+} as const;
+export type SignedAffineContext = keyof typeof signedAffineContexts;
+export type SignedAffineApplication = Readonly<{
+    context: SignedAffineContext;
+    interval: readonly [0, number];
+    point: FunctionPoint;
+}>;
+type SignedAffineQuantityEvidence = Readonly<{
     kind: 'signed-affine-quantity';
-    source: 'signed-model' | 'signed-parameters' | 'signed-equation';
     input: MeasuredQuantity;
     output: MeasuredQuantity;
     relation: AffineRule;
@@ -75,6 +85,10 @@ export type SignedAffineQuantityProblem = Readonly<{
         initial: FunctionPoint;
     }>;
 }>;
+export type SignedAffineQuantityProblem = SignedAffineQuantityEvidence & Readonly<
+    | {source: 'signed-model' | 'signed-parameters' | 'signed-equation'; application?: never}
+    | {source: 'signed-prediction' | 'signed-inversion'; application: SignedAffineApplication}
+>;
 
 export type BivariateFitEvidence = Readonly<{
     above: number;

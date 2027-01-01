@@ -1,0 +1,2 @@
+- **Identity:** Name the marked geometric feature in a recognizable building or object scene.
+- **Modes:** The question marks exactly one feature. The solution names it and explains how the scene supports the geometric model.

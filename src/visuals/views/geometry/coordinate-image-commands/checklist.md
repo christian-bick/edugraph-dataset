@@ -1,0 +1,3 @@
+- **Task identity:** One labelled source triangle and a stated transform determine a coordinate image. The question presents editable vertex entries and a workspace for assembling and running the transformation command.
+- **Question Mode:** The command and image vertices are withheld. The requested order is to enter the source, run the transformation and verify a vertex correspondence.
+- **Solution Mode:** The source entries, ordered command and labelled output are visible and agree. The solution checks an input vertex against the resulting coordinate.

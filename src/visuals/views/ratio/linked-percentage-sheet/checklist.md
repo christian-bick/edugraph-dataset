@@ -1,0 +1,2 @@
+- **Identity:** Write spreadsheet formulas that use the correct reference amount for each percentage stage.
+- **Modes:** Both modes retain the cell addresses, given values, rate or term and reference assumptions. Question Mode provides editable empty formula cells. Solution Mode shows the formulas and evaluated amounts, including the final result, and explains whether the next stage refers to the starting amount or the previous result.

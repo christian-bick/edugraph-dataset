@@ -5860,6 +5860,9 @@ export type AlgebraVariableMeaningProblem = Readonly<{
     role: ParticularUnknownMeaning | GeneralizedNumberMeaning
 }>;
 
+export type AlgebraVariableVariationProblem = import('./algebra-variable-use.ts').AlgebraVariableVariationProblem;
+export type AlgebraVariableUseProblem = AlgebraVariableMeaningProblem | AlgebraVariableVariationProblem;
+
 /** Closed REAL interval with exact rational endpoints; not a rational-only point set. */
 export type CovariationRealDomain = Readonly<{
     kind: 'real'; minimum: AlgebraicScalar; maximum: AlgebraicScalar;
@@ -6564,16 +6567,19 @@ export type TriangleCriteriaProblem = import('./triangle-criteria-problems.ts').
 export type TriangleSimilarityCorrespondenceProblem = import('./plane-classification-problems.ts').TriangleSimilarityCorrespondenceProblem;
 export type PlaneMapMetricProblem = import('./plane-classification-problems.ts').PlaneMapMetricProblem;
 export type PolygonSymmetryProblem = import('./plane-classification-problems.ts').PolygonSymmetryProblem;
+export type GeometricSceneFeaturesProblem = import('./geometric-scene-features.ts').GeometricSceneFeaturesProblem;
 export type PlaneTransformationProblem = import('./geometry-problems.ts').PlaneTransformationProblem;
 export type PlaneMeasurementSceneProblem = import('./plane-measurement-scene.ts').PlaneMeasurementSceneProblem;
 export type SolidMeasurementSceneProblem = import('./solid-measurement-scene.ts').SolidMeasurementSceneProblem;
-export type DigitalMeasurementSceneProblem = PlaneMeasurementSceneProblem | SolidMeasurementSceneProblem;
+export type FigureMeasurementSceneProblem = import('./figure-measurement-scene.ts').FigureMeasurementSceneProblem;
+export type DigitalMeasurementSceneProblem = PlaneMeasurementSceneProblem | SolidMeasurementSceneProblem | FigureMeasurementSceneProblem;
 export type PlaneGridResizingProblem = import('./geometry-problems.ts').PlaneGridResizingProblem;
 export type MotifTransformationProblem = import('./geometry-problems.ts').MotifTransformationProblem;
 export type ShapeModelDissectionProblem = import('./shape-model-dissection.ts').ShapeModelDissectionProblem;
 export type UnitCubeVolumePairProblem = import('./unit-cube-volume-pairs.ts').UnitCubeVolumePairProblem;
 export type PlaneGridMotionProblem = import('./geometry-problems.ts').PlaneGridMotionProblem;
 export type PlanePointFunctionProblem = Readonly<{map: PlaneTransformationProblem}>;
+export type SolidRigidMotionProblem = import('./solid-rigid-motion.ts').SolidRigidMotionProblem;
 export type PlaneAngleTheoremProblem = import('./geometry-problems.ts').PlaneAngleTheoremProblem;
 export type TriangleMotionProofProblem = import('./euclidean-proof-problems.ts').TriangleMotionProof;
 export type ModelReferenceProblem = import('./model-reference-problems.ts').ModelReferenceProblem;
@@ -6597,6 +6603,7 @@ export type FunctionCorrespondencesProblem = import('./functions-and-bivariate-s
 export type SymbolicFunctionFeatureGraphProblem = import('./function-feature-graph-problems.ts').SymbolicFunctionFeatureGraphProblem;
 export type PairedFunctionRelationsProblem = import('./functions-and-bivariate-statistics.ts').PairedFunctionRelationsProblem;
 export type FunctionGraphsProblem = import('./functions-and-bivariate-statistics.ts').FunctionGraphsProblem;
+export type EverydayFunctionRecordsProblem = import('./everyday-function-record-problems.ts').EverydayFunctionRecordsProblem;
 export type BivariateModelObservationProblem = import('./functions-and-bivariate-statistics.ts').BivariateModelObservationProblem;
 export type BivariateResidualAssessmentProblem = import('./functions-and-bivariate-statistics.ts').BivariateResidualAssessmentProblem;
 export type QualitativeBivariateMeasurementProblem = import('./functions-and-bivariate-statistics.ts').QualitativeBivariateMeasurementProblem;
@@ -6608,6 +6615,7 @@ export type SingleVariableAffineProblem = import('./equations-and-slope.ts').Sin
 export type PlanarLinearSystemProblem = import('./equations-and-slope.ts').PlanarLinearSystemProblem;
 export type PlanarInequalityProblem = import('./planar-inequality-problems.ts').PlanarInequalityProblem;
 export type FunctionIntersectionProblem = import('./function-intersection-problems.ts').FunctionIntersectionProblem;
+export type EquationMethodConstraintsProblem = import('./equation-method-problems.ts').EquationMethodConstraintsProblem;
 export type CombinedFunctionProblem = import('./combined-function-problems.ts').CombinedFunctionProblem;
 export type TransformedFunctionProblem = import('./transformed-function-problems.ts').TransformedFunctionProblem;
 export type MatrixEntrywiseProblem = import('./matrix-problems.ts').MatrixEntrywiseProblem;
@@ -6746,7 +6754,21 @@ export type ComplexPlaneCoordinateProblem = import('./complex-plane-problems.ts'
 export type ComplexPlaneOperationProblem = import('./complex-plane-problems.ts').ComplexPlaneOperationProblem;
 export type ComplexPlaneSegmentProblem = import('./complex-plane-problems.ts').ComplexPlaneSegmentProblem;
 
+export type ProportionalDependencePairProblem = import('./proportional-dependence-pair.ts').ProportionalDependencePairProblem;
+export type FixedProductQuantityProblem = import('./fixed-product-quantity.ts').FixedProductQuantityProblem;
+export type PracticalFunctionAssignmentProblem = import('./practical-function-assignment.ts').PracticalFunctionAssignmentProblem;
+
 export interface ViewTypeMap {
+    'dilation-image-drawing': PlaneTransformationProblem;
+    'coordinate-image-commands': PlaneTransformationProblem;
+    'solid-from-net': PolyhedralNetProblem;
+    'algebra-contextual-expression-rewrite': AlgebraScoreContextProblem;
+    'linked-percentage-sheet': MultistepPercentProblem;
+    'scale-plan-construction': ScaleDrawingReproductionProblem;
+    'proportional-dependence-classification': ProportionalDependencePairProblem;
+    'inverse-proportion-value': FixedProductQuantityProblem;
+    'inverse-proportion-model': FixedProductQuantityProblem;
+    'practical-model-sheet': PracticalFunctionAssignmentProblem;
     'measure-fraction-interpretation': FractionalUnitPartsProblem;
     'operations-method-comparison': ArithmeticMethodPairProblem;
     'euclidean-construction-drawing': EuclideanConstructionProblem;
@@ -6932,6 +6954,10 @@ export interface ViewTypeMap {
     'linear-system-intersection-explanation': PlanarLinearSystemProblem;
     'inequality-solution-region-graph': PlanarInequalityProblem;
     'function-intersection-explanation': FunctionIntersectionProblem;
+    'equation-trials': FunctionIntersectionProblem;
+    'equation-intersections': FunctionIntersectionProblem;
+    'equation-method-choice': EquationMethodConstraintsProblem;
+    'affine-equation-tool-steps': SingleVariableAffineProblem;
     'function-equality-approximation': FunctionIntersectionProblem;
     'function-arithmetic-model': CombinedFunctionProblem;
     'function-composition-model': CombinedFunctionProblem;
@@ -6962,6 +6988,7 @@ export interface ViewTypeMap {
     'plane-map-function-explanation': PlanePointFunctionProblem;
     'rigid-motion-image-drawing': PlaneTransformationProblem;
     'rigid-motion-image-correspondence': PlaneTransformationProblem;
+    'solid-motion-prediction': SolidRigidMotionProblem;
     'rigid-motion-image-prediction': PlaneTransformationProblem;
     'shape-predict-motion': PlaneGridMotionProblem;
     'shape-draw-mirror-image': PlaneGridMotionProblem;
@@ -7007,6 +7034,9 @@ export interface ViewTypeMap {
     'affine-rule-graph-interpretation': FunctionGraphsProblem;
     'nonlinear-function-example': FunctionGraphsProblem;
     'function-graph-description': FunctionGraphsProblem;
+    'function-record-description': EverydayFunctionRecordsProblem;
+    'function-record-construction': EverydayFunctionRecordsProblem;
+    'function-record-transfer': EverydayFunctionRecordsProblem;
     'function-qualitative-sketch': FunctionGraphsProblem;
     'scatter-plot-construction': BivariateModelObservationProblem;
     'scatter-plot-association-interpretation': QualitativeBivariateMeasurementProblem;
@@ -7025,6 +7055,8 @@ export interface ViewTypeMap {
     'conditional-association-interpretation': BivariateCategoricalDataProblem;
     'rational-decimal-periodicity-explanation': RationalDecimalExpansionProblem;
     'repeating-decimal-to-fraction': RationalDecimalExpansionProblem;
+    'geometry-scene-naming': GeometricSceneFeaturesProblem;
+    'geometry-scene-relations': GeometricSceneFeaturesProblem;
     'polygon-area-composition': PolygonAreaDissectionProblem;
     'measure-digital-procedure': DigitalMeasurementSceneProblem;
     'polygon-area-composition-story': PolygonAreaDissectionProblem;
@@ -7055,13 +7087,19 @@ export interface ViewTypeMap {
     'affine-parameter-determination': SignedAffineQuantityProblem;
     'affine-parameter-determination-from-pairs': SignedAffineQuantityProblem;
     'affine-parameter-interpretation': SignedAffineQuantityProblem;
+    'affine-parameter-crosswalk': SignedAffineQuantityProblem;
+    'affine-context-prediction': SignedAffineQuantityProblem;
+    'affine-context-inversion': SignedAffineQuantityProblem;
+    'affine-situation-invention': SignedAffineQuantityProblem;
     'symbolic-affine-parameter-interpretation': SignedAffineQuantityProblem;
     'algebra-proportional-graph-interpretation': DirectProportionCovariationProblem;
     'proportional-line-graphing': SignedProportionalLineProblem;
     'proportional-unit-rate-slope': SignedProportionalLineProblem;
     'proportional-relationship-classification': ProportionalityClassificationProblem;
     'algebra-covariation-table-graph': AlgebraCovariationProblem;
-    'algebra-variable-interpretation': AlgebraVariableMeaningProblem;
+    'algebra-variable-interpretation': AlgebraVariableUseProblem;
+    'algebra-variable-role-use': AlgebraVariableUseProblem;
+    'algebra-variable-role-example': AlgebraVariableUseProblem;
     'algebra-substitution-check': AlgebraicStatementProblem;
     'algebra-solution-meaning': AlgebraicStatementProblem;
     'algebra-equation-model-solve': AlgebraicEquationProblem;

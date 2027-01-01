@@ -55,12 +55,39 @@ function rootEvidence(x: number, pair: Pair, touching: boolean): FunctionInterse
     return {...result, refinements};
 }
 
+/** Draw the original linear family with a root strictly between successive whole-number trials. */
+function exactLinearPair(): FunctionIntersectionProblem {
+    const extent = 7;
+    const horizontalShift = choose([-3, -2, -1, 0, 1, 2, 3]);
+    const verticalShift = choose([-2, -1, 0, 1, 2]);
+    const level = choose([-4.5, -1.5, 1.5, 4.5]);
+    const x = horizontalShift + level / 3;
+    const compare = (x: number) => ({
+        x, f: 2 * (x - horizontalShift) + verticalShift, g: -(x - horizontalShift) + verticalShift + level
+    });
+    const endpoints = [-extent, extent].map(compare);
+    const lowerTrial = Math.floor(x);
+    const between = [compare(lowerTrial), compare(lowerTrial + 1)] as const;
+    const match = compare(x);
+    return {
+        kind: id, family: 'linear', horizontalShift, verticalShift, level, extent, precision: 1,
+        domain: {lower: -extent, upper: extent, lowerOpen: false, excluded: []},
+        curves: {f: [endpoints.map(({x, f}) => ({x, y: f}))], g: [endpoints.map(({x, g}) => ({x, y: g}))]},
+        table: Array.from({length: 2 * extent + 1}, (_, n) => compare(n - extent)),
+        roots: [{
+            point: {x, y: match.g}, roundedX: x.toFixed(1), manner: 'crossing',
+            refinements: [between, [between[0], match], [match, match]]
+        }]
+    };
+}
+
 export class FunctionIntersectionsGenerator implements ProblemGenerator<FunctionIntersectionProblem, Config> {
     type: AbstractProblem['type'] = 'arithmetic';
     schema = FunctionIntersectionsGeneratorSchema;
 
     generate(config: Config): ProblemStub<FunctionIntersectionProblem> {
         validateConfigFields(id, config, ['profile']);
+        if (config.profile === 'exact-trials' || config.profile === 'exact-graph') return {data: exactLinearPair()};
         if (config.profile !== 'correspondence' && config.profile !== 'approximation') throw new GeneratorValidationError(id, 'Unknown function equality profile.');
         const family = choose(config.profile === 'correspondence' ? [...families, 'rational', 'touching-quadratic'] as const : families);
         const horizontalShift = family === 'touching-quadratic' ? choose([-0.625, -0.375, 0.125, 0.625]) : choose([-1, 0, 1]);

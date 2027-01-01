@@ -47,7 +47,7 @@ function tickMarkings(ticks: readonly number[], marked: readonly number[], posit
 
 export function CoordinatePlot({
     scalePoints, points = [], line = [], segments = [], gaps = [], labeledPoints = [], markedEndpoints = [],
-    includeMarkedTicks = false, xLabel = 'Input x', yLabel = 'Output y'
+    includeMarkedTicks = false, xLabel = 'Input x', yLabel = 'Output y', annotations
 }: {
     scalePoints: readonly FunctionPoint[];
     points?: readonly FunctionPoint[];
@@ -59,6 +59,7 @@ export function CoordinatePlot({
     includeMarkedTicks?: boolean;
     xLabel?: string;
     yLabel?: string;
+    annotations?: (project: {x: (value: number) => number; y: (value: number) => number}) => ReactNode;
 }) {
     const xAxis = axis(scalePoints.map(point => point.x));
     const yAxis = axis(scalePoints.map(point => point.y), gaps.length === 0);
@@ -109,6 +110,7 @@ export function CoordinatePlot({
                 ({point.x}, {point.y})
             </text>;
         })}
+        {annotations?.({x, y})}
     </svg>;
 }
 

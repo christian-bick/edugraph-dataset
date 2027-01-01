@@ -1,11 +1,12 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
-import type {AlgebraicNotation, AlgebraicScalar, AlgebraVariableMeaningProblem, ExactSymbolicExpressionNode as Node,
+import type {AlgebraicNotation, AlgebraicScalar, AlgebraVariableUseProblem, ExactSymbolicExpressionNode as Node,
     VariableMeaningDomain, VariableMeaningQuantity} from '../../../types/problems.ts';
 import {makeCoordinateNotation} from '../../coordinate/coordinate-helpers.ts';
 import {makeSignedRational} from '../../number/signed-rational-helpers.ts';
 import {addAffineScalars, multiplyAffineScalars} from '../algebra-affine-helpers.ts';
+import {drawCovariationBackbone} from '../algebra-covariation-draw.ts';
 import {buildAlgebraVariableMeaningProblem} from '../algebra-variable-meaning-helpers.ts';
 import {AlgebraVariableModelsGeneratorSchema, type AlgebraVariableModelsGeneratorConfig} from './spec.ts';
 
@@ -29,12 +30,15 @@ const number = (id: string, value: AlgebraicScalar, notation = spelling(value)):
 const add = (id: string, left: Node, right: Node): Node => ({id, kind: 'binary', operation: 'addition', left, right});
 const multiply = (id: string, left: Node, right: Node): Node => ({id, kind: 'binary', operation: 'multiplication', left, right});
 
-export class AlgebraVariableModelsGenerator implements ProblemGenerator<AlgebraVariableMeaningProblem, AlgebraVariableModelsGeneratorConfig> {
+export class AlgebraVariableModelsGenerator implements ProblemGenerator<AlgebraVariableUseProblem, AlgebraVariableModelsGeneratorConfig> {
     type: AbstractProblem['type'] = 'arithmetic';
     schema = AlgebraVariableModelsGeneratorSchema;
 
-    generate(config: AlgebraVariableModelsGeneratorConfig): ProblemStub<AlgebraVariableMeaningProblem> {
+    generate(config: AlgebraVariableModelsGeneratorConfig): ProblemStub<AlgebraVariableUseProblem> {
         validateConfigFields(generatorId, config, ['role']);
+        if (config.role === 'varying-quantity') {
+            return {data: {kind: 'algebra-variable-variation', model: {...drawCovariationBackbone('full-domain'), selectedRelations: []}}};
+        }
         if (!config.role || !['particular-unknown', 'arbitrary-generalized-number'].includes(config.role)) {
             throw new GeneratorValidationError(generatorId, 'Choose a particular-value condition or an every-member claim.');
         }

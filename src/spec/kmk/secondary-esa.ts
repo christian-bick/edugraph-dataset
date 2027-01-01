@@ -279,7 +279,115 @@ export const spec: CompetencyTarget[] = [
         'Compare the range, resolution and setup with the stated purpose and justify whether the proposed procedure is fit.'),
     ...toTargets('KMK.ESA22.ie.q9g-evaluate-outcome',
         shared.evaluateOutcome(),
-        'Compare a computed value with a capacity, clearance or tolerance, then explain whether the conclusion follows in context.')
+        'Compare a computed value with a capacity, clearance or tolerance, then explain whether the conclusion follows in context.'),
+
+    ...toTargets('KMK.ESA22.ie.q3d-digital-measure',
+        measureFigureDigitally,
+        'Produce an ordered construction and measurement record, constructing the missing segment or angle before checking the measure. ' +
+        'Name the selected objects, commands and resulting measure with units.'),
+    ...toTargets('KMK.ESA22.ie.r7q-use-roles', shared.useRoles(),
+        'Use the stated situation to write a condition for one unknown, an identity over a domain or a relation with a varying input. ' +
+        'Identify the letter and allowed values.'),
+    ...toTargets('KMK.ESA22.ie.r7q-give-examples', shared.giveExamples(),
+        'Invent an example for the named role and state exactly what the letter stands for. ' +
+        'Explain what fixes it, what is arbitrary or what may change.'),
+    ...toTargets('KMK.ESA22.ie.r2s-rewrite-expression',
+        shared.rewriteExpression(),
+        'Use the adjustment described in words to complete the given starting-score expression and rewrite it in collected form. ' +
+        'Show the transformation and keep the starting value symbolic.'),
+    ...toTargets('KMK.ESA22.ie.t5u-percent-tool', shared.percentTool(),
+        'Read the rate and base assumptions. ' +
+        'Write the cell formulas and resulting amounts for the displayed stages, preserving the original base when required.'),
+    ...toTargets('KMK.ESA22.ie.e9s-draw-from-measures',
+        shared.drawFromMeasures(),
+        'Read the actual dimensions of the park or garden and the scale from prose alone. ' +
+        'Draw the footprint on a blank grid. ' +
+        'Show a labeled scale key and check the lengths against the given units.'),
+    ...toTargets('KMK.ESA22.ie.u6d-put-into-words',
+        shared.putIntoWords(),
+        'Read the displayed record, name the changing quantities and describe how the output depends on the input. ' +
+        'Supply a checkable pair with units.'),
+    ...toTargets('KMK.ESA22.ie.u6d-build-records',
+        shared.buildRecords(),
+        'Read a rule in words, complete the corresponding table and draw the matching plot. ' +
+        'For a tool exercise, specify input columns and axes in the supplied graphing panel.'),
+    ...toTargets('KMK.ESA22.ie.u6d-transfer-records',
+        shared.transferRecords(),
+        'Read the plotted values to fill the missing table rows and plot different rows as missing points. ' +
+        'In the graphing panel, identify the coordinates and choose the table columns for the plot.'),
+    ...toTargets('KMK.ESA22.ie.p9h-classify-dependence',
+        shared.classifyDependence(),
+        'Use the story conditions to complete the missing data pairs, then show that one ratio and the other product stay constant. ' +
+        'Name each relationship.'),
+    ...toTargets('KMK.ESA22.ie.p9h-find-inverse-value',
+        findInverseValue,
+        'A story specifies equal work or distance and one positive input and output. ' +
+        'Calculate the invariant product and divide by the new input. ' +
+        'State the unit.'),
+    ...toTargets('KMK.ESA22.ie.q3f-model-inverse',
+        shared.modelInverse(),
+        'Choose the quantities and admissible values. ' +
+        'Derive a fixed-product equation from constraints such as a fixed route and a new speed. ' +
+        'Solve and report the time with units.'),
+    ...toTargets('KMK.ESA22.ie.q3f-use-digital-model',
+        shared.useDigitalModel(),
+        'Select the relevant quantities from the situation. ' +
+        'Specify the sheet formula, complete the input and output cells and answer the question with units.'),
+    ...toTargets('KMK.ESA22.ie.f6a-solve-by-trials', shared.solveByTrials(),
+        'Use successive candidate values in both sides. ' +
+        'Record the results, refine the choices and identify equality. ' +
+        'Use a bounded search with an attainable exact root. ' +
+        'In the sheet, enter formulas for the two sides in adjacent columns and identify the matching row.'),
+    ...toTargets('KMK.ESA22.ie.f6a-solve-graphically',
+        shared.solveGraphically(),
+        'Plot each side on the same scaled axes. ' +
+        'Locate the exact intersection, give its input as the solution and check it. ' +
+        'For software, specify the two plot entries and intersection output.'),
+    ...toTargets('KMK.ESA22.ie.f6a-solve-with-algebra-tool',
+        shared.solveWithAlgebraTool(),
+        'Fill the missing command and transformed equality in the shown algebra workspace. ' +
+        'Preserve the solution while isolating the variable and verify it.'),
+    ...toTargets('KMK.ESA22.ie.f6a-compare-methods',
+        shared.compareMethods(),
+        'For the given equation, required accuracy and available grid, recommend a method and justify how another would differ in precision or effort.'),
+    ...toTargets('KMK.ESA22.ie.q6q-identify-parameters',
+        shared.identifyParameters(),
+        'Mark the coefficient and constant in the rule. ' +
+        'Explain which differences in the table and which rise, run and intercept on the graph exhibit them.'),
+    ...toTargets('KMK.ESA22.ie.f5p-predict-quantity',
+        shared.predictQuantity(),
+        'Use a stated input inside the model interval. ' +
+        'Evaluate the rule and explain the result with units and sign in the situation.'),
+    ...toTargets('KMK.ESA22.ie.f5p-recover-input',
+        shared.recoverFunctionInput(),
+        'Identify the required output from the situation. ' +
+        'Work backward from a stated nonconstant rule, verify the input lies in the model interval and explain its meaning with units.'),
+    ...toTargets('KMK.ESA22.ie.b2y-invent-situation',
+        shared.inventSituation(),
+        'Show only the rule. ' +
+        'Name two plausible quantities with units, describe the starting amount and signed change, choose a sensible domain and verify an example. ' +
+        'Accept any coherent story.'),
+    ...toTargets('KMK.ESA22.ie.y7f-plot-dilation',
+        shared.plotDilation(),
+        'Show the center and scale factor. Plot all image vertices and join them, preserving rays from the center.'),
+    ...toTargets('KMK.ESA22.ie.y7f-plot-digitally',
+        shared.plotDigitally(),
+        'Provide vertex entries and an ordered transform command plus a labelled image. ' +
+        'Verify correspondence between the construction record and the result.'),
+    ...toTargets('KMK.ESA22.ie.y9y-identify-net', shared.identifyNet(),
+        'Distinguish possible closed solids from the numbers and shapes of faces and the joins on folding.'),
+
+    ...toTargets('KMK.ESA22.ie.q9f-name-features',
+        shared.nameFeatures(),
+        'Mark a feature on a scene and ask for the geometric name. ' +
+        'Show why a corner, direction, edge, opening, face or object fits it.'),
+    ...toTargets('KMK.ESA22.ie.q9f-describe-relations',
+        shared.describeRelations(),
+        'Indicate the relevant edges or faces in a building or street scene. ' +
+        'Require their relation in words and cite geometric evidence.'),
+    ...toTargets('KMK.ESA22.ie.h4q-predict-space', shared.predictSpace(),
+        'Use a directional marker on a solid with a given axis, mirror plane or displacement. ' +
+        'Predict the new location and facing of the marker, then explain.')
 ];
 
 // Recheck pending identities across stages when their shared packages become active.
@@ -290,112 +398,6 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.ESA22.ie.x4h-check-with-benchmark',
         shared.checkWithBenchmark(), packages.everydayMeasureBenchmarks,
         'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.'),
-    ...toImplementationTodos('KMK.ESA22.ie.q3d-digital-measure',
-        measureFigureDigitally, packages.digitalFigureMeasurement,
-        'Produce an ordered construction and measurement record, constructing the missing segment or angle before checking the measure. ' +
-        'Name the selected objects, commands and resulting measure with units.'),
-    ...toImplementationTodos('KMK.ESA22.ie.r7q-use-roles', shared.useRoles(), packages.variableUse,
-        'Use the stated situation to write a condition for one unknown, an identity over a domain or a relation with a varying input. ' +
-        'Identify the letter and allowed values.'),
-    ...toImplementationTodos('KMK.ESA22.ie.r7q-give-examples', shared.giveExamples(), packages.variableUse,
-        'Invent an example for the named role and state exactly what the letter stands for. ' +
-        'Explain what fixes it, what is arbitrary or what may change.'),
-    ...toImplementationTodos('KMK.ESA22.ie.r2s-rewrite-expression',
-        shared.rewriteExpression(), packages.contextualExpressionRewrite,
-        'Use the adjustment described in words to complete the given starting-score expression and rewrite it in collected form. ' +
-        'Show the transformation and keep the starting value symbolic.'),
-    ...toImplementationTodos('KMK.ESA22.ie.t5u-percent-tool', shared.percentTool(), packages.percentGrowthSheet,
-        'Read the rate and base assumptions. ' +
-        'Write the cell formulas and resulting amounts for the displayed stages, preserving the original base when required.'),
-    ...toImplementationTodos('KMK.ESA22.ie.e9s-draw-from-measures',
-        shared.drawFromMeasures(), packages.scalePlanFromMeasures,
-        'Read the actual dimensions of the park or garden and the scale from prose alone. ' +
-        'Draw the footprint on a blank grid. ' +
-        'Show a labeled scale key and check the lengths against the given units.'),
-    ...toImplementationTodos('KMK.ESA22.ie.u6d-put-into-words',
-        shared.putIntoWords(), packages.everydayFunctionTranslations,
-        'Read the displayed record, name the changing quantities and describe how the output depends on the input. ' +
-        'Supply a checkable pair with units.'),
-    ...toImplementationTodos('KMK.ESA22.ie.u6d-build-records',
-        shared.buildRecords(), packages.everydayFunctionTranslations,
-        'Read a rule in words, complete the corresponding table and draw the matching plot. ' +
-        'For a tool exercise, specify input columns and axes in the supplied graphing panel.'),
-    ...toImplementationTodos('KMK.ESA22.ie.u6d-transfer-records',
-        shared.transferRecords(), packages.everydayFunctionTranslations,
-        'Read the plotted values to fill the missing table rows and plot different rows as missing points. ' +
-        'In the graphing panel, identify the coordinates and choose the table columns for the plot.'),
-    ...toImplementationTodos('KMK.ESA22.ie.p9h-classify-dependence',
-        shared.classifyDependence(), packages.directInverseContrast,
-        'Use the story conditions to complete the missing data pairs, then show that one ratio and the other product stay constant. ' +
-        'Name each relationship.'),
-    ...toImplementationTodos('KMK.ESA22.ie.p9h-find-inverse-value',
-        findInverseValue, packages.inverseProportionalApplications,
-        'A story specifies equal work or distance and one positive input and output. ' +
-        'Calculate the invariant product and divide by the new input. ' +
-        'State the unit.'),
-    ...toImplementationTodos('KMK.ESA22.ie.q3f-model-inverse',
-        shared.modelInverse(), packages.inverseProportionalApplications,
-        'Choose the quantities and admissible values. ' +
-        'Derive a fixed-product equation from constraints such as a fixed route and a new speed. ' +
-        'Solve and report the time with units.'),
-    ...toImplementationTodos('KMK.ESA22.ie.q3f-use-digital-model',
-        shared.useDigitalModel(), packages.practicalModelSheet,
-        'Select the relevant quantities from the situation. ' +
-        'Specify the sheet formula, complete the input and output cells and answer the question with units.'),
-    ...toImplementationTodos('KMK.ESA22.ie.f6a-solve-by-trials', shared.solveByTrials(), packages.linearEquationMethods,
-        'Use successive candidate values in both sides. ' +
-        'Record the results, refine the choices and identify equality. ' +
-        'Use a bounded search with an attainable exact root. ' +
-        'In the sheet, enter formulas for the two sides in adjacent columns and identify the matching row.'),
-    ...toImplementationTodos('KMK.ESA22.ie.f6a-solve-graphically',
-        shared.solveGraphically(), packages.linearEquationMethods,
-        'Plot each side on the same scaled axes. ' +
-        'Locate the exact intersection, give its input as the solution and check it. ' +
-        'For software, specify the two plot entries and intersection output.'),
-    ...toImplementationTodos('KMK.ESA22.ie.f6a-solve-with-algebra-tool',
-        shared.solveWithAlgebraTool(), packages.linearEquationMethods,
-        'Fill the missing command and transformed equality in the shown algebra workspace. ' +
-        'Preserve the solution while isolating the variable and verify it.'),
-    ...toImplementationTodos('KMK.ESA22.ie.f6a-compare-methods',
-        shared.compareMethods(), packages.linearEquationMethods,
-        'For the given equation, required accuracy and available grid, recommend a method and justify how another would differ in precision or effort.'),
-    ...toImplementationTodos('KMK.ESA22.ie.q6q-identify-parameters',
-        shared.identifyParameters(), packages.affineFeatureCorrespondence,
-        'Mark the coefficient and constant in the rule. ' +
-        'Explain which differences in the table and which rise, run and intercept on the graph exhibit them.'),
-    ...toImplementationTodos('KMK.ESA22.ie.f5p-predict-quantity',
-        shared.predictQuantity(), packages.linearContextApplication,
-        'Use a stated input inside the model interval. ' +
-        'Evaluate the rule and explain the result with units and sign in the situation.'),
-    ...toImplementationTodos('KMK.ESA22.ie.f5p-recover-input',
-        shared.recoverFunctionInput(), packages.linearContextApplication,
-        'Identify the required output from the situation. ' +
-        'Work backward from a stated nonconstant rule, verify the input lies in the model interval and explain its meaning with units.'),
-    ...toImplementationTodos('KMK.ESA22.ie.b2y-invent-situation',
-        shared.inventSituation(), packages.linearContextInvention,
-        'Show only the rule. ' +
-        'Name two plausible quantities with units, describe the starting amount and signed change, choose a sensible domain and verify an example. ' +
-        'Accept any coherent story.'),
-    ...toImplementationTodos('KMK.ESA22.ie.q9f-name-features',
-        shared.nameFeatures(), packages.geometricSceneDescription,
-        'Mark a feature on a scene and ask for the geometric name. ' +
-        'Show why a corner, direction, edge, opening, face or object fits it.'),
-    ...toImplementationTodos('KMK.ESA22.ie.q9f-describe-relations',
-        shared.describeRelations(), packages.geometricSceneDescription,
-        'Indicate the relevant edges or faces in a building or street scene. ' +
-        'Require their relation in words and cite geometric evidence.'),
-    ...toImplementationTodos('KMK.ESA22.ie.h4q-predict-space', shared.predictSpace(), packages.solidMotionPrediction,
-        'Use a directional marker on a solid with a given axis, mirror plane or displacement. ' +
-        'Predict the new location and facing of the marker, then explain.'),
-    ...toImplementationTodos('KMK.ESA22.ie.y7f-plot-dilation',
-        shared.plotDilation(), packages.coordinateDilationDrawing,
-        'Show the center and scale factor. Plot all image vertices and join them, preserving rays from the center.'),
-    ...toImplementationTodos('KMK.ESA22.ie.y7f-plot-digitally',
-        shared.plotDigitally(), packages.digitalCoordinateImages,
-        'Provide vertex entries and an ordered transform command plus a labelled image. ' +
-        'Verify correspondence between the construction record and the result.'),
-    ...toImplementationTodos('KMK.ESA22.ie.y9y-identify-net', shared.identifyNet(), packages.identifyNetSolid,
-        'Distinguish possible closed solids from the numbers and shapes of faces and the joins on folding.'),
     ...toImplementationTodos('KMK.ESA22.ie.y9y-construct-model', shared.constructModel(), packages.specifiedSolidModels,
         'Build a frame with edges and joins or give a reproducible digital solid with labelled dimensions. ' +
         'Show the correspondence to the specified bases and apex or lateral edges.'),
@@ -494,6 +496,110 @@ export const beyondScope: BeyondScopeEntry[] = [
 
 // A declaration contains the entire family, including later stages.
 export const equivalentTargets: TargetEquivalence[] = [
+    {
+        targets: ['KMK.ESA22.ie.q9f-name-features', 'KMK.MSA22.im.x9g-name-features'],
+        reason: 'Both identify and name the same seven marked geometric features in familiar scenes.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.q9f-describe-relations', 'KMK.MSA22.im.x9g-describe-relations'],
+        reason: 'Both describe how the marked paths meet or run parallel and point to the geometric evidence in the scene.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.h4q-predict-space', 'KMK.MSA22.im.p6d-predict-space'],
+        reason: 'Both predict the position and facing of the same directional marker after a specified three-dimensional motion.'
+    },
+    {
+        targets: ['KMK.MSA22.im.t7d-digital-measure', 'KMK.MSA22.im.d9y-digital-measure'],
+        reason: 'Both require the same nine theorem or side-ratio constructions, calculations and digital measurements in the same units.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.r7q-use-roles', 'KMK.MSA22.im.p3h-use-roles'],
+        reason: 'Both select and use a particular unknown, a general number or a varying quantity according to the given situation.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.r7q-give-examples', 'KMK.MSA22.im.p3h-give-examples'],
+        reason: 'Both give an example for the requested role and show its allowed values and their meaning.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.r2s-rewrite-expression', 'KMK.MSA22.im.u9b-rewrite-expression'],
+        reason: 'Both distribute and collect a contextual score expression and explain the terms that preserve its meaning.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.t5u-percent-tool', 'KMK.MSA22.im.z9g-percent-tool'],
+        reason: 'Both link successive percentage formulas to their appropriate reference amounts in a spreadsheet.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.e9s-draw-from-measures', 'KMK.MSA22.im.z4t-draw-from-measures'],
+        reason: 'Both convert stated actual lengths to a common drawing scale and construct the resulting floor plan.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.u6d-put-into-words', 'KMK.MSA22.im.z6g-put-into-words'],
+        reason: 'Both describe how the output of the same everyday function varies with its input from a table or plot.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.u6d-build-records', 'KMK.MSA22.im.z6g-build-records'],
+        reason: 'Both translate a given function in words to a completed table and plot, on paper or with the spreadsheet.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.u6d-transfer-records', 'KMK.MSA22.im.z6g-transfer-records'],
+        reason: 'Both transfer the same input-output pairs between a partly completed table and plot while preserving units and axes.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.p9h-classify-dependence', 'KMK.MSA22.im.a5h-classify-dependence'],
+        reason: 'Both classify the two contexts by testing a constant quotient or product against the displayed pairs.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.q3f-model-inverse', 'KMK.MSA22.im.f5q-model-inverse', 'KMK.AHR12.l1.p9a-model-inverse'],
+        reason: 'All three identify the fixed quantity, model the two varying quantities with a fixed product and interpret the solved value.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.q3f-use-digital-model', 'KMK.MSA22.im.f5q-use-digital-model'],
+        reason: 'Both translate the same three dependence types to spreadsheet formulas and interpret the requested output with its unit.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.f6a-solve-by-trials', 'KMK.MSA22.im.h9r-solve-by-trials'],
+        reason: 'Both compare successive exact trial inputs until the two linear expressions agree, on paper or with the spreadsheet.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.f6a-solve-graphically', 'KMK.MSA22.im.h9r-solve-graphically'],
+        reason: 'Both solve by locating the exact intersection on common axes and checking its input in both expressions.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.f6a-solve-with-algebra-tool', 'KMK.MSA22.im.h9r-solve-with-algebra-tool'],
+        reason: 'Both use digital algebra commands to isolate the variable through equivalent equations and check the solution.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.f6a-compare-methods', 'KMK.MSA22.im.h9r-compare-methods', 'KMK.AHR12.l1.b3c-compare-methods'],
+        reason: 'All three recommend a linear equation method under the same accuracy and grid constraints and explain the tradeoff.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.q6q-identify-parameters', 'KMK.MSA22.im.g5s-identify-parameters'],
+        reason: 'Both connect the same affine rate and intercept across the equation, table and plot.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.f5p-predict-quantity', 'KMK.MSA22.im.c6d-predict-quantity', 'KMK.AHR12.l1.p9a-predict-quantity'],
+        reason: 'All three evaluate a supplied affine model at an admissible input and interpret the value and sign in context.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.f5p-recover-input', 'KMK.MSA22.im.c6d-recover-input', 'KMK.AHR12.l1.p9a-recover-input'],
+        reason: 'All three invert a nonconstant affine model, check its allowed interval and report the input with its unit.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.b2y-invent-situation', 'KMK.MSA22.im.z9t-invent-situation'],
+        reason: 'Both invent a context that supports the given affine rate, intercept and domain.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.y7f-plot-dilation', 'KMK.MSA22.im.r2c-plot-dilation'],
+        reason: 'Both construct and label the complete image from a given dilation center and scale factor.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.y7f-plot-digitally', 'KMK.MSA22.im.r2c-plot-digitally'],
+        reason: 'Both enter vertices, run a coordinate transformation and check a correspondence in the resulting image.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.y9y-identify-net', 'KMK.MSA22.im.r2a-identify-net'],
+        reason: 'Both identify a closed prism or pyramid from the same types of faces and verify which boundary edges join.'
+    },
     {
         targets: ['KMK.ESA22.ie.e2b-explain-reference-whole', 'KMK.MSA22.im.r4d-explain-reference-whole'],
         reason: 'Both compare equal written fractions based on different reference wholes and explain the different quantities.'
