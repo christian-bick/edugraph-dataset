@@ -1,6 +1,6 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
-    defineImplementationPackage, defineOntologyPackage, toImplementationTodos, toOntologyTodo, toTargets
+    defineImplementationPackage, toImplementationTodos, toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
@@ -765,6 +765,17 @@ const randomVariableTypes = defineImplementationPackage({
 });
 
 // Keep shared TODOs under their original package until the complete tasks can be matched.
+const naturalExponentialBase = defineImplementationPackage({
+    id: 'natural-exponential-base',
+    description: 'Evaluate both inverse compositions of the natural logarithm and exponential function with the appropriate domains.',
+    generators: [{module: 'natural-exponential-inverse-pairs', strategy: 'new'}],
+    views: [{module: 'apply-natural-exponential-inverse-laws', strategy: 'new'}]
+});
+
+const naturalInverseLaws = new DatasetPermutationBuilder()
+    .addLabels([Area.Logarithm, Area.Exponentiation, Area.FunctionInversion, Scope.LogarithmsBaseE, Scope.PowersOfE,
+        Scope.SymbolicAlgebraicRepresentation, Ability.ProcedureExecution]);
+
 export const implementationTodos: ImplementationTodo[] = [
     // Numbers and algorithms
     ...toImplementationTodos('KMK.AHR12.l1.b3c-compare-quadratic-methods',
@@ -1003,20 +1014,13 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.AHR12.l1.t6v-normal-approximation', normalApproximation, binomialCountModels,
         'Relate the symmetry and concentration of the displayed count probabilities to n and p. Use the ' +
         'supplied adequacy criterion on expected successes and failures to justify where a normal ' +
-        'approximation is reasonable and where skew persists.')
+        'approximation is reasonable and where skew persists.'),
+
+    ...toImplementationTodos('KMK.AHR12.l1.r3s-natural-inverse-laws', naturalInverseLaws, naturalExponentialBase,
+        'Recover the input using both inverse composition laws. Explain why the input to the natural logarithm must be positive and why any real input is allowed for the exponential function.'),
 ];
 
-const naturalExponentialBase = defineOntologyPackage({
-    id: 'natural-exponential-base',
-    description: 'Constrain exponential and logarithmic functions to base e under NumericPowers.',
-    changes: [{dimension: 'Scope', entities: ['NaturalExponentialBase']}]
-});
-
-export const ontologyTodos: OntologyTodo[] = [
-    toOntologyTodo('KMK.AHR12.l1.r3s', 'Use the inverse laws for ln and exp', naturalExponentialBase,
-        'Recover inputs using ln(exp t) = t for real t and exp(ln u) = u for positive u. An arbitrary ' +
-        'inverse pair cannot guarantee the natural base.')
-];
+export const ontologyTodos: OntologyTodo[] = [];
 
 export const beyondScope: BeyondScopeEntry[] = [];
 

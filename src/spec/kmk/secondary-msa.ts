@@ -1,6 +1,6 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
-    defineImplementationPackage, defineOntologyPackage, toImplementationTodos, toOntologyTodo, toTargets
+    defineImplementationPackage, toImplementationTodos, toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
@@ -1122,6 +1122,16 @@ const twoStageChanceModels = defineImplementationPackage({
 });
 
 // Recheck shared pending definitions for equivalence when their packages become active.
+const realLineCompleteness = defineImplementationPackage({
+    id: 'real-line-completeness',
+    description: 'Use nested closed intervals to distinguish an exact real position from its rational decimal approximations.',
+    generators: [{module: 'real-number-characterizations', strategy: 'expand'}],
+    views: [{module: 'real-line-completeness-explanation', strategy: 'new'}]
+});
+
+const explainCompleteness = new DatasetPermutationBuilder()
+    .addLabels([Area.NestedIntervalCompleteness, Scope.Numberline, Ability.ConceptGeneralization]);
+
 export const implementationTodos: ImplementationTodo[] = [
     // Number and operations
     ...toImplementationTodos('KMK.MSA22.im.a6r-evaluate-decimal-method',
@@ -1290,24 +1300,19 @@ export const implementationTodos: ImplementationTodo[] = [
         digitalRecognizeConditioning, twoStageChanceModels,
         'Choose the filter and check which branches or cells remain in the tool preview. Match a question framed ' +
         'as “among …” to the conditional branch or restricted row or column. Identify the event and distinguish ' +
-        'the reversed condition and the joint share.')
+        'the reversed condition and the joint share.'),
+
+    ...toImplementationTodos('KMK.MSA22.im.x2q-explain-completeness', explainCompleteness, realLineCompleteness,
+        'Use the unit-square diagonal and a sequence of nested closed rational intervals with widths tending to zero. Explain why the intervals locate one exact real point even though the rational approximations miss it, and generalize the reasoning.'),
+    ...toImplementationTodos('KMK.MSA22.im.r2a-draw-oblique-projection',
+        packages.drawObliqueProjection(), packages.obliqueSolidRepresentations,
+        'Use the front face in true shape and the supplied receding direction and depth scale to draw a prism or pyramid. Label the relevant vertices and distinguish visible from hidden edges.'),
+    ...toImplementationTodos('KMK.MSA22.im.r2a-read-oblique-drawing',
+        packages.readObliqueDrawing(), packages.obliqueSolidRepresentations,
+        'Use the front face and receding edges in the drawing to identify the solid, its base or bases, and the hidden faces.'),
 ];
 
-const realLineCompleteness = defineOntologyPackage({
-    id: 'real-line-completeness',
-    description: 'Distinguish the absence of gaps in the real line from finding finite decimal approximations.',
-    changes: [{dimension: 'Area', entities: ['RealLineCompleteness']}]
-});
-
-export const ontologyTodos: OntologyTodo[] = [
-    toOntologyTodo('KMK.MSA22.im.x2q', 'Explain completeness of the real line', realLineCompleteness,
-        'Use the diagonal of a unit square to illustrate how a length missing from the rational numbers ' +
-        'has an exact position on the real number line, even though its decimal approximations are inexact.'),
-    toOntologyTodo('KMK.MSA22.im.r2a', 'Draw an oblique projection', packages.obliqueSolidRepresentations,
-        'Draw a prism or pyramid using the specified front face, receding direction and depth scale.'),
-    toOntologyTodo('KMK.MSA22.im.r2a', 'Read an oblique drawing', packages.obliqueSolidRepresentations,
-        'Identify the solid, its base and hidden faces from a drawing of a prism or pyramid.')
-];
+export const ontologyTodos: OntologyTodo[] = [];
 
 export const beyondScope: BeyondScopeEntry[] = [
     {

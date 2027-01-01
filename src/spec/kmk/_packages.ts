@@ -1,4 +1,5 @@
-import {defineImplementationPackage, defineOntologyPackage} from '../../lib/dataset-permutation-builder.ts';
+import {Ability, Area, Scope} from 'edugraph-ts';
+import DatasetPermutationBuilder, {defineImplementationPackage} from '../../lib/dataset-permutation-builder.ts';
 
 // Keep the original package IDs when a later stage needs the same work.
 export const everydayMeasureBenchmarks = defineImplementationPackage({
@@ -32,11 +33,20 @@ const equationMethodViews = [
     {module: 'equation-method-choice', strategy: 'new'}
 ] as const;
 
-export const obliqueSolidRepresentations = defineOntologyPackage({
+export const obliqueSolidRepresentations = defineImplementationPackage({
     id: 'oblique-solid-representations',
-    description: 'Describe a drawing with a front face in true shape and receding edges at a specified angle and scale.',
-    changes: [{dimension: 'Scope', entities: ['ObliqueDrawing']}]
+    description: 'Draw and interpret an oblique projection of a prism or pyramid using a true-size face and scaled receding edges.',
+    generators: [{module: 'dimensioned-solid-models', strategy: 'reuse'}],
+    views: [{module: 'draw-oblique-projection', strategy: 'new'}, {module: 'read-oblique-drawing', strategy: 'new'}]
 });
+
+export const drawObliqueProjection = () => new DatasetPermutationBuilder()
+    .addLabels([Scope.ThreeDimensional, Scope.ObliqueDrawing, Ability.SpatialGeneration, Ability.VisualArticulation])
+    .applyLabelVariants([[Area.Prism], [Area.Pyramid]]);
+
+export const readObliqueDrawing = () => new DatasetPermutationBuilder()
+    .addLabels([Scope.ThreeDimensional, Scope.ObliqueDrawing, Area.ShapeNaming, Ability.SpatialInterpretation, Ability.ConceptClassification])
+    .applyLabelVariants([[Area.Prism], [Area.Pyramid]]);
 
 export const quadraticEquationMethods = defineImplementationPackage({
     id: 'quadratic-equation-methods',

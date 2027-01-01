@@ -1,6 +1,6 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
-    defineOntologyPackage, toImplementationTodos, toOntologyTodo, toTargets
+    defineImplementationPackage, toImplementationTodos, toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
@@ -846,6 +846,17 @@ export const spec: CompetencyTarget[] = [
         'Organize every possible combination without repetitions and report the total.')
 ];
 
+const mixedUnitMeasureNotation = defineImplementationPackage({
+    id: 'mixed-unit-measure-notation',
+    description: 'Express an exact measured quantity in decimal, single-unit and mixed-unit forms.',
+    generators: [{module: 'measurement-conversion-values', strategy: 'expand'}],
+    views: [{module: 'measure-conversion-mixed-units', strategy: 'new'}]
+});
+
+const expressMixedUnits = new DatasetPermutationBuilder()
+    .addLabels([Scope.DecimalNumbers, Scope.SingleMeasurementUnit, Scope.MultipleMeasurementUnits, Ability.ProcedureExecution])
+    .applyLabelVariants(shared.unitPairs);
+
 export const implementationTodos: ImplementationTodo[] = [
 
     // Number and operations
@@ -866,19 +877,13 @@ export const implementationTodos: ImplementationTodo[] = [
 
     // Space and shape
 
-    // Data and chance
+    // Data and chance,
+
+    ...toImplementationTodos('KMK.P22.i1.f3r-express-mixed-units', expressMixedUnits, mixedUnitMeasureNotation,
+        'Relate the decimal measure in the larger unit, its whole-number equivalent in the smaller unit, and a mixed measure with a whole larger-unit part and a smaller-unit remainder.'),
 ];
 
-const mixedUnitMeasureNotation = defineOntologyPackage({
-    id: 'mixed-unit-measure-notation',
-    description: 'Specialize ConversionRepresentation for measures combining whole larger units with a smaller-unit remainder.',
-    changes: [{dimension: 'Scope', entities: ['MixedUnitNotation']}]
-});
-
-export const ontologyTodos: OntologyTodo[] = [
-    toOntologyTodo('KMK.P22.i1.f3r', 'Express a measure in mixed units', mixedUnitMeasureNotation,
-        'Relate a decimal measure and its single-unit equivalent to a mixed measure, such as 2.5 km = 2,500 m = 2 km 500 m.')
-];
+export const ontologyTodos: OntologyTodo[] = [];
 
 export const beyondScope: BeyondScopeEntry[] = [
     {
