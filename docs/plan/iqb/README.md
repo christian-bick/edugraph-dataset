@@ -29,6 +29,8 @@ All 173 original implementation packages are implemented in the KMK Content spec
 The seven ontology entries were reconciled against preview `0.42.0-pre.7.c8464ebb68e3` and implemented
 in four more packages covering mixed-unit measures, oblique drawings, nested interval completeness,
 and the inverse laws for the natural exponential and logarithm.
+The dependency now pins [ontology v0.43.0](https://github.com/christian-bick/edugraph-ontology/releases/tag/v0.43.0),
+which contains the same ontology data and TypeScript runtime as that preview.
 
 ### Review each batch
 
