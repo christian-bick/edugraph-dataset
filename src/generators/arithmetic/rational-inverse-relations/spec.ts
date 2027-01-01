@@ -12,7 +12,7 @@ const choices = operations.map(([labels]) => labels);
 export const spec: GeneratorSpec = {
     generatorId: 'rational-inverse-relations',
     generalLabels: [Scope.ProperFractions, Scope.NumbersWithNegatives,
-        Scope.NumbersWithoutZero, Scope.NumbersSmaller100, Scope.TwoOperands, Scope.Base10]
+        Scope.NumbersWithoutZero, Scope.NumbersSmaller5, Scope.TwoOperands, Scope.Base10]
 };
 
 export const RationalInverseRelationsGeneratorSchema = {

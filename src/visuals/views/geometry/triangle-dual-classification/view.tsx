@@ -43,10 +43,10 @@ export function TriangleDualClassificationCore({payload}: {
 }) {
     const {data} = payload.problem;
     if (!isTriangleSideAngleAttributesProblem(data)) throw new ViewValidationError(VIEW_ID, 'Expected a nondegenerate marked triangle.');
-    const {squaredSides: [ab, bc, ca], rotationDegrees} = data;
+    const {squaredSides: [ab, bc, ca]} = data;
     const base = Math.sqrt(ab);
     const x = (ab + ca - bc) / (2 * base);
-    const points = projectPolygon([[0, 0], [base, 0], [x, Math.sqrt(ca - x * x)]], rotationDegrees);
+    const points = projectPolygon([[0, 0], [base, 0], [x, Math.sqrt(ca - x * x)]], (payload.seed >>> 0) % 360);
     const {sideClass, angleClass, largestAngleVertex} = triangleClasses(data);
     const lengths = [...new Set(data.squaredSides)].sort((a, b) => a - b);
     return <ExerciseCard title="Classify one triangle in two ways">

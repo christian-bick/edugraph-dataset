@@ -1,7 +1,7 @@
 import {expect, it} from 'vitest';
 import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {setSeed} from '../../../lib/random.ts';
-import {isContextualRoundingEstimateProblem, solveContextualEstimate} from '../../../types/problem-guards/contextual-rounding.ts';
+import {isContextualRoundingEstimateProblem} from '../../../types/problem-guards/contextual-rounding.ts';
 import {estimateOperations} from './domain.ts';
 import {ContextualRoundingEstimatesGenerator} from './generator.ts';
 
@@ -16,8 +16,8 @@ it.each(estimateOperations)('draws both required precisions and both decision ou
         expect(generator.generate({operation})).toEqual(first);
         expect(first.data.operation).toBe(operation);
         expect(isContextualRoundingEstimateProblem(first.data)).toBe(true);
-        const solution = solveContextualEstimate(first.data);
-        seen.add(solution?.place + ' ' + solution?.meetsThreshold);
+        const {coarsest} = first.data.evidence;
+        seen.add(coarsest.place + ' ' + coarsest.meetsThreshold);
     }
     expect(seen).toEqual(new Set(['10 true', '100 true', '10 false', '100 false']));
 });

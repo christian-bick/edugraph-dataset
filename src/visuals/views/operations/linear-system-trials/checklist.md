@@ -1,2 +1,2 @@
 - **Identity:** Both modes give the same two linear equations and bounded sequence of x-values. Derive y from the first line and test the resulting pair against the second.
-- **Modes:** The question leaves the derived pairs and test values for the learner. The solution completes each row, identifies the unique common pair and checks it against both equations. The spreadsheet version uses functioning formulas and recalculates both dependent columns when an input changes.
+- **Modes:** The question leaves the derived pairs and test values for the learner. The solution completes each row, identifies the unique common pair and checks it against both equations. The spreadsheet solution shows the formulas and calculated values in both dependent columns for every listed input.

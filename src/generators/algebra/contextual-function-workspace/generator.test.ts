@@ -19,3 +19,7 @@ it.each(['linear', 'quadratic', 'exponential'] as const)('generates a bounded %s
 it('rejects invalid mathematical families', () => {
     expect(() => generator.generate({family: 'sine'} as never)).toThrow('rule family');
 });
+
+it('rejects an empty configuration', () => {
+    expect(() => new ContextualFunctionWorkspaceGenerator().generate({})).toThrow('Required field "family" is missing.');
+});

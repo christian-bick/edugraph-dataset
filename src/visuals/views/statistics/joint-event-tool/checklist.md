@@ -1,2 +1,2 @@
-- **Identity:** Set the stage order and display setting for a two-stage joint-event calculation.
-- **Modes:** The question previews the selected stages and display settings. The solution shows the correct settings and calculates the joint event from the resulting model.
+- **Identity:** Identify the stage order and display setting for a two-stage joint-event calculation.
+- **Modes:** The question shows an unmarked tree or table and leaves the settings and calculation for the learner. The solution shows the correct settings, highlights the two disjoint paths or cells, and calculates their combined probability.

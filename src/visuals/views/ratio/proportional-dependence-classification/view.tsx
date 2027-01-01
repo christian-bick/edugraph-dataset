@@ -35,16 +35,17 @@ function DependencePanel({data, direct, solved}: {data: ProportionalDependencePa
 }
 
 export function ProportionalDependenceClassificationCore({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) {
-    const {problem: {data}, isSolutionView} = payload;
+    const {problem: {data}, isSolutionView, seed} = payload;
     if (!isProportionalDependencePair(data)) {
         throw new ViewValidationError(VIEW_ID, 'Expected one fixed-rate story and one fixed-product story.');
     }
+    const inverseFirst = (seed & 1) === 1;
     return (
         <main className="w-[760px] max-w-full rounded-xl bg-white p-6 font-sans text-slate-900">
             <p className="mb-4 text-xl font-semibold">Complete both tables. Name each relationship and use the numbers to show what stays constant.</p>
             <div className="grid grid-cols-2 items-start gap-4">
-                <DependencePanel data={data} direct={!data.inverseFirst} solved={isSolutionView} />
-                <DependencePanel data={data} direct={data.inverseFirst} solved={isSolutionView} />
+                <DependencePanel data={data} direct={!inverseFirst} solved={isSolutionView} />
+                <DependencePanel data={data} direct={inverseFirst} solved={isSolutionView} />
             </div>
         </main>
     );

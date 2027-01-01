@@ -10,7 +10,7 @@ export const spec: GeneratorSpec = {
 
 const profiles = [
     [Area.Point, 'point'], [Area.Line, 'line'], [Area.LineSegment, 'line-segment'], [Area.Angle, 'angle'],
-    [Area.Plane, 'plane'], [Area.Prism, 'prism'], [Area.Cylinder, 'cylinder'], [Area.ParallelismRelation, 'parallel'],
+    [Area.Plane, 'plane'], [Area.RectangularPrism, 'prism'], [Area.RightCircularCylinder, 'cylinder'], [Area.ParallelismRelation, 'parallel'],
     [Area.PerpendicularityRelation, 'perpendicular'], [Area.IntersectionRelation, 'intersection']
 ] as const;
 export const GeometricSceneFeaturesGeneratorSchema = {

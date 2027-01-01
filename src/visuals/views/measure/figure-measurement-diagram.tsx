@@ -69,28 +69,18 @@ function TriangleEdges({triangle, data, state}: {
     </g>;
 }
 
-export function FigureMeasurementDiagram({data, state, onPoint}: {
+export function FigureMeasurementDiagram({data, state}: {
     data: FigureMeasurementSceneProblem;
     state: FigureMeasurementWorkspace;
-    onPoint?: (point: FigureVertex) => void;
 }) {
     const triangles = layout(data);
     return <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto block w-full max-w-[560px] rounded-lg border border-slate-300 bg-white"
-        role={onPoint && !state.constructed ? 'group' : 'img'} aria-label="Right-triangle construction workspace" data-role="figure-workspace">
+        role="img" aria-label="Right-triangle construction workspace" data-role="figure-workspace">
         {triangles.map((triangle, index) => <g key={index}>
             <TriangleEdges triangle={triangle} data={data} state={state} />
             {triangle.vertices.map(({name, x, y}, vertex) => {
-                const interactive = !!onPoint && !state.constructed && triangle.measured;
                 const selected = state.points.includes(name);
                 return <g key={name}>
-                    {interactive && <circle cx={x} cy={y} r={13} fill="transparent" role="button" tabIndex={0}
-                        aria-label={`Select point ${name}`} aria-pressed={selected} className="cursor-pointer"
-                        onClick={() => onPoint?.(name)} onKeyDown={event => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                                event.preventDefault();
-                                onPoint?.(name);
-                            }
-                        }} />}
                     <circle cx={x} cy={y} r={5} fill={selected ? state.measured ? '#047857' : '#1d4ed8' : 'white'}
                         stroke={state.measured ? '#047857' : '#1d4ed8'} strokeWidth="1.5" pointerEvents="none" />
                     <text x={x + (vertex === 0 ? -9 : 9)} y={y + (vertex === 2 ? -7 : 12)} textAnchor={vertex === 0 ? 'end' : 'start'}

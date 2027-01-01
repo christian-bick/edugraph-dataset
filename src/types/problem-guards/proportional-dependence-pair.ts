@@ -4,7 +4,7 @@ import {isDenseArray, isRecord, isSafeInteger} from './values.ts';
 const positive = (value: unknown): value is number => isSafeInteger(value) && value > 0 && value <= 100;
 
 export function isProportionalDependencePair(data: unknown): data is ProportionalDependencePairProblem {
-    if (!isRecord(data) || data.kind !== 'proportional-dependence-pair' || typeof data.inverseFirst !== 'boolean'
+    if (!isRecord(data) || data.kind !== 'proportional-dependence-pair'
         || !isRecord(data.direct) || !isRecord(data.inverse)) return false;
     const {rate, rows: directRows} = data.direct;
     const {product, rows: inverseRows} = data.inverse;

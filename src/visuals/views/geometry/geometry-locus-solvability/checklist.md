@@ -1,3 +1,3 @@
 - **Identity:** Explain which positive radii give zero, one or two points satisfying both locus conditions.
-- **Modes:** The question shows the two given constraints and a radius control. The solution marks admissible intersections, states every limiting radius, and explains separation, tangency and two crossings.
-- **Essential specifics:** Two circles have visible distinct centers. The diagram and any shown positions follow the selected radius.
+- **Modes:** The question shows the two given constraints and a diagram for a stated example radius. The solution marks admissible intersections, states every limiting radius, and explains separation, tangency and two crossings.
+- **Essential specifics:** In the line-and-circle case, the diagram shows line ℓ and center O. In the two-circle case, it shows distinct centers A and B. Each diagram and its marked positions agree with the labelled radius.

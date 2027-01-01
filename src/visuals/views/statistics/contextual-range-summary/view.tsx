@@ -19,7 +19,7 @@ function RangeProof({data, proof}: {data: NumericalDataProblem; proof: Numerical
         const row = data.records.find(record => record.id === id)!;
         return data.study.selection === 'distinct-units' ? unitName(data, row.unitId) : occasionName(data, row.occasionId);
     }).join(', ');
-    return <section className="space-y-2 rounded-md bg-sky-50 p-4" data-role="range-proof">
+    return <section className="space-y-2 rounded-lg border border-emerald-300 bg-emerald-50 p-3" data-role="range-proof">
         <h2 className="text-xl font-semibold">Ordered observations and range</h2>
         <p data-role="ordered-observations">{proof.orderedRecordIds.map(id => observationValue(data, id)).join(', ')} {unit}</p>
         <p>Least recorded value: {contextValue(min)} {unit}, at {records(proof.minimumRecordIds)}.</p>

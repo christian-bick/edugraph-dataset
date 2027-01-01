@@ -16,7 +16,7 @@ const positionKind: Record<LinePositionProfile, LinePositionKind> = {
     'position-parallel': 'parallel', 'position-perpendicular': 'perpendicular', 'position-oblique': 'oblique'
 };
 const directions = [[3, 1], [1, 2], [4, -1], [1, -3], [3, 2], [2, -3], [1, 0], [0, 1]] as const;
-const obliqueDirections = [[2, -1], [-1, -4], [1, 2], [4, 1], [3, -1], [3, 1], [1, 2], [2, 1]] as const;
+const obliqueDirections = [[2, -1], [-1, -4], [1, 2], [1, 3], [3, -1], [3, 1], [1, 2], [2, 1]] as const;
 
 export function isLinePositionProfile(value: unknown): value is LinePositionProfile {
     return typeof value === 'string' && Object.hasOwn(positionKind, value);

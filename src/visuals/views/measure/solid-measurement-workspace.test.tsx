@@ -22,12 +22,14 @@ it.each(cases)('constructs the %s and records its %s after using the correct obj
     const question = render(data, false);
     const solution = render(data, true);
     expect(question).toContain(`Measure the ${solidMeasureName(goal)}`);
-    expect(question).toContain('aria-label="Solid construction tools"');
+    expect(question).toContain('Solid geometry tool commands');
+    expect(question).not.toContain('<button');
     expect(question).not.toContain('data-role="constructed-solid"');
     expect(question).not.toContain('data-role="measurement-step"');
     expect(solution).toContain('data-role="constructed-solid"');
     expect(solution.match(/data-role="measurement-step"/g)).toHaveLength(4);
     expect(solution).toContain('data-role="solid-measurement-distinction"');
+    expect(solution).toContain('bg-emerald-50');
     expect(solution).toContain(goal === 'surface' ? 'cm²' : 'cm³');
     expect(solution.includes('data-role="interior-section"')).toBe(goal === 'interior');
     expect(solution.includes('π')).toBe(['cylinder', 'cone', 'sphere'].includes(figure));

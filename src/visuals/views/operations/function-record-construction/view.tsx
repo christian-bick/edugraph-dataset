@@ -13,14 +13,14 @@ export function FunctionRecordConstructionCore({payload, config}: {
     payload: ViewRenderPayload<typeof VIEW_ID>;
     config: FunctionRecordConstructionViewConfig;
 }) {
-    const {problem: {data}, isSolutionView, seed} = payload;
+    const {problem: {data}, isSolutionView} = payload;
     const words = functionRecordContext(VIEW_ID, data);
     const {records} = data;
     return <ExerciseCard title="Build a table and plot from a rule">
         <p>{words.premise} {words.rule(data.amountPerItem, data.fixedAmount)}</p>
         {config.digital ? <>
             <p>Complete the table. Choose the input column for the horizontal axis and the output column for the vertical axis, then plot the rows.</p>
-            <FunctionRecordGraphingPanel key={JSON.stringify([seed, isSolutionView, data])} rows={records} columns={words}
+            <FunctionRecordGraphingPanel rows={records} columns={words}
                 blankRows={records.map((_, index) => index)} solution={isSolutionView} />
         </> : <>
             <p>Complete the table, then plot the five pairs as separate points.</p>

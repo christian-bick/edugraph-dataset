@@ -29,7 +29,7 @@ export function ClassifySolidPropertiesCore({payload}: {
             {data.solids.map((shape, index) => {
                 const label = 'ABC'[index]!;
                 return <figure key={label} className="rounded-lg border border-slate-200 bg-slate-50 text-center">
-                    <SolidClassificationDiagram shape={shape} label={label} />
+                    <SolidClassificationDiagram shape={shape} label={label} seed={payload.seed} index={index} />
                     <figcaption className="pb-2 font-semibold">{label}</figcaption>
                 </figure>;
             })}

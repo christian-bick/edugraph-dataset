@@ -1,9 +1,38 @@
 import type {AbstractProblem, RenderPayload} from '../../../types/ml-engine.ts';
-import type {MixedSolidAssemblyProblem, SolidAssemblyGeometry, SolidMeasure} from '../../../types/mixed-solid-assembly.ts';
-import {ViewValidationError} from '../../helpers/validation.ts';
+import {measureSolidAssembly, type MixedSolidAssemblyProblem, type SolidAssemblyGeometry, type SolidMeasure} from '../../../types/mixed-solid-assembly.ts';
+import {isRecord} from '../../../types/problem-guards/values.ts';
+import {validateProblemData, ViewValidationError} from '../../helpers/validation.ts';
 import {MixedSolidAssemblyFigure} from './mixed-solid-assembly-figure.tsx';
 
 const text = ({constant, pi}: SolidMeasure): string => [constant || null, pi ? `${pi}π` : null].filter(Boolean).join(' + ');
+
+const positiveMeasure = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0;
+
+function isAssemblyGeometry(geometry: unknown): geometry is SolidAssemblyGeometry {
+    if (!isRecord(geometry) || !positiveMeasure(geometry.baseHeight)) return false;
+    switch (geometry.shape) {
+        case 'prism-pyramid':
+            return positiveMeasure(geometry.side) && positiveMeasure(geometry.topHeight)
+                && geometry.slant === Math.hypot(geometry.side / 2, geometry.topHeight);
+        case 'prism-cylinder':
+            return positiveMeasure(geometry.side) && positiveMeasure(geometry.radius) && positiveMeasure(geometry.topHeight)
+                && geometry.side >= 2 * geometry.radius;
+        case 'cylinder-cone':
+            return positiveMeasure(geometry.radius) && positiveMeasure(geometry.topHeight)
+                && geometry.slant === Math.hypot(geometry.radius, geometry.topHeight);
+        case 'cylinder-caps':
+            return positiveMeasure(geometry.radius);
+        default:
+            return false;
+    }
+}
+
+function measuresAgree(actual: unknown, expected: Record<string, SolidMeasure>): boolean {
+    return isRecord(actual) && Object.entries(expected).every(([key, {constant, pi}]) => {
+        const measure = actual[key];
+        return isRecord(measure) && Number.isFinite(constant) && Number.isFinite(pi) && measure.constant === constant && measure.pi === pi;
+    });
+}
 
 function describe(geometry: SolidAssemblyGeometry) {
     const b = geometry.baseHeight;
@@ -48,8 +77,15 @@ export function MixedSolidAssemblyView({payload, surface}: {
     surface: boolean;
 }) {
     const {viewId, problem: {data}, isSolutionView} = payload;
-    if (!data || data.kind !== 'mixed-solid-assembly') throw new ViewValidationError(viewId, 'Expected one joined solid with exact volume and surface measures.');
+    validateProblemData(viewId, data, ['kind', 'geometry', 'volume', 'surface']);
+    if (data.kind !== 'mixed-solid-assembly' || !isAssemblyGeometry(data.geometry)) {
+        throw new ViewValidationError(viewId, 'Expected valid dimensions for one joined solid.');
+    }
     const {geometry, volume, surface: boundaries} = data;
+    const expected = measureSolidAssembly(geometry);
+    if (!measuresAgree(volume, expected.volume) || !measuresAgree(boundaries, expected.surface)) {
+        throw new ViewValidationError(viewId, 'Expected exact volume and surface measures for the joined solid.');
+    }
     const steps = describe(geometry);
     const dimension = surface && steps.slant ? `Slant height ${steps.slant} cm` : steps.height ? `Height ${steps.height} cm` : undefined;
     const unit = surface ? 'cm²' : 'cm³';

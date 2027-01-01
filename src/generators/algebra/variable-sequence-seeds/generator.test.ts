@@ -20,3 +20,7 @@ it.each([[Area.ArithmeticSequence, 'add'], [Area.GeometricSequence, 'multiply']]
         expect(() => generator.generate({rule: 'subtract'} as never)).toThrow('repeated addition or multiplication');
     }
 );
+
+it('rejects an empty configuration', () => {
+    expect(() => new VariableSequenceSeedsGenerator().generate({})).toThrow('Required field "rule" is missing.');
+});

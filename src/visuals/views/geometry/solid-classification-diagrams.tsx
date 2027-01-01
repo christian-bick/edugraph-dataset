@@ -1,7 +1,8 @@
 import type {GeometryClassificationPoint as Point, SolidFamilyShape} from '../../../types/geometry-classification.ts';
 
-type Polyhedron = SolidFamilyShape & {family: 'prism' | 'pyramid'};
-type Revolved = SolidFamilyShape & {family: 'cylinder' | 'cone'};
+type Dimensions = {radius: number; height: number};
+type Polyhedron = SolidFamilyShape & Dimensions & {family: 'prism' | 'pyramid'; baseRotationDegrees: number};
+type Revolved = SolidFamilyShape & Dimensions & {family: 'cylinder' | 'cone'};
 const palette = ['#bfdbfe', '#93c5fd', '#60a5fa', '#9ec5fa', '#b0c9fa'];
 
 const projectedArea = (face: readonly Point[]) => face.reduce((sum, [x, y], i) => {
@@ -70,8 +71,14 @@ function RevolvedSurfaces({shape, tone}: {shape: Revolved; tone: string}) {
     </>;
 }
 
-export function SolidClassificationDiagram({shape, label}: {shape: SolidFamilyShape; label: string}) {
+export function SolidClassificationDiagram({shape, label, seed, index}: {
+    shape: SolidFamilyShape; label: string; seed: number; index: number;
+}) {
     const tone = `solid-tone-${label}`, glow = `solid-glow-${label}`;
+    const appearance = ((seed >>> 0) + index * 101) >>> 0;
+    const radius = 22 + index * 6 + appearance % 5;
+    const height = 55 + appearance % 38;
+    const tiltDegrees = (index === 1 ? 1 : -1) * (16 + appearance % 23);
     return <svg viewBox="-83 -82 166 164" role="img" aria-label={`Solid ${label}`} className="mx-auto w-full max-w-[190px]">
         <defs>
             <linearGradient id={tone}>
@@ -85,9 +92,10 @@ export function SolidClassificationDiagram({shape, label}: {shape: SolidFamilySh
                 <stop offset="1" stopColor="#528ddd" />
             </radialGradient>
         </defs>
-        <g transform={`rotate(${shape.tiltDegrees})`}>
-            {shape.family === 'sphere' ? <circle r={shape.radius} fill={`url(#${glow})`} stroke="#1e3a8a" strokeWidth="1.7" />
-                : 'baseSides' in shape ? <PolyhedronFaces shape={shape} /> : <RevolvedSurfaces shape={shape} tone={tone} />}
+        <g transform={`rotate(${tiltDegrees})`}>
+            {'baseSides' in shape ? <PolyhedronFaces shape={{...shape, radius, height, baseRotationDegrees: appearance % 360}} />
+                : shape.family === 'sphere' ? <circle r={radius} fill={`url(#${glow})`} stroke="#1e3a8a" strokeWidth="1.7" />
+                    : <RevolvedSurfaces shape={{family: shape.family, radius, height}} tone={tone} />}
         </g>
     </svg>;
 }

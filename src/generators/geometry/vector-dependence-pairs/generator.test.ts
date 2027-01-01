@@ -16,3 +16,7 @@ it.each([2, 3] as const)('constructs each dependence case with %s components', d
     }
     expect(witnesses).toEqual(new Set(['zero', 'proportional', 'incompatible']));
 });
+
+it('rejects an empty configuration', () => {
+    expect(() => new VectorDependencePairsGenerator().generate({})).toThrow('Required field "dimension" is missing.');
+});

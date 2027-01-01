@@ -4,7 +4,6 @@ export type PlaneModelTriangle = readonly [TriangleLatticePoint, TriangleLattice
 /** An outline and the complete nonoverlapping arrangement of identical equilateral tiles. */
 export type PlaneModelPartsProblem = {
     kind: 'plane-model-parts';
-    material: 'pattern-blocks' | 'digital-tiles';
     boundary: readonly TriangleLatticePoint[];
     placedTiles: readonly PlaneModelTriangle[];
 };

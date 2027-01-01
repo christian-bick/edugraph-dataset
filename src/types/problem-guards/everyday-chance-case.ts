@@ -1,8 +1,9 @@
-import type {EverydayChanceCaseProblem} from '../everyday-chance-case.ts';
+import {everydayChanceApparatus, type EverydayChanceCaseProblem} from '../everyday-chance-case.ts';
 import {isDenseArray, isRecord, isTrimmedNonemptyString} from './values.ts';
 
 export function isEverydayChanceCaseProblem(value: unknown): value is EverydayChanceCaseProblem {
     if (!isRecord(value) || value.kind !== 'everyday-chance-case'
+        || value.apparatus !== undefined && !everydayChanceApparatus.some(apparatus => apparatus === value.apparatus)
         || !isTrimmedNonemptyString(value.context) || !isTrimmedNonemptyString(value.trial)
         || !isDenseArray(value.outcomes) || value.outcomes.length < 2
         || !isRecord(value.event) || !isTrimmedNonemptyString(value.event.name)

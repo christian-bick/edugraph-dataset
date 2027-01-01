@@ -18,3 +18,7 @@ it.each(['sine', 'cosine', 'tangent'] as const)('generates exact scale constrain
 it('rejects unsupported ratios', () => {
     expect(() => generator.generate({ratio: 'secant'} as never)).toThrow('side ratio');
 });
+
+it('rejects an empty configuration', () => {
+    expect(() => new RatioConstructionConstraintsGenerator().generate({})).toThrow('Required field "ratio" is missing.');
+});

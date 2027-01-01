@@ -22,7 +22,7 @@ describe('shape-line-symmetry-identification view spec', () => {
         );
         expect(new Set(configs.map(config => config.multiAxisKind)))
             .toEqual(new Set(['rectangle', 'square']));
-        const data = new ShapeLineSymmetryGenerator().generate({})!.data;
+        const data = new ShapeLineSymmetryGenerator().generate({profile: 'catalog'})!.data;
         expect(new Set(configs.map(config => computeTaskFingerprint(data, config))).size).toBe(2);
     });
 });

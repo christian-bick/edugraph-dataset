@@ -1,4 +1,3 @@
-import {useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {isPracticalFunctionAssignment} from '../../../../types/problem-guards/practical-function-assignment.ts';
@@ -7,17 +6,14 @@ import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {percentRationalText} from '../percent-quantity-presentation.ts';
 import {PracticalModelSheetViewSchema} from './spec.ts';
-import {calculateModelValue, type ModelRow, practicalModelWorkbook} from './workbook.ts';
+import {practicalModelWorkbook} from './workbook.ts';
 import '../../../../tailwind.css';
 
 const VIEW_ID = 'practical-model-sheet';
 const tableCell = 'border border-slate-300 px-3 py-2 align-top';
-const editor = 'w-full rounded border border-slate-400 px-2 py-1 font-mono text-base';
 
 function Spreadsheet({data, solved}: {data: PracticalFunctionAssignmentProblem; solved: boolean}) {
     const workbook = practicalModelWorkbook(data);
-    const [inputs, updateInputs] = useState<Partial<Record<ModelRow, string>>>({});
-    const [formulas, updateFormulas] = useState<Partial<Record<ModelRow, string>>>({});
     return (
         <table className="w-full table-fixed border-collapse border border-slate-300 text-left text-base" aria-label="Practical spreadsheet model">
             <thead className="bg-slate-100">
@@ -28,35 +24,28 @@ function Spreadsheet({data, solved}: {data: PracticalFunctionAssignmentProblem; 
                     <th scope="col" className={`${tableCell} w-44`}><span className="block text-sm text-slate-600">D</span>Fixed quantities</th>
                 </tr>
             </thead>
-            <tbody>{workbook.rows.map(({row, input, formula, result}) => {
-                const entered = inputs[row] ?? '';
-                const rule = formulas[row] ?? '';
-                const value = solved ? result : calculateModelValue(rule, row, entered, data);
-                return (
+            <tbody>{workbook.rows.map(({row, input, formula, result}) => (
                     <tr key={row}>
                         <th scope="row" className={`${tableCell} bg-slate-100`}>{row}</th>
-                        <td className={tableCell}>{solved ? input :
-                            <input className={editor} inputMode="numeric" aria-label={`Input in A${row}`} value={entered}
-                                onChange={event => updateInputs(previous => ({...previous, [row]: event.target.value}))} />}</td>
-                        <td className={tableCell}>
-                            {solved ? <span className="font-mono">{formula}</span> :
-                                <input className={editor} spellCheck={false} aria-label={`Formula in B${row}`} value={rule}
-                                    onChange={event => updateFormulas(previous => ({...previous, [row]: event.target.value}))} />}
-                            {value && <output className="mt-1 block font-bold text-emerald-950" data-role="model-output">{percentRationalText(value)}</output>}
-                        </td>
+                        <td className={tableCell}>{solved && input}</td>
+                        <td className={`${tableCell} ${solved ? 'bg-emerald-50' : ''}`}>{solved && <>
+                            <span className="font-mono">{formula}</span>
+                            <output className="mt-1 block font-bold text-emerald-950" data-role="model-output">
+                                {percentRationalText(result)}
+                            </output>
+                        </>}</td>
                         <td className={`${tableCell} bg-slate-50`}>
                             {row === '2' && <><span className="block text-sm">{workbook.parameter}</span><b>{data.coefficient}</b></>}
                             {row === '3' && data.model === 'affine' && <><span className="block text-sm">Booking fee (€)</span><b>{data.intercept}</b></>}
                         </td>
                     </tr>
-                );
-            })}</tbody>
+            ))}</tbody>
         </table>
     );
 }
 
 export function PracticalModelSheetCore({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) {
-    const {problem: {data}, seed, isSolutionView} = payload;
+    const {problem: {data}, isSolutionView} = payload;
     if (!isPracticalFunctionAssignment(data)) {
         throw new ViewValidationError(VIEW_ID, 'Expected an exact practical function with three distinct inputs.');
     }
@@ -65,10 +54,10 @@ export function PracticalModelSheetCore({payload}: {payload: ViewRenderPayload<t
         <main className="w-[720px] max-w-full rounded-xl bg-white p-5 font-sans text-slate-900">
             <p className="text-xl">{workbook.context}</p>
             <p className="my-3 text-lg">
-                Enter {data.inputs.join(', ')} in column A. Use formulas starting with = in column B to calculate the corresponding values.
+                Write {data.inputs.join(', ')} in column A. Use formulas starting with = in column B to calculate the corresponding values.
                 Use the given constants and the input in each row.
             </p>
-            <Spreadsheet data={data} key={`${seed}-${isSolutionView}`} solved={isSolutionView} />
+            <Spreadsheet data={data} solved={isSolutionView} />
             <p className="mt-3 text-lg font-semibold">{workbook.question}</p>
             {isSolutionView && <p className="mt-2 rounded-lg bg-emerald-50 p-3 text-lg font-semibold text-emerald-950" data-role="contextual-answer">
                 Cell B4 gives {percentRationalText(workbook.rows[2]!.result)} {workbook.unit}.

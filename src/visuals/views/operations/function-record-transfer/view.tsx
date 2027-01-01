@@ -14,7 +14,7 @@ export function FunctionRecordTransferCore({payload, config}: {
     payload: ViewRenderPayload<typeof VIEW_ID>;
     config: FunctionRecordTransferViewConfig;
 }) {
-    const {problem: {data}, isSolutionView, seed} = payload;
+    const {problem: {data}, isSolutionView} = payload;
     const words = functionRecordContext(VIEW_ID, data);
     const {records} = data;
     const indices: readonly number[] | undefined = config.givenPlot;
@@ -28,8 +28,7 @@ export function FunctionRecordTransferCore({payload, config}: {
         <p>{words.premise} Read the blue points to fill the missing table values. Use the other rows to plot the missing points.</p>
         {config.digital ? <>
             <p>Choose the horizontal and vertical columns, then plot the completed table to add the missing points.</p>
-            <FunctionRecordGraphingPanel key={JSON.stringify([seed, isSolutionView, data, indices])}
-                rows={records} columns={words} blankRows={indices} givenPoints={given} solution={isSolutionView} />
+            <FunctionRecordGraphingPanel rows={records} columns={words} blankRows={indices} givenPoints={given} solution={isSolutionView} />
         </> : <div className="grid items-start gap-3 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <FunctionRecordsTable columns={words} rows={records}
                 outputCell={({y}, index) => !isSolutionView && indices.includes(index) ? '□' : y} />

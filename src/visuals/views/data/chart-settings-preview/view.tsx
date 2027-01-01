@@ -1,4 +1,3 @@
-import {useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import type {ChartSourceRangeProblem, SourceChartType} from '../../../../types/chart-source-range.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
@@ -41,70 +40,35 @@ function SourceSheet({data, selection}: {data: ChartSourceRangeProblem; selectio
     </table>;
 }
 
-function Editor({data}: {data: ChartSourceRangeProblem}) {
-    const [range, setRange] = useState('');
-    const [selected, setSelected] = useState<SourceChartType | ''>('');
-    const [binWidth, setBinWidth] = useState(5);
-    const [message, showMessage] = useState('');
-    const [preview, showPreview] = useState<{selection: SourceSelection; type: SourceChartType; binWidth: number}>();
-    const run = () => {
-        const selection = readSelection(range, data.rows);
-        if (!selected || !selection || !chartAllowed(selection, selected)) {
-            showPreview(undefined);
-            showMessage('Choose a chart type and a valid range with enough rows. Include column A for dates or category labels.');
-            return;
-        }
-        showMessage('');
-        showPreview({selection, type: selected, binWidth});
-    };
-    const revise = (change: () => void) => {
-        change();
-        showPreview(undefined);
-        showMessage('');
-    };
-    const field = 'block w-full rounded border border-slate-400 bg-white px-2 py-1 font-normal';
-    return <div className="grid gap-4 md:grid-cols-[1fr_1.25fr]">
-        <SourceSheet data={data} selection={preview?.selection} />
-        <div className="space-y-2 rounded-lg border border-slate-300 bg-slate-50 p-3 text-sm">
-            <label className="block font-semibold">Source range
-                <input className={field} value={range} onChange={event => revise(() => setRange(event.target.value))} />
-            </label>
-            <label className="block font-semibold">Chart type
-                <select className={field} value={selected} onChange={event => revise(() => setSelected(event.target.value as SourceChartType | ''))}>
-                    <option value="">Choose a chart</option>
-                    {Object.entries(chartNames).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-                </select>
-            </label>
-            {selected === 'histogram' && <label className="block font-semibold">Bin width (cm)
-                <select className={field} value={binWidth} onChange={event => revise(() => setBinWidth(Number(event.target.value)))}>
-                    <option>2</option><option>5</option><option>10</option>
-                </select>
-            </label>}
-            <button type="button" className="rounded bg-blue-800 px-3 py-1 font-semibold text-white" onClick={run}>Build preview</button>
-            {message && <p role="status">{message}</p>}
-            {preview && <SpreadsheetChart {...preview} />}
-        </div>
-    </div>;
-}
-
 export function ChartSettingsPreviewCore({payload, config}: {payload: ViewRenderPayload<typeof VIEW_ID>; config: ChartSettingsPreviewViewConfig}) {
-    const {problem: {data}, seed, isSolutionView} = payload;
+    const {problem: {data}, isSolutionView} = payload;
     const {chart} = config;
     if (!isChartSourceRange(data) || !chart) throw new ViewValidationError(VIEW_ID, 'Expected one source sheet and a selected chart profile.');
     const range = rangeFor(data.source, data.rows.length);
-    const selected = readSelection(range, data.rows)!;
+    const selected = readSelection(range, data.rows);
+    if (!selected || !chartAllowed(selected, chart)) {
+        throw new ViewValidationError(VIEW_ID, 'Expected a source range valid for the selected chart.');
+    }
     return <ExerciseCard title={data.topic}>
-        <p>Use the sheet to build a {chartNames[chart].toLowerCase()}. Enter its source range and select the chart type. {qa[chart]}</p>
-        {isSolutionView ? <>
-            <div className="grid gap-4 md:grid-cols-[1fr_1.25fr]">
-                <SourceSheet data={data} selection={selected} />
-                <div className="rounded-lg border border-slate-300 p-3 text-sm">
-                    <p className="font-semibold">{chartNames[chart]} · {range}{chart === 'histogram' ? ' · 5 cm bins' : ''}</p>
-                    <SpreadsheetChart type={chart} selection={selected} binWidth={5} />
-                </div>
-            </div>
-            <WorkedAnswer><p>{interpretation(data, chart, 5)}</p></WorkedAnswer>
-        </> : <Editor key={seed} data={data} />}
+        <p>Use the sheet to build a {chartNames[chart].toLowerCase()}. Record the source range and chart settings you would use. {qa[chart]}</p>
+        <div className="grid gap-4 md:grid-cols-[1fr_1.25fr]">
+            <SourceSheet data={data} selection={isSolutionView ? selected : undefined} />
+            <section className="space-y-2 rounded-lg border border-slate-300 bg-slate-50 p-3 text-sm">
+                <dl className="flex flex-wrap gap-3">
+                    <div><dt className="font-semibold">Source range</dt>
+                        <dd className="min-w-20 rounded border border-slate-400 bg-white px-2 py-1">{isSolutionView ? range : '—'}</dd>
+                    </div>
+                    <div><dt className="font-semibold">Chart type</dt>
+                        <dd className="min-w-20 rounded border border-slate-400 bg-white px-2 py-1">{isSolutionView ? chartNames[chart] : '—'}</dd>
+                    </div>
+                    {chart === 'histogram' && <div><dt className="font-semibold">Bin width</dt>
+                        <dd className="min-w-20 rounded border border-slate-400 bg-white px-2 py-1">{isSolutionView ? '5 cm' : '—'}</dd>
+                    </div>}
+                </dl>
+                {isSolutionView && <SpreadsheetChart type={chart} selection={selected} binWidth={5} />}
+            </section>
+        </div>
+        {isSolutionView && <WorkedAnswer><p>{interpretation(data, chart, 5)}</p></WorkedAnswer>}
     </ExerciseCard>;
 }
 

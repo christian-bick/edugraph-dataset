@@ -16,7 +16,13 @@ it.each(['report', 'experiment'] as const)('projects the complete %s case to bot
             ? renderToStaticMarkup(<EverydayEventDescriptionCore payload={{...payload, viewId}} />)
             : renderToStaticMarkup(<ReportedRiskDescriptionCore payload={{...payload, viewId}} />);
     };
-    expect(render('everyday-event-description', false)).not.toContain('case-event-outcomes');
+    const question = render('everyday-event-description', false);
+    expect(question).not.toContain('case-event-outcomes');
+    if (profile === 'experiment') {
+        expect(question).toContain('data-role="case-apparatus"');
+        expect(question).not.toContain(data.trial);
+        expect(question).not.toContain(data.outcomes.map(({label}) => label).join(', '));
+    }
     const event = render('everyday-event-description', true);
     for (const mark of ['case-trial', 'case-outcomes', 'case-event-outcomes']) expect(event).toContain(mark);
     expect(event).toContain(data.trial);

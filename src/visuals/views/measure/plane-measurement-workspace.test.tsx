@@ -24,12 +24,14 @@ it.each(cases)('builds a %s and records its %s only after the ordered commands r
     const question = render(data, false);
     const solution = render(data, true);
     expect(question).toContain(`Measure the ${measurementName(data, goal)} of the ${figure}`);
-    expect(question).toContain('role="group" aria-label="Geometry tools"');
+    expect(question).toContain('Geometry tool commands');
+    expect(question).not.toContain('<button');
     expect(question).not.toContain('data-role="constructed-figure"');
     expect(question).not.toContain('data-role="measurement-step"');
     expect(solution).toContain('data-role="constructed-figure"');
     expect(solution.match(/data-role="measurement-step"/g)).toHaveLength(4);
     expect(solution).toContain('data-role="measurement-distinction"');
+    expect(solution).toContain('bg-emerald-50');
     expect(solution).toContain(goal === 'region' ? 'cm²' : 'cm');
     expect(solution.includes('π')).toBe(figure === 'circle');
 

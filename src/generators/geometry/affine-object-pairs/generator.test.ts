@@ -45,3 +45,7 @@ it.each(choices.map(labels => ({labels: [...labels]})))('generates a valid relat
         }
     }
 });
+
+it('rejects an empty configuration', () => {
+    expect(() => new AffineObjectPairsGenerator().generate({})).toThrow('Required field "profile" is missing.');
+});

@@ -21,7 +21,7 @@ it('draws all physically possible joint triangle classes from exact squared side
 });
 
 it('rejects degenerate and impossible side inventories', () => {
-    const base = {kind: 'triangle-side-angle-attributes', rotationDegrees: 0};
+    const base = {kind: 'triangle-side-angle-attributes'};
     expect(isTriangleSideAngleAttributesProblem({...base, squaredSides: [1, 4, 9]})).toBe(false);
     expect(isTriangleSideAngleAttributesProblem({...base, squaredSides: [2, 8, 18]})).toBe(false);
     expect(isTriangleSideAngleAttributesProblem({...base, squaredSides: [1, 4, 16]})).toBe(false);

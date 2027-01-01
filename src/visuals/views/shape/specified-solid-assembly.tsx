@@ -21,7 +21,7 @@ function SolidDimensions({data, digital}: {data: DimensionedSolidModelProblem; d
         {digital && <>
             {!apex && <p>Use {pairs.map(([base, above]) => `${above} above ${base}`).join(', ')}.</p>}
             <p>Start at A = (0, 0, 0). Use A–B for <i>x</i> and the indicated <i>y</i> direction.
-                Plot the coordinates in cm. To join a face, enter its vertices in boundary order.</p>
+                Give the coordinates in cm and list the vertices of each face in boundary order.</p>
         </>}
     </div>;
 }
@@ -43,11 +43,10 @@ function SolidCorrespondence({data, physical}: {data: DimensionedSolidModelProbl
     </div>;
 }
 
-export function SpecifiedSolidAssembly({data, medium, solved, seed}: {
+export function SpecifiedSolidAssembly({data, medium, solved}: {
     data: DimensionedSolidModelProblem;
     medium: 'sticks' | 'digital';
     solved: boolean;
-    seed: number;
 }) {
     const digital = medium === 'digital';
     return <ExerciseCard title={digital ? 'Assemble a solid in a 3D tool' : 'Build a solid frame'}>
@@ -56,7 +55,7 @@ export function SpecifiedSolidAssembly({data, medium, solved, seed}: {
                 <SolidDimensions data={data} digital />
                 <SpecifiedBasePlan data={data} axes />
             </div>
-            <SpecifiedSolidWorkspace data={data} solved={solved} key={`${seed}-${solved}-${JSON.stringify(data.solid.vertices)}`} />
+            <SpecifiedSolidWorkspace data={data} solved={solved} />
         </> : <>
             <SolidDimensions data={data} digital={false} />
             <p>Copy the base plan onto paper with a ruler. Use the cut sticks and joints to make the frame.

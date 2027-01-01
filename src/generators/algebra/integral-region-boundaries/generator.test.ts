@@ -23,3 +23,7 @@ it('draws opposite bounded lobes and valid washers or disks with an exact volume
     expect(innerRadii.has(0)).toBe(true);
     expect(innerRadii.size).toBeGreaterThan(1);
 });
+
+it('rejects an empty configuration', () => {
+    expect(() => new IntegralRegionBoundariesGenerator().generate({})).toThrow('Required field "profile" is missing.');
+});

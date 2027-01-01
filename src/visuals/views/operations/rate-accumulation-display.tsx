@@ -1,4 +1,3 @@
-import {calculusFraction} from '../../../types/calculus-affine.ts';
 import type {RateAccumulationProblem} from '../../../types/rate-accumulation-problems.ts';
 import {affineCalculusText, CalculusLinePlot, calculusValue, SignedRateFill} from './calculus-display.tsx';
 import {signedInteger} from './polynomial-operation-display.tsx';
@@ -16,8 +15,7 @@ export function RatePremise({data, showRule}: {data: RateAccumulationProblem; sh
     const {stock, unit, rateUnit} = rateSituation(data);
     const [start, end] = data.interval;
     return <>
-        <p>Track the {stock} from t = {start} h to t = {end} h. At t = {start} h, the amount is {data.initialStock} {unit}.
-            A positive rate adds to the amount, and a negative rate removes from it.</p>
+        <p>Track the {stock} from t = {start} h to t = {end} h. At t = {start} h, the amount is {data.initialStock} {unit}.</p>
         {showRule && <p className="font-serif text-xl">Rate r(t) = {affineCalculusText(data.rule, 't')} {rateUnit}</p>}
     </>;
 }
@@ -28,9 +26,7 @@ export function RateSignGraph({data}: {data: RateAccumulationProblem}) {
         annotations={axes => <SignedRateFill rule={data.rule} from={from} to={to} axes={axes} />} />;
 }
 
-export function primitiveText(data: RateAccumulationProblem) {
-    const {slope, intercept} = data.rule;
-    const coefficient = calculusFraction(slope, 2);
+export function primitiveText({quadratic: coefficient, linear: intercept}: NonNullable<RateAccumulationProblem['primitive']>) {
     const squared = coefficient.denominator === 1 ? signedInteger(coefficient.numerator) : `(${calculusValue(coefficient)})`;
     const linear = intercept === 0 ? '' : ` ${intercept > 0 ? '+' : '−'} ${Math.abs(intercept)}t`;
     return `${squared}t²${linear}`;

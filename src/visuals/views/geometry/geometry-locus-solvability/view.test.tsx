@@ -16,7 +16,8 @@ it.each(cases)('shows exact limiting conditions for $arrangement at distance $di
         problem: {type: 'shape', data, labels: []}, viewId: 'geometry-locus-solvability', isSolutionView: solved, seed: 1, targetLabels: []
     }} />);
     const q = render(false), s = render(true);
-    expect(q).toContain('type="range"');
+    expect(q).toContain(`Example with r = ${data.initialRadius} cm`);
+    expect(q).not.toContain('type="range"');
     expect(q).not.toContain('locus-current-count');
     expect(q).not.toContain('admissible-locus-point');
     expect(s).toContain('locus-conditions-proof');

@@ -53,6 +53,7 @@ describe('MeasurementConversionValuesGenerator', () => {
                 expect(examples.equalities).toHaveLength(2);
                 expect(examples.equalities[0].largerHundredths).not.toBe(examples.equalities[1].largerHundredths);
                 for (const equality of examples.equalities) {
+                    expect(equality).not.toHaveProperty('mixedParts');
                     expect(Number.isSafeInteger(equality.largerHundredths)).toBe(true);
                     expect(Number.isSafeInteger(equality.smallerHundredths)).toBe(true);
                     expect(equality.largerHundredths).toBeGreaterThan(0);
@@ -62,6 +63,22 @@ describe('MeasurementConversionValuesGenerator', () => {
                 }
                 setSeed(`${unitPair}-${numericProfile}-${seed}`);
                 expect(generator.generate(config)).toEqual(problem);
+            }
+        }
+    });
+
+    it('supplies whole units and an exact nonzero remainder for both mixed-decimal equalities', () => {
+        const unitPair = 'hour-minute', numericProfile = 'mixed-decimal';
+        const range = conversionValueRangeProfiles.find(profile => conversionValueTuples(unitPair, numericProfile, profile.range).length)!.range;
+        for (let seed = 0; seed < 24; seed++) {
+            setSeed(seed);
+            const {data} = generator.generate({unitPair, numericProfile, range});
+            for (const {smallerHundredths, mixedParts} of data.numericExamples.equalities) {
+                expect(mixedParts).toBeDefined();
+                expect(mixedParts!.wholeLarger).toBeGreaterThan(0);
+                expect(mixedParts!.remainderSmallerHundredths).toBeGreaterThan(0);
+                expect(mixedParts!.remainderSmallerHundredths).toBeLessThan(6000);
+                expect(6000 * mixedParts!.wholeLarger + mixedParts!.remainderSmallerHundredths).toBe(smallerHundredths);
             }
         }
     });

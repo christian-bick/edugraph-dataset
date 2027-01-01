@@ -17,7 +17,7 @@ function payload<T extends ViewId>(viewId: T, data: ViewTypeMap[T], isSolutionVi
 
 it.each([[55, 'acute'], [90, 'right'], [125, 'obtuse'], [180, 'straight'], [235, 'reflex']] as const)(
     'marks the same %s° sector in both modes and reveals the class in the answer', (angleMeasure, family) => {
-        const data = {angleMeasure, openingStartDegrees: 43};
+        const data = {angleMeasure};
         const render = (solved: boolean) => renderToStaticMarkup(
             <ClassifyAngleOpeningCore config={{}} payload={payload('classify-angle-opening', data, solved)} />);
         const question = render(false), solution = render(true);
@@ -33,7 +33,7 @@ it.each([[55, 'acute'], [90, 'right'], [125, 'obtuse'], [180, 'straight'], [235,
     });
 
 it('explains the side ticks and angle benchmark on the same triangle', () => {
-    const data = {kind: 'triangle-side-angle-attributes', squaredSides: [9, 9, 18], rotationDegrees: 20} as const;
+    const data = {kind: 'triangle-side-angle-attributes', squaredSides: [9, 9, 18]} as const;
     const render = (solved: boolean) => renderToStaticMarkup(
         <TriangleDualClassificationCore config={{}} payload={payload('triangle-dual-classification', data, solved)} />);
     const question = render(false), solution = render(true);

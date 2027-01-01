@@ -1076,6 +1076,13 @@ export type ContextualRoundingProblem = Readonly<{
     places: readonly [number, number];
 }>;
 
+export type ContextualEstimateOption = Readonly<{
+    place: 10 | 100;
+    roundedOperands: readonly [number, number];
+    errors: readonly [number, number];
+    adequate: boolean;
+}>;
+
 /** Round both operands to a common place before evaluating an integer result against the threshold. */
 export type ContextualRoundingEstimateProblem = Readonly<{
     kind: 'contextual-rounding-estimate';
@@ -1084,6 +1091,10 @@ export type ContextualRoundingEstimateProblem = Readonly<{
     tolerance: number;
     places: readonly [10, 100];
     threshold: number;
+    evidence: Readonly<{
+        options: readonly ContextualEstimateOption[];
+        coarsest: Readonly<{place: 10 | 100; estimate: number; meetsThreshold: boolean}>;
+    }>;
 }>;
 
 /** One requested decimal rounding place and its exact unit in ten-thousandths. */
@@ -2025,6 +2036,7 @@ export type MeasurementUnitEquivalence = {
 export type MeasurementConversionExactEquality = {
     largerHundredths: number;
     smallerHundredths: number;
+    mixedParts?: import('./measurement-conversion-mixed.ts').MixedMeasurementParts;
 };
 
 /**
@@ -4447,7 +4459,6 @@ export type AngleMeasure = ProtractorAngleMeasure | SketchAngleMeasure;
 
 export type AngleMeasurementProblem = {
     angleMeasure: AngleMeasure | import('./geometry-classification.ts').ClassifiedAngleMeasure;
-    openingStartDegrees?: number;
 };
 
 export type TriangleSideAngleAttributesProblem = import('./geometry-classification.ts').TriangleSideAngleAttributesProblem;

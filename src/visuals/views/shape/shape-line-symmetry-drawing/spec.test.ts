@@ -22,7 +22,7 @@ describe('shape-line-symmetry-drawing view spec', () => {
             'rectangle',
             'square'
         ]));
-        const data = new ShapeLineSymmetryGenerator().generate({})!.data;
+        const data = new ShapeLineSymmetryGenerator().generate({profile: 'catalog'})!.data;
         expect(new Set(configs.map(config => computeTaskFingerprint(data, config))).size).toBe(3);
     });
 });

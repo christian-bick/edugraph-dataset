@@ -1,4 +1,3 @@
-import {useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {isShapeModelDissectionProblem} from '../../../../types/problem-guards/shape-model-dissection.ts';
@@ -28,16 +27,14 @@ function InvestigationWorkspace({data, medium, solved}: {
     medium: Medium;
     solved: boolean;
 }) {
-    const [separated, setSeparated] = useState(false);
     const digital = medium === 'digital-tool';
-    const showParts = solved || (digital && separated);
     const assembled = data.model === 'tiles'
         ? <AssembledInvestigationTiles data={data} digital={digital} />
         : data.model === 'cubes'
             ? <AssembledInvestigationCubes data={data} digital={digital} />
             : <AssembledInvestigationBox data={data} stickFrame={medium === 'geometry-sticks'} />;
     const net = data.model === 'boundary' && medium === 'geometric-net' ? <ConnectedInvestigationNet data={data} /> : null;
-    const parts = !showParts ? null : data.model === 'tiles'
+    const parts = !solved ? null : data.model === 'tiles'
         ? <SeparatedInvestigationTiles data={data} digital={digital} solved={solved} />
         : data.model === 'cubes'
             ? <SeparatedInvestigationCubes data={data} digital={digital} solved={solved} />
@@ -53,18 +50,16 @@ function InvestigationWorkspace({data, medium, solved}: {
         <div className={digital ? 'space-y-3 rounded-xl border border-sky-300 bg-sky-50 p-3' : 'space-y-3'}
             data-role={digital ? 'investigation-workspace' : undefined}>
             {digital && (
-                <header className="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200 pb-2">
-                    <h2 className="font-bold">Geometry workspace</h2>
-                    <div className="flex flex-wrap gap-2 text-sm">
-                        <button type="button" onClick={() => setSeparated(true)} disabled={showParts}
-                            className="rounded border border-sky-700 bg-white px-2 py-1 font-semibold text-sky-950 disabled:opacity-55">
-                            Separate the parts
-                        </button>
-                        <button type="button" onClick={() => setSeparated(false)} disabled={!separated || solved}
-                            className="rounded border border-sky-700 bg-white px-2 py-1 font-semibold text-sky-950 disabled:opacity-55">
-                            Reassemble
-                        </button>
+                <header className="overflow-hidden rounded-lg border border-sky-300" data-role="dissection-tool-settings">
+                    <div className="flex flex-wrap items-center justify-between gap-2 bg-sky-900 px-3 py-2 text-white">
+                        <h2 className="font-bold">Geometry workspace</h2>
+                        <span className="text-sm">{solved ? 'Assembled and separated views' : 'Assembled view'}</span>
                     </div>
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 bg-white px-3 py-2 text-sm">
+                        <dt className="font-semibold">Tool</dt><dd className="font-mono">Separate parts</dd>
+                        <dt className="font-semibold">Selection</dt><dd>{data.model === 'tiles' ? 'Joined tiles' : 'Joined unit cubes'}</dd>
+                        <dt className="font-semibold">Preview</dt><dd>{solved ? 'Separated model displayed' : 'Original model with marked join'}</dd>
+                    </dl>
                 </header>
             )}
             <div className={parts || net ? 'grid items-start gap-3 min-[640px]:grid-cols-2' : 'mx-auto max-w-[420px]'}>
@@ -78,7 +73,7 @@ function InvestigationWorkspace({data, medium, solved}: {
                 {parts ?? net}
             </div>
             {solved && (
-                <p className="rounded-lg bg-amber-50 p-3 font-semibold leading-relaxed" data-role="contact-explanation">
+                <p className="rounded-lg bg-emerald-50 p-3 font-semibold leading-relaxed text-emerald-950" data-role="contact-explanation">
                     {explanation}
                 </p>
             )}
@@ -90,7 +85,7 @@ export function ShapeExamineModelCore({payload, config}: {
     payload: ViewRenderPayload<typeof VIEW_ID>;
     config: ShapeExamineModelViewConfig;
 }) {
-    const {problem: {data}, isSolutionView, seed} = payload;
+    const {problem: {data}, isSolutionView} = payload;
     validateProblemData(VIEW_ID, data, ['kind', 'model']);
     if (!isShapeModelDissectionProblem(data) || !config.material || !acceptsMedium(data, config.material)) {
         throw new ViewValidationError(VIEW_ID, 'Expected one complete assembled model and its exact geometric contact in the selected material.');
@@ -100,10 +95,10 @@ export function ShapeExamineModelCore({payload, config}: {
         <main className="w-[760px] max-w-full space-y-3 rounded-xl bg-white p-5 font-sans text-slate-900">
             <h1 className="text-center text-xl font-bold">Investigate the marked join.</h1>
             {!isSolutionView && (
-                <p className="text-center">Take the model apart. Explain which pieces meet at the mark and how they touch.</p>
+                <p className="text-center">{config.material === 'digital-tool' ? 'Predict what the Separate parts tool will reveal.' : 'Imagine taking the model apart.'}
+                    {' '}Sketch or describe the pieces that meet at the mark and explain how they touch.</p>
             )}
-            <InvestigationWorkspace key={`${seed}/${config.material}/${isSolutionView}`}
-                data={data} medium={config.material} solved={isSolutionView} />
+            <InvestigationWorkspace data={data} medium={config.material} solved={isSolutionView} />
         </main>
     );
 }

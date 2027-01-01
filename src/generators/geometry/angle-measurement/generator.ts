@@ -24,8 +24,7 @@ export class AngleMeasurementGenerator implements ProblemGenerator<
         validateConfigFields('angle-measurement', config, ['useProtractorMeasurement']);
         if (config.useProtractorMeasurement === 'classify-opening') {
             const angleMeasure = randomItem<ClassifiedAngleMeasure>(randomItem(classifiedAngleOpenings));
-            const openingStartDegrees = Math.floor(random() * 360);
-            return {data: {angleMeasure, openingStartDegrees}};
+            return {data: {angleMeasure}};
         }
         return {data: {angleMeasure: randomItem(ANGLE_MEASURES)}};
     }

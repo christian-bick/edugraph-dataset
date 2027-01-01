@@ -1,4 +1,3 @@
-import {useState} from 'react';
 import type {LocusIntersectionConstraintsProblem, LocusRadiusCase} from '../../../types/locus-intersection-constraints.ts';
 import {ExerciseCard, WorkedAnswer} from '../quantitative-display.tsx';
 
@@ -89,27 +88,22 @@ function CaseExplanation({data}: {data: LocusIntersectionConstraintsProblem}) {
 }
 
 export function LocusSolvabilityTask({data, solved}: {data: LocusIntersectionConstraintsProblem; solved: boolean}) {
-    const [radius, setRadius] = useState(data.initialRadius);
-    const example = data.cases[radius - 1]!, maximum = data.cases.at(-1)!.radius;
+    const example = data.cases[data.initialRadius - 1]!;
     return <ExerciseCard title="When can the point be constructed?">
         {data.arrangement === 'line-circle'
             ? <p>Point P must lie on line ℓ and be r cm from O. The perpendicular distance from O to ℓ is {data.distance} cm.</p>
             : <p>Point P must be {data.fixedRadius} cm from A and r cm from B. A and B are {data.distance} cm apart.</p>}
         <p>Represent both conditions as loci. Vary r and explain when there are zero, one or two positions for P.
             Give the exact radii where there is one position.</p>
-        <section className="space-y-1 rounded-lg border border-slate-200 bg-slate-50 p-2" aria-label="Explore the two loci">
+        <figure className="space-y-1 rounded-lg border border-slate-200 bg-slate-50 p-2">
             <LocusPlot data={data} example={example} solved={solved} />
-            <div className="mx-auto flex max-w-[420px] items-center gap-3 text-base">
-                <label htmlFor="locus-radius">Radius r</label>
-                <input id="locus-radius" type="range" min={1} max={maximum} step={1} value={radius}
-                    aria-valuetext={`${radius} centimeters`} className="min-w-0 flex-1 accent-fuchsia-800"
-                    onChange={event => setRadius(Number(event.target.value))} />
-                <output htmlFor="locus-radius" className="min-w-12 text-right font-mono" data-role="locus-current-radius">{radius} cm</output>
-            </div>
-            {solved && <p className="text-center text-sm text-emerald-900" data-role="locus-current-count" aria-live="polite">
+            <figcaption className="text-center text-base font-semibold" data-role="locus-current-radius">
+                Example with r = {example.radius} cm
+            </figcaption>
+            {solved && <p className="text-center text-sm text-emerald-900" data-role="locus-current-count">
                 {example.points.length} admissible {example.points.length === 1 ? 'position' : 'positions'} · {names[example.relation]}
             </p>}
-        </section>
+        </figure>
         {solved && <CaseExplanation data={data} />}
     </ExerciseCard>;
 }

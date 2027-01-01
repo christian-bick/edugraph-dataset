@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {contextualEstimateOptions, isContextualRoundingEstimateProblem, solveContextualEstimate} from '../../../../types/problem-guards/contextual-rounding.ts';
+import {isContextualRoundingEstimateProblem} from '../../../../types/problem-guards/contextual-rounding.ts';
 import type {ArithmeticOperation} from '../../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
@@ -43,15 +43,14 @@ export function OperationsContextualEstimateCore({payload}: {
     payload: ViewRenderPayload<typeof VIEW_ID>;
 }) {
     const {problem: {data}, isSolutionView} = payload;
-    validateProblemData(VIEW_ID, data, ['kind', 'operation', 'operands', 'tolerance', 'places', 'threshold']);
+    validateProblemData(VIEW_ID, data, ['kind', 'operation', 'operands', 'tolerance', 'places', 'threshold', 'evidence']);
     if (!isContextualRoundingEstimateProblem(data)) {
         throw new ViewValidationError(VIEW_ID, 'Expected two inputs with an achievable rounding limit and a reliable threshold decision.');
     }
 
-    const {operation, operands, tolerance, places, threshold} = data;
+    const {operation, operands, tolerance, places, threshold, evidence: {options, coarsest}} = data;
     const scenario = supplyScenarios[operation];
-    const options = contextualEstimateOptions(data);
-    const selected = solveContextualEstimate(data)!;
+    const selected = options.find(option => option.place === coarsest.place)!;
 
     return (
         <ContextualRoundingExercise>
@@ -72,10 +71,10 @@ export function OperationsContextualEstimateCore({payload}: {
                     <section className="space-y-2 rounded-lg bg-emerald-50 p-4 text-emerald-950">
                         <p>{`${placeText(selected.place)} is the coarsest place within the limit for both inputs.`}</p>
                         <p className="font-mono text-xl font-bold" data-role="estimate-calculation">
-                            {`${calculation(operation, selected.roundedOperands)} = ${selected.estimate}`}
+                            {`${calculation(operation, selected.roundedOperands)} = ${coarsest.estimate}`}
                         </p>
                         <p className="font-semibold" data-role="estimate-decision">
-                            {selected.meetsThreshold ? 'The estimate reaches the goal.' : 'The estimate falls short of the goal.'}
+                            {coarsest.meetsThreshold ? 'The estimate reaches the goal.' : 'The estimate falls short of the goal.'}
                         </p>
                     </section>
                 </>

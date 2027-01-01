@@ -29,13 +29,14 @@ it.each(['prism', 'pyramid'] as const)('builds the whole physical %s with scaled
     expect(specifiedStickGroups(data).flatMap(group => group.edges)).toHaveLength(data.solid.edges.length);
 });
 
-it.each(['prism', 'pyramid'] as const)('initializes editable blank and completed views of the digital %s', family => {
+it.each(['prism', 'pyramid'] as const)('shows blank coordinates and the completed digital %s', family => {
     const {data} = generator.generate({family});
     const render = (solved: boolean) => renderToStaticMarkup(<AssembleSpecifiedSolidCore config={{medium: 'digital'}}
         payload={payload('assemble-specified-solid', data, solved)} />);
     const q = render(false), s = render(true);
-    expect(q).toContain('0 vertices plotted');
-    expect(q.match(/type="number"/g)).toHaveLength(data.solid.vertices.length * 3);
+    expect(q.match(/data-role="vertex-coordinate"><\/td>/g)).toHaveLength(data.solid.vertices.length * 3);
+    expect(s.match(/data-role="vertex-coordinate">[^<]+<\/td>/g)).toHaveLength(data.solid.vertices.length * 3);
+    expect(q).not.toContain('<button');
     expect(q).not.toContain('entered-solid-faces');
     expect(q).not.toContain('data-role="model-face"');
     expect(s).toContain('The specified dimensions and faces match.');

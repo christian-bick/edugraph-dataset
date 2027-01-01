@@ -1,7 +1,9 @@
 import {createRoot} from 'react-dom/client';
 import {formatStandardNumeral} from '../../../../lib/whole-number-notation.ts';
+import {splitMixedMeasurement} from '../../../../types/measurement-conversion-mixed.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import type {NumericConversionPair} from '../../../../types/numeric-conversion-pairs.ts';
+import {isRecord, isSafeInteger} from '../../../../types/problem-guards/values.ts';
 import type {MeasurementConversionExactEquality} from '../../../../types/problems.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
@@ -19,10 +21,16 @@ function measureForms(equality: MeasurementConversionExactEquality, pair: Numeri
     const {largerUnit, smallerUnit, factor} = pair;
     const total = equality.smallerHundredths;
     const perLarge = 100 * factor;
-    const wholeLarge = Math.floor(total / perLarge);
-    const remainder = total % perLarge;
-    const count = formatStandardNumeral(wholeLarge);
-    const remainderText = formatConversionHundredths(remainder, smallerUnit);
+    // Generic conversion payloads published before this view's worked-data field still replay.
+    const mixed = equality.mixedParts === undefined
+        ? splitMixedMeasurement(equality.largerHundredths, factor) : equality.mixedParts;
+    if (!isRecord(mixed) || !isSafeInteger(mixed.wholeLarger) || mixed.wholeLarger < 0
+        || !isSafeInteger(mixed.remainderSmallerHundredths) || mixed.remainderSmallerHundredths < 0
+        || mixed.remainderSmallerHundredths >= perLarge || mixed.wholeLarger * perLarge + mixed.remainderSmallerHundredths !== total) {
+        throw new ViewValidationError(id, 'The whole units and remainder must agree with the exact conversion equality.');
+    }
+    const count = formatStandardNumeral(mixed.wholeLarger);
+    const remainderText = formatConversionHundredths(mixed.remainderSmallerHundredths, smallerUnit);
     return {
         fullLarge: formatConversionHundredths(equality.largerHundredths, largerUnit),
         fullSmall: formatConversionHundredths(total, smallerUnit),

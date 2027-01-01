@@ -21,7 +21,10 @@ import '../../../../tailwind.css';
 const id = 'euclidean-theorem-proof';
 export function EuclideanTheoremProofCore({payload, config}: {payload: ViewRenderPayload<typeof id>; config?: EuclideanTheoremProofViewConfig}) {
     const {data} = payload.problem;
-    if (data && 'ratio' in data) return <RightTriangleRatioIdentityProof data={data} answer={payload.isSolutionView} />;
+    if (data && 'ratio' in data) {
+        validateProblemData(id, data, ['ratio', 'adjacent', 'opposite', 'hypotenuse']);
+        return <RightTriangleRatioIdentityProof data={data} answer={payload.isSolutionView} />;
+    }
     validateProblemData(id, data, ['kind']);
     if (data.kind === 'euclidean-theorem-relations') return <EuclideanIncidenceProof data={data} answer={payload.isSolutionView}/>;
     if (data.kind === 'circle-similarity-relations') return <CircleSimilarityProof data={data} answer={payload.isSolutionView}/>;

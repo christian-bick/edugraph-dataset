@@ -10,7 +10,11 @@ export class CompletePairEventsGenerator implements ProblemGenerator<PairedEncou
     schema = CompletePairEventsGeneratorSchema;
 
     generate(): ProblemStub<PairedEncounterProblem> {
-        return {data: {kind: 'paired-encounters', count: 5 + Math.floor(random() * 12),
-            context: contexts[Math.floor(random() * contexts.length)]!}};
+        const count = 5 + Math.floor(random() * 12);
+        const context = contexts[Math.floor(random() * contexts.length)]!;
+        const encountersPerParticipant = count - 1;
+        const orderedRecords = count * encountersPerParticipant;
+        return {data: {kind: 'paired-encounters', count, context,
+            counting: {encountersPerParticipant, orderedRecords, distinctEncounters: orderedRecords / 2}}};
     }
 }

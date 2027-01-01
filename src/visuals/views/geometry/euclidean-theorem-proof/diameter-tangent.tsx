@@ -1,4 +1,3 @@
-import {useState} from 'react';
 import {isCircleTheorem, makeDiameterTangentConstruction, type CircleTheoremProblem,
     type DiameterTangentStudy} from '../../../../types/circle-theorem-problems.ts';
 import type {PlaneCoordinatePair as Point} from '../../../../types/geometry-problems.ts';
@@ -37,36 +36,28 @@ function tangentDiagram(data: CircleTheoremProblem, study: DiameterTangentStudy,
 }
 
 function DigitalTangentConstruction({data, answer}: {data: CircleTheoremProblem; answer: boolean}) {
-    const initialRatio = Number((data.tangentStudy!.auxiliaryRadius * 2 / data.radius).toFixed(2));
-    const [bearing, setBearing] = useState(data.bearing);
-    const [distance, setDistance] = useState(initialRatio);
-    const [contact, setContact] = useState<0 | 1>(0);
-    const model = makeDiameterTangentConstruction(data.center, data.radius, bearing, distance);
+    const alternateBearing = (data.bearing + 75) % 360;
+    const alternate = makeDiameterTangentConstruction(data.center, data.radius, alternateBearing, 2);
+    const distance = Number((data.tangentStudy!.auxiliaryRadius * 2 / data.radius).toFixed(2));
     return <>
-        <div className="flex flex-wrap gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
-            <label className="grid gap-1">Direction of P · {bearing}°
-                <input type="range" min="0" max="359" value={bearing} onChange={event => setBearing(Number(event.target.value))}
-                    aria-label="Direction of point P" /></label>
-            <label className="grid gap-1">Distance OP · {distance}r
-                <input type="range" min="1.2" max="3.5" step="0.05" value={distance} onChange={event => setDistance(Number(event.target.value))}
-                    aria-label="Distance OP in radii" /></label>
-            <label className="grid gap-1">Intersection T
-                <select value={contact} onChange={event => setContact(event.target.value === '0' ? 0 : 1)}
-                    aria-label="Intersection used as T" className="rounded border border-slate-300 px-2">
-                    <option value="0">First intersection</option><option value="1">Second intersection</option>
-                </select>
-            </label>
+        <div className="grid grid-cols-2 gap-3">
+            <figure>
+                <figcaption className="text-center text-sm font-semibold">First position of P · first intersection</figcaption>
+                {tangentDiagram(data, data.tangentStudy!, 0, answer)}
+            </figure>
+            <figure>
+                <figcaption className="text-center text-sm font-semibold">Second position of P · second intersection</figcaption>
+                {tangentDiagram(alternate, alternate.tangentStudy!, 1, answer)}
+            </figure>
         </div>
-        {tangentDiagram(model, model.tangentStudy!, contact, answer)}
-        <section className="space-y-1 rounded-lg bg-slate-100 p-3 text-sm" aria-label="Construction record">
-            <h2 className="font-semibold">Construction record</h2>
+        <section className="space-y-1 rounded-lg bg-slate-100 p-3 text-sm" aria-label="Digital construction record">
+            <h2 className="font-semibold">Digital construction record</h2>
             <pre className="overflow-x-auto font-mono">{[
-                `O = (${data.center.join(', ')}), r = ${data.radius}`,
-                'c = Circle(O, r)',
-                `P = PointFrom(O, ${bearing}°, ${distance} × r)`,
+                `O = (${data.center.join(', ')}), r = ${data.radius}, c = Circle(O, r)`,
+                `P = PointFrom(O, ${data.bearing}°, ${distance} × r) or PointFrom(O, ${alternateBearing}°, 2 × r)`,
                 'M = Midpoint(O, P)',
                 'k = Circle(M, O)',
-                `T = Intersection(c, k, ${contact + 1})`,
+                'T = Intersection(c, k, 1) or Intersection(c, k, 2), respectively',
                 'Line(P, T)'
             ].join('\n')}</pre>
         </section>
@@ -80,10 +71,9 @@ export function DiameterTangentProof({data, answer, digital}: {data: CircleTheor
     return <ExerciseCard title="Prove a tangent using Thales’ theorem">
         <p>Let O be the center of a circle with radius r, and let P be any point outside it. Let M be the midpoint
             of OP. The dashed circle has center M and passes through O and P. Choose either intersection T of the two circles.</p>
-        {digital ? <DigitalTangentConstruction key={`${data.center.join(',')}:${data.bearing}:${data.radius}:${data.tangentStudy.auxiliaryRadius}`}
-            data={data} answer={answer} /> : tangentDiagram(data, data.tangentStudy, 0, answer)}
+        {digital ? <DigitalTangentConstruction data={data} answer={answer} /> : tangentDiagram(data, data.tangentStudy, 0, answer)}
         <p>Prove that line PT is tangent to the original circle at T.
-            {digital && ' Use the construction record and explain why moving P outside the circle or switching intersections preserves the result.'}</p>
+            {digital && ' Use the construction record to explain why the result holds for any exterior P and either intersection.'}</p>
         {answer && <WorkedAnswer>
             <p>Because OP &gt; r, the point of the original circle on segment OP lies inside the auxiliary circle.
                 The opposite point lies outside it. Each arc between those points crosses the auxiliary circle, giving two choices for T.</p>

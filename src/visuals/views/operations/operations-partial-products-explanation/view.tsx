@@ -35,7 +35,7 @@ export function OperationsPartialProductsExplanationCore({payload}: CoreProps) {
                 <p className="mt-3 font-mono text-2xl font-bold text-indigo-900">{presentation.solutionEquation}</p>
             </div>
 
-            <MultiplicationPartialProductModel presentation={presentation} showProducts={true} />
+            <MultiplicationPartialProductModel presentation={presentation} showProducts emphasizeProducts={isSolutionView} />
 
             <p className="mt-4 text-center font-mono text-lg font-bold text-slate-800">
                 {presentation.partialProductsSumEquation}

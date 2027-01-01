@@ -9,7 +9,7 @@ const VIEW_ID = 'joint-event-visual';
 type Payload = ViewRenderPayload<typeof VIEW_ID>;
 export function JointEventVisualCore({payload, config}: {payload: Payload; config: JointEventVisualViewConfig}) {
     return <TwoStageJointTask data={payload.problem.data} representation={config.representation} digital={false}
-        answer={payload.isSolutionView} seed={payload.seed} />;
+        answer={payload.isSolutionView} />;
 }
 
 const View = withConfig(JointEventVisualViewSchema, JointEventVisualCore);

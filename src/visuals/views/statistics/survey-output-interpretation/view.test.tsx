@@ -20,6 +20,11 @@ it.each(['sheet', 'chart'] as const)('reads identical group frequencies from the
     expect(question).toContain(output === 'sheet' ? 'data-role="survey-count-output"' : 'data-role="survey-bar-chart"');
     expect(question).toContain('Year 7');
     expect(question).not.toContain('Year 8');
+    if (output === 'chart') {
+        expect(question).toContain('Chart settings');
+        expect(question).toContain('Chart type');
+        expect(question).toContain('Count per category');
+    }
     const answer = render(source, output, true);
     expect(answer).toContain('The output supports the claim.');
     expect(answer).toContain('3 + 1 + 1 = 5 responses');

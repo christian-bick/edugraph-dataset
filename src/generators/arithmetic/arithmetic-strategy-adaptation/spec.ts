@@ -1,7 +1,8 @@
 import {Area, Scope} from 'edugraph-ts';
-import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
+import {weightedProfiles} from '../../weighted-profiles.ts';
+import type {ArithmeticAdaptiveStrategyKind} from '../../../types/problems.ts';
 
 export const spec: GeneratorSpec = {
     generatorId: 'arithmetic-strategy-adaptation',
@@ -11,17 +12,23 @@ export const spec: GeneratorSpec = {
     ]
 };
 
+const additive = [Scope.TwoDigitSmallestOperand, Scope.NumbersSmaller100];
+const multiplicative = [Scope.SingleDigitSmallestOperand, Scope.NumbersSmaller1000];
+const divisive = [Scope.SingleDigitSmallestOperand, Scope.NumbersSmaller100, Scope.IntegerDividend,
+    Scope.IntegerDivisor, Scope.TwoDigitDividend, Scope.SingleDigitDivisor];
 const profiles = [
-    [[Area.Addition, Scope.TwoDigitSmallestOperand, Scope.NumbersSmaller100], 'addition'],
-    [[Area.Subtraction, Scope.TwoDigitSmallestOperand, Scope.NumbersSmaller100], 'subtraction'],
-    [[Area.Multiplication, Scope.SingleDigitSmallestOperand, Scope.NumbersSmaller1000], 'multiplication'],
-    [[Area.Division, Scope.SingleDigitSmallestOperand, Scope.NumbersSmaller100,
-        Scope.IntegerDividend, Scope.IntegerDivisor, Scope.TwoDigitDividend, Scope.SingleDigitDivisor], 'division']
-] as const;
+    [[Area.Addition, Area.AdditionMakeTen, ...additive], 'complete-ten'],
+    [[Area.Addition, Area.AdditionCompensation, ...additive], 'add-by-compensation'],
+    [[Area.Subtraction, Area.SubtractionThinkAddition, ...additive], 'subtract-by-counting-up'],
+    [[Area.Subtraction, Area.SubtractionCompensation, ...additive], 'subtract-by-equal-adjustment'],
+    [[Area.Multiplication, Area.MultiplicationPartialProducts, ...multiplicative], 'multiply-by-distribution'],
+    [[Area.Multiplication, Area.MultiplicationDoublingAndHalving, ...multiplicative], 'multiply-by-doubling-and-halving'],
+    [[Area.Division, Area.DivisionDividendPartitioning, ...divisive], 'divide-by-splitting'],
+    [[Area.Division, ...divisive], 'divide-by-scaling']
+] as const satisfies readonly (readonly [readonly string[], ArithmeticAdaptiveStrategyKind])[];
 
-const choices = profiles.map(([labels]) => labels);
 export const ArithmeticStrategyAdaptationGeneratorSchema = {
-    operation: [[...new Set(choices.flat())], selectExactLabelSetMap(profiles), choices]
+    strategy: weightedProfiles<ArithmeticAdaptiveStrategyKind>(profiles.map(([labels, value]) => ({labels, value, weight: 1})))
 } as const;
 
 export type ArithmeticStrategyAdaptationGeneratorConfig = ConfigFromSchema<typeof ArithmeticStrategyAdaptationGeneratorSchema>;

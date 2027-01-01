@@ -27,3 +27,7 @@ it.each([['acute', 1], ['perpendicular', 0], ['obtuse', -1]] as const)('supplies
     expect(Math.abs(data.dot)).toBeLessThan(data.magnitudes[0] * data.magnitudes[1]);
     expect(Math.sign(data.dot)).toBe(sign);
 });
+
+it('rejects an empty configuration', () => {
+    expect(() => new SpatialVectorConfigurationsGenerator().generate({})).toThrow('Required field "profile" is missing.');
+});

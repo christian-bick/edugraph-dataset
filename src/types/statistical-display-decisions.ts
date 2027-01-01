@@ -1,8 +1,7 @@
 export type DisplayChoiceProblem = Readonly<{
     kind: 'display-choice'; topic: string; labelHeading: string; valueHeading: string;
     rows: readonly Readonly<{label: string; value: number}>[];
-    goal: string; chart: 'Bar chart' | 'Pie chart' | 'Line graph' | 'Histogram' | 'Box plot';
-    evidence: string; alternative: string;
+    goal: 'compare-counts' | 'share-of-total' | 'change-over-time' | 'interval-frequencies' | 'quartiles';
 }>;
 
 export type ReportedRiskGraphicProblem = Readonly<{

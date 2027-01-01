@@ -1,7 +1,8 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import type {CoordinateFrameProblem} from '../../../../types/vector-coordinate-models.ts';
-import {validateProblemData} from '../../../helpers/validation.ts';
+import {isDenseArray, isSafeInteger} from '../../../../types/problem-guards/values.ts';
+import {cartesianFrameCoordinates, type CoordinateFrameProblem} from '../../../../types/vector-coordinate-models.ts';
+import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
 import {withConfig} from '../../withConfig.tsx';
 import {AssignCartesianFrameViewSchema} from './spec.ts';
@@ -38,11 +39,18 @@ function DimensionedFigure({data}: {data: CoordinateFrameProblem}) {
 
 export function AssignCartesianFrameCore({payload}: {payload: Payload}) {
     const data = payload.problem.data;
-    validateProblemData(id, data, ['dimension', 'width', 'depth', 'height']);
+    validateProblemData(id, data, ['dimension', 'width', 'depth', 'height', 'coordinates']);
     const planar = data.dimension === 2;
-    const {width: w, depth: d, height: h} = data;
-    const coordinates = planar ? [[0, 0], [w, 0], [w, h], [0, h]]
-        : [[0, 0, 0], [w, 0, 0], [w, d, 0], [0, d, 0], [0, 0, h], [w, 0, h], [w, d, h], [0, d, h]];
+    const {coordinates, width, depth, height} = data;
+    if ((!planar && data.dimension !== 3) || ![width, depth, height].every(isSafeInteger)
+        || width <= 0 || height <= 0 || (planar ? depth !== 0 : depth <= 0)
+        || !isDenseArray(coordinates) || coordinates.length !== (planar ? 4 : 8)
+        || !cartesianFrameCoordinates(data).every((point, index) => {
+            const supplied = coordinates[index];
+            return isDenseArray(supplied) && supplied.length === data.dimension && point.every((value, axis) => value === supplied[axis]);
+        })) {
+        throw new ViewValidationError(id, 'Expected one exact set of coordinates for the given dimensions and frame.');
+    }
     return <ExerciseCard title="Choose a Cartesian frame">
         <p>{planar ? 'This rectangle has four right angles.' : 'All three edge directions of the rectangular box are mutually perpendicular.'}</p>
         <DimensionedFigure data={data} />

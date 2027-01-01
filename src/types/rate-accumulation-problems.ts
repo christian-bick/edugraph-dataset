@@ -21,6 +21,7 @@ export type RateAccumulationProblem = Readonly<{
     changes: readonly [AlgebraicScalar, AlgebraicScalar];
     netChange: AlgebraicScalar;
     finalStock: AlgebraicScalar;
+    primitive: Readonly<{quadratic: AlgebraicScalar; linear: number; endpoints: readonly [AlgebraicScalar, AlgebraicScalar]}> | null;
     strip: AccumulationStrip | null;
 }>;
 
@@ -41,12 +42,17 @@ export function rateAccumulation(task: RateAccumulationTask, scenario: RateAccum
     const netChange = addAffineScalars(...changes);
     return {kind: 'rate-accumulations', task, scenario, interval, rule, zeroAt, initialStock, changes, netChange,
         finalStock: addAffineScalars(calculusFraction(initialStock), netChange),
+        primitive: task === 'stock' ? {
+            quadratic: calculusFraction(rule.slope, 2),
+            linear: rule.intercept,
+            endpoints: [affineCalculusIntegral(rule, calculusFraction(0), start!), affineCalculusIntegral(rule, calculusFraction(0), end!)]
+        } : null,
         strip: task === 'theorem' ? accumulationStrip(rule, at) : null};
 }
 
 export function isRateAccumulationProblem(data: unknown): data is RateAccumulationProblem {
     if (!isRecord(data) || data.kind !== 'rate-accumulations') return false;
-    const {task, scenario, interval, rule, zeroAt, initialStock, strip, changes} = data;
+    const {task, scenario, interval, rule, zeroAt, initialStock, strip, changes, primitive} = data;
     if ((task !== 'stock' && task !== 'meaning' && task !== 'theorem') || (scenario !== 'tank' && scenario !== 'hopper')
         || !isDenseArray(interval) || interval.length !== 2 || !interval.every((x): x is number => isSafeInteger(x) && x >= 0 && x <= 12)
         || !isCalculusAffineRule(rule) || !isSafeInteger(zeroAt) || !isSafeInteger(initialStock) || initialStock < 0 || initialStock > 500
@@ -59,6 +65,12 @@ export function isRateAccumulationProblem(data: unknown): data is RateAccumulati
         || !isExactCalculusValue(data.netChange, expected.netChange) || !isExactCalculusValue(data.finalStock, expected.finalStock)
         || expected.finalStock.numerator < 0
         || initialStock * expected.changes[0].denominator + expected.changes[0].numerator < 0) return false;
+    if (expected.primitive) {
+        if (!isRecord(primitive) || !isExactCalculusValue(primitive.quadratic, expected.primitive.quadratic)
+            || primitive.linear !== expected.primitive.linear || !isDenseArray(primitive.endpoints) || primitive.endpoints.length !== 2) return false;
+        const {endpoints} = primitive;
+        if (!expected.primitive.endpoints.every((value, index) => isExactCalculusValue(endpoints[index], value))) return false;
+    } else if (primitive !== null) return false;
     if (!expected.strip) return strip === null;
     if (!isRecord(strip) || !isExactCalculusValue(strip.height, expected.strip.height) || !isDenseArray(strip.refinements)
         || strip.refinements.length !== expected.strip.refinements.length) return false;

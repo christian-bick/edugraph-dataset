@@ -14,11 +14,14 @@ it('starts with the real input sheet and shows the linked counts and formulas in
     setSeed(12);
     const {data} = new SurveyOutputGenerator().generate({});
     const question = render(data, false);
-    expect(question).toContain('Select a source range');
+    expect(question).toContain('Write the range of cells');
+    expect(question).not.toContain('<input');
+    expect(question).not.toContain('<select');
     expect(question.match(/data-record=/g)).toHaveLength(data.records.length);
     expect(question).not.toContain('data-role="survey-bar-chart"');
     expect(question).not.toContain('COUNTIF');
     const answer = render(data, true);
+    expect(answer).toContain('C2:C' + (data.records.length + 1));
     expect(answer).toContain('COUNTIF($C$2:$C$' + (data.records.length + 1) + ',D2)');
     expect(answer).toContain('Chart linked to D2:E4');
     const counts = surveyOutputCounts(data.records);

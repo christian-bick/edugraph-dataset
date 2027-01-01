@@ -16,7 +16,8 @@ function reflectionProof(data: ShapeLineSymmetryProblem) {
     if (!isValidShapeLineSymmetryProblem(data)) {
         throw new ViewValidationError(VIEW_ID, 'The figure catalogue must contain complete, valid reflection correspondences.');
     }
-    const witness = data.reflectionWitness ?? {figureKind: 'isosceles-triangle', axisIndex: 0};
+    const witness = data.reflectionWitness;
+    if (!witness) throw new ViewValidationError(VIEW_ID, 'Expected one supplied symmetry axis for the given figure.');
     const figure = data.figures.find(candidate => candidate.kind === witness.figureKind);
     const axis = figure?.validAxes[witness.axisIndex];
     if (!figure || !axis) throw new ViewValidationError(VIEW_ID, 'Expected one supplied symmetry axis for the given figure.');
@@ -93,7 +94,7 @@ export function ShapeExplainReflectionSymmetryCore({payload}: CoreProps) {
                 })}
             </svg>
             {isSolutionView && (
-                <div className="grid gap-2 rounded-xl bg-slate-50 p-4 leading-relaxed" data-role="reflection-explanation">
+                <div className="grid gap-2 rounded-xl bg-emerald-50 p-4 leading-relaxed text-emerald-950" data-role="reflection-explanation">
                     <p className="text-amber-900">
                         <strong>{fixed.map(vertexName).join(' and ')}</strong> {fixed.length === 1 ? 'stays' : 'stay'} in place on the fold line.
                     </p>

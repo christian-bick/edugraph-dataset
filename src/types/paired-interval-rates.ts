@@ -6,11 +6,19 @@ export type IntervalRateRule =
     | Readonly<{family: 'quadratic'; factor: number}>
     | Readonly<{family: 'inverse'; factor: number}>;
 
+type ComparedModels<T> = Readonly<{linear: T; nonlinear: T}>;
+type IntervalEvidence = Readonly<{change: SignedRational; rate: SignedRational}>;
+type IntervalRateEvidence = Readonly<{
+    outputs: readonly ComparedModels<SignedRational>[];
+    intervals: readonly ComparedModels<IntervalEvidence>[];
+}>;
+
 export type PairedIntervalRatesProblem = Readonly<{
     kind: 'paired-interval-rates';
     linear: Extract<IntervalRateRule, {family: 'affine'}>;
     nonlinear: Exclude<IntervalRateRule, {family: 'affine'}>;
     inputs: readonly [start: number, middle: number, end: number];
+    evidence: IntervalRateEvidence;
 }>;
 
 const whole = (numerator: number): SignedRational => ({numerator, denominator: 1});
@@ -33,4 +41,18 @@ export function intervalRuleValue(rule: IntervalRateRule, x: number): SignedRati
 export function intervalRate(rule: IntervalRateRule, start: number, end: number) {
     const difference = affineCoefficientArithmetic('subtraction', intervalRuleValue(rule, end), intervalRuleValue(rule, start));
     return {difference, rate: affineCoefficientArithmetic('division', difference.result, whole(end - start))};
+}
+
+export function pairedIntervalRateEvidence({linear, nonlinear, inputs}: Pick<PairedIntervalRatesProblem, 'linear' | 'nonlinear' | 'inputs'>):
+    IntervalRateEvidence {
+    const [start, middle, end] = inputs;
+    const evaluate = (rule: IntervalRateRule, left: number, right: number) => {
+        const {difference, rate} = intervalRate(rule, left, right);
+        return {change: difference.result, rate: rate.result};
+    };
+    return {
+        outputs: inputs.map(x => ({linear: intervalRuleValue(linear, x), nonlinear: intervalRuleValue(nonlinear, x)})),
+        intervals: ([[start, middle], [middle, end]] as const).map(([left, right]) =>
+            ({linear: evaluate(linear, left, right), nonlinear: evaluate(nonlinear, left, right)}))
+    };
 }

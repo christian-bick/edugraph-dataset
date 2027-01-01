@@ -1,6 +1,7 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
-import {ViewValidationError} from '../../../helpers/validation.ts';
+import {isDenseArray} from '../../../../types/problem-guards/values.ts';
+import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
 import {withConfig} from '../../withConfig.tsx';
 import {IntegralRegionPlot} from '../integral-region-plot.tsx';
@@ -13,7 +14,14 @@ const shifted = (constant: number) => constant ? `(x ${constant < 0 ? '+' : '−
 
 export function AreaBetweenCurvesCore({payload}: {payload: Payload}) {
     const data = payload.problem.data;
-    if (data.profile !== 'area') throw new ViewValidationError(id, 'Expected two curves bounding two lobes.');
+    validateProblemData(id, data, ['profile', 'factor', 'level', 'center', 'halfWidth', 'lobeArea', 'intersections']);
+    if (data.profile !== 'area' || !isDenseArray(data.intersections) || data.intersections.length !== 3
+        || ![data.factor, data.level, data.center, data.halfWidth, data.lobeArea].every(Number.isFinite)
+        || data.factor <= 0 || data.halfWidth <= 0 || data.lobeArea <= 0
+        || data.lobeArea !== data.factor * data.halfWidth ** 4 / 4
+        || ![-1, 0, 1].every((offset, index) => data.intersections[index] === data.center + offset * data.halfWidth)) {
+        throw new ViewValidationError(id, 'Expected two curves bounding two lobes.');
+    }
     const {factor, level, halfWidth, lobeArea, intersections: [a, b, c]} = data;
     const term = `${factor === 1 ? '' : factor}${[a, b, c].map(shifted).join('')}`;
     const offset = level === 0 ? '' : level > 0 ? ` + ${level}` : ` − ${Math.abs(level)}`;

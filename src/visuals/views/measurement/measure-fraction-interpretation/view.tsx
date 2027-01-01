@@ -51,7 +51,7 @@ export function MeasureFractionInterpretationCore({payload}: {
                 <p className="mt-1 text-center text-sm font-semibold tabular-nums">{`Whole unit 1 ${abbreviation}`}</p>
             </div>
             {isSolutionView ? (
-                <section className="mt-4 rounded-lg bg-slate-50 p-4 leading-relaxed" data-role="fraction-explanation">
+                <section className="mt-4 rounded-lg bg-emerald-50 p-4 leading-relaxed text-emerald-950" data-role="fraction-explanation">
                     <p>{`The denominator ${denominator} tells us to divide one ${data.unit} into ${denominator} equal parts.`}</p>
                     <p>{`The numerator ${numerator} tells us to take ${numerator} of those parts, as shown by the shading.`}</p>
                 </section>

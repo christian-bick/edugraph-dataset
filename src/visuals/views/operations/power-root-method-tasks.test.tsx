@@ -54,14 +54,15 @@ it.each(['power', 'root'] as const)('gives the complete %s proposal in the quest
     expect(verdicts.size).toBe(2);
 });
 
-it('provides actual formula inputs in both modes and presets the worked formulas only in Solution Mode', () => {
+it('shows blank formula cells in the question and linked formulas with the bracket in the solution', () => {
     setSeed('sheet');
     const {data} = new PowerRootMethodTracesGenerator().generate({operation: 'root'});
     const render = (solved: boolean) => renderToStaticMarkup(
         <SpreadsheetRootIterationCore config={{}} payload={payload('spreadsheet-root-iteration', data, solved)} />);
-    expect(render(false)).toContain('Radicand in B1');
+    expect(render(false)).toContain('B1 · Radicand');
     expect(render(false)).toContain('Formula in A5');
     expect(render(false)).not.toContain('=IF(');
+    expect(render(false)).not.toMatch(/<(form|button|input|select)\b/);
     expect(render(true)).toContain('=IF(D4&lt;$B$1,C4,A4)');
     expect(render(true)).toContain('Final bracket');
 });

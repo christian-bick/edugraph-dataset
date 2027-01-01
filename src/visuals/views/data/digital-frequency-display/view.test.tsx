@@ -29,18 +29,19 @@ describe('digital frequency display', () => {
     ] as const)('shows a blank %s preview with choices unresolved', (format, preview) => {
         const html = render({format, omittedCategoryIndex: 2}, false);
         expect(html).toContain('apples and books');
-        expect(html).toContain('Choose the records and label both parts');
+        expect(html).toContain('Identify the source records and the labels you would use');
         expect(html).toContain(`aria-label="${preview}"`);
-        expect(html.match(/type="checkbox"/g)).toHaveLength(3);
-        expect(html).not.toContain('checked=""');
+        expect(html.match(/data-selected="false"/g)).toHaveLength(3);
+        expect(html).not.toContain('<input');
         expect(html).not.toContain('data-category=');
         expect(html).not.toContain('<th scope="row"');
-        expect(html.match(/value="" selected=""/g)).toHaveLength(2);
+        expect(html.match(/data-role="display-label">—<\/dd>/g)).toHaveLength(2);
     });
 
     it('shows the two requested table rows and filled labels', () => {
         const html = render({format: 'table', omittedCategoryIndex: 1}, true);
         expect(html).toContain('apples and kites');
+        expect(html.match(/data-selected="true"/g)).toHaveLength(2);
         expect(html).toContain('>Item type</th>');
         expect(html).toContain('>Number of items</th>');
         expect(html.match(/<th scope="row"/g)).toHaveLength(2);

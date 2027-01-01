@@ -110,37 +110,25 @@ function curvedDrawing(geometry: CurvedSolid, state: SolidMeasurementWorkspace):
     </>};
 }
 
-export function SolidMeasurementDiagram({geometry, state, onReference}: {
+export function SolidMeasurementDiagram({geometry, state}: {
     geometry: SolidMeasurementGeometry;
     state: SolidMeasurementWorkspace;
-    onReference?: (reference: SolidReference) => void;
 }) {
     const drawing = geometry.figure === 'rectangular-prism' || geometry.figure === 'square-pyramid'
         ? polyhedronDrawing(geometry, state) : curvedDrawing(geometry, state);
     const {width, height, lines, markers} = drawing;
-    const interactive = !!onReference && !state.constructed;
 
     return <div className="relative mx-auto w-full max-w-[500px] rounded-lg border border-slate-300 bg-white" data-role="solid-workspace">
         <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto block h-[260px] w-full"
-            role={interactive ? 'group' : 'img'} aria-label={state.constructed ? 'Constructed solid' : 'Marked construction references'}>
+            role="img" aria-label={state.constructed ? 'Constructed solid' : 'Marked construction references'}>
             {lines}
             {!state.constructed && markers.map(([reference, {x, y}]) => {
                 const label = solidReferenceLabels[reference];
-                const selected = state.references.includes(reference);
                 const size = width * .014;
                 const captionX = x > width * .70 ? x - size * 1.6 : x + size * 1.6;
                 const captionY = y + size * (reference === 'radius-point' ? 2.7 : reference === 'center' ? -1.3 : .5);
                 return <g key={reference}>
-                    <circle cx={x} cy={y} r={size * 1.7} fill="transparent" role={interactive ? 'button' : undefined}
-                        tabIndex={interactive ? 0 : undefined} aria-label={`Select ${label.toLowerCase()}`}
-                        aria-pressed={interactive ? selected : undefined} className={interactive ? 'cursor-pointer' : undefined}
-                        onClick={() => onReference?.(reference)} onKeyDown={event => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                                event.preventDefault();
-                                onReference?.(reference);
-                            }
-                        }} />
-                    <circle cx={x} cy={y} r={size} fill={selected ? '#1d4ed8' : 'white'} stroke="#1d4ed8" strokeWidth="1.5"
+                    <circle cx={x} cy={y} r={size} fill="white" stroke="#1d4ed8" strokeWidth="1.5"
                         pointerEvents="none" />
                     <text x={captionX} y={captionY} textAnchor={captionX < x ? 'end' : 'start'} fill="#172554"
                         fontSize={width * .023} fontWeight="600" stroke="white" strokeWidth="2" paintOrder="stroke"

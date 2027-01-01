@@ -35,19 +35,22 @@ function PairGrid({count}: {count: number}) {
 export function PairedEventCountCore({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) {
     const {problem: {data}, isSolutionView} = payload;
     if (!data || data.kind !== 'paired-encounters' || !isSafeInteger(data.count) || data.count < 2 || data.count > 16
-        || !Object.hasOwn(settings, data.context)) throw new ViewValidationError(VIEW_ID, 'Expected one group with a single event per unordered pair.');
+        || !Object.hasOwn(settings, data.context) || !isSafeInteger(data.counting?.encountersPerParticipant)
+        || !isSafeInteger(data.counting.orderedRecords) || !isSafeInteger(data.counting.distinctEncounters)) {
+        throw new ViewValidationError(VIEW_ID, 'Expected one group with a single event per unordered pair and its ordered and distinct counts.');
+    }
     const [participants, context, events] = settings[data.context];
-    const others = data.count - 1;
-    const records = data.count * others;
+    const {encountersPerParticipant, orderedRecords, distinctEncounters} = data.counting;
     return <ExerciseCard title="Count the encounters">
         <p>There are {data.count} {participants}. {context}</p>
         <p>How many {events} are there? Explain what happens if each participant records all their own encounters.</p>
         {isSolutionView && <>
             <PairGrid count={data.count} />
             <WorkedAnswer>
-                <p>Each of the {data.count} participants records {others} encounters, so there are {data.count} × {others} = {records} records.</p>
+                <p>Each of the {data.count} participants records {encountersPerParticipant} encounters,
+                    so there are {data.count} × {encountersPerParticipant} = {orderedRecords} records.</p>
                 <p>Each encounter appears twice. For example, the two highlighted cells record the encounter of 1 and 2 in opposite orders.</p>
-                <p className="font-semibold">{records} ÷ 2 = {records / 2} {events}.</p>
+                <p className="font-semibold">{orderedRecords} ÷ 2 = {distinctEncounters} {events}.</p>
             </WorkedAnswer>
         </>}
     </ExerciseCard>;
