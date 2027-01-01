@@ -3,6 +3,7 @@ import {GeneratorValidationError} from '../../../lib/errors.ts';
 import {getRandomState, random, setSeed} from '../../../lib/random.ts';
 import type {AlgebraicScalar, ExactSymbolicExpressionNode as Node} from '../../../types/problems.ts';
 import {isAlgebraVariableMeaningProblem} from '../../../types/problem-guards/algebra-variable-meaning.ts';
+import {isAlgebraVariableVariationProblem} from '../../../types/problem-guards/algebra-variable-use.ts';
 import {AlgebraVariableModelsGenerator} from './generator.ts';
 
 type Fraction = readonly [bigint, bigint];
@@ -33,6 +34,7 @@ describe('particular conditions and universally quantified named-domain relation
         for (let seed=0; seed<96; seed++) {
             setSeed(seed); const stub=generator.generate({role}), data=stub.data;
             expect(Object.keys(stub)).toEqual(['data']); expect(data.kind).toBe('algebra-variable-models');
+            if (data.kind !== 'algebra-variable-models') throw Error('Expected the original variable model.');
             expect(isAlgebraVariableMeaningProblem(data)).toBe(true); expect(data.role.kind).toBe(role);
             expect(Object.keys(data).sort()).toEqual(['domain','expressions','kind','proofDomain','quantity','relation','role','symbol']);
             expect(data.proofDomain.symbols).toEqual([{...data.symbol,domain:{kind:'rational',lower:null,upper:null,excludedValues:[]}}]);
@@ -75,6 +77,7 @@ describe('particular conditions and universally quantified named-domain relation
         for (const role of roles) for (let seed=0; seed<24; seed++) {
             setSeed(seed); const first=generator.generate({role}), state=getRandomState(), next=random();
             setSeed(seed); expect(generator.generate({role})).toEqual(first); expect(getRandomState()).toBe(state); expect(random()).toBe(next);
+            if (first.data.kind !== 'algebra-variable-models') throw Error('Expected the original variable model.');
             first.data.expressions.flatMap(expression=>nodes(expression.root)).forEach(node=>{
                 if (node.kind==='number') {
                     spellings.add(node.notation.kind);
@@ -84,6 +87,29 @@ describe('particular conditions and universally quantified named-domain relation
             });
         }
         expect(spellings).toEqual(new Set(['integer','fraction','decimal']));
+    });
+
+    it('uses the same exact relationship at different admissible inputs in each varying context', () => {
+        const generator = new AlgebraVariableModelsGenerator();
+        const contexts = new Set<string>();
+        for (let seed = 0; seed < 40; seed++) {
+            setSeed(seed);
+            const {data} = generator.generate({role: 'varying-quantity'});
+            expect(isAlgebraVariableVariationProblem(data)).toBe(true);
+            if (data.kind !== 'algebra-variable-variation') throw Error('Expected the varying variable model.');
+            const {model} = data;
+            contexts.add(model.context.kind);
+            expect(model.input.symbol).not.toBe(model.output.symbol);
+            const {atMinimumInput, atMaximumInput} = model.domainImage;
+            expect(equal(fraction(atMinimumInput.input), fraction(atMaximumInput.input))).toBe(false);
+            expect(equal(fraction(atMinimumInput.output), fraction(atMaximumInput.output))).toBe(false);
+            for (const {value} of model.table) {
+                expect(equal(evaluate(model.equation.right, fraction(value.input)), fraction(value.output))).toBe(true);
+            }
+            setSeed(seed);
+            expect(generator.generate({role: 'varying-quantity'}).data).toEqual(data);
+        }
+        expect(contexts).toEqual(new Set(['constant-speed', 'rental-charge', 'item-purchase', 'constant-production']));
     });
 
     it('rejects missing, empty, malformed and learner-task configurations', () => {

@@ -1,0 +1,2 @@
+- **Identity:** Complete a missing command and transformed equality in a digital algebra workspace, then isolate the variable and verify it.
+- **Modes:** The question gives the input equation, command syntax and blank command/result fields. The solution shows valid reversible operations, the resulting equalities and exact substitution in the original equation.

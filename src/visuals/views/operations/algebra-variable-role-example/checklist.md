@@ -1,0 +1,2 @@
+- **Identity:** Invent and explain an example of a specified variable role.
+- **Modes:** Question Mode names the role and leaves the example to the learner. Solution Mode gives one valid example, identifies what its letter or letters represent, and explains what fixes, permits, or changes the value.

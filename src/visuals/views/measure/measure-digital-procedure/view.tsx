@@ -1,12 +1,14 @@
 import {useReducer} from 'react';
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
+import {isFigureMeasurementSceneProblem} from '../../../../types/problem-guards/figure-measurement-scene.ts';
 import {isPlaneMeasurementSceneProblem} from '../../../../types/problem-guards/plane-measurement-scene.ts';
 import {isSolidMeasurementSceneProblem} from '../../../../types/problem-guards/solid-measurement-scene.ts';
 import type {PlaneMeasurementSceneProblem} from '../../../../types/problems.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
 import {DigitalMeasurementRecord} from '../digital-measurement-record.tsx';
+import {FigureMeasurementProcedure} from '../figure-measurement-procedure.tsx';
 import {PlaneMeasurementDiagram} from '../plane-measurement-diagram.tsx';
 import {initialPlaneMeasurement, measurementName, type PlaneMeasurementAction, type PlaneMeasurementWorkspace,
     updatePlaneMeasurement} from '../plane-measurement-workspace.ts';
@@ -56,12 +58,16 @@ function PlaneWorkspace({data, solution}: {data: PlaneMeasurementSceneProblem; s
 
 export function MeasureDigitalProcedureCore({payload}: {payload: ViewRenderPayload<typeof VIEW_ID>}) {
     const {problem: {data}, seed, isSolutionView} = payload;
+    if (isFigureMeasurementSceneProblem(data)) {
+        return <FigureMeasurementProcedure key={`${seed}/${data.method}/${data.goal.kind}/${isSolutionView}`}
+            data={data} solution={isSolutionView} />;
+    }
     if (isSolidMeasurementSceneProblem(data)) {
         return <SolidMeasurementProcedure key={`${seed}/${data.geometry.figure}/${data.goal}/${isSolutionView}`}
             data={data} solution={isSolutionView} />;
     }
     if (!isPlaneMeasurementSceneProblem(data)) {
-        throw new ViewValidationError(VIEW_ID, 'Expected one exact constructible plane figure or solid and its measurements.');
+        throw new ViewValidationError(VIEW_ID, 'Expected one exact constructible plane figure or solid, or a derived figure measurement.');
     }
 
     return <main className="w-[790px] max-w-full space-y-3 rounded-xl bg-white p-5 text-slate-900">

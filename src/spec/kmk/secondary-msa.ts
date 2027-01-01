@@ -729,7 +729,112 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.MSA22.im.d4p-evaluate-outcome',
         shared.evaluateOutcome(),
         'Compare a computed value with a capacity, clearance or tolerance, then explain whether the conclusion ' +
-        'follows in context.')
+        'follows in context.'),
+
+    ...toTargets('KMK.MSA22.im.t7d-digital-measure', digitalMeasure(),
+        'Record the figure construction, givens and chosen commands. Calculate the missing length or angle from ' +
+        'the theorem, scale factor or side ratio and check it with a tool measurement. Report the value and ' +
+        'units.'),
+    ...toTargets('KMK.MSA22.im.d9y-digital-measure', digitalMeasure(),
+        'Record the figure construction, givens and chosen commands. Calculate the missing length or angle from ' +
+        'the theorem, scale factor or side ratio and check it with a tool measurement. Report the value and ' +
+        'units.'),
+    ...toTargets('KMK.MSA22.im.p3h-use-roles', shared.useRoles(),
+        'Use the stated situation to write a condition for one unknown, an identity over a domain or a relation ' +
+        'with a varying input. Identify the letter and allowed values.'),
+    ...toTargets('KMK.MSA22.im.p3h-give-examples', shared.giveExamples(),
+        'Invent an example for the named role and state exactly what the letter stands for. Explain what fixes ' +
+        'it, what is arbitrary or what may change.'),
+    ...toTargets('KMK.MSA22.im.u9b-rewrite-expression',
+        shared.rewriteExpression(),
+        'Use the adjustment described in words to complete the given starting-score expression and rewrite it in ' +
+        'collected form. Show the transformation and keep the starting value symbolic.'),
+    ...toTargets('KMK.MSA22.im.z9g-percent-tool', shared.percentTool(),
+        'Read the rate and base assumptions. Write the cell formulas and resulting amounts for the displayed ' +
+        'stages, preserving the original base when required.'),
+    ...toTargets('KMK.MSA22.im.z4t-draw-from-measures',
+        shared.drawFromMeasures(),
+        'Read the actual dimensions of the park or garden and the scale from prose alone. Draw the footprint on ' +
+        'a blank grid. Show a labeled scale key and check the lengths against the given units.'),
+    ...toTargets('KMK.MSA22.im.z6g-put-into-words',
+        shared.putIntoWords(),
+        'Read the displayed record, name the changing quantities and describe how the output depends on the ' +
+        'input. Supply a checkable pair with units.'),
+    ...toTargets('KMK.MSA22.im.z6g-build-records',
+        shared.buildRecords(),
+        'Read a rule in words, complete the corresponding table and draw the matching plot. For a tool exercise, ' +
+        'specify input columns and axes in the supplied graphing panel.'),
+    ...toTargets('KMK.MSA22.im.z6g-transfer-records',
+        shared.transferRecords(),
+        'Read the plotted values to fill the missing table rows and plot different rows as missing points. In ' +
+        'the graphing panel, identify the coordinates and choose the table columns for the plot.'),
+    ...toTargets('KMK.MSA22.im.a5h-classify-dependence',
+        shared.classifyDependence(),
+        'Use the story conditions to complete the missing data pairs, then show that one ratio and the other ' +
+        'product stay constant. Name each relationship.'),
+    ...toTargets('KMK.MSA22.im.f5q-model-inverse',
+        shared.modelInverse(),
+        'Choose the quantities and admissible values. Derive a fixed-product equation from constraints such as a ' +
+        'fixed route and a new speed. Solve and report the time with units.'),
+    ...toTargets('KMK.MSA22.im.f5q-use-digital-model',
+        shared.useDigitalModel(),
+        'Select the relevant quantities from the situation. Specify the sheet formula, complete the input and ' +
+        'output cells and answer the question with units.'),
+    ...toTargets('KMK.MSA22.im.h9r-solve-by-trials',
+        shared.solveByTrials(),
+        'Use successive candidate values in both sides. Record the results, refine the choices and identify ' +
+        'equality. Use a bounded search with an attainable exact root. In the sheet, enter formulas for the two ' +
+        'sides in adjacent columns and identify the matching row.'),
+    ...toTargets('KMK.MSA22.im.h9r-solve-graphically',
+        shared.solveGraphically(),
+        'Plot each side on the same scaled axes. Locate the exact intersection, give its input as the solution ' +
+        'and check it. For software, specify the two plot entries and intersection output.'),
+    ...toTargets('KMK.MSA22.im.h9r-solve-with-algebra-tool',
+        shared.solveWithAlgebraTool(),
+        'Fill the missing command and transformed equality in the shown algebra workspace. Preserve the solution ' +
+        'while isolating the variable and verify it.'),
+    ...toTargets('KMK.MSA22.im.h9r-compare-methods',
+        shared.compareMethods(),
+        'For the given equation, required accuracy and available grid, recommend a method and justify how ' +
+        'another would differ in precision or effort.'),
+    ...toTargets('KMK.MSA22.im.g5s-identify-parameters',
+        shared.identifyParameters(),
+        'Mark the coefficient and constant in the rule. Explain which differences in the table and which rise, ' +
+        'run and intercept on the graph exhibit them.'),
+    ...toTargets('KMK.MSA22.im.c6d-predict-quantity',
+        shared.predictQuantity(),
+        'Use a stated input inside the model interval. Evaluate the rule and explain the result with units and ' +
+        'sign in the situation.'),
+    ...toTargets('KMK.MSA22.im.c6d-recover-input',
+        shared.recoverFunctionInput(),
+        'Identify the required output from the situation. Work backward from a stated nonconstant rule, verify ' +
+        'the input lies in the model interval and explain its meaning with units.'),
+    ...toTargets('KMK.MSA22.im.z9t-invent-situation',
+        shared.inventSituation(),
+        'Show only the rule. Name two plausible quantities with units, describe the starting amount and signed ' +
+        'change, choose a sensible domain and verify an example. Accept any coherent story.'),
+    ...toTargets('KMK.MSA22.im.r2c-plot-dilation',
+        shared.plotDilation(),
+        'Show the center and scale factor. Plot all image vertices and join them, preserving rays from the ' +
+        'center.'),
+    ...toTargets('KMK.MSA22.im.r2c-plot-digitally',
+        shared.plotDigitally(),
+        'Provide vertex entries and an ordered transform command plus a labelled image. Verify correspondence ' +
+        'between the construction record and the result.'),
+    ...toTargets('KMK.MSA22.im.r2a-identify-net', shared.identifyNet(),
+        'Distinguish possible closed solids from the numbers and shapes of faces and the joins on folding.'),
+
+    ...toTargets('KMK.MSA22.im.x9g-name-features',
+        shared.nameFeatures(),
+        'Mark a feature on a scene and ask for the geometric name. Show why a corner, direction, edge, opening, ' +
+        'face or object fits it.'),
+    ...toTargets('KMK.MSA22.im.x9g-describe-relations',
+        shared.describeRelations(),
+        'Indicate the relevant edges or faces in a building or street scene. Require their relation in words and ' +
+        'cite geometric evidence.'),
+    ...toTargets('KMK.MSA22.im.p6d-predict-space', shared.predictSpace(),
+        'Use a directional marker on a solid with a given axis, mirror plane or displacement. Predict the new ' +
+        'location and facing of the marker, then explain.')
 ];
 
 const irrationalRootExtension = defineImplementationPackage({
@@ -994,26 +1099,12 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.MSA22.im.a5s-round-surface', roundSurface, coneSphereSurfaces,
         'Use the slant height and radius for the lateral cone area and include the base disk. For a sphere, use ' +
         'four times the area of its great disk. Give square units.'),
-    ...toImplementationTodos('KMK.MSA22.im.t7d-digital-measure', digitalMeasure(), packages.digitalFigureMeasurement,
-        'Record the figure construction, givens and chosen commands. Calculate the missing length or angle from ' +
-        'the theorem, scale factor or side ratio and check it with a tool measurement. Report the value and ' +
-        'units.'),
     ...toImplementationTodos('KMK.MSA22.im.t7d-ratio-measure', ratioMeasure(), rightTriangleMeasurement,
         'Identify the opposite, adjacent and hypotenuse relative to the reference angle. Choose and state a ' +
         'suitable ratio, substitute the given measures, solve for a length or recover an angle, and report ' +
         'units.'),
 
     // Patterns and functions
-    ...toImplementationTodos('KMK.MSA22.im.p3h-use-roles', shared.useRoles(), packages.variableUse,
-        'Use the stated situation to write a condition for one unknown, an identity over a domain or a relation ' +
-        'with a varying input. Identify the letter and allowed values.'),
-    ...toImplementationTodos('KMK.MSA22.im.p3h-give-examples', shared.giveExamples(), packages.variableUse,
-        'Invent an example for the named role and state exactly what the letter stands for. Explain what fixes ' +
-        'it, what is arbitrary or what may change.'),
-    ...toImplementationTodos('KMK.MSA22.im.u9b-rewrite-expression',
-        shared.rewriteExpression(), packages.contextualExpressionRewrite,
-        'Use the adjustment described in words to complete the given starting-score expression and rewrite it in ' +
-        'collected form. Show the transformation and keep the starting value symbolic.'),
     ...toImplementationTodos('KMK.MSA22.im.u9b-model-grouped-product', modelGroupedProduct, groupedContextExpressions,
         'Define the variable and construct a product for the total area of identical plots from their count and ' +
         'the relation between their dimensions. Show which grouped factor gives the second length.'),
@@ -1021,62 +1112,14 @@ export const implementationTodos: ImplementationTodo[] = [
         rewriteGroupedProduct, groupedContextExpressions,
         'Use the given grouping of equal plots and the side-length relationship to expand the total-area product ' +
         'and collect powers. Retain the variable and its allowed range.'),
-    ...toImplementationTodos('KMK.MSA22.im.z9g-percent-tool', shared.percentTool(), packages.percentGrowthSheet,
-        'Read the rate and base assumptions. Write the cell formulas and resulting amounts for the displayed ' +
-        'stages, preserving the original base when required.'),
-    ...toImplementationTodos('KMK.MSA22.im.z4t-draw-from-measures',
-        shared.drawFromMeasures(), packages.scalePlanFromMeasures,
-        'Read the actual dimensions of the park or garden and the scale from prose alone. Draw the footprint on ' +
-        'a blank grid. Show a labeled scale key and check the lengths against the given units.'),
-    ...toImplementationTodos('KMK.MSA22.im.z6g-put-into-words',
-        shared.putIntoWords(), packages.everydayFunctionTranslations,
-        'Read the displayed record, name the changing quantities and describe how the output depends on the ' +
-        'input. Supply a checkable pair with units.'),
-    ...toImplementationTodos('KMK.MSA22.im.z6g-build-records',
-        shared.buildRecords(), packages.everydayFunctionTranslations,
-        'Read a rule in words, complete the corresponding table and draw the matching plot. For a tool exercise, ' +
-        'specify input columns and axes in the supplied graphing panel.'),
-    ...toImplementationTodos('KMK.MSA22.im.z6g-transfer-records',
-        shared.transferRecords(), packages.everydayFunctionTranslations,
-        'Read the plotted values to fill the missing table rows and plot different rows as missing points. In ' +
-        'the graphing panel, identify the coordinates and choose the table columns for the plot.'),
     ...toImplementationTodos('KMK.MSA22.im.z6g-find-quadratic-rule', findQuadraticRule, quadraticRepresentations,
         'Given a quadratic family, read a marked vertex and one other point, find the scale factor and write the ' +
         'vertex form. Verify it against another observation.'),
-    ...toImplementationTodos('KMK.MSA22.im.a5h-classify-dependence',
-        shared.classifyDependence(), packages.directInverseContrast,
-        'Use the story conditions to complete the missing data pairs, then show that one ratio and the other ' +
-        'product stay constant. Name each relationship.'),
     ...toImplementationTodos('KMK.MSA22.im.a5h-compare-changing-rates',
         compareChangingRates, nonlinearFunctionComparison,
         'Read the paired plots and tables. Compare output changes over equal input steps, describe the pattern ' +
         'and explain what the changes mean for the quantities. For the digital version specify plot entries and ' +
         'a table step that displays both intervals.'),
-    ...toImplementationTodos('KMK.MSA22.im.f5q-model-inverse',
-        shared.modelInverse(), packages.inverseProportionalApplications,
-        'Choose the quantities and admissible values. Derive a fixed-product equation from constraints such as a ' +
-        'fixed route and a new speed. Solve and report the time with units.'),
-    ...toImplementationTodos('KMK.MSA22.im.f5q-use-digital-model',
-        shared.useDigitalModel(), packages.practicalModelSheet,
-        'Select the relevant quantities from the situation. Specify the sheet formula, complete the input and ' +
-        'output cells and answer the question with units.'),
-    ...toImplementationTodos('KMK.MSA22.im.h9r-solve-by-trials',
-        shared.solveByTrials(), packages.linearEquationMethods,
-        'Use successive candidate values in both sides. Record the results, refine the choices and identify ' +
-        'equality. Use a bounded search with an attainable exact root. In the sheet, enter formulas for the two ' +
-        'sides in adjacent columns and identify the matching row.'),
-    ...toImplementationTodos('KMK.MSA22.im.h9r-solve-graphically',
-        shared.solveGraphically(), packages.linearEquationMethods,
-        'Plot each side on the same scaled axes. Locate the exact intersection, give its input as the solution ' +
-        'and check it. For software, specify the two plot entries and intersection output.'),
-    ...toImplementationTodos('KMK.MSA22.im.h9r-solve-with-algebra-tool',
-        shared.solveWithAlgebraTool(), packages.linearEquationMethods,
-        'Fill the missing command and transformed equality in the shown algebra workspace. Preserve the solution ' +
-        'while isolating the variable and verify it.'),
-    ...toImplementationTodos('KMK.MSA22.im.h9r-compare-methods',
-        shared.compareMethods(), packages.linearEquationMethods,
-        'For the given equation, required accuracy and available grid, recommend a method and justify how ' +
-        'another would differ in precision or effort.'),
     ...toImplementationTodos('KMK.MSA22.im.h9r-trial-quadratic', trialQuadratic, packages.quadraticEquationMethods,
         'For each specified search interval tabulate the two sides at successive candidates and refine to a ' +
         'matching input. In the sheet version supply the formulas and matching rows.'),
@@ -1099,21 +1142,9 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.MSA22.im.e6f-count-quadratic', countQuadratic, realQuadraticSolutionCount,
         'Use the expression under the square root in the quadratic formula to justify zero, one or two real ' +
         'solutions. Explain why a repeated root contributes just one distinct value.'),
-    ...toImplementationTodos('KMK.MSA22.im.g5s-identify-parameters',
-        shared.identifyParameters(), packages.affineFeatureCorrespondence,
-        'Mark the coefficient and constant in the rule. Explain which differences in the table and which rise, ' +
-        'run and intercept on the graph exhibit them.'),
     ...toImplementationTodos('KMK.MSA22.im.g5s-connect-features', connectFeatures, quadraticRepresentations,
         'Identify the zero inputs or the turning point in the expression. Mark the matching table rows and graph ' +
         'locations and explain why they describe the same feature.'),
-    ...toImplementationTodos('KMK.MSA22.im.c6d-predict-quantity',
-        shared.predictQuantity(), packages.linearContextApplication,
-        'Use a stated input inside the model interval. Evaluate the rule and explain the result with units and ' +
-        'sign in the situation.'),
-    ...toImplementationTodos('KMK.MSA22.im.c6d-recover-input',
-        shared.recoverFunctionInput(), packages.linearContextApplication,
-        'Identify the required output from the situation. Work backward from a stated nonconstant rule, verify ' +
-        'the input lies in the model interval and explain its meaning with units.'),
     ...toImplementationTodos('KMK.MSA22.im.c6d-investigate-model', investigateModel, digitalFunctionApplications,
         'From the situation enter a linear, quadratic or exponential function and choose a window respecting the ' +
         'input domain. Use the trace to predict an output and interpret it with units.'),
@@ -1124,37 +1155,12 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.MSA22.im.b4t-describe-changing-rate', describeChangingRate, changeOverIntervals,
         'Enter the rule and formulas for differences per input unit on consecutive equal intervals. Use the ' +
         'resulting table to describe the direction and changing size of the change in context.'),
-    ...toImplementationTodos('KMK.MSA22.im.z9t-invent-situation',
-        shared.inventSituation(), packages.linearContextInvention,
-        'Show only the rule. Name two plausible quantities with units, describe the starting amount and signed ' +
-        'change, choose a sensible domain and verify an example. Accept any coherent story.'),
     ...toImplementationTodos('KMK.MSA22.im.z9t-invent-nonlinear-situation',
         inventNonlinearSituation, nonlinearContextInvention,
         'Name quantities, units and an admissible domain. Explain the extremum, fixed growth factor or constant ' +
         'product in that setting and verify example values. Accept any coherent story.'),
 
     // Space and shape
-    ...toImplementationTodos('KMK.MSA22.im.x9g-name-features',
-        shared.nameFeatures(), packages.geometricSceneDescription,
-        'Mark a feature on a scene and ask for the geometric name. Show why a corner, direction, edge, opening, ' +
-        'face or object fits it.'),
-    ...toImplementationTodos('KMK.MSA22.im.x9g-describe-relations',
-        shared.describeRelations(), packages.geometricSceneDescription,
-        'Indicate the relevant edges or faces in a building or street scene. Require their relation in words and ' +
-        'cite geometric evidence.'),
-    ...toImplementationTodos('KMK.MSA22.im.p6d-predict-space', shared.predictSpace(), packages.solidMotionPrediction,
-        'Use a directional marker on a solid with a given axis, mirror plane or displacement. Predict the new ' +
-        'location and facing of the marker, then explain.'),
-    ...toImplementationTodos('KMK.MSA22.im.r2c-plot-dilation',
-        shared.plotDilation(), packages.coordinateDilationDrawing,
-        'Show the center and scale factor. Plot all image vertices and join them, preserving rays from the ' +
-        'center.'),
-    ...toImplementationTodos('KMK.MSA22.im.r2c-plot-digitally',
-        shared.plotDigitally(), packages.digitalCoordinateImages,
-        'Provide vertex entries and an ordered transform command plus a labelled image. Verify correspondence ' +
-        'between the construction record and the result.'),
-    ...toImplementationTodos('KMK.MSA22.im.r2a-identify-net', shared.identifyNet(), packages.identifyNetSolid,
-        'Distinguish possible closed solids from the numbers and shapes of faces and the joins on folding.'),
     ...toImplementationTodos('KMK.MSA22.im.r2a-construct-model',
         shared.constructModel(), packages.specifiedSolidModels,
         'Build a frame with edges and joins or give a reproducible digital solid with labelled dimensions. Show ' +
@@ -1199,10 +1205,6 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.MSA22.im.d9y-ratio-measure', ratioMeasure(), rightTriangleMeasurement,
         'Identify the opposite, adjacent and hypotenuse relative to the reference angle. Choose and state a ' +
         'suitable ratio, substitute the given measures, solve for a length or recover an angle, and report ' +
-        'units.'),
-    ...toImplementationTodos('KMK.MSA22.im.d9y-digital-measure', digitalMeasure(), packages.digitalFigureMeasurement,
-        'Record the figure construction, givens and chosen commands. Calculate the missing length or angle from ' +
-        'the theorem, scale factor or side ratio and check it with a tool measurement. Report the value and ' +
         'units.'),
     ...toImplementationTodos('KMK.MSA22.im.d9y-construct-ratio', constructRatio, rightTriangleConstruction,
         'Choose side lengths in the stated sine, cosine or tangent ratio. Construct a perpendicular and complete ' +

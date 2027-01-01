@@ -1,0 +1,2 @@
+- **Identity:** Predict the position and facing of a directed marker under a specified rigid motion of a solid.
+- **Modes:** The question shows the starting solid and motion reference. The solution shows the image in the same coordinate frame and verifies the marker's new location and direction.

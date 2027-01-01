@@ -4,6 +4,7 @@ import type {
     FunctionPoint, FunctionSegment, PairedFunctionRelationsProblem, QualitativeBivariateMeasurementProblem, SignedAffineQuantityProblem
 } from '../functions-and-bivariate-statistics.ts';
 import {compareSignedRationals, isCanonicalSignedRational} from './signed-rational.ts';
+import {signedAffineContexts} from '../functions-and-bivariate-statistics.ts';
 import {validModelStudy} from '../bivariate-model-study.ts';
 import {isFunctionGraphMembershipStudy, isSetCorrespondenceStudy} from './function-correspondence-studies.ts';
 import {isDenseArray, isRecord, isSafeInteger, isTrimmedNonemptyString} from './values.ts';
@@ -94,15 +95,28 @@ const isQuantity = (value: unknown): boolean => isRecord(value)
 
 export function isSignedAffineQuantityProblem(value: unknown): value is SignedAffineQuantityProblem {
     if (!isRecord(value) || value.kind !== 'signed-affine-quantity') return false;
-    const {input, output, relation, parameterWitness, source} = value;
-    if ((source !== 'signed-model' && source !== 'signed-parameters' && source !== 'signed-equation')
-        || !isQuantity(input) || !isQuantity(output) || !isAffineRule(relation) || !isRecord(parameterWitness)) return false;
+    const {input, output, relation, parameterWitness, source, application} = value;
+    if (!isRecord(input) || !isQuantity(input) || !isRecord(output) || !isQuantity(output)
+        || !isAffineRule(relation) || !isRecord(parameterWitness)) return false;
     const {first, second, inputDifference, outputDifference, initial} = parameterWitness;
-    return isPoint(first) && isPoint(second) && isPoint(initial) && first.x > 0 && second.x > first.x
+    const validWitness = isPoint(first) && isPoint(second) && isPoint(initial) && first.x > 0 && second.x > first.x
         && initial.x === 0 && initial.y === relation.intercept && samePoint(relation.points[0]!, initial)
         && relation.points.some(point => samePoint(point, first)) && relation.points.some(point => samePoint(point, second))
         && inputDifference === second.x - first.x && outputDifference === second.y - first.y
         && outputDifference === relation.slope * inputDifference;
+    if (!validWitness) return false;
+    if (source === 'signed-model' || source === 'signed-parameters' || source === 'signed-equation') return application === undefined;
+    if ((source !== 'signed-prediction' && source !== 'signed-inversion') || !isRecord(application)) return false;
+    const {context, interval, point} = application;
+    if (context !== 'temperature' && context !== 'elevation' && context !== 'position') return false;
+    const quantities = signedAffineContexts[context];
+    return input.name === quantities.input.name && input.unit === quantities.input.unit
+        && output.name === quantities.output.name && output.unit === quantities.output.unit
+        && isDenseArray(interval) && interval.length === 2 && interval[0] === 0 && isSafeInteger(interval[1])
+        && interval[1] === relation.points.at(-1)!.x
+        && isPoint(point) && point.x > 0 && point.x < interval[1]
+        && relation.points.some(candidate => samePoint(candidate, point))
+        && (source === 'signed-prediction' || relation.slope !== 0);
 }
 
 function pointSeries(value: unknown): value is FunctionPoint[] {

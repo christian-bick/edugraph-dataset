@@ -1,0 +1,3 @@
+- **Task identity:** Invent a verbal situation for the same affine rule in both modes, including the quantities and units, starting value, signed rate, admissible domain and an example.
+- **Question Mode:** The rule is the only mathematical evidence given. Ask the learner to choose a domain and check one input–output pair. Withhold the story, unit suggestions and numeric example.
+- **Solution Mode:** Show one coherent verbal situation with a starting value and signed change or constancy, both units, an explicit feasible domain and a correctly evaluated example inside it. Accept other coherent situations.

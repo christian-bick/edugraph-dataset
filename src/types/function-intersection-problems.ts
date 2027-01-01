@@ -10,7 +10,7 @@ export type FunctionIntersectionRoot = Readonly<{
 }>;
 
 /** Each function family supplies the shared domain, breaks, both graphs and numerical work.
- * The two leaves may project any draw into their respective explanation or approximation. */
+ * The exact half-grid line profiles also expose an attainable root for trial and graph tasks. */
 export type FunctionIntersectionProblem = Readonly<{
     kind: 'function-intersections';
     family: FunctionPairFamily;

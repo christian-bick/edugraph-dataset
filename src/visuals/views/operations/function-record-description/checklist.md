@@ -1,0 +1,2 @@
+- **Identity:** A contextual value table or coordinate plot supplies the function's records. The learner names the input and output, describes their dependence in words, and checks it with one pair and its units.
+- **Modes:** Question Mode keeps the verbal rule, named roles, and worked check unresolved. Solution Mode retains the given representation, states the rule in context, and checks an exact recorded pair.

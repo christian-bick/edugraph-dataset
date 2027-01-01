@@ -1,0 +1,2 @@
+- **Identity:** Use a fixed route distance to find the return time at a new average speed.
+- **Modes:** Both modes retain the same given speeds, outward travel time and fixed-route premise. Question Mode leaves the distance and return time open. Solution Mode obtains the distance as speed times time and divides it by the new speed, with the appropriate units.

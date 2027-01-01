@@ -2,7 +2,7 @@ import type {AlgebraicSymbolDeclaration, AlgebraVariableMeaningProblem as Proble
 import {AlgebraExpression} from './algebra-expression-format.tsx';
 import {exactNumericValue} from './numerical-power-expression-format.tsx';
 
-const domainNames: Record<VariableMeaningDomain['name'], string> = {
+export const domainNames: Record<VariableMeaningDomain['name'], string> = {
     'rational-numbers': 'rational numbers',
     integers: 'integers',
     'nonnegative-rational-numbers': 'nonnegative rational numbers',

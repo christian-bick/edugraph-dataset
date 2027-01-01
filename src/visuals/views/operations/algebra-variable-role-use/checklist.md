@@ -1,0 +1,2 @@
+- **Identity:** Use a letter to formalize a stated situation with a fixed unknown, a general number, or a changing quantity.
+- **Modes:** Question Mode gives the situation and its admissible values in words and asks for the letter's meaning and a symbolic relation. Solution Mode identifies the letter or letters, states the applicable domain, and shows the corresponding condition, identity, or varying-quantity relation.

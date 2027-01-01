@@ -1,0 +1,2 @@
+- **Identity:** Use the verbal adjustment to complete a symbolic score expression and rewrite it by distributing and collecting terms. The starting score stays symbolic.
+- **Modes:** Both modes retain the starting-score symbol, adjustment story and final-score template. Question Mode leaves the completed expressions open. Solution Mode shows the inserted adjustment, the distributed terms and the equivalent collected expression.

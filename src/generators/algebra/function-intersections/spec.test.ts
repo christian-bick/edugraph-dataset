@@ -2,6 +2,9 @@ import {Area, Scope} from 'edugraph-ts';
 import {expect, it} from 'vitest';
 import {findSchemaFallbackContractIssues, generateWithLabels} from '../../../lib/utils.ts';
 import {implementationTodos, spec as activeTargets} from '../../../spec/ccss/highschool-a-rei.ts';
+import {spec as esa} from '../../../spec/kmk/secondary-esa.ts';
+import {spec as msa} from '../../../spec/kmk/secondary-msa.ts';
+import {isExactLinearIntersection} from '../../../types/problem-guards/equation-method.ts';
 import {FunctionEqualityApproximationViewSchema as viewSchema} from '../../../visuals/views/operations/function-equality-approximation/spec.ts';
 import {FunctionIntersectionsGenerator} from './generator.ts';
 import {FunctionIntersectionsGeneratorSchema as schema} from './spec.ts';
@@ -20,5 +23,15 @@ it('resolves both generator roles and each requested approximation representatio
             const shown = labels.filter(label => viewSchema.representation[0].includes(label));
             expect(viewSchema.representation[1](shown)).toBe(representation);
         }
+    }
+});
+
+it('resolves both exact affine profiles independently of the presentation tool', () => {
+    const targets = [...esa, ...msa].filter(({id}) => id.includes('-solve-by-trials~') || id.includes('-solve-graphically~'));
+    expect(targets).toHaveLength(8);
+    for (const {id, labels} of targets) {
+        const generatorLabels = labels.filter(label => schema.profile[0].includes(label));
+        expect(schema.profile[1](generatorLabels)).toBe(id.includes('-solve-by-trials~') ? 'exact-trials' : 'exact-graph');
+        expect(isExactLinearIntersection(generateWithLabels(new FunctionIntersectionsGenerator(), labels)?.data)).toBe(true);
     }
 });

@@ -1,0 +1,3 @@
+- **Task identity:** A labelled triangle, a marked origin and one stated scale factor define the dilation on a common coordinate grid.
+- **Question Mode:** The task asks the learner to plot and join the three image vertices. The image and its coordinates are withheld.
+- **Solution Mode:** The image vertices are joined and labelled. The drawn rays link corresponding vertices to the stated center, and the coordinate calculation uses the same scale factor.

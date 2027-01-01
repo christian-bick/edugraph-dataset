@@ -1,0 +1,2 @@
+- **Identity:** Complete and classify one direct and one inverse proportional relationship from their story conditions.
+- **Modes:** Both modes retain the stories, units and table inputs. Question Mode gives one pair per story and leaves the other outputs and classifications open. Solution Mode completes both tables, identifies the relationships and shows the same ratio or product across every row as appropriate.

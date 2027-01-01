@@ -1,0 +1,2 @@
+- **Identity:** Model the speed and time on a fixed route as an inverse proportional relationship and find the return time.
+- **Modes:** Both modes retain the same given speeds, outward travel time and fixed-route premise. Question Mode asks for the variables, admissible values, equation and result. Solution Mode defines the two positive quantities with units, derives their fixed-product equation, and checks the resulting time with the required unit.
