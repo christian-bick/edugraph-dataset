@@ -1,6 +1,6 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
-    toImplementationTodos, toOntologyTodo, toTargets
+    toImplementationTodos, toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
@@ -460,14 +460,16 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.ESA22.ie.x4h-check-with-benchmark',
         shared.checkWithBenchmark(), packages.everydayMeasureBenchmarks,
         'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.'),
+
+    ...toImplementationTodos('KMK.ESA22.ie.y9y-draw-oblique-projection',
+        packages.drawObliqueProjection(), packages.obliqueSolidRepresentations,
+        'Use the front face in true shape and the supplied receding direction and depth scale to draw a prism or pyramid. Label the relevant vertices and distinguish visible from hidden edges.'),
+    ...toImplementationTodos('KMK.ESA22.ie.y9y-read-oblique-drawing',
+        packages.readObliqueDrawing(), packages.obliqueSolidRepresentations,
+        'Use the front face and receding edges in the drawing to identify the solid, its base or bases, and the hidden faces.'),
 ];
 
-export const ontologyTodos: OntologyTodo[] = [
-    toOntologyTodo('KMK.ESA22.ie.y9y', 'Draw an oblique projection', packages.obliqueSolidRepresentations,
-        'Draw a prism or pyramid using the specified front face, receding direction and depth scale.'),
-    toOntologyTodo('KMK.ESA22.ie.y9y', 'Read an oblique drawing', packages.obliqueSolidRepresentations,
-        'Identify the solid, its base and hidden faces from a drawing of a prism or pyramid.')
-];
+export const ontologyTodos: OntologyTodo[] = [];
 
 export const beyondScope: BeyondScopeEntry[] = [
     {
