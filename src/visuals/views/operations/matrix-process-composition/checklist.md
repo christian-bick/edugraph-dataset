@@ -1,0 +1,2 @@
+- **Identity:** Build the two keyed requirements matrices from the item and component recipes and explain an entry of their product.
+- **Modes:** The question supplies prose recipes and names the requested output entry. The solution shows the keyed inputs and product, explains conformability, and calculates and interprets the requested entry with its unit.

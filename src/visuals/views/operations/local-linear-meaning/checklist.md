@@ -1,0 +1,2 @@
+- **Identity:** Both modes give the same quadratic, central input, function value and derivative at that input.
+- **Modes:** The question asks why the tangent predicts nearby outputs and asks learners to interpret its coefficient. The solution gives the local linear rule, compares a near and a farther prediction to actual outputs, and ties the change in error to the quadratic term.

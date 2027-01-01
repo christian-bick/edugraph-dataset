@@ -1,0 +1,2 @@
+- **Identity:** Interpret a fixed probability distribution and distinguish its constant aggregate shares from individual state changes.
+- **Modes:** Both modes give the labeled one-step matrix, distribution and invariant equation. The solution names both fixed shares and explains individual movement. For a swap, it also compares odd and even powers and explains the fixed half-and-half distribution.

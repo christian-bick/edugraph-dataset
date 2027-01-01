@@ -1,0 +1,2 @@
+- **Identity:** Interpret a supplied limiting transition probability conditional on the start and compare two limiting distributions.
+- **Modes:** Both modes show the labeled one-step matrix and labeled limiting matrix with a selected cell. The solution interprets that cell with both states, compares the named starting rows and explains whether the start affects the long-run distribution.

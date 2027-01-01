@@ -1,0 +1,3 @@
+- Both modes show a labelled graph, both boundary rules, the shaded region and the x-axis of revolution.
+- Question Mode requests the two radii, appropriate cross-sectional area and volume. It withholds the computed volume.
+- Solution Mode uses the vertical distances from the axis, distinguishes a washer from a disk when the inner radius is zero, and evaluates the cross-sectional integral in cubic units.

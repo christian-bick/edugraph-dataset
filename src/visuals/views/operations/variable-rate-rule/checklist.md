@@ -1,0 +1,2 @@
+- **Identity:** Both modes show the same contextual quantity rule and model interval.
+- **Modes:** The question asks for a symbolic rate function valid at every admissible interior input, with domain and units. The solution gives the exact derivative function, its interior domain and the rate units.

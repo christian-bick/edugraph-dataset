@@ -1,0 +1,2 @@
+- **Identity:** Both modes give the same smooth quadratic and marked input. The learner finds the derivative from the nonzero-increment difference quotient.
+- **Modes:** The question asks for the quotient, simplification and limit. The solution substitutes the actual input, factors and cancels h under h ≠ 0, and gives the limit and derivative.

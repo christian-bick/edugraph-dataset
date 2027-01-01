@@ -1,4 +1,11 @@
+import type {SignedRational} from './problems.ts';
+
 export type WeightedOutcome = Readonly<{value: number; count: number}>;
+export type FiniteScoreSpread = Readonly<{
+    expectation: SignedRational;
+    rows: readonly Readonly<{difference: SignedRational; weightedSquare: SignedRational}>[];
+    variance: SignedRational;
+}>;
 export type FiniteRandomVariableProblem = Readonly<{
     evidence: 'given' | 'theoretical' | 'empirical';
     unit: 'points';
@@ -6,6 +13,7 @@ export type FiniteRandomVariableProblem = Readonly<{
     distribution: readonly WeightedOutcome[];
     total: number;
     weightedTotal: number;
+    spread?: FiniteScoreSpread;
 }>;
 export type DecisionPayoffProblem = Readonly<{
     profile: 'game' | 'compare' | 'event' | 'conditional' | 'union' | 'expected';

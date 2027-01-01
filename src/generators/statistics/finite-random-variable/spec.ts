@@ -7,6 +7,7 @@ const profiles = [
     [[Area.RandomVariable, Area.SampleSpace], 'given'],
     [[Area.ProbabilityMassFunction], 'given'],
     [[Area.ExpectedValue], 'given'],
+    [[Area.DiscreteProbabilityDistribution, Area.RandomVariableStandardDeviation], 'given-spread'],
     [[Area.ProbabilityMassFunction, Area.ProbabilityModel, Scope.ComputedEvidence], 'theoretical'],
     [[Area.ExpectedValue, Area.ProbabilityModel, Scope.ComputedEvidence], 'theoretical'],
     [[Area.ProbabilityMassFunction, Area.RelativeFrequency, Scope.ObservedDataEvidence], 'empirical'],

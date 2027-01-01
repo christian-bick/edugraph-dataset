@@ -6,7 +6,6 @@ import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
 } from '../../types/ml-engine.ts';
 import * as shared from './_builders.ts';
-import * as packages from './_packages.ts';
 
 // Allgemeine Hochschulreife (2012), mathematical content.
 // The source hierarchy selects the level and alternatives. Common tasks keep one source ID.
@@ -523,168 +522,151 @@ export const spec: CompetencyTarget[] = [
         'later displacement.'),
 
     ...toTargets('KMK.AHR12.l1.r3s-natural-inverse-laws', naturalInverseLaws,
-        'Recover the input using both inverse composition laws. Explain why the input to the natural logarithm must be positive and why any real input is allowed for the exponential function.')
+        'Recover the input using both inverse composition laws. Explain why the input to the natural logarithm must be positive and why any real input is allowed for the exponential function.'),
+
+    ...toTargets('KMK.AHR12.l1.d3a-design-study',
+        shared.designStudy(),
+        'Specify a population and sampling rule. Write a neutral item with response categories or specify ' +
+        'an instrument, unit and measurement procedure. Show how to record each observation to answer the ' +
+        'question.'),
+    ...toTargets('KMK.AHR12.l1.x7e-explain-elimination',
+        explainElimination,
+        'Given a trace, describe the choice of pivot, why each replacement preserves the joint solutions, ' +
+        'what the last equation establishes and how to recover all unknowns. Explain the outcome if the ' +
+        'last line is an identity or contradiction.'),
+    ...toTargets('KMK.AHR12.l1.q9d-limit-derivative', derivativeFromLimit,
+        'For a smooth rule at a marked input, form the quotient for nonzero h. Show what it approaches as h ' +
+        'tends to zero and identify the derivative.'),
+    ...toTargets('KMK.AHR12.l1.q9d-limit-integral', integralFromLimit,
+        'Display a family of equal-width partitions with sample heights. Form the signed rectangle sum and ' +
+        'use its limiting value as the width shrinks to determine the integral.'),
+    ...toTargets('KMK.AHR12.l1.e5p-model-product', modelProduct,
+        'Translate the item-to-component and component-to-material requirements into keyed matrices. Give ' +
+        'the correctly ordered product and explain the material requirement represented by an output entry, ' +
+        'with units.'),
+    ...toTargets('KMK.AHR12.l1.e5p-model-inverse', reverseMatrixProcess,
+        'From a mixing or production description and known outputs, set up the forward rule. State why it ' +
+        'can be reversed, place the inverse on the correct side to recover the input and explain the ' +
+        'recovered quantities in context.'),
+    ...toTargets('KMK.AHR12.l1.d6g-iterate-transition',
+        iterateTransition,
+        'Use a labeled one-step matrix P and initial probability row u. Form the required power Pⁿ, ' +
+        'calculate uPⁿ, and explain a selected state probability after n transitions.'),
+    ...toTargets('KMK.AHR12.l1.t7q-interpret-limit',
+        interpretLimitingMatrix,
+        'Read a supplied entrywise limit of Pⁿ. Explain a cell as a limiting transition probability ' +
+        'conditional on the start, then compare two rows to decide if the long-run distribution depends on ' +
+        'the initial state.'),
+    ...toTargets('KMK.AHR12.l1.t7q-interpret-invariant',
+        interpretStationaryDistribution,
+        'Given uP = u with state names and shares, explain what remains constant after each step and how ' +
+        'individuals can still change state. For a two-state swap, interpret the fixed half-and-half ' +
+        'distribution even though the powers alternate.'),
+    ...toTargets('KMK.AHR12.l1.c6a-displacement-length', displacementLength,
+        'Give both endpoint triples. Require the displacement components and the positive square root of ' +
+        'the displacement dotted with itself. Show the resulting distance.'),
+    ...toTargets('KMK.AHR12.l1.c6a-spatial-angle', spatialAngle,
+        'Supply three points in space and mark the vertex. Use the dot product divided by both lengths or ' +
+        'compute the three side lengths and use the cosine law. Recover the included angle in degrees.'),
+    ...toTargets('KMK.AHR12.l1.g4p-interpret-dot-product',
+        interpretDotProduct,
+        'Supply two positive magnitudes and a dot product strictly between the negative and positive ' +
+        'products of the magnitudes. Relate its sign to the cosine of the included angle and explain the ' +
+        'acute, perpendicular or obtuse case.'),
+    ...toTargets('KMK.AHR12.l1.r2e-tangent-slope', tangentSlope,
+        'Read two convenient points on the drawn tangent at the marked contact. Use the scales to give its ' +
+        'signed rise over run and relate that slope to the curve there.'),
+    ...toTargets('KMK.AHR12.l1.z5g-instantaneous-rate', instantaneousRate,
+        'Find the derivative of the quantity and evaluate it at the given input. Show the resulting signed ' +
+        'rate with units.'),
+    ...toTargets('KMK.AHR12.l1.z5g-interpret-local', interpretInstantaneousRate(),
+        'Given a contextual quantity and a derivative value at one input, explain its sign and magnitude in ' +
+        'output units per input unit at that instant.'),
+    ...toTargets('KMK.AHR12.l1.s6a-interpret-local', interpretInstantaneousRate(),
+        'Given a contextual quantity and a derivative value at one input, explain its sign and magnitude in ' +
+        'output units per input unit at that instant.'),
+    ...toTargets('KMK.AHR12.l1.z3c-rate-rule', rateRule,
+        'From a quantity rule in context, write the instantaneous rate as a function of the input. Specify ' +
+        'its domain and units so that the rule works at every admissible interior input.'),
+    ...toTargets('KMK.AHR12.l1.z3c-rate-behavior', rateBehavior,
+        'Use signs, zeros and changes in rate magnitude over the displayed interval to explain when the ' +
+        'original quantity gains, loses or changes fastest. Distinguish the level from its rate.'),
+    ...toTargets('KMK.AHR12.l1.e4g-local-linearization', localLinearization,
+        'Explain why f(a) + f′(a)h predicts f(a + h) for small h. Identify the derivative as the ' +
+        'coefficient of the local change and explain why the same line need not describe distant inputs.'),
+    ...toTargets('KMK.AHR12.l1.q3h-bounded-area', boundedArea,
+        'Find the intersections that bound the region. Set up and evaluate upper minus lower integrals, ' +
+        'splitting wherever the order changes. Report the nonnegative area.'),
+    ...toTargets('KMK.AHR12.l1.h2b-revolved-volume', revolvedVolume,
+        'For a marked region on one side of the x-axis, express outer and inner radii as distances to that ' +
+        'axis. Integrate the cross-sectional area π(R² − r²), with r = 0 for disks.'),
+    ...toTargets('KMK.AHR12.l1.f4r-recover-stock', recoverStock,
+        'Use the fixed start time to integrate the given rate up to the requested endpoint. Add the signed ' +
+        'change to the starting quantity and report the resulting amount in its units.'),
+    ...toTargets('KMK.AHR12.l1.f3h-interpret-accumulation',
+        interpretAccumulation,
+        'Explain how a rate integrated over the given interval changes the quantity and why negative ' +
+        'contributions subtract. State when the integral alone supplies the final stock and when the ' +
+        'initial amount must be added.'),
+    ...toTargets('KMK.AHR12.l1.h4z-geometric-fundamental-theorem',
+        geometricFundamentalTheorem,
+        'Explain why the signed change in accumulated area divided by the strip width approaches the local ' +
+        'height as the width shrinks. Deduce A′ = f and use the constant difference between primitives to ' +
+        'explain F(b) − F(a).'),
+    ...toTargets('KMK.AHR12.l1.e9d-quadratic-spread', quadraticSpread,
+        'Show the deviations from the observed mean, divide the sum of squares by the number of ' +
+        'observations and take the square root. Explain the squared units of variance and the original ' +
+        'units of standard deviation.'),
+    ...toTargets('KMK.AHR12.l1.a5g-discrete-deviation',
+        discreteStandardDeviation,
+        'Use the displayed masses to weight the squared distances from the expected value, sum and take the ' +
+        'square root. Interpret the spread of a single score about its expectation in score units.'),
+    ...toTargets('KMK.AHR12.l1.g3c-point-distance', distanceFromPoint,
+        'Use the point coordinates and the given equation to find the perpendicular foot, check incidence ' +
+        'and compute the coordinate distance to it. A point on the object projects to itself.'),
+    ...toTargets('KMK.AHR12.l1.g3c-object-distance', distanceBetweenObjects,
+        'Give two equations. Find a shared point to certify zero distance or find a closest pair, compute ' +
+        'its separation and justify minimality by perpendicularity to both objects. For skew lines solve ' +
+        'for both feet.'),
+    ...toTargets('KMK.AHR12.l1.a9h-coordinate-model', coordinateModel,
+        'From a dimensioned figure without axes, specify an origin, perpendicular axes, their directions ' +
+        'and scale. Give consistent ordered pairs or triples for the marked points. Accept equivalent ' +
+        'frames.'),
+    ...toTargets('KMK.AHR12.l1.e9r-collinearity', testCollinearity,
+        'Test whether one vector is a scalar multiple of the other. Give a common factor or show ' +
+        'incompatible component conditions and conclude dependence or independence. Account for zero ' +
+        'components and state the convention for a zero vector.'),
+    ...toTargets('KMK.AHR12.l1.g2p-reconstruct-vertex', reconstructVertex,
+        'Use the marked edge directions, ratios and a known vertex. Compose a route from directed edges, ' +
+        'combine scaled vectors and calculate the missing coordinates. Check that the result satisfies the ' +
+        'shape constraints.'),
+    ...toTargets('KMK.AHR12.l1.g2p-test-edges', testEdges,
+        'Build both edge vectors from the vertex coordinates. Justify a parallelism decision for distinct ' +
+        'supporting lines by proportionality or a right-angle decision for incident edges by their dot ' +
+        'product.'),
+    ...toTargets('KMK.AHR12.l1.x4u-line-equation', lineEquation,
+        'Use the two points to form a nonzero direction vector and supply a point plus a real parameter ' +
+        'times that direction. Check both points and allow equivalent parametrizations.'),
+    ...toTargets('KMK.AHR12.l1.x4u-plane-equation', planeEquation,
+        'Give a base point with two independent directions and two free real parameters, or use the ' +
+        'supplied nonzero normal to write a point-normal equation. Check the givens in the resulting plane.'),
+    ...toTargets('KMK.AHR12.l1.x4u-line-positions', classifyLines,
+        'Compare the directions and solve for common points. Use the resulting point set to justify ' +
+        'coincidence, parallelism, a single intersection or skewness. Distinguish disjoint parallel and ' +
+        'skew lines by their directions.'),
+    ...toTargets('KMK.AHR12.l1.s4q-plane-positions', classifyWithPlane,
+        'Use the equations to determine the common point set. Distinguish no points, a single point or the ' +
+        'whole line for line–plane pairs, and no points, a line or equal point sets for plane pairs. ' +
+        'Justify the classification.'),
+    ...toTargets('KMK.AHR12.l1.z9a-reverse-conditioning',
+        reverseConditioning,
+        'Read the priors and conditional branch probabilities. Sum the products for all paths to the ' +
+        'observation. Divide the selected joint probability by that positive total and interpret the ' +
+        'resulting probability of the initial branch.'),
+    ...toTargets('KMK.AHR12.l1.d6x-stage-independence', stageIndependence,
+        'Identify one event per stage, calculate the product of the marginal probabilities and compare it ' +
+        'with their joint probability. Classify cases with and without independence.')
 ];
-
-const linearEliminationExplanation = defineImplementationPackage({
-    id: 'linear-elimination-explanation',
-    description:
-        'Explain how elimination preserves all solutions and how the final equation determines the ' +
-        'remaining steps.',
-    generators: [{module: 'planar-linear-systems', strategy: 'expand'}],
-    views: [{module: 'elimination-algorithm-explanation', strategy: 'new'}]
-});
-
-const calculusLimits = defineImplementationPackage({
-    id: 'calculus-limits',
-    description: 'Find a derivative or a definite integral by examining the limit of successive approximations.',
-    generators: [{module: 'calculus-refinements', strategy: 'new'}],
-    views: [
-        {module: 'difference-quotient-limit', strategy: 'new'},
-        {module: 'rectangle-sum-limit', strategy: 'new'}
-    ]
-});
-
-const matrixProcessModels = defineImplementationPackage({
-    id: 'matrix-process-models',
-    description:
-        'Represent successive transformations and the reversal of an invertible process with keyed ' +
-        'matrices.',
-    generators: [{module: 'staged-matrix-processes', strategy: 'new'}],
-    views: [
-        {module: 'matrix-process-composition', strategy: 'new'},
-        {module: 'matrix-process-reversal', strategy: 'new'}
-    ]
-});
-
-const matrixTransitionProcesses = defineImplementationPackage({
-    id: 'matrix-transition-processes',
-    description:
-        'Predict state probabilities over repeated steps and distinguish limiting behavior from ' +
-        'stationarity.',
-    generators: [{module: 'finite-state-transitions', strategy: 'new'}],
-    views: [
-        {module: 'matrix-power-prediction', strategy: 'new'},
-        {module: 'limiting-matrix-interpretation', strategy: 'new'},
-        {module: 'invariant-distribution-interpretation', strategy: 'new'}
-    ]
-});
-
-const spatialVectorMeasures = defineImplementationPackage({
-    id: 'spatial-vector-measures',
-    description:
-        'Use spatial coordinates and dot products to determine lengths and angles and explain angle type.',
-    generators: [{module: 'spatial-vector-configurations', strategy: 'new'}],
-    views: [
-        {module: 'displacement-length-compute', strategy: 'new'},
-        {module: 'spatial-angle-compute', strategy: 'new'},
-        {module: 'interpret-dot-product', strategy: 'new'}
-    ]
-});
-
-const localRates = defineImplementationPackage({
-    id: 'local-rates',
-    description:
-        'Relate tangent slopes and derivatives to local rates, changes in rate and linear approximations.',
-    generators: [{module: 'function-local-rates', strategy: 'new'}],
-    views: [
-        {module: 'graph-tangent-slope', strategy: 'new'},
-        {module: 'instantaneous-rate-calculation', strategy: 'new'},
-        {module: 'instantaneous-rate-meaning', strategy: 'new'},
-        {module: 'variable-rate-rule', strategy: 'new'},
-        {module: 'variable-rate-meaning', strategy: 'new'},
-        {module: 'local-linear-meaning', strategy: 'new'}
-    ]
-});
-
-const integralGeometry = defineImplementationPackage({
-    id: 'integral-geometry',
-    description:
-        'Set up and evaluate integrals for planar areas and volumes of revolution from boundary curves.',
-    generators: [{module: 'integral-region-boundaries', strategy: 'new'}],
-    views: [
-        {module: 'area-between-curves', strategy: 'new'},
-        {module: 'x-axis-revolution-volume', strategy: 'new'}
-    ]
-});
-
-const integralAccumulation = defineImplementationPackage({
-    id: 'integral-accumulation',
-    description:
-        'Connect signed accumulation to a changing quantity and explain the fundamental theorem ' +
-        'geometrically.',
-    generators: [{module: 'rate-accumulations', strategy: 'new'}],
-    views: [
-        {module: 'stock-from-rate', strategy: 'new'},
-        {module: 'meaning-of-accumulation', strategy: 'new'},
-        {module: 'geometric-fundamental-theorem', strategy: 'new'}
-    ]
-});
-
-const observedQuadraticSpread = defineImplementationPackage({
-    id: 'observed-quadratic-spread',
-    description: 'Compute and interpret variance and standard deviation for observed measurements.',
-    generators: [{module: 'numerical-data', strategy: 'expand'}],
-    views: [{module: 'contextual-quadratic-spread', strategy: 'new'}]
-});
-
-const discreteLawSpread = defineImplementationPackage({
-    id: 'discrete-law-spread',
-    description: 'Compute and interpret standard deviation under the probabilities of a discrete law.',
-    generators: [{module: 'finite-random-variable', strategy: 'expand'}],
-    views: [{module: 'discrete-score-spread', strategy: 'new'}]
-});
-
-const spatialSetDistances = defineImplementationPackage({
-    id: 'spatial-set-distances',
-    description: 'Find the shortest distance between spatial objects and justify when that distance is zero.',
-    generators: [{module: 'spatial-distance-configurations', strategy: 'new'}],
-    views: [
-        {module: 'projection-distance-compute', strategy: 'new'},
-        {module: 'shortest-separation-justify', strategy: 'new'}
-    ]
-});
-
-const geometricCoordinateModels = defineImplementationPackage({
-    id: 'geometric-coordinate-models',
-    description: 'Choose a Cartesian frame and express a dimensioned figure in coordinates.',
-    generators: [{module: 'dimensioned-geometric-scenes', strategy: 'new'}],
-    views: [{module: 'assign-cartesian-frame', strategy: 'new'}]
-});
-
-const vectorCollinearity = defineImplementationPackage({
-    id: 'vector-collinearity',
-    description: 'Decide linear dependence of two vectors from their components, including zero components.',
-    generators: [{module: 'vector-dependence-pairs', strategy: 'new'}],
-    views: [{module: 'classify-vector-dependence', strategy: 'new'}]
-});
-
-const vectorShapeAnalysis = defineImplementationPackage({
-    id: 'vector-shape-analysis',
-    description: 'Use directed edges to recover vertices and test parallelism or perpendicularity in a figure.',
-    generators: [{module: 'vector-bounded-figures', strategy: 'new'}],
-    views: [
-        {module: 'recover-vertex-by-vectors', strategy: 'new'},
-        {module: 'verify-edge-relations', strategy: 'new'}
-    ]
-});
-
-const affineGeometricEquations = defineImplementationPackage({
-    id: 'affine-geometric-equations',
-    description: 'Write line and plane equations from geometric data and verify the given constraints.',
-    generators: [{module: 'affine-geometric-objects', strategy: 'new'}],
-    views: [
-        {module: 'write-line-parametrization', strategy: 'new'},
-        {module: 'write-plane-equation', strategy: 'new'}
-    ]
-});
-
-const affineGeometricPositions = defineImplementationPackage({
-    id: 'affine-geometric-positions',
-    description: 'Classify the relative positions of lines and planes from directions and common point sets.',
-    generators: [{module: 'affine-object-pairs', strategy: 'new'}],
-    views: [{module: 'classify-affine-positions', strategy: 'new'}]
-});
 
 const symbolicDifferentiation = defineImplementationPackage({
     id: 'symbolic-differentiation',
@@ -732,20 +714,6 @@ const symbolicIntegration = defineImplementationPackage({
     ]
 });
 
-const reverseTreeConditioning = defineImplementationPackage({
-    id: 'reverse-tree-conditioning',
-    description: 'Infer an initial branch from a later observation using the full probability tree.',
-    generators: [{module: 'two-stage-experiments', strategy: 'new'}],
-    views: [{module: 'reverse-tree-conditioning', strategy: 'new'}]
-});
-
-const binaryStageIndependence = defineImplementationPackage({
-    id: 'binary-stage-independence',
-    description: 'Test independence of the two binary stages in a sequential experiment.',
-    generators: [{module: 'two-event-probability-model', strategy: 'expand'}],
-    views: [{module: 'event-independence-product-test', strategy: 'expand'}]
-});
-
 const binomialCountModels = defineImplementationPackage({
     id: 'binomial-count-models',
     description:
@@ -790,128 +758,9 @@ const randomVariableTypes = defineImplementationPackage({
 // Keep shared TODOs under their original package until the complete tasks can be matched.
 export const implementationTodos: ImplementationTodo[] = [
     // Numbers and algorithms
-    ...toImplementationTodos('KMK.AHR12.l1.x7e-explain-elimination',
-        explainElimination, linearEliminationExplanation,
-        'Given a trace, describe the choice of pivot, why each replacement preserves the joint solutions, ' +
-        'what the last equation establishes and how to recover all unknowns. Explain the outcome if the ' +
-        'last line is an identity or contradiction.'),
-    ...toImplementationTodos('KMK.AHR12.l1.q9d-limit-derivative', derivativeFromLimit, calculusLimits,
-        'For a smooth rule at a marked input, form the quotient for nonzero h. Show what it approaches as h ' +
-        'tends to zero and identify the derivative.'),
-    ...toImplementationTodos('KMK.AHR12.l1.q9d-limit-integral', integralFromLimit, calculusLimits,
-        'Display a family of equal-width partitions with sample heights. Form the signed rectangle sum and ' +
-        'use its limiting value as the width shrinks to determine the integral.'),
-    ...toImplementationTodos('KMK.AHR12.l1.e5p-model-product', modelProduct, matrixProcessModels,
-        'Translate the item-to-component and component-to-material requirements into keyed matrices. Give ' +
-        'the correctly ordered product and explain the material requirement represented by an output entry, ' +
-        'with units.'),
-    ...toImplementationTodos('KMK.AHR12.l1.e5p-model-inverse', reverseMatrixProcess, matrixProcessModels,
-        'From a mixing or production description and known outputs, set up the forward rule. State why it ' +
-        'can be reversed, place the inverse on the correct side to recover the input and explain the ' +
-        'recovered quantities in context.'),
-    ...toImplementationTodos('KMK.AHR12.l1.d6g-iterate-transition',
-        iterateTransition, matrixTransitionProcesses,
-        'Use a labeled one-step matrix P and initial probability row u. Form the required power Pⁿ, ' +
-        'calculate uPⁿ, and explain a selected state probability after n transitions.'),
-    ...toImplementationTodos('KMK.AHR12.l1.t7q-interpret-limit',
-        interpretLimitingMatrix, matrixTransitionProcesses,
-        'Read a supplied entrywise limit of Pⁿ. Explain a cell as a limiting transition probability ' +
-        'conditional on the start, then compare two rows to decide if the long-run distribution depends on ' +
-        'the initial state.'),
-    ...toImplementationTodos('KMK.AHR12.l1.t7q-interpret-invariant',
-        interpretStationaryDistribution, matrixTransitionProcesses,
-        'Given uP = u with state names and shares, explain what remains constant after each step and how ' +
-        'individuals can still change state. For a two-state swap, interpret the fixed half-and-half ' +
-        'distribution even though the powers alternate.'),
-
     // Measurement
-    ...toImplementationTodos('KMK.AHR12.l1.c6a-displacement-length', displacementLength, spatialVectorMeasures,
-        'Give both endpoint triples. Require the displacement components and the positive square root of ' +
-        'the displacement dotted with itself. Show the resulting distance.'),
-    ...toImplementationTodos('KMK.AHR12.l1.c6a-spatial-angle', spatialAngle, spatialVectorMeasures,
-        'Supply three points in space and mark the vertex. Use the dot product divided by both lengths or ' +
-        'compute the three side lengths and use the cosine law. Recover the included angle in degrees.'),
-    ...toImplementationTodos('KMK.AHR12.l1.r2e-tangent-slope', tangentSlope, localRates,
-        'Read two convenient points on the drawn tangent at the marked contact. Use the scales to give its ' +
-        'signed rise over run and relate that slope to the curve there.'),
-    ...toImplementationTodos('KMK.AHR12.l1.z5g-instantaneous-rate', instantaneousRate, localRates,
-        'Find the derivative of the quantity and evaluate it at the given input. Show the resulting signed ' +
-        'rate with units.'),
-    ...toImplementationTodos('KMK.AHR12.l1.z5g-interpret-local', interpretInstantaneousRate(), localRates,
-        'Given a contextual quantity and a derivative value at one input, explain its sign and magnitude in ' +
-        'output units per input unit at that instant.'),
-    ...toImplementationTodos('KMK.AHR12.l1.q3h-bounded-area', boundedArea, integralGeometry,
-        'Find the intersections that bound the region. Set up and evaluate upper minus lower integrals, ' +
-        'splitting wherever the order changes. Report the nonnegative area.'),
-    ...toImplementationTodos('KMK.AHR12.l1.f4r-recover-stock', recoverStock, integralAccumulation,
-        'Use the fixed start time to integrate the given rate up to the requested endpoint. Add the signed ' +
-        'change to the starting quantity and report the resulting amount in its units.'),
-    ...toImplementationTodos('KMK.AHR12.l1.e9d-quadratic-spread', quadraticSpread, observedQuadraticSpread,
-        'Show the deviations from the observed mean, divide the sum of squares by the number of ' +
-        'observations and take the square root. Explain the squared units of variance and the original ' +
-        'units of standard deviation.'),
-    ...toImplementationTodos('KMK.AHR12.l1.a5g-discrete-deviation',
-        discreteStandardDeviation, discreteLawSpread,
-        'Use the displayed masses to weight the squared distances from the expected value, sum and take the ' +
-        'square root. Interpret the spread of a single score about its expectation in score units.'),
-    ...toImplementationTodos('KMK.AHR12.l1.g3c-point-distance', distanceFromPoint, spatialSetDistances,
-        'Use the point coordinates and the given equation to find the perpendicular foot, check incidence ' +
-        'and compute the coordinate distance to it. A point on the object projects to itself.'),
-    ...toImplementationTodos('KMK.AHR12.l1.g3c-object-distance', distanceBetweenObjects, spatialSetDistances,
-        'Give two equations. Find a shared point to certify zero distance or find a closest pair, compute ' +
-        'its separation and justify minimality by perpendicularity to both objects. For skew lines solve ' +
-        'for both feet.'),
-    ...toImplementationTodos('KMK.AHR12.l1.h2b-revolved-volume', revolvedVolume, integralGeometry,
-        'For a marked region on one side of the x-axis, express outer and inner radii as distances to that ' +
-        'axis. Integrate the cross-sectional area π(R² − r²), with r = 0 for disks.'),
-
     // Space and shape
-    ...toImplementationTodos('KMK.AHR12.l1.a9h-coordinate-model', coordinateModel, geometricCoordinateModels,
-        'From a dimensioned figure without axes, specify an origin, perpendicular axes, their directions ' +
-        'and scale. Give consistent ordered pairs or triples for the marked points. Accept equivalent ' +
-        'frames.'),
-    ...toImplementationTodos('KMK.AHR12.l1.e9r-collinearity', testCollinearity, vectorCollinearity,
-        'Test whether one vector is a scalar multiple of the other. Give a common factor or show ' +
-        'incompatible component conditions and conclude dependence or independence. Account for zero ' +
-        'components and state the convention for a zero vector.'),
-    ...toImplementationTodos('KMK.AHR12.l1.g4p-interpret-dot-product',
-        interpretDotProduct, spatialVectorMeasures,
-        'Supply two positive magnitudes and a dot product strictly between the negative and positive ' +
-        'products of the magnitudes. Relate its sign to the cosine of the included angle and explain the ' +
-        'acute, perpendicular or obtuse case.'),
-    ...toImplementationTodos('KMK.AHR12.l1.g2p-reconstruct-vertex', reconstructVertex, vectorShapeAnalysis,
-        'Use the marked edge directions, ratios and a known vertex. Compose a route from directed edges, ' +
-        'combine scaled vectors and calculate the missing coordinates. Check that the result satisfies the ' +
-        'shape constraints.'),
-    ...toImplementationTodos('KMK.AHR12.l1.g2p-test-edges', testEdges, vectorShapeAnalysis,
-        'Build both edge vectors from the vertex coordinates. Justify a parallelism decision for distinct ' +
-        'supporting lines by proportionality or a right-angle decision for incident edges by their dot ' +
-        'product.'),
-    ...toImplementationTodos('KMK.AHR12.l1.x4u-line-equation', lineEquation, affineGeometricEquations,
-        'Use the two points to form a nonzero direction vector and supply a point plus a real parameter ' +
-        'times that direction. Check both points and allow equivalent parametrizations.'),
-    ...toImplementationTodos('KMK.AHR12.l1.x4u-plane-equation', planeEquation, affineGeometricEquations,
-        'Give a base point with two independent directions and two free real parameters, or use the ' +
-        'supplied nonzero normal to write a point-normal equation. Check the givens in the resulting plane.'),
-    ...toImplementationTodos('KMK.AHR12.l1.x4u-line-positions', classifyLines, affineGeometricPositions,
-        'Compare the directions and solve for common points. Use the resulting point set to justify ' +
-        'coincidence, parallelism, a single intersection or skewness. Distinguish disjoint parallel and ' +
-        'skew lines by their directions.'),
-    ...toImplementationTodos('KMK.AHR12.l1.s4q-plane-positions', classifyWithPlane, affineGeometricPositions,
-        'Use the equations to determine the common point set. Distinguish no points, a single point or the ' +
-        'whole line for line–plane pairs, and no points, a line or equal point sets for plane pairs. ' +
-        'Justify the classification.'),
-
     // Functions
-    ...toImplementationTodos('KMK.AHR12.l1.s6a-interpret-local', interpretInstantaneousRate(), localRates,
-        'Given a contextual quantity and a derivative value at one input, explain its sign and magnitude in ' +
-        'output units per input unit at that instant.'),
-    ...toImplementationTodos('KMK.AHR12.l1.z3c-rate-rule', rateRule, localRates,
-        'From a quantity rule in context, write the instantaneous rate as a function of the input. Specify ' +
-        'its domain and units so that the rule works at every admissible interior input.'),
-    ...toImplementationTodos('KMK.AHR12.l1.z3c-rate-behavior', rateBehavior, localRates,
-        'Use signs, zeros and changes in rate magnitude over the displayed interval to explain when the ' +
-        'original quantity gains, loses or changes fastest. Distinguish the level from its rate.'),
     ...toImplementationTodos('KMK.AHR12.l1.s3p-elementary-derivatives',
         elementaryDerivatives, symbolicDifferentiation,
         'Differentiate a supplied elementary rule on its real differentiability domain. Include linear, ' +
@@ -938,25 +787,12 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.AHR12.l1.s5a-recover-graph', recoverGraph, graphicalDifferentiation,
         'Read derivative signs, zeros and magnitudes to draw a possible function. Preserve compatible ' +
         'slopes and turning behavior and allow vertical translations unless a point is given.'),
-    ...toImplementationTodos('KMK.AHR12.l1.f3h-interpret-accumulation',
-        interpretAccumulation, integralAccumulation,
-        'Explain how a rate integrated over the given interval changes the quantity and why negative ' +
-        'contributions subtract. State when the integral alone supplies the final stock and when the ' +
-        'initial amount must be added.'),
-    ...toImplementationTodos('KMK.AHR12.l1.h4z-geometric-fundamental-theorem',
-        geometricFundamentalTheorem, integralAccumulation,
-        'Explain why the signed change in accumulated area divided by the strip width approaches the local ' +
-        'height as the width shrinks. Deduce A′ = f and use the constant difference between primitives to ' +
-        'explain F(b) − F(a).'),
     ...toImplementationTodos('KMK.AHR12.l1.b4c-find-primitives', findPrimitives, symbolicIntegration,
         'Recover a primitive for the supplied function, give the arbitrary constant and check the ' +
         'derivative on the specified interval.'),
     ...toImplementationTodos('KMK.AHR12.l1.b4c-evaluate-integral', evaluateIntegral, symbolicIntegration,
         'Produce a valid primitive, evaluate it at both endpoints in the indicated order and report the ' +
         'signed difference. Show why the arbitrary constant cancels.'),
-    ...toImplementationTodos('KMK.AHR12.l1.e4g-local-linearization', localLinearization, localRates,
-        'Explain why f(a) + f′(a)h predicts f(a + h) for small h. Identify the derivative as the ' +
-        'coefficient of the local change and explain why the same line need not describe distant inputs.'),
     ...toImplementationTodos('KMK.AHR12.l1.a6r-chain-rule', chainRule, symbolicDifferentiation,
         'Identify the inner and outer functions. Evaluate the outer derivative at the inner value and ' +
         'multiply by the inner derivative, observing the domain.'),
@@ -965,19 +801,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'that differentiating ln x gives 1/x.'),
 
     // Data and chance
-    ...toImplementationTodos('KMK.AHR12.l1.d3a-design-study',
-        shared.designStudy(), packages.studyInstrumentDesign,
-        'Specify a population and sampling rule. Write a neutral item with response categories or specify ' +
-        'an instrument, unit and measurement procedure. Show how to record each observation to answer the ' +
-        'question.'),
-    ...toImplementationTodos('KMK.AHR12.l1.z9a-reverse-conditioning',
-        reverseConditioning, reverseTreeConditioning,
-        'Read the priors and conditional branch probabilities. Sum the products for all paths to the ' +
-        'observation. Divide the selected joint probability by that positive total and interpret the ' +
-        'resulting probability of the initial branch.'),
-    ...toImplementationTodos('KMK.AHR12.l1.d6x-stage-independence', stageIndependence, binaryStageIndependence,
-        'Identify one event per stage, calculate the product of the marginal probabilities and compare it ' +
-        'with their joint probability. Classify cases with and without independence.'),
     ...toImplementationTodos('KMK.AHR12.l1.f4f-binomial-model', checkBinomialModel, binomialCountModels,
         'Check a fixed number of trials, two outcomes per trial, independence and a constant success ' +
         'probability. Identify n and p for the valid case and explain the failed condition for the other.'),
@@ -1021,6 +844,14 @@ export const beyondScope: BeyondScopeEntry[] = [];
 
 // The existing ESA and MSA groups for center and simple simulation are extended in secondary-msa.ts.
 export const equivalentTargets: TargetEquivalence[] = [
+    {
+        targets: ['KMK.MSA22.im.u7c-design-study', 'KMK.AHR12.l1.d3a-design-study'],
+        reason: 'Both propose a population, sampling rule and neutral collection instrument aligned with the same statistical question.'
+    },
+    {
+        targets: ['KMK.AHR12.l1.z5g-interpret-local', 'KMK.AHR12.l1.s6a-interpret-local'],
+        reason: 'Both interpret the sign and magnitude of a derivative at a stated input using the contextual output units per input unit.'
+    },
     {
         targets: ['KMK.MSA22.im.h9r-solve-quadratic', 'KMK.AHR12.l1.b3c-solve-quadratic'],
         reason: 'Both require choosing and justifying a method from the quadratic form and finding all real ' +

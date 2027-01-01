@@ -1,0 +1,3 @@
+- Both modes show full equations of the requested lines or planes, with coordinate dimension and real parameters evident.
+- Question Mode requests the common point set and the reason for the relative position. It withholds the classification.
+- Solution Mode uses the directions or normals and the equation constraints to establish the common set. It gives a point or parametric line when applicable and justifies distinctions such as parallel and skew or coincident and contained.

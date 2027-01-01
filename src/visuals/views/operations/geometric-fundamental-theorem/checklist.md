@@ -1,0 +1,2 @@
+- **Identity:** Both modes show the same continuous rate graph, accumulated region and highlighted strip with a smaller comparison width on the same coordinate scale.
+- **Modes:** The question asks for the geometric limit argument and the connection with primitives. The solution explains the signed strip quotient from both sides, uses continuity to obtain the local height and A′ = f, and derives F(b) − F(a) from the constant difference.

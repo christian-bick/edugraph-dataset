@@ -1,0 +1,2 @@
+- **Identity:** Find and explain both quartile cut points for the contextual data set using the stated median-of-halves rule.
+- **Modes:** The question shows the observations and their units. The solution orders the complete list, excludes the one middle observation for odd counts, identifies the middle of each half and explains both cut points in the original units. Tied observations keep their separate positions.

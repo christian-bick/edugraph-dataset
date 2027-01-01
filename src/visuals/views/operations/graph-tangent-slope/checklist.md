@@ -1,0 +1,2 @@
+- **Identity:** Both modes show the same scaled curve and tangent with a distinct contact point and two readable points on the tangent.
+- **Modes:** The question asks for signed rise over run and its connection to the curve. The solution uses the actual marked coordinates to calculate the tangent slope and identifies it as the curve’s local slope.

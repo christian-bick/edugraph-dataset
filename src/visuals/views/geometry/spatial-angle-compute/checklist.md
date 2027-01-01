@@ -1,0 +1,3 @@
+- Both modes show three labelled coordinate triples, identify vertex A and name the included angle BAC.
+- Question Mode requests the angle in degrees using the selected dot product or cosine-law method. It withholds the result.
+- Solution Mode substitutes the two vector lengths and their dot product or the three side lengths in the corresponding cosine formula. It gives the inverse-cosine result in degrees.

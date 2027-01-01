@@ -1,0 +1,3 @@
+- Both modes show a known vertex and named directed edges with their components and scale factors.
+- Question Mode asks the learner to compose a route, find the requested vertex and check the result against the edges. It withholds computed coordinates.
+- Solution Mode uses the directions in order, sums the scaled vectors, adds the result to the known vertex, and checks the resulting displacement.

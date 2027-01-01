@@ -6792,14 +6792,83 @@ export type RatioConstructionProblem = import('./ratio-construction-constraints.
 
 export type GeometricDesignRelationProblem = import('./geometric-design-relations.ts').GeometricDesignRelationProblem;
 
+export type LocusIntersectionConstraintsProblem = import('./locus-intersection-constraints.ts').LocusIntersectionConstraintsProblem;
+export type DisplayChoiceProblem = import('./statistical-display-decisions.ts').DisplayChoiceProblem;
+export type ReportedRiskGraphicProblem = import('./statistical-display-decisions.ts').ReportedRiskGraphicProblem;
+export type TwoStageExperimentProblem = import('./two-stage-experiments.ts').TwoStageExperimentProblem;
+export type SpatialVectorProblem = import('./spatial-vector-configurations.ts').SpatialVectorProblem;
+export type IntegralRegionProblem = import('./integral-region-boundaries.ts').IntegralRegionProblem;
+
+export type CalculusRefinementsProblem = import('./calculus-refinement-problems.ts').CalculusRefinementsProblem;
+export type RateAccumulationProblem = import('./rate-accumulation-problems.ts').RateAccumulationProblem;
+
 export type NaturalExponentialInverseProblem = import('./natural-exponential-inverse.ts').NaturalExponentialInverseProblem;
 
+export type StagedMatrixProcessProblem = import('./staged-matrix-process.ts').StagedMatrixProcessProblem;
+export type FiniteStateTransitionProblem = import('./finite-state-transition.ts').FiniteStateTransitionProblem;
+export type FunctionLocalRateProblem = import('./function-local-rate-problems.ts').FunctionLocalRateProblem;
+export type SpatialDistanceProblem = import('./spatial-affine-objects.ts').SpatialDistanceProblem;
+export type CoordinateFrameProblem = import('./vector-coordinate-models.ts').CoordinateFrameProblem;
+export type VectorDependenceProblem = import('./vector-coordinate-models.ts').VectorDependenceProblem;
+export type VectorBoundedFigureProblem = import('./vector-bounded-figures.ts').VectorBoundedFigureProblem;
+export type AffineGeometricEquationProblem = import('./affine-geometric-objects.ts').AffineGeometricEquationProblem;
+export type AffineObjectPairProblem = import('./affine-object-pairs.ts').AffineObjectPairProblem;
+
+export type MeasurementBenchmarkProblem = import('./measurement-benchmarks.ts').MeasurementBenchmarkProblem;
+
 export interface ViewTypeMap {
+    'measure-unit-representative': MeasurementBenchmarkProblem;
+    'measure-benchmark-plausibility': MeasurementBenchmarkProblem;
+    'matrix-process-composition': StagedMatrixProcessProblem;
+    'matrix-process-reversal': StagedMatrixProcessProblem;
+    'matrix-power-prediction': FiniteStateTransitionProblem;
+    'limiting-matrix-interpretation': FiniteStateTransitionProblem;
+    'invariant-distribution-interpretation': FiniteStateTransitionProblem;
+    'graph-tangent-slope': FunctionLocalRateProblem;
+    'instantaneous-rate-calculation': FunctionLocalRateProblem;
+    'instantaneous-rate-meaning': FunctionLocalRateProblem;
+    'variable-rate-rule': FunctionLocalRateProblem;
+    'variable-rate-meaning': FunctionLocalRateProblem;
+    'local-linear-meaning': FunctionLocalRateProblem;
+    'projection-distance-compute': SpatialDistanceProblem;
+    'shortest-separation-justify': SpatialDistanceProblem;
+    'assign-cartesian-frame': CoordinateFrameProblem;
+    'classify-vector-dependence': VectorDependenceProblem;
+    'recover-vertex-by-vectors': VectorBoundedFigureProblem;
+    'verify-edge-relations': VectorBoundedFigureProblem;
+    'write-line-parametrization': AffineGeometricEquationProblem;
+    'write-plane-equation': AffineGeometricEquationProblem;
+    'classify-affine-positions': AffineObjectPairProblem;
     'apply-natural-exponential-inverse-laws': NaturalExponentialInverseProblem;
     'measure-conversion-mixed-units': MeasurementConversionValuesProblem;
     'real-line-completeness-explanation': RealNumberCharacterizationProblem;
     'draw-oblique-projection': DimensionedSolidModelProblem;
     'read-oblique-drawing': DimensionedSolidModelProblem;
+    'contextual-quadratic-spread': NumericalDataProblem;
+    'discrete-score-spread': FiniteRandomVariableProblem;
+    'difference-quotient-limit': CalculusRefinementsProblem;
+    'rectangle-sum-limit': CalculusRefinementsProblem;
+    'stock-from-rate': RateAccumulationProblem;
+    'meaning-of-accumulation': RateAccumulationProblem;
+    'geometric-fundamental-theorem': RateAccumulationProblem;
+    'geometry-locus-solvability': LocusIntersectionConstraintsProblem;
+    'contextual-quartiles': NumericalDataProblem;
+    'study-protocol': SurveyPlanningProblem;
+    'read-distribution-plot': NumericalDataProblem;
+    'justify-chart-choice': DisplayChoiceProblem;
+    'risk-graphic-interpretation': ReportedRiskGraphicProblem;
+    'interpret-trial-estimate': ChanceFrequencyEstimateProblem;
+    'joint-event-visual': TwoStageExperimentProblem;
+    'joint-event-tool': TwoStageExperimentProblem;
+    'recognize-conditional-event': TwoStageExperimentProblem;
+    'condition-filter-preview': TwoStageExperimentProblem;
+    'reverse-tree-conditioning': TwoStageExperimentProblem;
+    'elimination-algorithm-explanation': PlanarLinearSystemProblem;
+    'displacement-length-compute': SpatialVectorProblem;
+    'spatial-angle-compute': SpatialVectorProblem;
+    'interpret-dot-product': SpatialVectorProblem;
+    'area-between-curves': IntegralRegionProblem;
+    'x-axis-revolution-volume': IntegralRegionProblem;
     'semicircle-angle-calculation': CircleTheoremProblem;
     'symmetry-map-justification': PlaneTransformationProblem;
     'line-position-argument': PlaneAngleTheoremProblem;
@@ -8193,7 +8262,14 @@ export type NumericalRangeProof = Readonly<{
     subtraction: ExactCoefficientArithmetic;
 }>;
 
-export type NumericalDataRelation = NumericalRangeProof | NumericalMeanProof | NumericalMedianProof | NumericalQuartileProof
+export type NumericalQuadraticSpreadProof = Readonly<{
+    kind: 'quadratic-spread';
+    squares: readonly Readonly<{recordId: string; difference: NumericalDataScalar; square: NumericalDataScalar}>[];
+    squareSum: NumericalDataScalar;
+    quotient: ExactCoefficientArithmetic;
+}>;
+
+export type NumericalDataRelation = NumericalRangeProof | NumericalQuadraticSpreadProof | NumericalMeanProof | NumericalMedianProof | NumericalQuartileProof
     | NumericalMadProof | NumericalIqrProof | NumericalFrequencyProof | NumericalSampleProof | NumericalVariableProof
     | NumericalShapeProof | NumericalVariabilityProof | NumericalOutlierProof | NumericalSensitivityProof;
 

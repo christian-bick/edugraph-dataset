@@ -13,17 +13,21 @@ const legacyProfiles = [
 ] as const;
 const trialLabels = [Area.SystemSolving, Area.RelationSatisfaction, Area.NumericSubstitution] as const;
 const comparisonLabels = [Area.SystemSolving] as const;
-const profiles = [...legacyProfiles, [trialLabels, 'trials'], [comparisonLabels, 'method-comparison']] as const;
+const eliminationTrace = [Area.SystemElimination] as const;
+const profiles = [...legacyProfiles, [trialLabels, 'trials'], [comparisonLabels, 'method-comparison'], [eliminationTrace, 'elimination']] as const;
 const oldChoices = legacyProfiles.map(([labels]) => labels);
+const nonsolvingChoices = [...oldChoices, eliminationTrace];
 const resolver = selectExactLabelSetMap(profiles);
 const resolveProfile = withLabelChoices(resolver, {
     ...resolver.labelChoices,
     kind: 'alternatives',
+    equivalenceGroups: [],
     restrictions: [
         {whenAll: trialLabels, alternatives: [trialLabels]},
-        {whenNone: [Area.SystemSolving], alternatives: oldChoices},
-        {whenNone: [Area.NumericSubstitution], alternatives: [...oldChoices, comparisonLabels]},
-        {whenNone: [Area.RelationSatisfaction], alternatives: [...oldChoices, comparisonLabels]}
+        {whenAll: eliminationTrace, whenNone: [Area.SystemSolving], alternatives: [eliminationTrace]},
+        {whenNone: [Area.SystemSolving, Area.SystemElimination], alternatives: oldChoices},
+        {whenNone: [Area.NumericSubstitution], alternatives: [...nonsolvingChoices, comparisonLabels]},
+        {whenNone: [Area.RelationSatisfaction], alternatives: [...nonsolvingChoices, comparisonLabels]}
     ]
 });
 const labels = [...new Set(profiles.flatMap(([profileLabels]) => [...profileLabels]))];

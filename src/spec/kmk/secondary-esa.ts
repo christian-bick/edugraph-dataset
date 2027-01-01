@@ -456,7 +456,11 @@ export const spec: CompetencyTarget[] = [
         'Use the front face in true shape and the supplied receding direction and depth scale to draw a prism or pyramid. Label the relevant vertices and distinguish visible from hidden edges.'),
     ...toTargets('KMK.ESA22.ie.y9y-read-oblique-drawing',
         packages.readObliqueDrawing(),
-        'Use the front face and receding edges in the drawing to identify the solid, its base or bases, and the hidden faces.')
+        'Use the front face and receding edges in the drawing to identify the solid, its base or bases, and the hidden faces.'),
+
+    ...toTargets('KMK.ESA22.ie.x4h-check-with-benchmark',
+        shared.checkWithBenchmark(),
+        'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.')
 ];
 
 // Recheck pending identities across stages when their shared packages become active.
@@ -464,10 +468,6 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.ESA22.ie.u7y-choose-unit', shared.chooseMeasurementUnit(), packages.measurementUnitChoice,
         'Choose a scale suited to the purpose, including euros versus cents and degrees versus fractions of a turn. ' +
         'Explain how the size of the unit affects the numerical value.'),
-    ...toImplementationTodos('KMK.ESA22.ie.x4h-check-with-benchmark',
-        shared.checkWithBenchmark(), packages.everydayMeasureBenchmarks,
-        'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.'),
-
 ];
 
 export const ontologyTodos: OntologyTodo[] = [];

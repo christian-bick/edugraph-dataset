@@ -1,0 +1,2 @@
+- **Identity:** Design a study protocol with a defined population and question, a sampling rule, a neutral instrument and a usable observation record.
+- **Modes:** The question gives the study brief and leaves the protocol open. The solution specifies the population and sampling frame, shows a neutral item with response categories, and records one response or an explicit missing value per selected respondent.

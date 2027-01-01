@@ -1,0 +1,2 @@
+- **Identity:** Match a conditional question to the given group and the event in a probability tree or two-way table.
+- **Modes:** The question provides the full model and candidate expressions. The solution highlights the given group and explains its denominator and the alternative events.

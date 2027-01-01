@@ -1,0 +1,2 @@
+- **Identity:** Both modes give the same contextual derivative on the same interval in the selected symbolic or graphical form.
+- **Modes:** The question asks learners to interpret signs, zero and magnitudes as changes in the original quantity. The solution relates the actual sign intervals to increase and decrease and identifies where the magnitude is greatest.

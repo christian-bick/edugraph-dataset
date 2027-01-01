@@ -1,0 +1,2 @@
+- **Identity:** Choose a conditioning variable and category and inspect which outcomes remain in the tool preview.
+- **Modes:** The question lets the learner change and clear a group filter. The solution retains the correct group, identifies the event, and distinguishes reversed and joint shares.

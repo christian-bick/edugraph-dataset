@@ -1,0 +1,2 @@
+- **Identity:** Both modes show the same quantity rule, context, units and admissible input.
+- **Modes:** The question asks for the derivative and its value at the stated input. The solution differentiates the actual rule, substitutes the input and reports the signed value with rate units.

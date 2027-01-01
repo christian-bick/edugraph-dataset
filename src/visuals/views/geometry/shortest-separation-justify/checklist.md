@@ -1,0 +1,3 @@
+- Both modes show the complete equations of two spatial objects.
+- Question Mode requests their distance and a common point or closest pair with justification. It withholds the distance and witnesses.
+- Solution Mode establishes zero distance from a verified common point, or gives both perpendicular feet and uses orthogonality to justify the minimum. For skew lines it shows the two perpendicularity equations.

@@ -1,0 +1,2 @@
+- **Identity:** Model a two-input production process as a matrix rule and use its inverse to recover the input counts.
+- **Modes:** The question shows per-run outputs and measured totals. The solution keys the forward matrix, shows its nonzero determinant, applies the inverse on the left to the given output column and interprets both recovered run counts.

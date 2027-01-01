@@ -1,10 +1,11 @@
-import {Area} from 'edugraph-ts';
+import {Area, Scope} from 'edugraph-ts';
 import {selectExactLabelSetMap} from '../../../lib/resolvers.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
 
 const profiles = [
     [[Area.EventIndependence], 'independence'],
+    [[Area.EventIndependence, Scope.FixedLengthJointTrial], 'stage-independence'],
     [[Area.ConditionalProbability], 'conditional'],
     [[Area.EventIndependence, Area.ConditionalProbability], 'combined'],
     [[Area.ClassicalProbability, Area.ConditionalProbability], 'classical'],

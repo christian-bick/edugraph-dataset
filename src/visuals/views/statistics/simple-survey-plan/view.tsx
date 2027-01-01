@@ -1,32 +1,13 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {isSurveyPlanningProblem} from '../../../../types/problem-guards/survey-planning.ts';
-import type {SurveyPlanningTopic} from '../../../../types/survey-planning.ts';
 import {ViewValidationError} from '../../../helpers/validation.ts';
 import {withConfig} from '../../withConfig.tsx';
+import {surveyTopics} from '../survey-planning-format.ts';
 import {type SimpleSurveyPlanViewConfig, SimpleSurveyPlanViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 
 const VIEW_ID = 'simple-survey-plan';
-
-const topics: Record<SurveyPlanningTopic, {decision: string; question: string}> = {
-    'library-books': {
-        decision: 'The school library is choosing what type of book to add next.',
-        question: 'Which of these types of books would you most like to borrow? Choose one option.'
-    },
-    'break-activities': {
-        decision: 'The student council is choosing a new activity to offer at break time.',
-        question: 'Which of these activities would you most like to do at break time? Choose one option.'
-    },
-    'school-clubs': {
-        decision: 'The school can offer one more after-school club and wants students’ preferences.',
-        question: 'Which of these clubs would you most like to join? Choose one option.'
-    },
-    'class-trip': {
-        decision: 'The teachers are choosing a destination for a class trip.',
-        question: 'Which of these places would you prefer to visit on a class trip? Choose one option.'
-    }
-};
 
 interface CoreProps {
     config: SimpleSurveyPlanViewConfig;
@@ -38,7 +19,7 @@ export function SimpleSurveyPlanCore({payload}: CoreProps) {
     if (!isSurveyPlanningProblem(data)) {
         throw new ViewValidationError(VIEW_ID, 'The survey needs one categorical variable and a feasible sample of the population.');
     }
-    const {decision, question} = topics[data.topic];
+    const {decision, question} = surveyTopics[data.topic];
     return (
         <main className="w-[660px] max-w-full rounded-2xl bg-white p-7 font-sans text-slate-800">
             <h1 className="text-xl font-bold">Write a survey plan.</h1>

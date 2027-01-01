@@ -1,0 +1,2 @@
+- **Identity:** Use a one-step transition matrix and an initial probability row to compute and interpret a later state distribution.
+- **Modes:** The question shows labeled P and u and gives the number of steps. The solution shows the required matrix powers, the resulting labeled row, the focal row-column calculation and the probability in context.

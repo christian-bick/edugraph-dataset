@@ -1,0 +1,3 @@
+- Both modes show the names and endpoint coordinates of two edges, identifying incident edges when the question concerns perpendicularity.
+- Question Mode asks the learner to find both directed vectors and justify a parallelism or perpendicularity decision. It withholds the conclusion.
+- Solution Mode subtracts the correct endpoint components. It uses a scalar-multiple check for distinct parallel lines or the dot product of incident edges for a right angle.
