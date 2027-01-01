@@ -1,6 +1,6 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
-    toImplementationTodos, toTargets
+    toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
@@ -460,15 +460,15 @@ export const spec: CompetencyTarget[] = [
 
     ...toTargets('KMK.ESA22.ie.x4h-check-with-benchmark',
         shared.checkWithBenchmark(),
-        'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.')
+        'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.'),
+
+    ...toTargets('KMK.ESA22.ie.u7y-choose-unit', shared.chooseMeasurementUnit(),
+        'Choose a scale suited to the purpose, including euros versus cents and degrees versus fractions of a turn. ' +
+        'Explain how the size of the unit affects the numerical value.')
 ];
 
 // Recheck pending identities across stages when their shared packages become active.
-export const implementationTodos: ImplementationTodo[] = [
-    ...toImplementationTodos('KMK.ESA22.ie.u7y-choose-unit', shared.chooseMeasurementUnit(), packages.measurementUnitChoice,
-        'Choose a scale suited to the purpose, including euros versus cents and degrees versus fractions of a turn. ' +
-        'Explain how the size of the unit affects the numerical value.'),
-];
+export const implementationTodos: ImplementationTodo[] = [];
 
 export const ontologyTodos: OntologyTodo[] = [];
 

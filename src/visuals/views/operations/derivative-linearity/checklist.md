@@ -1,0 +1,2 @@
+- **Identity:** Differentiate the two terms of the weighted sum while retaining both supplied fixed multipliers.
+- **Modes:** The question shows the weighted sum and asks for its derivative and domain. The solution shows the two individual derivatives under the unchanged weights, multiplies them out and states the common domain.

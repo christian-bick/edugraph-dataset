@@ -1,0 +1,2 @@
+- **Identity:** Use the factored derivative to determine and justify the intervals of increase and decrease.
+- **Modes:** The question shows the function and factored derivative. The solution traces signs across every zero and joins adjacent intervals when the derivative keeps its sign through an isolated zero.

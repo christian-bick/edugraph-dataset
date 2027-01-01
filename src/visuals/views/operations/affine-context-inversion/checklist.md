@@ -1,3 +1,3 @@
-- **Task identity:** Both modes supply a real situation, a signed nonconstant affine rule, the quantity units and an inclusive elapsed-time interval. Describe an attained output in the situation.
+- **Identity:** Both modes supply a real situation, a signed nonconstant affine rule, the quantity units and an inclusive elapsed-time interval. Describe an attained output in the situation.
 - **Question Mode:** Ask for the elapsed time, an interval check and contextual meaning. Withhold the signed output equation and the recovered input.
 - **Solution Mode:** Translate the given condition into the signed output, subtract the constant and divide by the nonzero coefficient. Check the unique input against the interval and the original rule. State its meaning with the input unit.

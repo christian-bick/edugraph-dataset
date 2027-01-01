@@ -1,3 +1,3 @@
-- **Task identity:** A product models the combined area of equal plots whose length is the variable width plus a fixed amount.
+- **Identity:** A product models the combined area of equal plots whose length is the variable width plus a fixed amount.
 - **Question Mode:** The grouped product and allowed range are visible. The expanded and collected expression is withheld.
 - **Solution Mode:** The expansion distributes the original factors, gives the correct squared and linear terms, and retains the variable, its domain and square units.

@@ -1,2 +1,2 @@
-- **Identity** Identify the prism or pyramid, its bases and its hidden faces from a labelled oblique drawing.
+- **Identity:** Identify the prism or pyramid, its bases and its hidden faces from a labelled oblique drawing.
 - **Modes** The question supplies the labelled drawing, projected vertical direction and edge legend. The solution names the solid, highlights the actual bases and lists every hidden face using its vertex cycle.

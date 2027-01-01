@@ -1,3 +1,3 @@
-- Both modes show a complete data table, its variable and units or counts, and a specific analysis goal.
+- **Identity:** Both modes show a complete data table, its variable and units or counts, and a specific analysis goal.
 - Question Mode asks for a display from the named choices and a justification that considers an alternative. It withholds the recommendation.
 - Solution Mode names a suitable display, links its visible feature to the goal, and identifies a meaningful limitation of a plausible alternative for the same data.

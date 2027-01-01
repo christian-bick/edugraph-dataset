@@ -1,0 +1,2 @@
+- **Identity:** Estimate a constant unknown binomial success chance from an observed success count.
+- **Modes** The question shows the sampled trials and the observed successes. The solution reports the observed fraction, explains what equal success chances and independence contribute, and describes variation across repeated samples.

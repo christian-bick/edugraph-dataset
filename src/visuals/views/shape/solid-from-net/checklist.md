@@ -1,3 +1,3 @@
-- **Task identity:** A connected net shows the source faces and marked hinges. The learner identifies the closed solid from the shapes, counts and joins of those faces.
+- **Identity:** A connected net shows the source faces and marked hinges. The learner identifies the closed solid from the shapes, counts and joins of those faces.
 - **Question Mode:** The net is given without a named or depicted closed solid.
 - **Solution Mode:** The selected solid is named and drawn. The explanation identifies the matching faces and explains how a pair of boundary edges meets to close the net.

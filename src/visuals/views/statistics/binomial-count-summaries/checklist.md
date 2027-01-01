@@ -1,0 +1,2 @@
+- **Identity:** Calculate the mean and standard deviation of a binomial count and compare a stated observed count with that scale.
+- **Modes** The question gives a fixed count model and an observed run. The solution substitutes the exact model parameters, interprets both summaries in success counts and reports the observed distance from the mean.

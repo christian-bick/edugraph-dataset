@@ -4,9 +4,8 @@
 
 ## 6. Complete Content
 
-Resolve the [KMK Content backlog](https://coverage.edugraph.io/?standard=kmk) in
-reviewed batches. Prioritize packages that unblock several requirements or stages.
-Refresh both lists before selecting a batch.
+Check the KMK Content spec for pending competencies before starting a new batch.
+The [coverage explorer](https://coverage.edugraph.io/?standard=kmk) shows published evidence.
 
 ```bash
 npm run show:imp-todos -- --spec=kmk
@@ -20,18 +19,16 @@ count pending competencies in the current specs. A requirement can need several 
 
 | Stage and spec | Partial | No evidence | Implementation TODOs | Ontology TODOs |
 | --- | ---: | ---: | ---: | ---: |
-| [Primary](../../../src/spec/kmk/primary.ts) | 24 | 18 | 2 | 0 |
-| [ESA](../../../src/spec/kmk/secondary-esa.ts) | 40 | 8 | 1 | 0 |
-| [MSA](../../../src/spec/kmk/secondary-msa.ts) | 48 | 9 | 1 | 0 |
-| [AHR](../../../src/spec/kmk/upper-secondary.ts) | 15 | 29 | 21 | 0 |
-| **KMK** | **127** | **64** | **25** | **0** |
+| [Primary](../../../src/spec/kmk/primary.ts) | 24 | 18 | 0 | 0 |
+| [ESA](../../../src/spec/kmk/secondary-esa.ts) | 40 | 8 | 0 | 0 |
+| [MSA](../../../src/spec/kmk/secondary-msa.ts) | 48 | 9 | 0 | 0 |
+| [AHR](../../../src/spec/kmk/upper-secondary.ts) | 15 | 29 | 0 | 0 |
+| **KMK** | **127** | **64** | **0** | **0** |
 
-The 25 implementation definitions span 48 pending permutations in 9 packages.
-The ontology preview `0.42.0-pre.7.c8464ebb68e3` resolves the seven ontology entries. The resulting
-implementation packages use `SingleMeasurementUnit` and `MultipleMeasurementUnits`, `ObliqueDrawing`,
-`NestedIntervalCompleteness`, and both `LogarithmsBaseE` and `PowersOfE`. Count [shared packages](../../../src/spec/kmk/_packages.ts)
-once across stages. Candidates with several consumers include `linear-equation-methods`,
-`local-rates`, `measurement-unit-choice` and `everyday-measure-benchmarks`.
+All 173 original implementation packages are implemented in the KMK Content spec.
+The seven ontology entries were reconciled against preview `0.42.0-pre.7.c8464ebb68e3` and implemented
+in four more packages covering mixed-unit measures, oblique drawings, nested interval completeness,
+and the inverse laws for the natural exponential and logarithm.
 
 ### Review each batch
 
@@ -50,8 +47,7 @@ once across stages. Candidates with several consumers include `linear-equation-m
    payload and the action the learner must perform in each view. Retain every source ID.
 4. **Review equivalence at activation.** Compare complete tasks under
    [TSPEC-8](../../target-spec.md#tspec-8--definitions-must-be-distinct-exact-semantic-identities-must-be-declared).
-   The 90 groups of identical pending definitions include 88 involving MSA and ten
-   involving AHR. Some span three stages, such as checking a measurement against a
+   Some equivalences span three stages, such as checking a measurement against a
    familiar benchmark.
    Shared builders or identical wording alone cannot establish equivalence.
    Keep broader tasks distinct even when they share evidence.

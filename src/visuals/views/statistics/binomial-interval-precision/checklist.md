@@ -1,0 +1,2 @@
+- **Identity:** Interpret nominal repeated-sampling coverage and compare precision for two binomial samples at fixed confidence.
+- **Modes** The question gives the observed counts, point estimates and interval endpoints on a common scale. The solution compares both endpoint distances for each sample, explains the sample-size effect on precision and interprets the confidence level across repeated sampling.

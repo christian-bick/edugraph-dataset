@@ -1,3 +1,3 @@
-- **Task identity:** A labeled sector chart highlights one category and marks its angle.
+- **Identity:** A labeled sector chart highlights one category and marks its angle.
 - **Question Mode:** The learner is asked to give the share and explain the denominator. The fraction and explanation are withheld.
 - **Solution Mode:** The stated share matches the marked angle. The explanation relates the numerator to that sector and the denominator to the full circle.

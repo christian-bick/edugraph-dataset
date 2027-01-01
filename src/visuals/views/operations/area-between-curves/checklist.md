@@ -1,3 +1,3 @@
-- Both modes show the same labelled Cartesian graph, both function rules and the complete shaded region between the curves.
+- **Identity:** Both modes show the same labelled Cartesian graph, both function rules and the complete shaded region between the curves.
 - Question Mode asks for the intersections, the split where the upper curve changes and the total area. It withholds computed values.
 - Solution Mode establishes all three intersections, identifies the upper function on each interval, evaluates the two positive area integrals and reports their sum in square units.

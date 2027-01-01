@@ -1,3 +1,3 @@
-- **Task identity:** A specified operation generates each successive term from the preceding one. The first term is a variable that may represent any positive integer.
+- **Identity:** A specified operation generates each successive term from the preceding one. The first term is a variable that may represent any positive integer.
 - **Question Mode:** The initial variable and the operation are visible. The next three expressions are withheld.
 - **Solution Mode:** Three expressions preserve the same initial value and apply the operation successively. The explanation accounts for why the expressions work for every allowed initial value.

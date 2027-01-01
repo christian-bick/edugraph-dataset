@@ -1,5 +1,5 @@
 import {renderToStaticMarkup} from 'react-dom/server';
-import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
+import {describe, expect, it} from 'vitest';
 import {Ability, Area} from 'edugraph-ts';
 import {buildNumericalDataProblem as build} from '../../../generators/statistics/numerical-data-helpers.ts';
 import {isNumericalDataProblem as valid} from '../../../types/problem-guards/numerical-data.ts';
@@ -12,20 +12,19 @@ import {distributionSummaries} from './numerical-distribution-format.tsx';
 import {NumericalDistributionPlot} from './numerical-distribution-plot.tsx';
 import {distributionDescriptionEvidence, distributionPatternsEvidence} from './numerical-distribution-view-policy.ts';
 import {spec as descriptionSpec, DistributionDescriptionViewSchema} from './distribution-description/spec.ts';
+import {DistributionDescriptionCore} from './distribution-description/view.tsx';
 import {spec as patternsSpec, DistributionPatternsContextViewSchema} from './distribution-patterns-context/spec.ts';
+import {DistributionPatternsContextCore} from './distribution-patterns-context/view.tsx';
 
 const ids = ['distribution-description', 'distribution-patterns-context'] as const;
 type Id = typeof ids[number];
 type Core = (props: {config: {}; payload: ViewRenderPayload<Id>}) => React.ReactNode;
-const cores = new Map<Id, Core>();
-beforeAll(async () => {
-    vi.stubGlobal('window', {});
-    const values = await Promise.all([import('./distribution-description/view.tsx'), import('./distribution-patterns-context/view.tsx')]);
-    cores.set(ids[0], values[0].DistributionDescriptionCore); cores.set(ids[1], values[1].DistributionPatternsContextCore);
-});
-afterAll(() => vi.unstubAllGlobals());
+const cores: Record<Id, Core> = {
+    'distribution-description': DistributionDescriptionCore,
+    'distribution-patterns-context': DistributionPatternsContextCore
+};
 const render = (id: Id, data: Problem, solution: boolean): string => {
-    const Component = cores.get(id)!;
+    const Component = cores[id];
     return renderToStaticMarkup(<Component config={{}} payload={{viewId: id, problem: {type: 'statistics', data, labels: []}, targetLabels: [], isSolutionView: solution, seed: 12}} />);
 };
 const text = (markup: string) => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();

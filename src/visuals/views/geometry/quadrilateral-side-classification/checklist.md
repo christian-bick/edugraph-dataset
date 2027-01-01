@@ -1,3 +1,3 @@
-- **Task identity:** Both modes show the same marked quadrilateral. Matching arrows or ticks correspond to its parallel opposite sides or equal adjacent sides, respectively.
+- **Identity:** Both modes show the same marked quadrilateral. Matching arrows or ticks correspond to its parallel opposite sides or equal adjacent sides, respectively.
 - **Question Mode:** Ask for all applicable names and a justification from the marks. State that a trapezoid has at least one parallel pair of opposite sides. Withhold the classification and reasons.
 - **Solution Mode:** Name the applicable classes and identify the actual marked pairs. Include both parallelogram and trapezoid for a shape with two parallel opposite pairs.

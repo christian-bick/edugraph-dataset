@@ -1,3 +1,3 @@
-- **Task identity:** A practical situation specifies the relationship in words and gives three inputs and a practical question. The two spreadsheet columns name the relevant quantities and give units where applicable.
+- **Identity:** A practical situation specifies the relationship in words and gives three inputs and a practical question. The two spreadsheet columns name the relevant quantities and give units where applicable.
 - **Question Mode:** The spreadsheet leaves the three input cells and the corresponding formulas and results to the learner. The rule and answer to the practical question are withheld.
 - **Solution Mode:** The filled sheet shows all three inputs, evaluable formulas with the indicated cell references and outputs. The answer uses the output from the requested case and includes its unit.

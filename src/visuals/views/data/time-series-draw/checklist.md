@@ -1,3 +1,3 @@
-- **Task identity:** Six successive dates and values are supplied in a table. The chart uses the same dates, quantity and unit.
+- **Identity:** Six successive dates and values are supplied in a table. The chart uses the same dates, quantity and unit.
 - **Question Mode:** The labelled axes are visible and the learner is asked to plot the values and connect them in order. Points and connecting segments are withheld.
 - **Solution Mode:** All six points agree with the table and are joined in chronological order.

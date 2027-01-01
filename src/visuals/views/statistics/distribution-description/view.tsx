@@ -17,9 +17,11 @@ export const DistributionDescriptionCore = ({payload}: {config: DistributionDesc
 };
 export const DistributionDescription = withConfig(DistributionDescriptionViewSchema, DistributionDescriptionCore);
 let root: ReturnType<typeof createRoot> | null = null;
-window.renderView = (payload: ViewRenderPayload<typeof VIEW_ID>) => {
-    const container = document.getElementById('view');
-    if (!container) return;
-    if (!root) root = createRoot(container);
-    root.render(<DistributionDescription payload={payload} />);
-};
+if (typeof window !== 'undefined') {
+    window.renderView = (payload: ViewRenderPayload<typeof VIEW_ID>) => {
+        const container = document.getElementById('view');
+        if (!container) return;
+        if (!root) root = createRoot(container);
+        root.render(<DistributionDescription payload={payload} />);
+    };
+}

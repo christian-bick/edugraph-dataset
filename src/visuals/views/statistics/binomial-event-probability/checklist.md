@@ -1,0 +1,2 @@
+- **Identity:** Translate an exact count or inclusive threshold into a binomial count event and calculate its probability.
+- **Modes** The question states the fixed model and the count event in context. The solution shows the exact mass or sum of masses through the inclusive threshold and interprets the probability as a share of repeated runs.

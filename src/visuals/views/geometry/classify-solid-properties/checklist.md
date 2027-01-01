@@ -1,3 +1,3 @@
-- **Task identity:** Both modes show three varied solid examples with matching letter labels. The views of polygonal and circular bases, flat or curved surfaces and any apex preserve the defining features under tilt.
+- **Identity:** Both modes show three varied solid examples with matching letter labels. The views of polygonal and circular bases, flat or curved surfaces and any apex preserve the defining features under tilt.
 - **Question Mode:** Ask learners to sort the three solids into families using their visible properties. Withhold each solid’s category.
 - **Solution Mode:** Assign each letter its correct family and give the visible defining properties, including the number and shape of any bases, the flat or curved surfaces and an apex where appropriate.

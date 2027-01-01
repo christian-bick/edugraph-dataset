@@ -1,0 +1,2 @@
+- **Identity:** Apply the closed-interval extremum method by checking the interior critical inputs and both endpoints.
+- **Modes:** The question gives the function, its factored derivative and the closed interval. The solution lists all candidates, their function values, both absolute extrema and every attaining input, including ties.
