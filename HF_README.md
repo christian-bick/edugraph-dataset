@@ -36,14 +36,14 @@ mode for the published standards. **Preview** also includes work under developme
 The KMK mathematics Content inventory has 205 requirements across four German educational
 milestones. Primary is the end of grade 4, ESA the first school-leaving qualification
 (grade 9), MSA the intermediate qualification (grade 10) and AHR the general higher education
-entrance qualification (Abitur). The first combined build supports 14 requirements fully
-and 127 partially. The other 64 have no active exercises yet.
+entrance qualification (Abitur). Release `v0.43.0-01` completes in-scope KMK mathematics Content
+using ontology `0.43.0`. It provides exercise evidence for all 205 requirements. The release
+fully covers 192 requirements and covers the in-scope portions of 13 requirements with
+documented partial exclusions.
 
-A joint release includes the supported portion of KMK alongside CCSS. One exercise can
-supply evidence for multiple targets across both standards. Each physical sample appears
-once in the union. Pending ontology and implementation tasks stay visible in the explorer.
-They contribute no training rows. Full in-scope Content coverage requires evidence for all
-in-scope competencies. The process standards and mathematical practices are separate work.
+The joint dataset includes CCSS and KMK exercises. One exercise can supply evidence for
+multiple targets across both standards. Each physical sample appears once in the union.
+Process standards and mathematical practices are tracked separately in the Coverage Explorer.
 For reproducible analysis, pin the same release tag for the dataset, label lenses and
 [release assets](https://github.com/christian-bick/edugraph-dataset/releases).
 
@@ -80,9 +80,9 @@ Select entries from `frameworks` by framework and edition. Within each entry, fo
 `roots` and look up codes in `nodes`. For example, CCSS 2010 `3.MD.D.8` offers multiple
 alternatives, including `t-d9dcb531bd8924d9`. All IRIs in one alternative are required together.
 CCSS 2010 `K.CC.B.4a` has no generated exercise and an empty mappings array.
-KMK 2022 `KMK.P22.i1.f5x` includes authored mappings. Some alternatives still await
-implementation. Check the asset index for available samples. KMK 2012 contains AHR,
-including course levels and alternatives.
+KMK 2022 `KMK.P22.i1.f5x` includes authored mappings with exercise evidence. Use the asset
+index to find samples for its alternatives. KMK 2012 contains AHR, including course levels
+and alternatives.
 
 The dataset is split into `train` and `validation` folders. Each split contains:
 - `metadata.jsonl`: The primary entry point containing labels and image references.
