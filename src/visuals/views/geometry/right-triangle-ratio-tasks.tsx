@@ -11,25 +11,41 @@ const sideText = ({coefficient, radicand}: ExactTriangleSide) => radicand === 1 
     : `${coefficient === 1 ? '' : coefficient}√${radicand}`;
 const radians = {30: 'π/6', 45: 'π/4', 60: 'π/3'} as const;
 
-function LabeledTriangle({data, lengths = false, pairMember, label = 'θ'}: {
+export function LabeledTriangle({data, lengths = false, pairMember, label = 'θ', sideLabels}: {
     data: RightTriangleRatioProblem; lengths?: boolean; pairMember?: 'original' | 'image'; label?: string;
+    sideLabels?: Readonly<Record<keyof typeof sides, string>>;
 }) {
     const horizontal = sideValue(data.adjacent), vertical = sideValue(data.opposite);
     const zoom = Math.min(196 / horizontal, 130 / vertical) / (pairMember === 'original' ? data.similarityScale : 1);
-    const left = 31, bottom = 158, right = left + horizontal * zoom, top = bottom - vertical * zoom;
+    const width = horizontal * zoom, height = vertical * zoom;
+    // Keep the numeric annotations out of the cramped base and slope of a steep measurement diagram.
+    const narrowMeasurement = sideLabels !== undefined && width < 82;
+    const angleCallout = narrowMeasurement && label !== 'θ';
+    const hypotenuseCallout = narrowMeasurement && sideLabels?.hypotenuse !== sides.hypotenuse;
+    const left = angleCallout ? 98 : hypotenuseCallout ? 62 : 31;
+    const bottom = 158, right = left + width, top = bottom - height;
     const suffix = pairMember === 'image' ? '′' : '';
-    const show = (name: keyof typeof sides) => lengths ? sideText(data[name]) : sides[name];
+    const show = (name: keyof typeof sides) => sideLabels ? sideLabels[name] : lengths ? sideText(data[name]) : sides[name];
     const corner = Math.min(10, (right-left)/4, (bottom-top)/4);
-    return <svg viewBox="0 0 270 194" className="w-[330px] max-w-full" role="img" aria-label="Labeled right triangle">
+    const adjacent = show('adjacent');
+    const labelDrop = narrowMeasurement && adjacent.length > 7 ? 31 : 19;
+    const angle = Math.atan2(height, width);
+    const arcRadius = 16;
+    return <svg viewBox={sideLabels ? '0 0 338 194' : '0 0 270 194'} className="w-[330px] max-w-full" role="img" aria-label="Labeled right triangle">
         <path data-triangle={pairMember} d={`M ${left} ${bottom} L ${right} ${bottom} L ${right} ${top} Z`} fill="#eff6ff" stroke="#1e40af" strokeWidth="2" />
         <path d={`M ${right - corner} ${bottom} v ${-corner} h ${corner}`} fill="none" stroke="#334155" strokeWidth="1.5" />
         <text x={left - 8} y={bottom + 14} textAnchor="end" fontSize="13">A{suffix}</text>
         <text x={right + 5} y={bottom + 14} fontSize="13">B{suffix}</text>
         <text x={right + 4} y={top - 8} fontSize="13">C{suffix}</text>
-        {!pairMember && <><text x={(left + right) / 2} y={bottom + 19} textAnchor="middle" fontSize="13">{show('adjacent')}</text>
+        {!pairMember && <><text x={(left + right) / 2} y={bottom + labelDrop} textAnchor="middle" fontSize="13">{adjacent}</text>
         <text x={right + 10} y={(top + bottom) / 2} fontSize="13">{show('opposite')}</text>
-        <text x={(left + right) / 2 - 7} y={(top + bottom) / 2 - 10} textAnchor="middle" fontSize="13">{show('hypotenuse')}</text>
-        <text x={left + 26} y={bottom - 6} fontSize="13">{label}</text></>}
+        <text x={(left + right) / 2 - (hypotenuseCallout ? 12 : 7)} y={(top + bottom) / 2 - (hypotenuseCallout ? 4 : 10)}
+            textAnchor={hypotenuseCallout ? 'end' : 'middle'} fontSize="13">{show('hypotenuse')}</text>
+        {angleCallout ? <>
+            <path d={`M ${left + arcRadius} ${bottom} A ${arcRadius} ${arcRadius} 0 0 0 ${left + arcRadius * Math.cos(angle)} ${bottom - arcRadius * Math.sin(angle)}`}
+                fill="none" stroke="#9a3412" strokeWidth="1.5" />
+            <text x={left - 10} y={bottom - 3} textAnchor="end" fill="#9a3412" fontSize="13">∠A = {label}</text>
+        </> : <text x={left + 26} y={bottom - 6} fontSize="13">{label}</text>}</>}
     </svg>;
 }
 

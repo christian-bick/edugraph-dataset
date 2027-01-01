@@ -40,6 +40,7 @@ export function CircleTheoremDiagram({data, cyclic = false, answer = false}: {da
     const start = data.arc.kind === 'major' ? b : a, end = data.arc.kind === 'major' ? a : b;
     const arc = (ratio: number) => 'M ' + xy(mix(o, start, ratio)).join(' ') + ' A ' + R * ratio + ' ' + R * ratio + ' 0 '
         + (data.arc.kind === 'major' ? '1' : '0') + ' 0 ' + xy(mix(o, end, ratio)).join(' ');
+    const angleStudy = role === 'diameter-angle' ? data.angleStudy : undefined;
     return <svg viewBox="0 0 348 198" width="348" height="198" role="img" aria-label={'Circle diagram with labeled points ' + Object.keys(points).join(', ')}>
         <circle cx={ox} cy={oy} r={R} fill="#f8fafc" stroke="#64748b" strokeWidth="2"/>
         {dashed.map((s, i) => segment(s, i, true))}{lines.map((s, i) => segment(s, i, false))}
@@ -48,6 +49,15 @@ export function CircleTheoremDiagram({data, cyclic = false, answer = false}: {da
             const origin = xy(vertex), first = unit(origin, xy(u)), second = unit(origin, xy(v));
             const offset = (j: number, k: number): Point => [origin[0] + 7 * (j * first[0] + k * second[0]), origin[1] + 7 * (j * first[1] + k * second[1])];
             return <polyline key={i} points={[offset(1,0),offset(1,1),offset(0,1)].map(z => z.join(',')).join(' ')} fill="none" stroke="#047857" strokeWidth="1.5"/>;
+        })}
+        {angleStudy && (['A', 'B'] as const).map(name => {
+            const origin = xy(name === 'A' ? a : b);
+            const first = unit(origin, xy(name === 'A' ? b : a)), second = unit(origin, xy(c));
+            const direction = unit([0, 0], [first[0] + second[0], first[1] + second[1]]);
+            const angle = name === angleStudy.givenVertex ? `${angleStudy.givenDegrees}°` : answer ? `${angleStudy.missingDegrees}°` : '?';
+            return <text key={name} data-angle-vertex={name} x={origin[0] + 25 * direction[0]} y={origin[1] + 25 * direction[1]}
+                fontSize={13} textAnchor="middle" dominantBaseline="central" fill="#075985" fontWeight="bold"
+                stroke="white" strokeWidth="3" paintOrder="stroke">{angle}</text>;
         })}
         {Object.entries(points).map(([name, v]) => {
             const [x,y] = xy(v), outward = name === 'O' ? [-0.7,0.8] : name === 'M' ? unit(xy(p), xy(m)) : unit([ox,oy], [x,y]);

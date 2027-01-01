@@ -27,19 +27,20 @@ export class MeasurementConversionValuesGenerator implements ProblemGenerator<
             );
         }
         const pair = numericConversionPairs[config.unitPair!];
-        if (config.numericProfile !== 'integer' && config.numericProfile !== 'decimal') {
+        const {numericProfile} = config;
+        if (numericProfile !== 'integer' && numericProfile !== 'decimal' && numericProfile !== 'mixed-decimal') {
             throw new GeneratorValidationError(
                 'measurement-conversion-values',
                 `Unsupported numeric profile "${config.numericProfile}".`
             );
         }
         validateConfigFields('measurement-conversion-values', config, ['range']);
-        const tuples = conversionValueTuples(config.unitPair!, config.numericProfile, config.range!);
+        const tuples = conversionValueTuples(config.unitPair!, numericProfile, config.range!);
         if (!tuples.length) throw new GeneratorValidationError('measurement-conversion-values', 'Unsupported canonical range.');
         const selected = tuples[Math.floor(random() * tuples.length)]!;
         const equality = (largerHundredths: number) => ({largerHundredths,
             smallerHundredths: largerHundredths * pair.factor});
-        return {data: {pair: {...pair}, numericExamples: {numberKind: config.numericProfile,
+        return {data: {pair: {...pair}, numericExamples: {numberKind: numericProfile === 'mixed-decimal' ? 'decimal' : numericProfile,
             equalities: [equality(selected[0]), equality(selected[1])]}}};
     }
 }

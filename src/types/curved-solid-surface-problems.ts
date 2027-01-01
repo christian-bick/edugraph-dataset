@@ -14,4 +14,17 @@ export type CylinderSurfaceProblem = CurvedSolidSurface & Readonly<{
     lateralAreaPiCoefficient: number;
 }>;
 
-export type CurvedSolidSurfaceProblem = CylinderSurfaceProblem;
+export type ConeSurfaceProblem = CurvedSolidSurface & Readonly<{
+    solid: 'cone';
+    height: number;
+    slantHeight: number;
+    diskAreaPiCoefficient: number;
+    lateralAreaPiCoefficient: number;
+}>;
+
+export type SphereSurfaceProblem = CurvedSolidSurface & Readonly<{
+    solid: 'sphere';
+    greatDiskAreaPiCoefficient: number;
+}>;
+
+export type CurvedSolidSurfaceProblem = CylinderSurfaceProblem | ConeSurfaceProblem | SphereSurfaceProblem;

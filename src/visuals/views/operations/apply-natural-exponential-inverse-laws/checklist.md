@@ -1,0 +1,2 @@
+- **Identity:** Apply each inverse composition of the natural logarithm and the base-e exponential, with its real domain.
+- **Modes:** The question shows both compositions and asks for the recovered inputs and domain conditions. The solution simplifies each expression exactly, explains why its logarithm is defined, and states the general identities and their domains.

@@ -20,13 +20,13 @@ count pending competencies in the current specs. A requirement can need several 
 
 | Stage and spec | Partial | No evidence | Implementation TODOs | Ontology TODOs |
 | --- | ---: | ---: | ---: | ---: |
-| [Primary](../../../src/spec/kmk/primary.ts) | 24 | 18 | 5 | 0 |
-| [ESA](../../../src/spec/kmk/secondary-esa.ts) | 40 | 8 | 4 | 0 |
-| [MSA](../../../src/spec/kmk/secondary-msa.ts) | 48 | 9 | 48 | 0 |
-| [AHR](../../../src/spec/kmk/upper-secondary.ts) | 15 | 29 | 63 | 0 |
-| **KMK** | **127** | **64** | **120** | **0** |
+| [Primary](../../../src/spec/kmk/primary.ts) | 24 | 18 | 4 | 0 |
+| [ESA](../../../src/spec/kmk/secondary-esa.ts) | 40 | 8 | 2 | 0 |
+| [MSA](../../../src/spec/kmk/secondary-msa.ts) | 48 | 9 | 13 | 0 |
+| [AHR](../../../src/spec/kmk/upper-secondary.ts) | 15 | 29 | 59 | 0 |
+| **KMK** | **127** | **64** | **78** | **0** |
 
-The 120 implementation definitions span 243 pending permutations in 63 packages.
+The 78 implementation definitions span 150 pending permutations in 36 packages.
 The ontology preview `0.42.0-pre.7.c8464ebb68e3` resolves the seven ontology entries. The resulting
 implementation packages use `SingleMeasurementUnit` and `MultipleMeasurementUnits`, `ObliqueDrawing`,
 `NestedIntervalCompleteness`, and both `LogarithmsBaseE` and `PowersOfE`. Count [shared packages](../../../src/spec/kmk/_packages.ts)

@@ -7,7 +7,8 @@ it('selects one mathematical witness per authored label combination', () => {
     const cases = [
         [[Area.RationalNumberCharacterization, Scope.IrrationalNumbers], 'nonperiodic'],
         [[Area.Root, Area.RationalNumberCharacterization, Scope.IrrationalNumbers], 'root'],
-        [[Area.DecimalNotation, Scope.RealNumbers], 'intervals']
+        [[Area.DecimalNotation, Scope.RealNumbers], 'intervals'],
+        [[Area.NestedIntervalCompleteness], 'nested-completeness']
     ] as const;
     for (const [labels, expected] of cases) {
         const [domain] = normalizeSchemaChoices(schema, labels, 'generator');

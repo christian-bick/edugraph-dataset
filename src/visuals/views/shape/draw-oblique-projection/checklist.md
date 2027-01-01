@@ -1,0 +1,2 @@
+- **Identity** Draw the complete oblique projection of the named solid from a true-size front face, perpendicular-depth start points, and a specified direction and scale.
+- **Modes** The question leaves every rear vertex and every non-front edge for the learner. The solution places the rear vertices at the stated scale along the arrow, joins the required pairs, and dashes the hidden edges.

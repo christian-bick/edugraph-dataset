@@ -1,9 +1,12 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {exactIntersectionTrials, linearIntersectionSides} from '../../../../types/problem-guards/equation-method.ts';
+import {isExactQuadraticIntersection} from '../../../../types/problem-guards/quadratic-function-intersections.ts';
+import {ViewValidationError} from '../../../helpers/validation.ts';
 import {ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
 import {withConfig} from '../../withConfig.tsx';
 import {equationNumber, LinearEquationPremise, sheetSideFormula, validateExactLinearIntersection} from '../linear-equation-method-rendering.tsx';
+import {QuadraticEquationTrials} from '../quadratic-equation-trials.tsx';
 import {EquationTrialsViewSchema, type EquationTrialsViewConfig} from './spec.ts';
 import '../../../../tailwind.css';
 
@@ -13,6 +16,11 @@ const blank = <span className="inline-block w-12 border-b border-slate-500" aria
 
 export function EquationTrialsCore({config, payload}: {config: EquationTrialsViewConfig; payload: ViewRenderPayload<typeof id>}) {
     const {data} = payload.problem;
+    if (isExactQuadraticIntersection(data)) {
+        if (typeof config.spreadsheet !== 'boolean') throw new ViewValidationError(id, 'Expected a prepared presentation mode.');
+        return <QuadraticEquationTrials data={data} spreadsheet={config.spreadsheet}
+            solved={payload.isSolutionView} key={`${payload.seed}/${payload.isSolutionView}/${data.horizontalShift}/${data.verticalShift}/${data.quadraticLinearSlope}/${data.level}`} />;
+    }
     validateExactLinearIntersection(id, data);
     const {spreadsheet} = config, solved = payload.isSolutionView;
     const sides = linearIntersectionSides(data);

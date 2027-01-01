@@ -1,0 +1,3 @@
+- **Task identity:** A cone shows its radius and slant height, or a sphere shows its radius. The task asks for the total surface area in square units.
+- **Question Mode:** The diagram and dimensions are given, with the numerical surface area withheld.
+- **Solution Mode:** The cone solution adds its base disk and lateral surface. The sphere solution uses four times the area of its great disk. The resulting area uses the same dimensions, exact multiples of π and square units.

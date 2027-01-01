@@ -1,6 +1,6 @@
 import {expect, it, vi} from 'vitest';
 import * as rng from '../../../lib/random.ts';
-import {isCylinderSurfaceProblem} from '../../../types/problem-guards/curved-solid-surface.ts';
+import {isConeOrSphereSurface, isCylinderSurfaceProblem} from '../../../types/problem-guards/curved-solid-surface.ts';
 import {CurvedSolidSurfaceRelationsGenerator} from './generator.ts';
 
 const generator = new CurvedSolidSurfaceRelationsGenerator();
@@ -14,6 +14,7 @@ it('draws the complete cylinder domain with an exact circular width, disk and su
                 const {data} = generator.generate({solid: 'cylinder'});
                 const radius = radiusIndex + 2;
                 const height = radius + heightIndex + 2;
+                if (!isCylinderSurfaceProblem(data)) throw Error('Expected the original cylinder payload.');
                 expect(draw).toHaveBeenCalledTimes(2);
                 expect(data.radius).toBe(radius);
                 expect(data.height).toBe(height);
@@ -37,7 +38,19 @@ it('rejects invalid solid configurations before sampling', () => {
     const draw = vi.spyOn(rng, 'random');
     try {
         expect(() => generator.generate({solid: undefined})).toThrow('solid');
-        expect(() => generator.generate({solid: 'sphere'} as never)).toThrow('cylindrical surface');
+        expect(() => generator.generate({solid: 'prism'} as never)).toThrow('curved solid');
         expect(draw).not.toHaveBeenCalled();
     } finally { draw.mockRestore(); }
+});
+
+it.each(['cone', 'sphere'] as const)('generates the exact %s surface coefficients', solid => {
+    const values = new Set<number>();
+    for (let seed = 0; seed < 80; seed++) {
+        rng.setSeed(seed);
+        const {data} = generator.generate({solid});
+        expect(isConeOrSphereSurface(data)).toBe(true);
+        expect(data.solid).toBe(solid);
+        values.add(data.surfaceAreaPiCoefficient);
+    }
+    expect(values.size).toBeGreaterThan(6);
 });

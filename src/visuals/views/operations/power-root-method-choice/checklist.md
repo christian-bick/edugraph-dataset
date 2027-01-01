@@ -1,0 +1,2 @@
+- **Identity:** Ask learners to choose a procedure for an exact positive integer power or for a bracket around a square root after a stated number of updates. Both modes show the same requested result and both available procedures.
+- **Modes:** The question asks for the choice, starting value or bracket, update rule and stopping point. The solution selects the suitable method and gives the actual start, update rule, stopping criterion and resulting power or bracket.

@@ -6600,7 +6600,7 @@ export type CoordinateLineProblem = import('./coordinate-proof-problems.ts').Coo
 export type CircleSimilarityProblem = import('./circle-theorem-problems.ts').CircleSimilarityProblem;
 export type CircleTheoremProblem = import('./circle-theorem-problems.ts').CircleTheoremProblem;
 export type EuclideanTheoremRelationsProblem = import('./euclidean-theorem-relations.ts').EuclideanTheoremRelationsProblem;
-export type EuclideanTheoremProofProblem = CoordinateLineProblem | TriangleMotionProofProblem | PlaneAngleTheoremProblem | PythagoreanProofProblem | TriangleTrigonometricProblem | CircleSimilarityProblem | CircleTheoremProblem | EuclideanTheoremRelationsProblem;
+export type EuclideanTheoremProofProblem = CoordinateLineProblem | TriangleMotionProofProblem | PlaneAngleTheoremProblem | PythagoreanProofProblem | TriangleTrigonometricProblem | CircleSimilarityProblem | CircleTheoremProblem | EuclideanTheoremRelationsProblem | RightTriangleRatioProblem;
 export type PythagoreanProofProblem = import('./geometry-problems.ts').PythagoreanProofProblem;
 export type PythagoreanLengthProblem = import('./geometry-problems.ts').PythagoreanLengthProblem;
 export type CurvedSolidVolumeProblem = import('./geometry-problems.ts').CurvedSolidVolumeProblem;
@@ -6726,6 +6726,7 @@ export type SolidVolumeArgumentProblem = import('./solid-volume-argument-problem
 export type RevolutionProblem = import('./solid-volume-argument-problems.ts').RevolutionProblem;
 export type SpatialDensityProblem = import('./spatial-density-problems.ts').SpatialDensityProblem;
 export type EventualGrowthProblem = import('./eventual-growth-problems.ts').EventualGrowthProblem;
+export type PairedIntervalRatesProblem = import('./paired-interval-rates.ts').PairedIntervalRatesProblem;
 export type FunctionIntervalRateProblem = import('./function-interval-rate-problems.ts').FunctionIntervalRateProblem;
 export type AffineSolutionSetProblem = import('./affine-solution-set-problems.ts').AffineSolutionSetProblem;
 export type ContextualAffineQuadraticEquationProblem = import('./contextual-solution-problems.ts').ContextualAffineQuadraticEquationProblem;
@@ -6750,6 +6751,7 @@ export type SquareMatrixInvertibilityProblem = import('./square-matrix-problems.
 export type MatrixLinearSystemsProblem = import('./matrix-linear-system-problems.ts').MatrixLinearSystemsProblem;
 export type ScaledAlgebraRelationProblem = AlgebraCovariationProblem | SignedAffineQuantityProblem | QuadraticRationalContextProblem | GrowthModelProblem;
 
+export type QuadraticFeatureRecordsProblem = import('./quadratic-feature-records.ts').QuadraticFeatureRecordsProblem;
 export type QuadraticEquationProblem = import('./quadratic-equation-problems.ts').QuadraticEquationProblem;
 export type InvertibleFunctionProblem = import('./invertible-function-problems.ts').InvertibleFunctionProblem;
 export type TrigonometricBranchProblem = import('./trigonometric-branch-problems.ts').TrigonometricBranchProblem;
@@ -6776,7 +6778,51 @@ export type ChartSourceRangeProblem = import('./chart-source-range.ts').ChartSou
 export type EverydayChanceCaseProblem = import('./everyday-chance-case.ts').EverydayChanceCaseProblem;
 export type RationalRootBoundaryProblem = import('./rational-root-boundary.ts').RationalRootBoundaryProblem;
 
+export type PairedEncounterProblem = import('./paired-encounter.ts').PairedEncounterProblem;
+export type VariableSequenceProblem = import('./variable-sequence.ts').VariableSequenceProblem;
+export type NonlinearContextRuleProblem = import('./nonlinear-context-rule.ts').NonlinearContextRuleProblem;
+export type DecimalAlgorithmTraceProblem = import('./decimal-algorithm-trace.ts').DecimalAlgorithmTraceProblem;
+export type PowerRootMethodTraceProblem = import('./power-root-method-trace.ts').PowerRootMethodTraceProblem;
+export type ContextualFunctionWorkspaceProblem = import('./contextual-function-workspace.ts').ContextualFunctionWorkspaceProblem;
+export type UnshiftedSineModelProblem = import('./contextual-function-workspace.ts').UnshiftedSineModelProblem;
+
+export type QuadraticEquationMethodConstraintsProblem = import('./equation-method-problems.ts').QuadraticEquationMethodConstraintsProblem;
+export type EquationMethodChoiceProblem = EquationMethodConstraintsProblem | QuadraticEquationMethodConstraintsProblem;
+export type RatioConstructionProblem = import('./ratio-construction-constraints.ts').RatioConstructionProblem;
+
+export type GeometricDesignRelationProblem = import('./geometric-design-relations.ts').GeometricDesignRelationProblem;
+
+export type NaturalExponentialInverseProblem = import('./natural-exponential-inverse.ts').NaturalExponentialInverseProblem;
+
 export interface ViewTypeMap {
+    'apply-natural-exponential-inverse-laws': NaturalExponentialInverseProblem;
+    'measure-conversion-mixed-units': MeasurementConversionValuesProblem;
+    'real-line-completeness-explanation': RealNumberCharacterizationProblem;
+    'draw-oblique-projection': DimensionedSolidModelProblem;
+    'read-oblique-drawing': DimensionedSolidModelProblem;
+    'semicircle-angle-calculation': CircleTheoremProblem;
+    'symmetry-map-justification': PlaneTransformationProblem;
+    'line-position-argument': PlaneAngleTheoremProblem;
+    'geometry-context-decision': GeometricDesignRelationProblem;
+    'linear-system-trials': PlanarLinearSystemProblem;
+    'linear-system-method-choice': PlanarLinearSystemProblem;
+    'real-quadratic-solution-count': QuadraticEquationProblem;
+    'construct-with-right-triangle-ratio': RatioConstructionProblem;
+    'function-model-tool-solution': ContextualFunctionWorkspaceProblem;
+    'sine-model-workspace': UnshiftedSineModelProblem;
+    'paired-event-count': PairedEncounterProblem;
+    'symbolic-sequence-extension': VariableSequenceProblem;
+    'curved-surface-calculation': CurvedSolidSurfaceProblem;
+    'right-triangle-ratio-measure': RightTriangleRatioProblem;
+    'grouped-quantity-product': QuadraticRationalContextProblem;
+    'contextual-product-rewrite': QuadraticRationalContextProblem;
+    'function-change-sheet': FunctionIntervalRateProblem;
+    'nonlinear-situation-invention': NonlinearContextRuleProblem;
+    'decimal-step-review': DecimalAlgorithmTraceProblem;
+    'power-root-method-choice': PowerRootMethodTraceProblem;
+    'power-root-method-steps': PowerRootMethodTraceProblem;
+    'power-root-method-review': PowerRootMethodTraceProblem;
+    'spreadsheet-root-iteration': PowerRootMethodTraceProblem;
     'everyday-event-description': EverydayChanceCaseProblem;
     'reported-risk-description': EverydayChanceCaseProblem;
     'irrational-root-counterexample': RationalRootBoundaryProblem;
@@ -6887,6 +6933,7 @@ export interface ViewTypeMap {
     'solid-revolution-identification': RevolutionProblem;
     'spatial-density-model': SpatialDensityProblem;
     'eventual-growth-comparison': EventualGrowthProblem;
+    'compare-changing-rates': PairedIntervalRatesProblem;
     'function-average-rate-calculation': FunctionIntervalRateProblem;
     'function-average-rate-interpretation': FunctionIntervalRateProblem;
     'function-graph-rate-estimation': FunctionIntervalRateProblem;
@@ -6984,7 +7031,7 @@ export interface ViewTypeMap {
     'function-intersection-explanation': FunctionIntersectionProblem;
     'equation-trials': FunctionIntersectionProblem;
     'equation-intersections': FunctionIntersectionProblem;
-    'equation-method-choice': EquationMethodConstraintsProblem;
+    'equation-method-choice': EquationMethodChoiceProblem;
     'affine-equation-tool-steps': SingleVariableAffineProblem;
     'function-equality-approximation': FunctionIntersectionProblem;
     'function-arithmetic-model': CombinedFunctionProblem;
@@ -7055,6 +7102,8 @@ export interface ViewTypeMap {
     'function-domain-range-identification': FunctionCorrespondencesProblem;
     'function-graph-correspondence': FunctionCorrespondencesProblem;
     'function-graph-equation-membership': FunctionCorrespondencesProblem;
+    'quadratic-rule-recovery': QuadraticFeatureRecordsProblem;
+    'quadratic-feature-correspondence': QuadraticFeatureRecordsProblem;
     'function-feature-graph-construction': SymbolicFunctionFeatureGraphProblem;
     'proportional-rate-comparison': PairedFunctionRelationsProblem;
     'function-property-comparison': PairedFunctionRelationsProblem;

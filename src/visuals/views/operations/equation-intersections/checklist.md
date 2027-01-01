@@ -1,3 +1,3 @@
-- **Identity:** Solve the given affine equation by graphing both sides on the same correctly scaled coordinate plane and checking the intersection input.
-- **Modes:** The question includes the equation and empty axes. The solution shows two distinguishable lines, their precise intersection and the substitution check.
-- **Graphing tool:** Show places to enter each plot rule and record the intersection in the question. The solution fills both rules and reports the matching ordered pair.
+- **Identity:** Solve the given equation by graphing both sides on the same correctly scaled coordinate plane and checking the intersection inputs.
+- **Modes:** The question includes the equation and empty axes. The solution shows two distinguishable graphs, all precise intersections including any tangency, and the substitution checks.
+- **Graphing tool:** Show places to enter each plot rule and record the intersections in the question. The solution fills both rules and reports every matching ordered pair. For a quadratic, show the plotting window.

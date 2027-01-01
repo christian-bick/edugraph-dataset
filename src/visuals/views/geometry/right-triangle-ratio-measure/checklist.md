@@ -1,0 +1,3 @@
+- **Task identity:** A marked right triangle identifies the reference angle and gives only the side lengths or angle needed to select the relevant ratio.
+- **Question Mode:** The task asks the learner to choose a ratio and recover one unknown length or angle. The result and the worked ratio are withheld.
+- **Solution Mode:** The solution names the adjacent, opposite and hypotenuse sides relative to the reference angle. It substitutes the given quantities into the appropriate ratio or inverse ratio, then reports the requested measure with units.

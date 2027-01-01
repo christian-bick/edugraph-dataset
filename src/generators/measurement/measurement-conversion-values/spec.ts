@@ -1,9 +1,8 @@
 import {Area, Scope} from 'edugraph-ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
-import {generatorLabelRule} from '../../compatibility-rules.ts';
 import {resolveCanonicalRangeFromLabels} from '../../../lib/canonical-range-labels.ts';
-import {conversionRangeChoices, conversionRangeContext, conversionRangeLabels, numericProfileFallbacks,
+import {conversionRangeChoices, conversionRangeContext, conversionRangeLabels, mixedMeasureContext, numericProfileFallbacks,
     permitsConversionValueRange, resolveConversionValueRange, resolveNumericProfile} from './range-profile.ts';
 import {explicitNumericPairExtension, numericConversionUnitPairSchema} from './unit-pair-profile.ts';
 
@@ -12,11 +11,20 @@ export const spec: GeneratorSpec = {
     generalLabels: [Area.UnitScaleRelation, Scope.MultipleFramesOfReference, Scope.NumbersWithoutNegatives, Scope.NumbersWithoutZero],
     compatibility: [
         explicitNumericPairExtension,
-        generatorLabelRule('conversion-canonical-range', [...conversionRangeLabels, ...conversionRangeContext], selected => {
-            const labels = [...conversionRangeLabels, ...conversionRangeContext].filter(selected);
-            const range = resolveCanonicalRangeFromLabels(labels);
-            return range !== undefined && permitsConversionValueRange(labels, range);
-        })
+        {
+            id: 'conversion-canonical-range',
+            dependencies: [
+                ...[...new Set([...conversionRangeLabels, ...conversionRangeContext])].map(label =>
+                    ({scope: 'generator' as const, label})),
+                {scope: 'target', label: mixedMeasureContext}
+            ],
+            predicate: selected => {
+                const labels = [...conversionRangeLabels, ...conversionRangeContext].filter(label => selected.exact('generator', label));
+                if (selected.exact('target', mixedMeasureContext)) labels.push(mixedMeasureContext);
+                const range = resolveCanonicalRangeFromLabels(labels);
+                return range !== undefined && permitsConversionValueRange(labels, range);
+            }
+        }
     ]
 };
 

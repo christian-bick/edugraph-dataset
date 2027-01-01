@@ -1,0 +1,2 @@
+- **Identity:** Both modes show the same original operands, complete proposed written decimal calculation and proposed result. The column work, aligned product rows or quotient places make the relevant place-value decisions observable.
+- **Modes:** The question asks for the first error and a justified repair or an explanation that every step is valid. The solution locates and explains the first invalid regrouping or placement and gives a corrected result, or justifies a valid trace through place-value evidence.

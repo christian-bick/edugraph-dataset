@@ -8,6 +8,7 @@ export const spec: GeneratorSpec = {
     generalLabels: [Area.NumericFunction, Area.AverageRateOfChange]
 };
 export const FunctionIntervalRateRelationsGeneratorSchema = {
-    estimated: [[Area.NumericApproximation], hasLabel(Area.NumericApproximation)]
+    estimated: [[Area.NumericApproximation], hasLabel(Area.NumericApproximation)],
+    quadratic: [[Area.QuadraticExpressionDependence], hasLabel(Area.QuadraticExpressionDependence)]
 } as const;
 export type FunctionIntervalRateRelationsGeneratorConfig = ConfigFromSchema<typeof FunctionIntervalRateRelationsGeneratorSchema>;

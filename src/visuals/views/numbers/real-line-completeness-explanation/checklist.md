@@ -1,0 +1,2 @@
+- **Identity:** Explain completeness from the unit-square diagonal and successive nonempty closed rational intervals. Both modes show the diagonal transferred from zero onto a scaled number line and the displayed nested intervals with their shrinking widths.
+- **Modes:** The question asks why there is one exact common real point, why there is no common rational point, and how the argument generalizes. The solution identifies the point as √2, justifies irrationality, and distinguishes existence from uniqueness using closed bounded nesting and widths tending to zero.

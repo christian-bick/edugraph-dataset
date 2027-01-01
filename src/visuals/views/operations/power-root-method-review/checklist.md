@@ -1,0 +1,2 @@
+- **Identity:** Both modes show the same requested power or root bracket and the entire proposed update and stopping rule with its written trace.
+- **Modes:** The question asks learners to check the proposal and justify a repair or validation. The solution identifies the first incorrect factor, stopping point or interval choice when present and supplies the corrected result. A valid proposal is justified by factor count or the enclosing-square condition.

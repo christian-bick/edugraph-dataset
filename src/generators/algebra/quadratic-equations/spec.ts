@@ -3,7 +3,7 @@ import {selectWeightedLabelSetMap} from '../../../lib/weighted-profiles.ts';
 import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
 
-const profiles = [
+const legacyProfiles = [
     [[Area.CompletingSquare, Area.ConstraintTransformationLogic], 'square-equivalence'],
     [[Area.CompletingSquare, Area.QuadraticFormula, Area.Parameter], 'general-parameters'],
     [[Area.EquationSolving], 'recognizable-square'],
@@ -17,6 +17,9 @@ const profiles = [
     [[Area.AlgebraicFactorization, Area.FunctionZeros], 'function-product'],
     [[Area.CompletingSquare, Area.FunctionExtrema], 'function-vertex']
 ] as const;
+const realSolutionLabels = [Area.QuadraticFormula, Area.SolutionSet, Scope.RealNumbers] as const;
+const realProfile = [realSolutionLabels, 'real-solution-count'] as const;
+const profiles = [...legacyProfiles, realProfile] as const;
 const alternatives = profiles.map(([labels]) => labels);
 export const spec: GeneratorSpec = {
     generatorId: 'quadratic-equations',
@@ -24,6 +27,9 @@ export const spec: GeneratorSpec = {
 };
 export const QuadraticEquationsGeneratorSchema = {
     relation: [Array.from(new Set(alternatives.flat())), selectWeightedLabelSetMap(
-        profiles.map(([labels, value]) => [labels, value, 1] as const)), alternatives]
+        profiles.map(([labels, value]) => [labels, value, 1] as const), {restrictions: [
+            {whenAll: realSolutionLabels, alternatives: [realSolutionLabels]},
+            ...realSolutionLabels.map(label => ({whenNone: [label], alternatives: legacyProfiles.map(([labels]) => labels)}))
+        ]}), alternatives]
 } as const;
 export type QuadraticEquationsGeneratorConfig = ConfigFromSchema<typeof QuadraticEquationsGeneratorSchema>;

@@ -440,6 +440,10 @@ const normalApproximation = new DatasetPermutationBuilder()
         Ability.TextualArticulation
     ]);
 
+const naturalInverseLaws = new DatasetPermutationBuilder()
+    .addLabels([Area.Logarithm, Area.Exponentiation, Area.FunctionInversion, Scope.LogarithmsBaseE, Scope.PowersOfE,
+        Scope.SymbolicAlgebraicRepresentation, Ability.ProcedureExecution]);
+
 export const spec: CompetencyTarget[] = [
     // Numbers and algorithms
     ...toTargets('KMK.AHR12.l1.b3c-solve-quadratic', shared.solveQuadratic()),
@@ -500,7 +504,26 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.AHR12.l1.g7x-compare-runs',
         shared.compareRuns(),
         'Use pooled hits and valid trial totals to decide whether an event looks more likely than a stated ' +
-        'benchmark. Explain the effect of variation across runs.')
+        'benchmark. Explain the effect of variation across runs.'),
+
+    ...toTargets('KMK.AHR12.l1.b3c-compare-quadratic-methods',
+        shared.compareQuadraticMethods(),
+        'Weigh trial, graph and algebra using the supplied quadratic equation, precision and available ' +
+        'resources. Recommend an approach and justify its efficiency and reliability against an ' +
+        'alternative.'),
+    ...toTargets('KMK.AHR12.l1.b3c-compare-system-methods',
+        shared.compareSystemMethods(),
+        'Weigh trial, graph and algebra using the supplied pair of linear equations, precision and ' +
+        'available resources. Recommend an approach and justify its efficiency and reliability against an ' +
+        'alternative.'),
+    ...toTargets('KMK.AHR12.l1.p9a-model-periodic',
+        shared.modelPeriodic(),
+        'Read the peak displacement and period of motion starting at equilibrium. Enter the sine rule in ' +
+        'radians, set a graph window spanning two cycles and use the trace to check a peak and interpret a ' +
+        'later displacement.'),
+
+    ...toTargets('KMK.AHR12.l1.r3s-natural-inverse-laws', naturalInverseLaws,
+        'Recover the input using both inverse composition laws. Explain why the input to the natural logarithm must be positive and why any real input is allowed for the exponential function.')
 ];
 
 const linearEliminationExplanation = defineImplementationPackage({
@@ -765,29 +788,8 @@ const randomVariableTypes = defineImplementationPackage({
 });
 
 // Keep shared TODOs under their original package until the complete tasks can be matched.
-const naturalExponentialBase = defineImplementationPackage({
-    id: 'natural-exponential-base',
-    description: 'Evaluate both inverse compositions of the natural logarithm and exponential function with the appropriate domains.',
-    generators: [{module: 'natural-exponential-inverse-pairs', strategy: 'new'}],
-    views: [{module: 'apply-natural-exponential-inverse-laws', strategy: 'new'}]
-});
-
-const naturalInverseLaws = new DatasetPermutationBuilder()
-    .addLabels([Area.Logarithm, Area.Exponentiation, Area.FunctionInversion, Scope.LogarithmsBaseE, Scope.PowersOfE,
-        Scope.SymbolicAlgebraicRepresentation, Ability.ProcedureExecution]);
-
 export const implementationTodos: ImplementationTodo[] = [
     // Numbers and algorithms
-    ...toImplementationTodos('KMK.AHR12.l1.b3c-compare-quadratic-methods',
-        shared.compareQuadraticMethods(), packages.quadraticEquationMethods,
-        'Weigh trial, graph and algebra using the supplied quadratic equation, precision and available ' +
-        'resources. Recommend an approach and justify its efficiency and reliability against an ' +
-        'alternative.'),
-    ...toImplementationTodos('KMK.AHR12.l1.b3c-compare-system-methods',
-        shared.compareSystemMethods(), packages.linearSystemMethods,
-        'Weigh trial, graph and algebra using the supplied pair of linear equations, precision and ' +
-        'available resources. Recommend an approach and justify its efficiency and reliability against an ' +
-        'alternative.'),
     ...toImplementationTodos('KMK.AHR12.l1.x7e-explain-elimination',
         explainElimination, linearEliminationExplanation,
         'Given a trace, describe the choice of pivot, why each replacement preserves the joint solutions, ' +
@@ -901,11 +903,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'Justify the classification.'),
 
     // Functions
-    ...toImplementationTodos('KMK.AHR12.l1.p9a-model-periodic',
-        shared.modelPeriodic(), packages.digitalSineModel,
-        'Read the peak displacement and period of motion starting at equilibrium. Enter the sine rule in ' +
-        'radians, set a graph window spanning two cycles and use the trace to check a peak and interpret a ' +
-        'later displacement.'),
     ...toImplementationTodos('KMK.AHR12.l1.s6a-interpret-local', interpretInstantaneousRate(), localRates,
         'Given a contextual quantity and a derivative value at one input, explain its sign and magnitude in ' +
         'output units per input unit at that instant.'),
@@ -1016,8 +1013,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'supplied adequacy criterion on expected successes and failures to justify where a normal ' +
         'approximation is reasonable and where skew persists.'),
 
-    ...toImplementationTodos('KMK.AHR12.l1.r3s-natural-inverse-laws', naturalInverseLaws, naturalExponentialBase,
-        'Recover the input using both inverse composition laws. Explain why the input to the natural logarithm must be positive and why any real input is allowed for the exponential function.'),
 ];
 
 export const ontologyTodos: OntologyTodo[] = [];

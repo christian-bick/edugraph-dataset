@@ -5,13 +5,15 @@ import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
 
 // Each family has two equally likely context shapes; an exact family request fixes the choice.
-const families = [[[Area.QuadraticExpressionDependence], 'quadratic', 1], [[Area.RationalExpressionDependence], 'rational', 1]] as const;
+const legacyFamilies = [[[Area.QuadraticExpressionDependence], 'quadratic', 1], [[Area.RationalExpressionDependence], 'rational', 1]] as const;
+const families = [...legacyFamilies, [[Area.QuadraticExpressionDependence, Area.AlgebraicExpression], 'grouped', 1]] as const;
 const roles = [
     [[Area.Equation, Area.AlgebraicModeling, Area.IndependentVariable, Area.DependentVariable], 'model'],
     [[Area.Equation, Scope.TwoVariables], 'locus'],
+    [[Area.AlgebraicModeling, Area.Subexpression], 'model'],
     [[], 'dependency']
 ] as const;
-const familyLabels = families.flatMap(([labels]) => [...labels]);
+const familyLabels = [...new Set(families.flatMap(([labels]) => [...labels]))];
 export const spec: GeneratorSpec = {
     generatorId: 'quadratic-rational-contexts', generalLabels: [Area.NumericFunction],
     compatibility: [{
@@ -23,7 +25,7 @@ export const spec: GeneratorSpec = {
     }]
 };
 export const QuadraticRationalContextsGeneratorSchema = {
-    family: [familyLabels, selectWeightedLabelSetMap(families), families.map(([labels]) => labels)],
+    family: [familyLabels, selectWeightedLabelSetMap(families), legacyFamilies.map(([labels]) => labels)],
     roles: [Array.from(new Set(roles.flatMap(([labels]) => [...labels]))), selectExactLabelSetMap(roles), [[]]]
 } as const;
 export type QuadraticRationalContextsGeneratorConfig = ConfigFromSchema<typeof QuadraticRationalContextsGeneratorSchema>;

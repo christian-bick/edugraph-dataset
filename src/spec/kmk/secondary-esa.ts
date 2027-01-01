@@ -449,7 +449,14 @@ export const spec: CompetencyTarget[] = [
         'Select the outcomes that constitute the event and add their supplied weights.'),
     ...toTargets('KMK.ESA22.ie.x3u-digital-probability',
         shared.digitalProbability(),
-        'Complete the formula for a highlighted spreadsheet cell using the relevant outcome rows, then report the event probability.')
+        'Complete the formula for a highlighted spreadsheet cell using the relevant outcome rows, then report the event probability.'),
+
+    ...toTargets('KMK.ESA22.ie.y9y-draw-oblique-projection',
+        packages.drawObliqueProjection(),
+        'Use the front face in true shape and the supplied receding direction and depth scale to draw a prism or pyramid. Label the relevant vertices and distinguish visible from hidden edges.'),
+    ...toTargets('KMK.ESA22.ie.y9y-read-oblique-drawing',
+        packages.readObliqueDrawing(),
+        'Use the front face and receding edges in the drawing to identify the solid, its base or bases, and the hidden faces.')
 ];
 
 // Recheck pending identities across stages when their shared packages become active.
@@ -461,12 +468,6 @@ export const implementationTodos: ImplementationTodo[] = [
         shared.checkWithBenchmark(), packages.everydayMeasureBenchmarks,
         'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.'),
 
-    ...toImplementationTodos('KMK.ESA22.ie.y9y-draw-oblique-projection',
-        packages.drawObliqueProjection(), packages.obliqueSolidRepresentations,
-        'Use the front face in true shape and the supplied receding direction and depth scale to draw a prism or pyramid. Label the relevant vertices and distinguish visible from hidden edges.'),
-    ...toImplementationTodos('KMK.ESA22.ie.y9y-read-oblique-drawing',
-        packages.readObliqueDrawing(), packages.obliqueSolidRepresentations,
-        'Use the front face and receding edges in the drawing to identify the solid, its base or bases, and the hidden faces.'),
 ];
 
 export const ontologyTodos: OntologyTodo[] = [];

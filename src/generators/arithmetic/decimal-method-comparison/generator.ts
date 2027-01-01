@@ -1,7 +1,7 @@
 import {GeneratorValidationError, validateConfigFields} from '../../../lib/errors.ts';
 import type {ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {DecimalMethodComparisonProblem} from '../../../types/problems.ts';
-import {columnMethodComparison, divisionMethodComparison, multiplicationMethodComparison} from './work.ts';
+import {columnMethodComparison, divisionMethodComparison, multiplicationMethodComparison} from '../decimal-method-work.ts';
 import {type DecimalMethodComparisonGeneratorConfig, DecimalMethodComparisonGeneratorSchema} from './spec.ts';
 
 const generatorId = 'decimal-method-comparison';

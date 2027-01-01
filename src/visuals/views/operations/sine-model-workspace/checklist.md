@@ -1,0 +1,3 @@
+- **Task identity:** A periodic displacement starts at equilibrium moving upward, with given amplitude and period. The digital task uses an unshifted sine rule in radians.
+- **Question Mode:** The given quantities, two-cycle requirement and trace inputs are visible. The sine rule, resulting graph and trace values are withheld.
+- **Solution Mode:** The unshifted rule uses the given amplitude and angular frequency, the window spans exactly two cycles, and the trace explanation verifies the first peak and interprets the later signed displacement.

@@ -1,2 +1,2 @@
-- **Identity:** Recommend a solution method for the given affine equation and compare it with another method using the stated accuracy and workspace constraints.
+- **Identity:** Recommend a solution method for the given equation and compare it with another method using the stated accuracy and workspace constraints.
 - **Modes:** The question gives the equation, exactness requirement, available trials and graph grid. The solution supports the recommendation with actual values or equivalent equations and a comparison grounded in these constraints.

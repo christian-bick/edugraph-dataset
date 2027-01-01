@@ -89,9 +89,15 @@ export type PlaneSystemSubstitution = Readonly<{
     eliminated: 'x' | 'y';
 }>;
 
+export type PlaneSystemTrial = Readonly<{x: number; y: number; secondLeft: number; matches: boolean}>;
+export type PlaneSystemTrialStudy = Readonly<{
+    rows: readonly PlaneSystemTrial[];
+    graphStep: 1;
+}>;
+
 export type PlanarLinearSystemProblem = Readonly<{
     kind: 'planar-linear-systems';
-    profile: 'correspondence' | 'substitution' | 'elimination' | 'estimate' | 'inspection' | 'model';
+    profile: 'correspondence' | 'substitution' | 'elimination' | 'estimate' | 'inspection' | 'model' | 'trials' | 'method-comparison';
     lines: readonly [PlaneLine, PlaneLine];
     geometry: readonly [PlaneLineGeometry, PlaneLineGeometry];
     extent: number;
@@ -99,4 +105,5 @@ export type PlanarLinearSystemProblem = Readonly<{
     witness: Readonly<{point: PlanePoint; leftValues: readonly [SignedRational, SignedRational]}>;
     elimination: PlaneSystemElimination;
     substitution: PlaneSystemSubstitution | null;
+    trialStudy?: PlaneSystemTrialStudy;
 }>;

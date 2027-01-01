@@ -1,0 +1,3 @@
+- **Task identity:** A quadratic, exponential or inverse-proportional rule is given. The learner invents a situation, states quantities and units, and chooses and explains a plausible input domain.
+- **Question Mode:** The rule and requirements are visible. An example situation, its domain and example values are withheld.
+- **Solution Mode:** One plausible example interprets the feature of the given family and states quantities, units and an admissible domain. Two or more substituted inputs verify the example values.

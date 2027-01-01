@@ -1,11 +1,13 @@
 import {createRoot} from 'react-dom/client';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {evaluateLinearSide, isEquationMethodConstraintsProblem} from '../../../../types/problem-guards/equation-method.ts';
+import {isQuadraticEquationMethodConstraintsProblem} from '../../../../types/problem-guards/quadratic-equation-method-constraints.ts';
 import {validateProblemData, ViewValidationError} from '../../../helpers/validation.ts';
 import {ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
 import {withConfig} from '../../withConfig.tsx';
 import {equationNumber, LinearEquationPremise} from '../linear-equation-method-rendering.tsx';
 import {exactNumericValue} from '../numerical-power-expression-format.tsx';
+import {QuadraticEquationMethodChoice} from '../quadratic-equation-method-choice.tsx';
 import {EquationMethodChoiceViewSchema} from './spec.ts';
 import '../../../../tailwind.css';
 
@@ -14,6 +16,7 @@ const number = equationNumber;
 
 export function EquationMethodChoiceCore({payload}: {payload: ViewRenderPayload<typeof id>}) {
     const {data} = payload.problem;
+    if (isQuadraticEquationMethodConstraintsProblem(data)) return <QuadraticEquationMethodChoice data={data} solved={payload.isSolutionView} />;
     validateProblemData(id, data, ['kind', 'sides', 'trials', 'graphStep', 'exactRoot']);
     if (!isEquationMethodConstraintsProblem(data)) throw new ViewValidationError(id, 'Expected one exact root with a bounded trial and graph setup.');
     const [left, right] = data.sides;

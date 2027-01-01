@@ -10,7 +10,9 @@ const alternatives = [
     [[Area.AATriangleSimilarity], 'aa'],
     [[Area.AATriangleSimilarity, Area.Dilation], 'aa-transformation'],
     [[Area.TriangleProportionalityTheorem, Area.AATriangleSimilarity], 'parallel-section'],
-    [[Area.TriangleProportionalityTheorem, Area.SASTriangleSimilarity], 'proportional-section']
+    [[Area.TriangleProportionalityTheorem, Area.SASTriangleSimilarity], 'proportional-section'],
+    [[Area.Line, Area.ParallelismRelation, Area.ParallelTransversalAngleTheorem], 'parallel-converse'],
+    [[Area.Line, Area.PerpendicularityRelation, Area.RightAngle], 'perpendicular-lines']
 ] as const;
 const labels = [...new Set(alternatives.flatMap(([capabilities]) => [...capabilities]))];
 export const spec: GeneratorSpec = {

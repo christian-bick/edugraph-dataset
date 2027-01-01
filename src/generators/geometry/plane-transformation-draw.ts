@@ -3,6 +3,7 @@ import {random} from '../../lib/random.ts';
 import type {PlaneCoordinatePair, PlaneMotion, PlaneMotionTrial} from '../../types/geometry-problems.ts';
 import type {PlaneTransformationProblem} from '../../types/problems.ts';
 import {transformPoint} from './plane-motion-math.ts';
+import {drawSymmetryMap} from './plane-symmetry-map.ts';
 
 const id = 'plane-transformation-relations';
 type Relation = PlaneTransformationProblem['relation'];
@@ -113,6 +114,7 @@ export function drawPlaneTransformation(
     relation: Relation | 'dilation-lines' | 'dilation-segments',
     motionKinds: readonly PlaneMotion['kind'][] | 'concealed'
 ): PlaneTransformationProblem | null {
+    if (relation === 'symmetry') return drawSymmetryMap(motionKinds);
     if(relation==='dilation-lines'||relation==='dilation-segments'){
         if(motionKinds==='concealed'||motionKinds.length!==1||motionKinds[0]!=='dilation')throw new GeneratorValidationError(id,'The experiment requires a single dilation.');
         return dilationTrials(relation === 'dilation-lines');

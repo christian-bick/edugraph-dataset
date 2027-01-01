@@ -463,6 +463,9 @@ const conditioningModel = () => new DatasetPermutationBuilder()
 const recognizeConditioning = conditioningModel();
 const digitalRecognizeConditioning = conditioningModel().addLabels([Scope.StatisticalTool]);
 
+const explainCompleteness = new DatasetPermutationBuilder()
+    .addLabels([Area.NestedIntervalCompleteness, Scope.Numberline, Ability.ConceptGeneralization]);
+
 export const spec: CompetencyTarget[] = [
     // Number and operations
     ...toTargets('KMK.MSA22.im.f7t-interpret-directed-quantity', shared.interpretDirectedQuantity()),
@@ -905,164 +908,133 @@ export const spec: CompetencyTarget[] = [
         'the event probability.'),
     ...toTargets('KMK.MSA22.im.v5r-need-irrationals', needIrrationals,
         'Supply a positive integer that is not a perfect square, use the square-root criterion to exclude ' +
-        'rational solutions and explain how a real root solves the problem.')
+        'rational solutions and explain how a real root solves the problem.'),
+
+    ...toTargets('KMK.MSA22.im.a6r-evaluate-decimal-method',
+        evaluateDecimalMethod,
+        'Trace the work through the place-value columns. Identify the first invalid regrouping or placement and ' +
+        'justify a repair, or explain why all steps are valid.'),
+    ...toTargets('KMK.MSA22.im.a6r-choose-power-root-method', choosePowerRootMethod,
+        'Pick a procedure suited to the requested result and describe its starting value, update rule and ' +
+        'stopping point. Contrast direct multiplication with narrowing a root interval by testing squares.'),
+    ...toTargets('KMK.MSA22.im.a6r-trace-power-root-method', tracePowerRootMethod,
+        'Complete the running products for a positive integer exponent or update both endpoints after each ' +
+        'square test for the requested number of bisections. Report the resulting power or root bounds.'),
+    ...toTargets('KMK.MSA22.im.a6r-evaluate-power-root-method',
+        evaluatePowerRootMethod,
+        'Check whether a proposed update and stopping rule deliver the right number of factors or retain the ' +
+        'positive root in the final bracket. Explain a failing step or justify the valid method.'),
+    ...toTargets('KMK.MSA22.im.f6r-implement-root-iteration', implementRootIteration,
+        'Write the seed and row formulas using references to fixed inputs and the preceding row. Fill the stated ' +
+        'number of updates and give the resulting estimate or bracket. Test that changing the input updates the ' +
+        'linked cells.'),
+    ...toTargets('KMK.MSA22.im.d7z-count-pairs', countPairs,
+        'Count the encounters recorded by each of n people meeting every other person once. Relate the total to ' +
+        'twice the number of encounters and divide by two. Explain the factor of two.'),
+    ...toTargets('KMK.MSA22.im.v3q-continue-from-variable',
+        continueFromVariable,
+        'Let a stand for any positive integer. Write the next terms after a when each step adds a stated ' +
+        'increment or multiplies by a stated factor. Give expressions that work for every allowed a.'),
+    ...toTargets('KMK.MSA22.im.a5s-round-surface', roundSurface,
+        'Use the slant height and radius for the lateral cone area and include the base disk. For a sphere, use ' +
+        'four times the area of its great disk. Give square units.'),
+    ...toTargets('KMK.MSA22.im.t7d-ratio-measure', ratioMeasure(),
+        'Identify the opposite, adjacent and hypotenuse relative to the reference angle. Choose and state a ' +
+        'suitable ratio, substitute the given measures, solve for a length or recover an angle, and report ' +
+        'units.'),
+    ...toTargets('KMK.MSA22.im.d9y-ratio-measure', ratioMeasure(),
+        'Identify the opposite, adjacent and hypotenuse relative to the reference angle. Choose and state a ' +
+        'suitable ratio, substitute the given measures, solve for a length or recover an angle, and report ' +
+        'units.'),
+    ...toTargets('KMK.MSA22.im.u9b-model-grouped-product', modelGroupedProduct,
+        'Define the variable and construct a product for the total area of identical plots from their count and ' +
+        'the relation between their dimensions. Show which grouped factor gives the second length.'),
+    ...toTargets('KMK.MSA22.im.u9b-rewrite-grouped-product',
+        rewriteGroupedProduct,
+        'Use the given grouping of equal plots and the side-length relationship to expand the total-area product ' +
+        'and collect powers. Retain the variable and its allowed range.'),
+    ...toTargets('KMK.MSA22.im.z6g-find-quadratic-rule', findQuadraticRule,
+        'Given a quadratic family, read a marked vertex and one other point, find the scale factor and write the ' +
+        'vertex form. Verify it against another observation.'),
+    ...toTargets('KMK.MSA22.im.g5s-connect-features', connectFeatures,
+        'Identify the zero inputs or the turning point in the expression. Mark the matching table rows and graph ' +
+        'locations and explain why they describe the same feature.'),
+    ...toTargets('KMK.MSA22.im.a5h-compare-changing-rates',
+        compareChangingRates,
+        'Read the paired plots and tables. Compare output changes over equal input steps, describe the pattern ' +
+        'and explain what the changes mean for the quantities. For the digital version specify plot entries and ' +
+        'a table step that displays both intervals.'),
+    ...toTargets('KMK.MSA22.im.h9r-trial-quadratic', trialQuadratic,
+        'For each specified search interval tabulate the two sides at successive candidates and refine to a ' +
+        'matching input. In the sheet version supply the formulas and matching rows.'),
+    ...toTargets('KMK.MSA22.im.h9r-plot-quadratic',
+        plotQuadraticEquation,
+        'Graph a parabola and a line in a common window. Identify all intersections including a possible ' +
+        'tangency, report their input values and check them. For the digital version supply the window and ' +
+        'intersection outputs.'),
+    ...toTargets('KMK.MSA22.im.h9r-compare-quadratic-methods',
+        shared.compareQuadraticMethods(),
+        'Weigh trial, graph and algebra using the supplied quadratic equation, precision and available ' +
+        'resources. Recommend an approach and justify its efficiency and reliability against an alternative.'),
+    ...toTargets('KMK.MSA22.im.h9r-trial-system', trialSystem,
+        'Step through a bounded range of one coordinate, use the first equation to generate candidate pairs and ' +
+        'test each against the second. Show the common pair. In the sheet version give the two cell formulas.'),
+    ...toTargets('KMK.MSA22.im.h9r-compare-system-methods',
+        shared.compareSystemMethods(),
+        'Weigh trial, graph and algebra using the supplied pair of linear equations, precision and available ' +
+        'resources. Recommend an approach and justify its efficiency and reliability against an alternative.'),
+    ...toTargets('KMK.MSA22.im.e6f-count-quadratic', countQuadratic,
+        'Use the expression under the square root in the quadratic formula to justify zero, one or two real ' +
+        'solutions. Explain why a repeated root contributes just one distinct value.'),
+    ...toTargets('KMK.MSA22.im.c6d-investigate-model', investigateModel,
+        'From the situation enter a linear, quadratic or exponential function and choose a window respecting the ' +
+        'input domain. Use the trace to predict an output and interpret it with units.'),
+    ...toTargets('KMK.MSA22.im.x5b-model-periodic', shared.modelPeriodic(),
+        'Read the peak displacement and period of motion starting at equilibrium. Enter the sine rule in ' +
+        'radians, set a graph window spanning two cycles and use the trace to check a peak and interpret a later ' +
+        'displacement.'),
+    ...toTargets('KMK.MSA22.im.b4t-describe-changing-rate', describeChangingRate,
+        'Enter the rule and formulas for differences per input unit on consecutive equal intervals. Use the ' +
+        'resulting table to describe the direction and changing size of the change in context.'),
+    ...toTargets('KMK.MSA22.im.z9t-invent-nonlinear-situation',
+        inventNonlinearSituation,
+        'Name quantities, units and an admissible domain. Explain the extremum, fixed growth factor or constant ' +
+        'product in that setting and verify example values. Accept any coherent story.'),
+    ...toTargets('KMK.MSA22.im.p5g-justify-symmetry', justifySymmetry,
+        'Track vertices and edges under the given map. Explain why the complete boundary coincides, or give a ' +
+        'counterexample to the proposed symmetry.'),
+    ...toTargets('KMK.MSA22.im.p5g-justify-position', justifyPosition,
+        'Use the given angle facts and a transversal to establish parallelism or use angle relationships to show ' +
+        'that intersecting lines are perpendicular. Explain why the conclusion follows from the givens.'),
+    ...toTargets('KMK.MSA22.im.p5g-context-decisions', contextDecisions,
+        'Read the design constraints. Decide whether a pattern can be mirrored, a part will fit, a scale plan is ' +
+        'faithful, or a guide rail has the required alignment. Explain the decision using the relevant geometric ' +
+        'invariant.'),
+    ...toTargets('KMK.MSA22.im.d9y-construct-ratio', constructRatio,
+        'Choose side lengths in the stated sine, cosine or tangent ratio. Construct a perpendicular and complete ' +
+        'the triangle to the specified scale. Indicate the reference angle and verify the ratio using the ' +
+        'drawing marks or digital commands.'),
+    ...toTargets('KMK.MSA22.im.d9y-thales-angle', thalesAngle,
+        'Identify the diameter, infer the right angle at the point on the circle, then use the triangle angle ' +
+        'sum and the supplied acute angle to compute the other angle in degrees.'),
+    ...toTargets('KMK.MSA22.im.d9y-prove-with-thales', proveWithThales,
+        'For an arbitrary external point and circle center, take an intersection of the given circle with the ' +
+        'circle on their joining segment as diameter. Deduce perpendicularity by Thales, then prove tangency. In ' +
+        'the digital version include the construction record and justify the result for every admissible ' +
+        'position.'),
+    ...toTargets('KMK.MSA22.im.d9y-prove-with-ratios', proveWithRatios,
+        'Express sine, cosine and tangent using the same acute angle. Use the common hypotenuse and nonzero ' +
+        'adjacent side to prove that dividing sine by cosine gives tangent.'),
+
+    ...toTargets('KMK.MSA22.im.r2a-draw-oblique-projection',
+        packages.drawObliqueProjection(),
+        'Use the front face in true shape and the supplied receding direction and depth scale to draw a prism or pyramid. Label the relevant vertices and distinguish visible from hidden edges.'),
+    ...toTargets('KMK.MSA22.im.r2a-read-oblique-drawing',
+        packages.readObliqueDrawing(),
+        'Use the front face and receding edges in the drawing to identify the solid, its base or bases, and the hidden faces.'),
+    ...toTargets('KMK.MSA22.im.x2q-explain-completeness', explainCompleteness,
+        'Use the unit-square diagonal and a sequence of nested closed rational intervals with widths tending to zero. Explain why the intervals locate one exact real point even though the rational approximations miss it, and generalize the reasoning.')
 ];
-
-const decimalMethodEvaluation = defineImplementationPackage({
-    id: 'decimal-method-evaluation',
-    description: 'Evaluate a written decimal calculation and explain why its steps preserve place value.',
-    generators: [{module: 'decimal-algorithm-traces', strategy: 'new'}],
-    views: [{module: 'decimal-step-review', strategy: 'new'}]
-});
-
-const powerRootAlgorithms = defineImplementationPackage({
-    id: 'power-root-algorithms',
-    description: 'Select, trace and evaluate power and root methods and implement iterative approximations in ' +
-        'a spreadsheet.',
-    generators: [{module: 'power-root-method-traces', strategy: 'new'}],
-    views: [
-        {module: 'power-root-method-choice', strategy: 'new'},
-        {module: 'power-root-method-steps', strategy: 'new'},
-        {module: 'power-root-method-review', strategy: 'new'},
-        {module: 'spreadsheet-root-iteration', strategy: 'new'}
-    ]
-});
-
-const mutualEncounterCounts = defineImplementationPackage({
-    id: 'mutual-encounter-counts',
-    description: 'Count unordered pairs in a group and account for double counting.',
-    generators: [{module: 'complete-pair-events', strategy: 'new'}],
-    views: [{module: 'paired-event-count', strategy: 'new'}]
-});
-
-const generalizedSequenceContinuation = defineImplementationPackage({
-    id: 'generalized-sequence-continuation',
-    description: 'Continue a sequence by interpreting a variable as a general number.',
-    generators: [{module: 'variable-sequence-seeds', strategy: 'new'}],
-    views: [{module: 'symbolic-sequence-extension', strategy: 'new'}]
-});
-
-const coneSphereSurfaces = defineImplementationPackage({
-    id: 'cone-sphere-surfaces',
-    description: 'Use a cone’s slant height and base or a sphere’s radius to calculate its surface area.',
-    generators: [{module: 'curved-solid-surface-relations', strategy: 'new'}],
-    views: [{module: 'curved-surface-calculation', strategy: 'new'}]
-});
-
-const rightTriangleMeasurement = defineImplementationPackage({
-    id: 'right-triangle-measurement',
-    description: 'Select the side ratio that determines an unknown side or angle of a right triangle.',
-    generators: [{module: 'right-triangle-ratio-relations', strategy: 'expand'}],
-    views: [{module: 'right-triangle-ratio-measure', strategy: 'new'}]
-});
-
-const groupedContextExpressions = defineImplementationPackage({
-    id: 'grouped-context-expressions',
-    description: 'Model a product with two variable factors and relate its expansion to the original ' +
-        'quantities.',
-    generators: [{module: 'quadratic-rational-contexts', strategy: 'expand'}],
-    views: [
-        {module: 'grouped-quantity-product', strategy: 'new'},
-        {module: 'contextual-product-rewrite', strategy: 'new'}
-    ]
-});
-
-const quadraticRepresentations = defineImplementationPackage({
-    id: 'quadratic-representations',
-    description: 'Recover a quadratic rule and explain corresponding features in a graph, value table and ' +
-        'equation.',
-    generators: [{module: 'quadratic-feature-records', strategy: 'new'}],
-    views: [
-        {module: 'quadratic-rule-recovery', strategy: 'new'},
-        {module: 'quadratic-feature-correspondence', strategy: 'new'}
-    ]
-});
-
-const nonlinearFunctionComparison = defineImplementationPackage({
-    id: 'nonlinear-function-comparison',
-    description: 'Compare rates of change of linear, quadratic and inversely proportional quantities over ' +
-        'intervals.',
-    generators: [{module: 'paired-interval-rates', strategy: 'new'}],
-    views: [{module: 'compare-changing-rates', strategy: 'new'}]
-});
-
-const realQuadraticSolutionCount = defineImplementationPackage({
-    id: 'real-quadratic-solution-count',
-    description: 'Determine and justify how many real solutions a quadratic equation has.',
-    generators: [{module: 'quadratic-equations', strategy: 'expand'}],
-    views: [{module: 'real-quadratic-solution-count', strategy: 'new'}]
-});
-
-const digitalFunctionApplications = defineImplementationPackage({
-    id: 'digital-function-applications',
-    description: 'Investigate a contextual model using graphing settings and interpret its output in the ' +
-        'allowed domain.',
-    generators: [{module: 'contextual-function-workspace', strategy: 'new'}],
-    views: [{module: 'function-model-tool-solution', strategy: 'new'}]
-});
-
-const changeOverIntervals = defineImplementationPackage({
-    id: 'change-over-intervals',
-    description: 'Use a worksheet to compare changes in a nonlinear quantity over equal intervals.',
-    generators: [{module: 'function-interval-rate-relations', strategy: 'expand'}],
-    views: [{module: 'function-change-sheet', strategy: 'new'}]
-});
-
-const nonlinearContextInvention = defineImplementationPackage({
-    id: 'nonlinear-context-invention',
-    description: 'Describe a plausible situation, units and domain for a given nonlinear function.',
-    generators: [{module: 'nonlinear-context-rules', strategy: 'new'}],
-    views: [{module: 'nonlinear-situation-invention', strategy: 'new'}]
-});
-
-const symmetryJustification = defineImplementationPackage({
-    id: 'symmetry-justification',
-    description: 'Explain whether a proposed transformation maps a figure onto itself.',
-    generators: [{module: 'plane-transformation-relations', strategy: 'expand'}],
-    views: [{module: 'symmetry-map-justification', strategy: 'new'}]
-});
-
-const linePositionJustification = defineImplementationPackage({
-    id: 'line-position-justification',
-    description: 'Justify the relative position of two lines from geometric constraints.',
-    generators: [{module: 'plane-angle-theorem-relations', strategy: 'expand'}],
-    views: [{module: 'line-position-argument', strategy: 'new'}]
-});
-
-const geometricContextDecisions = defineImplementationPackage({
-    id: 'geometric-context-decisions',
-    description: 'Use geometric properties to make a decision in a practical situation.',
-    generators: [{module: 'geometric-design-relations', strategy: 'new'}],
-    views: [{module: 'geometry-context-decision', strategy: 'new'}]
-});
-
-const rightTriangleConstruction = defineImplementationPackage({
-    id: 'right-triangle-construction',
-    description: 'Construct a right triangle at a given scale from a specified trigonometric ratio.',
-    generators: [{module: 'ratio-construction-constraints', strategy: 'new'}],
-    views: [{module: 'construct-with-right-triangle-ratio', strategy: 'new'}]
-});
-
-const semicircleMeasures = defineImplementationPackage({
-    id: 'semicircle-measures',
-    description: 'Use the right angle subtended by a diameter to determine a missing angle.',
-    generators: [{module: 'circle-theorem-relations', strategy: 'expand'}],
-    views: [{module: 'semicircle-angle-calculation', strategy: 'new'}]
-});
-
-const semicircleTangentProof = defineImplementationPackage({
-    id: 'semicircle-tangent-proof',
-    description: 'Prove tangency by relating a radius to an angle in a semicircle.',
-    generators: [{module: 'circle-theorem-relations', strategy: 'expand'}],
-    views: [{module: 'euclidean-theorem-proof', strategy: 'expand'}]
-});
-
-const rightTriangleRatioProof = defineImplementationPackage({
-    id: 'right-triangle-ratio-proof',
-    description: 'Derive an identity from side ratios in an arbitrary right triangle.',
-    generators: [{module: 'right-triangle-ratio-relations', strategy: 'expand'}],
-    views: [{module: 'euclidean-theorem-proof', strategy: 'reuse'}]
-});
 
 const locusConstructionSolvability = defineImplementationPackage({
     id: 'locus-construction-solvability',
@@ -1122,44 +1094,8 @@ const twoStageChanceModels = defineImplementationPackage({
 });
 
 // Recheck shared pending definitions for equivalence when their packages become active.
-const realLineCompleteness = defineImplementationPackage({
-    id: 'real-line-completeness',
-    description: 'Use nested closed intervals to distinguish an exact real position from its rational decimal approximations.',
-    generators: [{module: 'real-number-characterizations', strategy: 'expand'}],
-    views: [{module: 'real-line-completeness-explanation', strategy: 'new'}]
-});
-
-const explainCompleteness = new DatasetPermutationBuilder()
-    .addLabels([Area.NestedIntervalCompleteness, Scope.Numberline, Ability.ConceptGeneralization]);
-
 export const implementationTodos: ImplementationTodo[] = [
     // Number and operations
-    ...toImplementationTodos('KMK.MSA22.im.a6r-evaluate-decimal-method',
-        evaluateDecimalMethod, decimalMethodEvaluation,
-        'Trace the work through the place-value columns. Identify the first invalid regrouping or placement and ' +
-        'justify a repair, or explain why all steps are valid.'),
-    ...toImplementationTodos('KMK.MSA22.im.a6r-choose-power-root-method', choosePowerRootMethod, powerRootAlgorithms,
-        'Pick a procedure suited to the requested result and describe its starting value, update rule and ' +
-        'stopping point. Contrast direct multiplication with narrowing a root interval by testing squares.'),
-    ...toImplementationTodos('KMK.MSA22.im.a6r-trace-power-root-method', tracePowerRootMethod, powerRootAlgorithms,
-        'Complete the running products for a positive integer exponent or update both endpoints after each ' +
-        'square test for the requested number of bisections. Report the resulting power or root bounds.'),
-    ...toImplementationTodos('KMK.MSA22.im.a6r-evaluate-power-root-method',
-        evaluatePowerRootMethod, powerRootAlgorithms,
-        'Check whether a proposed update and stopping rule deliver the right number of factors or retain the ' +
-        'positive root in the final bracket. Explain a failing step or justify the valid method.'),
-    ...toImplementationTodos('KMK.MSA22.im.f6r-implement-root-iteration', implementRootIteration, powerRootAlgorithms,
-        'Write the seed and row formulas using references to fixed inputs and the preceding row. Fill the stated ' +
-        'number of updates and give the resulting estimate or bracket. Test that changing the input updates the ' +
-        'linked cells.'),
-    ...toImplementationTodos('KMK.MSA22.im.d7z-count-pairs', countPairs, mutualEncounterCounts,
-        'Count the encounters recorded by each of n people meeting every other person once. Relate the total to ' +
-        'twice the number of encounters and divide by two. Explain the factor of two.'),
-    ...toImplementationTodos('KMK.MSA22.im.v3q-continue-from-variable',
-        continueFromVariable, generalizedSequenceContinuation,
-        'Let a stand for any positive integer. Write the next terms after a when each step adds a stated ' +
-        'increment or multiplies by a stated factor. Give expressions that work for every allowed a.'),
-
     // Quantities and measurement
     ...toImplementationTodos('KMK.MSA22.im.r4u-choose-unit', shared.chooseMeasurementUnit(), packages.measurementUnitChoice,
         'Choose a scale suited to the purpose, including euros versus cents and degrees versus fractions of a turn. ' +
@@ -1167,100 +1103,8 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.MSA22.im.c2a-check-with-benchmark',
         shared.checkWithBenchmark(), packages.everydayMeasureBenchmarks,
         'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.'),
-    ...toImplementationTodos('KMK.MSA22.im.a5s-round-surface', roundSurface, coneSphereSurfaces,
-        'Use the slant height and radius for the lateral cone area and include the base disk. For a sphere, use ' +
-        'four times the area of its great disk. Give square units.'),
-    ...toImplementationTodos('KMK.MSA22.im.t7d-ratio-measure', ratioMeasure(), rightTriangleMeasurement,
-        'Identify the opposite, adjacent and hypotenuse relative to the reference angle. Choose and state a ' +
-        'suitable ratio, substitute the given measures, solve for a length or recover an angle, and report ' +
-        'units.'),
-
     // Patterns and functions
-    ...toImplementationTodos('KMK.MSA22.im.u9b-model-grouped-product', modelGroupedProduct, groupedContextExpressions,
-        'Define the variable and construct a product for the total area of identical plots from their count and ' +
-        'the relation between their dimensions. Show which grouped factor gives the second length.'),
-    ...toImplementationTodos('KMK.MSA22.im.u9b-rewrite-grouped-product',
-        rewriteGroupedProduct, groupedContextExpressions,
-        'Use the given grouping of equal plots and the side-length relationship to expand the total-area product ' +
-        'and collect powers. Retain the variable and its allowed range.'),
-    ...toImplementationTodos('KMK.MSA22.im.z6g-find-quadratic-rule', findQuadraticRule, quadraticRepresentations,
-        'Given a quadratic family, read a marked vertex and one other point, find the scale factor and write the ' +
-        'vertex form. Verify it against another observation.'),
-    ...toImplementationTodos('KMK.MSA22.im.a5h-compare-changing-rates',
-        compareChangingRates, nonlinearFunctionComparison,
-        'Read the paired plots and tables. Compare output changes over equal input steps, describe the pattern ' +
-        'and explain what the changes mean for the quantities. For the digital version specify plot entries and ' +
-        'a table step that displays both intervals.'),
-    ...toImplementationTodos('KMK.MSA22.im.h9r-trial-quadratic', trialQuadratic, packages.quadraticEquationMethods,
-        'For each specified search interval tabulate the two sides at successive candidates and refine to a ' +
-        'matching input. In the sheet version supply the formulas and matching rows.'),
-    ...toImplementationTodos('KMK.MSA22.im.h9r-plot-quadratic',
-        plotQuadraticEquation, packages.quadraticEquationMethods,
-        'Graph a parabola and a line in a common window. Identify all intersections including a possible ' +
-        'tangency, report their input values and check them. For the digital version supply the window and ' +
-        'intersection outputs.'),
-    ...toImplementationTodos('KMK.MSA22.im.h9r-trial-system', trialSystem, packages.linearSystemMethods,
-        'Step through a bounded range of one coordinate, use the first equation to generate candidate pairs and ' +
-        'test each against the second. Show the common pair. In the sheet version give the two cell formulas.'),
-    ...toImplementationTodos('KMK.MSA22.im.h9r-compare-quadratic-methods',
-        shared.compareQuadraticMethods(), packages.quadraticEquationMethods,
-        'Weigh trial, graph and algebra using the supplied quadratic equation, precision and available ' +
-        'resources. Recommend an approach and justify its efficiency and reliability against an alternative.'),
-    ...toImplementationTodos('KMK.MSA22.im.h9r-compare-system-methods',
-        shared.compareSystemMethods(), packages.linearSystemMethods,
-        'Weigh trial, graph and algebra using the supplied pair of linear equations, precision and available ' +
-        'resources. Recommend an approach and justify its efficiency and reliability against an alternative.'),
-    ...toImplementationTodos('KMK.MSA22.im.e6f-count-quadratic', countQuadratic, realQuadraticSolutionCount,
-        'Use the expression under the square root in the quadratic formula to justify zero, one or two real ' +
-        'solutions. Explain why a repeated root contributes just one distinct value.'),
-    ...toImplementationTodos('KMK.MSA22.im.g5s-connect-features', connectFeatures, quadraticRepresentations,
-        'Identify the zero inputs or the turning point in the expression. Mark the matching table rows and graph ' +
-        'locations and explain why they describe the same feature.'),
-    ...toImplementationTodos('KMK.MSA22.im.c6d-investigate-model', investigateModel, digitalFunctionApplications,
-        'From the situation enter a linear, quadratic or exponential function and choose a window respecting the ' +
-        'input domain. Use the trace to predict an output and interpret it with units.'),
-    ...toImplementationTodos('KMK.MSA22.im.x5b-model-periodic', shared.modelPeriodic(), packages.digitalSineModel,
-        'Read the peak displacement and period of motion starting at equilibrium. Enter the sine rule in ' +
-        'radians, set a graph window spanning two cycles and use the trace to check a peak and interpret a later ' +
-        'displacement.'),
-    ...toImplementationTodos('KMK.MSA22.im.b4t-describe-changing-rate', describeChangingRate, changeOverIntervals,
-        'Enter the rule and formulas for differences per input unit on consecutive equal intervals. Use the ' +
-        'resulting table to describe the direction and changing size of the change in context.'),
-    ...toImplementationTodos('KMK.MSA22.im.z9t-invent-nonlinear-situation',
-        inventNonlinearSituation, nonlinearContextInvention,
-        'Name quantities, units and an admissible domain. Explain the extremum, fixed growth factor or constant ' +
-        'product in that setting and verify example values. Accept any coherent story.'),
-
     // Space and shape
-    ...toImplementationTodos('KMK.MSA22.im.p5g-justify-symmetry', justifySymmetry, symmetryJustification,
-        'Track vertices and edges under the given map. Explain why the complete boundary coincides, or give a ' +
-        'counterexample to the proposed symmetry.'),
-    ...toImplementationTodos('KMK.MSA22.im.p5g-justify-position', justifyPosition, linePositionJustification,
-        'Use the given angle facts and a transversal to establish parallelism or use angle relationships to show ' +
-        'that intersecting lines are perpendicular. Explain why the conclusion follows from the givens.'),
-    ...toImplementationTodos('KMK.MSA22.im.p5g-context-decisions', contextDecisions, geometricContextDecisions,
-        'Read the design constraints. Decide whether a pattern can be mirrored, a part will fit, a scale plan is ' +
-        'faithful, or a guide rail has the required alignment. Explain the decision using the relevant geometric ' +
-        'invariant.'),
-    ...toImplementationTodos('KMK.MSA22.im.d9y-ratio-measure', ratioMeasure(), rightTriangleMeasurement,
-        'Identify the opposite, adjacent and hypotenuse relative to the reference angle. Choose and state a ' +
-        'suitable ratio, substitute the given measures, solve for a length or recover an angle, and report ' +
-        'units.'),
-    ...toImplementationTodos('KMK.MSA22.im.d9y-construct-ratio', constructRatio, rightTriangleConstruction,
-        'Choose side lengths in the stated sine, cosine or tangent ratio. Construct a perpendicular and complete ' +
-        'the triangle to the specified scale. Indicate the reference angle and verify the ratio using the ' +
-        'drawing marks or digital commands.'),
-    ...toImplementationTodos('KMK.MSA22.im.d9y-thales-angle', thalesAngle, semicircleMeasures,
-        'Identify the diameter, infer the right angle at the point on the circle, then use the triangle angle ' +
-        'sum and the supplied acute angle to compute the other angle in degrees.'),
-    ...toImplementationTodos('KMK.MSA22.im.d9y-prove-with-thales', proveWithThales, semicircleTangentProof,
-        'For an arbitrary external point and circle center, take an intersection of the given circle with the ' +
-        'circle on their joining segment as diameter. Deduce perpendicularity by Thales, then prove tangency. In ' +
-        'the digital version include the construction record and justify the result for every admissible ' +
-        'position.'),
-    ...toImplementationTodos('KMK.MSA22.im.d9y-prove-with-ratios', proveWithRatios, rightTriangleRatioProof,
-        'Express sine, cosine and tangent using the same acute angle. Use the common hypotenuse and nonzero ' +
-        'adjacent side to prove that dividing sine by cosine gives tangent.'),
     ...toImplementationTodos('KMK.MSA22.im.r6c-locus-solutions', locusSolutions, locusConstructionSolvability,
         'Represent each condition by a line or circle. Vary one given distance and explain how intersection, ' +
         'tangency or separation determines zero, one or two admissible positions. State the limiting cases. Use ' +
@@ -1302,14 +1146,6 @@ export const implementationTodos: ImplementationTodo[] = [
         'as “among …” to the conditional branch or restricted row or column. Identify the event and distinguish ' +
         'the reversed condition and the joint share.'),
 
-    ...toImplementationTodos('KMK.MSA22.im.x2q-explain-completeness', explainCompleteness, realLineCompleteness,
-        'Use the unit-square diagonal and a sequence of nested closed rational intervals with widths tending to zero. Explain why the intervals locate one exact real point even though the rational approximations miss it, and generalize the reasoning.'),
-    ...toImplementationTodos('KMK.MSA22.im.r2a-draw-oblique-projection',
-        packages.drawObliqueProjection(), packages.obliqueSolidRepresentations,
-        'Use the front face in true shape and the supplied receding direction and depth scale to draw a prism or pyramid. Label the relevant vertices and distinguish visible from hidden edges.'),
-    ...toImplementationTodos('KMK.MSA22.im.r2a-read-oblique-drawing',
-        packages.readObliqueDrawing(), packages.obliqueSolidRepresentations,
-        'Use the front face and receding edges in the drawing to identify the solid, its base or bases, and the hidden faces.'),
 ];
 
 export const ontologyTodos: OntologyTodo[] = [];
@@ -1342,6 +1178,30 @@ export const beyondScope: BeyondScopeEntry[] = [
 
 // Existing Primary and ESA groups are extended in secondary-esa.ts.
 export const equivalentTargets: TargetEquivalence[] = [
+    {
+        targets: ['KMK.ESA22.ie.y9y-draw-oblique-projection', 'KMK.MSA22.im.r2a-draw-oblique-projection'],
+        reason: 'Both construct oblique projections of the same prism and pyramid families from the front face and stated depth direction and scale.'
+    },
+    {
+        targets: ['KMK.ESA22.ie.y9y-read-oblique-drawing', 'KMK.MSA22.im.r2a-read-oblique-drawing'],
+        reason: 'Both identify prism and pyramid families, their bases and hidden faces from the same oblique coordinate projection.'
+    },
+    {
+        targets: ['KMK.MSA22.im.t7d-ratio-measure', 'KMK.MSA22.im.d9y-ratio-measure'],
+        reason: 'Both use given measures and right-triangle ratios to find missing lengths or angles.'
+    },
+    {
+        targets: ['KMK.MSA22.im.h9r-compare-quadratic-methods', 'KMK.AHR12.l1.b3c-compare-quadratic-methods'],
+        reason: 'Both compare solution methods for the same quadratic equation under the stated accuracy and tool constraints.'
+    },
+    {
+        targets: ['KMK.MSA22.im.h9r-compare-system-methods', 'KMK.AHR12.l1.b3c-compare-system-methods'],
+        reason: 'Both compare methods for solving a pair of linear equations using the available resources and required accuracy.'
+    },
+    {
+        targets: ['KMK.MSA22.im.x5b-model-periodic', 'KMK.AHR12.l1.p9a-model-periodic'],
+        reason: 'Both model periodic motion with an unshifted sine function and verify the amplitude and period in a digital tool.'
+    },
     {
         targets: [
             'KMK.ESA22.ie.s7d-interpret-directed-quantity',

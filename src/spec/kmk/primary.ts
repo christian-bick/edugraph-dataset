@@ -1,6 +1,6 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
-    defineImplementationPackage, toImplementationTodos, toTargets
+    toImplementationTodos, toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
@@ -620,6 +620,10 @@ const estimateFromObservations = new DatasetPermutationBuilder().addLabels(obser
 const compareFromObservations = new DatasetPermutationBuilder().addLabels([...observedChances, Area.NumericOrder]);
 
 // Preserve the original pilot-first order of the exported targets and backlog.
+const expressMixedUnits = new DatasetPermutationBuilder()
+    .addLabels([Scope.DecimalNumbers, Scope.SingleMeasurementUnit, Scope.MultipleMeasurementUnits, Ability.ProcedureExecution])
+    .applyLabelVariants(shared.unitPairs);
+
 export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.f5x-explain-bundling', explainBundling,
         'Explain why exchanging ten ones for a ten or ten tens for a hundred preserves the quantity.'),
@@ -843,19 +847,11 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.h6p-critique-scale', critiqueScale,
         'Explain how the truncated baseline changes the impression and propose a fairer display.'),
     ...toTargets('KMK.P22.i1.g9x-count-combinations', shared.countCombinations(),
-        'Organize every possible combination without repetitions and report the total.')
+        'Organize every possible combination without repetitions and report the total.'),
+
+    ...toTargets('KMK.P22.i1.f3r-express-mixed-units', expressMixedUnits,
+        'Relate the decimal measure in the larger unit, its whole-number equivalent in the smaller unit, and a mixed measure with a whole larger-unit part and a smaller-unit remainder.')
 ];
-
-const mixedUnitMeasureNotation = defineImplementationPackage({
-    id: 'mixed-unit-measure-notation',
-    description: 'Express an exact measured quantity in decimal, single-unit and mixed-unit forms.',
-    generators: [{module: 'measurement-conversion-values', strategy: 'expand'}],
-    views: [{module: 'measure-conversion-mixed-units', strategy: 'new'}]
-});
-
-const expressMixedUnits = new DatasetPermutationBuilder()
-    .addLabels([Scope.DecimalNumbers, Scope.SingleMeasurementUnit, Scope.MultipleMeasurementUnits, Ability.ProcedureExecution])
-    .applyLabelVariants(shared.unitPairs);
 
 export const implementationTodos: ImplementationTodo[] = [
 
@@ -879,8 +875,6 @@ export const implementationTodos: ImplementationTodo[] = [
 
     // Data and chance,
 
-    ...toImplementationTodos('KMK.P22.i1.f3r-express-mixed-units', expressMixedUnits, mixedUnitMeasureNotation,
-        'Relate the decimal measure in the larger unit, its whole-number equivalent in the smaller unit, and a mixed measure with a whole larger-unit part and a smaller-unit remainder.'),
 ];
 
 export const ontologyTodos: OntologyTodo[] = [];

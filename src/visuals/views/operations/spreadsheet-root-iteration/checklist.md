@@ -1,0 +1,2 @@
+- **Identity:** Both modes show a functioning spreadsheet for square-root bisection. The radicand is editable and formula cells read fixed inputs and preceding rows. Filled cells and final bounds recalculate when their dependencies change.
+- **Modes:** The question supplies the starting conditions and asks learners to write seed and recurrence formulas, fill the requested updates, report the final bracket and test an input change. The solution shows the working formulas and resulting bounds and explains the fixed and relative references.

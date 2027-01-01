@@ -10,13 +10,15 @@ export type FunctionIntersectionRoot = Readonly<{
 }>;
 
 /** Each function family supplies the shared domain, breaks, both graphs and numerical work.
- * The exact half-grid line profiles also expose an attainable root for trial and graph tasks. */
+ * Exact half-grid profiles also expose attainable roots for the trial and graph tasks. */
 export type FunctionIntersectionProblem = Readonly<{
     kind: 'function-intersections';
     family: FunctionPairFamily;
     horizontalShift: number;
     verticalShift: number;
     level: number;
+    /** In the exact quadratic profile, this linear term is added to both sides. */
+    quadraticLinearSlope?: number;
     domain: Readonly<{lower: number; upper: number; lowerOpen: boolean; excluded: readonly number[]}>;
     extent: number;
     precision: 1;

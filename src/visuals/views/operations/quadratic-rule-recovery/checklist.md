@@ -1,0 +1,2 @@
+- **Identity:** Recover a quadratic vertex form from a marked vertex and one other observed value.
+- **Modes:** The question shows a graph or table with separate recovery and verification observations. The solution derives the scale factor and checks the recovered rule against the reserved observation.

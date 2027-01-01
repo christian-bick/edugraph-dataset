@@ -1,0 +1,2 @@
+- **Identity:** Both modes supply the same pair of linear equations, required precision, bounded trial inputs, graph resolution and access to algebra.
+- **Modes:** The question asks for a justified choice among trials, graphing and algebra using the supplied conditions. The solution uses the actual common pair and candidate rows to justify an efficient method and compare its accuracy or effort with alternatives.

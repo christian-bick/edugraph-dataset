@@ -23,7 +23,8 @@ export function TrigonometricLawProof({data, answer}: {data: TriangleTrigonometr
         <p>Let H be the foot of the perpendicular from C to line AB.{end && ` In the diagram H coincides with ${end}.`}
             {' '}Write a direct proof of {claims[data.law]}. Explain why the argument also works when an angle is obtuse.</p>
         {answer && <WorkedAnswer>{data.law === 'cosines' ? <>
-            <p>Choose A as the origin and direct the horizontal axis from A to B. The signed projection of AC onto that axis is b cos A and its perpendicular component is b sin A. Thus B = (c, 0) and C = (b cos A, b sin A).</p>
+            <p>Choose A as the origin, direct the positive x-axis from A to B, and point the positive y-axis toward the side of line AB containing C.
+                The signed projection of AC onto the x-axis is b cos A and its y-component is b sin A. Thus B = (c, 0) and C = (b cos A, b sin A).</p>
             <p>The squared distance BC² is the sum of the squares of its horizontal and vertical components by the Pythagorean theorem.</p>
             <p>a² = (c − b cos A)² + (b sin A)² = c² − 2bc cos A + b²(cos² A + sin² A) = b² + c² − 2bc cos A.</p>
             <p>When A is obtuse its projection is negative, so H is on the extension beyond A. The same signed coordinates give the positive correction −2bc cos A. Relabeling the vertices gives the other two forms.</p>

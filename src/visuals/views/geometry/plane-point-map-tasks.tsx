@@ -6,7 +6,7 @@ type Props = {data: PlaneTransformationProblem; answer: boolean};
 const labels = ['A', 'B', 'C', 'D'] as const;
 const frames = {
     line: 'line', segment: 'segment', angle: 'angle', parallel: 'parallel',
-    coordinates: 'polygon', similarity: 'polygon', congruence: 'polygon', 'congruence-decision': 'polygon'
+    coordinates: 'polygon', similarity: 'polygon', congruence: 'polygon', 'congruence-decision': 'polygon', symmetry: 'polygon'
 } as const;
 
 function MapDescription({data}: {data: PlaneTransformationProblem}) {

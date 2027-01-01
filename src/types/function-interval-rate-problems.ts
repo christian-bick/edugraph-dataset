@@ -8,4 +8,5 @@ export type FunctionIntervalRateProblem = Readonly<{
     table: readonly Readonly<{x: number; y: number}>[];
     rate: number;
     estimateTolerance: number;
+    context?: 'heated-surface';
 }>;
