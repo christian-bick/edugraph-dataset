@@ -44,15 +44,17 @@ function TriangleEdges({triangle, data, state}: {
     const theta = degrees * Math.PI / 180;
     const radius = Math.min(35, (b.x - a.x) / 2);
     const measureAngle = triangle.measured && data.goal.kind === 'angle' && state.constructed;
+    const accent = state.measured ? '#047857' : '#1d4ed8';
+    const resultText = state.measured ? '#064e3b' : '#1e3a8a';
     return <g>
         {[[a, b], [b, c], [c, a]].map(([from, to], index) => {
             const missing = triangle.measured && data.goal.kind === 'length' && target.includes(from!.name) && target.includes(to!.name);
             if (missing && !state.constructed) return null;
             return <g key={index}>
-                <line x1={from!.x} y1={from!.y} x2={to!.x} y2={to!.y} stroke={missing ? '#1d4ed8' : '#475569'}
+                <line x1={from!.x} y1={from!.y} x2={to!.x} y2={to!.y} stroke={missing ? accent : '#475569'}
                     strokeWidth={missing ? 3.4 : 2} data-role={missing ? 'constructed-segment' : undefined} />
                 {missing && state.measured && <text x={(from!.x + to!.x) / 2 + 11} y={(from!.y + to!.y) / 2 - 9}
-                    fill="#1e3a8a" stroke="white" strokeWidth="3" paintOrder="stroke" fontSize="12" fontWeight="600">
+                    fill={resultText} stroke="white" strokeWidth="3" paintOrder="stroke" fontSize="12" fontWeight="600">
                     {data.goal.toolValue.toFixed(2)} cm
                 </text>}
             </g>;
@@ -60,8 +62,8 @@ function TriangleEdges({triangle, data, state}: {
         <path d={`M ${b.x - corner} ${b.y} v ${-corner} h ${corner}`} fill="none" stroke="#475569" strokeWidth="1.5" />
         {measureAngle && <g data-role="constructed-angle">
             <path d={`M ${a.x + radius} ${a.y} A ${radius} ${radius} 0 0 0 ${a.x + radius * Math.cos(theta)} ${a.y - radius * Math.sin(theta)}`}
-                fill="none" stroke="#1d4ed8" strokeWidth="3" />
-            {state.measured && <text x={a.x + radius + 10} y={a.y - 7} fill="#1e3a8a" stroke="white" strokeWidth="3"
+                fill="none" stroke={accent} strokeWidth="3" />
+            {state.measured && <text x={a.x + radius + 10} y={a.y - 7} fill={resultText} stroke="white" strokeWidth="3"
                 paintOrder="stroke" fontSize="12" fontWeight="600">{data.goal.toolValue.toFixed(2)}°</text>}
         </g>}
     </g>;
@@ -89,7 +91,8 @@ export function FigureMeasurementDiagram({data, state, onPoint}: {
                                 onPoint?.(name);
                             }
                         }} />}
-                    <circle cx={x} cy={y} r={5} fill={selected ? '#1d4ed8' : 'white'} stroke="#1d4ed8" strokeWidth="1.5" pointerEvents="none" />
+                    <circle cx={x} cy={y} r={5} fill={selected ? state.measured ? '#047857' : '#1d4ed8' : 'white'}
+                        stroke={state.measured ? '#047857' : '#1d4ed8'} strokeWidth="1.5" pointerEvents="none" />
                     <text x={x + (vertex === 0 ? -9 : 9)} y={y + (vertex === 2 ? -7 : 12)} textAnchor={vertex === 0 ? 'end' : 'start'}
                         fontSize="13" fontWeight="600" fill="#1e293b" pointerEvents="none">{name}</text>
                 </g>;

@@ -54,10 +54,21 @@ export function EquationIntersectionsCore({config, payload}: {config: EquationIn
             ? 'Enter both plot rules, then use the intersection tool to find their common point.'
             : 'Plot the left side and the right side as two lines on the same grid. Mark where they meet.'}
             {' '}Give the input that solves the equation and check it in both sides.</p>
-        {config.digital && <dl className="grid grid-cols-[auto_1fr] gap-x-4 rounded-lg border border-slate-300 bg-slate-50 p-2 text-base" data-role="graphing-tool">
-            <dt>Plot 1</dt><dd className="font-mono">y = {solved ? affineSideText(sides[0]) : '____________'}</dd>
-            <dt>Plot 2</dt><dd className="font-mono">y = {solved ? affineSideText(sides[1]) : '____________'}</dd>
-            <dt>Intersect plots 1 and 2</dt><dd className="font-mono">{solved ? `(${number(point.x)}, ${number(point.y)})` : '(____, ____)'}</dd>
+        {!solved && <fieldset className="grid grid-cols-3 gap-3 rounded-lg border border-slate-300 bg-slate-50 p-2 text-sm" data-role="graphing-tool">
+            <label className="font-semibold">Plot 1 rule
+                <input aria-label="Plot 1 rule" className="block w-full rounded border border-slate-400 bg-white px-2 py-1 font-mono" />
+            </label>
+            <label className="font-semibold">Plot 2 rule
+                <input aria-label="Plot 2 rule" className="block w-full rounded border border-slate-400 bg-white px-2 py-1 font-mono" />
+            </label>
+            <label className="font-semibold">Intersection (x, y)
+                <input aria-label="Intersection coordinates" className="block w-full rounded border border-slate-400 bg-white px-2 py-1 font-mono" />
+            </label>
+        </fieldset>}
+        {config.digital && solved && <dl className="grid grid-cols-[auto_1fr] gap-x-4 rounded-lg border border-slate-300 bg-slate-50 p-2 text-base" data-role="graphing-tool">
+            <dt>Plot 1</dt><dd className="font-mono">y = {affineSideText(sides[0])}</dd>
+            <dt>Plot 2</dt><dd className="font-mono">y = {affineSideText(sides[1])}</dd>
+            <dt>Intersect plots 1 and 2</dt><dd className="font-mono">{`(${number(point.x)}, ${number(point.y)})`}</dd>
         </dl>}
         <EquationGraph data={data} solved={solved} />
         {solved && <WorkedAnswer>

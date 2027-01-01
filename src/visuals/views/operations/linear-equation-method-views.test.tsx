@@ -48,7 +48,9 @@ describe('linear equation method leaves', () => {
         expect(solution).toContain('exact-intersection');
         expect(solution).toContain('graph-intersection-check');
         expect(solution).toContain(`(${equationNumber(data.roots[0]!.point.x)}, ${equationNumber(data.roots[0]!.point.y)})`);
-        expect(question.includes('graphing-tool')).toBe(digital);
+        expect(question).toContain('aria-label="Plot 1 rule"');
+        expect(question).toContain('aria-label="Plot 2 rule"');
+        expect(question).toContain('aria-label="Intersection coordinates"');
         expect(solution.includes('Intersect plots 1 and 2')).toBe(digital);
     });
 
