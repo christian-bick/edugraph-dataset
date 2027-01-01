@@ -1,3 +1,4 @@
+import {useId} from 'react';
 import type {PlaneCoordinatePair, PlaneMotion} from '../../../types/geometry-problems.ts';
 import {transformPoint} from '../../../types/plane-motion-math.ts';
 import type {PlaneTransformationProblem} from '../../../types/problems.ts';
@@ -51,9 +52,14 @@ export function CoordinateImageGrid({source, image, motion, rays = false, bound}
     bound: number;
 }) {
     const half = 145;
+    const rayArrow = useId();
     const step = half / bound;
     const pointX = (x: number) => 164 + x * step;
     const pointY = (y: number) => 164 - y * step;
+    const centerShown = motion.kind === 'dilation' || motion.kind === 'rotation';
+    const atOrigin = ([x, y]: PlaneCoordinatePair) => x === 0 && y === 0;
+    const originNames = centerShown ? [source, image ?? []].flatMap((points, group) =>
+        points.flatMap((point, index) => atOrigin(point) ? [vertexName(index) + (group ? '′' : '')] : [])) : [];
     const polygon = (points: readonly PlaneCoordinatePair[], output: boolean) => {
         const center = points.reduce(([x, y], [a, b]) => [x + a / points.length, y + b / points.length] as const, [0, 0] as PlaneCoordinatePair);
         const color = colors[output ? 'image' : 'source'];
@@ -61,9 +67,10 @@ export function CoordinateImageGrid({source, image, motion, rays = false, bound}
             <polygon points={points.map(([x, y]) => `${pointX(x)},${pointY(y)}`).join(' ')}
                 fill={color} fillOpacity=".08" stroke={color} strokeWidth="2" />
             {points.map(([x, y], index) => {
-                const horizontal = x < center[0] ? -1 : 1;
+                if (centerShown && atOrigin([x, y])) return null;
                 const shared = output && source.some(([a, b]) => a === x && b === y);
-                const vertical = shared || y < center[1] ? 1 : -1;
+                const horizontal = shared || x < center[0] ? -1 : 1;
+                const vertical = y < center[1] ? 1 : -1;
                 return <g key={vertexName(index)}>
                     <circle cx={pointX(x)} cy={pointY(y)} r="3" fill={color} />
                     <text x={pointX(x) + horizontal * 7} y={pointY(y) + vertical * 8 + 4}
@@ -76,11 +83,13 @@ export function CoordinateImageGrid({source, image, motion, rays = false, bound}
     const mirror = motion.kind === 'reflection' ? motion.axis : '';
     const mirrorPath = mirror === 'x' ? 'M19 164H309' : mirror === 'y' ? 'M164 19V309'
         : mirror === 'y=x' ? 'M19 309L309 19' : 'M19 19L309 309';
-    const centerShown = motion.kind === 'dilation' || motion.kind === 'rotation';
     const markEvery = bound > 10 ? 5 : 2;
     return (
         <svg viewBox="0 0 328 330" className="block h-auto w-full max-w-[410px] rounded-lg border border-slate-300 bg-white"
             role="img" aria-label="Coordinate grid showing the labelled figure">
+            {rays && <defs><marker id={rayArrow} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M0 0L8 4L0 8Z" fill={colors.center} />
+            </marker></defs>}
             {Array.from({length: 2 * bound + 1}, (_, index) => {
                 const n = index - bound;
                 return <g key={n}>
@@ -98,13 +107,18 @@ export function CoordinateImageGrid({source, image, motion, rays = false, bound}
             {rays && source.map(([x, y], index) => {
                 const [u, v] = image?.[index] ?? [x, y];
                 const [rayX, rayY] = Math.hypot(u, v) > Math.hypot(x, y) ? [u, v] : [x, y];
-                return <line key={vertexName(index)} x1={164} y1={164} x2={pointX(rayX)} y2={pointY(rayY)}
-                    stroke={colors.center} strokeOpacity=".7" strokeDasharray="4 4" data-role="dilation-ray" />;
+                if (atOrigin([rayX, rayY])) return null;
+                const extension = Math.min(1.18, (bound - .35) / Math.max(Math.abs(rayX), Math.abs(rayY)));
+                return <line key={vertexName(index)} x1={164} y1={164} x2={pointX(rayX * extension)} y2={pointY(rayY * extension)}
+                    stroke={colors.center} strokeWidth="1.5" strokeDasharray="5 3" markerEnd={`url(#${rayArrow})`} data-role="dilation-ray" />;
             })}
-            {polygon(source, false)}
+            {source.length > 0 && polygon(source, false)}
             {image && polygon(image, true)}
             {centerShown && <g fill={colors.center}><circle cx="164" cy="164" r="3.5" />
-                <text x="171" y="176" fontSize="12" stroke="white" strokeWidth="2" paintOrder="stroke">O</text></g>}
+                {originNames.length > 0
+                    ? <text x="19" y="14" fontSize="12">O = {originNames.join(' = ')}</text>
+                    : <text x="171" y="176" fontSize="12" stroke="white" strokeWidth="2" paintOrder="stroke">O</text>}
+            </g>}
         </svg>
     );
 }

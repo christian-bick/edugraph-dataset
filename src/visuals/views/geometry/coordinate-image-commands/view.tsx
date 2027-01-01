@@ -102,19 +102,26 @@ export function CoordinateImageCommandsCore({payload}: {payload: ViewRenderPaylo
     return <ExerciseCard title="Construct the coordinate image digitally">
         <p>{describeMotion(motion)}. Enter the source vertices, choose the matching command and run it. Then check where A goes.</p>
         <p className="font-semibold">Source vertices {points(source, '')}</p>
-        {answer ? <div className="flex items-start gap-4">
-            <div className="w-80 max-w-[50%]"><CoordinateImageGrid source={source} motion={motion} image={image} bound={16} /></div>
-            <div className="min-w-0 flex-1">
-                <WorkedAnswer>
-                    <ol className="list-decimal space-y-2 pl-5">
-                        <li>Enter {points(source, '')} and join them in order.</li>
-                        <li><code>{imageCommand(motion)}</code></li>
-                        <li>Read {points(image, '′')} and join the image vertices.</li>
-                    </ol>
-                    <p className="mt-2">Applying the command to A {formatPoint(source[0]!)} gives A′ {formatPoint(image[0]!)}.</p>
-                </WorkedAnswer>
+        {answer ? <>
+            <div className="grid grid-cols-2 gap-3">
+                <figure>
+                    <figcaption className="mb-1 font-semibold">Source triangle</figcaption>
+                    <CoordinateImageGrid source={source} motion={motion} bound={16} />
+                </figure>
+                <figure>
+                    <figcaption className="mb-1 font-semibold text-emerald-900">Image triangle</figcaption>
+                    <CoordinateImageGrid source={[]} motion={motion} image={image} bound={16} />
+                </figure>
             </div>
-        </div> : <Workspace key={payload.seed} source={source} motion={motion} />}
+            <WorkedAnswer>
+                <ol className="list-decimal space-y-2 pl-5">
+                    <li>Enter {points(source, '')} and join them in order.</li>
+                    <li><code>{imageCommand(motion)}</code></li>
+                    <li>Read {points(image, '′')} and join the image vertices.</li>
+                </ol>
+                <p className="mt-2">Applying the command to A {formatPoint(source[0]!)} gives A′ {formatPoint(image[0]!)}.</p>
+            </WorkedAnswer>
+        </> : <Workspace key={payload.seed} source={source} motion={motion} />}
     </ExerciseCard>;
 }
 

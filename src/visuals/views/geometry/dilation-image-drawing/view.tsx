@@ -19,7 +19,7 @@ export function DilationImageDrawingCore({payload}: {payload: ViewRenderPayload<
             Each image vertex belongs on the ray from O through its original vertex.</p>
         <CoordinateImageGrid source={source} motion={motion} image={payload.isSolutionView ? image : undefined} bound={16} rays />
         {payload.isSolutionView && <WorkedAnswer>
-            <p>Multiply both coordinates of each vertex by {scale}.</p>
+            <p>Multiply both coordinates of each vertex by {scale}. A vertex at O keeps both coordinates equal to zero.</p>
             <p data-role="dilation-correspondences">{source.map((point, index) =>
                 `${vertexName(index)} ${formatPoint(point)} → ${vertexName(index)}′ ${formatPoint(image[index]!)}`).join(' · ')}</p>
         </WorkedAnswer>}

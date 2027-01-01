@@ -34,7 +34,10 @@ export function figureGivens(data: FigureMeasurementSceneProblem): readonly stri
     const first = (side: FigureTriangleSide) => `${primarySides[side].join('')} = ${sideText(data.triangle.sides[side])} ${data.lengthUnit}`;
     if (data.method === 'pythagorean') return sides.filter(side => side !== data.goal.side).map(first);
     if (data.method === 'similarity') {
-        if (data.goal.kind === 'angle') return ['ABC and DEF are similar. A corresponds to D.', `Angle BAC = ${data.triangle.angleDegrees}°`];
+        if (data.goal.kind === 'angle') return [
+            'ABC and DEF are similar. A corresponds to D.',
+            `Angle BAC = ${data.triangle.angleDegrees}°`, first('adjacent')
+        ];
         return ['ABC and DEF are similar. A corresponds to D, B to E and C to F.',
             first('adjacent'), first(data.goal.side), `DE = ${sideText(data.image.sides.adjacent)} ${data.lengthUnit}`];
     }

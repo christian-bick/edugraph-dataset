@@ -69,7 +69,9 @@ export function FigureMeasurementProcedure({data, solution}: {data: FigureMeasur
                 <p className="min-h-5 text-sm font-medium" role="status">{state.feedback ||
                     (state.points.length ? `Selected points ${state.points.join(' → ')}` : 'Select the plotted points to start.')}</p>
             </>}
-            <DigitalMeasurementRecord rows={state.record} />
+            <div className={solution ? '[&_tbody_tr:last-child_td:last-child]:bg-emerald-100 [&_tbody_tr:last-child_td:last-child]:font-bold [&_tbody_tr:last-child_td:last-child]:text-emerald-950' : undefined}>
+                <DigitalMeasurementRecord rows={state.record} />
+            </div>
         </div>
     </main>;
 }
