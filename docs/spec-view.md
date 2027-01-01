@@ -152,13 +152,22 @@ request, or question/solution behavior are parallel task behaviors and require l
 composable branches for support or presentation within the same task remain valid. Ability
 parameterization is a warning sign for this review, not an automatic reason to split.
 
-Each leaf must use the narrowest payload type it actually accepts in `ViewTypeMap`. Every member
-of the generator's declared output must be accepted by the view. A view may accept a named union
-when it renders all its members; a generator returning `A | B` cannot feed a view accepting only
-`A`, even if that view has `requireTargetLabels`. Split distinct mathematical producers and share pure
-helpers instead of relying on a label precondition to narrow a payload union. Missing or unknown
-type declarations fail validation and cannot match. Declare only the most specific Ability required
-by the task: a specialization already satisfies targets asking for its ancestor.
+Each leaf declares its payload type in `ViewTypeMap`. To form a candidate pair, that type must
+cover the generator's complete declared output. For example, a generator declared as `A | B`
+requires a view type that covers both `A` and `B`. Missing or unknown type declarations fail
+validation and prevent matching.
+
+For every generator/view configuration that compatibility admits, the view must render both
+modes for every valid payload the generator can produce under that configuration. This includes
+eligible configurations beyond current targets. A selected-label compatibility predicate can
+restrict which variants reach the view within the declared type. For example, if it admits only
+configurations that produce `A`, the view needs a rendering path for `A` for that pair.
+`requireTargetLabels` checks target participation. Use
+[SPEC-V7](#spec-v7--requiretargetlabels-declares-target-preconditions) to declare and check
+any restriction on the selected variants.
+
+Declare the most specific Ability required by the task. A specialization already satisfies
+targets asking for its ancestor.
 
 Pure presentation parameters that do not change task identity remain valid schema
 configuration under [SPEC-V2](#spec-v2--the-schema-maps-to-visual-configuration-only).
@@ -218,7 +227,7 @@ task mode, and the implementation never inspects requirements or raw target labe
 - [ ] **SPEC-V3** — every `rejectTargetLabels` declaration is a real, stable, and complete exclusion boundary; exact exclusions admit every other compatible case, and no entry is an Ability, an incomplete blacklist, a matching workaround, or failure suppression.
 - [ ] **SPEC-V4** — rejection boundaries use `...deductAdmitting(...)`; `deductCompatible` appears nowhere in the rejection list.
 - [ ] **SPEC-V5** — every Ability is declared by a view, directly evidenced by its rendered task, absent from all generators, and not parameterized when it changes task identity.
-- [ ] **SPEC-V6** — every Ability that changes observable task identity is invariant on a separate, narrowly typed leaf view rather than implemented through parallel configuration branches; only its most specific required Ability is declared.
+- [ ] **SPEC-V6** — each distinct Ability-driven task has a leaf view with its most specific Ability declared invariantly. The leaf's declared type covers every paired generator's output type, and both modes render all variants admitted by compatibility.
 - [ ] **SPEC-V7** — every `requireTargetLabels` entry is a necessary dimension-neutral target precondition, is supported by every compatible generator/view pair, neither equals nor specializes a rejected label, and yields to a narrower payload type when static typing expresses the same boundary.
 - [ ] **SPEC-V8** — `requireTargetLabels` controls matching participation only; a view-supplied requirement remains an invariant capability and never drives configuration or rendering behavior.
 - [ ] **SPEC-11** — every view-owned Area is independent of compatible generator Areas; presentation-driven refinement uses Scope.

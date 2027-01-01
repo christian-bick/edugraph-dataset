@@ -129,10 +129,11 @@ views and share their common rendering code.
 
 The leaf wrapper fixes the task mode passed to the shared renderer. The shared renderer
 must not inspect ontology labels or import one leaf's spec to recover that decision.
-The leaf's `ViewTypeMap` entry declares every mathematical payload it accepts. Runtime validation
-checks that contract, but cannot replace it: throwing for a valid member of an accepted generator
-union is a composition defect. `requireTargetLabels` controls target participation, not the producer's
-output type. Shared renderers may support several families while each leaf declares only its own.
+The leaf's `ViewTypeMap` entry covers the declared output type of each paired generator. In both
+modes, the leaf must render every valid payload reachable under the compatibility rules for that
+pair ([SPEC-V6](spec-view.md#spec-v6--an-ability-driven-task-identity-is-a-leaf-view)). A
+`ViewValidationError` for a valid reachable payload is a composition defect. Declare any
+restriction on reachable variants through compatibility before rendering.
 
 ### IMPL-V10 — The screenshot root shrink-wraps content up to the viewport
 
@@ -172,6 +173,18 @@ Write every Tailwind class name a view uses as a complete string literal in runt
 only in a type declaration or assembled from fragments, because type-only files leave the render
 closure and an edit to them does not re-render the pixels their class names generate.
 
+### IMPL-V13 — Dataset views render static exercise content
+
+Render the HTML from the supplied payload and resolved configuration, using
+`payload.isSolutionView` to select the mode. The screenshot pipeline calls
+`window.renderView(payload)`, waits for the view and its resources to settle, and captures `#view`
+without interacting with the page.
+
+Dataset views must not contain learner-operated controls, interaction handlers, or state that
+tracks learner input or progress. A digital-tool task may depict a static workspace with visible
+fields, settings, and output. The Question screenshot shows the givens needed to solve the task
+and withholds the answer. The Solution screenshot displays the worked steps or results directly.
+
 ---
 
 ## Audit
@@ -184,8 +197,9 @@ closure and an edit to them does not re-render the pixels their class names gene
 - [ ] **IMPL-V6** — grep the view for `Math.random` and unseeded `random(`: both must be absent. Every visual random decision traces back to `payload.seed`, and only task-identifying choices enter resolved config.
 - [ ] **IMPL-V7** — no reliance on animation state; every async resource the view loads resolves.
 - [ ] **IMPL-V8** — no mathematics is derived inside the view to compensate for a missing payload field; the producing generator supplies it.
-- [ ] **IMPL-V9** — sibling leaf identities use thin wrappers around parent-level shared rendering code; no view hides parallel task implementations behind large config-controlled branches, and shared code receives a fixed task mode rather than parsing labels or importing a leaf spec.
+- [ ] **IMPL-V9** — sibling leaves pass a fixed task mode to shared rendering code through thin wrappers. Shared code receives that mode without parsing labels or importing a leaf spec. Both modes render every valid payload admitted for each generator/view pair.
 - [ ] **IMPL-V10** — the outermost rendered element has a natural width; only an intentionally full-canvas view requests viewport width, so `#view` screenshots contain no accidental transparent remainder.
 - [ ] **IMPL-V11** — every leaf projection preserves observable evidence for all generator-owned labels in the matched target; it neither flattens structured witnesses nor substitutes labels or names for the claimed objects and relations.
 - [ ] **IMPL-V12** — every Tailwind class name the view renders appears whole in a runtime string literal; none exists only in a type-only file or as a template fragment.
+- [ ] **IMPL-V13** — the initial render after resources settle shows the question's givens or the solution's worked results directly. Tool workspaces are static, with no learner-operated controls, handlers, or exercise interaction state.
 - [ ] `npm run report:churn -- --spec=ccss` shows churn only in the views actually touched.
