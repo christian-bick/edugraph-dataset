@@ -84,15 +84,17 @@ npm run test -- src/generators/[<category>/]<module>/
 
 The `ProblemStub` data a generator returns is a contract with every view that renders it.
 Declare that complete output as a named payload type in `ProblemGenerator<...>`, defined in
-`src/types/problems.ts`. Missing or unrecognized declarations fail module validation. A view must
-accept every member of that output; target requirements cannot narrow a producer union.
+`src/types/problems.ts`. Missing or unrecognized declarations fail module validation. The view's
+declared payload type must cover that complete output. Its rendering obligation covers every valid
+variant that the pair's compatibility rules admit in both modes. See
+[SPEC-V6](spec-view.md#spec-v6--an-ability-driven-task-identity-is-a-leaf-view) for the distinction.
 When that contract changes — a renamed field, a new required field, a changed shape — the
 change is not complete until the consuming views are adopted:
 
 1. Find the consuming views and inspect rejection reasons:
    `npm run show:matching -- --spec=<real-standard>` for the actual consumers. Add `--raw` only when diagnosing
    pre-deduplication source definitions.
-2. Adopt each matched view to render the updated payload fields.
+2. Update each consuming view for all admitted configurations that produce the changed payload.
 
 **Why:** views consume `problem.data` directly and validate it strictly
 ([IMPL-V2](implementation-view.md#impl-v2--validate-the-payload-strictly)). A silently
@@ -159,7 +161,7 @@ Use `*.it.test.{ts,tsx}` for end-to-end resolution or projection across modules.
 - [ ] **IMPL-G3** — `ProblemStub` contains only `data`; every competency-changing choice is resolved through the schema before generation, while ontology-neutral instance randomness remains in generator code and is captured by `problem.data`.
 - [ ] **IMPL-G4** — the generated math provably satisfies every label the config encodes.
 - [ ] **IMPL-G5** — `generator.test.ts` covers the mathematical boundaries; `spec.test.ts` covers schema-label resolution; an empty-config throw is asserted.
-- [ ] **IMPL-G6** — if the payload contract changed, every consuming view found against the real standard via `npm run show:matching` renders the new fields.
+- [ ] **IMPL-G6** — when the payload contract changes, check the consuming views with `npm run show:matching`. Each view's declared type covers the new output type, and both modes render the updated payload for every configuration compatibility admits.
 - [ ] **IMPL-G7** — capability extensions preserve the payload contract; structurally different problem shapes use a separate generator and share a typed-union view where rendering remains simple.
 - [ ] **IMPL-G8** — the payload preserves the structured witnesses for its mathematical labels and semantic context, but contains no Ability-specific prompt, blank, hint, requested reasoning, or answer prose.
 - [ ] **IMPL-G9** — the entry point, domain and profile files each own their part of the mathematical contract, with shared logic at the common ownership level.
