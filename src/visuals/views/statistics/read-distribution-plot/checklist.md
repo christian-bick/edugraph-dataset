@@ -1,3 +1,3 @@
-- Both modes show a complete histogram or box plot, with a legible scale and the recorded variable and unit.
+- **Identity:** Both modes show a complete histogram or box plot, with a legible scale and the recorded variable and unit.
 - Question Mode asks for an interval count with clear endpoint inclusion, or the median and both quartiles. It leaves the interpretation to the learner.
 - Solution Mode uses the selected bar's height and given endpoints, or the central line and both box edges, to read numerical results and explain their meaning in the study.

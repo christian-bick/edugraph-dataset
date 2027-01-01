@@ -17,9 +17,11 @@ export const DistributionPatternsContextCore = ({payload}: {config: Distribution
 };
 export const DistributionPatternsContext = withConfig(DistributionPatternsContextViewSchema, DistributionPatternsContextCore);
 let root: ReturnType<typeof createRoot> | null = null;
-window.renderView = (payload: ViewRenderPayload<typeof VIEW_ID>) => {
-    const container = document.getElementById('view');
-    if (!container) return;
-    if (!root) root = createRoot(container);
-    root.render(<DistributionPatternsContext payload={payload} />);
-};
+if (typeof window !== 'undefined') {
+    window.renderView = (payload: ViewRenderPayload<typeof VIEW_ID>) => {
+        const container = document.getElementById('view');
+        if (!container) return;
+        if (!root) root = createRoot(container);
+        root.render(<DistributionPatternsContext payload={payload} />);
+    };
+}

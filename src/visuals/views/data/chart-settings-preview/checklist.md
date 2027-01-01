@@ -1,3 +1,3 @@
-- **Task identity:** A sheet identifies source cells by column and row. The task asks the learner to select a range, create the specified chart and explain one feature of the result.
+- **Identity:** A sheet identifies source cells by column and row. The task asks the learner to select a range, create the specified chart and explain one feature of the result.
 - **Question Mode:** Source values and editable chart setup controls are shown. The selected range, completed chart and interpretation are withheld.
 - **Solution Mode:** The selected range and settings are visible beside the completed chart. The interpretation connects a count, sector, interval change, histogram bin or box-plot feature to the selected source values.

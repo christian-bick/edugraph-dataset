@@ -19,9 +19,11 @@ export const NumericalDistributionPlotCore = ({config, payload}: {config: Numeri
 };
 export const NumericalDistributionPlot = withConfig(NumericalDistributionPlotViewSchema, NumericalDistributionPlotCore);
 let root: ReturnType<typeof createRoot> | null = null;
-window.renderView = (payload: ViewRenderPayload<typeof VIEW_ID>) => {
-    const container = document.getElementById('view');
-    if (!container) return;
-    if (!root) root = createRoot(container);
-    root.render(<NumericalDistributionPlot payload={payload} />);
-};
+if (typeof window !== 'undefined') {
+    window.renderView = (payload: ViewRenderPayload<typeof VIEW_ID>) => {
+        const container = document.getElementById('view');
+        if (!container) return;
+        if (!root) root = createRoot(container);
+        root.render(<NumericalDistributionPlot payload={payload} />);
+    };
+}

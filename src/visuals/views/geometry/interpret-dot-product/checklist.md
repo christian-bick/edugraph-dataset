@@ -1,3 +1,3 @@
-- Both modes show two positive vector magnitudes and a dot product.
+- **Identity:** Both modes show two positive vector magnitudes and a dot product.
 - Question Mode asks whether the included angle is acute, right or obtuse and requests reasoning. It withholds the classification.
 - Solution Mode divides the dot product by the positive product of the magnitudes, identifies the sign of the cosine, and explains the associated angle class.

@@ -1,3 +1,3 @@
-- Both modes show the recorded rolls and identify the chance event.
+- **Identity:** Both modes show the recorded rolls and identify the chance event.
 - Question Mode asks the learner to compute and interpret the proportion and explain what can be said about the next trial. It withholds the explanation.
 - Solution Mode connects the observed event count and total to an estimated probability under the same conditions and explains why the next outcome remains uncertain.

@@ -1,0 +1,2 @@
+- **Identity:** Distinguish Type I and Type II errors and interpret power at a concrete alternative rate for a prescribed binomial decision rule.
+- **Modes:** The question gives the hypotheses, rejection rule and reported error rates. The solution names each conditional event, shows exact probabilities for the null and concrete alternative, and interprets power as one minus Type II error.

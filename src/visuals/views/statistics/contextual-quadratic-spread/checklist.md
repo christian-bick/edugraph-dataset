@@ -1,3 +1,3 @@
-- Both modes show recorded observations with the measured variable and its unit.
+- **Identity:** Both modes show recorded observations with the measured variable and its unit.
 - Question Mode asks for the deviations, variance, standard deviation and interpretation. It withholds computed summaries.
 - Solution Mode uses the observed mean, squared deviations and the record count as the divisor. It explains variance in squared units and standard deviation in the original units.

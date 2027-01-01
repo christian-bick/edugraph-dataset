@@ -1,0 +1,2 @@
+- **Identity:** Differentiate one given elementary function and state the differentiability domain. Keep a radian cue visible whenever the rule is sine or cosine.
+- **Modes:** The question shows the given rule and withholds its derivative. The solution applies the correct elementary identity, gives the exact derivative and states its domain.

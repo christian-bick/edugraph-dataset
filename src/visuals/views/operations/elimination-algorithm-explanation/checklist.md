@@ -1,3 +1,3 @@
-- Both modes show two equations and an explicit elimination trace identifying the kept equation, the weighted replacement and its simplified equation.
+- **Identity:** Both modes show two equations and an explicit elimination trace identifying the kept equation, the weighted replacement and its simplified equation.
 - Question Mode asks the learner to justify the multipliers, reversibility and the consequence of the final equation. It withholds the reasoning and any solved coordinates.
 - Solution Mode uses cancellation and the inverse replacement to justify preservation of the solution set. It explains the consequence of the displayed final equation, back substitution when required, and the identity and contradiction cases.

@@ -1,0 +1,2 @@
+- **Identity:** Recover all primitives of the supplied polynomial on the stated interval and verify the derivative.
+- **Modes:** The question supplies the function and interval. The solution shows the exact primitive coefficients, the arbitrary constant and a derivative check against the original function.

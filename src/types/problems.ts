@@ -6816,7 +6816,39 @@ export type AffineObjectPairProblem = import('./affine-object-pairs.ts').AffineO
 
 export type MeasurementBenchmarkProblem = import('./measurement-benchmarks.ts').MeasurementBenchmarkProblem;
 
+export type DerivativeExpressionProblem = import('./derivative-expression-problems.ts').DerivativeExpressionProblem;
+export type DerivativeBehaviorProblem = import('./derivative-behavior-problems.ts').DerivativeBehaviorProblem;
+export type FunctionDerivativeGraphProblem = import('./function-derivative-graph-problems.ts').FunctionDerivativeGraphProblem;
+export type ElementaryPrimitiveProblem = import('./elementary-primitive-problems.ts').ElementaryPrimitiveProblem;
+export type BinomialCountProblem = import('./binomial-counts.ts').BinomialCountProblem;
+export type BinomialSampleProblem = import('./binomial-samples.ts').BinomialSampleProblem;
+export type HypothesisTestReport = import('./hypothesis-test-report.ts').HypothesisTestReport;
+export type ContrastingRandomVariablesProblem = import('./contrasting-random-variables.ts').ContrastingRandomVariablesProblem;
+export type MeasurementUnitChoiceProblem = import('./measurement-unit-choice.ts').MeasurementUnitChoiceProblem;
+
 export interface ViewTypeMap {
+    'elementary-derivative': DerivativeExpressionProblem;
+    'derivative-linearity': DerivativeExpressionProblem;
+    'differentiate-product': DerivativeExpressionProblem;
+    'differentiate-composition': DerivativeExpressionProblem;
+    'derivative-monotonicity': DerivativeBehaviorProblem;
+    'derivative-local-extrema': DerivativeBehaviorProblem;
+    'closed-interval-extrema': DerivativeBehaviorProblem;
+    'sketch-derivative-graph': FunctionDerivativeGraphProblem;
+    'sketch-primitive-graph': FunctionDerivativeGraphProblem;
+    'antiderivative-family': ElementaryPrimitiveProblem;
+    'integral-via-primitive': ElementaryPrimitiveProblem;
+    'reciprocal-log-primitive': ElementaryPrimitiveProblem;
+    'binomial-model-choice': BinomialCountProblem;
+    'binomial-event-probability': BinomialCountProblem;
+    'binomial-count-summaries': BinomialCountProblem;
+    'normal-approximation-conditions': BinomialCountProblem;
+    'justify-binomial-estimate': BinomialSampleProblem;
+    'binomial-interval-precision': BinomialSampleProblem;
+    'interpret-test-decision': HypothesisTestReport;
+    'explain-test-errors': HypothesisTestReport;
+    'classify-random-variables': ContrastingRandomVariablesProblem;
+    'measure-unit-choice': MeasurementUnitChoiceProblem;
     'measure-unit-representative': MeasurementBenchmarkProblem;
     'measure-benchmark-plausibility': MeasurementBenchmarkProblem;
     'matrix-process-composition': StagedMatrixProcessProblem;

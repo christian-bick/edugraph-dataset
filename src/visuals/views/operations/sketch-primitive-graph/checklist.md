@@ -1,0 +1,2 @@
+- **Identity:** Recover a possible function graph whose slopes match the supplied derivative, including the derivative zeros and turning behavior.
+- **Modes:** The question shows the derivative and a blank function frame, retaining any supplied anchor. The solution gives a compatible curve, ties its behavior to the derivative and explains vertical translation freedom or the fixed anchor.

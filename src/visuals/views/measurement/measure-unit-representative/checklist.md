@@ -1,3 +1,3 @@
-- Both modes state one measurement unit and show familiar alternatives for the same quantity.
+- **Identity:** Both modes state one measurement unit and show familiar alternatives for the same quantity.
 - Question Mode asks the learner to choose a reference close to one unit and explain it. It withholds which example is closest and the estimated amounts.
 - Solution Mode uses typical amounts in the stated unit to justify the closest example and contrast it with the other choices.

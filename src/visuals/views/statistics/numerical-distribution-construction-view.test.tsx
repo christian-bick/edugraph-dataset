@@ -1,5 +1,5 @@
 import {renderToStaticMarkup} from 'react-dom/server';
-import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
+import {describe, expect, it} from 'vitest';
 import type {ViewRenderPayload} from '../../../types/ml-engine.ts';
 import type {NumericalDataProblem as Problem} from '../../../types/problems.ts';
 import {buildNumericalDataProblem as build} from '../../../generators/statistics/numerical-data-helpers.ts';
@@ -9,12 +9,10 @@ import {distributionScalar as q} from './numerical-distribution-fixtures.ts';
 import {numericalConstructionFixtures as fixtures, numericalConstructionOracles as oracles} from './numerical-distribution-construction-fixtures.ts';
 import type {NumericalDisplay} from './numerical-distribution-construction-format.tsx';
 import {NumericalConstructionPlot} from './numerical-distribution-construction-plot.tsx';
+import {NumericalDistributionPlotCore as Core} from './numerical-distribution-plot/view.tsx';
 
 const id = 'numerical-distribution-plot';
 type Payload = ViewRenderPayload<typeof id>;
-let Core: typeof import('./numerical-distribution-plot/view.tsx').NumericalDistributionPlotCore;
-beforeAll(async () => {vi.stubGlobal('window', {}); Core = (await import('./numerical-distribution-plot/view.tsx')).NumericalDistributionPlotCore;});
-afterAll(() => vi.unstubAllGlobals());
 const payload = (data: Problem, isSolutionView: boolean): Payload => ({viewId: id, problem: {type: 'statistics', data, labels: []}, targetLabels: [], seed: 17, isSolutionView});
 const render = (data: Problem, plot: NumericalDisplay, solution: boolean) => renderToStaticMarkup(<Core config={{plot}} payload={payload(data, solution)} />);
 const visible = (markup: string) => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();

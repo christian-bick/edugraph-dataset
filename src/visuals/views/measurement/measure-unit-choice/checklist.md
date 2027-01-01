@@ -1,0 +1,4 @@
+- **Identity:** Choose one of two ways to record the same measurement for a stated purpose and justify the choice.
+- **Modes:** The question shows both candidates and the applicable materials, precision or format requirement. The solution identifies the choice and relates the unit size, resulting count and required accuracy to that purpose.
+- **Repeatability:** Show congruent strips, square tiles or cubes and the equivalent standard measure. The solution explains which record can be reproduced with the stated materials.
+- **Scale:** Show both units and their exact relationship. The worked answer applies the whole-number recording rule or the requested angle format.

@@ -1,0 +1,2 @@
+- **Identity:** Classify a finite-support law and a continuous model from their generating rules and explain a common fixed-precision readout.
+- **Modes:** Both modes show the same precision and one possible readout for each model. The solution identifies the underlying quantity, contrasts positive mass at a preset with zero mass at an individual continuous value, and identifies the positive-probability rounding interval.

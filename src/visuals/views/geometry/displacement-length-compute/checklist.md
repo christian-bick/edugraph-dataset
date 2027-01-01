@@ -1,3 +1,3 @@
-- Both modes show distinct labelled endpoints as coordinate triples and specify the direction from the first to the second point.
+- **Identity:** Both modes show distinct labelled endpoints as coordinate triples and specify the direction from the first to the second point.
 - Question Mode requests the displacement and distance using the self dot product. It withholds computed components and length.
 - Solution Mode uses endpoint minus starting point, shows the sum of three squared components, and gives the positive square root as the distance.

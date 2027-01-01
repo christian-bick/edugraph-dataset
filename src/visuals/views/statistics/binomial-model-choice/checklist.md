@@ -1,0 +1,2 @@
+- **Identity:** Classify which teal count has a binomial model by checking fixed trial count, two outcomes, independence and a constant success probability.
+- **Modes** The question gives two procedures on the same initial spinner. The solution checks all four conditions, names the valid model parameters and explains the failed condition in the contrasting procedure.

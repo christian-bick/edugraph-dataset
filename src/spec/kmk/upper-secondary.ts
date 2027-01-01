@@ -1,6 +1,6 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
-    defineImplementationPackage, toImplementationTodos, toTargets
+    toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
@@ -665,178 +665,84 @@ export const spec: CompetencyTarget[] = [
         'resulting probability of the initial branch.'),
     ...toTargets('KMK.AHR12.l1.d6x-stage-independence', stageIndependence,
         'Identify one event per stage, calculate the product of the marginal probabilities and compare it ' +
-        'with their joint probability. Classify cases with and without independence.')
-];
+        'with their joint probability. Classify cases with and without independence.'),
 
-const symbolicDifferentiation = defineImplementationPackage({
-    id: 'symbolic-differentiation',
-    description: 'Differentiate elementary functions and their linear combinations, products and compositions.',
-    generators: [{module: 'derivative-expressions', strategy: 'new'}],
-    views: [
-        {module: 'elementary-derivative', strategy: 'new'},
-        {module: 'derivative-linearity', strategy: 'new'},
-        {module: 'differentiate-product', strategy: 'new'},
-        {module: 'differentiate-composition', strategy: 'new'}
-    ]
-});
-
-const derivativeBehavior = defineImplementationPackage({
-    id: 'derivative-behavior',
-    description: 'Use derivatives to justify monotonicity and find local and absolute extrema.',
-    generators: [{module: 'derivative-sign-intervals', strategy: 'new'}],
-    views: [
-        {module: 'derivative-monotonicity', strategy: 'new'},
-        {module: 'derivative-local-extrema', strategy: 'new'},
-        {module: 'closed-interval-extrema', strategy: 'new'}
-    ]
-});
-
-const graphicalDifferentiation = defineImplementationPackage({
-    id: 'graphical-differentiation',
-    description: 'Sketch a derivative from a graph or recover a possible graph from its derivative.',
-    generators: [{module: 'function-derivative-graphs', strategy: 'new'}],
-    views: [
-        {module: 'sketch-derivative-graph', strategy: 'new'},
-        {module: 'sketch-primitive-graph', strategy: 'new'}
-    ]
-});
-
-const symbolicIntegration = defineImplementationPackage({
-    id: 'symbolic-integration',
-    description:
-        'Find and verify primitives and apply them to definite integrals, including the positive ' +
-        'reciprocal.',
-    generators: [{module: 'elementary-primitives', strategy: 'new'}],
-    views: [
-        {module: 'antiderivative-family', strategy: 'new'},
-        {module: 'integral-via-primitive', strategy: 'new'},
-        {module: 'reciprocal-log-primitive', strategy: 'new'}
-    ]
-});
-
-const binomialCountModels = defineImplementationPackage({
-    id: 'binomial-count-models',
-    description:
-        'Check a binomial model, calculate probabilities and summaries, and assess a normal approximation.',
-    generators: [{module: 'binomial-counts', strategy: 'new'}],
-    views: [
-        {module: 'binomial-model-choice', strategy: 'new'},
-        {module: 'binomial-event-probability', strategy: 'new'},
-        {module: 'binomial-count-summaries', strategy: 'new'},
-        {module: 'normal-approximation-conditions', strategy: 'new'}
-    ]
-});
-
-const binomialEstimation = defineImplementationPackage({
-    id: 'binomial-estimation',
-    description:
-        'Estimate a binomial success probability and justify uncertainty and precision at fixed confidence.',
-    generators: [{module: 'binomial-samples', strategy: 'new'}],
-    views: [
-        {module: 'justify-binomial-estimate', strategy: 'new'},
-        {module: 'binomial-interval-precision', strategy: 'new'}
-    ]
-});
-
-const testDecisionAccuracy = defineImplementationPackage({
-    id: 'test-decision-accuracy',
-    description: 'Interpret a hypothesis test and explain its error probabilities and power.',
-    generators: [{module: 'hypothesis-test-reports', strategy: 'new'}],
-    views: [
-        {module: 'interpret-test-decision', strategy: 'new'},
-        {module: 'explain-test-errors', strategy: 'new'}
-    ]
-});
-
-const randomVariableTypes = defineImplementationPackage({
-    id: 'random-variable-types',
-    description: 'Distinguish a countable law from a continuous model even when observations are rounded.',
-    generators: [{module: 'contrasting-random-variables', strategy: 'new'}],
-    views: [{module: 'classify-random-variables', strategy: 'new'}]
-});
-
-// Keep shared TODOs under their original package until the complete tasks can be matched.
-export const implementationTodos: ImplementationTodo[] = [
-    // Numbers and algorithms
-    // Measurement
-    // Space and shape
-    // Functions
-    ...toImplementationTodos('KMK.AHR12.l1.s3p-elementary-derivatives',
-        elementaryDerivatives, symbolicDifferentiation,
+    ...toTargets('KMK.AHR12.l1.s3p-elementary-derivatives',
+        elementaryDerivatives,
         'Differentiate a supplied elementary rule on its real differentiability domain. Include linear, ' +
         'quadratic and reciprocal powers, simple exponentials and uncomposed sine or cosine in radians.'),
-    ...toImplementationTodos('KMK.AHR12.l1.s3p-derivative-linearity',
-        derivativeLinearity, symbolicDifferentiation,
+    ...toTargets('KMK.AHR12.l1.s3p-derivative-linearity',
+        derivativeLinearity,
         'Show how differentiation distributes over a sum while the fixed multipliers remain unchanged. ' +
         'Evaluate the individual derivatives and combine the terms on their common domain.'),
-    ...toImplementationTodos('KMK.AHR12.l1.q4u-product-rule', productRule, symbolicDifferentiation,
+    ...toTargets('KMK.AHR12.l1.q4u-product-rule', productRule,
         'Identify each factor and its derivative, display both product terms with the correct ' +
         'undifferentiated partner and give the resulting derivative.'),
-    ...toImplementationTodos('KMK.AHR12.l1.t9y-monotonicity', determineMonotonicity, derivativeBehavior,
-        'Locate the sign boundaries of the derivative and justify the intervals of increase or decrease ' +
-        'from the signs throughout those intervals. Account for an isolated zero with unchanged sign.'),
-    ...toImplementationTodos('KMK.AHR12.l1.t9y-local-extrema', localExtrema, derivativeBehavior,
-        'Locate critical inputs in the interior, inspect the derivative sign on each side and give the ' +
-        'location, value and type of each local extremum. Explain any rejected candidate.'),
-    ...toImplementationTodos('KMK.AHR12.l1.t9y-absolute-extrema', absoluteExtrema, derivativeBehavior,
-        'Use the derivative to find all interior critical points. Compare their values with both endpoints ' +
-        'to identify the maximum and minimum values and all attaining inputs.'),
-    ...toImplementationTodos('KMK.AHR12.l1.s5a-sketch-derivative', sketchDerivative, graphicalDifferentiation,
-        'Estimate tangent slopes at reference inputs. Sketch the derivative with the correct signs, zeros ' +
-        'and relative magnitudes and omit inputs where no finite derivative exists.'),
-    ...toImplementationTodos('KMK.AHR12.l1.s5a-recover-graph', recoverGraph, graphicalDifferentiation,
-        'Read derivative signs, zeros and magnitudes to draw a possible function. Preserve compatible ' +
-        'slopes and turning behavior and allow vertical translations unless a point is given.'),
-    ...toImplementationTodos('KMK.AHR12.l1.b4c-find-primitives', findPrimitives, symbolicIntegration,
-        'Recover a primitive for the supplied function, give the arbitrary constant and check the ' +
-        'derivative on the specified interval.'),
-    ...toImplementationTodos('KMK.AHR12.l1.b4c-evaluate-integral', evaluateIntegral, symbolicIntegration,
-        'Produce a valid primitive, evaluate it at both endpoints in the indicated order and report the ' +
-        'signed difference. Show why the arbitrary constant cancels.'),
-    ...toImplementationTodos('KMK.AHR12.l1.a6r-chain-rule', chainRule, symbolicDifferentiation,
+    ...toTargets('KMK.AHR12.l1.a6r-chain-rule', chainRule,
         'Identify the inner and outer functions. Evaluate the outer derivative at the inner value and ' +
         'multiply by the inner derivative, observing the domain.'),
-    ...toImplementationTodos('KMK.AHR12.l1.r3s-reciprocal-primitive', reciprocalPrimitive, symbolicIntegration,
+    ...toTargets('KMK.AHR12.l1.t9y-monotonicity', determineMonotonicity,
+        'Locate the sign boundaries of the derivative and justify the intervals of increase or decrease ' +
+        'from the signs throughout those intervals. Account for an isolated zero with unchanged sign.'),
+    ...toTargets('KMK.AHR12.l1.t9y-local-extrema', localExtrema,
+        'Locate critical inputs in the interior, inspect the derivative sign on each side and give the ' +
+        'location, value and type of each local extremum. Explain any rejected candidate.'),
+    ...toTargets('KMK.AHR12.l1.t9y-absolute-extrema', absoluteExtrema,
+        'Use the derivative to find all interior critical points. Compare their values with both endpoints ' +
+        'to identify the maximum and minimum values and all attaining inputs.'),
+    ...toTargets('KMK.AHR12.l1.s5a-sketch-derivative', sketchDerivative,
+        'Estimate tangent slopes at reference inputs. Sketch the derivative with the correct signs, zeros ' +
+        'and relative magnitudes and omit inputs where no finite derivative exists.'),
+    ...toTargets('KMK.AHR12.l1.s5a-recover-graph', recoverGraph,
+        'Read derivative signs, zeros and magnitudes to draw a possible function. Preserve compatible ' +
+        'slopes and turning behavior and allow vertical translations unless a point is given.'),
+    ...toTargets('KMK.AHR12.l1.b4c-find-primitives', findPrimitives,
+        'Recover a primitive for the supplied function, give the arbitrary constant and check the ' +
+        'derivative on the specified interval.'),
+    ...toTargets('KMK.AHR12.l1.b4c-evaluate-integral', evaluateIntegral,
+        'Produce a valid primitive, evaluate it at both endpoints in the indicated order and report the ' +
+        'signed difference. Show why the arbitrary constant cancels.'),
+    ...toTargets('KMK.AHR12.l1.r3s-reciprocal-primitive', reciprocalPrimitive,
         'Find a primitive of 1/x on x > 0 and use it to integrate between two positive endpoints. Verify ' +
         'that differentiating ln x gives 1/x.'),
-
-    // Data and chance
-    ...toImplementationTodos('KMK.AHR12.l1.f4f-binomial-model', checkBinomialModel, binomialCountModels,
+    ...toTargets('KMK.AHR12.l1.f4f-binomial-model', checkBinomialModel,
         'Check a fixed number of trials, two outcomes per trial, independence and a constant success ' +
         'probability. Identify n and p for the valid case and explain the failed condition for the other.'),
-    ...toImplementationTodos('KMK.AHR12.l1.f4f-binomial-probability', binomialProbability, binomialCountModels,
+    ...toTargets('KMK.AHR12.l1.f4f-binomial-probability', binomialProbability,
         'Translate a question about n independent trials with fixed success chance into a count event. ' +
         'Evaluate the mass at the requested count or add masses through the inclusive threshold. Interpret ' +
         'the resulting probability.'),
-    ...toImplementationTodos('KMK.AHR12.l1.f4f-binomial-summaries', binomialSummaries, binomialCountModels,
+    ...toTargets('KMK.AHR12.l1.f4f-binomial-summaries', binomialSummaries,
         'Obtain the mean np and standard deviation from the square root of np(1-p). Interpret both in ' +
         'numbers of successes and compare an observed count with that scale.'),
-    ...toImplementationTodos('KMK.AHR12.l1.f9p-estimate-success-probability',
-        estimateSuccessProbability, binomialEstimation,
-        'Use the success count and trial total to estimate p by the observed fraction. Explain why ' +
-        'independent trials with the same unknown p support that estimate and why another sample can ' +
-        'differ.'),
-    ...toImplementationTodos('KMK.AHR12.l1.f9p-estimate-precision', estimatePrecision, binomialEstimation,
-        'Use the sample counts, confidence level and interval endpoints to interpret repeated-sampling ' +
-        'coverage. Compare distances from estimates to endpoints at fixed confidence and justify how the ' +
-        'data affect precision.'),
-    ...toImplementationTodos('KMK.AHR12.l1.s4c-interpret-test', interpretTest, testDecisionAccuracy,
-        'Interpret the tail probability under the stated null hypothesis. Compare it with the prespecified ' +
-        'level and explain rejection or failure to reject in context without claiming certainty.'),
-    ...toImplementationTodos('KMK.AHR12.l1.s4c-decision-errors', decisionErrors, testDecisionAccuracy,
-        'Relate a false rejection to the null case and a missed effect to the stated alternative. Explain ' +
-        'how the corresponding conditional error rates and the complement of the second rate describe the ' +
-        'limits of the decision.'),
-    ...toImplementationTodos('KMK.AHR12.l1.r5q-variable-types', variableTypes, randomVariableTypes,
-        'Identify the random quantity in each situation. Contrast countable values carrying positive ' +
-        'probability with a continuous model where probabilities attach to intervals and each single value ' +
-        'has probability zero. Explain why recording to a fixed precision can obscure this difference.'),
-    ...toImplementationTodos('KMK.AHR12.l1.t6v-normal-approximation', normalApproximation, binomialCountModels,
+    ...toTargets('KMK.AHR12.l1.t6v-normal-approximation', normalApproximation,
         'Relate the symmetry and concentration of the displayed count probabilities to n and p. Use the ' +
         'supplied adequacy criterion on expected successes and failures to justify where a normal ' +
         'approximation is reasonable and where skew persists.'),
-
+    ...toTargets('KMK.AHR12.l1.f9p-estimate-success-probability',
+        estimateSuccessProbability,
+        'Use the success count and trial total to estimate p by the observed fraction. Explain why ' +
+        'independent trials with the same unknown p support that estimate and why another sample can ' +
+        'differ.'),
+    ...toTargets('KMK.AHR12.l1.f9p-estimate-precision', estimatePrecision,
+        'Use the sample counts, confidence level and interval endpoints to interpret repeated-sampling ' +
+        'coverage. Compare distances from estimates to endpoints at fixed confidence and justify how the ' +
+        'data affect precision.'),
+    ...toTargets('KMK.AHR12.l1.s4c-interpret-test', interpretTest,
+        'Interpret the tail probability under the stated null hypothesis. Compare it with the prespecified ' +
+        'level and explain rejection or failure to reject in context without claiming certainty.'),
+    ...toTargets('KMK.AHR12.l1.s4c-decision-errors', decisionErrors,
+        'Relate a false rejection to the null case and a missed effect to the stated alternative. Explain ' +
+        'how the corresponding conditional error rates and the complement of the second rate describe the ' +
+        'limits of the decision.'),
+    ...toTargets('KMK.AHR12.l1.r5q-variable-types', variableTypes,
+        'Identify the random quantity in each situation. Contrast countable values carrying positive ' +
+        'probability with a continuous model where probabilities attach to intervals and each single value ' +
+        'has probability zero. Explain why recording to a fixed precision can obscure this difference.')
 ];
+
+// Keep shared TODOs under their original package until the complete tasks can be matched.
+export const implementationTodos: ImplementationTodo[] = [];
 
 export const ontologyTodos: OntologyTodo[] = [];
 

@@ -1,0 +1,2 @@
+- **Identity:** Sketch the derivative from the supplied function graph, representing slope signs, zeros, relative steepness and a missing derivative at the corner.
+- **Modes:** The question shows the function and blank derivative axes. The solution shows the derivative graph, reference slopes, zeros and separate open limits at the corner, and explains why that input is excluded.

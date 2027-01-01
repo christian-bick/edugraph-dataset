@@ -1,3 +1,3 @@
-- Both modes show a point triple and a complete equation of the line or plane.
+- **Identity:** Both modes show a point triple and a complete equation of the line or plane.
 - Question Mode requests the perpendicular foot, incidence check and distance without giving them.
 - Solution Mode uses the perpendicularity condition to find the foot, checks its incidence, and computes the norm of the separation, including zero for an incident point.

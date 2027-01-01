@@ -1,3 +1,3 @@
-- **Task identity:** Two distinctly named straight lines are drawn on a common grid. The view depicts parallel lines, an oblique intersection or a perpendicular intersection consistently.
+- **Identity:** Two distinctly named straight lines are drawn on a common grid. The view depicts parallel lines, an oblique intersection or a perpendicular intersection consistently.
 - **Question Mode:** The task asks the learner to name the lines and explain their relative position. The written classification is withheld.
 - **Solution Mode:** The explanation names both lines and correctly identifies whether they meet. An intersection is marked, with the right angle indicated for perpendicular lines.

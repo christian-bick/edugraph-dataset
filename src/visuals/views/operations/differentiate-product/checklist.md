@@ -1,0 +1,2 @@
+- **Identity:** Differentiate the supplied product using both factor derivatives and their matching unchanged partners.
+- **Modes:** The question shows both original factors with the derivative withheld. The solution identifies and differentiates each factor, shows both fully substituted product-rule terms and states the domain.

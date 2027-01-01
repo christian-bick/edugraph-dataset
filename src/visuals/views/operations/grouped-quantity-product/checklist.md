@@ -1,3 +1,3 @@
-- **Task identity:** A given number of equal rectangular plots have a shared width and a specified extra length. The learner defines the variable and writes the product for the total area.
+- **Identity:** A given number of equal rectangular plots have a shared width and a specified extra length. The learner defines the variable and writes the product for the total area.
 - **Question Mode:** The plot count and side-length relationship are given, with the variable definition and product withheld.
 - **Solution Mode:** The solution identifies the width variable, the grouped length expression and the number of plots, then multiplies those factors using square units and the given width range.

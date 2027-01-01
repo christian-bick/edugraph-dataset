@@ -1,0 +1,2 @@
+- **Identity:** Compare two binomial count distributions on common scales and judge a normal approximation using expected successes and failures.
+- **Modes** The question gives the count plots, model parameters and minimum expected count. The solution checks the two expected counts for each model and explains concentration, symmetry or skew.

@@ -1,3 +1,3 @@
-- **Task identity:** A practical situation specifies a linear, quadratic or exponential relationship and its input domain. The learner enters the rule, chooses a useful graph window and traces the requested input.
+- **Identity:** A practical situation specifies a linear, quadratic or exponential relationship and its input domain. The learner enters the rule, chooses a useful graph window and traces the requested input.
 - **Question Mode:** The context, requested input and editable graph settings are visible. The example rule, plotted solution and answer are withheld.
 - **Solution Mode:** The rule and window agree with the context and domain. The plotted trace identifies the requested input and output and the explanation gives the predicted value in context with units.

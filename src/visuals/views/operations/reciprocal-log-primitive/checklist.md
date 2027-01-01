@@ -1,0 +1,2 @@
+- **Identity:** Find the exact primitive for 1/x on the positive half-line and use it to evaluate the displayed integral.
+- **Modes:** The question gives the reciprocal, the positive domain and ordered positive limits. The solution verifies the derivative of ln(x), substitutes both limits in order and reports the exact logarithmic result.

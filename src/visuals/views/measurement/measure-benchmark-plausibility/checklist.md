@@ -1,3 +1,3 @@
-- Both modes show a familiar measurement situation and a proposed value with its unit.
+- **Identity:** Both modes show a familiar measurement situation and a proposed value with its unit.
 - Question Mode asks the learner to supply a familiar reference and use it to judge the proposal. It withholds the reference estimate and judgment.
 - Solution Mode names a reference, states a typical size or duration, uses the relationship in the question to estimate the total, and checks whether the claim fits its plausible range.

@@ -1,13 +1,10 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
-    toImplementationTodos, toTargets
+    toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
 } from '../../types/ml-engine.ts';
-import {
-    measurementUnitChoice
-} from './_packages.ts';
 import * as shared from './_builders.ts';
 
 // Primary 2022, Content. The source IDs remain stable across changes to the displayed IQB notation.
@@ -855,28 +852,17 @@ export const spec: CompetencyTarget[] = [
     ...toTargets('KMK.P22.i1.b7u-represent-unit', representUnit,
         'Choose a familiar object or event close to one given unit and explain why it represents that size or duration.'),
     ...toTargets('KMK.P22.i1.b7u-check-with-benchmark', shared.checkWithBenchmark(),
-        'Estimate a familiar magnitude, such as a door height or lesson duration, and use it to judge a related claim.')
-];
+        'Estimate a familiar magnitude, such as a door height or lesson duration, and use it to judge a related claim.'),
 
-export const implementationTodos: ImplementationTodo[] = [
-
-    // Number and operations
-
-    // Quantities and measurement
-    ...toImplementationTodos('KMK.P22.i1.x2f-choose-repeatable-unit', chooseRepeatableUnit, measurementUnitChoice,
+    ...toTargets('KMK.P22.i1.x2f-choose-repeatable-unit', chooseRepeatableUnit,
         'Compare a count of identical strips, tiles or cubes with a measure in standard units. ' +
         'Explain which method lets another person reproduce the measurement with the materials available.'),
-    ...toImplementationTodos('KMK.P22.i1.x3y-choose-practical-unit', choosePracticalUnit, measurementUnitChoice,
+    ...toTargets('KMK.P22.i1.x3y-choose-practical-unit', choosePracticalUnit,
         'Choose a unit for recording length, duration, mass or capacity in whole units. ' +
-        'Explain how unit size affects the count and precision.'),
-
-    // Patterns and functions
-
-    // Space and shape
-
-    // Data and chance,
-
+        'Explain how unit size affects the count and precision.')
 ];
+
+export const implementationTodos: ImplementationTodo[] = [];
 
 export const ontologyTodos: OntologyTodo[] = [];
 

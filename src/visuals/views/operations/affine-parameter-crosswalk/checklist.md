@@ -1,3 +1,3 @@
-- **Task identity:** Identify the coefficient and constant in one affine relationship through its rule, coordinate graph and table. All three are visible and agree in both modes.
+- **Identity:** Identify the coefficient and constant in one affine relationship through its rule, coordinate graph and table. All three are visible and agree in both modes.
 - **Question Mode:** Ask for both parameters and their correspondence to differences, rise, run and the vertical intercept. Withhold parameter markings and worked correspondences.
 - **Solution Mode:** Match the highlighted coefficient to the exact table differences and the marked run and signed rise on the graph. Match the highlighted constant to the row for zero and the marked vertical intercept. A horizontal rule has zero rise over a nonzero run.

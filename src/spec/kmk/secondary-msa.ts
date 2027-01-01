@@ -1,6 +1,6 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
-    toImplementationTodos, toTargets
+    toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
@@ -1075,20 +1075,15 @@ export const spec: CompetencyTarget[] = [
         digitalRecognizeConditioning,
         'Choose the filter and check which branches or cells remain in the tool preview. Match a question framed ' +
         'as “among …” to the conditional branch or restricted row or column. Identify the event and distinguish ' +
-        'the reversed condition and the joint share.')
+        'the reversed condition and the joint share.'),
+
+    ...toTargets('KMK.MSA22.im.r4u-choose-unit', shared.chooseMeasurementUnit(),
+        'Choose a scale suited to the purpose, including euros versus cents and degrees versus fractions of a turn. ' +
+        'Explain how the size of the unit affects the numerical value.')
 ];
 
 // Recheck shared pending definitions for equivalence when their packages become active.
-export const implementationTodos: ImplementationTodo[] = [
-    // Number and operations
-    // Quantities and measurement
-    ...toImplementationTodos('KMK.MSA22.im.r4u-choose-unit', shared.chooseMeasurementUnit(), packages.measurementUnitChoice,
-        'Choose a scale suited to the purpose, including euros versus cents and degrees versus fractions of a turn. ' +
-        'Explain how the size of the unit affects the numerical value.'),
-    // Patterns and functions
-    // Space and shape
-    // Data and chance
-];
+export const implementationTodos: ImplementationTodo[] = [];
 
 export const ontologyTodos: OntologyTodo[] = [];
 
@@ -1120,6 +1115,10 @@ export const beyondScope: BeyondScopeEntry[] = [
 
 // Existing Primary and ESA groups are extended in secondary-esa.ts.
 export const equivalentTargets: TargetEquivalence[] = [
+    {
+        targets: ['KMK.P22.i1.x3y-choose-practical-unit', 'KMK.ESA22.ie.u7y-choose-unit', 'KMK.MSA22.im.r4u-choose-unit'],
+        reason: 'In shared permutations, each chooses an exact whole-unit record for the same kind of quantity and explains how unit size changes the count.'
+    },
     {
         targets: ['KMK.P22.i1.b7u-check-with-benchmark', 'KMK.ESA22.ie.x4h-check-with-benchmark', 'KMK.MSA22.im.c2a-check-with-benchmark'],
         reason: 'All three use a familiar reference measurement to estimate and judge a claim in the same four kinds of quantities.'

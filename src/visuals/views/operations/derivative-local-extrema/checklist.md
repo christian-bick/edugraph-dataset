@@ -1,0 +1,2 @@
+- **Identity:** Locate and judge the critical points of the given function from adjacent derivative signs.
+- **Modes:** The question gives the original function and factored derivative. The solution states every critical input, checks both neighboring signs, gives each genuine extremum with its value and type, and explains the rejected stationary point.

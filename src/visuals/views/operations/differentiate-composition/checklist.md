@@ -1,0 +1,2 @@
+- **Identity:** Differentiate the given composition by applying the outer derivative to the inner expression and multiplying by the inner derivative.
+- **Modes:** The question shows the intact composition and asks for its derivative and domain. The solution separates the functions, differentiates both, shows the substituted outer derivative with the inner multiplier and states the domain.

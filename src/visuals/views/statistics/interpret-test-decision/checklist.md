@@ -1,0 +1,2 @@
+- **Identity:** Interpret a reported exact p-value for a one-sided binomial test and use the prespecified level to explain the decision.
+- **Modes:** The question supplies the hypotheses, observed count, exact p-value and level. The solution identifies the tail under the null, compares the exact values, and states the contextual conclusion with its evidential limits.

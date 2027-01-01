@@ -1,3 +1,3 @@
-- Both modes show distinct labelled points with all their coordinates.
+- **Identity:** Both modes show distinct labelled points with all their coordinates.
 - Question Mode requests the direction vector, a real-parameter equation and checks of both points. It withholds the equation.
 - Solution Mode uses the difference of the two point vectors as a nonzero direction, writes a complete equation, verifies both points, and allows equivalent parameter choices.

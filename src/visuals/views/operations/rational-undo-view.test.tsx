@@ -20,15 +20,15 @@ const render = (mode: 'explain' | 'recover', isSolutionView: boolean, data = add
 it('lets learners choose their own addend before providing a complete calculation and undo', () => {
     expect(render('explain', false)).toContain('Choose a nonzero signed fraction to add.');
     expect(render('explain', false)).not.toContain('forward-calculation');
-    expect(render('explain', true)).toContain('−1/5 + (−2/5) = −3/5');
-    expect(render('explain', true)).toContain('−3/5 − (−2/5) = −1/5');
+    expect(render('explain', true)).toContain('-1/5 + (-2/5) = -3/5');
+    expect(render('explain', true)).toContain('-3/5 − (-2/5) = -1/5');
 });
 
 it('leaves the unknown visible and divides by the same nonzero multiplier in the solution', () => {
     const question = render('recover', false, multiplication);
-    expect(question).toContain('x × 2/3 = −1/3');
+    expect(question).toContain('x × 2/3 = -1/3');
     expect(question).not.toContain('inverse-calculation');
     const solution = render('recover', true, multiplication);
-    expect(solution).toContain('x = −1/3 ÷ 2/3 = −1/2');
+    expect(solution).toContain('x = -1/3 ÷ 2/3 = -1/2');
     expect(solution).toContain('same nonzero factor');
 });

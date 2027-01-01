@@ -1,0 +1,2 @@
+- **Identity:** Evaluate the given directed definite integral by constructing a valid primitive and comparing its endpoint values.
+- **Modes:** The question shows the original integrand and ordered limits. The solution shows a primitive, both exact endpoint values, their signed difference and cancellation of the arbitrary constant.
