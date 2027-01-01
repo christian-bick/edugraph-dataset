@@ -7,7 +7,9 @@ const profiles = [
     [[Area.Equation, Area.RelationSatisfaction, Area.IntersectionRelation, Area.OrderedCoordinatePair], 'correspondence'],
     [[Area.EquationSolving, Area.NumericApproximation, Scope.SingleVariable], 'approximation'],
     [[Area.AffineExpressionDependence, Area.EquationSolving, Area.NumericSubstitution, Area.RelationSatisfaction, Scope.SingleVariable], 'exact-trials'],
-    [[Area.AffineExpressionDependence, Area.EquationSolving, Area.IntersectionRelation, Scope.SingleVariable], 'exact-graph']
+    [[Area.AffineExpressionDependence, Area.EquationSolving, Area.IntersectionRelation, Scope.SingleVariable], 'exact-graph'],
+    [[Area.QuadraticExpressionDependence, Area.EquationSolving, Area.NumericSubstitution, Area.RelationSatisfaction, Scope.SingleVariable], 'exact-quadratic-trials'],
+    [[Area.QuadraticExpressionDependence, Area.EquationSolving, Area.IntersectionRelation, Scope.SingleVariable], 'exact-quadratic-graph']
 ] as const;
 export const spec: GeneratorSpec = {generatorId: 'function-intersections', generalLabels: [Area.NumericFunction]};
 export const FunctionIntersectionsGeneratorSchema = {

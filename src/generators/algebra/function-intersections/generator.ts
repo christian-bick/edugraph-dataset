@@ -81,6 +81,38 @@ function exactLinearPair(): FunctionIntersectionProblem {
     };
 }
 
+/** The common linear term gives a genuine line and preserves exact half-unit intersections. */
+function exactQuadraticPair(): FunctionIntersectionProblem {
+    const extent = 8;
+    const horizontalShift = choose([-1.5, -0.5, 0.5, 1.5]);
+    const verticalShift = choose([-2, -1, 0]);
+    const quadraticLinearSlope = choose([-1, 0, 1]);
+    const radius = choose([0, 1, 2]);
+    const level = radius ** 2;
+    const evaluate = (x: number) => ({
+        x,
+        f: (x - horizontalShift) ** 2 + quadraticLinearSlope * x + verticalShift,
+        g: quadraticLinearSlope * x + verticalShift + level
+    });
+    const endpoints = [-extent, extent].map(evaluate);
+    const points = Array.from({length: 32 * extent + 1}, (_, index) => evaluate(index / 16 - extent));
+    const roots = (radius ? [horizontalShift - radius, horizontalShift + radius] : [horizontalShift]).map(x => {
+        const row = evaluate(x), low = evaluate(Math.floor(x)), high = evaluate(Math.floor(x) + 1);
+        return {
+            point: {x, y: row.g}, roundedX: x.toFixed(1), manner: radius ? 'crossing' : 'touching',
+            refinements: [[low, high], [low, row], [row, row]]
+        } satisfies FunctionIntersectionRoot;
+    });
+    return {
+        kind: id, family: radius ? 'quadratic' : 'touching-quadratic',
+        horizontalShift, verticalShift, quadraticLinearSlope, level, extent, precision: 1,
+        domain: {lower: -extent, upper: extent, lowerOpen: false, excluded: []},
+        curves: {f: [points.map(({x, f}) => ({x, y: f}))], g: [endpoints.map(({x, g}) => ({x, y: g}))]},
+        table: Array.from({length: 2 * extent + 1}, (_, index) => evaluate(index - extent)),
+        roots
+    };
+}
+
 export class FunctionIntersectionsGenerator implements ProblemGenerator<FunctionIntersectionProblem, Config> {
     type: AbstractProblem['type'] = 'arithmetic';
     schema = FunctionIntersectionsGeneratorSchema;
@@ -88,6 +120,7 @@ export class FunctionIntersectionsGenerator implements ProblemGenerator<Function
     generate(config: Config): ProblemStub<FunctionIntersectionProblem> {
         validateConfigFields(id, config, ['profile']);
         if (config.profile === 'exact-trials' || config.profile === 'exact-graph') return {data: exactLinearPair()};
+        if (config.profile === 'exact-quadratic-trials' || config.profile === 'exact-quadratic-graph') return {data: exactQuadraticPair()};
         if (config.profile !== 'correspondence' && config.profile !== 'approximation') throw new GeneratorValidationError(id, 'Unknown function equality profile.');
         const family = choose(config.profile === 'correspondence' ? [...families, 'rational', 'touching-quadratic'] as const : families);
         const horizontalShift = family === 'touching-quadratic' ? choose([-0.625, -0.375, 0.125, 0.625]) : choose([-1, 0, 1]);

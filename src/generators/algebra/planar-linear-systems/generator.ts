@@ -4,6 +4,7 @@ import type {PlaneLine, PlaneLineGeometry, PlanePoint, PlaneSystemElimination, P
     PlaneSystemSubstitution} from '../../../types/equations-and-slope.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import {addAffineScalars, multiplyAffineScalars} from '../../../types/problem-guards/algebra-affine.ts';
+import {planarTrialAt} from '../../../types/problem-guards/planar-linear-system.ts';
 import type {PlanarLinearSystemProblem, SignedRational} from '../../../types/problems.ts';
 import {makeSignedRational} from '../../number/signed-rational-helpers.ts';
 import {PlanarLinearSystemsGeneratorSchema, type PlanarLinearSystemsGeneratorConfig as Config} from './spec.ts';
@@ -120,6 +121,23 @@ function substitution(first: PlaneLine, second: PlaneLine): PlaneSystemSubstitut
     }};
 }
 
+function drawTrialStudy(profile: 'trials' | 'method-comparison') {
+    const anchorX = choose([-1, 0, 1]);
+    const anchorY = choose([-2, -1, 0, 1, 2]);
+    const a = choose([-2, -1, 1, 2]);
+    const secondB = choose([1, 2, 3]);
+    // Keep an integer defining point even when the comparison offset makes the intersection fractional.
+    const difference = choose(secondB === 2 ? [-3, 3] : secondB === 3 ? [-2, 2] : [-3, -2, 2, 3]);
+    const secondA = secondB * a + difference;
+    const shift = profile === 'method-comparison' ? choose([-1, 0, 0, 1]) : 0;
+    const first = {a, b: 1, c: a * anchorX + anchorY};
+    const second = {a: secondA, b: secondB, c: secondA * anchorX + secondB * anchorY + shift};
+    const length = profile === 'trials' ? 5 : 3;
+    const start = anchorX - choose(profile === 'trials' ? [1, 2, 3] : [0, 1, 2]);
+    const rows = Array.from({length}, (_, index) => planarTrialAt(first, second, start + index));
+    return {lines: [first, second] as const, trialStudy: {rows, graphStep: 1 as const}};
+}
+
 export class PlanarLinearSystemsGenerator implements ProblemGenerator<PlanarLinearSystemProblem, Config> {
     type: AbstractProblem['type'] = 'arithmetic';
     schema = PlanarLinearSystemsGeneratorSchema;
@@ -128,10 +146,12 @@ export class PlanarLinearSystemsGenerator implements ProblemGenerator<PlanarLine
         validateConfigFields(id, config, ['profile']);
         const {profile} = config;
         if (profile !== 'correspondence' && profile !== 'substitution' && profile !== 'elimination'
-            && profile !== 'estimate' && profile !== 'inspection' && profile !== 'model') {
+            && profile !== 'estimate' && profile !== 'inspection' && profile !== 'model'
+            && profile !== 'trials' && profile !== 'method-comparison') {
             throw new GeneratorValidationError(id, 'Unknown planar system profile.');
         }
-        const [first, second] = drawLines(profile);
+        const study = profile === 'trials' || profile === 'method-comparison' ? drawTrialStudy(profile) : null;
+        const [first, second] = study?.lines ?? drawLines(profile);
         const answer = solution(first, second);
         const firstGeometry = geometry(first);
         const firstPoint = firstGeometry.definingPoints[0];
@@ -139,6 +159,7 @@ export class PlanarLinearSystemsGenerator implements ProblemGenerator<PlanarLine
         const evaluate = ({a, b}: PlaneLine) => addAffineScalars(multiplyAffineScalars(exact(a), point.x), multiplyAffineScalars(exact(b), point.y));
         return {data: {kind: id, profile, lines: [first, second], geometry: [firstGeometry, geometry(second)],
             extent, solution: answer, witness: {point, leftValues: [evaluate(first), evaluate(second)]},
+            ...(study ? {trialStudy: study.trialStudy} : {}),
             elimination: elimination(first, second), substitution: profile === 'substitution' ? substitution(first, second) : null}};
     }
 }

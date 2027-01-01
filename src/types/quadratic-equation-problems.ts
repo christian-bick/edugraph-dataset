@@ -36,4 +36,5 @@ export type QuadraticEquationProblem = Readonly<{
     givenForm: 'expanded' | 'bare-square' | 'scaled-square' | 'grouped-products';
     /** A specified equality between two forms of the associated real-valued function. */
     functionIdentity?: Readonly<{domain: 'real'; left: 'expanded'; right: 'linear-product' | 'vertex-form'}>;
+    realSolutionSet?: Readonly<{domain: 'real'; distinctCount: 0 | 1 | 2}>;
 }>;

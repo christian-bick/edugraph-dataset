@@ -6,7 +6,7 @@ import {motionKinds, motionLabels, relations, relationLabels} from './profiles.t
 
 const definingClaims = [Area.FunctionCorrespondence, Area.FunctionDomain, Area.FunctionCodomain,
     Area.Point, Area.Circle, Area.PerpendicularityRelation];
-const requestedRelations = [Area.GeometricTransformations, Area.ProportionalScaling, Area.Line, Area.ParallelismRelation];
+const requestedRelations = [Area.GeometricTransformations, Area.ProportionalScaling, Area.Line, Area.ParallelismRelation, Area.SymmetryRelation];
 
 export const spec: GeneratorSpec = {
     generatorId: 'plane-transformation-relations',
@@ -30,6 +30,9 @@ export const spec: GeneratorSpec = {
             const count = motionLabels.filter(selected).length;
             const dilation = selected(Area.Dilation);
             const scaling = selected(Area.ProportionalScaling);
+            if (selected(Area.SymmetryRelation)) {
+                return requested(Area.SymmetryRelation) && count === 1 && (selected(Area.Reflection) || selected(Area.Rotation));
+            }
             if (scaling || (selected(Area.Line) && selected(Area.ParallelismRelation))) {
                 return dilation && count === 1 && (scaling
                     ? requested(Area.ProportionalScaling)

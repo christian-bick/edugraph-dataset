@@ -13,8 +13,8 @@ const height = 220;
 const unit = 13;
 const plot = ([x, y]: PlaneCoordinatePair): [number, number] => [27 + x * unit, 186 - y * unit];
 
-function ConstructionDiagram({points, stage, right, prime, marks, compareAngles = false}: {
-    points: ConstructionTriangle; stage: number; right: boolean; prime: boolean; marks: boolean; compareAngles?: boolean;
+export function ConstructionDiagram({points, stage, right, prime, marks, compareAngles = false, angleAtB = false}: {
+    points: ConstructionTriangle; stage: number; right: boolean; prime: boolean; marks: boolean; compareAngles?: boolean; angleAtB?: boolean;
 }) {
     const [a, b, c] = points;
     const [ax, ay] = plot(a);
@@ -22,6 +22,8 @@ function ConstructionDiagram({points, stage, right, prime, marks, compareAngles 
     const [cx, cy] = plot(c);
     const stroke = prime ? '#047857' : '#1e40af';
     const [hx, hy] = right ? [ax, cy] : [(ax + cx) / 2, (ay + cy) / 2];
+    const thetaRadius = 21;
+    const hypotenuse = Math.hypot(cx - bx, cy - by);
     return <svg viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full rounded-md border border-slate-300 bg-white"
         role="img" aria-label={prime ? 'Scaled image construction' : 'Triangle construction'}>
         {Array.from({length: 16}, (_, index) => {
@@ -32,6 +34,11 @@ function ConstructionDiagram({points, stage, right, prime, marks, compareAngles 
         {stage >= 2 && <line x1={ax} x2={cx} y1={ay} y2={cy} stroke={stroke} strokeWidth="2.6" />}
         {stage >= 3 && <line x1={bx} x2={cx} y1={by} y2={cy} stroke={stroke} strokeWidth="2.6" />}
         {stage >= 2 && right && <path d={`M${ax + 10} ${ay} v-10 h-10`} stroke={stroke} strokeWidth="1.5" fill="none" />}
+        {stage >= 3 && angleAtB && <g stroke="#9a3412" fill="#9a3412">
+            <path d={`M${bx - thetaRadius} ${by} A${thetaRadius} ${thetaRadius} 0 0 1 ${bx + thetaRadius * (cx - bx) / hypotenuse} ${by + thetaRadius * (cy - by) / hypotenuse}`}
+                fill="none" strokeWidth="1.7" />
+            <text x={bx - thetaRadius - 10} y={by - 5} fontSize="12" stroke="none">θ</text>
+        </g>}
         {stage >= 3 && compareAngles && points.map((point, index) => {
             const [x, y] = plot(point);
             const [u, v] = plot(points[(index + 1) % 3]!);
@@ -59,7 +66,7 @@ function ConstructionDiagram({points, stage, right, prime, marks, compareAngles 
     </svg>;
 }
 
-function DigitalConstruction({data}: {data: TheoremConstructionProblem}) {
+export function DigitalConstruction({data, angleAtB = false}: {data: TheoremConstructionProblem; angleAtB?: boolean}) {
     const [stage, setStage] = useState(0);
     const [amount, setAmount] = useState('');
     const [feedback, report] = useState('');
@@ -91,7 +98,7 @@ function DigitalConstruction({data}: {data: TheoremConstructionProblem}) {
         ? constructed[1][0] === data.legs[0] && constructed[2][1] === data.legs[1]
         : constructed[1][0] === source[1][0] * data.factor);
     return <div className="space-y-2">
-        <ConstructionDiagram points={constructed} stage={stage} right={py} prime={!py} marks={false} />
+        <ConstructionDiagram points={constructed} stage={stage} right={py} prime={!py} marks={false} angleAtB={angleAtB} />
         <div className="flex flex-wrap items-end gap-2">
             {stage < 3 && <>
                 {parameterNeeded && <label className="text-sm font-semibold">

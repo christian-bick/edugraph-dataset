@@ -3,6 +3,8 @@ import {setSeed} from '../../../lib/random.ts';
 import type {FunctionPairFamily} from '../../../types/function-intersection-problems.ts';
 import {exactIntersectionTrials, isExactLinearIntersection} from '../../../types/problem-guards/equation-method.ts';
 import {isFunctionIntersectionProblem} from '../../../types/problem-guards/function-intersection.ts';
+import {exactQuadraticTrials, isExactQuadraticIntersection, quadraticIntersectionSides,
+    evaluatePolynomialSide} from '../../../types/problem-guards/quadratic-function-intersections.ts';
 import type {FunctionIntersectionProblem} from '../../../types/problems.ts';
 import {FunctionIntersectionsGenerator} from './generator.ts';
 
@@ -107,4 +109,37 @@ it('rejects inaccurate trial, graph and root data from the exact profile', () =>
     expect(isExactLinearIntersection({...data, roots: data.roots.map(root => ({...root, point: {...root.point, y: 1 + root.point.y}}))})).toBe(false);
     const original = generator.generate({profile: 'approximation'}).data;
     expect(isExactLinearIntersection(original)).toBe(false);
+});
+
+
+it.each(['exact-quadratic-trials', 'exact-quadratic-graph'] as const)('certifies exact trials, crossings and tangencies for %s', profile => {
+    const families = new Set<string>(), plots = new Set<string>();
+    for (let seed = 0; seed < 144; seed++) {
+        setSeed(seed);
+        const {data} = generator.generate({profile});
+        if (!isExactQuadraticIntersection(data)) throw new Error('Expected exact quadratic intersection data');
+        const sides = quadraticIntersectionSides(data);
+        expect(data.roots).toHaveLength(data.family === 'touching-quadratic' ? 1 : 2);
+        for (const [index, {point, manner}] of data.roots.entries()) {
+            expect(Math.abs(point.x % 1)).toBe(0.5);
+            expect(evaluatePolynomialSide(sides[0], point.x)).toBe(evaluatePolynomialSide(sides[1], point.x));
+            const bracket = exactQuadraticTrials(data)[index]!;
+            expect(bracket.refinement.x).toBe(point.x);
+            expect(bracket.refinement.f).toBe(bracket.refinement.g);
+            const [low, high] = bracket.coarse.slice(-2);
+            const product = (low!.f! - low!.g) * (high!.f! - high!.g);
+            expect(manner === 'touching' ? product > 0 : product < 0).toBe(true);
+        }
+        families.add(data.family);
+        plots.add(JSON.stringify(data.roots));
+    }
+    expect(families).toEqual(new Set(['quadratic', 'touching-quadratic']));
+    expect(plots.size).toBeGreaterThan(16);
+});
+
+it('rejects broken quadrant-root evidence and a wrong quadratic curve', () => {
+    const {data} = generator.generate({profile: 'exact-quadratic-graph'});
+    expect(isExactQuadraticIntersection({...data, roots: data.roots.map(root => ({...root, point: {x: root.point.x, y: 1 + root.point.y}}))})).toBe(false);
+    expect(isExactQuadraticIntersection({...data, curves: {...data.curves, g: data.curves.f}})).toBe(false);
+    expect(isExactQuadraticIntersection(generator.generate({profile: 'exact-trials'}).data)).toBe(false);
 });

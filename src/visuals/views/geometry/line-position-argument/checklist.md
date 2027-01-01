@@ -1,0 +1,2 @@
+- **Identity:** Infer that two lines are parallel or perpendicular from stated angle relationships.
+- **Modes:** The question shows the given angles without a conclusion mark. The solution uses the converse transversal theorem or the equal linear pair and marks the resulting line position.

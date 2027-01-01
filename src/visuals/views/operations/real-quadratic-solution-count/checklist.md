@@ -1,0 +1,2 @@
+- **Identity:** Both modes show the same quadratic equation and its unsimplified quadratic formula. Count distinct real solutions using the expression under the square root.
+- **Modes:** The question asks for the count and justification without evaluating the discriminant. The solution shows the exact discriminant and why its sign gives zero, one or two distinct real values. For zero, explain why the two formula branches give the same repeated root.

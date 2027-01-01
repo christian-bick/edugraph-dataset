@@ -4,7 +4,7 @@ import {requireTargetLabels} from '../../../../lib/target-policies.ts';
 import type {ConfigFromSchema} from '../../../../types/schema.ts';
 import type {ViewSpec} from '../../../../types/view-spec.ts';
 
-const exactLineAreas = [Area.AffineExpressionDependence, Area.IntersectionRelation] as const;
+const families = [Area.AffineExpressionDependence, Area.QuadraticExpressionDependence];
 export const spec: ViewSpec = {
     viewId: 'equation-intersections',
     generalLabels: [
@@ -12,12 +12,14 @@ export const spec: ViewSpec = {
     ],
     compatibility: [
         requireTargetLabels('plot-and-solve-by-exact-intersection', [
-            ...exactLineAreas, Area.EquationSolving, Scope.GraphicalAlgebraicRepresentation, Ability.ProcedureExecution, Ability.VisualArticulation
+            Area.IntersectionRelation, Area.EquationSolving, Scope.GraphicalAlgebraicRepresentation, Ability.ProcedureExecution, Ability.VisualArticulation
         ]),
         {
-            id: 'exact-affine-graph-intersection',
-            dependencies: exactLineAreas.map(label => ({scope: 'generator', label})),
-            predicate: labels => exactLineAreas.every(label => labels.exact('generator', label))
+            id: 'exact-equation-graph-intersection',
+            dependencies: [{scope: 'generator', label: Area.IntersectionRelation},
+                ...families.flatMap(label => [{scope: 'target' as const, label}, {scope: 'generator' as const, label}])],
+            predicate: labels => labels.exact('generator', Area.IntersectionRelation)
+                && families.some(label => labels.has('target', label) && labels.exact('generator', label))
         }
     ]
 };

@@ -23,10 +23,13 @@ export class QuadraticRationalContextsGenerator implements ProblemGenerator<Quad
     schema = QuadraticRationalContextsGeneratorSchema;
     generate(config: QuadraticRationalContextsGeneratorConfig): ProblemStub<QuadraticRationalContextProblem> {
         validateConfigFields('quadratic-rational-contexts', config, ['family', 'roles']);
-        if ((config.family !== 'quadratic' && config.family !== 'rational') || !config.roles || !['dependency', 'model', 'locus'].includes(config.roles)) {
+        if ((config.family !== 'quadratic' && config.family !== 'rational' && config.family !== 'grouped')
+            || !config.roles || !['dependency', 'model', 'locus'].includes(config.roles)) {
             throw new GeneratorValidationError('quadratic-rational-contexts', 'Choose a rule family and a quantity relationship.');
         }
-        const context = config.family === 'quadratic' ? quadratic() : rational();
+        const context: NonlinearQuantityContext = config.family === 'grouped'
+            ? {kind: 'garden-plots', plots: randomInteger(2, 5), extraLength: randomInteger(1, 6)}
+            : config.family === 'quadratic' ? quadratic() : rational();
         const minimum = context.kind === 'station-budget' ? context.fewerTasks + 1 : randomInteger(1, 4);
         const maximum = minimum + randomInteger(3, 8);
         return {data: quadraticRationalContext(context, minimum, maximum, randomInteger(minimum, maximum), config.roles)};

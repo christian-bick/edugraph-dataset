@@ -4,7 +4,9 @@ import type {GeneratorSpec} from '../../../types/generator-spec.ts';
 import type {ConfigFromSchema} from '../../../types/schema.ts';
 
 const profiles = [
-    [[Area.RightCircularCylinder, Area.CircumferenceCalculation], 'cylinder']
+    [[Area.RightCircularCylinder, Area.CircumferenceCalculation], 'cylinder'],
+    [[Area.RightCircularCone, Area.Equation], 'cone'],
+    [[Area.Sphere, Area.Equation], 'sphere']
 ] as const;
 const choices = profiles.map(([labels]) => labels);
 
@@ -14,7 +16,7 @@ export const spec: GeneratorSpec = {
 };
 
 export const CurvedSolidSurfaceRelationsGeneratorSchema = {
-    solid: [choices.flat(), selectExactLabelSetMap(profiles), choices]
+    solid: [[...new Set(choices.flat())], selectExactLabelSetMap(profiles), choices]
 } as const;
 
 export type CurvedSolidSurfaceRelationsGeneratorConfig = ConfigFromSchema<typeof CurvedSolidSurfaceRelationsGeneratorSchema>;

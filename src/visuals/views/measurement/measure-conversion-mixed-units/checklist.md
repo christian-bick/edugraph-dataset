@@ -1,0 +1,2 @@
+- **Identity:** Convert the same measured quantity between single-unit decimal, single-unit whole and mixed-unit notation.
+- **Modes:** The question shows a given equality in two single-unit forms and asks for its mixed-unit form. It gives a different mixed measure and asks for both single-unit forms. The solution shows the whole larger units, smaller-unit remainder and exact equivalent forms for both amounts.

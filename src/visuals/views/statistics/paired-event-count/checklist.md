@@ -1,0 +1,3 @@
+- **Task identity:** One event occurs for every pair of distinct participants in the stated group. The task asks for the number of events and an explanation of the count.
+- **Question Mode:** The group size and event rule are shown. The total and double-counting explanation are withheld.
+- **Solution Mode:** The solution multiplies the group size by the number of other participants, explains why each event appears twice, and divides by two to obtain the event count.

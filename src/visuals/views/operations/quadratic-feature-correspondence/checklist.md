@@ -1,0 +1,2 @@
+- **Identity:** Identify a quadratic’s zeros or extremum and connect the same feature in its expression, graph and table.
+- **Modes:** The question shows all three forms without solution marks. The solution highlights the matching rows and graph locations and explains their algebraic meaning.

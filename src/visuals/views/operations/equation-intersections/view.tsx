@@ -2,10 +2,13 @@ import {createRoot} from 'react-dom/client';
 import type {FunctionIntersectionProblem} from '../../../../types/function-intersection-problems.ts';
 import type {ViewRenderPayload} from '../../../../types/ml-engine.ts';
 import {linearIntersectionSides} from '../../../../types/problem-guards/equation-method.ts';
+import {isExactQuadraticIntersection} from '../../../../types/problem-guards/quadratic-function-intersections.ts';
+import {ViewValidationError} from '../../../helpers/validation.ts';
 import {ExerciseCard, WorkedAnswer} from '../../quantitative-display.tsx';
 import {withConfig} from '../../withConfig.tsx';
 import {affineSideText, equationNumber, LinearEquationPremise, validateExactLinearIntersection} from '../linear-equation-method-rendering.tsx';
 import {SquareCoordinateGrid} from '../square-coordinate-grid.tsx';
+import {QuadraticEquationIntersections} from '../quadratic-equation-intersections.tsx';
 import {EquationIntersectionsViewSchema, type EquationIntersectionsViewConfig} from './spec.ts';
 import '../../../../tailwind.css';
 
@@ -44,6 +47,11 @@ function EquationGraph({data, solved}: {data: FunctionIntersectionProblem; solve
 
 export function EquationIntersectionsCore({config, payload}: {config: EquationIntersectionsViewConfig; payload: ViewRenderPayload<typeof id>}) {
     const {data} = payload.problem;
+    if (isExactQuadraticIntersection(data)) {
+        if (typeof config.digital !== 'boolean') throw new ViewValidationError(id, 'Expected a prepared presentation mode.');
+        return <QuadraticEquationIntersections data={data} digital={config.digital}
+            solved={payload.isSolutionView} key={`${payload.seed}/${payload.isSolutionView}/${data.horizontalShift}/${data.verticalShift}/${data.quadraticLinearSlope}/${data.level}`} />;
+    }
     validateExactLinearIntersection(id, data);
     const solved = payload.isSolutionView;
     const sides = linearIntersectionSides(data);

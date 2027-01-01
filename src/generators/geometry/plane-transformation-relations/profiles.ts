@@ -16,7 +16,8 @@ export const relations = [
     [[Area.Point, Area.Angle, Area.Circle], 'coordinates'],
     [[Area.PerpendicularityRelation, Area.LineSegment], 'coordinates'],
     [[Area.ParallelismRelation, Area.LineSegment], 'coordinates'],
-    [[Area.SimilarityRelation, Scope.TwoDimensional], 'similarity']
+    [[Area.SimilarityRelation, Scope.TwoDimensional], 'similarity'],
+    [[Area.SymmetryRelation], 'symmetry']
 ] as const;
 export const motionKinds = [
     [[], 'concealed'],

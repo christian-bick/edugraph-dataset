@@ -1,0 +1,2 @@
+- **Identity:** Both modes show the same initial value or bracket, requested mathematical result and prescribed iteration rule.
+- **Modes:** The question shows the required step positions with the unknown running products or bisection values empty. The solution completes each exact step and reports the final power or both root bounds.

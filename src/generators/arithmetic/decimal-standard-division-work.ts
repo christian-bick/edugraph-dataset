@@ -1,0 +1,61 @@
+import {GeneratorValidationError} from '../../lib/errors.ts';
+import type {DecimalStandardDivisionProblem, DecimalStandardDivisionStep} from '../../types/problems.ts';
+import {decimalDivisionStep} from './decimal-division-step-helpers.ts';
+import {alignedDecimalCoefficient, decimalPowerOfTen, exactDecimal, parseExactDecimal} from './standard-decimal-helpers.ts';
+
+const generatorId = 'standard-algorithm-decimal-division';
+const safeNumber = (value: bigint): number => {
+    if (value > BigInt(Number.MAX_SAFE_INTEGER)) {
+        throw new GeneratorValidationError(generatorId, 'Every coefficient and working integer must be safe.');
+    }
+    return Number(value);
+};
+const gcd = (first: bigint, second: bigint): bigint => {
+    while (second !== 0n) [first, second] = [second, first % second];
+    return first;
+};
+
+/** Prove termination before tracing; the exact reduced denominator supplies the required precision. */
+export function buildDecimalStandardDivisionProblem(dividendNumeral: string, divisorNumeral: string): DecimalStandardDivisionProblem {
+    const dividend = parseExactDecimal(dividendNumeral, generatorId);
+    const divisor = parseExactDecimal(divisorNumeral, generatorId);
+    if (divisor.coefficient === 0) throw new GeneratorValidationError(generatorId, 'The divisor must be positive.');
+    const shiftPlaces = divisor.scale;
+    const powerOfTen = decimalPowerOfTen(shiftPlaces, generatorId);
+    const normalized = exactDecimal(alignedDecimalCoefficient(dividend, Math.max(dividend.scale, divisor.scale), generatorId),
+        Math.max(0, dividend.scale - divisor.scale), generatorId);
+    const numerator = BigInt(normalized.coefficient);
+    const denominator = BigInt(divisor.coefficient) * BigInt(decimalPowerOfTen(normalized.scale, generatorId));
+    let reducedDenominator = denominator / gcd(numerator, denominator);
+    let twos = 0;
+    let fives = 0;
+    while (reducedDenominator % 2n === 0n) {reducedDenominator /= 2n; twos++;}
+    while (reducedDenominator % 5n === 0n) {reducedDenominator /= 5n; fives++;}
+    if (reducedDenominator !== 1n) {
+        throw new GeneratorValidationError(generatorId, 'The quotient has a recurring decimal expansion.');
+    }
+    const quotientScale = Math.max(twos, fives, normalized.scale);
+    const quotientPower = decimalPowerOfTen(quotientScale, generatorId);
+    const quotient = exactDecimal(safeNumber(numerator * BigInt(quotientPower) / denominator), quotientScale, generatorId);
+    const sourceDigits = normalized.numeral.replace('.', '').split('').map(Number);
+    const decimalIndex = normalized.numeral.includes('.') ? normalized.numeral.indexOf('.') : sourceDigits.length;
+    let firstColumn = 0;
+    let prefix = BigInt(sourceDigits[0]!);
+    while (prefix < BigInt(divisor.coefficient) && firstColumn < decimalIndex - 1) {
+        firstColumn++;
+        prefix = 10n * prefix + BigInt(sourceDigits[firstColumn]!);
+    }
+    const steps: DecimalStandardDivisionStep[] = [];
+    let previousRemainder = 0n;
+    const finalColumn = decimalIndex - 1 + quotientScale;
+    const digits = {sourceDigits, decimalIndex, firstColumn, divisor: BigInt(divisor.coefficient)};
+    for (let endColumnIndex = firstColumn; endColumnIndex <= finalColumn; endColumnIndex++) {
+        const step = decimalDivisionStep(digits, endColumnIndex, previousRemainder, safeNumber);
+        steps.push(step);
+        previousRemainder = BigInt(step.remainder);
+    }
+    return {kind: 'decimal-standard-division', base: 10, dividend, divisor, quotient,
+        normalization: {shiftPlaces, powerOfTen, dividend: normalized, divisor: divisor.coefficient},
+        sourceDigits, decimalIndex, quotientStartColumn: firstColumn,
+        quotientDigits: steps.map(step => step.quotientDigit), steps};
+}

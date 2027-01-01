@@ -1,5 +1,6 @@
 import type {PlaneLine, PlanarLinearSystemProblem} from '../../../types/equations-and-slope.ts';
 import type {SignedRational} from '../../../types/problems.ts';
+import {ViewValidationError} from '../../helpers/validation.ts';
 import {SquareCoordinateGrid} from './square-coordinate-grid.tsx';
 import {exactNumericValue} from './numerical-power-expression-format.tsx';
 
@@ -24,6 +25,8 @@ function Equations({data}: {data: PlanarLinearSystemProblem}) {
         </li>)}
     </ol>;
 }
+
+export {Equations as PlanarSystemEquations};
 
 function Graph({data, drawLines}: {data: PlanarLinearSystemProblem; drawLines: boolean}) {
     return <SquareCoordinateGrid extent={data.extent}>
@@ -111,6 +114,9 @@ function ModelPremises({data, items}: {data: PlanarLinearSystemProblem; items?: 
 export function PlanarSystemExercise({data, solved, items}: {
     data: PlanarLinearSystemProblem; solved: boolean; items?: ReceiptItems;
 }) {
+    if (data.profile === 'trials' || data.profile === 'method-comparison') {
+        throw new ViewValidationError('planar-linear-system', 'Use the trial or method-comparison exercise for this profile.');
+    }
     const titles = {correspondence: 'Explain common solutions on two graphs', estimate: 'Graph a system and estimate its solution',
         substitution: 'Solve a system by substitution', elimination: 'Solve a system by elimination', inspection: 'Find the joint solution set by inspection',
         model: items ? 'Find the prices from two receipts' : 'Find where two lines meet'};

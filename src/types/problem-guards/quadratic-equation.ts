@@ -75,6 +75,11 @@ export function isQuadraticEquationProblem(value: unknown): value is QuadraticEq
         const certificate = quadraticSpecialization(value.a, value.b, value.c);
         if (!sameEvidence(value, certificate)) return false;
         const {roots} = certificate;
+        if (Object.hasOwn(value, 'realSolutionSet')) {
+            const real = value.realSolutionSet;
+            const expected = roots.kind === 'nonreal-pair' ? 0 : roots.kind === 'double-real' ? 1 : 2;
+            if (!isRecord(real) || real.domain !== 'real' || real.distinctCount !== expected || value.givenForm !== 'expanded') return false;
+        }
         if (Object.hasOwn(value, 'functionIdentity')) {
             const form = value.functionIdentity;
             if (!isRecord(form) || form.domain !== 'real' || form.left !== 'expanded' || value.givenForm !== 'expanded') return false;

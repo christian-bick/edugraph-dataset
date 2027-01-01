@@ -9,6 +9,9 @@ type Frame = readonly [a: number, b: number, c: number];
 const nonreal = [[2, -8, 26], [2, 2, 3], [3, 0, 6], [3, 4, 5]] as const;
 const irrational = [[2, 3, -1], [3, 1, -1], [2, 1, -2], [4, 3, -2]] as const;
 const varied = [...nonreal, ...irrational, [1, -4, 4], [3, 6, 3], [1, 0, -9], [2, 3, 1]] as const;
+const realCountCases: readonly (readonly Frame[])[] = [
+    nonreal, [[1, -4, 4], [3, 6, 3]], [...irrational, [1, 0, -9], [2, 3, 1]]
+];
 
 /** Translation t→t−h and nonzero scaling preserve degree and discriminant sign. */
 function transform([a, b, c]: Frame, requireLinearTerm = false): Frame {
@@ -37,6 +40,7 @@ function frameFor(relation: NonNullable<QuadraticEquationsGeneratorConfig['relat
     }
     if (relation === 'negative-discriminant') return {coefficients: transform(pick(nonreal)), givenForm: 'expanded'};
     if (relation === 'nonsquare-discriminant') return {coefficients: transform(pick(irrational)), givenForm: 'expanded'};
+    if (relation === 'real-solution-count') return {coefficients: transform(pick(pick(realCountCases)), true), givenForm: 'expanded'};
     if (relation === 'square-equivalence' || relation === 'discriminant-sign' || relation === 'general-parameters'
         || relation === 'complex-factorization-theorem' || relation === 'function-vertex') {
         return {coefficients: transform(pick(varied), relation === 'square-equivalence' || relation === 'function-vertex'), givenForm: 'expanded'};
@@ -52,8 +56,12 @@ export class QuadraticEquationsGenerator implements ProblemGenerator<QuadraticEq
         validateConfigFields('quadratic-equations', config, ['relation']);
         const {coefficients, givenForm} = frameFor(config.relation!);
         const right = config.relation === 'function-product' ? 'linear-product' : config.relation === 'function-vertex' ? 'vertex-form' : null;
-        return {data: {...quadraticSpecialization(...coefficients), givenForm, symbol: pick(['x', 't', 'u'] as const),
+        const specialization = quadraticSpecialization(...coefficients);
+        const {discriminant} = specialization;
+        const distinctCount = discriminant < 0 ? 0 : discriminant === 0 ? 1 : 2;
+        return {data: {...specialization, givenForm, symbol: pick(['x', 't', 'u'] as const),
             ...(right ? {functionIdentity: {domain: 'real' as const, left: 'expanded' as const, right}} : {}),
+            ...(config.relation === 'real-solution-count' ? {realSolutionSet: {domain: 'real' as const, distinctCount}} : {}),
             general: {field: 'complex', coefficients: pick(coefficientNames), leadingNonzero: true,
                 squareRootSymbol: config.relation === 'general-parameters' || config.relation === 'complex-factorization-theorem'
                     ? 'w' : pick(['w', 's'] as const), equivalences: squareEquivalences,

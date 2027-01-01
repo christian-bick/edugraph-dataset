@@ -1,3 +1,4 @@
+import type {PlaneLinePositionProof} from './plane-line-position-proof.ts';
 import type {TriangleSimilarityProof} from './triangle-similarity-proofs.ts';
 
 export type PlaneCoordinatePair = readonly [x: number, y: number];
@@ -56,16 +57,17 @@ export type PlaneMotionTrial = Readonly<{
 
 export type PlaneTransformationProblem = Readonly<{
     kind: 'plane-transformation-relations';
-    relation: 'line' | 'segment' | 'angle' | 'parallel' | 'congruence' | 'congruence-decision' | 'coordinates' | 'similarity';
+    relation: 'line' | 'segment' | 'angle' | 'parallel' | 'congruence' | 'congruence-decision' | 'coordinates' | 'similarity' | 'symmetry';
     trials: readonly PlaneMotionTrial[];
 }>;
 
 export type PlaneAngleTheoremProblem = Readonly<{
     kind: 'plane-angle-theorem-relations';
-    theorem: 'angle-sum' | 'exterior-angle' | 'parallel-transversal' | 'aa' | 'parallel-section' | 'proportional-section';
+    theorem: 'angle-sum' | 'exterior-angle' | 'parallel-transversal' | 'aa' | 'parallel-section' | 'proportional-section' | 'perpendicular-lines';
     triangle: readonly [PlaneCoordinatePair, PlaneCoordinatePair, PlaneCoordinatePair];
     dilation: number;
     transversalAngles: 'corresponding' | 'alternate' | 'same-side';
+    linePosition?: PlaneLinePositionProof;
     similarityProof?: TriangleSimilarityProof;
 }>;
 

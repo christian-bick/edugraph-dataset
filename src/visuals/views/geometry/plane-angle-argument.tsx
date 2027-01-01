@@ -113,6 +113,9 @@ export function PlaneAngleArgument({data, answer}: {data: PlaneAngleTheoremProbl
         throw new ViewValidationError('plane-angle-informal-argument', 'Expected a plane angle construction with three triangle vertices.');
     }
 
+    if (data.theorem === 'perpendicular-lines') {
+        throw new ViewValidationError('plane-angle-informal-argument', 'Expected a direct angle theorem or triangle relation.');
+    }
     if (data.theorem === 'parallel-section' || data.theorem === 'proportional-section') {
         if (!isTriangleSimilarityProof(data.similarityProof) || data.similarityProof.profile !== data.theorem) {
             throw new ViewValidationError('plane-angle-informal-argument', 'Expected the section and its angle relationships.');

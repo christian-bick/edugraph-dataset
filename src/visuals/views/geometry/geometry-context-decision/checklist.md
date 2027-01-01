@@ -1,0 +1,2 @@
+- **Identity:** Decide whether a practical design meets a given symmetry, fit, scale, or alignment requirement.
+- **Modes:** The question shows the design context and exact measurements. The solution states the decision and verifies it using the corresponding geometric invariant.

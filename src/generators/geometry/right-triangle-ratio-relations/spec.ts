@@ -11,10 +11,13 @@ const variants = [
         [[triangle, label, Area.AcuteAngle], {ratio, family: 'generic'}],
         [[triangle, label, Area.AATriangleSimilarity], {ratio, family: 'generic'}],
         [[triangle, label, Area.PythagoreanTheorem], {ratio, family: 'generic'}],
-        [[triangle, label, Scope.RadianScale], {ratio, family: 'special'}]
+        [[triangle, label, Scope.RadianScale], {ratio, family: 'special'}],
+        [[triangle, label, Area.LengthCalculation], {ratio, family: 'measure-length'}],
+        [[triangle, label, Area.AngleCalculation], {ratio, family: 'measure-angle'}]
     ] as const),
     [[triangle, complement], {ratio: 'sine', family: 'cofunction'}],
-    [[complement], {ratio: 'sine', family: 'acute-measure'}]
+    [[complement], {ratio: 'sine', family: 'acute-measure'}],
+    [[triangle, Area.Sine, Area.Cosine, Area.Tangent], {ratio: 'tangent', family: 'identity-proof'}]
 ] as const;
 const labels = variants.map(([variant]) => variant);
 const claims = [...new Set(labels.flat())];

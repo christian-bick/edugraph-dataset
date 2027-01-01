@@ -2,7 +2,18 @@ import type {RationalDecimalTraceEnd, SignedRational} from './problems.ts';
 
 type DecimalInterval = Readonly<{lower: string; upper: string; digit: number}>;
 
+type NestedDecimalInterval = Readonly<{lower: number; upper: number; denominator: number; places: number}>;
+
+/** Adjacent rational endpoints bracket the diagonal of the unit square at each decimal scale. */
+export type NestedIntervalCompletenessProblem = Readonly<{
+    kind: 'real-nested-intervals';
+    sideLength: 1;
+    radicand: 2;
+    intervals: readonly NestedDecimalInterval[];
+}>;
+
 export type RealNumberCharacterizationProblem =
+    | NestedIntervalCompletenessProblem
     | Readonly<{kind: 'nonperiodic-decimal'; displayedDigits: string; firstRunLength: number}>
     | Readonly<{kind: 'root-rationality'; radicand: 2; representation: 'radical' | 'equation' | 'diagonal'}>
     | (Readonly<{kind: 'real-decimal-intervals'; value: string; intervals: readonly DecimalInterval[]}> & (

@@ -1,0 +1,2 @@
+- **Identity:** Compare affine and nonlinear output changes and average rates across two equal input intervals in context.
+- **Modes:** The print question supplies a common plot and table. The digital question plots entered rules and creates rows from the chosen table step. The solution gives the exact changes and rates for both intervals and explains their meanings.

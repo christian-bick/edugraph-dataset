@@ -1,0 +1,2 @@
+- **Identity:** Decide whether one stated reflection or rotation maps the complete boundary of a polygon onto itself.
+- **Modes:** The question shows the source and motion reference. The solution overlays the exact image and verifies every vertex and edge or identifies one counterexample.

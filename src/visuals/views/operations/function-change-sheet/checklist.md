@@ -1,0 +1,3 @@
+- **Task identity:** A contextual quadratic rule gives a quantity over time. The worksheet compares two consecutive intervals of equal length using differences per input unit.
+- **Question Mode:** The function and input cells are given. Empty spreadsheet cells and instructions leave the value and rate formulas for the learner.
+- **Solution Mode:** The worksheet shows formulas referencing the corresponding cells, their computed outputs and two correct rate calculations. The explanation interprets both signs and the change in rate in contextual units.

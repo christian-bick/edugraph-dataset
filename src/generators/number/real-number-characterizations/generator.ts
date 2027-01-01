@@ -2,6 +2,7 @@ import {GeneratorValidationError, validateConfigFields} from '../../../lib/error
 import {random} from '../../../lib/random.ts';
 import type {AbstractProblem, ProblemGenerator, ProblemStub} from '../../../types/ml-engine.ts';
 import type {RationalDecimalTraceEnd, RealNumberCharacterizationProblem} from '../../../types/problems.ts';
+import type {NestedIntervalCompletenessProblem} from '../../../types/real-number-problems.ts';
 import {decimalDivisionStep} from '../../arithmetic/decimal-division-step-helpers.ts';
 import {RealNumberCharacterizationsGeneratorSchema, type RealNumberCharacterizationsGeneratorConfig} from './spec.ts';
 
@@ -45,6 +46,21 @@ function fractionIntervals(numerator: number, denominator: number): RealNumberCh
         intervals, division: {remainders, end}};
 }
 
+function diagonalIntervals(): NestedIntervalCompletenessProblem {
+    const depth = 3 + Math.floor(random() * 3);
+    const intervals: NestedIntervalCompletenessProblem['intervals'][number][] = [];
+    let lower = 1;
+    for (let places = 0; places <= depth; places++) {
+        const denominator = 10 ** places;
+        const squaredDiagonal = 2 * denominator * denominator;
+        // Start at the previous lower endpoint at the new scale and find the next decimal cell by squaring.
+        while ((lower + 1) ** 2 < squaredDiagonal) lower++;
+        intervals.push({lower, upper: lower + 1, denominator, places});
+        lower *= 10;
+    }
+    return {kind: 'real-nested-intervals', sideLength: 1, radicand: 2, intervals};
+}
+
 export class RealNumberCharacterizationsGenerator implements ProblemGenerator<
     RealNumberCharacterizationProblem, RealNumberCharacterizationsGeneratorConfig
 > {
@@ -76,6 +92,8 @@ export class RealNumberCharacterizationsGenerator implements ProblemGenerator<
                 const [numerator, denominator] = fractions[Math.floor(random() * fractions.length)]!;
                 return {data: fractionIntervals(numerator, denominator)};
             }
+            case 'nested-completeness':
+                return {data: diagonalIntervals()};
             default:
                 throw new GeneratorValidationError(ID, 'Expected a supported real-number domain.');
         }

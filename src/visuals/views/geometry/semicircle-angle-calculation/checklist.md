@@ -1,0 +1,2 @@
+- **Identity:** Both modes show the same triangle on a circle with a labeled center, a diameter, one specified acute angle and the other acute angle as the target.
+- **Modes:** The question asks learners to identify the diameter, infer the angle at the circumference and calculate the missing acute angle. The solution marks the inferred right angle, cites Thales’ theorem and uses the triangle angle sum to calculate the correct answer in degrees.
