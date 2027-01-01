@@ -1,0 +1,2 @@
+- **Identity:** Find the conditional chance of an initial branch after observing the later result.
+- **Modes:** The question shows the full tree. The solution traces and adds every path to that observation, divides the chosen joint probability by the positive total, and interprets the posterior.

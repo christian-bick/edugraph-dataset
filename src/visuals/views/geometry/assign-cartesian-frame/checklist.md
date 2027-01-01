@@ -1,0 +1,3 @@
+- Both modes show a dimensioned rectangle or rectangular box, with clear point names and units.
+- Question Mode leaves the figure free of coordinate axes and asks for an origin, perpendicular axes and their directions, a scale, and coordinates.
+- Solution Mode gives one frame and uses it consistently for every point. It allows equivalent frames with consistent coordinates.

@@ -57,6 +57,8 @@ const sameMatrix = (value: unknown, expected: ExactMatrix) => isExactMatrix(valu
     && expected.every((row, i) => value[i]!.length === row.length && row.every((v, j) =>
         value[i]![j]!.numerator === v.numerator && value[i]![j]!.denominator === v.denominator));
 
+export {sameMatrix as sameExactMatrix};
+
 function isCase(v: unknown, small: boolean): v is SquareMatrixCase {
     if (!isRecord(v) || !isIntegerSquare(v.entries) || (v.entries.length === 2) !== small) return false;
     const kernel = v.kind === 'singular' && isDenseArray(v.nullVector) && v.nullVector.every(isSafeInteger) ? v.nullVector : undefined;

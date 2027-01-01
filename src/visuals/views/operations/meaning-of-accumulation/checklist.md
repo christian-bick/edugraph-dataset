@@ -1,0 +1,2 @@
+- **Identity:** Both modes show the same rate and interval in the selected formula or graph, with contextual units and a stated initial amount. A graph distinguishes its positive and negative signed regions.
+- **Modes:** The question asks for the meaning of the net change and when it gives final stock. The solution interprets the positive and negative contributions and their units, then distinguishes a zero initial amount from the case requiring addition.

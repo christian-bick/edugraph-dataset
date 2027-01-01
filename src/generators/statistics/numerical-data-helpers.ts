@@ -7,7 +7,7 @@ import type {NumericalDataRelation, NumericalDataScalar, NumericalMiddle, Numeri
     NumericalDataProblem} from '../../types/problems.ts';
 import {GeneratorValidationError} from '../../lib/errors.ts';
 import {affineCoefficientArithmetic, equalAffineScalars, compareAffineScalars} from '../algebra/algebra-affine-helpers.ts';
-import {number, abs, relation, dense} from '../../types/problem-guards/numerical-data.ts';
+import {number, abs, relation, dense, numericalQuadraticSpread} from '../../types/problem-guards/numerical-data.ts';
 
 export type NumericalDataBuildInput = NumericalDataBackboneInput & Readonly<{
     relations: readonly [NumericalDataRelation['kind'], ...NumericalDataRelation['kind'][]];
@@ -16,7 +16,7 @@ export type NumericalDataBuildInput = NumericalDataBackboneInput & Readonly<{
 
 const kinds: readonly NumericalDataRelation['kind'][] = ['arithmetic-mean', 'median', 'quartiles',
     'mean-absolute-deviation', 'interquartile-range', 'frequency-partition', 'sample-cardinality',
-    'variable-recording', 'empirical-shape', 'observed-variability', 'criterion-backed-departure', 'single-record-replacement', 'data-range'];
+    'variable-recording', 'empirical-shape', 'observed-variability', 'criterion-backed-departure', 'single-record-replacement', 'data-range', 'quadratic-spread'];
 const fail = (message: string): never => { throw new GeneratorValidationError('numerical-data', message); };
 function makeMiddleProof(value: NumericalMiddle): NumericalMiddleProof {
     return {middle: value, arithmetic: value.centralValues.length === 1
@@ -73,6 +73,7 @@ function makeProof(kind: NumericalDataRelation['kind'], backbone: NumericalDataB
         case 'quartiles': return makeQuartiles(summary);
         case 'mean-absolute-deviation': return makeMad(records, summary);
         case 'interquartile-range': return makeIqr(summary);
+        case 'quadratic-spread': return numericalQuadraticSpread(summary);
         case 'data-range': {
             const {orderedRecordIds, minimum, maximum} = summary;
             const endpoints = (value: NumericalDataScalar) => records.filter(row => equalAffineScalars(row.value, value)).map(row => row.id);

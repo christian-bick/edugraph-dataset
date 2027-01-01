@@ -1,0 +1,3 @@
+- Both modes show either three noncollinear points or a point and a nonzero normal, with all coordinates.
+- Question Mode requests the corresponding plane equation and checks of the givens. It withholds the equation.
+- Solution Mode uses a base point with two independent directions and free real parameters, or a point-normal equation. It checks every displayed given.

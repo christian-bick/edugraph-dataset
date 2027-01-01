@@ -1,0 +1,2 @@
+- **Identity:** Both modes show the same signed affine function and equal-width right-endpoint partitions on one coordinate scale. Each rectangle’s signed height is tied to its right endpoint.
+- **Modes:** The question supplies the interval and sample heights and asks for the signed sum and limiting integral. The solution shows the exact finite sums, derives the sum for arbitrary n and identifies the limit as the correction tends to zero.

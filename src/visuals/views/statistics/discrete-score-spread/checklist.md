@@ -1,0 +1,3 @@
+- Both modes list the possible scores in points and their probability masses.
+- Question Mode asks for the expectation, probability-weighted squared differences and interpretation of the standard deviation. It withholds computed values.
+- Solution Mode uses every mass to weight the corresponding squared difference, sums the terms and gives the square root in points. It interprets that spread for a single score around its expectation.

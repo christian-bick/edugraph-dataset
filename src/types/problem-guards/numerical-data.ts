@@ -1,8 +1,8 @@
 import {isRecord as record} from './values.ts';
 import type {NumericalDataScalar, ExactCoefficientArithmetic, NumericalMiddle, NumericalDataSummaryCore,
-    NumericalDataRecord, NumericalDepartureFacts, NumericalDataProblem} from '../problems.ts';
+    NumericalDataRecord, NumericalDepartureFacts, NumericalDataProblem, NumericalQuadraticSpreadProof} from '../problems.ts';
 import {isCanonicalSignedRational} from './signed-rational.ts';
-import {equalAffineScalars, negateAffineScalar, compareAffineScalars, affineCoefficientArithmetic} from './algebra-affine.ts';
+import {addAffineScalars, multiplyAffineScalars, equalAffineScalars, negateAffineScalar, compareAffineScalars, affineCoefficientArithmetic} from './algebra-affine.ts';
 import {type NumericalDataBackbone, isNumericalDataRecordedValue, isNumericalDataSummary,
     isNumericalDataBackbone} from './numerical-data-core.ts';
 
@@ -22,6 +22,13 @@ const idSet = (value: unknown, expected: readonly string[]): boolean => dense(va
     && new Set(value).size === expected.length && value.every(entry => typeof entry === 'string' && expected.includes(entry));
 export const abs = (value: NumericalDataScalar): NumericalDataScalar => value.numerator < 0 ? negateAffineScalar(value) : value;
 export const number = (value: number): NumericalDataScalar => ({numerator: value, denominator: 1});
+
+export function numericalQuadraticSpread(summary: NumericalDataSummaryCore): NumericalQuadraticSpreadProof {
+    const squares = summary.deviations.map(({recordId, signedDifference: difference}) => ({recordId, difference,
+        square: multiplyAffineScalars(difference, difference)}));
+    const squareSum = squares.reduce((sum, {square}) => addAffineScalars(sum, square), number(0));
+    return {kind: 'quadratic-spread', squares, squareSum, quotient: affineCoefficientArithmetic('division', squareSum, number(summary.count))};
+}
 export const relation = (first: NumericalDataScalar, second: NumericalDataScalar): 'less' | 'equal' | 'greater' => {
     const order = compareAffineScalars(first, second);
     return order < 0 ? 'less' : order > 0 ? 'greater' : 'equal';
@@ -147,6 +154,15 @@ function selectedProof(value: unknown, backbone: NumericalDataBackbone): boolean
         return summaryProof(value, backbone.records, backbone.summary);
     }
     switch (value.kind) {
+        case 'quadratic-spread': {
+            const expected = numericalQuadraticSpread(backbone.summary);
+            const {squares, squareSum, quotient} = expected;
+            return same(value.squareSum, squareSum) && work(value.quotient, 'division', squareSum, quotient.operands[1], quotient.result)
+                && dense(value.squares, squares.length) && value.squares.every((row, index) => {
+                    const target = squares[index]!;
+                    return record(row) && row.recordId === target.recordId && same(row.difference, target.difference) && same(row.square, target.square);
+                });
+        }
         case 'data-range': {
             const {orderedRecordIds, minimum, maximum} = backbone.summary;
             const endpoints = (target: NumericalDataScalar) =>

@@ -10,7 +10,7 @@ export const numericalRelationSets = {
     distributionMedian: ['empirical-shape', 'observed-variability', 'median', 'interquartile-range'],
     mean: ['arithmetic-mean'], median: ['median'], mad: ['mean-absolute-deviation'], iqr: ['interquartile-range'],
     frequency: ['frequency-partition'], quartiles: ['quartiles', 'median'], sample: ['sample-cardinality'],
-    variable: ['variable-recording'], range: ['data-range'], departure: ['empirical-shape', 'criterion-backed-departure'],
+    variable: ['variable-recording'], range: ['data-range'], quadraticSpread: ['quadratic-spread'], departure: ['empirical-shape', 'criterion-backed-departure'],
     sensitivity: ['arithmetic-mean', 'median', 'mean-absolute-deviation', 'interquartile-range', 'empirical-shape', 'single-record-replacement']
 } as const;
 

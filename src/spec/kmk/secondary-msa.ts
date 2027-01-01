@@ -1,6 +1,6 @@
 import {Ability, Area, Scope} from 'edugraph-ts';
 import DatasetPermutationBuilder, {
-    defineImplementationPackage, toImplementationTodos, toTargets
+    toImplementationTodos, toTargets
 } from '../../lib/dataset-permutation-builder.ts';
 import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
@@ -1033,65 +1033,50 @@ export const spec: CompetencyTarget[] = [
         packages.readObliqueDrawing(),
         'Use the front face and receding edges in the drawing to identify the solid, its base or bases, and the hidden faces.'),
     ...toTargets('KMK.MSA22.im.x2q-explain-completeness', explainCompleteness,
-        'Use the unit-square diagonal and a sequence of nested closed rational intervals with widths tending to zero. Explain why the intervals locate one exact real point even though the rational approximations miss it, and generalize the reasoning.')
+        'Use the unit-square diagonal and a sequence of nested closed rational intervals with widths tending to zero. Explain why the intervals locate one exact real point even though the rational approximations miss it, and generalize the reasoning.'),
+
+    ...toTargets('KMK.MSA22.im.c2a-check-with-benchmark',
+        shared.checkWithBenchmark(),
+        'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.'),
+    ...toTargets('KMK.MSA22.im.r6c-locus-solutions', locusSolutions,
+        'Represent each condition by a line or circle. Vary one given distance and explain how intersection, ' +
+        'tangency or separation determines zero, one or two admissible positions. State the limiting cases. Use ' +
+        'distinct fixed centers for two circles.'),
+    ...toTargets('KMK.MSA22.im.u7c-design-study', shared.designStudy(),
+        'Specify a population and sampling rule. Write a neutral item with response categories or specify an ' +
+        'instrument, unit and measurement procedure. Show how to record each observation to answer the question.'),
+    ...toTargets('KMK.MSA22.im.t4e-quartiles', quartiles,
+        'Use the stated median-of-halves rule to find both quartiles. Explain each cut point in the original ' +
+        'units and allow for ties.'),
+    ...toTargets('KMK.MSA22.im.b9f-read-distribution', readDistribution,
+        'Read the count in a specified interval with the correct endpoints, or read the median and boundaries of ' +
+        'the middle half. Explain the result using the variable and units.'),
+    ...toTargets('KMK.MSA22.im.b9f-justify-display', justifyDisplay,
+        'From a table and an analysis goal, choose a bar, pie, line, histogram or box display. Explain which ' +
+        'feature it shows and what a plausible alternative would conceal.'),
+    ...toTargets('KMK.MSA22.im.t3z-interpret-media-risk', interpretMediaRisk,
+        'Identify the event, reference group and time horizon. Use the visual denominator and highlighted part ' +
+        'to explain what the reported probability does and does not predict.'),
+    ...toTargets('KMK.MSA22.im.u2a-interpret-estimate', interpretEstimate,
+        'Use the observed proportion to state what is being estimated under the same conditions. Explain why the ' +
+        'estimate does not dictate the next outcome.'),
+    ...toTargets('KMK.MSA22.im.g9h-joint-probability', jointProbability,
+        'Trace the disjoint paths that satisfy the event, multiply along each and sum. In the table variant ' +
+        'combine the corresponding joint counts and divide by the grand total.'),
+    ...toTargets('KMK.MSA22.im.g9h-digital-joint-probability',
+        digitalJointProbability,
+        'Choose the ordered stage variables and appropriate count or branch settings in the tool. Use its ' +
+        'preview to calculate the result. Trace the disjoint paths that satisfy the event, multiply along each ' +
+        'and sum. In the table variant combine the corresponding joint counts and divide by the grand total.'),
+    ...toTargets('KMK.MSA22.im.p2e-recognize-conditioning', recognizeConditioning,
+        'Match a question framed as “among …” to the conditional branch or restricted row or column. Identify ' +
+        'the event and distinguish the reversed condition and the joint share.'),
+    ...toTargets('KMK.MSA22.im.p2e-digital-recognize-conditioning',
+        digitalRecognizeConditioning,
+        'Choose the filter and check which branches or cells remain in the tool preview. Match a question framed ' +
+        'as “among …” to the conditional branch or restricted row or column. Identify the event and distinguish ' +
+        'the reversed condition and the joint share.')
 ];
-
-const locusConstructionSolvability = defineImplementationPackage({
-    id: 'locus-construction-solvability',
-    description: 'Count the intersections of two loci and justify when a point construction is possible and ' +
-        'unique.',
-    generators: [{module: 'locus-intersection-constraints', strategy: 'new'}],
-    views: [{module: 'geometry-locus-solvability', strategy: 'new'}]
-});
-
-const quartileSummary = defineImplementationPackage({
-    id: 'quartile-summary',
-    description: 'Find and interpret lower and upper quartiles using an explicit convention.',
-    generators: [{module: 'numerical-data', strategy: 'reuse'}],
-    views: [{module: 'contextual-quartiles', strategy: 'new'}]
-});
-
-const readDistributionPlots = defineImplementationPackage({
-    id: 'read-distribution-plots',
-    description: 'Interpret histogram counts and box plot summaries in the units of the observations.',
-    generators: [{module: 'numerical-data', strategy: 'reuse'}],
-    views: [{module: 'read-distribution-plot', strategy: 'new'}]
-});
-
-const chartChoice = defineImplementationPackage({
-    id: 'chart-choice',
-    description: 'Choose a display and justify its suitability for the data and the analysis goal.',
-    generators: [{module: 'display-choice-data', strategy: 'new'}],
-    views: [{module: 'justify-chart-choice', strategy: 'new'}]
-});
-
-const mediaRiskInterpretation = defineImplementationPackage({
-    id: 'media-risk-interpretation',
-    description: 'Relate a probability claim in a headline to the event and reference group in its graphic.',
-    generators: [{module: 'reported-risk-graphics', strategy: 'new'}],
-    views: [{module: 'risk-graphic-interpretation', strategy: 'new'}]
-});
-
-const trialEstimateMeaning = defineImplementationPackage({
-    id: 'trial-estimate-meaning',
-    description: 'Explain what an observed success proportion estimates and what it implies for a further ' +
-        'trial.',
-    generators: [{module: 'chance-frequency-estimate', strategy: 'reuse'}],
-    views: [{module: 'interpret-trial-estimate', strategy: 'new'}]
-});
-
-const twoStageChanceModels = defineImplementationPackage({
-    id: 'two-stage-chance-models',
-    description: 'Use a tree or a table to calculate a multistage probability or recognize a conditioning ' +
-        'group.',
-    generators: [{module: 'two-stage-experiments', strategy: 'new'}],
-    views: [
-        {module: 'joint-event-visual', strategy: 'new'},
-        {module: 'joint-event-tool', strategy: 'new'},
-        {module: 'recognize-conditional-event', strategy: 'new'},
-        {module: 'condition-filter-preview', strategy: 'new'}
-    ]
-});
 
 // Recheck shared pending definitions for equivalence when their packages become active.
 export const implementationTodos: ImplementationTodo[] = [
@@ -1100,52 +1085,9 @@ export const implementationTodos: ImplementationTodo[] = [
     ...toImplementationTodos('KMK.MSA22.im.r4u-choose-unit', shared.chooseMeasurementUnit(), packages.measurementUnitChoice,
         'Choose a scale suited to the purpose, including euros versus cents and degrees versus fractions of a turn. ' +
         'Explain how the size of the unit affects the numerical value.'),
-    ...toImplementationTodos('KMK.MSA22.im.c2a-check-with-benchmark',
-        shared.checkWithBenchmark(), packages.everydayMeasureBenchmarks,
-        'Supply a familiar reference and its typical size or duration. Use it to estimate and judge a proposed measurement.'),
     // Patterns and functions
     // Space and shape
-    ...toImplementationTodos('KMK.MSA22.im.r6c-locus-solutions', locusSolutions, locusConstructionSolvability,
-        'Represent each condition by a line or circle. Vary one given distance and explain how intersection, ' +
-        'tangency or separation determines zero, one or two admissible positions. State the limiting cases. Use ' +
-        'distinct fixed centers for two circles.'),
-
     // Data and chance
-    ...toImplementationTodos('KMK.MSA22.im.u7c-design-study', shared.designStudy(), packages.studyInstrumentDesign,
-        'Specify a population and sampling rule. Write a neutral item with response categories or specify an ' +
-        'instrument, unit and measurement procedure. Show how to record each observation to answer the question.'),
-    ...toImplementationTodos('KMK.MSA22.im.t4e-quartiles', quartiles, quartileSummary,
-        'Use the stated median-of-halves rule to find both quartiles. Explain each cut point in the original ' +
-        'units and allow for ties.'),
-    ...toImplementationTodos('KMK.MSA22.im.b9f-read-distribution', readDistribution, readDistributionPlots,
-        'Read the count in a specified interval with the correct endpoints, or read the median and boundaries of ' +
-        'the middle half. Explain the result using the variable and units.'),
-    ...toImplementationTodos('KMK.MSA22.im.b9f-justify-display', justifyDisplay, chartChoice,
-        'From a table and an analysis goal, choose a bar, pie, line, histogram or box display. Explain which ' +
-        'feature it shows and what a plausible alternative would conceal.'),
-    ...toImplementationTodos('KMK.MSA22.im.t3z-interpret-media-risk', interpretMediaRisk, mediaRiskInterpretation,
-        'Identify the event, reference group and time horizon. Use the visual denominator and highlighted part ' +
-        'to explain what the reported probability does and does not predict.'),
-    ...toImplementationTodos('KMK.MSA22.im.u2a-interpret-estimate', interpretEstimate, trialEstimateMeaning,
-        'Use the observed proportion to state what is being estimated under the same conditions. Explain why the ' +
-        'estimate does not dictate the next outcome.'),
-    ...toImplementationTodos('KMK.MSA22.im.g9h-joint-probability', jointProbability, twoStageChanceModels,
-        'Trace the disjoint paths that satisfy the event, multiply along each and sum. In the table variant ' +
-        'combine the corresponding joint counts and divide by the grand total.'),
-    ...toImplementationTodos('KMK.MSA22.im.g9h-digital-joint-probability',
-        digitalJointProbability, twoStageChanceModels,
-        'Choose the ordered stage variables and appropriate count or branch settings in the tool. Use its ' +
-        'preview to calculate the result. Trace the disjoint paths that satisfy the event, multiply along each ' +
-        'and sum. In the table variant combine the corresponding joint counts and divide by the grand total.'),
-    ...toImplementationTodos('KMK.MSA22.im.p2e-recognize-conditioning', recognizeConditioning, twoStageChanceModels,
-        'Match a question framed as “among …” to the conditional branch or restricted row or column. Identify ' +
-        'the event and distinguish the reversed condition and the joint share.'),
-    ...toImplementationTodos('KMK.MSA22.im.p2e-digital-recognize-conditioning',
-        digitalRecognizeConditioning, twoStageChanceModels,
-        'Choose the filter and check which branches or cells remain in the tool preview. Match a question framed ' +
-        'as “among …” to the conditional branch or restricted row or column. Identify the event and distinguish ' +
-        'the reversed condition and the joint share.'),
-
 ];
 
 export const ontologyTodos: OntologyTodo[] = [];
@@ -1178,6 +1120,10 @@ export const beyondScope: BeyondScopeEntry[] = [
 
 // Existing Primary and ESA groups are extended in secondary-esa.ts.
 export const equivalentTargets: TargetEquivalence[] = [
+    {
+        targets: ['KMK.P22.i1.b7u-check-with-benchmark', 'KMK.ESA22.ie.x4h-check-with-benchmark', 'KMK.MSA22.im.c2a-check-with-benchmark'],
+        reason: 'All three use a familiar reference measurement to estimate and judge a claim in the same four kinds of quantities.'
+    },
     {
         targets: ['KMK.ESA22.ie.y9y-draw-oblique-projection', 'KMK.MSA22.im.r2a-draw-oblique-projection'],
         reason: 'Both construct oblique projections of the same prism and pyramid families from the front face and stated depth direction and scale.'

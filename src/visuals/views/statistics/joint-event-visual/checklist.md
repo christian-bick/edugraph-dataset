@@ -1,0 +1,2 @@
+- **Identity:** Calculate the probability of a union of two disjoint successive outcomes from a tree or a joint count table.
+- **Modes:** The question shows the complete model. The solution identifies the two paths or cells and uses the exact products or counts to find the probability.

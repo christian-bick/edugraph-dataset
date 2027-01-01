@@ -6,7 +6,7 @@ import type {
     BeyondScopeEntry, CompetencyTarget, ImplementationTodo, OntologyTodo, TargetEquivalence
 } from '../../types/ml-engine.ts';
 import {
-    everydayMeasureBenchmarks, measurementUnitChoice
+    measurementUnitChoice
 } from './_packages.ts';
 import * as shared from './_builders.ts';
 
@@ -850,7 +850,12 @@ export const spec: CompetencyTarget[] = [
         'Organize every possible combination without repetitions and report the total.'),
 
     ...toTargets('KMK.P22.i1.f3r-express-mixed-units', expressMixedUnits,
-        'Relate the decimal measure in the larger unit, its whole-number equivalent in the smaller unit, and a mixed measure with a whole larger-unit part and a smaller-unit remainder.')
+        'Relate the decimal measure in the larger unit, its whole-number equivalent in the smaller unit, and a mixed measure with a whole larger-unit part and a smaller-unit remainder.'),
+
+    ...toTargets('KMK.P22.i1.b7u-represent-unit', representUnit,
+        'Choose a familiar object or event close to one given unit and explain why it represents that size or duration.'),
+    ...toTargets('KMK.P22.i1.b7u-check-with-benchmark', shared.checkWithBenchmark(),
+        'Estimate a familiar magnitude, such as a door height or lesson duration, and use it to judge a related claim.')
 ];
 
 export const implementationTodos: ImplementationTodo[] = [
@@ -858,10 +863,6 @@ export const implementationTodos: ImplementationTodo[] = [
     // Number and operations
 
     // Quantities and measurement
-    ...toImplementationTodos('KMK.P22.i1.b7u-represent-unit', representUnit, everydayMeasureBenchmarks,
-        'Choose a familiar object or event close to one given unit and explain why it represents that size or duration.'),
-    ...toImplementationTodos('KMK.P22.i1.b7u-check-with-benchmark', shared.checkWithBenchmark(), everydayMeasureBenchmarks,
-        'Estimate a familiar magnitude, such as a door height or lesson duration, and use it to judge a related claim.'),
     ...toImplementationTodos('KMK.P22.i1.x2f-choose-repeatable-unit', chooseRepeatableUnit, measurementUnitChoice,
         'Compare a count of identical strips, tiles or cubes with a measure in standard units. ' +
         'Explain which method lets another person reproduce the measurement with the materials available.'),

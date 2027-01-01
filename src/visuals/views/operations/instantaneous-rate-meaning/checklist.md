@@ -1,0 +1,2 @@
+- **Identity:** Both modes show the same contextual quantity and supplied derivative value at one input.
+- **Modes:** The question asks for the meaning of the sign and magnitude with units. The solution interprets the given rate as an instantaneous increase, decrease or zero change in the stated situation.

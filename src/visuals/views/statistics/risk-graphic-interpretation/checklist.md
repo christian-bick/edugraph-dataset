@@ -1,0 +1,3 @@
+- Both modes show a probability headline and a legible graphic in which the highlighted part agrees with the headline. The reference group and time horizon are visible.
+- Question Mode asks for the event, group, time horizon and interpretation of the highlighted count and total. It withholds the worked explanation.
+- Solution Mode links the headline to the event, group, time horizon and graphic denominator. It explains the expected relative frequency and the uncertainty of an individual outcome.

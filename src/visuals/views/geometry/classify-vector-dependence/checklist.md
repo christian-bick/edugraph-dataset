@@ -1,0 +1,3 @@
+- Both modes show two vectors through all their components and give the convention for a zero vector.
+- Question Mode asks for dependence or independence with a component-based justification. It withholds the classification.
+- Solution Mode gives a shared factor, incompatible component conditions, or a nontrivial relation involving zero, and draws the corresponding conclusion.
